@@ -26,6 +26,7 @@ varying vec3 world_pos;
 varying float foliage;                // 1 on swaying voxels (leaves, grass, reeds, flowers)
 varying float openness;               // baked sky openness: outer leaves are open, inner ones enclosed
 varying float kind;                   // surface kind (VoxelPalette.Surface)
+varying float grime;                 // a building variant's wear (RegionSites._instance_layer), strongest at its foot; 0 elsewhere
 varying float v_spec;                 // fragment -> light: highlight strength (wet stone sheen)
 varying float v_rough;
 
@@ -53,6 +54,9 @@ const float SEEP = 12.0;     // VoxelPalette.Surface.SEEP: a wet streak; a slick
 
 void vertex() {
 	canopy_foot_y = canopy_foot(MODEL_MATRIX);
+	// Rain-splash and grime up the first metre and a half of a worn house's walls: the instance's custom data, 0 for
+	// every mesh that has none. VERTEX.y is still the prefab's own height here.
+	grime = INSTANCE_CUSTOM.x * (1.0 - smoothstep(0.15, 1.6, VERTEX.y));
 	float sway = UV.x;
 	foliage = sway > 0.0 ? 1.0 : 0.0;
 	openness = COLOR.a;
@@ -111,6 +115,12 @@ void fragment() {
 		discard;
 	}
 	vec3 alb = COLOR.rgb * albedo_gain;
+	if (grime > 0.001) {
+		// Broken up by the voxel, in uneven streaks, so it reads as dirt and not as a gradient.
+		vec3 vx = floor(world_pos * 16.0 + 0.01);
+		float streak = fract(sin(dot(vx.xz, vec2(12.9898, 78.233))) * 43758.5453);
+		alb *= mix(vec3(1.0), vec3(0.60, 0.55, 0.46), clamp(grime * (0.35 + 0.65 * streak), 0.0, 0.8));
+	}
 	float rough = 0.92;
 	float spec = 0.25;
 	if (conditions > 0.5) {

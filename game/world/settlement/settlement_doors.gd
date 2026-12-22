@@ -105,7 +105,6 @@ static func known(part: Dictionary, kit: Object = null) -> Dictionary:
 ## One building's door (see the class notes). `part` may be {} (no craft part found: the planner door).
 static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Object = null) -> Dictionary:
 	var c := cfg()
-	var rot := int(b["rot"])
 	var pos: Vector2 = b["pos"]
 	var gy := float(b["y"])
 	var loc := known(part, kit)
@@ -117,12 +116,12 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 	var src := "plan"
 	if loc.is_empty():
 		at2 = b["door"]
-		n2 = SitePlan.turn(rot, Vector2(0, 1))
+		n2 = SettlementPlanner.in_world(b, Vector2(0, 1))
 	else:
 		var at: Vector3 = loc["at"]
 		var n: Vector3 = loc["n"]
-		at2 = pos + SitePlan.turn(rot, Vector2(at.x, at.z))
-		n2 = SitePlan.turn(rot, Vector2(n.x, n.z)).normalized()
+		at2 = pos + SettlementPlanner.in_world(b, Vector2(at.x, at.z))
+		n2 = SettlementPlanner.in_world(b, Vector2(n.x, n.z)).normalized()
 		floor_y = gy + at.y
 		w = float(loc["w"])
 		h = float(loc["h"])

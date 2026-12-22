@@ -447,6 +447,7 @@
     "prefs.accessibility.caption_speaker_names": "Show Speaker Names in Captions",
     "prefs.accessibility.colour_blind_cues": "Colour-Blind Cues & Shapes",
     "prefs.gameplay.combat_style": "Melee Combat Style",
+    "prefs.gameplay.directional_assist": "Guard Turns By Itself ({pct}%)",
     "prefs.gameplay.always_on_guard": "Always On Guard",
     "prefs.gameplay.guard_linger_s": "Stay On Guard After a Fight ({s} s)",
     "prefs.gameplay.gore": "Gore Presentation",

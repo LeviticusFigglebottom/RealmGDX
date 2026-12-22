@@ -12,7 +12,7 @@ const _Shipped := preload("res://core/shipped_cache.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
-const CACHE_KEEP := 160                  # files kept (other worktrees and seeds share the folder)
+const CACHE_KEEP := 480                  # files kept (other worktrees and seeds share the folder)
 
 var craft: Craft
 var keys: Array = []            # "kind|type|seed"
@@ -45,6 +45,8 @@ static func style_tag(site: Dictionary) -> String:
 		tag += "|v:%s" % String(d["variant"])         # a builder variant (a town wall's plain run, SETTLEMENTS.md 20)
 	if d.get("k") is Dictionary:
 		tag += LookKnobs.tag(d["k"])                  # New Journey look rules moved off their defaults
+	if String(d.get("state", "")) != "":
+		tag += "|s:%s" % String(d["state"])           # a burnt shell in a sacked quarter (SETTLEMENTS.md 21)
 	return tag
 
 
@@ -99,6 +101,10 @@ func _grow(i: int) -> void:
 			cache_hits += 1
 			_hits_mutex.unlock()
 		pf = craft.finish_structure(g)
+		if st.has("variant"):                 # a town's house or wall, drawn as instances (RegionSites._instance_layer)
+			var coarse := craft.coarse_arrays(g, halved(g, ctx))
+			if not coarse.is_empty():
+				pf["coarse"] = coarse
 	else:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
@@ -120,14 +126,26 @@ func take_ready() -> Array[int]:
 
 func wait() -> void:
 	if _grp >= 0:
+		if _specs.any(func(st: Dictionary) -> bool: return st.has("variant")):
+			serve_growth(_grp, true)
 		LoadTrace.wait_group(_grp)
 		_grp = -1
 		_prune()
 
 
+## Main thread: until a growth (a task, or a group of them) is done, answers what it asks of the renderer. A variant's coarse
+## mesh is read back on its worker (VoxelCraft.coarse_arrays), and the renderer answers only on this thread: a caller that
+## simply blocked waited for ever (the doors suite; a pager freed while a town was still growing).
+static func serve_growth(task: int, group: bool) -> void:
+	while not (WorkerThreadPool.is_group_task_completed(task) if group else WorkerThreadPool.is_task_completed(task)):
+		RenderingServer.force_sync()
+		OS.delay_usec(500)
+
+
 ## wait() for an owner being freed (maybe at shutdown, when LoadTrace's static vars may already be gone).
 func wait_quiet() -> void:
 	if _grp >= 0:
+		serve_growth(_grp, true)
 		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
 
@@ -142,6 +160,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
 		# Not LoadTrace.wait_group: this may run at shutdown, after LoadTrace's static vars are gone.
+		serve_growth(_grp, true)
 		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
 
@@ -155,7 +174,7 @@ func _notification(what: int) -> void:
 # after the overworld has read a miss back. Not shipped: the default world's 130 prefabs come to 74 MB.
 
 const PF_MAGIC := 0x43504631             # "CPF1"
-const PF_VERSION := 1
+const PF_VERSION := 2                    # 2: prefabs through the merged mesher (round ten)
 const PF_PREFIX := "craftpf_"
 const PF_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
 	Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
@@ -186,7 +205,7 @@ func _pf_path(key: String) -> String:
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%s|pf v%d|%s|%s" % [_src_hash, PF_VERSION, _native_stamp(), key]).to_utf8_buffer())
+	ctx.update(("%s|pf v%d%s|%s|%s" % [_src_hash, PF_VERSION, "m" if Craft.merged_on() else "", _native_stamp(), key]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, PF_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 
 
@@ -457,22 +476,107 @@ func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	var meta: Dictionary = meta_v
 	var vol := VoxelVolume.new()
 	vol.create(size)
-	if int(meta.get("m", 0)) == 1:
+	_bind_palette(vol, meta, style)
+	vol.set_data(data)
+	return {"vol": vol, "meta": meta}
+
+
+static func _bind_palette(vol: VoxelVolume, meta: Dictionary, style: Dictionary) -> void:
+	if meta.get("pal") is Array:
+		# An M5 to M12 builder's own bound palette, kept with its volume.
+		var i := 1
+		for e: Array in meta["pal"]:
+			vol.set_palette_entry(i, Color(float(e[0]), float(e[1]), float(e[2])), float(e[3]), bool(e[4]))
+			vol.set_palette_surface(i, int(e[5]))
+			i += 1
+	elif int(meta.get("m", 0)) == 1:
 		var prof := M4BiomeData.profile(StringName(String(style.get("biome", "temperate_meadow"))),
 				StringName(String(style.get("culture", "hearthfolk"))), "")
 		M4BiomeData.bind_palette_to_volume(vol, prof)
 	else:
 		VoxelPalette.new(&"cottage").apply_to(vol)
-	vol.set_data(data)
-	return {"vol": vol, "meta": meta}
+
+
+## A grown volume in voxels twice the size, for VoxelCraft.coarse_arrays: a coarse voxel stands where at least three of
+## its eight do (a wall or a board one voxel thick stays, a single post goes), in the colour most of them carry, the
+## upper of two as common. About 0.1 s a house on a worker, once. Null when the volume's palette is not known.
+static func halved(g: Dictionary, style: Dictionary) -> VoxelVolume:
+	var vol: VoxelVolume = g["vol"]
+	var meta: Dictionary = g["meta"]
+	if bool(meta.get("m5", false)) and not vol.has_meta(&"m4_palette") and not meta.has("pal"):
+		return null
+	var sz := vol.get_size()
+	var hs := (sz + Vector3i.ONE) / 2
+	var src := vol.get_data()
+	var even := Vector3i(hs.x * 2, hs.y * 2, hs.z * 2)
+	if even != sz:                             # one more empty layer where a side is odd, so every cell has its eight
+		var pad := PackedByteArray()
+		pad.resize(even.x * even.y * even.z)
+		for y in sz.y:
+			for z in sz.z:
+				var o := sz.x * (z + sz.z * y)
+				var d := even.x * (z + even.z * y)
+				for x in sz.x:
+					pad[d + x] = src[o + x]
+		src = pad
+	var out := PackedByteArray()
+	out.resize(hs.x * hs.y * hs.z)
+	var row := even.x
+	var lay := even.x * even.z
+	var i := 0
+	for y in hs.y:
+		for z in hs.z:
+			var b := (y * 2) * lay + (z * 2) * row
+			for x in hs.x:
+				# The four 2-voxel runs of the cell, the upper ones first: most cells are empty or all one voxel.
+				var a0 := src.decode_u16(b + lay)
+				var a1 := src.decode_u16(b + lay + row)
+				var a2 := src.decode_u16(b)
+				var a3 := src.decode_u16(b + row)
+				b += 2
+				if (a0 | a1 | a2 | a3) != 0:
+					if a0 == a1 and a0 == a2 and a0 == a3 and (a0 & 255) == (a0 >> 8):
+						out[i] = a0 & 255
+					else:
+						var ids := [a0 >> 8, a0 & 255, a1 >> 8, a1 & 255, a2 >> 8, a2 & 255, a3 >> 8, a3 & 255]
+						var solid := 8 - ids.count(0)
+						if solid >= 3:
+							var best := 0
+							var best_n := 0
+							for id: int in ids:
+								if id != 0 and id != best:
+									var c := ids.count(id)
+									if c > best_n:
+										best_n = c
+										best = id
+							out[i] = best
+				i += 1
+	var half := VoxelVolume.new()
+	half.create(hs)
+	if vol.has_meta(&"m4_palette"):            # the M4 and later builders leave the palette they bound on the volume
+		(vol.get_meta(&"m4_palette") as VoxelPalette).apply_to(half)
+	else:
+		_bind_palette(half, meta, style)
+	half.set_data(out)
+	return half
 
 
 ## Written beside the final name and renamed, so two processes growing the same prefab cannot tear the file.
 func _cache_write(path: String, g: Dictionary) -> void:
 	var meta: Dictionary = g["meta"]
-	if bool(meta.get("m5", false)):
-		return                        # M5 builders bind their own palettes; they are not cached
 	var vol: VoxelVolume = g["vol"]
+	if bool(meta.get("m5", false)):
+		# M5 to M12 builders bind their own palettes: kept with the volume (a town has forty such buildings, 4 to 10 s each).
+		var own: VoxelPalette = vol.get_meta(&"m4_palette", null) as VoxelPalette
+		if own == null:
+			return
+		var rows: Array = []
+		var ents: Array = own.get("_entries")
+		for i in range(1, ents.size()):
+			var c: Color = ents[i][0]
+			rows.append([c.r, c.g, c.b, float(ents[i][1]), bool(ents[i][2]), int(ents[i][3])])
+		meta = meta.duplicate()
+		meta["pal"] = rows
 	var tmp := "%s.%d.%d.tmp" % [path, OS.get_process_id(), OS.get_thread_caller_id()]
 	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if f == null:
@@ -483,7 +587,7 @@ func _cache_write(path: String, g: Dictionary) -> void:
 	f.store_32(size.x)
 	f.store_32(size.y)
 	f.store_32(size.z)
-	f.store_pascal_string(JSON.stringify(meta))
+	f.store_pascal_string(JSON.stringify(meta, "", true, true))
 	f.store_32(data.size())
 	f.store_buffer(data)
 	f.store_32(CACHE_MAGIC)

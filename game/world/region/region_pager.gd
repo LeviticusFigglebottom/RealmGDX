@@ -21,6 +21,7 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
+const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
@@ -180,8 +181,14 @@ var _grow: Array = []                 # prefab growths at work: [task id, key]
 var _key_part := {}                   # prefab key -> a part that needs it
 var _key_state := {}                  # prefab key -> 1 growing, 2 grown (reads queued), 3 ready (grown and read)
 var _key_t0 := {}
-const GROWERS := 1                    # prefab growths in flight (each on a high-priority thread: the pool has one
-                                      # low-priority thread on 4 cores, and a growth must never hold up a block)
+## Prefab growths in flight (each on a high-priority thread: the pool has one low-priority thread on 4 cores, and a
+## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
+## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
+var growers := clampi(OS.get_processor_count() / 6, 1, 4)
+const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
+const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
+var _pack_task := -1
+var _packed_at := 0
 const SITE_JOBS := 2                  # site tasks in flight
 var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
 var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
@@ -283,6 +290,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 		_start_bel_reach()
 	_assign_sites()
 	sites_kit.drop_meshes = merge_sites
+	sites_kit.shared_shapes = true
 
 
 func page_field(x: float, z: float) -> RegionPageField:
@@ -401,8 +409,12 @@ func _exit_tree() -> void:
 	if look != null:                      # cloud L looks: join the ground map's workers
 		look.wait()
 	for gj: Array in _grow:
+		_CraftJob.serve_growth(gj[0], false)
 		WorkerThreadPool.wait_for_task_completion(gj[0])
 	_grow.clear()
+	if _pack_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_pack_task = -1
 	if _up_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_up_task)
 		_up_task = -1
@@ -835,7 +847,7 @@ func _block_task(b: Block) -> void:
 ## flora go live on their own, and each of its sites follows when the prefabs IT needs have grown.
 ##   1 prefab growths that finished queue their surface reads (one main-thread step a surface) and a step that marks
 ##     the prefab ready;
-##   2 the next prefabs to grow (GROWERS at a time) are those of the sites most needed: a site in a block that holds
+##   2 the next prefabs to grow (`growers` at a time) are those of the sites most needed: a site in a block that holds
 ##     an arrival first, then by the distance from its footprint to the nearest focus point (any number of players);
 ##     every other prefab of the valley after them (the warm-up);
 ##   3 a site task that finished is committed in one step (its node under the block's root, its body), unless its block
@@ -859,7 +871,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			for si: int in sites_kit.surface_count(key):
 				_misc_steps.append(_step_site_read.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
-	if _grow.size() < GROWERS:
+	if _grow.size() < growers:
 		var need := {}
 		for run in site_runs:
 			var d := _site_need(run, focus, first)
@@ -869,7 +881,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var ks := need.keys()
 		ks.sort_custom(func(a: String, b: String) -> bool: return need[a] < need[b] if need[a] != need[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= GROWERS:
+			if _grow.size() >= growers:
 				break
 			_key_state[key2] = 1
 			_key_t0[key2] = Time.get_ticks_msec()
@@ -888,6 +900,9 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 					_misc_steps.append(_step_site_shape.bind(run2, k4))
+				var places: Array = run2.out.get("places", [])
+				for k5 in places.size():
+					_misc_steps.append(_step_site_set_down.bind(run2, k5))
 				_misc_steps.append(_step_site_place.bind(run2, 0))
 				_misc_steps.append(_step_site_commit.bind(run2))
 			else:
@@ -912,6 +927,12 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
 	if visuals:
 		_want_far_sites()
+		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
+			WorkerThreadPool.wait_for_task_completion(_pack_task)
+			_pack_task = -1
+		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
+			_packed_at = Time.get_ticks_msec()
+			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
@@ -977,6 +998,26 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 		run.block.bodies.append(body)
 	RegionSites.add_shape(body, run.out["faces"], from)
 	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## One step: a repeated house's shared collision (RegionSites.grow_shape makes a shape a step, once a prefab), then set down
+## where this plot stands.
+func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
+	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
+		return
+	var t := Time.get_ticks_usec()
+	var pl: Array = (run.out["places"] as Array)[at]
+	if not sites_kit.grow_shape(String(pl[0])):
+		_misc_steps.push_front(_step_site_set_down.bind(run, at, from))
+		return
+	var body: StaticBody3D = run.out["body"]
+	if body.get_parent() == null:
+		add_child(body)
+		run.block.bodies.append(body)
+	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
+	if next >= 0:
+		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
+	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
 ## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
@@ -2270,6 +2311,8 @@ func _step_ground_shape(b: Block, body: StaticBody3D) -> void:
 ## on a worker they would all reach it in the next frame's flush at once). [MeshInstance3D, [[arrays, material]],
 ## bytes] or [MultiMesh, instance count, buffer, bytes].
 func _step_upload(up: Array) -> void:
+	if up[0] is ArrayMesh and (up[0] as ArrayMesh).get_surface_count() > 0:
+		return                               # a shared mesh another site has filled
 	_up_batch.append(up)
 	_frame_bytes += int(up[up.size() - 1])
 	stats["upload_bytes"] = int(stats.get("upload_bytes", 0)) + int(up[up.size() - 1])
@@ -2319,8 +2362,17 @@ static func upload(up: Array) -> void:
 			if pack:
 				mesh.custom_aabb = sf[3]
 		(up[0] as MeshInstance3D).mesh = mesh
+	elif up[0] is ArrayMesh:
+		# A building variant's shared mesh (RegionSites._instance_layer): filled by the first site that brings it.
+		var shared: ArrayMesh = up[0]
+		if shared.get_surface_count() == 0:
+			for a: Array in up[1]:
+				shared.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+				shared.surface_set_material(shared.get_surface_count() - 1, up[2] as Material)
 	else:
 		var mm: MultiMesh = up[0]
+		if up.size() > 4:
+			mm.mesh = up[3]                  # set after its surfaces are there, so the bounds are the houses'
 		mm.instance_count = int(up[1])
 		mm.buffer = up[2]
 

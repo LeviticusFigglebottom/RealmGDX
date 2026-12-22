@@ -23,9 +23,9 @@ const MANIFEST := "manifest.json"
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Folders under DATA_DIRS that no shipped generator reads, so adding or tuning them does not rename every cache:
 ## the site dungeons are built on demand, never shipped; the region pages' data (cloud L lands/pois) is region-only,
-## and the region is off in the default New Journey the caches are baked for. If the region is ever on in the baked
+## the outlying settlements' rules plan the country only, and the region is off in the default New Journey the caches are baked for. If the region is ever on in the baked
 ## journey, take its folder out of this list and rebake.
-const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands"]   # theme-lint: ok (folders left out of the cache key, not theme content read)
+const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/settlement_rules.json"]   # theme-lint: ok (folders left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -91,7 +91,7 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 	if DATA_SKIP.has(rel):
 		return
 	for f: String in d.get_files():
-		if f.ends_with(".json"):
+		if f.ends_with(".json") and not DATA_SKIP.has(rel.path_join(f)):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
 		if DATA_SKIP.has(rel.path_join(sub)):

@@ -28,6 +28,7 @@ const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "com
 ## camera.default is not one: Settings > Camera View owns the view, and the menu no longer offers it.
 const PLAYER_PREFS := {
 	"combat.style": "gameplay.combat_style",
+	"combat.directional_assist": "gameplay.directional_assist",
 	"content.gore": "gameplay.gore",
 }
 
