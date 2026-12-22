@@ -1,0 +1,419 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "war",
+  "title": "The War",
+  "summary": "Sign the levy roll as a common soldier: camp, march, a field battle, a siege from both sides of a wall, orders you may refuse, a rope for deserters, and a peace you can make or wreck.",
+  "lead": {"priority": 30},
+  "requires": ["enemy"],
+  "material": "forge_iron",
+  "orphan": "endless",
+  "args": {},
+  "roles": {
+    "captain": {"rule": "army_captain", "fallback": "figure:officer", "label": "the captain",
+                "look": {"role": "soldier", "gear_kit": "officer", "wealth": "comfortable"}, "pose": "idle_look", "holds": ""},
+    "sergeant": {"rule": "hard_soldier", "fallback": "figure:soldier", "label": "the sergeant",
+                 "look": {"role": "soldier", "gear_kit": "soldier", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
+    "recruit": {"rule": "labourer", "fallback": "figure:soldier", "label": "your fellow recruit",
+                "look": {"role": "labourer", "gear_kit": "levy", "wealth": "poor"}, "pose": "idle_look", "holds": ""},
+    "enemy": {"rule": "enemy_realm", "fallback": "near_town", "label": "the enemy"},
+    "foe": {"rule": "enemy_captain", "fallback": "figure:officer", "label": "the enemy captain",
+            "look": {"role": "soldier", "gear_kit": "officer", "wealth": "comfortable"}, "pose": "idle_look", "holds": ""},
+    "envoy": {"rule": "loyal_noble", "fallback": "figure:envoy", "label": "the envoy",
+              "look": {"role": "noble", "gear_kit": "noble", "wealth": "comfortable"}, "pose": "idle_look", "holds": ""},
+    "ruler": {"rule": "realm_ruler", "fallback": "figure:ruler", "label": "the ruler",
+              "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}, "pose": "idle_look", "holds": ""}
+  },
+  "start": "muster",
+  "stages": {
+    "muster": {
+      "act": 1, "at": "yard", "who": "sergeant", "wait_days": 0, "prompt": "[E] Ask about the drum",
+      "title": "The Drum at the Yard",
+      "body": "{sergeant} kicks the drum stand until it stops rocking. \"Levy's called. {enemy} wants the south road and the ruler says no, which makes it our business.\" A long look at you. \"Two arms, two legs, not drunk. That's the whole test. A copper a day, bread most days, a hole in the ground if it comes to that. Sign, or get out of my yard. I've a war to fill.\"",
+      "journal": "The levy is called against {enemy}. {sergeant} keeps the roll at the training yard.",
+      "choices": [
+        {"id": "sign", "text": "Make your mark on the roll.",
+         "hint": "You march with the levy. A copper a day, and the rope if you run.",
+         "result": "\"Lovely. Another hero.\" {sergeant} blows on the ink. \"Camp at dawn. Bring a spoon.\"",
+         "next": "camp", "set": {"soldier": 1}, "effects": [{"do": "purse", "by": 5}]},
+        {"id": "blade", "text": "Sign as a free blade. Name your price.",
+         "hint": "Better pay and the sergeant's respect. The levy will hate the hired sword.",
+         "result": "{sergeant} looks at your hands, then your scars. \"Free company. Thought so. You'll stand at the end of the line where I can see you.\"",
+         "next": "camp", "hidden": true, "needs": {"var": {"past": "sellsword"}},
+         "set": {"soldier": 1, "drilled": 1, "blade": 1}, "effects": [{"do": "purse", "by": 25}]},
+        {"id": "later", "text": "Not today.", "hint": "The drum beats again tomorrow. Wars are patient.", "stay": true},
+        {"id": "no", "text": "Not my war.",
+         "hint": "Someone else's name goes on the roll. Maybe a worse one.",
+         "result": "\"Nobody's war, till it's at your door.\" {sergeant} spits, and turns to the next fool.",
+         "next": "end:refused"}
+      ]
+    },
+    "camp": {
+      "act": 1, "at": "yard", "who": "recruit", "wait_days": 1,
+      "title": "Camp Bread",
+      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say the {enemy} lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
+      "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
+      "choices": [
+        {"id": "drill", "text": "Drill at dusk with the sergeant.",
+         "hint": "A week of aching. Steadier in the line when it counts. Nobody in the tent gets to know you.",
+         "result": "{sergeant} knocks you down nine times and on the tenth says nothing at all. Praise, from that one.",
+         "next": "march", "set": {"drilled": 1}},
+        {"id": "letter", "text": "Read {recruit} the letter.",
+         "hint": "A friend at your shoulder in the line. Your sword arm learns nothing.",
+         "result": "It is from a mother, and mostly about a goat. {recruit} makes you read it three times and pretends not to cry.",
+         "next": "march", "set": {"trusted": 1}},
+        {"id": "kit", "text": "Buy real boots and a padded coat.",
+         "hint": "Your coin, gone for good. Your feet and ribs will thank you on the road.",
+         "result": "The quartermaster sells you a dead man's coat. It fits. You try not to think about why it's for sale.",
+         "next": "march", "cost": 30, "set": {"kitted": 1}}
+      ]
+    },
+    "march": {
+      "act": 1, "at": "highroad", "who": "sergeant", "wait_days": 3,
+      "title": "The East Highroad",
+      "body": "Three days of road dust. {sergeant} works the column like a dog works sheep. At a farm by the highroad the order comes down from the captain: strip it. Grain, the goat, the door for firewood. A woman stands in the yard holding a hayfork she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the captain the army eats grass.\"",
+      "journal": "The levy marches east along the highroad. There is an order to forage a farm.",
+      "choices": [
+        {"id": "strip", "text": "Take everything. Orders are orders.",
+         "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
+         "result": "You take the door last. The woman watches the whole time. She never once puts the hayfork down.",
+         "next": "eve", "set": {"hard": 1},
+         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm on the east highroad was stripped to the walls by the {realm} levy. They took the door."}]},
+        {"id": "half", "text": "Take half. Leave the seed corn.",
+         "hint": "A thinner supper for the column. {sergeant} sees, and says nothing yet.",
+         "result": "\"Half,\" {sergeant} repeats. \"Half's a number the captain can't count. Lucky you.\"",
+         "next": "eve", "set": {"merciful": 1}},
+        {"id": "pay", "text": "Pay her for it out of your purse.",
+         "hint": "Your own coin buys the army's supper. The farm will speak kindly of you, and nobody else will know.",
+         "result": "She takes the coin like it might bite. Then she gives you the goat's cheese too, which you did not pay for.",
+         "next": "eve", "cost": 25, "set": {"merciful": 1, "trusted": 1}},
+        {"id": "run", "text": "Walk into the trees tonight.",
+         "hint": "Desertion. The sergeant will come looking, and the sergeant finds people.",
+         "result": "Nobody stops you. That is worse, somehow.",
+         "next": "hunted"}
+      ]
+    },
+    "eve": {
+      "act": 2, "at": "south_road", "who": "captain", "wait_days": 3,
+      "title": "The Night Before",
+      "body": "Fires along the south road; theirs on the far ridge, and more of them. {captain} has a map pinned flat with daggers and a cup of something that is not water. \"At first light {foe} comes down that slope, and we hold this road or we don't. I need a line that doesn't break when the horns go.\" The captain studies you like stock at a fair. \"Will yours?\"",
+      "journal": "The armies face each other on the south road. {captain} wants a line that holds.",
+      "choices": [
+        {"id": "hold", "text": "Stand in the line and hold.",
+         "hint": "Drill, good kit, a friend beside you and hired blades on the flank all make it likelier. Lose, and it's a rout.",
+         "result": "The horns go. Then everything goes.",
+         "check": {"base": 0.3, "vars": {"drilled": 0.15, "kitted": 0.1, "trusted": 0.1, "men": 0.15}, "win": "won", "lose": "lost"}},
+        {"id": "flank", "text": "Go round the ridge, free-company style.",
+         "hint": "The old trick: it wins outright or it gets the whole flank killed.",
+         "result": "You take twenty men up a goat track in the dark. Nobody coughs. Mostly.",
+         "hidden": true, "needs": {"var": {"blade": 1}},
+         "check": {"base": 0.5, "vars": {"drilled": 0.1, "men": 0.15}, "win": "won", "lose": "lost"}},
+        {"id": "hire", "text": "Buy the sellswords for the flank.",
+         "hint": "Eighty copper to the free company. Better odds tomorrow, an emptier purse tonight.",
+         "result": "The sellsword captain counts it twice and smiles with three teeth. \"We'll be there. Probably.\"",
+         "cost": 80, "stay": true, "set": {"men": 1}, "needs": {"not_var": {"men": 1}}},
+        {"id": "run", "text": "Slip away before the horns.",
+         "hint": "Alive tomorrow, and hunted. The line has one gap more.",
+         "result": "You leave your spear stuck in the ground so it looks like someone is still there.",
+         "next": "hunted"}
+      ]
+    },
+    "won": {
+      "act": 2, "at": "south_road", "who": "captain", "wait_days": 1,
+      "title": "The Road Held",
+      "body": "They broke on the second charge. {captain} is alive, bloody to the elbow, grinning like a fool. \"You held. Kneel down; get up a file leader.\" Then, quieter: \"Forty of theirs in the pen. We can't feed them, and I won't send them back to {foe} to fight us again. See to it before we march on their wall.\" A shovel leans on the cart. Nobody explains the shovel.",
+      "journal": "The road held. {captain} made you a file leader, and gave you the prisoners to see to.",
+      "choices": [
+        {"id": "obey", "text": "See to it. Quietly.",
+         "hint": "The prisoners never reach {enemy}. Neither will any mercy you might want later.",
+         "result": "It takes until dark. Nobody in your file speaks to you that night, and nobody needs to.",
+         "next": "wall", "set": {"hard": 1, "promoted": 1},
+         "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "They say the levy dug a long trench by the south road, and filled it."}]},
+        {"id": "spare", "text": "Refuse. Let them walk home unarmed.",
+         "hint": "{captain} will remember this against you. {foe} may remember it for you.",
+         "result": "{captain} hears you out, then says, very evenly, \"Noted.\" The prisoners walk. One of them looks back.",
+         "next": "wall", "set": {"merciful": 1, "spared": 1, "promoted": 1},
+         "effects": [{"do": "deed", "kind": "SPARED", "on": "foe"}]},
+        {"id": "ransom", "text": "Sell them back to {enemy}, for a cut.",
+         "hint": "Coin in your purse, and the name of someone who trades in men.",
+         "result": "A trader in grey takes them away in a string. Your cut is heavy and smells of other people's fear.",
+         "next": "wall", "set": {"promoted": 1},
+         "effects": [{"do": "purse", "by": 40}]}
+      ]
+    },
+    "wall": {
+      "act": 2, "at": "south_road", "who": "foe", "wait_days": 5,
+      "title": "Outside Their Wall",
+      "body": "Five days outside their palisade. Under a white rag, {foe} comes out to talk: alone, thin, very calm. \"Your captain wants to storm us. You'll lose half your people in the ditch, then do things in our streets your songs leave out.\" A glance at your rank cord. \"Or you carry terms back to your ruler. Ours are honest. Yours, I'm told, are not.\"",
+      "journal": "Outside {enemy}'s wall, {foe} has come out under a white rag to talk.",
+      "choices": [
+        {"id": "storm", "text": "Tell {foe} the answer is the ditch.",
+         "hint": "Their town falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
+         "result": "{foe} nods as if you'd mentioned the weather, and walks back inside.",
+         "check": {"base": 0.4, "vars": {"drilled": 0.1, "men": 0.15, "hard": 0.1}, "win": "end:sacked", "lose": "lost"}},
+        {"id": "terms", "text": "Carry the terms to the hall.",
+         "hint": "A long walk back to {home}, and an argument with people above you.",
+         "result": "{foe} hands you a folded paper sealed with candle wax. \"Don't lose it. We only have the one candle.\"",
+         "next": "envoy"},
+        {"id": "spared", "text": "Remind {foe} who let the prisoners walk.",
+         "hint": "They may open the gate to you alone. Your captain will call it treason or genius, depending on the songs.",
+         "result": "A long silence. Then: \"Forty of ours came home. I suppose that buys one gate.\"",
+         "next": "end:yielded", "needs": {"var": {"spared": 1}},
+         "effects": [{"do": "deed", "kind": "MEDIATE", "on": "foe"}]},
+        {"id": "sell", "text": "Sell {foe} the hour of the assault.",
+         "hint": "A fat purse. Your own side dead in the ditch. Treason has a long memory.",
+         "result": "{foe} counts the coin into your palm without a flicker. \"I won't remember your face. Others will.\"",
+         "next": "end:turncoat", "effects": [{"do": "purse", "by": 120}]}
+      ]
+    },
+    "lost": {
+      "act": 2, "at": "bridge", "who": "recruit", "wait_days": 2,
+      "title": "The Rout",
+      "body": "{recruit} comes over the stone bridge on a stranger's shoulder, one leg wrapped in a cloak that used to be someone's. \"They broke us. Just like that. A line, and then...\" A shrug that hurts. \"They're three days behind. {home} hasn't a wall worth the name. Someone has to get the grain in. And someone,\" a grin with no joy in it, \"has to carry me.\"",
+      "journal": "The army broke. {recruit} is on the stone bridge with a bad leg, and {enemy} is three days behind.",
+      "choices": [
+        {"id": "carry", "text": "Carry {recruit} home on your back.",
+         "hint": "Slow. Your friend lives; you reach {home} with the enemy close behind and the grain still out.",
+         "result": "Halfway, {recruit} starts singing to keep you walking. The song is filthy. It works.",
+         "next": "siege", "set": {"trusted": 1}},
+        {"id": "warn", "text": "Leave {recruit} at the cart. Run to warn {home}.",
+         "hint": "The grain gets in before the siege. {recruit} may not.",
+         "result": "You run until your lungs taste of copper. The granary doors are shut behind the last cart.",
+         "next": "siege", "set": {"fed": 1}},
+        {"id": "water", "text": "Run grain in by the back water, the old way.",
+         "hint": "Your old trade. Nobody will ask how you know the channel, and the town eats longer.",
+         "result": "Flat boats, no lamps, a channel only smugglers and herons use. {recruit} rides on the sacks, delighted.",
+         "next": "siege", "hidden": true, "needs": {"var": {"past": "smuggler"}}, "set": {"fed": 1, "trusted": 1}},
+        {"id": "run", "text": "Keep running. Past {home}, past everything.",
+         "hint": "You live. The rope waits for deserters, and {sergeant} has already started looking.",
+         "result": "{recruit} shouts your name once. You don't turn around.",
+         "next": "hunted"}
+      ],
+      "clock": {"days": 4, "next": "siege",
+                "text": "{enemy}'s banners came up the road while you stood at the bridge. {home} is besieged.",
+                "effects": [{"do": "mood", "by": -4}, {"do": "price", "by": 600}]}
+    },
+    "siege": {
+      "act": 3, "at": "granary", "who": "sergeant", "wait_days": 1,
+      "title": "Behind the Granary",
+      "body": "{sergeant} is counting sacks with a knife, notching the door frame. \"Eleven days of bread. Twelve if we stop feeding the dogs. Fifteen if we eat them.\" Enemy fires ring the fields. \"Someone in the hall wants to talk terms. Someone else wants to sally at night and burn their stores. And somebody,\" the knife stops, \"has been asking the watch which gate is weakest.\"",
+      "journal": "{home} is besieged. {sergeant} counts the bread behind the granary.",
+      "choices": [
+        {"id": "sally", "text": "Lead the night sally on their stores.",
+         "hint": "Burn their bread and they must talk. Fail, and the gate is open behind you. Drill and friends help; full granaries help more.",
+         "result": "Forty of you, soot on your faces, out through the gap in the hedge-wall.",
+         "check": {"base": 0.3, "vars": {"drilled": 0.15, "trusted": 0.15, "fed": 0.1}, "win": "command", "lose": "end:fallen"}},
+        {"id": "talk", "text": "Go to the hall. Back the terms.",
+         "hint": "Talking with the enemy at the door. Some will call it surrender, and they won't be quiet about it.",
+         "result": "\"Talk, then,\" {sergeant} says. \"I'll keep counting.\"",
+         "next": "envoy"},
+        {"id": "gate", "text": "Find the asker. Sell them the gate yourself.",
+         "hint": "{enemy} pays well and will remember you kindly. {home} will remember you too.",
+         "result": "The asker is a nervous clerk. You take the clerk's coin and the clerk's place in the plan.",
+         "next": "end:turncoat", "effects": [{"do": "purse", "by": 150}]}
+      ],
+      "clock": {"days": 8, "next": "end:fallen",
+                "text": "The bread ran out before the patience did. Someone opened a gate in the night.",
+                "effects": [{"do": "mood", "by": -4}]}
+    },
+    "hunted": {
+      "act": 2, "at": "bridge", "who": "sergeant", "wait_days": 2,
+      "title": "The Sergeant Finds People",
+      "body": "You get as far as the stone bridge. {sergeant} is sitting on the parapet eating an apple, sword across both knees. \"Told you. I find people.\" Another bite. \"The captain wants you hanged, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
+      "journal": "You ran. {sergeant} was waiting at the stone bridge.",
+      "choices": [
+        {"id": "fight", "text": "Draw. Get past {sergeant}.",
+         "hint": "Win and you're free, and wanted. Lose and you're dragged back to the wall with a rope-burn for a collar.",
+         "result": "{sergeant} sighs, puts the apple down carefully, and stands.",
+         "fight": {"role": "sergeant", "hp": 90, "damage": 14, "win": "end:deserter", "lose": "siege"}},
+        {"id": "bribe", "text": "Everything in your purse says you were never here.",
+         "hint": "Sixty copper, and you're on the wanted post anyway. Sergeants talk when they're drunk.",
+         "result": "{sergeant} weighs the purse. \"Never saw you. Shame. You'd have made a passable corpse.\"",
+         "cost": 60, "next": "end:deserter"},
+        {"id": "back", "text": "Go back. Take the flogging.",
+         "hint": "Twenty lashes and the worst post on the wall. The war has moved while you were gone.",
+         "result": "\"Good.\" {sergeant} finishes the apple, core and all. \"I'll lay them on light. Don't tell anyone.\"",
+         "next": "siege", "set": {"flogged": 1}},
+        {"id": "charm", "text": "Murmur the old words. Make {sergeant} look away.",
+         "hint": "A hedge trick. {sergeant} will swear nobody crossed the bridge, and never sleep well after.",
+         "result": "{sergeant} blinks at the river for a long time. When the sergeant turns back, the bridge is empty.",
+         "next": "end:deserter", "hidden": true, "needs": {"var": {"past": "hedge_witch"}}}
+      ]
+    },
+    "envoy": {
+      "act": 3, "at": "hall", "who": "envoy", "wait_days": 2,
+      "title": "The Peace Table",
+      "body": "{envoy} has ink on both cuffs and a face like a shut ledger. \"They give back the south road farms and a hostage. We give up the meadow claim and a hostage. Nobody wins. That is how you know it's a peace.\" The pen is held out, not to you. \"I need a soldier to stand in the hall and say the army wants this. Or say it doesn't, and we all go on dying. Which are you?\"",
+      "journal": "{envoy} has terms with {enemy} at the realm hall, and needs a soldier's voice.",
+      "choices": [
+        {"id": "back", "text": "Say it in the hall: the army wants peace.",
+         "hint": "The captains will call you soft to your face. The ruler still has to be persuaded.",
+         "result": "You say it badly, and twice. The second time somebody at the back says \"aye\".",
+         "next": "ruler", "set": {"peace": 1}},
+        {"id": "oath", "text": "Have both sides swear it at the wayside shrine.",
+         "hint": "An oath there is hard to break and harder to live down. It will take a pilgrim's patience, and the ruler may balk.",
+         "result": "Two captains, one shrine, a great deal of muttering. But they kneel.",
+         "next": "ruler", "hidden": true, "needs": {"var": {"past": "pilgrim"}}, "set": {"peace": 1, "sworn": 1}},
+        {"id": "copy", "text": "Pay the clerks to copy it before minds change.",
+         "hint": "Forty copper, and a dozen copies loose in the realm by morning. Harder to bury.",
+         "result": "By dawn the terms are nailed up in three taverns and read aloud in one.",
+         "next": "ruler", "cost": 40, "set": {"peace": 1, "public": 1}},
+        {"id": "wreck", "text": "Tell the hall the terms are a trap.",
+         "hint": "The war goes on. You might even be right. You won't live to find out either way.",
+         "result": "{envoy} puts the pen down very gently, as if it might break. \"Then we're done here.\"",
+         "next": "end:endless"}
+      ]
+    },
+    "ruler": {
+      "act": 3, "at": "hall", "who": "ruler", "wait_days": 1,
+      "title": "The Seal",
+      "body": "{ruler} reads the terms twice, then looks at the rafters for a long while. \"Those meadows were my grandmother's. I'm to give them away because a soldier is tired?\" The voice cracks; anger or grief, it's hard to tell. \"Tell me why I shouldn't hang the envoy and call the levy again. Tell me what my realm gets for its dead.\"",
+      "journal": "{ruler} holds the seal and the last word on the peace with {enemy}.",
+      "choices": [
+        {"id": "truth", "text": "Tell {ruler} who is still alive because of it.",
+         "hint": "A ruler's pride against a soldier's word. Friends in the ranks, mercy shown and an oath sworn all count. Fail, and the war goes on.",
+         "result": "You name them. Every one you can remember, and a few you can't.",
+         "check": {"base": 0.35, "vars": {"trusted": 0.15, "merciful": 0.1, "sworn": 0.3, "public": 0.15}, "win": "end:peace_made", "lose": "end:endless"}},
+        {"id": "lean", "text": "Remind {ruler} who the army follows now.",
+         "hint": "It works. No ruler forgets being threatened in their own hall.",
+         "result": "{ruler} goes white, then signs. The pen tears the paper.",
+         "next": "end:peace_made", "needs": {"var": {"captain": 1}},
+         "effects": [{"do": "deed", "kind": "THREATEN", "on": "ruler"}, {"do": "nudge", "on": "ruler", "trait": "bold", "by": -1}, {"do": "mark", "key": "war.captain_threat", "value": true}]},
+        {"id": "yield", "text": "Then fight on, if that's your word.",
+         "hint": "The war goes on. The meadows stay a claim, the graves stay graves.",
+         "result": "{ruler} nods, relieved, and calls for the levy rolls.",
+         "next": "end:endless"}
+      ]
+    },
+    "command": {
+      "act": 3, "at": "yard", "who": "sergeant", "wait_days": 1,
+      "title": "The Captain's Cord",
+      "body": "{sergeant} drops a captain's cord on the drum. \"{captain}'s finished. Dead, or near enough, it doesn't matter to the cord.\" A spit. \"The seal says it goes to whoever the men will follow. Men say you. I say you're green as spring grass. But the men are right more often than I am, and I'd rather not lead. Leading's how you end up on the drum.\"",
+      "journal": "{captain} is gone. {sergeant} has the captain's cord at the training yard, and holds it out to you.",
+      "choices": [
+        {"id": "wall", "text": "Take the cord. March on their wall.",
+         "hint": "Your orders now, your dead too. The army goes back south to finish it.",
+         "result": "The cord is heavier than it looks. Everyone watches you tie it.",
+         "next": "wall", "set": {"captain": 1, "promoted": 1}, "effects": [{"do": "renown", "by": 1}]},
+        {"id": "peace", "text": "Take the cord. Make the peace.",
+         "hint": "A captain at the peace table carries weight. Some in the ranks wanted blood, and won't forgive you.",
+         "result": "\"A captain who wants to stop,\" {sergeant} says. \"Novel. Go on, then.\"",
+         "next": "envoy", "set": {"captain": 1, "promoted": 1}, "effects": [{"do": "renown", "by": 1}]},
+        {"id": "pass", "text": "Give the cord to {sergeant}.",
+         "hint": "The sergeant leads, hard and straight, back south to their wall. You stay in the line.",
+         "result": "{sergeant} swears for a full minute without repeating a word, then ties it on.",
+         "next": "wall"}
+      ]
+    }
+  },
+  "endings": {
+    "peace_made": {
+      "title": "The Peace of the South Road",
+      "text": "The seal comes down. Hostages ride both ways at the next new moon. The levy goes home, those who can.",
+      "later": "A year on, the south road farms are ploughed again and a {enemy} trader sells salt at the fountain. Soldiers in the Flagon still argue whether you saved the realm or sold the meadows. Nobody who was on that road argues.",
+      "effects": [
+        {"do": "mark", "key": "war.peace", "value": "made"},
+        {"do": "mood", "by": 8},
+        {"do": "price", "by": -500},
+        {"do": "renown", "by": 2},
+        {"do": "deed", "kind": "MEDIATE", "on": "foe"},
+        {"do": "nudge", "on": "ruler", "trait": "kind", "by": 1},
+        {"do": "proclaim", "title": "Peace with {enemy}", "text": "By the seal of {ruler}: peace with {enemy}. The levy is stood down. Let the south road be ploughed."},
+        {"do": "song", "text": "Put down the spear, the meadow's sold, / {you} said it plain and the hall went cold."}
+      ]
+    },
+    "yielded": {
+      "title": "One Gate",
+      "text": "{foe} opens the gate to you alone. The town yields with its streets unburned, and your captain does not know whether to hang you or kiss you.",
+      "later": "A year on, {enemy} pays a tribute it can afford and {foe} still sends you a cask at midwinter with no note. The captains call it luck. Forty families on the other side of the wall call it something else.",
+      "effects": [
+        {"do": "mark", "key": "war.peace", "value": "victor"},
+        {"do": "mood", "by": 10},
+        {"do": "price", "by": -300},
+        {"do": "renown", "by": 3},
+        {"do": "nudge", "on": "foe", "trait": "loyal", "by": -1},
+        {"do": "proclaim", "title": "A town yielded", "text": "{enemy}'s town has yielded to the army of {realm} without a sack. The levy comes home."},
+        {"do": "song", "text": "Forty walked and one gate swung, / no fire that night, no sorrow sung."}
+      ]
+    },
+    "sacked": {
+      "title": "The Ditch and After",
+      "text": "The ditch fills, then the gate goes. What happens in their streets goes on until morning. {foe} dies on the wall, sword still up.",
+      "later": "A year on, {home}'s market is full of good cloth and better silver at bad-luck prices, and nobody asks where it came from. Some of the levy drink every night. {enemy} has a new name for {realm}, and it will outlast everyone in this story.",
+      "effects": [
+        {"do": "mark", "key": "war.peace", "value": "sacked"},
+        {"do": "kill", "on": "foe"},
+        {"do": "mood", "by": 4},
+        {"do": "price", "by": -800},
+        {"do": "renown", "by": 2},
+        {"do": "deed", "kind": "DEFEAT", "on": "foe"},
+        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and the {realm} levy came home with carts."},
+        {"do": "song", "text": "We filled their ditch, we took their wall, / and what came after, don't ask at all."}
+      ]
+    },
+    "fallen": {
+      "title": "The Gate in the Night",
+      "text": "Someone opened a gate, or the gate just gave. {enemy} is in {home} by morning. You live, which in the end is the only thing a soldier's sure of.",
+      "later": "A year on, {enemy}'s colours hang at the realm hall and the market pays a tax it never voted. The granary door still has {sergeant}'s notches in it. Children count them for a game.",
+      "effects": [
+        {"do": "mark", "key": "war.home", "value": "fallen"},
+        {"do": "mood", "by": -12},
+        {"do": "price", "by": 1500},
+        {"do": "rumour", "text": "{home} fell to {enemy} after the bread ran out."},
+        {"do": "song", "text": "Fifteen days if we eat the dogs, / and then the gate, and then the fogs."}
+      ]
+    },
+    "turncoat": {
+      "title": "Sold",
+      "text": "What you sold is used exactly as you sold it. Your side bleeds for it. The coin is real, and so is the way people stop talking when you come into a room.",
+      "later": "A year on, there is a price on your head in {realm} and a quiet room for you in {enemy}, neither of them home. The Flagon has a song about you. It does not use your name, and everybody knows it.",
+      "effects": [
+        {"do": "mark", "key": "war.turncoat", "value": true},
+        {"do": "deed", "kind": "BETRAY", "on": "captain"},
+        {"do": "bounty", "by": 120, "crime": "Treason"},
+        {"do": "mood", "by": -6},
+        {"do": "rumour", "text": "Somebody in the {realm} levy sold the hour of the attack. They say it was one of the file leaders."},
+        {"do": "song", "text": "Who sold the hour, who sold the gate? / Ask the one who came home late."}
+      ]
+    },
+    "deserter": {
+      "title": "Gone",
+      "text": "You are free, which mostly means alone. The war goes on without you, and your name goes on the wanted post.",
+      "later": "A year on, the levy that came home does not drink with you. {recruit} might, if {recruit} lived. The wanted post still has your name, faded to a guess.",
+      "effects": [
+        {"do": "mark", "key": "war.deserter", "value": true},
+        {"do": "bounty", "by": 40, "crime": "Desertion"},
+        {"do": "renown", "by": -1},
+        {"do": "rumour", "text": "A soldier of the {home} levy ran, and {sergeant} let it be known."}
+      ]
+    },
+    "endless": {
+      "title": "The Long War",
+      "text": "No peace. The levy is called again, and again. The war becomes the weather.",
+      "later": "A year on, {home} has fewer young men and women than it should, and the prices have stopped coming down. The south road is a road nobody takes alone. The envoy's pen is still in a drawer at the hall.",
+      "effects": [
+        {"do": "mark", "key": "war.peace", "value": "wrecked"},
+        {"do": "mood", "by": -6},
+        {"do": "price", "by": 800},
+        {"do": "notice", "text": "The levy is called again against {enemy}. Every household sends one."},
+        {"do": "song", "text": "They called the drum, they called it twice, / the third time nobody counted the price."}
+      ]
+    },
+    "paper_peace": {
+      "title": "A Peace Made Elsewhere",
+      "text": "Word comes by rider: {realm} and {enemy} have made peace, somewhere far from you, by people who never saw the south road. The levy goes home. Nobody asks what you thought.",
+      "later": "A year on, the peace holds, more or less. Old soldiers in the Flagon tell the war as if they ended it. You were there; you know who ended it. Some clerk, with a pen.",
+      "effects": [
+        {"do": "mark", "key": "war.peace", "value": "theirs"},
+        {"do": "mood", "by": 4},
+        {"do": "price", "by": -300}
+      ]
+    }
+  },
+  "adapt": [
+    {"when": "peace", "end": "paper_peace"},
+    {"when": "war", "note": "War with {enemy} is called in earnest now. The ruler doubles the levy; the line will be thicker.", "effects": [{"do": "var", "set": {"men": 1}}]},
+    {"when": "town_fallen", "end": "fallen"},
+    {"when": "dead:captain", "goto": "command", "note": "{captain} is dead. The army needs a captain by nightfall."},
+    {"when": "ruler_changed", "note": "A new hand holds the seal of {realm}. Whatever was promised in the hall will have to be argued again.", "effects": [{"do": "var", "set": {"sworn": 0}}]}
+  ]
+}
