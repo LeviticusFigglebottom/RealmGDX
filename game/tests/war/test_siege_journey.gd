@@ -10,7 +10,7 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ## Run: godot --headless --path game --script res://tests/war/test_siege_journey.gd   (U_WAR_ONLY=host | town for one)
 ## Planted faults: docs/cloud/u/SIEGE.md.
 
-var _taken := false
+var _swings := 0
 
 
 func _run() -> void:
@@ -60,8 +60,7 @@ func _fight_out(max_ms := 300000) -> Dictionary:
 	var vb := ValleyBattle.of(v)
 	var t_end := Time.get_ticks_msec() + max_ms
 	await _press(&"warband_charge")
-	while vb.is_active() and Time.get_ticks_msec() < t_end:
-		await _frames(10)
+	await _swing_until_over(vb, t_end)
 	var climbed := false
 	if not _vs().command.climb.is_empty():
 		await _walk(_vs().command.climb_pos() + _vs().dir() * 0.6, 0.0)
@@ -75,9 +74,39 @@ func _fight_out(max_ms := 300000) -> Dictionary:
 		climbed = vb.is_active()
 		if not climbed:
 			print("  no climb: prompt '%s', player %s, ladder %s" % [said, str(v.player_actor.global_position), str(_vs().command.climb_pos())])
-		while vb.is_active() and Time.get_ticks_msec() < t_end:
-			await _frames(10)
+		await _swing_until_over(vb, t_end)
 	return {"over": not vb.is_active(), "climbed": climbed, "last": vb.history.back() if not vb.history.is_empty() else {}}
+
+
+## The player fights in the line by keys: W toward the nearest foe, the left mouse button in reach.
+func _swing_until_over(vb: ValleyBattle, t_end: int) -> void:
+	while vb.is_active() and Time.get_ticks_msec() < t_end:
+		var me := v.player_actor.global_position
+		var to := Vector3.INF
+		for sid: String in vb.soldiers:
+			var rec: Dictionary = vb.soldiers[sid]
+			var f: Dictionary = v.combat_encounters._targets_by_id.get(sid, {})
+			if int(rec.side) == 1 and not f.is_empty() and bool(f.get("alive", false)) and String(f.get("state", "")) != "flee" and me.distance_to(f["pos"]) < me.distance_to(to):
+				to = f["pos"]
+		if to == Vector3.INF or v._is_any_modal_open() or v.player_actor.dead or v.player_actor.downed_t >= 0.0:
+			await _frames(6)
+			continue
+		if v.player_ctrl != null:
+			v.player_ctrl.cam_yaw = atan2(me.x - to.x, me.z - to.z)
+		LJ.face(v, to)
+		if me.distance_to(to) > 2.0:
+			Input.action_press(&"move_forward")
+			await _frames(4)
+			Input.action_release(&"move_forward")
+		else:
+			for down: bool in [true, false]:
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await _frames(3)
+			_swings += 1
+			await _frames(8)
 
 
 func _journey_host() -> void:
@@ -256,6 +285,7 @@ func _journey_town() -> void:
 			moved = true
 			print("  day %d %s: the siege is over: %s" % [days, act, str(_vs().caption_log.slice(-2))])
 		days += 1
+	print("  %d swings; %s" % [_swings, str(ValleyBattle.of(v).history.map(func(h: Dictionary) -> String: return "%s %s, %d by his hand" % [h.outcome, str(h.lost), int(h.player_kills)]))])
 	_ok("TOWN", "what the player does on the walls moves the Chronicle's own siege", moved, str(acts))
 	var a := ValleySiege.aftermath(v.session, home)
 	_ok("TOWN", "the siege comes to its end within the week: raised by the defenders, or a peace under the walls", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])

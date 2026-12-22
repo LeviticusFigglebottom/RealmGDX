@@ -135,7 +135,7 @@ func choices(slot: int) -> Array:
 			out.append({"id": "home", "text": words("home") % home, "hint": words("home.hint"), "enabled": not busy})
 	else:
 		var w := wall_sizes()
-		out.append({"id": "wall", "text": words("wall"), "hint": words("storm.hint") % [int(w[0]), int(w[1])] if free else spent, "enabled": free})
+		out.append({"id": "wall", "text": words("wall"), "hint": words("wall.hint") % [int(w[0]), int(w[1])] if free else spent, "enabled": free})
 		var y := sally_sizes()
 		out.append({"id": "sally", "text": words("sally"), "hint": words("sally.hint") % [int(y[0]), int(y[1])] if free else spent, "enabled": free})
 		var cost := int(cfg("mend_cp", 40.0))

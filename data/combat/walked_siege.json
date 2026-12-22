@@ -41,6 +41,7 @@
     "storm.ladders": "Storm the walls by the ladders",
     "storm.breach": "Storm the breach",
     "storm.hint": "%d of ours against %d on the field; won, a third of the siege is done",
+    "wall.hint": "%d of ours against %d on the field; won, a day of their work is undone; lost, a breach",
     "press": "Keep the engines at work and let hunger do the rest",
     "press.hint": "A day's work; a breach after %d more",
     "press.hint_open": "A day's work",
