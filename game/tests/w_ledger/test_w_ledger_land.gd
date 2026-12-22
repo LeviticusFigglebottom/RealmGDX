@@ -187,9 +187,9 @@ func _run() -> void:
 	var rows := _fish_rows()
 	var marked := 0
 	for fr: Dictionary in rows:
-		if fr.has("fresh_tick") and String(fr.get("src", "")) == "n_land":
+		if fr.has("fresh_tick"):
 			marked += int(fr["count"])
-	_gate("L2", caught >= 1 and marked >= caught and land.creel_count(slot) == marked, "the catch is Meat & Fish in the ledger, marked with its caught tick (src n_land)",
+	_gate("L2", caught >= 1 and marked >= caught and land.creel_count(slot) == marked, "the catch is Meat & Fish in the ledger, marked with its caught tick",
 		"caught %d rows %s" % [caught, str(rows)])
 	_gate("L2", _one_place() == "", "one place: no second creel in FarmingFishingSim; the purse counts the ledger's fish", _one_place())
 

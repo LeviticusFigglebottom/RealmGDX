@@ -482,6 +482,22 @@ func _one_day(d: int) -> void:
 		_throw_out_spoilt(int(sk2), d * 1440)
 
 
+## The creel of `slot` as the pages that count a catch see it (the K ledger's homestead card, the livelihood card):
+## the ledger's Meat & Fish stacks with a caught tick, {fresh, salted}. Zeros outside a session with a ledger.
+static func ledger_creel(session: Object, slot: int) -> Dictionary:
+	var out := {"fresh": 0, "salted": 0}
+	var m9: Variant = session.get(&"m9_world") if session != null else null
+	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
+	if not (led is ItemLedger) or not (led as ItemLedger).is_slot_active(slot):
+		return out
+	var good := String(cfg("fishing").get("good", "meat_fish"))
+	for r: Dictionary in (led as ItemLedger).goods_rows(slot):
+		if String(r.get("id", "")) == good and r.has("fresh_tick"):
+			var k := "salted" if String(r.get("freshness_state", "fresh")) == "salted" else "fresh"
+			out[k] = int(out[k]) + int(r.get("count", 0))
+	return out
+
+
 func _fish_good() -> String:
 	return String(cfg("fishing").get("good", "meat_fish"))
 
@@ -541,8 +557,8 @@ func _throw_out_spoilt(slot: int, at_tick: int = -1) -> int:
 		return 0
 	var led := _ledger()
 	var good := _fish_good()
-	_reconcile(slot)
 	var thrown := 0
+	var based := false
 	for cid: String in _goods_places(slot):
 		var any := false
 		for r: Dictionary in led.goods_rows(slot, cid):
@@ -550,6 +566,9 @@ func _throw_out_spoilt(slot: int, at_tick: int = -1) -> int:
 				any = true
 		if not any:
 			continue
+		if not based:
+			_reconcile(slot)     # the purse's base first, so what is thrown out reaches the purse as a change
+			based = true
 		var keep: Array = []
 		for r2: Dictionary in led.take_goods(slot, good, led.goods_count(slot, good, cid), cid):
 			if String(fish_freshness(r2, at_tick).get("state", "fresh")) == "spoiled":
