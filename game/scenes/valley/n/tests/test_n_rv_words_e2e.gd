@@ -518,8 +518,8 @@ func _gate_assize(recs: Array) -> void:
 	await frames(4)
 	_ok("ASSIZE", "\"Leave the court\" (or \"Go with the guard\") puts the card away", card_title() == "" or life.card_kind() != "verdict", card_title())
 	# A shout at the stall is heard at the stall: the keeper's cry does not reach the player at the court.
-	# (he may have gone in for his dinner by now: then the shout is taken from where he stood at the theft)
-	var kp := _keeper_pos(stall_keeper, _stall_at)
+	# Taken from where he stood at the theft: by now he may have gone in, or be walking past the court.
+	var kp := _stall_at if _stall_at != Vector3.INF else _keeper_pos(stall_keeper, Vector3.INF)
 	var shout := {"speaker": stall_keeper, "kind": "crime", "text": "Thief!"}
 	# (before the fix every shout was toasted wherever the player stood: heard everywhere)
 	var rule := dp().has_method(&"crime_shout_heard")
