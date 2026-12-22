@@ -13,7 +13,7 @@
 | test_journey_continuity | PASS | 133 | |
 | test_region_pages | **FAIL** 1 | 204 | Belorgard shipped field cache missing (4243cc4979a35d1e; shipped -): rebake shipped caches |
 | data_tools | **FAIL 74/76** | 439 | save_audit only |
-| test_region_valley_build | pending | - | needs ~5 GB alone; runs when the box is quiet, appended here |
+| test_region_valley_build | PASS | 166 | by GT4, 21:20 UTC; peak 5.0 GB, SCRIPT ERROR 0 |
 
 save_audit:
 ```
