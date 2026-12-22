@@ -19,7 +19,7 @@ func _run() -> void:
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	var hour := String(args.get("hour", "10")).to_int()
 	var only: PackedStringArray = String(args.get("only", "")).split(",", false)
-	var vw: PackedStringArray = String(args.get("views", "road,ride1,ride2,ride3,ride4,ride5,gate,square,street,quarter,compound,wall,above")).split(",", false)
+	var vw: PackedStringArray = String(args.get("views", "road,ride1,ride2,ride3,ride4,ride5,gate,square,street,quarter,compound,wall,bridge,bank,above")).split(",", false)
 	var facts: Array = []
 	var places: PackedStringArray = String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false)
 	for p: String in places:
@@ -225,6 +225,17 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 			var hd := absf(f.x) * rc.size.x * 0.5 + absf(f.y) * rc.size.y * 0.5
 			out.append(["compound", rc.get_center() + f * (hd + 9.0) + Vector2(-f.y, f.x) * 4.0, rc.get_center(), EYE_M + 0.6, 4.0])
 			break
+	# the nearest bridge, from the road onto it and from the bank beside it
+	var bb: Dictionary = {}
+	for bg: Dictionary in design.bridges:
+		if (bg["pos"] as Vector2).distance_to(c) < 260.0 and (bb.is_empty() or (bg["pos"] as Vector2).distance_to(c) < (bb["pos"] as Vector2).distance_to(c)):
+			bb = bg
+	if not bb.is_empty():
+		var bp: Vector2 = bb["pos"]
+		var bd: Vector2 = bb["dir"]
+		var bl := float(bb["half_len"])
+		out.append(["bridge", bp - bd * (bl + 5.0), bp + bd * bl, RIDER_M, 1.0])
+		out.append(["bank", bp - bd * (bl + 4.0) + Vector2(-bd.y, bd.x) * 13.0, bp, 3.0, 1.0])
 	var from := ((rec["arrival"] as Vector2) - c).normalized()
 	out.append(["above", c + from * (far * 1.15 + 25.0), c - from * far * 0.1, far * 0.75 + 18.0, 0.0])
 	return out

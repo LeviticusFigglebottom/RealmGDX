@@ -9,6 +9,8 @@
     "granary": "farmer", "fishery": "fisher", "sawmill": "woodcutter", "charcoal_camp": "woodcutter",
     "mine_head": "miner", "smithy": "smith", "trading_post": "trader", "tavern": "innkeep"
   },
+  "standing": {"doc": "a household's wealth for its clothes, 0 to 3: the place's own, its quarter's step (settlement_rules.json tiers district_wealth), and now and then a step up or down (up_p, down_p); callings: the dress of who works in such a building, stall: of who keeps a stall", "up_p": 0.18, "down_p": 0.3,
+    "callings": {"temple": "priest", "chapel": "priest", "cathedral": "priest", "monastery": "priest", "almshouse": "priest", "barracks": "guard", "gaol": "guard", "guildhall": "merchant", "market_hall": "merchant", "trading_post": "merchant", "exchange": "merchant", "goldsmith": "merchant"}, "stall": "merchant"},
   "home_role": "commoner",
   "child_role": "child",
   "notable_job_roles": ["innkeep", "smith", "trader", "farmer", "fisher", "woodcutter", "miner", "merchant", "baker", "weaver"],
