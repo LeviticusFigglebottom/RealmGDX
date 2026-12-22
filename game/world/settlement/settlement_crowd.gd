@@ -60,6 +60,7 @@ class Town extends RefCounted:
 	var wake_task := -1            # its street graph and doorways, on a worker
 	var wake_pieces := {}          # building id -> its record, while waking
 	var agents: Array = []
+	var stood := {}                # anchor -> the points given out round it: nobody stands inside another
 	var by_key: Dictionary = {}
 	var nodes := PackedVector2Array()
 	var adj: Array = []            # node -> PackedInt32Array of neighbours
@@ -473,6 +474,7 @@ func _sleep(tw: Town) -> void:
 		a.anim = null
 		a.look = null
 	tw.agents.clear()
+	tw.stood.clear()
 	tw.by_key.clear()
 	tw.trees.clear()
 	tw.anchors.clear()
@@ -499,6 +501,17 @@ func _rebuild_all(viewers: Array) -> void:
 	_count(0)
 
 
+func _room(tw: Town, anchor: String, pt: Vector2) -> bool:
+	for q: Vector2 in tw.stood.get(anchor, []):
+		if q.distance_to(pt) < 0.85:
+			return false
+	return true
+
+
+func _stand(tw: Town, anchor: String, pt: Vector2) -> void:
+	(tw.stood.get_or_add(anchor, []) as Array).append(pt)
+
+
 ## Where a resident is for a schedule entry: {anchor, pt, yaw, indoors, kind}.
 func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
 	var c: Vector2 = tw.rec["pos"]
@@ -518,6 +531,13 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			var d: Vector2 = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
 			var rad := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 300 + i, 0, 1.5, 5.0)
 			var pt := pp + d * rad
+			for turn in range(1, 24):
+				if _room(tw, "piece:%d" % pick, pt):
+					break
+				di = (di + 5) % (dirs.size() * 2)
+				d = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
+				pt = pp + d * (1.5 + fmod(rad - 1.5 + float(turn) * 0.9, 3.5))
+			_stand(tw, "piece:%d" % pick, pt)
 			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
 	var b: Dictionary = bmap.get(id, {})
@@ -530,6 +550,12 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var side := Vector2(-out.y, out.x)
 		var lat := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 400 + i, 0, -1.4, 1.4)
 		var pt := door + out * 1.6 + side * lat
+		for turn2 in range(1, 16):                     # who comes to buy stands beside or behind who was here first
+			if _room(tw, "b:" + id, pt):
+				break
+			lat = fposmod(lat + 1.4 + 0.95, 2.8) - 1.4
+			pt = door + out * (1.6 + 0.9 * float(turn2 / 3)) + side * lat
+		_stand(tw, "b:" + id, pt)
 		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
 	var dr: Dictionary = tw.doors.get(id, {})
 	if String(dr.get("source", "")) == "prefab":

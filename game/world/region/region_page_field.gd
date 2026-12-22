@@ -40,7 +40,10 @@ var _window := Rect2i(0, 0, 1 << 20, 1 << 20)   # design nodes to fill (a border
 ## height (m), material or -1, half x, half z, apron (m)], in the world's order (a later pad is laid over an earlier
 ## one). Every pad that can reach this page or the strip a neighbour reads of it is here, whichever page its centre
 ## is on: a cell is a pure function of world position, so both sides of a border level it alike.
-var world_pads := PackedFloat64Array()
+var world_pads := PackedFloat64Array():
+	set(v):
+		world_pads = v
+		pad_cells = pad_index(v)               # the index follows the list, whoever sets it
 const PAD_N := 8
 
 
@@ -83,7 +86,6 @@ static func kernel_pads_ok() -> bool:
 ## neighbour passes). `list` is the whole world's, 8 numbers a pad.
 func set_world_pads(list: PackedFloat64Array, index := {}) -> void:
 	world_pads = pads_in(list, x0, z0, x0 + float(N) * CELL, z0 + float(N) * CELL, index)
-	pad_cells = pad_index(world_pads)
 
 
 ## Where a list's pads reach: square of PAD_CELL metres -> the offsets of the pads that can change a cell in it, in laying order.
@@ -93,7 +95,7 @@ var pad_cells := {}
 
 
 static func pad_index(list: PackedFloat64Array) -> Dictionary:
-	var out := {}
+	var out := {"n": list.size()}           # which list it is of: never read for another
 	for p in range(0, list.size(), PAD_N):
 		var r := RegionSites.pad_reach(list, p)
 		for i in range(int(floor((list[p] - r.x) / PAD_CELL)), int(floor((list[p] + r.x) / PAD_CELL)) + 1):
@@ -120,7 +122,7 @@ static func pads_near(index: Dictionary, ax: float, az: float, bx: float, bz: fl
 ## The pads of `list` that can change a cell of the rectangle (world metres), in the list's order.
 static func pads_in(list: PackedFloat64Array, ax: float, az: float, bx: float, bz: float, index := {}) -> PackedFloat64Array:
 	var out := PackedFloat64Array()
-	for p: int in (range(0, list.size(), PAD_N) if index.is_empty() else pads_near(index, ax, az, bx, bz)):
+	for p: int in (range(0, list.size(), PAD_N) if int(index.get("n", -1)) != list.size() else pads_near(index, ax, az, bx, bz)):
 		var reach := maxf(list[p + 2], 0.0) + list[p + 7] + float(MARGIN) * CELL + 1.0
 		var hx := list[p + 5] + reach
 		var hz := list[p + 6] + reach

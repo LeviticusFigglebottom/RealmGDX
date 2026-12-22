@@ -182,6 +182,9 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 			gate = w
 	if not arms.is_empty():
 		var pts: PackedVector2Array = arms[0]["points"]
+		for arm: Dictionary in arms:               # the longest: the one a traveller comes by
+			if SettlementPlanner.poly_len(arm["points"]) > SettlementPlanner.poly_len(pts) + 60.0:
+				pts = arm["points"]
 		var L := minf(SettlementPlanner.poly_len(pts), far + 75.0)
 		out.append(["road", SettlementPlanner.poly_at(pts, L)[0], c, RIDER_M, 5.0])
 		# The ride in: from the saddle, along the road, through the gate and up the street to the square.

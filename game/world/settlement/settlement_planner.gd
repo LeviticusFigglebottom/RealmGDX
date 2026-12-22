@@ -762,6 +762,7 @@ class _Ctx:
 	## compounds' levels (`flats`: [rect, y]) and the beds of the region's roads. Streets, houses and yards all take theirs from
 	## it, so where two meet they agree and no street climbs by more than the smoothed slope.
 	var smooth := false
+	var rows := false
 	var flats: Array = []
 	var _lay := {}
 

@@ -195,4 +195,18 @@ static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 				var rd := SettlementCity.way_dir(way, w["pos"])
 				if absf(rd.dot(w["dir"])) < _cos(GATE_DEG + 4.0):
 					out.append("gate %s: %.0f degrees off its road" % [id, rad_to_deg(acos(clampf(absf(rd.dot(w["dir"])), 0.0, 1.0)))])
+	# A road that comes to the wall finds a gate, or the wall stops for it: no run stands across its way.
+	var ways: Array = design.plan.get("roads", []).map(func(r0: Dictionary) -> PackedVector2Array: return r0["points"])
+	for st0: Dictionary in rec["streets"]:
+		if int(st0.get("level", 1)) == 0:
+			ways.append(st0["points"])
+	for w3: Dictionary in ring:
+		if bool(w3["gate"]):
+			continue
+		var we := ends(w3)
+		for way2: PackedVector2Array in ways:
+			for k2 in range(1, way2.size()):
+				if Geometry2D.segment_intersects_segment(way2[k2 - 1], way2[k2], we[0], we[1]) != null:
+					out.append("wall %s: a road runs into it at (%.0f, %.0f)" % [id, (w3["pos"] as Vector2).x, (w3["pos"] as Vector2).y])
+					break
 	return out

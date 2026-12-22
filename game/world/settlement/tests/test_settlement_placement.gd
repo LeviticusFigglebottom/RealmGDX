@@ -102,6 +102,11 @@ func _planted(d: RegionDesign) -> void:
 			w["dir"] = wd.rotated(0.2)
 			_ok(_has(d, rec, "gate"), "a gate turned eleven degrees is caught")
 			w["dir"] = wd
+			w["gate"] = false                       # the gate walled up: its road runs into a plain wall
+			w["side"] = "run"
+			_ok(SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return x.contains("a road runs into it")), "a road that meets a wall and no gate is caught")
+			w["gate"] = true
+			w["side"] = "gate"
 			break
 	for i in walls.size():
 		if String(walls[i]["side"]) == "run":

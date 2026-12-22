@@ -1677,6 +1677,7 @@ static func _build_palisade(st: _BuildState) -> void:
 		for lx2 in range(28, 101):
 			if posmod(lx2, 9) < 6:
 				st.fill_timber_box(Vector3i(lx2, 61, 59), Vector3i(lx2, 74, 61), true, bark_g)
+		st.fill_timber_box(Vector3i(41, 0, 40), Vector3i(87, 0, 66), false, plk_g)     # a boarded sill where road and street meet
 		for leaf: int in [41, 87]:                               # the leaves stand open along the way
 			st.fill_timber_box(Vector3i(leaf, 0, 20), Vector3i(leaf, 46, 44), true, plk_g)
 			for hy: int in [8, 36]:

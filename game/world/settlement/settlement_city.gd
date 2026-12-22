@@ -101,7 +101,7 @@ class Ground:
 					seen[id] = true
 					var s: Array = segs[id]
 					# the region's own roads and the mains keep a verge
-					if SettlementCity.rect_seg_dist(rc, s[0], s[1]) < float(s[2]) + (m if int(s[3]) >= 0 or cx.smooth else maxf(m, 0.7)):
+					if SettlementCity.rect_seg_dist(rc, s[0], s[1]) < float(s[2]) + (m if int(s[3]) >= 0 or cx.rows else maxf(m, 0.7)):
 						return true
 		return false
 
@@ -647,7 +647,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		r = r.duplicate()
 		r["footprints"] = feet
 	cx.r = r
-	cx.smooth = is_town
+	cx.smooth = not small                      # one level ground, its own streets
+	cx.rows = is_town                          # houses wall to wall
 	var g := Ground.new()
 	g.cx = cx
 	g.c = c
@@ -749,7 +750,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			continue
 		cp2.merge(at)
 		placed.append(cp2)
-		if is_town:
+		if cx.smooth:
 			var fy: Variant = cx.level((cp2["rect"] as Rect2).grow(1.0), float(cp2["rule"].get("relief_m", 2.5)))
 			cp2["y"] = snappedf(cx.lay_y((cp2["rect"] as Rect2).get_center()), 0.25) if fy != null else 0.0
 			cx.flats.append([cp2["rect"], cp2["y"]])
@@ -836,6 +837,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			if bool(wg["gate"]) and String(wg["side"]) == "gate" and not arms.is_empty() and SettlementPlanner.poly_dist(wg["pos"], arms[0]["points"]) < 2.0:
 				var way0: PackedVector2Array = arms[0]["points"]
 				arrival = SettlementPlanner.poly_at(way0, maxf(Build._along(way0, wg["pos"]) - 11.0, 0.0))[0]
+	if not small:
+		b.own_ground = b.wall_poly if walled else outline_poly(g)
 	b.trim_streets(ms)
 	b.lay_streets(tr, lanes, wealth, cr, is_town)
 	b.outside(tr, trade, ms, s, ent, walled)
@@ -843,7 +846,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	return SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(func(x: Dictionary) -> Dictionary: return {"id": x["id"], "rect": x["rect"], "rot": x["rot"]}),
-		"square": sq_rect, "own_ground": b.wall_poly if is_town and walled else PackedVector2Array()})
+		"square": sq_rect, "own_ground": b.own_ground})
 
 
 ## Every structure type the town rules may raise (they need a footprint).
@@ -1024,7 +1027,7 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 			var rg := rc.grow(3.2)
 			if not g.inside_rect(rc, 4.0) or not g.is_free(rg) or rg.intersects(sq_rect.grow(3.5)) or g.street_hit(rc, 3.2):
 				continue
-			if g.cx.smooth:
+			if g.cx.rows:
 				# A row of houses fits between it and the square, and between it and a main street it does not front.
 				cost += 60.0 if rc.intersects(sq_rect.grow(ROW_M + 6.5)) else 0.0
 				cost += 25.0 if g.street_hit(rc, ROW_M + 3.2) and not g.street_hit(rc, 5.0) else 0.0
@@ -1267,27 +1270,44 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 	for w: PackedVector2Array in all:
 		for x: Array in crossings(poly0, w):
 			var at: Vector2 = x[0]
-			if gates.any(func(q: Dictionary) -> bool: return (q["pos"] as Vector2).distance_to(at) < wing * 2.0 + 4.0):
+			if _wet(cx.design, at, 4.0):
+				# The ring meets the road on its bridge: the gate stands on the town's bank.
+				var k0 := Build._along(w, at)
+				var back := -1.0 if (SettlementPlanner.poly_at(w, maxf(k0 - 6.0, 0.0))[0] as Vector2).distance_to(g.c) < at.distance_to(g.c) else 1.0
+				for q0 in range(1, 60):
+					var p0: Vector2 = SettlementPlanner.poly_at(w, maxf(k0 + back * float(q0), 0.0))[0]
+					if not _wet(cx.design, p0, 7.0):
+						at = p0
+						break
+			var near := INF
+			for gq: Dictionary in gates:
+				near = minf(near, (gq["pos"] as Vector2).distance_to(at))
+			if near < gate_w + 5.0:
 				continue
+			var half_w := minf(wing, near * 0.5 - 1.0)      # two roads close together: the wall between their gates is shorter
+			for gq2: Dictionary in gates:
+				if (gq2["pos"] as Vector2).distance_to(at) < wing * 2.0 + 4.0:
+					gq2["wing"] = minf(float(gq2["wing"]), half_w)
 			var d := way_dir(w, at)
 			if d.dot(at - g.c) < 0.0:
 				d = -d
-			gates.append({"pos": at, "dir": d, "side": Vector2(-d.y, d.x)})
+			gates.append({"pos": at, "dir": d, "side": Vector2(-d.y, d.x), "wing": half_w})
 	# A gate stands square to its road, and the wall runs on in the gate's own line for a run (`wing_m`) either side, so it is
 	# square to the wall too; the wall turns only past that.
 	for gi in gates.size():
 		var gp: Vector2 = gates[gi]["pos"]
 		var sv: Vector2 = gates[gi]["side"]
+		var wing_g := float(gates[gi]["wing"])
 		var kept: Array = []
 		for co: Array in corners:
 			var off: Vector2 = (co[0] as Vector2) - gp
-			if String(co[1]) != "" or absf(off.dot(sv)) > wing + 7.0 or absf(off.dot(gates[gi]["dir"])) > 40.0:
+			if String(co[1]) != "" or absf(off.dot(sv)) > wing_g + 7.0 or absf(off.dot(gates[gi]["dir"])) > 40.0:
 				kept.append(co)
 		corners = kept
 		corners.append([gp - sv * gate_w * 0.5, "g%d" % gi])
 		corners.append([gp + sv * gate_w * 0.5, "g%d" % gi])
-		corners.append([gp - sv * wing, "w"])
-		corners.append([gp + sv * wing, "w"])
+		corners.append([gp - sv * wing_g, "w"])
+		corners.append([gp + sv * wing_g, "w"])
 	corners.sort_custom(func(p: Array, q: Array) -> bool: return _angle_key(p[0] - g.c) < _angle_key(q[0] - g.c))
 	# A spike is blunted: two runs that met at less than a right angle would stand in each other (a hull cut at a river makes them).
 	var blunt: Array = []
@@ -1328,6 +1348,11 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				var sp: PackedVector2Array = st["points"]
 				if SettlementPlanner.poly_dist(gt3["pos"], sp) < 1.5 or (sp[sp.size() - 1] as Vector2).distance_to(gt3["pos"]) < 30.0 and ((gt3["pos"] as Vector2) - g.c).normalized().dot(st["dir"]) > 0.98:
 					if sp[sp.size() - 1].distance_to(g.c) < (gt3["pos"] as Vector2).distance_to(g.c) + 3.0:
+						if SettlementPlanner.poly_dist(gt3["pos"], sp) >= 1.5:
+							# A gate beside its end, not on it: the street turns to it inside the wall.
+							while sp.size() > 2 and sp[sp.size() - 1].distance_to(g.c) > (gt3["pos"] as Vector2).distance_to(g.c) - 10.0:
+								sp.remove_at(sp.size() - 1)
+							sp.append((gt3["pos"] as Vector2) - (gt3["dir"] as Vector2) * 8.0)
 						sp.append((gt3["pos"] as Vector2) + (gt3["dir"] as Vector2) * 4.0)
 						st["points"] = sp
 					st["whole"] = true
@@ -1452,6 +1477,7 @@ class Build:
 	var pwork: Array = []
 	var wall_recs: Array = []
 	var wall_poly := PackedVector2Array()
+	var own_ground := PackedVector2Array()    # where the streets are the town's to lay: within its wall, or its outline
 	var inner_r := 0.0
 	var looks: Array = []                # oldest first
 	var old_since := 0
@@ -1667,7 +1693,7 @@ class Build:
 			"door": door, "street": si, "group": grp, "edge": edge, "front": -nrm, "tangent": sp["tg"],
 			"plot_depth": float(sp["setback"]) + 2.0 * float(sp["e"]) + float(plots["yard_depth_m"]), "plot_half": float(sp["across"]) + gap,
 			"path": path_pts, "path_half_m": path_r, "yard": Rect2(), "field": Rect2(), "district": d}
-		if cx.smooth and (role == "home" or role == "ruin"):
+		if cx.rows and (role == "home" or role == "ruin"):
 			row["row"] = "%d/%d" % [si, int(sp.get("side", 0))]
 			row["wall_l"] = Vector2(float(sp["across"]), hl.y)
 		row.merge(extra, true)
@@ -1868,7 +1894,7 @@ class Build:
 					var cost := p.distance_to(aim) + float(lv) * 5.0
 					if want != "" and district_at(p) != want:
 						cost += 60.0
-					if EDGE.has(type) and g.cx.smooth:       # stores stand by the wall, where the carts come in
+					if EDGE.has(type) and g.cx.rows:       # stores stand by the wall, where the carts come in
 						cost = absf(p.distance_to(g.c) / maxf(g.radius_at(p), 1.0) - 0.84) * 200.0 + float(lv) * 2.0
 					if by_water:
 						cost = minf(float(RegionPlan.river_at(cx.design.plan, p.x, p.y)["edge_m"]), 400.0) + float(lv) * 2.0
@@ -1883,14 +1909,14 @@ class Build:
 		for cd: Array in cand:
 			for side: float in [1.0, -1.0]:
 				tries += 1
-				var sp := spot(int(cd[1]), float(cd[2]), side, model, 0.3 if cx.smooth else 0.8)
-				if not fits(sp, 0.1 if cx.smooth else 0.6):
+				var sp := spot(int(cd[1]), float(cd[2]), side, model, 0.3 if cx.rows else 0.8)
+				if not fits(sp, 0.1 if cx.rows else 0.6):
 					continue
 				var extra := {}
 				if w.has("since"):
 					extra["since"] = int(w["since"])
 					extra["fate"] = w.get("fate", [])
-				raise(sp, type, role, model, 0.1 if cx.smooth else 0.6, extra)
+				raise(sp, type, role, model, 0.1 if cx.rows else 0.6, extra)
 				if sight_from.is_finite() and role != "work":
 					sight_to.append(sp["pos"])
 				return true
@@ -1968,7 +1994,7 @@ class Build:
 			var d := district_at(p0)
 			var model := home_model(d, n)
 			var gap := lerpf(float(gaps[0]), float(gaps[1]), t) * spread + maxf(spread - 1.0, 0.0) * 8.0
-			var in_row := g.cx.smooth and float(gaps[0]) < 1.0 and t < 0.86 and spread < 1.25
+			var in_row := g.cx.rows and float(gaps[0]) < 1.0 and t < 0.86 and spread < 1.25
 			if in_row:
 				# Within the walls houses stand wall to wall, with an alley to the yards every few doors.
 				gap = 0.05 if RealmRng.draw_f01(cx.s, cx.ent, C_HOME, 60000 + n) < 0.78 else 1.1 + 0.8 * t
@@ -2155,7 +2181,7 @@ class Build:
 		for si in streets.size():
 			var st: Dictionary = streets[si]
 			var real := bool(st["real"])
-			if real and (not is_town or st.has("suburb")):
+			if real and (not cx.smooth or st.has("suburb")):
 				continue                                   # a village's street is the road it stands on
 			var pts: PackedVector2Array = st["points"]
 			var L := SettlementPlanner.poly_len(pts)
@@ -2165,7 +2191,7 @@ class Build:
 			while k <= L + step * 0.5:
 				var at: Vector2 = SettlementPlanner.poly_at(pts, minf(k, L))[0]
 				k += step
-				if real and (wall_poly.size() < 3 or not Geometry2D.is_point_in_polygon(at, wall_poly)):
+				if real and (own_ground.size() < 3 or not Geometry2D.is_point_in_polygon(at, own_ground)):
 					continue                               # past its gate it is the region's road again
 				# Better paving in the market and the great streets, mud in the poor quarter.
 				var d := district_at(at)
@@ -2173,7 +2199,7 @@ class Build:
 				var pw := clampi(w + (1 if lv == 0 or d in ["market", "noble", "palace", "temple"] else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
 				var mat := int(F.Mat.get(String(paving[pw]), F.Mat.DIRT))
 				var y := float(st["y"]) if st.has("y") else SettlementPlanner._street_y(cx, st, at)
-				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (0.6 if cx.smooth else 0.0), y, float(mat), 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
+				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat), 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
 				if cx.pads_ok(pad):
 					SettlementPlanner._pad(cx, SettlementPlanner._group(cx, at, si, k), pad)
 

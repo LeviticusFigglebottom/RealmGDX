@@ -1090,6 +1090,8 @@ func _pads_at(x: float, z: float) -> PackedFloat64Array:
 	var lx := (floorf(cx * 2.0) + 0.5) * 0.5           # ... on the pads' 0.5 m lattice
 	var lz := (floorf(cz * 2.0) + 0.5) * 0.5
 	var road_checked := false
+	if int(pad_cells.get("n", -1)) != site_pads.size():
+		index_site_pads()                       # pads laid since (a test's, a tool's)
 	for p: int in pad_cells.get(Vector2i(int(floor(x / RegionPageField.PAD_CELL)), int(floor(z / RegionPageField.PAD_CELL))), PackedInt32Array()):
 		var pdx := lx - site_pads[p]
 		var pdz := lz - site_pads[p + 1]

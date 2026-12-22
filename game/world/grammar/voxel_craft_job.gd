@@ -124,20 +124,26 @@ func take_ready() -> Array[int]:
 
 func wait() -> void:
 	if _grp >= 0:
-		# A variant's coarse mesh is read back on its worker (VoxelCraft.coarse_arrays), which the renderer answers only on this
-		# thread: blocking here outright hung every caller that grew a town this way.
 		if _specs.any(func(st: Dictionary) -> bool: return st.has("variant")):
-			while not WorkerThreadPool.is_group_task_completed(_grp):
-				RenderingServer.force_sync()
-				OS.delay_usec(500)
+			serve_growth(_grp, true)
 		LoadTrace.wait_group(_grp)
 		_grp = -1
 		_prune()
 
 
+## Main thread: until a growth (a task, or a group of them) is done, answers what it asks of the renderer. A variant's coarse
+## mesh is read back on its worker (VoxelCraft.coarse_arrays), and the renderer answers only on this thread: a caller that
+## simply blocked waited for ever (the doors suite; a pager freed while a town was still growing).
+static func serve_growth(task: int, group: bool) -> void:
+	while not (WorkerThreadPool.is_group_task_completed(task) if group else WorkerThreadPool.is_task_completed(task)):
+		RenderingServer.force_sync()
+		OS.delay_usec(500)
+
+
 ## wait() for an owner being freed (maybe at shutdown, when LoadTrace's static vars may already be gone).
 func wait_quiet() -> void:
 	if _grp >= 0:
+		serve_growth(_grp, true)
 		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
 
@@ -152,6 +158,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
 		# Not LoadTrace.wait_group: this may run at shutdown, after LoadTrace's static vars are gone.
+		serve_growth(_grp, true)
 		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
 

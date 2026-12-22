@@ -21,6 +21,7 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
+const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
@@ -379,6 +380,7 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 func _exit_tree() -> void:
 	for gj: Array in _grow:
+		_CraftJob.serve_growth(gj[0], false)
 		WorkerThreadPool.wait_for_task_completion(gj[0])
 	_grow.clear()
 	if _pack_task >= 0:

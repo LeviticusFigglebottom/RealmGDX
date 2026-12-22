@@ -2942,6 +2942,8 @@ static func _build_town_gate_arch(st: _BuildState, mid_x: int, st_g: StringName)
 		st.clear_box(Vector3i(lx, 0, 44), Vector3i(lx, crown, 70))
 		if posmod(lx - mid_x, 5) == 0:                       # the portcullis, drawn up: its teeth show in the arch
 			st.fill_box_g(Vector3i(lx, crown - 6, 57), Vector3i(lx, crown, 57), &"iron", 0)
+	# a paved sill through the arch, a voxel proud: the road outside and the street within meet on it
+	st.fill_box_g(Vector3i(mid_x - 23, 0, 40), Vector3i(mid_x + 23, 0, 74), st.mats.cobble, -1)
 	for lx2 in range(38, 91):
 		if posmod(lx2 - 38, 10) < 6:
 			st.fill_stone_box(Vector3i(lx2, 64, 66), Vector3i(lx2, 72, 68), st_g)

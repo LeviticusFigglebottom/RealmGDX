@@ -268,7 +268,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if s.has("piece") and String(s["seller"]) != "":
 			stall_seller[String(s["seller"])] = String(s["piece"])
 	var midday := int(sch.get("midday", 12))
-	var tday: Dictionary = sch.get("town", {}) if (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2 else {}
+	var tday: Dictionary = sch.get("town", {}) if not ["", "farmstead", "hamlet"].has(String(rec.get("tier", ""))) else {}
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var plan: Array = [[0, "home", String(r["home"])]]
