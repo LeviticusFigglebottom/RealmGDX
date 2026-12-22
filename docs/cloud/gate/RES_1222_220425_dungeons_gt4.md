@@ -52,3 +52,6 @@ test_way_back
 test_way_back:--seeds,2,--kinds,none,plant=ledge
   [FAIL] WB1 the barrow: 2 built, 351243 cells, a way back from each -- NOT: seed 4001 level 0: 185379 cells without a way back, one at (573, 40, 576); walk clean true
 ```
+
+## On 924cbb6b (GT3 asked for these), GT4
+test_item_loop PASS 34 s, test_flagon_door PASS 129 s, test_esc_takes_the_top PASS 210 s, test_items_valley_live PASS 111 s; SCRIPT ERROR 0. test_vault_hero, test_ws5c_one_purse and test_region_safety were not run: GT3 has them.

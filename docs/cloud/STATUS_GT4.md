@@ -81,3 +81,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 23:22 UTC: GT4 takes 231926_weapons-barewall, before everything.
 - 2026-12-22 23:25 UTC: GT4 takes 232220_weapons-barewall2, before everything; 231926 stopped.
 - 2026-12-22 23:29 UTC: **for the lead: claude/fix-bare-foes 47e62627: bare_foes_aim 33/33, every_foe_hurts 6/6 (foes held).** With the foes loose a caster in the pack is staggered and gets no bolt off in five tries; nobody is unhurtable. The rest is running.
+- 2026-12-22 23:31 UTC: GT4 takes 233014_worldgen (6743e2e0), set=5 first.
