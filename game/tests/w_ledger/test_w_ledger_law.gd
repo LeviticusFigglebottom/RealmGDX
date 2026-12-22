@@ -121,12 +121,16 @@ func _rest() -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := tick()
-	for dist: float in [5.0, 6.5, 4.0]:
-		await LJ.walk_to(self, v, door + od * dist, 0.0)
-		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(1)
-		if v.interact_target().is_empty():
-			break
+	# A room costs money: when the purse is short the player works a forge shift first, as a player would.
+	if purse() < int(v.session.surfaces.room_rate(&"sunken_flagon")):
+		await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
+		await LJ.press(self, v, &"interact")
+		await _frames(2)
+	# 2 m out from the door, facing out (E acts only under the rest's words: QA audit 1 item 3).
+	await LJ.walk_to(self, v, door + od * 2.0, 0.0)
+	LJ.face(v, door + od * 9.0)
+	await _frames(2)
+	print("  rest: prompt '%s', purse %d" % [LJ.prompt(v), purse()])
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)
 	await _frames(3)
@@ -266,8 +270,7 @@ func _run() -> void:
 		"stolen_from": "Old Tam", "stolen_tick": 100, "notoriety": 0.35, "laundered": false, "provenance_hidden": {}, "history": []}
 	var page: Dictionary = v.session.hub_cc.to_save_dict()
 	((page["crim_slots"] as Dictionary)[str(slot)]["underworld"] as Dictionary)["items"] = {"lifted_77": old_item}
-	var parsed: Variant = JSON.parse_string(JSON.stringify(page))   # as a save file carries it
-	var lr: Dictionary = v.session.hub_cc.from_save_dict(parsed)
+	var lr: Dictionary = v.session.hub_cc.from_save_dict(page)      # the CRIM page's own loader (ValleyPeopleSave.apply_hub)
 	var in_old := old_store().size()
 	var n8 := int(wares().stolen)
 	var moved := law().stolen_goods(slot).size()
@@ -280,7 +283,7 @@ func _run() -> void:
 	_gate("WL8", bool(lr.get("ok", false)) and in_old == 1 and moved == n8 + 1 and bool(lr2.get("ok", false)) and held8 == 1 and _marks_ok(n8 + 2)
 		and not JSON.stringify(law().to_dict(slot)).contains("held_items"),
 		"an old save's underworld items and held_items move into the ledger once; the old place is empty",
-		"old store %d -> %d, stolen %d -> %d, held %d" % [in_old, old_store().size(), n8, int(wares().stolen), held8])
+		"load %s, old store %d -> %d, stolen %d -> %d, held %d" % [String(lr.get("error", "ok")), in_old, old_store().size(), n8, int(wares().stolen), held8])
 
 	# ---- WL9-WL10: the fence after dark ----
 	var fence_at: Vector3 = life().places(v).fence

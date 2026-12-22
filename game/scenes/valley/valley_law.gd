@@ -975,15 +975,19 @@ func launder_start(slot: int) -> Dictionary:
 	st["goods_seq"] = int(st["goods_seq"]) + 1
 	var spec := _unit(true)
 	spec["item_id"] = "%s_%d" % [GOODS_ID, int(st["goods_seq"])]
+	# The purse is carried into the model first (as _uw_call does); nothing between here and the job may sweep the
+	# old store, so the reconcile that follows waits until the good is in the job (or back in the ledger).
+	reconcile(slot)
 	var taken: Array[Dictionary] = led.take_goods(slot, GOODS_ID, 1, "", 1)
 	# The model's laundering takes a good it holds: the good passes through items_by_slot into the job at once.
 	var reg: Dictionary = c.underworld.register_item(slot, spec)
 	var r: Dictionary = {"ok": false, "error": String(reg.get("error", ""))}
 	if bool(reg.get("ok", false)):
-		r = _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.start_launder_item(slot, SYNDICATE, String(spec.item_id), now_tick()))
+		r = c.underworld.start_launder_item(slot, SYNDICATE, String(spec.item_id), now_tick())
 	if not bool(r.get("ok", false)):
 		(c.underworld.items_by_slot.get(slot, {}) as Dictionary).erase(String(spec.item_id))
 		led.put_goods_rows(slot, taken)
+	reconcile(slot)
 	return r
 
 
