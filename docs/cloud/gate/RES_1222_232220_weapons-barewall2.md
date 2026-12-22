@@ -1,6 +1,6 @@
-# Result 1222_232220_weapons-barewall2 (part, 23:29 UTC)
+# Result 1222_232220_weapons-barewall2 (part, 23:31 UTC)
 - branch: A = claude/fix-bare-foes @ 47e62627, B = claude/wip-bare-foes-planted @ 33917ec9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 5 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 5 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 6 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A is green with the foes held: test_bare_foes_aim 33 of 33, test_every_foe_hurts 6 of 6.**
 - **A3 (foes not held) is red in EF4 and EF5, but shows no foe who cannot be hurt.** goblin_tribe_8, bolt: in all five tries `left false`, "met nothing", and the hero is in HITSTUN before and after: the pack staggers him and no bolt ever leaves the staff. goblin_tribe_7, cut: five tries with 1.4 to 2.5 m between them at the end; the trace has no hero line for the cut, so a miss or a stagger, not told apart. goblin_tribe_6 is hurt by both. What it does show: a caster in the middle of the pack does not get a spell off.
@@ -112,6 +112,7 @@ SUMMARY: 4/6 PASS, 2 FAIL
 | A1_test_bare_foes_aim | PASS | 198 | 2.4 |  |
 | A2_test_every_foe_hurts | PASS | 116 | 2.3 |  |
 | A3_test_every_foe_hurts_loose | **FAIL** (exit 1) | 134 | 2.4 |  |
+| test_overhaul_p6b_live_combat | PASS | 82 | 4.7 |  |
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_throwing | PASS | 74 | 2.4 |  |
 | test_valley_s10_spell_wiring | PASS | 68 | 2.3 |  |
@@ -122,4 +123,4 @@ A3_test_every_foe_hurts_loose
   [FAIL] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 10.2, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 19.4, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 13.9, "barrow_goblin_tribe_6": 14.6, "barrow_goblin_tribe_7": 0.0, "barrow_goblin_tribe_8": 13.9 }, 6 of them before a wall UNHURT ["barrow_goblin_tribe_7"]
 ```
 
-To come: B_test_bare_foes_aim, test_overhaul_p6b_live_combat, test_yard_lessons_near
+To come: B_test_bare_foes_aim, test_yard_lessons_near
