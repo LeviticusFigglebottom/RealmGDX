@@ -812,6 +812,37 @@ func _process(_delta: float) -> void:
 		_start_staged_inn()
 	if _inn_build != null:
 		_step_staged_inn()
+	_tick_inn_shelf(_delta)
+
+
+## The parked inn's walls are off the card while the player is away from its door; they come back on the workers as he comes near
+## (MeshShelf), and what is not back when the door opens is waited for behind its card.
+const INN_NEAR_M := 32.0
+const INN_FAR_M := 45.0
+var _inn_shelf_wait := 0.0
+
+func _inn_shelf() -> MeshShelf:
+	return _parked_inn.get(&"visual_shelf") as MeshShelf if _parked_inn_ok() else null
+
+
+func _tick_inn_shelf(dt: float) -> void:
+	var sh := _inn_shelf()
+	if sh == null or sh.is_empty() or active_scene_id != SCENE_VALLEY or _transitioning or _veiled_busy:
+		return
+	_inn_shelf_wait -= dt
+	if _inn_shelf_wait > 0.0 and sh.state != MeshShelf.COMING:
+		return
+	_inn_shelf_wait = 0.5
+	var pl: Variant = active_world.get("player_actor") if active_world != null and is_instance_valid(active_world) else null
+	if not (pl is Node3D) or not is_instance_valid(pl):
+		return
+	var at: Variant = FlagonDoorT.of(active_world).entry().get("door", null)
+	var d := (pl as Node3D).global_position.distance_to(at) if at is Vector3 else 0.0
+	if d < INN_NEAR_M:
+		sh.bring_back()
+	elif d > INN_FAR_M:
+		sh.put_away()
+	sh.poll()
 
 
 func _start_staged_inn() -> void:
@@ -970,6 +1001,8 @@ func _finish_staged_inn(how: String) -> void:
 func _enter_interior_after_build(interior_id: String, opts: Dictionary) -> void:
 	if _inn_build != null:
 		_finish_staged_inn("door")
+	if _inn_shelf() != null:
+		_inn_shelf().finish()               # the sweep below draws it
 	if _parked_inn_ok() and _inn_swept != _parked_inn and _veil != null and is_instance_valid(_veil) \
 			and DisplayServer.get_name() != "headless":
 		await _prewarm_inn_pipelines()
@@ -2001,6 +2034,8 @@ func _drop_parked_inn() -> void:
 ## inn; the inn is unparked and walked into again (the valley's minute, the threshold).
 func _start_parked_inn(cfg: Dictionary, route: Dictionary, target_path: String) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
+	if _inn_shelf() != null:
+		_inn_shelf().finish()
 	_transitioning = true
 	_teardown_active_world()
 	var t1 := Time.get_ticks_usec()

@@ -383,6 +383,7 @@ func prepare_for_teardown() -> void:
 	if _teardown_done:
 		return
 	_teardown_done = true
+	visual_shelf.drop()
 	_reliquary_paused_walk = false
 	_vault_hud_paused_walk = false
 	if is_instance_valid(vault_hud):
@@ -1028,6 +1029,7 @@ func _build_meshes_chunked(cfg: DungeonSceneConfig, root: Node3D) -> void:
 ## volume is final (InnEvening calls this right after carving its region out of it, so the work runs under its
 ## materials and MatterSim region); _build_meshes_tiled takes them. Nothing may write the volume in between.
 var _tiles_pre := {}
+var visual_shelf := MeshShelf.new()        # the visual tiles, off the card while the player is out of doors (RealmLauncher)
 
 
 ## True when the tiles started by start_visual_tiles are meshed (or none were started): _build_meshes will not wait.
@@ -1107,6 +1109,8 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> bool:
 			if twin != null:
 				twin.layers = LightCasterSetsT.AREA_LAYER   # the pooled omnis cast their own sway (light_caster_sets.gd)
 				root.add_child(twin)
+			var tr: Rect2i = _xz_tiles(sz, visual_chunk_voxels)[int(_mb["i"]) - 1]
+			visual_shelf.add([mi] if twin == null else [mi, twin], vol, tr.position, tr.end, sc, off)
 		LoadTrace.add("dungeon.tiles_add", lt)
 		_mb["phase"] = 2
 	if int(_mb["phase"]) == 2:

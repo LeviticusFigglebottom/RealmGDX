@@ -470,6 +470,7 @@ func _clear_roots() -> void:
 	_env_root = null
 	_npc_root = null
 	_caravan_root = null
+	dungeon_shelf.drop()
 	_dungeon_root = null
 	mill_wheel = null
 	overworld = null
@@ -1640,8 +1641,36 @@ func sync_caravans_from_session() -> void:
 	caravan_nodes.clear()
 
 
+## The barrow's walls are off the card while nobody is under the ground or near its mouth (MeshShelf).
+const DUNGEON_NEAR_M := 45.0
+const DUNGEON_FAR_M := 60.0
+var dungeon_shelf := MeshShelf.new()
+var _shelf_wait := 0.0
+
+func _tick_dungeon_shelf(dt: float) -> void:
+	_shelf_wait -= dt
+	if dungeon_shelf.is_empty() or (_shelf_wait > 0.0 and dungeon_shelf.state != MeshShelf.COMING):
+		return
+	_shelf_wait = 0.5
+	var mouth := world_pos(Vector3(anchors.dungeon_portal))
+	var near := INF
+	for a: Variant in players:
+		if is_instance_valid(a):
+			var at: Vector3 = a.global_position
+			if in_dungeon(at):
+				dungeon_shelf.finish()               # set down inside by whatever way: whole in this frame
+				return
+			near = minf(near, Vector2(at.x - mouth.x, at.z - mouth.z).length())
+	if near < DUNGEON_NEAR_M:
+		dungeon_shelf.bring_back()
+	elif near > DUNGEON_FAR_M and is_finite(near):
+		dungeon_shelf.put_away()
+	dungeon_shelf.poll()
+
+
 func _process(dt: float) -> void:
 	_sim_time += dt
+	_tick_dungeon_shelf(dt)
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
@@ -1781,6 +1810,12 @@ func _build_embedded_dungeon() -> void:
 			ValleySiteDungeons._dress_mesh(bmi, dungeon_view)
 			bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
 			d_vis_holder.add_child(bmi)
+			var vc := ValleySiteDungeons.VIS_CHUNK
+			var shv: VoxelVolume = dungeon_built["volume"]
+			var shz := shv.get_size()
+			var nx := ceili(float(shz.x) / float(vc))
+			var pc := Vector2i(vi % nx, vi / nx) * vc
+			dungeon_shelf.add([bmi], shv, pc, Vector2i(mini(shz.x, pc.x + vc), mini(shz.z, pc.y + vc)), S, Vector3(-float(shz.x) * 0.5, 0.0, -float(shz.z) * 0.5))
 		dungeon_view.furnish(_dungeon_root, -0.5, Vector3.ZERO, 70.0)
 		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
 			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S, Vector3(dr.hi - dr.lo) * S))
