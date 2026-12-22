@@ -22,16 +22,7 @@
 | new | 0 | 6 | exited normally | none | 20 | 478 |
 | old | 1 | 7 | exited normally | none | 20 | 464 |
 | new | 1 | 7 | exited normally | none | 20 | 489 |
+| old | 2 | 8 | exited normally | none | 20 | 515 |
+| new | 2 | 8 | exited normally | none | 20 | 519 |
 
-- 4 processes done, deaths: 0.
-
-## Part 1 (17:09 UTC): 6 processes, no death yet
-```
-PROC 1 OLD seed=7 status=[exited normally] gdb_rc=0 results=20 secs=471 runner=A
-PROC 2 NEW seed=8 status=[exited normally] gdb_rc=0 results=20 secs=523 runner=B
-PROC 3 OLD seed=9 status=[exited normally] gdb_rc=0 results=20 secs=415 runner=B
-PROC 4 NEW seed=10 status=[exited normally] gdb_rc=0 results=20 secs=485 runner=A
-PROC 5 OLD seed=11 status=[exited normally] gdb_rc=0 results=20 secs=410 runner=A
-PROC 6 NEW seed=12 status=[exited normally] gdb_rc=0 results=20 secs=443 runner=B
-```
-(under gdb every thread runs a little slower, which may make the race rarer; GT keeps going to 20 and, if none dies, adds plain runs with core dumps)
+- 6 processes done, deaths: 0.
