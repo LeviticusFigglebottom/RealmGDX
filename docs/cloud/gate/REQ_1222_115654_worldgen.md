@@ -1,0 +1,5 @@
+# Request 1222_115654_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen2
+- commit: 88aeb5102daee745925695e08c81cd97cde4cf6b
+- suites: test_ways_ridden test_settlement_placement test_settlement_tiers test_settlement_doors test_region_pages test_region_sites test_region_lay test_house_room test_culture_forms test_m4_structures_in_game test_settlement_people test_settlement_start data_tools
