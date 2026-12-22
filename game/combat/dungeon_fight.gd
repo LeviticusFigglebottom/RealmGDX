@@ -289,6 +289,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
 		if t_face.dot(dir) >= cos(deg_to_rad(float(bs.get("arc_deg", 60.0)))):
 			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(bs.get("damage_mult", 2.0))
+			(sw.get("last", _st(slot).last) as Dictionary)["backstab"] = true
 	if extras.has("point_blank") and not sw.has("lance"):      # (a couched lance is never too near)
 		var pb: Dictionary = extras["point_blank"]
 		if dist < float(pb.get("within_m", 1.0)):

@@ -185,8 +185,8 @@ func _main() -> void:
 					var res := await _fight(policy, run)
 					res["arm"] = job[1]
 					_summary.append(res)
-					_note("RESULT %s%s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
-						"" if _arms.size() == 1 else String(job[1]) + " ", policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
+					_note("RESULT %s%s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d, in the back %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
+						"" if _arms.size() == 1 else String(job[1]) + " ", policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.backs, res.taken, res.countered, res.blocks, res.parries,
 						res.guard_breaks, res.staggers, res.enemy_swings])
 		_write()
 	quit(0)
@@ -485,7 +485,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 	var res := {
 		"enc": _enc, "policy": policy, "run": run, "outcome": outcome, "time_s": snappedf(_t, 0.1),
 		"hero_hp": snappedf(float(a.get("vitals").get("hp")), 0.1), "hero_hp_frac": snappedf(float(a.get("vitals").get("hp")) / hp0, 0.01),
-		"hits": cnt.call("hit"), "ripostes": cnt.call("hit", {"riposte": true}), "taken": cnt.call("blow", {"result": "hit"}),
+		"hits": cnt.call("hit"), "backs": cnt.call("hit", {"back": true}), "ripostes": cnt.call("hit", {"riposte": true}), "taken": cnt.call("blow", {"result": "hit"}),
 		"countered": cnt.call("blow", {"result": "hit", "counter": true}),
 		"blocks": cnt.call("blow", {"result": "blocked"}), "parries": cnt.call("blow", {"result": "parry"}),
 		"guard_breaks": cnt.call("blow", {"result": "guard_broken"}), "staggers": cnt.call("hit", {"staggered": true}),
@@ -497,6 +497,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 
 var _relock_at := 0.0
 const FACE_RAD := 0.7
+var _past_him := false           # flank: he rolls past the blow, not out of it
 var _face_gate := true           # gate=0: the script as it was before round six
 
 
@@ -604,7 +605,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 		var h: Dictionary = lg[i]
 		match String(h.get("ev", "")):
 			"player_hit":
-				_event("hit", {"target": h.target, "riposte": bool(h.riposte), "staggered": bool(h.staggered), "kill": bool(h.kill),
+				_event("hit", {"back": bool((_lv.get("last_melee_swing") as Dictionary).get("backstab", false)), "target": h.target, "riposte": bool(h.riposte), "staggered": bool(h.staggered), "kill": bool(h.kill),
 					"heavy": bool(h.heavy), "damage": snappedf(float(h.damage), 0.1), "hp": snappedf(float(h.hp), 0.1),
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
 					"vfx": h.vfx, "audio": h.audio, "word": h.word, "hit_kind": h.kind,
@@ -646,6 +647,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 func _drive(p_policy: String, run: int, a: Object, alive: Array) -> void:
 	var flank := p_policy == "flank"
 	var policy := "skilled" if flank else p_policy
+	_past_him = flank
 	var hero: Vector3 = a.get("global_position")
 	# The target: the nearest; the threat: the nearest one winding up at him.
 	var tgt: Dictionary = {}
@@ -707,6 +709,8 @@ func _drive(p_policy: String, run: int, a: Object, alive: Array) -> void:
 		_plan_dodge_at = -1.0
 		var away := -to.normalized() if to.length() > 0.01 else Vector3.BACK
 		var side := Vector3(-away.z, 0.0, away.x)
+		if flank:
+			away = -away * 2.6                         # past him, not away from him
 		a.call("command", &"block", {"on": false})
 		a.call("dodge", (side + away * 0.3).normalized())
 		_event("dodge_cmd", {})
@@ -844,7 +848,7 @@ func _react(policy: String, run: int, threat: Dictionary) -> void:
 		"skilled":
 			if _rand(run, 21) > 0.9:
 				return
-			if heavy:
+			if heavy or (_past_him and not bool(threat.get("ranged_foe", false))):
 				_plan_dodge_at = contact - 0.15
 				return
 			_plan_guard(contact - 0.12 + (_rand(run, 22) - 0.5) * 0.06, contact + 0.3)
@@ -917,14 +921,14 @@ func _write() -> void:
 	for r: Dictionary in _summary:
 		var p := String(r.policy) + ("|" + String(r.arm) if String(r.get("arm", "")) != "" and _arms.size() > 1 else "")
 		if not by.has(p):
-			by[p] = {"n": 0, "win": 0, "time": 0.0, "wt": 0.0, "hp": 0.0, "parries": 0, "ripostes": 0, "staggers": 0, "taken": 0, "guard_breaks": 0, "hits": 0, "swings": 0}
+			by[p] = {"n": 0, "win": 0, "time": 0.0, "wt": 0.0, "hp": 0.0, "parries": 0, "ripostes": 0, "staggers": 0, "taken": 0, "guard_breaks": 0, "hits": 0, "backs": 0, "swings": 0}
 		var b: Dictionary = by[p]
 		b.n += 1
 		b.win += 1 if String(r.outcome) == "win" else 0
 		b.time += float(r.time_s)
 		b.wt += float(r.time_s) if String(r.outcome) == "win" else 0.0
 		b.hp += float(r.hero_hp_frac)
-		for k: String in ["parries", "ripostes", "staggers", "taken", "guard_breaks", "hits"]:
+		for k: String in ["parries", "ripostes", "staggers", "taken", "guard_breaks", "hits", "backs"]:
 			b[k] = int(b[k]) + int(r[k])
 		b.swings += int(r.enemy_swings)
 	var json_rows: Array = []
@@ -935,7 +939,7 @@ func _write() -> void:
 			"mean_time_s": snappedf(float(b.time) / n, 0.1), "mean_win_s": snappedf(float(b.wt) / maxf(1.0, float(b.win)), 0.1), "mean_hp_left": snappedf(float(b.hp) / n, 0.01),
 			"parries_per_fight": snappedf(float(b.parries) / n, 0.1), "ripostes_per_fight": snappedf(float(b.ripostes) / n, 0.1),
 			"staggers_per_fight": snappedf(float(b.staggers) / n, 0.1), "hits_taken_per_fight": snappedf(float(b.taken) / n, 0.1),
-			"guard_breaks_per_fight": snappedf(float(b.guard_breaks) / n, 0.1), "hits_per_fight": snappedf(float(b.hits) / n, 0.1),
+			"guard_breaks_per_fight": snappedf(float(b.guard_breaks) / n, 0.1), "hits_per_fight": snappedf(float(b.hits) / n, 0.1), "backs_per_fight": snappedf(float(b.backs) / n, 0.1),
 			"enemy_swings_per_fight": snappedf(float(b.swings) / n, 0.1)}
 		json_rows.append(row)
 		lines.append("SUMMARY " + JSON.stringify(row))
