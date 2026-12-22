@@ -12,7 +12,8 @@ extends SceneTree
 ##   WITS4  (a) engineering: buying a plot and choosing a plan at its table raises engineering (build_plan)
 ##   WITS5  (a) tactics: a battle on the field, closed when the player leaves it, raises tactics (battle_fought); with no
 ##          perk the battle's lines break at half
-##   WITS6  (b) levels seeded to 25: a night camped on the player's own plot (its table's "camp") opens the choice card at the next
+##   WITS6  (b) levels seeded to 25: dusk waited for on the inn's card by the Flagon, then a night camped on the player's
+##          own plot (its table's "camp", by night only) opens the choice card at the next
 ##          quiet moment; its buttons pick the four perks (another skill's waiting tier takes its side a)
 ##   WITS7  (c) roguery_1b: the fence's quote and the coppers he pays are his cut x 1.2; (d) planted fault: with
 ##          roguery_1a (the other side) chosen instead the quote is his plain cut
@@ -180,9 +181,22 @@ func _rest() -> int:
 		if purse() >= rate:
 			break
 		await _shift()
-	# The rest spot by the Flagon's door is where the HUD's prompt says "Rest" (test_sk_reach_player's way).
-	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	var t0 := tick()
+	var found := await _to_inn()
+	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
+	var prompt := v.interact_prompt()
+	await _press(&"interact")
+	await _frames(6)
+	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
+	print("  rest: found=%s prompt '%s' rests %d->%d purse %d offered %s card %s modal %s ids %s" % [str(found), prompt, rc0,
+		int(v.session.surfaces.player_state(slot).get("rest_count", 0)), purse(), str(book().state(slot).get("offered_rest", "-")),
+		str(sbl().card_open()), str(sbl()._modal_busy(v)), str(LJ.card_ids(v))])
+	return tick() - t0
+
+
+## Walks to the rest spot by the Flagon's door, where the HUD's prompt says "Rest" (test_sk_reach_player's way).
+func _to_inn() -> bool:
+	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	await LJ.walk_to(self, v, door, 0.5)
 	var found := false
 	for r: float in [2.5, 3.5, 4.5, 5.5]:
@@ -206,15 +220,31 @@ func _rest() -> int:
 			await _frames(1)
 			if v.interact_target().is_empty():
 				break
-	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
-	var prompt := v.interact_prompt()
+	return found
+
+
+## By day: the inn's card by the Flagon waits until dusk ("wait_dusk", or an hour at a time) without taking a room;
+## the card is left when it offers a room (night has come). True when it is night.
+func _wait_dusk() -> bool:
+	await _answer_watch()
+	await _to_inn()
 	await _press(&"interact")
-	await _frames(6)
-	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
-	print("  rest: found=%s prompt '%s' rests %d->%d purse %d offered %s card %s modal %s ids %s" % [str(found), prompt, rc0,
-		int(v.session.surfaces.player_state(slot).get("rest_count", 0)), purse(), str(book().state(slot).get("offered_rest", "-")),
-		str(sbl().card_open()), str(sbl()._modal_busy(v)), str(LJ.card_ids(v))])
-	return tick() - t0
+	var ids: PackedStringArray = await SN._ids(self, v)
+	for _i in 14:
+		if ids.has("sleep") or ids.is_empty():
+			break
+		var w := "wait_dusk" if ids.has("wait_dusk") else ("wait_hour" if ids.has("wait_hour") else "")
+		if w == "" or not LJ.press_card(v, w):
+			break
+		await _frames(6)
+		if LJ.card_ids(v).is_empty():
+			await _press(&"interact")
+		ids = await SN._ids(self, v)
+	var night := ids.has("sleep")
+	if not LJ.card_ids(v).is_empty() and not LJ.press_card(v, "leave"):
+		v.hud_orchestrator.interaction_card.call(&"close")
+	await _frames(4)
+	return night
 
 
 func _walk_use(at: Vector3, stop := 1.0) -> String:
@@ -305,6 +335,13 @@ func _at_table() -> bool:
 func _camp() -> void:
 	await _answer_watch()
 	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
+	var camp_ok := func() -> bool:
+		for c: Dictionary in _hs().table_choices(slot):
+			if String(c.id) == "camp":
+				return bool(c.enabled)
+		return false
+	if not camp_ok.call():
+		print("  camp: by day; the inn's card waits for dusk: night=%s" % str(await _wait_dusk()))
 	if await _at_table():
 		await _press_card("camp")
 	await _frames(6)
