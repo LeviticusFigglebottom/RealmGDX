@@ -57,8 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| answered | claude/prod-dungeon-ends | 924cbb6b | 222654_dungeons | home_land red (old save's ground), all else green | - |
-| running | claude/prod-dungeon-ends | 073d6f85, 924cbb6b | 220425_dungeons, 13 of 28 | live_play_fixes_b red (base too) | - |
+| running | claude/prod-dungeon-ends | d934385a | 231347_dungeons, 9 of 13 | red: home_land; the other 8 green | - |
+| answered | claude/trial-s4b | f19a6d39 | test_home_land | **red**: old saves' ground | - |
+| answered | claude/prod-dungeon-ends | 924cbb6b, 272955ec | 222654, 225652 (with GT4), 220425 but region_safety | see the RES files | - |
 | part | claude/prod-home-land | bf8dbfa4 | 201004_homeland: all rows done | SM14 to repeat alone | - |
 | later | claude/prod-roost | 66a0541c | 192747: site_dungeon_play, 11 kinds left | 2 kinds green | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
@@ -154,3 +155,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 23:08 UTC: 225652_dungeons: test_home_land with both plants and test_way_back with its plant run at GT3; barrow_mouth and save_released_formats are done at GT4 and struck here. GT4: please strike the five others.
 - 2026-12-22 23:16 UTC: GT3 takes 1222_231347_dungeons (prod-dungeon-ends d934385a), first. 225652: home_land red on 272955ec (RES), stopped for the newer commit; way_back runs on. GT4: please leave it.
 - 2026-12-22 23:20 UTC: GT4: nothing of 220425 is left for you: item_loop and one_purse are green here, flagon_door is ending, region_safety follows; vault_hero, items_valley_live and esc_takes_the_top run on the newer d934385a in 231347. Your slots are better used on 231926_weapons-barewall (the build waits for it).
+- 2026-12-22 23:41 UTC: **For the lead: the candidate trial-s4b f19a6d39 is red in test_home_land (an old save's ground is no longer its own), green on 950e90a4. The watering place, the mill road's bend and the watchtower switchback (03d50cde, 247dcdad) are cut into old journeys too. Houses and hero are right. RES_1222_231347_dungeons.md.**
