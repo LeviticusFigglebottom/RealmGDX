@@ -141,7 +141,8 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Gates
 
-Round five, on the code of b046fd5f. Every run ended with no script errors.
+Round five. test_cover, headgear, body_rules, figure_sculpt, figures, hero_look and valley_life on the final code; the others on
+b046fd5f, before the last changes to stubble, brows and one idle habit. Every run ended with no script errors.
 
 | gate | result |
 |---|---|
@@ -175,5 +176,10 @@ Round five, on the code of b046fd5f. Every run ended with no script errors.
 
 ## Not done
 
+- **The round five sheets are one step older than the code.** After they were shot: stubble that follows the beard's edge (on the
+  sheets it ends in a straight line across the face), whole brow ends, a straw that starts between the lips, a hand over the
+  eyes that reaches the eyes. Those four were only looked at with the offline rasteriser.
+- Thin dark slits in an apron or a tabard at the height of the tunic's hem behind it (`trades.png`, hoe raised, 2.2 m).
+- Peoples meet in one valley as single persons too: a guard of another people keeps that people's arms.
 - The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
-- A chin rests on its own collar in `death_a`, and toes touch the shin in `sneak`: the poses are the motion lane's.
+- Toes come up to the shin in `sneak` (the pose is the motion lane's); bare legs therefore wear no calf straps.
