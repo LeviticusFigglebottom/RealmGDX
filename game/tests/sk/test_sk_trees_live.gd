@@ -8,7 +8,8 @@ extends SceneTree
 ##   TR3  a tier opening is told once and quietly (one toast line, no flood)  [short blades seeded to 24 to save time]
 ##   TR4  planted fault: a rest at the Flagon opens the choice card; "Decide later" chooses nothing
 ##   TR5  the next rest's card: pressing a perk's button chooses it; the card moves on or closes
-##   TR5b character levels give focus points; by the fire they go into the skill practised most  [XP given]
+##   TR5b character levels give focus points; by the fire, after the waiting perk, they go into the skill practised
+##        most  [XP given and short blades brought to their next tier: points alone open no card]
 ##   TR6  the drill-master unlearns the blade's choice: the price is paid, a day of practice is lost (never below the
 ##        tier's own level, so the choice stays open), the older perk stops counting and the felt reach drops
 ##   TR7  the screen model: every skill has a card; the next choice is the blade's tier; what changed says why
@@ -155,6 +156,10 @@ func _run() -> void:
 	# ---- TR5b: free points by the fire  [a day of practice given as XP to save time]
 	var cl0 := b.char_level(slot)
 	b.practise(slot, "short", 6000.0, "weapon_hit")
+	# Points alone open no card after a night (they follow a waiting perk): bring short blades to their next tier too.
+	var nxt := (b.level(slot, "short") / b.tier_step() + 1) * b.tier_step()
+	b.state(slot)["xp"]["short"] = float(b.total_xp_for(nxt)) - 1.0
+	b.practise(slot, "short", 400.0, "weapon_hit")
 	var pts: Dictionary = b.free_points(slot)
 	var top := sk.practised_skills(1)
 	var f0 := b.focus(slot, top[0]) if not top.is_empty() else -1

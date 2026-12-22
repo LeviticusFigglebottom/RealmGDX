@@ -372,7 +372,7 @@ func _rest_count(lv: Node) -> int:
 	return int(s.surfaces.player_state(_slot).get("rest_count", 0))
 
 
-## After a night (any bed: the Flagon's room inside or out, a home, a camp) the card offers what waits, once a night.
+## After a night (any bed: the Flagon's room inside or out, a home, a camp) the card offers a waiting perk, once a night.
 ## The night last offered is kept in the book (saved), so a night slept in another scene (the Flagon's interior swaps
 ## the valley out) is still answered when the valley comes back.
 func _watch_rest(lv: Node) -> void:
@@ -386,7 +386,9 @@ func _watch_rest(lv: Node) -> void:
 	if rc <= int(st["offered_rest"]) or card_open() or _modal_busy(lv):
 		return
 	st["offered_rest"] = rc
-	if _has_choices():
+	# Only a waiting perk opens the card by itself; free points are offered after the perks in the same card (and on
+	# the skill screen), so a night with only points to spend stays quiet and nothing holds the player's keys.
+	if not _book.pending(_slot).is_empty():
 		open_choice_card(lv)
 
 
