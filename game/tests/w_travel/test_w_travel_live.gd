@@ -356,7 +356,7 @@ func _run() -> void:
 			var cand_ids: Array = []
 			for c: Dictionary in v.interact_candidates():
 				cand_ids.append(String(c.get("id", "")))
-			_gate("T4", choice != "" and _click(v, choice), "the interact key reopens the party's card; '%s' is chosen" % choice, "%s; in reach: %s" % [str(card_ids), str(cand_ids)])
+			_gate("T4", choice != "" and _click(v, choice), "the interact key reopens the party's card; '%s' is chosen" % choice, "%s; body %s, party %s, held %s; in reach: %s" % [str(card_ids), str(v.player_actor.global_position), str(party["pos"]), str(v.world.is_held(v.player_actor)), str(cand_ids)])
 			await _frames(4)
 			var oc: Dictionary = rt.last_outcome
 			var purse1 := s.purse.coin(slot)
@@ -498,7 +498,9 @@ func _run() -> void:
 			var tgt6 := town_idx if s.active_settlement_id != town_sid else lake_idx
 			if tgt6 == lake_idx and lake_idx == town_idx:   # region on: the ferry's far side may be the town itself
 				tgt6 = home_idx
-			await _trip_via_waystone(v, tgt6)
+			var r6 := await _trip_via_waystone(v, tgt6)
+			if not bool(r6.get("ok", false)):
+				print("    T6 evening leg %d to %d refused: %s; %s" % [legs6, tgt6, str(r6.get("error", "")), str(rt.last_outcome.get("error", ""))])
 			await _settle_road(v, rt, slot)
 			legs6 += 1
 		tp6 = rt.ensure_places()
@@ -508,7 +510,8 @@ func _run() -> void:
 			await _press_action(&"interact")
 			var b := _card_button(v, "ferry_cross")
 			var hr := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
-			_gate("T6", b != null and b.disabled and _card_text(v).contains("night"), "at night (%02d:00) the ferry is tied up: the crossing is refused on its card" % hr, _card_text(v).replace("\n", " | ").left(200))
+			_gate("T6", b != null and b.disabled and _card_text(v).contains("night"), "at night (%02d:00) the ferry is tied up: the crossing is refused on its card" % hr,
+				"%s; body %s, landing %s, %d legs" % [_card_text(v).replace("\n", " | ").left(200), str(v.player_actor.global_position), str(fu2), legs6])
 			rt.close_card()
 			await _frames(2)
 	la.return_to_menu()

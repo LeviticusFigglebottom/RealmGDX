@@ -54,6 +54,42 @@ choice buttons, walking to a place.
 - Data: `data/travel/road_travel_live.json` (tunables and words), registered in `data/packs/registries.json`. Props
   `counting_house`, `ferry_landing` in `tools/ai_props/aip_stations.py` -> `data/ai/voxel_props.json`.
 
+### Item 3, round 2: the road's people, a party saved, a caravan's market, the region on
+- **The road party's people** (`ValleyRoadTravel._stage` / `_folk_line`, `valley_road_travel.gd`): every party met on
+  the road now stands there with bodies (crowd rigs from `NpcAssembler.look_for` + `CrowdRig`, as the court's stocks
+  prisoner; a marker node headless; looks from the world seed and the meeting's tick, no RNG): the caravan's two
+  carters (a merchant and a carter) by its wagon and its guards (`road_guards`: the caravan's troops, at most
+  `folk.caravan_guards_max` 3), the road watch (two guards), the pilgrims (a priest and two poor walkers,
+  `folk.pilgrims` 3), the broken cart's carter by the wreck. They stand in a short line across the road facing back
+  towards the traveller; the robbers stay real fighters (ValleyCombatEncounters). No `game/rig/` edits.
+- **A party left standing is saved** (`_persist`, `_reconcile_saved`): the party rides in its trip's TRVL row as
+  `road_party` (plain JSON; `docs/SAVES.md` TRVL row note) and is cleared from the row when settled. After a load
+  (the quick load key, or Continue) the slot's last row is a new one: the party in memory goes, and the saved party
+  stands on the road again, with its people, toll, caravan, card lines and the arrival card's market comparison,
+  when the slot is in the place it was met; robbers mid-fight come back demanding their toll.
+- **A caravan's fate in its destination's market, on the News on arrival card** (verified first: before this round the
+  card only said "{dest} will feel the loss in its market"; the price before/after was recorded in the outcome but
+  never shown, and it could not have moved: a Chronicle deed lands at its next step, and the card was drawn at once).
+  Now escorting or raiding runs the clock an hour on (`caravan.escort_minutes` / `raid_minutes` 60) so the Chronicle
+  takes the deed, and `_market_moved` puts the cart's good first in the card's market: "With the cart stripped, stone
+  in Varibrook is 64 cp (it was 46 cp)." / "The cart's timber is in Belorgard's market: 48 cp (it was 46 cp)."; where
+  the price already sits at the market's 4.0x ceiling the stores are named instead ("... its stores fell from 247 to
+  111"), or that the loss cannot raise it further. The dearest/cheapest comparison is drawn again after the deed.
+- **The raid's odds** are against the guards standing with the cart (`road_guards`, at most 3) and the roll is this
+  meeting's (the caravan id xor the meeting's tick), not the caravan's for ever: before, a fresh character met
+  caravans of 5-8 troops at 11-16% odds, and a given caravan's raid always went the same way.
+- **Caravans not on a road** (destination 0: idle or turned back) are no longer picked for the road party (their
+  destination read as 0 named the wrong market).
+- **Region on (`REALM_REGION=1`, default unchanged)**: `test_w_travel_live` run with the region on (made region-robust:
+  the hamlets are the region plan's, so it takes the first road offered, the hub, and the ferry's far side). Fixed
+  cheap breaks: (1) the arrival point: the body was teleported back to the built hub's wayfarers' stone after a trip to
+  a hamlet that is a place of the one world; now it stays where `ValleyWorld.arrive` set it on the place's road in,
+  facing out, and the party stands 10 m further out (`_arrival_point`); (2) the counting house and the ferry landing
+  stand in the built hamlet only, but the branch and the crossing were the slot's reckoned place, which follows the body
+  only once it is set down (`ValleyEconomyBinding.follow_place`; in the region-on run the bank booked Halafell's branch
+  at Belorgard's table after a held arrival); now `place_sid` / the landing's place are the built hamlet's; (3) the ferry's ends are the valley's named slots (`west_lakeland`), absent with the region on: the
+  crossing now runs to the nearest hamlet in the open country. Region-on result: see section 3.
+
 ### Item 4: lord play (decrees with results you can walk past)
 `ValleyLordWorks` (`valley_lord_works.gd`) reads the Chronicle for the town the valley stands in (`read_state`, `:111`: its
 realm's directive in force, tax rate and host; the town's walls) and shows it (`refresh`, `:133`). Whoever issued the decree
@@ -135,7 +171,31 @@ interact key reaches it through the `w_lord` candidates, `valley_lord_works.gd` 
   after 6 in the week; C8 the CRIM save dict comes back byte-identical through `SaveGame.encode/decode_json_payload`;
   C9 a newcomer (a background, no station) reads the roll but is offered no case. Planted faults (one run, reverted):
   anyone may judge, the accused's people never told, no weekly bound -> C3 kin, C5, C9 fail (3 of 22).
-All three registered in `tools/ci/run_godot_headless_ci.ps1`.
+- `game/tests/w_travel/test_w_travel_road_live.gd` 15/15 (round 2, about 7 min): New Journey (encounter rate 3.0 on the
+  wizard's knob), then only the interact, quick save and quick load keys, the cards' buttons, standing at places, trips
+  from the wayfarers' waystone and nights at the inn. The player picks the road: the test reads the session's seeded
+  encounter roll for each road on the open card (read only, `_predict`) and takes one that meets a party it still
+  wants, else rests a night. R1 the caravan (carters + guards), the road watch, the pilgrims (and the robbers'
+  fighters) stand on the road with their people; R2 quick save with a party standing, settle it, quick load: the party is
+  back where it stood with the same people/toll/key, its card opens with the interact key and it can be settled
+  (R4 the row's `road_party` cleared when settled, and only where it was met); R3 an escorted cart's good on the arrival
+  card (48 cp, was 46 cp) and a raided cart's (stone in Varibrook 64 cp, was 46 cp; stores 247 -> 111). Planted faults
+  (one run, reverted): no restore after a load, no people drawn, the market line not written -> see section 3a.
+- `test_w_travel_live` with `REALM_REGION=1`: see section 3a.
+All four registered in `tools/ci/run_godot_headless_ci.ps1` (region off, the default).
+
+### 3a. Round 2 runs (Linux headless, llvmpipe not used; seed 11 old_empire)
+- `test_w_travel_road_live` 15/15, region off (about 7 min: 8 legs, 42 nights at the inn). Planted faults (one run,
+  reverted): `_reconcile_saved` returning at once, `_folk_line` drawing nobody, `_market_moved` writing nothing ->
+  8 of 15 fail (R1 x3 people, R2 restore x2, R4 after load, R3 escort and raid lines).
+- `test_w_travel_live` 22/22 region off after this round's changes (unchanged gates; a T2 note: the Chronicle runs whole
+  hours, so the clock gate allows a 1.5 h trip to run 1 h; the helper `_stand` waits for a held arrival).
+- `test_w_travel_live` with `REALM_REGION=1`: 19/22. Pass: the waystone's roads (T1), the trip (T2, the body on the
+  place's road in), a caravan met on the road with its card (T4 first gate), the arrival card (T3), the counting house
+  all through (deposit, letter of credit, loan, letter cashed, default -> bounty + fine), the ferry by day (fare, 60 min
+  against the road's 90, no encounter). Fail: T4 the party's card reopened with the interact key and T4 its
+  settlement (the body held at the far place, headless), T6 the night refusal (the evening's trips refused, the slot
+  reckoned back at the hub after a held ferry arrival). Recorded in section 5; not changed further here.
 
 ## 4. Photograph (PC; everything here was llvmpipe / headless, NOT GPU-verified)
 1. Belorgard, 10:00, the wayfarers' waystone west of the green (about x -53, z 0): its card with "Take the road to ...".
@@ -149,6 +209,12 @@ All three registered in `tools/ci/run_godot_headless_ci.ps1`.
    the crier's notice post near the market (wanted x -16, z -33) at noon with its card; muster -> the levy line on the green
    (x 2..10, z 6); build walls -> the scaffold at the town's edge (wanted x -42, z -48); three nights at the Flagon later,
    the finished wall and tower in the same place (morning light).
+8. The road's people (round 2; New Journey with `travel.encounter_rate` 3.0, trips from the wayfarers' waystone until
+   one is met): the caravan's wagon with its two carters and up to three guards in a line across the road 10 m out
+   from the stone, facing the traveller; the road watch (two guards); the pilgrims (a priest in front, two walkers);
+   the broken cart with its carter. Daylight; check the rigs stand on the ground and face down the road towards you.
+9. Then quick save (F5) with the party standing, settle it, quick load (F9): the same people back on the road, and the
+   News on arrival card after a raid: "With the cart stripped, ... (it was ... cp)" first in "The market".
 7. The court (same journey, 10:00): the bench by the assize waystone (placed about x 13.4, z -8.3 on seed 11
    old_empire) with its card listing the day's cases; a case's card; then To the stocks -> the stocks on the green
    (about x -11.1, z 12.8) with the sentenced kneeling behind the board (a crowd rig: check the pose reads as kneeling,
@@ -167,10 +233,18 @@ All three registered in `tools/ci/run_godot_headless_ci.ps1`.
   R's).
 - One decree per realm at a time (Chronicle rule), so each decree is tested in its own journey.
 - The levy and the road robbers use the combat encounter bodies; no mustering drill animation.
-- The road party's other people (carters, watch, pilgrims) have no bodies; the caravan shows a wagon only.
-- A road party left standing when the game is saved is not restored (the trip row keeps `met`).
-- Region on (`REALM_REGION=1`): trips skip hamlets outside the open country (`hamlet_in_country`) and the places are placed on
-  whatever ground the valley builds; not tested with the region on.
+- The road party's people are standing crowd rigs (no idle or walking animation, no collision); the caravan guards
+  are not fighters (a raid is a roll, not a fight). Their facing (yaw `atan2(-out.x, -out.z)`, as the robbers') is
+  for the PC to check.
+- A raid on a caravan stays a roll against the guards (odds about 25-45% for a fresh character); a war band does
+  not add to it (`ValleyCaravanParties._raider_power` reads weapon skill only).
+- Region on (`REALM_REGION=1`): the counting house and the ferry landing stand in the built hamlet only (the region's
+  other places have no branch or landing drawn: placing them on each place's plan is the region/settlement lanes'
+  ground, not cheap here). Headless, the ground of a far place never went live in the run, so the body stayed held on
+  arrival there (`ValleyWorld.arrive`, "held true" 120+ frames on): the interact key was not answered at a party met
+  there (T4), and after the ferry to Halafell the slot was reckoned back at Belorgard (the body never left the
+  landing), so the evening's road trips were refused "already at destination" (T6 night). Both need a real frame (the
+  pager streaming the far ground) to judge: on the PC list.
 - The stall surcharge is small where a price already sits at the 4.0x ceiling (old_empire's dear goods).
 - The rest at the Flagon sometimes runs 32-38 h instead of to the next morning (`ValleyOrientation.sleep_until_morning` reads
   the sky's hour, which can differ from the Chronicle's): seen in the tests, not changed here.
