@@ -124,3 +124,16 @@ file was touched. No saved state was added.
    "Shield Wall": the player's side breaks only at six in ten down.
 5. **The builders' wage**: the plot's table (slot 0: about x 0, z 56) after choosing the cottage, with "Foreman":
    the hire row reads 8, not 10.
+
+## Gates run (headless Linux, shared box)
+
+| Gate | Result |
+| --- | --- |
+| `skill_trees_lint.py --only roguery,scouting,tactics,engineering` | 0 findings |
+| `test_sk_wits` (live, New Journey) | 13/13 (WITS1-WITS12, WITS1b), exit 0, 0 script errors, 0 orphans |
+| `test_sk_wits_keys` (pure) | 31/31 |
+| `test_sk_book` | 9/10: BK1 (six attributes over about twenty skills) waits for all six parts to merge, as expected |
+| nearest suites: `test_n_home_unit` 22/22, `test_n_home_e2e` 60/60, `test_m_battle_live` 29/29, `test_walked_siege_journey` 18/18, `test_wild_director` 35/35, `test_wild_encounters_journey` 22/22, `test_wild_places_journey` 13/13, `test_rumours_journey` 12/12, `test_valley_deeds_live` ok | all exit 0, 0 script errors |
+| `test_life_law` | 20/22: LW19 and LW21 failed because the warrant's guard walked up during the alley wait and his arrest card stood open at the assize (no wits perk was chosen in that test, so every wits consumer is at the game's own value). The base branch `claude/cloud-sk-trees` without this part fails the same two the same way (20/22): it predates this part |
+| theme_lint, l10n_lint --strict, raw_rng_lint, input_lint --strict-raw | no rise over baseline, 0 errors |
+| save_audit --check | 3 problems, all in the lead's files (`skill_book.gd` to_dict/from_dict, `skill_tree_model.gd` snapshot); this part adds no saved state |
