@@ -26,7 +26,28 @@ func setup(p_world: Node, session: Object, p_town: int) -> ValleyTownMarks:
 	if marks != null:
 		marks.set_roll(town, houses())
 		marks.sync(town, tick())
+		_roll_country()
 	return self
+
+
+## The country's other towns: which of their houses may burn (SettlementPlanner.homes_of). Their burnt houses are laid
+## burnt when the country is laid; a page that stands already is redrawn when it is next built.
+var _others: Array[int] = []
+
+
+func _roll_country() -> void:
+	var rg: Object = world.get(&"region")
+	var design: RegionDesign = rg.get(&"design") if rg != null else null
+	if design == null:
+		return
+	for rec: Dictionary in design.settlement_recs:
+		var sid := int(rec.get("settlement_id", 0))
+		if sid == 0 or sid == town or _others.has(sid):
+			continue
+		var homes := SettlementPlanner.homes_of(design, sid)
+		if not homes.is_empty():
+			marks.set_roll(sid, homes)
+			_others.append(sid)
 
 
 ## The cottages of the walked town that the town chunk can redraw.
@@ -76,6 +97,7 @@ func _watch(site: ValleyMatterSite) -> void:
 
 
 const OUT_AFTER_S := 15.0              # a fire dies down and flares up again: it is out when nothing has burned this long
+var _other := 0
 var _quiet := {}                       # house with a live site -> msec since when nothing burns there (-1: it burns)
 
 
@@ -186,6 +208,9 @@ func step(block := false) -> void:
 	if t / 60 != _tick_seen / 60 or _tick_seen < 0:
 		_tick_seen = t
 		marks.sync(town, t)
+		if not _others.is_empty():
+			_other = (_other + 1) % _others.size()        # one of them an hour: each is looked at every day or two
+			marks.sync(_others[_other], t)
 	_light(t)
 	_watch_out()
 	if world.get(&"overworld") == null:

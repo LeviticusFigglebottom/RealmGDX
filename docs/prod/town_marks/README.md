@@ -50,8 +50,12 @@ m.set_town(settlement_id, &"besieged", true, day, {...})   # a state of the whol
 
 ## Not there yet
 
-- Generated towns: worldgen's hook is ready (`RegionDesign.variant_of`, `SettlementPlanner.apply_marks`), not joined here.
-  A loaded page cannot redraw one house yet (asked of the perf lane), so there a burnt house shows when its page is next built.
+- Generated towns: a marked house is laid burnt when the country is laid (`RegionDesign.variant_of`). A page that already
+  stands cannot redraw one house yet (asked of the perf lane), so there it shows on the next visit to the game, not at once;
+  and only Belorgard's houses can catch fire by spell or burn live.
+- What rebuilding costs was checked in twin worlds of eight seeds (7 to 56 in sevens): in 14 and 28 the difference in stock
+  is not the house's price (7.45 stone; 2.57 stone and 200 timber the other way). The towns' trade had probably drifted
+  apart; that was not followed up (lead, 12-22).
 - Nobody speaks of it in words yet; only the mood changes.
 - Buildings of stone, earth or felt (hold house, yurt, court house) hardly change when burnt: there is little in them the
   pass can take.

@@ -368,6 +368,7 @@ if ($Profile -eq "full") {
         # Burnt houses stay burnt (TownMarks): the record, what rebuilding costs, the bodies, the town, the people, a real spell.
         @{ Name = "test_town_marks"; Script = "res://world/town/tests/test_town_marks.gd" },
         @{ Name = "test_town_marks_stock"; Script = "res://world/town/tests/test_town_marks_stock.gd" },
+        @{ Name = "test_town_marks_country"; Script = "res://world/town/tests/test_town_marks_country.gd" },
         @{ Name = "test_house_state"; Script = "res://world/structures/tests/test_house_state.gd" },
         @{ Name = "test_valley_town_marks"; Script = "res://scenes/valley/tests/test_valley_town_marks.gd" },
         @{ Name = "test_burnt_household"; Script = "res://scenes/valley/tests/test_burnt_household.gd" },
