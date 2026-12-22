@@ -34,6 +34,7 @@ const SETPIECE_M := 30.0
 const TRAVELLER_M := 20.0
 const PROMPT_AGAIN_S := 30.0
 const BIN_S := 600.0
+const MOMENT_S := 10.0
 const TOWN_R := 85.0             # Belorgard: the wild encounters' own town circle (wild_encounters.gd town_clear_m)
 
 var seed_val := 11
@@ -167,7 +168,7 @@ func watch() -> void:
 	var tr: RoadTraffic = v.ai_director.traffic if v.ai_director != null else null
 	if tr != null:
 		for g: RoadTraffic.Group in tr.groups:
-			if Vector2(g.pos.x, g.pos.z).distance_to(xz) <= TRAVELLER_M and played_s() - float(_travellers.get(g.id, -999.0)) > 120.0:
+			if g.drawn and Vector2(g.pos.x, g.pos.z).distance_to(xz) <= TRAVELLER_M and played_s() - float(_travellers.get(g.id, -999.0)) > 120.0:
 				if not _travellers.has(g.id) or played_s() - float(_travellers[g.id]) > 120.0:
 					_ev("look", "traveller", "%s on %s (%d people%s)" % [g.type, g.road, g.people, ", cart" if g.is_cart else ""], Vector2(g.pos.x, g.pos.z))
 				_travellers[g.id] = played_s()
@@ -219,13 +220,17 @@ func _town_here(xz: Vector2) -> String:
 	if xz.length() < TOWN_R:
 		return "Belorgard"
 	var hi := v.world.hamlet_containing(Vector3(xz.x, 0.0, xz.y))
-	return _hamlet_name(hi) if hi >= 0 else ""
+	if hi < 0 or hi == v.world.built_hamlet_idx:
+		return ""                 # the built index is Belorgard's whole basin, not a town: the country
+	return _hamlet_name(hi)
 
 
 func _hamlet_name(idx: int) -> String:
+	if idx == v.world.built_hamlet_idx:
+		return "Belorgard's basin"
 	for h: Dictionary in v.world.hamlet_places:
 		if int(h.get("idx", -2)) == idx:
-			return String(h.get("name", "hamlet %d" % idx))
+			return v.session.settlement_name(int(h.get("settlement_id", 0))) if int(h.get("settlement_id", 0)) != 0 else "hamlet %d" % idx
 	return "hamlet %d" % idx
 
 
@@ -643,6 +648,7 @@ func _run() -> void:
 	plan["mode"] = mode
 	plan["mode_why"] = mode_why
 	# ---- the loop by keys
+	_town = _town_here(_xz())
 	var here := _nearest(_xz())
 	var stops: Array = loop.duplicate()
 	stops.append({"name": "Belorgard", "gi": s_i, "pos": start, "hamlet_id": ""})
@@ -736,12 +742,34 @@ func _summary() -> Dictionary:
 				"from": _event_at(float(gp[0])), "to": _event_at(float(gp[1]))})
 	var n_look := 0
 	var n_act := 0
+	# Moments: looks that are not an echo ("No sign now of ...", told of an encounter already passed), those within
+	# MOMENT_S of the moment's first look counted once (a place's set piece, its toast and its "found" are one look).
+	var moments: Array = []
+	var echoes := 0
 	for e: Dictionary in events:
 		n_look += 1 if String(e["cat"]) == "look" else 0
 		n_act += 1 if String(e["cat"]) == "act" else 0
+		if String(e["cat"]) != "look":
+			continue
+		if String(e["kind"]) == "toast" and String(e["text"]).begins_with("No sign now"):
+			echoes += 1
+			continue
+		if moments.is_empty() or float(e["t"]) - float((moments[moments.size() - 1] as Dictionary)["t"]) > MOMENT_S:
+			moments.append({"t": e["t"], "what": "%s: %s" % [e["kind"], String(e["text"]).left(60)], "x": e["x"], "z": e["z"], "leg": e["leg"]})
+	var mgaps: Array = []
+	var mprev := 0.0
+	for m: Dictionary in moments:
+		mgaps.append(float(m["t"]) - mprev)
+		mprev = float(m["t"])
+	mgaps.append(end - mprev)
+	var mlong := 0.0
+	for gx: float in mgaps:
+		mlong = maxf(mlong, gx)
 	return {"played_s": snappedf(end, 0.1), "played_min": snappedf(end / 60.0, 0.1), "game_min": p.played_min() if p != null and v != null else 0,
 		"wall_s": roundi((Time.get_ticks_msec() - wall0) / 1000.0), "metres": roundi(_metres), "looks": n_look, "acts": n_act,
 		"looks_per_10": snappedf(n_look / maxf(end / BIN_S, 0.01), 0.1), "acts_per_10": snappedf(n_act / maxf(end / BIN_S, 0.01), 0.1),
+		"look_moments": moments.size(), "echo_toasts": echoes, "moments_per_10": snappedf(moments.size() / maxf(end / BIN_S, 0.01), 0.1),
+		"mean_s_between_moments": roundi(end / maxf(moments.size(), 1.0)), "longest_without_a_look_moment_s": roundi(mlong), "moments": moments,
 		"longest_nothing_s": roundi(lg), "longest_nothing_at": lg_at, "gaps_over_2min": long_gaps, "bins": bins}
 
 
@@ -762,8 +790,8 @@ func _write(plan: Dictionary) -> void:
 		f.store_string(JSON.stringify(doc, "  "))
 		f.close()
 	if not sm.is_empty():
-		print("COUNT SUMMARY seed %d: %.1f played min (%d game min, %d s wall), %d m, looks %d (%.1f/10 min), acts %d (%.1f/10 min), longest nothing %d s at %s" % [
-			seed_val, sm["played_min"], sm["game_min"], sm["wall_s"], sm["metres"], sm["looks"], sm["looks_per_10"], sm["acts"], sm["acts_per_10"],
+		print("COUNT SUMMARY seed %d: %.1f played min (%d game min, %d s wall), %d m, looks %d (%.1f/10 min; %d moments, %d echoes), acts %d (%.1f/10 min), longest nothing %d s at %s" % [
+			seed_val, sm["played_min"], sm["game_min"], sm["wall_s"], sm["metres"], sm["looks"], sm["looks_per_10"], sm["look_moments"], sm["echo_toasts"], sm["acts"], sm["acts_per_10"],
 			sm["longest_nothing_s"], str(sm["longest_nothing_at"])])
 		for b: Dictionary in sm["bins"]:
 			print("COUNT BIN %d-%s min %s: %d m, look %d, act %d, longest nothing %d s" % [b["from_min"], str(b["to_min"]), str(b["clock"]), b["metres"], b["looks"], b["acts"], b["longest_nothing_s"]])
