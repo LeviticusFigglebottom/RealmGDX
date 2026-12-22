@@ -16,6 +16,7 @@ const SWING_S := 0.24                 # ... and comes down in this, landing as t
 const FOLLOW_S := 0.45
 const PLINTH_Y := 0.26
 const KNEEL_S := 1.2
+const VISOR_ENERGY := 1.1
 const STEP_OFF_M := 1.25              # where he stands when he has stepped down
 
 ## His parts by stroke, in degrees and metres: [weapon arm raised, weapon arm struck through, body turn raised, body turn
@@ -43,6 +44,11 @@ var _shield_parent: Node = null
 var _kneel := -1.0
 var _striker := 0
 var _posed := false
+var _body: VaultWardenBody = null      # how he is seen (monsters lane): the plates below are posed as before, and hidden
+var _body_yaw := 0.0
+var _falling := -1.0                   # seconds since he let the shield go
+var _glow := 1.0
+var show_headless := false             # tests look at him where nothing is drawn
 
 
 static func attach(p_vault: VaultFight, p_hz: DungeonHazardsWarden) -> VaultWardenFight:
@@ -136,6 +142,7 @@ func _process(dt: float) -> void:
 		_run(dt)
 	if is_instance_valid(hz) and is_instance_valid(hz._warden_body_pivot):
 		_draw(dt)
+		_show(dt)
 
 
 func _run(dt: float) -> void:
@@ -197,6 +204,84 @@ func _say(t: String) -> void:
 			var line := t.strip_edges()
 			strip.clear_captions()          # a warning is of now: the one before it must not still stand there
 			strip.push_caption(&"warden_line", line.left(1).to_upper() + line.substr(1), SoundBank.BUS_SFX)
+
+
+# ------------------------------------------------------------------ his body
+
+## The moment he is in, as VaultWardenBody knows it: [state, t]. Pure, from the record and the clocks (tests read it).
+func moment(rec: Dictionary, walking: bool) -> Array:
+	if active and not rec.is_empty():
+		if float(rec.hold_t) > 0.0 and VaultWardenBody.STROKES.has(_last):
+			return [_last, VaultWardenBody.stroke_t(float(rec.windup_s) - float(rec.hold_t), float(rec.windup_s))]
+		if _falling >= 0.0 and _falling < 1.2:
+			return ["shield_falls", _falling / 1.2]
+		if String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
+			return ["reel", clampf(1.0 - float(rec.reel_t) / maxf(float(rec.reel_s), 0.1), 0.0, 1.0)]
+		if strokes_shown == 0 and float(rec.reel_t) > 0.0:
+			return ["step_down", clampf(1.0 - float(rec.reel_t) / 1.1, 0.0, 1.0)]
+		if strokes_shown > 0 and _since < FOLLOW_S + 0.5 and VaultWardenBody.STROKES.has(_last):
+			return [_last, lerpf(VaultWardenBody.LANDS, 1.0, _since / (FOLLOW_S + 0.5))]
+		return ["walk" if walking else "stand", 0.0]
+	if _kneel >= 0.0:
+		return ["kneel", clampf(minf(_kneel, KNEEL_S + 3.0 - _kneel) / KNEEL_S, 0.0, 1.0)]
+	return ["walk" if walking else "plinth", 0.0]
+
+
+func _show(dt: float) -> void:
+	if _body == null:
+		if not VaultWardenBody.usable() or DisplayServer.get_name() == "headless" and not show_headless:
+			return
+		_body = VaultWardenBody.new()
+		hz._warden_root.add_child(_body)
+	var piv: Node3D = hz._warden_body_pivot
+	piv.visible = false
+	var sh := _shield()
+	if sh != null:
+		sh.visible = false
+	var rec := boss_rec() if active else {}
+	if _falling >= 0.0:
+		_falling += dt
+	if active and fight != null and fight.phase > 0 and not _body.two_handed:
+		_body.let_shield_fall()
+		_falling = 0.0
+	elif not hz.live_posed and _body.two_handed:
+		_body.take_shield_up()
+		_falling = -1.0
+	var to := piv.position - _body.position
+	var walking := Vector2(to.x, to.z).length() > 0.25 * dt
+	if active and not rec.is_empty():
+		_body_yaw = lerp_angle(_body_yaw, angle_difference(hz._warden_root.global_rotation.y, float(rec.yaw)), 1.0 - exp(-10.0 * dt))
+	elif walking and _kneel < 0.0:
+		_body_yaw = lerp_angle(_body_yaw, atan2(to.x, to.z), 1.0 - exp(-5.0 * dt))
+	elif not hz.live_posed:
+		_body_yaw = lerp_angle(_body_yaw, 0.0, 1.0 - exp(-3.0 * dt))
+	_body.position = piv.position
+	_body.rotation.y = _body_yaw
+	var m := moment(rec, walking)
+	_body.show_moment(String(m[0]), float(m[1]), dt)
+	_light(m, dt)
+
+
+## The cold light behind the visor: low while he waits, gathering through a wind-up, out when he has knelt.
+func visor_light(m: Array) -> float:
+	var t := float(m[1])
+	if VaultWardenBody.STROKES.has(String(m[0])):
+		return lerpf(1.0, 3.2, smoothstep(0.0, VaultWardenBody.HELD, t)) if t < VaultWardenBody.LANDS else lerpf(3.2, 1.0, clampf((t - VaultWardenBody.LANDS) * 4.0, 0.0, 1.0))
+	if String(m[0]) == "kneel":
+		return 1.0 - t
+	return 1.0
+
+
+func _light(m: Array, dt: float) -> void:
+	var l: OmniLight3D = hz._warden_visor_light if is_instance_valid(hz._warden_visor_light) else null
+	if l == null:
+		return
+	if l.get_parent() != hz._warden_root:             # it hung from the plates, which are hidden
+		l.reparent(hz._warden_root)
+		_glow = l.light_energy
+	l.global_position = _body.point("visor") + _body.global_basis.z * 0.22
+	_glow = lerpf(_glow, VISOR_ENERGY * visor_light(m), 1.0 - exp(-14.0 * dt))
+	l.light_energy = _glow
 
 
 # ------------------------------------------------------------------ the statue
