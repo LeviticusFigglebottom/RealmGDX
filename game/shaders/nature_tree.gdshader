@@ -139,7 +139,8 @@ void fragment() {
 	vec3 shade_c = corner_shade(COLOR.rgb, corner, 0.35, 2.8);
 	if (!IN_SHADOW_PASS && (cleared > 0.0 || canopy_cut > 0.0)) {
 		bool leaf = leafy > 0.5;
-		if (max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, leaf)) > (leaf ? hold : canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01)) {
+		// Only leaves make way for a fight: a bole cut through is a stump with its crown in the air.
+		if (leaf ? max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, true)) > hold : cleared > canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01) {
 			discard;
 		}
 	}

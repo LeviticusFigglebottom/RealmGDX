@@ -3,7 +3,7 @@ extends "res://tools/visual_audit/first_look.gd"
 ## arrival, on foot and in the saddle, with the move key, the lens behind him at a level and a steep pitch.
 ##   REALM_REGION=0 godot --path game --script res://world/nature/tools/crown_look.gd -- out=<dir> only=arrival,choice,yard [trees=4] [near=x,z] [foot=0] [fight=0] [ride=0]
 ##       [woods=1: only the woods from three fixed places, for old against new]
-##       [boles=1 limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
+##       [whose=1: what draws in the lower left at the falls] [boles=1 limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
 ##       [low=1] [cost=High,Low] [old=<name>,.. shaders=<dir>]   (each old shader pair: <dir>/<name>_tree.gdshader, <name>_plant.gdshader)
 ## A picture as he passes each bole. Prints "CROWN" lines: how near he and the lens came, and whether he stuck.
 
@@ -37,6 +37,8 @@ func _yard(v: LivingValley) -> void:
 	for i in n:
 		for pitch: float in ([-0.2, -0.6] if _a.get("foot", "1") != "0" else []):
 			await _pass(v, trees[i], pitch, "70_foot_%d_%s" % [i, "level" if pitch > -0.4 else "steep"], null)
+	if _a.get("whose", "0") != "0":
+		await _whose(v)
 	if _a.get("boles", "0") != "0":
 		await _boles(v)
 		return
@@ -50,6 +52,7 @@ func _yard(v: LivingValley) -> void:
 	if _a.get("fight", "1") != "0":
 		for i in n:
 			await _fight(v, trees[i], i)
+		await _real_foes(v)
 	if _a.get("ride", "1") == "0":
 		return
 	var vm := ValleyMounts.of(v)
@@ -157,42 +160,108 @@ func _pass(v: LivingValley, tree: Array, pitch: float, shot: String, vm: ValleyM
 		await _seconds(0.8)
 
 
-## A foe on the other side of the bole, standing still and knowing of him: in both views, with the crown's cut held off
-## and then as the game has it. Prints what the frame's look for foes costs.
+## A foe under the crown on the other side, a step to the side of the line over the hero's shoulder, standing still and knowing of
+## him: in both views, with the crown's cut held off and then as the game has it. Then a real one: a bandit of the camp.
 func _fight(v: LivingValley, tree: Array, i: int) -> void:
 	var t: Vector3 = tree[0]
 	var d := _way(v, t)
 	if d == Vector3.ZERO:
 		return
-	var s := t + d.cross(Vector3.UP) * 1.3
-	var at := s + d * 1.5
+	var side := d.cross(Vector3.UP)
+	var from := t + side * 1.3 - d * 4.5
+	var at := t - side * 0.9 + d * 1.2
 	at.y = v.world.ground_y_at(at.x, at.z)
 	var id := "crown_foe_%d" % i
 	var f: Dictionary = v.combat_encounters.spawn_battle_fighter({"id": id, "brain_id": "bandit_skirmisher", "display_name": "Bandit", "kind": "soldier", "faction": "bandits", "role": &"guard",
 		"archetype": "arming_sword", "pos": at, "gear_kit": &"outlaw", "move_speed": 0.0, "hp": 500.0, "side": "b", "hostile": true})
+	f["aggro"] = true                       # he has seen the hero; his state is left to the encounters
 	var live := v.world.fight_ctrl_fn
 	for view: StringName in [&"tp", &"fp"]:
 		v.player_ctrl.set_view(view)
 		for pitch: float in ([-0.15, -0.55] if view == &"tp" else [0.0]):
-			await _stand(v, s - d * 4.5, at, pitch, 0.6)
+			await _stand(v, from, at if view == &"fp" else from + d * 9.0, pitch, 0.6)
 			for on: bool in [false, true]:
 				v.world.fight_ctrl_fn = live if on else Callable()
 				if not on:
 					v.world.canopy_fade.follow([v.world.overworld.tree_material()], Vector3.ZERO, [], false, 0.0)
-				f["aggro"] = true
-				f["pos"] = at
-				await _seconds(0.6)
-				f["aggro"] = true
+				await _seconds(0.8)
 				f["pos"] = at
 				await _frames(3)
 				await _save("72_fight_%d_%s%s_%s" % [i, view, "_steep" if pitch < -0.4 else "", "cut" if on else "whole"],
 					"cut %.2f, foes %d, tree (%.1f, %.1f)" % [v.world.canopy_fade.cut, v.world.canopy_fade.foes.size(), t.x, t.z])
 	var t0 := Time.get_ticks_usec()
 	for k in 200:
-		v.world.call("_clear_fight", 0.0)
-	print("CROWN the look for foes: %.1f us a frame with a foe in reach" % ((Time.get_ticks_usec() - t0) / 200.0))
+		v.world.call("_clear_fight", 0.06)
+	print("CROWN one look for foes: %.1f us (20 a second) with %d foes in reach" % [(Time.get_ticks_usec() - t0) / 200.0, v.world.canopy_fade.foes.size()])
 	v.player_ctrl.set_view(&"tp")
 	v.combat_encounters.remove_battle_fighter(id)
+
+
+## A camp's own bandit and the wolves, met as a player meets them: how many foes the crowns make way for.
+func _real_foes(v: LivingValley) -> void:
+	for a: String in ["watchtower_bandit_camp", "deepwood_wolf_pack"]:
+		var c: Vector3 = v.world.get_combat_anchors()[a]["center"]
+		await _stand(v, c + Vector3(7.0, 0.0, 3.0), c, -0.2, 0.2)
+		var most := 0
+		var top := 0.0
+		for k in 80:
+			await _seconds(0.05)
+			most = maxi(most, v.world.canopy_fade.foes.size())
+			top = maxf(top, v.world.canopy_fade.cut)
+			if k == 50:
+				await _save("76_real_%s" % a, "cut %.2f, foes %d" % [v.world.canopy_fade.cut, v.world.canopy_fade.foes.size()])
+		print("CROWN %s: %d foes counted, the cut reached %.2f" % [a, most, top])
+
+
+## What the lens sees of each thing at a place: every node that draws under the world is hidden in turn, and the ones that change the
+## lower left of the picture are named.
+func _whose(v: LivingValley) -> void:
+	v.atmosphere_rig.set_hour(9.0)
+	v.hud_orchestrator.visible = false
+	await _stand(v, Vector3(-75.5, 0, -157.5), v.world.waterfall_pos, 0.12, 3.0)
+	var lens := v.player_ctrl.cam.global_position
+	print("CROWN lens at %s, ground there %.2f, hero %s" % [lens, v.world.ground_y_at(lens.x, lens.z), v.player_actor.global_position])
+	var grab := func() -> Image:
+		await RenderingServer.frame_post_draw
+		var im := root.get_texture().get_image()
+		im.resize(192, 108)
+		return im
+	var ids: Array[Node3D] = []
+	for n: Node in v.find_children("*", "GeometryInstance3D", true, false):
+		if (n as Node3D).is_visible_in_tree():
+			ids.append(n)
+	paused = true
+	await _frames(4)
+	var differ := func(a: Image, b: Image) -> float:
+		var sum := 0.0
+		for y in range(74, 108):
+			for x in range(0, 120):
+				var p := a.get_pixel(x, y)
+				var q := b.get_pixel(x, y)
+				sum += absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)
+		return sum
+	var parts: Array = [ids]
+	while not parts.is_empty():
+		var some: Array = parts.pop_back()
+		var base: Image = await grab.call()
+		for n2: Node3D in some:
+			n2.visible = false
+		await _frames(2)
+		var gone: Image = await grab.call()
+		for n3: Node3D in some:
+			n3.visible = true
+		await _frames(2)
+		var by: float = differ.call(base, gone)
+		if by < 25.0:
+			continue
+		if some.size() == 1:
+			print("CROWN whose: %.0f %s" % [by, (some[0] as Node).get_path()])
+			var img := gone.duplicate() as Image
+			img.save_png("%s/whose_%s.png" % [_a.out, String((some[0] as Node).name).validate_filename()])
+		else:
+			parts.append(some.slice(0, some.size() / 2))
+			parts.append(some.slice(some.size() / 2))
+	paused = false
 
 
 ## The plants' and trees' shaders as they are ("new") and as the old files named in `old` have them.
@@ -217,8 +286,10 @@ func _wear(v: LivingValley, pair: Array) -> void:
 func _low_lens(v: LivingValley) -> void:
 	var pairs := _shader_pairs(v)
 	v.atmosphere_rig.set_hour(9.0)
-	for s: Array in [["falls", Vector3(-75.5, 0, -157.5), v.world.waterfall_pos], ["meadow", Vector3(-60, 0, 20), Vector3(-90, 0, 60)],
+	for s: Array in [["falls", Vector3(-75.5, 0, -157.5), v.world.waterfall_pos], ["meadow", Vector3(-88.2, 0, -22.6), Vector3(-88.2, 0, -40)],
 			["river", Vector3(-84.8, 0, 8.9), Vector3(-93.2, 0, 13.8)]]:
+		if not String(_a.low) in ["1", s[0]]:
+			continue
 		for pitch: float in [0.12, -0.05]:
 			await _stand(v, s[1], s[2], pitch, 1.2)
 			for n: String in pairs:

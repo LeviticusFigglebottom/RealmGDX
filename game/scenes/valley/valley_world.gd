@@ -1731,8 +1731,8 @@ func _process(dt: float) -> void:
 
 
 ## No crown hides a foe who fights the player, whichever view he plays in: the tree material's cut follows those who know
-## of him, and the one he is locked on, within CanopyFade.FOE_M. Four looks a second while there is none; every frame once
-## there is, or a wolf at a run would leave its gap behind.
+## of him, and the one he is locked on, within CanopyFade.FOE_M. Four looks a second while there is none, twenty once
+## there is: a wolf at a run comes 0.4 m between two of them, well inside the gap (CanopyFade.RADIUS).
 func _clear_fight(dt: float) -> void:
 	if overworld == null or not fight_ctrl_fn.is_valid():
 		return
@@ -1740,9 +1740,9 @@ func _clear_fight(dt: float) -> void:
 	if pc == null or not is_instance_valid(pc.actor) or not pc.actor.is_inside_tree():
 		return
 	_fight_scan -= dt
-	if _fight_scan <= 0.0 or not _fight_rows.is_empty():
-		_fight_scan = 0.25
+	if _fight_scan <= 0.0:
 		_fight_rows = CombatReadiness.foes_near(pc.actor, pc.lock, get_tree(), CanopyFade.FOE_M + 2.0)
+		_fight_scan = 0.25 if _fight_rows.is_empty() else 0.05
 	if _fight_rows.is_empty() and canopy_fade.cut <= 0.0:
 		return
 	var feet: Array = []
