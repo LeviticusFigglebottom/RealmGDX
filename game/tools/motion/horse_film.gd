@@ -9,14 +9,18 @@ var _cam: Camera3D = null
 
 
 func _run() -> void:
-	var places: Array = [["gate", Vector2(-446.0, 45.0), Vector2(-486.0, 41.5)], ["bridge_on", Vector2(-58.0, 5.0), Vector2(-104.0, 17.0)], ["bridge_off", Vector2(-104.0, 17.0), Vector2(-58.0, 5.0)]]
+	# Seed 1's own: Fenothas's gate from outside, Belorgard's bridge both ways, along the road ([name, way, seen from behind]).
+	var over := [Vector2(-50.0, 5.0), Vector2(-66.0, 5.5), Vector2(-82.0, 7.0), Vector2(-90.0, 11.0), Vector2(-104.0, 20.0)]
+	var backwards := over.duplicate()
+	backwards.reverse()
+	var places: Array = [["gate", [Vector2(-446.0, 45.0), Vector2(-459.2, 43.8), Vector2(-470.5, 42.7), Vector2(-488.5, 41.1)], true], ["bridge_on", over, false], ["bridge_off", backwards, false]]
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("every="):
 			_step_n = int(a.get_slice("=", 1))
 		elif a.begins_with("at="):
 			var v := a.substr(3).split(":")
 			var e := v[1].split(">")
-			places.append([v[0], Vector2(e[0].split_floats(",")[0], e[0].split_floats(",")[1]), Vector2(e[1].split_floats(",")[0], e[1].split_floats(",")[1])])
+			places.append([v[0], Array(e).map(func(q: String) -> Vector2: return Vector2(q.split_floats(",")[0], q.split_floats(",")[1])), false])
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -67,7 +71,7 @@ func _run() -> void:
 	if bank.is_empty():
 		print("HORSE_FILM: no bank of 0.75 to 1.0 m found")
 	else:
-		await _pass(vm, "bank", bank[0], bank[1], true)
+		await _pass(vm, "bank", bank, false, true)
 	quit()
 
 
@@ -79,33 +83,39 @@ func _come(p: Vector2) -> void:
 			return
 
 
-func _pass(vm: ValleyMounts, name: String, a: Vector2, b: Vector2, sprint: bool) -> void:
+func _pass(vm: ValleyMounts, name: String, way_pts: Array, behind: bool, sprint: bool) -> void:
+	var a: Vector2 = way_pts[0]
+	var b: Vector2 = way_pts[-1]
+	var goal := 1
 	if vm.is_mounted(0):
 		vm.dismount(0, true)
 	_world.teleport_player(_rider, Vector3(a.x, _world.ground_y_at(a.x, a.y) + 0.3, a.y))
 	await _come(a)
 	await _come(b)
 	await _seconds(1.0)
-	var d := (b - a).normalized()
+	var d := ((way_pts[1] as Vector2) - a).normalized()
 	_horse.mode = &"idle"
 	_horse.place(Vector3(a.x, _world.ground_y_at(a.x, a.y), a.y), atan2(d.x, d.y))
 	await _seconds(0.3)
 	print("HORSE_FILM: %s mount %s" % [name, vm.mount(0)])
 	await _seconds(1.6)
-	var side := Vector2(-d.y, d.x)
 	var n := 0
 	var f := 0
 	var t := 0.0
 	var worst := 0.0
 	while t < 14.0 and _p2().distance_to(b) > 3.0:
-		var way := (b - _p2()).normalized()
+		while goal < way_pts.size() - 1 and _p2().distance_to(way_pts[goal]) < 4.0:
+			goal += 1
+		var way := ((way_pts[goal] as Vector2) - _p2()).normalized()
+		d = d.lerp(way, 0.05).normalized()
+		var side := Vector2(-d.y, d.x)
 		_rider.move_dir = Vector3(way.x, 0.0, way.y)
 		_rider.ahead = true
 		_rider.sprint = sprint
 		_cam.make_current()
 		var at := _p2() + d * 1.0
-		var eye := _p2() + side * 6.5 - d * 0.5
-		_cam.look_at_from_position(Vector3(eye.x, maxf(_world.ground_y_at(eye.x, eye.y) + 1.4, _horse.global_position.y + 0.9), eye.y), Vector3(at.x, _horse.global_position.y + 1.1, at.y))
+		var eye := _p2() + (side * 1.6 - d * 6.0 if behind else side * 6.5 - d * 0.5)
+		_cam.look_at_from_position(Vector3(eye.x, maxf(_world.ground_y_at(eye.x, eye.y) + 1.4, _horse.global_position.y + (2.2 if behind else 0.9)), eye.y), Vector3(at.x, _horse.global_position.y + 1.1, at.y))
 		await process_frame
 		var y := _horse.global_position.y
 		t += 1.0 / 60.0
@@ -122,26 +132,27 @@ func _pass(vm: ValleyMounts, name: String, a: Vector2, b: Vector2, sprint: bool)
 
 ## A bank of 0.75 to 1 m near the gate's road with twelve level metres before it and four beyond: [from, to].
 func _find_bank() -> Array:
-	for r in range(20, 300, 6):
-		for k in 24:
-			var p := Vector2(-440.0, 45.0) + Vector2.from_angle(k * TAU / 24.0) * r
-			if _rg.page_field(p.x, p.y) == null:
-				continue
-			for h in 8:
-				var d := Vector2.from_angle(h * TAU / 8.0)
-				var y0 := float(_world.ground_y_at(p.x, p.y))
-				var y1 := float(_world.ground_y_at(p.x + d.x * 0.6, p.y + d.y * 0.6))
-				if y1 - y0 < 0.74 or y1 - y0 > 1.01:
+	for home: Vector2 in [Vector2(-440.0, 45.0), Vector2(0.0, 0.0), Vector2(-100.0, 120.0)]:
+		for r in range(16, 400, 4):
+			for k in 40:
+				var p := home + Vector2.from_angle(k * TAU / 40.0) * r
+				if not _world.ground_live_at(p.x, p.y):
 					continue
-				var ok := true
-				for m in range(1, 13):
-					ok = ok and absf(float(_world.ground_y_at(p.x - d.x * m, p.y - d.y * m)) - y0) < 0.55
-				for m in range(1, 6):
-					ok = ok and absf(float(_world.ground_y_at(p.x + d.x * (0.6 + m), p.y + d.y * (0.6 + m))) - y1) < 0.3
-				if ok:
-					await _come(p)
-					var q := PhysicsRayQueryParameters3D.create(Vector3(p.x - d.x * 12.0, y0 + 1.4, p.y - d.y * 12.0), Vector3(p.x + d.x * 6.0, y1 + 1.4, p.y + d.y * 6.0), 1)
+				var y0 := float(_world.ground_y_at(p.x, p.y))
+				for h in 8:
+					var d := Vector2.from_angle(h * TAU / 8.0)
+					var y1 := float(_world.ground_y_at(p.x + d.x * 0.5, p.y + d.y * 0.5))
+					if y1 - y0 < 0.74 or y1 - y0 > 1.01:
+						continue
+					var ok := true
+					for m in range(1, 12):
+						ok = ok and absf(float(_world.ground_y_at(p.x - d.x * m, p.y - d.y * m)) - y0) < 0.8
+					for m in range(1, 5):
+						ok = ok and absf(float(_world.ground_y_at(p.x + d.x * (0.5 + m), p.y + d.y * (0.5 + m))) - y1) < 0.45
+					if not ok:
+						continue
+					var q := PhysicsRayQueryParameters3D.create(Vector3(p.x - d.x * 12.0, y0 + 1.6, p.y - d.y * 12.0), Vector3(p.x + d.x * 5.0, y1 + 1.6, p.y + d.y * 5.0), 1)
 					if root.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 						print("HORSE_FILM: a bank of %.2f m at %s" % [y1 - y0, p])
-						return [p - d * 12.0, p + d * 6.0]
+						return [p - d * 11.0, p, p + d * 6.0]
 	return []

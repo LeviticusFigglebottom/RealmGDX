@@ -354,14 +354,27 @@ func _look_ahead(dir: Vector3) -> void:
 
 ## Nothing standing in a lane of her own width along `d`.
 func _clear_for(d: Vector3, reach: float) -> bool:
-	var space := get_world_3d().direct_space_state
 	var side := Vector3(d.z, 0.0, -d.x)
 	for k: float in [0.0, -0.42, 0.42]:
-		var from := global_position + side * k + Vector3(0.0, WALL_RAY_Y, 0.0)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * reach, 1, exclude))
-		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+		if _stands(global_position + side * k, d, reach):
 			return false
 	return true
+
+
+## Whether something stands on the ground between `p` and `reach` metres along `d`: looked for at the height of her chest
+## over the ground there, stretch by stretch, so a rising lane's own steps are not taken for walls.
+func _stands(p: Vector3, d: Vector3, reach: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	var a := Vector3(p.x, maxf(p.y, terrain.ground_y(p.x, p.z)) + WALL_RAY_Y, p.z)
+	var n := ceili(reach / 1.8)
+	for k in range(1, n + 1):
+		var q := p + d * reach * float(k) / n
+		var b := Vector3(q.x, terrain.ground_y(q.x, q.z) + WALL_RAY_Y, q.z)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1, exclude))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+			return true
+		a = b
+	return false
 
 
 ## No room to turn where she stands: something close on one side as well as before her.
@@ -527,7 +540,7 @@ func _stair(p: Vector3, d: Vector3, run: float, rise: float, limit: float) -> bo
 	var was := terrain.ground_y(p.x, p.z)
 	for k in range(1, int(run / 0.35) + 1):
 		var y := terrain.ground_y(p.x + d.x * 0.35 * k, p.z + d.z * 0.35 * k)
-		if y - was > STEP_UP:
+		if y - was > STEP_UP + CELL * 0.5:
 			return false
 		was = y
 	return true
@@ -557,19 +570,16 @@ func _blocked_along(d: Vector3, reach: float) -> StringName:
 		if (maxf(gb, ga) - g0 > step or gc - gb > limit * 0.55) and not _stair(p, d, near + far + 1.1, gc - g0, limit):
 			return &"slope"
 	if ga - gb > MountData.rf("max_drop_m", 1.1) or g0 - ga > MountData.rf("max_drop_m", 1.1):
-		return &"drop"
+		# deep for one stride, but down a flight of steps she goes as she goes up it
+		var c := b + d * 1.1
+		if not _stair(c, -d, near + far + 1.1, g0 - terrain.ground_y(c.x, c.z), limit):
+			return &"drop"
 	var wy := terrain.water_y(Vector3(b.x, gb, b.z))
 	if is_finite(wy) and wy - gb > MountData.rf("deep_m", 1.1):
 		return &"water"
 	if is_inside_tree():
-		var space := get_world_3d().direct_space_state
-		if space != null:
-			# over the bank she is about to step up, not into its face
-			var from := p + Vector3(0.0, maxf(WALL_RAY_Y, maxf(ga, gb) - p.y + 0.35), 0.0)
-			var q := PhysicsRayQueryParameters3D.create(from, from + d * (BODY_HALF + 0.6), 1, exclude)
-			var hit := space.intersect_ray(q)
-			if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
-				return &"wall"
+		if _stands(p, d, BODY_HALF + 0.6):
+			return &"wall"
 	return &""
 
 
@@ -585,11 +595,8 @@ func _open_along(d: Vector3) -> bool:
 		return false
 	if not is_inside_tree():
 		return true
-	var space := get_world_3d().direct_space_state
 	for k: float in [-0.4, 0.4]:
-		var from := p + side * k + Vector3(0.0, WALL_RAY_Y, 0.0)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * (BODY_HALF + 0.9), 1, exclude))
-		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+		if _stands(p + side * k, d, BODY_HALF + 0.9):
 			return false
 	return true
 

@@ -61,10 +61,13 @@ class Bank extends HorseTerrain:
 	var rise := 0.0
 	var stair := false
 	var flight := false
+	var lane := false
 	var river := false
 	func water_y(p: Vector3) -> float:
 		return 1.6 if river and p.x > 10.0 else -INF
 	func ground_y(x: float, _z: float) -> float:
+		if lane:                                        # half a metre every two metres
+			return 0.5 * floorf(maxf(0.0, x - 10.0) / 2.0)
 		if flight:                                      # three steps of half a metre, treads of three quarters
 			return 0.5 * clampf(floorf((x - 10.0) / 0.75) + 1.0, 0.0, 3.0)
 		if stair:                                       # a 30 degree hill of 25 cm cells
@@ -123,7 +126,15 @@ func _lips() -> void:
 	b.flight = true
 	var fl: Array = await _on(b, Vector3(0, 0, 0), PI * 0.5, x, 12.0)
 	b.flight = false
+	b.flight = true
+	var dn: Array = await _on(b, Vector3(18, 1.5, 0), -PI * 0.5, -x, 8.0)
+	b.flight = false
+	_gate("LIP down the same flight", (dn[0] as Vector3).x < 6.0 and float(dn[2]) < 1.0, "%.1f, longest stand %.1f s" % [(dn[0] as Vector3).x, dn[2]])
 	_gate("LIP a flight of three half metre steps", (fl[0] as Vector3).x > 16.0 and float(fl[2]) < 1.0, "%.1f m on, longest stand %.1f s" % [(fl[0] as Vector3).x, fl[2]])
+	b.lane = true
+	var ln: Array = await _on(b, Vector3(0, 0, 0), PI * 0.5, x, 12.0)
+	b.lane = false
+	_gate("LIP a lane rising by half metre steps", (ln[0] as Vector3).x > 25.0 and float(ln[2]) < 1.0 and float(ln[3]) < 0.05, "%.1f m on, longest stand %.1f s, turned by %.2f" % [(ln[0] as Vector3).x, ln[2], ln[3]])
 	# What stands in the way. A post: round it, hardly turning. A long wall, and water: she stands as she is held, not
 	# turning off by herself. Without the rider asking forward: no way round at all.
 	var post: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.6, 2, 0.6)]], Vector3.ZERO, x, 8.0)
@@ -183,7 +194,7 @@ func _is_way(vw: ValleyWorld, rg: RegionPager, at: Array, a: Vector2, b: Vector2
 	for k in range(1, n + 1):
 		var p := a.lerp(b, float(k) / n)
 		var y1 := vw.ground_y_at(p.x, p.y)
-		if absf(y1 - y) > 0.8:
+		if absf(y1 - y) > 0.8 or absf(y1 - vw.ground_y_at(a.x, a.y)) > 0.6 * k + 0.4:
 			return false
 		y = y1
 	var from := Vector3(a.x, vw.ground_y_at(a.x, a.y) + 1.0, a.y)
@@ -365,6 +376,7 @@ func _ride(vw: ValleyWorld, rg: RegionPager, hb: HorseBody, at: Array, poly: Pac
 	var steer_t := 0.0
 	var side := 1.0
 	var tried := false
+	var told := false
 	var length := 0.0
 	for i in poly.size() - 1:
 		length += poly[i].distance_to(poly[i + 1])
@@ -406,6 +418,11 @@ func _ride(vw: ValleyWorld, rg: RegionPager, hb: HorseBody, at: Array, poly: Pac
 				still = 0.0
 			else:
 				still += DT
+		if (_loud or here.distance_to(Vector2(-466, 43)) < 26.0 or here.distance_to(Vector2(110, 19)) < 9.0) and still > 0.35 and not told:
+			told = true
+			print("    stand ", _what(vw, hb, here, dir))
+		elif still < 0.1:
+			told = false
 		if still > STOP_S:
 			stops.append(_what(vw, hb, here, dir))
 			still = 0.0
@@ -449,11 +466,15 @@ func _what(vw: ValleyWorld, hb: HorseBody, here: Vector2, dir: Vector2) -> Strin
 	for k in 13:
 		var q := here + f * (k * 0.25)
 		row.append("%.2f" % (vw.ground_y_at(q.x, q.y) - y0))
-	var why := String(hb.refusal)
+	var why := "%s (last refused: %s)" % [hb.refusal if hb.refusal != &"" else &"nothing now", hb.refusal_was]
 	var hit := ""
 	var space := hb.get_world_3d().direct_space_state
-	var from := hb.global_position + Vector3(0.0, HorseBody.WALL_RAY_Y, 0.0)
-	var res := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3(f.x, 0.0, f.y) * 1.8, 1))
-	if not res.is_empty():
-		hit = ", %s %.2f m before her" % [(res["collider"] as Node).get_path(), from.distance_to(res["position"])]
-	return "at (%.1f, %.1f, y %.2f) heading %s to %s: %s; ground each 0.25 m on %s%s" % [here.x, here.y, y0, f.snappedf(0.01), dir.snappedf(0.01), why if why != "" else "not refused", " ".join(row), hit]
+	for side: float in [0.0, -0.42, 0.42]:
+		var a := hb.global_position + Vector3(f.y, 0.0, -f.x) * side
+		a.y = maxf(a.y, vw.ground_y_at(a.x, a.z)) + HorseBody.WALL_RAY_Y
+		var b := Vector3(a.x + f.x * 1.8, 0.0, a.z + f.y * 1.8)
+		b.y = vw.ground_y_at(b.x, b.z) + HorseBody.WALL_RAY_Y
+		var res := space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1))
+		if not res.is_empty():
+			hit += ", %.1f to her side: %s %.2f m on, normal %s" % [side, (res["collider"] as Node).get_path(), a.distance_to(res["position"]), (res["normal"] as Vector3).snappedf(0.01)]
+	return "at (%.1f, %.1f, y %.2f) heading %s to %s: %s; ground each 0.25 m on %s%s" % [here.x, here.y, y0, f.snappedf(0.01), dir.snappedf(0.01), why, " ".join(row), hit]
