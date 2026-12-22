@@ -13,7 +13,7 @@ One entry point for the local PC Claude lead after Stage 3. It says where every 
 only the PC can do, and what is left on the road to the full production game. It does not repeat the long documents;
 it tells you which section of each to read and in what order.
 
-## Now (2026-12-22, 05:50 ET): read this before section 1, which describes 21 December
+## Now (2026-12-22, 05:20 ET): read this before section 1, which describes 21 December
 
 **Integration is `b033b701`.** On it since Stage 3 (`4f99e8ed`): UI, combat, people, thirteen kinds of site dungeon, the inn, items (one inventory, `ItemLedger`), the bestiary's bodies, the illustrated codex, walking with planted feet, towns with walls, gates and streets, far houses, and autosaves written behind play. Full core list on Linux: 188 of 193; the five were compared with the version before: two old failures (repaired since in `2307b8aa`), two that fail only under load, one timing limit that the old version misses as well.
 **Never set `SceneTree.physics_interpolation` while the world stands** (`f1041703`: every tree on the village square, all headless tests green). Look at frames before every push of this branch: `first_look.gd` and `capture_contact_sheet.gd`.
