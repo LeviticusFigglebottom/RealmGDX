@@ -1,17 +1,112 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+## Handoff
+
+Written 2026-12-22 about 16:45 UTC by the CT session that began 15:03 UTC, on the lead's order of 10:40 ET (INBOX).
+Read `docs/cloud/CLOUD_BRIEF_CT.md`, `docs/cloud/INBOX_CT.md`, then `docs/cloud/ct/TOWN_LIFE.md` (the contract) and
+`docs/cloud/ct/TOWNS.md` (this part) on `claude/cloud-ct-towns`.
+
+### Branches
+
+| branch | full sha | base | state |
+| --- | --- | --- | --- |
+| `claude/cloud-ct-ready` | `b0c99b69687dd833681675db583a526bcf72a604` | u-all + z-all 7e1c3003 + overhaul-integration + town life | READY (town life, 37 kinds); Z said it merges it |
+| `claude/cloud-ct-ledger` | `64315744cbfbb08489724cce9a5c4891c681977e` | cloud-ct-ready + z-all b274da63 | READY (ledger, hidden sims); lead: "well done" |
+| `claude/cloud-ct-towns` | `7dca214c12da1a6042fa2eb5db8d4ce080dca1fe` | cloud-ct-ledger + overhaul-integration ff0909c1 + z-all 6874f0c5 | **WIP** (INBOX 11:05 ET "every town its own town") |
+| `claude/cloud-ct-towns-culture` | `e64b5631a54c5d9ee8583676d2a86637ff764eac` | cloud-ct-towns (early) | merged into cloud-ct-towns (11 cultures' rows in ten kinds) |
+| `claude/cloud-ct-work` | `01bf12401108c611820cbe2a63c799b701cd5b87` | older working branch with cloud-s-interiors | stale; do not build on it |
+
+z-all has moved to `fbef1350` since the towns merge: merge it again before any READY.
+
+### What is proved on `claude/cloud-ct-towns`
+
+Command (Linux, toolchain built by `bash tools/ci/cloud_linux_toolchain.sh`):
+`XDG_DATA_HOME=$(mktemp -d) $GODOT --headless --path game --script res://tests/townlife/test_town_towns_journey.gd`
+(the suite sets `REALM_REGION=1` itself; seed 5, rules world.generator=v2 and settlement.size_distribution=few_large
+set through the menu's rules panel; about 12 minutes). On 7dca214c: **18/18**, 0 SCRIPT ERROR. The run before it was 16/18 (TT5's gate bug, fixed in 7dca214c, and TTcA, which passes or fails by what other lanes say that day: see fault 2). Passing: New Journey
+with the country (TT0); two towns and a village of two cultures (Corathas town forgefolk, Quenarbrook city forgefolk,
+Morowyn village clanfolk; TT1); 55 businesses, each in a house the planner laid (TT2); keepers are the town's own folk
+by their culture's names, none of Belorgard's (planted: Belorgard's own 7 caught; TT3); three places told apart with
+the names hidden (headline, lacks, neighbours, specialty; TT4); in each: a quiet square (at most 2 things answer the
+key at one spot), "Ask about <town>", a purchase, the town's own act ("Only here: ..."); only visited businesses have
+state and the emptied shelf in the first town is back at its mean next day (TT6); the village's own act again next
+day (TT7); quick save in the village, a purchase, quick load restores the town state and the place (TT8).
+Also on this branch: test_town_model 20/20, kinds1 373/373, kinds2 PASS, kinds3 PASS, sizes 50/50,
+test_town_life_journey 19/19; town_lint 0 (37 kinds), theme_lint 0 at 12978, datalint 0 errors.
+
+### Not proved / known faults
+
+1. TT5's gate (fixed in 7dca214c) once wanted a new day number after a night begun after midnight; it now counts the
+   hours slept, as test_town_life_journey does.
+2. **TTcA is flaky, not town life's**: arriving in Morowyn showed 3 notices on two runs of four (2 on the others; the realm's tax collector arriving,
+   "From up here you can see far across the valley", caravan news, road-life "No sign now of..."). Town life adds no
+   notice. The first-hour/notice owner (Z) should decide which yields; do not loosen the gate.
+3. `data_tools_ci.sh` on this branch: mod_lint and fork_drift fixed here; **public_lint fails on
+   `docs/cloud/z/PHOTOS.md:20`** (a home folder with a name), a Z file that came with z-all; not this lane's.
+4. Region towns' crises are read when the towns are planned (cache key: seed, design, crowd); a siege that starts
+   while the player is out in the country shows only after a replan. Suspect it matters for "come back after a siege".
+5. `town_life_extra_towns` (the scaffolding the city walk uses) is **still in the game**: item 1 of the order says it
+   leaves. Not begun.
+6. The core data CI and the full Godot profile were not run on the final sha (only the suites named above).
+
+### Next steps, in order
+
+1. Run the towns journey on the tip twice; done when 18/18 both times (TTcA depends on step 5).
+2. Merge `origin/claude/cloud-z-all` (fbef1350 or newer) and `origin/claude/overhaul-integration`; done when the
+   merge builds and the suites above pass again.
+3. Remove `town_life_extra_towns`: rewrite `test_town_city_walk.gd` to walk Quenarbrook (seed 5 with the two rules,
+   a city with about 30 kinds) instead of a laid-in city; drop the meta read in `TownLife.towns`; done when the city
+   walk passes from the generated city and `grep -r town_life_extra_towns game` is empty outside docs.
+4. Region crises live: read a region town's crises from the Chronicle row each day in `TownLife.crises_at`; done when a
+   test that starts a siege on the Chronicle sees the town's prices and hours change without a replan.
+5. Notices on arrival (with Z): done when TTcA passes on two runs.
+6. Full gates (data_tools_ci, overhaul_checks_ci, core profile), STATUS row, READY.
+
+### Decisions and why
+
+- One source: town life reads only `design.settlement_recs`; buildings by `type`, new `roles` (the planner's `inn`),
+  and homes as shop fronts by `frontage_roles` (cultures build homes in their own types). Kinds with their own house in
+  town come before shop-front kinds at the cap; the inn joins `always_kinds`.
+- Keepers are the crowd's cast (`SettlementTalk.crowd_of`) so the person the player meets walking about is the one at
+  the counter; shops are named by the keeper's given name (not every culture's name ends in a family).
+- Identity has no RNG (list order and world facts decide), so it is stable across reloads; it lives in
+  `towns/identity.json` + `TownIdentity` + the `about` part. Belorgard is not a generated town and is unchanged.
+- Business doors are checked at the player's height (planner door `y` is the lot's, about 10 m off) and carry a small
+  bias (`door_bias_deg` 15) so one door gives one card over the settlement's own bed/stall point.
+- The proof uses `few_large` because regions have three settlements and of 16 v2 seeds only that rule gave two towns
+  and a village of different cultures. `culture.count` 10 is refused by the rules panel (supported 2..8).
+
+### Agreements with other sessions
+
+- PC worldgen lane: what a house needs from the planner is listed in `docs/cloud/ct/TOWNS.md` section 5 (true door
+  heights, counters, signs, yards, quays, benches, main-street homes first, a well piece for wellfolk).
+- Z: `valley_life.gd`/`valley_session.gd` one-liners from town life as before; no new hooks this part.
+
+### Toolchain traps
+
+- Godot runs about 2.3 GB each with the country on: no more than three at once in a 15 GB box, or the kernel kills one.
+- After adding a `class_name` file run `$GODOT --headless --path game --import` once.
+- A worktree has no `game/bin/*.so` (ignored): copy them in and import before running suites there.
+- `REALM_REGION=1` is an environment switch only; suites set it with `OS.set_environment` in `_initialize`.
+
+### Open INBOX items not begun
+
+- 11:05 ET item 1, last sentence: the scaffolding `town_life_extra_towns` leaves the game (next step 3).
+- 11:05 ET item 5 (quiet arrival) is measured, not met (next step 5).
+
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | **town life (all parts)**: 37 kinds of business with staff, hours, stock, 2-4 fun acts each, thief/lord/friend acts, culture, wealth and crisis rows; arena; bank and money changer; the alchemist's bench; owning a business; a town's rhythm; towns by size; Belorgard's seven | `claude/cloud-ct-ready` (u-all + z-all 7e1c3003 + overhaul-integration + this lane; **without** cloud-s-interiors) | `b0c99b69` | **READY** | data_tools_ci.sh exit 0 (all gates, incl. new town_life C01-C13 floor 30); datalint 0 errors; theme_lint, save_audit, l10n --strict, input_lint --strict-raw (0 raw), raw_rng_lint 0, fork_drift fresh; overhaul_checks_ci OK; Godot: model 19, kinds1 367, kinds2 528, kinds3 202, sizes 50, bank 94, arena 56, own 50, own_card 17, credit 5, brew_live 8, **town_life_journey 19/19 driven as a player**, test_z_belorgard_fit, test_valley_life_hook, test_qa_first_hour_and_save_fuzz_bot pass; 0 SCRIPT ERROR. City walk (full profile, ~30 min) 8/8 on the work branch (same lane code) | `docs/cloud/ct/PHOTOS.md` (seven spots, times, the look wanted); llvmpipe / NOT GPU-verified; `chronicle/` unchanged |
 | **ledger** (INBOX 06:10 ET): LEDGER.md table (27 pages, 66 houses, 55 pillars); hide by one list in data (`data/ui/out_of_play.json`); ten houses joined into ten businesses; a ledger of nine pages | `claude/cloud-ct-ledger` (cloud-ct-ready + cloud-z-all **b274da63** + `-join-a` + `-join-b`; overhaul-integration b033b701 inside) | `64315744` | **READY** | on this fresh merge: data_tools_ci 78/78; overhaul_checks_ci OK; datalint 0 errors; theme_lint 0 at 12978; config_reach 0 errors (253 offered, was 259); save_audit OK; input --strict-raw 0; raw_rng 0; fork_drift fresh; Godot: **test_ledger_as_player 13/13 (New Journey, `\`, chapters and plaques by keys, 9 pages, 68 verbs answer, 0 shouting)**, test_realm_ledger 163/163, ledger_pursuits_and_mods, config_menu_offer, town_model, kinds1/2/3, town_life_journey, **town_joins_a 62/62, town_joins_b 41/41**, waystone_stones, wild_places_reach, l10n_runtime_leak_audit pass; 0 SCRIPT ERROR. Not green, not this lane's: test_pad_reach_all_screens fails the World Codex d-pad check (152 of 155) on the base 64501be4 too | `docs/cloud/ct/LEDGER.md` sections 4-6; look: open the ledger (`\`) on arrival, five chapter tabs and nine plaques; the workshop page's pot line in words; llvmpipe / NOT GPU-verified; `chronicle/` unchanged |
-| **towns** (INBOX 11:05 ET): every town its own town: businesses in the generated towns' houses, their own people, three towns told apart, only what is near at full cost, quiet arrival | `claude/cloud-ct-towns` (cloud-ct-ledger + overhaul-integration ff0909c1 + cloud-z-all 6874f0c5) | `519962d0` | WIP (merge base pushed; Linux toolchain building) | - | - |
+| **towns** (INBOX 11:05 ET): every town its own town: businesses in the generated towns' houses, their own people, three towns told apart, only what is near at full cost, quiet arrival | `claude/cloud-ct-towns` (cloud-ct-ledger + overhaul-integration ff0909c1 + cloud-z-all 6874f0c5) | `7dca214c` | **WIP** (handoff) | test_town_towns_journey 18/18 on 7dca214c (TTcA flaky: 3 notices on arrival on 2 of 4 runs, other lanes'), town model/kinds/sizes/journey green, town_lint/theme_lint/datalint 0 | `docs/cloud/ct/TOWNS.md` section 5 (what a house needs); llvmpipe / NOT GPU-verified; `chronicle/` unchanged |
 | working branch | `claude/cloud-ct-work` (also has cloud-s-interiors merged) | `01bf1240` | WIP | as above, plus 3 data CI gates red that come from cloud-s-interiors itself (datalint 510 U201, dungeon_blueprints B01, mod_lint spec cover of 19 dungeon files) | - |
 
 ## Log
 
 ### 2026-12-22
+- 16:45 UTC: HANDOFF (INBOX 10:40 ET). Towns part WIP at 7dca214c: TownIdentity, own keepers, planner houses by role, the towns journey 18/18 on that sha (one gate flaky by other lanes' notices). See the Handoff section.
 - 15:15 UTC: new CT session. INBOX 11:05 ET read: every town its own town on `claude/cloud-ct-towns` = `cloud-ct-ledger` 64315744 + `overhaul-integration` ff0909c1 (FORK_DRIFT.md conflict: theirs, to regenerate) + `cloud-z-all` 6874f0c5 (two conflicts, both sides kept: the CI suite list and `registries.json` `ui.out_of_play` + `ui.first_hour`). Pushed. Toolchain bootstrap running.
 - 15:30 UTC: **ledger READY** at `64315744` (cloud-z-all b274da63 merged; all gates in the table on that merge).
   For Z: one data file (`data/ui/out_of_play.json`, registered in mod_lint), `OutOfPlay`, edits in `ledger_specs.gd`,

@@ -164,6 +164,7 @@ has it (DB's hooks on top: delve on the bestiary in `_as_occupants`, the boss in
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 16:50 UTC: new session started. Handoff shas match the repository. Order: judge live test, econ DL5/DL6, bots.
 - 2026-12-23 01:30 UTC: HANDOFF at the PC lead's call. Bots, judge and econ pushed as WIP (Handoff table). Nothing
   of theirs is merged into `cloud-db-play` yet.
 - 2026-12-22 23:10 UTC: INBOX 11:05 ET read. `claude/cloud-db-play` made from the READY head. Started item 2 (judge as a

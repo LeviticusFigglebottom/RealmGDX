@@ -1,5 +1,7 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+**2026-12-22 16:55 UTC: new session started.** Handoff shas checked against the repository: `cloud-t-controls` cf13aeba, `cloud-t-merge` 24cec83d, `cloud-t-theme` e50d7910, `cloud-z-all` fbef1350 all match. The strays `121c3c2b` and `e7475dd9` are already in Z's candidate `cloud-z-step34` 3a99b273 (it contains `cloud-t-merge`); only the theme_lint baseline of `e50d7910` is left. T now works on `claude/cloud-t-next` = controls + `cloud-z-step34`.
+
 ## Handoff
 
 Written 2026-12-22 ~17:30 UTC by cloud lead T on the PC lead's order (INBOX_T 10:40 ET). A new session continues from this section alone.

@@ -1,5 +1,8 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+**2026-12-22 16:55 UTC: new session started.** The Handoff's shas match the repository (`cloud-u-war` 4fa5378a, `cloud-u-all` f97d0ee9);
+`cloud-u-all` is now inside `cloud-z-step34` 3a99b273. First: `cloud-u-war` on that candidate (INBOX_U 11:50 ET order 1).
+
 ## Handoff
 
 (2026-12-22 ~16:30 UTC, written on INBOX_U 10:40 ET. Results of the final journey run are in the log at the bottom.)
