@@ -22,6 +22,7 @@ It also fails on a task whose id nobody keeps (unclaimed()), and on a worker tha
 that, between its frames: a worker that asks stands still until then, and for ever when the main thread is waiting for the
 worker. It hung every foe let go while his body was being made (2026-12-22). Work with the arrays before they become a mesh,
 or read them on the main thread and hand them over. ANSWERED names the few that may ask, and who answers them.
+And it fails on a static variable that workers fill without a lock (static_lint.py).
 
 What it does: parses every script under game/ (gdparse.py), infers types (the engine's from gdx/extension_api.json, our own
 native classes' from extension_classes.json), starts at each WorkerThreadPool.add_task / add_group_task / Thread.start
@@ -43,6 +44,7 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gdparse import Cls, Func, Parser  # noqa: E402
+import static_lint  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -895,7 +897,10 @@ def main():
         print("op_lint: UNCLAIMED %s: keep the task's id and wait for it before the game ends" % x)
     for path, line, me, what, why in w.asks:
         print("op_lint: READS BACK  %s:%d  %s in %s   <- %s: only the main thread answers that; a worker must not ask" % (path, line, what, me, why))
-    if worse or lost or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
+    bare = static_lint.unlocked(a.root, reached)
+    for x in bare:
+        print("op_lint: NO LOCK %s before a lock is taken: workers share it (the head of tools/op_lint/static_lint.py)" % x)
+    if worse or lost or bare or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
         print("op_lint: FAIL. The head of tools/op_lint/op_lint.py says why, and what to write instead.")
         return 1
     print("op_lint: ok (baseline %d)" % sum(base.values()))

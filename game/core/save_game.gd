@@ -135,11 +135,11 @@ static var _tables_lock := Mutex.new()    # an autosave is written on a worker
 
 static func _ensure_tables() -> void:
 	_tables_lock.lock()
-	_fill_tables()
+	_tables_locked()
 	_tables_lock.unlock()
 
 
-static func _fill_tables() -> void:
+static func _tables_locked() -> void:
 	if _crc_table.is_empty():
 		_crc_table.resize(256)
 		for i in 256:

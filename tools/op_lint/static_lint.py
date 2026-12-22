@@ -5,7 +5,8 @@ Dictionary twice, or one reads it half written. DataRoot.dir() kept its path tha
 caller at the same moment, and 3 of 6 loads of the home valley's ground died there (2026-12-22).
 
 The rule: when a function that workers reach writes a static of its script, every function they reach takes a lock
-(`some_mutex.lock()`) before its first word about that static. Two ways out, both to be read by the next one who comes by:
+(`some_mutex.lock()`) before its first word about that static. Reading is also fine after a call to a function of the same
+script that takes one (`_ensure_tables()`: filled whole under the lock, only read from then on). Two ways out, both to be read by the next one who comes by:
   * a function named `..._locked` is called with the lock held (every caller must hold it);
   * `# op_lint: static ok, <why>` at the end of the declaration's line: filled on the main thread before any worker starts, a
     number that is always the same, or a worker that only seems to reach it (a call followed by its name alone).
@@ -48,8 +49,24 @@ def writes(name, text):
                 or re.search(r"%s(?:\[.*?\])*\.%s\(" % (n, CHANGE), text))
 
 
+def lambdas(body):
+    """The lines of a function that lie in its lambdas (`func(`...), the line they begin on included."""
+    out, deep = [body[0]], None
+    for i, t in body[1:]:
+        depth = len(t) - len(t.lstrip("\t"))
+        if deep is not None and t.strip() and depth <= deep:
+            deep = None
+        if deep is None and re.search(r"\bfunc\s*\(", t):
+            deep = depth
+            t = t[re.search(r"\bfunc\s*\(", t).start():]
+        if deep is not None:
+            out.append((i, t))
+    return out
+
+
 def judge(src, reached):
-    """[(line, function, static, what)] for one script; `reached`: the names of its functions that workers reach."""
+    """[(line, function, static, what)] for one script; `reached`: the names of its functions that workers reach, "f:lambda" for
+    one whose lambdas only are."""
     statics = []
     for line in src:
         m = re.match(r"static var (\w+)", line)
@@ -57,13 +74,13 @@ def judge(src, reached):
             statics.append(m[1])
     if not statics:
         return []
-    funcs, out = functions(src), []
-    held = {n for n in funcs if n.endswith("_locked")}
-    filled = {s for s in statics for n, body in funcs.items() if n in reached for _, t in body[1:] if writes(s, t)}
+    whole, out = functions(src), []
+    funcs = {n: b if n in reached else lambdas(b) for n, b in whole.items() if n in reached or n + ":lambda" in reached}
+    held = {n for n in whole if n.endswith("_locked")}
+    lockers = {n for n, body in whole.items() if n not in held and any(".lock()" in t for _, t in body[1:])}
+    filled = {s for s in statics for n, body in funcs.items() for _, t in body[1:] if writes(s, t)}
     for n, body in funcs.items():
-        if n not in reached:
-            continue
-        locked, told = n in held, set()
+        locked, whole_now, told = n in held, False, set()
         for i, t in body[1:]:
             if locked:
                 break
@@ -71,10 +88,11 @@ def judge(src, reached):
                 if re.search(r"(?<![\w.])%s\(" % h, t):
                     out.append((i, n, h + "()", "is called without the lock"))
             for s in sorted(filled - told):
-                if re.search(r"(?<![\w.])%s\b" % s, t):
+                if re.search(r"(?<![\w.])%s\b" % s, t) and not (whole_now and not writes(s, t)):
                     told.add(s)
                     out.append((i, n, s, "is written" if writes(s, t) else "is read"))
             locked = ".lock()" in t
+            whole_now = whole_now or any(re.search(r"(?<![\w.])%s\(" % h, t) for h in lockers)
     return out
 
 
@@ -82,7 +100,8 @@ def unlocked(root, reached):
     """`reached`: op_lint's functions. ["path:line  function  static ..."]"""
     names = defaultdict(set)
     for f in reached:
-        names[f.cls.path].add(re.split(r"[:@.]", f.name)[0])
+        if "." not in f.cls.label().split(".gd", 1)[-1]:          # not an inner class
+            names[f.cls.path].add(re.split(r"[:@.]", f.name)[0] + (":lambda" if "lambda" in f.name else ""))
     out = []
     for path in sorted(names):
         with open(os.path.join(root, path), encoding="utf-8") as fh:
