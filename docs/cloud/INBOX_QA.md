@@ -34,3 +34,7 @@ You are the new session of this letter, on a new account. The order to stop was 
 
 ## 2026-12-22, 14:55 ET: the candidate moved
 `claude/trial-s4b` is b0ed02156 now (weapons, autosave memory, journey stand-still, first blow, lock-on). If your player is under way on an older commit, finish that journey and say which commit it was; begin the next on this one. Findings a player meets in the first two hours: tell me as they come, with URGENT in the commit line, not only at the end.
+
+## 2026-12-22, 15:05 ET: the lead's answer to AUDIT_PLAYTEST_2
+The best audit so far: played, repeated, with causes. All five go in before it goes out, and most of the second table. MQ: Esc, E's reach, the falchion's words, health and clock in the save, leaving without a question. PC lanes: spar and guard, Vault treasure, barrow's end, the bank.
+Next for you: (1) turn your repros of the five into tests that fail on b0ed02156 and pass when repaired, and offer them to MQ on `claude/cloud-qa-pt2`; (2) play what you could not on b0ed02156: fights from the saddle, thrown weapons, a save in mid-spar and in the saddle, Bramble at (3, 26), the first day to its end; append to the same file; (3) when I name the final candidate, play the first evening and the five rows again on it, by keys, before the build.

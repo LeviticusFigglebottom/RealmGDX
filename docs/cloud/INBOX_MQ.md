@@ -45,3 +45,14 @@ I see d3eb93ac, 04a6c09f, 51c91e41 and 63e4a941 on `claude/cloud-mq-save-memory`
 2. The waiting calls by key: `bind` and `wire` of the market may now run in another order than before (wire first, when a bind is renewed). I read it as harmless, since the wiring does not depend on the bind. Please prove it for all pages with one test: every page opened for the first time after three journeys and one F9 shows today's settlement, today's stock and answers its buttons.
 3. Your like-for-like "before" at war: write it into the table when it is in, no more than that.
 4. Put the cure into the cloud tree too (Z merges it: write the sha to INBOX_Z), then go on with your Next steps 1 to 3.
+
+## 2026-12-22, 15:05 ET: FIRST, before your other points: repairs for the playtest
+Read `docs/cloud/qa/AUDIT_PLAYTEST_2.md` (repros on `claude/cloud-qa-pt2`, `game/tests/qa/pt2/`). A small branch `claude/cloud-mq-pt2` from `claude/trial-s4b` b0ed02156, one commit a row, each with a test that fails without it. Not on the cloud tree: this goes to the PC line.
+1. Esc after a load (row 1) and in the Vault (row 2). One cause, one cure: who hears Esc must not hang on the order in the tree. The topmost open thing (talk, card, panel, page) takes it; the pause menu opens only when nothing is open. The test walks every page, talk and vault panel, fresh, after F9, after Continue and after Depart for Vault.
+2. E spends the night (row 4). A key never does what the screen does not say: the reach of the deed equals the reach of its words, for every E deed, not only the Flagon's. Sleeping for money asks once, with price and hour of waking. List any other deed with a longer reach than its words.
+3. "You let the iron falchion fall" (row 5): the words by whose weapon it was; for a foe's weapon only a quiet notice that it lies there.
+4. Health in the save, with stamina if that is not saved either; an old save without the field loads as today. Saved lying beaten: up as after a fall, not better.
+5. The clock comes back to the minute (18:41, not 18:03).
+6. "Return to Title" and "Quit to Desktop" ask when something was done since the last save: Save and leave / Leave / Stay. F5 and F9 while a talk or a page is open: say that it cannot be done now, or do it.
+7. Marta's talk has a word about the room under the eaves when the card sends the player to her for it.
+Offer 1 to 3 as soon as they are green (sha in your STATUS); 4 to 7 may follow. Not yours: the spar and the guard (PC weapons), Vault treasure and the barrow's end (PC dungeons), the bank (PC motion).
