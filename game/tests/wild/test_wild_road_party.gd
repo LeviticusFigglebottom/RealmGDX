@@ -178,9 +178,9 @@ func _run() -> void:
 		await p.frames(6)
 		var ids: PackedStringArray = p.card_ids()
 		at_party += " ids %s" % str(ids)
-		for want: String in ["flee", "listen", "pick", "help", "leave", "ride", "refuse", "pay", "news"]:
-			if want in ids:
-				chose = want
+		for cid: String in ["flee", "listen", "pick", "help", "leave", "ride", "refuse", "pay", "news"]:
+			if cid in ids:
+				chose = cid
 				break
 		if chose != "":
 			await p.press_card(chose)

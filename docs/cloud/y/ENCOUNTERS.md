@@ -180,9 +180,15 @@ With the region off nothing here changes (WD15c; the valley tests below are unch
   to the pad's edge and in again twice); CE4 each one's recorded ground is the world's (biome_at, on a road, nearest
   town and its metres, `near_town`, the town's name); CE5 the director's roads hold the country's (14, with classes, 48
   crossroads) and walk-ins stand on them; CE6 no kind twice within the hour of play; CE7 no SCRIPT ERROR.
-  On the base CE3 (the hamlet pads were wild: checks were made there), CE4 (no ground recorded; the biome came from the
-  basin road table and the hamlet) and CE5 (no country roads: every check off-road, "the open country") fail.
-- Unchanged and green: `test_wild_encounters_journey.gd` 22/22 (region off), `test_wild_road_party.gd`.
+  Run against the base (d0b97bfe2's wild code and data with this test): 4/8, CE3 FAIL (refugees set down inside
+  Belunford's pad, at the basin landscape's height 18.25 m, some 14 m under the country's ground), CE4 FAIL (no ground
+  recorded), CE5 FAIL (0 country roads, every walk-in "on the open country"), CE6 FAIL (no hour window; play clock
+  absent). Here: 8/8 (4 walk-ins, 17 checks, 0 in a pad, keys 46, step 0, tp 0; about 5-6 min).
+- Region off, unchanged: `test_wild_encounters_journey.gd` 22/22. `test_wild_road_party.gd` (the last repair on this
+  base, never run: it did not parse, a loop variable shadowing `want`; renamed here) now runs: RP0-RP2 and RP5 pass,
+  RP3 fails (at the party the HUD offers "Drink from the river" instead of the party's prompt, 2.1 m from it) and RP4
+  follows from it (the party still stands, so no walk-in is drawn, as RP2 requires). The same on the base's wild code (RP3
+  fails identically there); left to the road party's owner.
 
 ### Known, not this lane's
 
