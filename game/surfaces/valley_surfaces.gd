@@ -32,6 +32,10 @@ const MAX_QTY := 10000
 const MAX_FINE := 1000000
 const MAX_BOUNTY := 10000000
 const MAX_COIN := 1000000000
+## Cloud Z (test_z_long_play, P soak band S8): the player's journal here and the deed log kept only their newest
+## rows; both grew by every rest, shift and trade for as long as the game ran (the save with them).
+const JOURNAL_KEEP := 200
+const DEEDS_LOG_KEEP := 256
 
 const NEEDS_MODE_OFF := &"off"
 const NEEDS_MODE_WET_COLD := &"wet_cold"
@@ -819,6 +823,8 @@ func _add_journal_entry(p: Dictionary, kind: StringName, title: String, body: St
 		title = title,
 		body = body,
 	})
+	if (p.journal as Array).size() > JOURNAL_KEEP:
+		p.journal = (p.journal as Array).slice((p.journal as Array).size() - JOURNAL_KEEP)
 
 
 func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void:
@@ -831,6 +837,8 @@ func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void
 		payload = payload.duplicate(true),
 	}
 	deeds_log.append(d)
+	if deeds_log.size() > DEEDS_LOG_KEEP:
+		deeds_log = deeds_log.slice(deeds_log.size() - DEEDS_LOG_KEEP)
 	deed_emitted.emit(d)
 
 

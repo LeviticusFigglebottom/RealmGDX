@@ -11,6 +11,7 @@ extends SceneTree
 ##   LP4  the P soak's bands hold over the 30 days (each band that a 30-day run without a fire can judge)
 ##   LP5  toasts do not pile up: no toast is replaced before it could be read, beyond TOAST_CUT_MAX in 30 days
 ##   LP6  a frame's logic does not grow: mean process time on the last days within LP6_GROWTH of the first days
+##   LP10 the lists the save holds are capped (the market's journal and deed log, the rumours, the notice journal)
 ##   LP7  planted faults: a save that lost a copper, a town stuck in bliss (P band S1), a frame cost that doubles
 ## Writes its numbers to user://z_long_play.json (the PC compares the frame cost against trial-stage3 with
 ## res://tests/z/z_frame_cost.gd, which runs on both trees).
@@ -33,6 +34,7 @@ const SQUARE := Vector3(-6.0, 0.0, -16.0)
 ## Bands a 30-day run without the fire cannot judge or that the P soak already reports open, with the reason.
 const NOT_JUDGED := {
 	"S6e": "open in the P soak: Belorgard's hamlet imports nothing (Chronicle economy)",
+	"S8": "30 days sit inside the fill phase of the capped tables (notice journal 200, boards 32 a town, arrival queues 48 a town); LP10 checks every list the save holds is capped instead",
 	"S10": "this player works the forge and reads the boards; it never talks to or helps a resident, so nobody holds an opinion of them (the P soak's player does, and holds S10)",
 }
 
@@ -287,6 +289,18 @@ func _run() -> void:
 		if not bool(c.ok) and not NOT_JUDGED.has(String(c.id)):
 			missed.append(String(c.id))
 	_gate("LP4", not res.is_empty() and missed.is_empty(), "the P soak's bands hold over %d days (%d bands)" % [DAYS, res.size()], str(missed))
+	# LP10: every list the slot's save holds is capped, and a planted overflow stays at its cap.
+	var surf := s.surfaces
+	var pj: Array = surf.player_state(v.local_slot).get("journal", [])
+	var nf2: NoticeFeed = s.notice_feed
+	var caps_ok := pj.size() <= ValleySurfaces.JOURNAL_KEEP and surf.deeds_log.size() <= ValleySurfaces.DEEDS_LOG_KEEP \
+		and (nf2 == null or nf2.get_journal(v.local_slot).size() <= 200) and s.quest_log.get_rumors(v.local_slot).size() <= PlayerQuestLog.RUMORS_KEEP
+	for i in ValleySurfaces.JOURNAL_KEEP + 50:
+		surf.submit(v.local_slot, &"add_journal", {"kind": &"note", "title": "Z overflow %d" % i, "body": ""})
+	surf.flush()
+	var pj2: Array = surf.player_state(v.local_slot).get("journal", [])
+	_gate("LP10", caps_ok and pj2.size() == ValleySurfaces.JOURNAL_KEEP, "the save's lists are capped (journal %d, deeds %d, rumours %d); %d more journal lines stay at %d" % [pj.size(),
+		surf.deeds_log.size(), s.quest_log.get_rumors(v.local_slot).size(), ValleySurfaces.JOURNAL_KEEP + 50, pj2.size()])
 	var hud := v.hud
 	_gate("LP5", hud.toasts_cut <= TOAST_CUT_MAX, "toasts do not pile up: %d of %d replaced before they could be read (max %d), %d stacked; notices pending at most %d" % [hud.toasts_cut, hud.toasts_shown, TOAST_CUT_MAX, hud.toasts_stacked, notices_max],
 		" | ".join(hud.toasts_cut_lines.slice(0, 8)))
