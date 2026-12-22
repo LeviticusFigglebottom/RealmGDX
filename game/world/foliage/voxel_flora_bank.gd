@@ -145,6 +145,15 @@ func region_flora(design: RegionDesign) -> RegionFloraT:
 	return ch
 
 
+## The same chooser without waiting for its meshes: Belorgard's scatter names kinds first and waits once (ensure_region).
+func home_flora(design: RegionDesign) -> RegionFloraT:
+	return _chooser(design)
+
+
+func ensure_region() -> void:
+	(region as Object).call(&"ensure")
+
+
 func _chooser(design: RegionDesign) -> RegionFloraT:
 	_rmutex.lock()
 	if region == null:

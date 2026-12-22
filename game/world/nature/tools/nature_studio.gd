@@ -123,10 +123,10 @@ func _run() -> void:
 					_mesh(holder, r, tmat, gmat, Vector3(x, 0, 0), 1.0, 2.0)
 				else:
 					var sc := 1.36 if row == "trees" else 1.0
-					_mesh(holder, made[nm][0], tmat, gmat, Vector3(x, 0, 0), sc, 1.0)
+					_mesh(holder, made[nm][0], tmat, gmat, Vector3(x, 0, 0), sc, 1.0, nm)
 					if row == "trees":
-						_mesh(holder, made[nm][1], tmat, gmat, Vector3(x, 0, -16), sc, 1.0)
-						_mesh(holder, made[nm][2], tmat, gmat, Vector3(x, 0, -32), sc, 1.0)
+						_mesh(holder, made[nm][1], tmat, gmat, Vector3(x, 0, -16), sc, 1.0, nm)
+						_mesh(holder, made[nm][2], tmat, gmat, Vector3(x, 0, -32), sc, 1.0, nm)
 				var lb := Label3D.new()
 				lb.text = nm
 				lb.pixel_size = 0.0011 * step if row != "pieces" else 0.012
@@ -160,7 +160,7 @@ func _wanted(v: String) -> bool:
 	return _only.is_empty() or _only.has(v)
 
 
-func _mesh(holder: Node3D, r: Dictionary, tmat: Material, gmat: Material, at: Vector3, s: float, like: float) -> void:
+func _mesh(holder: Node3D, r: Dictionary, tmat: Material, gmat: Material, at: Vector3, s: float, like: float, kind := "") -> void:
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r["arrays"])
 	am.surface_set_material(0, tmat)
@@ -173,3 +173,6 @@ func _mesh(holder: Node3D, r: Dictionary, tmat: Material, gmat: Material, at: Ve
 	mi.scale = Vector3.ONE * s
 	holder.add_child(mi)
 	mi.set_instance_shader_parameter(&"tree_like", like)
+	if kind != "":
+		var au := (Bank.new() as RefCounted).call(&"autumn_of", kind) as Color
+		mi.set_instance_shader_parameter(&"autumn", Vector4(au.r, au.g, au.b, au.a))

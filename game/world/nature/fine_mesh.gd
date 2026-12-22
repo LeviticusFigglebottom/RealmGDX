@@ -252,8 +252,8 @@ func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, dr
 		mass(ce, rad * 1.02, role, 0.20, tone, sway * 0.5)
 		return
 	var area := 4.0 * PI * pow((pow(rad.x * rad.y, 1.6) + pow(rad.x * rad.z, 1.6) + pow(rad.y * rad.z, 1.6)) / 3.0, 1.0 / 1.6)
-	var count := int(area * dens * (1.30 if lod == NEAR else 0.36))
-	var sz := size * (1.18 if lod == NEAR else 2.15)
+	var count := int(area * dens * (1.30 if lod == NEAR else 0.24))
+	var sz := size * (1.18 if lod == NEAR else 2.6)
 	# A darker heart, so a crown is deep and not a shell; gaps between the masses still let the sky through.
 	mass(ce - Vector3(0, rad.y * 0.05, 0), rad * 0.54, role, 0.34, tone * 0.58, sway * 0.5, 0.35)
 	var gold := PI * (3.0 - sqrt(5.0))

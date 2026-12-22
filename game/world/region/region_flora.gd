@@ -21,6 +21,7 @@ var entries: Array = []              # per design.biome_ids index: Dictionary or
 var flora_k := 1.0                    # content.flora_density (LookKnobs)
 var nature: NatureDesign = null       # deer paths, glades, gloom and age of the woods (null: the voxel plants' even scatter)
 var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
+var home := {}                       # tree species of Belorgard's design -> entry ("" for any other); empty without fine flora
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
@@ -50,6 +51,14 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 					seen[v] = true
 		else:
 			entries.append(null)
+	if nature != null:
+		var hs: Dictionary = data.get("home", {})
+		for sp: String in hs:
+			var he := _prepare(hs[sp])
+			home[sp] = he
+			for key2 in ["trees", "under", "rocks", "waterside", "shore"]:
+				for v0: String in (he[key2] as Array)[0]:
+					seen[v0] = true
 	# A far look-alike (far_as) is built with the species that draws with it.
 	var far_as: Dictionary = data.get("far_as", {})
 	for v: String in seen.keys():
@@ -114,6 +123,7 @@ static func _draw(list: Array, u: float) -> String:
 	return ks[ks.size() - 1]
 
 
+const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]
@@ -174,7 +184,19 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	var bi := biome_at(x, z)
 	if bi < 0 or bi >= entries.size() or entries[bi] == null:
 		return []
-	var e: Dictionary = entries[bi]
+	return _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
+
+
+## Belorgard's own ground (the basin the country lies round): its design says where wood stands and of what sort, the lists are
+## those of `home` in the data, so the first forest a player sees is grown like every other.
+func choose_home(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
+	var e: Variant = home.get(String(b["tree_species"]), home.get("", null))
+	if not (e is Dictionary):
+		return []
+	return _choose_of(e, 61, "home", x, z, gi, gj, s, b, road, clump, copse)
+
+
+func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
 	var fw := clampf(float(b["forest_weight"]) * float(e.get("forest_mul", 1.0)) + float(e.get("forest_add", 0.0)), 0.0, 0.95)
 	if float(b.get("reed_weight", 0.0)) > 0.5:
 		fw = 0.0                                       # the river's own edge: reeds and cover only
@@ -223,11 +245,23 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 			if _h2(gi + o.x, gj + o.y, s + 501) > mine and _h2(gi + o.x, gj + o.y, s + 3) < p_tree:
 				crowded = true
 				break
+		var beside := false                                # a bole within arm's reach, in whichever of the eight cells round it
+		if roll < p_tree:
+			var jx := _h2(gi, gj, s + 1) * 0.7
+			var jz := _h2(gi, gj, s + 2) * 0.7
+			for oz in range(-1, 2):
+				for oxi in range(-1, 2):
+					if (oxi == 0 and oz == 0) or _h2(gi + oxi, gj + oz, s + 3) >= p_tree:
+						continue
+					var gap := Vector2(float(oxi) + _h2(gi + oxi, gj + oz, s + 1) * 0.7 - jx, float(oz) + _h2(gi + oxi, gj + oz, s + 2) * 0.7 - jz)
+					if gap.length() * VoxelOverworld.SCATTER_M < APART_M:
+						beside = true
+						crowded = crowded or _h2(gi + oxi, gj + oz, s + 501) > mine
 		if crowded and roll < p_tree:
 			# In a grown tree's shade: saplings and shrubs, thick in a stand, and else the open floor.
 			var u0 := _h2(gi, gj, s + 503)
 			var sap := 0.06 + 0.09 * shut
-			if u0 < sap:
+			if u0 < sap and not beside:
 				var par := _draw(e["trees"], clampf(_h2(gi / 6, gj / 6, s + 19 + bi * 7), 0.0, 0.9999))
 				var yg: Array = (data.get("ages", {}) as Dictionary).get(par, [])
 				if yg.size() > 0 and String(yg[0]) != "":
@@ -248,7 +282,6 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 			v = _aged(v, old, _h2(gi, gj, s + 505))
 			var md := nature.mood(x, z)
 			var mu := _h2(gi, gj, s + 507)
-			var bid := String(design.biome_ids[bi])
 			if mu < md.x * 0.42 and (moods.get("fey_in", []) as Array).has(bid):
 				v = "blossom" if mu < md.x * 0.27 else "giant_cap_teal"
 			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):

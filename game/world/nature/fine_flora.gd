@@ -17,7 +17,7 @@ const HABITS := {
 	"oak": {"wide": 0.44, "stem": 0.34, "up": 0.55, "lean": 0.05, "kink": 0.30, "rings": [[0.52, 0.66, 6, 0.40, 0.62], [0.70, 0.52, 5, 0.42, 0.66], [0.86, 0.18, 3, 0.42, 0.66]]},
 	"lime": {"wide": 0.27, "stem": 0.24, "up": 1.1, "lean": 0.02, "kink": 0.08, "rings": [[0.36, 0.40, 5, 0.50, 0.95], [0.54, 0.46, 5, 0.54, 1.0], [0.72, 0.36, 4, 0.52, 1.05], [0.88, 0.0, 1, 0.52, 1.15]]},
 	"ash": {"wide": 0.25, "stem": 0.46, "up": 1.9, "lean": 0.03, "kink": 0.10, "rings": [[0.56, 0.52, 4, 0.36, 0.80], [0.71, 0.60, 5, 0.36, 0.85], [0.85, 0.34, 4, 0.34, 0.95], [0.96, 0.0, 1, 0.28, 1.2]]},
-	"beech": {"wide": 0.42, "stem": 0.28, "up": 0.25, "lean": 0.03, "kink": 0.06, "rings": [[0.40, 0.80, 7, 0.34, 0.36], [0.55, 0.72, 6, 0.36, 0.40], [0.70, 0.54, 5, 0.36, 0.44], [0.85, 0.20, 3, 0.34, 0.60]]},
+	"beech": {"wide": 0.42, "stem": 0.28, "up": 0.25, "lean": 0.03, "kink": 0.06, "rings": [[0.40, 0.74, 7, 0.40, 0.46], [0.53, 0.66, 6, 0.42, 0.52], [0.68, 0.52, 5, 0.42, 0.56], [0.84, 0.18, 3, 0.42, 0.66]]},
 	"maple": {"wide": 0.32, "stem": 0.30, "up": 0.8, "lean": 0.05, "kink": 0.14, "rings": [[0.46, 0.50, 5, 0.50, 0.80], [0.66, 0.46, 5, 0.52, 0.84], [0.84, 0.06, 2, 0.52, 0.84]]},
 	"rowan": {"wide": 0.24, "stem": 0.30, "up": 1.6, "lean": 0.10, "kink": 0.18, "rings": [[0.50, 0.40, 4, 0.48, 1.0], [0.72, 0.36, 3, 0.46, 1.0], [0.90, 0.0, 1, 0.42, 1.1]]},
 	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
@@ -704,14 +704,14 @@ func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, 
 	# Raised spots, larger toward the crown, crowding to flecks at the rim.
 	if has("spot") and lod != FAR:
 		stream(1500 + salt * 40)
-		var ns := int(num("spots", 0.0) * (420.0 if not small else 150.0) * (1.0 if lod == NEAR else 0.5))
+		var ns := int(num("spots", 0.0) * (620.0 if not small else 150.0) * (1.0 if lod == NEAR else 0.5))
 		for i in ns:
 			var u := sqrt((float(i) + 0.35) / float(ns))
 			var an2 := 2.39996 * float(i) + rr(-0.25, 0.25)
 			var y0 := dome * (1.0 - pow(u, 2.4) * 0.94)
 			var nr := Vector3(cos(an2) * u * 1.15, 1.05 - u * 0.75, sin(an2) * u * 1.15).normalized()
 			var c0 := tip + Vector3(cos(an2) * rad * u * 0.93, rad * y0, sin(an2) * rad * u * 0.93)
-			var rr0 := rad * lerpf(0.125, 0.045, u) * rr(0.75, 1.25)
+			var rr0 := rad * lerpf(0.17, 0.065, u) * rr(0.75, 1.25)
 			var ex := nr.cross(Vector3.BACK if absf(nr.z) < 0.9 else Vector3.RIGHT).normalized()
 			var ey := nr.cross(ex)
 			var cs := col("spot", r(), rr(0.86, 1.06))

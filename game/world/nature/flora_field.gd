@@ -15,7 +15,7 @@ const UNDER_M := 96.0                 # shrubs and stones are drawn to here
 const FAR_HIDE := 128.0               # ... and the far mesh inside this
 const REFRESH_M := 6.0
 const CELL_M := 32.0
-const SHADE_M := 104.0                # trees throw shade this near a lens: a wood is dark inside as far as one sees into it
+const SHADE_M := 84.0                # trees throw shade this near a lens: a wood is dark inside as far as one sees into it
 ## How far each level reaches at Low, Medium, High and Ultra (GraphicsQuality): the same trees at every preset, the finer meshes and
 ## the shade nearer the eye on a weaker machine.
 const REACH := [0.55, 0.78, 1.0, 1.15]

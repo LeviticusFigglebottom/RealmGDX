@@ -6,7 +6,9 @@ extends SceneTree
 ##   N4 set pieces stand off roads, water, settlements and sites, on even ground, and differ along any kilometre;
 ##   N5 the ground plants: none on a road, in water, in a keep-out or in the air; the same cell twice is the same; the
 ##      graphics preset and content.flora_density change how many, never which kinds;
-##   N6 the time a cell takes on a worker.
+##   N6 the time a cell takes on a worker;
+##   N7 a body set down a long way off waits until the plants round it stand;
+##   N8 autumn comes by the calendar, to each kind at its own time.
 ## godot --headless --path game --script res://world/nature/tests/test_nature.gd
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
@@ -45,6 +47,7 @@ func _run() -> void:
 	if rg != null and rg.places != null:
 		_places(rg)
 		_country(vw, rg)
+		await _arrivals_and_year(vw)
 	print("FAILS %d" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -228,3 +231,32 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	_ok(int(counts[0]) * 2 < int(counts[1]) and int(counts[1]) * 1.4 < int(counts[2]), "N5 density 0.35, 1, 1.75: %s plants on the same 32 m" % [counts])
 	_ok(cp.cell_plants("near", c0, f, false, 1.0) == cp.cell_plants("near", c0, f, false, 1.0), "N5 a cell twice is the same")
 	cp.free()
+
+
+## N7: a body set down a long way off is held until the plants round it are on show, for no longer than PLANTS_WAIT_S; where
+## no lens looks nothing is waited for. N8: autumn comes by the calendar and only to those that turn.
+func _arrivals_and_year(vw: ValleyWorld) -> void:
+	var live := GroundCarpet.new()                       # this valley stands without its looks: its carpet is laid here
+	live.setup(vw.overworld, vw.region, 1, "temperate_meadow", 1.0)
+	vw.add_child(live)
+	var home := Vector3(24.0, 0.0, 24.0)
+	live.focus_fn = func() -> Array[Vector3]: return [home] as Array[Vector3]
+	for i in 900:
+		await process_frame
+		if live.stands_at(home):
+			break
+	_ok(live.stands_at(home), "N7 the plants round the lens come to stand")
+	var off := home + Vector3(150.0, 0.0, 0.0)
+	_ok(live.stands_at(off), "N7 far from every lens nothing is waited for")
+	live.focus_fn = func() -> Array[Vector3]: return [off] as Array[Vector3]
+	_ok(not live.stands_at(off), "N7 a lens just carried 150 m has bare ground: an arrival there waits")
+	var frames := 0
+	while frames < 900 and not live.stands_at(off):
+		await process_frame
+		frames += 1
+	_ok(live.stands_at(off), "N7 ... and is let go once they stand (%d frames)" % frames)
+	_ok(GroundCarpet.year_of(0, 0.0) == Vector2(0, 1) and GroundCarpet.year_of(1, 0.5) == Vector2.ZERO and GroundCarpet.year_of(2, 0.5).x == 0.5 and GroundCarpet.year_of(3, 0.9).x > 1.5,
+		"N8 spring is fresh, summer deep, autumn comes by its days, winter has its last leaves")
+	var bank: RefCounted = vw.overworld.bank
+	_ok((bank.call(&"autumn_of", "pine_a") as Color).a < 0.0 and (bank.call(&"autumn_of", "yew") as Color).a < 0.0 and (bank.call(&"autumn_of", "oak_a") as Color).a > (bank.call(&"autumn_of", "ash_tree") as Color).a,
+		"N8 pine and yew keep their needles; an ash turns before an oak")

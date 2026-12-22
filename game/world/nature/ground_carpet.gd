@@ -38,7 +38,7 @@ const DAY_FLIERS := [0, 1, 2]
 const ARRIVE_M := 36.0                       # what must stand about a body before it is let go after a long way (stands_at)
 ## How far the plants reach at Low, Medium, High and Ultra: a weaker machine draws a smaller carpet of the same plants.
 const REACH := [0.62, 0.80, 1.0, 1.12]
-const LIP := 2                               # cells a step falls before turf hangs over it (lower ones the ground slopes itself)
+const LIP := 3                               # cells a step falls before turf hangs over it (lower ones the ground slopes itself)
 const SHAFT := "shaft"                        # light through the leaves (nature_shaft.gdshader)
 const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rain": 0.08, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "sandstorm": 0.0}
 
@@ -696,9 +696,11 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				elif mu < md.y * 0.85 and _stark.has(id):
 					hb = _habitats["~stark"]
 			var wave := VLB._vnoise(sx * 0.085 + 4.0, sz * 0.085 - 2.0, s + 9001)
-			var path := _nature.path_dist(sx, sz) if not home else 99.0
-			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if not home else 0.0
-			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if not home else 0.0]
+			# Belorgard's woods have the country's own paths, glades and stands where they lie clear of the town.
+			var wild := not home or (region != null and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
+			var path := _nature.path_dist(sx, sz) if wild else 99.0
+			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
+			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0]
 	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false

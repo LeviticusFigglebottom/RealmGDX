@@ -361,17 +361,18 @@ func _make(kind: String) -> void:
 			# What hangs over a step of the ground: its lip is at 0, the drop toward +x goes down to -0.5. Turf that has
 			# grown out over the edge, moss under it, roots that show in the bank.
 			var wood := kind == "hang_wood"
-			for i in 7:
-				var z0 := lerpf(-0.24, 0.24, float(i) / 6.0) + rr(-0.03, 0.03)
-				var fall := rr(0.22, 0.46) * (0.8 if wood else 1.0)
-				var a := Vector3(-0.10, 0.03, z0)
-				var b := Vector3(rr(0.05, 0.10), rr(0.0, 0.04), z0 + rr(-0.03, 0.03))
-				var e := Vector3(rr(0.06, 0.13), -fall, z0 + rr(-0.06, 0.06))
-				var w := rr(0.055, 0.085)
-				var ca := pc("moss", 0) if wood else g0
-				var cb := pc("moss", 1) if wood else g1
-				_tri(a - Vector3(0, 0, w), b, a + Vector3(0, 0, w), Vector3(0.3, 1, 0).normalized(), ca, cb, ca, LEAF, 0.0)
-				_tri(b - Vector3(0, 0, w), e, b + Vector3(0, 0, w), Vector3(0.8, 0.75, 0).normalized(), cb, ca, cb, LEAF, 0.0)
+			for i in 13:
+				var z0 := lerpf(-0.24, 0.24, float(i) / 12.0) + rr(-0.02, 0.02)
+				var fall := rr(0.12, 0.44) * (0.85 if wood else 1.0)
+				var a := Vector3(rr(-0.10, -0.04), 0.012, z0)
+				var b := Vector3(rr(0.04, 0.08), rr(-0.01, 0.03), z0 + rr(-0.02, 0.02))
+				var e := Vector3(rr(0.05, 0.10), -fall, z0 + rr(-0.05, 0.05))
+				var w := rr(0.018, 0.034)
+				# The turf's own colour, darker down the drop, so a lip is grown over and never outlined.
+				var ca := dim(g1, 0.82)
+				var cb := dim(g1, 0.92)
+				_tri(a - Vector3(0, 0, w), b, a + Vector3(0, 0, w), Vector3(0.1, 1, 0).normalized(), ca, cb, ca, LEAF, 0.0)
+				_tri(b - Vector3(0, 0, w), e, b + Vector3(0, 0, w), Vector3(0.35, 1.0, 0).normalized(), cb, dim(g0, 0.7), cb, LEAF, 0.0)
 			for i in (6 if wood else 8):
 				var yaw := rr(-0.9, 0.9)
 				blade(Vector3(rr(-0.08, 0.05), 0.0, rr(-0.24, 0.24)), yaw, rr(0.10, 0.22), 0.030, rr(0.16, 0.30), g0, g1)

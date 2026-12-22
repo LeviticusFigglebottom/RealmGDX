@@ -52,6 +52,7 @@ var far_trees_256 := false          # Belorgard's far trees also per species per
                                     # it adds MultiMeshes, so Belorgard's MultiMesh digest changes with it
 var _page := false                  # scatters a region page instead of Belorgard (setup_page)
 var page_flora: RefCounted = null   # a page's biome flora chooser (docs/cloud/l/FLORA.md); null for Belorgard
+var home_flora: RefCounted = null     # RegionFlora for Belorgard's own ground (fine flora, with the country round it)
 var field_nodes: FloraField = null  # near and middle plants as whole-world MultiMeshes (fine flora; null: voxel plants)
 var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass gathers under them
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
@@ -703,7 +704,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var vname := ""
 			var is_tree := false
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
-			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if page_flora != null else []
+			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if page_flora != null else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if home_flora != null else [])
 			if not pf.is_empty():
 				if String(pf[0]) == "":
 					continue
@@ -850,6 +851,11 @@ func _build_flora() -> void:
 	var buckets := {}
 	var tree_n := 0
 	var under_n := 0
+	# With the country round it Belorgard's woods are grown by the same hand as the country's (RegionFlora.choose_home): the kinds are
+	# built on workers while the scan runs, and waited for once, before anything needs their meshes.
+	if Bank.Fine.on() and ring_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":
+		bank.start_region(ring_design as RegionDesign, tree_material() if visuals else null, glow_material() if visuals else null)
+		home_flora = bank.home_flora(ring_design as RegionDesign)
 	var counts := _scatter_flora(buckets, Rect2i(0, 0, int(512.0 / SCATTER_M), int(512.0 / SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 	tree_n += counts.x
 	under_n += counts.y
@@ -882,6 +888,10 @@ func _build_flora() -> void:
 			for i in bl.size():
 				bl[i] = FloraField.pose(bl[i], bt)
 	LoadTrace.add("flora.scan", lt)
+	if home_flora != null:
+		lt = Time.get_ticks_usec()
+		bank.ensure_region()
+		LoadTrace.add("flora.home_kinds", lt)
 	lt = Time.get_ticks_usec()
 	_build_flora_collision(buckets)
 	LoadTrace.add("flora.collision", lt)
@@ -1124,7 +1134,8 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 	for key: String in buckets:
 		var parts := key.split("|")
 		var vname := parts[2]
-		if not bank.boxes.has(vname):
+		var bl: Array = bank.boxes_for(vname)
+		if bl.is_empty():
 			continue
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
 		var fine := Bank.Fine.on()
@@ -1137,7 +1148,6 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			croot.add_child(body)
 			bodies[bkey] = body
 		var b: StaticBody3D = bodies[bkey]
-		var bl: Array = bank.boxes[vname]
 		for xf: Transform3D in buckets[key]:
 			var rot := xf.basis.orthonormalized()
 			var qs := xf.basis.x.length() if fine else sc
