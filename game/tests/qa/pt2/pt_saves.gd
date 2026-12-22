@@ -16,10 +16,10 @@ func _initialize() -> void:
 func trial(what: String, after := 3.0) -> void:
 	var s0 := p.body_state()
 	var e0 := p.trap.count
-	var said := await p.save_key()
+	var said: String = await p.save_key()
 	await p.idle(after)
 	var s1 := p.body_state()
-	var back := await p.load_key()
+	var back: String = await p.load_key()
 	await p.idle(2.0)
 	var s2 := p.body_state()
 	var diffs: Array = []
@@ -44,7 +44,7 @@ func menu_and_back(what: String) -> void:
 	await p.close_all()
 	await p.key("ESC")
 	await p.frames(10)
-	var pm: Control = p.v.pause_menu
+	var pm: Node = p.v.pause_menu
 	var btns: Array = []
 	if pm != null:
 		btns = pm.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree())

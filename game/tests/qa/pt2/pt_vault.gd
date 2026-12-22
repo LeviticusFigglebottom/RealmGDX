@@ -67,8 +67,31 @@ func walk(to: Vector3, stop := 1.2, max_s := 30.0) -> float:
 		pc.cam_yaw = atan2(-dir.x, -dir.y)
 		await physics_frame
 	Input.action_release(&"move_forward")
-	await fr(3)
+	var look := Vector2(to.x - a.global_position.x, to.z - a.global_position.z)
+	pc.cam_yaw = atan2(-look.x, -look.y)
+	await create_timer(0.4).timeout          # the prompt is written 15 times a second
 	return left
+
+
+## Esc, and where that leaves the panel open (it does: pt_vault_esc.gd), Esc again for the arch and the panel's own Close.
+func leave_panel() -> void:
+	if panel_root() == null:
+		return
+	await p.key("ESC")
+	await fr(8)
+	if d.vault_pause != null and d.vault_pause.visible:
+		await p.key("ESC")
+		await fr(8)
+	elif panel_root() == null:
+		return
+	var pn := panel_root()
+	if pn != null:
+		say("Esc left the panel open", "its own Close is clicked")
+		for b: Button in pn.find_children("*Close*", "Button", true, false):
+			if b.is_visible_in_tree():
+				b.pressed.emit()
+				break
+		await fr(60)
 
 
 func fight(max_s: float) -> String:
@@ -167,19 +190,22 @@ func _run() -> void:
 	var hs: Dictionary = hz.get_summary()
 	# The traps lie on the way in: walk straight for the altar and see what is stepped on.
 	var hp0 := a.hp
-	var left := await walk(altar, 2.0, 60.0)
+	var mouth: Vector3 = d.vpos(Vector3(VaultFight.HALL_DOOR_VOX.x, 0.0, VaultFight.HALL_DOOR_VOX.y))
+	var left := await walk(mouth, 1.0, 40.0)
+	say("up the tunnel to the hall's door", "%.1f m left at %s, hall door %s, altar %s, hp %.0f, HUD '%s'" % [left, str(a.global_position), str(mouth), str(altar), a.hp, hud()])
+	left = await walk(altar, 1.6, 40.0)
 	say("W to the altar", "%.1f m left at %s, hp %.0f -> %.0f, HUD '%s', hazards %s" % [left, str(a.global_position), hp0, a.hp, hud(), str(hz.get_summary())])
 	if left > 3.0:
 		say("STUCK short of the altar", p._what_blocks_for(a, altar) if p.has_method(&"_what_blocks_for") else "")
-	await p.key("E")
-	await fr(10)
+	if not OS.get_cmdline_user_args().has("part=warden"):
+		await p.key("E")
+		await fr(10)
 	say("E at the altar", "open %s" % str(d.is_reliquary_open()))
 	if d.is_reliquary_open():
 		var t1 := Time.get_ticks_msec()
 		await press_all("the five locks, the gold button of each", ["Close"], ["BtnRuneAlign"])
 		say("after one click on ALIGN SEAL", str(d.reliquary_bridge.puzzle_engine.get_master_vault_state()).left(500))
-		await p.key("ESC")
-		await fr(5)
+		await leave_panel()
 		say("the bones stir; the fight (right mouse on each tell)", await fight(90.0))
 		if a.is_down():
 			await fr(360)
@@ -188,14 +214,21 @@ func _run() -> void:
 		left = await walk(altar, 1.8, 30.0)
 		await p.key("E")
 		await fr(8)
-		await press_all("the other locks, the gold button of each", ["Close"], ["BtnPortCrate", "BtnPortcullisPlateA", "BtnPortcullisPlateB", "BtnSluiceBalance", "BtnMirrorAlign", "BtnAcousticFrieze"])
+		await press_all("the other locks, the gold button of each", ["Close"], ["BtnPortcullisPlateA", "BtnPortcullisPlateB", "BtnSluiceBalance", "BtnMirrorAlign", "BtnAcousticFrieze"])
 		say("so far", str(d.reliquary_bridge.puzzle_engine.get_master_vault_state()).left(600))
-		await press_all("everything else on the panel", ["Close", "BtnRune", "BtnSluice", "BtnMirror", "BtnPort"])
+		for bell: String in ["DEEP GONG", "HIGH TOLL", "LOW BELL", "MID CHIME"]:      # the order the frieze shows
+			for b: Button in panel_root().find_children("*", "Button", true, false):
+				if b.is_visible_in_tree() and b.text.contains(bell):
+					b.pressed.emit()
+					await fr(6)
+					break
 		var ms: Dictionary = d.reliquary_bridge.puzzle_engine.get_master_vault_state()
 		say("the altar after %.0f s" % ((Time.get_ticks_msec() - t1) / 1000.0), str(ms).left(900))
-		await p.key("ESC")
-		await fr(5)
+		await leave_panel()
+		say("what the vault gave", str(ms.get("chronicle_record", {})).right(1200))
+		say("the bones, after", await fight(60.0))
 		say("Esc", "open %s" % str(d.is_reliquary_open()))
+	await walk(d.vpos(Vector3(280, 0, 200)), 2.0, 20.0)       # round the hall first, as one who looks about
 	for tid: String in hz._trap_positions:
 		left = await walk(hz.get_trap_position(tid), 1.3, 30.0)
 		say("trap %s: %.1f m" % [tid, left], "hp %.0f HUD '%s'" % [a.hp, hud()])
@@ -203,8 +236,7 @@ func _run() -> void:
 		await fr(8)
 		if d.is_hazards_panel_open():
 			await press_all("trap " + tid, ["Close"])
-			await p.key("ESC")
-			await fr(5)
+		await leave_panel()
 	left = await walk(hs.warden_position, 1.6, 45.0)
 	say("the Warden: %.1f m" % left, "HUD '%s'" % hud())
 	await p.key("E")
@@ -229,8 +261,7 @@ func _run() -> void:
 				break
 		say("the same button pressed %d times" % rounds.size(), "%s ... %s" % [rounds[0] if not rounds.is_empty() else "", rounds[-1] if not rounds.is_empty() else ""])
 		say("the panel then", texts(panel_root()) if panel_root() != null else "closed")
-		await p.key("ESC")
-		await fr(5)
+		await leave_panel()
 	var alc: Variant = d.alcove_sanctuary
 	for st: String in alc.STATION_ORDER:
 		var at: Vector3 = alc._station_positions.get(st, Vector3.ZERO) if alc.get(&"_station_positions") != null else Vector3.ZERO
@@ -238,13 +269,14 @@ func _run() -> void:
 			say("alcove " + st, "no position known to the driver")
 			continue
 		left = await walk(at, 1.4, 40.0)
+		var hb := hud()
 		await p.key("E")
 		await fr(8)
+		say("before E: HUD '%s' for alcove" % hb)
 		say("alcove %s: %.1f m" % [st, left], "HUD '%s' open %s" % [hud(), str(d.is_alchemy_alcove_open())])
 		if d.is_alchemy_alcove_open():
 			await press_all("alcove " + st, ["Close", "CLOSE"])
-			await p.key("ESC")
-			await fr(5)
+		await leave_panel()
 	# F5 down here, and home again.
 	await p.key("F5")
 	await fr(20)

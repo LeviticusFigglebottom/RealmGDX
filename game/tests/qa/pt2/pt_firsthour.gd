@@ -52,17 +52,22 @@ func _run() -> void:
 	for k: String in ["F1", "J", "M", "I", "K", "L"]:
 		await p.peek_panel(k)
 	var e := FlagonDoor.of(p.v).entry()
-	var out_p: Vector3 = e["outside"]
-	var via := await p.go(out_p, 0.8, false)
-	p.look_at(e["door"])
-	await p.frames(10)
-	note("walk to the Flagon's door", "HUD '%s'" % p.hud_prompt(), via)
-	await p.key("E")
+	var dr: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var words: Array = []
+	var via := await p.go(dr + od * 9.0, 0.8, false)
+	for m: float in [7.0, 5.0, 3.0, 2.0, 1.2]:           # straight up to the door: what the words say on the way
+		await p.walk_keys(dr + od * m, 0.3, 6.0)
+		p.look_at(dr)
+		await p.frames(20)
+		words.append("%.1f m '%s'" % [p.v.player_actor.global_position.distance_to(dr), p.hud_prompt()])
+	note("walk to the Flagon's door", "HUD %s | the door %s, out %s" % [str(words), str(dr), str(od)], via)
+	await p.walk_keys(dr - od * 1.0, 0.2, 5.0)            # and in at the open doorway
 	var la: RealmLauncher = p.j.launcher
 	var t := Time.get_ticks_msec()
 	while la.active_scene_id != "inn" and Time.get_ticks_msec() - t < 60000:
 		await process_frame
-	print("    E at the door: scene '%s' after %d ms" % [la.active_scene_id, Time.get_ticks_msec() - t])
+	print("    in at the door: scene '%s' after %d ms" % [la.active_scene_id, Time.get_ticks_msec() - t])
 	if la.active_scene_id == "inn":
 		await inn(la)
 	t = Time.get_ticks_msec()
@@ -112,8 +117,6 @@ func _run() -> void:
 	via = await p.go(al.get("pos", Vector3.ZERO), 1.8)
 	note("at Ser Aldric", "HUD '%s'" % p.hud_prompt(), via)
 	for style: String in ["guard", "parry", "guard"]:
-		if step() not in ["yard", "errand"]:
-			break
 		await p.key("E")
 		await p.frames(15)
 		await p.close_all()

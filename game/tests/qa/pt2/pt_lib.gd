@@ -158,7 +158,7 @@ var goal_log: Array = []           # {at, played, text}: each change of the goal
 var _last_goal := "~"
 var goal_hidden_frames := 0
 var goal_frames := 0
-var _bar_seen := 0
+var _bar_seqs := {}
 
 
 # ------------------------------------------------------------------ eyes
@@ -377,6 +377,7 @@ func names_by_bin() -> Dictionary:
 
 ## One frame of the eyes: toasts, prompt, panels.
 var _last_obs_ms := 0
+var frames_seen := 0
 var _loading := ""                # set while a load key is in flight: its time goes to `loads`, not to hitches
 var slow_ms := 0                  # the slowest frame since the last row (wall ms)
 var hitches: Array = []           # frames over 1 s: {at, ms, doing}
@@ -385,6 +386,7 @@ var hitches: Array = []           # frames over 1 s: {at, ms, doing}
 func observe() -> void:
 	if v == null or v.hud == null:
 		return
+	frames_seen += 1
 	var now_ms := Time.get_ticks_msec()
 	if _last_obs_ms > 0:
 		var dt := now_ms - _last_obs_ms
@@ -426,11 +428,12 @@ func observe() -> void:
 				_toast(line, "line")
 		_last_toast_text = txt
 	var bar: Variant = v.hud.get(&"toast_bar")
-	if bar != null and int(bar.get(&"cards_shown")) > _bar_seen:
-		var st: Array = bar.get(&"shown_texts")
-		for i in range(_bar_seen, int(bar.get(&"cards_shown"))):
-			_toast(String(st[i]) if i < st.size() else "(notice card %d)" % i, "bar")
-		_bar_seen = int(bar.get(&"cards_shown"))
+	if bar != null and bar.get(&"_active_toasts") is Array:      # this build: cards by the notice's own number
+		for tc: Dictionary in bar.get(&"_active_toasts"):
+			var sq := int(tc.get("seq", -1))
+			if not _bar_seqs.has(sq):
+				_bar_seqs[sq] = true
+				_toast(String(tc.get("text", "")), "bar")
 	var g := goal()
 	if g != _last_goal:
 		_last_goal = g
@@ -552,6 +555,7 @@ func close_all() -> int:
 		if panel() == "" and not v._is_any_modal_open():
 			return i
 		await key("ESC")
+		await idle(0.5)                # (a talk's first Esc only finishes the line)
 	# Esc may have opened the pause menu on top: one more Esc resumes.
 	if v.pause_menu != null and v.pause_menu.visible:
 		await key("ESC")
@@ -818,7 +822,7 @@ func summary() -> Dictionary:
 		"keys": keys_used, "panels": panels_seen, "how": how, "errors": trap.count, "warnings": trap.warn,
 		"error_lines": trap.lines, "bins": bins, "terms": terms_seen.size(), "terms_list": terms_seen.keys().slice(0, 300),
 		"hitches": hitches, "loads": loads, "stuck_spots": stuck_spots, "goal_log": goal_log, "followers": followers,
-		"goal_hidden_frames": goal_hidden_frames, "defeat_events": defeat_events, "names_by_bin": names_by_bin(), "goal_frames": goal_frames, "boot_info": boot_info, "toasts_shown_hud": v.hud.toasts_shown if v != null and v.hud != null else -1}
+		"goal_hidden_frames": goal_hidden_frames, "defeat_events": defeat_events, "names_by_bin": names_by_bin(), "goal_frames": goal_frames, "boot_info": boot_info, "frames_seen": frames_seen, "wall_s": Time.get_ticks_msec() / 1000}
 
 
 func write_json() -> void:
@@ -1056,6 +1060,10 @@ func blow_in(max_m := 5.0) -> Dictionary:
 func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2) -> Dictionary:
 	doing = "fight (%s) %s" % [style, note]
 	var a := v.player_actor
+	for _w in 40:                         # not begun lying down
+		if not a.is_down():
+			break
+		await idle(0.25)
 	var hp0 := a.hp
 	var start := Time.get_ticks_msec()
 	var st := {"swings": 0, "guards": 0, "dodges": 0, "blows_seen": 0, "hurt_times": 0, "hurt_hp": 0.0, "foe_hp_taken": 0.0,
@@ -1065,9 +1073,12 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 	var foe_names := {}
 	var answered := {}
 	var last_hp := a.hp
+	var res := {}                        # what each blow that met him did: blocked, parried, dodged, hit...
+	var seen_ev := {}
 	var guard := false
 	var side := KEY_A
 	var next_swing := 0
+	var last_open := Time.get_ticks_msec()
 	var tl: PackedStringArray = []
 	var last_contact := start
 	var downed := false
@@ -1103,9 +1114,17 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 					tl.append("%.1f %s:%s" % [(now - start) / 1000.0, id.right(12), s1])
 			st.states[s1] = int(st.states.get(s1, 0)) + 1
 			var d := a.global_position.distance_to(r["pos"])
+			if String(r.get("kind", "")) == "dummy" or (v._in_dungeon and not bool(r.get("aggro", false)) and d > 6.0):
+				continue
 			if d < bd and (bool(r.get("hostile", false)) or bool(r.get("aggro", false)) or note.contains("start")):
 				bd = d
 				f = r
+		if a.last_hit is Dictionary and not (a.last_hit as Dictionary).is_empty():
+			var lk := str(a.last_hit)
+			if not seen_ev.has(lk):
+				seen_ev[lk] = true
+				var rk := String((a.last_hit as Dictionary).get("result", "?"))
+				res[rk] = int(res.get(rk, 0)) + 1
 		if a.hp < last_hp - 0.01:
 			st.hurt_times += 1
 			st.hurt_hp += last_hp - a.hp
@@ -1123,10 +1142,14 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 		else:
 			Input.action_release(&"move_forward")
 		var b := blow_in(5.0)
+		var landing := false                  # a blow on its way: the guard stays up until it is past
+		for r2: Dictionary in foes():
+			if String(r2.get("state", "")) in ["active", "attack"] and a.global_position.distance_to(r2["pos"]) < 5.0:
+				landing = true
 		var tell: bool = float(b.t) < 90.0 and float(b.get("seen", 0.0)) >= react
 		match style:
 			"guard":
-				var want := float(b.t) < 90.0 and tell
+				var want := (float(b.t) < 90.0 and tell) or (guard and landing)
 				if want != guard:
 					mouse(MOUSE_BUTTON_RIGHT, want)
 					guard = want
@@ -1136,7 +1159,7 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 					mouse(MOUSE_BUTTON_RIGHT, true)
 					guard = true
 					st.guards += 1
-				elif guard and float(b.t) > 90.0:
+				elif guard and float(b.t) > 90.0 and not landing:
 					mouse(MOUSE_BUTTON_RIGHT, false)
 					guard = false
 			"dodge":
@@ -1152,8 +1175,14 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 					await tree.physics_frame
 					raw_key(side, false)
 		var may := bd <= reach + 0.2 and now >= next_swing and not guard
-		if style != "mash" and float(b.t) < 90.0:
+		if style != "mash" and (float(b.t) < 90.0 or landing):
 			may = false
+		if may and style in ["guard", "parry"] and String(f.get("state", "")) not in ["recover", "staggered", "reel"] and now - last_open > 3500:
+			pass                          # (nothing has come for a while: he opens)
+		elif may and style in ["guard", "parry"] and String(f.get("state", "")) not in ["recover", "staggered", "reel"]:
+			may = false                   # a careful man strikes when the other has struck
+		if style in ["guard", "parry"] and String(f.get("state", "")) in ["recover", "staggered", "reel"]:
+			last_open = now
 		if may:
 			mouse(MOUSE_BUTTON_LEFT, true)
 			await tree.physics_frame
@@ -1173,8 +1202,9 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 	for id2: String in foe_hp:
 		if not alive.has(id2):
 			st.kills += 1
+	st["foe_hp_left"] = foe_hp.duplicate()
 	st.merge({"style": style, "note": note, "hp0": roundi(hp0), "hp1": roundi(a.hp), "downed": downed, "secs": (Time.get_ticks_msec() - start) / 1000.0,
-		"foes": foe_names, "since_contact_s": (Time.get_ticks_msec() - last_contact) / 1000.0, "timeline": tl, "at": place()})
+		"foes": foe_names, "blows_met": res, "since_contact_s": (Time.get_ticks_msec() - last_contact) / 1000.0, "timeline": tl, "at": place()})
 	duels.append(st)
 	log_row("DUEL %s %s" % [style, note], JSON.stringify(st), "keys")
 	return st

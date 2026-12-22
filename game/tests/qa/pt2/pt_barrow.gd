@@ -121,8 +121,8 @@ func _run() -> void:
 		p.log_row("E to go up", str(p.body_state()), "key")
 	print("\nDUELS")
 	for d: Dictionary in p.duels:
-		print("  %s %s | %.0f s | hp %d -> %d%s | swings %d, hits %d, foe hp -%.0f, kills %d | tells %d, hurt %d | guards %d dodges %d | staggered %d" % [d.style, str((d.foes as Dictionary).size()),
-			d.secs, d.hp0, d.hp1, " DOWN" if d.downed else "", d.swings, d.foe_hits, d.foe_hp_taken, d.kills, d.blows_seen, d.hurt_times, d.guards, d.dodges, d.staggered_foes])
+		print("  %s %s | %.0f s | hp %d -> %d%s | swings %d, hits %d, foe hp -%.0f, kills %d | tells %d, hurt %d | guards %d dodges %d | staggered %d | met %s" % [d.style, str((d.foes as Dictionary).size()),
+			d.secs, d.hp0, d.hp1, " DOWN" if d.downed else "", d.swings, d.foe_hits, d.foe_hp_taken, d.kills, d.blows_seen, d.hurt_times, d.guards, d.dodges, d.staggered_foes, str(d.blows_met)])
 	print("errors %d warnings %d %s" % [p.trap.count, p.trap.warn, str(p.trap.lines)])
 	p.write_json()
 	await p.finish()

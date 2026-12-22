@@ -47,6 +47,14 @@ func _run() -> void:
 	for r: Dictionary in p.foes():
 		print("   on the lock-on list: %s '%s' at %s hostile %s state %s hp %.0f" % [r.id, r.name, str(r.pos), str(r.hostile), r.state, r.hp])
 	if only in ["", "yard"]:
+		# Ser Aldric keeps daylight hours: the night first, at the Flagon, as a player would.
+		var fe := FlagonDoor.of(p.v).entry()
+		await p.go((fe["door"] as Vector3) + (fe["out_dir"] as Vector3) * 4.0, 0.8)
+		p.log_row("4 m before the Flagon's door", "HUD '%s'" % p.hud_prompt())
+		await p.key("E")
+		await p.idle(2.0)
+		p.log_row("E", "panel '%s'" % p.panel(), "key")
+		await p.idle(40.0)
 		for style: String in ["mash", "guard", "parry", "dodge"]:
 			var at := pos_of("duelist_ser_aldric")
 			var via := await p.go(at, 2.0)
@@ -108,8 +116,8 @@ func _run() -> void:
 				await after_down("the wolves")
 	print("\nDUELS")
 	for d: Dictionary in p.duels:
-		print("  %s vs %s | %.0f s | hp %d -> %d%s | swings %d, hits %d, foe hp -%.0f, kills %d | tells %d, hurt %d times | guards %d dodges %d | staggered %d" % [d.style, d.note,
-			d.secs, d.hp0, d.hp1, " DOWN" if d.downed else "", d.swings, d.foe_hits, d.foe_hp_taken, d.kills, d.blows_seen, d.hurt_times, d.guards, d.dodges, d.staggered_foes])
+		print("  %s vs %s | %.0f s | hp %d -> %d%s | swings %d, hits %d, foe hp -%.0f, kills %d | tells %d, hurt %d times | guards %d dodges %d | staggered %d | met %s" % [d.style, d.note,
+			d.secs, d.hp0, d.hp1, " DOWN" if d.downed else "", d.swings, d.foe_hits, d.foe_hp_taken, d.kills, d.blows_seen, d.hurt_times, d.guards, d.dodges, d.staggered_foes, str(d.blows_met)])
 	print("errors %d warnings %d %s" % [p.trap.count, p.trap.warn, str(p.trap.lines)])
 	p.write_json()
 	await p.finish()

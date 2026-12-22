@@ -64,6 +64,12 @@ func _run() -> void:
 		p.log_row("cannot afford her", "HARNESS gives the horse (a player would clear the crag first, or save up)")
 		m.grant_horse(0, "bramble", "earned")
 		p.how["code"] += 1
+	await p.key("E")
+	await p.frames(10)
+	p.log_row("E at the rail again: she is his, and in the stall", "%s %s" % [p.card_text(), str(p.card_ids())], "key")
+	if p.card_ids().has("saddle"):
+		await p.press_card("saddle")
+	await p.close_all()
 	await p.idle(3.0)
 	await p.go(m.body(0).global_position, 1.8)
 	p.log_row("beside Bramble", "HUD '%s' state %s" % [p.hud_prompt(), str(m.horse_state(0)).left(200)])
