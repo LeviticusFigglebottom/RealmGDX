@@ -1204,7 +1204,7 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         Array answer;
         for (chr::EntityId x : chr::war_answerers(w, fid, kv.first)) {
             Dictionary a;
-            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
             answer.push_back(a);
         }
         d["answer"] = answer; d["own_men"] = men;
@@ -1254,7 +1254,7 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 if (w.tick < chr::war_march_tick(w, dv.since))
                     for (chr::EntityId x : chr::war_answerers(w, fid, e)) {
                         Dictionary a;
-                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
                         answer.push_back(a);
                     }
             }

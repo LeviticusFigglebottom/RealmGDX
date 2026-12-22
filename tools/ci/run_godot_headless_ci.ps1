@@ -357,6 +357,7 @@ $godotSuites = @(
     # Cloud U war: the decree desk and the realm battle chain onto the command bus once each, in any order (seconds).
     @{ Name = "test_sink_chain"; Script = "res://tests/war/test_sink_chain.gd" },
     @{ Name = "test_war_campaign_journey"; Script = "res://tests/war/test_war_campaign_journey.gd" },
+    @{ Name = "test_siege_journey"; Script = "res://tests/war/test_siege_journey.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).

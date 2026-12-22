@@ -120,13 +120,15 @@ int main() {
         std::vector<std::pair<EntityId, i64>> was;
         for (auto& f : m.factions) if ((f.flags & FF_ALIVE) && f.kind == FK_REALM && !army_alive(m, f.id)) was.push_back({f.id, war_levy_estimate(m, f.id, true)});
         m.P.war_floor = FXR(1, 10);
-        i64 raised = 0, wrong = 0;
+        i64 raised = 0, wrong = 0, marched = 0;
         for (auto& x : was) {
             const i64 now = war_levy_estimate(m, x.first, true), want = std::max<i64>(x.second, std::clamp<i64>((i64)m.realm_population(x.first) / 10, 40, 120));
             if (now > x.second) ++raised;
             if (std::abs(now - want) > 1) ++wrong;
+            if (war_answer_men(m, x.first) != std::max<i64>(40, x.second)) ++marched;
         }
         check(raised > 0 && wrong == 0, "floor.follows_the_people_between_40_and_120", n(raised) + " realms call out more, " + n(wrong) + " wrong");
+        check(marched == 0, "floor.the_townsfolk_march_for_nobody_else");
     }
     // ---------------------------------------------------------------- [1] both hosts, held to dawn
     const Tick t_decl = w.tick;

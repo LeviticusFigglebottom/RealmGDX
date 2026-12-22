@@ -1891,7 +1891,7 @@ either side, are at peace with everyone, hold no pact with the declaring realm, 
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
 help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
 payload its men). A decree war calls out at least 40 hands a realm, or `politics.war_levy_floor_share` of its people, up to
-120. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+120; a neighbour that answers sends its plain levy only. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
 `war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
 a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
 50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;
