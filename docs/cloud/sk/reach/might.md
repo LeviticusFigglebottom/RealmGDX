@@ -71,7 +71,7 @@ skewer, ...) are not wired anywhere in play; the theme docs describe only what i
 - Reachable and proven live (test_sk_might.gd, player commands): a lesson raises blade; the rack's axe and spear on
   the post raise heavy and polearm; a rest at the Flagon opens the choice card and its buttons choose; the blow on the
   post carries the chosen numbers at the consumer (blade damage x1.1, heavy damage x1.12 / stagger +0.35 / 15 stamina
-  a kill, polearm shove 0.45 with polearm_1b and none with polearm_1a); quick save / quick load keeps the choices.
+  a kill, polearm shove 0.45 with polearm_1b and none before it); quick save / quick load keeps the choices.
   The levels are seeded near the tiers in that test to save time (said in its gate text).
 - Proven at the consumer only (test_sk_might_keys.gd): the stagger's length, the shove's metres on a foe, the
   riposte through a guard, stamina on a kill, guard break, the riposte window, the band drill, the close grip, every
