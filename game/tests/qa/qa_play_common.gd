@@ -244,7 +244,55 @@ func find(words: Array) -> Array:
 
 # ---------------------------------------------------------------- moving
 
+## Round 2 (AUDIT1_ORDERS rule 1): walk by keys first, W held with the camera turned toward the goal and Shift for a
+## run; only where the keys stop making progress for 3 s (a wall, a fence, a crowd) does the old stand-along-a-line
+## carry the body the rest, and that is counted in `walk_stats` and logged with what blocked it.
+var load_ms: Array = []
+var walk_stats := {"keys": 0, "keys_m": 0.0, "stepped": 0, "stepped_m": 0.0}
+var stuck_spots: Array = []
+
+
 func run_to(to: Vector3, stop_short := 0.0) -> float:
+	var start_p := v.player_actor.global_position
+	var total := Vector2(to.x - start_p.x, to.z - start_p.z).length()
+	var t0 := Time.get_ticks_msec()
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	var best := INF
+	var best_t := t0
+	var left := total
+	while true:
+		var p := v.player_actor.global_position
+		left = Vector2(to.x - p.x, to.z - p.z).length()
+		if left <= maxf(stop_short, 1.0) or v._is_any_modal_open() or Time.get_ticks_msec() - t0 > 120000:
+			break
+		var dv := Vector2(to.x - p.x, to.z - p.z)
+		if v.player_ctrl != null:
+			v.player_ctrl.cam_yaw = atan2(-dv.x, -dv.y)
+		LJ.face(v, to)
+		await tree.physics_frame
+		if left < best - 0.3:
+			best = left
+			best_t = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - best_t > 3000:
+			break
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+	await frames(2)
+	walk_stats["keys"] += 1
+	walk_stats["keys_m"] += maxf(0.0, total - left)
+	if left <= maxf(stop_short, 1.0) + 0.5 or v._is_any_modal_open():
+		return total
+	stuck += 1
+	var here := v.player_actor.global_position
+	stuck_spots.append({"min": int(fine_tick() - start_tick), "pos": "(%.1f,%.1f,%.1f)" % [here.x, here.y, here.z], "to": "(%.1f,%.1f)" % [to.x, to.z], "left_m": snappedf(left, 0.1)})
+	print("[%s]   STUCK by keys %.0f m short at %s heading (%.0f,%.0f): stepping the rest" % [tag, left, stuck_spots[-1]["pos"], to.x, to.z])
+	walk_stats["stepped"] += 1
+	walk_stats["stepped_m"] += left
+	return await _step_line(to, stop_short) + (total - left)
+
+
+func _step_line(to: Vector3, stop_short := 0.0) -> float:
 	var from := v.player_actor.global_position
 	var flat := Vector2(to.x - from.x, to.z - from.z)
 	var d := maxf(0.0, flat.length() - stop_short)
@@ -654,8 +702,11 @@ func quick_save_load() -> String:
 	var a := state()
 	await press(&"quick_save")
 	await frames(4)
+	var tl := Time.get_ticks_msec()
 	await press(&"quick_load")
 	await frames(10)
+	load_ms.append(Time.get_ticks_msec() - tl)
+	print("[%s]   LOAD F9 took %d ms (time to load, not a frame)" % [tag, load_ms[-1]])
 	var b := state()
 	var d := delta(a, b)
 	log_row("anywhere", "", "F5/F9 quick save + load", d if d != "" else "came back as saved")
@@ -700,7 +751,7 @@ func bucket_table() -> Array:
 
 func finish(extra: Dictionary) -> void:
 	var out := {"tag": tag, "boot": boot_info, "timeline": timeline, "buckets": bucket_table(), "toasts": toast_lines,
-		"notes": notes, "stuck": stuck, "keys": keys_pressed, "points": points.size()}
+		"notes": notes, "stuck": stuck, "walk_stats": walk_stats, "load_ms": load_ms, "stuck_spots": stuck_spots, "keys": keys_pressed, "points": points.size()}
 	for k: String in extra:
 		out[k] = extra[k]
 	var js := JSON.stringify(out, "", false)
