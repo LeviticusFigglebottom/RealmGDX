@@ -140,6 +140,12 @@ void fragment() {
 	if (region_look) {
 		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind);   // region pages only (RegionBiomeLook)
 	}
+	if (region_look && abs(world_nrm.y) < 0.5 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
+		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
+		// the ground, not a kerb.
+		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		NORMAL = normalize(mix(NORMAL, up, face_kind - floor(face_kind + 0.05) > 0.1 ? 0.78 : 0.45));
+	}
 	if (world_nrm.y > 0.5) {
 		vec2 v = floor(world_pos.xz * 16.0 + 0.002);
 		if (mat == M_COBBLE || mat == M_COBBLE_Z) {

@@ -139,4 +139,34 @@ func _go() -> void:
 	u.check(o3 != null and o3.takeover_info().is_empty() and String(off3.get("title", "")) == "The Road In" and String(off3.get("skip", "")) == "I know these roads",
 		"Y4: a made character still gets the stranger's question (%s)" % String(off3.get("title", "")))
 	await _free_launcher(b3.launcher)
+
+	# Y5: a chosen way to begin opens with a card that says who you are, why, and where to go first; read once
+	var l4 := _make_launcher("w")
+	await _frames(3)
+	var m4 := l4.menu_node
+	m4.ensure_initialized()
+	m4.set_world_seed(9)
+	m4.select_experience("ruler")
+	m4.prepare_spawn_picker()
+	m4.launch_new_world()
+	await _frames(6)
+	for _i in 20:
+		await physics_frame
+	var v4 := l4.active_world as LivingValley
+	var o4 := ValleyOrientation.of(v4)
+	var w4 := o4.way_offer()
+	u.check(String(w4.get("title", "")) == "Your Place" and String(w4.get("told", "")) == "Take up my life"
+			and String(w4.get("told_hint", "")).contains("War Council Table") and not (String(w4.get("body", "")) + String(w4.get("told_hint", ""))).contains("{"),
+		"Y5: Rule a Realm opens with your place in it", w4)
+	var asked4 := o4.ask_road_choice()
+	await _frames(4)
+	var p4 := v4.find_child("RoadChoicePanel", true, false) as RoadChoicePanel
+	u.check(asked4 and p4 != null and p4.is_told() and p4.buttons.size() == 1, "Y5: the card stands until it is read, with one plaque")
+	if p4 != null:
+		p4.chosen.emit("told")
+	await _frames(2)
+	u.check(o4.way_offer().is_empty() and not ValleyOrientation.is_asking(v4) and not o4.ask_road_choice(), "Y5: once read it does not come back")
+	for way2: String in ["guided", "sandbox", "war", "takeover", "takeover_guided"]:
+		u.check((OrientationLine.data().get("offer_ways", {}) as Dictionary).get(way2) is Dictionary, "Y5: words for %s" % way2)
+	await _free_launcher(l4)
 	quit(u.finish())

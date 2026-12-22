@@ -1,4 +1,5 @@
 #include "voxel_jobs.h"
+#include "thread_start.h"
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/concave_polygon_shape3d.hpp>
@@ -43,7 +44,7 @@ bool VoxelCollisionJob::start(const Ref<VoxelVolume> &vol, const Vector2i &p_fro
 	work_us = 0;
 	running = true;
 	int nt = MAX(1, MIN(threads, (int)origins.size()));
-	for (int t = 0; t < nt; t++) workers.emplace_back(&VoxelCollisionJob::_work, this);
+	if (realm::start_workers(workers, nt, [this]() { _work(); }) == 0) _work();      // no thread to be had: here and now
 	return true;
 }
 

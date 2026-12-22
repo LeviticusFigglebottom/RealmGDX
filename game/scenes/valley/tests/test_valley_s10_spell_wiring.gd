@@ -58,6 +58,18 @@ func _hints_event() -> InputEventKey:
 	return k
 
 
+## spell_touch_wanted() once it reads `want` for five drawn frames running, or as it reads after 120.
+func _touch_wanted_becomes(lv: LivingValley, want: bool) -> bool:
+	var held := 0
+	for _i in 120:
+		await process_frame
+		await physics_frame
+		held = held + 1 if lv.spell_touch_wanted() == want else 0
+		if held >= 5:
+			break
+	return lv.spell_touch_wanted()
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var ps: PackedScene = ResourceLoader.load(VALLEY_SCENE)
@@ -95,20 +107,22 @@ func _run() -> void:
 	var after_h := heard.size()
 	if cast_ev != null:
 		lv._unhandled_input(cast_ev)
-	for _i in 3:
+	var gesture := lv.player_actor.fsm.is_attack()     # the body makes the gesture; the spell leaves as it lands
+	for _i in 60:
 		await physics_frame
+		if not heard.is_empty():
+			break
+	_ok(gesture, "V1 the cast key moves the body, not only the spell")
 	var mine := heard.filter(func(h: Array) -> bool: return int(h[1]) == lv.local_slot)
 	_ok(String(st.get("archetype", "")) == "spell_staff" and without == 0 and after_h == 0 and mine.size() == 1,
 		"V1 the cast key casts for slot %d with the staff in hand (%s); none without it (%d), none from H (%d)" % [lv.local_slot, str(heard), without, after_h])
 	var pc = lv.player_ctrl
+	# The lens follows cam_pitch on drawn frames, not physics ones: on a busy machine two physics frames could pass before it
+	# had turned (1 run in 3 failed, 2026-12-21). Each look is given up to two seconds of drawn frames to arrive.
 	pc.cam_pitch = -1.45                             # looking down at the ground at the hero's feet
-	await physics_frame
-	await physics_frame
-	var down := lv.spell_touch_wanted()
+	var down := await _touch_wanted_becomes(lv, true)
 	pc.cam_pitch = 0.05                              # looking out over the valley
-	await physics_frame
-	await physics_frame
-	var level := lv.spell_touch_wanted()
+	var level := await _touch_wanted_becomes(lv, false)
 	_ok(down and not level, "V1 the cast is the touch form at what is within reach (down: %s) and the bolt further off (level: %s)" % [down, level])
 
 	# V2: the witness sink

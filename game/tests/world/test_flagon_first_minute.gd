@@ -6,6 +6,8 @@ extends SceneTree
 ##   FF03  at most two stage directions at a time; none of them over a talk
 ##   FF04  everybody in the room, spoken to, turns the face itself to within a three-quarter view of the lens
 ##   FF05  the first frame: nothing stands close before the lens, the room lies open ahead, there is light on the hero's back
+##   FF06  built behind play (staged), the room is dressed the same
+##   FF07  the hero comes in on clear floor, not inside a table
 ##   godot --headless --path game --script res://tests/world/test_flagon_first_minute.gd
 
 const VH := preload("res://scenes/valley/valley_hud.gd")
@@ -201,6 +203,7 @@ func _first_frame(sc: Node) -> void:
 	# Round eight: Marta at the bar is in the first picture (her head inside the frame, in front of the lens).
 	var b: Object = sc.get("bubble")
 	var on := -1.0
+	var hidden := ""
 	if b != null and b.get("npcs") is Dictionary:
 		var mid: Variant = b.get("store").call(&"person_by_key", &"marta")
 		var mt: Variant = (b.get("npcs") as Dictionary).get(mid)
@@ -208,6 +211,11 @@ func _first_frame(sc: Node) -> void:
 			var head := (mt as Node3D).global_position + Vector3(0, 1.6, 0)
 			if not cam.is_position_behind(head):
 				on = cam.unproject_position(head).x / root.get_visible_rect().size.x
-	_gate("FF05", share <= 0.12 and ahead.is_empty() and lit >= 2 and on > 0.02 and on < 0.98,
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, head, 1, [pc.actor.get_rid()]))
+			if not hit.is_empty() and (hit.position as Vector3).distance_to(head) > 0.45:
+				hidden = " behind something %.1f m away" % cam.global_position.distance_to(hit.position)
+	var off := pc.actor.global_position.distance_to(b.get("spawn_at")) if b != null else INF
+	_gate("FF07", off < 0.1 and pc.actor.is_on_floor(), "the hero comes in on clear floor, not in the furniture", "%.2f m from the arrival spot, on the floor %s" % [off, pc.actor.is_on_floor()])
+	_gate("FF05", share <= 0.12 and ahead.is_empty() and lit >= 2 and on > 0.02 and on < 0.98 and hidden == "",
 		"coming in: no post fills the view, the room lies open ahead, light on the hero's back, Marta in the picture",
-		"near the lens %.0f %%, ahead %s, lights behind %d, Marta at %.0f %% across" % [share * 100.0, "open" if ahead.is_empty() else "%.1f m" % eye.distance_to(ahead.position), lit, on * 100.0])
+		"near the lens %.0f %%, ahead %s, lights behind %d, Marta at %.0f %% across" % [share * 100.0, "open" if ahead.is_empty() else "%.1f m" % eye.distance_to(ahead.position), lit, on * 100.0] + hidden)

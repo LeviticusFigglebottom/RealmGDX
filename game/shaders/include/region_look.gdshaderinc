@@ -46,7 +46,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 		return lk_pal(s, 140 + int(mod(floor(wp.y * 2.0), 3.0))).rgb;
 	}
 	if (face == 3) {
-		return lk_pal(s, 0).rgb * 0.74;          // MEADOW shade 0, as the mesher's lip
+		return lk_pal(s, ms).rgb * 0.74;         // its own top, darker, as the mesher's lip
 	}
 	vec4 c = lk_pal(s, ms);
 	float sc = max(pb.x, 0.5);
@@ -91,6 +91,8 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 			return base;
 		}
 		ref = lk_pal(look_def_row, ms).rgb;
+	} else if (abs(nrm.y) < 0.5 && kind - floor(kind + 0.05) > 0.1) {
+		ref = lk_pal(look_def_row, ms).rgb;      // a small step: its own top's colour (VoxelTerrainMesher._emit_riser, soft)
 	} else if (abs(nrm.y) < 0.5 && kind > 1.5 && kind < 2.5) {
 		face = 1;
 		ref = lk_pal(look_def_row, 148).rgb;
@@ -99,7 +101,7 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 		ref = lk_pal(look_def_row, 149).rgb;
 	} else if (abs(nrm.y) < 0.5 && kind > 9.5 && kind < 10.5) {
 		face = 3;
-		ref = lk_pal(look_def_row, 150).rgb;
+		ref = lk_pal(look_def_row, ms).rgb * 0.74;
 	} else {
 		return base;
 	}

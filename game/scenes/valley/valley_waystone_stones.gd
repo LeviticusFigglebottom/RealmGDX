@@ -160,6 +160,11 @@ func _gather_stone_keepouts() -> void:
 	var mc: Variant = world.landscape.landmarks.get("market_cross", null)   # the market's stalls answer the key too
 	if mc is Vector3:
 		_keep.append(Vector3((mc as Vector3).x, (mc as Vector3).z, ANCHOR_KEEP_M))
+	if world.landscape.site_plan != null:      # and each stall itself: a reader needs the room before the stone's face
+		for site: Dictionary in world.landscape.site_plan.sites:
+			if String(site.get("type", "")) == "market_stall":
+				var sp: Vector2 = site["pos"]
+				_keep.append(Vector3(sp.x, sp.y, REHOST_KEEP_M))
 	var anchors: Dictionary = world.anchors
 	for ak: String in ["tavern_door", "smithy_yard", "dungeon_portal"]:
 		if anchors.has(ak):

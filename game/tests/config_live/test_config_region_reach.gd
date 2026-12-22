@@ -44,7 +44,7 @@ var cases: Array = [
 	["settlement.max_tier", {}, {"settlement.max_tier": "hamlet"}, "settlements"],
 	["settlement.size_distribution", {}, {"settlement.size_distribution": "few_large"}, "settlements"],
 	["world.poi_density", {"world.poi_density": 0.3}, {"world.poi_density": 2.5}, "pois"],
-	["biomes.overlay_rate", {"biomes.overlay_rate": 0.0}, {"biomes.overlay_rate": 2.0}, "biome_ids"],
+	["biomes.overlay_rate", {"biomes.overlay_rate": 0.0}, {"biomes.overlay_rate": 2.0}, "biome_ids", [1, 2, 3, 4]],     # a rare land needs a host land with room for it
 	["content.flora_density", {"content.flora_density": 0.25}, {"content.flora_density": 1.75}, "flora"],
 	["content.clutter", {"content.clutter": 0.0}, {"content.clutter": 2.0}, "dress"],
 	["content.variety", {"content.variety": 0.0}, {"content.variety": 2.0}, "looks"],

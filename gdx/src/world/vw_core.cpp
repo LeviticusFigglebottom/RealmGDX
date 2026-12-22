@@ -1,3 +1,4 @@
+#include "../thread_start.h"
 #include "vw_core.h"
 #include <algorithm>
 #include <chrono>
@@ -652,8 +653,7 @@ void collide_section(const Padded &P, const uint8_t *solid, const MeshParams &mp
 // ================================================================ pool
 
 Pool::Pool(int n) {
-	for (int i = 0; i < n; i++)
-		th.emplace_back([this]() {
+		realm::start_workers(th, n, [this]() {
 			for (;;) {
 				std::function<void()> fn;
 				{
@@ -677,6 +677,10 @@ Pool::~Pool() {
 	for (auto &t : th) t.join();
 }
 void Pool::push(int64_t prio, std::function<void()> fn) {
+	if (th.empty()) {      // the machine gave the pool no thread: the one that asks does the job
+		fn();
+		return;
+	}
 	{
 		std::lock_guard<std::mutex> lk(m);
 		q.push_back(Job{ prio, seq++, std::move(fn) });
@@ -906,7 +910,7 @@ void World::bake_all_sky(int threads) {
 			}
 		};
 		std::vector<std::thread> th;
-		for (int t = 1; t < threads; t++) th.emplace_back(work);
+		realm::start_workers(th, threads - 1, work);
 		work();
 		for (auto &t : th) t.join();
 	}

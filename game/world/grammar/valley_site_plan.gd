@@ -35,14 +35,18 @@ var grammar: Grammar
 ## the banks beside them are kept dry.
 const FALLS_SPIT := Vector2(-75.5, -157.5)
 const MILL_POS := Vector2(-96.0, 24.5)
-## The millrace: out of the river above the mill, round behind a grown-over islet, under the wheel and back into the pond.
+## The millrace: led out of the river above the mill between the bank and a stone wall, through a sluice, down the wheel's pit
+## and out behind the wall's tail into the pond.
 ## Points upstream to downstream, half widths beside them.
 const RACE: PackedVector2Array = [Vector2(-80.5, 13.6), Vector2(-84.5, 13.0), Vector2(-88.0, 13.6), Vector2(-91.0, 15.2), Vector2(-93.0, 17.6),
 	Vector2(-93.875, 20.25), Vector2(-93.875, 24.5), Vector2(-93.875, 28.5), Vector2(-93.2, 31.0), Vector2(-91.2, 33.6), Vector2(-88.4, 36.4)]
-const RACE_HALF: PackedFloat32Array = [2.2, 1.7, 1.45, 1.3, 1.1, 0.8, 0.7, 0.85, 1.5, 2.4, 3.4]
-## The islet between the race and the pond: [centre, radius, height over the water].
-const MILL_ISLET: Array = [[Vector2(-86.6, 17.4), 0.6, 0.4], [Vector2(-88.0, 18.6), 1.2, 0.65], [Vector2(-89.2, 20.4), 1.6, 0.9], [Vector2(-89.3, 22.8), 1.9, 1.15],
-	[Vector2(-89.7, 25.2), 1.6, 0.9], [Vector2(-90.0, 27.4), 1.2, 0.65], [Vector2(-90.3, 29.2), 0.7, 0.4]]
+const RACE_HALF: PackedFloat32Array = [2.2, 1.8, 1.5, 1.3, 1.1, 0.85, 0.75, 0.85, 1.3, 1.9, 2.8]
+## The race's outer wall, laid in stone from its head in the river to its tail: [point, height over the water] by a quarter metre
+## and more; it thickens to the pier that carries the wheel's outer bearing.
+const MILL_WALL: Array = [[Vector2(-83.6, 15.9), 0.25], [Vector2(-86.0, 15.7), 0.5], [Vector2(-88.2, 15.9), 0.5], [Vector2(-89.9, 16.9), 0.5], [Vector2(-91.4, 18.6), 0.5],
+	[Vector2(-92.4, 20.3), 0.75], [Vector2(-92.5, 21.5), 1.0], [Vector2(-92.5, 27.5), 1.0], [Vector2(-92.4, 28.9), 0.75], [Vector2(-91.5, 31.0), 0.5], [Vector2(-90.0, 33.0), 0.5], [Vector2(-88.2, 34.6), 0.25]]
+const MILL_WALL_R := 0.42
+const SLUICE := Vector2(-93.875, 19.875)          # the gate at the head of the wheel's pit (VoxelCraft.mill_sluice)
 const JETTY_POS := Vector2(-63.25, 30.25)
 const SHRINE_POS := Vector2(88.0, -16.0)
 const TAVERN_POS := Vector2(-23.0, -23.25)
@@ -188,12 +192,21 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			if landscape.sample_height(rp.x, rp.y) < wl - 0.9:
 				continue                                  # the pond is deeper here already
 			extra_pads.append([rp, maxf(lerpf(RACE_HALF[k], RACE_HALF[k + 1], t) - 0.45, 0.3), -1, wl - 1.0, Vector2.ZERO, 1.7])
-	for isl: Array in MILL_ISLET:
-		extra_pads.append([isl[0], float(isl[1]), -1, wl + float(isl[2]), Vector2.ZERO, 1.6])
 	extra_pads.append([MILL_POS + Vector2(-1.15, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(4.6, 4.25), 2.0])
-	# East of the race the mill's far wall stands on its own pier, so the race is a channel under the wheel.
-	extra_pads.append([MILL_POS + Vector2(3.875, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(1.125, 4.25), 0.5])
-	extra_pads.append([MILL_POS + Vector2(2.125, 0.0), 0.0, F.Mat.GRAVEL, wl - 1.0, Vector2(0.75, 5.4), 0.05])
+	# Outside it the pond is dug down to the wall's foot, so it stands in water and not on a beach.
+	for k in range(1, MILL_WALL.size() - 1):
+		var we: Vector2 = MILL_WALL[k][0]
+		extra_pads.append([we + (Vector2(-83.5, 25.0) - we).normalized() * 1.9, 1.3, -1, wl - 1.25, Vector2.ZERO, 1.6])
+	# The outer wall: a course of round pads a quarter metre apart, sheer on both sides.
+	for k in MILL_WALL.size() - 1:
+		var wa: Vector2 = MILL_WALL[k][0]
+		var wb: Vector2 = MILL_WALL[k + 1][0]
+		var wn := int(ceil(wa.distance_to(wb) / 0.3))
+		for q in wn:
+			var wt := float(q) / float(wn)
+			extra_pads.append([wa.lerp(wb, wt), MILL_WALL_R, F.Mat.FLAG, wl + snappedf(lerpf(float(MILL_WALL[k][1]), float(MILL_WALL[k + 1][1]), wt), 0.25), Vector2.ZERO, 0.05])
+	extra_pads.append([MILL_POS + Vector2(3.5, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(0.625, 2.0), 0.05])      # the wheel's outer bearing
+	extra_pads.append([MILL_POS + Vector2(2.125, 0.0), 0.0, F.Mat.GRAVEL, wl - 1.25, Vector2(0.75, 5.4), 0.05])
 	_prop("mill_sacks", "crates", MILL_POS + Vector2(-2.5, 4.75), 2, 52, 0.0)
 	# A rock spit at the foot of the falls, so the traveller stands dry before them.
 	extra_pads.append([FALLS_SPIT, 4.25, F.Mat.ROCK, wl + 0.65, Vector2.ZERO, 2.5])

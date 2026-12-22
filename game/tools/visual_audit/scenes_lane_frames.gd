@@ -57,7 +57,7 @@ var _hamlet_hours := false
 ## attack actions (no teleports), a frame every PLAY_EVERY_S plus the key stops: entrance, first fight, a trap firing
 ## (its caption on the strip), the loot, the alcove, the seals, the way out.
 var _playthrough := false
-const PLAY_S := 600.0
+var PLAY_S := 600.0             # play_s=<s>
 const PLAY_EVERY_S := 25.0
 var _rows: Array = []
 
@@ -100,6 +100,8 @@ func _initialize() -> void:
 			_cut_ab = true
 		elif a == "lock_orbit":
 			_lock_orbit = true
+		elif a.begins_with("play_s="):
+			PLAY_S = float(a.substr(7))
 		elif a.begins_with("spots="):
 			_spots_file = a.substr(6)
 		elif a == "hand_lens":
@@ -1043,6 +1045,27 @@ func _vault_playthrough(w: Node) -> void:
 			"seals":
 				await _seconds(0.5)
 				await _save("play_stop_%02d_seals" % si)
+				# the first seal, set as the panel sets it: the bones wake, and he fights where he stands
+				var rbr: Node = w.get("reliquary_bridge")
+				if rbr != null and vf != null:
+					rbr.call("action_inspect_rune_obelisk", 0)
+					rbr.call("action_turn_rune_ring", 0, 0, 1)
+					rbr.call("action_align_rune_obelisk", 0)
+					rbr.call("close_panel") if rbr.has_method(&"close_panel") else w.call("action_close_reliquary")
+					await _seconds(1.6)
+					await _save("play_stop_%02d_bones_stir" % si)
+					var foes: DungeonBestiary = vf.get("bestiary")
+					for round in 6:
+						var near_f := Vector3.INF
+						for r_v: Variant in foes.get_lock_on_candidates(int(w.get("local_slot")), false):
+							var fp: Vector3 = (r_v as Dictionary).get("feet", (r_v as Dictionary).get("point", Vector3.INF))
+							if bool((r_v as Dictionary).get("valid", false)) and (near_f == Vector3.INF or fp.distance_to(hero.global_position) < near_f.distance_to(hero.global_position)):
+								near_f = fp
+						if near_f == Vector3.INF:
+							break
+						await _play_walk(w, hero, hpc, near_f, 0.4, 9.0, "fight")
+						await _save("play_stop_%02d_fight_%d" % [si, round])
+					print("scenes_lane: PLAY fight %d swings, state %s, hero hp %s" % [_play_log.size(), str(vf.call("state")), str(hero.get("vitals").get("hp"))])
 			"way_out":
 				await _save("play_stop_%02d_way_out" % si)
 	# the rest of the ten minutes at a player's pace: wander the hall between the stops, frames every 25 s

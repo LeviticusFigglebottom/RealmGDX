@@ -1,5 +1,14 @@
 # RealmGDX: consolidated handoff for the PC lead (2026-12-21)
 
+> **Update 2026-12-21, evening (PC lead).** The merge gate (section 2) is cleared: `claude/duet-stage3` is in
+> `claude/overhaul-integration` with both Windows chronicle DLLs rebuilt (goldens 6/6 and 18/18 on Linux and Windows).
+> Fixed on the way: the war decree's words and its Realm Ledger button; every midnight, journey and deed advanced the
+> Chronicle twice its days; a stall blocked the guild waystone. G34 fails on Windows too (the inn arrival spot stands in
+> a table; being fixed). Running now: PC lanes `prod-{people,weapons,look,perf,ui-review,dungeons,worldgen2,creatures,
+> items,motion}` and `gate-fixes`; cloud sessions R, P, V, X, Y, W, N, T (briefs and status on `claude/cloud-hub`), whose
+> finished work session Z is merging into `claude/cloud-z-all`. Take that branch next: rebuild the DLLs, photograph
+> `docs/cloud/z/PHOTOS.md`, merge.
+
 One entry point for the local PC Claude lead after Stage 3. It says where every branch stands, what to do first, what
 only the PC can do, and what is left on the road to the full production game. It does not repeat the long documents;
 it tells you which section of each to read and in what order.

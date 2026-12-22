@@ -1283,7 +1283,11 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 			batch.add_arrays(arrays, Transform3D.IDENTITY)
 	var gm: MeshInstance3D = null
 	if not flat.is_empty():
-		gm = _mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO, ups)
+		var res2: Array = f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat)
+		gm = MeshInstance3D.new()
+		gm.name = "Ground"
+		pend_mesh(gm, [_packed(res2[0] as Array, mat, b.rect, float(res2[1]), float(res2[2]))], ups)
+		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gm)
 	elif not batch.is_empty():
 		gm = MeshInstance3D.new()
@@ -1296,6 +1300,39 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 	# (its flat tiles too: their steps are a quarter metre, and a steep tile's own flats cast already).
 	if steep and gm != null:
 		b.relief.append({"mi": gm, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
+
+
+const PACK_M := 65535.0 / 256.0        # a packed ground's box: 16-bit positions in it are exactly 1/256 m apart
+
+
+## A block's ground in the renderer's packed format (8 bytes a position, 4 a UV: a third less memory, and ground is most of
+## what the country holds). The packed positions are steps of the mesh's own box: two corners stretch it to PACK_M from a
+## whole metre, so every cell (0.25 m) stays exactly where it was and two blocks still meet without a crack.
+## [arrays, material, false, the box it is culled by].
+static func _packed(a: Array, mat: Material, rect: Rect2, lo: float, hi: float) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	if v.is_empty() or hi - lo > PACK_M - 2.0:
+		return [a, mat]
+	var org := Vector3(floorf(rect.position.x), floorf(lo) - 1.0, floorf(rect.position.y))
+	var n := v.size()
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for p: Vector3 in [org, org + Vector3.ONE * PACK_M]:
+		v.append(p)
+		nr.append(Vector3.UP)
+		c.append(Color.WHITE)
+		uv.append(Vector2.ZERO)
+	ix.append(n)
+	ix.append(n + 1)
+	ix.append(n)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nr
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = ix
+	return [a, mat, false, AABB(Vector3(rect.position.x, lo, rect.position.y), Vector3(rect.size.x, maxf(hi - lo, 0.1), rect.size.y))]
 
 
 func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
@@ -2316,8 +2353,11 @@ static func upload(up: Array) -> void:
 	if up[0] is MeshInstance3D:
 		var mesh := ArrayMesh.new()
 		for sf: Array in up[1]:
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			var pack := sf.size() > 3              # _packed
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if pack else 0)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1] as Material)
+			if pack:
+				mesh.custom_aabb = sf[3]
 		(up[0] as MeshInstance3D).mesh = mesh
 	else:
 		var mm: MultiMesh = up[0]

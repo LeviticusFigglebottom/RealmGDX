@@ -461,6 +461,7 @@ folders) to a chunk.
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
+| `game/rig/figure/tools/face_board.gd` | `none:tooling` | - | People lane: a picture tool; writes a sheet of faces to the path given on its command line |
 | `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
@@ -470,6 +471,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
+| `game/tools/visual_audit/s10_spell_frames.gd` | `none:tooling` | - | dungeons lane: s10_perf.json and frames under its out= folder; scratch saves under user://s10_frames, never the player's |
 | `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
 | `game/world/nature/tools/dump_plants.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/fp_combat_frames.gd` | `none:tooling` | - | |

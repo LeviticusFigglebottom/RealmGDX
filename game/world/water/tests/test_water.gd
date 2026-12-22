@@ -1,9 +1,9 @@
 extends SceneTree
 ## Gates for running water (WaterFlow, WaterSurface) and Belorgard's millrace (ValleySitePlan.RACE):
 ##   1 the current: down the river everywhere on it, fastest in the middle, none away from it, a wake below a pier
-##   2 the millrace: wet from the river to the pond without a gap, under the wheel, its water running that way; the islet dry
-##   3 the mesh: every number finite, the bank's distance and the depth 0 at the waterline and growing out from it, the wet
-##     rim over ground that stands no more than RIM_UP over the water; the same mesh twice
+##   2 the millrace: wet from the river to the pond without a gap, under the wheel, its water running that way; its outer wall dry
+##   3 the mesh: every number finite, the bank's distance and the depth 0 at the waterline and growing out from it, the shore's
+##     skin never under the ground nor more than RIM_UP over the water; the same mesh twice
 ## godot --headless --path game --script res://world/water/tests/test_water.gd
 
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
@@ -58,9 +58,9 @@ func _run() -> void:
 				wrong += 1
 	_ok(dry.is_empty() and wrong == 0, "the millrace is wet from the river to the pond and runs that way (%d dry %s, %d against)" % [dry.size(), str(dry.slice(0, 6)), wrong])
 	var isl_wet := 0
-	for isl: Array in SitePlan.MILL_ISLET:
+	for isl: Array in SitePlan.MILL_WALL:
 		isl_wet += 1 if ow.water_top_at((isl[0] as Vector2).x, (isl[0] as Vector2).y) > -999.0 else 0
-	_ok(isl_wet == 0, "the islet beside it stands dry (%d of %d wet)" % [isl_wet, SitePlan.MILL_ISLET.size()])
+	_ok(isl_wet == 0, "its outer wall stands dry (%d of %d wet)" % [isl_wet, SitePlan.MILL_WALL.size()])
 	# 3
 	var out: Array = []
 	out.resize(64)
@@ -70,6 +70,7 @@ func _run() -> void:
 	var rims := 0
 	var high := 0
 	var deep_edge := 0
+	var sunk := 0
 	for t in 64:
 		ow._water_task(t, out)
 		if (out[t] as Array).is_empty():
@@ -84,12 +85,20 @@ func _run() -> void:
 				bad += 1
 			if c[i].a < 0.5:
 				rims += 1
-				if absf(v[i].y - bel.voxel_field.water_level) > WaterSurface.RIM_UP + 0.1 and v[i].z > ValleyLandscapeBuilder.FALLS_POOL_Z:
+				if uv[i].x > WaterSurface.RIM_UP + 0.1 and uv[i].y > 0.02:
 					high += 1
+				if i % 4 == 0:                        # a corner of the skin against the ground round it
+					var gy := -1.0e9
+					for q in 4:
+						gy = maxf(gy, bel.voxel_field.height_at(v[i].x + (0.12 if q & 1 else -0.12), v[i].z + (0.12 if q & 2 else -0.12)))
+					if uv[i].y > 0.4 and v[i].y < gy - 0.01:
+						sunk += 1
+						if sunk < 4:
+							print("     under the ground at ", v[i], " ground ", gy, " over the water ", uv[i].x)
 			elif absf(out[t][Mesh.ARRAY_NORMAL][i].y) > 0.5 and uv[i].x < 0.2 and c[i].r > 0.95:
 				deep_edge += 1
-	print("     %d vertices (%d of the wet rim) in %d ms on one thread" % [verts, rims, Time.get_ticks_msec() - t0])
-	_ok(verts > 1000 and bad == 0 and rims > 0 and high == 0, "the mesh is whole: %d bad numbers, %d of %d rim corners over dry banks" % [bad, high, rims])
+	print("     %d vertices (%d of the shore) in %d ms on one thread" % [verts, rims, Time.get_ticks_msec() - t0])
+	_ok(verts > 1000 and bad == 0 and rims > 0 and high == 0 and sunk == 0, "the mesh is whole: %d bad numbers; the shore's skin: %d of %d corners too high over the water, %d under the ground" % [bad, high, rims, sunk])
 	_ok(deep_edge * 200 < verts, "water is shallow at its edge (%d of %d corners deep against the bank: walls)" % [deep_edge, verts])
 	var again: Array = []
 	again.resize(64)

@@ -82,6 +82,7 @@ public:
 	// default) = only the points where another face has a corner. Process-wide; for the A/B check.
 	static void set_merged_all_borders(bool p_all);
 	static bool get_merged_all_borders();
+	static void refuse_threads_after(int n);      // tests: thread_start.h
 	void bake_sky(const Vector3i &from = Vector3i(), const Vector3i &to = Vector3i());
 	void fill_blob(const Vector3 &centre, const Vector3 &radii, const PackedInt32Array &ids, float roughness = 0.25f, int seed = 0, bool only_air = false);
 	void fill_taper(const Vector3 &a, const Vector3 &b, float radius_a, float radius_b, const PackedInt32Array &ids, int seed = 0, bool only_air = false);

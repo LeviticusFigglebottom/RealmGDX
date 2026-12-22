@@ -1,6 +1,7 @@
 #include "terrain_streamer.h"
 
 #include <thread>
+#include "thread_start.h"
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/dir_access.hpp>
@@ -1769,15 +1770,16 @@ Dictionary TerrainStreamer::check_seams() {
 		const size_t nth = std::min<size_t>(4, tiles.size());
 		std::atomic<size_t> next{ 0 };
 		std::vector<int64_t> tr(nth, 0), tg(nth, 0), tb(nth, 0);
+		auto part = [&](size_t t) {
+			int64_t lr = 0, lg = 0, lb = 0;
+			for (size_t idx; (idx = next.fetch_add(1)) < tiles.size();)
+				lb += sm::seam_check_tile(*terrain, W->mats.data(), tiles[idx][0], tiles[idx][1], tiles[idx][2], opt_skirts, lr, lg);
+			tr[t] = lr; tg[t] = lg; tb[t] = lb;
+		};
 		std::vector<std::thread> th;
-		for (size_t t = 0; t < nth; t++) {
-			th.emplace_back([&, t]() {
-				int64_t lr = 0, lg = 0, lb = 0;
-				for (size_t idx; (idx = next.fetch_add(1)) < tiles.size();)
-					lb += sm::seam_check_tile(*terrain, W->mats.data(), tiles[idx][0], tiles[idx][1], tiles[idx][2], opt_skirts, lr, lg);
-				tr[t] = lr; tg[t] = lg; tb[t] = lb;
-			});
-		}
+		for (size_t t = 1; t < nth; t++)
+			if ((size_t)realm::start_workers(th, 1, [&part, t]() { part(t); }) < t) break;
+		part(0);
 		for (auto &t : th) t.join();
 		for (size_t t = 0; t < nth; t++) { rows += tr[t]; gaps += tg[t]; bad += tb[t]; }
 	} else {
@@ -1839,7 +1841,7 @@ bool TerrainStreamer::start_seam_audit() {
 	std::shared_ptr<sm::MapTerrain> T = terrain;
 	const vw::Material *mats = W->mats.data();
 	bool sk = opt_skirts;
-	st->th = std::thread([stp, T, mats, sk, tiles = std::move(tiles)]() {
+	std::function<void()> audit = [stp, T, mats, sk, tiles = std::move(tiles)]() {
 		auto wt0 = std::chrono::steady_clock::now();
 		int64_t rows = 0, gaps = 0, bad = 0;
 		for (const auto &tile : tiles) bad += sm::seam_check_tile(*T, mats, tile[0], tile[1], tile[2], sk, rows, gaps);
@@ -1849,7 +1851,8 @@ bool TerrainStreamer::start_seam_audit() {
 		stp->worker_ms = (float)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - wt0).count();
 		stp->running.store(false);
 		stp->done.store(true, std::memory_order_release);
-	});
+	};
+	if (!realm::start_thread(st->th, audit)) audit();
 	seam_audit = std::move(st);
 	return true;
 }
