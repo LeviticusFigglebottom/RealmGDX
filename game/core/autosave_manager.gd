@@ -121,6 +121,7 @@ func _init(
 
 
 func set_saves_root(root_path: String) -> bool:
+	settle_all()
 	if root_path.strip_edges() == "":
 		return false
 	saves_root = root_path
@@ -128,6 +129,7 @@ func set_saves_root(root_path: String) -> bool:
 
 
 func reset_state() -> void:
+	settle_all()
 	_clock_s = 0.0
 	_last_save_s = -1.0e9
 	_has_saved_once = false
@@ -353,12 +355,12 @@ func manual_slot_path(world_id: String, manual_id: Variant) -> Dictionary:
 
 ## Rotating autosave target (`autosave_0.rlmsav` .. `autosave_<N-1>.rlmsav`):
 ## replaces a missing slot first, then a damaged one, then the oldest serial (never overwrites newest good when N >= 2).
-func pick_autosave_target(world_id: String) -> Dictionary:
+func pick_autosave_target(world_id: String, slots: int = -1) -> Dictionary:
 	var wd := resolve_world_dir(world_id)
 	if not bool(wd["ok"]):
 		return wd
 	var wdir := String(wd["path"])
-	var ring_size := get_autosave_slots()
+	var ring_size := slots if slots > 0 else get_autosave_slots()
 	var cands: Array[Dictionary] = []
 	for i in ring_size:
 		var p := wdir.path_join("%s%d%s" % [AUTOSAVE_PREFIX, i, SaveGame.SAVE_EXT])
@@ -487,6 +489,7 @@ func tick_timer(dt_s: float, session: GameSession = null) -> Dictionary:
 	if not is_finite(dt_s) or dt_s < 0.0:
 		return {"ok": false, "triggered": false, "error": "dt_s must be finite and >= 0"}
 	_clock_s += dt_s
+	poll()
 	if not is_host:
 		return {"ok": true, "triggered": false, "reason": "not_host"}
 	var interval_min := get_interval_min()
@@ -599,6 +602,8 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "code": "no_session", "saved": false, "error": "session is null"}
 	if not is_host:
 		return {"ok": false, "code": "not_host", "saved": false, "error": "only the session host may write saves"}
+	if not bool(opts.get("background", false)):
+		settle_all()
 	if _in_flight:
 		return {"ok": true, "code": "", "saved": false, "deferred": true, "reason": "in_flight"}
 	if _pending.is_empty():
@@ -660,40 +665,27 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 	_pending.clear()
 	_in_flight = true
 
-	var target_path := ""
-	var ring_idx := -1
+	var job := {"trigger": trigger, "iron": iron, "wid": wid, "wdir": wdir, "req": req, "ring_index": -1}
 	var save_kind := SaveGame.SAVE_KIND_AUTO
+	var fixed: Dictionary = {}
 	if iron:
-		var im := ironman_slot_path(wid)
-		if not bool(im["ok"]):
-			_in_flight = false
-			autosave_failed.emit(trigger, String(im["error"]))
-			return {"ok": false, "code": String(im["code"]), "saved": false, "error": String(im["error"])}
-		target_path = String(im["path"])
+		fixed = ironman_slot_path(wid)
 		save_kind = SaveGame.SAVE_KIND_IRONMAN
 	elif trigger == TRIGGER_MANUAL_QUICK:
-		var qm := quicksave_slot_path(wid)
-		if not bool(qm["ok"]):
-			_in_flight = false
-			autosave_failed.emit(trigger, String(qm["error"]))
-			return {"ok": false, "code": String(qm["code"]), "saved": false, "error": String(qm["error"])}
-		target_path = String(qm["path"])
+		fixed = quicksave_slot_path(wid)
 		save_kind = SaveGame.SAVE_KIND_QUICK
-	else:
-		var tgt := pick_autosave_target(wid)
-		if not bool(tgt["ok"]):
+	elif trigger == TRIGGER_EXIT:
+		save_kind = SaveGame.SAVE_KIND_EXIT
+	if not fixed.is_empty():
+		if not bool(fixed["ok"]):
 			_in_flight = false
-			autosave_failed.emit(trigger, String(tgt["error"]))
-			return {"ok": false, "code": String(tgt["code"]), "saved": false, "error": String(tgt["error"])}
-		target_path = String(tgt["path"])
-		ring_idx = int(tgt["ring_index"])
-		save_kind = SaveGame.SAVE_KIND_EXIT if trigger == TRIGGER_EXIT else SaveGame.SAVE_KIND_AUTO
-
-	var serial := _allocate_serial(wid, wdir)
+			autosave_failed.emit(trigger, String(fixed["error"]))
+			return {"ok": false, "code": String(fixed["code"]), "saved": false, "error": String(fixed["error"])}
+		job["path"] = String(fixed["path"])
+	job["save_kind"] = save_kind
 	var save_opts := {
 		"format": SaveGame.FORMAT_VERSION,
 		"save_kind": save_kind,
-		"save_serial": serial,
 		"label": String(opts.get("label", req.get("label", trigger))),
 		"keep_backup": true,
 	}
@@ -701,10 +693,76 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		save_opts["wallclock_unix"] = int(opts["wallclock_unix"])
 	elif req.has("wallclock_unix"):
 		save_opts["wallclock_unix"] = int(req["wallclock_unix"])
+	job["opts"] = save_opts
+	var background := bool(opts.get("background", false))
+	job["taken"] = session.take_for_save(wdir.path_join("behind.chron" + SaveGame.TMP_SUFFIX), save_opts, background)
+	if background:
+		# P1 perf: checking the ring, the JSON, the checksums and the file are 2 to 4 s of work: on a worker, behind play.
+		SaveGame.spec_of("PLYR")                # the tables are made here, not by two threads at once
+		_job = job
+		_at_work.append(self)
+		_task = WorkerThreadPool.add_task(_write_job.bind(job, get_autosave_slots()), false, "autosave")
+		return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "trigger": trigger, "error": ""}
+	_write_job(job, get_autosave_slots())
+	return _finish_job(job)
 
-	var wr := session.save_to_file(target_path, save_opts)
+
+# P1 perf: a save written behind play (flush_pending with `background`). One at a time in the whole program: anything
+# else that saves or loads lets it finish first (settle_all).
+var _job: Dictionary = {}
+var _task := -1
+static var _at_work: Array[AutosaveManager] = []
+
+
+## True when no save is being written behind play. Finishes one that is done (the signals, the history): once a tick.
+func poll() -> bool:
+	if _task < 0:
+		return true
+	if not WorkerThreadPool.is_task_completed(_task):
+		return false
+	settle()
+	return true
+
+
+## Waits for the save being written behind play, if there is one.
+func settle() -> void:
+	if _task < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_at_work.erase(self)
+	var job := _job
+	_job = {}
+	_finish_job(job)
+
+
+static func settle_all() -> void:
+	while not _at_work.is_empty():
+		_at_work[0].settle()
+
+
+## Which file, its number, and the file itself. On a worker when the save is written behind play.
+func _write_job(job: Dictionary, ring_size: int) -> void:
+	var wid := String(job["wid"])
+	if not job.has("path"):
+		var tgt := pick_autosave_target(wid, ring_size)
+		if not bool(tgt["ok"]):
+			job["result"] = {"ok": false, "code": String(tgt["code"]), "error": String(tgt["error"])}
+			return
+		job["path"] = String(tgt["path"])
+		job["ring_index"] = int(tgt["ring_index"])
+	job["serial"] = _allocate_serial(wid, String(job["wdir"]))
+	var save_opts: Dictionary = (job["opts"] as Dictionary).duplicate()
+	save_opts["save_serial"] = int(job["serial"])
+	job["result"] = GameSession.write_taken(String(job["path"]), job["taken"], save_opts)
+
+
+func _finish_job(job: Dictionary) -> Dictionary:
 	_in_flight = false
-
+	var trigger := String(job["trigger"])
+	var req: Dictionary = job["req"]
+	var wr: Dictionary = job["result"]
+	var target_path := String(job.get("path", ""))
 	if not bool(wr.get("ok", false)):
 		var err := String(wr.get("error", "save failed"))
 		autosave_failed.emit(trigger, err)
@@ -717,7 +775,7 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 			"trigger": trigger,
 		}
 
-	_clean_stray_tmps(wdir)
+	_clean_stray_tmps(String(job["wdir"]))
 	_last_save_s = _clock_s
 	_has_saved_once = true
 
@@ -727,13 +785,13 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		"saved": true,
 		"deferred": false,
 		"error": "",
-		"world_id": wid,
+		"world_id": String(job["wid"]),
 		"path": String(wr.get("path", target_path)),
 		"backup_path": String(wr.get("path", target_path)) + SaveGame.BAK_SUFFIX,
-		"serial": serial,
-		"ring_index": ring_idx,
-		"save_kind": save_kind,
-		"ironman": iron,
+		"serial": int(job["serial"]),
+		"ring_index": int(job["ring_index"]),
+		"save_kind": int(job["save_kind"]),
+		"ironman": bool(job["iron"]),
 		"trigger": trigger,
 		"triggers": req.get("triggers", [trigger]),
 		"coalesced_count": int(req.get("coalesced_count", 1)),
@@ -741,16 +799,15 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 		"envelope": wr.get("envelope", {}),
 	}
 	_history.append({
-		"serial": serial,
+		"serial": out["serial"],
 		"path": out["path"],
 		"trigger": trigger,
-		"save_kind": save_kind,
-		"ironman": iron,
+		"save_kind": out["save_kind"],
+		"ironman": out["ironman"],
 		"coalesced_count": out["coalesced_count"],
 	})
 	autosave_completed.emit(out)
 	return out
-
 
 # ---- Explicit Manual, Quicksave & Exit Save Entry Points ----
 
@@ -759,6 +816,7 @@ func save_manual(session: GameSession, manual_id: Variant, label: String = "", o
 		return {"ok": false, "code": "no_session", "saved": false, "error": "session is null"}
 	if not is_host:
 		return {"ok": false, "code": "not_host", "saved": false, "error": "only the session host may write manual saves"}
+	settle_all()
 	if _in_flight:
 		return {"ok": false, "code": "in_flight", "saved": false, "error": "another save is already in flight"}
 	if is_ironman_session(session):
@@ -843,6 +901,7 @@ func is_ironman_closed(world_id: String) -> bool:
 
 
 func list_world_saves(world_id: String) -> Array[Dictionary]:
+	settle_all()
 	var out: Array[Dictionary] = []
 	var wd := resolve_world_dir(world_id)
 	if not bool(wd["ok"]):
@@ -874,6 +933,7 @@ func load_save_file(session: GameSession, path: String, opts: Dictionary = {}) -
 
 
 func load_latest_good(session: GameSession, world_id: String, opts: Dictionary = {}) -> Dictionary:
+	settle_all()
 	if session == null:
 		return {"ok": false, "code": "no_session", "error": "session is null"}
 	var wd := resolve_world_dir(world_id)
@@ -933,6 +993,7 @@ func load_latest_good(session: GameSession, world_id: String, opts: Dictionary =
 
 
 func load_quicksave(session: GameSession, world_id: String, opts: Dictionary = {}) -> Dictionary:
+	settle_all()
 	if session == null:
 		return {"ok": false, "code": "no_session", "error": "session is null"}
 	if is_ironman_session(session) or is_ironman_closed(world_id):
