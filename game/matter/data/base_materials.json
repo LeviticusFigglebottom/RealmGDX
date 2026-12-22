@@ -23,7 +23,7 @@
   {"name": "ice", "phase": "solid", "density": 0.92, "melt": 0.0, "melt_into": "water", "_shade_custom": "ice"},
   {"name": "steam", "phase": "gas", "density": 0.0006, "condense": 90.0, "condense_into": "water", "lifetime": 3.0, "decay_into": "air"},
   {"name": "lava", "phase": "liquid", "density": 3.0, "viscosity": 0.9, "spawn_temp": 1200.0, "emit_temp": 1200.0, "freeze": 900.0, "freeze_into": "stone", "glow_temp": 600.0, "emission": 2.0},
-  {"name": "ash", "phase": "powder", "density": 0.5, "slide": 0.7, "_shade_custom": "ash"},
+  {"name": "ash", "phase": "powder", "density": 0.5, "slide": 0.7, "glow_temp": 320.0, "_shade_custom": "ash", "_doc": "hot ash glows (the lowest hot shades) until it has cooled: the heap at a burning house has embers in it"},
   {"name": "sand", "phase": "powder", "density": 1.6, "slide": 0.4, "_shade_groups": ["sand"]},
   {"name": "fire", "phase": "gas", "density": 0.0003, "spawn_temp": 900.0, "emit_temp": 900.0, "lifetime": 0.5, "decay_into": "smoke", "glow_temp": 500.0, "emission": 3.0, "style": 1, "oxidizer": 0.3, "_doc": "M2 calibration: flames and smoke carry air (oxidizer > 0); with 0 (perf_c) a fire choked by its own smoke is smothered and re-ignited with a fresh life every few ticks and never burns through"},
   {"name": "smoke", "phase": "gas", "density": 0.0008, "lifetime": 2.0, "decay_into": "air", "oxidizer": 0.5},
@@ -42,7 +42,7 @@
  },
  "custom_shades": {
   "doc": "Palette entries appended to the target volume after the kit's own (ids above the VoxelPalette's count), for products the overworld kit has no group for. sRGB hex like voxel_palette.gd; surface = VoxelPalette.Surface index. glow entries take the voxel_glow surface.",
-  "ash": {"hex": ["#57524c", "#6a645d", "#4a4540"], "surface": 6},
+  "ash": {"hex": ["#3a3632", "#4c4742", "#2b2825"], "surface": 6},
   "char": {"hex": ["#2a2420", "#1f1a17", "#352c26"], "surface": 3},
   "ice": {"hex": ["#cfe6f2", "#b6d6ea", "#e4f2f8"], "surface": 5},
   "rust": {"hex": ["#8a4a26", "#7a3f1f", "#9c5a30"], "surface": 4},
