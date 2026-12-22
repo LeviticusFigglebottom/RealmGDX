@@ -371,6 +371,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_marks_stock"; Script = "res://world/town/tests/test_town_marks_stock.gd" },
         @{ Name = "test_town_marks_country"; Script = "res://world/town/tests/test_town_marks_country.gd" },
         @{ Name = "test_save_old_towns"; Script = "res://tests/saves/test_save_old_towns.gd" },
+        @{ Name = "test_fire_course"; Script = "res://scenes/valley/tests/test_fire_course.gd" },
         @{ Name = "test_house_state"; Script = "res://world/structures/tests/test_house_state.gd" },
         @{ Name = "test_valley_town_marks"; Script = "res://scenes/valley/tests/test_valley_town_marks.gd" },
         @{ Name = "test_burnt_household"; Script = "res://scenes/valley/tests/test_burnt_household.gd" },

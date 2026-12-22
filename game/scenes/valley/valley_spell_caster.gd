@@ -56,6 +56,9 @@ const STEP_DT := 1.0 / 30.0
 const MAX_STEPS_PER_FRAME := 3
 const SITE_REACH_M := 14.0          # a bolt landing this near a cottage wakes that cottage's matter site
 const SLEEP_M := 60.0               # a site with no player this near does not step
+const BURN_AWAKE_M := 90.0          # ... but a burning one does up to here (beyond it ValleyTownMarks lets it burn down)
+const BURN_HOLD_TICKS := 1350       # a site counts as burning this long after its last flame (45 s of its own time)
+const MAX_BATCH := 4                # async: steps owed to a site are caught up at most this many in one worker job
 const MAX_SITES := 2
 const RESIDENT_REACH_M := 30.0      # residents this near a site join its fire response
 const SITE_TYPES := ["cottage", "granary"]   # valley buildings a site can be built for (CottageGrammar / M4 builder)
@@ -96,6 +99,9 @@ var sim_ms := PackedFloat32Array()  # of that, MatterSim.step_once alone
 var step_keep := 1800
 var steps := 0
 var _acc := 0.0
+var max_batch := MAX_BATCH          # (1: one step a frame at most, as it was; a test plants it)
+var _counts := {}                   # site id -> steps it takes in the job being made
+var _flame := {}                    # site id -> its tick when a fire was last seen on it
 var _seq := {}                      # player_slot -> client_seq
 var _reported := {}                 # "agent:site" -> true (one Chronicle burn deed per player per building)
 var prewarm := true                 # live: build the nearest cottage's site on a worker thread (plan_sites set)
@@ -433,6 +439,7 @@ func remove_site(s: ValleyMatterSite) -> void:
 	sites.erase(s)
 	magic_of.erase(s.site_id)
 	_lod.erase(s.site_id)
+	_flame.erase(s.site_id)
 	_fluid_pending.erase(s.site_id)
 	if views.has(s.site_id):
 		(views[s.site_id] as Node).queue_free()
@@ -818,21 +825,23 @@ func step_once() -> void:
 
 func _tick_async(delta: float) -> void:
 	var dt_step := 1.0 / maxf(1.0, float(ladder.rung().step_hz))
+	# The steps owed are counted in play time, so a fire runs the same course at 20 and at 100 frames a second. A machine
+	# that cannot step this fast at all owes at most MAX_BATCH: there the fire is slower, and never runs in bursts.
+	_acc = minf(_acc + delta, dt_step * float(max_batch))
 	if not _job.is_empty():
 		if not WorkerThreadPool.is_task_completed(int(_job.task)):
-			_acc = minf(_acc + delta, dt_step)     # the sim falls behind real time rather than bursting
 			return
 		join_step()
-	_acc += delta
-	if _acc >= dt_step:
-		_acc = minf(_acc - dt_step, dt_step)
-		_kick()
+	var n := mini(int(_acc / dt_step + 0.001), max_batch)
+	if n > 0:
+		_acc = maxf(0.0, _acc - dt_step * float(n))
+		_kick(n)
 
 
 ## Async: one step for every site that should step now, on a worker thread. The main thread's part (focus points,
 ## the ladder's knobs, MagicSystem.tick: casts released, bolts flown, impacts written into the sim) runs here first.
-func _kick() -> void:
-	var stepping := _pre_step()
+func _kick(n := 1) -> void:
+	var stepping := _pre_step(n)
 	if stepping.is_empty():
 		return
 	var eyes := {}
@@ -842,7 +851,7 @@ func _kick() -> void:
 		if not _fluid_pending.has(s.site_id):
 			_fluid_pending[s.site_id] = {}
 	var job := {sites = stepping, eyes = eyes, meshes = visuals, mesh_ms = float(ladder.rung().mesh_ms),
-		fluid = _fluid_pending, results = {}, ms = 0.0, sim = 0.0}
+		fluid = _fluid_pending, results = {}, ms = 0.0, sim = 0.0, n = n, counts = _counts.duplicate()}
 	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, "valley matter step")
 	_job = job
 
@@ -854,9 +863,11 @@ func _worker_step(job: Dictionary) -> void:
 	var sim_us := 0
 	for s: ValleyMatterSite in job.sites:
 		var ts := Time.get_ticks_usec()
-		s.region.step_once()
+		var n := int(job.counts.get(s.site_id, 1))
+		for k in n:
+			s.region.step_once()
 		sim_us += Time.get_ticks_usec() - ts
-		s.watch.prefetch()              # the building's lattice count for the next watch step, read here, not on the main thread
+		s.watch.prefetch(n)              # the building's lattice count for the next watch step, read here, not on the main thread
 		if bool(job.meshes):
 			job.results[s.site_id] = ValleyMatterView.build_after_step(s.region, job.eyes[s.site_id], float(job.mesh_ms),
 				(job.fluid as Dictionary)[s.site_id])
@@ -873,7 +884,7 @@ func join_step() -> void:
 	WorkerThreadPool.wait_for_task_completion(int(job.task))
 	_job = {}
 	var t0 := Time.get_ticks_usec()
-	_post_step(job.sites, job.results)
+	_post_step(job.sites, job.results, job.counts)
 	var post_ms := (Time.get_ticks_usec() - t0) / 1000.0
 	worker_ms.append(float(job.ms))
 	post_ms_log.append(post_ms)
@@ -882,7 +893,7 @@ func join_step() -> void:
 	_trim()
 	if not ladder_frozen:
 		var before := ladder.id()
-		if ladder.record(_time, float(job.ms)):
+		if ladder.record(_time, float(job.ms) / float(job.n)):       # (the rungs are set by the cost of one step)
 			ladder_changed.emit(ladder.id(), {from = before, p95 = float(ladder.changes[-1].p95), t = _time})
 
 
@@ -901,12 +912,18 @@ func step_in_flight() -> bool:
 ## Sites to step this tick, after the main thread's pre-step work on each: focus points (one per player slot, at
 ## the ladder's focus scale), sim LOD (a site with no player inside its focus radius steps every `far_every` ticks;
 ## one with no player within SLEEP_M not at all), the ladder's cast radius and ignition refusal, MagicSystem.tick.
-func _pre_step() -> Array[ValleyMatterSite]:
+## A burning site is the exception: all of it burns, at the full rate, on every rung and wherever its watchers stand
+## (what is left of a house may not depend on the machine). `n`: the steps this tick takes; `_counts`: those per site.
+func _pre_step(n := 1) -> Array[ValleyMatterSite]:
 	var out: Array[ValleyMatterSite] = []
+	_counts = {}
 	var r := ladder.rung()
 	var radius := float(knobs["perf.matter_radius_m"]) * float(r.focus_scale)
 	for s in sites:
 		var pts: Array = []
+		if not s.watch.fires.is_empty():
+			_flame[s.site_id] = s.region.tick
+		var burning := _flame.has(s.site_id) and s.region.tick - int(_flame[s.site_id]) < BURN_HOLD_TICKS
 		var near := false
 		var in_focus := false
 		for ps: int in players:
@@ -914,42 +931,50 @@ func _pre_step() -> Array[ValleyMatterSite]:
 			var wp: Vector3 = g.call() if g.is_valid() else s.xf.origin
 			pts.append(s.to_local(wp))
 			var d := wp.distance_to(s.xf.origin)
-			near = near or d <= SLEEP_M
+			near = near or d <= (BURN_AWAKE_M if burning else SLEEP_M)
 			in_focus = in_focus or d <= radius
 		if not near:
 			continue
-		if not in_focus and async_step:
-			var k := int(_lod.get(s.site_id, 0)) + 1
-			_lod[s.site_id] = k
-			if k % maxi(1, int(r.far_every)) != 0:
+		var count := n
+		if not in_focus and async_step and not burning:
+			var every := maxi(1, int(r.far_every))
+			var k := int(_lod.get(s.site_id, 0))
+			_lod[s.site_id] = k + n
+			count = (k + n) / every - k / every
+			if count == 0:
 				continue
-		if not pts.is_empty():
+		_counts[s.site_id] = count
+		if burning and not pts.is_empty():
+			s.region.set_focus_points([s.region.cell_to_world(Vector3(s.region.size) * 0.5)], maxf(radius, Vector3(s.region.size).length() * s.region.voxel_m))
+		elif not pts.is_empty():
 			s.region.set_focus_points(pts, radius)
 		var magic: MagicSystem = magic_of[s.site_id]
 		magic.radius_scale = float(r.cast_radius_scale)
 		magic.knobs["magic.burning_cells_cap"] = -1 if bool(r.refuse_ignition) else knobs["magic.burning_cells_cap"]
-		magic.tick(STEP_DT)
+		for k in count:
+			magic.tick(STEP_DT)
 		out.append(s)
 	return out
 
 
 ## After a site's sim stepped: bodies, watches, fire response, deeds (main thread), then the fire crew mirror.
-func _post_step(stepped: Array, results: Dictionary) -> void:
+func _post_step(stepped: Array, results: Dictionary, counts := {}) -> void:
 	for s: ValleyMatterSite in stepped:
 		if not sites.has(s):
 			continue
 		var t := Time.get_ticks_usec()
-		s.actors.step(STEP_DT)
-		t = _part("actors", t)
-		var wk := s.watch.next_work()
-		s.watch.step()
-		t = _part("watch_" + wk, t)
-		s.fire.step(STEP_DT)
-		t = _part("fire", t)
-		if m9_bridge != null:
-			var trig := m9_bridge.step_site(s, knobs)
-			for ev: Dictionary in trig:
-				rune_triggered.emit(ev)
+		for k in int(counts.get(s.site_id, 1)):
+			s.actors.step(STEP_DT)
+			t = _part("actors", t)
+			var wk := s.watch.next_work()
+			s.watch.step()
+			t = _part("watch_" + wk, t)
+			s.fire.step(STEP_DT)
+			t = _part("fire", t)
+			if m9_bridge != null:
+				var trig := m9_bridge.step_site(s, knobs)
+				for ev: Dictionary in trig:
+					rune_triggered.emit(ev)
 		s.deeds.tick = s.region.tick
 		if results.has(s.site_id):
 			var v: Node = views.get(s.site_id, null)

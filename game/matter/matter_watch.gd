@@ -95,10 +95,15 @@ func step() -> void:
 ## Reads ahead, from the sim as it stands now, what the next step() will read for a footprint check (the one costly
 ## read: a lattice count over the whole building). A host that steps the sim on a worker thread calls this on that
 ## worker right after the sim's step, while nothing else touches the sim; step() then uses the count when it is for the
-## same tick and footprint, so the result is exactly what step() would have counted itself. Optional.
-func prefetch() -> void:
+## same tick and footprint, so the result is exactly what step() would have counted itself. Optional. `steps`: how many
+## times the host will call step() before the sim moves again.
+func prefetch(steps := 1) -> void:
 	_ahead = {}
-	if next_work() != "footprint":
+	var due := false
+	for k in range(1, steps + 1):
+		var ft := _fire_t + k
+		due = due or (ft % 30 == 7 and not footprints.is_empty())       # (7 is no multiple of 5: nothing else is due then)
+	if not due:
 		return
 	var keys := footprints.keys()
 	var f: Dictionary = footprints[keys[(_fp_i + 1) % keys.size()]]

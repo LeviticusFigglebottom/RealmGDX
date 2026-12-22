@@ -94,16 +94,19 @@ func _watch(site: ValleyMatterSite) -> void:
 		if not site.watch.fires.is_empty() or marks.burning_house(town) == site.site_id:
 			marks.set_burning(town, site.site_id, _lost(site), "player", tick()))
 	_quiet[site.site_id] = -1
+	_eaten.erase(site.site_id)                    # (a new site counts its ticks from nothing)
 
 
+# The seconds below are the fire's own (its site's steps, 30 to a second), never the wall clock: a machine on which the
+# fire burns more slowly must not call it out sooner.
 const OUT_AFTER_S := 15.0              # a fire dies down and flares up again: it is out when nothing has burned this long
 var _other := 0
 const EMBERS_S := 40.0                 # ... or when it has eaten nothing more of the house this long, though embers glow
 const CHANGE_M := 30.0                 # nearer than this the change from the live house to the baked one would be seen
 const LEFT_M := 90.0                   # every player farther than this: the house is left to burn
 var _looked := 0
-var _eaten := {}                       # house -> [percent lost, msec when that last grew]
-var _quiet := {}                       # house with a live site -> msec since when nothing burns there (-1: it burns)
+var _eaten := {}                       # house -> [percent lost, the site's tick when that last grew]
+var _quiet := {}                       # house with a live site -> the site's tick since when nothing burns there (-1: it burns)
 
 
 func _watch_out() -> void:
@@ -121,23 +124,25 @@ func _watch_out() -> void:
 			return
 		if not _quiet.has(site.site_id) or String(marks.house(town, site.site_id).get("state", "")) != "burning":
 			continue
+		var at: int = site.region.tick
 		var lost := _lost(site)
 		if lost > int(_eaten.get(site.site_id, [-1, 0])[0]):
-			_eaten[site.site_id] = [lost, now]
+			_eaten[site.site_id] = [lost, at]
 		var alight := not site.watch.fires.is_empty() or site.region.hot_spots(1).size() > 0
-		if alight and _far(site):
+		var untouched := lost == 0 and String(marks.house(town, site.site_id).by) == "town"      # lit by the town's fire, not yet caught
+		if (alight or untouched) and _far(site):
 			# Left to itself: a site nobody is near does not step, so its fire would stand still for ever. It burns down.
 			marks.set_burning(town, site.site_id, 100, String(marks.house(town, site.site_id).by), tick())
 			_out(site, true, true)
 			_caster.remove_site(site)
 			return
-		if alight and now - int(_eaten[site.site_id][1]) > int(EMBERS_S * 1000.0) and lost > 0:
+		if alight and at - int(_eaten[site.site_id][1]) > int(EMBERS_S * 30.0) and lost > 0:
 			_out(site, true)                          # only embers are left: it takes nothing more
 		elif alight:
 			_quiet[site.site_id] = -1
 		elif int(_quiet[site.site_id]) < 0:
-			_quiet[site.site_id] = now
-		elif now - int(_quiet[site.site_id]) > int(OUT_AFTER_S * 1000.0):
+			_quiet[site.site_id] = at
+		elif at - int(_quiet[site.site_id]) > int(OUT_AFTER_S * 30.0):
 			_quiet[site.site_id] = -1
 			_out(site, false)
 

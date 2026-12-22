@@ -7,7 +7,7 @@ extends SceneTree
 ##   SB4  the live fire's site is dropped (he walks away): the house is still to be drawn burnt
 ##   SB5  the town's own fire (debug_ignite) burns for real in the house the record names when he is near
 ##   SB6  he walks away from it: it burns down without him, no live fire stands still for ever
-## godot --headless --path game --script res://scenes/valley/tests/test_spell_burns_house.gd [-- secs=300]
+## godot --headless --path game --script res://scenes/valley/tests/test_spell_burns_house.gd [-- secs=400]
 
 var _p := 0
 var _f := 0
@@ -31,7 +31,7 @@ func _frames(n: int) -> void:
 
 
 func _go() -> void:
-	var secs := 300.0
+	var secs := 400.0                               # of the fire's own time (its site's steps); a slow machine needs longer for them
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("secs="):
 			secs = float(a.trim_prefix("secs="))
@@ -77,16 +77,17 @@ func _go() -> void:
 	for k in 4:                                       # he means it
 		await _cast_at(sp, at + Vector3(0.0, 2.9, 0.0))
 	var said := -1
+	var lit_at: int = site.region.tick
 	t0 = Time.get_ticks_msec()
-	while String(m.house(town, id).get("state", "")) == "burning" and Time.get_ticks_msec() - t0 < int(secs * 1000.0):
+	while String(m.house(town, id).get("state", "")) == "burning" and (site.region.tick - lit_at) / 30.0 < secs and Time.get_ticks_msec() - t0 < 1800000:
 		await _frames(10)
-		if (Time.get_ticks_msec() - t0) / 20000 != said:
-			said = (Time.get_ticks_msec() - t0) / 20000
+		if (site.region.tick - lit_at) / 600 != said:
+			said = (site.region.tick - lit_at) / 600
 			print("    %d s: %d%% gone, %d fires" % [said * 20, ValleyTownMarks._lost(site), site.watch.fires.size()])
 	var st := String(m.house(town, id).get("state", ""))
 	var lost := ValleyTownMarks._lost(site)
 	_ok("SB2", st == "burnt" and lost >= TownMarks.BURNT_FROM,
-		"out after %d s of play: %s, %d%% of it gone" % [(Time.get_ticks_msec() - t0) / 1000, st, lost])
+		"out after %d s of the fire's time (%d s on the clock): %s, %d%% of it gone" % [(site.region.tick - lit_at) / 30, (Time.get_ticks_msec() - t0) / 1000, st, lost])
 	lv.session.chronicle.call(&"run_to_tick", tm.tick() + 120)
 	var by_him := false
 	for b: Dictionary in (lv.session.chronicle.call(&"get_site_descriptor", town) as Dictionary).buildings:
@@ -128,6 +129,8 @@ func _go() -> void:
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
+	site = null                                    # (the test's own hold on the burnt site)
+	await _frames(5)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(1 if _f > 0 else 0)
 

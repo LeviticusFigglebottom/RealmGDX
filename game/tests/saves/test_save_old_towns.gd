@@ -1,6 +1,8 @@
 extends SceneTree
-## A save of a published build keeps its towns: the saves of 18 and 21 December (tests/saves/fixtures/released/) were
+## A save of a published build keeps its towns from the day this build first opens it: the saves of 18 and 21 December (tests/saves/fixtures/released/) were
 ## written before the country's lay (RegionLay) and burnt houses (TownMarks) were kept with a journey.
+## What it does NOT say: that the houses are those the published build laid. The planner is newer (wider homes, the highroad
+## as a town's street), so the first opening lays the settlements anew, in the same places and tiers; `dump` shows it.
 ##   OT1  the save opens and its country can be laid: the settlements are the Chronicle's own, houses stand in them, none
 ##        is marked burnt
 ##   OT2  a month passes, it is saved and opened again: the same settlements in the same places with the same houses

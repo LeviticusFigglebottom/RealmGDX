@@ -89,6 +89,16 @@ func poll() -> void:
 			_apply_job(j)
 
 
+## The world goes: a patch in flight frees the wall body it built off the tree, a cut in flight is waited for.
+func _exit_tree() -> void:
+	for p in _patches:
+		p.cancel()
+	_patches.clear()
+	for j: Dictionary in _jobs:
+		LoadTrace.wait_task(int(j.task))
+	_jobs.clear()
+
+
 ## Blocks until every hide / restore in flight is drawn (loads, tests).
 func finish() -> void:
 	for p in _patches:
