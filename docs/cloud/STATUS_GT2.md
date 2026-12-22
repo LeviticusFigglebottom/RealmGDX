@@ -52,3 +52,5 @@
 - heartbeat 2026-12-22 14:09 UTC
 - 2026-12-22 14:26 UTC: RES_1222_122929_look_core.md final. Started core of 100708_perf-town2 (prod-perf-graphics ca4b03e9).
 - heartbeat 2026-12-22 14:26 UTC
+- 2026-12-22 14:32 UTC: RES_1222_141041_look_core.md (overhaul of look-road-ramp d5e939fa): all static/headless gates PASS, perf NEEDS_PC. perf-town2 core 31/194.
+- heartbeat 2026-12-22 14:32 UTC
