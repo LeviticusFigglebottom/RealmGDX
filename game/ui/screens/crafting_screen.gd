@@ -1023,7 +1023,12 @@ func _ensure_ui() -> void:
 	bench_panel.clip_contents = true
 	split.add_child(bench_panel)
 	# Little room for large words: the bench, whose option lists cannot wrap, takes more of the page.
-	var share := func() -> void: bench_panel.size_flags_stretch_ratio = 1.5 if size.x / maxf(text_scale, 0.1) < 600.0 else 1.0
+	var share := func() -> void:
+		var tight := size.x / maxf(text_scale, 0.1) < 600.0
+		bench_panel.size_flags_stretch_ratio = 1.75 if tight else 1.0
+		var gap := 4 if tight else 14
+		if split.get_theme_constant(&"separation") != gap:
+			split.add_theme_constant_override(&"separation", gap)
 	resized.connect(share)
 	theme_changed.connect(share)
 	split.sort_children.connect(share)
@@ -1544,6 +1549,15 @@ func _render_preview_card() -> void:
 	pat_btn.clip_text = true
 	pat_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	act_row.add_child(pat_btn)
+	# The pad crosses from the bench to the tag's buttons also when they are scrolled out of sight.
+	var first := pat_btn if forge_btn.disabled else forge_btn
+	for b: Button in [_bellows_btn, _folds_inc_btn]:
+		if b.is_inside_tree() and first.is_inside_tree():
+			b.focus_neighbor_right = b.get_path_to(first)
+	for side: Array in [[&"focus_neighbor_right", &"focus_neighbor_left"], [&"focus_neighbor_bottom", &"focus_neighbor_top"]]:
+		if not forge_btn.disabled and not pat_btn.disabled and forge_btn.is_inside_tree():
+			forge_btn.set(side[0], forge_btn.get_path_to(pat_btn))
+			pat_btn.set(side[1], pat_btn.get_path_to(forge_btn))
 
 
 func _apply_preview_btn_pad(btn: Button, px_h: int = 8, px_v: int = 5) -> void:

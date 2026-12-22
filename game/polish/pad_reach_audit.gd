@@ -137,6 +137,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 			exempted.append("%s (%s)" % [c.name, String(exempt[String(c.name)])])
 			continue
 		unreachable.append(c)
+	var missed := names(unreachable, root)           # now: a page may rebuild its rows while the option lists are tried below
 	var reached_list: Array[Control] = []
 	for k: Variant in reached.keys():
 		if is_instance_valid(k):
@@ -172,7 +173,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 		if not moved:
 			stuck.append(c)
 	return {"start": start, "reached": reached_list, "edges": edges, "interactive": interactive,
-		"unreachable": unreachable, "exempted": exempted, "stuck": stuck}
+		"unreachable": unreachable, "unreachable_names": missed, "exempted": exempted, "stuck": stuck}
 
 
 static func names(controls: Array, root: Node, limit := 8) -> String:

@@ -8,6 +8,7 @@ extends SceneTree
 ##   TC1..the interaction card: a stall by pad X; every station, road meeting and wild place; granary, board, watch,
 ##        rest, stable, sellswords, muster, family, homestead, needs, water, companions, craft, homes: with what a
 ##        choice says back; and one card holding the longest real title, words and choices
+##   TC4  by pad X where they stand: a town business, a house for sale, life beside the road, the realm's arrivals if any
 ##   TL   the Realm Ledger in play, every page
 ##   TX   the trade window (smith, market), buying and selling; a chest
 ##   TR   the road choice, the way to begin; the arrival card; the valley map, the Codex, the notice board
@@ -45,6 +46,7 @@ func _run() -> void:
 		await _road_choice()
 		await _talk()
 		await _stall()
+		await _door_cards()
 		await _open_cards()
 		await _longest_card()
 		await _trade()
@@ -207,6 +209,46 @@ func _walk_card(tag: String, opener: Callable, act := true) -> void:
 		if _card() != null:
 			await _fit_card("TC2 %s / after a choice" % tag)
 	await _shut_card()
+
+
+## Cards a player opens by walking up and pressing the interact button (X on the pad): the town's businesses, houses for
+## sale, life beside the road, and whoever the realm has sent. The hero is stood there; the press is the pad's.
+func _door_cards() -> void:
+	var vl := ValleyLife.of(v)
+	var tl := vl.provider("townlife") as TownLife
+	var spots: Array = []
+	for b: Dictionary in tl.businesses(v).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == TownLife.VALLEY_SID).slice(0, 4):
+		spots.append(["town life " + String(b["kind"]), "townlife", b["pos"]])
+	var homes: Object = (vl.provider("property") as ValleyHomesLife).call(&"_homes", v)
+	for site: String in (homes.call(&"site_ids") as Array).slice(0, 2):
+		spots.append(["home " + site, "homes", ValleyHomesLife.door_point(homes.call(&"house", site))])
+	var ws := vl.provider("wayside") as WaysideLife
+	for sc: Dictionary in ws.scenes_now(v).slice(0, 4):
+		spots.append(["wayside " + String(sc["kind"]), "wayside", ws.call(&"_ground_v3", v, sc["pos"])])
+	var av := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	if av != null:
+		for w: Variant in av.walkers.values():
+			spots.append(["arrival " + String(w.spec.role), "arrivals", w.pos])
+	var opened := {}
+	for sp: Array in spots:
+		await _stand_by(sp[2], 1.0)
+		await h.settle(10)
+		await h.pad(JOY_BUTTON_X)
+		await h.settle(3)
+		if _card() == null:
+			print("  INFO %s: X opened no card (prompt '%s')" % [sp[0], v.interact_prompt()])
+			ValleyTalk.of(v).close()
+			continue
+		opened[sp[1]] = int(opened.get(sp[1], 0)) + 1
+		await _fit_card("TC4 " + String(sp[0]))
+		if _first_choice() != "":
+			await h.pad(JOY_BUTTON_A)
+			await h.settle(2)
+			if _card() != null:
+				await _fit_card("TC4 %s / after a choice" % sp[0])
+		await _shut_card()
+	h.ok(int(opened.get("townlife", 0)) > 0 and int(opened.get("homes", 0)) > 0 and int(opened.get("wayside", 0)) > 0,
+		"TC4 pad X opened a business's, a house's and a roadside card (%s; arrivals about: %d)" % [str(opened), av.walkers.size() if av != null else 0])
 
 
 func _open_cards() -> void:

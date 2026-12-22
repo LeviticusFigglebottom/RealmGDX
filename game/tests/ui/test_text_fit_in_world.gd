@@ -47,7 +47,7 @@ func _reach(tag: String, screen: Control, walk_root: Control = null) -> void:
 	var r: Dictionary = await Host.Reach.reach(screen, h.vp, {"Close": "B closes the window"}, walk_root)
 	var un: Array = r["unreachable"]
 	h.ok(r["start"] != null and un.is_empty(), h.row_tag + "%s: %d controls at text %.2f, all reached by the pad%s" % [tag, (r["interactive"] as Array).size(), h.TEXT_MAX,
-		(" UNREACHABLE: " + Host.Reach.names(un, screen)) if not un.is_empty() else ""])
+		(" UNREACHABLE: " + String(r["unreachable_names"])) if not un.is_empty() else ""])
 
 
 func _run() -> void:
