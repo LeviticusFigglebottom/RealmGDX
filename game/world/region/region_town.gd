@@ -27,7 +27,7 @@ const FAR_AT_ONCE := 4               # far forms fetched by one task
 var kit: RegionSites = null
 var mat: Material = null
 var glow_mat: Material = null
-var sites := {}                      # site id -> {items: [[key, Transform3D, tint, wear, is wall]], rect: Rect2, live, is_far, d, shells, smoke}
+var sites := {}                      # site id -> {items: [[key, Transform3D, tint, wear, is wall]], rect: Rect2, live, is_far, here: all of it is drawn, covered, shells, smoke}
 ## The cover of some site changed in the last refresh (RegionPager writes its pages' masks).
 var cover_changed := false
 var _layers := {}                    # prefab key -> {shell, whole, far: MultiMeshInstance3D or null, mark}
@@ -41,6 +41,7 @@ var _is_whole := {}                  # [site id, item index] of the houses drawn
 var _at: Array[Vector3] = []
 var _dirty := true
 var _smoke_due := false
+var _made := 0                       # numbers the layers' nodes
 var _smoke: Node3D = null            # every live chimney's smoke, one draw
 ## Counts of the last look: {whole, shell, far, wanted (houses waiting for their prefab or its far form), layers} (tests, tools).
 var counts := {}
@@ -54,7 +55,7 @@ func setup(p_kit: RegionSites, p_mat: Material, p_glow: Material) -> void:
 
 ## A site of this town, before it is live.
 func expect(id: String, items: Array) -> void:
-	sites[id] = {"items": items, "rect": _rect(items), "live": false, "is_far": true, "d": INF, "shells": [], "smoke": PackedVector3Array()}
+	sites[id] = {"items": items, "rect": _rect(items), "live": false, "is_far": true, "here": false, "shells": [], "smoke": PackedVector3Array()}
 	_dirty = true
 
 
@@ -90,6 +91,16 @@ func drop_site(id: String) -> void:
 func covers(id: String) -> bool:
 	var s: Dictionary = sites.get(id, {})
 	return not s.is_empty() and (bool(s["live"]) or bool(s.get("covered", false)))
+
+
+## True when every house and wall of the sites within `within` of a place stands there, in whatever form (RegionPager.
+## houses_stand: a traveller is not set down before).
+func stands_round(x: float, z: float, within: float) -> bool:
+	for id: String in sites:
+		var s: Dictionary = sites[id]
+		if not bool(s["here"]) and not bool(s["live"]) and RegionGrid.rect_distance(s["rect"], x, z) <= within:
+			return false
+	return true
 
 
 func _exit_tree() -> void:
@@ -167,6 +178,7 @@ func _look() -> void:
 			if bool(s.get("covered", false)):
 				s["covered"] = false
 				cover_changed = true
+			s["here"] = false
 			continue
 		var all_here := true
 		for i in items.size():
@@ -205,6 +217,7 @@ func _look() -> void:
 				n[1] += 1
 			else:
 				n[0] += 1
+		s["here"] = live or all_here
 		if not live:
 			var cov := all_here or d <= NO_FIELD_M
 			if cov != bool(s.get("covered", false)):
@@ -267,7 +280,8 @@ func _fill(l: Variant, items: Array, mesh: ArrayMesh, prefix: String) -> Variant
 	var mmi := l as MultiMeshInstance3D
 	if mmi == null:
 		mmi = MultiMeshInstance3D.new()
-		mmi.name = "%s%d" % [prefix, get_child_count()]
+		_made += 1
+		mmi.name = "%s%d" % [prefix, _made]
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

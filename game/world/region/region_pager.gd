@@ -352,6 +352,14 @@ func collision_live(x: float, z: float) -> bool:
 	return true
 
 
+## True when the towns' houses and walls within `within` of a place stand (RegionTown); no towns, or no visuals: true.
+func houses_stand(x: float, z: float, within: float) -> bool:
+	for tn: RegionTown in towns.values():
+		if not tn.stands_round(x, z, within):
+			return false
+	return true
+
+
 ## The nearest point to (x, z) inside an open page, `inset` metres in from its edge; Vector2.INF with no page open.
 func nearest_open(x: float, z: float, inset := 2.0) -> Vector2:
 	return _nearest_in(pages.keys().map(func(p: Vector2i) -> Rect2: return RegionGrid.page_rect(p)), x, z, inset)
@@ -834,7 +842,8 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			for si: int in sites_kit.surface_count(key):
 				_misc_steps.append(_step_site_read.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
-	if _grow.size() < growers:
+	var at_once := growers if first.is_empty() else mini(growers * 2, maxi(growers, OS.get_processor_count() / 3))      # a traveller waits behind the card
+	if _grow.size() < at_once:
 		var need := {}
 		for run in site_runs:
 			var d := _site_need(run, focus, first)
@@ -844,7 +853,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var ks := need.keys()
 		ks.sort_custom(func(a: String, b: String) -> bool: return need[a] < need[b] if need[a] != need[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= growers:
+			if _grow.size() >= at_once:
 				break
 			_key_state[key2] = 1
 			_key_t0[key2] = Time.get_ticks_msec()
