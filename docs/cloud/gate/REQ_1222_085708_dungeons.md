@@ -1,0 +1,5 @@
+# Request 1222_085708_dungeons
+- lane: dungeons
+- branch: claude/prod-dungeons
+- commit: ea299f582342cec68f5e07c3ab91046b1e2b3976
+- suites: valley_site_dungeon_mount dungeon_space site_dungeon_build site_dungeon_plan site_dungeon_play site_dungeon_story vault_fight vault_hero vault_interior_cut dungeon_polish_integrated wave8_dungeon_hazards dungeon_puzzles_integrated ws8_vault_hud valley_barrow dungeon_combat ws8c_barrow_fire_save ws8_dungeon_occupants pack_rules camera_lock_mouse player_words data_tools
