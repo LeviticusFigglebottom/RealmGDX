@@ -2473,6 +2473,11 @@ func site_dungeon_interact() -> bool:
 
 
 static func _site_use_line(res: Dictionary) -> String:
+	if String(res.get("text", "")) != "":
+		return String(res.text)   # cloud S: a clue, lore note, mark or puzzle speaks for itself
+	for ev: Variant in res.get("events", []):
+		if ev is Dictionary and String((ev as Dictionary).get("kind", "")) == "strain":
+			return "It shifts a little under the blow (%d of %d)." % [int(ev.hits), int(ev.of)]
 	if not (res.get("opened", []) as Array).is_empty():
 		return "Something gives way."
 	match String(res.get("why", "")):

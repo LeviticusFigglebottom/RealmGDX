@@ -17,6 +17,9 @@ const SHARED_SETS := ["locks_opened", "secrets_opened", "oneways_opened", "traps
 const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
 const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
 const SLOT_INT_SETS := ["levels_visited"]
+## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped"]
+const SLOT_OPT_SETS := ["clues_read"]
 const STAGES := ["", "open", "done"]
 
 var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}
@@ -262,6 +265,7 @@ func save_shared_dict() -> Dictionary:
 	var sites := {}
 	for id: Variant in _sorted(shared.keys()):
 		sites[String(id)] = _canon_site(shared[id], SHARED_SETS, [], SHARED_FLAGS)
+		_canon_opt(shared[id], sites[String(id)], SHARED_OPT_SETS)
 	return {"schema_version": SCHEMA_VERSION, "sites": sites}
 
 
@@ -283,6 +287,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		if not (row is Dictionary):
 			return {"ok": false, "error": "DUNG[255].site_dungeons.sites.%s is not a Dictionary" % String(id)}
 		out[String(id)] = _read_site(row, _blank_site(), SHARED_SETS, [], SHARED_FLAGS)
+		_read_opt(row, out[String(id)], SHARED_OPT_SETS)
 	shared = out
 	return {"ok": true, "error": ""}
 
@@ -293,6 +298,7 @@ func to_dict(player_slot: int) -> Dictionary:
 	for id: Variant in _sorted(mine.keys()):
 		var row := _canon_site(mine[id], SLOT_SETS, SLOT_INT_SETS, [])
 		row["stage"] = String((mine[id] as Dictionary).get("stage", ""))
+		_canon_opt(mine[id], row, SLOT_OPT_SETS)
 		sites[String(id)] = row
 	if sites.is_empty():
 		return {}
@@ -317,6 +323,7 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 		if not (row is Dictionary):
 			return {"ok": false, "error": "DUNG[%d].site_dungeons.sites.%s is not a Dictionary" % [player_slot, String(id)]}
 		var r := _read_site(row, _blank_slot_site(), SLOT_SETS, SLOT_INT_SETS, [])
+		_read_opt(row, r, SLOT_OPT_SETS)
 		var stg := String((row as Dictionary).get("stage", ""))
 		r["stage"] = stg if stg in STAGES else ""
 		out[String(id)] = r
@@ -375,6 +382,63 @@ static func _read_site(row: Dictionary, blank: Dictionary, sets: Array, int_sets
 	for k: String in flags:
 		r[k] = 1 if int(row.get(k, 0)) != 0 else 0
 	return r
+
+
+static func _canon_opt(src: Variant, o: Dictionary, sets: Array) -> void:
+	var row: Dictionary = src if src is Dictionary else {}
+	for k: String in sets:
+		var a: Array = []
+		for v: Variant in row.get(k, []):
+			a.append(String(v))
+		if not a.is_empty():
+			a.sort()
+			o[k] = a
+
+
+static func _read_opt(row: Dictionary, r: Dictionary, sets: Array) -> void:
+	for k: String in sets:
+		var src: Variant = row.get(k, [])
+		if src is Array and not (src as Array).is_empty():
+			var a: Array = []
+			for v: Variant in src:
+				if (v is String or v is StringName) and not a.has(String(v)):
+					a.append(String(v))
+			a.sort()
+			r[k] = a
+
+
+# ------------------------------------------------------------------ cloud S: puzzles and clues
+
+## A puzzle of `site_id` solved (or skipped at its price) for everyone in the world. No story event (yet).
+func solve_puzzle(site_id: String, puzzle_id: String, skipped := false) -> Dictionary:
+	var st := _site(site_id)
+	if not st.has("puzzles_solved"):
+		st["puzzles_solved"] = []
+	var first := _add(st["puzzles_solved"], puzzle_id)
+	if skipped:
+		if not st.has("puzzles_skipped"):
+			st["puzzles_skipped"] = []
+		_add(st["puzzles_skipped"], puzzle_id)
+	return _r(true, first)
+
+
+func is_puzzle_solved(site_id: String, puzzle_id: String) -> bool:
+	return (site_state(site_id).get("puzzles_solved", []) as Array).has(puzzle_id)
+
+
+## A clue, mark or lore note read by `player_slot` (what one player learns stays theirs).
+func read_clue(player_slot: int, site_id: String, clue_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot):
+		return _r(false, false)
+	var st := _slot_site(player_slot, site_id)
+	if not st.has("clues_read"):
+		st["clues_read"] = []
+	var first := _add(st["clues_read"], clue_id)
+	return _r(true, first)
+
+
+func has_read(player_slot: int, site_id: String, clue_id: String) -> bool:
+	return (slot_state(player_slot, site_id).get("clues_read", []) as Array).has(clue_id)
 
 
 static func _sorted(keys: Array) -> Array:

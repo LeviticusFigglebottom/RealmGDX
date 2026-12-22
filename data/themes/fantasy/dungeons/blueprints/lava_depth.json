@@ -1,0 +1,5667 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "lava_depth",
+ "props": {
+  "lava_lake": {
+   "size": [
+    12.0,
+    12.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lava_drop": {
+   "size": [
+    12.0,
+    3.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lava_channel": {
+   "size": [
+    3.0,
+    1.2,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lava_curtain": {
+   "size": [
+    8.0,
+    2.0,
+    16.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lava_crust": {
+   "size": [
+    3.0,
+    3.0,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": true
+  },
+  "basalt_column": {
+   "size": [
+    1.2,
+    1.2,
+    6.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "obsidian_spire": {
+   "size": [
+    1.2,
+    1.2,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "ash_drift": {
+   "size": [
+    2.4,
+    1.6,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "lava_slag_mound": {
+   "size": [
+    2.6,
+    2.2,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "lava_slag_idol": {
+   "size": [
+    1.6,
+    1.4,
+    3.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "lava_ingot_rack": {
+   "size": [
+    2.0,
+    0.6,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "formed by a magma chamber cooling into basalt halls round a living core; forgefolk followed the heat down and cut forges into it, until the fire woke",
+  "rooms": [
+   {
+    "purpose": "smoking_vent",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "magma_hall",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "fire_bridge",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ]
+   },
+   {
+    "purpose": "basalt_ledge",
+    "count": [
+     1,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "overlook",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "cooling_hall",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "smelter",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "obsidian_cave",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "slag_heap",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "vent_chamber",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "quench_cistern",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "side",
+     "room"
+    ]
+   },
+   {
+    "purpose": "ash_pocket",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "fire_forged_hoard",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward",
+     "secret"
+    ]
+   },
+   {
+    "purpose": "slag_shrine",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "sluice_of_stone",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "glass_cave",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "upper_ledge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "lower_vent",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "lava_fall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "ancient_forge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece",
+     "room"
+    ]
+   },
+   {
+    "purpose": "caldera",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "cooling_hall",
+    "ancient_forge"
+   ],
+   [
+    "smelter",
+    "slag_heap"
+   ],
+   [
+    "quench_cistern",
+    "ancient_forge"
+   ],
+   [
+    "sluice_of_stone",
+    "magma_hall"
+   ],
+   [
+    "fire_bridge",
+    "magma_hall"
+   ],
+   [
+    "overlook",
+    "magma_hall"
+   ],
+   [
+    "slag_shrine",
+    "ancient_forge"
+   ],
+   [
+    "fire_forged_hoard",
+    "caldera"
+   ]
+  ],
+  "far": [
+   [
+    "glass_cave",
+    "smoking_vent"
+   ],
+   [
+    "caldera",
+    "smoking_vent"
+   ],
+   [
+    "quench_cistern",
+    "vent_chamber"
+   ]
+  ],
+  "reuse": {
+   "elementals": {
+    "ancient_forge": "fire_heart",
+    "cooling_hall": "ember_hall",
+    "vent_chamber": "birthing_vent",
+    "caldera": "wyrm_bed"
+   },
+   "cult": {
+    "slag_shrine": "fire_altar",
+    "caldera": "sacrifice_rim",
+    "lava_fall": "ordeal_falls"
+   },
+   "beasts": {
+    "obsidian_cave": "lair",
+    "ash_pocket": "nest",
+    "basalt_ledge": "basking_ledge"
+   },
+   "goblins": {
+    "slag_heap": "scrap_pile",
+    "cooling_hall": "camp",
+    "ancient_forge": "goblin_smithy"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "lava_smoking_vent",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "smoking_vent"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     17
+    ],
+    "d": [
+     13,
+     17
+    ],
+    "h": [
+     8.0,
+     14.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "w",
+     "at": 0.3,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "stair_flight",
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "id": "ash_drift",
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.05,
+      0.94
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.08,
+      0.08
+     ],
+     "kind": "vent_glow",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "smoke_daylight",
+     "h": 12.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.45,
+     0.3
+    ],
+    [
+     0.25,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "behind_column"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.7
+     ],
+     "kind": "ash_buried"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "kind": "forge_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cut_stair",
+     "weight": 3
+    },
+    {
+     "id": "chain_down",
+     "weight": 1,
+     "remove": [
+      "stair_flight"
+     ],
+     "add": [
+      {
+       "id": "ladder",
+       "at": [
+        0.92,
+        0.5
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "A vent smoking up to the surface, a stair cut down its hot side by the forgefolk, the first glow of the deep below."
+  },
+  {
+   "id": "lava_magma_bridge",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "magma_hall",
+    "fire_bridge"
+   ],
+   "roles": [
+    "hall",
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     30,
+     38
+    ],
+    "d": [
+     30,
+     38
+    ],
+    "h": [
+     14.0,
+     22.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.8,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.8,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_lake",
+     "at": [
+      0.0,
+      0.32
+     ],
+     "facing": "s",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "lava_lake",
+     "at": [
+      1.0,
+      0.32
+     ],
+     "facing": "s",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "bridge_deck",
+     "at": [
+      0.5,
+      0.32
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.04,
+      0.7
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.96,
+      0.7
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.42,
+      0.6
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.58,
+      0.04
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.3
+     ],
+     "kind": "magma",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.75,
+      0.3
+     ],
+     "kind": "magma",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.42,
+      0.6
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.58,
+      0.04
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.8
+     ],
+     [
+      1.0,
+      0.8
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.7
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.96,
+      0.7
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.2,
+     0.8
+    ],
+    [
+     0.8,
+     0.8
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.25,
+      0.3
+     ],
+     "kind": "out_of_magma"
+    },
+    {
+     "at": [
+      0.75,
+      0.3
+     ],
+     "kind": "out_of_magma"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.32
+     ],
+     "kind": "bridge_wreck"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.58,
+      0.04
+     ],
+     "kind": "bridge_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      },
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "stone_bridge",
+     "weight": 3
+    },
+    {
+     "id": "chain_bridge",
+     "weight": 2,
+     "add": [
+      {
+       "id": "chains",
+       "at": [
+        0.45,
+        0.2
+       ]
+      },
+      {
+       "id": "chains",
+       "at": [
+        0.55,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cracked",
+     "weight": 1,
+     "add": [
+      {
+       "id": "rubble",
+       "at": [
+        0.5,
+        0.55
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The magma hall: two lakes of molten rock either side of a forgefolk bridge on a basalt neck, the heat shimmering the far door."
+  },
+  {
+   "id": "lava_magma_shore",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "magma_hall",
+    "basalt_ledge"
+   ],
+   "roles": [
+    "hall",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     28,
+     36
+    ],
+    "d": [
+     28,
+     36
+    ],
+    "h": [
+     14.0,
+     20.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.4
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 2.4
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_lake",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.06,
+      0.1
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.94,
+      0.1
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.06,
+      0.4
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.94,
+      0.4
+     ]
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.2,
+      0.92
+     ]
+    },
+    {
+     "id": "chasm_rail",
+     "at": [
+      0.5,
+      0.45
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.2
+     ],
+     "kind": "magma",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.2,
+      0.92
+     ],
+     "kind": "vent_glow",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.75
+     ],
+     [
+      1.0,
+      0.75
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.4
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.6
+    ],
+    [
+     0.7,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.25
+     ],
+     "kind": "behind_column"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "edge_cairn"
+    },
+    {
+     "at": [
+      0.94,
+      0.2
+     ],
+     "kind": "column_cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "kind": "heat_glyph"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "columns",
+     "weight": 3
+    },
+    {
+     "id": "fallen_columns",
+     "weight": 1,
+     "remove": [
+      "basalt_column"
+     ],
+     "add": [
+      {
+       "id": "rubble_heap",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A shore of black basalt columns along a magma lake under the far wall; a forgefolk rail at the edge, the heat a wall of its own."
+  },
+  {
+   "id": "lava_basalt_ledge",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "basalt_ledge",
+    "overlook"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     14,
+     20
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     6.0,
+     10.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0
+    },
+    {
+     "side": "w",
+     "at": 0.6,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_drop",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "chasm_rail",
+     "at": [
+      0.3,
+      0.25
+     ]
+    },
+    {
+     "id": "chasm_rail",
+     "at": [
+      0.7,
+      0.25
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.06,
+      0.9
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.94,
+      0.9
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "magma_below",
+     "h": -6.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.25
+     ],
+     [
+      0.9,
+      0.25
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.25
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.05,
+      0.85
+     ],
+     "kind": "behind_column"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.8
+     ],
+     "kind": "glass_shard"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "scorch"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "railed",
+     "weight": 2
+    },
+    {
+     "id": "bare_edge",
+     "weight": 2,
+     "remove": [
+      "chasm_rail"
+     ]
+    },
+    {
+     "id": "columned",
+     "weight": 1,
+     "add": [
+      {
+       "id": "basalt_column",
+       "at": "wall"
+      },
+      {
+       "id": "basalt_column",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A basalt ledge hanging over the magma: you look down at the bridge you will have to cross, and the things on it."
+  },
+  {
+   "id": "lava_cooling_hall",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "cooling_hall",
+    "smelter"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     16,
+     22
+    ],
+    "d": [
+     14,
+     18
+    ],
+    "h": [
+     6.0,
+     9.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "e",
+     "at": 0.35,
+     "w": 1.6
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_ingot_rack",
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       3
+      ],
+      "span": 0.6
+     }
+    },
+    {
+     "id": "quench_trough",
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "lava_channel",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "cart",
+     "at": [
+      0.94,
+      0.9
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.75,
+      0.05
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.05
+     ],
+     "kind": "magma_channel",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.75,
+      0.05
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.94,
+      0.9
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.08,
+      0.5
+     ],
+     "kind": "ingot"
+    },
+    {
+     "at": [
+      0.92,
+      0.9
+     ],
+     "kind": "cart"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "kind": "ingot_stamp"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "racks",
+     "weight": 3
+    },
+    {
+     "id": "moulds",
+     "weight": 2,
+     "add": [
+      {
+       "id": "workbench",
+       "at": "wall"
+      },
+      {
+       "id": "anvil",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Where the forgefolk ran the melt into moulds along a channel and stacked the cooling ingots; a trough to quench the hot ones."
+  },
+  {
+   "id": "lava_obsidian_cave",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "obsidian_cave"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     14,
+     19
+    ],
+    "d": [
+     14,
+     19
+    ],
+    "h": [
+     5.0,
+     9.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.7,
+     "w": 1.8
+    },
+    {
+     "side": "w",
+     "at": 0.4,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.05,
+      0.05
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.95,
+      0.05
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.95,
+      0.6
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.05,
+      0.92
+     ]
+    },
+    {
+     "id": "crystal_cluster",
+     "at": [
+      0.3,
+      0.04
+     ]
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.94,
+      0.9
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.94,
+      0.9
+     ],
+     "kind": "vent_glow",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.3,
+      0.04
+     ],
+     "kind": "glass_glint",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.05
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.95,
+      0.6
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.3,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.4
+     ],
+     "kind": "behind_spire"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.12
+     ],
+     "kind": "glass"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "reflection"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "spires",
+     "weight": 3
+    },
+    {
+     "id": "glass_floor",
+     "weight": 1,
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Lava that cooled too fast: black glass in spires and sheets, every edge sharp, the vent light thrown back from all of it."
+  },
+  {
+   "id": "lava_slag_heap",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "slag_heap"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     15,
+     20
+    ],
+    "d": [
+     14,
+     18
+    ],
+    "h": [
+     5.0,
+     8.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_slag_mound",
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "lava_slag_mound",
+     "at": [
+      0.6,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "lava_slag_mound",
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "rails",
+     "at": [
+      0.8,
+      0.6
+     ]
+    },
+    {
+     "id": "cart",
+     "at": [
+      0.8,
+      0.25
+     ]
+    },
+    {
+     "id": "tool_rack",
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.4,
+      0.05
+     ],
+     "kind": "slag_glow",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.08
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.8,
+      0.25
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.45,
+     0.45
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.15
+     ],
+     "kind": "behind_heap"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.12
+     ],
+     "kind": "slag_dig"
+    },
+    {
+     "at": [
+      0.8,
+      0.25
+     ],
+     "kind": "cart"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.6,
+      0.1
+     ],
+     "kind": "discard"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "workbench",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "tipped",
+     "weight": 3
+    },
+    {
+     "id": "still_hot",
+     "weight": 1,
+     "add": [
+      {
+       "id": "lava_vent",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Where the forgefolk tipped their slag: heaps of it, some still warm, a cart on rails, and whatever they threw out with it."
+  },
+  {
+   "id": "lava_vent_chamber",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "vent_chamber"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     14,
+     18
+    ],
+    "d": [
+     14,
+     18
+    ],
+    "h": [
+     6.0,
+     10.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.0
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_vent",
+     "at": [
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.92,
+      0.65
+     ]
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.08,
+      0.7
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.94,
+      0.06
+     ]
+    },
+    {
+     "id": "ash_drift",
+     "at": [
+      0.25,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.08,
+      0.08
+     ],
+     "kind": "vent",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.92,
+      0.65
+     ],
+     "kind": "vent",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.08,
+      0.7
+     ],
+     "kind": "vent",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.2
+     ],
+     "kind": "behind_column"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.85
+     ],
+     "kind": "scorched_body"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "kind": "burn_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "three_vents",
+     "weight": 3
+    },
+    {
+     "id": "geyser",
+     "weight": 1,
+     "add": [
+      {
+       "id": "pressure_plate",
+       "at": [
+        0.5,
+        0.5
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "A chamber of vents that breathe fire in turn: learn the rhythm or cross it burning."
+  },
+  {
+   "id": "lava_ash_pocket",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "ash_pocket"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "ash_drift",
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "ash_drift",
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "bones_named",
+     "at": [
+      0.75,
+      0.2
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "kind": "ash_buried"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.75,
+      0.2
+     ],
+     "kind": "ash_shape"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "drifted",
+     "weight": 2
+    },
+    {
+     "id": "cracked",
+     "weight": 1,
+     "add": [
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A pocket of warm ash, ankle deep, with a shape in it that was a person."
+  },
+  {
+   "id": "lava_forged_hoard",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "fire_forged_hoard"
+   ],
+   "roles": [
+    "reward",
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     11
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "strongbox",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "weapon_rack",
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "armour_stand",
+     "at": [
+      0.92,
+      0.3
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.25,
+      0.08
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.1,
+      0.4
+     ],
+     "kind": "rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "smith_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "armoury",
+     "weight": 2
+    },
+    {
+     "id": "ingots",
+     "weight": 2,
+     "remove": [
+      "armour_stand"
+     ],
+     "add": [
+      {
+       "id": "lava_ingot_rack",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The forgefolk's best work, sealed away: blades folded in the deep fire, a strongbox of fire-gold."
+  },
+  {
+   "id": "lava_slag_shrine",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "slag_shrine"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     17
+    ],
+    "d": [
+     14,
+     18
+    ],
+    "h": [
+     7.0,
+     10.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.7,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_slag_idol",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.3,
+      0.06
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.7,
+      0.06
+     ]
+    },
+    {
+     "id": "offering_bowl",
+     "at": [
+      0.5,
+      0.15
+     ]
+    },
+    {
+     "id": "anvil",
+     "at": [
+      0.06,
+      0.4
+     ]
+    },
+    {
+     "id": "anvil",
+     "at": [
+      0.94,
+      0.4
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.3,
+      0.06
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.7,
+      0.06
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.94,
+      0.4
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.18
+     ],
+     "kind": "offering"
+    },
+    {
+     "at": [
+      0.06,
+      0.48
+     ],
+     "kind": "anvil"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "idol_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.55
+        ]
+       },
+       {
+        "id": "altar",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "idol",
+     "weight": 3
+    },
+    {
+     "id": "cracked_idol",
+     "weight": 1,
+     "add": [
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A god poured from slag, two fire bowls at its feet, an anvil each side for oaths: the forge key hangs from its hand."
+  },
+  {
+   "id": "lava_stone_sluice",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "sluice_of_stone"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     14,
+     18
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     7.0,
+     10.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.15,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_channel",
+     "at": [
+      0.55,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "sluice",
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "winch",
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "counterweight",
+     "at": [
+      0.06,
+      0.55
+     ]
+    },
+    {
+     "id": "lever",
+     "at": [
+      0.94,
+      0.75
+     ]
+    },
+    {
+     "id": "chains",
+     "at": [
+      0.35,
+      0.04
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.55,
+      0.05
+     ],
+     "kind": "magma_channel",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.75
+     ],
+     "kind": "lever"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "kind": "flow_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "gate",
+     "weight": 3
+    },
+    {
+     "id": "jammed",
+     "weight": 1,
+     "add": [
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A stone gate on chains over a magma channel: drop it and the flow turns, and the fire-bridge below cools enough to cross."
+  },
+  {
+   "id": "lava_caldera",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "caldera"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     28,
+     36
+    ],
+    "d": [
+     28,
+     36
+    ],
+    "h": [
+     14.0,
+     24.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.85,
+     "w": 2.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_lake",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.04,
+      0.3
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.96,
+      0.3
+     ]
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.06,
+      0.94
+     ]
+    },
+    {
+     "id": "lava_vent",
+     "at": [
+      0.94,
+      0.94
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.06,
+      0.06
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.94,
+      0.06
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.2
+     ],
+     "kind": "magma",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.06,
+      0.94
+     ],
+     "kind": "vent",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.94,
+      0.94
+     ],
+     "kind": "vent",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.3
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.96,
+      0.3
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.25,
+     0.55
+    ],
+    [
+     0.75,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "out_of_magma"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "rim_hoard"
+    },
+    {
+     "at": [
+      0.12,
+      0.3
+     ],
+     "kind": "column_foot"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "spire_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.7
+        ]
+       },
+       {
+        "id": "altar",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "caldera",
+     "weight": 3
+    },
+    {
+     "id": "islands",
+     "weight": 1,
+     "add": [
+      {
+       "id": "lava_crust",
+       "at": [
+        0.4,
+        0.15
+       ]
+      },
+      {
+       "id": "lava_crust",
+       "at": [
+        0.6,
+        0.2
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The caldera: the living magma under the far wall where the wyrm comes up, a ring of basalt to fight on, vents at its back."
+  },
+  {
+   "id": "lava_glass_cave",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "glass_cave"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "crystal_cluster",
+     "at": [
+      0.08,
+      0.1
+     ]
+    },
+    {
+     "id": "crystal_cluster",
+     "at": [
+      0.92,
+      0.5
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.9,
+      0.1
+     ]
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.08,
+      0.1
+     ],
+     "kind": "glass_glow",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.92,
+      0.5
+     ],
+     "kind": "glass_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.55
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "glass_heart"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "hollow_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "glass",
+     "weight": 2
+    },
+    {
+     "id": "geode",
+     "weight": 1,
+     "add": [
+      {
+       "id": "crystal_cluster",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A bubble in the rock lined with glass, hidden behind a thin crust that rings hollow when you knock."
+  },
+  {
+   "id": "lava_ledge_stair",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "upper_ledge",
+    "lower_vent"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     10,
+     14
+    ],
+    "d": [
+     12,
+     16
+    ],
+    "h": [
+     8.0,
+     12.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.75,
+     "w": 2.4
+    }
+   ],
+   "props": [
+    {
+     "id": "stair_flight",
+     "at": [
+      0.75,
+      0.45
+     ],
+     "facing": "n"
+    },
+    {
+     "id": "lava_drop",
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "chasm_rail",
+     "at": [
+      0.36,
+      0.5
+     ],
+     "facing": "e"
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.95,
+      0.9
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.95,
+      0.9
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "magma_below",
+     "h": -6.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.6,
+      1.0
+     ],
+     [
+      0.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.6,
+     0.85
+    ],
+    [
+     0.75,
+     0.15
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.05
+     ],
+     "kind": "top_of_steps"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.6
+     ],
+     "kind": "pack"
+    }
+   ],
+   "clue_spots": [],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cut_steps",
+     "weight": 3
+    },
+    {
+     "id": "chain_ladder",
+     "weight": 1,
+     "remove": [
+      "stair_flight"
+     ],
+     "add": [
+      {
+       "id": "ladder",
+       "at": [
+        0.9,
+        0.3
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "Steps cut down a basalt cliff from one ledge tier to the next, the magma glowing up from the open side."
+  },
+  {
+   "id": "lava_fall",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "lava_fall"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     24,
+     32
+    ],
+    "d": [
+     22,
+     30
+    ],
+    "h": [
+     16.0,
+     24.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "lava_curtain",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "lava_lake",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.1,
+      0.12
+     ]
+    },
+    {
+     "id": "basalt_column",
+     "at": [
+      0.9,
+      0.12
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.04,
+      0.6
+     ]
+    },
+    {
+     "id": "obsidian_spire",
+     "at": [
+      0.96,
+      0.6
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "lava_fall",
+     "h": 10.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.1,
+      0.12
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.9,
+      0.12
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.65
+    ],
+    [
+     0.7,
+     0.65
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.04,
+      0.5
+     ],
+     "kind": "behind_spire"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.22
+     ],
+     "kind": "column_foot"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "heat_glyph"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "fall",
+     "weight": 3
+    },
+    {
+     "id": "crusted",
+     "weight": 1,
+     "add": [
+      {
+       "id": "lava_crust",
+       "at": [
+        0.3,
+        0.3
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "Molten rock pouring out of a crack high in the wall into a glowing pool: the whole hall lit orange, the air too hot to breathe near it."
+  },
+  {
+   "id": "lava_ancient_forge",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "ancient_forge"
+   ],
+   "roles": [
+    "set_piece",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     22,
+     28
+    ],
+    "d": [
+     20,
+     26
+    ],
+    "h": [
+     9.0,
+     14.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.4,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.4,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "forge",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "lava_channel",
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "bellows",
+     "at": [
+      0.7,
+      0.04
+     ]
+    },
+    {
+     "id": "anvil",
+     "at": [
+      0.5,
+      0.18
+     ]
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.05,
+      0.75
+     ]
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.95,
+      0.75
+     ]
+    },
+    {
+     "id": "quench_trough",
+     "at": [
+      0.85,
+      0.02
+     ]
+    },
+    {
+     "id": "weapon_rack",
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "tool_rack",
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "forge_fire",
+     "h": 1.2
+    },
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "magma_channel",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.75
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.95,
+      0.75
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.5,
+      0.18
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.9
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.24
+     ],
+     "kind": "anvil"
+    },
+    {
+     "at": [
+      0.08,
+      0.2
+     ],
+     "kind": "rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "forge_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl",
+      "brazier",
+      "campfire"
+     ],
+     "add": [
+      {
+       "id": "obsidian_spire",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "bellows"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "workbench",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "statue"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "great_forge",
+     "weight": 3
+    },
+    {
+     "id": "two_anvils",
+     "weight": 2,
+     "add": [
+      {
+       "id": "anvil",
+       "at": [
+        0.3,
+        0.12
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The forgefolk's great forge, fed by a magma channel instead of coal: an anvil before it, statues of the smith-lords watching."
+  },
+  {
+   "id": "lava_quench_cistern",
+   "kinds": [
+    "lava_depth"
+   ],
+   "purposes": [
+    "quench_cistern"
+   ],
+   "roles": [
+    "side",
+    "room"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     10,
+     13
+    ],
+    "d": [
+     10,
+     13
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "cistern_lip",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n"
+    },
+    {
+     "id": "pool",
+     "at": [
+      0.5,
+      0.25
+     ]
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.06,
+      0.5
+     ]
+    },
+    {
+     "id": "valve_wheel",
+     "at": [
+      0.94,
+      0.1
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "kind": "steam",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "barrel"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "water_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "barrel"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sack_pile",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_drift",
+       "at": "wall"
+      }
+     ]
+    },
+    "occupant": {
+     "elementals": {
+      "add": [
+       {
+        "id": "lava_vent",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "lantern_post"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.6
+        ]
+       },
+       {
+        "id": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "id": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "id": "campfire",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cistern",
+     "weight": 2
+    },
+    {
+     "id": "boiling",
+     "weight": 1,
+     "add": [
+      {
+       "id": "lava_vent",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The only cool water down here, in a cistern the forgefolk filled for quenching; it steams."
+  }
+ ]
+}

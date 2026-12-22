@@ -3417,6 +3417,10 @@ func record_site_dungeon_progress(
 			res = save.slay(player_slot, site_id, String(arg), plan)
 		"visit_level":
 			res = save.visit_level(player_slot, site_id, int(arg))
+		"read_clue":   # cloud S: a clue, mark or lore note read (SiteLive)
+			res = save.read_clue(player_slot, site_id, String(arg))
+		"solve_puzzle", "skip_puzzle":   # cloud S: a puzzle solved, or skipped at its price (SiteLive)
+			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
