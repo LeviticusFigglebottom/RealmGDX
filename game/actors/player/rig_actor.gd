@@ -97,7 +97,25 @@ var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rota
 var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
 var sitting := &""
-var carrier: Node = null      # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+	set(v):
+		carrier = v
+		if v == null and saddle != null:
+			saddle.drop()
+			saddle = null
+var saddle: SaddleFight = null   # astride and allowed to fight there (whoever holds the rules sets it: ValleySaddle); null: a rider only rides
+## Directional style against several: the side of the guard is asked for only by the one he is fighting (the locked target, else
+## whoever struck at him first, until that one has left him alone for RIVAL_S). A raised guard meets the others' blows from in
+## front whatever its side, for the assisted block's stamina: one weapon cannot stand on two sides at once.
+const RIVAL_S := 2.5
+const RIVAL_NEAR_M := 0.8
+## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
+var throw_judge: Callable = Callable()
+var throwing := -1              # the swing_id of the throw in hand; -1 none
+var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
+var _rival_seen := ""
+var _rival_clock := -INF
+var guard_assist := -1.0        # directional: how often a guard on the wrong side turns to the blow (prefs op); below 0 the journey's knob
 var block_dir := &""          # the guarded direction (directional blocks); &"" = any
 var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
@@ -317,6 +335,8 @@ func execute(cmd: GameCommand) -> void:
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)
+			if saddle != null:
+				saddle.look(face_yaw, aim_pitch)      # (the horse says where he faces; this is where he looks)
 			if a.has("rate"):
 				turn_rate = float(a.rate)
 		&"jump":
@@ -346,6 +366,7 @@ func execute(cmd: GameCommand) -> void:
 				set_family(StringName(a.get("family", &"")))
 		&"prefs":
 			input_style = StringName(a.get("style", input_style))
+			guard_assist = float(a.get("assist", guard_assist))
 		&"yield":
 			yield_to(int(a.get("to", 0)))
 		&"spare":
@@ -370,6 +391,13 @@ func command(op: StringName, args := {}) -> void:
 func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
 		return
+	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if throws:
+		d = &"overhead"
+	elif saddle != null:
+		if saddle.press():
+			return                             # the couched lance is braced
+		d = saddle.pick_dir(d)
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -386,6 +414,8 @@ func _press_attack(d: StringName) -> void:
 			noise.emit(&"winded", global_position)
 			return
 	if fsm.begin_attack(d, true):
+		throwing = fsm.swing_id if throws else -1
+		fsm.patient = throws
 		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
@@ -395,13 +425,16 @@ func _press_attack(d: StringName) -> void:
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
 ## both views; its timing, cost and reach stay those of the family it is armed as.
 func _chain_family() -> StringName:
-	if weapon != null and is_instance_valid(weapon) and String(weapon.get_meta(&"archetype", "")) == "ash_spear":
+	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) == "javelin"):
 		return &"polearm"
 	return family
 
 
 func _set_block(on: bool, d: StringName) -> void:
 	if is_down() or yielded:
+		return
+	if on and saddle != null and not saddle.has_board():
+		saddle.refused.emit(&"no_shield")    # with one hand on the reins only a shield guards
 		return
 	if on and fsm.state == ActionFSM.State.WINDUP and input_style == &"directional":
 		vitals.spend(6.0)                # feint: RMB during windup (+6 stamina)
@@ -424,7 +457,7 @@ func _set_stance(s: StringName, instant := false) -> void:
 
 
 func _shove() -> void:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return
 	if fsm.shove():
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
@@ -432,7 +465,7 @@ func _shove() -> void:
 
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 	if not fsm.tuning.is_empty():
@@ -467,6 +500,8 @@ func tick(dt: float) -> void:
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
 		_block_t += dt
+	if saddle != null:
+		saddle.tick(dt)
 	# Simple style: a held auto swing turns into the family's heavy direction.
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
@@ -895,6 +930,8 @@ func _animate(dt: float) -> void:
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
+	anim.saddle = saddle
+	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -956,7 +993,10 @@ func play_gesture(kind: StringName) -> void:
 
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
+	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
+	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
+	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
@@ -965,24 +1005,20 @@ func _pose(pose: Dictionary) -> void:
 	var off := rig.held(&"weapon_l")
 	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
 
-
-## Gear without an edge to lead with, and gear with one true edge (the rest lead with whichever is nearer).
-const EDGE_NONE: Array[String] = ["flanged_mace", "spell_staff", "recurve_bow"]
-const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd", "lucerne_warhammer"]
-## Weapons with a second face for the heavy blow: the war hammer lands light blows with the hammer (the item's +Z) and
-## heavy ones with the beak (-Z), in both views (weapons lane, 12-17; first person: ViewModel._face).
-const FACE_TURNS: Array[String] = ["lucerne_warhammer"]
+## Which gear leads with one edge, either or none, which round hafts roll in the hands (a wrist cannot follow a cut through a
+## quarter turn and more; the fingers let a round haft through) and which hammers land heavy blows with the beak: GearHolds.
 const FACE_TURN_S := 0.3
-## Round hafts: the edge is brought onto the cut by rolling the haft in the hands, not by turning the wrist (a wrist
-## cannot follow a cut through a quarter turn and more; the fingers let a round haft through).
-const HAFT_ROLLS: Array[String] = ["lucerne_warhammer", "great_dane_axe", "halberd", "battle_axe", "ash_spear"]
 
 
 ## Every pose starts from the weapon's own place in the hand (the edge roll of a round haft turns it from there). And the
 ## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
 ## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
 func _face_turn() -> void:
-	if weapon == null or not (String(weapon.get_meta(&"archetype", "")) in HAFT_ROLLS):
+	if anim != null and anim.shooter == &"sling" and weapon != null:
+		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
+		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
+		return
+	if weapon == null or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
 		weapon.set_meta(&"face_base", weapon.basis)
@@ -991,7 +1027,7 @@ func _face_turn() -> void:
 	# tick its hold passes ActionFSM.HOLD_T (the heavy_commit beat), and the clip is then already at its held coil, so the
 	# turn runs on real time from that tick (FACE_TURN_S), not on clip time.
 	var committed := fsm != null and fsm.is_attack() and fsm.clip != &"" and (fsm.heavy or (fsm.charging and fsm.hold >= ActionFSM.HOLD_T))
-	if String(weapon.get_meta(&"archetype", "")) in FACE_TURNS and committed:
+	if GearHolds.turns(weapon) and committed:
 		var c := style.clip(fsm.clip)
 		var a1 := float(c.active[1])
 		var tin := 1.0
@@ -1025,11 +1061,11 @@ func _edge_roll() -> void:
 	var sock := rig.sockets.get(&"weapon_r", null) as Node3D
 	if tip_n == null or sock == null or weapon.get_parent() != sock:
 		return
-	var arch := String(weapon.get_meta(&"archetype", ""))
-	if arch in EDGE_NONE:
+	var edge := GearHolds.edge(weapon)
+	if edge == &"none":
 		return
-	if arch in HAFT_ROLLS:
-		_haft_roll(arch)
+	if GearHolds.rolls(weapon):
+		_haft_roll()
 		return
 	var tip := global_transform.affine_inverse() * tip_n.global_position
 	var ct := fsm.clip_t
@@ -1059,7 +1095,7 @@ func _edge_roll() -> void:
 	want = want.normalized()
 	var ang := b.z.signed_angle_to(want, axis)
 	var hand := rig.bones[&"hand_r"] as Node3D
-	if not (arch in EDGE_SINGLE):
+	if edge != &"one":
 		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
 		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
 		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
@@ -1137,7 +1173,7 @@ var _haft_key := ""
 var _haft_plan := PackedFloat32Array()
 
 
-func _haft_roll(arch: String) -> void:
+func _haft_roll() -> void:
 	var c := style.clip(fsm.clip)
 	var a0 := float(c.active[0])
 	var a1 := float(c.active[1])
@@ -1145,7 +1181,7 @@ func _haft_roll(arch: String) -> void:
 	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
 	if key != _haft_key:
 		_haft_key = key
-		_haft_plan = _plan_haft(a0, a1, arch)
+		_haft_plan = _plan_haft(a0, a1)
 		_pose_at(ct)                           # back to this tick's pose, rolled by the plan (nested call)
 		return
 	if _haft_plan.is_empty():
@@ -1162,7 +1198,7 @@ func _haft_roll(arch: String) -> void:
 	weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
 
 
-func _plan_haft(a0: float, a1: float, arch: String) -> PackedFloat32Array:
+func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	_edge_planning = true
 	var was := fsm.state
 	fsm.state = ActionFSM.State.ACTIVE             # (a held or telegraphed wind-up is posed by its own clock)
@@ -1190,7 +1226,7 @@ func _plan_haft(a0: float, a1: float, arch: String) -> PackedFloat32Array:
 	if raw[0] == INF:
 		return out
 	# A spear's leaf has two edges: the nearer one leads. Then the turn is counted the short way.
-	var turn := PI if not (arch in EDGE_SINGLE) else TAU
+	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU
 	var shift := -roundf(raw[0] / turn) * turn
 	for pass_n in 2:
 		var soft := raw.duplicate()
@@ -1242,9 +1278,24 @@ func _pose_at(ct: float) -> void:
 
 func _segment() -> Array:
 	if family == &"" or weapon == null:
-		var h: Node3D = rig.bones[&"hand_r"]
+		# (the hook is the left hand's: RigStances fist_left_*)
+		var hook := anim != null and anim.weapon_stance == &"fists" and fsm != null and fsm.is_attack() and fsm.dir == &"left"
+		var h: Node3D = rig.bones[&"hand_l" if hook else &"hand_r"]
 		return [h.global_position, h.global_transform * Vector3(0, -0.12, 0.05)]
 	return [(weapon.get_node("Base") as Node3D).global_position, (weapon.get_node("Tip") as Node3D).global_position]
+
+
+func _is_rival(info: Dictionary) -> bool:
+	if rival_at.is_finite():
+		var by: Variant = info.get("attacker")
+		var from: Vector3 = (by as Node3D).global_position if by is Node3D else info.get("from", Vector3.INF)
+		return not from.is_finite() or Vector2(from.x - rival_at.x, from.z - rival_at.z).length() < RIVAL_NEAR_M
+	var who := String(info.get("foe_id", str(info.get("attacker_id", 0))))
+	if who != _rival_seen and _clock - _rival_clock < RIVAL_S:
+		return false
+	_rival_seen = who
+	_rival_clock = _clock
+	return true
 
 
 ## The weapon's hitting segment (world) right now: [base, tip].
@@ -1590,7 +1641,8 @@ func receive_hit(info: Dictionary) -> StringName:
 	var push: Vector3 = info.push
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
 	var to_attacker := -push
-	var front := global_transform.basis.z.dot(to_attacker) > FRONT_ARC_COS
+	var faces := global_transform.basis.z if saddle == null else global_transform.basis.z.rotated(Vector3.UP, saddle.twist)   # a rider guards where he has turned to
+	var front := faces.dot(to_attacker) > FRONT_ARC_COS
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
 	if armour_turn.is_valid():
@@ -1600,11 +1652,14 @@ func receive_hit(info: Dictionary) -> StringName:
 		# Directional rules apply when the defending player chose them, or an NPC faces a directional player.
 		var needs_match: bool = (input_style == &"directional") if is_player() else (info.get("style", &"simple") == &"directional")
 		# An arrow or a beast's leap has no side to match: a raised guard meets it.
-		var sided: bool = info.kind != &"arrow" and info.get("family", &"") != &"fist"
+		var sided: bool = info.kind != &"arrow" and (info.get("family", &"") != &"fist" or bool(info.get("sided", false)))
 		var matched: bool = block_dir == &"" or not sided or block_dir == (CombatRules.guard_side(info.swing) if is_player() else info.swing)
 		var mode := &"simple" if not needs_match else &"directional"
+		if needs_match and not matched and sided and is_player() and not _is_rival(info):
+			matched = true             # the side is a matter between him and the man he is fighting
+			mode = &"assist"
 		if needs_match and not matched and is_player():
-			var assist := float(config.get("combat.directional_assist", 0.5))
+			var assist := guard_assist if guard_assist >= 0.0 else float(config.get("combat.directional_assist", 0.5))
 			if rng.randf() < assist:
 				matched = true
 				mode = &"assist"

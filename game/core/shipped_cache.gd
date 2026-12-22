@@ -24,8 +24,9 @@ const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magi
 ## Folders under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never shipped).
 const THEMES_DIR := "themes"
 const DATA_SKIP := ["themes/fantasy/dungeons"]   # theme-lint: ok (a folder left out of the cache key, not theme content read)
-## Files under DATA_DIRS that no shipped generator reads: the town's talk (cloud P, presentation lines only).
-const DATA_SKIP_FILES := ["themes/fantasy/dialogue/town.json"]   # theme-lint: ok (a file left out of the cache key)
+## Files under DATA_DIRS that no shipped generator reads: the town's talk (cloud P, presentation lines only), and the outlying
+## settlements' rules (they plan the country; Belorgard's field and prefabs never see them).
+const DATA_SKIP_FILES := ["themes/fantasy/dialogue/town.json", "world/settlement_rules.json"]   # theme-lint: ok (a file left out of the cache key)
 
 static var _data_key := ""
 static var _data_key_dir := ""

@@ -7,12 +7,11 @@ extends Node
 ##     (HorseBody.gear_*) and the rider's seat. Saves with the journey (ValleyWaterSave `gear`).
 ##   - Fighting from the saddle needs a saddle you can fight from (the war saddle). Without one the old rule stands
 ##     (ValleyMounts refuses the attack and says so), so a rider in Bramble's own riding saddle plays as before.
-##     With one, the attack key strikes with the weapon in hand (its moveset's damage times MountedCombatSim's speed
-##     and height multipliers, against what the valley's blows land on), each strike costing the horse stamina. A
-##     polearm in hand at a gallop held over the run-up couches as a lance (MountedCombatSim.couch_lance and
-##     resolve_couched_lance: the charge's speed multiplier, the momentum it spends, a shattered lance); a blown horse
-##     will not charge. A blow on the rider may throw him (MountGear.fall_check: force against seat, no draw): he
-##     lands beside her and loses a little health (never below 1). Guard, dodge and shove stay refused in the saddle.
+##     With one he has a SaddleFight: he cuts to either side with the weapon in hand (its own blow times MountedCombatSim's
+##     speed and height multipliers, landed when the steel meets the man), each strike costing the horse stamina; guards with
+##     a shield; shoots and throws. A polearm after a run-up at the gallop comes down as a lance (MountedCombatSim.couch_lance
+##     and resolve_couched_lance: what the charge is worth, a shattered lance); a blown horse will not charge. A blow on the rider may throw him (MountGear.fall_check: force against seat, no draw): he
+##     lands beside her and loses a little health (never below 1). Dodge and shove stay refused in the saddle.
 ## One node under LivingValley (`find()` / `of()`), built from ValleyEconomyBinding.after_world_ready after the mounts.
 
 signal gear_bought(slot: int, item_id: String)
@@ -32,7 +31,6 @@ var strikes := 0
 var charges := 0
 var falls := 0
 var last_toast := ""
-var _cool: Dictionary = {}           # slot -> seconds before the next strike
 var _mc: MountedCombatSim = null
 var _hit_cb: Dictionary = {}         # actor instance id -> bound handler
 var _seen_load := 0
@@ -292,78 +290,75 @@ func _foes() -> Variant:
 	return null
 
 
-static func _is_polearm(weapon_id: String, mv: Dictionary) -> bool:
-	return weapon_id.begins_with("wpn.polearm.") or weapon_id.begins_with("wpn.pole.") or String(mv.get("family", "")) == "polearm"
+## A rider in a saddle he can fight from has a SaddleFight (the weapons lane's: the poses, the side, the lance, the moment the
+## steel meets the man). Here are the rules it asks for: what a blow is worth at her speed, what it costs her, and what is
+## told to the player. Taken away with the saddle, and when he gets down.
+func _arm_rider(slot: int, a: RigActor, hb: HorseBody) -> void:
+	if a.saddle != null and a.saddle.hb == hb:
+		return
+	var f := SaddleFight.new(hb, a)
+	f.foes = func() -> Array:
+		var foes: Variant = _foes()
+		return (foes as Object).call(&"get_lock_on_candidates", slot, false) if foes != null else []
+	f.shape_cut = _shape_cut.bind(slot)
+	f.land_lance = _land_lance.bind(slot)
+	f.struck.connect(_on_struck.bind(slot))
+	f.lance_ready.connect(func() -> void: _toast(MountGear.prompt("charge_ready")))
+	f.refused.connect(func(why: StringName) -> void: _toast(MountGear.prompt(String(why))))
+	a.saddle = f
 
 
-## The attack key in the saddle (ValleyMounts._on_rider_executed asks first). {handled: false} when this rider cannot
-## fight from his saddle (the old refusal stands); otherwise the strike or charge as resolved.
-func strike_from_saddle(slot: int, args: Dictionary = {}) -> Dictionary:
-	var vm := _mounts()
-	var a := _actor(slot)
-	var hb := _horse(slot)
-	if vm == null or a == null or hb == null or not vm.is_mounted(slot) or not can_fight(slot):
-		return {"handled": false}
-	if float(_cool.get(slot, 0.0)) > 0.0:
-		return {"handled": true, "ok": false, "error": "cooling"}
-	_cool[slot] = MountGear.rule("swing_cooldown_s", 0.6)
+func _weapon_id() -> String:
 	var lo: Variant = host.get("weapon_loadout")
-	var mv: Dictionary = (lo as WeaponLoadoutController).get_active_moveset() if lo is WeaponLoadoutController else {}
-	var wid := String((lo as WeaponLoadoutController).get_active_loadout().get("weapon_id", "")) if lo is WeaponLoadoutController else ""
+	return String((lo as WeaponLoadoutController).get_active_loadout().get("weapon_id", "")) if lo is WeaponLoadoutController else ""
+
+
+## A cut as it begins (DungeonFight's record of it): her speed and his height are in it, and her wind.
+func _shape_cut(ctx: Dictionary, slot: int) -> void:
+	var hb := _horse(slot)
+	if hb == null:
+		return
 	var mc := _combat(slot, hb)
-	var speed := maxf(0.0, hb.speed)
-	var res := {"handled": true, "ok": true, "speed_mps": snappedf(speed, 0.01), "weapon_id": wid}
-	var charge := _is_polearm(wid, mv) and float(run_up.get(slot, 0.0)) >= MountGear.rule("run_up_m", 12.0) \
-		and speed >= MountedCombatSim.MIN_COUCH_SPEED_MPS
-	if _is_polearm(wid, mv) and speed >= MountedCombatSim.MIN_COUCH_SPEED_MPS and hb.blown:
-		charge = false
-		_toast(MountGear.prompt("blown"))
-	var mult := 1.0
-	var moveset := mv.duplicate(true)
-	if charge:
-		var cr := mc.couch_lance(slot, "lance")      # the sim knows a couched polearm as its "lance"
-		var lr := mc.resolve_couched_lance(slot, "foe") if bool(cr.get("ok", false)) else cr
-		if bool(lr.get("ok", false)):
-			mult = float(lr.get("velocity_mult", 1.0))
-			res["kind"] = "lance"
-			res["lance_shattered"] = bool(lr.get("lance_shattered", false))
-			moveset["reach_total_m"] = MountGear.rule("lance_reach_m", 3.6)
-			moveset["poise_damage"] = float(lr.get("poise_impact", 26.0)) / 18.0
-			moveset["heavy"] = true
-			hb.speed = speed * 0.62                  # the couched hit spends the charge, as the sim's
-			hb.stamina = maxf(0.0, hb.stamina - MountGear.rule("charge_stamina", 10.0))
-			run_up[slot] = 0.0
-			charges += 1
-			_toast(MountGear.prompt("charge_ready"))
-		else:
-			charge = false
-	if not charge:
-		var dir := String(args.get("dir", "auto"))
-		var sr := mc.resolve_mounted_swing(slot, "RIGHT" if dir in ["auto", ""] else dir.to_upper(), "foe", bool(args.get("heavy", false)), false)
-		if not bool(sr.get("ok", false)):
-			sr = mc.resolve_mounted_swing(slot, "RIGHT", "foe", false, false)
-		mult = float(sr.get("speed_mult", 1.0)) * float(sr.get("elevation_mult", 1.0))
-		res["kind"] = "swing"
-		hb.stamina = maxf(0.0, hb.stamina - MountGear.rule("swing_stamina", 4.0))
-	res["damage_mult"] = snappedf(mult, 0.001)
-	moveset["dmg_mult"] = float(moveset.get("dmg_mult", 1.0)) * mult
-	if not moveset.has("reach_total_m"):
-		moveset["reach_total_m"] = float(mv.get("reach_m", 1.0)) + 1.0     # from the saddle he reaches down and out
-	moveset["arc_deg"] = 160.0
-	var foes: Variant = _foes()
-	var hit: Dictionary = {"hit": false}
-	if foes != null and (foes as Object).has_method(&"apply_player_melee_hit"):
-		var fwd := hb.forward()
-		var origin := a.global_position + Vector3(0.0, 1.6, 0.0)
-		hit = (foes as Object).call(&"apply_player_melee_hit", origin, fwd, moveset, a.global_position, slot)
+	var dir := {&"left": "LEFT", &"thrust": "THRUST"}.get(StringName(String(ctx.get("swing_dir", "right"))), "RIGHT") as String
+	var sr := mc.resolve_mounted_swing(slot, dir, "foe", bool(ctx.get("heavy", false)), false)
+	if not bool(sr.get("ok", false)):
+		sr = mc.resolve_mounted_swing(slot, "RIGHT", "foe", false, false)
+	var mult := float(sr.get("speed_mult", 1.0)) * float(sr.get("elevation_mult", 1.0))
+	var mv: Dictionary = ctx["swing_mv"]
+	mv["dmg_mult"] = float(mv.get("dmg_mult", 1.0)) * mult
+	hb.stamina = maxf(0.0, hb.stamina - MountGear.rule("swing_stamina", 4.0))
+	_blow = {"handled": true, "ok": true, "kind": "swing", "damage_mult": snappedf(mult, 0.001), "speed_mps": snappedf(maxf(0.0, hb.speed), 0.01), "weapon_id": _weapon_id()}
+
+
+## The couched lance has gone in at `speed`: the sim's worth of it, and what it takes from her.
+func _land_lance(row: Dictionary, at: Vector3, speed: float, slot: int) -> Dictionary:
+	var hb := _horse(slot)
+	var mc := _combat(slot, hb)
+	mc.sync_mount_motion(slot, speed, "gallop")          # (she has been checked by the shock already: the blow is worth the charge)
+	var cr := mc.couch_lance(slot, "lance")              # the sim knows a couched polearm as its "lance"
+	var lr := mc.resolve_couched_lance(slot, "foe") if bool(cr.get("ok", false)) else cr
+	var mult := float(lr.get("velocity_mult", 1.0)) if bool(lr.get("ok", false)) else 1.0
+	hb.stamina = maxf(0.0, hb.stamina - MountGear.rule("charge_stamina", 10.0))
+	charges += 1
+	_blow = {"handled": true, "ok": true, "kind": "lance", "damage_mult": snappedf(mult, 0.001), "speed_mps": snappedf(speed, 0.01), "weapon_id": _weapon_id(),
+		"lance_shattered": bool(lr.get("lance_shattered", false))}
+	return (host.call(&"dungeon_fight") as DungeonFight).land_lance(slot, row, at, mult, float(lr.get("poise_impact", 26.0)))
+
+
+var _blow: Dictionary = {}           # the blow in hand, as begun
+
+
+func _on_struck(kind: StringName, hit: Dictionary, slot: int) -> void:
+	var hb := _horse(slot)
+	var res := _blow.duplicate() if String(_blow.get("kind", "")) == String(kind) else {"handled": true, "ok": true, "kind": String(kind), "weapon_id": _weapon_id()}
+	_blow = {}
 	res["hit"] = bool(hit.get("hit", false))
 	res["target_id"] = String(hit.get("target_id", ""))
 	res["damage"] = float(hit.get("damage", 0.0))
-	res["horse_stamina"] = snappedf(hb.stamina, 0.1)
+	res["horse_stamina"] = snappedf(hb.stamina, 0.1) if hb != null else 0.0
 	strikes += 1
 	last_strike = res
 	struck.emit(slot, res)
-	return res
 
 
 ## A blow on a rider who fights from the saddle may throw him (MountGear.fall_check).
@@ -390,7 +385,6 @@ func _physics_process(dt: float) -> void:
 	if host == null:
 		return
 	var slot := _slot()
-	_cool[slot] = maxf(0.0, float(_cool.get(slot, 0.0)) - dt)
 	var a := _actor(slot)
 	if a != null and not _hit_cb.has(a.get_instance_id()):
 		var cb := _on_rider_hit.bind(slot)
@@ -401,12 +395,14 @@ func _physics_process(dt: float) -> void:
 		run_up[slot] = 0.0
 		return
 	var hb := _horse(slot)
-	if hb == null:
+	if hb == null or a == null:
 		return
-	if hb.speed >= MountedCombatSim.MIN_COUCH_SPEED_MPS:
-		run_up[slot] = float(run_up.get(slot, 0.0)) + hb.speed * dt
-	else:
-		run_up[slot] = 0.0
+	if can_fight(slot):
+		_arm_rider(slot, a, hb)
+	elif a.saddle != null:
+		a.saddle.drop()
+		a.saddle = null
+	run_up[slot] = a.saddle.run_up if a.saddle != null else 0.0
 
 
 func _toast(text: String) -> void:

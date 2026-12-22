@@ -662,12 +662,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
-	if op == &"attack_press":
-		var vs := ValleySaddle.find(host)   # lane N water: a rider in a war saddle strikes (ValleySaddle), else refused
-		if vs != null and bool(vs.strike_from_saddle(slot, cmd.args).get("handled", false)):
-			if a.fsm.state != ActionFSM.State.IDLE and a.fsm.state != ActionFSM.State.DEAD:
-				a.fsm.call(&"_enter", ActionFSM.State.IDLE)
-			return
+	if a.saddle != null and op in [&"attack_press", &"attack_release", &"attack_retarget", &"block"]:
+		return                            # a rider in a war saddle fights up there (SaddleFight, ValleySaddle): the body has it
 	var refused := false
 	match op:
 		&"attack_press", &"shove":

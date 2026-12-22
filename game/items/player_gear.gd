@@ -114,6 +114,14 @@ static func stack_key(it: ItemModel) -> String:
 	return "%s|%s|%s|%s" % [it.base_id, it.display_name, GearCatalog.band(it), it.is_stolen()]
 
 
+## Another of the same make of thing in the pack (thrown weapons: the next to hand), or null.
+func next_alike(it: ItemModel) -> ItemModel:
+	for o: ItemModel in (ledger.list_items(slot) if active() else []):
+		if o.item_id != it.item_id and o.base_id == it.base_id and slot_of(o.item_id) == "" and String(o.condition.get("state", "sound")) != "broken":
+			return o
+	return null
+
+
 ## What is on in each place a new piece would take: the item to compare it with (null = nothing there).
 func rival_of(it: ItemModel) -> ItemModel:
 	for s: String in GearCatalog.slots_for(it):

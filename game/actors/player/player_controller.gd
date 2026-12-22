@@ -89,6 +89,7 @@ var _was_dodging := false
 var _dodge_recentre_t := 0.0
 const LOCK_ROOM_YAW_RATE := 2.4           # rad/s: in a small room the view walks round, it never whips
 const LOCK_ROOM_FOV_ADD := 9.0
+const LOCK_KEEP_K := 0.74                 # the locked foe is kept inside this much of the half frame
 const LOCK_ROOM_PIVOT_ADD := 0.22          # ... and looks over his head, not through it
 const LOCK_PITCH_MIN := -0.60
 const LOCK_PITCH_MAX := 0.35
@@ -116,6 +117,7 @@ var source: CommandSource
 var slot := 0
 var view := &"fp"                 # &"fp" | &"tp"
 var combat: CombatInput
+var _assist_pref := -1.0      # gameplay.directional_assist as last sent
 var _style_pref := &""        # gameplay.combat_style as last read from the store
 var input_binder: InputBinder
 var prefs_store: ClientPrefsStore
@@ -293,6 +295,10 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 		combat.style = style_pref
 		_send(&"prefs", {"style": style_pref})
 	_style_pref = style_pref
+	var assist := float(prefs_store.get_pref(slot, "gameplay.directional_assist")) if prefs_store.has_pref("gameplay.directional_assist") else -1.0
+	if not is_equal_approx(assist, _assist_pref):
+		_assist_pref = assist
+		_send(&"prefs", {"assist": assist})
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -1075,6 +1081,10 @@ func poll(dt: float) -> void:
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
 	var lock_dir := Vector3.ZERO
+	var seat := actor.saddle
+	if seat != null:
+		seat.locked_id = lock.target_id if is_locked() else ""
+	actor.rival_at = lock.target_point() if is_locked() else Vector3.INF      # whose blows ask for the right side (directional style)
 	if view == &"tp" and is_locked():
 		lock_dir = lock.target_point() - actor.global_position
 		lock_dir.y = 0.0
@@ -1086,6 +1096,12 @@ func poll(dt: float) -> void:
 			lock_dir = Vector3.ZERO
 	var ax := _strength(&"move_right") - _strength(&"move_left")
 	var az := _strength(&"move_forward") - _strength(&"move_back")
+	if seat != null and (seat.hands_busy() or is_locked()):
+		# Both hands and his eyes are on the foe: the reins lie on her neck. She keeps her way; the stick leans her off it,
+		# and does not turn her toward the view (a rider shooting to his left would be carried left).
+		fwd = Vector3(sin(actor.rotation.y), 0.0, cos(actor.rotation.y))
+		right = Vector3(-fwd.z, 0.0, fwd.x)
+		ax *= 0.55 if az > 0.0 else 1.0
 	var d := fwd * az + right * ax
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
 	var sprint := sprint_active and az > 0.0
@@ -1098,7 +1114,7 @@ func poll(dt: float) -> void:
 	elif actor.swim_controller != null and _sent.has(&"swim") and float((_sent[&"swim"] as Dictionary).get("vertical", 0.0)) != 0.0:
 		_state(&"swim", {"vertical": 0.0})
 	# Presentation: the weapon carried low while sprinting, and relaxed out of a fight (CombatReadiness).
-	actor.anim.ready = readiness.tick(dt, actor, is_locked(), lock, get_tree() if is_inside_tree() else null) and actor.family != &"" and not sprint
+	actor.anim.ready = readiness.tick(dt, actor, is_locked(), lock, get_tree() if is_inside_tree() else null) and (actor.family != &"" or actor.anim.weapon_stance == &"fists") and not sprint
 	if jump_edge:
 		_send(&"jump")
 	if dodge_edge:
@@ -1120,7 +1136,7 @@ func poll(dt: float) -> void:
 		# Locked: the hero faces the target; holding sprint lets him turn and run (as in Souls).
 		yaw = atan2(lock_dir.x, lock_dir.z)
 		rate = 16.0
-	elif first_person_picture() or fighting or ranged_aiming:
+	elif first_person_picture() or fighting or ranged_aiming or seat != null:
 		# (his own view indoors is first person: the body squares to the lens, so the hands and the blow go where he looks)
 		yaw = cam_yaw + PI
 		rate = 40.0 if first_person_picture() else 14.0
@@ -1212,8 +1228,24 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	_find_lock_room(body_origin, flat / dist, dist, eff_dt)
 	var look := (flat / dist).rotated(Vector3.UP, _lock_angle * _lock_side)
 	var want_yaw := atan2(-look.x, -look.z)
+	# Stage four, round five: whatever the room made of the view, the foe stays in it. The lens as it stands now is asked where
+	# he is; the view may not turn further from him than LOCK_KEEP_K of the half frame, and once he is past it the room view's
+	# hold is let go and the camera follows at the open-air rate (a spider was circled for 2 s outside the frame: the hold
+	# asked only whether there was still room behind the hero).
+	var lost := false
+	if cam != null and eff_dt > 0.0:
+		var from := tp_pt - cam.global_position
+		if Vector2(from.x, from.z).length() > 0.5:
+			var foe_yaw := atan2(-from.x, -from.z)
+			var lim := _lock_half_h() * LOCK_KEEP_K
+			var want_off := wrapf(want_yaw - foe_yaw, -PI, PI)
+			if absf(want_off) > lim:
+				want_yaw = foe_yaw + signf(want_off) * lim
+			lost = absf(wrapf(cam_yaw - foe_yaw, -PI, PI)) > lim
+			if lost:
+				_lock_held_s = LOCK_ROOM_HOLD_S
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
-	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0) else LOCK_YAW_RATE) * eff_dt
+	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0 and not lost) else LOCK_YAW_RATE) * eff_dt
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1384,7 +1416,7 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	# Round eleven (lead, Dark Souls): the foe is in the frame at every range. Turned far round off the line with a wall
 	# behind him (a lens 100 degrees round), the view looked along the wall and the foe was off its edge: a lens that
 	# keeps the foe inside the middle of the frame wins, if it has to come in for it.
-	var half_h := atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
+	var half_h := _lock_half_h()
 	var off_axis := (-cb.z).angle_to(foe - lens)
 	# (Stage four: 4 was less than a long boom could win. From a corner of the cistern the lens stood 3.4 m off, square to the
 	# line, with the locked spider out of the picture: nothing outweighs losing the foe now, his own view included.)
@@ -1397,6 +1429,11 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 		var hit := space.intersect_ray(q)
 		open += 3.0 if hit.is_empty() else lens.distance_to(hit["position"] as Vector3)
 	return score + open / 12.0 * 2.0
+
+
+## Half the width of the locked view (rad).
+func _lock_half_h() -> float:
+	return atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
 
 
 func _lock_aspect() -> float:

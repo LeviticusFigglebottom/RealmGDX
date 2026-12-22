@@ -22,6 +22,7 @@ extends RefCounted
 ## State is per slot (swing in flight, its contact record, the last swing's report).
 
 const LUNGE_TO_FOE_M := 0.3
+const LANCE_STOP_MS := 150
 
 var host: Object = null
 var _slots: Dictionary = {}          # slot -> {ctx, rec, resolved, last}
@@ -85,6 +86,8 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			face = cf.normalized()
 	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
 	var locked_id := ctrl.lock.target_id if (ctrl != null and ctrl.lock != null) else ""
+	if actor.saddle != null:
+		face = actor.saddle.strike_face()        # down to the side he cuts at, not where the horse goes
 	var sight_excl: Array[RID] = host.call(&"fight_shot_exclude", slot)
 	var best: Dictionary = {}
 	var best_d := INF
@@ -136,7 +139,8 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 		return
 	var row := pick_target(slot, float(ctx["reach"]), float(ctx["arc_cos"]))
 	var ctrl: PlayerController = host.call(&"fight_ctrl", slot)
-	var fp := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp"
+	# (From the saddle a cut goes down to the side, not to the crosshair: the body's own blade says when, in either view.)
+	var fp := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp" and actor.saddle == null
 	if MeleeContact.step(actor, rec, row, t0, t1, a1, fp):
 		var last: Dictionary = st.last
 		last["contact_gap_m"] = float(rec["gap"])
@@ -147,6 +151,26 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 			last["contact_dist_m"] = off.length()
 			last["contact_off_deg"] = rad_to_deg(angle_difference(actor.rotation.y, atan2(off.x, off.y)))
 		land_swing(slot, ctx, row, rec["point"] as Vector3)
+
+
+## A couched lance has gone home (SaddleFight): the same blow, feel and all, at the speed she came. `mult`: what the charge
+## is worth; `poise`: what it takes from his footing (18 = one light blow).
+func land_lance(slot: int, row: Dictionary, contact: Vector3, mult: float, poise: float) -> Dictionary:
+	var actor: RigActor = host.call(&"fight_actor", slot)
+	var ctx := begin_swing(slot, true)
+	if ctx.is_empty() or actor == null:
+		return {"hit": false, "target_id": "", "damage": 0.0}
+	var mv: Dictionary = ctx["swing_mv"]
+	mv["dmg_mult"] = mult
+	mv["guard_break"] = true
+	ctx["swing_dir"] = &"thrust"
+	ctx["reach"] = 5.0
+	var tuned: Dictionary = (ctx["tuned"] as Dictionary).duplicate(true)
+	tuned["poise"] = {"light": poise, "heavy": poise}
+	tuned["arc_deg"] = 200.0
+	tuned["hitstop_ms"] = {"light": LANCE_STOP_MS, "heavy": LANCE_STOP_MS}
+	ctx["tuned"] = tuned
+	return land_swing(slot, ctx, row, contact)
 
 
 ## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
@@ -196,10 +220,10 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	var feel: CombatFeelHooks = host.call(&"fight_feel", slot)
 	var audio: WorldAudioBridge = host.call(&"fight_audio", slot)
 	if feel != null:
-		feel.on_swing_start(arch, heavy, actor.global_position + Vector3(0.0, 1.2, 0.0))
+		feel.on_swing_start(arch, heavy, actor.global_position + Vector3(0.0, 1.2, 0.0), String(mv.get("weapon_id", "")))
 	elif audio != null and is_instance_valid(audio):
 		audio.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), actor.global_position, heavy, slot, actor.actor_id)
-	var tuned := CombatProfiles.resolve(arch, prof)
+	var tuned := CombatProfiles.resolve(CombatProfiles.held_key(arch, String(mv.get("weapon_id", ""))), prof)
 	var rules := CombatProfiles.view_rules(prof)
 	var reach := float(mv.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
 	if tuned.get("reach_m", null) != null:
@@ -229,8 +253,11 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 		if step_m > 0.01:
 			actor.knock += Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) * (step_m / 0.19)
 			last["lunge_m"] = step_m
-	return {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
+	var ctx := {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
 		"reach": reach, "arc_cos": arc_cos}
+	if actor.saddle != null:
+		actor.saddle.on_swing(ctx)
+	return ctx
 
 
 ## A swing's second half: the blow lands on `row` (a lock-on candidate; {} = air) with the edge at `contact`.
@@ -285,7 +312,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	# and arc, so the two can never disagree.
 	swing_mv["target_id"] = String(row["id"])
 	swing_mv["reach_total_m"] = reach
-	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
+	swing_mv["arc_deg"] = float(sw.get("arc_deg", tuned.get("arc_deg", 120.0)))
 	swing_mv["contact_point"] = contact
 	swing_mv["heavy"] = heavy
 	var foes: Variant = host.call(&"fight_foes", slot)
@@ -306,7 +333,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
 			var side := {"right": -1.0, "left": 1.0}.get(String(swing_dir), 0.0) as float
 			var face := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
-			var fr := feel.on_player_hit(res, {"archetype": arch, "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
+			var fr := feel.on_player_hit(res, {"archetype": arch, "weapon_id": String(mv.get("weapon_id", "")), "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
 				"dir": dir, "swing_side": side, "swing_dir": face.cross(Vector3.UP) * side if side != 0.0 else Vector3.UP})
 			last["feel"] = fr
 			last["riposte"] = bool(feel_ctx.get("riposte", false))
@@ -318,4 +345,6 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	last["hit"] = bool(res.get("hit", false))
 	last["target_id"] = String(res.get("target_id", ""))
 	last["hit_stop_ms"] = hit_stop_ms
+	if actor.saddle != null and actor.fsm.is_attack():
+		actor.saddle.on_landed(res)
 	return res

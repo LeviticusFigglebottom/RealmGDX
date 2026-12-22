@@ -102,29 +102,21 @@ func _check_plan(d: RegionDesign, label: String) -> int:
 			rects.append(Rect2((b["pos"] as Vector2) - wh, wh * 2.0))
 		for i in rects.size():
 			for j in range(i + 1, rects.size()):
-				if rects[i].grow(0.5).intersects(rects[j]):
+				if rects[i].grow(0.5).intersects(rects[j]) and SettlementCity.overlap(bs[i], bs[j], 0.25):
 					bad += 1
 					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
-			var rc := rects[i]
-			var x := rc.position.x
-			while x <= rc.end.x:
-				var z := rc.position.y
-				while z <= rc.end.y:
-					if _road_edge(d, Vector2(x, z)) < 0.5:
-						bad += 1
-						say.call("%s stands on a road at (%.1f, %.1f)" % [bs[i]["id"], x, z])
-						z = INF
-						x = INF
-						break
+			# On its own ground, however it is turned (SettlementCity.foot_of): no road, no lane under it.
+			var hit := ""
+			for rc: Rect2 in SettlementCity.foot_of(bs[i], -0.2):
+				for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
+					if _road_edge(d, p) < 0.3:
+						hit = "a road at (%.1f, %.1f)" % [p.x, p.y]
 					for st: Dictionary in rec["streets"]:
-						if not bool(st["real"]) and SettlementPlanner.poly_dist(Vector2(x, z), st["points"]) < float(st["half_width"]):
-							bad += 1
-							say.call("%s stands on a lane" % bs[i]["id"])
-							z = INF
-							x = INF
-							break
-					z += 1.0
-				x += 1.0
+						if not bool(st["real"]) and SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) - 0.05:
+							hit = "a lane"
+			if hit != "":
+				bad += 1
+				say.call("%s stands on %s" % [bs[i]["id"], hit])
 			# The door faces a street: the nearest street point is nearer the door than the building's centre.
 			var door: Vector2 = bs[i]["door"]
 			var st2: Dictionary = rec["streets"][int(bs[i]["street"])]

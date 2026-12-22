@@ -456,36 +456,47 @@ func _saddle(lv: LivingValley) -> void:
 	var strikes0 := vs.strikes
 	t = 0.0
 	var peak := 0.0
+	var a_touch := INF
+	var measure := func(_slot: int, _res: Dictionary) -> void:
+		var row := {"feet": dpos, "radius": 0.45, "height": 1.7}
+		_touch = float(MeleeContact.blade_gap(lv.player_actor.weapon_segment(), row, [])[0])
+	vs.struck.connect(measure)
 	while t < 20.0 and vs.strikes == strikes0:
-		_look(lv, Vector2(hb.global_position.x + 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
+		# Down the lane to the gate, and through it at him: past him a metre on her near side, the lance comes over to him.
+		var aim := Vector2(hb.global_position.x + 8.0, lane_z) if hb.global_position.x < dpos.x - 9.0 else Vector2(dpos.x + 3.0, dpos.z + 0.95)
+		_look(lv, aim - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.05)
 		t += 0.05
 		peak = maxf(peak, hb.speed)
 		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
 		if _film_name == "" and to.length() < 14.0:
 			_film_at(dpos, "lance")
-		if to.length() < MountGear.rule("lance_reach_m", 3.6) + 0.2 and to.x > 0.6:
+		if to.length() < 5.5 and to.x > 0.6:
 			Input.action_press(&"attack")
 			await _frames(2)
 			Input.action_release(&"attack")
 			await _frames(1)
 	_release_keys()
 	await _frames(4)
+	a_touch = _touch
 	print("    (charge: peak %.1f m/s, run-up %.1f m)" % [peak, float(vs.run_up.get(slot, 0.0))])
 	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes the straw man", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
 		and bool(vs.last_strike.get("hit", false)) and float(vs.last_strike.get("damage_mult", 0.0)) > 1.5, str(vs.last_strike))
+	_ok("SADDLE", "its point is in him when it strikes", a_touch < 0.12, "%.2f m from his body" % a_touch)
 	_ok("SADDLE", "the charge costs her stamina; the rider stays up", hb.stamina < st0 and vm.is_mounted(slot), "%.1f -> %.1f" % [st0, hb.stamina])
 	var lance_dmg := float(vs.last_strike.get("damage", 0.0))
 	# Turn her to the straw man at a walk and strike: a swing from the saddle, with the spear and with a sword.
 	await _seconds(1.5)
 	_film_at(dpos, "")
-	for arch: String in ["ash_spear", "arming_sword"]:
-		await _lend(lv, arch)
-		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos)
+	for row: Array in [["ash_spear", -1.0], ["arming_sword", -1.0], ["arming_sword", 1.0]]:
+		await _lend(lv, row[0])
+		_touch = INF
+		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos, row[1])
 		var held := String(vs.last_strike.get("weapon_id", ""))
-		_ok("SADDLE", "at a walk the attack key swings the %s at the straw man from the saddle" % arch, hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
-			and held.begins_with("wpn.polearm." if arch == "ash_spear" else "wpn.blade.")
+		_ok("SADDLE", "riding by, the attack key strikes the straw man with the %s on his %s" % [row[0], "right" if float(row[1]) < 0.0 else "left"], hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
+			and held.begins_with("wpn.polearm." if row[0] == "ash_spear" else "wpn.blade.")
 			and float(vs.last_strike.get("damage", 0.0)) > 0.0 and float(vs.last_strike.get("damage", 0.0)) < lance_dmg, str(vs.last_strike) + " lance=%.1f" % lance_dmg)
+		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
 	await _seconds(1.0)
 	# GEARSAVE.
 	lv = await _save_and_continue()
@@ -526,24 +537,40 @@ func _film_at(dpos: Vector3, name: String) -> void:
 	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
 
 
-func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3) -> bool:
+var _touch := INF                 # how far the steel was from the straw man as the last blow was told
+
+
+## Rides by the straw man with him on the rider's `side` (- right, + left) and strikes as he comes alongside; round again if she missed.
+func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3, side: float) -> bool:
 	var strikes0 := vs.strikes
 	var hit := false
+	var him := Vector2(dpos.x, dpos.z)
+	var t := 0.0
 	Input.action_press(&"move_forward")
 	Input.action_press(&"crouch")      # collected: she walks
-	var t := 0.0
-	while t < 20.0 and not hit:
-		_look(lv, Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z))
-		await _seconds(0.2)
-		t += 0.2
-		if _film_name == "" and hb.global_position.distance_to(dpos) < 4.5:
-			_film_at(dpos, String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")))
-		if Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z).length() < 2.3:
-			Input.action_press(&"attack")
-			await _frames(2)
-			Input.action_release(&"attack")
-			await _seconds(0.7)
-			hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+	while t < 60.0 and not hit:
+		# out to eight metres from him, then past him
+		var out := him + (Vector2(hb.global_position.x, hb.global_position.z) - him).normalized() * 9.0
+		var to := func(at: Vector2, near: float, cut: bool) -> void:
+			while t < 60.0 and Vector2(hb.global_position.x, hb.global_position.z).distance_to(at) > near and not hit:
+				_look(lv, at - Vector2(hb.global_position.x, hb.global_position.z))
+				var d := him - Vector2(hb.global_position.x, hb.global_position.z)
+				var ahead := d.dot(Vector2(sin(hb.heading), cos(hb.heading)))
+				if cut and ahead > 0.0 and ahead < 1.9:
+					if _film_name == "":
+						_film_at(dpos, "%s_%s" % [String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")), "right" if side < 0.0 else "left"])
+					Input.action_press(&"attack")
+					await _frames(2)
+					Input.action_release(&"attack")
+					await _seconds(1.2)
+					t += 1.2
+					hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+				await _seconds(0.1)
+				t += 0.1
+		await to.call(out, 1.5, false)
+		var way := (him - Vector2(hb.global_position.x, hb.global_position.z)).normalized()
+		# (with x east and z south, his left hand is at (way.y, -way.x))
+		await to.call(him + Vector2(way.y, -way.x) * -side * 1.15 + way * 4.0, 1.5, true)
 	_release_keys()
 	await _frames(4)
 	_film_at(dpos, "")
