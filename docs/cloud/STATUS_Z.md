@@ -4,11 +4,11 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| 1. Merge the lanes | `claude/cloud-z-all` | `53b9f469` | all 16 tips merged, then `overhaul-integration` 49025eae and `z-review` 1128301e (INBOX_Z) on `trial-stage3` `4f99e8ed` (= `overhaul-integration`), one merge commit each | data_tools_ci 76/76; theme_lint 0 T01/T02/T03 (12970 = merged baseline); raw_rng 0; l10n --strict 0/0; input --strict-raw 0; shortcut_clash 0; mouse_capture 0; save_audit --check OK (507 entry points); config_reach 0 errors; fork_drift fresh | **chronicle/ changed (R, V, T B9): rebuild Windows DLLs** |
+| 1. Merge the lanes | `claude/cloud-z-all` | `7f185fd3` | all 16 tips merged, then `overhaul-integration` 49025eae, `z-review` 1128301e and `overhaul-integration` 180d6825 (INBOX_Z); data_tools 76/76 after the last on `trial-stage3` `4f99e8ed` (= `overhaul-integration`), one merge commit each | data_tools_ci 76/76; theme_lint 0 T01/T02/T03 (12970 = merged baseline); raw_rng 0; l10n --strict 0/0; input --strict-raw 0; shortcut_clash 0; mouse_capture 0; save_audit --check OK (507 entry points); config_reach 0 errors; fork_drift fresh | **chronicle/ changed (R, V, T B9): rebuild Windows DLLs** |
 | 2. Chronicle gates + soak | `claude/cloud-z-all` | `160c803b` | **classic 5 of 6, v2 5 of 6** (run Z in `docs/WORLD_VITALITY.md`); not all presets in every band | make lint ok; chronicle_ci all portable gates pass (goldens 6/6, long 18/18 unchanged) | **chronicle/ changed (`sys_politics.cpp`, after the DLLs z-review built): rebuild Windows DLLs**; owner/PC call: keep the feared-realm peace (`160c803b`) or not (see log) |
 | 3. Systems fit together | `claude/cloud-z-all` | `(see log)` | done except S16 (attributed) | `test_z_belorgard_fit` 9/9; `test_z_long_play` 10/11 (S16 open: the night's autosave keeps ~3 MB, 52 KB a night without it) | frame logic +11% vs trial-stage3 (11.3/12.1 vs 10.2/10.9 ms headless) |
-| 4. Full headless CI | `claude/cloud-z-all` | `3da67a6a` | running in 3 shards (~180 of 250 left at 04:50 UTC); reds being triaged | see log | - |
-| 5. PHOTOS.md / PLAYTEST.md | `claude/cloud-z-all` | `3a8fa99c` | drafted | - | `docs/cloud/z/PHOTOS.md` (60 entries by place, CLIP/KEYGATE flags), `docs/cloud/z/PLAYTEST.md` |
+| 4. Full headless CI | `claude/cloud-z-all` | `c2c1212d` | core profile run once (3 shards, ~250 checks); reds fixed or attributed, **not all green** (table below) | see "CI reds" | `test_valley_mounts`, `test_ride_pose`, `test_n_water_e2e` regressed with the PC merges; census draw budget; `test_life_law` LW19 |
+| 5. PHOTOS.md / PLAYTEST.md | `claude/cloud-z-all` | `c2c1212d` | done | - | `docs/cloud/z/PHOTOS.md` (60 entries by place, CLIP/KEYGATE flags), `docs/cloud/z/PLAYTEST.md`, and `docs/cloud/z/OWNERS.md` (one owner per pair, the purse, the ItemLedger routing map) |
 
 ## Log
 
@@ -36,3 +36,23 @@
 - **Placement and owners:** the prehistoric theme's town talk moved into the data theme (`data/themes/prehistoric/dialogue/town.json`): one home for a theme's dialogue; `test_town_talk` read the moved manifest.
 - **`test_walked_valley_soak` (P) red on the merged tree (S9, S11; S4 after R/V/P merges):** passes on P's own branch and on P soak + P acts; fails on `trial-stage3` + P soak alone. P calibrated it on `duet-stage3`, which still advanced the Chronicle twice a day (fixed by the gate fixes in `trial-stage3`). Needs P's recalibration on the fixed clock; not loosened here.
 - CI reds so far being triaged: `test_w_court_live` C2, `test_w_lord_live` L2/L6, `test_valley_mounts` SOLID (the stable has no collision boxes) and PERF, `test_ride_pose` WHISTLE, `test_ai_round_three` (load-sensitive), `test_config_live_people` (timeout under load, rerun quiet).
+- **2026-12-22 ~06:00-07:40 UTC:** merged `overhaul-integration` 180d6825 (conflicts: `ai_voxel_models.gd` run-length cells + per-model voxel_m; census pins taken from integration; `voxel_props.json` re-exported, 140 models; FORK_DRIFT regenerated). The inventory routing through `ItemLedger` (INBOX_Z 23:45 ET) is **not done**: the items lane's one-inventory change is still being gated and routing six stores against today's API would be redone when it lands; the map of stores, owners and routes is in `docs/cloud/z/OWNERS.md`, ready for when it lands.
+- Fixed in the CI pass: `test_town_talk` (one home for theme dialogue: `data/themes/<theme>/dialogue`), `test_w_court_live` C2 and `test_w_lord_live` L2/L6 (T's money word "coin"; a day's rest is 8 h so the wall works get up to 16 rests); both W suites pass.
+
+### CI reds on `claude/cloud-z-all` (core profile, Linux, headless; rerun quiet)
+
+| Suite | Fails | Since | Cause / owner |
+| --- | --- | --- | --- |
+| `test_valley_mounts` | SOLID (the stable has 0 collision boxes, walkers pass through stalls, rail, trough, bale), PERF (ridden tick 125 us vs 100) | the PC merges (passes on `7ae2e014`, fails on the `z-review` tip) | PC review's voxel props replaced the stable's boxes: PC lane |
+| `test_ride_pose` | WHISTLE: left hand 0.125 m from the mouth | the PC merges (same) | PC review's bodies: PC lane |
+| `test_n_water_e2e` | SADDLE: the lance and the attack from the saddle do nothing | the PC merges (passes on `7ae2e014`) | likely the combat lane in integration (directional combat, both fists): PC/combat lane |
+| `test_ws9_census_valley` | estimate_start_view 42 (budget 22), worst heading 53 (28) | before the PC merges | the lanes' new standing bodies in the census view: six waiting companions (X) 21, the sellsword camp (W) 8, the faction hall banner (X) 4, mostly sun-shadow passes. Budget call for the PC perf lane (or companions waiting indoors / no shadows) |
+| `test_life_law` | LW19: at the assize E opens the watch's arrest card, not the assize's (prompt says "Go before the assize"); LW21 follows | before the PC merges (X's own branch passed) | X's law with the deeds presenter's arrest flow on the merged tree: lanes X/P |
+| `test_n_land_e2e` | MARKET: a second sale past the mark does not show the glut (glut 1050) | before the PC merges | two glut systems in one town (N's buyer, W's craft buyers): lane N with W |
+| `test_walked_valley_soak` | S9, S11 (S4 after later merges) | `trial-stage3` itself | tuned on a Chronicle that ran twice a day: lane P recalibrates |
+| `test_config_live_people` | hangs (timeout 1800 s and 2400 s) | - | not attributed yet |
+| `test_ai_round_three` | R3-PERF-02 p95 5.2 ms vs 4 | - | load-sensitive (T's CI_LIST says the same) |
+| `test_life_property` | crashed once in three (signal 11, worker thread touching the root during a save) | - | flaky: PC save lane |
+| passed on quiet rerun | `test_door_parking`, `test_pad_pages` | - | load |
+
+**Stopped here:** step 2 is not 6/6 (classic 5/6, v2 5/6, written up in run Z), step 4 has the reds above, and the ItemLedger routing waits for the items lane. Everything else in the brief is done and pushed.
