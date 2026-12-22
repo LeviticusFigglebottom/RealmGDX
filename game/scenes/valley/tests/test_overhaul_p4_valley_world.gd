@@ -31,7 +31,7 @@ func _orphan_count() -> int:
 	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
 
-const BARROW_VIEW_MAX := 60             # pieces of the barrow in one view
+const BARROW_VIEW_MAX := 40             # pieces of the barrow in one view: measured 35 of its 36, from the reliquary back to the entrance (28 from the entrance)
 
 
 func _settle(frames := 3) -> void:
