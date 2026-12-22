@@ -440,6 +440,10 @@ func _hands_step() -> void:
 	var off := held(&"weapon_l")
 	if off != null and off.get_parent() != null and off.get_parent().name in ["shield_back", "buckler_belt"]:
 		off = null                       # slung: the hand is free
+	if main != null and main.has_meta(&"in_hand"):
+		main = null                      # put away (_stow_step)
+	if off != null and off.has_meta(&"in_hand"):
+		off = null
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null
@@ -727,10 +731,117 @@ func _make_strap(m: Mesh) -> MeshInstance3D:
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
 ## and back where it is carried otherwise. Reads the stance from the RigActor this is the body of.
 func _sling_step() -> void:
+	_stow_step()
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
 	sling(st if st in SLING_STANCES else &"")
+
+
+## Put away (lane prod-motion: a rider has his hands for the reins): the weapon at the belt, a long one across the back,
+## the shield on the back. `stowed` is set by whoever's body this is (RigActor); the next pose puts the things there.
+## A sword at the belt is in its scabbard. What is held stays held (`held`): only where it hangs changes.
+const BELT_LONGEST := 1.05        # metres from pommel to point: longer goes on the back
+var stowed := false
+
+
+func _stow_step() -> void:
+	for slot: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := held(slot)
+		if it == null or it.get_meta(&"family", &"") == &"shield" or not it.has_meta(&"gear_voxel"):
+			continue
+		var away := it.has_meta(&"in_hand")
+		if stowed == away:
+			continue
+		if stowed:
+			it.set_meta(&"in_hand", it.transform)
+			it.set_meta(&"in_hand_at", it.get_parent())
+			_hang(it)
+		else:
+			var home := it.get_meta(&"in_hand_at") as Node
+			it.get_parent().remove_child(it)
+			home.add_child(it)
+			it.transform = it.get_meta(&"in_hand")
+			it.remove_meta(&"in_hand")
+			it.remove_meta(&"in_hand_at")
+			var sc := it.get_node_or_null(^"Scabbard") as Node3D
+			if sc != null:
+				sc.visible = false
+
+
+## Whether what the right hand holds goes over the shoulder (a long one) and not to the belt.
+func stows_on_back() -> bool:
+	var it := held(&"weapon_r")
+	var mi := it.get_node_or_null(^"Mesh") as MeshInstance3D if it != null else null
+	return mi != null and mi.mesh != null and mi.mesh.get_aabb().get_longest_axis_size() > BELT_LONGEST
+
+
+func _hang(it: Node3D) -> void:
+	var mi := it.get_node_or_null(^"Mesh") as MeshInstance3D
+	var torso := meshes.get(&"torso") as MeshInstance3D
+	var hips := meshes.get(&"hips") as MeshInstance3D
+	if mi == null or mi.mesh == null or torso == null or hips == null:
+		return
+	var lo := INF
+	var hi := -INF
+	for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		var y := (mi.transform * v).y
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	it.get_parent().remove_child(it)
+	if hi - lo <= BELT_LONGEST:
+		# at the left hip, the point down and back, the flat against the thigh; an axe or a mace head up, the haft down
+		var hb := hips.mesh.get_aabb()
+		var blade: bool = it.get_meta(&"family", &"") == &"blade"
+		var down := Vector3(0.12, -0.80, -0.59).normalized() * (1.0 if blade else -1.0)
+		var flat := Vector3.RIGHT.slide(down).normalized()
+		(bones[&"hips"] as Node3D).add_child(it)
+		it.transform = Transform3D(Basis(flat, down, flat.cross(down)), Vector3(hb.end.x + 1.0 * S, hb.end.y + (1.0 if blade else 2.2) * S, hb.get_center().z + 1.4 * S))
+		if blade:
+			_scabbard(it, mi, hi)
+	else:
+		var tb := torso.mesh.get_aabb()
+		var greatsword: bool = it.get_meta(&"family", &"") == &"blade"
+		var along := Vector3(0.50, -0.86, 0.0).normalized() if greatsword else Vector3(-0.34, 0.94, 0.0).normalized()
+		var flat := Vector3(0.0, 0.0, -1.0)
+		(bones[&"torso"] as Node3D).add_child(it)
+		var behind := tb.position.z - (3.2 if held(&"weapon_l") != null and held(&"weapon_l") != it else 1.1) * S
+		var mid := Vector3(tb.get_center().x, tb.get_center().y + (0.0 if greatsword else 1.0 * S), behind)
+		it.transform = Transform3D(Basis(flat, along, flat.cross(along)), mid - along * (lo + hi) * 0.5)
+
+
+## A plain leather scabbard over the blade, from the guard to the point.
+func _scabbard(it: Node3D, mi: MeshInstance3D, tip: float) -> void:
+	var sc := it.get_node_or_null(^"Scabbard") as MeshInstance3D
+	if sc == null:
+		var box := AABB()
+		var any := false
+		var from := tip * 0.35
+		var guard := 0.0
+		for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			var q := mi.transform * v
+			if q.y > from:
+				box = AABB(q, Vector3.ZERO) if not any else box.expand(q)
+				any = true
+		for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			var q := mi.transform * v
+			if q.y < from and (q.z > box.end.z + 0.3 * S or q.z < box.position.z - 0.3 * S):
+				guard = maxf(guard, q.y)
+		if not any:
+			return
+		var y0 := maxf(guard, 1.2 * S)
+		var bm := BoxMesh.new()
+		bm.size = Vector3(box.size.x + 0.5 * S, box.end.y - y0 + 0.4 * S, box.size.z + 0.5 * S)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = SLING_STRAP
+		mat.roughness = 0.85
+		bm.material = mat
+		sc = MeshInstance3D.new()
+		sc.name = "Scabbard"
+		sc.mesh = bm
+		sc.position = Vector3(box.get_center().x, y0 + bm.size.y * 0.5, box.get_center().z)
+		it.add_child(sc)
+	sc.visible = true
 
 
 ## The held shield's place for a stance: &"" carries it as built (forearm or fist), &"bow_draw" slings any shield,
@@ -742,7 +853,9 @@ func sling(stance: StringName) -> void:
 		return
 	var home: StringName = sh.get_meta(&"gear_mount", &"weapon_l")
 	var to := home
-	if stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	if stowed:
+		to = &"shield_back"
+	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home
@@ -1024,6 +1137,8 @@ func _gear_ik(g: Vector3) -> void:
 		carried.position = Vector3(0.0, slide, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
+		if main != null and main.has_meta(&"in_hand"):
+			main = null
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
 		if grip != null:
 			# The forward hand slides along the haft toward the rear hand until it can reach (never closer
