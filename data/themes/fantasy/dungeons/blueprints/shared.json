@@ -5,7 +5,7 @@
  "props": {
   "shared_drop": {
    "size": [
-    12.0,
+    9.0,
     3.0,
     0.0
    ],
@@ -27,7 +27,7 @@
   },
   "shared_basin_water": {
    "size": [
-    10.0,
+    8.0,
     3.0,
     0.0
    ],
@@ -827,8 +827,8 @@
      5
     ],
     "d": [
-     12,
-     18
+     9,
+     14
     ],
     "h": [
      3.0,
@@ -1305,16 +1305,16 @@
    "fight": false,
    "size": {
     "w": [
-     11,
-     14
+     9,
+     13
     ],
     "d": [
-     10,
-     14
+     9,
+     13
     ],
     "h": [
-     6.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1324,13 +1324,13 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 3.0,
+     "w": 2.0,
      "main": true
     },
     {
      "side": "n",
      "at": 0.5,
-     "w": 3.0
+     "w": 2.0
     }
    ],
    "props": [
@@ -1581,8 +1581,8 @@
      9
     ],
     "d": [
-     10,
-     14
+     9,
+     13
     ],
     "h": [
      3.0,
@@ -1806,16 +1806,16 @@
    "fight": false,
    "size": {
     "w": [
-     10,
-     14
+     9,
+     13
     ],
     "d": [
-     10,
-     14
+     9,
+     13
     ],
     "h": [
-     5.0,
-     8.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -2084,16 +2084,16 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     14
+     9,
+     12
     ],
     "d": [
-     11,
-     14
+     9,
+     12
     ],
     "h": [
-     3.5,
-     5.0
+     3.0,
+     4.5
     ]
    },
    "mirror": true,
@@ -2122,10 +2122,11 @@
     {
      "at": [
       0.0,
-      0.25
+      0.12
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "table"
     },
     {
@@ -2148,9 +2149,10 @@
     },
     {
      "at": [
-      0.92,
-      0.85
+      0.85,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
@@ -2166,8 +2168,8 @@
    "lights": [
     {
      "at": [
-      0.92,
-      0.85
+      0.85,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -2188,8 +2190,8 @@
    "cover": [
     {
      "at": [
-      0.08,
-      0.25
+      0.06,
+      0.12
      ],
      "kind": "low"
     }
@@ -2220,8 +2222,8 @@
    "loot": [
     {
      "at": [
-      0.08,
-      0.25
+      0.1,
+      0.15
      ],
      "kind": "table"
     },
@@ -2236,8 +2238,8 @@
    "clue_spots": [
     {
      "at": [
-      0.08,
-      0.25
+      0.06,
+      0.12
      ],
      "kind": "duty_roster"
     }
@@ -2253,6 +2255,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2282,6 +2285,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -2294,6 +2298,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -2333,6 +2338,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -2341,6 +2347,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -2363,7 +2370,7 @@
      ]
     }
    ],
-   "doc": "A guard post: a table for dice, a rack, a brazier, and a gong to wake the rest."
+   "doc": "A guard post: a bench and a table for dice, a rack, a brazier, and a gong to wake the rest."
   },
   {
    "id": "shared_gate_room",
@@ -2381,16 +2388,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     11,
-     14
+     9,
+     12
     ],
     "h": [
-     5.0,
-     7.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -2447,21 +2454,23 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "weapon_rack"
     },
     {
      "at": [
-      0.92,
-      0.12
+      0.9,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     }
    ],
    "lights": [
     {
      "at": [
-      0.92,
-      0.12
+      0.9,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -2535,6 +2544,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2564,6 +2574,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -2576,6 +2587,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -2615,6 +2627,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -2623,6 +2636,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -2664,12 +2678,12 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     13
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -2708,6 +2722,7 @@
       ],
       "span": 0.7
      },
+     "min_side": 12.0,
      "prop": "bunk"
     },
     {
@@ -2723,9 +2738,26 @@
        3,
        4
       ],
-      "span": 0.7
+      "span": 0.6
      },
-     "prop": "bunk"
+     "prop": "bedroll"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       2
+      ],
+      "span": 0.5
+     },
+     "prop": "bedroll"
     },
     {
      "at": [
@@ -2747,16 +2779,17 @@
     },
     {
      "at": [
-      0.2,
+      0.0,
       0.95
      ],
+     "anchor": "wall:w",
      "prop": "lantern_post"
     }
    ],
    "lights": [
     {
      "at": [
-      0.2,
+      0.02,
       0.95
      ],
      "kind": "lantern",
@@ -2780,13 +2813,6 @@
      "at": [
       0.08,
       0.3
-     ],
-     "kind": "high"
-    },
-    {
-     "at": [
-      0.92,
-      0.7
      ],
      "kind": "high"
     }
@@ -2854,6 +2880,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2883,6 +2910,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -2895,6 +2923,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -2934,6 +2963,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -2942,6 +2972,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -2959,6 +2990,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 9.5,
        "prop": "training_dummy"
       },
       {
@@ -2968,7 +3000,7 @@
      ]
     }
    ],
-   "doc": "Bunks down both long walls, a footlocker or two, the floor between left clear for kit and drill."
+   "doc": "Bedrolls down both long walls (bunks along one when the room is wide), a footlocker or two, the floor between left clear for kit and drill."
   },
   {
    "id": "shared_armoury",
@@ -2985,12 +3017,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -3029,23 +3061,27 @@
     },
     {
      "at": [
-      0.3,
-      0.05
+      0.15,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "armour_stand"
     },
     {
      "at": [
       0.5,
-      0.05
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 9.5,
      "prop": "armour_stand"
     },
     {
      "at": [
-      0.7,
-      0.05
+      0.85,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "armour_stand"
     },
     {
@@ -3055,6 +3091,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "workbench"
     },
     {
@@ -3117,7 +3154,7 @@
     },
     {
      "at": [
-      0.5,
+      0.15,
       0.12
      ],
      "kind": "armour"
@@ -3143,6 +3180,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3172,6 +3210,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -3184,6 +3223,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -3223,6 +3263,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -3231,6 +3272,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -3251,6 +3293,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "crate"
       }
      ]
@@ -3273,16 +3316,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     17
+     9,
+     13
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
-     5.0,
-     8.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -3305,29 +3348,35 @@
     {
      "at": [
       0.25,
-      0.08
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
      "at": [
       0.75,
-      0.08
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
      "at": [
-      0.06,
-      0.3
+      0.1,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.94,
-      0.3
+      0.9,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
@@ -3352,16 +3401,16 @@
    "lights": [
     {
      "at": [
-      0.06,
-      0.3
+      0.1,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.94,
-      0.3
+      0.9,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -3383,14 +3432,14 @@
     {
      "at": [
       0.25,
-      0.08
+      0.06
      ],
      "kind": "high"
     },
     {
      "at": [
       0.75,
-      0.08
+      0.06
      ],
      "kind": "high"
     }
@@ -3450,6 +3499,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3479,6 +3529,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -3491,6 +3542,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -3530,6 +3582,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -3538,6 +3591,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -3563,7 +3617,7 @@
      ]
     }
    ],
-   "doc": "The room before the last door: two guardians flank it, braziers lit by no one, a bench for a last breath."
+   "doc": "The room before the last door: braziers lit by no one either side of it (two guardians flanking it where the room is wide), a bench for a last breath."
   },
   {
    "id": "shared_store_room",
@@ -3580,12 +3634,12 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     14
+     9,
+     12
     ],
     "d": [
-     11,
-     14
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -3613,15 +3667,17 @@
     {
      "at": [
       0.06,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "crate_stack"
     },
     {
      "at": [
-      0.16,
-      0.06
+      0.17,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "crate"
     },
     {
@@ -3631,6 +3687,7 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.0,
      "prop": "barrel_rack"
     },
     {
@@ -3649,13 +3706,16 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "sack_pile"
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.94
      ],
+     "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "barrel"
     }
    ],
@@ -3723,10 +3783,10 @@
     },
     {
      "at": [
-      0.5,
-      0.08
+      0.17,
+      0.12
      ],
-     "kind": "barrel"
+     "kind": "crate"
     }
    ],
    "clue_spots": [
@@ -3749,6 +3809,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3778,6 +3839,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -3790,6 +3852,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -3829,6 +3892,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -3837,6 +3901,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -3858,12 +3923,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "A store: crates stacked in a corner, a rack of barrels, shelves and sacks, a lane down the middle."
+   "doc": "A store: crates stacked in a corner, shelves, a rack of barrels and sacks when there is room, a lane down the middle."
   },
   {
    "id": "shared_small_store",
@@ -4617,12 +4683,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -4648,7 +4714,7 @@
    "props": [
     {
      "at": [
-      0.4,
+      0.15,
       0.0
      ],
      "facing": "s",
@@ -4662,6 +4728,7 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "oven"
     },
     {
@@ -4671,6 +4738,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "table"
     },
     {
@@ -4680,13 +4748,15 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "butcher_block"
     },
     {
      "at": [
-      0.94,
-      0.4
+      1.0,
+      0.1
      ],
+     "anchor": "wall:e",
      "prop": "barrel"
     },
     {
@@ -4700,16 +4770,25 @@
     },
     {
      "at": [
-      0.12,
+      0.1,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "cauldron"
+    },
+    {
+     "at": [
+      0.15,
       0.08
      ],
-     "prop": "cauldron"
+     "prop": "hearth_fire"
     }
    ],
    "lights": [
     {
      "at": [
-      0.4,
+      0.15,
       0.04
      ],
      "kind": "hearth",
@@ -4739,8 +4818,8 @@
    "cover": [
     {
      "at": [
-      0.08,
-      0.4
+      0.15,
+      0.05
      ],
      "kind": "low"
     }
@@ -4779,7 +4858,7 @@
     {
      "at": [
       0.9,
-      0.4
+      0.12
      ],
      "kind": "barrel"
     }
@@ -4804,6 +4883,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4833,6 +4913,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -4845,6 +4926,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -4884,6 +4966,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -4892,6 +4975,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -4913,12 +4997,13 @@
       },
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "sack_pile"
       }
      ]
     }
    ],
-   "doc": "A kitchen: hearth and bread oven on the far wall, a stewpot, hooks and a block, tables along the side."
+   "doc": "A kitchen: a hearth on the far wall (a bread oven beside it, tables, a block and a stewpot where the room is wide), hooks for the meat."
   },
   {
    "id": "shared_mess_hall",
@@ -4935,15 +5020,15 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     22
+     9,
+     14
     ],
     "d": [
-     14,
-     20
+     9,
+     13
     ],
     "h": [
-     4.0,
+     3.5,
      6.0
     ]
    },
@@ -4971,39 +5056,54 @@
    "props": [
     {
      "at": [
-      0.2,
+      0.0,
       0.5
      ],
      "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "long_table"
     },
     {
      "at": [
-      0.8,
-      0.5
+      1.0,
+      0.65
      ],
      "facing": "e",
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "long_table"
     },
     {
      "at": [
-      0.12,
+      0.125,
       0.5
      ],
      "facing": "e",
+     "min_side": 12.0,
      "prop": "bench"
     },
     {
      "at": [
-      0.88,
-      0.5
+      0.875,
+      0.65
      ],
      "facing": "w",
+     "min_side": 12.0,
      "prop": "bench"
     },
     {
      "at": [
-      0.25,
+      0.0,
+      0.15
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.85,
       0.0
      ],
      "facing": "s",
@@ -5012,7 +5112,7 @@
     },
     {
      "at": [
-      0.75,
+      0.25,
       0.0
      ],
      "anchor": "wall:n",
@@ -5022,7 +5122,7 @@
    "lights": [
     {
      "at": [
-      0.25,
+      0.85,
       0.04
      ],
      "kind": "hearth",
@@ -5044,15 +5144,15 @@
    "cover": [
     {
      "at": [
-      0.2,
+      0.06,
       0.5
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.8,
-      0.5
+      0.94,
+      0.65
      ],
      "kind": "low"
     }
@@ -5087,8 +5187,8 @@
    "loot": [
     {
      "at": [
-      0.2,
-      0.4
+      0.1,
+      0.5
      ],
      "kind": "table"
     }
@@ -5096,7 +5196,7 @@
    "clue_spots": [
     {
      "at": [
-      0.75,
+      0.25,
       0.0
      ],
      "kind": "banner"
@@ -5113,6 +5213,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5142,6 +5243,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -5154,6 +5256,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -5193,6 +5296,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -5201,6 +5305,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -5218,12 +5323,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 9.5,
        "prop": "collapsed_beam"
       }
      ]
     }
    ],
-   "doc": "A mess hall: two long tables along the sides, a hearth at the head, the aisle wide enough to fight down."
+   "doc": "A mess hall: benches along the sides (long tables at them where the hall is wide), a hearth at the head, the aisle wide enough to fight down."
   },
   {
    "id": "shared_workshop",
@@ -5239,16 +5345,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     4.0,
-     6.0
+     3.5,
+     5.0
     ]
    },
    "mirror": true,
@@ -5270,7 +5376,7 @@
    "props": [
     {
      "at": [
-      0.3,
+      0.17,
       0.0
      ],
      "facing": "s",
@@ -5279,7 +5385,7 @@
     },
     {
      "at": [
-      0.7,
+      0.83,
       0.0
      ],
      "facing": "s",
@@ -5297,31 +5403,38 @@
     },
     {
      "at": [
-      0.9,
-      0.85
+      0.85,
+      1.0
      ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 12.0,
      "prop": "forge"
     },
     {
      "at": [
-      0.75,
-      0.88
+      0.7,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 10.0,
      "prop": "anvil"
     },
     {
      "at": [
-      0.06,
-      0.15
+      0.0,
+      0.2
      ],
+     "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "crate"
     }
    ],
    "lights": [
     {
      "at": [
-      0.9,
-      0.85
+      0.85,
+      0.94
      ],
      "kind": "forge",
      "h": 1.2
@@ -5342,8 +5455,8 @@
    "cover": [
     {
      "at": [
-      0.9,
-      0.85
+      0.17,
+      0.06
      ],
      "kind": "low"
     }
@@ -5374,8 +5487,8 @@
    "loot": [
     {
      "at": [
-      0.3,
-      0.08
+      0.17,
+      0.12
      ],
      "kind": "bench"
     },
@@ -5390,7 +5503,7 @@
    "clue_spots": [
     {
      "at": [
-      0.7,
+      0.83,
       0.0
      ],
      "kind": "half_finished_work"
@@ -5407,6 +5520,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5436,6 +5550,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -5448,6 +5563,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -5487,6 +5603,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -5495,6 +5612,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -5516,12 +5634,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "loom"
       }
      ]
     }
    ],
-   "doc": "A workshop: benches under the far wall, tools racked, a small forge in the corner by the door."
+   "doc": "A workshop: benches under the far wall, tools racked, a small forge in the corner by the door where the room is wide."
   },
   {
    "id": "shared_infirmary",
@@ -5538,12 +5657,12 @@
    "fight": false,
    "size": {
     "w": [
-     10,
-     13
+     9,
+     12
     ],
     "d": [
-     10,
-     13
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -6286,19 +6405,19 @@
    "roles": [
     "room"
    ],
-   "fight": true,
+   "fight": false,
    "size": {
     "w": [
-     12,
-     16
+     9,
+     13
     ],
     "d": [
-     12,
-     16
+     9,
+     13
     ],
     "h": [
-     5.0,
-     8.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -6334,15 +6453,15 @@
     },
     {
      "at": [
-      0.25,
-      0.28
+      0.3,
+      0.37
      ],
      "prop": "cistern_lip"
     },
     {
      "at": [
-      0.75,
-      0.28
+      0.7,
+      0.37
      ],
      "prop": "cistern_lip"
     },
@@ -6363,7 +6482,7 @@
     {
      "at": [
       0.94,
-      0.5
+      0.45
      ],
      "prop": "pillar"
     }
@@ -6393,8 +6512,8 @@
    "cover": [
     {
      "at": [
-      0.25,
-      0.28
+      0.3,
+      0.37
      ],
      "kind": "low"
     }
@@ -6406,7 +6525,7 @@
     ],
     [
      0.5,
-     0.45
+     0.55
     ],
     [
      0.2,
@@ -6561,7 +6680,7 @@
      ]
     }
    ],
-   "doc": "A cistern: a tank of still water under the far wall behind a low lip, pillars holding up the vault, a valve to drain it."
+   "doc": "A cistern: a tank of still water under the far wall behind a low lip, pillars holding up the vault, a valve to drain it. The tank is half the room: not a room to fight in."
   },
   {
    "id": "shared_prison_cells",
@@ -6578,12 +6697,12 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     13
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -6610,36 +6729,28 @@
    "props": [
     {
      "at": [
-      0.2,
-      0.22
+      0.25,
+      0.0
      ],
-     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
      "prop": "cell_bars"
     },
     {
      "at": [
       0.5,
-      0.22
-     ],
-     "facing": "s",
-     "prop": "cell_bars"
-    },
-    {
-     "at": [
-      0.8,
-      0.22
-     ],
-     "facing": "s",
-     "prop": "cell_bars"
-    },
-    {
-     "at": [
-      0.1,
       0.0
      ],
-     "facing": "s",
      "anchor": "wall:n",
-     "prop": "cot"
+     "min_side": 12.0,
+     "prop": "cell_bars"
     },
     {
      "at": [
@@ -6662,6 +6773,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "desk"
     },
     {
@@ -6671,6 +6783,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 9.5,
      "prop": "stocks"
     },
     {
@@ -6748,7 +6861,7 @@
     {
      "at": [
       0.2,
-      0.1
+      0.05
      ],
      "kind": "scratched_days"
     },
@@ -6771,6 +6884,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -6800,6 +6914,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -6812,6 +6927,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -6851,6 +6967,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -6859,6 +6976,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -6876,12 +6994,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "cage"
       }
      ]
     }
    ],
-   "doc": "Three barred cells along the far wall, the jailer's desk by the door with the keys in it."
+   "doc": "Barred cells cut into the far wall (two, three where the wall is long), the jailer's desk by the door with the keys in it."
   },
   {
    "id": "shared_rest_room",
@@ -7714,12 +7833,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -7745,17 +7864,18 @@
    "props": [
     {
      "at": [
-      0.2,
+      0.15,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "rubble_heap"
     },
     {
      "at": [
       0.0,
-      0.55
+      0.8
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -7763,16 +7883,27 @@
     },
     {
      "at": [
-      0.92,
-      0.3
+      0.3,
+      0.15
      ],
+     "prop": "ash_drift"
+    },
+    {
+     "at": [
+      1.0,
+      0.1
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "rubble"
     },
     {
      "at": [
-      0.92,
-      0.88
+      0.9,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "rubble"
     }
    ],
@@ -7783,7 +7914,7 @@
       0.05
      ],
      "kind": "daylight_crack",
-     "h": 5.0
+     "h": 3.5
     }
    ],
    "sight": [
@@ -7801,7 +7932,7 @@
    "cover": [
     {
      "at": [
-      0.2,
+      0.15,
       0.1
      ],
      "kind": "high"
@@ -7809,7 +7940,7 @@
     {
      "at": [
       0.92,
-      0.3
+      0.1
      ],
      "kind": "low"
     }
@@ -7860,10 +7991,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 11.5,
        "prop": "root_mass"
       }
      ]
@@ -7893,6 +8026,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -7905,6 +8039,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -7944,6 +8079,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -7952,6 +8088,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -7977,7 +8114,7 @@
      ]
     }
    ],
-   "doc": "A room whose ceiling came down in one corner: a heap of fallen stone, a beam across the floor, something under it."
+   "doc": "A room whose ceiling came down in one corner: dust and fallen plaster, a beam along the wall, heaps of stone where the room is wide, something under it."
   },
   {
    "id": "shared_burnt_room",
@@ -7994,12 +8131,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -8025,7 +8162,7 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.2,
       0.0
      ],
      "facing": "s",
@@ -8039,6 +8176,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "table"
     },
     {
@@ -8050,9 +8188,18 @@
     },
     {
      "at": [
-      0.92,
-      0.85
+      0.6,
+      0.3
      ],
+     "prop": "ash_drift"
+    },
+    {
+     "at": [
+      1.0,
+      0.88
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "rubble"
     },
     {
@@ -8124,7 +8271,7 @@
     },
     {
      "at": [
-      0.5,
+      0.2,
       0.0
      ],
      "kind": "scorch_pattern"
@@ -8141,6 +8288,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -8165,6 +8313,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -8177,6 +8326,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -8216,6 +8366,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -8224,6 +8375,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -8241,6 +8393,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "campfire"
       }
      ]
@@ -8264,16 +8417,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     13
     ],
     "d": [
-     14,
-     18
+     9,
+     13
     ],
     "h": [
-     6.0,
-     9.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -8377,7 +8530,7 @@
       0.0
      ],
      "kind": "shaft_light",
-     "h": 8.0
+     "h": 5.0
     }
    ],
    "sight": [
@@ -8458,6 +8611,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -8487,6 +8641,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -8499,6 +8654,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -8538,6 +8694,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -8546,6 +8703,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -8564,15 +8722,19 @@
       {
        "at": [
         0.08,
-        0.08
+        0.0
        ],
+       "anchor": "wall:n",
+       "min_side": 10.5,
        "prop": "statue"
       },
       {
        "at": [
         0.92,
-        0.92
+        1.0
        ],
+       "anchor": "wall:s",
+       "min_side": 10.5,
        "prop": "statue"
       }
      ]
@@ -8872,16 +9034,16 @@
    "fight": false,
    "size": {
     "w": [
-     14,
-     20
+     9,
+     14
     ],
     "d": [
      9,
      12
     ],
     "h": [
-     5.0,
-     8.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -9184,16 +9346,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     26
+     9,
+     14
     ],
     "d": [
-     18,
-     26
+     9,
+     14
     ],
     "h": [
-     6.0,
-     10.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -9225,9 +9387,44 @@
    "props": [
     {
      "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
       0.15,
       0.2
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9235,6 +9432,7 @@
       0.15,
       0.4
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9242,6 +9440,7 @@
       0.15,
       0.62
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9249,6 +9448,7 @@
       0.15,
       0.82
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9256,6 +9456,7 @@
       0.85,
       0.2
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9263,6 +9464,7 @@
       0.85,
       0.4
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9270,6 +9472,7 @@
       0.85,
       0.62
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
@@ -9277,13 +9480,15 @@
       0.85,
       0.82
      ],
+     "min_side": 14.0,
      "prop": "pillar"
     },
     {
      "at": [
-      0.3,
-      0.06
+      0.1,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
@@ -9306,8 +9511,8 @@
    "lights": [
     {
      "at": [
-      0.3,
-      0.06
+      0.1,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -9338,15 +9543,15 @@
    "cover": [
     {
      "at": [
-      0.15,
-      0.4
+      0.2,
+      0.05
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.85,
-      0.62
+      0.8,
+      0.05
      ],
      "kind": "high"
     }
@@ -9388,7 +9593,7 @@
    "loot": [
     {
      "at": [
-      0.3,
+      0.1,
       0.12
      ],
      "kind": "brazier_foot"
@@ -9414,6 +9619,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -9443,6 +9649,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        }
       ]
@@ -9455,6 +9662,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -9494,6 +9702,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "crate"
        }
       ]
@@ -9502,6 +9711,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -9519,12 +9729,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 9.5,
        "prop": "collapsed_beam"
       }
      ]
     }
    ],
-   "doc": "A hall of two pillar rows with aisles behind them: fight in the nave or slip down the aisles."
+   "doc": "A pillared hall: half-pillars in the walls, and where the hall is wide two pillar rows with aisles behind them: fight in the nave or slip down the aisles."
   },
   {
    "id": "shared_den_nook",
