@@ -47,3 +47,30 @@ each midnight `ValleySession.advance_world_days` runs `SiteAfterLive.on_days`) -
 - What the PC should make visible (look, not code): a guarded mouth wants a brazier and a guard; a resettled mine
   lamps in the adit and a cart; an outpost a banner over the way in; a looted barrow spoil heaps and an open lid; a
   haunted crypt a cold mist at the mouth at night. Keys of `after.json` `text.who` and `text.state` name them.
+
+## Proof
+
+**What the bots prove, and how far.** Three proof bots (novice, steady, expert; `docs/cloud/db/BOTS.md`) play a
+sample of every dungeon kind and size from its mouth, as a player: they walk only where `SiteDungeonWalk` says a body
+can stand (shut doors shut), use what is in reach through `ValleySiteDungeons.use_point` / `use_s_point` / `take_link`
+(every effect over the CommandBus, `site_dungeon_progress`), and fight the level's own `DungeonBestiary` with the
+journey's own hero (`ItemLedger` gear, `DungeonFight.perform_swing`, `RigActor.receive_hit`), reading tells only as
+the HUD shows them. The level is mounted as the valley mounts it (`ValleySiteDungeons.mount` in a dungeon slot of a
+small stand-in world, `DelveBotWorld`), in a booted New Journey session (slot 0); the bots do not walk from the title
+screen to the mouth (the other parts' end-to-end tests do that): they start at the mouth.
+
+**Proved by** `game/world/dungeons/db/tests/test_db_bots.gd` (CI, `test_db_bots`): the CI sample cleared within the
+bands, every band's planted fault caught, the save is the bots' own count (over the bus), determinism, and the kill of
+a guard of the boss's own kind no longer marks the boss slain (BT7). The full run: `run_db_bots.gd` (BOTS.md
+"Results").
+
+**Measured** (full run, 13 kinds x 3 sizes x 3 skills, `wayfarer` = the place as it is):
+
+<!-- bots:reach -->
+(filled from the full run)
+<!-- /bots:reach -->
+
+**Not yet:** the twelve new kinds, the den, bosses' phases, the loot manifest and the named delve settings are not on
+this branch: the bots read them from the data once merged (BT1 plants a kind and a den band; `--setting=` takes a
+setting). Bows, spells, shields' bash, sneaking, companions and the party are not played; the bots carry a fixed kit
+(bots.json) rather than buying it in town.

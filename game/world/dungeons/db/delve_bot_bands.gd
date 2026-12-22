@@ -9,9 +9,12 @@ extends RefCounted
 ##   B4 untold_deaths_max               deaths by a blow with no tell on screen (unfair)
 ##   B5 dead_end_rooms_max              no sample has a dead end of more empty rooms than this (dull)
 ##   B6 empty_rooms_in_a_row_max        no bot walks through more empty rooms one after another (dull)
-##   B7 steady_revisit_ratio_max        a steady bot's rooms entered again over rooms seen (dull: going round)
+##   B7 steady_revisit_ratio_max        a steady bot's rooms entered again over rooms seen (dull: going round; runs with
+##                                      no fall and no going back up, whose walk back to the place is no fault of it)
 ##   B8 stuck_max                       runs that ended with nothing left to do and the place not cleared
 ##   B9 steady_minutes_over_band_max    a steady clear takes at most this times the size band's longest minutes
+## `bands.known`: faults already found and handed to their owner ({band, kind, size?, owner, why}); a row breaking
+## that band for that kind is listed under `known`, not failed (only per-row bands: B1, B2, B5, B6, B7, B9).
 
 const ALL := ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"]
 
@@ -36,7 +39,7 @@ static func check(results: Array, bands: Dictionary) -> Dictionary:
 			fails.append(_f("B5", sid, "a dead end of %d empty rooms" % int(r.get("longest_dead_end", 0))))
 		if int(r.get("empty_in_a_row", 0)) > int(bands.get("empty_rooms_in_a_row_max", 4)):
 			fails.append(_f("B6", sid, "%d empty rooms in a row" % int(r.get("empty_in_a_row", 0))))
-		if sk == "steady" and float(r.get("revisits", 0)) / maxf(float(r.get("rooms_seen", 0)), 1.0) > float(bands.get("steady_revisit_ratio_max", 2.5)):
+		if sk == "steady" and int(r.get("deaths", 0)) + int(r.get("retreats", 0)) == 0 and float(r.get("revisits", 0)) / maxf(float(r.get("rooms_seen", 0)), 1.0) > float(bands.get("steady_revisit_ratio_max", 2.5)):
 			fails.append(_f("B7", sid, "steady entered rooms again %d times for %d seen" % [int(r.get("revisits", 0)), int(r.get("rooms_seen", 0))]))
 		if String(r.get("ended", "")) == "stuck":
 			stuck += 1
@@ -49,10 +52,29 @@ static func check(results: Array, bands: Dictionary) -> Dictionary:
 		fails.append(_f("B4", "*", "%d deaths by a blow with no tell" % untold))
 	if stuck > int(bands.get("stuck_max", 0)):
 		fails.append(_f("B8", "*", "%d runs stuck (nothing to do, not cleared)" % stuck))
-	var counts := {}
+	# a fault already found and given to its owner (bands.known: band, kind, size?, owner, why) is reported, not failed;
+	# it hides that band for that kind (and size) only
+	var kind_of := {}
+	for r: Dictionary in results:
+		kind_of[String(r.get("site_id", "?"))] = [String(r.get("kind", "")), String(r.get("size", ""))]
+	var known_rows: Array = bands.get("known", [])
+	var kept: Array = []
+	var known: Array = []
 	for f: Dictionary in fails:
+		var ks: Array = kind_of.get(String(f.site_id), ["", ""])
+		var hit := false
+		for k: Dictionary in known_rows:
+			if String(k.get("band", "")) == String(f.band) and String(k.get("kind", "")) == String(ks[0]) \
+					and (String(k.get("size", "")) == "" or String(k.get("size", "")) == String(ks[1])):
+				hit = true
+		if hit:
+			known.append(f)
+		else:
+			kept.append(f)
+	var counts := {}
+	for f: Dictionary in kept:
 		counts[String(f.band)] = int(counts.get(String(f.band), 0)) + 1
-	return {ok = fails.is_empty(), fails = fails, counts = counts}
+	return {ok = kept.is_empty(), fails = kept, counts = counts, known = known}
 
 
 static func _f(band: String, sid: String, what: String) -> Dictionary:

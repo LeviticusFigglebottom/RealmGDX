@@ -74,6 +74,7 @@ var _chase: Array = []
 var _chase_goal := Vector3i(-999, -999, -999)
 var _chase_at := -99.0
 var _tries: Dictionary = {}         # room -> walks that ended short of it
+var _epoch := 0                    # grid rebuilds (a path planned before one is stale)
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -467,6 +468,7 @@ func _refresh() -> void:
 
 func _refresh_now() -> void:
 	_dirty = false
+	_epoch += 1
 	_ignored.clear()
 	_chase.clear()
 	var st := sd.state(slot)
@@ -1117,7 +1119,10 @@ func _walk_path(path: Array) -> void:
 	var mps := float(pace.get("walk_mps", 2.6))
 	var acc := 0.0
 	var last := hero.global_position
+	var epoch := _epoch
 	for k: Vector3i in path:
+		if epoch != _epoch or not _nodes.has(k):
+			return                                # he fell, went back up or a door opened: the way is planned again
 		var w := _world_of(_nodes[k])
 		var d := w.distance_to(last)
 		var to := w - last
@@ -1157,13 +1162,16 @@ func _trap_check() -> void:
 		hero.vitals.hp = maxf(1.0, hero.vitals.hp - float(row[0]))
 
 
-func _wait(sec: float) -> void:
+## Waits `sec` (the world goes on). A foe coming on is fought, unless `fight_ok` is false (catching breath after a
+## fight: the wait just ends and the next decision meets it, so fights never nest).
+func _wait(sec: float, fight_ok := true) -> void:
 	var dt := 0.25
 	var n := int(ceil(sec / dt))
 	for _i in n:
 		_tick(dt)
 		if _foes_awake():
-			_fight()
+			if fight_ok:
+				_fight()
 			return
 
 
@@ -1411,7 +1419,7 @@ func _after_fight() -> void:
 			break
 		_use_item(best, float(pace.get("bind_s", 2.0)))
 	if bool(skill.get("breath", false)):
-		_wait(float(pace.get("breath_s", 4.0)))
+		_wait(float(pace.get("breath_s", 4.0)), false)
 
 
 ## He fell: the dwellers carried the day. The valley's defeat sets him down outside the mouth (the delve setting's
@@ -1444,6 +1452,7 @@ func _go_back_up(why: String) -> void:
 		level = 0
 		_hook_best()
 		_dirty = true
+	_epoch += 1
 	hero.revive(sd.entry_world(slot), 0.0)
 	hero.vitals.hp = hero.vitals.max_hp * hp
 	_dirty = true

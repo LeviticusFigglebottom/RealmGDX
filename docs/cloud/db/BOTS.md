@@ -49,6 +49,13 @@ its occupants, its `DungeonBestiary`), and the bot plays it from the mouth:
 | puzzles | forces, else skips | solves (shortest logic way <= 6 moves, clues seen), else forces, else skips | solves by its logic, else forces, else skips |
 | walls with a tell / plates | searches 10% / sees 20% | 50% / 60% | 90% / 90% |
 | chests | opens 80% | all | all |
+| weapon | the journey's own | 60%: from the arsenal by the dwellers' weakness (the mouth's signs, the town's talk) | always by their weakness |
+
+Every skill plays the journey's own hero (slot 0 of a booted New Journey session: his quick cells and worn armour from
+the `ItemLedger`). For a deeper place he is a hero fit for it (bots.json `fit`: Vigor 50 at tier 1, 65 from tier 3,
+80 from tier 5, by the vitals rule max health 100 x (0.7 + 0.006 x Vigor); one and two more draughts and bandages).
+The weapon choice reads the species' `weak` / `resist` tables (MonsterData) over the plan's packs and takes the
+`arsenal` weapon whose damage type (DungeonBestiary._dtype_of) they fear most, when it beats what he holds.
 
 ## What is measured (per kind x size x skill)
 

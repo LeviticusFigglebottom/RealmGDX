@@ -204,7 +204,7 @@ static func faults(results: Array, cfg: Dictionary) -> Array:
 			out.append(_f(tag, "dull", "a dead end of %d empty rooms" % int(r.longest_dead_end)))
 		if int(r.empty_in_a_row) > int(F.get("empty_rooms_in_a_row", 3)):
 			out.append(_f(tag, "dull", "%d empty rooms in a row" % int(r.empty_in_a_row)))
-		if String(r.skill) == "steady" and float(r.revisits) / maxf(float(r.rooms_seen), 1.0) > float(F.get("revisit_ratio", 1.5)):
+		if String(r.skill) == "steady" and int(r.deaths) + int(r.retreats) == 0 and float(r.revisits) / maxf(float(r.rooms_seen), 1.0) > float(F.get("revisit_ratio", 1.5)):
 			out.append(_f(tag, "dull", "%d rooms entered again for %d seen" % [int(r.revisits), int(r.rooms_seen)]))
 	return out
 

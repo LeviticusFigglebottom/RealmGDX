@@ -348,6 +348,12 @@
  "tier_rules": {
   "hard_floor": 1,
   "hard_ceiling": 6,
+  "species_tier": {
+   "doc": "Who may stand in a site of a tier (cloud DB bots, docs/cloud/db/BOTS.md): a pack's species is at most <role>_over tiers above the site's tier (the species' tier in data/monsters/species.json, else its archetype's); a faction whose every choice is stronger keeps its weakest. Read by SiteDungeonPlanner._occupants.",
+   "guard_over": 1,
+   "lair_over": 1,
+   "boss_over": 2
+  },
   "danger_from_tier": [
    0.1,
    0.25,

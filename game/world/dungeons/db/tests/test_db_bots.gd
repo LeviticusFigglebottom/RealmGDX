@@ -11,6 +11,8 @@ extends SceneTree
 ##   BT5 determinism: the same sample, seed and skill play the same run again
 ##   BT6 the delve setting is a parameter: with delve_settings.json its rows are read (supplies, defeat hours),
 ##       without it the bots play the place as it is
+##   BT7 a kill counts toward the struck body's own pack (ValleySiteDungeons._on_site_hit): a guard of the boss's own
+##       species falling is not "boss slain" (the bots found it: by plan order alone the first guard counted to the boss)
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bots.gd
 
 var _passed := 0
@@ -40,6 +42,7 @@ func _run() -> void:
 	var cfg := DelveBotRun.config()
 	_coverage(cfg)
 	_bands(cfg)
+	_own_pack()
 	var vs := DelveBotRun.boot("")
 	var world := DelveBotWorld.new()
 	world.name = "DelveBotWorld"
@@ -56,6 +59,8 @@ func _run() -> void:
 	var chk := DelveBotBands.check(results, cfg.get("bands", {}))
 	_ok(results.size() == rows.size() * skills.size() and rows.size() >= 3, "BT3 the CI sample was played: %d samples x %d skills" % [rows.size(), skills.size()])
 	_ok(bool(chk.ok), "BT3 the sample keeps to the bands", str(chk.fails))
+	for k: Dictionary in chk.get("known", []):
+		print("  known (handed to its owner, bots.json bands.known): %s %s: %s" % [String(k.band), String(k.site_id), String(k.what)])
 	print(DelveBotRun.table_md(results))
 	for f: Dictionary in DelveBotRun.faults(results, cfg):
 		print("  fault: %s %s/%s/%s: %s" % [String(f["class"]), String(f.kind), String(f.size), String(f.skill), String(f.what)])
@@ -131,6 +136,48 @@ func _bands(cfg: Dictionary) -> void:
 		var chk := DelveBotBands.check(rs, B)
 		_ok(not bool(chk.ok) and (chk.counts as Dictionary).has(band) and (chk.counts as Dictionary).size() == 1,
 			"BT2 planted fault for %s is caught (and only that band)" % band, str(chk.counts))
+
+
+	# a known fault (handed to its owner) is listed, not failed, for its kind only
+	var Bk := B.duplicate(true)
+	Bk["known"] = [{band = "B1", kind = "zz_known", owner = "test", why = "planted"}]
+	var rk: Array = [_clean_row("novice"), _clean_row("steady"), _clean_row("expert")]
+	rk[1].kind = "zz_known"
+	rk[1].cleared = false
+	var ck := DelveBotBands.check(rk, Bk)
+	rk[1].kind = "cave"
+	var ck2 := DelveBotBands.check(rk, Bk)
+	_ok(bool(ck.ok) and (ck.known as Array).size() == 1 and not bool(ck2.ok) and (ck2.counts as Dictionary).has("B1"),
+		"BT2 planted: a known fault is listed for its own kind and still caught for any other", "%s / %s" % [str(ck.known), str(ck2.counts)])
+
+
+class _Bus extends RefCounted:
+	var sent: Array = []
+	func submit_sim_command(slot: int, op: StringName, args: Dictionary) -> Dictionary:
+		sent.append([slot, String(op), args.duplicate()])
+		return {ok = true}
+
+
+class _World extends Node3D:
+	var session: Object = null
+
+
+func _own_pack() -> void:
+	var w := _World.new()
+	var bus := _Bus.new()
+	w.session = bus
+	var sd := ValleySiteDungeons.new(w)
+	var rows := [{id = "o1", pack_key = "0/R2/ghast", species = "ghast", role = "boss"},
+		{id = "o2", pack_key = "0/R4/ghast", species = "ghast", role = "guard"}]
+	sd.slots[1] = {site_id = "s", occupants = rows, pack_bodies = ValleySiteDungeons.field_roster(rows, []).pack_bodies}
+	sd._on_site_hit({defeated = true, target_kind = "ghast", target_id = "site_o2", slot = 0}, 1)
+	var first := String((bus.sent[0] as Array)[2].arg) if not bus.sent.is_empty() else ""
+	# planted: a hit that names no body of the level falls back to the plan's order (the boss's pack first)
+	sd.slots[1].pack_bodies = ValleySiteDungeons.field_roster(rows, []).pack_bodies
+	sd._on_site_hit({defeated = true, target_kind = "ghast", target_id = "site_nobody", slot = 0}, 1)
+	var second := String((bus.sent[1] as Array)[2].arg) if bus.sent.size() > 1 else ""
+	_ok(first == "0/R4/ghast" and second == "0/R2/ghast", "BT7 the guard's fall slays the guard's pack, not the boss's", "%s / planted %s" % [first, second])
+	w.free()
 
 
 func _bus(vs: ValleySession, results: Array) -> void:
