@@ -58,3 +58,14 @@ def test_marked():
     src = "static var _c := 0      # op_lint: static ok, filled before the first worker\nstatic func f() -> void:\n\t_c = 1\n"
     assert bad(src, "f") == []
     assert bad(src.replace(", filled before the first worker", ""), "f") != []
+
+
+def test_lambdas_the_reader_once_could_not_read():
+    from gdparse import Parser
+    comma = "func f() -> void:\n\tg(func(j: int) -> void:\n\t\tif j > 1:\n\t\t\th(j)\n\t\tk()\n\t\t, 6)\n\tlast()\n"
+    two = ("func f() -> void:\n\tif a:\n\t\tprint([str(l.map(func(p: int) -> Array:\n\t\t\treturn [p])), str(l.map(func(r: int) -> Array:\n"
+           "\t\t\treturn [r, 2]))])\n\tlast()\n")
+    for src, n in ((comma, 2), (two, 2)):
+        body = Parser("x.gd", src).file().funcs["f"].body
+        assert len(body) == n and body[-1][0] == "expr", src
+    assert len(Parser("x.gd", comma).file().funcs["f"].body[0][1][2][0][1].body) == 2      # the lambda's own two statements
