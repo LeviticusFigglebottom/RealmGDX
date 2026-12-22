@@ -18,9 +18,10 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # Belorgard's flora scatter + shared variant meshes, before biome flora. It was e06d99166c033a12/11645 until the river of 12-22,
 # which took eleven trees and nothing else (the lists compared plant by plant, the meshes' own hash unchanged): two oaks where the
 # barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
-## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes.
-const LIVE_DIGEST := ""
 const BEL_DIGEST := "11cfc645d5d7a879/11634"
+## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
+## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
+const LIVE_DIGEST := "e988740371afc577/4533"
 
 var fails := 0
 

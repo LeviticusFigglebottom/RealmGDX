@@ -315,8 +315,8 @@ func _go(poly: PackedVector2Array, riding: bool, label: String, near := 6.0, lim
 	return ok
 
 
-## What stands before him: the horse's own refusal with her numbers, and the first solid on a line to the next point, low and
-## at the chest (its node, its place and the kind of the plant or site it belongs to when it says so).
+## What stands before him: the horse's own refusal with her numbers, and the first solid on a line to the next point, from the shin
+## to over the horse's chest (its node, its place and the kind of the plant or site it belongs to when it says so).
 func _why_stuck(gp: Vector2, riding: bool) -> String:
 	var out := PackedStringArray()
 	var at := _rider.global_position if not riding or _horse == null else _horse.global_position
@@ -330,7 +330,7 @@ func _why_stuck(gp: Vector2, riding: bool) -> String:
 	for k in 9:
 		gs.append("%.2f" % _world.ground_y_at(at.x + d.x * 0.4 * k, at.z + d.y * 0.4 * k))
 	out.append("ground every 0.4 m ahead %s" % " ".join(gs))
-	for h: float in [0.3, 1.0]:
+	for h: float in [0.3, 0.6, 0.9, 1.2]:
 		var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, h, 0), at + Vector3(d.x * 4.0, h, d.y * 4.0), 0xFFFFFFFF)
 		q.exclude = [_rider.get_rid()]
 		var hit := root.world_3d.direct_space_state.intersect_ray(q)
