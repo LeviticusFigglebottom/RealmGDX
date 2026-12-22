@@ -443,7 +443,7 @@ func _grow_whole(kind: String, seed_v: int, ctx: Dictionary) -> Dictionary:
 		# What a check of its rooms needs (HouseRoom): where the hearth, the stairs and the beds of the ground floor are used from.
 		var uses: Array = []
 		for u: Dictionary in (pf.c as CottageBuilder).anchors.get(&"uses", []):
-			if u.floor == &"g" and (u.kind in [&"hearth", &"stair_foot"] or String(u.kind).begins_with("bed")):
+			if StringName(u.floor) == &"g" and ([&"hearth", &"stair_foot"].has(StringName(u.kind)) or String(u.kind).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
 	return {"vol": pf.vol, "meta": meta2}

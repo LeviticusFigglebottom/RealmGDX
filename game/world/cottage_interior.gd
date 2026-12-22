@@ -307,7 +307,7 @@ func _baseline(f: StringName) -> void:
 	if f == &"g" and plan.interior.has("way"):
 		var cov := _wide(fl.g.walk, int(plan.interior["way"]))
 		for i in (fl.g.targets as Array).size():
-			if fl.g.kinds[i] in [&"hearth", &"stair_foot", &"door_front"] and (fl.g.targets[i] as Array).any(func(p: Vector2i) -> bool: return _served(cov, p)):
+			if [&"hearth", &"stair_foot", &"door_front"].has(StringName(fl.g.kinds[i])) and (fl.g.targets[i] as Array).any(func(p: Vector2i) -> bool: return _served(cov, p)):
 				_wide_need.append(fl.g.targets[i])
 	for k: String in fl[f].rooms:
 		fl[f].base[k] = _count(seen, fl[f].rooms[k])
@@ -346,10 +346,12 @@ func _ok(f: StringName, cells: Array, extra_targets: Array = []) -> bool:
 func _keep_open(n: int) -> void:
 	var F: Dictionary = fl.g
 	var r: Rect2i = (F.rooms.main as Rect2i).intersection(Rect2i(gx0, gz0, gw, gd))
-	var pre := _sums(func(i: int) -> int: return 1 if F.walk[i] == 1 and F.occ[i] != 1 else 0)
+	var f_walk: PackedByteArray = F.walk
+	var f_occ: PackedByteArray = F.occ
+	var pre := _sums(func(i: int) -> int: return 1 if f_walk[i] == 1 and f_occ[i] != 1 else 0)
 	var to := Vector2(r.get_center())
 	for k in (F.kinds as Array).size():
-		if F.kinds[k] == &"hearth":
+		if StringName(F.kinds[k]) == &"hearth":
 			to = Vector2(F.targets[k][0])
 	while n >= 24:
 		var best := Vector2i(-1, -1)

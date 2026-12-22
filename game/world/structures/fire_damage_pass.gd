@@ -65,7 +65,7 @@ static func groups_for(materials: Dictionary, pal: VoxelPalette) -> Dictionary:
 ## re-applied when missing). Returns counts {state, removed, charred, sooted, ash, thatch_lost, before, after}.
 static func apply(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, state: StringName, seed: int) -> Dictionary:
 	var res := {"state": String(state), "removed": 0, "charred": 0, "sooted": 0, "ash": 0, "thatch_lost": 0}
-	if state == &"intact" or vol == null or pal == null:
+	if state == &"intact" or not is_instance_valid(vol) or not is_instance_valid(pal):
 		return res
 	var char_ids := _ensure(pal, &"char", CHAR_HEX, VoxelPalette.Surface.WOOD)
 	var ash_ids := _ensure(pal, &"ash", ASH_HEX, VoxelPalette.Surface.SOIL)
@@ -103,6 +103,11 @@ static func apply(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, state
 			pl_lo = mini(pl_lo, i / layer)
 	var scorch_line := th_hi - maxi(2, (th_hi - th_lo) * 2 / 5)
 	var before := 0
+	var removed := 0
+	var charred := 0
+	var sooted := 0
+	var ashed := 0
+	var thatch_lost := 0
 	var after := 0
 	for i in n:
 		var v := data[i]
@@ -115,35 +120,33 @@ static func apply(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, state
 			continue
 		var h := _h(i, seed)
 		if state == &"burnt":
-			match c:
-				C_TIMBER:
-					data[i] = char_ids[h % char_ids.size()]
-					res.charred += 1
-				C_THATCH:
-					data[i] = 0
-					res.thatch_lost += 1
-				_:
-					data[i] = 0
-					res.removed += 1
+			if c == C_TIMBER:
+				data[i] = char_ids[h % char_ids.size()]
+				charred += 1
+			elif c == C_THATCH:
+				data[i] = 0
+				thatch_lost += 1
+			else:
+				data[i] = 0
+				removed += 1
 		else:
-			match c:
-				C_THATCH:
-					if i / layer >= scorch_line:
-						data[i] = 0
-						res.thatch_lost += 1
-					elif (h & 0xff) < 90:
-						data[i] = char_ids[h % char_ids.size()]
-						res.charred += 1
-				C_PLASTER:
-					if (h & 0xff) < 128:
-						data[i] = soot_ids[h % soot_ids.size()]
-						res.sooted += 1
-				C_TIMBER:
-					if (h & 0xff) < 150:
-						data[i] = char_ids[h % char_ids.size()]
-						res.charred += 1
-				C_GLASS:
-					data[i] = dark_ids[0] if not dark_ids.is_empty() else 0
+			if c == C_THATCH:
+				if i / layer >= scorch_line:
+					data[i] = 0
+					thatch_lost += 1
+				elif (h & 0xff) < 90:
+					data[i] = char_ids[h % char_ids.size()]
+					charred += 1
+			elif c == C_PLASTER:
+				if (h & 0xff) < 128:
+					data[i] = soot_ids[h % soot_ids.size()]
+					sooted += 1
+			elif c == C_TIMBER:
+				if (h & 0xff) < 150:
+					data[i] = char_ids[h % char_ids.size()]
+					charred += 1
+			elif c == C_GLASS:
+				data[i] = dark_ids[0] if not dark_ids.is_empty() else 0
 		if data[i] != 0:
 			after += 1
 	# Burnt: an ash floor where the rooms were (on the first floor line, wherever the infill stood over solid ground).
@@ -154,9 +157,14 @@ static func apply(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, state
 				var i0 := x + sz.x * (z + sz.z * y0)
 				if data[i0] == 0 and data[i0 - layer] != 0 and lut[data[i0 - layer]] == C_NONE and (_h(i0, seed + 7) & 0xff) < 150:
 					data[i0] = ash_ids[_h(i0, seed) % ash_ids.size()]
-					res.ash += 1
+					ashed += 1
 					after += 1
 	vol.set_data(data)
+	res.removed = removed
+	res.charred = charred
+	res.sooted = sooted
+	res.ash = ashed
+	res.thatch_lost = thatch_lost
 	res.before = before
 	res.after = after
 	return res

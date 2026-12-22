@@ -184,7 +184,8 @@ static func look(r: MatterRegion) -> Dictionary:
 			var f: Vector3 = feet[i - PLACES]
 			var burnt := true
 			for up: int in [9, 14, 20]:
-				burnt = burnt and r.sim.get_cell(Vector3i(f) + Vector3i(0, up, 0)) != wood
+				var cell: int = int(r.sim.get_cell(Vector3i(f) + Vector3i(0, up, 0)))
+				burnt = burnt and cell != wood
 			out[i] = [r.cell_to_world(f), DEEP if burnt else 0]
 			continue
 		# (evenly strewn: beams, pieces of wall and clods each over the whole site, whatever their number)

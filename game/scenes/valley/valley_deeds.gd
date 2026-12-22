@@ -158,7 +158,7 @@ func update_town_pressure() -> Dictionary:
 	# What stands burnt before their eyes counts as much as the Chronicle's own ruins (TownMarks): nobody says all is
 	# well in front of a burnt house that the ledger has already paid for.
 	var marks := TownMarks.of(session)
-	if marks != null:
+	if is_instance_valid(marks):
 		var burnt := marks.told(int(row.get("id", sid)), chronicle_tick()).filter(func(h: Dictionary) -> bool: return String(h.state) in ["burnt", "scaffold"]).size()
 		if burnt > int(row.get("ruined", 0)):
 			row = row.duplicate()

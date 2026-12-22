@@ -99,7 +99,7 @@ func queue_built(res: Dictionary) -> void:
 		_queued_fluid[c] = res.fluid[c]
 	if res.has("spots"):
 		_spots = res.spots
-	if _heap != null and res.has("heap"):
+	if is_instance_valid(_heap) and res.has("heap"):
 		_heap.show_heap(res.heap)
 
 

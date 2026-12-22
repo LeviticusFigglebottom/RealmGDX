@@ -48,8 +48,8 @@ static func register(p_session: Object) -> TownMarks:
 
 
 static func of(p_session: Object) -> TownMarks:
-	var gs: GameSession = p_session.get(&"game_session") as GameSession if p_session != null else null
-	var cur: Object = gs.get_subsystem(SUB_NAME) if gs != null else null
+	var gs: GameSession = p_session.get(&"game_session") as GameSession if is_instance_valid(p_session) else null
+	var cur: Object = gs.get_subsystem(SUB_NAME) if is_instance_valid(gs) else null
 	return cur as TownMarks if cur is TownMarks else null
 
 
