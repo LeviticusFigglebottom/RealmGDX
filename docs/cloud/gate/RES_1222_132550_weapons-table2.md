@@ -83,3 +83,12 @@ SUMMARY {"arm":"wpn.polearm.glaive","enc":"aldric","enemy_swings_per_fight":0.5,
 SUMMARY {"arm":"wpn.blade.chopper","enc":"aldric","enemy_swings_per_fight":8.1,"guard_breaks_per_fight":0.0,"hits_per_fight":12.2,"hits_taken_per_fight":1.0,"mean_hp_left":0.7,"mean_time_s":22.6,"mean_win_s":22.1,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.3,"runs":30,"staggers_per_fight":2.2,"win_rate":0.7}
 ```
 Job 5 retry started (runner A).
+
+## Part 8 (15:13 UTC): job 8 (bandits; arming_sword+heater_shield, curved+buckler, chopper, flail) — exit 0, 2240 s, all four arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"arming_sword+heater_shield","enc":"bandits","enemy_swings_per_fight":14.2,"guard_breaks_per_fight":0.0,"hits_per_fight":13.2,"hits_taken_per_fight":4.4,"mean_hp_left":0.32,"mean_time_s":33.7,"mean_win_s":33.8,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.6,"runs":30,"staggers_per_fight":4.1,"win_rate":0.97}
+SUMMARY {"arm":"wpn.blade.curved+buckler","enc":"bandits","enemy_swings_per_fight":14.0,"guard_breaks_per_fight":0.0,"hits_per_fight":13.1,"hits_taken_per_fight":4.2,"mean_hp_left":0.32,"mean_time_s":33.1,"mean_win_s":33.5,"parries_per_fight":0.2,"policy":"skilled","ripostes_per_fight":2.6,"runs":30,"staggers_per_fight":4.0,"win_rate":0.93}
+SUMMARY {"arm":"wpn.blade.chopper","enc":"bandits","enemy_swings_per_fight":16.1,"guard_breaks_per_fight":0.0,"hits_per_fight":12.2,"hits_taken_per_fight":5.2,"mean_hp_left":0.28,"mean_time_s":35.7,"mean_win_s":36.7,"parries_per_fight":0.2,"policy":"skilled","ripostes_per_fight":2.3,"runs":30,"staggers_per_fight":3.6,"win_rate":0.9}
+SUMMARY {"arm":"wpn.blunt.flail","enc":"bandits","enemy_swings_per_fight":15.0,"guard_breaks_per_fight":0.0,"hits_per_fight":11.9,"hits_taken_per_fight":5.2,"mean_hp_left":0.27,"mean_time_s":35.7,"mean_win_s":36.5,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":2.2,"runs":30,"staggers_per_fight":5.3,"win_rate":0.93}
+```
+Left: job 5 retry (running, runner A) and one more try of job 2 (runner B, after the weapons-point bandits job).
