@@ -177,6 +177,8 @@ $godotSuites = @(
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
     # Controls words (cloud T): at text 1.75 and UI 2.0 (2560x1440 -> 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
+    # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
+    @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },

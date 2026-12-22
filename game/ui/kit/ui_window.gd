@@ -14,6 +14,7 @@ extends Control
 
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 
 signal close_requested
 signal tab_selected(id: String)
@@ -121,10 +122,11 @@ func _build() -> void:
 	subtitle_label = Label.new()
 	subtitle_label.name = "Subtitle"
 	subtitle_label.theme_type_variation = &"SubtitleLabel"
-	subtitle_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	subtitle_label.clip_text = true
+	# Larger text: the subtitle wraps under the title, its words whole, never ending in "..." (CONTROLS_WORDS.md).
+	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle_label.visible = false
 	titles.add_child(subtitle_label)
+	WholeWords.keep(subtitle_label)
 	header_extra = HBoxContainer.new()
 	header_extra.name = "HeaderExtra"
 	header_extra.size_flags_vertical = Control.SIZE_SHRINK_CENTER

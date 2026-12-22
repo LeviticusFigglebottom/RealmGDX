@@ -40,6 +40,7 @@ cut words; colour never the only sign.
 | `tools/input_lint/key_text_lint.py check` (13 pytest cases, `tools/input_lint/tests/test_key_text_lint.py`) | every string literal in `game/` (not tests, not capture tools) and every string in `data/`: `[E]`, "press E", "Esc to close", `F7`, `"hotkey": "J"`, `{"key": "E"}`, "E choose · Esc close". Baseline **0**. | one per rule K01-K06, a JSON prompt, a scene text |
 | `test_input_prompt_words` (8 checks, LivingValley from New Journey by button presses) | Flagon door prompt cap = bound key; codex line and toast; rebind via `InputBinder.rebind_keys` + `apply_slot_to_input_map` -> G at once; a pad press (`Input.parse_input_event`) -> X; a key press -> back; unbound -> `(unbound: Open Waypost Travel)` | a sign written with a fixed `[E]` is caught (it says E, the key is G) |
 | `test_text_fit_largest` (51 checks) | `TextFitAudit` (`game/polish/text_fit_audit.gd`) on every page above at text 1.75 / UI 2.0: cut, ellipsised, mid-word, hidden lines, past a clipping box, off the page | a fixed-width clipped label, an ellipsised button, a word broken in two, a label past its clipping panel |
+| `test_text_fit_in_world` (13 checks, LivingValley, pad only) | pause menu, every hub tab (RB), Chronicle Book, Worldline at text 1.75 on 1280x720 | a ratchet: a page may only lose cut words (BASELINE per page); the audit's planted faults are TF3 |
 | `test_colour_not_alone` (5 checks) | valley map marks, an interaction card's shut choice, status badge marks | two marks differing only in colour |
 
 The allow-list of the lint (each with its reason, in the file): `game/ui/kit/ui_keycap.gd` (the key-word table),
@@ -60,9 +61,16 @@ are developer documentation and skipped; `print`/`push_warning` lines are logs.
 - **UI scale 2.0 on a 1600x900 window** (an 800x450 canvas) at text 1.75 still cuts words on most pages (measured:
   ~500 findings, mostly windows whose minimum is larger than the canvas). UI scale 2.0 is meant for large screens; the
   gate measures it on 2560x1440. Capping UI scale by window size is a settings decision (settings part).
-- **In-world pages at the largest text**: the hub tabs, dialogue and interaction cards are not yet walked by
-  `test_text_fit_largest` (it covers the Title side and the Realm Ledger, which hosts the in-game pages); the
-  World Codex screen keeps its own text cap of 1.30.
+- **In-world pages at the largest text** (`test_text_fit_in_world`, 66 cut words left, a ratchet): the pause menu is
+  clean; window subtitles now wrap instead of "..." (all windows). Left, per page, in files of the hub lanes: each
+  hub page has one row wider than the window at 1.75 (journal: the tab row "Rumours & Notices (9)" and the hint
+  level buttons; character, companions, council, crime: their own tab rows; chronicle: the chapter tabs and the
+  search bar; crafting: the category row and the preview's "Keep pattern"; the map: "Whole valley" and the inspector
+  names; inventory: the filter row and "Load 4.8 / 40 kg"; market: its subtitle line), which also pushes the
+  window's Close past the right edge. The Chronicle Book's leaf runs 66 px past the window on the right and its
+  page-turn row 95 px below. The fix for each is the one used here: `autowrap_mode = AUTOWRAP_WORD_SMART` plus
+  `WholeWords.keep` (game/ui/kit/whole_words.gd) on the row's buttons, or an `HFlowContainer` for the row.
+  Dialogue and interaction cards are not walked at 1.75 yet. The World Codex keeps its own text cap of 1.30.
 - `HOW_TO_PLAY.txt` (a printed guide, not drawn by the game) still names default keys; it is checked by
   `test_wave10_codex_and_guide` for those words.
 - `UiKeyCap.marker_cap` returns the raw marker for an unbound action; the HUD now asks `InputPrompt.key_for` in that
