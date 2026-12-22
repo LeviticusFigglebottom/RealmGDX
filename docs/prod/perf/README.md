@@ -1187,6 +1187,22 @@ Second and third passes (kept for the record):
 - **The first door-in's own sweep still takes 0.7 s** behind its card, for 1 compile.
 - **No PNG of the barrow mesh** (above).
 
+## A rare exit 139 in the middle of a run: the engine's operator race (December 22)
+
+Godot at our commit (a661dfdbc) keeps a cache in the bytecode of every script operator whose types the compiler does not know. Two threads that
+run such an operator for the first time together can jump to address 0 (exit 139) or read a wrong value. `tools/engine/UPSTREAM.md` has the cause,
+once the engine branch is merged; `tools/perf/operator_race` shows it in seconds.
+
+- **What we do about it.** Code that worker threads run gives its values types, and `tools/op_lint/op_lint.py` fails when an open operator comes in.
+  A release can be built with a patched engine template. **The editor binary, which our tests run on, is not patched.**
+- **So a rare 139 in the middle of a test may be this,** in code the check cannot see: a method called by name on a value of no known type, a test's
+  own lambda, a branch that is not typed yet. Run it again under `tools/perf/crash_catch.py` before you look elsewhere: this race jumps to address 0
+  from `GDScriptFunction::call`. A 139 after the last line, at exit, is something else.
+- **Whole-number `/` and `%`** stay open however they are typed, but only in a release engine: a debug build never fills their cache.
+  `op_lint.py --cold` lists the places that start tasks which meet them. The group tasks for terrain, cover, water, plants, music and the page fields
+  have none left. Two group tasks keep theirs, `VoxelCraftJob._grow` (every builder of houses, some 800) and the old hamlet's `HamletStamper.stamp`
+  (some 200): the patched template covers those.
+
 ## First pass (kept for the record)
 
 Lane started from integration `f82d09c`, merged `900cf90` and `190c29a`, answering the playtest note: "it lagged really

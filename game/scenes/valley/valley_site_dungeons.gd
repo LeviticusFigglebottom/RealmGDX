@@ -128,7 +128,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var wat := water_of(built)
 	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
 		wf = DungeonGrammar.build_water_field(wat, S)
-		if wf != null:
+		if is_instance_valid(wf):
 			wf.set(&"offset", off)
 			_wet_cells(wf, wat)
 			if want_vis:
@@ -154,7 +154,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3) -> ArrayMesh:
 	var sz := vol.get_size()
 	var m: ArrayMesh = vol.build_mesh_merged(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off)
-	return m if m != null and m.get_surface_count() > 0 else null
+	return m if is_instance_valid(m) and m.get_surface_count() > 0 else null
 
 
 ## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
@@ -206,7 +206,7 @@ static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
 		var sid := String(r.species)
 		var display := sid.capitalize()
 		var hoard := ""
-		var res: Dictionary = md.resolve_species(sid) if md != null and md.loaded else {}
+		var res: Dictionary = md.resolve_species(sid) if is_instance_valid(md) and md.loaded else {}
 		if bool(res.get("ok", false)):
 			display = String(res.get("display_name", display))
 			hoard = DungeonOccupants._hoard_of(res)

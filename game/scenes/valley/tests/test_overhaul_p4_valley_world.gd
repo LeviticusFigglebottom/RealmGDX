@@ -76,6 +76,8 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 				# no range by design; everything drawn has one.
 				if mmi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 					shadow_sets += 1
+				elif mmi.get_parent() is FloraField or mmi.get_parent() is GroundCarpet:
+					pass                       # world/nature: every plant has its own range, kept by its shader
 				elif mmi.visibility_range_end <= 0.0 and mmi.visibility_range_begin <= 0.0:
 					unranged_multimeshes += 1
 					print("  unranged: %s (%d)" % [mmi.get_path() if mmi.is_inside_tree() else mmi.name, mmi.multimesh.instance_count])

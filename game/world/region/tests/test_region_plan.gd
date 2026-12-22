@@ -17,10 +17,15 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## data_digest): seed1 38f2c583..., seed7 4ac182b2..., seed424242_tiny_cold 7b210d7e.... planner_rev 2 goldens (2d900ce6 to the fifth session's merge): seed1 56768f31...,
 ## seed7 edf9d108..., seed424242_tiny_cold b8d57b97...; planner_rev 1 (ad0d6ad7): seed1 8c6d114a..., seed7
 ## 008b52e2..., seed424242_tiny_cold a61f8718...; README "Changes for consumers" says what moved.
+## Re-measured for the cloud-L registry lane (3 new biomes, widened envelopes; docs/cloud/l/REGISTRY.md): the two
+## default plans have the same content as before (seed1 56768f31..., seed7 edf9d108...); only inputs.data_digest
+## moved. The tiny cold plan (b8d57b97...) now takes tundra instead of lakeland.
+## Re-measured on claude/duet-l-all-wired (cloud L's registry and biomes merged onto integration b0a01e7b, whose
+## goldens were seed1 6855936a..., seed7 eb49321d..., seed424242_tiny_cold 092a3b07...): L's data moves the digests.
 const GOLDENS := {
-	"seed1_default": "6855936a1a6440063b0b0c1f88488314219f61e859da2f04342c0ef043c22d88",
-	"seed7_default": "eb49321df0561628e96b9ca551a5ded70ec4af3ac559ead6356c197fa03fc215",
-	"seed424242_tiny_cold": "092a3b07c419436289a0869900229a116071f32425b2b9651e2f86f16c309c30",
+	"seed1_default": "0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef",
+	"seed7_default": "101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e",
+	"seed424242_tiny_cold": "11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df",
 }
 
 var _passed := 0

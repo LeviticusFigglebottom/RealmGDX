@@ -252,7 +252,7 @@ static func _ring_at(rings: Array, s: float) -> Dictionary:
 func _pack() -> void:
 	var order := range(strips.size())
 	order.sort_custom(func(i: int, j: int) -> bool:
-		return int(strips[i]["h"]) > int(strips[j]["h"]) if strips[i]["h"] != strips[j]["h"] else i < j)
+		return int(strips[i]["h"]) > int(strips[j]["h"]) if int(strips[i]["h"]) != int(strips[j]["h"]) else i < j)
 	size = 32
 	while not _try_pack(order, size):
 		size += 32

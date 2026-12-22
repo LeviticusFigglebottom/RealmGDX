@@ -37,6 +37,8 @@ const KILL_BELOW := 4.0
 const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
+const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
 const SWIM_WATER_Y_VOX := 33.5
@@ -73,6 +75,8 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
+var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
@@ -197,6 +201,8 @@ func _exit_tree() -> void:
 		stream_col.call(&"finish")
 	if granary_mesh != null:
 		granary_mesh.cancel()           # WS5b: a patch still in flight leaves no off-tree body behind
+	if region != null:
+		GraphicsQuality.set_region_far(get_tree(), 0.0)
 
 
 func _init_materials() -> void:
@@ -221,7 +227,7 @@ func _init_materials() -> void:
 ## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
 ## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
-	return OS.get_environment("REALM_REGION") == "1"
+	return DataRoot.country_on()
 
 
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
@@ -295,8 +301,13 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
+		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
+	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
+	# 1.9 km from high ground); the preset's own distance alone with it off.
+	GraphicsQuality.set_region_far(get_tree() if is_inside_tree() else null, region.design.view_far_m() if region != null else 0.0)
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
@@ -328,9 +339,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld = _VoxelOverworldT.new()
 		overworld.name = "VoxelOverworld"
 		overworld.focus_fn = _overworld_focus_points
+		overworld.flora_k = LookKnobs.num(LookKnobs.from(preload("res://core/journey_knobs.gd").overrides_of(session)), "flora")
 		_terrain_root.add_child(overworld)
 		if region != null:
 			overworld.ring_design = region.design
+			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
@@ -339,6 +352,31 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.priority_fn = held_points
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
+		if build_visuals_enabled and GroundCarpet.on():
+			var carpet := GroundCarpet.new()
+			carpet.name = "GroundCarpet"
+			carpet.setup(overworld, region, world_seed_val, String(biome_id), overworld.flora_k)
+			carpet.focus_fn = _overworld_focus_points
+			_terrain_root.add_child(carpet)
+			ground_carpet = carpet
+		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+			var voice := WaterVoice.new()
+			voice.flows.append(WaterFlow.belorgard(landscape))
+			if region != null and region.water_flow != null:
+				voice.flows.append(region.water_flow)
+			voice.focus_fn = _overworld_focus_points
+			nature_voice = NatureVoice.new()
+			nature_voice.name = "NatureVoice"
+			nature_voice.region = region
+			nature_voice.seed_val = world_seed_val
+			nature_voice.basin = String(biome_id)
+			nature_voice.focus_fn = _overworld_focus_points
+			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0
+			_terrain_root.add_child(nature_voice)
+			voice.places = region.places if region != null else null
+			voice.spots = [[Vector3(-84.0, water_level + 1.0, _LandscapeBuilderT.FALLS_POOL_Z + 1.0), -1.0, 0.72, 110.0],
+				[Vector3(-93.9, water_level + 0.3, 25.5), -11.0, 1.12, 26.0]]
+			_terrain_root.add_child(voice)
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
 		for k: String in ["terrain_ms", "water_ms", "dressing_ms", "flora_ms"]:   # P1 perf: the overworld's own split
@@ -587,9 +625,9 @@ func _populate_world_anchors_and_structures() -> void:
 
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
 func ground_y_at(x: float, z: float) -> float:
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
-	if landscape != null:
+	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
 
@@ -666,6 +704,11 @@ func water_level_at(x: float, z: float) -> float:
 	if f is RegionPageField:
 		return (f as RegionPageField).water_at(x, z)
 	if f != null:
+		if region != null:
+			# Belorgard's own upper channel, where the region runs water (RegionDesign.bel_reach).
+			var reach := region.design.bel_reach_level(x, z)
+			if reach > -999.0:
+				return reach
 		return f.water_level
 	return region.design.water_at(x, z) if region != null else water_level
 
@@ -687,6 +730,8 @@ func is_walkable(pos: Vector3) -> bool:
 	var h := landscape.sample_grid_height(pos.x, pos.z)
 	if h < water_level - 0.85:
 		return false
+	if region != null and h < region.reach_water_y(pos.x, pos.z) - 0.85:
+		return false             # too deep to wade in the region's water down Belorgard's upper channel
 	# Walkable: not a cliff (the voxel ground rises less than 1 m across the 1 m around the spot).
 	var hr := landscape.voxel_field.height_range(pos.x, pos.z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
@@ -892,6 +937,7 @@ class ArrivalHold extends RefCounted:
 	var at := Vector3.ZERO               # where it is pinned (never under the design's ground)
 	var t := 0.0
 	var corrected := false
+	var t_ground := 0.0                  # how long its ground has been live
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1103,7 +1149,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or ground_live_at(p.x, p.z):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1120,6 +1166,16 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	_arrival_note("%s held at %s until the ground there is live" % [body.name, _FallNetT.pos_str(h.at)])
 	arrival_held.emit(body, h.at)
 	return {"held": true, "corrected": corrected, "at": h.at}
+
+
+## True when the plants a body at `p` will see stand (nobody is let go onto bare ground: the card stays up for them).
+func plants_stand(p: Vector3) -> bool:
+	if in_dungeon(p):
+		return true
+	if ground_carpet != null and is_instance_valid(ground_carpet) and ground_carpet.is_inside_tree() and not ground_carpet.stands_at(p):
+		return false
+	var ff: FloraField = overworld.field_nodes if overworld != null else null
+	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1235,6 +1291,13 @@ func _tick_holds(dt: float) -> void:
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
+			h.t_ground += dt
+			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+				if h.rider == null:                    # pinned on until the plants in view stand
+					h.body.global_position = h.at
+					if h.body is CharacterBody3D:
+						(h.body as CharacterBody3D).velocity = Vector3.ZERO
+				continue
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
@@ -1562,6 +1625,11 @@ func query_water_y(w_pos: Vector3) -> float:
 		return -INF
 	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w_pos.x, w_pos.z)):
 		return region.water_y(w_pos.x, w_pos.z)
+	if region != null:
+		# The region's water in Belorgard's own upper channel (drawn by RegionPager._start_bel_reach).
+		var reach := region.reach_water_y(w_pos.x, w_pos.z)
+		if reach > -INF:
+			return reach
 	var rinfo := landscape._query_river_info(w_pos.x, w_pos.z)
 	if rinfo.x > 1.5:
 		return -INF

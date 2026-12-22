@@ -81,7 +81,7 @@ const _TEMPERS := [{}, {smile = 0.22, low = 0.1}, {lid = -0.14, brow = 0.05}, {s
 static func names_of(s: String) -> Array[String]:
 	var out: Array[String] = []
 	for k: String in TYPES:
-		if TYPES[k].s == s:
+		if str(TYPES[k].s) == s:
 			out.append(k)
 	return out
 
@@ -107,7 +107,7 @@ static func _add(n: Dictionary, d: Dictionary, k := 1.0) -> void:
 static func numbers(f: Dictionary) -> Dictionary:
 	var n: Dictionary = BASE.duplicate()
 	var age: String = f.get("age", "adult")
-	var fem: bool = f.get("sex", "m") == "f"
+	var fem: bool = str(f.get("sex", "m")) == "f"
 	var child := age == "child"
 	var old := age == "elder"
 	var sd := int(f.get("seed", 0))
@@ -132,27 +132,27 @@ static func numbers(f: Dictionary) -> Dictionary:
 	for i in OWN.size():
 		n[OWN[i][0]] = float(n[OWN[i][0]]) + (roll(sd, 7 + i) + roll(sd, 108 + i) - 1.0) * float(OWN[i][1])
 	# flesh and years
-	n.cheek_w += stout * (0.1 if fem else 0.13)
-	n.jaw_w += stout * (0.15 if fem else 0.2)
+	n.cheek_w = float(n.cheek_w) + stout * (0.1 if fem else 0.13)
+	n.jaw_w = float(n.jaw_w) + stout * (0.15 if fem else 0.2)
 	if stout > 0.0:
-		n.full += stout * 0.45
-		n.jowl += maxf(stout - 0.3, 0.0) * 0.8
-		n.eye_up -= stout * 0.02
+		n.full = float(n.full) + stout * 0.45
+		n.jowl = float(n.jowl) + maxf(stout - 0.3, 0.0) * 0.8
+		n.eye_up = float(n.eye_up) - stout * 0.02
 	else:
-		n.hollow += -stout * 0.5
-		n.bone += -stout * 0.2
+		n.hollow = float(n.hollow) - stout * 0.5
+		n.bone = float(n.bone) - stout * 0.2
 	if old:
 		_add(n, {hollow = 0.35, jowl = 0.3, full = -0.2, hood = 0.3, bag = 0.6, eye_up = -0.03, nose_l = -0.1, nose_tip = 0.05, ear = 0.14, lip_up = -0.06, lip_lo = -0.06, brow_h = 0.03, brow_y = -0.03, tilt = -0.05, lash = -0.5})
 		if roll(sd, 77) < 0.3:
 			_add(n, {chin_z = 0.16, chin_y = 0.14, mouth_y = 0.08, lip_up = -0.03})     # few teeth left: the chin comes up toward the nose
 	if f.get("wrinkles", false):
-		n.bag += 0.2
+		n.bag = float(n.bag) + 0.2
 	_add(n, f.get("shape", {}))
 	if float(f.get("nose_size", 0.0)) > 0.0:
-		n.nose_z += (float(f.nose_size) - 0.95) * 0.7
+		n.nose_z = float(n.nose_z) + (float(f.nose_size) - 0.95) * 0.7
 	for e: Array in LIMITS:
 		n[e[0]] = clampf(float(n[e[0]]), e[1], e[2])
-	if not f.get("mouth", "") in ["frown", "grim", "stern"]:
+	if not ["frown", "grim", "stern"].has(str(f.get("mouth", ""))):
 		n.corner = maxf(n.corner, -0.03)
 	return n
 
@@ -165,7 +165,7 @@ static func type_of(f: Dictionary) -> String:
 	var sd := int(f.get("seed", 0))
 	var lin := int(f.get("lineage", 0))
 	var from := lin if lin != 0 and roll(sd, 3) < 0.6 else sd
-	var all := names_of("c" if f.get("age", "adult") == "child" else String(f.get("sex", "m")))
+	var all := names_of("c" if str(f.get("age", "adult")) == "child" else String(f.get("sex", "m")))
 	return all[int(roll(from, 5) * all.size()) % all.size()]
 
 

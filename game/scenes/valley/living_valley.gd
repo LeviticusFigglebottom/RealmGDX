@@ -120,6 +120,10 @@ var _site_room := ""
 var _site_room_t := 0.0
 var _dark_dread_override := false
 var _last_near_hearth := false
+var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
+var _look_t := 0.0
+var _weather_carry: RegionWeatherCarry = null   # cloud L fauna: weather continuity across region biome borders
+var _carry_ms := -1
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
@@ -902,7 +906,17 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "error": "session unavailable"}
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
-	var snap := session.sync_weather_to_world(target_biome, -1, true)
+	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
+	var weather_biome := target_biome
+	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands
+		target_biome = rlook.biome_at(look_at)
+		_look_key = rlook.viewer_key(look_at)
+		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
+	var snap := session.sync_weather_to_world(weather_biome, -1, true)
+	if rlook != null:
+		snap = rlook.tint_snapshot(snap, look_at)
+		snap["tint_fade_s"] = _weather_carry.fade_s()
 	weather_sim = session.weather_sim
 
 	var center := Vector3.ZERO
@@ -954,6 +968,24 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"calendar_extra": cal_extra,
 		"soundscape_state": ac_state,
 	}
+
+
+## Cloud L fauna (docs/cloud/l/FAUNA.md section 6): the biome the weather sim follows for this viewer. The front
+## carries on over a border when the new biome has odds for it, else holds a while; never re-rolled on the seam.
+func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String) -> String:
+	if _weather_carry == null:
+		_weather_carry = RegionWeatherCarry.new()
+	var now := Time.get_ticks_msec()
+	var dt := float(now - _carry_ms) / 1000.0 if _carry_ms >= 0 else 0.0
+	_carry_ms = now
+	var ws := session.weather_sim
+	var allowed := func(b: String, st: String) -> bool:
+		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
+	var dec := _weather_carry.decide(dominant, float(rlook.weights_at(at).get(dominant, 1.0)), ws.weather_state if ws != null else "", allowed, dt)
+	var wb := String(dec["biome"])
+	if ws != null and not bool(dec["resync"]) and ws.biome_id != wb and not ws.surface_precipitation_blocked:
+		ws.set_biome(wb, false)            # the front carries on into the new biome; its odds take the next turn
+	return wb
 
 
 ## Switches live valley weather (`auto` or any of the 9 canonical states) across WeatherClimateSim, AtmosphereRig & CalendarHud.
@@ -1703,6 +1735,11 @@ func _process(dt: float) -> void:
 					true
 				)
 	world.pump_streamer(1, 2000)
+	_look_t += dt
+	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
+		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
+		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
+			apply_live_weather_to_scene()
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
@@ -3047,6 +3084,8 @@ func action_context_interact() -> void:
 	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
 		return
 	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
+		return
+	if not _in_dungeon and PoiHooks.interact(self, pos):  # cloud L pois: a place's chest, clue or person (region on only)
 		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).

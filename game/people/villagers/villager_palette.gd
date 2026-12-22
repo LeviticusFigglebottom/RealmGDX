@@ -94,7 +94,7 @@ static var _shared: VillagerPalette
 
 
 static func shared() -> VillagerPalette:
-	if _shared == null:
+	if not is_instance_valid(_shared):
 		_shared = VillagerPalette.new()
 	return _shared
 

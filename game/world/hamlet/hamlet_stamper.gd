@@ -183,7 +183,7 @@ func stamp(site: Dictionary, adapter: HamletPlanAdapter = null, opts := {}) -> D
 		var pad_h: int = pad_specs[i].pad_h
 		var lot: Rect2i = spec.lot
 		var origin := Vector3i(lot.position.x, pad_h + 1, lot.position.y)
-		if plan != null and CottageGrammar.plan_refused(plan) == "":
+		if is_instance_valid(plan) and CottageGrammar.plan_refused(plan) == "":
 			build_infos[i] = ad.build(plan, volume, origin, {ground_id = dirt_id})
 		else:
 			build_infos[i] = {}
@@ -1071,7 +1071,8 @@ func _build_terrain(geo_seed: int, biome_class: String, green_h: int, pad_specs:
 				elif depth <= 3:
 					v = pal.ppick(&"stone" if (biome_class == "mountain" and h > green_h + 10) else &"dirt", x, y, z, 6.0)
 				else:
-					var band := int((float(y) + 3.0 * VoxelVolume.value_noise(float(x) / 14.0, float(z) / 14.0, 4)) / 6.0) % 4
+					var band := int((float(y) + 3.0 * VoxelVolume.value_noise(float(x) / 14.0, float(z) / 14.0, 4)) / 6.0)
+					band -= int(band / 4.0) * 4
 					v = pal.pick(&"strata" if band == 1 else (&"dstone" if band == 3 else &"stone"), x, y, z)
 				volume.set_voxel(x, y, z, v)
 
@@ -2223,7 +2224,7 @@ func _dress_nature(geo_seed: int, biome_class: String, b_specs: Array) -> void:
 				var bloom := _sstep(0.74, 0.88, VoxelVolume.value_noise(float(cx) / 22.0, float(cz) / 22.0, 33))
 				if bloom > 0.0 and r > 1.0 - 0.092 * bloom:
 					var fl: Array = pal.groups[&"flower"]
-					var fid: int = fl[int(VoxelVolume.value_noise(float(cx) / 40.0, float(cz) / 40.0, 31) * 3.99) % fl.size()]
+					var fid: int = fl[posmod(int(VoxelVolume.value_noise(float(cx) / 40.0, float(cz) / 40.0, 31) * 3.99), fl.size())]
 					_cover_clump(cx, cz, &"tuft", fid, 2, 23, grass_ok)
 
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(cover_band, bands))

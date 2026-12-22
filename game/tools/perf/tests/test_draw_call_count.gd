@@ -279,10 +279,13 @@ func _valley_smoke() -> void:
 	_ok(tot.size() == 8, "eight crossroads views counted")
 	var sane := not tot.is_empty()
 	for v: int in tot:
-		sane = sane and v >= 50 and v <= 2000
-	_ok(sane, "every crossroads total is between 50 and 2000")
-	_ok(int(res.get("unknown_aabb", -1)) == 0, "every MultiMesh of the valley has a box (%d without)" % int(res.get("unknown_aabb", -1)))
-	_ok(int(res.get("instances", 0)) > 100, "the valley has %d drawable instances" % int(res.get("instances", 0)))
+		# 30: the near and middle flora and the ground plants are whole-world MultiMeshes filled round a player's lens
+		# (FloraField, GroundCarpet: some 15 to 40 more calls), and this count has no player in it.
+		sane = sane and v >= 30 and v <= 2000
+	_ok(sane, "every crossroads total is between 30 and 2000")
+	_ok(int(res.get("unknown_aabb", -1)) == 0, "every MultiMesh of the valley has a box (%d without: %s)" % [int(res.get("unknown_aabb", -1)), str(res.get("unknown_names", []))])
+	# Over 100 while every region held its own trees and tufts; since world/nature they are a few whole-world MultiMeshes.
+	_ok(int(res.get("instances", 0)) > 70, "the valley has %d drawable instances" % int(res.get("instances", 0)))
 
 
 ## Every plan settlement's views with the region on (seed 1, High; tools/perf/settlement_draw_calls.gd: entrance,

@@ -153,7 +153,7 @@ func _pose_list(d: Dictionary) -> Array:
 	var out: Array = []
 	for bn: Variant in d:
 		if not index.has(String(bn)):
-			push_error("CreatureMotion: no bone %s" % bn)
+			push_error("CreatureMotion: no bone %s" % str(bn))
 			continue
 		var v: Array = d[bn]
 		out.append([int(index[String(bn)]), CreatureSpec.v3(v) * D2R, Vector3(float(v[3]), float(v[4]), float(v[5])) if v.size() >= 6 else Vector3.ZERO])

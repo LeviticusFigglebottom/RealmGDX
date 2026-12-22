@@ -1,0 +1,468 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "outlying_farm",
+ "registry_poi": "",
+ "dark": false,
+ "place": "roadside",
+ "road_m": [
+  6,
+  26
+ ],
+ "half": [
+  12.5,
+  10.5
+ ],
+ "height": 9,
+ "relief_max": 2.5,
+ "weight": 1.0,
+ "biomes": {
+  "families": {
+   "temperate": 1.6,
+   "wetland": 1.0,
+   "highland": 0.9,
+   "arid": 0.7,
+   "hot": 0.7,
+   "cold": 0.8
+  },
+  "default": 0.4
+ },
+ "states": {
+  "intact": 0.6,
+  "ruined": 1.4,
+  "occupied": 0.9,
+  "abandoned": 2.4
+ },
+ "hooks": {
+  "loot": 1.2,
+  "person": 1.0,
+  "clue": 1.2
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 2.5
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.15,
+  "quest": 1.4,
+  "none": 0.8
+ },
+ "causes": {
+  "ruined": {
+   "burned_in_a_raid": 2,
+   "famine": 1,
+   "flood": 0.6
+  },
+  "abandoned": {
+   "famine": 2,
+   "plague": 1.5,
+   "moved_to_town": 1.5
+  },
+  "occupied": {
+   "squatters": 1.5,
+   "family_returned": 1.5
+  },
+  "intact": {
+   "family_returned": 1,
+   "tenant_farmer": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "longhouse_yard",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      -0.2,
+      -0.5
+     ],
+     "params": {
+      "w": [
+       7.0,
+       9.0
+      ],
+      "d": [
+       3.8,
+       4.6
+      ],
+      "h": [
+       2.2,
+       2.6
+      ],
+      "roof": {
+       "gable": 3,
+       "hip": 1
+      },
+      "walls": "culture",
+      "chimney": true
+     }
+    },
+    {
+     "sym": "lean_to",
+     "at": [
+      0.6,
+      -0.55
+     ],
+     "params": {
+      "w": [
+       3.0,
+       4.0
+      ],
+      "d": [
+       2.2,
+       2.8
+      ],
+      "h": [
+       1.9,
+       2.2
+      ]
+     }
+    },
+    {
+     "sym": "fence",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "hx": [
+       10.5,
+       11.5
+      ],
+      "hz": [
+       8.6,
+       9.4
+      ]
+     }
+    },
+    {
+     "sym": "field",
+     "at": [
+      0.45,
+      0.35
+     ],
+     "params": {
+      "w": [
+       5.0,
+       7.0
+      ],
+      "d": [
+       4.0,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "well",
+     "at": [
+      -0.45,
+      0.35
+     ],
+     "params": {}
+    },
+    {
+     "sym": "logpile",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "len": [
+       1.5,
+       2.5
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "n": [
+       2,
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "courtyard",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      0,
+      -0.58
+     ],
+     "params": {
+      "w": [
+       6.0,
+       7.5
+      ],
+      "d": [
+       3.6,
+       4.2
+      ],
+      "h": [
+       2.3,
+       2.7
+      ],
+      "roof": {
+       "gable": 2,
+       "hip": 1
+      },
+      "walls": "culture",
+      "chimney": true
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      -0.66,
+      0.0
+     ],
+     "rot": 1,
+     "params": {
+      "w": [
+       4.0,
+       5.0
+      ],
+      "d": [
+       2.8,
+       3.2
+      ],
+      "h": [
+       2.0,
+       2.3
+      ],
+      "roof": {
+       "lean": 1,
+       "gable": 1
+      },
+      "walls": "timber"
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      0.66,
+      0.0
+     ],
+     "rot": 3,
+     "params": {
+      "w": [
+       3.4,
+       4.4
+      ],
+      "d": [
+       2.6,
+       3.0
+      ],
+      "h": [
+       1.9,
+       2.2
+      ],
+      "roof": {
+       "gable": 1,
+       "lean": 1
+      },
+      "walls": "timber"
+     }
+    },
+    {
+     "sym": "wall_ring",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "shape": "rect",
+      "hx": [
+       11.0,
+       11.8
+      ],
+      "hz": [
+       9.0,
+       9.8
+      ],
+      "h": [
+       1.0,
+       1.4
+      ],
+      "thick": [
+       0.5,
+       0.6
+      ]
+     }
+    },
+    {
+     "sym": "well",
+     "at": [
+      0,
+      0.2
+     ],
+     "params": {}
+    },
+    {
+     "sym": "cart",
+     "scatter": "front",
+     "n": 1,
+     "params": {
+      "broken": false
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "croft_fields",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      -0.55,
+      -0.5
+     ],
+     "params": {
+      "w": [
+       4.4,
+       5.4
+      ],
+      "d": [
+       3.2,
+       3.8
+      ],
+      "h": [
+       2.0,
+       2.3
+      ],
+      "roof": {
+       "gable": 2,
+       "hip": 1
+      },
+      "walls": "culture",
+      "chimney": true
+     }
+    },
+    {
+     "sym": "field",
+     "at": [
+      0.3,
+      0.05
+     ],
+     "params": {
+      "w": [
+       9.0,
+       12.0
+      ],
+      "d": [
+       10.0,
+       14.0
+      ]
+     }
+    },
+    {
+     "sym": "scarecrow",
+     "at": [
+      0.3,
+      0.05
+     ],
+     "params": {}
+    },
+    {
+     "sym": "haystack",
+     "scatter": "side",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "r": [
+       1.0,
+       1.5
+      ],
+      "h": [
+       1.6,
+       2.2
+      ]
+     }
+    },
+    {
+     "sym": "fence",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "hx": [
+       11.8,
+       12.2
+      ],
+      "hz": [
+       9.8,
+       10.2
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "survivor",
+   "squatter",
+   "worker"
+  ],
+  "loot": [
+   "tools",
+   "provisions",
+   "heirloom"
+  ],
+  "clue": [
+   "letter",
+   "ledger_page"
+  ]
+ },
+ "situations": [
+  "shortage",
+  "missing_person",
+  "debt"
+ ]
+}

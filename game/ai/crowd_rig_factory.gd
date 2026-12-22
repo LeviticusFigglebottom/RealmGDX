@@ -157,7 +157,7 @@ static func _describe(person: Dictionary, ctx: Dictionary) -> Dictionary:
 	if FigureModel.usable():
 		# the sculpted body is made here too, so a person is never seen without it
 		var m := FigureModel.make(desc)
-		if m != null:
+		if is_instance_valid(m):
 			desc["figure_model"] = m
 		else:
 			desc["no_figure"] = true

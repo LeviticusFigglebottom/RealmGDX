@@ -1,0 +1,570 @@
+class_name RegionBiomeLook
+extends RefCounted
+## Each biome of the paged region its own look (docs/cloud/l/LOOKS.md): ground colours per material class, rock-face
+## strata, mottling, snowline, water tint, sky/light/fog tints, and the registry's weather odds, sounds and fauna, all
+## blended by RegionDesign.biome_weights with organic noise, so a border runs ragged and clumpy over tens of metres.
+##
+## Data: data/themes/fantasy/lands/biome_looks.json (colours) + data/biomes/<id>.json (ambience, fauna, weather).
+## Runtime:
+##   start(design)  makes the palette (one row per biome slot of the design, plus Belorgard's own colours as the last
+##                  row) and starts the ground map on worker threads: one RGBA8 texel per `map_cell_m` over the open
+##                  pages, R = biome slot a, G = slot b, B = how far toward b (clumped), A = Belorgard's weight (1 at
+##                  its border, so the region meets Belorgard in Belorgard's own colours).
+##   wait()         joins the worker group (the pager calls it before the first page is drawn).
+##   page_material(base) / water_material(base)   duplicates with the region path of voxel_terrain.gdshader /
+##                  voxel_water.gdshader turned on. Belorgard keeps the base materials, whose path stays off.
+## Viewer queries (pure, any position, any number of viewers): biome_at, weights_at, atmosphere_at, weather_odds_at,
+## ambience_at, fauna_at, tint_snapshot, viewer_key. Every noise is a hash of position and seed (no RNG state).
+
+const LOOKS_REL := "lands/biome_looks.json"   # under the active theme (ThemeData)
+const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
+
+## Palette columns (one row per biome slot; the last row is Belorgard's default tables).
+const C_PATCH := 88                   # + mat * 2 (+1): light and dark mottle patch shades (alpha 0 = none)
+const C_STRATA := 132                 # 8 rock-face colours
+const C_EARTH := 140                  # 3 earth riser colours
+const C_WATER := 143                  # shallow, deep
+const C_SNOW := 145
+const C_PARAM_A := 146                # snow line y, snow soft m, strata band m, strata mode (0 hash, 1 layers)
+const C_PARAM_B := 147                # mottle scale m, mottle contrast, strata count, has snow
+const C_REF := 148                    # default strata mean, earth mean, meadow lip (refs for risers)
+const PAL_W := 152
+const MAX_SLOTS := 32
+
+## Look class name (data) -> material ids it colours.
+const CLASS_MATS := {"meadow": [F.Mat.MEADOW], "lush": [F.Mat.LUSH], "dry": [F.Mat.DRY], "verge": [F.Mat.VERGE],
+	"forest": [F.Mat.FOREST], "moss": [F.Mat.MOSS], "dirt": [F.Mat.DIRT], "rut": [F.Mat.RUT], "soil": [F.Mat.SOIL],
+	"mud": [F.Mat.MUD], "stubble": [F.Mat.STUBBLE], "sand": [F.Mat.SAND], "gravel": [F.Mat.GRAVEL], "silt": [F.Mat.SILT],
+	"rock": [F.Mat.ROCK], "scree": [F.Mat.SCREE], "wet": [F.Mat.WET]}
+
+var design: RegionDesign = null
+var looks := {}                        # the data file
+var slot_ids: Array = []               # biome id per slot (= design.biome_ids)
+var has_look := PackedByteArray()      # 1 where the slot's biome has its own entry in the data
+var registry := {}                     # biome id -> its registry dictionary (ambience, fauna, weather)
+var seed_val := 1
+var pal: Image = null                  # PAL_W x (slots + 1), RGBAH, linear
+var map: Image = null                  # RGBA8
+var map_origin := Vector2.ZERO
+var map_cell := 4.0
+var map_n := 0
+var map_ms := 0.0                      # worker build time of the map (wall clock)
+var _map_bytes := PackedByteArray()
+var _grp := -1
+var _t0 := 0
+var _pal_tex: ImageTexture = null
+var _map_tex: ImageTexture = null
+var blend := {}
+var _pal_f := PackedColorArray()       # the palette as colours, read by the CPU mirror
+
+
+static func load_looks() -> Dictionary:
+	var raw: Variant = ThemeData.load_json(LOOKS_REL)
+	return raw if raw is Dictionary else {}
+
+
+## Prepares the palette and starts the ground map on worker threads (low priority). Pure of the design and seed.
+## `remap` (pictures only): draw a slot's biome with another biome's look, e.g. a coast biome on inland ground.
+func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
+	design = p_design
+	seed_val = design.seed_val
+	looks = load_looks()
+	blend = looks.get("blend", {})
+	slot_ids = []
+	for id: Variant in design.biome_ids:
+		slot_ids.append(String(remap.get(String(id), String(id))))
+	if slot_ids.size() > MAX_SLOTS:
+		slot_ids.resize(MAX_SLOTS)
+	_load_registry()
+	_build_palette()
+	var ext := design.extent()
+	map_cell = float(blend.get("map_cell_m", 4.0))
+	map_n = int(ceil(ext.size.x / map_cell))
+	map_origin = ext.position
+	_map_bytes = PackedByteArray()
+	_map_bytes.resize(map_n * map_n * 4)
+	_t0 = Time.get_ticks_usec()
+	_grp = WorkerThreadPool.add_group_task(_map_row, map_n, -1, false, "region biome look map")
+	if wait_now:
+		wait()
+
+
+func wait() -> void:
+	if _grp < 0:
+		return
+	WorkerThreadPool.wait_for_group_task_completion(_grp)
+	_grp = -1
+	map_ms = (Time.get_ticks_usec() - _t0) / 1000.0
+	map = Image.create_from_data(map_n, map_n, false, Image.FORMAT_RGBA8, _map_bytes)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _grp >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_grp)   # never leave the map's workers behind
+		_grp = -1
+
+
+func map_bytes() -> PackedByteArray:
+	return _map_bytes
+
+
+# ------------------------------------------------------------------ data
+
+func _load_registry() -> void:
+	registry = {}
+	has_look.resize(slot_ids.size())
+	var bl: Dictionary = looks.get("biomes", {})
+	for k in slot_ids.size():
+		var id := String(slot_ids[k])
+		has_look[k] = 1 if bl.has(id) else 0
+		var raw: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(id + ".json"))
+		registry[id] = raw if raw is Dictionary else {}
+
+
+static func _lin(hex: String, gain: float) -> Color:
+	var c := Color(hex).srgb_to_linear()
+	return Color(c.r * gain, c.g * gain, c.b * gain, 1.0)
+
+
+func _build_palette() -> void:
+	M.ensure_tables()
+	var rows := slot_ids.size() + 1
+	pal = Image.create_empty(PAL_W, rows, false, Image.FORMAT_RGBAH)
+	var def_row := rows - 1
+	# Belorgard's tables: the default row, and the fallback of any class or biome the data does not give.
+	for ms in 88:
+		pal.set_pixel(ms, def_row, M._top[ms])
+	var smean := Color(0, 0, 0)
+	for c: Color in M._strata:
+		smean += c
+	smean /= float(M._strata.size())
+	var emean := Color(0, 0, 0)
+	for c: Color in M._earth:
+		emean += c
+	emean /= float(M._earth.size())
+	for r in rows:
+		pal.set_pixel(C_REF, r, Color(smean.r, smean.g, smean.b, 1.0))
+		pal.set_pixel(C_REF + 1, r, Color(emean.r, emean.g, emean.b, 1.0))
+		var lip: Color = M._top[F.Mat.MEADOW * 4] * 0.74
+		pal.set_pixel(C_REF + 2, r, Color(lip.r, lip.g, lip.b, 1.0))
+	for k in 8:
+		pal.set_pixel(C_STRATA + k, def_row, M._strata[k % M._strata.size()])
+	for k in 3:
+		pal.set_pixel(C_EARTH + k, def_row, M._earth[k])
+	pal.set_pixel(C_PARAM_B, def_row, Color(9.0, 0.0, float(M._strata.size()), 0.0))
+	pal.set_pixel(C_PARAM_A, def_row, Color(9999.0, 1.0, 0.5, 0.0))
+	var bl: Dictionary = looks.get("biomes", {})
+	var tone := M.TONE
+	for s in slot_ids.size():
+		var id := String(slot_ids[s])
+		var e: Dictionary = bl.get(id, {})
+		for ms in 88:
+			pal.set_pixel(ms, s, M._top[ms])
+		for k in 8:
+			pal.set_pixel(C_STRATA + k, s, M._strata[k % M._strata.size()])
+		for k in 3:
+			pal.set_pixel(C_EARTH + k, s, M._earth[k])
+		var g: Dictionary = e.get("ground", {})
+		var snow: Dictionary = e.get("snow", {})
+		var snow_on: Array = snow.get("on", [])
+		for cls: String in CLASS_MATS:
+			if not g.has(cls):
+				continue
+			var hx: Array = g[cls]
+			for m: int in CLASS_MATS[cls]:
+				for sh in 4:
+					var c := _lin(String(hx[mini(sh, hx.size() - 1)]), tone)
+					c.a = 2.0 if snow_on.has(cls) else 1.0
+					pal.set_pixel(m * 4 + sh, s, c)
+				if hx.size() > 4:
+					pal.set_pixel(C_PATCH + m * 2, s, _lin(String(hx[4]), tone))
+				if hx.size() > 5:
+					pal.set_pixel(C_PATCH + m * 2 + 1, s, _lin(String(hx[5]), tone))
+		var st: Dictionary = e.get("strata", {})
+		var sh_hex: Array = st.get("hex", [])
+		for k in mini(sh_hex.size(), 8):
+			pal.set_pixel(C_STRATA + k, s, _lin(String(sh_hex[k]), 0.8))
+		var ea: Array = st.get("earth", [])
+		for k in mini(ea.size(), 3):
+			pal.set_pixel(C_EARTH + k, s, _lin(String(ea[k]), 0.8))
+		var wt: Dictionary = e.get("water", {})
+		var wsrc: Dictionary = registry.get(id, {}).get("water", {})
+		var sh_c := Color(String(wt.get("shallow", wsrc.get("tint", "#3e6a6e")))).srgb_to_linear()
+		var dp_c := Color(String(wt.get("deep", "#16343a"))).srgb_to_linear()
+		pal.set_pixel(C_WATER, s, Color(sh_c.r, sh_c.g, sh_c.b, 1.0))
+		pal.set_pixel(C_WATER + 1, s, Color(dp_c.r, dp_c.g, dp_c.b, float(wsrc.get("clarity", 0.7))))
+		var sn: Array = snow.get("hex", ["#eef0f4"])
+		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
+		var mo: Dictionary = e.get("mottle", {})
+		pal.set_pixel(C_PARAM_A, s, Color(float(snow.get("line_y", 9999.0)), maxf(float(snow.get("soft_m", 1.0)), 0.5),
+			float(st.get("band_m", 0.5)), 1.0 if String(st.get("mode", "hash")) == "layers" else 0.0))
+		pal.set_pixel(C_PARAM_B, s, Color(float(mo.get("scale_m", 9.0)), float(mo.get("contrast", 0.0)),
+			float(maxi(sh_hex.size(), 1) if not sh_hex.is_empty() else M._strata.size()), 1.0 if not snow.is_empty() else 0.0))
+	_pal_f = PackedColorArray()
+	_pal_f.resize(PAL_W * rows)
+	for r in rows:
+		for c in PAL_W:
+			_pal_f[r * PAL_W + c] = pal.get_pixel(c, r)
+
+
+# ------------------------------------------------------------------ the map (worker rows)
+
+## Belorgard's weight at a point: 1 inside its square and for `belorgard_hold_m` past it, fading out over
+## `belorgard_fade_m` along a ragged front.
+func belorgard_weight(x: float, z: float) -> float:
+	var d := maxf(absf(x), absf(z)) - RegionDesign.HALF_B
+	var hold := float(blend.get("belorgard_hold_m", 6.0))
+	var fade := float(blend.get("belorgard_fade_m", 120.0))
+	var rag := float(blend.get("belorgard_ragged_m", 40.0))
+	var n := VLB._vnoise(x / 30.0 + 3.0, z / 30.0 - 9.0, seed_val + 7101) * 0.7 + VLB._vnoise(x / 9.0, z / 9.0, seed_val + 7103) * 0.3
+	var u := (d - hold - rag * 0.5 + (n - 0.5) * rag) / fade
+	if d <= hold:
+		return 1.0
+	return 1.0 - smoothstep(0.0, 1.0, clampf(u, 0.0, 1.0))
+
+
+## The ground map's texel for a world point: [slot a, slot b, t toward b (0..1), Belorgard weight].
+func texel_at(x: float, z: float) -> Array:
+	var wm := float(blend.get("warp_m", 22.0))
+	var wl := float(blend.get("warp_wavelength_m", 70.0))
+	var wx := x + (VLB._vnoise(x / wl + 11.0, z / wl - 5.0, seed_val + 7001) - 0.5) * 2.0 * wm \
+		+ (VLB._vnoise(x / (wl * 0.33), z / (wl * 0.33), seed_val + 7003) - 0.5) * wm * 0.6
+	var wz := z + (VLB._vnoise(x / wl - 23.0, z / wl + 7.0, seed_val + 7005) - 0.5) * 2.0 * wm \
+		+ (VLB._vnoise(x / (wl * 0.33) + 4.0, z / (wl * 0.33) - 2.0, seed_val + 7007) - 0.5) * wm * 0.6
+	var w := design.biome_weights(wx, wz)
+	# Near a border, a wider blend: the lattice's own ramp is often only some 20 m, so the weights there are the mean
+	# of a cross of samples `blur_m` out (away from borders one sample is the same answer).
+	var top := 0.0
+	for v in w:
+		top = maxf(top, v)
+	var br := float(blend.get("blur_m", 18.0))
+	if top < 0.999 and br > 0.0:
+		for k in w.size():
+			w[k] *= 2.0
+		for o: Vector2 in [Vector2(br, 0.0), Vector2(-br, 0.0), Vector2(0.0, br), Vector2(0.0, -br), Vector2(br, br) * 0.6, Vector2(-br, -br) * 0.6]:
+			var w2 := design.biome_weights(wx + o.x, wz + o.y)
+			for k in w.size():
+				w[k] += w2[k]
+	var a := 0
+	var b := 0
+	var wa := -1.0
+	var wb := -1.0
+	for k in mini(w.size(), slot_ids.size()):
+		var v := w[k]
+		if v > wa:
+			wb = wa
+			b = a
+			wa = v
+			a = k
+		elif v > wb:
+			wb = v
+			b = k
+	if wb <= 0.0:
+		b = a
+		wb = 0.0
+	var t := wb / maxf(wa + wb, 0.000001)              # 0..0.5
+	# Clumps: patches of one biome's ground reaching into the other's, some `clump_wavelength_m` across.
+	var cl := float(blend.get("clump_wavelength_m", 26.0))
+	var cn := VLB._vnoise(x / cl + 1.7, z / cl - 3.1, seed_val + 7011) * 0.75 + VLB._vnoise(x / (cl * 0.3), z / (cl * 0.3), seed_val + 7013) * 0.25
+	var bump := minf(1.0, t * 4.0)
+	var tt := clampf(0.5 + (t - 0.5) * float(blend.get("sharpen", 1.35)) + (cn - 0.5) * float(blend.get("clump_gain", 0.85)) * bump, 0.0, 1.0)
+	if b == a:
+		tt = 0.0
+	return [a, b, tt, belorgard_weight(x, z)]
+
+
+func _map_row(j: int) -> void:
+	var z := map_origin.y + (float(j) + 0.5) * map_cell
+	var o := j * map_n * 4
+	for i in map_n:
+		var x := map_origin.x + (float(i) + 0.5) * map_cell
+		var tx := texel_at(x, z)
+		_map_bytes[o] = int(tx[0])
+		_map_bytes[o + 1] = int(tx[1])
+		_map_bytes[o + 2] = int(round(float(tx[2]) * 255.0))
+		_map_bytes[o + 3] = int(round(float(tx[3]) * 255.0))
+		o += 4
+
+
+# ------------------------------------------------------------------ materials
+
+func _textures() -> void:
+	if _pal_tex == null:
+		_pal_tex = ImageTexture.create_from_image(pal)
+	if _map_tex == null:
+		wait()
+		_map_tex = ImageTexture.create_from_image(map)
+
+
+func _set_common(m: ShaderMaterial) -> void:
+	_textures()
+	m.set_shader_parameter(&"region_look", true)
+	m.set_shader_parameter(&"look_map", _map_tex)
+	m.set_shader_parameter(&"look_pal", _pal_tex)
+	m.set_shader_parameter(&"look_rect", Vector4(map_origin.x, map_origin.y, map_cell, float(map_n)))
+	m.set_shader_parameter(&"look_def_row", slot_ids.size())
+	m.set_shader_parameter(&"look_dither", float(blend.get("shader_dither", 0.55)))
+	m.set_shader_parameter(&"look_grain", float(blend.get("shader_grain_m", 1.5)))
+
+
+## The region pages' ground material: `base` (the overworld's terrain material) duplicated, its look path on.
+func page_material(base: ShaderMaterial) -> ShaderMaterial:
+	var m: ShaderMaterial = base.duplicate()
+	_set_common(m)
+	return m
+
+
+## The region's water material with each biome's water tint (the look path of voxel_water.gdshader).
+func water_material(base: ShaderMaterial) -> ShaderMaterial:
+	var m: ShaderMaterial = base.duplicate()
+	_set_common(m)
+	return m
+
+
+# ------------------------------------------------------------------ CPU mirror (pictures, tests, far ground)
+
+func _pc(row: int, col: int) -> Color:
+	return _pal_f[row * PAL_W + col]
+
+
+func _texel(i: int, j: int) -> Array:
+	i = clampi(i, 0, map_n - 1)
+	j = clampi(j, 0, map_n - 1)
+	var o := (j * map_n + i) * 4
+	return [_map_bytes[o], _map_bytes[o + 1], float(_map_bytes[o + 2]) / 255.0, float(_map_bytes[o + 3]) / 255.0]
+
+
+## Slot `s`'s target colour for a top cell of `ms` (material * 4 + shade) at a point: the shade, its mottle patch,
+## its mottle brightness and snow. Mirrors look_slot_top in region_look.gdshaderinc.
+func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) -> Color:
+	var c := _pc(s, ms)
+	var pb := _pc(s, C_PARAM_B)
+	var m2 := mottle_at(x, z, pb.r) if mottle else 0.5
+	var mat := ms / 4
+	var pa0 := _pc(s, C_PARAM_A)
+	if pa0.a > 0.5 and (mat == F.Mat.ROCK or mat == F.Mat.SCREE):
+		# Layered rock (badlands, desert, ash): bare tops take the band of their height, at the shade's tone.
+		var cnt := maxi(int(pb.b + 0.5), 1)
+		var st := _pc(s, C_STRATA + posmod(int(floor(y / maxf(pa0.b, 0.25))), cnt))
+		var tone := _pc(s, ms).get_luminance() / maxf(_pc(s, mat * 4).get_luminance(), 0.0001)
+		c = Color(st.r * tone / 0.8 * M.TONE, st.g * tone / 0.8 * M.TONE, st.b * tone / 0.8 * M.TONE, c.a)
+	var p := _pc(s, C_PATCH + mat * 2)
+	if p.a > 0.5:
+		c = c.lerp(Color(p.r, p.g, p.b, c.a), smoothstep(0.62, 0.86, m2) * 0.45)
+	var p2 := _pc(s, C_PATCH + mat * 2 + 1)
+	if p2.a > 0.5:
+		c = c.lerp(Color(p2.r, p2.g, p2.b, c.a), smoothstep(0.38, 0.14, m2) * 0.45)
+	var k := 1.0 + (m2 - 0.5) * pb.g
+	var snow_able := c.a > 1.5
+	c = Color(c.r * k, c.g * k, c.b * k, 1.0)
+	if snow_able and pb.a > 0.5:
+		var pa := _pc(s, C_PARAM_A)
+		var sn := VLB._vnoise(x / 7.0, z / 7.0, 919)
+		var f := smoothstep(pa.r - pa.g, pa.r + pa.g, y + (sn - 0.5) * pa.g)
+		c = c.lerp(_pc(s, C_SNOW) * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), f)
+		c.a = 1.0
+	return c
+
+
+## The mottle at a point, 0..1: a warped swell `scale` across with a finer octave, so patches have ragged, organic
+## edges rather than round blobs. Mirrors lk_mottle in region_look.gdshaderinc (not bit-equal: different hash).
+static func mottle_at(x: float, z: float, scale: float) -> float:
+	var sc := maxf(scale, 0.5)
+	var wx := (VLB._vnoise(x / (sc * 1.7) + 5.1, z / (sc * 1.7) - 2.3, 925) - 0.5) * 1.2
+	var wz := (VLB._vnoise(x / (sc * 1.7) - 7.7, z / (sc * 1.7) + 4.4, 927) - 0.5) * 1.2
+	return VLB._vnoise(x / sc + 0.3 + wx, z / sc - 0.7 + wz, 917) * 0.65 + VLB._vnoise(x / (sc * 0.37), z / (sc * 0.37), 929) * 0.35
+
+
+## The colour the region path draws for a top cell (no AO): material `ms`, world point. Not GPU-bit-equal (the
+## shader's grain hash differs), but the same blend and palette.
+func ground_colour(x: float, y: float, z: float, ms: int, grain := true, mottle := true) -> Color:
+	var def_row := slot_ids.size()
+	var base := _pc(def_row, ms)
+	var g := Vector2((x - map_origin.x) / map_cell - 0.5, (z - map_origin.y) / map_cell - 0.5)
+	var i0 := int(floor(g.x))
+	var j0 := int(floor(g.y))
+	var fx := g.x - float(i0)
+	var fz := g.y - float(j0)
+	var gn := VLB._vnoise(x / float(blend.get("shader_grain_m", 1.5)), z / float(blend.get("shader_grain_m", 1.5)), 921) * 0.7 \
+		+ VLB._hash2(int(floor(x * 2.0)), int(floor(z * 2.0)), 923) * 0.3
+	var dith := float(blend.get("shader_dither", 0.55)) if grain else 0.0
+	var out := Color(0, 0, 0)
+	for c4 in 4:
+		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
+		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz)
+		var t: float = tx[2]
+		var td := clampf(t + (gn - 0.5) * dith * minf(1.0, 4.0 * t * (1.0 - t) * 2.0), 0.0, 1.0)
+		td = smoothstep(0.25, 0.75, td)
+		var ca := _slot_top(int(tx[0]), ms, x, y, z, mottle)
+		var cb := _slot_top(int(tx[1]), ms, x, y, z, mottle)
+		var c := ca.lerp(cb, td).lerp(base, float(tx[3]))
+		out += c * wgt
+	out.a = 1.0
+	return out
+
+
+## The far ground's colour at a point: `c` (the far cell's colour by height band, woods, roads, water) tinted to
+## the blended biomes' turf (low bands) or rock (high bands) and snow, at distance.
+func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
+	var w := design.biome_weights(x, z)
+	var def_row := slot_ids.size()
+	var ms := (F.Mat.ROCK * 4 + 1) if rocky else (F.Mat.MEADOW * 4 + 1)
+	var ref := _pc(def_row, ms)
+	var tgt := Color(0, 0, 0)
+	var tot := 0.0
+	var white := 0.0
+	for s in mini(w.size(), slot_ids.size()):
+		if w[s] <= 0.0:
+			continue
+		var t := _pc(s, ms)
+		var pa := _pc(s, C_PARAM_A)
+		var pb := _pc(s, C_PARAM_B)
+		if pb.a > 0.5:
+			var sn := smoothstep(pa.r - pa.g, pa.r + pa.g, y)
+			t = t.lerp(_pc(s, C_SNOW), sn)
+			white += sn * w[s]
+		tgt += Color(t.r, t.g, t.b) * w[s]
+		tot += w[s]
+	if tot <= 0.0:
+		return c
+	tgt /= tot
+	var k := float(blend.get("far_ring_mix", 0.85)) * (1.0 - belorgard_weight(x, z))
+	var tinted := Color(c.r * tgt.r / maxf(ref.r, 0.0001), c.g * tgt.g / maxf(ref.g, 0.0001), c.b * tgt.b / maxf(ref.b, 0.0001), c.a)
+	# The land's own colour at the cell's lightness: by ratios alone a snowfield over green bands came out lavender.
+	var lit := clampf((c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722) / maxf(ref.r * 0.2126 + ref.g * 0.7152 + ref.b * 0.0722, 0.0001), 0.35, 1.5)
+	var own := Color(minf(tgt.r * lit, 1.0), minf(tgt.g * lit, 1.0), minf(tgt.b * lit, 1.0), c.a)
+	return c.lerp(tinted.lerp(own, lerpf(0.8, 1.0, clampf(white / tot, 0.0, 1.0))), k)
+
+
+# ------------------------------------------------------------------ viewer queries (per viewer, pure)
+
+## Biome weights at a point as {id: weight}, summing to 1 (the design's lattice; no clump noise).
+func weights_at(pos: Vector3) -> Dictionary:
+	var w := design.biome_weights(pos.x, pos.z)
+	var out := {}
+	var tot := 0.0
+	for s in mini(w.size(), slot_ids.size()):
+		tot += w[s]
+	for s in mini(w.size(), slot_ids.size()):
+		if w[s] > 0.001:
+			out[String(slot_ids[s])] = w[s] / maxf(tot, 0.000001)
+	return out
+
+
+## The dominant biome at a point.
+func biome_at(pos: Vector3) -> String:
+	var best := ""
+	var bw := -1.0
+	var ws := weights_at(pos)
+	for id: String in ws:
+		if float(ws[id]) > bw:
+			bw = float(ws[id])
+			best = id
+	return best
+
+
+static func _mix_hex(pairs: Array) -> String:
+	var c := Color(0, 0, 0)
+	var tot := 0.0
+	for p: Array in pairs:
+		c += Color(String(p[0])).srgb_to_linear() * float(p[1])
+		tot += float(p[1])
+	if tot <= 0.0:
+		return ""
+	c /= tot
+	c.a = 1.0
+	return "#" + c.linear_to_srgb().to_html(false)
+
+
+## Sky, light and fog for a viewer at `pos`, blended by the biome weights there.
+func atmosphere_at(pos: Vector3) -> Dictionary:
+	var ws := weights_at(pos)
+	var bl: Dictionary = looks.get("biomes", {})
+	var sky: Array = []
+	var light: Array = []
+	var fogc: Array = []
+	var dens := 0.0
+	for id: String in ws:
+		var wv := float(ws[id])
+		var at: Dictionary = (bl.get(id, {}) as Dictionary).get("atmosphere", {})
+		var reg_w: Dictionary = (registry.get(id, {}) as Dictionary).get("weather", {})
+		sky.append([String(at.get("sky_tint", reg_w.get("sky_tint", "#9cc8ee"))), wv])
+		light.append([String(at.get("light_tint", reg_w.get("light_tint", "#fff2d8"))), wv])
+		fogc.append([String(at.get("fog_color", "#c8d8e4")), wv])
+		dens += float(at.get("fog_density", 0.0008)) * wv
+	return {"biome": biome_at(pos), "weights": ws, "sky_tint": _mix_hex(sky), "light_tint": _mix_hex(light),
+		"fog_color": _mix_hex(fogc), "fog_density": dens}
+
+
+## Weather front odds (Weather.FRONTS names) at a point: the registry's fronts blended by weight, plus specials.
+func weather_odds_at(pos: Vector3) -> Dictionary:
+	var ws := weights_at(pos)
+	var fronts := {}
+	var specials: Array = []
+	for id: String in ws:
+		var wv := float(ws[id])
+		var wd: Dictionary = (registry.get(id, {}) as Dictionary).get("weather", {})
+		var fr: Dictionary = wd.get("fronts", {})
+		var tot := 0.0
+		for f: String in fr:
+			tot += float(fr[f])
+		for f: String in fr:
+			fronts[f] = float(fronts.get(f, 0.0)) + float(fr[f]) / maxf(tot, 0.000001) * wv
+		for sp: Variant in wd.get("specials", []):
+			specials.append({"id": String((sp as Dictionary).get("id", "")), "weight": float((sp as Dictionary).get("weight", 0.0)) * wv, "biome": id})
+	return {"fronts": fronts, "specials": specials}
+
+
+## Ambient sound tags at a point: each tag with the weight of the biomes that carry it (day, night, music, mood).
+func ambience_at(pos: Vector3) -> Dictionary:
+	var ws := weights_at(pos)
+	var out := {"biome": biome_at(pos), "day": {}, "night": {}, "music": {}, "tags": {}}
+	for id: String in ws:
+		var am: Dictionary = (registry.get(id, {}) as Dictionary).get("ambience", {})
+		for key: String in ["day", "night", "music", "tags"]:
+			var d: Dictionary = out[key]
+			for tag: Variant in am.get(key, []):
+				d[String(tag)] = float(d.get(String(tag), 0.0)) + float(ws[id])
+	return out
+
+
+## Fauna at a point: critters, game and birds of the biomes there, each with its biome weight.
+func fauna_at(pos: Vector3) -> Dictionary:
+	var ws := weights_at(pos)
+	var out := {"critters": {}, "game": {}, "birds": {}}
+	for id: String in ws:
+		var fa: Dictionary = (registry.get(id, {}) as Dictionary).get("fauna", {})
+		for key: String in ["critters", "game", "birds"]:
+			var d: Dictionary = out[key]
+			for sp: Variant in fa.get(key, []):
+				d[String(sp)] = float(d.get(String(sp), 0.0)) + float(ws[id])
+	return out
+
+
+## A weather snapshot (WeatherClimateSim.get_snapshot) for the viewer at `pos`: the biome tints blended there and the
+## biome's fog as `biome_fog_density` / `biome_fog_color` (AtmosphereRig reads them; absent = no change).
+func tint_snapshot(snap: Dictionary, pos: Vector3) -> Dictionary:
+	var at := atmosphere_at(pos)
+	var out := snap.duplicate()
+	if String(at["sky_tint"]) != "":
+		out["sky_tint"] = at["sky_tint"]
+		out["light_tint"] = at["light_tint"]
+		out["biome_fog_color"] = at["fog_color"]
+		out["biome_fog_density"] = at["fog_density"]
+	out["region_biome"] = at["biome"]
+	return out
+
+
+## Changes when the look at `pos` has changed enough to re-apply the atmosphere (dominant biome, or a tenth of blend).
+func viewer_key(pos: Vector3) -> String:
+	var ws := weights_at(pos)
+	var keys: Array = ws.keys()
+	keys.sort()
+	var parts: PackedStringArray = []
+	for id: String in keys:
+		var q := int(round(float(ws[id]) * 10.0))
+		if q > 0:
+			parts.append("%s:%d" % [id, q])
+	return ",".join(parts)

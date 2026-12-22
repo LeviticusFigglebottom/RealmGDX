@@ -110,13 +110,13 @@ func ray_hits(a: Vector3, b: Vector3, exclude: Array = []) -> Array:
 		var bd: Dictionary = bodies[id]
 		# capsule as a vertical segment p .. p + height, radius r
 		for k in 5:
-			var cy := p + Vector3(0, bd.height * (0.1 + 0.2 * k), 0)
+			var cy := p + Vector3(0, float(bd.height) * (0.1 + 0.2 * k), 0)
 			var t := 0.0 if len2 == 0.0 else clampf((cy - a).dot(ab) / len2, 0.0, 1.0)
 			var q := a + ab * t
-			if q.distance_to(cy) <= bd.radius + 0.1:
+			if q.distance_to(cy) <= float(bd.radius) + 0.1:
 				out.append({id = id, t = t, point = q})
 				break
-	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.t < y.t)
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.t) < float(y.t))
 	return out
 
 
@@ -158,10 +158,10 @@ func _soak(b: Dictionary, amount: float, electric: float, cause: Dictionary) -> 
 		b.soak_by = cause
 	elif b.soak_by.is_empty():
 		b.soak_by = cause
-	if b.burning > 0.0 and b.soak > 0.2:
+	if float(b.burning) > 0.0 and float(b.soak) > 0.2:
 		b.burning = 0.0
 		status_changed.emit(b.id, &"burning", 0.0)
-	if absf(b.soak - was) > 0.05:
+	if absf(float(b.soak) - was) > 0.05:
 		status_changed.emit(b.id, &"wet", b.soak)
 
 
@@ -170,7 +170,7 @@ func _soak(b: Dictionary, amount: float, electric: float, cause: Dictionary) -> 
 ## Reads the sim at every body and applies soak, heat, burning and charge. Call once per matter tick.
 func step(dt: float) -> void:
 	time += dt
-	if region == null:
+	if not is_instance_valid(region):
 		return
 	# 1. charge carried over from contacts / direct strikes last tick
 	for id: int in bodies:
@@ -178,7 +178,7 @@ func step(dt: float) -> void:
 		b.charge_in = b.next_charge
 		b.charge_by = b.next_charge_by
 		b.next_charge_seconds = maxf(0.0, float(b.next_charge_seconds) - dt)
-		if b.next_charge_seconds <= 0.0:
+		if float(b.next_charge_seconds) <= 0.0:
 			b.next_charge = 0
 			b.next_charge_by = {}
 	# 2. read the matter where each body stands
@@ -215,16 +215,16 @@ func step(dt: float) -> void:
 				var sc := region.scan(p + Vector3(0, 0.6, 0), 0.9, "liquid", 2)
 				cause = _cause(int(sc.get("slot", 0)))
 			_soak(b, liquid * SOAK_GAIN * dt, region.electric_of[liquid_mat], cause)
-		elif b.soak > 0.0:
+		elif float(b.soak) > 0.0:
 			b.soak = maxf(0.0, float(b.soak) - SOAK_DRY * dt)
 		# heat
 		if hottest > HEAT_SAFE:
 			var hc := _cause_at(b, p + Vector3(0, hot_y, 0), "temperature")
 			_apply_heat(b, hottest, dt, hc)
-		if b.burning > 0.0:
+		if float(b.burning) > 0.0:
 			b.burning = maxf(0.0, float(b.burning) - dt)
 			_harm(b, BURN_DPS * dt, &"burn", b.burn_by, [])
-			if b.burning == 0.0:
+			if float(b.burning) == 0.0:
 				status_changed.emit(id, &"burning", 0.0)
 		# charge from the cells it stands in
 		if ch > int(b.charge_in):
@@ -260,7 +260,7 @@ func step(dt: float) -> void:
 				arc.emit(p + Vector3(0, 1.0, 0), position_of(oid) + Vector3(0, 1.0, 0))
 		# into the ground it stands on, if that conducts (a soaked floor, a puddle, iron)
 		var kg := _ground_conductance(p)
-		if kg >= 0.05 and not b.get("grounded_this", false):
+		if kg >= 0.05 and not bool(b.get("grounded_this", false)):
 			var gl := L - int((1.0 - kg) * 22.0) - 1
 			if gl > 0:
 				region.discharge(int(b.charge_by.get("slot", 0)), p + Vector3(0, -0.5 * region.voxel_m, 0), gl, dt * 1.5)
@@ -283,15 +283,15 @@ func _ground_conductance(p: Vector3) -> float:
 func _apply_heat(b: Dictionary, deg: float, dt: float, cause: Dictionary) -> void:
 	if deg <= HEAT_SAFE:
 		return
-	if b.soak > 0.02:
+	if float(b.soak) > 0.02:
 		# soak pins the body at boiling until it boils off (cell rule: soak boil)
 		var was: float = b.soak
 		b.soak = maxf(0.0, was - maxf(deg - 100.0, 0.0) * SOAK_BOIL * dt - 0.02 * dt)
-		if was > 0.05 and b.soak <= 0.05:
+		if float(was) > 0.05 and float(b.soak) <= 0.05:
 			status_changed.emit(b.id, &"wet", b.soak)
 		return
 	_harm(b, minf((deg - HEAT_SAFE) * HEAT_DPS_PER_DEG, HEAT_DPS_MAX) * dt, &"heat", cause, [])
-	if deg >= CLOTH_IGNITE and b.burning <= 0.0:
+	if deg >= CLOTH_IGNITE and float(b.burning) <= 0.0:
 		b.burning = BURN_SECONDS
 		b.burn_by = cause
 		status_changed.emit(b.id, &"burning", BURN_SECONDS)
@@ -299,7 +299,7 @@ func _apply_heat(b: Dictionary, deg: float, dt: float, cause: Dictionary) -> voi
 
 func _instruments(b: Dictionary, k: float) -> Array:
 	# the soak raised this body's conductance above flesh: whoever soaked it is an instrument
-	if k > FLESH_ELECTRIC and not b.soak_by.is_empty():
+	if k > FLESH_ELECTRIC and not bool(b.soak_by.is_empty()):
 		return [int(b.soak_by.get("actor", 0))]
 	return []
 
@@ -336,7 +336,7 @@ func _harm(b: Dictionary, amount: float, kind: StringName, cause: Dictionary, in
 		damage_sink.call(b.id, amount, kind, b.last_cause)
 	if track_hp:
 		b.hp = float(b.hp) - amount
-		if b.hp <= 0.0:
+		if float(b.hp) <= 0.0:
 			b.dead = true
 	harmed.emit(b.id, amount, kind, agent, act, instruments)
 

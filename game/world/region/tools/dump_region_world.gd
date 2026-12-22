@@ -10,6 +10,7 @@ extends SceneTree
 ##                       heights, with the river's water where a page draws it and a dot per tree of the flora scatter;
 ##   <name>_relief.png   the same cells as shaded relief with a contour every 5 m, roads, bridges, hamlet pads,
 ##                       the plan's bounds (white) and page borders (faint), to look for lips, kinks and lattice lines.
+## It first prints the `river check` line (`_river_check`); river_only=1 stops after it (seconds, no page built).
 ## profiles=1 also writes profile_<road>.png and profile_river.png: ground, road bed and water along each highroad
 ## and along the river, and prints the steepest stretch of each.
 ## Belorgard's own square is drawn from its own field. Pages are built one at a time (native kernel if present).
@@ -71,6 +72,10 @@ func _run() -> void:
 	design = RegionDesign.new()
 	design.setup(bel, seed_v, D.make_plan(seed_v, [], 0, overrides), use_native)
 	print("design: half %.0f, pages %d..%d, setup %d ms, native %s, biomes %s" % [design.half, design.page_min, design.page_max, design.setup_ms, design.native != null, str(design.biome_ids)])
+	var river_ok := _river_check()
+	if String(args.get("river_only", "0")) != "0":
+		quit(0 if river_ok else 1)
+		return
 	var views: Array[View] = []
 	var spec := String(args.get("views", "valley:%d,%d,%d,%d,2" % [-design.ext, -design.ext, design.ext, design.ext]))
 	for vs: String in spec.split(";", false):
@@ -95,6 +100,9 @@ func _run() -> void:
 			if int(design.road_kinds[id]) == 1:
 				profiles.append([id, _along(design.road_splines[id] as PackedVector2Array, 2.0)])
 		profiles.append(["river", _along(design.river_spline, 2.0)])
+	# Belorgard's own water, as its overworld draws it (its falls' ledges among it).
+	var bel_gen := VoxelOverworld.new()
+	bel_gen.field = bel.voxel_field
 	# Pages, one at a time.
 	var pages: Array[Vector2i] = [Vector2i.ZERO]
 	pages.append_array(design.open_pages())
@@ -146,7 +154,13 @@ func _run() -> void:
 					var z := float(s[2])
 					s[3] = f.height_at(x, z)
 					s[4] = f.design(f.d_bed, x, z) if f.road_edge_at(x, z) < 1.0 else NAN
-					s[5] = pfld.water_at(x, z) if pfld != null else (bel.WATER_LEVEL if z > -176.0 else VoxelOverworld.UPPER_WATER_Y)
+					if pfld != null:
+						s[5] = pfld.water_at(x, z)
+					else:
+						# Belorgard: the region's water in its upper channel, else its own two levels.
+						var rl := design.bel_reach_level(x, z)
+						s[5] = rl if rl > -999.0 else bel_gen.water_top_at(x, z)
+	bel_gen.free()
 	for v in views:
 		_write(v, out_dir)
 	for pf: Array in profiles:
@@ -198,7 +212,10 @@ func _fill(v: View, f: VoxelTerrainField, pfld: RegionPageField, pr: Rect2) -> v
 				v.wat[j * v.w + i] = Water.top(pfld, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
 			else:
 				var wl := bel.WATER_LEVEL if z > -176.0 else VoxelOverworld.UPPER_WATER_Y
-				if f.river_edge_at(x, z) < 3.0 and float(f.cell_h(ci, cj)) * 0.25 < wl - 0.1:
+				var rl := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
+				if rl > -999.0:
+					v.wat[j * v.w + i] = rl
+				elif f.river_edge_at(x, z) < 3.0 and float(f.cell_h(ci, cj)) * 0.25 < wl - 0.1:
 					v.wat[j * v.w + i] = wl,
 		rows, -1, true, "dump fill")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
@@ -340,6 +357,74 @@ static func _line(img: Image, v: View, a: Vector2, b: Vector2, col: Color) -> vo
 			img.set_pixel(i, j, col)
 
 
+## The river against the ground beside it, from the design alone (no page is built; `river_only=1` stops after it):
+## every 4 m along the river outside Belorgard's square and inside the plan's bounds,
+##   the least depth of the water over the bed in the river's middle (the design's bed; cells round it by 0.125 m);
+##   the lowest ground, against the river's level there, on lines square to the course from 16 m to 150 m off either
+##     bank edge, every 6 m (places inside Belorgard's square or within 12 m of another stretch of river left out).
+## Passes when the water is at least 0.5 m deep everywhere and no ground beside the river lies under its level.
+func _river_check() -> bool:
+	var sp := design.river_spline
+	var least := INF
+	var least_at := Vector2.ZERO
+	var low := INF
+	var low_at := Vector2.ZERO
+	var low_from := Vector2.ZERO
+	var stations := 0
+	var beside := 0
+	var under := 0
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var carry := 0.0
+	for i in sp.size() - 1:
+		var a := sp[i]
+		var b := sp[i + 1]
+		var l := a.distance_to(b)
+		if l < 0.001:
+			continue
+		var dir := (b - a) / l
+		var t := carry
+		while t < l:
+			var p := a + dir * t
+			t += 4.0
+			if maxf(absf(p.x), absf(p.y)) <= 256.0 or maxf(absf(p.x), absf(p.y)) > design.half:
+				continue
+			var w := design.water_at(p.x, p.y)
+			if w < -999.0:
+				continue
+			stations += 1
+			var dpt := w - design.design_height(p.x, p.y)
+			if dpt < least:
+				least = dpt
+				least_at = p
+			design._river(p.x, p.y, o)
+			var hw := o[D.O_HW]
+			for side: float in [-1.0, 1.0]:
+				var nrm := Vector2(-dir.y, dir.x) * side
+				var off := hw + 16.0
+				while off <= hw + 150.0:
+					var q := p + nrm * off
+					off += 6.0
+					if maxf(absf(q.x), absf(q.y)) <= 256.0:
+						continue
+					design._river(q.x, q.y, o)
+					if o[D.O_EDGE] < 12.0:
+						continue
+					beside += 1
+					var g := design.design_height(q.x, q.y) - w
+					if g < 0.0:
+						under += 1
+					if g < low:
+						low = g
+						low_at = q
+						low_from = p
+		carry = t - l
+	var ok := stations > 0 and least >= 0.5 and low >= 0.0
+	print("river check: %s: %d stations; least depth of water over its bed %.2f m at (%.1f, %.1f); ground under river level beside it at %d of %d places, the lowest %.2f m %s the river's level at (%.1f, %.1f), beside (%.1f, %.1f)" % [
+		"PASS" if ok else "FAIL", stations, least, least_at.x, least_at.y, under, beside, absf(low), "over" if low >= 0.0 else "under", low_at.x, low_at.y, low_from.x, low_from.y])
+	return ok
+
+
 ## Ground (green), road bed (brown) and water (blue) along a line, 2 m a pixel across, 0.25 m a pixel up.
 func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 	if samples.is_empty():
@@ -351,6 +436,7 @@ func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 	var rises := 0
 	var prev_w := INF
 	var float_min := INF
+	var float_at := Vector2.ZERO
 	for q in samples.size():
 		var s: Array = samples[q]
 		if is_nan(float(s[3])):
@@ -367,7 +453,9 @@ func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 				if float(s[5]) > prev_w + 0.001:
 					rises += 1
 				prev_w = float(s[5])
-				float_min = minf(float_min, float(s[5]) - float(s[3]))
+				if float(s[5]) - float(s[3]) < float_min:
+					float_min = float(s[5]) - float(s[3])
+					float_at = Vector2(float(s[1]), float(s[2]))
 	if lo == INF:
 		return
 	var w := samples.size()
@@ -400,5 +488,5 @@ func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 	img.save_png(out_dir.path_join("profile_%s.png" % id))
 	var extra := ""
 	if id == "river":
-		extra = "; water rises going downstream at %d samples; least depth of water over its bed %.2f m" % [rises, float_min]
+		extra = "; water rises going downstream at %d samples; least depth of water over its bed %.2f m at (%.1f, %.1f)" % [rises, float_min, float_at.x, float_at.y]
 	print("profile %s: %d m long, ground %.1f .. %.1f m, steepest 10 m stretch %.0f%% at %.0f m%s" % [id, int(float(samples[w - 1][0])), lo, hi, steep * 100.0, steep_at, extra])

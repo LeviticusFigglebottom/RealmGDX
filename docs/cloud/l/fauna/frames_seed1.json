@@ -1,0 +1,87 @@
+{
+ "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)",
+ "remap": {},
+ "seed": 1,
+ "shots": [
+  {
+   "biome": "temperate_meadow",
+   "draw_calls": 5,
+   "drawn": {
+    "boar": 5,
+    "crows": 8,
+    "deer": 9,
+    "hare": 5,
+    "rabbit": 8,
+    "songbirds": 36
+   },
+   "from": [
+    55.5,
+    2.0,
+    340.2
+   ],
+   "hour": 10.0,
+   "look_at": [
+    64.5,
+    0.1,
+    352.2
+   ],
+   "name": "temperate_meadow_10h0",
+   "png": "temperate_meadow_10h0.png",
+   "remapped": false,
+   "seed": 1
+  },
+  {
+   "biome": "deepwood",
+   "draw_calls": 5,
+   "drawn": {
+    "boar": 7,
+    "butterflies": 17,
+    "deer": 4,
+    "ravens": 16,
+    "songbirds": 48
+   },
+   "from": [
+    -316.5,
+    26.7,
+    -315.4
+   ],
+   "hour": 17.0,
+   "look_at": [
+    -307.5,
+    28.6,
+    -303.4
+   ],
+   "name": "deepwood_17h0",
+   "png": "deepwood_17h0.png",
+   "remapped": false,
+   "seed": 1
+  },
+  {
+   "biome": "highland_moor",
+   "draw_calls": 5,
+   "drawn": {
+    "butterflies": 7,
+    "deer": 4,
+    "elk": 2,
+    "gamebird": 4,
+    "red_deer": 11,
+    "songbirds": 57
+   },
+   "from": [
+    454.1,
+    29.7,
+    -803.8
+   ],
+   "hour": 11.0,
+   "look_at": [
+    463.1,
+    28.1,
+    -791.8
+   ],
+   "name": "highland_moor_11h0",
+   "png": "highland_moor_11h0.png",
+   "remapped": false,
+   "seed": 1
+  }
+ ]
+}

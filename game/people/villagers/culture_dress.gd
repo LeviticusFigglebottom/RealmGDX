@@ -45,7 +45,7 @@ static func get_culture(id: StringName) -> Dictionary:
 	if _cache.has(id):
 		return _cache[id]
 	var raw := _load_raw(id)
-	var d: Dictionary = raw if raw.get("kind", "") == "people" else {}
+	var d: Dictionary = raw if str(raw.get("kind", "")) == "people" else {}
 	if d.is_empty() and id != FALLBACK:
 		d = get_culture(FALLBACK)
 	_cache[id] = d
@@ -85,7 +85,7 @@ static func trait_means(id: StringName) -> Dictionary:
 ## Resolve String | StringName | int culture spec to a valid `kind == "people"` culture StringName.
 ## Rejects non-people files (e.g. goblin_warren), `_`-prefixed shared metadata, and null/unknown ids.
 static func resolve_id(spec: Variant) -> StringName:
-	if spec == null:
+	if typeof(spec) == TYPE_NIL:
 		return FALLBACK
 	var all := people_cultures()
 	if spec is int or spec is float:
@@ -120,7 +120,7 @@ static func people_cultures() -> Array[StringName]:
 			continue
 		seen[id] = true
 		var raw := _load_raw(id)
-		if raw.get("kind", "") == "people":
+		if str(raw.get("kind", "")) == "people":
 			_cache[id] = raw
 			out.append(id)
 	# by text: a bare sort() orders StringNames by where they lie in memory, which differs from run to run and between
