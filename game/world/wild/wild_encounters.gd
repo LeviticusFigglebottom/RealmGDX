@@ -93,14 +93,27 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
 	var in_town := Vector2(pos.x, pos.z).length() < float(p.get("town_clear_m", 85.0))
-	if prev.is_finite() and not in_town:
+	var jumped := false
+	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
-		if step < TELEPORT_M:
+		jumped = step >= TELEPORT_M
+		if not in_town and not jumped:
 			st["walked_m"] = float(st["walked_m"]) + step
+	# One encounter at a time with the road (lane W, OWNERS.md): while the slot's road party from a trip stands,
+	# it is the encounter. Nothing is drawn, and its time and place count as the last encounter, so the quiet
+	# stretch runs from when it is resolved.
+	var party := road_party_of(lv, slot)
+	if not party.is_empty():
+		st["last_m"] = st["walked_m"]
+		st["last_min"] = now
 	if _live.has(slot):
+		var e: Dictionary = _live[slot]
+		if String(e["state"]) == "waiting" and (jumped or not party.is_empty()):
+			_leave_behind(lv, slot, e)      # a trip carried the body away: they were left behind, untold
+			return
 		_tick_live(lv, slot, pos, now)
 		return
-	if in_town:
+	if in_town or not party.is_empty():
 		return
 	var walked := float(st["walked_m"])
 	var cm := float(p.get("check_m", 15.0))
@@ -455,6 +468,21 @@ func _wander_off(lv: Node, slot: int, e: Dictionary) -> void:
 		_toast(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]))
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)
+
+
+## Left behind by a trip (fast travel set the body down elsewhere): traced as passed, with no "moved on" toast
+## on arrival somewhere else.
+func _leave_behind(lv: Node, slot: int, e: Dictionary) -> void:
+	_trace(lv, slot, e, "passed", "passed", "", 0, "")
+	_notify_hook(lv, e, "passed", {"outcome": "passed"})
+	_clear(lv, slot)
+
+
+## The road party lane W staged for the slot on arrival from a trip ({} when none stands).
+static func road_party_of(lv: Node, slot: int) -> Dictionary:
+	var rt := ValleyRoadTravel.find(lv)
+	var party: Dictionary = rt.party_of(slot) if rt != null else {}
+	return party if String(party.get("stage", "")) in ["open", "fight"] else {}
 
 
 func _clear(lv: Node, slot: int) -> void:
@@ -905,6 +933,10 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	st["seq"] = id + 1
 	st["checks"] = int(st["checks"]) + 1
 	log.remember(slot, kind, p)
+	# The trip's encounter counts as the last one: the walk-in's quiet stretch runs from the arrival (a negative
+	# last_min is set to the valley clock on the next tick), so nobody waits a few steps past the one just met.
+	st["last_m"] = st["walked_m"]
+	st["last_min"] = -1.0
 	log.record(slot, {"id": id, "kind": kind, "tick": tick, "road": "", "choice": "travel", "trace": "travelled", "money_delta": 0,
 		"text": text, "rumour": "", "species": String(c.get("species", "")), "count": int(c.get("count", 1)), "where": "travel", "hook": ""}, p)
 	return {"kind": kind, "text": text}
