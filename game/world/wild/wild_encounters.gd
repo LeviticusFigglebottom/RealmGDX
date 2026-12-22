@@ -90,7 +90,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var st := log.slot(slot)
 	var pos: Vector3 = (pa as Node3D).global_position
 	var now := now_min(lv)
-	_sync_live(lv, log, slot, now)                   # a load brings its own encounter, or nobody
+	now = _sync_live(lv, log, slot, now)             # a load brings its own encounter, or nobody
 	if float(st["last_min"]) < 0.0 or now < float(st["last_min"]):
 		st["last_min"] = now                         # a new journey, or the valley clock went back (a load)
 	var p := _pacing()
@@ -521,13 +521,19 @@ func live_of(slot: int) -> Dictionary:
 
 ## The save's side of the live encounter: the log reads it from here when a save is made, and what a load brought is
 ## taken up on the first tick after it. Keeps what the save needs and only the valley knows: the age, the fighters.
-func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> void:
+## Returns the minute it is: a load turns the sky at once but the valley clock reads the sky after this tick, so it is
+## asked again here (an age worked out from the hour of the journey left behind would be hours off).
+func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float:
 	log.hold_live(_live)
 	if log.has_loaded(slot):
+		var ad: Variant = lv.get(&"ai_director")
+		if ad is Object and is_instance_valid(ad) and (ad as Object).get(&"clock") is ValleyClock:
+			((ad as Object).get(&"clock") as ValleyClock).advance(0.0)
+			now = now_min(lv)
 		_take_up(lv, slot, log.take_loaded(slot), now)
 	var e: Dictionary = _live.get(slot, {})
 	if e.is_empty():
-		return
+		return now
 	e["age_min"] = maxf(0.0, now - float(e["born_min"]))
 	if not e.has("sid"):
 		e["sid"] = _sid(lv)
@@ -541,6 +547,7 @@ func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> void:
 			else:
 				stand[fid] = {"hp_m": roundi(float(f.get("hp", 0.0)) * 1000.0), "at": f.get("pos", e["pos"])}
 		e["stand"] = stand
+	return now
 
 
 ## A load happened: whoever stood on the road of the journey left behind goes, unrecorded (that journey is not this
