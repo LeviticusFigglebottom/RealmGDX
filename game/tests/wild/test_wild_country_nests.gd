@@ -12,6 +12,7 @@ extends SceneTree
 ##   WN4  a den presses on the road near it as its numbers say, and one driven off or cleared does not; a ground sends
 ##        no beasts
 ##   WN5  quick save, one more act, quick load: the den is as it was saved
+##   WN7  a trunk before the eye does not hide a place, a wall does (planted fault: with nothing thin, the trunk hides it)
 ##   WN6  no SCRIPT ERROR; walked by keys (no teleport); never fell through the world
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_country_nests.gd
@@ -86,6 +87,50 @@ static func has_now(p: Variant) -> Dictionary:
 		if c_v is Dictionary:
 			goods[String((c_v as Dictionary).get("id", ""))] = int(goods.get(String((c_v as Dictionary).get("id", "")), 0)) + int((c_v as Dictionary).get("count", 0))
 	return {"pack": str(goods), "purse": p.purse(), "hp": roundi(p.v.player_actor.hp)}
+
+
+## Is the place still seen with something `wide` m across set up 1.2 m before the player's eye?
+func _behind(p: Variant, pl: ValleyPlaces, at: Vector3, sight: float, wide: float) -> bool:
+	var v: LivingValley = p.v
+	var me: Vector3 = v.player_actor.global_position
+	var dir := Vector3(at.x - me.x, 0.0, at.z - me.z).normalized()
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(wide, 8.0, 0.3)
+	cs.shape = box
+	body.add_child(cs)
+	v.world.add_child(body)
+	body.global_transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), me + dir * 1.2)
+	p.look_at(at)
+	for _i in 4:
+		await physics_frame
+	var seen := bool(pl.sees(v, at, sight)["seen"])
+	body.queue_free()
+	await physics_frame
+	return seen
+
+
+## What stands between, for the log: the ground's own answer, and what the line of sight runs into.
+static func _between(pl: ValleyPlaces, v: LivingValley, at: Vector3, sight: float) -> String:
+	var rules: Dictionary = (pl.wp.valley["sight"] as Dictionary).duplicate()
+	rules["sight_m"] = sight
+	var eye := v.player_actor.global_position + Vector3(0, float(rules["eye_h"]), 0)
+	var post := Vector3(at.x, v.world.ground_y_at(at.x, at.z), at.z)
+	var out := " ground alone: %s;" % String(WildSight.sees(eye, Vector3.ZERO, post, Callable(v.world, &"ground_y_at"), rules)["why"])
+	for h: float in rules["post_h"]:
+		var q := PhysicsRayQueryParameters3D.create(eye, post + Vector3(0, h, 0))
+		q.exclude = [v.player_actor.get_rid()]
+		var hit := v.player_actor.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			var c := hit["collider"] as Node
+			var what := "?"
+			if c is CollisionObject3D:
+				var sh := PhysicsServer3D.body_get_shape((c as CollisionObject3D).get_rid(), int(hit["shape"]))
+				what = "%s layer %d under %s, shape %d of type %d %s, hit at %s from %s" % [c.name, (c as CollisionObject3D).collision_layer, c.get_parent().name, int(hit["shape"]),
+					PhysicsServer3D.shape_get_type(sh), str(PhysicsServer3D.shape_get_data(sh)).left(80), str((hit["position"] as Vector3).snappedf(0.1)), str(eye.snappedf(0.1))]
+			out += " %.1f m: %.1f m short: %s;" % [h, (hit["position"] as Vector3).distance_to(q.to), what]
+	return out
 
 
 ## What the store keeps of it: the den's own life and this player's hunting there.
@@ -186,7 +231,10 @@ func _run() -> void:
 	var from_hub := CP.shortest(g, "hub")
 	var target := {}
 	var route := {"length_m": INF}
+	var only := OS.get_environment("Y_NEST_KIND")          # "nest" or "ground", to walk to one of that kind by hand
 	for r: Dictionary in rows:
+		if only != "" and String(r["kind"]) != only:
+			continue
 		var rt := road_to(d, g, from_hub, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))
 		rt["cost"] = float(rt["length_m"]) * (1.0 if String(r["kind"]) == "nest" else 1.5)
 		if float(rt["cost"]) < float(route.get("cost", INF)):
@@ -235,7 +283,7 @@ func _run() -> void:
 			await p.walk_keys(to, 1.5, 40.0, true)
 			p.look_at(at)
 			await p.frames(45)
-			print("  looked from %.0f m: %s" % [Vector2(v.player_actor.global_position.x - at.x, v.player_actor.global_position.z - at.z).length(), str(pl.sees(v, at, sight))])
+			print("  looked from %.0f m: %s" % [Vector2(v.player_actor.global_position.x - at.x, v.player_actor.global_position.z - at.z).length(), str(pl.sees(v, at, sight)) + _between(pl, v, at, sight)])
 		if found_at < 0.0 and found.has(id):
 			var me: Vector3 = v.player_actor.global_position
 			found_at = Vector2(at.x - me.x, at.z - me.z).length()
@@ -279,6 +327,19 @@ func _run() -> void:
 			"pressing %s: %d on the road; drive %s: %d; %s" % [str(strong), now, str(drove), after, String(pl.last_outcome.get("text", ""))])
 
 	await p.close_all()
+	p.look_at(at)
+	await p.frames(6)
+	var clear := bool(pl.sees(v, at, sight)["seen"])
+	var way := str(pl.sees(v, at, sight)) + _between(pl, v, at, sight)
+	var trunk := await _behind(p, pl, at, sight, 0.5)
+	var wall_h := await _behind(p, pl, at, sight, 8.0)
+	var rules: Dictionary = pl.wp.valley["sight"]
+	var thin: Variant = rules["thin_m"]
+	rules["thin_m"] = 0.0
+	var no_thin := await _behind(p, pl, at, sight, 0.5)
+	rules["thin_m"] = thin
+	_gate("WN7", clear and trunk and not wall_h and not no_thin, "a trunk before the eye does not hide a place, a wall does (planted fault: with nothing thin the trunk hides it)",
+		"clear %s, behind a trunk %s, behind a wall %s, trunk with nothing thin %s; %s" % [str(clear), str(trunk), str(wall_h), str(no_thin), way])
 	var saved := _kept(pl, v, id)
 	await LJ.press(self, v, &"quick_save")
 	await p.frames(20)

@@ -18,8 +18,8 @@
   "vantages": [
    {"id": "switchback_lookout", "xz": [-66.0, 151.0], "reach_m": 9.0, "bias_deg": -15.0, "title": "the lookout on the switchback", "prompt": "Look out over the valley", "reveal_m": 230.0}
   ],
-  "sight_doc": "No place is found while out of sight (WildSight): within sight_m, inside the cone the player faces (cone_deg either side), and with a clear line from the eye (eye_h above the feet) to one of the post's heights (post_h) over the ground and through walls; within near_m it is found whatever the way you face.",
-  "sight": {"sight_m": 16.0, "near_m": 3.0, "cone_deg": 75.0, "eye_h": 1.6, "step_m": 1.5, "clear_m": 0.25, "post_h": [0.8, 1.6, 2.6]},
+  "sight_doc": "No place is found while out of sight (WildSight): within sight_m, inside the cone the player faces (cone_deg either side), and with a clear line from the eye (eye_h above the feet) to one of the post's heights (post_h) over the ground and through walls (up to `trunks` things no more than 2 x thin_m across are looked past: trees are thin); within near_m it is found whatever the way you face.",
+  "sight": {"sight_m": 16.0, "near_m": 3.0, "cone_deg": 75.0, "eye_h": 1.6, "step_m": 1.5, "clear_m": 0.25, "thin_m": 1.25, "trunks": 3, "post_h": [0.8, 1.6, 2.6]},
   "max_places": 14,
   "max_chronicle_places": 4,
   "km_to_valley_m": 22.0,

@@ -452,21 +452,38 @@ func sees(lv: Node, at: Vector3, sight_m: float) -> Dictionary:
 
 
 ## A wall, a house, a rock between the eye and the post (the physics world): a hit within 2.5 m of the post is the
-## place's own marker, not a wall.
+## place's own marker, not a wall. Trees are thin (WildSight): up to sight.trunks of them, each no more than
+## 2 x sight.thin_m across, are looked past, as anyone does by a step to the side; a thicker wood hides.
 func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 	if not actor.is_inside_tree():
 		return false
 	var space := actor.get_world_3d().direct_space_state if actor.get_world_3d() != null else null
 	if space == null:
 		return false
+	var rules: Dictionary = wp.valley.get("sight", {})
 	var q := PhysicsRayQueryParameters3D.create(from, to)
 	if actor is CollisionObject3D:
 		q.exclude = [(actor as CollisionObject3D).get_rid()]
-	var hit := space.intersect_ray(q)
-	if hit.is_empty():
-		return false
-	var hp: Vector3 = hit["position"]
-	return Vector2(hp.x - to.x, hp.z - to.z).length() > 2.5
+	for _i in int(rules.get("trunks", 0)) + 1:
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return false
+		var hp: Vector3 = hit["position"]
+		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5:
+			return false
+		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
+			return true
+		q.from = hp + (to - from).normalized() * 0.05      # from inside it a ray does not meet it again
+	return true
+
+
+## Is what a ray met a trunk, a post, a stone: an upright box or drum no wider than `half_m` either way?
+static func _is_thin(hit: Dictionary, half_m: float) -> bool:
+	var sh := PhysicsServer3D.body_get_shape(hit["rid"], int(hit["shape"]))
+	var d: Variant = PhysicsServer3D.shape_get_data(sh)
+	if d is Vector3:                                       # a box: its half extents
+		return maxf((d as Vector3).x, (d as Vector3).z) <= half_m
+	return d is Dictionary and (d as Dictionary).has("radius") and float((d as Dictionary)["radius"]) <= half_m
 
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.

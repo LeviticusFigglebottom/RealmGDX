@@ -272,6 +272,12 @@ changes.
 | On the road | `encounter_hooks` within 140 m offers `beast_on_kill` with the den's species and name by its pressure; driven off or cleared: none; a beast killed on the road is one fewer in the den. It turns the director's choice of kind, never how often it speaks |
 | Fight | on the card (`"fight": "card"`); only the basin's wolves are a live pack |
 
+**Sight past a trunk** (`wild_places.json` `valley.sight` `thin_m` 1.25, `trunks` 3; all places): the first walk to a
+country ground stood 29, 21 and 19 m from it, faced, on open ground, and did not find it: one old tree (a box 1.7 m
+across) stopped the ray to all three of the post's heights, though `WildSight` says trees are thin.
+`ValleyPlaces._wall_ray` now looks past up to three things no more than 2.5 m across; a wall, a house, a rise or a thick
+wood hides a place as before (WN7).
+
 ### Mean, loop, bounds (VISION 2.1)
 
 The same as the basin's table above: mean K_eff; loop `RECOVERY_LOGISTIC`; disruptions season, famine, war, the player's
