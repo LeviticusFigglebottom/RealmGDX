@@ -28,8 +28,8 @@ func clear() -> void:
 
 
 ## Member `i` one step on: `place` where they belong now, `pace` how that place moves (m/s), `yaw` which way they face when
-## they stand there, `most` the briskest they go. `set_down`: put them there at once (they have only just come into sight).
-func step(i: int, dt: float, place: Vector2, pace: Vector2, yaw: float, most: float, set_down := false) -> void:
+## they stand there, `most` the briskest they go. `turn`: how fast they turn at most (rad/s; a horse 2). `set_down`: put them there at once (they have only just come into sight).
+func step(i: int, dt: float, place: Vector2, pace: Vector2, yaw: float, most: float, set_down := false, turn := 7.0) -> void:
 	while at.size() <= i:
 		at.append(place)
 		vel.append(pace)
@@ -58,7 +58,7 @@ func step(i: int, dt: float, place: Vector2, pace: Vector2, yaw: float, most: fl
 	vel[i] = v
 	at[i] += v * dt
 	travelled[i] = v.length() * dt
-	face[i] = PathWalk.turn(face[i], atan2(v.x, v.y) if v.length() > 0.25 else yaw, dt)
+	face[i] = PathWalk.turn(face[i], atan2(v.x, v.y) if v.length() > 0.25 else yaw, dt, turn)
 
 
 func speed(i: int) -> float:

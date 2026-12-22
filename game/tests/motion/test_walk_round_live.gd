@@ -111,6 +111,7 @@ func _run() -> void:
 	nav.build_from_body(lv.world.get("_arch_col_body"))
 	WalkRound.town(nav)
 	var houses := nav.boxes.size()
+	var before := WalkRound._standing.size()      # what the valley has put up itself
 	var dir := Vector3(0, 0, 1)
 	var camp := _field(lv, nav)
 	var lines := camp - dir * 26.0
@@ -159,7 +160,7 @@ func _run() -> void:
 	props.free()
 	pen.free()
 	WalkRound.sync(nav)
-	_gate("CAMP struck", nav.boxes.size() == houses, "%d boxes left" % nav.boxes.size())
+	_gate("CAMP struck", nav.boxes.size() == houses + before, "%d boxes left of %d" % [nav.boxes.size(), houses + before])
 	lv.prepare_for_teardown()
 	lv.queue_free()
 	for _i in 4:

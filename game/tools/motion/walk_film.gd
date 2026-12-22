@@ -402,7 +402,8 @@ func _roads_film(ai: AiDirector) -> void:
 		var mid := rl.road_point(road, at_s)
 		var d: Vector2 = mid["d"]
 		var m2: Vector2 = mid["p"]
-		var stand := m2 + Vector2(d.y, -d.x) * 7.5 + d * 1.0
+		var side := -1.0 if kind in ["pilgrim", "shepherd"] else 1.0        # the staff is in the right hand
+		var stand := m2 + Vector2(d.y, -d.x) * (5.5 + 1.0 * side) * side + d * 1.0
 		_put(m2 + Vector2(d.y, -d.x) * 14.0, -Vector2(d.y, -d.x))
 		await _landed()
 		var tread := 0.0

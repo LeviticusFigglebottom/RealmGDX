@@ -8,7 +8,9 @@ const SIZE := 0.82
 const MODEL_H := 9.5               # voxels of the model from its foot to its neck
 
 var sack: Node3D = null            # the model, its origin in the middle of its belly
-var neck: MeshInstance3D = null    # the gathered cloth from the sack's neck to the fist
+var neck: MeshInstance3D = null    # the gathered cloth from the sack's neck over the shoulder ...
+var neck2: MeshInstance3D = null   # ... and down to the fist
+var _shoulder := Vector3.ZERO
 var _torso: Node3D = null
 var _chain: Array[Node3D] = []     # from the torso down to this node's parent
 var _place := Vector3.ZERO
@@ -41,6 +43,7 @@ func _find() -> bool:
 	var m := (r as VoxelRig).meshes.get(&"torso") as MeshInstance3D if r != null else null
 	var box := m.mesh.get_aabb() if m != null and m.mesh != null else AABB(Vector3(-4, -1, -2.5) * V, Vector3(8, 7, 5) * V)
 	_place = Vector3(box.position.x + box.size.x * 0.34, box.end.y - 4.6 * V, box.position.z - 2.3 * V * SIZE)
+	_shoulder = Vector3(-3.3 * V, box.end.y + 0.55 * V, box.position.z + box.size.z * 0.5)
 	return true
 
 
@@ -66,8 +69,13 @@ func _process(dt: float) -> void:
 	var inv := hand.affine_inverse()
 	sack.transform = inv * Transform3D(b.scaled(Vector3.ONE * SIZE), _place)
 	var top := _place + up * MODEL_H * 0.5 * V * SIZE
-	var d := fist - top
+	neck.transform = inv * _cloth(top, _shoulder)
+	neck2.transform = inv * _cloth(_shoulder, fist)
+
+
+static func _cloth(a: Vector3, b: Vector3) -> Transform3D:
+	var d := b - a
 	var len := maxf(d.length(), 0.01)
 	var y := d / len
-	var nx := y.cross(Vector3.BACK).normalized() if absf(y.dot(Vector3.BACK)) < 0.95 else Vector3.RIGHT
-	neck.transform = inv * Transform3D(Basis(nx, y, nx.cross(y)) * Basis.from_scale(Vector3(1.0, len, 1.0)), top + d * 0.5)
+	var x := y.cross(Vector3.BACK).normalized() if absf(y.dot(Vector3.BACK)) < 0.95 else Vector3.RIGHT
+	return Transform3D(Basis(x, y, x.cross(y)) * Basis.from_scale(Vector3(1.0, len + 0.03, 1.0)), a + d * 0.5)

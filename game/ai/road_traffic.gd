@@ -814,8 +814,11 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 				ResidentPoses.apply(pose, &"sack", g.t)
 			elif g.type == "hunter":
 				ResidentPoses.apply(pose, &"patrol", g.t)
-			elif g.type == "pilgrim" and night:
-				ResidentPoses.apply(pose, &"lantern", g.t)
+			elif g.type == "pilgrim":
+				if i == 0:
+					ResidentPoses.apply(pose, &"staff", anim.phase)
+				if night:
+					ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
 		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
 			g.anims[i].legs_on(rig, dt)

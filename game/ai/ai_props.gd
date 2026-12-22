@@ -114,7 +114,7 @@ static func _sack() -> Node3D:
 	var neck := MeshInstance3D.new()
 	neck.name = "Neck"
 	var bm := BoxMesh.new()
-	bm.size = Vector3(1.3, 1.0 / AiVoxelModels.S, 1.3) * AiVoxelModels.S
+	bm.size = Vector3(1.0, 1.0 / AiVoxelModels.S, 0.9) * AiVoxelModels.S
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("#84745a")
 	mat.roughness = 1.0
@@ -124,6 +124,9 @@ static func _sack() -> Node3D:
 	out.add_child(neck)
 	out.set(&"sack", belly)
 	out.set(&"neck", neck)
+	var neck2 := neck.duplicate() as MeshInstance3D
+	out.add_child(neck2)
+	out.set(&"neck2", neck2)
 	return out
 
 
