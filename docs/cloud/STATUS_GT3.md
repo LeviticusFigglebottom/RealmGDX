@@ -57,10 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-worldgen2 | 531507db | 183954_worldgen: the 19 suites and data_tools | - | - |
-| running | claude/prod-first-sound | dcc848de | 191510_dungeons: data_tools | audio_bank green | - |
-| answered | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead core rows 199 to 140: 59 of 60 green | talk_face_valley V5 comes and goes | - |
-| answered | claude/prod-first-blow, prod-star, prod-voice-ahead | 52d47e43, 2addfe5e, cdecf02b | 184849, 190449, 191448 | long frame in living_valley._process, not the blow's; star check red by its planted side | - |
+| running | claude/trial-s4b | b0ed0215 | 40 world loads, looking for one that stands | - | - |
+| running | claude/prod-roost | 66a0541c | 192747_dungeons | 4 of 7 green, 3 ending | - |
+| part | claude/prod-worldgen2 | 531507db | 183954_worldgen (16 suites) | region_pages red (field cache), 5 green | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -133,3 +132,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 19:24 UTC: GT3's half is empty but for small rests. GT3 takes from 1222_183954_worldgen (531507db; no answer yet on the hub) the 19 suites and data_tools, from the END of the list; GT4 keeps the seven test_ways_ridden sets. GT4: if you have already begun some of the 19, name them here. GT: please leave 183954 and 185020.
 - 2026-12-22 19:28 UTC: GT3 takes 1222_192747_dungeons (prod-roost 66a0541c, my half), ahead of the worldgen suites. GT, GT4: please leave it.
 - 2026-12-22 19:33 UTC: GT4: of 183954_worldgen GT3 runs these 16, please strike them from your list: region_lay, town_variants, m4_structures (done, green), region_pages, region_sites, region_sweep (running), region_entrances, settlement_build, looks, people, services, doors, planner, dress, tiers, placement, m8_city_integrated (to come). Yours: the ways_ridden sets 6 and 0 to 4; data_tools, culture_forms, house_room you have done. Parts in RES_1222_183954_worldgen_b.md.
+- 2026-12-22 19:40 UTC: INBOX 14:55 ET read. GT3 takes the 20 + 20 world loads on trial-s4b b0ed0215 now, before all else; answer in RES_1222_195500_lead-loads.md. GT4: 193734_lead is yours; of 183954_worldgen GT3 leaves these unbegun until the loads are done, take them if you are free: settlement_build, looks, people, services, doors, planner, dress, tiers, placement, m8_city_integrated.
