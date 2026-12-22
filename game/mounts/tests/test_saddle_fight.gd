@@ -87,8 +87,13 @@ func _lance() -> void:
 	st.free_all()
 	for side: float in [-0.9, 0.85]:
 		st = _stage("ash_spear")
-		_charge(st, side)
+		_charge(st, side, 11.0, false)
 		var name := "his right" if side < 0.0 else "her near side"
+		var far := rad_to_deg(_shaft(st).angle_to(Vector3.UP)) - 90.0
+		_ok("LANCE", "it is carried level while he is far (%s)" % name, far > -12.0 and far < 16.0, "%.0f degrees below level" % far)
+		var man := st.host.foes.men[0]
+		st.run(2.0, func() -> bool: return man.global_position.z - st.hb.global_position.z < 5.0)
+		st.rider.command(&"attack_press", {"dir": &"auto"})
 		_ok("LANCE", "couched after the run-up (%s)" % name, st.rider.saddle.lance_down > 0.95 and rad_to_deg(_shaft(st).angle_to(Vector3.UP)) > 80.0,
 			"%.2f down, %.0f degrees off upright" % [st.rider.saddle.lance_down, rad_to_deg(_shaft(st).angle_to(Vector3.UP))])
 		var neck := 0.0
@@ -99,6 +104,8 @@ func _lance() -> void:
 			if _hit(st):
 				break
 		_ok("LANCE", "braced, it strikes the man on %s" % name, _hit(st), str(st.told))
+		var down := rad_to_deg(_shaft(st).angle_to(Vector3.UP)) - 90.0
+		_ok("LANCE", "and comes down on him no steeper than it must (%s)" % name, down > 8.0 and down < 36.0, "%.0f degrees below level" % down)
 		_ok("LANCE", "with its point in him", not _gaps.is_empty() and _gaps[0] < 0.05 and _gaps[0] > -0.35, str(_gaps))
 		_ok("LANCE", "worth the charge", _hit(st) and float(st.host.foes.hits[0].damage) > 50.0)
 		_ok("NECK", "the shaft goes over her neck, not through it (%s)" % name, neck < 1.2, "%.2f voxels in" % neck)
