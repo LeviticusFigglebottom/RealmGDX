@@ -1,0 +1,45 @@
+# Hire companions, walk out with them, an ambush on the road
+coin 300
+hour 10
+at 5.6 -17.6 2.5 -19.5
+shot co_vespera
+walk 3.4 -19 4
+key interact
+shot co_vespera_card
+pick join
+wait 1.5
+shot co_joined
+at 7.4 -17.4 10 -19
+key interact
+shot co_maren_card
+pick join
+wait 2
+at 14 -8 40 -6
+walk 34 -6 12
+shot co_following
+cam 38 1.8 -4 32 1.1 -7 55
+shot co_following_front
+cam off
+at 150 -9 190 -14
+wait 3
+stage highwaymen
+shot co_ambush
+walk 155 -10 4
+key interact
+shot co_ambush_card
+pick fight
+wait 1
+film co_fight 5 0.6
+hold attack 0.2
+film co_fightb 5 0.5
+hold attack 0.2
+film co_fightc 6 0.6
+hour 21
+at 140 -8 190 -14
+wait 3
+talk vespera
+key interact
+shot co_card
+pick camp
+wait 2.5
+shot co_camp

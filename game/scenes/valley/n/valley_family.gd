@@ -53,7 +53,8 @@ var _prompt_owned := false
 var _remembered: Dictionary = {}     # "gen:npc" -> true (one remembrance line per resident per generation)
 var _orig_home: Dictionary = {}      # resident key -> their own home lot (while they live with the player)
 var _death_pending := -1.0
-var _nodes: Dictionary = {}          # visual nodes by name
+var _yard: StandIns = null           # the dice table, the cask, the strays and the pets as drawn
+var _pet_bodies: Dictionary = {}     # "slot:pet_id" or "stray:pet_id" -> the animal's record in _yard
 
 
 static func of(p_host: Node) -> ValleyFamily:
@@ -258,40 +259,35 @@ func _place_pets(slot: int) -> void:
 
 
 func _build_visuals() -> void:
-	if not visuals:
+	if not visuals or not StandIns.shown():
 		return
-	for k: String in ["table", "stage"]:
-		if _nodes.has(k):
-			continue
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(1.4, 0.8, 1.0) if k == "table" else Vector3(0.9, 0.9, 0.9)
-		mi.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.42, 0.29, 0.17) if k == "table" else Color(0.36, 0.24, 0.13)
-		mi.material_override = mat
-		mi.name = "Family_" + k
-		add_child(mi)
-		mi.global_position = (table_pos if k == "table" else stage_pos) + Vector3(0, bm.size.y * 0.5, 0)
-		_nodes[k] = mi
+	if _yard == null:
+		_yard = StandIns.new()
+		_yard.name = "FamilyYard"
+		_yard.host = host
+		add_child(_yard)
+	else:
+		_yard.clear()
+	_pet_bodies.clear()
+	var door: Vector3 = FlagonDoor.of(host).entry().get("door", table_pos)
+	var out := StandIns.yaw_to(door, (table_pos + stage_pos) * 0.5)
+	_yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
+	_yard.prop("barrel", stage_pos, out, true)
+	for sid: Variant in stray_pos.keys():
+		_pet_bodies["stray:" + String(sid)] = _yard.beast(_pet_model(String(_stray(String(sid)).get("sim_kind", "hound"))), stray_pos[sid], out, "sit")
 
 
-func _pet_node(key: String, species: String) -> MeshInstance3D:
-	if not visuals:
-		return null
-	if _nodes.has("pet:" + key):
-		return _nodes["pet:" + key] as MeshInstance3D
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.35, 0.45, 0.8) if species == "hound" else Vector3(0.25, 0.3, 0.5)
-	mi.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.4, 0.25) if species == "hound" else Color(0.15, 0.15, 0.17)
-	mi.material_override = mat
-	mi.name = "Pet_" + key.replace(":", "_")
-	add_child(mi)
-	_nodes["pet:" + key] = mi
-	return mi
+static func _pet_model(species: String) -> String:
+	return "cat" if species == "cat" else "dog"
+
+
+## The drawn animal of a pet (its record in the yard's StandIns: "pos" moves it), made the first time it is asked for.
+func _pet_body(key: String, species: String, at: Vector3) -> Dictionary:
+	if _yard == null:
+		return {}
+	if not _pet_bodies.has(key):
+		_pet_bodies[key] = _yard.beast(_pet_model(species), at, 0.0, "sit" if species == "cat" else "stand")
+	return _pet_bodies[key]
 
 
 func _exit_tree() -> void:
@@ -995,9 +991,12 @@ func _move_pets(slot: int, dt: float) -> void:
 				at += to / d * minf(d, speed * dt)
 			at = _ground(at)
 		pet_pos[key] = at
-		var n := _pet_node(key, String(p.get("species", "hound")))
-		if n != null:
-			n.global_position = at + Vector3(0, 0.25, 0)
+		var body := _pet_body(key, String(p.get("species", "hound")), at)
+		if not body.is_empty():
+			body["pos"] = at
+		var stray: Dictionary = _pet_bodies.get("stray:" + String(pk), {})
+		if not stray.is_empty():
+			stray["shown"] = false                    # taken home: nobody waits by the inn any more
 		i += 1
 
 

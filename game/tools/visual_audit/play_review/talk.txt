@@ -1,0 +1,29 @@
+# Town talk after a fire
+hour 9
+do s.chronicle.debug_ignite(s.active_settlement_id, 255, 0)
+hours 26
+hour 11
+wait 5
+at 6 -14 4 -22
+shot tt_square
+wait 4
+shot tt_square2
+go board 1.6
+key interact
+shot tt_board
+key ui_cancel
+at -17 13 -17 21.5
+shot tt_ruin
+talk any
+key interact
+wait 1
+shot tt_talk
+key dialogue_choice_1
+wait 1.5
+shot tt_talk1
+key dialogue_choice_2
+wait 1.5
+shot tt_talk2
+key ui_cancel
+cam 6 3 -6 -2 1 -20 60
+film tt_life 6 2

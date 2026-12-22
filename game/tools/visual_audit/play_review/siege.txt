@@ -1,0 +1,18 @@
+# args: exp=war seed=3 preset=shattered_provinces : ride to a besieged town
+siege 40
+hour 10
+wait 3
+shot si_arrive
+do v.get_node("ValleySiege").props.position if v.has_node("ValleySiege") else 0
+tosiege 24
+shot si_lines_far
+tosiege 3
+shot si_lines
+key interact
+shot si_card
+pick defend
+wait 3
+film si_fight 8 1.2
+hour 18
+tosiege 30
+shot si_dusk

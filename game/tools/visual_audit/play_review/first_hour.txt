@@ -1,0 +1,63 @@
+# What a newcomer walks into on the first evening
+do life.provider_names()
+at -13 -20 -19 -28
+shot fh_flagon_front
+do life.provider("companions").interact_candidates(v, a.global_position, Vector3(0,0,1))
+at 3.0 -19 10 -19 -0.12
+shot fh_maren
+at 6 -19.5 2.5 -19.5 -0.12
+shot fh_vespera
+key interact
+shot fh_vespera_card
+pick companion_recruit|recruit|take_on|join
+shot fh_vespera_joined
+at 6.5 -19 6.5 -22.5
+shot fh_board
+at 9.5 -19.5 9.5 -22.5
+shot fh_wanted
+key interact
+shot fh_wanted_card
+pick leave|close
+go hall 3.5
+shot fh_hall
+go hall 1.3
+key interact
+shot fh_hall_card
+pick leave|close
+go cottage_e 3.5
+shot fh_eastgate
+go cottage_e 1.0
+key interact
+shot fh_eastgate_card
+pick home_buy
+shot fh_eastgate_poor
+pick leave|close
+go smithy 6
+shot fh_smithy
+go smithy 4.5
+key interact
+shot fh_forge_card
+pick leave|close
+at 40 17.4 43.5 17.4
+shot fh_drillmaster
+at 31 10 31.4 13.3
+shot fh_yard_post
+at -8.5 9 -8.5 6.5
+shot fh_well
+go fence 3
+shot fh_fence
+key interact
+shot fh_fence_card
+pick leave|close
+go cell 6
+shot fh_lockup
+go assize 3
+shot fh_assize
+at 15 -4 14 -9
+shot fh_courtbench
+at 8 -25 10 -31
+shot fh_countinghouse
+at -11 -20 -13.8 -24.2
+shot fh_kitchen
+at -20 13 -22 15
+shot fh_wisebench

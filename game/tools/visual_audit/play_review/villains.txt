@@ -1,0 +1,23 @@
+# The villains of seed 11: the wanted post, the chief at the lookout, the challenge; the cult in the hollow
+hour 12
+at 9.5 -19 9.5 -22.5
+shot vi_post
+key interact
+shot vi_post_card
+key ui_cancel
+at -58 150 -66 156 -0.1
+shot vi_lookout
+walk -64.5 154.8 6
+key interact
+shot vi_lookout_card
+pick challenge|fight|talk
+wait 1.5
+film vi_fight 6 0.7
+hold attack 0.2
+film vi_fightb 8 0.5
+at 12 -136 12 -148 -0.1
+hour 21
+shot vi_hollow
+walk 12 -145.5 5
+key interact
+shot vi_hollow_card

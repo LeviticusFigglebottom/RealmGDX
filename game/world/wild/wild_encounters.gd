@@ -779,53 +779,57 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 		_finish(lv, slot, e, String(e["fight_choice"]), eff2, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size()})
 
 
-# ------------------------------------------------------------------ placeholder bodies (only when the valley draws)
+# ------------------------------------------------------------------ bodies (only when the valley draws)
 
+## Who and what stands on the road for each kind is data (wild_encounters.json "looks", "beast_looks"): people as
+## NpcAssembler.look_for's own fields with what they hold, animals as CreatureLibrary species, the vehicle's assembly.
 func _build_bodies(lv: Node, e: Dictionary) -> void:
-	if DisplayServer.get_name() == "headless":
+	if not StandIns.shown():
 		return
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce != null and is_instance_valid(ce) and not bool(ce.get(&"visuals_built")):
 		return
-	var root := Node3D.new()
-	root.name = "WildEncounter_%d" % int(e["id"])
-	lv.add_child(root)
-	root.global_position = e["pos"]
 	var kind := String(e["kind"])
-	var n := int((e["cast"] as Dictionary).get("count", 1))
-	var beast := (_spec(kind).get("cast", {}) as Dictionary).has("monster")
-	var pal: Dictionary = WildEncounterDirector.doc().get("placeholder_colors", {})
-	var cv: Array = pal.get(kind if pal.has(kind) else "people", [0.5, 0.5, 0.5, 1.0])
-	var col := Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
+	var c: Dictionary = e["cast"]
+	var n := maxi(1, int(c.get("count", 1)))
+	var at: Vector3 = e["pos"]
+	var world: Object = lv.get(&"world") as Object
+	var pa: Variant = lv.get(&"player_actor")
+	var face := StandIns.yaw_to(at, (pa as Node3D).global_position) if pa is Node3D else 0.0
+	var fwd := Vector3(sin(face), 0.0, cos(face))
+	var side := Vector3(fwd.z, 0.0, -fwd.x)
+	var si := StandIns.make(lv, "WildEncounter_%d" % int(e["id"]))
+	(e["nodes"] as Array).append(si)
+	if String(c.get("monster", "")) != "":
+		var beasts: Dictionary = WildEncounterDirector.doc().get("beast_looks", {})
+		var other: Array = beasts.get("other_dead" if kind == "ghost" else "other", ["fox", 0, 1.0])
+		var b: Array = beasts.get(String(c["monster"]), other)
+		if kind == "ghost":
+			si.beast(String(b[0]), StandIns.low_ground(world, at), face, "stand", int(b[1]), float(b[2]))
+			return
+		si.beast("deer", StandIns.low_ground(world, at), face + 1.3, "dead")     # what they are on
+		for i in n:
+			var ang := face + PI + (float(i) - float(n - 1) * 0.5) * 1.1
+			var p := at + Vector3(sin(ang), 0.0, cos(ang)) * 1.25
+			si.beast(String(b[0]), StandIns.low_ground(world, p), StandIns.yaw_to(p, at) if i > 0 else face, "alert" if i == 0 else "crouch", int(b[1]) + i, float(b[2]))
+		return
+	var row: Dictionary = (WildEncounterDirector.doc().get("looks", {}) as Dictionary).get(kind, {})
+	var looks: Array = row.get("people", [[{}, ""]])
 	for i in n:
-		var mi := MeshInstance3D.new()
-		if beast and kind != "ghost":
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.5, 0.6, 1.3)
-			mi.mesh = bm
-			mi.position = Vector3(float(i) * BODY_SPACING_M, 0.35, 0.0)
-		else:
-			var cm := CapsuleMesh.new()
-			cm.radius = 0.28
-			cm.height = 1.75
-			mi.mesh = cm
-			mi.position = Vector3(cos(TAU * i / maxf(1.0, n)) * BODY_SPACING_M, 0.9, sin(TAU * i / maxf(1.0, n)) * BODY_SPACING_M)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = col
-		if col.a < 1.0:
-			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mi.material_override = mat
-		root.add_child(mi)
-	var shape: Array = (WildEncounterDirector.doc().get("placeholder_shapes", {}) as Dictionary).get(kind, [])
-	if shape.size() == 3:
-		var prop := MeshInstance3D.new()
-		var bx := BoxMesh.new()
-		bx.size = Vector3(float(shape[0]), float(shape[1]), float(shape[2]))
-		prop.mesh = bx
-		prop.position = Vector3(2.0, float(shape[1]) * 0.6, 0.0)
-		prop.rotation = Vector3(0.0, 0.3, 0.25)
-		root.add_child(prop)
-	(e["nodes"] as Array).append(root)
+		# A loose arc across the road, the speaker a step in front; nobody shoulder to shoulder.
+		var k := float((i + 1) / 2) * (1.0 if i % 2 else -1.0)
+		var p := at + side * (k * BODY_SPACING_M) - fwd * (0.0 if i == 0 else 0.55 + 0.35 * float(i % 3))
+		var l: Array = looks[i % looks.size()]
+		si.person("%d_%d" % [int(e["id"]), i], (l[0] as Dictionary).duplicate(), StandIns.low_ground(world, p), face + k * -0.16, &"idle_look", StringName(String(l[1])))
+	if row.has("beside"):
+		var parts: Array = []
+		for r: Dictionary in (AiVoxelModels.doc().get("assemblies", {}) as Dictionary).get(String(row["beside"]), []):
+			var o: Array = r["at"]
+			parts.append([String(r["model"]), Vector3(float(o[0]), float(o[1]), float(o[2])) / 16.0, 0.0])
+		var cp := at - fwd * 2.4 + side * 1.9
+		si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+	if row.has("kill"):
+		si.beast(String(row["kill"]), StandIns.low_ground(world, at + fwd * 0.9 + side * 1.6), face + 1.6, "dead")
 
 
 func _clear_bodies(e: Dictionary) -> void:

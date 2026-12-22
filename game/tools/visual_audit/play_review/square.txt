@@ -1,0 +1,69 @@
+# Belorgard as a whole at four hours: the square, the Flagon, the green, both lanes
+shot sq_00_arrival
+hud off
+hour 9
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_09.0_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_09.0_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_09.0_eye_w
+cam -19 3 -13 -18 1.2 -28
+shot sq_09.0_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_09.0_green
+cam 36 2.4 -7 12 1 -12
+shot sq_09.0_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_09.0_lane_w
+hour 12.5
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_12.5_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_12.5_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_12.5_eye_w
+cam -19 3 -13 -18 1.2 -28
+shot sq_12.5_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_12.5_green
+cam 36 2.4 -7 12 1 -12
+shot sq_12.5_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_12.5_lane_w
+hour 18.5
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_18.5_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_18.5_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_18.5_eye_w
+cam -19 3 -13 -18 1.2 -28
+shot sq_18.5_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_18.5_green
+cam 36 2.4 -7 12 1 -12
+shot sq_18.5_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_18.5_lane_w
+hour 21.5
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_21.5_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_21.5_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_21.5_eye_w
+cam -19 3 -13 -18 1.2 -28
+shot sq_21.5_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_21.5_green
+cam 36 2.4 -7 12 1 -12
+shot sq_21.5_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_21.5_lane_w
+cam off
+hud on

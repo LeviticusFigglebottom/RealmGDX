@@ -397,7 +397,7 @@ func rest(lv: Node, bid: int) -> Dictionary:
 # ------------------------------------------------------------------ the placed furnishings
 
 ## Keeps one prop group per furnished house by its door (set 1: a bench and a planter; set 2: a lamp post and a
-## barrel). Plain meshes, no collision. [NEEDS PC GPU REVIEW] their look.
+## barrel): the town's own voxel furniture (AiVoxelModels), no collision.
 func sync_decor(lv: Node) -> void:
 	var h := _homes(lv)
 	if h == null:
@@ -440,27 +440,12 @@ func decor_count(lv: Node, site: String) -> int:
 	return g.get_child_count() if g != null else 0
 
 
-static func _mat(c: Color, glow := false) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 0.85
-	if glow:
-		m.emission_enabled = true
-		m.emission = c
-		m.emission_energy_multiplier = 1.5
-	return m
-
-
-func _piece(parent: Node3D, world: Object, at: Vector3, mesh: Mesh, c: Color, yaw: float, lift: float, glow := false) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = _mat(c, glow)
-	var gy := at.y
-	if world != null and world.has_method(&"ground_y_at"):
-		gy = float(world.call(&"ground_y_at", at.x, at.z))
-	mi.position = Vector3(at.x, gy + lift, at.z)
+func _piece(parent: Node3D, world: Object, at: Vector3, model: String, yaw: float) -> void:
+	var mi := AiVoxelModels.make(model, true)
+	if mi == null:
+		return
+	mi.position = StandIns.low_ground(world, at)
 	mi.rotation.y = yaw
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(mi)
 
 
@@ -469,28 +454,11 @@ func _build_set(g: Node3D, world: Object, hs: Dictionary, sets: int) -> void:
 	var out: Vector3 = hs["out"]
 	var side: Vector3 = hs["side"]
 	var yaw := atan2(out.x, out.z)
-	var wood := Color(0.45, 0.30, 0.17)
-	var bench := BoxMesh.new()
-	bench.size = Vector3(1.4, 0.45, 0.42)
-	_piece(g, world, door + out * 0.45 + side * 1.7, bench, wood, yaw, 0.225)
-	var planter := BoxMesh.new()
-	planter.size = Vector3(0.9, 0.32, 0.34)
-	_piece(g, world, door + out * 0.4 - side * 1.6, planter, Color(0.38, 0.24, 0.14), yaw, 0.16)
-	var leaves := BoxMesh.new()
-	leaves.size = Vector3(0.82, 0.26, 0.28)
-	_piece(g, world, door + out * 0.4 - side * 1.6, leaves, Color(0.30, 0.52, 0.22), yaw, 0.45)
+	# Against the front wall, either side of the door, and clear of the way in.
+	_piece(g, world, door + out * 0.30 + side * 1.75, "bench", yaw)
+	_piece(g, world, door + out * 0.28 - side * 1.25, "planter", yaw)
+	_piece(g, world, door + out * 0.28 - side * 2.35, "planter", yaw)
 	if sets < 2:
 		return
-	var post := CylinderMesh.new()
-	post.top_radius = 0.06
-	post.bottom_radius = 0.08
-	post.height = 2.1
-	_piece(g, world, door + out * 1.3 + side * 2.6, post, Color(0.22, 0.20, 0.18), 0.0, 1.05)
-	var lamp := BoxMesh.new()
-	lamp.size = Vector3(0.22, 0.28, 0.22)
-	_piece(g, world, door + out * 1.3 + side * 2.6, lamp, Color(1.0, 0.78, 0.42), 0.0, 2.2, true)
-	var barrel := CylinderMesh.new()
-	barrel.top_radius = 0.3
-	barrel.bottom_radius = 0.3
-	barrel.height = 0.8
-	_piece(g, world, door + out * 0.5 - side * 2.6, barrel, wood, 0.0, 0.4)
+	_piece(g, world, door + out * 0.55 + side * 2.75, "patrol_lantern_pole", yaw)
+	_piece(g, world, door + out * 0.42 + side * 0.95, "barrel", yaw)

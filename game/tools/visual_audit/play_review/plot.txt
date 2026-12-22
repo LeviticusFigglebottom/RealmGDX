@@ -1,0 +1,15 @@
+# args: adopt=1 seed=42 : back a claimant at the war-council table
+hour 11
+at -31 -20 -33.5 -24
+shot plt_table
+walk -33 -22.6 4
+key interact
+shot plt_card
+pick realm_plots
+shot plt_page
+pick plot_start|plot_
+shot plt_started
+pick plot_back
+shot plt_backed
+pick plot_win|plot_persuade|plot_
+shot plt_won
