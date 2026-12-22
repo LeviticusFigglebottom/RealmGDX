@@ -10,3 +10,30 @@ ERROR: /root: The caller thread can't call the function `propagate_notification(
 handle_crash: Program crashed with signal 11
 ```
 A node tree call from a worker thread (something in fight_log's loop or what it drives touches the scene tree off the main thread; on a loaded 4-core box the race is more likely). GT reruns job 2 now (runner B: 2, 4, 6, 8; runner A: 1, 3, 5, 7) and reports whether it repeats. Also: GT's runner was hit by the box's memory limit once (13:31); no fight job was among the victims.
+
+## Part 1 (13:48 UTC): job 2 crashed again — the crash is real and a race
+Rerun: exit 134 after 643 s, again `The caller thread can't call the function propagate_notification() on this node` then signal 11, this time after 19 knife fights (first time after 2). So a scene-tree call from a worker thread, at a random moment. No SUMMARY (written only at the end). The 19 RESULT lines it printed (all wpn.short.knife vs aldric):
+```
+RESULT wpn.short.knife skilled run 0: loss in 27.1 s, hero hp 0, hits 15 (ripostes 0), taken 1 (caught mid-swing 0), blocks 8, parries 0, guard breaks 0, staggers dealt 1, enemy swings 10
+RESULT wpn.short.knife skilled run 1: loss in 30.0 s, hero hp 0, hits 16 (ripostes 0), taken 1 (caught mid-swing 0), blocks 10, parries 0, guard breaks 0, staggers dealt 1, enemy swings 11
+RESULT wpn.short.knife skilled run 2: loss in 24.5 s, hero hp 0, hits 12 (ripostes 0), taken 2 (caught mid-swing 0), blocks 7, parries 0, guard breaks 0, staggers dealt 1, enemy swings 9
+RESULT wpn.short.knife skilled run 3: loss in 21.1 s, hero hp 0, hits 11 (ripostes 0), taken 2 (caught mid-swing 0), blocks 6, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
+RESULT wpn.short.knife skilled run 4: loss in 17.2 s, hero hp 0, hits 10 (ripostes 0), taken 3 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
+RESULT wpn.short.knife skilled run 5: loss in 29.9 s, hero hp 0, hits 14 (ripostes 0), taken 0 (caught mid-swing 0), blocks 11, parries 0, guard breaks 0, staggers dealt 1, enemy swings 11
+RESULT wpn.short.knife skilled run 6: loss in 18.2 s, hero hp 0, hits 9 (ripostes 0), taken 1 (caught mid-swing 0), blocks 6, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
+RESULT wpn.short.knife skilled run 7: loss in 21.2 s, hero hp 0, hits 12 (ripostes 0), taken 1 (caught mid-swing 0), blocks 7, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
+RESULT wpn.short.knife skilled run 8: loss in 20.7 s, hero hp 0, hits 11 (ripostes 0), taken 1 (caught mid-swing 0), blocks 7, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
+RESULT wpn.short.knife skilled run 9: loss in 24.4 s, hero hp 0, hits 15 (ripostes 0), taken 2 (caught mid-swing 0), blocks 7, parries 0, guard breaks 0, staggers dealt 1, enemy swings 9
+RESULT wpn.short.knife skilled run 10: loss in 21.1 s, hero hp 0, hits 11 (ripostes 0), taken 1 (caught mid-swing 0), blocks 7, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
+RESULT wpn.short.knife skilled run 11: loss in 15.0 s, hero hp 0, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
+RESULT wpn.short.knife skilled run 12: win in 27.6 s, hero hp 100, hits 16 (ripostes 1), taken 0 (caught mid-swing 0), blocks 10, parries 0, guard breaks 0, staggers dealt 1, enemy swings 10
+RESULT wpn.short.knife skilled run 13: win in 30.9 s, hero hp 100, hits 18 (ripostes 0), taken 0 (caught mid-swing 0), blocks 11, parries 0, guard breaks 0, staggers dealt 1, enemy swings 11
+RESULT wpn.short.knife skilled run 14: win in 27.9 s, hero hp 100, hits 19 (ripostes 0), taken 1 (caught mid-swing 0), blocks 9, parries 0, guard breaks 0, staggers dealt 1, enemy swings 10
+RESULT wpn.short.knife skilled run 15: loss in 35.9 s, hero hp 0, hits 23 (ripostes 1), taken 1 (caught mid-swing 0), blocks 10, parries 0, guard breaks 0, staggers dealt 1, enemy swings 13
+RESULT wpn.short.knife skilled run 16: loss in 30.0 s, hero hp 0, hits 16 (ripostes 0), taken 0 (caught mid-swing 0), blocks 11, parries 0, guard breaks 0, staggers dealt 1, enemy swings 11
+RESULT wpn.short.knife skilled run 17: loss in 22.0 s, hero hp 0, hits 13 (ripostes 1), taken 1 (caught mid-swing 0), blocks 7, parries 0, guard breaks 0, staggers dealt 1, enemy swings 8
+RESULT wpn.short.knife skilled run 18: loss in 35.7 s, hero hp 0, hits 20 (ripostes 0), taken 1 (caught mid-swing 0), blocks 10, parries 0, guard breaks 0, staggers dealt 1, enemy swings 13
+```
+Note: every knife fight is lost with `taken 1` and `hero hp 0`: one blow from Aldric kills the hero outright in every run.
+
+GT goes on with jobs 3-8 (runner B now on job 4) and will try job 2 once more at the end; split runs (runs=10 three times) would lose less to the crash, say if you want that.
