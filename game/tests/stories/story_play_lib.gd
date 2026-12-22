@@ -415,13 +415,28 @@ func _by_the_streets(to: Vector3, stop: float) -> float:
 			if await _walk_until_stuck(at, near) > near + 0.1:
 				var q := pos()
 				var ahead := Vector2(at.x - q.x, at.z - q.z).normalized()
-				if ahead.length() > 0.5:
+				var said := prompt()
+				if said.contains("Talk to") or said.contains("Ask ") or said.contains("Speak with"):
+					# somebody stands in the way, not a wall: round them
+					var aside: StringName = &"move_right" if _bump % 2 == 0 else &"move_left"
+					Input.action_press(aside)
+					Input.action_press(&"move_forward")
+					for _f in 45:
+						look_at(at)
+						await tree.physics_frame
+					Input.action_release(&"move_forward")
+					Input.action_release(aside)
+				elif ahead.length() > 0.5:
 					_streets.add_box(Vector2(q.x, q.z) + ahead * 1.0, 0.8, 0.25, Vector2(-ahead.y, ahead.x), ahead)
 				hit = true
 				break
 		if not hit or v._is_any_modal_open():
 			break
 		await walk_keys(pos() + (me - pos()).normalized() * 1.5, 0.3, 1.0)      # a step back from the wall
+	if _flat(pos(), to) > stop + 0.6:
+		print("  WALK stuck at (%.1f,%.1f,%.1f) on the way to (%.0f,%.0f); HUD '%s'; %d walls learned" % [pos().x, pos().y, pos().z, to.x, to.z, prompt(), _streets.boxes.size() - nav.boxes.size()])
+		_streets_of = null                                # it led nowhere: what he took for walls is forgotten
+		_streets = null
 	return _flat(pos(), to)
 
 

@@ -106,6 +106,9 @@ func _run() -> void:
 		casts.append("%s: %s" % [lid, ", ".join(nm)])
 	print("  casts: " + " | ".join(casts))
 	_gate("SE1b", all_named, "every line casts every role in this world")
+	var own: Array = StoryEngine.words()["figures"]["child"]
+	var pip := String((e.cast_line(snap, "guilds")["pip"] as Dictionary)["name"])
+	_gate("SE1c", pip in own and not (pip in (StoryEngine.words()["figures"]["townsfolk"] as Array)), "a role cast as a figure takes its own kind's names (the cutpurse is a child, not \"Old Tobin\")", pip)
 
 	# ---- SE2 one lead at a time
 	var ms := e.meetings(0)
