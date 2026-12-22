@@ -700,7 +700,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_toast(MountData.prompt("call_stabled"))
 		return {"ok": false, "error": "stabled"}
 	var d := hb.global_position.distance_to(a.global_position)
-	if d > MountData.rf("call_radius_m", 160.0):
+	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position)
@@ -1223,6 +1223,7 @@ func _physics_process(dt: float) -> void:
 		var step := _accum
 		_accum = 0.0
 		_tick_master(step)
+		_apply_rider_skill(slot)
 		for k: Variant in _remark_cool.keys():
 			_remark_cool[k] = float(_remark_cool[k]) - step
 		_sync_prompt()
@@ -1411,3 +1412,34 @@ func draw_meshes() -> int:
 		for hb: Variant in (d as Dictionary).values():
 			n += (hb as HorseBody).draw_meshes()
 	return n
+
+
+# ------------------------------------------------------------------ cloud SK: the riding tree
+
+func _book() -> SkillBook:
+	var sess := _session()
+	return SkillBook.of(sess) if sess != null else null
+
+
+## The rider's tree on the horse: {speed (riding.speed_mult), drain (riding.drain_mult), call
+## (riding.call_radius_mult)}; all 1.0 with no book or no perk.
+static func rider_skill(b: SkillBook, slot: int) -> Dictionary:
+	if b == null:
+		return {"speed": 1.0, "drain": 1.0, "call": 1.0}
+	return {"speed": b.fx(slot, "riding.speed_mult"), "drain": b.fx(slot, "riding.drain_mult"),
+		"call": b.fx(slot, "riding.call_radius_mult")}
+
+
+## Puts the rider's tree on the horse he rides (HorseBody.rider_speed, rider_drain); every other horse of the slot
+## goes back to 1.0 (a horse runs on her own legs when nobody rides her).
+func _apply_rider_skill(slot: int) -> void:
+	var rs := rider_skill(_book(), slot)
+	var ridden := String(riding.get(slot, ""))
+	for hid: Variant in (bodies.get(slot, {}) as Dictionary):
+		var hv: Variant = (bodies[slot] as Dictionary)[hid]
+		if not is_instance_valid(hv) or not (hv is HorseBody):
+			continue
+		var hb := hv as HorseBody
+		var on := String(hid) == ridden and hb.mode == &"ridden"
+		hb.rider_speed = float(rs["speed"]) if on else 1.0
+		hb.rider_drain = float(rs["drain"]) if on else 1.0

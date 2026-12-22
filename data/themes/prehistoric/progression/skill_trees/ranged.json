@@ -1,0 +1,23 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Bow and Sling",
+    "doc": "The bow and the thrown stone: draw, aim, loose.",
+    "work": "bow work"
+  },
+  "perks": {
+    "ranged_3a": {
+      "name": "Ember Tip"
+    },
+    "ranged_3b": {
+      "name": "Sharp Flint"
+    },
+    "ranged_6b": {
+      "name": "Heavy Point"
+    },
+    "ranged_9a": {
+      "name": "Through the Hide"
+    }
+  }
+}

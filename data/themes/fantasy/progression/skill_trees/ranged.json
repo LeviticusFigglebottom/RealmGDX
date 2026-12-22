@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Bows and Throwing",
+    "doc": "The bow: draw, aim, loose. Throwing weapons when the valley has them.",
+    "work": "marksmanship"
+  },
+  "perks": {
+    "ranged_1a": {
+      "name": "Steady Hold",
+      "doc": "Hold a full draw twice as long before your arm shakes."
+    },
+    "ranged_1b": {
+      "name": "Quick Draw",
+      "doc": "You come to full draw a fifth faster."
+    },
+    "ranged_2a": {
+      "name": "Pinning Shot",
+      "doc": "Any arrow can pin cloth to wood, not just a bolt."
+    },
+    "ranged_2b": {
+      "name": "Snap Shot",
+      "doc": "An arrow loosed at half draw still bites: a short draw does far more of a full draw's damage."
+    },
+    "ranged_3a": {
+      "name": "Ember Nock",
+      "doc": "Light an arrow from any ember or hot coal; fire arrows catch wider."
+    },
+    "ranged_3b": {
+      "name": "Bodkin Eye",
+      "doc": "Your arrows find the gaps: +0.12 armour pierce, carried by the arrow itself."
+    },
+    "ranged_4a": {
+      "name": "Called Shot",
+      "doc": "Aim at one part of him with time slowed for a moment (costs stamina)."
+    },
+    "ranged_4b": {
+      "name": "Flat Shot",
+      "doc": "Your arrow leaves the bow a fifth faster: it drops less and arrives sooner."
+    },
+    "ranged_5a": {
+      "name": "Eye for the Head",
+      "doc": "A head shot does a quarter more than a head shot already does."
+    },
+    "ranged_5b": {
+      "name": "Easy Draw",
+      "doc": "Drawing the bow costs about a seventh less stamina."
+    },
+    "ranged_6a": {
+      "name": "Practised Draw",
+      "doc": "A fifth faster again to full draw."
+    },
+    "ranged_6b": {
+      "name": "Heavy Head",
+      "doc": "+0.1 armour pierce on every arrow."
+    },
+    "ranged_7a": {
+      "name": "Hard Cast",
+      "doc": "Your arrows fly 15% faster again."
+    },
+    "ranged_7b": {
+      "name": "Hip Shot",
+      "doc": "A short draw bites harder again."
+    },
+    "ranged_8a": {
+      "name": "Between the Eyes",
+      "doc": "Head shots do a fifth more again."
+    },
+    "ranged_8b": {
+      "name": "Loose and Nock",
+      "doc": "A faster draw (15%) that costs a tenth less stamina."
+    },
+    "ranged_9a": {
+      "name": "Through the Shield Rim",
+      "doc": "+0.12 armour pierce on every arrow."
+    },
+    "ranged_9b": {
+      "name": "Running Shot",
+      "doc": "Arrows a little faster again, and a short draw bites a little harder."
+    },
+    "ranged_10a": {
+      "name": "Death from Afar",
+      "doc": "Head shots do 30% more again (as hard as a head shot gets)."
+    },
+    "ranged_10b": {
+      "name": "Arrow Storm",
+      "doc": "A quarter faster to full draw again."
+    }
+  }
+}
