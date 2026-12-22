@@ -3192,6 +3192,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.rumours",
+   "match": "surfacing/rumours.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.villains",
    "match": "surfacing/villains.json",
    "collections": []
