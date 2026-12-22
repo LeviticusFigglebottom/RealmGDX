@@ -128,10 +128,37 @@ crowd rigs and the outlaw / watch / sergeant kits; only the fight path spawns th
 
 - Beast and spirit fights are by odds; bodies need a beast spawn call in `valley_combat_encounters.gd` (PC lane) or
   a creature rig.
-- The live encounter is not saved (a load lets it wander off). Time costs move the Chronicle, not the sky clock.
+- Time costs move the Chronicle, not the sky clock.
 - The fighters on the road use the crag bandits' CombatBrain rows; a duel is to the death or until the player walks
   away (no yield rule yet for the challenger).
 - Region roads (REALM_REGION=1): walked since the country section below (INBOX_Y 2026-12-22 #3).
+
+## The live encounter in a save
+
+The encounter standing before the player is part of the slot's `wild_encounters` section (key `live`). A load, by F9 or
+Continue, brings back the same people: id, kind, cast, words and sums, the facts their odds are worked out from, the
+hook, the place, the age (their `lifetime_min` runs on, it does not start again), whether he has spoken to them. The
+odds roll is keyed by the seed, the slot and the encounter id, so a reload gives the same answer to the same choice.
+
+- **Never twice.** `WildEncounters` keeps owning the live encounter; the log only reads it when a save is made. A load
+  leaves a packed one (or nobody) with the log, and the provider's first tick after it clears whoever stood on the road
+  of the journey left behind, with bodies, fighters and card, unrecorded, then sets the saved one down.
+- **Answered is answered.** Only `waiting` and `fighting` are written. What the player already answered is in the log,
+  so a save made after it cannot bring it back. The bodies of those answered are not saved: they are gone after a load.
+- **A fight goes on as a fight.** The choice's price, the time and the Kill deeds of a running fight are already booked.
+  To bring it back as people waiting would book them again and let the player kill the same men twice for their goods;
+  to leave it out would make F5, F9 a free way out of a losing fight. So those who still stood come back hostile,
+  where they stood and as hurt as they were; the dead stay dead (and count when the fight is won), those who had fled
+  stay gone. A swing in the air, their poise and a corpse not yet searched are not kept.
+- **A load that fails** puts the running journey back; a fight in it keeps its bodies.
+- **Older saves** have no key, or no section: nobody on the road.
+- An encounter saved on arrival in another town's valley (the trip's autosave) is left behind, as the trip does.
+
+Gate: `game/tests/wild/test_wild_encounter_save.gd` (New Journey, keys F5 and F9, card buttons, Continue). 14/14 here.
+On the code before it, 4/14: an answered or later encounter stayed on the road after a load, Continue found nobody, and
+F9 in a running fight booked it as won (the bodies were gone, so nobody was left standing). About 13-19 min on a shared
+4-core machine. The placeholder bodies are drawn only with a window: their rebuilding after a load is not checked
+headless (their removal is, with a stand-in node).
 
 ## No kind twice within an hour of play (a rule, region on or off)
 
