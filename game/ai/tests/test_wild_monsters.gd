@@ -58,6 +58,27 @@ func _run() -> void:
 			if not MonsterLook.clips(cid).has(c):
 				missing.append("%s.%s" % [sid, c])
 	_ok("WILD-01 every biome's monsters have a figure and all twelve clips", missing.is_empty(), "%d species%s" % [fielded.size(), "" if missing.is_empty() else ", missing " + str(missing)])
+	# WILD-11: they are drawn where they fight (they were not: a lair's node stood at the world's middle, its bodies with
+	# it, and every rule passed), and none hangs from a ceiling there is not
+	var far_off: Array = []
+	for sid: String in ["hedge_goblin", "ettercap", "crow_murder", "bandit", "leshy"]:
+		var w11 := FakeWorld.new()
+		root.add_child(w11)
+		var b11 := WildBestiary.new()
+		root.add_child(b11)
+		b11.setup_wild(w11, "d_" + sid, [{"species": sid, "pos": Vector3(500, 2, 500), "yaw": 0.0, "leads": false}, {"species": sid, "pos": Vector3(503, 2, 500), "yaw": 0.0, "leads": false}], Vector3(501, 2, 500), 7, true, md)
+		b11._sync_visuals(0.016)
+		var shown := 0
+		for c: Node in b11.get_children():
+			if c is CreatureCrowd and (c as CreatureCrowd).visible:
+				var box := (c as CreatureCrowd).global_transform * (c as CreatureCrowd).custom_aabb
+				for rec: Dictionary in b11.occupants:
+					shown += 1 if box.has_point(b11.cell_to_world(rec.cell)) and box.size.length() < 60.0 else 0
+		if shown < b11.occupants.size() or b11.occupants.any(func(r: Dictionary) -> bool: return bool(r.lurk) or absf(b11._visual_pos(r).y - 2.0) > 0.2):
+			far_off.append("%s %d of %d" % [sid, shown, b11.occupants.size()])
+		b11.free()
+		w11.free()
+	_ok("WILD-11 they are drawn where they fight, on the ground", far_off.is_empty(), str(far_off))
 	# WILD-02: a lair of one species on open ground
 	var world := FakeWorld.new()
 	root.add_child(world)

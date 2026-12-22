@@ -30,6 +30,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 	dungeon_seed = p_seed
 	local_off = Vector3.ZERO
 	world_base = p_centre - CENTRE * S
+	top_level = true                      # the bodies are drawn from this node's own place, as a level's are from its root
+	position = world_base
 	monster_data = md
 	var rows: Array = []
 	var roster: Array = []
@@ -50,6 +52,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 	_bounds_hi = p_centre + Vector3(REACH_M, 40.0, REACH_M)
 	add_to_group(PROJECTILE_GROUP)
 	_spawn_occupants()
+	for rec: Dictionary in occupants:
+		rec.lurk = false                  # there is no ceiling to cling to out here
 	if build_visuals:
 		_build_visuals(MonsterPalette.new(md.palette_groups))
 		for c: Node in get_children():
