@@ -49,6 +49,8 @@ func setup(built: Dictionary, off: Vector3, mood: Dictionary) -> void:
 			n += 1
 	for p: Vector3 in an.get("shaft", []):
 		_shaft((p + off) * S, float((built.volume as VoxelVolume).get_size().y) * S)
+	for p: Vector3 in an.get("crater", []):
+		_open_roof((p + off) * S, float((built.volume as VoxelVolume).get_size().y) * S)
 	for p: Vector3 in an.get("spout", []):
 		_spout((p + off) * S)
 	for p: Vector3 in an.get("steam", []) + an.get("vents", []):
@@ -232,6 +234,54 @@ func _shaft(foot: Vector3, top_y: float) -> void:
 	sp.spot_angle_attenuation = 0.8
 	sp.shadow_enabled = false
 	add_child(sp)
+
+
+const ROOF_AIR_M := 18.0               # from its floor to the sky over it
+const ROOF_M := 12.5                   # half the piece of sky that stands over a fallen roof
+static var _sky_shader: Shader
+
+
+## The roof of a roost is gone: day over the hole (blocks of cloud drifting), and its light falling in on the floor.
+func _open_roof(at: Vector3, top_y: float) -> void:
+	if _sky_shader == null:
+		_sky_shader = Shader.new()
+		_sky_shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;\n" \
+			+ "float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n" \
+			+ "float n(vec2 p) { vec2 i = floor(p); vec2 f = smoothstep(0.0, 1.0, fract(p)); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n" \
+			+ "void fragment() {\n\tvec2 q = floor(UV * 96.0 + vec2(TIME * 0.6, 0.0)) / 96.0 * 7.0;\n\tfloat c = n(q) * 0.62 + n(q * 2.7) * 0.38;\n" \
+			+ "\tALBEDO = mix(vec3(0.30, 0.50, 0.78), vec3(0.88, 0.92, 0.96), smoothstep(0.42, 0.62, c));\n}\n"
+	var pl := PlaneMesh.new()
+	pl.orientation = PlaneMesh.FACE_Y
+	pl.size = Vector2.ONE * ROOF_M * 2.0
+	var m := ShaderMaterial.new()
+	m.shader = _sky_shader
+	pl.material = m
+	var mi := MeshInstance3D.new()
+	mi.name = "OpenRoof"
+	mi.mesh = pl
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(at.x, top_y + 0.4, at.z)
+	add_child(mi)
+	var sp := SpotLight3D.new()
+	sp.position = Vector3(at.x + 2.0, top_y + 6.0, at.z + 1.5)
+	sp.rotation = Vector3(-PI * 0.5 + 0.06, 0.0, 0.08)
+	sp.light_color = Color(1.0, 0.96, 0.88)
+	sp.light_energy = 26.0
+	sp.spot_range = 34.0
+	sp.spot_attenuation = 0.5
+	sp.spot_angle = 38.0
+	sp.spot_angle_attenuation = 1.4
+	sp.shadow_enabled = true
+	add_child(sp)
+	for up: float in [3.0, 9.0]:               # what the lit floor and the sky throw back on the walls
+		var day := OmniLight3D.new()
+		day.position = Vector3(at.x, top_y - ROOF_AIR_M + up, at.z)
+		day.light_color = Color(0.80, 0.87, 0.95) if up > 5.0 else Color(0.93, 0.86, 0.72)
+		day.light_energy = 2.6
+		day.light_specular = 0.1
+		day.omni_range = 34.0
+		day.omni_attenuation = 0.55
+		add_child(day)
 
 
 func _cubes(amount: int, life: float, size: float, col: Color, glow: bool) -> GPUParticles3D:

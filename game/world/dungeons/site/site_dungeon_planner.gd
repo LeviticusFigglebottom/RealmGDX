@@ -135,13 +135,14 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 			lk = breach_kind
 			layer = "breach"
 		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
-		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
+		var st := String(LK.get("last_style", LK.style)) if i == nlev - 1 else String(LK.style)      # (a dragon's lair ends in its roost)
+		var ctx := {style = st, level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio,
-			variants = variant_weights(RU, LK)}
+			variants = variant_weights(RU, LK) if st == String(LK.style) else {}}
 		var lay := SiteLayouts.build(ctx)
 		lay["index"] = i
 		lay["kind"] = lk
-		lay["style"] = String(LK.style)
+		lay["style"] = st
 		lay["layer"] = layer
 		(p.levels as Array).append(lay)
 	# links: the surface to the first entry, each level's way down to the next level's entry
@@ -221,7 +222,7 @@ static func choose_kind(record: Dictionary, family: String, TH: Dictionary, R: S
 	var bias: Dictionary = (TH.get("family_kind_bias", {}) as Dictionary).get(family, {})
 	for k: String in w.keys():
 		w[k] = float(w[k]) * float(bias.get(k, 1.0))
-		if not kinds.has(k):
+		if not kinds.has(k) or int(record.tier) < int((kinds[k] as Dictionary).get("min_tier", 1)):
 			w.erase(k)
 	var pick := R.pick_w(w)
 	if pick == "":
@@ -311,7 +312,7 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng)
 			var role := String(r.role)
 			var line := {}
 			if role == "boss":
-				line = {role = "boss", count = [1, 1 + (1 if tier >= 4 else 0)], escort = [tier / 2, tier / 2 + 1]}
+				line = {role = "boss", count = [1, 1 + (1 if tier >= 4 and not (r.tags as Array).has("roost") else 0)], escort = [tier / 2, tier / 2 + 1]}
 			elif role in ["set_piece", "side"] or "set_piece" in (r.tags as Array):
 				line = {role = "lair", count = [1, 1 + tier / 2]}
 			elif (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) == "spiral_stair"):

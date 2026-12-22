@@ -21,6 +21,9 @@ const FIGHT_R := 64              # a room somebody fights in: a clear disc 8 m a
 const FIGHT_R_PER_BODY := 3      # ... and this much more radius for every body past the third
 const FIGHT_BODIES := 3
 const BOSS_R := 96               # the boss's: 12 m across
+const ROOST_R := 208            # a dragon's roost: 26 m across without a pillar, for a beast that turns round in it ...
+const ROOST_FLOOR := 272         # ... on 34 m of floor ...
+const ROOST_H := 288             # ... under 18 m of air
 const FIGHT_H := 44              # clear height over the disc: the lens at rest, with its own radius
 const LEVEL_XZ := 1212           # the largest level a side (75.75 m); the smallest is about 480
 const LEVEL_Y := 128
@@ -48,6 +51,9 @@ static func fought_rooms(plan: Dictionary, level: int) -> Dictionary:
 		var esc: Array = pk.get("escort", [0, 0])
 		was.n = int(was.n) + int((pk.get("count", [1, 1]) as Array)[1]) + int(esc[1])
 		was.boss = bool(was.boss) or String(pk.get("role", "")) == "boss"
+		var lr: Dictionary = (((plan.levels as Array)[level] as Dictionary).get("rooms", {}) as Dictionary).get(rid, {})
+		if (lr.get("tags", []) as Array).has("roost"):
+			was["roost"] = true
 		out[rid] = was
 	return out
 
@@ -73,7 +79,7 @@ static func check(built: Dictionary, plan: Dictionary, level: int) -> Dictionary
 		if not (L.rooms as Dictionary).has(rid):
 			continue
 		var f: Dictionary = fought[rid]
-		var need := need_radius(int(f.n), bool(f.boss))
+		var need := ROOST_R if bool(f.get("roost", false)) else need_radius(int(f.n), bool(f.boss))
 		var got := clear_disc(d, sol, size, L.rooms[rid], haz)
 		rooms[rid] = {need = need, clear = int(got.r), bodies = int(f.n), boss = bool(f.boss), at = got.at, why = got.why}
 		if int(got.r) < need:
