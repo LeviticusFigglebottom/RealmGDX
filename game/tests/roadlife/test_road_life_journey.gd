@@ -306,7 +306,12 @@ func _outlaws(v: LivingValley, rl: RoadLife) -> void:
 	e["pos"] = target["pos"]
 	wild._live[slot] = e
 	var d0: int = (RoadLifeLog.of(v.session).slot(slot)["dangers"] as Array).size()
-	for _i in 30:
+	# RoadLife reads dangers every TICK_S (0.25 s) of frame time: 30 headless frames can fall short of one tick, so wait
+	# on time (up to 2 s, several ticks), leaving as soon as the danger is noted.
+	var t_end := Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < t_end and (RoadLifeLog.of(v.session).slot(slot)["dangers"] as Array).size() == d0:
+		await process_frame
+	for _i in 3:
 		await process_frame
 	var after := rl.party(String(target["sid"]))
 	var d1: int = (RoadLifeLog.of(v.session).slot(slot)["dangers"] as Array).size()

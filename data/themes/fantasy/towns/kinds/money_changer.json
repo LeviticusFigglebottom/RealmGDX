@@ -1,0 +1,178 @@
+{
+ "id": "money_changer",
+ "doc": "A bench and a pair of scales where the road's coin meets the town's. Buy and sell silver marks at a rate that differs from town to town and day to day (carry marks from a cheap town to a dear one), keep a little luxury as a hedge, play the weighing game (spot the clipped coin), have your purse assayed, try to pass a clipped coin, or wager on the trial of the pyx. Assaying, clipped coin and the trial of the pyx from the old Royal Mint rules. The marks page and the weighing game are the code part `bank` (game/world/townlife/parts/town_bank.gd), with tunables and words in the `bank` object below.",
+ "from": "Assaying on the touchstone, the risk of passing clipped coin and the trial of the pyx, from the old Royal Mint rules.",
+ "types": ["exchange", "covered_bazaar"],
+ "frontage": true,
+ "districts": ["market", "noble"],
+ "tier_min": "town",
+ "needs": {"trades_any": ["trade", "cloth"]},
+ "why": "{town} sees enough strangers' coin to keep a changer at the scales.",
+ "words": {
+  "noun": "money changer",
+  "verb": "Change money at",
+  "names": ["{owner}'s Scales", "The Honest Balance", "{owner} the Changer", "The Bench of {owner}", "The Two Pans"],
+  "greet": ["\"Put it on the pan. Every coin has a story and most of them lie.\"", "\"Marks, coin, plate. I buy it all, at the right weight.\"", "\"New in town? Then your coin is worth less than you think. Sit.\""],
+  "crisis": {
+   "siege": "\"Nobody trusts paper now. Plate and marks only, and dear.\"",
+   "fire": "\"The scales survived. The bench did not. Stand, then.\"",
+   "plague": "\"Drop it in the bowl of vinegar. I'll fish it out.\"",
+   "famine": "\"Coin buys nothing when there is no grain. I change it anyway.\"",
+   "war": "\"Everyone is turning coin into something that fits in a boot.\"",
+   "unrest": "\"Half the coin in the street this week is clipped. Watch your change.\""
+  }
+ },
+ "staff": [
+  {"role": "changer", "shift": "day", "n": 1},
+  {"role": "assayer", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 8, "close": 17},
+ "stock": [
+  {"id": "plate_cup", "words": "a small plate cup (a hedge you can carry)", "price": 55, "qty": [1, 4], "use": {"good": ["luxury", 1]}},
+  {"id": "touchstone", "words": "a pocket touchstone", "price": 12, "qty": [1, 3], "use": {"keep": "touchstone"}},
+  {"id": "coin_balance", "words": "a coin balance in a wooden case, to weigh what you are paid", "price": 18, "qty": [1, 3], "use": {"keep": "coin_balance"}}
+ ],
+ "buys": ["luxury"],
+ "buy_bp": 9300,
+ "till": [200, 450, 900, 1800],
+ "acts": [
+  {
+   "id": "weigh",
+   "label": "Play the weighing game: spot the clipped coin",
+   "hint": "Three coins on the bench, one clipped. Pick it right and the changer pays a bounty; wrong and you pay for wasting their time.",
+   "once_per_day": true,
+   "handler": "bank"
+  },
+  {
+   "id": "coin_tray",
+   "label": "Rummage the tray of old foreign coin",
+   "hint": "Five copper for a fistful. Mostly worthless; now and then something old and good.",
+   "once_per_day": true,
+   "cost": 5,
+   "chance": {"p": 0.3, "friend_bp": 20,
+    "win": [{"coin": 18}, {"keep": "old_coin"}],
+    "lose": [{"keep": "old_coin"}],
+    "win_text": "Under the green ones, a heavy old piece. The changer buys it back from you on the spot.",
+    "lose_text": "Green, worn, foreign. You keep one for luck."}
+  },
+  {
+   "id": "rate_talk",
+   "label": "Ask what the rates are in other towns",
+   "hint": "A changer knows where marks are cheap and where they are dear.",
+   "once_per_day": true,
+   "effects": [{"rumour": true}, {"friend": 1}],
+   "text": "\"Up the road they pay more for marks. Down the river, less. Don't tell them I told you.\""
+  },
+  {
+   "id": "assay_purse",
+   "label": "Have your purse assayed on the touchstone (3 copper)",
+   "hint": "The assayer streaks each coin on the black stone and weighs the doubtful ones. A full-weight old piece is worth more than its face; a clipped one is worth less, and it is cut in half before you get it back.",
+   "cost": 3,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 20,
+    "win": [{"coin": 12}, {"friend": 2}, {"keep": "assay_slip"}],
+    "lose": [{"coin": -6}, {"keep": "cut_coin"}],
+    "win_text": "A heavy coin of the old king's striking, full weight and good silver. The changer buys it from you above its face and writes you an assay slip.",
+    "lose_text": "Two of your coins have been clipped at the rim. The assayer cuts them through with shears and hands back the halves as scrap."}
+  },
+  {
+   "id": "pass_clipped",
+   "label": "Pass a clipped coin across the bench at full weight",
+   "hint": "A shaved coin spends like a whole one if nobody weighs it. A busy bench weighs less carefully. Caught, and it goes in the town's book as a cheat.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 10, "busy_bp": 1500,
+    "win": [{"coin": 9}],
+    "lose": [{"coin": -10}, {"friend": -20}, {"fame": -3}, {"law": "Lie"}],
+    "win_text": "The changer glances at it, drops it in the tray and counts out your change. Nobody weighs it.",
+    "lose_text": "The coin goes on the pan and the pan does not lie. \"Ten copper fine for the bench, and your name to the watch.\""}
+  },
+  {
+   "id": "pyx_wager",
+   "label": "Lay a wager on the trial of the pyx (10 copper)",
+   "hint": "Once a year sample coins from the mint's sealed chest are melted and weighed against the standard. Back the mint to pass and win if it does; if the coin proves short, the master of the mint is in trouble and your stake is gone.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 0,
+    "win": [{"coin": 16}, {"friend": 1}],
+    "lose": [{"rumour": true}, {"fame": 1}],
+    "win_text": "Word comes back from the trial: the coin is within the remedy, a hair under the standard and no more. The changer pays out.",
+    "lose_text": "The trial finds the coin short. The master of the mint is called before the exchequer, and the whole bench talks of nothing else."}
+  }
+ ],
+ "thief": {
+  "id": "palm",
+  "label": "Palm a piece from the bench",
+  "hint": "Quick hands, while the changer is weighing. A changer's eyes are quicker.",
+  "chance": {"p": 0.3, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -50}, {"law": "Theft"}, {"fame": -4}],
+   "win_text": "Into the sleeve. The changer is counting the other way.",
+   "lose_text": "\"Put it back. Now. Watch!\""}
+ },
+ "lord": {
+  "id": "assay_fee",
+  "label": "Take the lord's assay fee",
+  "hint": "Your right as the town's lord: a share of the changer's bench.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.15}, {"friend": -8}, {"standing": "civic_service"}],
+  "text": "The changer weighs out your share, exactly, and says nothing."
+ },
+ "friend": {
+  "id": "fair_rate",
+  "label": "Ask for a friend's rate today",
+  "hint": "Only for friends: no fee on marks for the rest of the day.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "changer_favour", "label": "A friend's rate at the changer", "hours": 10}}, {"friend": 1}],
+  "text": "\"For you, the true rate. Don't tell the others.\""
+ },
+ "wealth": [
+  {"price_bp": 11000, "stock_bp": 6000, "drop": ["plate_cup"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 10000, "stock_bp": 12000},
+  {"price_bp": 11500, "stock_bp": 14000, "add": [{"id": "gem_chip", "words": "a cut gemstone, small", "price": 120, "qty": [1, 2], "use": {"good": ["luxury", 2]}}]}
+ ],
+ "culture": {
+  "latin": {"price_bp": 9500, "words": {"greet": ["\"Every coin of the old roads passes this bench. Sit.\""]}},
+  "norse": {"words": {"greet": ["\"Hack it, weigh it, done. Rings and arm-bands too.\""]}},
+  "mixed": {"price_bp": 9800}
+ },
+ "crisis": {
+  "siege": {"price_bp": 15000, "stock_bp": 5000},
+  "fire": {"stock_bp": 5000},
+  "plague": {"hours": {"open": 10, "close": 14}},
+  "famine": {"price_bp": 9000},
+  "war": {"price_bp": 13000},
+  "unrest": {"price_bp": 12000, "hours": {"open": 9, "close": 15}}
+ },
+ "bank": {
+  "doc": "The part `bank` reads this object (TownBank): the marks page (services), the weighing game, their tunables and words.",
+  "services": ["fx"],
+  "fx": {"base": 100, "rate_bp": [8800, 11200], "fee_bp": 400, "cap": 20, "favour_buff": "changer_favour", "crisis_bp": {"siege": 12000, "war": 11000, "unrest": 10500}},
+  "weigh": {"n": 3, "reward": 10, "miss_cost": 3, "friend_win": 2, "friend_miss": -1},
+  "words": {
+   "fx": "Buy or sell silver marks",
+   "fx_hint": "Marks keep their worth from town to town; the rate here does not.",
+   "fx_title": "{name}: marks",
+   "fx_body": "Today's rate here: {rate} {money} a mark. The changer takes {fee} in the hundred either way.",
+   "fact_rate": "A mark today",
+   "fact_marks": "Marks you carry",
+   "buy_marks": "Buy {n} mark(s) for {cost} {money}",
+   "sell_marks": "Sell {n} mark(s) for {got} {money}",
+   "done_buy": "The changer weighs out {n} mark(s). You pay {cost} {money}.",
+   "done_sell": "The changer weighs your {n} mark(s) and pays {got} {money}.",
+   "no_money": "You do not carry that much.",
+   "no_marks": "You carry no marks.",
+   "marks_full": "You carry as many marks as is safe.",
+   "weigh_title": "{name}: the weighing game",
+   "weigh_body": "Three coins on the bench. One has been clipped. Which?",
+   "weigh_piece": "The {nth} coin: {grains} grains, {edge}",
+   "nth": ["first", "second", "third", "fourth"],
+   "edges": ["a clean milled edge", "a worn but even edge", "a bright edge", "a dull edge", "a nicked rim"],
+   "weigh_win": "\"Well spotted.\" The changer drops the clipped coin in the melt pot and pays you {n} {money}.",
+   "weigh_miss": "\"That one is good. This one,\" the changer taps another, \"is clipped. {n} {money} for my time.\"",
+   "weigh_gone": "The coins are back in the tray."
+  }
+ }
+}

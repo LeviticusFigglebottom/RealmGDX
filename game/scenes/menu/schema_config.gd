@@ -251,6 +251,8 @@ func is_offered(key: String) -> bool:
 	var kd: Dictionary = knobs_by_key.get(key, {})
 	if kd.is_empty():
 		return false
+	if OutOfPlay.knob_hidden(key):   # read only by a system no player meets (data/ui/out_of_play.json)
+		return false
 	if _dynamic_keys.has(key):
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":
@@ -1667,6 +1669,7 @@ const RULE_LABELS: Dictionary = {
 	"magic.prevalence": "How common magic is",
 	"combat.style": "Way of fighting",
 	"combat.difficulty": "How hard a fight is",
+	"dungeon.delve_setting": "The places below",
 	"combat.permadeath": "Ironman saves",
 	"content.gore": "Blood and wounds",
 	"content.dark_places": "Dark places",
@@ -1701,6 +1704,7 @@ const RULE_DOCS: Dictionary = {
 	"magic.prevalence": "How common those who work magic, and places touched by it, are.",
 	"combat.style": "Simple: light and heavy blows, block, dodge and shove. Directional: the blow follows the way you move the mouse.",
 	"combat.difficulty": "How hard enemies hit and how well they fight.",
+	"dungeon.delve_setting": "How the dwellers of the places below fight and what they leave you: how soon they notice you, whether they flank you and call for help, how many there are, how hard they hit, how plainly they show a heavy blow, and what you find on the way. Lantern lit suits a first delve, Old blood a veteran, No quarter a party that wants no mercy. Never only their health.",
 	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Once you have an heir, a defeat is your death and the heir takes up your road; until then defeat still leaves you robbed, in debt, captured or rescued.",
 	"content.whimsy": "How often folk let a playful turn of phrase slip into their talk.",
 	"content.gore": "How much blood and how many of the dead are shown.",

@@ -1,0 +1,733 @@
+class_name DbBossLive
+extends Node
+## Cloud DB item 2 (docs/cloud/db/BOSSES.md): a boss fight in a mounted site level, on the occupants' own bestiary.
+##
+## ValleySiteDungeons._install makes one under each level of a site whose plan has a boss (DbBossBook.card) and keeps
+## it in its slot state (`boss`). On the boss's level it finds the boss body (the first body of the boss pack, bestiary
+## id "site_<pack key>#0"), names it, gives it its health and poise, holds its escort in the walls when a phase calls
+## them out, and then, each frame, reads the fight off the bestiary:
+##   - a new wind-up of the boss: DbBossFight says what it is; the tell is lengthened or shortened to it (the drawn
+##     wind-up is the rule's, OccupantBody), a signature says its line (with the answer when the striker knows the
+##     weakness) and its cue (the `cue` signal: sound and look ids for the PC), and its blow is weighted (`deal_k`,
+##     DungeonBestiary._blow); a gaze lands on whoever faces it when the wind-up ends;
+##   - a blow on the boss: its phase follows its health; a new phase staggers it, says its line and cue and starts its
+##     room actions: adds (the held escort comes out), dark (the room's lights go down and its tells come quicker),
+##     collapse (stones, warned by dust, that hurt whoever stands under them, the boss too), flood (hurts all but those
+##     up by the dais), fire (patches of burning floor), ward (the boss takes a fifth until its anchors are broken);
+##   - how much a blow hurts it: DbBossFight.taken_k, given to the bestiary as the boss record's `taken_k`.
+## Its points (ValleySiteDungeons.nearest_use/use_point, id "b|<point>"): the book and the survivor that teach the
+## weakness (over the bus: site_dungeon_progress "boss_learn"), the ward's anchors, and the other ways out ("boss_end",
+## DbBossEnd). No trap and no hazard here kills: like the site's traps they leave a breath (the boss's own blows can).
+## Per player slot (known weaknesses are the striker's own); SiteRng on the plan's seed; no theme nouns.
+
+signal said(text: String)
+signal cue(kind: String, sound: String, visual: String)
+
+const NODE_NAME := "DbBoss"
+const S := 1.0 / 16.0
+const KEY := 0x0B0E
+const POINT_REACH_M := 2.2
+const PLACE_CLEAR_VOX := 24.0
+const HELD_S := 1.0e9
+
+var sd: ValleySiteDungeons = null
+var slot := -1
+var level := 0
+var site_id := ""
+var plan: Dictionary = {}
+var near: Dictionary = {}
+var built: Dictionary = {}
+var card: Dictionary = {}
+var fight: DbBossFight = null
+var best: DungeonBestiary = null
+var boss_id := ""
+var add_ids: Array[String] = []
+var points: Dictionary = {}          # point id -> {kind, cell: Vector3i (absolute voxel) | follow: true, ending?}
+var arena_check: Dictionary = {}
+var engaged := false
+var finished := false
+var swing_n := 0
+var base_windup := 0.6
+var body_hp := 0.0                    # the body's own health before it was made a boss
+var lines: Array[String] = []         # every line said (the HUD gets each by `said`; tests read them)
+var cues: Array = []                  # every cue [kind, sound, visual]
+var hazards: Array = []               # live stones and fire: {kind, at (world), lands, until, hit}
+var sealed := false
+var _last_windup_at := -1.0
+var _gaze_at := -1.0
+var _cur: Dictionary = {}
+var _room: Dictionary = {}            # action -> {next: sim time}
+var _dark_until := -1.0
+var _lights: Array = []               # [OmniLight3D, energy]
+var _rng: SiteRng = null
+var _burn_acc := 0.0
+
+
+## The fight for the level of `prep` (ValleySiteDungeons.prepare) standing in `slot`, or null when the plan has no boss.
+static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: Dictionary, bestiary: DungeonBestiary, session: Object) -> DbBossLive:
+	var c := DbBossBook.card(site.get("plan", {}), site.get("near", {}))
+	if c.is_empty():
+		return null
+	var n := DbBossLive.new()
+	n.name = NODE_NAME
+	n.sd = p_sd
+	n.slot = p_slot
+	n.level = int(prep.get("level", 0))
+	n.site_id = String(site.get("site_id", ""))
+	n.plan = site.get("plan", {})
+	n.near = site.get("near", {})
+	n.built = prep.get("built", {})
+	n.card = c
+	n._rng = SiteRng.new(int(n.plan.get("seed", 0)), KEY).fork(n.level)
+	var save := SiteDungeonSave.of(session) if session != null else null
+	var tags: Array = save.boss_end_tags(n.site_id) if save != null else []
+	n.sealed = tags.any(func(t: Variant) -> bool: return String(t).begins_with("sealed@")) and not tags.has("starved")
+	var settled := save != null and (int(save.site_state(n.site_id).get("boss_slain", 0)) != 0 or save.boss_settled(n.site_id))
+	if n.sealed and save != null and session != null:
+		var d0 := int(String(tags.filter(func(t: Variant) -> bool: return String(t).begins_with("sealed@"))[0]).trim_prefix("sealed@"))
+		var days := int((DbBossBook.rules().get("endings", {}) as Dictionary).get("starve_days", 3))
+		if DbBossEnd.today(session) >= d0 + days and session.has_method(&"submit_sim_command"):
+			session.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = n.site_id, action = "boss_end", arg = "starved"})
+			settled = true
+			n.sealed = false
+	n._place_points(prep.get("reach", {}), settled)
+	if n.level == int(c.level) and bestiary != null and not settled:
+		n.best = bestiary
+		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}))
+		n.fight = DbBossFight.new(c.def, {}, n.arena_check.get("drop", []))
+		n._take_body()
+	return n
+
+
+# ------------------------------------------------------------------ the body
+
+func _take_body() -> void:
+	var want := "site_%s#0" % String(card.pack_key)
+	var pre := "site_%s#" % String(card.pack_key)
+	var rec := {}
+	for r: Dictionary in best.occupants:
+		if String(r.id) == want:
+			rec = r
+		elif String(r.id).begins_with(pre):
+			add_ids.append(String(r.id))
+	if rec.is_empty():
+		return
+	boss_id = want
+	var def: Dictionary = card.def
+	var ai: MonsterAI = rec.ai
+	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
+	if sealed:
+		k *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
+	body_hp = ai.max_hp
+	ai.max_hp = ai.max_hp * k
+	ai.hp = ai.max_hp
+	rec.max_poise = float(def.get("poise", rec.max_poise))
+	rec.poise = rec.max_poise
+	rec.display_name = String(card.name)
+	rec["db_boss"] = String(card.id)
+	rec["taken_k"] = _taken_k
+	base_windup = float(rec.windup_s)
+	# the escort waits in the walls when a phase is to call it out (at most adds_max of them)
+	var calls := false
+	for ph: Variant in def.get("phases", []):
+		if ((ph as Dictionary).get("room", []) as Array).has("adds"):
+			calls = true
+	if calls:
+		var cap := int(DbBossBook.rules().get("adds_max", 4))
+		for id: String in add_ids.slice(0, cap):
+			var a := best.find(id)
+			if not a.is_empty():
+				a.reel_t = HELD_S
+				a.reel_kind = ""
+				a["db_held"] = true
+
+
+func boss_rec() -> Dictionary:
+	return best.find(boss_id) if best != null and is_instance_valid(best) and boss_id != "" else {}
+
+
+func known(player_slot: int) -> bool:
+	var save := _save()
+	return save != null and not save.boss_known(player_slot, site_id).is_empty()
+
+
+func _save() -> SiteDungeonSave:
+	var w: Object = sd.world if sd != null else null
+	return SiteDungeonSave.of(w.get(&"session")) if w != null else null
+
+
+func _session() -> Object:
+	return sd.world.get(&"session") if sd != null and sd.world != null else null
+
+
+func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
+	if fight == null:
+		return 1.0
+	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker))
+
+
+# ------------------------------------------------------------------ the frame
+
+func _ready() -> void:
+	if best != null and not best.combat_hit.is_connected(on_hit):
+		best.combat_hit.connect(on_hit)
+
+
+func _process(_dt: float) -> void:
+	step()
+
+
+## One look at the fight (each frame; tests call it after a combat tick).
+func step() -> void:
+	if fight == null or finished or best == null or not is_instance_valid(best):
+		return
+	var rec := boss_rec()
+	if rec.is_empty():
+		return
+	if not bool(rec.alive):
+		_finish(rec)
+		return
+	var who := _nearest_row(rec)
+	if not engaged:
+		if who.is_empty() or sd.room_at(slot, (who.actor as Node3D).global_position) != String(card.room):
+			return
+		engaged = true
+		rec.awake = true
+		rec.hurt_by_slot = int(who.slot)
+		var intro := DbBossBook.line(card, "intro")
+		if known(int(who.slot)):
+			intro += " " + DbBossBook.line(card, "known_intro", {"known": DbBossBook.line(card, "weakness/known")})
+		_say(intro)
+		_cue(0)
+		_start_room(fight.opening_room(), int(who.slot))
+	var now := best.sim_time
+	# a new wind-up
+	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
+		_last_windup_at = float(rec.windup_at)
+		swing_n += 1
+		var striker := int(who.get("slot", 0))
+		var w := fight.windup(swing_n, base_windup, known(striker))
+		_cur = w
+		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
+		rec.windup_s = float(w.s)
+		rec["deal_k"] = float(w.deal_k)
+		rec["guard_break_blow"] = bool(w.guard_break)
+		if String(w.sig) != "":
+			var t := DbBossBook.line(card, "tells/%s" % String(w.sig))
+			if known(striker):
+				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
+			_say(t)
+			_cue(fight.phase, "tell_" + String(w.sig))
+			if bool(w.gaze):
+				_gaze_at = float(rec.windup_at) + float(w.s)
+	if _gaze_at > 0.0 and now >= _gaze_at:
+		_gaze_at = -1.0
+		_gaze(rec)
+	_room_tick(rec, now)
+
+
+func _nearest_row(rec: Dictionary) -> Dictionary:
+	var me := best.cell_to_world(rec.cell)
+	var out := {}
+	var bd := INF
+	for row: Dictionary in best._rows:
+		var a := row.get("actor") as Node3D
+		if a == null or not is_instance_valid(a):
+			continue
+		var d := a.global_position.distance_to(me)
+		if d < bd:
+			bd = d
+			out = row
+	return out
+
+
+## A blow landed on someone in this level: when it was the boss, its phase follows its health.
+func on_hit(hit: Dictionary) -> void:
+	if fight == null or String(hit.get("target_id", "")) != boss_id or finished:
+		return
+	var rec := boss_rec()
+	if rec.is_empty():
+		return
+	if not engaged:
+		engaged = true
+		_say(DbBossBook.line(card, "intro"))
+	var ai: MonsterAI = rec.ai
+	for ev: Dictionary in fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)):
+		if bool(hit.get("defeated", false)):
+			break
+		rec.hold_t = 0.0
+		rec.reel_t = float(ev.reel_s)
+		rec.reel_kind = "staggered"
+		_gaze_at = -1.0
+		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
+		_cue(int(ev.phase))
+		_start_room(ev.room, int(hit.get("slot", 0)))
+	if bool(hit.get("defeated", false)):
+		_finish(rec)
+
+
+func _finish(_rec: Dictionary) -> void:
+	if finished:
+		return
+	finished = true
+	_say(DbBossBook.line(card, "slain"))
+	_lights_back()
+	hazards.clear()
+	_room.clear()
+	for id: String in add_ids:
+		var a := best.find(id)
+		if not a.is_empty() and bool(a.get("db_held", false)):
+			a.reel_t = 0.0                    # the held escort comes out to a dead master
+
+
+# ------------------------------------------------------------------ the room
+
+func _centre_world() -> Vector3:
+	var rm: Dictionary = (built.rooms as Dictionary).get(String(card.room), {})
+	return sd._stand_world(slot, rm.get("centre", Vector3i.ZERO) as Vector3i)
+
+
+func _start_room(actions: Array, striker: int) -> void:
+	var R: Dictionary = (DbBossBook.rules().get("room", {}) as Dictionary)
+	var now := best.sim_time
+	for a_v: Variant in actions:
+		var a := String(a_v)
+		var r: Dictionary = R.get(a, {})
+		match a:
+			"adds":
+				var n := 0
+				for id: String in add_ids:
+					var rec := best.find(id)
+					if rec.is_empty() or not bool(rec.get("db_held", false)):
+						continue
+					rec.reel_t = 0.0
+					rec.erase("db_held")
+					rec.awake = true
+					rec.hurt_by_slot = striker
+					n += 1
+				if n > 0:
+					_say(DbBossBook.line(card, "room/adds"))
+			"ward":
+				fight.raise_ward(known(striker))
+				_ward_points()
+				_say(DbBossBook.line(card, "ward_up", {"anchor": DbBossBook.line(card, "anchor")}))
+			"dark":
+				_room[a] = {next = now + float(r.get("warn_s", 1.5)), warned = true}
+				_say(DbBossBook.line(card, "room/dark_warn"))
+			"flood":
+				_room[a] = {next = now + float(r.get("rise_s", 4.0))}
+				_say(DbBossBook.line(card, "room/flood"))
+			_:
+				_room[a] = {next = now}
+
+
+func _room_tick(rec: Dictionary, now: float) -> void:
+	var R: Dictionary = (DbBossBook.rules().get("room", {}) as Dictionary)
+	for a: String in _room.keys():
+		var st: Dictionary = _room[a]
+		var r: Dictionary = R.get(a, {})
+		if now < float(st.next):
+			continue
+		match a:
+			"collapse", "fire":
+				var n := int(r.get("stones" if a == "collapse" else "patches", 3))
+				var lands := now + float(r.get("warn_s", 1.5))
+				for p: Vector3 in DbBossFight.spots(_centre_world(), n, r.get("ring_m", [1.5, 5.5]), _rng):
+					hazards.append({kind = a, at = p, lands = lands, until = lands + (float(r.get("last_s", 0.0)) if a == "fire" else 0.0), hit = false})
+				_say(DbBossBook.line(card, "room/%s_warn" % a))
+				_cue(fight.phase, a)
+				st.next = now + float(r.get("every_s", 8.0))
+			"flood":
+				for row: Dictionary in best._rows:
+					var act := row.get("actor") as RigActor
+					if act == null or not is_instance_valid(act) or sd.room_at(slot, act.global_position) != String(card.room):
+						continue
+					var dais := sd._stand_world(slot, ((built.mission_points as Dictionary).get("boss", {}) as Dictionary).get("pos", Vector3i.ZERO) as Vector3i)
+					if Vector2(act.global_position.x - dais.x, act.global_position.z - dais.z).length() > float(r.get("safe_m", 2.6)):
+						_hurt(act, float(r.get("hurt", 3.0)), "room/flood_hurt")
+				st.next = now + float(r.get("every_s", 2.0))
+			"dark":
+				if _dark_until < 0.0:
+					fight.dark = true
+					_dark_until = now + float(r.get("dur_s", 12.0))
+					_lights_down(float(r.get("light_k", 0.12)))
+					_say(DbBossBook.line(card, "room/dark"))
+					_cue(fight.phase, "dark")
+					st.next = _dark_until
+				else:
+					fight.dark = false
+					_dark_until = -1.0
+					_lights_back()
+					_say(DbBossBook.line(card, "room/dark_back"))
+					st.next = now + maxf(1.0, float(r.get("every_s", 26.0)) - float(r.get("dur_s", 12.0)))
+	# stones fall and fire burns
+	var keep: Array = []
+	var said_fire := false
+	_burn_acc += get_process_delta_time() if is_inside_tree() else 0.0
+	var burn_now := false
+	var fr: Dictionary = R.get("fire", {})
+	if _burn_acc >= float(fr.get("burn_every_s", 0.5)):
+		_burn_acc = 0.0
+		burn_now = true
+	for h: Dictionary in hazards:
+		if now < float(h.lands):
+			keep.append(h)
+			continue
+		if String(h.kind) == "collapse":
+			if not bool(h.hit):
+				h.hit = true
+				_stone(h, rec)
+			continue
+		if now <= float(h.until):
+			if burn_now or not bool(h.hit):
+				if not bool(h.hit):
+					h.hit = true
+					if not said_fire:
+						said_fire = true                 # one line a volley of fire, not one a patch
+						_say(DbBossBook.line(card, "room/fire"))
+				for row: Dictionary in best._rows:
+					var act := row.get("actor") as RigActor
+					if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= float(fr.get("radius_m", 1.2)):
+						_hurt(act, float(fr.get("hurt", 5.0)), "room/fire_hurt")
+			keep.append(h)
+	hazards = keep
+
+
+func _stone(h: Dictionary, rec: Dictionary) -> void:
+	var r: Dictionary = ((DbBossBook.rules().get("room", {}) as Dictionary).get("collapse", {}) as Dictionary)
+	var rad := float(r.get("radius_m", 1.4))
+	var hit_any := false
+	for row: Dictionary in best._rows:
+		var act := row.get("actor") as RigActor
+		if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= rad:
+			_hurt(act, float(r.get("hurt", 16.0)), "room/collapse")
+			hit_any = true
+	if bool(rec.alive) and _flat(best.cell_to_world(rec.cell), h.at as Vector3) <= rad + float(rec.radius):
+		var ai: MonsterAI = rec.ai
+		var rows: Array = best._rows
+		var striker := int((rows[0] as Dictionary).get("slot", 0)) if not rows.is_empty() else 0
+		best._damage_occupant(rec, ai.max_hp * float(r.get("boss_hurt_frac", 0.08)), "crush", striker, Vector3.DOWN, 80, "room")
+		_say(DbBossBook.line(card, "room/collapse_boss"))
+	elif not hit_any:
+		pass
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _hurt(act: RigActor, hp: float, line_path: String) -> void:
+	if act.vitals == null or act.is_down():
+		return
+	act.vitals.hp = maxf(1.0, act.vitals.hp - hp)
+	_say(DbBossBook.line(card, line_path))
+
+
+func _gaze(rec: Dictionary) -> void:
+	var g: Dictionary = (DbBossBook.rules().get("signatures", {}) as Dictionary).get("gaze", {})
+	var me := best.cell_to_world(rec.cell)
+	for row: Dictionary in best._rows:
+		var act := row.get("actor") as RigActor
+		if act == null or not is_instance_valid(act) or act.is_down():
+			continue
+		var to := me - act.global_position
+		to.y = 0.0
+		if to.length() > float(g.get("range_m", 14.0)):
+			continue
+		var fwd := Vector3(sin(act.face_yaw), 0.0, cos(act.face_yaw))
+		if to.length() < 0.01 or rad_to_deg(fwd.angle_to(to.normalized())) <= float(g.get("cone_deg", 70.0)) * 0.5:
+			if act.vitals != null:
+				act.vitals.hp = maxf(1.0, act.vitals.hp - float(g.get("hurt", 20.0)))
+				act.vitals.stamina = act.vitals.stamina * float(g.get("stamina_k", 0.5))
+			_say(DbBossBook.line(card, "gaze_hit"))
+		else:
+			_say(DbBossBook.line(card, "gaze_miss"))
+
+
+func _lights_down(k: float) -> void:
+	_lights_back()
+	var vis: Node = get_parent().get_node_or_null("DungeonVisuals") if get_parent() != null else null
+	if vis == null:
+		return
+	var rm: Dictionary = (built.rooms as Dictionary).get(String(card.room), {})
+	var c := _centre_world()
+	var reach := float(mini((rm.hi as Vector3i).x - (rm.lo as Vector3i).x, (rm.hi as Vector3i).z - (rm.lo as Vector3i).z)) * S
+	for n: Node in vis.find_children("*", "OmniLight3D", true, false):
+		var l := n as OmniLight3D
+		if _flat(l.global_position, c) <= reach:
+			_lights.append([l, l.light_energy])
+			l.light_energy *= k
+
+
+func _lights_back() -> void:
+	for p: Array in _lights:
+		if is_instance_valid(p[0]):
+			(p[0] as OmniLight3D).light_energy = float(p[1])
+	_lights.clear()
+
+
+# ------------------------------------------------------------------ points
+
+func _place_points(reach: Dictionary, settled: bool) -> void:
+	if settled or reach.is_empty():
+		return
+	var def: Dictionary = card.def
+	var from: Array = (def.get("weakness", {}) as Dictionary).get("from", [])
+	var rooms: Dictionary = built.get("rooms", {})
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var rids: Array = rooms.keys()
+	rids.sort()
+	var cells := SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
+	var avoid: Array[Vector3i] = []
+	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
+		avoid.append((m as Dictionary).pos as Vector3i)
+	for v: Variant in (built.get("link_points", {}) as Dictionary).values():
+		avoid.append(v as Vector3i)
+	avoid.append(built.get("entrance_pos", Vector3i.ZERO) as Vector3i)
+	var entry := String(built.get("entry", ""))
+	if level == 0:
+		if from.has("survivor"):
+			var c := _cell_in(cells, entry, rooms, origin, avoid, 56.0)
+			if c.x > -9999:
+				points["survivor"] = {kind = "survivor", cell = c}
+				avoid.append(c)
+		for e: Variant in def.get("endings", []):
+			if String((e as Dictionary).get("result", "")) == "sealed" and not sealed:
+				var c2 := _cell_in(cells, entry, rooms, origin, avoid, 40.0)
+				if c2.x > -9999:
+					points["end:" + String((e as Dictionary).id)] = {kind = "end", ending = String((e as Dictionary).id), cell = c2}
+					avoid.append(c2)
+	if level != int(card.level):
+		return
+	if from.has("record"):
+		var br := _antechamber(rooms, String(card.room), entry)
+		var c3 := _cell_in(cells, br, rooms, origin, avoid, 40.0)
+		if c3.x > -9999:
+			points["record"] = {kind = "record", cell = c3}
+			avoid.append(c3)
+	var dais: Vector3i = ((built.get("mission_points", {}) as Dictionary).get("boss", {}) as Dictionary).get("pos", (rooms.get(String(card.room), {}) as Dictionary).get("centre", Vector3i.ZERO))
+	var k := 0
+	for e: Variant in def.get("endings", []):
+		var ed: Dictionary = e
+		if String(ed.get("result", "")) == "sealed":
+			continue
+		if String(ed.get("kind", "")) in ["spare", "leave"]:
+			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), follow = true}
+		else:
+			points["end:" + String(ed.id)] = {kind = "end", ending = String(ed.id), cell = dais + Vector3i(k * 26, 0, 0)}
+			k += 1
+
+
+## The room next to the boss room (its nearest other than the entry when it can be), where its book lies.
+static func _antechamber(rooms: Dictionary, boss_room: String, entry: String) -> String:
+	var bc: Vector3 = Vector3((rooms.get(boss_room, {}) as Dictionary).get("centre", Vector3i.ZERO))
+	var best_id := ""
+	var bd := INF
+	var ids: Array = rooms.keys()
+	ids.sort()
+	for id: String in ids:
+		if id == boss_room:
+			continue
+		var d := bc.distance_to(Vector3((rooms[id] as Dictionary).get("centre", Vector3i.ZERO))) + (10000.0 if id == entry else 0.0)
+		if d < bd:
+			bd = d
+			best_id = id
+	return best_id if best_id != "" else entry
+
+
+## A stand cell (absolute) in room `rid` nearest its middle and at least `clear` voxels from every cell of `avoid`
+## (Vector3i(-9999...) when it has none).
+func _cell_in(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3i, avoid: Array[Vector3i], clear: float) -> Vector3i:
+	var pool: Array = cells.get(rid, [])
+	var mid: Vector3 = Vector3(((rooms.get(rid, {}) as Dictionary).get("centre", Vector3i.ZERO) as Vector3i) - origin)
+	var best_c := Vector3i(-9999, -9999, -9999)
+	var bd := INF
+	for c_v: Variant in pool:
+		var c: Vector3i = c_v
+		var ok := true
+		for a: Vector3i in avoid:
+			if Vector3(c + origin).distance_to(Vector3(a)) < clear:
+				ok = false
+				break
+		if not ok:
+			continue
+		var d := Vector3(c).distance_to(mid) + absf(float(c.x - int(mid.x))) * 0.01
+		if d < bd:
+			bd = d
+			best_c = c + origin
+	return best_c
+
+
+func _ward_points() -> void:
+	for id: String in points.keys():
+		if id.begins_with("anchor:"):
+			points.erase(id)
+	var rm: Dictionary = (built.rooms as Dictionary).get(String(card.room), {})
+	var c: Vector3i = rm.get("centre", Vector3i.ZERO)
+	var ring := int(float(((DbBossBook.rules().get("room", {}) as Dictionary).get("ward", {}) as Dictionary).get("ring_m", 4.5)) * 16.0)
+	for i in fight.anchors_left:
+		var a := TAU * float(i) / float(maxi(1, fight.anchors_left)) + 0.4
+		points["anchor:%d" % i] = {kind = "anchor", cell = c + Vector3i(roundi(cos(a) * ring), 0, roundi(sin(a) * ring))}
+
+
+## The points in use now: {id: world position}.
+func use_points() -> Dictionary:
+	var out := {}
+	var rec := boss_rec()
+	for id: String in points:
+		var p: Dictionary = points[id]
+		if String(p.kind) == "end":
+			if finished or (fight == null and not p.has("cell")):
+				continue
+		if bool(p.get("follow", false)):
+			if rec.is_empty() or not bool(rec.alive):
+				continue
+			out[id] = best.cell_to_world(rec.cell)
+		else:
+			out[id] = sd._stand_world(slot, p.cell as Vector3i)
+	return out
+
+
+func prompt(pid: String, player_slot := 0) -> String:
+	var p: Dictionary = points.get(pid, {})
+	match String(p.get("kind", "")):
+		"record":
+			return DbBossBook.line(card, "record_prompt", {"what": DbBossBook.line(card, "what")})
+		"survivor":
+			return DbBossBook.line(card, "survivor_prompt", {"who": DbBossBook.line(card, "who")})
+		"anchor":
+			return DbBossBook.line(card, "anchor_prompt", {"anchor": DbBossBook.line(card, "anchor")})
+		"end":
+			var e := DbBossFight.new(card.def).ending(String(p.ending))
+			return DbBossBook.line(card, "endings/%s/prompt" % String(p.ending), {"cost": str(absi(int(e.get("cost_cp", 0))))})
+	return ""
+
+
+## `player_slot` uses point `pid`. {ok, why, text, opened, events, results}: ValleySiteDungeons.use_point's shape.
+func use(pid: String, player_slot: int) -> Dictionary:
+	var out := {ok = false, why = "", text = "", opened = [], events = [], results = []}
+	var p: Dictionary = points.get(pid, {})
+	var session := _session()
+	match String(p.get("kind", "")):
+		"record", "survivor":
+			var src := String(p.kind)
+			var save := _save()
+			var first := save != null and not save.boss_known(player_slot, site_id).has(src)
+			var r: Variant = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress", {site_id = site_id, action = "boss_learn", arg = src}) if session != null else {}
+			(out.results as Array).append(r)
+			out.ok = true
+			out.text = DbBossBook.line(card, "weakness/%s" % src)
+			if first:
+				out.text += " " + DbBossBook.line(card, "learnt_toast", {"known": DbBossBook.line(card, "weakness/known")})
+				_say(DbBossBook.line(card, "learnt"))
+		"anchor":
+			points.erase(pid)
+			var last := fight.break_anchor()
+			out.ok = true
+			if last:
+				out.text = DbBossBook.line(card, "ward_down", {"anchor": DbBossBook.line(card, "anchor")})
+				var rec := boss_rec()
+				if not rec.is_empty():
+					rec.hold_t = 0.0
+					rec.reel_t = float(((DbBossBook.rules().get("room", {}) as Dictionary).get("ward", {}) as Dictionary).get("break_reel_s", 2.0))
+					rec.reel_kind = "staggered"
+			else:
+				out.text = DbBossBook.line(card, "anchor_broken", {"anchor": DbBossBook.line(card, "anchor"), "left": str(fight.anchors_left)})
+			_say(out.text)
+		"end":
+			var eid := String(p.ending)
+			var f := fight if fight != null else DbBossFight.new(card.def)
+			var e := f.ending(eid)
+			var why := "" if not e.is_empty() else "no_such_ending"
+			if why == "":
+				why = f.ending_why(e, known(player_slot), maxi(0, DbBossEnd.purse(session, player_slot)) if session != null else 0)
+			if why != "":
+				out.why = why
+				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "needs_phase": "end_needs_phase", "short_funds": "end_short_funds"}.get(why, "end_needs_phase"),
+					{"cost": str(absi(int(e.get("cost_cp", 0))))})
+				return out
+			var r2: Variant = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress", {site_id = site_id, action = "boss_end", arg = eid}) if session != null else {}
+			(out.results as Array).append(r2)
+			var rr: Dictionary = ((r2 as Dictionary).get("result", r2) as Dictionary) if r2 is Dictionary else {}
+			var ok2 := bool(rr.get("ok", false))
+			out.ok = ok2
+			if not ok2:
+				out.why = String(rr.get("why", rr.get("error", "refused")))
+				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "short_funds": "end_short_funds"}.get(out.why, "end_needs_phase"),
+					{"cost": str(absi(int(e.get("cost_cp", 0))))})
+				return out
+			out.events = rr.get("events", [])
+			out.text = DbBossBook.line(card, "endings/%s/done" % eid, {"cost": str(absi(int(e.get("cost_cp", 0))))})
+			_say(out.text)
+			_ended(String(e.get("result", "gone")))
+	return out
+
+
+## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
+func _ended(result: String) -> void:
+	for id: String in points.keys():
+		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor"]:
+			points.erase(id)
+	if result == "sealed":
+		return
+	finished = true
+	_lights_back()
+	hazards.clear()
+	_room.clear()
+	if best == null:
+		return
+	var ids: Array[String] = [boss_id]
+	if result == "gone":
+		ids.append_array(add_ids)
+	for id: String in ids:
+		var rec := best.find(id)
+		if rec.is_empty() or not bool(rec.alive):
+			continue
+		rec.alive = false
+		rec.hold_t = 0.0
+		rec.rise_at = -1.0
+		rec.corpse_t = 1.0e6 if result == "gone" else 0.0      # gone: out of sight at once; slain: it falls
+
+
+# ------------------------------------------------------------------ words
+
+func _say(t: String) -> void:
+	var s := t.strip_edges()
+	if s == "":
+		return
+	lines.append(s)
+	if lines.size() > 64:
+		lines.remove_at(0)
+	said.emit(s)
+	if best != null and is_instance_valid(best):
+		best.notice.emit(s)
+
+
+func _cue(ph: int, what := "phase") -> void:
+	var cs: Array = (card.get("tx", {}) as Dictionary).get("cues", [])
+	var c: Dictionary = cs[clampi(ph, 0, cs.size() - 1)] if not cs.is_empty() else {}
+	cues.append([what, String(c.get("sound", "")), String(c.get("visual", ""))])
+	if cues.size() > 64:
+		cues.remove_at(0)
+	cue.emit(what, String(c.get("sound", "")), String(c.get("visual", "")))
+
+
+## What the fight is now (tests, a HUD): {boss, name, phase, hp, warded, anchors, dark, hazards, engaged, finished}.
+func state() -> Dictionary:
+	var rec := boss_rec()
+	var ai: MonsterAI = rec.ai if not rec.is_empty() else null
+	return {boss = String(card.id), name = String(card.name), phase = fight.phase if fight != null else 0,
+		hp = ai.hp if ai != null else 0.0, max_hp = ai.max_hp if ai != null else 0.0, warded = fight != null and fight.warded,
+		anchors = fight.anchors_left if fight != null else 0, dark = fight != null and fight.dark, hazards = hazards.size(),
+		engaged = engaged, finished = finished, arena = arena_check}
+
+
+## The name a slay of `pack_key` in `site_id` records on the weapon (ValleyCausalRipples' victim name): the boss's
+## own, or "" when the pack is not the boss's (or the plan has no boss).
+static func victim_name(plan: Dictionary, near: Dictionary, action: String, arg: String) -> String:
+	var c := DbBossBook.card(plan, near)
+	if c.is_empty():
+		return ""
+	if (action == "slay" and arg == String(c.pack_key)) or action == "boss_end":
+		return String(c.name)
+	return ""

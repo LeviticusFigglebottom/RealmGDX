@@ -37,13 +37,16 @@ func _go() -> void:
 	var missing: Array = []
 	for kd: Dictionary in cfg.knobs_ordered:
 		var key := String(kd["key"])
-		var want := String(kd.get("tier", "")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"]
+		# Out of play (data/ui/out_of_play.json): read only by systems no player meets, so never offered.
+		var want := String(kd.get("tier", "")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"] and not OutOfPlay.knob_hidden(key)
 		if reg.has(key) and not want:
 			shown_pending.append(key)
 		if want and not reg.has(key):
 			missing.append(key)
 	u.check(shown_pending.is_empty(), "O1: no rule nothing reads is offered", shown_pending)
 	u.check(missing.is_empty() and reg.size() == offered.size(), "O1: every offered rule has its row", [reg.size(), offered.size(), missing])
+	var oop_shown: Array = (OutOfPlay.data()["knobs"] as Dictionary).keys().filter(func(k: Variant) -> bool: return reg.has(String(k)))
+	u.check(oop_shown.is_empty() and not (OutOfPlay.data()["knobs"] as Dictionary).is_empty(), "O1: no out-of-play rule is offered", oop_shown)
 	for k: String in ["world.size", "world.size_km", "biomes.target_count", "world.dungeon_density", "world.climate_spread", "world.seed"]:
 		u.check(not reg.has(k) and not cfg.is_offered(k), "O1: %s is not offered" % k)
 	for k: String in ["world.climate", "combat.difficulty", "history.epoch_years", "history.start_mode", "quests.density", "settlement.density"]:

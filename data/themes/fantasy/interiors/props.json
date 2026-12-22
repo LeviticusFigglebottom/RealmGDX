@@ -1,0 +1,1171 @@
+{
+ "format": "realm-interior-props",
+ "schema_version": 1,
+ "doc": "Interior prop vocabulary (docs/cloud/s/INTERIORS.md), read over data/themes/fantasy/dungeons/props.json: an id here is new or replaces the dungeon record for interiors. size [w, d, h] metres in the prop's own frame, its front facing +z (south) before facing; blocks, cover, light, climb as the dungeon props; keep_front: metres in front of the prop kept free of blocking props (SCALE R5 hearth front, a counter's customer side, an oven's mouth); through: passes the ceiling (stairs, ladders), not held to the room height; use: where the prop is used from (front, side, foot). `extend` adds interior keys to dungeon props without restating them.",
+ "props": {
+  "double_bed": {
+   "size": [
+    1.5,
+    2.1,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "side"
+  },
+  "box_bed": {
+   "size": [
+    1.4,
+    2.1,
+    1.9
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false,
+   "use": "side"
+  },
+  "pallet": {
+   "size": [
+    0.8,
+    1.8,
+    0.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "side"
+  },
+  "cradle": {
+   "size": [
+    0.6,
+    1.0,
+    0.7
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "canopy_bed": {
+   "size": [
+    1.7,
+    2.2,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false,
+   "use": "side"
+  },
+  "wardrobe": {
+   "size": [
+    1.25,
+    0.7,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "dresser": {
+   "size": [
+    1.0,
+    0.4,
+    1.75
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cupboard": {
+   "size": [
+    1.2,
+    0.5,
+    1.9
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "washstand": {
+   "size": [
+    0.8,
+    0.5,
+    1.25
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "high_shelf": {
+   "size": [
+    1.4,
+    0.3,
+    0.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "peg_rail": {
+   "size": [
+    1.4,
+    0.2,
+    0.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "pantry_shelf": {
+   "size": [
+    1.8,
+    0.45,
+    1.9
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "grain_bin": {
+   "size": [
+    1.4,
+    1.0,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cheese_rack": {
+   "size": [
+    1.4,
+    0.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "wine_rack": {
+   "size": [
+    1.8,
+    0.5,
+    1.9
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "water_butt": {
+   "size": [
+    0.7,
+    0.7,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "coffer": {
+   "size": [
+    0.8,
+    0.5,
+    0.5
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "stool": {
+   "size": [
+    0.4,
+    0.4,
+    0.45
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "settle": {
+   "size": [
+    1.6,
+    0.6,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "wall_table": {
+   "size": [
+    1.4,
+    0.9,
+    0.75
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "dining_table": {
+   "size": [
+    2.2,
+    1.0,
+    0.75
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true,
+   "use": "front"
+  },
+  "trestle": {
+   "size": [
+    1.8,
+    0.8,
+    0.75
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "high_table": {
+   "size": [
+    3.2,
+    1.0,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "rug": {
+   "size": [
+    2.0,
+    1.4,
+    0.02
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cushion_seat": {
+   "size": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cooking_hearth": {
+   "size": [
+    1.6,
+    0.8,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "keep_front": 0.625,
+   "use": "front"
+  },
+  "fireplace_grand": {
+   "size": [
+    3.0,
+    1.2,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "keep_front": 1.0,
+   "use": "front"
+  },
+  "candle_stand": {
+   "size": [
+    0.5,
+    0.5,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "use": "front"
+  },
+  "kitchen_range": {
+   "size": [
+    2.2,
+    1.0,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "keep_front": 0.9,
+   "use": "front"
+  },
+  "counter": {
+   "size": [
+    2.0,
+    0.7,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "keep_front": 0.9,
+   "use": "front"
+  },
+  "bar_counter": {
+   "size": [
+    3.0,
+    0.7,
+    1.05
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "keep_front": 0.9,
+   "use": "front"
+  },
+  "display_table": {
+   "size": [
+    1.6,
+    0.9,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "display_case": {
+   "size": [
+    1.4,
+    0.6,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "shop_shelf": {
+   "size": [
+    2.0,
+    0.45,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "scales_table": {
+   "size": [
+    1.0,
+    0.6,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "keg_rack": {
+   "size": [
+    2.0,
+    0.8,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "ledger_desk": {
+   "size": [
+    1.2,
+    0.7,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "spinning_wheel": {
+   "size": [
+    0.9,
+    0.6,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "dye_vat": {
+   "size": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cloth_bolt_rack": {
+   "size": [
+    1.8,
+    0.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cutting_table": {
+   "size": [
+    2.0,
+    1.0,
+    0.85
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "kneading_trough": {
+   "size": [
+    1.6,
+    0.7,
+    0.85
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "flour_bin": {
+   "size": [
+    0.9,
+    0.7,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "bread_rack": {
+   "size": [
+    1.4,
+    0.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "bake_oven": {
+   "size": [
+    1.8,
+    1.4,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "keep_front": 1.0,
+   "use": "front"
+  },
+  "mash_tun": {
+   "size": [
+    1.4,
+    1.4,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "ferment_vat": {
+   "size": [
+    1.2,
+    1.2,
+    1.5
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "tanning_vat": {
+   "size": [
+    1.4,
+    1.4,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "scraping_beam": {
+   "size": [
+    1.8,
+    0.6,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "hide_frame": {
+   "size": [
+    1.8,
+    0.3,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "carpenter_bench": {
+   "size": [
+    2.2,
+    0.8,
+    0.85
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "lathe": {
+   "size": [
+    1.6,
+    0.6,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "timber_stack": {
+   "size": [
+    2.4,
+    0.8,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true,
+   "use": "front"
+  },
+  "stave_horse": {
+   "size": [
+    1.4,
+    0.5,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "net_rack": {
+   "size": [
+    2.0,
+    0.3,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "salting_table": {
+   "size": [
+    1.8,
+    0.8,
+    0.85
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "smoke_rack": {
+   "size": [
+    1.4,
+    0.6,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "feed_bin": {
+   "size": [
+    1.2,
+    0.7,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "hay_pile": {
+   "size": [
+    2.0,
+    1.6,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true,
+   "use": "front"
+  },
+  "tool_wall": {
+   "size": [
+    2.0,
+    0.2,
+    1.8
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "potters_wheel": {
+   "size": [
+    0.9,
+    0.9,
+    0.7
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "kiln": {
+   "size": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "keep_front": 1.0,
+   "use": "front"
+  },
+  "drying_rack": {
+   "size": [
+    1.6,
+    0.5,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "herb_rack": {
+   "size": [
+    1.4,
+    0.3,
+    1.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "mortar_table": {
+   "size": [
+    1.2,
+    0.7,
+    0.85
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "sick_cot": {
+   "size": [
+    0.9,
+    2.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "side"
+  },
+  "butter_churn": {
+   "size": [
+    0.5,
+    0.5,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "wash_tub": {
+   "size": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "game_rack": {
+   "size": [
+    1.6,
+    0.4,
+    1.8
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "saw_bench": {
+   "size": [
+    1.8,
+    0.6,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "whetstone": {
+   "size": [
+    0.8,
+    0.6,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "font": {
+   "size": [
+    0.9,
+    0.9,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "prayer_rail": {
+   "size": [
+    2.4,
+    0.4,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "reliquary": {
+   "size": [
+    0.8,
+    0.6,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "collection_box": {
+   "size": [
+    0.4,
+    0.4,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "guild_chest": {
+   "size": [
+    1.4,
+    0.7,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "shrine_table": {
+   "size": [
+    1.4,
+    0.7,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "keep_front": 0.9,
+   "use": "front"
+  },
+  "seat_of_office": {
+   "size": [
+    1.0,
+    0.9,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "stair_box": {
+   "size": [
+    1.0,
+    3.0,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "through": true,
+   "use": "foot"
+  },
+  "loft_ladder": {
+   "size": [
+    0.6,
+    0.3,
+    2.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": true,
+   "through": true,
+   "use": "front"
+  },
+  "floor_hatch": {
+   "size": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "ash_heap": {
+   "size": [
+    1.2,
+    1.0,
+    0.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "debris": {
+   "size": [
+    1.0,
+    1.0,
+    0.15
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "cobwebs": {
+   "size": [
+    1.0,
+    0.1,
+    1.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "boarded_window": {
+   "size": [
+    1.2,
+    0.1,
+    1.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "empty_sacks": {
+   "size": [
+    1.0,
+    0.8,
+    0.1
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "water_bucket": {
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "soot_marks": {
+   "size": [
+    2.0,
+    0.1,
+    2.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "ration_tally": {
+   "size": [
+    0.6,
+    0.1,
+    0.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "straw_litter": {
+   "size": [
+    1.4,
+    1.2,
+    0.05
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "broken_crockery": {
+   "size": [
+    0.8,
+    0.6,
+    0.1
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "new_owner_sign": {
+   "size": [
+    0.6,
+    0.1,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "bundle": {
+   "size": [
+    0.6,
+    0.5,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  },
+  "tapestry_low": {
+   "size": [
+    2.0,
+    0.1,
+    2.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "use": "front"
+  }
+ },
+ "extend": {
+  "hearth": {
+   "keep_front": 1.0
+  },
+  "oven": {
+   "keep_front": 1.0
+  },
+  "forge": {
+   "keep_front": 1.0
+  },
+  "altar": {
+   "keep_front": 1.0
+  },
+  "cauldron": {
+   "keep_front": 0.6
+  },
+  "anvil": {
+   "keep_front": 0.6
+  },
+  "ladder": {
+   "through": true
+  },
+  "stair_flight": {
+   "through": true
+  }
+ }
+}

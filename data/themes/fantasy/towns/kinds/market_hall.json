@@ -1,0 +1,164 @@
+{
+ "id": "market_hall",
+ "doc": "The covered market: stalls under one roof, the town's weights and measures on a chain, a clerk of the market and a crier. Sells every market good in bulk at the town's price and buys them all back. On market days it roars; the crier calls auctions at noon, where you can bid against a rival, put in a sealed bid for a forfeited pledge, or agree a forward price on grain (from the old Market Auctions rules).",
+ "from": "Bidding against a rival at the hammer, sealed bids for forfeited pledges and a forward price on grain, from the old Market Auctions rules.",
+ "types": ["market_hall", "covered_bazaar", "exchange", "caravanserai"],
+ "frontage": true,
+ "districts": ["market"],
+ "tier_min": "town",
+ "rarity": 0.25,
+ "needs": {"wealth_min": 1, "trades_any": ["trade", "cloth", "grain", "fish"]},
+ "why": "{town} trades enough to put its market under a roof and a clerk over its scales.",
+ "words": {
+  "noun": "market hall",
+  "verb": "Trade at",
+  "names": ["The {town} Market Hall", "The Corn Exchange", "The Cloth Hall", "The Butter Cross Hall", "The Long Market", "The Staple Hall"],
+  "greet": ["\"Weights checked, measures sealed, tolls paid at the door. Trade fair or trade elsewhere.\"", "\"Oi! Fresh herring! — sorry, not you. What d'you want?\"", "\"Clerk of the market. Any dispute, bring it to my table, not your fists.\"", "\"Auction at noon, by the bell. Bidders on the left.\""],
+  "crisis": {
+   "siege": "\"The lord fixed prices. Stall-holders are hiding stock under the tables. I'm not looking.\"",
+   "fire": "\"Roof's half gone. We're trading in the rain.\"",
+   "plague": "\"Half the stalls are shut. Buy from the far end of the counter.\"",
+   "famine": "\"Grain is rationed by the town. One measure a head, with your name in the book.\"",
+   "war": "\"Purveyors for the army buy first. The rest of you buy what they leave.\"",
+   "unrest": "\"The bread riot started here last week. Keep your purse close and your mouth shut.\""
+  }
+ },
+ "staff": [
+  {"role": "clerk of the market", "shift": "day", "n": 1},
+  {"role": "stall-holder", "shift": "day", "n": [3, 6]},
+  {"role": "crier", "shift": "day", "n": 1},
+  {"role": "porter", "shift": "day", "n": [1, 3]},
+  {"role": "watchman", "shift": "night", "n": 1}
+ ],
+ "hours": {"open": 6, "close": 17},
+ "stock": [
+  {"id": "grain_measure", "words": "a measure of grain", "price": 14, "qty": [8, 20], "use": {"good": ["grain", 1]}},
+  {"id": "salt_fish_barrel", "words": "a keg of salt fish", "price": 19, "qty": [4, 12], "use": {"good": ["meat_fish", 1]}},
+  {"id": "cloth_length", "words": "a length of broadcloth, sealed by the alnager", "price": 28, "qty": [3, 8], "use": {"good": ["cloth", 1]}},
+  {"id": "timber_load", "words": "a load of sawn timber", "price": 14, "qty": [3, 10], "use": {"good": ["timber", 1]}},
+  {"id": "iron_pig", "words": "a pig of iron", "price": 33, "qty": [2, 6], "use": {"good": ["iron", 1]}},
+  {"id": "cheese_wheel", "words": "a wheel of market cheese", "price": 9, "qty": [4, 10], "use": {"eat": {"nutrition": 50.0}, "keep": "cheese"}},
+  {"id": "fruit_basket", "words": "a basket of apples and pears", "price": 3, "qty": [8, 20], "use": {"eat": {"nutrition": 20.0}, "drink": 10.0}}
+ ],
+ "buys": ["grain", "meat_fish", "timber", "stone", "iron", "tools_weapons", "cloth", "luxury"],
+ "buy_bp": 9500,
+ "till": [400, 900, 1800, 3600],
+ "acts": [
+  {
+   "id": "noon_auction",
+   "label": "Bid at the noon auction (10 copper)",
+   "hint": "The crier sells off a forfeited cart lot. Bid blind with ten copper: win it cheap and resell, or overpay for a cart of turnips.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 0, "busy_bp": 500,
+    "win": [{"good": ["cloth", 1]}, {"fame": 1}],
+    "lose": [{"eat": {"nutrition": 20.0}}],
+    "win_text": "\"Sold! To the stranger at the back!\" A bolt of good cloth for ten copper. The draper behind you curses.",
+    "lose_text": "\"Sold!\" A sack of turnips, half of them soft. You eat one on the spot, out of spite."}
+  },
+  {
+   "id": "weigh_contest",
+   "label": "Guess the weight of the prize hog (1 copper)",
+   "hint": "A market-day custom. Closest guess takes the hog's worth in coin. The clerk's scales decide.",
+   "cost": 1,
+   "once_per_day": true,
+   "chance": {"p": 0.08, "friend_bp": 0,
+    "win": [{"good": ["meat_fish", 1]}, {"fame": 2}, {"coin": 6}],
+    "lose": [],
+    "win_text": "\"Two hundred and twelve pounds!\" You said two hundred and ten. The hall cheers and someone hands you a side of pork.",
+    "lose_text": "Way off. The hog seems to look at you with pity."}
+  },
+  {
+   "id": "porter_work",
+   "label": "Carry sacks for the stall-holders",
+   "hint": "An hour humping sacks from the carts to the stalls. A porter's ticket pays out at the clerk's table.",
+   "once_per_day": true,
+   "effects": [{"coin": 7}, {"friend": 2}, {"tire": 60.0}, {"rumour": true}],
+   "text": "Sack, stall, sack, stall. The clerk pays seven copper and the porters tell you which merchant is cheating whom."
+  },
+  {
+   "id": "bid_rival",
+   "label": "Bid against the draper for the estate lot (45 copper held)",
+   "hint": "An estate's silver plate goes under the hammer and a rich draper wants it too. The clerk holds your forty-five copper. Win, and it is yours with the clerk's premium kept; lose, and you get your money back less the premium, and the draper remembers your face.",
+   "cost": 45,
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 20, "busy_bp": -1000,
+    "win": [{"good": ["luxury", 1]}, {"keep": "auction_ticket"}, {"fame": 2}],
+    "lose": [{"coin": 42}, {"rumour": true}],
+    "win_text": "The draper shakes his head at the last call. \"Sold, to the stranger.\" The plate is wrapped in straw and handed down to you.",
+    "lose_text": "The draper nods once more than you can. The clerk hands back your money, three copper short for the premium, and the draper tips his hat at you."}
+  },
+  {
+   "id": "sealed_bid",
+   "label": "Put in a sealed bid for a forfeited pledge (12 copper)",
+   "hint": "Pledges that were never redeemed are sold by sealed bid at the clerk's table. Nobody knows the other bids until the seals are broken. The highest takes it; the others get their coin back, less two copper for the wax.",
+   "cost": 12,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 10,
+    "win": [{"keep": "forfeit_pledge"}, {"coin": 6}, {"friend": 1}],
+    "lose": [{"coin": 10}],
+    "win_text": "The seals are broken in a row. Yours is the highest by a copper. The pledge is a good silver buckle, and the clerk counts out your change from the bid.",
+    "lose_text": "A cooper outbid you by three copper. The clerk returns your coin, less two copper for the wax."}
+  },
+  {
+   "id": "grain_forward",
+   "label": "Agree a price today for grain at the next market (18 copper down)",
+   "hint": "A carter will bring grain next week at today's price. If the roads are bad or the harvest thin, grain is dear by then and you are ahead; if the carts come in full, you have paid over the odds.",
+   "cost": 18,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0,
+    "win": [{"good": ["grain", 2]}, {"fame": 1}],
+    "lose": [{"good": ["grain", 1]}],
+    "win_text": "The carts came late and thin. Grain is dear in the hall, and you have two sacks at last week's price.",
+    "lose_text": "Every cart in the valley came in at once. Your one sack would have cost half as much today."}
+  }
+ ],
+ "thief": {
+  "id": "cut_purse",
+  "label": "Work the crowd for loose purses",
+  "hint": "A market-day crowd is a cutpurse's harvest. The watchman knows that too.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 2000,
+   "win": [{"coin": 12}],
+   "lose": [{"friend": -40}, {"law": "Pickpocket"}, {"fame": -4}],
+   "win_text": "A snip, a tug, and a purse drops into your palm. A farmer walks on, none the wiser.",
+   "lose_text": "\"Cutpurse!\" The crowd turns, and the crowd is not kind."}
+ },
+ "lord": {
+  "id": "market_toll",
+  "label": "Collect the lord's market tolls",
+  "hint": "Stallage, pickage, tronage: a penny for every stall, stake and weighing. Your right by charter.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.15}, {"friend": -6}, {"standing": "Threaten"}],
+  "text": "The clerk hands over the toll box, counted twice, with a list of who paid late."
+ },
+ "friend": {
+  "id": "first_look",
+  "label": "Ask the clerk for first look at the carts",
+  "hint": "Before the bell, the clerk lets friends see what's come in, at the carter's price.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "haggled", "label": "First look at the carts", "hours": 8}}, {"eat": {"nutrition": 20.0}}],
+  "text": "Down the line of carts in the grey dawn, an apple from each. Today you buy before anyone else."
+ },
+ "wealth": [
+  {"price_bp": 10500, "stock_bp": 7000, "drop": ["iron_pig", "cloth_length"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 10000, "stock_bp": 13000, "add": [{"id": "stone_block", "words": "a dressed stone block", "price": 19, "qty": [2, 8], "use": {"good": ["stone", 1]}}]},
+  {"price_bp": 10500, "stock_bp": 15000, "add": [{"id": "spice_chest", "words": "a small chest of pepper and cloves", "price": 96, "qty": [1, 3], "use": {"good": ["luxury", 1]}}, {"id": "tool_crate", "words": "a crate of new tools", "price": 58, "qty": [1, 4], "use": {"good": ["tools_weapons", 1]}}]}
+ ],
+ "culture": {
+  "latin": {"words": {"greet": ["\"The forum is open. Weights by the standard of the temple, disputes to the aedile.\""]}, "add": [{"id": "amphora_oil", "words": "an amphora of oil", "price": 20, "qty": [2, 6], "use": {"good": ["meat_fish", 1]}}]},
+  "steppe_riders": {"stock_bp": 12000, "add": [{"id": "felt_roll", "words": "a roll of thick felt", "price": 28, "qty": [2, 6], "use": {"good": ["cloth", 1]}}], "words": {"greet": ["\"Caravans in from three directions. Bargain loudly; it's expected.\""]}},
+  "norse": {"drop": ["fruit_basket"], "add": [{"id": "stockfish", "words": "a bundle of stockfish", "price": 19, "qty": [4, 12], "use": {"good": ["meat_fish", 1]}}], "words": {"greet": ["\"Fish, furs, walrus ivory. The ships came in last night.\""]}},
+  "mixed": {"price_bp": 9500, "words": {"greet": ["\"Twelve tongues under one roof. Point at what you want.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 18000, "stock_bp": 4000, "drop": ["timber_load"]},
+  "fire": {"stock_bp": 5000, "hours": {"open": 8, "close": 13}},
+  "plague": {"stock_bp": 6000, "hours": {"open": 9, "close": 13}},
+  "famine": {"price_bp": 17000, "stock_bp": 4000, "drop": ["grain_measure", "cheese_wheel", "fruit_basket"]},
+  "war": {"price_bp": 14000, "stock_bp": 7000},
+  "unrest": {"hours": {"open": 8, "close": 13}}
+ }
+}

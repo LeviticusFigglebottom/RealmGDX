@@ -1603,8 +1603,14 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
+	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
+	if not fall.is_empty():
+		defeat_plan = fall
 	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
+	# (DB's own ValleyLawLife.pass_minutes here was the same fix as lane N's: apply(..., self) passes the hours on the
+	# sky once; calling both would pass them twice.)
 	defeat_plan = {}
+	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
@@ -1637,7 +1643,12 @@ func _wake_clear_of_foes() -> void:
 					and ((r as Dictionary)["pos"] as Vector3).distance_to(p) < DEFEAT_SAFE_M * 2.0:
 				foe_at.append((r as Dictionary)["pos"])
 		var to := Vector3.INF
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"]:
+		# One owner of where he wakes: a fall in a site dungeon is that place's story (cloud DB, DelveLive.after_fall
+		# brought him out by the mouth he went in by); only foes in sight still move him on.
+		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
+		if delve:
+			woke = "site_mouth"
+		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():
@@ -2607,6 +2618,8 @@ func site_dungeon_interact() -> bool:
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
+		if SiteLoot.on_reward(self, slot, res):   # cloud DB loot: the find said, a chart's site on the map; no old chest
+			return true
 		var st: Dictionary = sd.slots[slot]
 		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
@@ -2616,6 +2629,11 @@ func site_dungeon_interact() -> bool:
 
 
 static func _site_use_line(res: Dictionary) -> String:
+	if String(res.get("text", "")) != "":
+		return String(res.text)   # cloud S: a clue, lore note, mark or puzzle speaks for itself
+	for ev: Variant in res.get("events", []):
+		if ev is Dictionary and String((ev as Dictionary).get("kind", "")) == "strain":
+			return "It shifts a little under the blow (%d of %d)." % [int(ev.hits), int(ev.of)]
 	if not (res.get("opened", []) as Array).is_empty():
 		return "Something gives way."
 	match String(res.get("why", "")):
@@ -2636,6 +2654,10 @@ func _site_level_visited() -> void:
 		return
 	var st := world.site_dungeons.state(slot)
 	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	DelveLive.on_level(self)   # cloud DB: the delve setting's supplies on a level reached first
+	var lantern := SiteLoot.lantern_line(session, local_slot, st.plan, int(st.level))   # cloud DB loot: the lantern's tell
+	if lantern != "" and hud != null:
+		hud.show_toast(lantern)
 	site_dungeon_room_tick(1.0)
 
 
@@ -2658,6 +2680,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
+			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
+				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
+		if String(b.get("after_line", "")) != "":
+			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		hud.show_toast(line)
 	return rid
 
@@ -3105,7 +3131,14 @@ func pick_words(t: Dictionary) -> String:
 		"deeds_stall":
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+			var dm_rec: Dictionary = t.get("rec", {}) as Dictionary
+			var dm: Dictionary = world.site_dungeons.site_for_slot(int(dm_rec.get("slot", 0))) if world.site_dungeons != null else {}
+			var dm_site := String(dm.get("site_id", ""))
+			# cloud DB: one place, one name (the plan's title, as the banner has it; the POI's name only when there is no
+			# plan); life after (what became of the place); the reading (signs; kind and size band from SiteSize; danger)
+			var dm_go := "[E] Go down into %s" % SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() \
+				else "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":
