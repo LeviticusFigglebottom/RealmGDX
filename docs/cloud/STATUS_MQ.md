@@ -1,14 +1,70 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## Handoff
+
+Written 2026-12-22 ~16:50 UTC by the second MQ cloud session, on the lead's order of 10:40 ET. Everything is pushed.
+
+### Branches
+
+| Branch | Full sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-mq-next` | `06cfa3fe2565a16756716ae479d31ddc4a39a05d` | `cloud-mq-frame` + `cloud-z-all` `fbef1350` + `overhaul-integration` `ff0909c1` (+ night, play, words below) | **READY**: the full gates ran on `e597bf02`; `06cfa3fe` is that sha + the `cloud-z-all` `fbef1350` merge, which changes only 5 files of other lanes (z/n tests, `docs/cloud/z/PHOTOS.md`); on `06cfa3fe` re-run: `test_z_first_hour` 4/4, public_lint 0, theme_lint 0 T01, l10n 0/0, save_audit OK, fork_drift fresh |
+| `claude/cloud-mq-night` | `9d3258e449fd87a2d933aaf3ab3dcbcc16bdeb65` | next `889711b0` | merged into next |
+| `claude/cloud-mq-play` | `87b723c8c1e924b419be1206ed14c56895ca5698` | next + `cloud-z-fix-first-hour` | merged into next (next then fixed its sleeps for N's rest, `62e404e6`, `ee2ae864`) |
+| `claude/cloud-mq-words` | `a697f0ec78c58b5d38f24de3063ae1a96184e795` | next `9c16aab0` | merged into next |
+| `claude/cloud-mq-frame` | `e8a857a8ae1e452e46841ef96bf2c9623556bda5` | `cloud-u-all` | READY earlier (first session); contained in next |
+| `cloud-mq-reach`, `-lines-a/b/c` | `567ad7e0`, `bd1dad4b`, `1524a47c`, `fa67e601` | - | done, inside frame |
+
+### What is proved, on `e597bf02` (Linux, Godot 4.8-beta5 headless, llvmpipe / NOT GPU-verified)
+- `bash tools/ci/chronicle_ci.sh`: ALL PORTABLE GATES PASS; goldens 6/6 and 18/18 unchanged; `chronicle/tests/claim.sh` 29/29 (run inside run_m1).
+- Story suites, each `XDG_DATA_HOME=$(mktemp -d) $GODOT --headless --path game --script res://tests/stories/<t>.gd`: `test_story_lines` 13/13, `test_story_theme_words` 12/12, `test_story_engine` 15/15, `test_story_hours` 6/6, `test_stories_journey` 11/11, `test_story_claim` 13/13, `test_story_bots` 14/14 (279/279 choices, every ending, 3 presets), `test_story_play_past` 7/7 (31 steps, ending named), `test_story_play_war` 7/7 (109 steps, 18 in-game days, enlist, night battle at 21:00, siege at their wall, ending turncoat). 0 SCRIPT ERROR in each.
+- Neighbours: `test_villains_journey` 16/16 and `test_valley_life_hook` green (on `f4b4d688`); `test_z_belorgard_fit` green on `e597bf02`; `test_z_first_hour` 4/4 on `06cfa3fe` (on `e597bf02` it failed FH2, 9 names in ten minutes, Z's old counter; `cloud-z-all` `1d0b7a4d` fixed the count, worst 6). `bash tools/ci/overhaul_checks_ci.sh` OK on `e597bf02`. `bash tools/ci/data_tools_ci.sh` 77/78 on `e597bf02`: the one failure was public_lint on Z's `docs/cloud/z/PHOTOS.md:20` (a home path), fixed by `fbef1350`; public_lint 0 findings on `06cfa3fe`. The whole data_tools run was not repeated on `06cfa3fe`.
+- Lints on `742d133d` (same code as e597bf02 but the play-lib): theme_lint 0 T01 (12978 = baseline), l10n strict 0/0, input strict-raw 0, raw_rng 0, save_audit OK (529 entry points), datalint 0 errors, fork_drift fresh.
+
+### What is NOT proved
+- Nothing on the PC / GPU; no frames taken. The DLLs are not rebuilt (**`chronicle/` changed: the PC rebuilds them**).
+- The whole story/play/bot suites on `06cfa3fe` itself (they ran on `e597bf02`; the merge touches no MQ code or data).
+- "Anyone need a hand?" at the innkeeper by keys (the row is proved by `test_story_hours` through the talk API, not by walking: walking to Marta takes the player through the Flagon door, PLAY.md Open).
+- The five other lines played end to end by keys (only war and past; the bots play all seven by the engine).
+- Prehistoric words in a real prehistoric New Journey (proved by the engine under `ThemeData`, not walked).
+
+### Known faults and suspicions (not MQ's lanes, reported)
+- **Each autosave after a rest holds about 1 GB** (saves/perf): 1325 MB -> 1829 MB after one sleep -> 2846 MB 60 s later; off: flat at ~1330 MB. With it on, the war play passed 8 GB and was OOM-killed; once a signal 11 after "The caller thread can't call the function `propagate_notification()`" (a background thread touching the tree). The war test turns the setting off by clicks. Details `docs/cloud/mq/PLAY.md` Open.
+- After N's rest merge the Flagon forecourt offered no rest prompt where the player used to sleep (prompt empty, E did nothing); the war player uses the wait key (N). For N/X: where did the forecourt rest go (PLAY.md G11 and the last Open item).
+- A townsman (G11) can stand on the inn's spot and take the E.
+- Z's goal line shows the guided road's step before a pinned story (Z's call).
+
+### Next steps, in order
+1. When Z has merged `cloud-mq-next` (or when `cloud-z-all` / `overhaul-integration` move), merge them in; if `chronicle/`, `gdx*` or `schema.json` changed, re-run `bash tools/ci/cloud_linux_toolchain.sh`. Done when: the commands above are green again on the new sha (play_war ~21 min, bots ~5 min, data_tools ~13 min; Godot suites one at a time - memory) and STATUS names that sha READY.
+2. Walk "Anyone need a hand?" at the innkeeper by keys in `test_story_play_war` (instead of sleeping through the quiet hour). Done when: the war play asks, the lead comes at once, and the test still ends `turncoat`.
+3. INBOX items not begun: none of the 06:10 ET orders is left; still open from the brief: two more lines played by keys (crown with its seat ending would prove the lever by keys), and the PC's photographs of `docs/cloud/mq/SETPIECES.md` (night scenes now only at night: the feast at the mill / fish weir after 21:00, the guild alley at midnight, the night before the battle on the south road).
+
+### Decisions and why
+- The Chronicle lever is `OP_P_SEAT` / `submit_seat` / story effect `seat`, not "crown": theme_lint bars the fantasy word in core code. Refusal order: the claimant's own reasons (dead, a player's person) before the realm's. A player's person is never seated by it (a player sits only through a plot, by standing, §20.12). Only an `SH_CLAIM` succession trips the guard in `sys_politics.cpp`, so goldens hold. SIM_CONTRACT §20.13.
+- The bots replay a plan the living world cut short (twice a plan, 12 a line): a seated claimant lowers legitimacy and later crown plays met more ruler changes.
+- First hour = 2880 game minutes from the slot's start (no played-time measure existed in Z's code when it was built); only `past` has `lead.first_hour: true`; saying yes counts as asking.
+- Theme overlays replace words only; structure always comes from the base line (planted `next` is ignored).
+
+### Agreements with other sessions
+None beyond the INBOX. Z owns the goal line and the first hour's pacing; N owns rest and time; MQ only reads them.
+
+### Toolchain traps
+- Fresh container: `bash tools/ci/cloud_linux_toolchain.sh` takes ~15 min (chronicle ~9 min alone); re-run it after any `chronicle/` change before Godot tests, or `submit_seat` is missing (`last_seat.reason == "no_binding"`).
+- Memory is ~8 GB for everything: run one Godot suite at a time; leave "Autosave After Resting" off in long plays.
+- Sub-agents share the scratchpad: give each its own log prefix (two bots runs once wrote one log).
+- A Bash call over 10 min goes to the background; a background command stops at its time limit (30 min by default): give long batches an explicit timeout.
+- `fork_drift`: on a FORK_DRIFT.md conflict take theirs and `--write-doc docs/FORK_DRIFT.md`.
+
+
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| all (frame + seven lines) | `claude/cloud-mq-frame` | `97ba2e17` | **READY** (fresh merge on `cloud-u-all` `f97d0ee9` + `cloud-z-all` `7e1c3003` + `overhaul-integration` `ae62fb98`) | 4 MQ suites: `test_story_lines` 13/13, `test_story_engine` 15/15, `test_stories_journey` 11/11, `test_story_bots` 14/14 (3 presets, 717 plays, 279/279 choices, 41/41 endings); 0 SCRIPT ERROR; neighbours green: `test_villains_journey` 16/16, `test_valley_town_crisis` 7/7, `test_z_belorgard_fit` 9/9, `test_valley_life_hook` 5/5; data_tools 76/76; overhaul OK; theme_lint 0 T01 (12949 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | Merge this one branch. No `chronicle/` change: no DLL rebuild. No PC-lane file touched. Shared edits: `valley_session.gd` (2 lines: subsystem, price term), `valley_life.gd` (1 provider line), `valley_deeds.gd` (4 lines: story mood), `people/town_pressure.gd` (4 lines: `story` term, +-30), `data/packs/registries.json` (2 registries), CI list (4 rows), `docs/SAVES.md` (2 rows). Docs: `docs/cloud/mq/STORIES.md` (engine and schema), `REACH.md`, `BOTS.md` (lengths, choices, a year later), `SETPIECES.md` (21 set pieces: place, cast, camera, light, music). llvmpipe / NOT GPU-verified: no frames taken |
-| next 1: the crown keeps its word | `claude/cloud-mq-next` | `a3e31782` | done, READY with the rest | `chronicle/tests/claim.sh` 29/29 (in run_m1; guard has a planted fault); chronicle_ci ALL PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged; `test_story_claim` 13/13 (3 presets, refusals, planted); `test_story_bots` 14/14 (279/279 choices, bounded retry); lines 13/13, engine 15/15, journey 11/11; theme_lint 0 T01 (baseline); l10n strict 0/0; input strict 0; save_audit OK | **`chronicle/` changed: rebuild the DLLs.** `OP_P_SEAT` (appended; neutral name for theme lint), binding `submit_seat` / `seat_check` / `seat_rejections`, EK_SUCCESSION subkind `SH_CLAIM`, theme text `CLAIM`, SIM_CONTRACT §20.13 |
-| next 2: play two lines as a player | `claude/cloud-mq-play` | `2b5b525c` | in progress (sub-lane): war line by keys and clicks from New Journey | - | `docs/cloud/mq/PLAY.md` on that branch lists the gaps found so far (G1..G11) |
-| next 3: night at night, first hour quiet | `claude/cloud-mq-night` | `9d3258e4` | done, merged into `cloud-mq-next` (`f4b4d688`) | `test_story_hours` 6/6 (each check with a planted fault); bots 14/14 with hours | Stage field `hours` (dawn, morning, day, noon, dusk, night, midnight; 21 stages marked, four scenes' words set right). First hour = 2880 game minutes from the slot's start: no lead but "Your own past" until the player asks "Anyone need a hand?" at the innkeeper (new talk row; `game/scenes/valley/valley_talk.gd` +2 lines). Saves: `quiet_until`, `asked`, `now_min` (SAVES.md row). Photograph: the feast at the fish weir/mill after 21:00, the guild alley at midnight |
-| next 4: prehistoric words, seven lines | `claude/cloud-mq-words` | `a697f0ec` | done, merged into `cloud-mq-next` | `test_story_theme_words` 12/12 (coverage 1270/1270 words + 92/92 shared, 81 fantasy-only terms barred, 6 planted faults) | overlay `data/themes/prehistoric/stories/`; registries `themes.stories.*` |
+| all (frame + seven lines) | `claude/cloud-mq-frame` | `97ba2e17` | READY earlier, contained in next (fresh merge on `cloud-u-all` `f97d0ee9` + `cloud-z-all` `7e1c3003` + `overhaul-integration` `ae62fb98`) | 4 MQ suites: `test_story_lines` 13/13, `test_story_engine` 15/15, `test_stories_journey` 11/11, `test_story_bots` 14/14 (3 presets, 717 plays, 279/279 choices, 41/41 endings); 0 SCRIPT ERROR; neighbours green: `test_villains_journey` 16/16, `test_valley_town_crisis` 7/7, `test_z_belorgard_fit` 9/9, `test_valley_life_hook` 5/5; data_tools 76/76; overhaul OK; theme_lint 0 T01 (12949 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | Merge this one branch. No `chronicle/` change: no DLL rebuild. No PC-lane file touched. Shared edits: `valley_session.gd` (2 lines: subsystem, price term), `valley_life.gd` (1 provider line), `valley_deeds.gd` (4 lines: story mood), `people/town_pressure.gd` (4 lines: `story` term, +-30), `data/packs/registries.json` (2 registries), CI list (4 rows), `docs/SAVES.md` (2 rows). Docs: `docs/cloud/mq/STORIES.md` (engine and schema), `REACH.md`, `BOTS.md` (lengths, choices, a year later), `SETPIECES.md` (21 set pieces: place, cast, camera, light, music). llvmpipe / NOT GPU-verified: no frames taken |
+| **next (all four orders)** | `claude/cloud-mq-next` | `06cfa3fe` | **READY** (see Handoff for the exact proofs and shas) | chronicle_ci all pass, goldens 6/6 + 18/18; claim.sh 29/29; story suites lines 13, theme_words 12, engine 15, hours 6, journey 11, claim 13, bots 14/14 (279/279), play_past 7/7, play_war 7/7; z first hour 4/4; lints 0 | **`chronicle/` changed: rebuild the DLLs** (`OP_P_SEAT`, SIM_CONTRACT §20.13). Shared edits: `valley_talk.gd` +2 (the ask row), `valley_hud.gd` +6/-1 (goal compass mark), CI list, SAVES.md, registries. Photograph night scenes after 21:00 (SETPIECES.md). Report for saves/perf: ~1 GB per autosave after a rest |
+| next 2: play two lines as a player | `claude/cloud-mq-play` | `87b723c8` | merged into next (war 7/7, past 7/7 by keys and clicks) | - | `docs/cloud/mq/PLAY.md` on that branch lists the gaps found so far (G1..G11) |
+| next 3: night at night, first hour quiet | `claude/cloud-mq-night` | `9d3258e4` | merged into next (`f4b4d688`) | `test_story_hours` 6/6 (each check with a planted fault); bots 14/14 with hours | Stage field `hours` (dawn, morning, day, noon, dusk, night, midnight; 21 stages marked, four scenes' words set right). First hour = 2880 game minutes from the slot's start: no lead but "Your own past" until the player asks "Anyone need a hand?" at the innkeeper (new talk row; `game/scenes/valley/valley_talk.gd` +2 lines). Saves: `quiet_until`, `asked`, `now_min` (SAVES.md row). Photograph: the feast at the fish weir/mill after 21:00, the guild alley at midnight |
+| next 4: prehistoric words, seven lines | `claude/cloud-mq-words` | `a697f0ec` | merged into next | `test_story_theme_words` 12/12 (coverage 1270/1270 words + 92/92 shared, 81 fantasy-only terms barred, 6 planted faults) | overlay `data/themes/prehistoric/stories/`; registries `themes.stories.*` |
 | 0 reach audit | `claude/cloud-mq-reach` | `567ad7e0` | done (in frame) | - | `docs/cloud/mq/REACH.md` |
 | lines war, crown | `claude/cloud-mq-lines-a` | `bd1dad4b` | done (in frame) | validator | - |
 | lines below, faith | `claude/cloud-mq-lines-b` | `1524a47c` | done (in frame) | validator | - |
@@ -66,4 +122,8 @@
   rest's autosave held about a gigabyte in a long headless play (the bot turns "Autosave After Resting" off; **for the
   save/perf owner**), a townsman on the Flagon's forecourt can take the E meant for the rest, and the goal line's
   hours were not read before setting out (mended).
+- **2026-12-22 ~17:05 UTC:** HANDOFF (INBOX 10:40 ET). Play sub-lane merged; after the merge of `cloud-z-all`
+  `c43a2c12` (N's rest asks first) the war player's sleeps passed no time: the play lib now answers the inn's card and
+  falls back on N's wait key, waiting into a meeting's hours. War re-played 7/7, past 7/7. `cloud-z-all` `fbef1350`
+  merged (fixes Z's first-hour name count and a home path in PHOTOS.md). `cloud-mq-next` `06cfa3fe` READY.
 
