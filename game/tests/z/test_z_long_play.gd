@@ -33,6 +33,7 @@ const SQUARE := Vector3(-6.0, 0.0, -16.0)
 ## Bands a 30-day run without the fire cannot judge or that the P soak already reports open, with the reason.
 const NOT_JUDGED := {
 	"S6e": "open in the P soak: Belorgard's hamlet imports nothing (Chronicle economy)",
+	"S10": "this player works the forge and reads the boards; it never talks to or helps a resident, so nobody holds an opinion of them (the P soak's player does, and holds S10)",
 }
 
 var checks := 0
@@ -254,6 +255,11 @@ func _run() -> void:
 		samples.append(Soak.sample(s, dl, day, max_id0, residents0))
 		if day % 10 == 0:
 			saves.append(Soak.save_sizes(s, dl, day))
+			var sv: Dictionary = saves[-1]
+			print("  save at day %d: people %d (log %s) notices %d quest_log %d store %d extended %d surfaces %d, static memory %.1f MB, objects %d" % [day,
+				int(sv.people_json), str(sv.parts), int(sv.notices), int(sv.quest_log), int(sv.store_snapshot), int(sv.extended),
+				int(sv.surfaces_json), float(sv.static_mem) / 1048576.0, int(sv.objects)])
+			_ext_breakdown(s)
 		min_purse = mini(min_purse, purse())
 		var nf: NoticeFeed = s.notice_feed
 		if nf != null:
@@ -282,7 +288,7 @@ func _run() -> void:
 			missed.append(String(c.id))
 	_gate("LP4", not res.is_empty() and missed.is_empty(), "the P soak's bands hold over %d days (%d bands)" % [DAYS, res.size()], str(missed))
 	var hud := v.hud
-	_gate("LP5", hud.toasts_cut <= TOAST_CUT_MAX, "toasts do not pile up: %d of %d replaced before they could be read (max %d); notices pending at most %d" % [hud.toasts_cut, hud.toasts_shown, TOAST_CUT_MAX, notices_max],
+	_gate("LP5", hud.toasts_cut <= TOAST_CUT_MAX, "toasts do not pile up: %d of %d replaced before they could be read (max %d), %d stacked; notices pending at most %d" % [hud.toasts_cut, hud.toasts_shown, TOAST_CUT_MAX, hud.toasts_stacked, notices_max],
 		" | ".join(hud.toasts_cut_lines.slice(0, 8)))
 	var first := _mean(costs.slice(0, 5))
 	var last := _mean(costs.slice(costs.size() - 5))
@@ -305,8 +311,14 @@ func _run() -> void:
 	await _frames(2)
 	var modal_seen := v._is_any_modal_open()       # the board's card left open is what LP8 counts
 	await _close_card()
-	_gate("LP7", diff(a, b) != "" and s1_caught and grow_caught and modal_seen, "planted faults: a copper lost in a save, a town stuck in bliss, a frame cost that doubles, a card left open",
-		"save=%s s1=%s growth=%s open card seen=%s" % [diff(a, b) != "", s1_caught, grow_caught, modal_seen])
+	var cut0 := hud.toasts_cut
+	ValleyHUD.planted_no_stack = true              # planted: an unread toast erased, as before cloud Z
+	hud.show_toast("Z planted toast one.")
+	hud.show_toast("Z planted toast two.")
+	ValleyHUD.planted_no_stack = false
+	var toast_caught := hud.toasts_cut > cut0
+	_gate("LP7", diff(a, b) != "" and s1_caught and grow_caught and modal_seen and toast_caught, "planted faults: a copper lost in a save, a town stuck in bliss, a frame cost that doubles, a card left open, a toast erased unread",
+		"save=%s s1=%s growth=%s open card seen=%s toast cut=%s" % [diff(a, b) != "", s1_caught, grow_caught, modal_seen, toast_caught])
 	var out := {"days": DAYS, "nights": nights, "frame_ms": costs, "toasts": {"shown": hud.toasts_shown, "cut": hud.toasts_cut, "lines": hud.toasts_cut_lines},
 		"earned": earned, "bands": res, "roundtrips": roundtrips}
 	var f := FileAccess.open("user://z_long_play.json", FileAccess.WRITE)
@@ -314,6 +326,18 @@ func _run() -> void:
 		f.store_string(JSON.stringify(out, " ", false))
 	print("   frame ms by day: " + ", ".join(costs.map(func(x: float) -> String: return "%.2f" % x)))
 	await _end(j)
+
+
+## The extended save's subsystems by size (which lane's part of the save grows).
+func _ext_breakdown(s: ValleySession) -> void:
+	var ext: Variant = preload("res://scenes/valley/valley_extended_save.gd").snapshot_all(s)
+	if not (ext is Dictionary):
+		return
+	var rows: Array = []
+	for k: Variant in (ext as Dictionary).keys():
+		rows.append([var_to_bytes((ext as Dictionary)[k]).size(), String(k)])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	print("    extended by part: " + ", ".join(rows.slice(0, 8).map(func(r: Array) -> String: return "%s %d" % [r[1], r[0]])))
 
 
 func _trace(day: int, what: String) -> void:
