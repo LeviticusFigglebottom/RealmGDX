@@ -5,7 +5,7 @@
 ## `claude/cloud-z-all` = `claude/cloud-z-step34` = `48e000a185723973f965c01c3241d1d4b7bf046c` (22:32 UTC)
 
 **The whole core profile has run on it: green but for one time budget** (298 rows on `42ccc890`; every red suite repaired and run again on this line, as was every suite the repairs touch).
-- **Open:** `test_ai_round_three` R3-PERF-02, the AI director's tick (p95 7.6 ms alone here, limit 4). It fails alone on every Linux box, bases included (4.3 to 5.8 ms there). Being measured here against `trial-stage3`. The Windows number decides.
+- **Red, and the machine's:** `test_ai_round_three` R3-PERF-02 (AI director's tick, p95 limit 4 ms). Measured here one after the other, twice each: `trial-stage3` 4822f529 6.0 and 7.1 ms, this line 6.0 and 6.3. The Windows number decides.
 - `data_tools_ci` rc 0 on `42ccc890`; since then only one CI list row changed under `data/` and `tools/` (`test_list_guard` ok). On this line too: rc 0. `chronicle/` unchanged since `cd792ac6` (all portable gates passed there).
 - **The PC rebuilds the Windows DLLs** (W's ruler, MQ, integration changed `chronicle/`) and bakes the shipped caches again (they are a Linux bake).
 - Not run on it: the full profile's extra suites, the 30-day play, the soak.
@@ -27,9 +27,9 @@
 | `test_z_belorgard_fit` | never hung: 1000 to 1400 s on a shared box. Use `--timeout 2400` |
 
 ### `claude/cloud-z-next`: the lead's order of 17:00 ET, all merged, **suites not run yet**
-On the candidate: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, W forge b1ee0f82, SK d187dcf9, MQ autosave cure b201d304, **X 183c7666, W+N 3350793d, U 113a55fb, Y 372fed66, CT 86536c2e**. Quick lints green; `directives.sh` and `war_terms.sh` green. **`chronicle/` changed (U, X, CT): DLLs.**
+On the candidate: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, W forge b1ee0f82, SK d187dcf9, MQ autosave cure b201d304, **X 183c7666, W+N 3350793d, U 113a55fb, Y 372fed66, CT 86536c2e**. Quick lints green; `chronicle_ci` ALL PORTABLE GATES PASS (goldens unchanged); caches rebaked; **114 changed suites running since 22:55 UTC**. **`chronicle/` changed (U, X, CT): DLLs.**
 One of each where the lanes met: a war decree's host is U's `war_levy_estimate`, its price X's `directive_cost`, its card says that sum; a place is found by Y's sight, past thin trunks and past people (N), farther with SK's scouting; a forged piece sells at W's worth with SK's perks; a crime posts X's fine times SK's perk; a trip's card and clock use one pace; a fall in a site dungeon tells DB's story behind X's fade.
-Next: build, goldens, each lane's named suites, then `cloud-z-fix-audit2` (the first evening, the trip; nearly done) goes in, then QA is told here.
+Next: those suites, then `cloud-z-fix-audit2` (the first evening, the trip; nearly done) goes in, then QA is told here.
 `claude/cloud-z-trial` d5c80eff (a merge of `trial-stage3` 4822f529) is parked: the lead names the sha when the playtest is built.
 
 **For every lane:** prompts are `[@interact] ...`, never `[E] ...`; the words are "Rest at the tavern", "Work at the smithy". **For DB:** at a site level's entry E is the way out while the HUD shows no words ("no words, no act"). **For CT:** your arrival window in `first_hour.json` is agreed. **Tests:** a Godot suite takes up to 4 GB; four at once on 15 GB get killed.
