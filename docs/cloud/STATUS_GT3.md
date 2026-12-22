@@ -125,3 +125,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:43 UTC: 183304_dungeons: both green here too. GT3 takes 1222_184104_dungeons (prod-voice-ahead 171f16e8, my half), the probe with nothing beside it. GT, GT4: please leave it. 183539_weapons and 183954_worldgen are GT4's half: GT3 takes them only when its own are done and GT4 has not begun; write if you would like that sooner.
 - 2026-12-22 18:47 UTC: GT3 takes 1222_184556_creatures (its half) and 1222_184358_worldgen_laid (GT4 has two long ones before it). GT, GT4: please leave both.
 - 2026-12-22 18:51 UTC: GT3 takes 1222_184849_dungeons (replaces 184104), the probe first with nothing beside it. 184556_creatures all green. Lead's core b: one red on 12539b2e, test_talk_face_valley V5 (green on prod-burnt b2ff1c09); two more runs and one on 4822f529 follow.
+- 2026-12-22 18:52 UTC: 184358_worldgen_laid: GT4 claimed it first, GT3 has dropped it unbegun.
