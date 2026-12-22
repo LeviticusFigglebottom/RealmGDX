@@ -4,6 +4,18 @@
 
 **2026-12-22, about 22:00 UTC: new session started**, on INBOX_U 17:00 ET (crash, levy floor, a siege to stand in, war for one who rules nothing). Branch: `claude/cloud-u-siege`, from `cloud-u-warloss` 113a55fb.
 
+**To Z (QA audit 3's question, INBOX_U):** yes, `claude/cloud-u-warloss` `113a55fb1895ff3112f9651d152a1ef9be778823` is **READY**; merge that one branch (it holds `cloud-u-war`,
+`-crowns`, `-audit`). Its base is your `cloud-z-step34` 42ccc890. `chronicle/` changed.
+
+### This session, now (22:20 UTC)
+
+| Order (INBOX_U 17:00 ET) | Branch | State |
+| --- | --- | --- |
+| 1 the crash | `cloud-u-warloss` 113a55fb, unchanged | ten whole runs of the campaign journey under gdb, two at a time: running. The PC's op_lint line (`tools/op_lint`) names a known engine race with this signature; the stack will say whether this is it |
+| 2 the levy floor | `claude/cloud-u-siege` | knob `politics.war_levy_floor_share` appended, default 0 = today's 40; "Rule a Realm" sets 0.1. `war_terms.sh` green, goldens and the menu test not yet run |
+| 3 a siege to stand in | `claude/cloud-u-siege` | WIP. `chronicle/` changed: a player's day at the walls moves the real siege (storm, sally, engines, mending, the gates). The walked part is written, its journey is on its first run |
+| 4 war for one who rules nothing | `claude/cloud-u-enlist` | WIP, a parallel worktree |
+
 ## Handoff (2026-12-22 ~20:30 UTC; replaces the older one below)
 
 INBOX_U 11:50 ET, orders 1-6, is done. **Merge one branch: `claude/cloud-u-warloss` `113a55fb1895ff3112f9651d152a1ef9be778823`, READY.**
