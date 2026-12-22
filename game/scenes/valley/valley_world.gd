@@ -269,6 +269,12 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		biome_id = StringName(String(opts.get("biome", "temperate_meadow")))
 		culture_id = StringName(String(opts.get("culture", "hearthfolk")))
 
+	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
+	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
+	var ground_seed := world_seed_val
+	if session != null and hamlet_idx == 0:
+		ground_seed = session.home_land_seed
+
 	_clear_roots()
 	structures.clear()
 	villagers.clear()
@@ -291,7 +297,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
-	landscape.prepare(world_seed_val, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
+	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
@@ -346,7 +352,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			overworld.ring_design = region.design
 			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
-		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
+		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:
 			region.focus_fn = _region_focus_points
@@ -356,7 +362,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if build_visuals_enabled and GroundCarpet.on():
 			var carpet := GroundCarpet.new()
 			carpet.name = "GroundCarpet"
-			carpet.setup(overworld, region, world_seed_val, String(biome_id), overworld.flora_k)
+			carpet.setup(overworld, region, ground_seed, String(biome_id), overworld.flora_k)
 			carpet.focus_fn = _overworld_focus_points
 			carpet.heads_fn = player_heads
 			_terrain_root.add_child(carpet)
@@ -370,7 +376,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			nature_voice = NatureVoice.new()
 			nature_voice.name = "NatureVoice"
 			nature_voice.region = region
-			nature_voice.seed_val = world_seed_val
+			nature_voice.seed_val = ground_seed
 			nature_voice.basin = String(biome_id)
 			nature_voice.focus_fn = _overworld_focus_points
 			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0

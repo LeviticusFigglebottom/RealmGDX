@@ -22,6 +22,7 @@ const BY_THING := {
 const Art := preload("res://ui/kit/ui_art.gd")
 
 static var _has := {}
+static var _has_lock := Mutex.new()      # workers may ask first
 
 
 static func key_of(it: ItemModel) -> String:
@@ -48,6 +49,13 @@ static func key_of(it: ItemModel) -> String:
 
 
 static func has(key: String) -> bool:
+	_has_lock.lock()
+	var got := _has_locked(key)
+	_has_lock.unlock()
+	return got
+
+
+static func _has_locked(key: String) -> bool:
 	if key == "":
 		return false
 	if not _has.has(key):

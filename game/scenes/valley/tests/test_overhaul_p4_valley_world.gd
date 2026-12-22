@@ -31,6 +31,10 @@ func _orphan_count() -> int:
 	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
 
+## The woods hold 3793 trees at this seed, about 11 000 before: RegionFlora's rule gives every grown tree its room, so there are
+## fewer and larger ones, on purpose (crowns stood over 44 % of the basin in the first voxel woods and stand over 34 % now, both
+## counted at the default seed). The floor lies a twentieth under it.
+const TREES_MIN := 3600
 const BARROW_VIEW_MAX := 40             # pieces of the barrow in one view: measured 35 of its 36, from the reliquary back to the entrance (28 from the entrance)
 
 
@@ -39,6 +43,15 @@ func _settle(frames := 3) -> void:
 		await physics_frame
 	for _i in 2:
 		await process_frame
+
+
+## Until the far trees stand (FloraField hands over one outline a frame): the draw calls counted before that were a count of frames.
+func _grown(vw: ValleyWorld) -> void:
+	for _i in 600:
+		if vw.overworld == null or vw.overworld.field_nodes == null or vw.overworld.field_nodes.far_settled():
+			return
+		await _settle(1)
+	printerr("  the far trees did not stand after 600 looks")
 
 
 func _count_tree_metrics(root_node: Node) -> Dictionary:
@@ -158,6 +171,7 @@ func _run() -> void:
 	var vw: ValleyWorld = run1["world"] as ValleyWorld
 	var res1: Dictionary = run1["res"] as Dictionary
 	await _settle(4)
+	await _grown(vw)
 
 	# P4-01: 512 m x 512 m Playable Basin & Real Elevation Relief (>= 18 m, NOT a flat slab!)
 	var bounds := vw.world_bounds
@@ -326,7 +340,7 @@ func _run() -> void:
 		and int(metrics["unranged_multimeshes"]) == 0 and int(metrics["shadow_sets"]) <= 5 and int(metrics["omni_unculled"]) == 0
 		and int(metrics["omni_total"]) >= 4 and int(metrics["omni_shadowed"]) == 0
 		and int(metrics["confetti_cubes"]) == 0
-		and int(fs.get("trees", 0)) >= 8000 and int(fs.get("cover_patches", 0)) >= 6000 and int(fs.get("undergrowth", 0)) >= 300
+		and int(fs.get("trees", 0)) >= TREES_MIN and int(fs.get("cover_patches", 0)) >= 6000 and int(fs.get("undergrowth", 0)) >= 300
 		and int(bare["cells"]) >= 90 and int(bare["bare"]) == 0,
 		"Voxel scene budget: <= 120 mesh surfaces, <= 560 MultiMeshes (all ranged but <= 5 shadow sets), 0 unculled or shadowed lamps, 0 confetti, flora, 0 bare 50 m cells",
 		"mesh_surfaces=%d multimeshes=%d (unranged=%d shadow_sets=%d) omnis=%d (unculled=%d shadowed=%d) confetti=%d trees=%d cover=%d undergrowth=%d cells50=%d bare=%d least=%d" % [
@@ -336,6 +350,21 @@ func _run() -> void:
 			int(bare["cells"]), int(bare["bare"]), int(bare["least"]),
 		],
 		"ms=%d|omni=%d|trees=%d|bare=%d" % [mesh_surfaces, int(metrics["omni_total"]), int(fs.get("trees", 0)), int(bare["bare"])])
+
+	# P4-06c, the planted fault: a wood that lost its commonest kind alone would fall through TREES_MIN.
+	var kinds := {}
+	var planted := {}
+	vw.overworld._scatter_flora(planted, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
+	for key: String in planted:
+		var kind := key.get_slice("|", 2)
+		if vw.overworld.bank.is_tree(kind):
+			kinds[kind] = int(kinds.get(kind, 0)) + (planted[key] as Array).size()
+	var commonest := 0
+	for kind2: String in kinds:
+		commonest = maxi(commonest, int(kinds[kind2]))
+	_gate("P4-06c", kinds.size() >= 20 and int(fs.get("trees", 0)) - commonest < TREES_MIN,
+		"The floor is close enough to notice one lost kind of tree",
+		"%d kinds, the commonest %d trees" % [kinds.size(), commonest], "%d|%d" % [kinds.size(), commonest])
 
 	# P4-06b: the barrow is drawn in pieces (one a room's breadth, so that a lens inside draws only what it faces). They
 	# count for nothing outside: no piece is shown while nobody is in the level. Inside, what one view holds has a limit.
@@ -438,6 +467,7 @@ func _run() -> void:
 	var run2 := _build_full_valley_world(42)
 	var vw2: ValleyWorld = run2["world"] as ValleyWorld
 	await _settle(3)
+	await _grown(vw2)
 	var digest_2 := vw2.get_landscape_digest()
 	var flora_digest_2 := String(vw2.foliage_stats.get("digest_hex", ""))
 	var dc2 := vw2.get_draw_call_estimate()

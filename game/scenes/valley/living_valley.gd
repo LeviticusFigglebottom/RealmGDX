@@ -233,6 +233,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts[LiveCadence.OPT_KEY] = bool(session_config[LiveCadence.OPT_KEY])
 	var mode := String(session_config.get("mode", ""))
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
+	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
+		opts["home_land_seed"] = int(session_config["home_land_seed"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -278,6 +280,7 @@ func journey_state() -> Dictionary:
 		out["overrides"] = (session_config["overrides"] as Dictionary).duplicate(true)
 	if session != null:
 		out["seed"] = session.world_seed
+		out["home_land_seed"] = session.home_land_seed
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -1819,6 +1822,16 @@ func _is_any_modal_open() -> bool:
 	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
 
 
+## True while something open closes itself on the back key: a talk, a card, a station, an encounter, a trade window,
+## the road's question. The pause menu asks this before it opens, so it never comes up over them, whatever the order
+## of the nodes in the tree.
+func back_is_taken() -> bool:
+	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) \
+		or (activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()) \
+		or (pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open()) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_dialogue_open() or hud_orchestrator.is_interaction_card_open()))
+
+
 ## Items lane: a body, a chest or a keeper's boards are open.
 func _exchange_open() -> bool:
 	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()
@@ -2571,9 +2584,10 @@ func site_dungeon_interact() -> bool:
 				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
-	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
-		var st: Dictionary = sd.slots[slot]
-		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
+	var st: Dictionary = sd.slots[slot]
+	var chest := "%s|%s" % [String(st.site_id), String(u.id)]
+	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
+		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
@@ -2718,6 +2732,36 @@ func hamlet_index_for(settlement_id: int) -> int:
 		if int(session.valley_map.hamlets[i]["settlement_id"]) == settlement_id:
 			return i
 	return -1
+
+
+var _rest_card: InteractionCardPresenter = null
+
+
+## A night at the Flagon is asked for once, with its price and the hour he will wake; only "sleep" spends either.
+func ask_rest_tavern() -> void:
+	if session == null or not session.surfaces.has_player(local_slot):
+		return
+	if _rest_card == null or not is_instance_valid(_rest_card):
+		_rest_card = InteractionCardPresenter.new()
+		_rest_card.name = "RestCard"
+		add_child(_rest_card)
+		_rest_card.choice_selected.connect(func(id: String) -> void:
+			_rest_card.dismiss()
+			if id == "sleep":
+				action_rest_tavern())
+		_rest_card.dismissed.connect(func() -> void: sync_modal_input_state(true))
+	_rest_card.bind(hud_orchestrator, local_slot)
+	var rate := session.surfaces.room_rate(&"sunken_flagon")
+	var purse := session.surfaces.coin_of(local_slot)
+	var wake := ValleyOrientation.wake_text(self)
+	_rest_card.present({"title": "A Room at the Flagon", "subtitle": session.settlement_name(),
+		"body": "A bed under the eaves, for one night.",
+		"facts": [{"k": "The room", "v": "%d copper" % rate}, {"k": "Your purse", "v": "%d copper" % purse}, {"k": "You wake", "v": wake}],
+		"choices": [
+			{"id": "sleep", "text": "Sleep until %s (%d copper)" % [wake, rate], "enabled": purse >= rate, "hint": "" if purse >= rate else "Your purse is too light for a room."},
+			{"id": "leave", "text": "Not now", "enabled": true},
+		], "show_hints": true, "realm_material": "manuscript"})
+	sync_modal_input_state(true)
 
 
 func action_rest_tavern() -> Dictionary:
@@ -3102,45 +3146,78 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null:
 		return
 	var pos := player_actor.global_position
-	if not _in_dungeon:
-		if ValleyTalk.of(self).is_open():
-			return
-		if use_interact_target(interact_target()):
-			return
+	if _in_dungeon:
+		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
+			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
+		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
+			action_toggle_dungeon()        # the way out is where he came down; elsewhere no words and no act (dungeon_prompt)
+		return
+	if ValleyTalk.of(self).is_open():
+		return
+	if interact_prompt() != "":            # the HUD names the pick: the key uses that, and never something else instead
+		use_interact_target(interact_target())
+		return
 	# Region-on places InteractPick does not list yet (integration): a settlement's stall or inn bed, its residents,
 	# a dungeon entrance's mouth.
-	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
-	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+	if SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
+	if SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
 		return
-	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
+	if SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
-	if not _in_dungeon and PoiHooks.interact(self, pos):  # cloud L pois: a place's chest, clue or person (region on only)
+	if PoiHooks.interact(self, pos):  # cloud L pois: a place's chest, clue or person (region on only)
 		return
-	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
-	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
-	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
-	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
-	if _in_dungeon and valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
-		valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
-		return
-	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
-		return
-	if _in_dungeon:
-		if at_way_out(pos):
+	match StringName(legacy_use(pos).get("act", &"")):
+		&"barrow":
 			action_toggle_dungeon()
-	elif pos.distance_to(portal_w) < 6.0:
-		action_toggle_dungeon()
-	elif pos.distance_to(tavern_w) < 8.0:
-		action_rest_tavern()
-	elif Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length() < ValleyHUD.SMITHY_REACH_M + 0.5:
-		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
-		session.surfaces.flush()
-		if hud_orchestrator != null:
-			hud_orchestrator.play_ui_foley(&"coin_clink")
-		if hud != null:
-			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
+		&"rest":
+			ask_rest_tavern()
+		&"forge":
+			session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
+			session.surfaces.flush()
+			if hud_orchestrator != null:
+				hud_orchestrator.play_ui_foley(&"coin_clink")
+			if hud != null:
+				hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
+
+
+## The key's old uses above ground, from before InteractPick. One table for the HUD's words and the key's act, so each
+## acts only where its words stand: they used to act 6 to 8 m out with words at 3 m (QA playtest 2: E in front of the
+## Flagon, nothing on the screen, and the night was gone).
+const LEGACY_USES := [
+	{"act": &"rest", "anchor": "tavern_door", "words": "[E] Rest at the Tavern"},
+	{"act": &"forge", "anchor": "smithy_yard", "words": "[E] Work at the Smithy"},
+	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[E] Descend into Hollowbone Barrow"},
+]
+
+
+## The old use at `pos`, {act, words, distance_m}, the nearest of LEGACY_USES; {} when none is within
+## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge).
+func legacy_use(pos: Vector3) -> Dictionary:
+	var best := {}
+	if world == null or _in_dungeon:
+		return best
+	var best_d := ValleyHUD.PROXIMITY_PROMPT_RADIUS_M
+	for row: Dictionary in LEGACY_USES:
+		var k := String(row["anchor"])
+		if not world.anchors.has(k):
+			continue
+		var wp: Vector3 = ValleyHUD._anchor_point(world, world.anchors, k)
+		if k == "tavern_door":
+			wp = FlagonDoor.rest_point_for(self, wp)  # WS2: the rest is offered at the Flagon's door
+		var d := Vector2(pos.x - wp.x, pos.z - wp.z).length()
+		if k == "smithy_yard":    # the smithy is a building: its work is offered along its front, not at one point
+			d = maxf(0.0, d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M))
+		if d <= best_d:
+			best_d = d
+			best = {"act": row["act"], "words": String(row["words"]), "distance_m": d}
+	return best
+
+
+## The words for the key below ground: what lies or stands in reach, or the way out where he came down; else none.
+func dungeon_prompt() -> String:
+	return interact_prompt()
 
 
 func quick_save_path() -> String:
@@ -4649,10 +4726,15 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 	_hud_last_sig = ""
 
 
+## A weapon has fallen: told by whose it was. The hero's own names the key that takes it up; a foe's (`source_id`) is only
+## said to lie there, briefly (by the body the prompt says "Search").
 func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
+		if String(drop_info.get("source_id", "")) != "":
+			hud.show_toast("%s %s %s lies on the ground." % ["An" if tier.left(1) in ["a", "e", "i", "o", "u"] else "A", tier, arch], 2.0)
+			return
 		hud.show_toast("You let the %s %s fall. Press %s to take it up." % [tier, arch, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 

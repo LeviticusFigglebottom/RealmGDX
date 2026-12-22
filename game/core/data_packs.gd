@@ -30,15 +30,15 @@ const VERB := {
 	"add_file": "add file", "replace_file": "replace file", "remove_file": "remove file",
 }
 
-static var _ready := false
+static var _ready := false      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 static var _mutex := Mutex.new()
-static var _data_dir := ""
+static var _data_dir := ""      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 static var _cfg: Dictionary = {}
-static var _spec: DataPackSpec = null
-static var _theme := ""
-static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]
-static var _setup: DataPackMerge.Report = null
-static var _content_key := ""         # memo of content_key(); "" = not worked out yet
+static var _spec: DataPackSpec = null      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _theme := ""      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _setup: DataPackMerge.Report = null      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _content_key := ""         # memo of content_key(); "" = not worked out yet      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 
 
 # ------------------------------------------------------------------------------------------------ set-up

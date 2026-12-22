@@ -183,10 +183,18 @@ const NATIVE_LIBS: Array[String] = ["realm_voxel.windows.template_debug.x86_64.d
 	"realm_voxel.windows.template_release.x86_64.dll", "librealm_voxel.linux.template_debug.x86_64.so",
 	"librealm_voxel.linux.template_release.x86_64.so"]
 static var _native := ""
+static var _native_lock := Mutex.new()    # every craft worker asks for it, the first ones at once
 
 
 ## The native voxel library's files (size and date), where they are found: a change to the mesher's C++ misses.
 static func _native_stamp() -> String:
+	_native_lock.lock()
+	var s := _native_locked()
+	_native_lock.unlock()
+	return s
+
+
+static func _native_locked() -> String:
 	if _native != "":
 		return _native
 	var parts: Array[String] = []
