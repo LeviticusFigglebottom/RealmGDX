@@ -89,6 +89,8 @@ func summary_card() -> Dictionary:
 
 	var plots_n := (ff.get("plots", {}) as Dictionary).size() if ff.get("plots") is Dictionary else 0
 	var creel_n := (ff.get("fish_creel", []) as Array).size() if ff.get("fish_creel") is Array else 0
+	var led_creel := ValleyLand.ledger_creel(session, player_slot)   # cloud W: in the valley the catch is in the ledger
+	creel_n += int(led_creel["fresh"]) + int(led_creel["salted"])
 	var homes_n := (hb.get("homesteads", {}) as Dictionary).size() if hb.get("homesteads") is Dictionary else 0
 	var biz_n := (hb.get("businesses", {}) as Dictionary).size() if hb.get("businesses") is Dictionary else 0
 	var spouse: Dictionary = fm.get("spouse", {}) if fm.get("spouse") is Dictionary else {}
@@ -234,6 +236,9 @@ func farm_cards() -> Array:
 			else:
 				fresh_fish += 1
 				creel_value += int(fd.get("value_cp", 0))
+	var led_fish := ValleyLand.ledger_creel(session, player_slot)    # cloud W: in the valley the catch is in the ledger
+	fresh_fish += int(led_fish["fresh"])
+	salted_fish += int(led_fish["salted"])
 	var farm_sk := int(ff.get("farming_skill", 1))
 	var fish_sk := int(ff.get("fishing_skill", 1))
 	var creel_lines: Array = [

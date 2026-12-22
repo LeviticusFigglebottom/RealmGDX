@@ -18,10 +18,10 @@
      "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."}
   ],
   "tools": {
-    "doc": "What each work needs, who sells it, and its price. A tool is kept for good once bought.",
-    "rod": {"name": "a hazel rod and a tin of worms", "price_cp": 12, "seller": "The miller's boy", "gear": "rod_worm"},
-    "pick": {"name": "a quarry pick", "price_cp": 30, "seller": "The quarry's foreman"},
-    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post"},
+    "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
+    "rod": {"name": "a hazel rod and a tin of worms", "price_cp": 12, "seller": "The miller's boy", "gear": "rod_worm", "thing": "fishing_rod"},
+    "pick": {"name": "a quarry pick", "price_cp": 30, "seller": "The quarry's foreman", "thing": "quarry_pick"},
+    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow"},
     "hoe": {"name": "a hoe", "price_cp": 0, "seller": "The barn's farmer", "doc": "Comes with the strip."}
   },
   "field": {
@@ -35,8 +35,8 @@
     "cast_min": 20, "cast_stamina": 6, "water_body": "river", "biome": "temperate_meadow",
     "bite_by_hour": [[0, 5, 0.45], [5, 9, 1.0], [9, 11, 0.8], [11, 15, 0.5], [15, 18, 0.8], [18, 21, 1.0], [21, 24, 0.45]],
     "stock_max": 8, "regen_per_day": 3, "thin_below": 3,
-    "good": "meat_fish",
-    "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish go into the purse as Meat & Fish and into the creel, where they keep their freshness (sold first; a fish that spoils is thrown out)."
+    "good": "meat_fish", "spoil_days": 2.0, "salted_spoil_days": 12.0, "ambient_c": 15.0,
+    "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish are Meat & Fish stacks in the ItemLedger marked with the tick they were caught (the creel); their freshness is ItemLedger.compute_item_freshness over spoil_days (salted_spoil_days once salted) at ambient_c; the oldest are sold first, and a stack that has spoilt is thrown out at the day's turn."
   },
   "quarry": {
     "dig_min": 45, "dig_stamina": 30, "stock_max": 12, "regen_per_day": 4, "stone": [1, 2], "iron_chance": 0.25,

@@ -9,6 +9,14 @@ extends Node3D
 ##   fishing  the mill race: buy a rod, cast (fish_cast: the river's seasonal table), dawn and dusk bite best, the
 ##            pool has a stock that the catch takes and the days give back; the catch keeps its freshness in the
 ##            creel (salt it, eat one, sell it).
+##
+## Cloud W, one inventory (docs/cloud/z/OWNERS.md): what the land gives the player is in the ItemLedger. The creel is
+## the slot's Meat & Fish stacks that carry `fresh_tick` (the tick they were caught; src "n_land"), `fresh` or
+## `salted`; their freshness is ItemLedger.compute_item_freshness, and a spoilt stack is thrown out at the day's turn.
+## The rod, pick and bow are things in the pack (ItemLedger items `kit.<thing>`, GearMaker): has_tool reads the
+## ledger, so a tool sold, lost or left in a chest no longer works. The strip's lease is a right, not a thing carried,
+## and stays in the land's record (`rent_until`). Old saves (tools in valley_land, fish in FarmingFishingSim's
+## `fish_creel`) move into the ledger once, on load.
 ##   quarry   a face of the old quarry: buy a pick, work the face for stone and now and then iron ore, while the
 ##            face's loose stock lasts; it comes back by the day.
 ##   hunt     the wood by the hunter's spoor post: buy a bow, hunt for meat; the wood's game is a stock as well.
@@ -135,6 +143,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_seen_load = ad.load_seq
 		apply_restored_shared(ad.take_restored_shared())
 		apply_restored(_slot(), ad.take_restored(_slot()))
+		_migrate_old_tools(_slot())          # cloud W: an old save's tools and creel move into the ledger, once
+		_sweep_sim_creel(_slot(), true)
 	_ensure_slot(_slot())
 	_catch_up()
 
@@ -286,7 +296,7 @@ func _new_shared() -> Dictionary:
 
 
 static func _new_slot() -> Dictionary:
-	return {"tools": {}, "rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0,
+	return {"rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0,
 		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "sold": {}}
 
 
@@ -303,7 +313,46 @@ func slot_state(slot: int) -> Dictionary:
 func has_tool(slot: int, tool_id: String) -> bool:
 	if tool_id == "hoe":
 		return rented(slot)
-	return bool((_ensure_slot(slot)["tools"] as Dictionary).get(tool_id, false))
+	return tool_item(slot, tool_id) != null
+
+
+## The session's ItemLedger (the one inventory), or null outside a booted valley.
+func _ledger() -> ItemLedger:
+	var s := _session()
+	var m9: Variant = s.get(&"m9_world") if s != null else null
+	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
+	return led as ItemLedger if led is ItemLedger else null
+
+
+func _ledger_on(slot: int) -> bool:
+	var led := _ledger()
+	return led != null and led.is_slot_active(slot)
+
+
+## The thing `tool_id` is in the pack (data tools.<id>.thing -> ItemLedger item `kit.<thing>`), carried, or null.
+func tool_item(slot: int, tool_id: String) -> ItemModel:
+	var thing := String(tool_row(tool_id).get("thing", ""))
+	if thing == "" or not _ledger_on(slot):
+		return null
+	for it: ItemModel in _ledger().list_items(slot):
+		if it.base_id == "kit." + thing:
+			return it
+	return null
+
+
+## Makes the tool a thing the slot owns, into the pack (not the hand). False when there is no ledger to hold it.
+func _mint_tool(slot: int, tool_id: String) -> bool:
+	var thing := String(tool_row(tool_id).get("thing", ""))
+	var s := _session()
+	if thing == "" or s == null or not _ledger_on(slot):
+		return false
+	var led := _ledger()
+	var g := PlayerGear.of(s, slot)
+	var ctx := GearMaker.context(s, int(led.slot_state(slot).get("person_id", 0)), "poor", posmod(_tick_now(), 100000))
+	var it := GearMaker.make(led.data, "kit." + thing, ctx)
+	if it == null or g == null:
+		return false
+	return bool(g.take_new(it, false).get("ok", false))
 
 
 func rented(slot: int) -> bool:
@@ -430,47 +479,206 @@ func _one_day(d: int) -> void:
 			rec["eggs"] = mini(int(rec["eggs"]) + int(rec["hens"]) * int(pc.get("egg_per_hen", 1)), int(rec["hens"]) * keep)
 			rec["milk"] = mini(int(rec["milk"]) + int(rec["goats"]) * int(pc.get("milk_per_goat", 1)), int(rec["goats"]) * keep)
 	for sk2: Variant in slots.keys():
-		_throw_out_spoilt(int(sk2))
+		_throw_out_spoilt(int(sk2), d * 1440)
 
 
-func _creel(slot: int) -> Array:
-	var s := _session()
-	if s == null or s.livelihoods == null:
-		return []
-	return s.livelihoods.farming_fishing.ensure_slot(slot).get("fish_creel", []) as Array
+## The creel of `slot` as the pages that count a catch see it (the K ledger's homestead card, the livelihood card):
+## the ledger's Meat & Fish stacks with a caught tick, {fresh, salted}. Zeros outside a session with a ledger.
+static func ledger_creel(session: Object, slot: int) -> Dictionary:
+	var out := {"fresh": 0, "salted": 0}
+	var m9: Variant = session.get(&"m9_world") if session != null else null
+	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
+	if not (led is ItemLedger) or not (led as ItemLedger).is_slot_active(slot):
+		return out
+	var good := String(cfg("fishing").get("good", "meat_fish"))
+	for r: Dictionary in (led as ItemLedger).goods_rows(slot):
+		if String(r.get("id", "")) == good and r.has("fresh_tick"):
+			var k := "salted" if String(r.get("freshness_state", "fresh")) == "salted" else "fresh"
+			out[k] = int(out[k]) + int(r.get("count", 0))
+	return out
 
 
-func _throw_out_spoilt(slot: int) -> void:
-	var creel := _creel(slot)
-	var n := 0
-	for i in range(creel.size() - 1, -1, -1):
-		if bool((creel[i] as Dictionary).get("spoiled", false)):
-			creel.remove_at(i)
-			n += 1
-	if n > 0:
-		var s := _session()
-		if s != null and s.surfaces != null and s.surfaces.has_player(slot):
-			s.surfaces.credit_goods(slot, &"meat_fish", -n)
-			if s.purse != null:
-				s.purse.reconcile(slot)
-		if slot == _slot():
-			_toast(line("spoilt"))
+func _fish_good() -> String:
+	return String(cfg("fishing").get("good", "meat_fish"))
 
 
-## Fresh fish in the creel (not spoilt), salted or not.
+## The creel: the slot's stacks of the catch's good that carry the tick they were caught, on the body (copies).
+func creel_rows(slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not _ledger_on(slot):
+		return out
+	for r: Dictionary in _ledger().goods_rows(slot):
+		if String(r.get("id", "")) == _fish_good() and r.has("fresh_tick"):
+			out.append(r)
+	return out
+
+
+## Fish in the creel, salted or not (a spoilt one is thrown out at the day's turn).
 func creel_count(slot: int) -> int:
 	var n := 0
-	for f: Variant in _creel(slot):
-		if not bool((f as Dictionary).get("spoiled", false)):
-			n += 1
+	for r: Dictionary in creel_rows(slot):
+		n += int(r.get("count", 0))
 	return n
 
 
-func _take_from_creel(slot: int, qty: int) -> void:
-	var creel := _creel(slot)
-	var n := mini(qty, creel.size())
-	for _i in n:
-		creel.remove_at(0)
+func _spoil_days(salted: bool) -> float:
+	var fs := cfg("fishing")
+	return float(fs.get("salted_spoil_days", 12.0)) if salted else float(fs.get("spoil_days", 2.0))
+
+
+## How fresh a stack of the catch is at `at_tick` (now when -1): ItemLedger.compute_item_freshness over the days since
+## its fresh_tick, with the stack's own keeping time (salted keeps longer). {ok, freshness, state: fresh..spoiled}.
+func fish_freshness(row: Dictionary, at_tick: int = -1) -> Dictionary:
+	var led := _ledger()
+	if led == null or not row.has("fresh_tick"):
+		return {"ok": false, "state": "fresh", "freshness": 1.0}
+	var it := ItemModel.new()
+	it.craft_profile = {"spoil_days": _spoil_days(String(row.get("freshness_state", "fresh")) == "salted")}
+	var now := at_tick if at_tick >= 0 else _tick_now()
+	var days := maxf(0.0, float(now - int(row["fresh_tick"])) / 1440.0)
+	return led.compute_item_freshness(it, days, float(cfg("fishing").get("ambient_c", 15.0)))
+
+
+## Every place the slot keeps goods: the body ("") and each chest or heap that holds some.
+func _goods_places(slot: int) -> Array[String]:
+	var out: Array[String] = [""]
+	var conts: Dictionary = _ledger().slot_state(slot).get("containers", {})
+	var ids := conts.keys()
+	ids.sort()
+	for cid: Variant in ids:
+		if (conts[cid] as Dictionary).get("goods") is Dictionary:
+			out.append(String(cid))
+	return out
+
+
+## Throws out the catch that has spoilt by `at_tick` (on the body and in chests); the purse loses what was carried.
+func _throw_out_spoilt(slot: int, at_tick: int = -1) -> int:
+	if not _ledger_on(slot):
+		return 0
+	var led := _ledger()
+	var good := _fish_good()
+	var thrown := 0
+	var based := false
+	for cid: String in _goods_places(slot):
+		var any := false
+		for r: Dictionary in led.goods_rows(slot, cid):
+			if String(r.get("id", "")) == good and String(fish_freshness(r, at_tick).get("state", "fresh")) == "spoiled":
+				any = true
+		if not any:
+			continue
+		if not based:
+			_reconcile(slot)     # the purse's base first, so what is thrown out reaches the purse as a change
+			based = true
+		var keep: Array = []
+		for r2: Dictionary in led.take_goods(slot, good, led.goods_count(slot, good, cid), cid):
+			if String(fish_freshness(r2, at_tick).get("state", "fresh")) == "spoiled":
+				thrown += int(r2.get("count", 0))
+			else:
+				keep.append(r2)
+		led.put_goods_rows(slot, keep, cid)
+	if thrown > 0:
+		_reconcile(slot)
+		if slot == _slot():
+			_toast(line("spoilt"))
+	return thrown
+
+
+## Lands `n` fish in the creel: Meat & Fish in the ledger, marked with the tick they were caught.
+func _land_catch(slot: int, n: int) -> void:
+	if n <= 0:
+		return
+	if not _ledger_on(slot):
+		_give(slot, StringName(_fish_good()), n)
+		return
+	_reconcile(slot)    # the purse's base first, so the catch reaches the purse as a change
+	_ledger().add_goods(slot, _fish_good(), n, {"freshness": "fresh", "fresh_tick": _tick_now(), "src": "n_land", "unit_kg": 0.5})
+	_reconcile(slot)
+
+
+## Salts up to `qty` fresh fish of the creel (the oldest first). Returns how many were salted.
+func _salt_catch(slot: int, qty: int) -> int:
+	if qty <= 0 or not _ledger_on(slot):
+		return 0
+	var led := _ledger()
+	var good := _fish_good()
+	var left := qty
+	var back: Array = []
+	for r: Dictionary in led.take_goods(slot, good, led.goods_count(slot, good)):
+		var cnt := int(r.get("count", 0))
+		if left > 0 and r.has("fresh_tick") and String(r.get("freshness_state", "fresh")) == "fresh":
+			var k := mini(left, cnt)
+			var salted := r.duplicate(true)
+			salted["count"] = k
+			salted["freshness_state"] = "salted"
+			back.append(salted)
+			left -= k
+			if cnt > k:
+				var rest := r.duplicate(true)
+				rest["count"] = cnt - k
+				back.append(rest)
+		else:
+			back.append(r)
+	led.put_goods_rows(slot, back)
+	return qty - left
+
+
+func _unsalted(slot: int) -> int:
+	var n := 0
+	for r: Dictionary in creel_rows(slot):
+		if String(r.get("freshness_state", "fresh")) == "fresh":
+			n += int(r.get("count", 0))
+	return n
+
+
+## FarmingFishingSim keeps its own creel (other scenes read it); in the valley the catch lives in the ledger, so any
+## fish there move into it and leave the sim. `credited`: a save from before the move, whose fish were counted in the
+## purse's Meat & Fish already (they are re-marked, not added); otherwise (a cast through the ledger page) they are new.
+func _sweep_sim_creel(slot: int, credited: bool) -> int:
+	var s := _session()
+	if s == null or s.livelihoods == null or not _ledger_on(slot) or not s.livelihoods.farming_fishing.has_slot(slot):
+		return 0
+	var creel: Array = s.livelihoods.farming_fishing.ensure_slot(slot).get("fish_creel", [])
+	if creel.is_empty():
+		return 0
+	var led := _ledger()
+	var good := _fish_good()
+	var fish: Array[Dictionary] = []
+	for f_v: Variant in creel:
+		var f: Dictionary = f_v if f_v is Dictionary else {}
+		if f.is_empty() or bool(f.get("spoiled", false)):
+			continue
+		var salted := bool(f.get("salted", false))
+		# The old freshness (1 caught .. 0 spoilt) read back on the ledger's curve: spoilt below a quarter, the decay
+		# rate CraftProfile.compute_freshness gives at the land's ambient heat.
+		var amb := float(cfg("fishing").get("ambient_c", 15.0))
+		var tm := maxf(0.1, 1.0 + 0.07 * (amb - 10.0))
+		var age_days := 0.75 * (1.0 - clampf(float(f.get("freshness", 1.0)), 0.0, 1.0)) * _spoil_days(salted) / tm
+		fish.append({"freshness": "salted" if salted else "fresh", "fresh_tick": _tick_now() - int(age_days * 1440.0),
+			"src": "n_land", "unit_kg": 0.5})
+	creel.clear()
+	_reconcile(slot)
+	if credited:
+		led.take_goods(slot, good, mini(fish.size(), led.goods_count(slot, good, "", 0)), "", 0)
+	for o: Dictionary in fish:
+		led.add_goods(slot, good, 1, o)
+	_reconcile(slot)
+	return fish.size()
+
+
+## A journey saved before the tools were things: each tool the land's record held becomes a thing in the pack, once.
+func _migrate_old_tools(slot: int) -> void:
+	var rec := _ensure_slot(slot)
+	var old: Dictionary = rec.get("tools", {}) if rec.get("tools") is Dictionary else {}
+	if old.is_empty() or not _ledger_on(slot):
+		return
+	var keep := {}
+	for t: Variant in old.keys():
+		if bool(old[t]) and not has_tool(slot, String(t)) and not _mint_tool(slot, String(t)):
+			keep[t] = true
+	if keep.is_empty():
+		rec.erase("tools")
+	else:
+		rec["tools"] = keep
 
 
 # ------------------------------------------------------------------ the market
@@ -570,9 +778,7 @@ func _on_surface_command(rec: Dictionary) -> void:
 	glut[g] = glut_after_sale(before, qty, int(m.get("glut_step_bp", 300)), int(m.get("glut_max_bp", 3000)))
 	var sold: Dictionary = _ensure_slot(slot)["sold"]
 	sold[g] = int(sold.get(g, 0)) + qty
-	if g == "meat_fish":
-		_take_from_creel(slot, qty)
-	_apply_market()
+	_apply_market()     # a sold fish leaves the ledger through the purse (ValleyPurse.reconcile: the oldest first)
 	var at := int(m.get("notice_at_bp", 1200))
 	if before < at and int(glut[g]) >= at and slot == _slot():
 		_toast(line("glut") % ValleySurfaces.display_name(StringName(g)))
@@ -829,10 +1035,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 				choices.append({"id": "cast", "text": "Cast a line (%d minutes)" % int(fs.get("cast_min", 20)), "enabled": true, "hint": "Dawn and dusk bite best"})
 			if creel_count(slot) > 0 and _goods(slot, &"meat_fish") > 0:
 				choices.append({"id": "eat", "text": "Cook a fish on the bank and eat it", "enabled": true, "hint": "A meal, if you are hungry"})
-				var unsalted := 0
-				for f: Variant in _creel(slot):
-					if not bool((f as Dictionary).get("salted", false)) and not bool((f as Dictionary).get("spoiled", false)):
-						unsalted += 1
+				var unsalted := _unsalted(slot)
 				if unsalted > 0:
 					choices.append({"id": "salt", "text": "Salt your catch (%d for the salt)" % unsalted, "enabled": purse >= unsalted,
 						"hint": "Salted fish keep for days"})
@@ -978,21 +1181,18 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		"eat":
 			if creel_count(slot) <= 0 or _goods(slot, &"meat_fish") <= 0:
 				return {"ok": false, "line": "You have no fish to cook."}
-			_take_from_creel(slot, 1)
-			_give(slot, &"meat_fish", -1)
+			_give(slot, &"meat_fish", -1)    # the purse takes it out of the ledger, the oldest first
 			_sim(slot, &"eat", {"item": "fish", "nutrition": 40.0})  # lane N weave: the bus wants the item (it refused the meal before)
 			pass_time(20)
 			return {"ok": true, "line": "You cook a fish over a few sticks on the bank and eat it hot."}
 		"salt":
-			var n := 0
-			for f: Variant in _creel(slot):
-				var fd := f as Dictionary
-				if not bool(fd.get("salted", false)) and not bool(fd.get("spoiled", false)):
-					if not _pay(slot, 1):
-						break
-					_sim(slot, &"fish_salt", {"catch_id": int(fd["catch_id"])})
-					n += 1
-			return {"ok": n > 0, "line": "You rub salt into %d fish. They will keep." % n}
+			var want := mini(_unsalted(slot), _purse(slot))     # a copper of salt a fish
+			if want <= 0 or not _pay(slot, want):
+				return {"ok": false, "line": "You rub salt into 0 fish. They will keep."}
+			var n := _salt_catch(slot, want)
+			if n < want:
+				_give_back(slot, want - n)
+			return {"ok": n > 0, "salted": n, "line": "You rub salt into %d fish. They will keep." % n}
 		"dig":
 			return _dig(slot)
 		"hunt":
@@ -1051,7 +1251,9 @@ func _buy(slot: int, what: String) -> Dictionary:
 	var price := int(tr.get("price_cp", 10))
 	if not _pay(slot, price):
 		return {"ok": false, "line": line("short") % [_purse(slot), price]}
-	(rec["tools"] as Dictionary)[what] = true
+	if not _mint_tool(slot, what):
+		_give_back(slot, price)
+		return {"ok": false, "line": "There is nowhere to carry it."}
 	return {"ok": true, "line": "%s sells you %s." % [String(tr.get("seller", "The seller")), String(tr.get("name", what))]}
 
 
@@ -1118,11 +1320,25 @@ func _cast(slot: int) -> Dictionary:
 	var n := mini(items.size(), left)
 	st["fishing"] = left - n
 	_ensure_slot(slot)["caught"] = int(_ensure_slot(slot)["caught"]) + n
-	_give(slot, StringName(String(fs.get("good", "meat_fish"))), n)
+	_drop_from_sim_creel(slot, items)     # the sim's copy goes: the ledger holds the catch
+	_land_catch(slot, n)
 	var names: Array[String] = []
 	for it: Variant in items.slice(0, n):
 		names.append("%s (%.1f kg)" % [String((it as Dictionary).get("name", "")), float((it as Dictionary).get("weight_kg", 0.0))])
 	return {"ok": true, "caught": n, "line": "The float dips. You land %s." % ", ".join(names)}
+
+
+func _drop_from_sim_creel(slot: int, items: Array) -> void:
+	var s := _session()
+	if s == null or s.livelihoods == null or not _ledger_on(slot):
+		return
+	var ids := {}
+	for it: Variant in items:
+		ids[int((it as Dictionary).get("catch_id", -1))] = true
+	var creel: Array = s.livelihoods.farming_fishing.ensure_slot(slot).get("fish_creel", [])
+	for i in range(creel.size() - 1, -1, -1):
+		if creel[i] is Dictionary and ids.has(int((creel[i] as Dictionary).get("catch_id", -2))):
+			creel.remove_at(i)
 
 
 func _dig(slot: int) -> Dictionary:
@@ -1207,6 +1423,8 @@ func _process(dt: float) -> void:
 	_accum = 0.0
 	_catch_up()
 	_apply_market()
+	for sk: Variant in slots.keys():
+		_sweep_sim_creel(int(sk), false)      # a cast made through the ledger page lands in the ledger too
 	if _keepers != null and is_instance_valid(_keepers):
 		var rig: Variant = host.get(&"atmosphere_rig") if host != null else null
 		var h := (rig as AtmosphereRig).get_hour() if rig is AtmosphereRig and is_instance_valid(rig) else 12.0
