@@ -12,7 +12,7 @@ const DECK_EVERY := 30                  # voxels between the scaffold's planks
 const POLE_EVERY := 22
 
 
-static func apply(vol: VoxelVolume, pal: VoxelPalette, materials: Dictionary, state: StringName, seed: int) -> Dictionary:
+static func apply(vol: VoxelVolume, pal: VoxelPalette, materials: Dictionary, state: StringName, seed: int, y_ground := -1) -> Dictionary:
 	if not STATES.has(state) or vol == null:
 		return {}
 	if pal == null:
@@ -22,8 +22,8 @@ static func apply(vol: VoxelVolume, pal: VoxelPalette, materials: Dictionary, st
 		&"scorched":
 			return _scorched(vol, pal, groups, seed)
 		&"burnt":
-			return _burnt(vol, pal, groups, seed)
-	return _scaffold(vol, pal, groups, seed)
+			return _burnt(vol, pal, groups, seed, y_ground)
+	return _scaffold(vol, pal, groups, seed, y_ground)
 
 
 ## FireDamagePass's classes by name, and for everything the names do not know what its surface says: wood of any kind is
@@ -65,6 +65,90 @@ static func _settle(vol: VoxelVolume, y_ground: int, bits: Array, seed: int) -> 
 				break
 	vol.set_data(data)
 	return n
+
+
+## The ground of a burnt house: ash and charred lumps heaped on the floor of its rooms, a skirt of the same outside the
+## walls, and beams that rolled out, as far as the prefab's own box goes. Returns the voxels laid.
+static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: Array, seed: int) -> int:
+	var sz := vol.get_size()
+	var data := vol.get_data()
+	var layer := sz.x * sz.z
+	var wall_lo := int(sp.wall_lo)
+	var n := 0
+	for z in sz.z:
+		for x in sz.x:
+			var c := x + sz.x * z
+			var heap := VoxelVolume.value_noise(x / 9.0 + seed % 31, z / 9.0, 71)
+			var y := -1
+			if data[c + layer * wall_lo] == 0 and wall_lo > 0 and data[c + layer * (wall_lo - 1)] != 0:
+				y = wall_lo                                       # a room's floor
+				heap = heap * 1.35 - 0.35
+			else:
+				var open := true
+				for k in range(y0, mini(wall_lo + 6, sz.y)):
+					open = open and data[c + layer * k] == 0
+				if open:
+					y = y0                                    # the yard under the eaves
+					heap = heap * 1.2 - 0.62
+			if y < 0 or heap <= 0.0:
+				continue
+			for k in 1 + int(heap * 9.0):
+				if y + k >= sz.y or data[c + layer * (y + k)] != 0:
+					break
+				var h := FireDamagePass._h(c + layer * (y + k), seed)
+				data[c + layer * (y + k)] = int(chr[h % chr.size()]) if (h >> 9) % 5 < 2 else int(ash[h % ash.size()])
+				n += 1
+	var lo: Vector3i = sp.lo
+	var hi: Vector3i = sp.hi
+	for b in 9:                                                  # beams lying where they rolled
+		var h := FireDamagePass._h(b * 17 + 3, seed)
+		var a := (h % 628) / 100.0
+		var at := Vector2(lerpf(lo.x, hi.x, ((h >> 5) % 100) / 100.0), lerpf(lo.z, hi.z, ((h >> 12) % 100) / 100.0))
+		if b % 3 == 0:
+			at.y = float(lo.z + 2 if b % 2 == 0 else hi.z - 2)       # some of them outside, along the wall
+			a = 0.15 * ((h >> 3) % 5 - 2)
+		var dir := Vector2(cos(a), sin(a))
+		for k in 18 + (h >> 18) % 22:
+			for w in 2:
+				var p := at + dir * k + Vector2(-dir.y, dir.x) * w
+				var x := int(p.x)
+				var z := int(p.y)
+				if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
+					continue
+				for y in range(mini(wall_lo + 14, sz.y - 2), 0, -1):     # it lies on whatever is under it
+					var i := x + sz.x * z + layer * y
+					if data[i] == 0 and (data[i - layer] != 0 or y == y0):
+						data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
+						n += 1
+						break
+	vol.set_data(data)
+	return n
+
+
+## The builders' yard: a ladder up to the first planks, and a stack of sawn timber at the foot of the wall.
+static func _yard(vol: VoxelVolume, sp: Dictionary, y0: int, pole: int, fresh: Array, x0: int, x1: int, z0: int, z1: int, seed: int) -> void:
+	var sz := vol.get_size()
+	var wall_lo := int(sp.wall_lo)
+	var put := func(x: int, y: int, z: int, id: int) -> void:
+		if x >= 0 and z >= 0 and y >= 0 and x < sz.x and z < sz.z and y < sz.y and vol.get_voxel(x, y, z) == 0:
+			vol.set_voxel(x, y, z, id)
+	var deck := mini(wall_lo + DECK_EVERY, sz.y - 2)
+	var lx := x0 + (x1 - x0) * (30 + FireDamagePass._h(3, seed) % 40) / 100
+	for y in range(y0, deck + 6):
+		var lean := 7 - 7 * (y - y0) / maxi(1, deck - y0)              # its foot stands out from the wall
+		var z := clampi(z1 - 1 + lean - 4, 0, sz.z - 1)
+		for e: int in [0, 9]:
+			put.call(lx + e, y, z, pole)
+			put.call(lx + e + 1, y, z, pole)
+		if (y - y0) % 5 == 3:
+			for r in range(2, 9):
+				put.call(lx + r, y, z, int(fresh[0]))
+	var sx := x0 + 4
+	for row in 4:
+		for k in 5 - row:
+			for a in 34:
+				for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+					put.call(sx + a, y0 + row * 3 + q.y, z0 + row + k * 3 + q.x, int(fresh[(row + k) % fresh.size()]))
 
 
 ## Saved in time: smoke has licked up the walls in broad tongues, a hole is burnt in the thatch, its rim charred. It is
@@ -154,7 +238,7 @@ static func _span(data: PackedByteArray, sz: Vector3i, lut: PackedByteArray) -> 
 	return {lo = lo, hi = hi, wall_lo = wl, wall_hi = maxi(wl + 8, mini(wh, roof + 5))}
 
 
-static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed: int) -> Dictionary:
+static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed: int, y_ground: int) -> Dictionary:
 	var sz := vol.get_size()
 	var lut := _lut(groups)
 	var was := vol.get_data()
@@ -228,12 +312,13 @@ static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed
 					data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
 	vol.set_data(data)
 	res["loose"] = _settle(vol, wall_lo, chr, seed)
+	res["rubble"] = _litter(vol, sp, y_ground if y_ground >= 0 else maxi(0, wall_lo - 8), chr, pal.groups.get(&"ash", soot), seed)
 	res["walls"] = kept
 	res["fallen"] = fell
 	return res
 
 
-static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed: int) -> Dictionary:
+static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed: int, y_ground: int) -> Dictionary:
 	var sz := vol.get_size()
 	var lut := _lut(groups)
 	var data := vol.get_data()
@@ -294,9 +379,10 @@ static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 			res.poles += 1
 		for y in range(wall_lo + DECK_EVERY, top - 2, DECK_EVERY):
 			for a in range(a0, a1 + 1):
-				for d in 5:
+				for d in 8:
 					var inw := d if side in [0, 2] else -d
 					put.call(a if ax else w + inw, y, w + inw if ax else a, plank)
 	vol.set_data(data)
 	res["loose"] = _settle(vol, wall_lo, [], seed)
+	_yard(vol, sp, y_ground if y_ground >= 0 else maxi(0, wall_lo - 8), pole, fresh, x0, x1, z0, z1, seed)
 	return res

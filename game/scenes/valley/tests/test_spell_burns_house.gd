@@ -72,6 +72,12 @@ func _go() -> void:
 		await _frames(45)
 		lit = String(m.house(town, id).get("state", "")) == "burning"
 	_ok("SB1", lit and String(m.house(town, id).by) == "player", "the thatch is alight and the record says who (%s)" % str(m.house(town, id)))
+	for k in 5:                                       # he means it: the length of the roof
+		var f: Dictionary = site.footprint
+		var cell := Vector3(lerpf(f.from.x, f.to.x, 0.2 + 0.15 * k), lerpf(f.from.y, f.to.y, 0.6), lerpf(f.from.z, f.to.z, 0.5))
+		sp.will_of(int(sp.players[lv.local_slot].actor)).cur = 74.0       # (rested between casts)
+		sp.cast(lv.local_slot, lv.player_actor.global_position + Vector3(0, 1.4, 0), site.to_world(site.region.cell_to_world(cell)))
+		await _frames(50)
 	t0 = Time.get_ticks_msec()
 	while String(m.house(town, id).get("state", "")) == "burning" and Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await _frames(10)

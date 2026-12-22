@@ -53,8 +53,11 @@ func _play(s: float, tag := "") -> void:
 
 
 func _save(what: String) -> void:
-	await RenderingServer.frame_post_draw
 	_n += 1
+	if DisplayServer.get_name() == "headless":
+		print("s10 dry ", what)                    # a dry run: does the staff really cast, does the house really burn
+		return
+	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("%s/s10_%02d_%s.jpg" % [_out, _n, what], 0.92)
 	print("s10 frame ", what)
 
@@ -102,6 +105,7 @@ func _run() -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 60.0
 	root.add_child(_cam)
+	_lv.set_live_weather("clear")
 	_lv.action_equip_weapon_in_slot(4, "spell_staff")      # (he sets out with what he owns: a staff is no longer among it)
 	_lv.action_select_weapon_slot(4)
 	var sp := _lv._valley_spells()

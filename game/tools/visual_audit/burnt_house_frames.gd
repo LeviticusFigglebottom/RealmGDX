@@ -63,6 +63,7 @@ func _go() -> void:
 	var far := at + front * 13.0 + across * 6.0 + Vector3.UP * 4.0
 	var near := at + front * 7.0 - across * 1.5 + Vector3.UP * 2.0
 	lv.world.teleport_player(lv.player_actor, at + front * 18.0 + across * 9.0 + Vector3.UP * 0.5)
+	lv.set_live_weather("clear")                 # rain and fog hid half of it
 	_hour(11.0)
 	cam.look_at_from_position(far, at + Vector3.UP * 2.0)
 	await _frames(60)

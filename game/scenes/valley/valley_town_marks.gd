@@ -72,7 +72,27 @@ func _watch(site: ValleyMatterSite) -> void:
 	site.watch.building_damaged.connect(func(_n: StringName, _f: Dictionary) -> void:
 		if not site.watch.fires.is_empty() or marks.burning_house(town) == site.site_id:
 			marks.set_burning(town, site.site_id, _lost(site), "player", tick()))
-	site.watch.fire_out.connect(func(_f: Dictionary) -> void: _out(site, false))
+	_quiet[site.site_id] = -1
+
+
+const OUT_AFTER_S := 15.0              # a fire dies down and flares up again: it is out when nothing has burned this long
+var _quiet := {}                       # house with a live site -> msec since when nothing burns there (-1: it burns)
+
+
+func _watch_out() -> void:
+	if _caster == null or not is_instance_valid(_caster):
+		return
+	var now := Time.get_ticks_msec()
+	for site: ValleyMatterSite in _caster.sites:
+		if not _quiet.has(site.site_id) or String(marks.house(town, site.site_id).get("state", "")) != "burning":
+			continue
+		if not site.watch.fires.is_empty() or site.region.hot_spots(1).size() > 0:
+			_quiet[site.site_id] = -1
+		elif int(_quiet[site.site_id]) < 0:
+			_quiet[site.site_id] = now
+		elif now - int(_quiet[site.site_id]) > int(OUT_AFTER_S * 1000.0):
+			_quiet[site.site_id] = -1
+			_out(site, false)
 
 
 const LIGHT_M := 70.0                  # the town's fire burns for real when a player is this near
@@ -106,7 +126,7 @@ func _light(t: int) -> void:
 	for k in 5:                                    # in the thatch, along one slope
 		var cell := Vector3(lerpf(lo.x, hi.x, 0.25 + 0.12 * k), lerpf(lo.y, hi.y, 0.62), lerpf(lo.z, hi.z, 0.3))
 		for y in range(int(hi.y), int(lo.y), -1):
-			if site.region.sim.get_cell(int(cell.x), y, int(cell.z)) != 0:
+			if site.region.sim.get_cell(Vector3i(int(cell.x), y, int(cell.z))) != 0:
 				cell.y = y
 				break
 		site.region.add_heat(0, site.region.cell_to_world(cell), 4.0, 900.0)
@@ -167,6 +187,7 @@ func step(block := false) -> void:
 		_tick_seen = t
 		marks.sync(town, t)
 	_light(t)
+	_watch_out()
 	if world.get(&"overworld") == null:
 		return                                # no drawn town (headless): the record and the fire go on
 	if _patch != null:
@@ -204,9 +225,9 @@ func _draw(id: String, want: StringName) -> void:
 		return
 	var sd := int((((ow.get(&"dress") as Dictionary)["sites"] as Array)[si] as Dictionary)["seed"])
 	var mats: Dictionary = (M4BiomeData.profile(&"temperate_meadow", &"hearthfolk").get("materials", {}) as Dictionary).duplicate(true)
-	_patch = CraftCellPatch.replace_site(ow, id, func(vol: VoxelVolume, _meta: Dictionary) -> void:
+	_patch = CraftCellPatch.replace_site(ow, id, func(vol: VoxelVolume, meta: Dictionary) -> void:
 		var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else null
-		HouseState.apply(vol, pal, mats, want, sd))
+		HouseState.apply(vol, pal, mats, want, sd, int(meta.get("y0", meta.get("gy", -1)))))
 	_patch.light_scale = 0.0 if marks.empty_house(town, id) else 0.4
 
 
