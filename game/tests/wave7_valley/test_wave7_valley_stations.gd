@@ -465,6 +465,11 @@ func _run() -> void:
 	valley.action_close_activity_station(false)
 
 	# --- 2.5 Sworn Retinue Banner & Map-Table (CompanionRetinueSim) ---
+	# A stranger leads nobody, and the table offers them no band to order; with one hired sword it does.
+	var alone := ast.band_size(0)
+	var band := WarBandModel.new(valley.session, 0)
+	var hired := band.hire(String((band.hire_cards()[0] as Dictionary).get("kind", "")))
+	_ok(alone == 0 and ast.band_size(0) == 1, "W7-20a nobody follows a stranger; a hired sword does", str(hired.get("message", "")))
 	var opened_council: bool = walk_and_open.call("war_council_table")
 	await _render_frames(2)
 	_ok(opened_council and ast.is_modal_upright(), "W7-20 Walking player + canonical `interact` opens War Council Table modal")

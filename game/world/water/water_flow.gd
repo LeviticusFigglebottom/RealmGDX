@@ -13,6 +13,7 @@ var _b := PackedVector2Array()
 var _hw := PackedFloat32Array()        # half width at a, b
 var _hwb := PackedFloat32Array()
 var _sp := PackedFloat32Array()        # speed in the middle (m/s)
+var _bend := PackedFloat32Array()      # how the course turns here (rad a metre, + toward its right hand)
 var _pull := PackedFloat32Array()      # a narrow race rules over the river beside it
 var _grid := {}
 var wakes: Array = []                  # [Vector2 at, radius, strength]
@@ -29,6 +30,10 @@ func add_course(pts: PackedVector2Array, half_w: PackedFloat32Array, speed: Pack
 		_hwb.append(half_w[i + 1])
 		_sp.append((speed[i] + speed[i + 1]) * 0.5)
 		_pull.append(pull)
+		var u0 := (pts[i] - pts[maxi(i - 2, 0)]).normalized()
+		var u1 := (pts[mini(i + 3, pts.size() - 1)] - pts[mini(i + 1, pts.size() - 2)]).normalized()
+		var over := pts[maxi(i - 1, 0)].distance_to(pts[mini(i + 2, pts.size() - 1)])
+		_bend.append(clampf(u0.cross(u1) / maxf(over, 1.0), -0.2, 0.2) if u0 != Vector2.ZERO and u1 != Vector2.ZERO else 0.0)
 		var r := Rect2(pts[i], Vector2.ZERO).expand(pts[i + 1]).grow(maxf(half_w[i], half_w[i + 1]) + REACH)
 		for cj in range(int(floor(r.position.y / CELL)), int(floor(r.end.y / CELL)) + 1):
 			for ci in range(int(floor(r.position.x / CELL)), int(floor(r.end.x / CELL)) + 1):
@@ -65,6 +70,26 @@ func at(x: float, z: float) -> Vector2:
 		out += ab.normalized() * v * w
 		tot += w
 	return out / tot if tot > 0.0 else Vector2.ZERO
+
+
+## How much of a beach the shore is at a point, 0..1: all of it by still water, the inside of a bend where the stream lays its
+## sand down, none along a straight reach or an outer bank.
+func beach_at(x: float, z: float) -> float:
+	var l: Variant = _grid.get(Vector2i(int(floor(x / CELL)), int(floor(z / CELL))))
+	if l == null:
+		return 1.0
+	var p := Vector2(x, z)
+	var best := INF
+	var out := 1.0
+	for k: int in (l as PackedInt32Array):
+		var ab := _b[k] - _a[k]
+		var t := clampf((p - _a[k]).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var d := p.distance_to(_a[k] + ab * t) - lerpf(_hw[k], _hwb[k], t)
+		if d < best:
+			best = d
+			var hand := signf(ab.cross(p - _a[k]))
+			out = clampf(_bend[k] * hand * 55.0 - 0.25, 0.0, 1.0)
+	return lerpf(out, 1.0, smoothstep(REACH * 0.7, REACH * 1.4, best))
 
 
 ## Broken water 0..1 at a point: round a thing standing in the stream and down its lee.

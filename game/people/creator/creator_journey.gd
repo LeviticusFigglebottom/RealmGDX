@@ -80,6 +80,8 @@ static func background_with_creator(bg: Dictionary, creator: Dictionary) -> Dict
 		out["archetype"] = arch
 	# The purse and kit go through the background, the one path a journey's start coin and kit take (ws7b
 	# JourneyPurse.apply_background_start: `starting_coin` in crowns, 1 crown = CP_PER_CROWN cp; `starting_gear`).
+	if bool(bg.get("takeover", false)):
+		return out                       # their own purse and things, not a stranger's
 	if der.has("coin_cp"):
 		out["starting_coin"] = int(round(float(der.coin_cp) / float(CP_PER_CROWN)))
 	if der.get("kit") is Array and not (der.kit as Array).is_empty():
@@ -91,6 +93,7 @@ static func background_with_creator(bg: Dictionary, creator: Dictionary) -> Dict
 static func apply_loadout(ctrl: WeaponLoadoutController, creator: Dictionary) -> int:
 	if ctrl == null:
 		return 0
+	ctrl.clear_loadout()
 	var der: Dictionary = creator.get("derived", {}) if creator.get("derived") is Dictionary else {}
 	var rows: Array = der.get("loadout", [])
 	var n := 0

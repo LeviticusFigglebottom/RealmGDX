@@ -30,6 +30,7 @@ signal station_opened(slot_id: int, station_id: String)
 signal station_closed(slot_id: int, station_id: String)
 signal station_action_executed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
@@ -1800,6 +1801,8 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "IT GIVES", "v": "guard %d%% · charge %d%% · cover %d%%" % [int(tac.get("frontal_defence_milli", 1000)) / 10, int(tac.get("charge_shock_milli", 1000)) / 10, int(tac.get("missile_evasion_milli", 1000)) / 10]},
 				{"k": "AT THE TABLE", "v": "%d talks · banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
 			]
+			if band_size(slot_id) == 0:                # a stranger has nobody to order: only what the realm shows anyone
+				tiles.clear()
 			tiles.append_array(_realm_tiles(slot_id))
 			return tiles
 
@@ -1820,6 +1823,14 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			]
 
 
+## How many follow `slot_id`: companions who travel with them and fighters hired into their band. Without a session (the
+## station on its own) the table orders the band it was built with.
+func band_size(slot_id: int) -> int:
+	if _session == null:
+		return 6
+	return CompanionPartyModel.new(_session, slot_id).party_cards().size() + WarBandModel.new(_session, slot_id).member_cards().size()
+
+
 func _refresh_modal() -> void:
 	if not _modal_open or not _by_id.has(_active_station_id):
 		return
@@ -1834,6 +1845,7 @@ func _refresh_modal() -> void:
 	var choices: Array[Dictionary] = []
 	var desk := _directive_desk() if _active_station_id == "war_council_table" else null
 	var refusal := ""
+	var leads_nobody := _active_station_id == "war_council_table" and band_size(_active_slot_id) == 0
 	if desk != null and bool(slot_rec.get("decree_mode", false)):
 		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
 		for o: Dictionary in desk.options(_active_slot_id):
@@ -1855,6 +1867,8 @@ func _refresh_modal() -> void:
 	else:
 		for ad_v: Variant in (spec.get("actions", []) as Array):
 			var ad: Dictionary = ad_v as Dictionary
+			if leads_nobody:
+				continue
 			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
@@ -1874,7 +1888,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": (refusal if refusal != "" else "Your word goes out under the seal. One decree holds at a time.") if desk != null and bool(slot_rec.get("decree_mode", false)) else String(spec["motto"]),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. One decree holds at a time.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,

@@ -34,6 +34,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", null, root)      # before anything is drawn: changing it later makes every pipeline anew (50 s)
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
 	await _seconds(3.0)

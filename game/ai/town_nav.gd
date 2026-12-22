@@ -23,6 +23,7 @@ var _open_ok := false
 var _bb: PackedFloat32Array = PackedFloat32Array()
 const BB_SPARE_M := 0.001
 var _vis: PackedByteArray = PackedByteArray()
+var _warm_i := 0
 
 
 ## Reads every box collision shape under `body` (the town's static architecture body).
@@ -160,14 +161,7 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		return _dedupe(out)
 
 	# A* over the box corners that are themselves in the open.
-	if not _open_ok:
-		_open = PackedVector2Array()
-		for c: Vector2 in _corners:
-			if box_index_at(c) < 0:
-				_open.append(c)
-		_vis = PackedByteArray()
-		_vis.resize(_open.size() * _open.size())
-		_open_ok = true
+	_open_corners()
 	var m := _open.size()
 	var nodes := PackedVector2Array([start, goal])
 	nodes.append_array(_open)
@@ -234,6 +228,34 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		out.append(goal)
 	out.append_array(post)
 	return _dedupe(out)
+
+
+## Asks the pairs of corners nobody has asked yet, for about `budget_us`. Called every frame until it says false: the
+## first routes of a journey used to ask thousands of them in one frame (100 ms and more, the whole picture stood).
+func warm(budget_us: int) -> bool:
+	_open_corners()
+	var m := _open.size()
+	var till := Time.get_ticks_usec() + budget_us
+	while _warm_i < _vis.size():
+		if _vis[_warm_i] == 0:
+			_vis[_warm_i] = 1 if is_clear(_open[_warm_i / m], _open[_warm_i % m]) else 2
+			if Time.get_ticks_usec() > till:
+				return true
+		_warm_i += 1
+	return false
+
+
+func _open_corners() -> void:
+	if _open_ok:
+		return
+	_open = PackedVector2Array()
+	for c: Vector2 in _corners:
+		if box_index_at(c) < 0:
+			_open.append(c)
+	_vis = PackedByteArray()
+	_vis.resize(_open.size() * _open.size())
+	_open_ok = true
+	_warm_i = 0
 
 
 static func _dedupe(pts: PackedVector2Array) -> PackedVector2Array:

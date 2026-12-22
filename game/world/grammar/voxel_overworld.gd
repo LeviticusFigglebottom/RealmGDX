@@ -2282,6 +2282,31 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 	sl.position = Vector3(SitePlan.SLUICE.x, field.water_level, SitePlan.SLUICE.y)
 	sl.visibility_range_end = 160.0
 	add_child(sl)
+	# Stones that came down with the bank and lie along the race: one draw call, no collision (they stand in the turf and the shallows).
+	var rock: Mesh = craft.build_prop("falls_rock", 3)["mesh"]
+	for si2 in rock.get_surface_count():
+		rock.surface_set_material(si2, material())
+	var spots: Array[Vector3] = []             # x, z, size
+	for k in SitePlan.ROAD_BANK.size():
+		var bp: Vector2 = SitePlan.ROAD_BANK[k]
+		var down := (Vector2(-88.0, 22.0) - bp).normalized()
+		for q in 4 + (k % 3):
+			var u := 0.8 + 3.8 * _h2(k, q, 911)
+			var at := bp + down * u + Vector2(-down.y, down.x) * (_h2(k, q, 913) - 0.5) * 1.8
+			spots.append(Vector3(at.x, at.y, 0.09 + 0.17 * _h2(k, q, 917) * clampf(u * 0.4, 0.3, 1.0)))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = rock
+	mm.instance_count = spots.size()
+	for k in spots.size():
+		var sp := spots[k]
+		var basis := Basis(Vector3.UP, TAU * _h2(k, 5, 919)).scaled(Vector3(sp.z, sp.z * 0.8, sp.z))
+		mm.set_instance_transform(k, Transform3D(basis, Vector3(sp.x, field.height_at(sp.x, sp.y) - 0.12 * sp.z - 0.06, sp.y)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "MillStones"
+	mmi.multimesh = mm
+	mmi.visibility_range_end = 160.0
+	add_child(mmi)
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * 0.045
 	box.material = _spray_material()
@@ -2295,7 +2320,7 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 	up.gravity = Vector3(0.0, -7.5, 0.0)
 	up.scale_min = 0.5
 	up.scale_max = 1.3
-	up.color_ramp = _fade_ramp(Color(0.95, 0.98, 1.0), 0.0, 0.9)
+	up.color_ramp = _fade_ramp(Color(0.95, 0.98, 1.0), 0.0, 0.9)      # theme-lint: ok (water is water)
 	_falls_particles("MillSpray", up, box, 90, 0.6, Vector3(axle.x, field.water_level + 0.05, axle.z + rad * 0.35), 55.0)
 	var drip := ParticleProcessMaterial.new()
 	drip.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
@@ -2306,7 +2331,7 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 	drip.gravity = Vector3(0.0, -8.0, 0.0)
 	drip.scale_min = 0.35
 	drip.scale_max = 0.8
-	drip.color_ramp = _fade_ramp(Color(0.90, 0.96, 1.0), 0.0, 0.8)
+	drip.color_ramp = _fade_ramp(Color(0.90, 0.96, 1.0), 0.0, 0.8)      # theme-lint: ok (water is water)
 	_falls_particles("MillDrip", drip, box, 50, 0.65, Vector3(axle.x, axle.y - rad * 0.35, axle.z + rad * 0.80), 45.0)
 
 
@@ -2462,7 +2487,7 @@ static func _mill_channel(x: float, z: float) -> bool:
 	if x < -101.5 or x > -83.0 or z < 11.0 or z > 36.0:
 		return false
 	var p := Vector2(x, z)
-	for k in range(1, SitePlan.RACE.size() - 2):
+	for k in range(4, SitePlan.RACE.size() - 2):
 		if Geometry2D.get_closest_point_to_segment(p, SitePlan.RACE[k], SitePlan.RACE[k + 1]).distance_to(p) < maxf(SitePlan.RACE_HALF[k], SitePlan.RACE_HALF[k + 1]) + 1.3:
 			return true
 	return false

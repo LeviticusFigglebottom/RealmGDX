@@ -1,8 +1,8 @@
 extends SceneTree
 ## Dungeons lane: no dungeon foe fights unseen (headless, seconds).
-##   MF1  every species a dungeon faction can field (themes/.../dungeons/kinds.json, biome swaps too) builds a rig and a mesh
-##   MF2  each two-legged or four-legged form carries the parts OccupantBody moves (head, arms or two pairs of legs)
-##   MF3  the same species and seed give the same body, another seed another; a species with no row is refused (planted)
+##   MF1  every species a dungeon faction can field (themes/.../dungeons/kinds.json, biome swaps too) has a creature-kit body
+##   MF2  each has the clips a fight asks for
+##   MF3  a species with no body is refused (planted), and no second set of bodies exists beside the kit's
 ##   MF4  the spell looks: every school has its ramp, light, residue and a 9 x 9 mark of its own, and every form plays,
 ##        lands, leaves and ends with no node left behind; a rune springs, a ward goes out
 ## godot --headless --path game --script res://monsters/tests/test_monster_forms.gd
@@ -24,7 +24,6 @@ func _initialize() -> void:
 func _run() -> void:
 	var md := MonsterData.new()
 	md.load_all()
-	var rb := MonsterRigBuilder.new(MonsterPalette.new(md.palette_groups))
 	var want := {}
 	for f: Dictionary in (SiteDungeonPlanner.theme_kinds().get("factions", {}) as Dictionary).values():
 		for src: Dictionary in [f] + (f.get("biome_swap", {}) as Dictionary).values():
@@ -32,24 +31,20 @@ func _run() -> void:
 				for s: Variant in src.get(role, []):
 					want[String(s)] = true
 	var unseen: Array = []
-	var partless: Array = []
+	var clipless: Array = []
 	for s: String in want:
-		var rig := rb.build(s, 1, &"none")
-		if not bool(rig.get("ok", false)) or OccupantBody.bake(rig) == null:
+		var cid := DungeonBestiary.creature_of(s)
+		if not CreatureLibrary.has(cid):
 			unseen.append(s)
-			continue
-		var names := {}
-		for p: Dictionary in rig.parts:
-			names[String(p.name)] = true
-		var form := String((MonsterForms.rows().get(s, {}) as Dictionary).get("form", ""))
-		if form == "biped" and not names.has_all(["body", "head", "arm_l", "arm_r", "leg_l", "leg_r"]) \
-				or form == "beast" and not names.has_all(["body", "head", "leg_fl", "leg_fr", "leg_bl", "leg_br", "tail"]):
-			partless.append(s)
-	_ok(want.size() >= 40 and unseen.is_empty(), "MF1 all %d species of the dungeon factions have a body (unseen: %s)" % [want.size(), str(unseen)])
-	_ok(partless.is_empty(), "MF2 every body has the parts its form moves (%s)" % str(partless))
-	var a := int(rb.build("bandit", 1).get("hash", 0))
-	_ok(a == int(rb.build("bandit", 1).get("hash", 0)) and a != int(rb.build("bandit", 2).get("hash", 0)) and not bool(rb.build("no_such_beast", 1).get("ok", true)),
-		"MF3 the same seed the same body, another seed another; an unknown species is refused")
+		elif not MonsterLook.stature(cid).is_empty():
+			for c: String in ["stand", "walk", "run", "notice", "rear", "strike", "hurt", "dead", "rest"]:
+				if not MonsterLook.clips(cid).has(c):
+					clipless.append(s + "." + c)
+	_ok(want.size() >= 40 and unseen.is_empty(), "MF1 all %d species of the dungeon factions have a body of the creature kit (unseen: %s)" % [want.size(), str(unseen)])
+	_ok(clipless.is_empty(), "MF2 every one can stand, go, see, strike and fall (%s)" % str(clipless))
+	_ok(not CreatureLibrary.has("no_such_beast") and not FileAccess.file_exists("res://monsters/monster_forms.gd")
+			and not bool(MonsterRigBuilder.new(MonsterPalette.new(md.palette_groups)).build("bandit", 1).get("ok", true)),
+		"MF3 an unknown species is refused, and there is one set of bodies: no stand-in is built beside them")
 
 	var marks := {}
 	var good := true
