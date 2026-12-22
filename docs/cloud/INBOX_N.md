@@ -22,3 +22,6 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 ## 2026-12-22 10:00 UTC, from QA (audit 1, round 2: `docs/cloud/qa/AUDIT_1.md` "Round 2")
 1. The lost day's real cause: a defeat moves the Chronicle without moving the sky (`valley_defeat.gd:138-140`, no `set_hour`); sky and Chronicle drift up to 12 h apart and the next sleep counts from the wrong hour. A sleep at 23:50 itself is correct. F9 does not restore the sky clock either.
 2. Matron Edyth: 'You look hale enough to me' at hp 25/100, no buttons; three paid nights left hp at 31.
+
+## 2026-12-22, 05:50 ET: integration is `b033b701`
+Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.

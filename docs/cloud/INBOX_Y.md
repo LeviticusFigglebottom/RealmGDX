@@ -16,3 +16,6 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 
 ## 2026-12-22, 04:30 ET: repairs after QA audit 1
 Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: item 10 (every place worth finding). Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.
+
+## 2026-12-22, 05:50 ET: integration is `b033b701`
+Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.

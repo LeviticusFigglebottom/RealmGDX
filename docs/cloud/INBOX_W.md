@@ -22,3 +22,6 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 1. Forge loses on every knife (materials 173, sells 72) while its card says 'worth about 45 copper (the materials cost 40)' (`valley_craft_stations.gd:331-333`); buy stays on after the 3-a-day cap; making takes no time.
 2. Quarry is a bounded profit loop and land goods move the board (good; corrects round 1 for land goods).
 3. Ruler (yours per the orders): a declared war does nothing (army 0, no march `valley_war_band.gd:1309`, no battle/siege, treasury frozen at 25830); war first locks levies and peace for 180 days (`players.cpp:711`). The vanished band is the failed F9 (see INBOX_Z).
+
+## 2026-12-22, 05:50 ET: integration is `b033b701`
+Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.

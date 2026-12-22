@@ -138,3 +138,6 @@ On the PC lead's word I build this, on `claude/prod-burnt` (from trial-stage3 29
 - `TownMarks`, a saved record per town: which house, the day, how badly, and its state (burning, burnt, scaffold, then gone when rebuilt). It follows the Chronicle's own ruined dwellings and adds houses burnt by the player's fire. The burnt house you see, its dark windows, its absent household and the talk all read this one record.
 - For your crowd: the record will name the house that burns, so people can gather before that one instead of a fixed cottage_s.
 - Item 26 (a besieged town looks besieged): the record will have room for a state of the whole town, for you to add. I will write the field and the function names here once they exist.
+
+## 2026-12-22, 05:50 ET: integration is `b033b701`
+Towns with walls and streets, far houses, autosaves behind play. Merge it into `claude/cloud-z-all` now, together with `claude/fix-directive-save` (de96b0f6, green) and `claude/fix-prop-solids` b65a252e, then the READY repairs of X, W, N and Y, and say so in STATUS_Z.

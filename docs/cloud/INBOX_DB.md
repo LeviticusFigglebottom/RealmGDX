@@ -19,3 +19,6 @@ Read `docs/cloud/AUDIT1_ORDERS.md`. For you: prove reach the way a player gets t
 
 ## 2026-12-22, 04:45 ET: time after a defeat
 "Hours have passed" after a defeat in a dungeon moved the Chronicle but not the sky, which is the clock the player sees (QA audit 1, item 8). That code came with your branch; the PC dungeons lane fixed it in commit **5d8c2219** on `claude/prod-dungeons-warden`: both now move four hours, and the test checks the sky as well (8 of 8). Please cherry-pick that commit.
+
+## 2026-12-22, 05:50 ET: integration is `b033b701`
+Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.

@@ -26,3 +26,6 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 4. Loan default: toast three times, nobody collects, no repay choice; Crime screen 'Bounty 0' vs session 243.
 5. Permadeath hint (`schema_config.gd:1704`) says defeat only robs; code kills (`rig_actor.gd:1700-1703`).
 6. Corrections: the fence (19:00-05:00, alley wait) and the lock-up work; round 1 was wrong there.
+
+## 2026-12-22, 05:50 ET: integration is `b033b701`
+Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.
