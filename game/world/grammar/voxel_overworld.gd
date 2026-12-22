@@ -2389,6 +2389,9 @@ func _mill_plants() -> void:
 			if over < 0.35:
 				kind = "reeds" if _h2(k, q, 915) < 0.7 else "rocks"
 			(kinds[kind] as Array).append(Vector4(at.x, at.y, (0.32 + 0.45 * _h2(k, q, 917)) if kind == "rocks" else 0.8 + 0.5 * _h2(k, q, 917), TAU * _h2(k, q, 919)))
+	for wd: Array in SitePlan.WATERING_DRESS:
+		var wat: Vector2 = wd[1]
+		(kinds[wd[0]] as Array).append(Vector4(wat.x, wat.y, wd[2], TAU * _h2(roundi(wat.x * 10.0), roundi(wat.y * 10.0), 919)))
 	for kd: String in kinds:
 		var list: Array = kinds[kd]
 		var mm := MultiMesh.new()
@@ -2560,14 +2563,20 @@ func _water_top(li: int, lj: int) -> float:
 static func _mill_bank(x: float, z: float) -> bool:
 	if x < -92.5 or x > -74.0 or z < 9.0 or z > 20.5:
 		return false
+	for wp: Array in SitePlan.WATERING:                   # the trodden path and the earth it leads to are seen, not turfed over
+		if (wp[0] as Vector2).distance_to(Vector2(x, z)) < float(wp[1]) + 0.4:
+			return false
 	for bp: Vector2 in SitePlan.ROAD_BANK:
 		if bp.distance_squared_to(Vector2(x, z)) < 5.2 * 5.2:
 			return true
 	return false
 
 
-## The millrace is cut and walled: no beach grows in it (WaterSurface.mesh `bare`).
+## The millrace is cut and walled, the spit before the falls is stone: no beach grows there (WaterSurface.mesh `bare`). On the spit the
+## shore's turf lay over the flags in soft green patches, round the hero's boots and before the lens.
 static func _mill_channel(x: float, z: float) -> bool:
+	if SitePlan.FALLS_SPIT.distance_squared_to(Vector2(x, z)) < 5.0 * 5.0:
+		return true
 	if x < -101.5 or x > -83.0 or z < 11.0 or z > 36.0:
 		return false
 	var p := Vector2(x, z)
