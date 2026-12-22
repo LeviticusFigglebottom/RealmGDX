@@ -1,6 +1,10 @@
-# Result 1222_220425_dungeons (part, 22:12 UTC)
+# Result 1222_220425_dungeons (part, 22:13 UTC)
 - branch: claude/prod-dungeon-ends @ 073d6f85 (the second half of the list; the first is GT3's); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 2 red; SCRIPT ERROR 0; leaks at exit: none
+
+- **test_dungeon_puzzles_integrated is red without a plant, and new**: "Vault unlock emits ... 4-item relic treasure ledger :: pence=900". The test wants `total_treasure_pence` over 5000 (line 256). trial-s4b b0ed0215 passes it. Since then 3a04e18b ("what the saint kept comes into the pack, once") changed the Vault's treasure: the value or the test's floor has to follow.
+- With `plant=machine` the caption check goes red as it must; the line above is red there too.
+- In the table a run with `plant=` counts as good when it is red.
 
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
