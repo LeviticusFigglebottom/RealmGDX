@@ -17,7 +17,8 @@ Per attribute, the skills' own paths are in `docs/cloud/sk/reach/<attribute>.md`
 | Teachers | The drill-master's lessons (weapon XP, to level 30) | Reached as before; the lessons now raise the tree's weapon skill (same hits path). `SkillBook.lesson(slot, skill, teacher_level, xp)` caps a lesson at the teacher's own level: **only an API** for the other skills | BK tests; TR6 |
 | Books | - | **Only data and an API**: six books in `rules.books` (`read_book`: once each, needs the attribute). **Missing**: a place where a book is found or bought | - |
 | Rivals | - | **Only an API**: `SkillBook.rival_mult(mine, theirs)` (0.5..2). Used where a part had an opponent's level (see the attribute docs) | - |
-| The screen | Character sheet (K) cards per weapon family | **Panel only (PC)**: `SkillTreeModel` (summary, six attributes, every skill's level / limit / focus / pace, the ten tiers, the next choice, what changed and why); spending attribute and focus points is in the model (`raise_attribute`, `add_focus`) and **has no screen yet**: until the PC draws it, points pile up unspent | TR7 |
+| The screen | Character sheet (K) cards per weapon family | **Panel only (PC)**: `SkillTreeModel` (summary, six attributes, every skill's level / limit / focus / pace, the ten tiers, the next choice, what changed and why); spending attribute and focus points is in the model (`raise_attribute`, `add_focus`) | TR7 |
+| Spending points | - | **Reached**: when the waiting perks are chosen, the fire card offers focus for the four skills practised most and growth in their attributes (each says what it does to the limit) | TR5b |
 
 ## For the PC to draw and photograph (nothing here is GPU-verified)
 
