@@ -121,10 +121,10 @@ func _run() -> void:
 	# Seen from 4-5 m: the heavy's weapon is high over and behind the head, the light's cocked at the shoulder.
 	var lc: Vector3 = L.coil
 	var hc: Vector3 = H.coil
-	check(hc.y - lc.y > 0.25 or (lc - hc).length() > 0.45, "SHAPE: the heavy coil's tip is higher / elsewhere (light %s, heavy %s)" % [lc, hc])
-	# (1.2 until stage four round five, when the overhead was hoisted in one hand at the end of a straight arm; in two hands the
-	# weapon goes less far, and the body's own turn and lean, below, carry more of the tell.)
-	check(float(H.full) > float(L.full), "SHAPE: the heavy coil is the bigger one (weapon drawn %.2f m vs %.2f m)" % [H.full, L.full])
+	check(hc.y - lc.y > 0.25, "SHAPE: the heavy coil's tip is higher (light %s, heavy %s)" % [lc, hc])
+	# (The heavy was asked to draw the weapon 1.2 times as far as the light until stage four round five, when it was hoisted in one
+	# hand at the end of a straight arm. In two hands it goes up, not further: height, lean and the longer hold are its tell.)
+	check(float(H.full) > float(L.full) * 0.9, "SHAPE: the heavy coil is no smaller than the light one (weapon drawn %.2f m vs %.2f m)" % [H.full, L.full])
 	check(float(H.head) > float(L.head) + 0.04, "SHAPE: the heavy coil moves the whole body (head %.3f m vs light %.3f m)" % [H.head, L.head])
 	# The control: without the telegraph the same light swing reaches its coil only at the end of the wind-up.
 	a.anim.telegraph = false

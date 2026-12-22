@@ -351,13 +351,13 @@ poses = {
 &"upper_arm_r": Vector3(25.46994, 76.904495, -87.141365)
 },
 &"heavy_overhead_wind": {
-&"hand_r": Vector3(-43.821312, 26.002428, -35.163647),
-&"head": Vector3(8, 52, 0),
-&"hips": Vector3(0, -20, 0),
-&"lower_arm_r": Vector3(-20.22286, -92.69848, 97.76434),
+&"hand_r": Vector3(-33.33698, 16.663214, -28.574572),
+&"head": Vector3(9, 41, 0),
+&"hips": Vector3(0, -16, 0),
+&"lower_arm_r": Vector3(-32.727673, -93.6677, 96.76163),
 &"shoulder_r": Vector3(0, 0, 0),
-&"torso": Vector3(-9, -37, 0),
-&"upper_arm_r": Vector3(5.08372, 22.97486, -47.982315)
+&"torso": Vector3(-9, -31, 0),
+&"upper_arm_r": Vector3(10.870935, 20.447794, -48.169422)
 },
 &"heavy_ready": {
 &"hand_r": Vector3(5, 40, 0),
