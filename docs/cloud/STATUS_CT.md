@@ -5,11 +5,18 @@
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | **town life (all parts)**: 37 kinds of business with staff, hours, stock, 2-4 fun acts each, thief/lord/friend acts, culture, wealth and crisis rows; arena; bank and money changer; the alchemist's bench; owning a business; a town's rhythm; towns by size; Belorgard's seven | `claude/cloud-ct-ready` (u-all + z-all 7e1c3003 + overhaul-integration + this lane; **without** cloud-s-interiors) | `b0c99b69` | **READY** | data_tools_ci.sh exit 0 (all gates, incl. new town_life C01-C13 floor 30); datalint 0 errors; theme_lint, save_audit, l10n --strict, input_lint --strict-raw (0 raw), raw_rng_lint 0, fork_drift fresh; overhaul_checks_ci OK; Godot: model 19, kinds1 367, kinds2 528, kinds3 202, sizes 50, bank 94, arena 56, own 50, own_card 17, credit 5, brew_live 8, **town_life_journey 19/19 driven as a player**, test_z_belorgard_fit, test_valley_life_hook, test_qa_first_hour_and_save_fuzz_bot pass; 0 SCRIPT ERROR. City walk (full profile, ~30 min) 8/8 on the work branch (same lane code) | `docs/cloud/ct/PHOTOS.md` (seven spots, times, the look wanted); llvmpipe / NOT GPU-verified; `chronicle/` unchanged |
+| **ledger** (INBOX 06:10 ET): the Realm Ledger and the hidden sims: LEDGER.md table, hide by one data list, join ten into businesses, a ledger of at most ten pages | `claude/cloud-ct-ledger` (cloud-ct-ready + cloud-z-all 4cdf9647); joins on `claude/cloud-ct-join-a`, `-join-b` | `64501be4` | WIP: audit and joins running as subagents; hide list next | toolchain building | - |
 | working branch | `claude/cloud-ct-work` (also has cloud-s-interiors merged) | `01bf1240` | WIP | as above, plus 3 data CI gates red that come from cloud-s-interiors itself (datalint 510 U201, dungeon_blueprints B01, mod_lint spec cover of 19 dungeon files) | - |
 
 ## Log
 
 ### 2026-12-22
+- 11:30 UTC: new CT session. INBOX 06:10 ET read: next job the Realm Ledger and the hidden sims, on
+  `claude/cloud-ct-ledger` (= `cloud-ct-ready` b0c99b69 + `cloud-z-all` 4cdf9647, clean merge; Z has not merged
+  cloud-ct-ready yet). Note for the lead: in the valley `L` is `open_chronicle` (the Chronicle book); the Realm Ledger's
+  key is `\\` (`open_ledger`). The proof will open the ledger by its own key and every page by keys.
+  Subagents: the audit table (LEDGER.md) and two join parts (five sims each into money changer, guildhall, market hall,
+  hospital, academy; library, theatre, arena, bathhouse, brewery).
 - 07:30 UTC: session started (no earlier STATUS_CT). Base `claude/cloud-ct-work` = `origin/claude/cloud-u-all` with
   `cloud-z-all`, `overhaul-integration` and `cloud-s-interiors` merged (all clean, no conflicts). Linux toolchain
   bootstrap running. Reach audit of the town's buildings under way (`docs/cloud/ct/REACH.md`).
