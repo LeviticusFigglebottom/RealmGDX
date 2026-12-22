@@ -184,6 +184,11 @@ func _run() -> void:
 	for k: String in ((doc.wealth as Dictionary).get("aliases", {}) as Dictionary):
 		al_ok = al_ok and order.has(InteriorBlueprints.wealth_name(k))
 	_ok("K5", al_ok, "wealth ints and the game's wealth words map onto the tiers")
+	var roles_ok := true
+	for t: String in (doc.trades as Dictionary):
+		for role: String in ((doc.trades as Dictionary)[t] as Dictionary).roles:
+			roles_ok = roles_ok and InteriorBlueprints.trade_of_role(role) != ""
+	_ok("K6", roles_ok and InteriorBlueprints.trade_of_role("no_such_role") == "", "every trade role maps back to a trade")
 
 	# ---- planted faults: one per rule
 	_faults(doc, props, D.play)

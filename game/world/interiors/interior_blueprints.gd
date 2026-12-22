@@ -108,6 +108,18 @@ static func wealth_name(w: Variant, doc: Dictionary = {}) -> String:
 	return String(al.get(s, order[mini(1, order.size() - 1)] if not order.is_empty() else s))
 
 
+## The trade a resident role of the game works (the first trade, by id, whose `roles` list it), "" for none.
+static func trade_of_role(role: String, doc: Dictionary = {}) -> String:
+	var d := doc if not doc.is_empty() else (data().doc as Dictionary)
+	var trades: Dictionary = d.get("trades", {})
+	var ids: Array = trades.keys()
+	ids.sort()
+	for t: String in ids:
+		if ((trades[t] as Dictionary).get("roles", []) as Array).has(role):
+			return t
+	return ""
+
+
 static func blueprint(id: String, doc: Dictionary = {}) -> Dictionary:
 	var d := doc if not doc.is_empty() else (data().doc as Dictionary)
 	for bp: Dictionary in d.get("blueprints", []):
