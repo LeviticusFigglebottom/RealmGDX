@@ -1,0 +1,19 @@
+# Result 1222_183954_worldgen (part, 19:29 UTC)
+- branch: claude/prod-worldgen2 @ 531507db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
+- 3 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
+
+- `test_m8_city_structures` does not exist; its nearest name, `test_m8_city_structures_integrated`, was run.
+
+| suite | verdict | seconds | peak GB | notes |
+|---|---|---|---|---|
+| data_tools | PASS | 585 | 0.9 |  |
+| test_culture_forms | PASS | 44 | 0.6 |  |
+| test_house_room | **FAIL** (exit 1) | 537 | 0.6 |  |
+| test_ways_ridden:set=5 | PASS | 383 | 2.2 |  |
+
+```
+test_house_room
+  FAIL cottage: 2 of 20 without the room (least open floor 3.0 m) imperial w3: way to the bed_double under 0.9 m
+```
+
+To come: test_m4_structures_in_game, test_m8_city_structures_integrated, test_region_entrances, test_region_lay, test_region_pages, test_region_sites, test_region_sweep, test_settlement_build, test_settlement_doors, test_settlement_dress, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_planner, test_settlement_services, test_settlement_tiers, test_town_variants, test_ways_ridden:set=0, test_ways_ridden:set=1, test_ways_ridden:set=2, test_ways_ridden:set=3, test_ways_ridden:set=4, test_ways_ridden:set=6
