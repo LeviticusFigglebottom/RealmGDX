@@ -58,7 +58,7 @@ probe2: SUMMARY: 0/1 PASS, 1 FAIL
 ```
 - The first blow: 3.7 ms cold, 1.6 ms warm. In all four runs of GT and GT3, cold and warm, ONE long frame follows the first blow only (110, 170, 215, 101 ms; frames 31, 34, 34, 19 after it), none after blows 2 and 3. What it is the probe does not say.
 
-### GT3: suites, cdecf02b (part; 3 other jobs beside; SCRIPT ERROR 0)
+### GT3: suites, cdecf02b (final; 3 other jobs beside; SCRIPT ERROR 0)
 | suite | verdict | seconds |
 |---|---|---|
 | test_combat_feedback_vfx | **FAIL 29/30**, 3 of 3 runs, always the same number | 2 |
@@ -69,7 +69,7 @@ probe2: SUMMARY: 0/1 PASS, 1 FAIL
 | test_character_creator | PASS | 151 |
 | test_overhaul_p6b_live_combat | PASS | 165 |
 | test_vault_fight | PASS, no engine error this time | 58 |
-| test_foes_come | running | - |
+| test_foes_come | PASS | 373 |
 ```
 x a landed blow's star from 0.95 to 2 m before the lens is at most 10.2% of the screen height across (limit 10%; planted, as it was: 14.5%)
 ```
