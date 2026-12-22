@@ -26,6 +26,9 @@ func _ok(id: String, ok: bool, what: String, got: String = "") -> void:
 
 
 func _initialize() -> void:
+	create_timer(240.0).timeout.connect(func() -> void:   # a script error ends _run without quit: say so instead of hanging CI
+		print("FAIL watchdog: the test ran past 240 s")
+		quit(2))
 	call_deferred("_run")
 
 
@@ -67,7 +70,9 @@ func _plan(kind: String, size: String, tier: int, s: int) -> Dictionary:
 
 func _slot(vsd: ValleySiteDungeons, plan: Dictionary, level: int) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
-	var st := {site_id = String(plan.site_id), plan = plan, level = level, built = built, near = {}, local_off = Vector3.ZERO}
+	var at := Node3D.new()   # take_link reads where the level stands (root, rel): without them the run stopped here for good
+	(vsd.world as Node3D).add_child(at)
+	var st := {site_id = String(plan.site_id), plan = plan, level = level, built = built, near = {}, local_off = Vector3.ZERO, root = at, rel = Vector3.ZERO}
 	vsd.slots[0] = st
 	return st
 
