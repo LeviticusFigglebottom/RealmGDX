@@ -1123,8 +1123,11 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 			pts.append(v2)
 	# The wall stands off every house: where a gate's straight wings would cut one, the whole ring steps out.
 	var poly := PackedVector2Array()
-	for more: float in [0.0, 3.0, 6.0, 10.0]:
-		poly = keep_side(g, hull(g, pts, float(wr.get("margin_m", 7.0)) + more), pts)
+	# First on the town's side of the roads that pass (keep_side); if no such ring clears the houses, the plain one.
+	for tries: Array in [[0.0, true], [3.0, true], [0.0, false], [3.0, false], [6.0, false], [10.0, false]]:
+		poly = hull(g, pts, float(wr.get("margin_m", 7.0)) + float(tries[0]))
+		if bool(tries[1]):
+			poly = keep_side(g, poly, pts)
 		var ring: Array = ring_corners(g, poly, wr, ms)[0]
 		var clear := true
 		for i in ring.size():
@@ -1171,7 +1174,7 @@ static func keep_side(g: Ground, poly: PackedVector2Array, pts: PackedVector2Arr
 			var v := p - g.c
 			if v.length() > 1.0 and v.normalized().dot(d) > 0.985:
 				far = maxf(far, v.length())
-		least.append(far + 3.0)
+		least.append(far + 2.2)
 	var moved := false
 	for rd2: Dictionary in passing:
 		var way: PackedVector2Array = rd2["points"]
@@ -1183,9 +1186,9 @@ static func keep_side(g: Ground, poly: PackedVector2Array, pts: PackedVector2Arr
 			var l := q.distance_to(g.c)
 			if l > 200.0:
 				continue
-			var lim := l - float(rd2["half_width"]) - 4.5
+			var lim := l - float(rd2["half_width"]) - 2.4
 			for i2 in n:
-				if (q - g.c).dot(dirs[i2]) > l * 0.9857 and r[i2] > lim and lim >= least[i2]:       # about ten degrees either side
+				if (q - g.c).dot(dirs[i2]) > l * 0.9914 and r[i2] > lim and lim >= least[i2]:       # about seven degrees either side
 					r[i2] = lim
 					moved = true
 	if not moved:
@@ -1218,7 +1221,7 @@ static func keep_side(g: Ground, poly: PackedVector2Array, pts: PackedVector2Arr
 		if a7.distance_to(b7) < 5.0 or (b7 - a7).normalized().dot((c7 - b7).normalized()) < 0.5:
 			return poly                              # a fold or a stub: no wall is built so
 		for p7 in pts:
-			if SettlementPlanner.seg_dist(p7, a7, b7) < 2.6:
+			if SettlementPlanner.seg_dist(p7, a7, b7) < 1.9:
 				return poly
 	return out
 
@@ -1484,6 +1487,13 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	var ys: Array = []
 	for pp: Dictionary in plan_p:
 		var yv: Variant = cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)
+		if bool(pp["gate"]):
+			# A gate's floor lies on its road's bed: lower, and the road's verge would grow through it.
+			var bed := PackedFloat64Array()
+			bed.resize(RegionDesign.O_N)
+			cx.design._road((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y, bed)
+			if bed[RegionDesign.O_ROAD] < 1.0:
+				yv = ceilf(bed[RegionDesign.O_BED] * 4.0) * 0.25
 		ys.append(float(yv))
 	for _ease in ys.size():
 		for q5 in ys.size():
