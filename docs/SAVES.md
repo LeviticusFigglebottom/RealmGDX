@@ -463,6 +463,7 @@ folders) to a chunk.
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
 | `game/rig/figure/tools/face_board.gd` | `none:tooling` | - | People lane: a picture tool; writes a sheet of faces to the path given on its command line |
 | `game/tools/combat_anim/pose_dump.gd` | `none:tooling` | - | weapons lane: joint positions of a pose, binary dump to compare two trees |
+| `game/tools/combat_anim/saddle_dump.gd` | `none:tooling` | - | weapons lane: the same for a rider fighting from the saddle |
 | `game/tools/perf/title_save_notice.gd` | `none:tooling` | - | perf: plants a damaged save in a folder of its own and photographs the title |
 | `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |

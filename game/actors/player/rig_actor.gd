@@ -97,12 +97,21 @@ var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rota
 var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
 var sitting := &""
-var carrier: Node = null      # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+	set(v):
+		carrier = v
+		if v == null and saddle != null:
+			saddle.drop()
+			saddle = null
+var saddle: SaddleFight = null   # astride and allowed to fight there (whoever holds the rules sets it: ValleySaddle); null: a rider only rides
 ## Directional style against several: the side of the guard is asked for only by the one he is fighting (the locked target, else
 ## whoever struck at him first, until that one has left him alone for RIVAL_S). A raised guard meets the others' blows from in
 ## front whatever its side, for the assisted block's stamina: one weapon cannot stand on two sides at once.
 const RIVAL_S := 2.5
 const RIVAL_NEAR_M := 0.8
+## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
+var throw_judge: Callable = Callable()
+var throwing := -1              # the swing_id of the throw in hand; -1 none
 var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
 var _rival_seen := ""
 var _rival_clock := -INF
@@ -322,6 +331,8 @@ func execute(cmd: GameCommand) -> void:
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)
+			if saddle != null:
+				saddle.look(face_yaw, aim_pitch)      # (the horse says where he faces; this is where he looks)
 			if a.has("rate"):
 				turn_rate = float(a.rate)
 		&"jump":
@@ -376,6 +387,13 @@ func command(op: StringName, args := {}) -> void:
 func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
 		return
+	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if throws:
+		d = &"overhead"
+	elif saddle != null:
+		if saddle.press():
+			return                             # the couched lance is braced
+		d = saddle.pick_dir(d)
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -392,6 +410,8 @@ func _press_attack(d: StringName) -> void:
 			noise.emit(&"winded", global_position)
 			return
 	if fsm.begin_attack(d, true):
+		throwing = fsm.swing_id if throws else -1
+		fsm.patient = throws
 		vitals.spend(cost)
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
@@ -401,13 +421,16 @@ func _press_attack(d: StringName) -> void:
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
 ## both views; its timing, cost and reach stay those of the family it is armed as.
 func _chain_family() -> StringName:
-	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) == "javelin"):
+	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) in ["javelin", "rapier", "stiletto"]):
 		return &"polearm"
 	return family
 
 
 func _set_block(on: bool, d: StringName) -> void:
 	if is_down() or yielded:
+		return
+	if on and saddle != null and not saddle.has_board():
+		saddle.refused.emit(&"no_shield")    # with one hand on the reins only a shield guards
 		return
 	if on and fsm.state == ActionFSM.State.WINDUP and input_style == &"directional":
 		vitals.spend(6.0)                # feint: RMB during windup (+6 stamina)
@@ -430,7 +453,7 @@ func _set_stance(s: StringName, instant := false) -> void:
 
 
 func _shove() -> void:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return
 	if fsm.shove():
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
@@ -438,7 +461,7 @@ func _shove() -> void:
 
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or saddle != null:
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 	if not fsm.tuning.is_empty():
@@ -473,6 +496,8 @@ func tick(dt: float) -> void:
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
 		_block_t += dt
+	if saddle != null:
+		saddle.tick(dt)
 	# Simple style: a held auto swing turns into the family's heavy direction.
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
@@ -503,6 +528,7 @@ func tick(dt: float) -> void:
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
+		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
@@ -900,6 +926,8 @@ func _animate(dt: float) -> void:
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
+	anim.saddle = saddle
+	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -965,6 +993,7 @@ func _pose(pose: Dictionary) -> void:
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
+	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
@@ -984,7 +1013,7 @@ const FACE_TURN_S := 0.3
 func _face_turn() -> void:
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
-		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.t * TAU * RigAnimator.SLING_TURNS)
+		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
 	if weapon == null or not GearHolds.rolls(weapon):
 		return
@@ -1609,7 +1638,8 @@ func receive_hit(info: Dictionary) -> StringName:
 	var push: Vector3 = info.push
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
 	var to_attacker := -push
-	var front := global_transform.basis.z.dot(to_attacker) > FRONT_ARC_COS
+	var faces := global_transform.basis.z if saddle == null else global_transform.basis.z.rotated(Vector3.UP, saddle.twist)   # a rider guards where he has turned to
+	var front := faces.dot(to_attacker) > FRONT_ARC_COS
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
 	if armour_turn.is_valid():

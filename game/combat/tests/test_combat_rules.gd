@@ -42,6 +42,11 @@ func _data() -> void:
 
 
 func _damage() -> void:
+	var pts := {}
+	for id: String in ["wpn.blade.thin", "wpn.blade.arming", "wpn.blade.great", "wpn.short.stiletto", "wpn.polearm.spear", "wpn.blunt.maul"]:
+		pts[id] = WeaponLoadoutController.point_mult(id)
+	check(is_equal_approx(pts["wpn.blade.thin"], 2.1) and pts.values().filter(func(v: float) -> bool: return is_equal_approx(v, 1.0)).size() == 5,
+		"a thrust with a rapier is worth its point, not its edge; no other weapon's thrust changes %s" % [pts])
 	var a := {family = &"blade", dir = &"right", heavy = false, stance = &"press", style = &"simple", is_player = false}
 	var base := float(CombatRules.damage(a, &"torso", false, false, 1.0, null).amount)
 	var head := float(CombatRules.damage(a, &"head", false, false, 1.0, null).amount)
