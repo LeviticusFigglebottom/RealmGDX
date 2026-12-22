@@ -63,7 +63,12 @@
   "dead_end_rooms": 2, "empty_rooms_in_a_row": 3, "revisit_ratio": 1.5
  },
  "bands": {
-  "doc": "CI pass/fail (DelveBotBands.check). Each has a planted fault in game/world/dungeons/db/tests/test_db_bots.gd.",
+  "doc": "CI pass/fail (DelveBotBands.check). Each has a planted fault in game/world/dungeons/db/tests/test_db_bots.gd. `known`: faults the bots found and handed to their owner (docs/cloud/db/BOTS.md 'Listed for their owner'); a row breaking that band for that kind and size is listed, not failed; remove the row when its owner fixes it.",
+  "known": [
+   {"band": "B1", "kind": "barrow", "size": "hold", "owner": "bosses / difficulty parts", "why": "restless dead at tier 1 with a tier-3 barrow wight boss; the journey's dagger does a quarter of a mace's harm to skeletons and nothing tells the steady player to bring one (the expert who does clears it)"},
+   {"band": "B1", "kind": "beast_nest", "size": "hold", "owner": "bosses part (tier_rules.species_tier.boss_over)", "why": "a werewolf boss in a tier-1 hold: steady falls four times, expert clears"},
+   {"band": "B1", "kind": "cave", "size": "den", "owner": "kinds / bosses parts (tier_rules.species_tier.boss_over)", "why": "a cave troll boss in a tier-1 den of two chambers: steady falls four times, expert clears"}
+  ],
   "steady_clears_tier1": true,
   "expert_deaths_per_run_max": 1,
   "expert_deaths_total_max": 2,

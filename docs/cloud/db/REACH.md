@@ -224,13 +224,34 @@ bands, every band's planted fault caught, the save is the bots' own count (over 
 a guard of the boss's own kind no longer marks the boss slain (BT7). The full run: `run_db_bots.gd` (BOTS.md
 "Results").
 
-**Measured** (full run, 13 kinds x 3 sizes x 3 skills, `wayfarer` = the place as it is):
+**Measured** (full run on the merged lane, partial at the handoff):
 
 <!-- bots:reach -->
-(filled from the full run)
+191 runs (16 kinds of 25, all 4 size bands, all 3 skills; delve setting `wayfarer`; rows in
+`docs/cloud/db/bots_rows.jsonl`). The other 9 kinds and the three other settings were not run before the handoff
+(see BOTS.md "Run status").
+
+| size | skill | runs | cleared | deaths/run | mean min (cleared) | band min | supplies/run | puzzles skipped | bosses slain |
+|---|---|---|---|---|---|---|---|---|---|
+| den | novice | 16 | 5 | 3.1 | 0.7 | 3.0-8.0 | 3.4 | 0 | 5 of 16 |
+| den | steady | 16 | 11 | 1.9 | 1.8 | 3.0-8.0 | 6.1 | 0 | 11 of 16 |
+| den | expert | 16 | 14 | 0.2 | 1.5 | 3.0-8.0 | 3.7 | 0 | 15 of 16 |
+| hold | novice | 16 | 1 | 3.8 | 1.9 | 10.0-30.0 | 3.4 | 4 | 2 of 16 |
+| hold | steady | 16 | 5 | 2.5 | 3.0 | 10.0-30.0 | 6.5 | 0 | 6 of 16 |
+| hold | expert | 16 | 13 | 0.5 | 3.1 | 10.0-30.0 | 4.9 | 0 | 13 of 16 |
+| delve | novice | 16 | 2 | 3.6 | 6.8 | 30.0-90.0 | 5.1 | 4 | 3 of 16 |
+| delve | steady | 16 | 3 | 2.2 | 9.9 | 30.0-90.0 | 8.2 | 2 | 3 of 16 |
+| delve | expert | 16 | 4 | 1.1 | 12.4 | 30.0-90.0 | 9.0 | 1 | 4 of 16 |
+| deep_delve | novice | 16 | 0 | 4.0 | 0.0 | 90.0-180.0 | 7.6 | 1 | 0 of 16 |
+| deep_delve | steady | 16 | 0 | 1.7 | 0.0 | 90.0-180.0 | 10.2 | 2 | 1 of 16 |
+| deep_delve | expert | 15 | 0 | 0.5 | 0.0 | 90.0-180.0 | 11.1 | 2 | 3 of 15 |
+
+0 deaths by a blow with no tell on screen (7,548 blows taken); the longest empty dead end is 1 room, never more than 3
+empty rooms in a row; 2 runs stuck (a deep delve's expert). Steady could not clear 10 of 32 tier-1 samples (each with
+a tier-2/3 boss: barrow wight, werewolf, cave troll, hag, cave bear ...): BOTS.md "Listed for their owner".
 <!-- /bots:reach -->
 
-**Not yet:** the twelve new kinds, the den, bosses' phases, the loot manifest and the named delve settings are not on
-this branch: the bots read them from the data once merged (BT1 plants a kind and a den band; `--setting=` takes a
-setting). Bows, spells, shields' bash, sneaking, companions and the party are not played; the bots carry a fixed kit
-(bots.json) rather than buying it in town.
+**Not yet:** the bots start at the mouth (the door's hold, `SiteDescent`, and the walk there are the other parts'
+e2e tests'); bows, spells, shields' bash, sneaking, companions and the party are not played; the bots carry a fixed kit
+(bots.json) plus the setting's supplies rather than buying it in town; a boss's "other way out" (bargain, trick, starve)
+is not tried: bots fight.
