@@ -1,12 +1,13 @@
 extends SceneTree
 ## B2 cloud X, part 4 (property): from New Journey, a house in the walked town is bought at its door and lived in,
 ## by player commands only (walk, face, the interact key, the card's buttons, quick save / quick load, the forge's
-## shift for money). Time passes only by the game's own means (the house's bed, the forge shift).
+## shift for money; since AUDIT_1 item 4 a shift is once a day, so PR4 credits the further days' wages by code).
+## Time passes only by the game's own means (the house's bed, the forge shift).
 ##   PR0  New Journey boots the valley; the town's houses are on the deed roll from the real cottages
 ##   PR1  at the door of Eastgate Cottage the prompt says "For sale" with its price
 ##   PR2  planted fault: buying it with the starting purse is refused, with the reason, and nothing changes
 ##   PR3  Orchard End asks a standing the newcomer has not got: refused with that reason
-##   PR4  shifts at the forge earn the price
+##   PR4  a shift at the forge earns its wage once a day; the rest of the price is credited for the other days
 ##   PR5  buying it: the deed is the player's, the purse paid the price, the door now says "Your home"
 ##   PR6  the door opens to its owner (the home card) and refuses any other slot
 ##   PR7  sleeping at home is free, passes the clock to first light, and makes it the hearth home
@@ -110,15 +111,26 @@ func _run() -> void:
 	_gate("PR3", homes.owner_of(int(orchard["bid"])) < 0 and String(life.last_result.get("error", "")) == "standing_too_low"
 		and life.last_text.contains("standing"), "Orchard End refuses a newcomer for standing", life.last_text)
 
-	# PR4: earn it at the forge.
+	# PR4: earn it at the forge. A shift is once a day now (AUDIT_1 item 4, test_fix_forge): the first shift is worked
+	# here by the interact key, a second press the same day pays nothing; the rest of the price stands for the days
+	# of work a player would put in (about ten shifts and nights), credited by code, not reached - this test is about
+	# the house, and those days are not what it checks.
 	var forge: Vector3 = v.world.smithy_pos
 	await LJ.walk_to(self, v, forge, 4.5)    # the forge's work, clear of the farrier's anvil (2.6 m) in front of it
-	var shifts := 0
-	while homes.purse_of(slot) < 200 + 60 and shifts < 12:
-		await _use(v)
-		shifts += 1
-	_gate("PR4", homes.purse_of(slot) >= 260, "shifts at the forge earn the price",
-		"shifts=%d purse=%d target=%s card=%s" % [shifts, homes.purse_of(slot), str(v.interact_target().get("id", "")), ",".join(LJ.card_ids(v))])
+	var p_shift0 := homes.purse_of(slot)
+	await _use(v)
+	await _frames(4)
+	var p_shift1 := homes.purse_of(slot)
+	await _use(v)
+	await _frames(4)
+	var p_shift2 := homes.purse_of(slot)
+	var days_cp := maxi(0, 200 + 60 - p_shift2)
+	v.session.surfaces.credit_coin(slot, days_cp)          # code: the further days of work
+	if v.session.purse != null:
+		v.session.purse.reconcile(slot)
+	_gate("PR4", p_shift1 > p_shift0 and p_shift2 == p_shift1 and homes.purse_of(slot) >= 260,
+		"a shift at the forge earns its wage once a day (the rest of the price: days of work, credited)",
+		"purse %d -> %d (shift) -> %d (again, same day) + %d for the other days = %d" % [p_shift0, p_shift1, p_shift2, days_cp, homes.purse_of(slot)])
 
 	# PR5: buy it.
 	await _go_door(v, east)

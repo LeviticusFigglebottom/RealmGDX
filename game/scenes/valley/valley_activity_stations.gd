@@ -1292,6 +1292,10 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {"ok": false, "error": "unknown_strongbox_action:" + act_id}
 
 
+func _groom_bound() -> ValleySkillLessons:
+	return ValleySkillLessons.of(_session) if _session != null else null
+
+
 func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var mid := int(slot_rec.get("mount_id", 0))
 	if mid == 0:
@@ -1299,13 +1303,20 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 		slot_rec["mount_id"] = mid
 	match act_id:
 		"groom_destrier":
+			# AUDIT_1 item 4: a grooming takes an hour and bonds once a day (ValleySkillLessons "groom", the bound the
+			# ledger's groom shares); refused, nothing changes and the card says when.
+			var bl := _groom_bound()
+			if bl != null and not bool(bl.bound_check(sid, "groom")["ok"]):
+				return {"ok": false, "error": "already groomed today", "text": bl.refusal_line(sid, "groom")}
 			var res := horsemanship_sim.groom_mount(sid, mid)
 			if not bool(res.get("ok", false)):
 				return res
+			if bl != null:
+				bl.bound_take(sid, "groom", ValleySkillLessons.GROOM_MINUTES)
 			var b_after := int(res.get("bond_after_milli", 0)) / 10
 			var tier := String(res.get("bond_tier", "steadied")).replace("_", " ").capitalize()
 			var sheen := int(res.get("coat_sheen_milli", 0)) / 10
-			var detail := "Destrier groomed · Bond %d%% (%s) · Coat Sheen %d%%" % [b_after, tier, sheen]
+			var detail := "Destrier groomed, an hour's work · Bond %d%% (%s) · Coat Sheen %d%%" % [b_after, tier, sheen]
 			return {
 				"ok": true,
 				"audio_cue": "step_dirt_1",
@@ -1922,7 +1933,13 @@ func _refresh_modal() -> void:
 			var ad: Dictionary = ad_v as Dictionary
 			if leads_nobody:
 				continue
-			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+			var a_id := String(ad.get("id", ""))
+			var a_hint := String(ad.get("hint", ""))
+			var a_on := true
+			if a_id == "groom_destrier" and _groom_bound() != null and not bool(_groom_bound().bound_check(_active_slot_id, "groom")["ok"]):
+				a_on = false            # groomed today: the button says when it can be done again
+				a_hint = _groom_bound().refusal_line(_active_slot_id, "groom")
+			choices.append({"id": a_id, "text": _choice_words(String(ad.get("label", ""))), "hint": a_hint, "enabled": a_on})
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
 		if pdesk != null:
