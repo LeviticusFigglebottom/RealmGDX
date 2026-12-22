@@ -1,0 +1,254 @@
+extends SceneTree
+## A key never does what the screen does not say (QA playtest 2, row 4: E 4.4 m before the Flagon's door, nothing on the
+## HUD, and the night and 12 copper were gone). The live valley, a real E key through the viewport, the HUD's own words:
+##   KT1  4.4 m before the Flagon's door the HUD is empty, and E does nothing: no hour, no copper, no card
+##   KT2  where the words "Rest at the Tavern" stand, E asks: a card with the price and the hour he wakes; "Not now"
+##        and Esc cost nothing
+##   KT3  a purse too light for the room cannot press "sleep"
+##   KT4  "sleep" takes the room's price once and he wakes at the hour the card named
+##   KT5  all round the Flagon's door, the forge, the barrow's stair and every place of the valley that owns the key
+##        itself (the muster yard, the stable, the jetties, the homestead, the board, the granary), 1 to 9 m out: wherever
+##        the HUD is empty, E changes nothing (hour, purse, nights, windows, talk, saddle, above or below ground)
+##   KT6  the smithy and the barrow still answer where their words stand; below, the HUD names the way out and E takes it
+##   KT7  PLANTED FAULT: the old wider reach back (LivingValley.planted_old_reach): KT5's own sweep catches it
+## test_key_as_told_country runs the same sweep with the country on.
+##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
+
+var _p := 0
+var _f := 0
+var lv: LivingValley
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(id: String, ok: bool, what: String, detail := "") -> void:
+	print("  [%s] [%s] %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+	_p += int(ok)
+	_f += int(not ok)
+
+
+func _settle(n := 3) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		root.push_input(e)
+	await _settle(2)
+
+
+func _stand(p: Vector3, look: Vector3) -> void:
+	var y := float(lv.world.landscape.ground_y_at(p.x, p.z)) + 0.1
+	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
+	lv.player_actor.velocity = Vector3.ZERO
+	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	await _settle(3)
+
+
+func _words() -> String:
+	return lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""
+
+
+func _tick() -> int:
+	return int(lv.session.chronicle.call(&"get_tick"))
+
+
+func _purse() -> int:
+	return lv.session.surfaces.coin_of(0)
+
+
+func _card() -> Control:
+	var c: Control = lv.hud_orchestrator.interaction_card
+	return c if c != null and lv.hud_orchestrator.is_interaction_card_open() else null
+
+
+## What a deed would change: the hour, the purse, the nights slept, windows, talk, the saddle, above or below ground.
+func _state() -> String:
+	return "%d min, %d copper, %s nights, window %s, talk %s, mounted %s, below %s" % [_tick(), _purse(), str(lv.session.surfaces.player_state(0).get("rest_count", 0)),
+		str(lv.hud_orchestrator.is_any_modal_open()), str(ValleyTalk.of(lv).is_open() or SettlementTalk.of(lv).is_open()), str(ValleyMounts.of(lv).is_mounted(0)), str(lv._in_dungeon)]
+
+
+## Nothing open: no card, no pause menu.
+func _clear() -> void:
+	if lv._in_dungeon:
+		lv.action_toggle_dungeon()
+	if ValleyMounts.of(lv).is_mounted(0):
+		ValleyMounts.of(lv).dismount(0)
+	for t: Object in [ValleyTalk.of(lv), SettlementTalk.of(lv)]:
+		if bool(t.call(&"is_open")):
+			await _key(KEY_ESCAPE)
+			await _settle(4)
+	lv.hud_orchestrator.close_interaction_card()
+	for _i in 3:
+		if not lv.pause_menu.visible:
+			break
+		await _key(KEY_ESCAPE)
+	await _settle(2)
+
+
+func _choose(id: String) -> bool:
+	var b := _card().call(&"choice_button", id) as Button if _card() != null else null
+	if b == null or b.disabled:
+		return false
+	b.pressed.emit()
+	await _settle(3)
+	return true
+
+
+func _boot(tag: String) -> void:
+	root.size = Vector2i(1600, 900)
+	var base := OS.get_user_data_dir().path_join(tag)
+	DirAccess.make_dir_recursive_absolute(base)
+	lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+	lv.valley_seed = 42
+	lv.autosave_root = base
+	lv.prefs_dir = base
+	lv.enable_autosave = false
+	root.add_child(lv)
+	await _settle(6)
+	lv.atmosphere_rig.set_hour(lv.atmosphere_rig.get_hour(), true)     # the hour moves only when something spends it
+
+
+## Stands in rings about each place ([name, point]) and presses E wherever the HUD is empty: {silent, bad, seen}.
+func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
+	var silent := 0
+	var bad: Array[String] = []
+	var seen := {}
+	for place: Array in places:
+		for r: float in rings:
+			for k in per_ring:
+				var a := TAU * k / per_ring + r
+				var c: Vector3 = place[1]
+				await _stand(c + Vector3(sin(a), 0.0, cos(a)) * r, c)
+				if lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+					continue
+				if _words() == "":
+					await _settle(18)          # a prompt that is only on its way (0.3 s) is not a silent key
+				if _words() != "":
+					seen[_words()] = int(seen.get(_words(), 0)) + 1
+					continue
+				silent += 1
+				var s0 := _state()
+				await _key(KEY_E)
+				if _state() != s0:
+					bad.append("%.1f m from %s: %s -> %s" % [r, place[0], s0, _state()])
+					await _clear()
+	return {"silent": silent, "bad": bad, "seen": seen}
+
+
+## The places of the valley that hear the key themselves, before the valley's own rule does.
+func _own_key_places() -> Array:
+	var out: Array = [["the board", ValleyDeeds.NOTICE_BOARD_POS], ["the granary", ValleyDeeds.GRANARY_POS],
+		["the muster yard", ValleyWarBand.of(lv)._yard_pos()], ["the stable", ValleyMounts.of(lv).stable_anchor()]]
+	for row: Array in [["ValleyFamily", "table_pos"], ["ValleyFamily", "stage_pos"], ["ValleyFamily", "green_pos"], ["ValleyWater", "post_pos"]]:
+		var n := lv.get_node_or_null(NodePath(String(row[0])))
+		var at: Variant = n.get(StringName(row[1])) if n != null else null
+		if at is Vector3 and (at as Vector3).is_finite() and at != Vector3.ZERO:
+			out.append([row[1], at])
+	var hs := lv.get_node_or_null(^"ValleyHomestead")
+	if hs != null:
+		for sid: Variant in (hs.get(&"sites") as Dictionary):
+			out.append(["the plot", (hs.get(&"sites") as Dictionary)[sid]["table"]])
+	return out
+
+
+func _run() -> void:
+	await _boot("test_key_as_told")
+	var e := FlagonDoor.of(lv).entry()
+	var door: Vector3 = e["door"]
+	var out: Vector3 = e["out_dir"]
+
+	await _stand(door + out * 4.4, door)
+	var w1 := _words()
+	var s1 := _state()
+	await _key(KEY_E)
+	_ok("KT1", w1 == "" and _state() == s1, "4.4 m before the Flagon the HUD is empty and E does nothing", "'%s' | %s -> %s" % [w1, s1, _state()])
+
+	await _clear()
+	await _stand(door + out * 2.4, door)
+	var w2 := _words()
+	var s2 := _state()
+	var c2 := _purse()
+	var t2 := _tick()
+	await _key(KEY_E)
+	var card := _card()
+	var said := JSON.stringify(card.get(&"_spec")) if card != null else ""
+	var rate := lv.session.surfaces.room_rate(&"sunken_flagon")
+	_ok("KT2", w2.ends_with("Rest at the Tavern") and card != null and _tick() == t2 and _purse() == c2 and said.contains("(%d copper)" % rate) and said.contains("07:00"),
+		"at the words E asks first, with the price and the hour of waking", "'%s' | %s" % [w2, said.left(420)])
+	await _choose("leave")
+	var s2b := _state()
+	await _key(KEY_E)
+	await _key(KEY_ESCAPE)
+	_ok("KT2b", card != null and s2b == s2 and _state() == s2, "\"Not now\" and Esc cost nothing", "%s | %s | %s" % [s2, s2b, _state()])
+
+	var row := lv.session.surfaces._players[0] as Dictionary
+	row["coin"] = rate - 1
+	await _key(KEY_E)
+	var shut := _card() != null and (_card().call(&"choice_button", "sleep") as Button).disabled
+	_ok("KT3", shut, "a purse of %d cannot press sleep" % (rate - 1), _state())
+	await _choose("leave")
+	row["coin"] = c2
+
+	await _key(KEY_E)
+	var slept := await _choose("sleep")
+	var hour := FlagonDoor.valley_minute_of_day(lv)
+	_ok("KT4", slept and _purse() == c2 - rate and _tick() > t2 and hour == 7 * 60 and _card() == null, "he sleeps when he says so: one price, awake at the hour named",
+		"%d -> %d copper, %d min on, %02d:%02d" % [c2, _purse(), _tick() - t2, hour / 60, hour % 60])
+	await _clear()
+
+	var forge: Vector3 = lv.world.smithy_pos
+	var stair := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
+	var old: Array = [["the Flagon", door], ["the forge", forge], ["the stair", stair]]
+	var sw := await _sweep(old, [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0])
+	_ok("KT5", int(sw.silent) > 30 and (sw.bad as Array).is_empty(), "the old uses: where the HUD is empty E changes nothing (%d such spots)" % int(sw.silent), "%d bad: %s" % [(sw.bad as Array).size(), "; ".join((sw.bad as Array).slice(0, 5))])
+	var own := _own_key_places()
+	var sw2 := await _sweep(own, [1.0, 2.0, 3.0, 4.5, 6.0])
+	_ok("KT5b", own.size() >= 6 and int(sw2.silent) > 30 and (sw2.bad as Array).is_empty(), "%d places that hear the key themselves: the same (%d such spots)" % [own.size(), int(sw2.silent)],
+		"%d bad: %s | words met: %s" % [(sw2.bad as Array).size(), "; ".join((sw2.bad as Array).slice(0, 5)), str(sw2.seen)])
+
+	var worked := false
+	for k in 12:
+		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
+		if _words().ends_with("Work at the Smithy"):
+			var c6 := _purse()
+			await _key(KEY_E)
+			await _settle(4)
+			worked = _purse() > c6
+			break
+	_ok("KT6", worked, "at \"Work at the Smithy\" E works a paid shift", _state())
+	await _clear()
+	await _stand(stair + Vector3(1.0, 0.0, 0.0), stair)
+	var w6 := _words()
+	await _key(KEY_E)
+	await _settle(6)
+	var below := lv._in_dungeon
+	var w7 := _words()
+	await _key(KEY_E)
+	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w7.ends_with("Leave Hollowbone Barrow") and not lv._in_dungeon,
+		"the stair goes down where it says so; below the HUD names the way out and E takes it", "'%s' | '%s'" % [w6, w7])
+
+	lv.planted_old_reach = true
+	var sw7 := await _sweep(old, [4.5, 5.5])
+	lv.planted_old_reach = false
+	_ok("KT7", (sw7.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d" % [(sw7.bad as Array).size(), int(sw7.silent)])
+	await _end()
+
+
+func _end() -> void:
+	await _clear()
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	await _settle(2)
+	print("KEY AS TOLD: %d passed, %d failed" % [_p, _f])
+	quit(_f)

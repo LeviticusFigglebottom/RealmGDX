@@ -3087,6 +3087,12 @@ func interact_prompt() -> String:
 	return String(key_use().get("words", ""))
 
 
+## The words for the key below ground: what lies or stands in reach, else the way out.
+func dungeon_prompt() -> String:
+	var words := interact_prompt()
+	return words if words != "" else "[@interact] Leave %s" % dungeon_place_name()
+
+
 ## The interact key's one rule above ground (QA audit 1 item 3): what E does and the words the HUD shows for it, read
 ## from here by both. The pick (InteractPick) when it has words; else the old uses' table (legacy_use), which acts
 ## only as far as its words are shown; else nothing. {} when E does nothing: no words, no act.

@@ -701,6 +701,12 @@ func _render_log() -> void:
 	_place_log()
 
 
+## Whether the prompt keeps quiet about `it` (a hero who has only just come in is offered nobody yet): the key asks
+## this too, so it does nothing while there are no words.
+func offers_nothing(it: Dictionary) -> bool:
+	return not _stepped and String(it.get("kind", "")) == "npc"
+
+
 func update_from(a: RigActor, delta: float) -> void:
 	if delta > 0.0:
 		_time += delta
@@ -765,7 +771,7 @@ func update_from(a: RigActor, delta: float) -> void:
 			pairs = [[&"interact", "Step back out into %s" % (nm if nm != "" else "the night")]]
 	if not _stepped:                     # the room first: nobody's purse is offered to a hero who has only just come in
 		_stepped = a.global_position.distance_to(b.spawn_at) > 0.4 or _time > STILL_S
-		if String(it.get("kind", "")) == "npc":
+		if offers_nothing(it):
 			pairs = []
 	if a.is_down():
 		pairs = [[&"", "You are down."]]
