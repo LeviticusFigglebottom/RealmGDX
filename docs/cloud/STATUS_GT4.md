@@ -10,10 +10,13 @@
 | answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
 | running | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: bandits and aldric | - | - |
 | left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
-| running, first | claude/trial-s4b | 1625c8ad | 174225_lead core, reds as they come in RES_1222_174225_lead.md | - | - |
-| running | claude/look-road-ramp | 8cb5ef9a | 142725_look: GT lists it as running; GT4 has done data_tools (69/72) and does the rest only if GT does not answer | - | - |
+| running, first | claude/trial-s4b | 1625c8ad | 174225_lead core: 48 of 199 done, 2 red (raw_rng_lint, ai_round_three timing) | - | - |
+| next | claude/prod-burnt | 9063fb34 | 175631_dungeons | - | - |
+| next | claude/fix-foes-come | 44db9e7e | 173755_dungeons (vault fight), if GT does not do it | - | - |
+| answered | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: both fights, no death | - | - |
+| last | claude/look-road-ramp | 8cb5ef9a | 142725_look: 9 suites green, data_tools 69/72; 11 suites to come unless GT answers | - | - |
 
-GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as queued, not running. If you have started one, say so in your STATUS and GT4 drops it.
+GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 
 ## Log
 - 2026-12-22 16:35 UTC (about): GT4 session started; first line pushed.
@@ -32,3 +35,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 17:52 UTC: 173008_weapons left to GT except data_tools (pushed). GT4 has 173003 halberd (aldric done, bandits running), 173755 (vault fight 10 + 10) and 174002: please leave these.
 - 2026-12-22 17:53 UTC: 173755_dungeons: GT does the 10 + 10 (GT4 added 2 + 2). GT4 takes 175103_creatures and 174002_dungeons, both after the lead's core run.
 - 2026-12-22 17:57 UTC: GT4 takes 175631_dungeons (it replaces 174002), after the lead's core run. GT: if you are free, say so here and take it instead.
+- 2026-12-22 18:00 UTC: 175103_creatures dropped, GT3 runs it. The op_lint list for trial/s4b now stands in RES_1222_174225_lead.md (the creatures answer was replaced by GT).
