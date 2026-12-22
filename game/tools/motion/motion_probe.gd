@@ -94,18 +94,29 @@ func sample(delta: float) -> void:
 		push(tr, delta, _t, x.origin, h, a, b, x.basis.get_euler().y, float(tr.speed_of.call()), float(tr.dist_of.call()) if tr.dist_of.is_valid() else NAN)
 
 
-## Where a node is drawn. (For a node that is not drawn between ticks the engine's own answer is as old as the start of
-## the frame's _process, once anything in the tree is.)
+## Where a body or the rig on it is drawn (TickSmooth: between its last two ticks).
 static func drawn_at(n: Node3D) -> Transform3D:
-	return n.get_global_transform_interpolated() if n.is_physics_interpolated_and_enabled() else n.global_transform
+	if TickSmooth.smooths(n):
+		return TickSmooth.at(n)
+	var par := n.get_parent() as Node3D
+	if TickSmooth.smooths(par):
+		return TickSmooth.at(par) * par.global_transform.affine_inverse() * n.global_transform
+	return n.global_transform
 
 
-## A bone as it is drawn: what the skin's skeleton holds; headless there is none, so the bone's own node.
+## A bone as it is drawn: what the skin's skeleton holds; headless there is none, so the same blend of its last two poses.
 static func skin_at(rig: VoxelRig, rx: Transform3D, bone: StringName) -> Vector3:
 	var i := RigParts.BONES.find(bone)
 	if rig._skin_last.size() > i:
 		return rx * (rig._skin_last[i] as Transform3D).origin
-	return drawn_at(rig.bones[bone] as Node3D).origin
+	var n := rig._bone_list.size()
+	var f := TickSmooth.fraction(rig, rig._tick_posed) if rig._tick_was.size() == n + 1 else 1.0
+	var x := Transform3D.IDENTITY
+	while i >= 0:
+		x = (rig._bone_list[i].transform if f >= 1.0 else rig._tick_was[i].interpolate_with(rig._bone_list[i].transform, f)) * x
+		i = rig._parent_idx[i]
+	var body := rig._body.transform if f >= 1.0 else rig._tick_was[n].interpolate_with(rig._body.transform, f)
+	return rx * (body * x).origin
 
 
 ## One frame of one walker (public: the planted-fault checks feed made-up walkers).
