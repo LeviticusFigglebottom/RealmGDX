@@ -15,7 +15,10 @@ const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const RegionFloraT := preload("res://world/region/region_flora.gd")
 const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 
-const BEL_DIGEST := "e06d99166c033a12/11645"   # Belorgard's flora scatter + shared variant meshes, before biome flora
+# Belorgard's flora scatter + shared variant meshes, before biome flora. It was e06d99166c033a12/11645 until the river of 12-22,
+# which took eleven trees and nothing else (the lists compared plant by plant, the meshes' own hash unchanged): two oaks where the
+# barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
+const BEL_DIGEST := "11cfc645d5d7a879/11634"
 
 var fails := 0
 
