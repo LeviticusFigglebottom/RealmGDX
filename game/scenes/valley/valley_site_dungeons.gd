@@ -91,7 +91,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
-static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = []) -> Dictionary:
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
 	var cleared := {}
 	for id: Variant in opened:
@@ -99,7 +99,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			cleared[String(id)] = true
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
-	var occ := SiteDungeonOccupants.plan(plan, level, built, reach)
+	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
+	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -123,6 +124,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
+		delve = delve,
 	}
 
 
@@ -238,9 +240,10 @@ func prefetch(slot: int, level := -1) -> bool:
 	var opened := open_ids(save, String(site.site_id))
 	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
+	var delve := DelveLive.profile_for_world(world)   # cloud DB: the journey's delve setting, read on the main thread
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain),
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
 		true, "site dungeon level")
 	_pending[Vector2i(slot, lv)] = {task = task, out = out}
 	return true
@@ -418,6 +421,7 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		best = DungeonBestiary.new()
 		n.add_child(best)
 		best.pre_planned = prep.get("best_pre", {})
+		best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 		best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), off, drawn, prep.roster)
 		best.combat_hit.connect(_on_site_hit.bind(slot))
 	root.add_child(n)

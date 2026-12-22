@@ -1598,8 +1598,12 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
+	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
+	if not fall.is_empty():
+		defeat_plan = fall
 	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
 	defeat_plan = {}
+	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
@@ -2529,6 +2533,7 @@ func _site_level_visited() -> void:
 		return
 	var st := world.site_dungeons.state(slot)
 	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	DelveLive.on_level(self)   # cloud DB: the delve setting's supplies on a level reached first
 	site_dungeon_room_tick(1.0)
 
 
@@ -2962,7 +2967,7 @@ func interact_prompt() -> String:
 		"deeds_stall":
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return "[E] Go down into the %s" % String(t.get("name", "dark")) + DelveLive.mouth_line(self, t.rec as Dictionary)   # cloud DB: the reading
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":
