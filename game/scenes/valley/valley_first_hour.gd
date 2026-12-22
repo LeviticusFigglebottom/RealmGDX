@@ -45,7 +45,7 @@ var _bar_ref: WeakRef = null
 var _hud_ref: WeakRef = null
 var _start_known := false
 var arrived_at := -1              # the minute the player last came into a settlement (cloud CT: a quiet arrival)
-var shown_since_arrival := 0      # notices on screen since then, of any kind
+var shown_since_arrival := 0      # notices on screen since then and on the last stretch of the way, of any kind
 var _in_town := ""
 
 
@@ -240,7 +240,7 @@ func _watch_arrival() -> void:
 			break
 	if here != "" and here != _in_town:
 		arrived_at = now_min()
-		shown_since_arrival = 0
+		shown_since_arrival = _in_window(shown, arrived_at, int((_r("arrival", {}) as Dictionary).get("lookback_min", 20)))
 	_in_town = here
 
 

@@ -131,7 +131,8 @@ func _run() -> void:
 	_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 600.0 and h1 >= 6.5 and h1 < 9.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, h1], String(tl.last_outcome.get("text", "")) + " / " + v.interact_prompt())
 	var used: Dictionary = {}
 	var shut_seen: Array = []
-	for round_i in 3:
+	var rounds := 0 if OS.get_cmdline_user_args().has("fire_only") else 3   # `-- fire_only`: straight to the fire (CW3, CW4 then fail)
+	for round_i in rounds:
 		if round_i == 2 and not inn.is_empty():   # what was shut all day: another night at the inn, and back in the morning
 			await _go(v, inn)
 			await D.press(&"interact")
@@ -197,8 +198,15 @@ func _run() -> void:
 		if tl.crises_at(v, csid).has("fire"):
 			break
 		s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 60)
-	await _go(v, shop)
-	await D.press(&"interact")
+	for _try in 4:   # someone may be standing at the door: the player waits a moment and tries again
+		await _go(v, shop)
+		var pr := LJ.prompt(v)
+		await D.press(&"interact")
+		if tl.card_open() and String(tl.last_card.get("title", "")).contains(String(shop["name"])):
+			break
+		print("  note: at %s the HUD says '%s', target %s, cards %s" % [String(shop["name"]), pr, str(v.interact_target()).left(200), str(LJ.card_ids(v))])
+		await D.press(&"ui_cancel")
+		await D.frames(120)
 	var body := String(tl.last_card.get("body", ""))
 	var p_fire := TownModel.price_of(shop, row, tl.crises_at(v, csid))
 	var mean_fire := TownModel.stock_mean(seed, shop, ["fire"])
