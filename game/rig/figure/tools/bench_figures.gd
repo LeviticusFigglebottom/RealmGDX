@@ -19,6 +19,7 @@ func _run() -> void:
 		fac.request(i, {person_seed = 7919 + i * 31, role = roles[i % roles.size()], age_band = &"adult" if i % 6 else &"elder"}, {culture = &"hearthfolk"})
 	var got := 0
 	var worst := 0
+	var slow: Array = []
 	var total := 0
 	var verts := 0
 	var sculpted := 0
@@ -32,6 +33,7 @@ func _run() -> void:
 			if r.is_empty():
 				continue
 			var us := Time.get_ticks_usec() - t
+			slow.append([us, got])
 			worst = maxi(worst, us)
 			total += us
 			got += 1
@@ -44,7 +46,12 @@ func _run() -> void:
 		await process_frame
 	print("BENCH %d people (%d sculpted): ready after %.2f s; worker %.1f ms each; main thread %.2f ms each, worst %.2f ms; %d vertices each" % [n, sculpted,
 		(Time.get_ticks_usec() - t0) / 1e6, fac.worker_us / 1000.0 / n, total / 1000.0 / n, worst / 1000.0, verts / n])
+	slow.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	print("BENCH slowest on the main thread, [us, the how manieth to be ready]: %s" % [slow.slice(0, 5)])
 	fac.close()
+	if OS.get_cmdline_user_args().has("quick"):
+		quit()
+		return
 	_levels(roles)
 	await _living()
 	quit()
