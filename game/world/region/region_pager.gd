@@ -531,7 +531,11 @@ func _want_pages(focus: Array[Vector3]) -> void:
 				var tp := Time.get_ticks_usec()
 				WorkerThreadPool.wait_for_task_completion(pg.task)
 				pg.task = -1
-				pg.ready = true
+				# Ready is a promise that the field is there and whole: every block and quad of the page reads it on a worker. (A page
+				# once stood ready without one: null fields and empty arrays in the workers, then a crash.)
+				pg.ready = pg.field != null
+				if not pg.ready:
+					continue
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
 				_note_step("_page_done", Time.get_ticks_usec() - tp)
 			else:
@@ -555,6 +559,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	# own groups need.
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
+		next.ready = false
 		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
 
 
@@ -569,7 +574,6 @@ func _page_task(pg: Page) -> void:
 	if f == null:
 		f = RegionPageField.new()
 		f.setup_page(design, pg.id, seed_val, use_native)
-		pg.field = f
 	for sz in range(-1, 2):
 		for sx in range(-1, 2):
 			var side := Vector2i(sx, sz)
@@ -587,6 +591,7 @@ func _page_task(pg: Page) -> void:
 	f.serial = f.native != null
 	f.build_page()
 	f.trim()
+	pg.field = f                      # only now: nobody sees it half built
 
 
 ## On the outermost pages a corner can have no page beyond it while a side has: the corner then repeats the side
@@ -1560,8 +1565,19 @@ func _start_far_ground() -> void:
 		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
 	var mat := overworld.material()
 	for p: Vector2i in order:
+		_far_todo.append([p, mat])
+	_far_dispatch()
+
+
+## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
+## run too, and with every page queued at once the staged inn's load waited 38 s for a slot, the main thread with it.
+var _far_todo: Array = []              # [page, material], nearest first
+
+func _far_dispatch() -> void:
+	while not _far_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
+		var next: Array = _far_todo.pop_front()
 		var slot := {}
-		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
 
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
@@ -1575,7 +1591,7 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
+	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
@@ -1730,6 +1746,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 			WorkerThreadPool.wait_for_task_completion(job[0])
 			_far_jobs.remove_at(k)
 			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
+			_far_dispatch()
 			break
 	# A page's site stand-ins and smoke: one page a frame, its live blocks' sites folded away from the start.
 	for k2 in _site_far_jobs.size():
