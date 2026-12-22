@@ -334,6 +334,10 @@ $godotSuites = @(
     @{ Name = "test_wild_places_journey"; Script = "res://tests/wild/test_wild_places_journey.gd" },
     # QA audit 1 #10 (Y): the explorer's route by clicks and keys; every place there has a prompt and an act that changes something.
     @{ Name = "test_wild_places_reach"; Script = "res://tests/wild/test_wild_places_reach.gd" },
+    # Owner's order 2026-12-22 item 2 (Y): sight for discovery, the country planner, the nature acts and their adapter (pure, seconds).
+    @{ Name = "test_wild_country_data"; Script = "res://tests/wild/test_wild_country_data.gd" },
+    # Owner's order 2026-12-22 item 2 (Y): REALM_REGION=1 set by the test; by keys out of Belorgard to a hamlet: country places found in sight, acted on (about 10 min).
+    @{ Name = "test_wild_country_places"; Script = "res://tests/wild/test_wild_country_places.gd" },
     # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
