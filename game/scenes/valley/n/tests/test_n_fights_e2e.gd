@@ -28,6 +28,7 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const _Defeat := preload("res://scenes/valley/valley_defeat.gd")
 const SEED := 12
+const CHIEF_SEEDS: Array[int] = [13, 14, 15]     # tried in turn when SEED's journey has no outlaw chief
 const LOOKOUT := Vector3(-66.0, 0.0, 156.0)       # ValleyVillains.LOOKOUT_POS
 const PATH_UP := Vector3(-56.0, 0.0, 174.0)       # the switchback's bend below the camp
 const CAMP := Vector3(-42.0, 0.0, 172.0)
@@ -276,6 +277,19 @@ func _run() -> void:
 	if not e.is_empty():
 		await _gate_careful(e)
 	if only != "fall" and only != "careful":
+		# The camp needs a journey with an outlaw chief in it; which seed has one moves with the world's content.
+		for sd: int in CHIEF_SEEDS:
+			if _chief() != "":
+				break
+			await LJ.finish(self, j)
+			v = null
+			print("    no outlaw chief in this journey: another, seed %d" % sd)
+			j = await _boot("n_fights_chief_%d" % sd, sd)
+			if j.is_empty():
+				break
+		if j.is_empty():
+			quit(_failed)
+			return
 		await _gate_parley()
 		await _gate_camp()
 	print("  reached by keys %d times, by stepping %d" % [how["keys"], how["step"]])
@@ -297,8 +311,13 @@ func _run() -> void:
 	quit(_failed)
 
 
-func _boot(tag: String) -> Dictionary:
-	var j: Dictionary = await LJ.begin(self, tag, "old_empire", SEED)
+func _chief() -> String:
+	var r := VillainRoll.of(v.session)
+	return r.live_of("outlaw") if r != null else ""
+
+
+func _boot(tag: String, seed_val := SEED) -> Dictionary:
+	var j: Dictionary = await LJ.begin(self, tag, "old_empire", seed_val)
 	v = j.get("v")
 	_ok("BOOT", "New Journey through the wizard reaches the walked valley (%s)" % tag, bool(j.get("ok", false)) and v != null, String(j.get("error", "")))
 	if v == null or not bool(j.get("ok", false)):
@@ -347,7 +366,8 @@ func _find_toll_takers() -> Dictionary:
 		await LJ.walk_to(self, v, _road_pt(r0, sc), 0.0)
 		var e := wild.live_of(v.local_slot)
 		if not e.is_empty() and String(e.get("state", "")) == "waiting":
-			if String(e["kind"]) == "highwaymen":
+			# Two of them is the fight measured here; a larger party is left alone (walked round, by the card).
+			if String(e["kind"]) == "highwaymen" and int((e.get("cast", {}) as Dictionary).get("count", 0)) == 2:
 				print("    toll-takers wait at (%.0f, %.0f) on %s (%.0f s)" % [(e["pos"] as Vector3).x, (e["pos"] as Vector3).z, best, now_s()])
 				return e
 			await LJ.walk_to(self, v, e["pos"], 1.6)
@@ -537,7 +557,7 @@ func _gate_parley() -> void:
 	var r := VillainRoll.of(v.session)
 	var vid := r.live_of("outlaw") if r != null else ""
 	if vid == "":
-		_ok("PARLEY", "an outlaw chief waits at the lookout in this journey (seed %d)" % SEED, false)
+		_ok("PARLEY", "an outlaw chief waits at the lookout in one of the journeys", false)
 		return
 	# Up the switchback by keys until the camp's men have seen him.
 	await go(Vector3(-50.0, 0.0, 140.0), 2.0)

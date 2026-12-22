@@ -402,7 +402,7 @@ func _pick_hidden(pl: ValleyPlaces) -> Array:
 		var side := Vector3(dir.z, 0.0, -dir.x)
 		var s := at + dir * 14.0
 		for sg: float in [1.0, -1.0]:
-			var s2 := s + side * sg * 12.0
+			var s2 := at + (dir * 14.0 + side * sg * 12.0).normalized() * 15.0     # inside the 16 m a place is seen from
 			var e1 := Vector3(s.x, float(v.world.ground_y_at(s.x, s.z)) + ValleySight.EYE_H, s.z)
 			var e2 := Vector3(s2.x, float(v.world.ground_y_at(s2.x, s2.z)) + ValleySight.EYE_H, s2.z)
 			if not ValleySight.sees(_space(), e1, at, _ground_fn()) or not ValleySight.sees(_space(), e2, at, _ground_fn()):
@@ -455,6 +455,7 @@ func _hidden_place(pl: ValleyPlaces) -> void:
 		not pl.is_discovered(v, id) and d <= 16.0, "found=%s" % str(pl.is_discovered(v, id)))
 	var t0 := pl.toast_log.size()
 	var via2 := await go(pick[2], 0.8)
+	look_at(at)                         # he looks where the gap is (a place is found only in front of the eyes)
 	await secs(1.2)
 	var d2 := Vector2(hero().x - at.x, hero().z - at.z).length()
 	_ok("PLACES", "a step aside (%s) where it is in view, %.1f m off: found, with its toast" % [via2, d2],
@@ -657,10 +658,15 @@ func _gate_fight() -> void:
 	var maren := life._body_actor(v, slot, "comp_maren")
 	var fight_seen := false
 	var pressed := []           # [distance, card title] for each E pressed beside Maren while the fight was on
-	for _leg in 5:
-		if maren == null or not ValleyBandView.foes_engaged(v, slot):
+	for _leg in 16:
+		if maren == null or v.player_actor.is_down() or not pressed.is_empty() and frames_n[0] > 60:
 			break
-		await walk_keys(maren.global_position, 1.2, 3.0, listen)
+		if not ValleyBandView.foes_engaged(v, slot):
+			await walk_keys(cc, 3.0, 3.0, listen)     # they lost him on the way to her: back among them
+			continue
+		await walk_keys(maren.global_position, 1.2, 3.0 if _leg < 4 else 1.0, listen)
+		if _leg >= 1 and Vector2(maren.global_position.x - hero().x, maren.global_position.z - hero().z).length() > 2.0:
+			await LJ.walk_to(self, v, maren.global_position, 1.2)     # she fights about: stepped the last of the way
 		fight_seen = fight_seen or (bv.shown and bv.panel_text != "")
 		var dm := Vector2(maren.global_position.x - hero().x, maren.global_position.z - hero().z).length()
 		if dm <= 2.0 and ValleyBandView.foes_engaged(v, slot) and pressed.is_empty():
