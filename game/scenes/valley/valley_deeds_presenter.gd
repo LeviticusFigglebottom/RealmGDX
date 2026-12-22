@@ -511,7 +511,10 @@ func _done(rec: Dictionary) -> void:
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
-	if not w.is_empty():
+	var stand := where_you_stand(rec)
+	if stand != "":
+		_toast(stand)
+	elif not w.is_empty():
 		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %d other%s." % [w.size() - 1, "" if w.size() == 2 else "s"] if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
 	var ck := String(rec.get("chronicle", ""))
@@ -520,6 +523,43 @@ func _done(rec: Dictionary) -> void:
 	if ck != "" and bool(rec.get("chronicle_ok", false)):
 		_after_chronicle_deed(ck)
 	deed_done.emit(rec)
+
+
+## Play review item 18: after a crime the player is told where they stand, in the witness rule's own terms: nobody
+## saw (no bystander in sight; a robbed keeper still knows the face across the stall and his word reaches the watch
+## through the town's talk, ValleyLaw.charge_known), seen but not known (the hood), or who
+## saw you and what the watch does about it: a guard within the cry's reach (ValleyLaw.HUE_M) takes the warrant and
+## comes for you; with none near, the witness's word reaches the watch only through the town's talk. "" for a deed
+## that is no crime.
+var last_stand := ""
+
+
+func where_you_stand(rec: Dictionary) -> String:
+	if not ValleyLaw.Judge.is_crime(StringName(String(rec.get("kind", "")))):
+		return ""
+	var st: Object = _deeds().store
+	var w: Array = rec.get("witnesses", [])
+	var vic := int(rec.get("victim", 0))
+	var vname: String = st.first_name(vic) if vic != 0 and st.persons.has(vic) else ""
+	var out := ""
+	var ev := int(rec.get("event", 0))
+	var victim_knows := vname != "" and ev != 0 and bool(rec.get("identified", true)) and not (st.info_row(vic, ev) as Dictionary).is_empty()
+	if w.is_empty() and victim_knows:
+		out = "Nobody else saw you, but %s knows your face. Word will reach the watch through the town's talk." % vname
+	elif w.is_empty():
+		out = "Nobody saw you. Nobody can name you to the watch."
+	elif not bool(rec.get("identified", true)):
+		out = "%s saw someone, but under the hood nobody knows your face." % st.first_name(int(w[0]))
+	else:
+		out = "%s saw you" % st.first_name(int(w[0])) + (", and %d other%s" % [w.size() - 1, "" if w.size() == 2 else "s"] if w.size() > 1 else "") + "."
+		var guard := String(rec.get("hue_and_cry", ""))
+		var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+		if gid != 0:
+			out += " The cry reaches %s of the watch, who will come for you." % st.display_name(gid)
+		else:
+			out += " No guard was near enough to hear the cry; word will reach the watch through the town's talk."
+	last_stand = out
+	return out
 
 
 ## A deed of the local player's war band (ValleyWarBand: the captain cut down by a member): the world's side of
@@ -621,6 +661,27 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 
 # ------------------------------------------------------------------ every frame
 
+## Play review item 28: a shout is heard where it is shouted, while it is news. A crime bark reaches the toast only
+## when its speaker stands within the barks' hearing of the player (BarkDirector.hearing) and no law card (the
+## court, its verdict, the cell) is open: a "Thief! Stop, thief!" queued at the stall does not bury the verdict at
+## the assize. Counted in `shouts_dropped` (tests).
+var shouts_dropped := 0
+## Tests only (test_n_rv_words_e2e ASSIZE, the planted fault): true hears every shout anywhere, as before.
+var planted_hear_all := false
+
+
+func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
+	var dl := _deeds()
+	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
+	var sp: Variant = speakers.get(int(l.get("speaker", 0)))
+	var life := ValleyLawLife.of(valley)
+	var ok := planted_hear_all or sp is Vector3 and pos != Vector3.INF and (sp as Vector3).distance_to(pos) <= hear \
+		and (life == null or life.card_kind() == "")
+	if not ok:
+		shouts_dropped += 1
+	return ok
+
+
 func tick(dt: float) -> void:
 	var dl := _deeds()
 	if dl == null or dl.store == null:
@@ -634,7 +695,7 @@ func tick(dt: float) -> void:
 		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
-			if String(l.get("kind", "")) == "crime":
+			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
 				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
 	var law_hold := _law_holds(dl, pos)
