@@ -12,7 +12,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | `3ffe256d` | READY via `claude/cloud-n-all` | e2e 60/60, unit 22/22 (7 planted save faults + bad sleep length), lints 0, overhaul OK, mod_lint OK after registry entry | walk south past Harrow's Stable: land agent's table ~(9,2.5,50), plot ~(15,2.25,55); pick Shopfront and photograph each stage at morning (plinth, half walls, walls to plate, finished townhouse); door at night; counter after a day's trade; check no float/sink, faces road, material matches town |
 | 4 family, pets, tavern games | `claude/cloud-n-family` | `6a758689` | READY via `claude/cloud-n-all` | e2e 63/63 (real death in the bandit camp under permadeath, heir plays on), unit 19/19 (planted over-limit night caught), data_tools_ci 70/70, overhaul OK, lints 0 | Flagon forecourt 18:00-21:00: dice table and performer's barrel either side of the door, stray hound and cat 9 m along the front, a crowd; a resident's talk menu with "Court"; the green 07:00-10:00 the day after a proposal with the wedding card; hound at heel, whistle from 25 m; a resident's remembrance line after the heir takes over |
 | 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `387b92c9` | READY via `claude/cloud-n-all` | e2e 52/52, rules 35/35 (4 planted save faults), test_valley_mounts 100/100, data_tools_ci 70/70, overhaul OK | at 10:00: Wade's Boats post (-55,0,28.4) facing west; skiff off jetty head (-68.9,-1,30.25); rowing south; boat beached ~(-67,-1,42); diving at (-78,34) breath then gasp toast; stable card "Tack and gear"; gallop east along z=16 through the training yard west gate with a spear at the straw man |
-| fix: time and sleep (AUDIT1 item 8) | `claude/cloud-n-fix-time` | - | in progress | - | - |
+| fix: time and sleep (AUDIT1 item 8 + round 2 F9 sky, nights mend) | `claude/cloud-n-fix-time` | `ae050073` | in progress (gates running) | `test_n_time_e2e` 13/13 by keys (11/13 red on `cloud-z-all`); data_tools_ci 76/76; input/save/theme/config lints 0 | Flagon forecourt 10:00 and 20:00, E: the card; N anywhere: "Pass the time"; F1 help row |
+| fix: healer sees to the hurt (QA round 2 #4) | `claude/cloud-n-fix-healer` | - | in progress | - | - |
 | fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | - | in progress (subagent) | - | - |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
@@ -140,3 +141,11 @@ built from plans on the player's own land outside town and reuses whatever X lan
   minute to the Chronicle's day start, and the Chronicle steps in whole hours ahead of the sky, so a sleep at 23:54
   (Chronicle already at 00:00 of the next day) targets 07:00 a day later (+1866); `ValleyDefeat.apply` moves the
   Chronicle but not the sky (QA reads the sky: +4 min after "Hours have passed").
+- 10:05 UTC fix-time pushed `ae050073`: `test_n_time_e2e` (New Journey, N/E/F5/F9 by `Input.parse_input_event`, card
+  clicks) 13/13; on `cloud-z-all` 11 of 13 red, reproducing QA: E at 07:00 slept +764 min; a sleep at 23:40 after the
+  Chronicle moved alone woke +1880 min; the defeat's 2 h moved the sky 2 min; hp 25 -> 25 after a paid night.
+  QA round 2 (INBOX 10:00) agrees on the cause (defeat moved the Chronicle, not the sky) and adds F9 (sky not
+  restored) and the healer: both taken. Shared edits listed in `docs/cloud/n/reach/fix_time.md`. Note for Z (item 3 /
+  round 2 #9): E at the Flagon with no words on the HUD (8 m reach vs 3 m prompt) now opens the Flagon's card instead
+  of sleeping; the reach itself is still Z's `legacy_key_action`.
+
