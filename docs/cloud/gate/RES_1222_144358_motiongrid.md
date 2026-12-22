@@ -6,9 +6,9 @@
 | test_m_warband_live | 39/40 in the job, 40/40 twice after: timing only, no verdict | 85 | direct; see below |
 | test_m_battle_live | PASS 29/29 | 95 | direct |
 | test_walk_round_live | PASS 14/14 | 94 | row |
-| test_ws5b_watch_pursuit | PASS 10/10 | 64 | row |
-| test_valley_life | PASS 9/9 | 118 | row |
-| test_wild_monsters | PASS 17/17 | 9 | direct |
+| test_ws5b_watch_pursuit | PASS 14 checks, 0 failed | 64 | row |
+| test_valley_life | PASS 17/17 | 118 | row |
+| test_wild_monsters | PASS 12/12 | 9 | direct |
 
 - test_m_warband_live TWENTY "< 8 ms headless": 8.51 ms in the job (3 jobs on 4 cores). Then branch and base 7e1c3003 back to back, same load (load average 3.2-4.9):
   - 1418de3a: 7.66 ms, 5.34 ms (PASS both)
