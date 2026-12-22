@@ -1,0 +1,601 @@
+extends RefCounted
+## Cloud MQ play: a player's hands and eyes for playing a great story line from New Journey to an ending (after QA's
+## qa_play_lib.gd and Z's test_z_first_hour.gd). Not a test: preload it.
+##
+##   const SP := preload("res://tests/stories/story_play_lib.gd")
+##   var p := SP.new(self, "war")
+##   await p.boot(11)                      # Title -> New Journey -> Begin Journey, by their buttons; the road's ask by key
+##   var t := p.read_target()              # where to go, from what is on screen only: the goal line and the map's pins
+##   await p.walk_keys(t.pos)              # W held, the camera turned toward it (the controller walks); no teleport
+##   await p.key(KEY_E); p.press_card(id)  # keys through Input.parse_input_event; a card's button pressed as a click
+##
+## What the player may read (and all this driver reads to choose a target): the HUD's goal line, the HUD prompt, the
+## open card (title, body, buttons), the map's pins (LivingValley._map_world_pins: what the M screen draws) and the
+## compass ribbon's marks. Every step is printed: "STEP n [day hh:mm] (x,z) action => result | goal | prompt".
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+
+
+class ErrorTrap extends Logger:
+	var lines: Array[String] = []
+	var count := 0
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		count += 1
+		if lines.size() < 40:
+			lines.append("%s:%d %s %s %s" % [file.get_file(), line, function, code.left(160), rationale.left(160)])
+
+	func _log_message(message: String, error: bool) -> void:
+		if error and message.contains("SCRIPT ERROR"):
+			count += 1
+			if lines.size() < 40:
+				lines.append(message.left(300))
+
+
+var tree: SceneTree
+var tag := ""
+var launcher: RealmLauncher = null
+var v: LivingValley = null
+var trap := ErrorTrap.new()
+var steps := 0
+var t0_tick := 0
+var keys_used := {}
+var lost: Array = []              # {step, stage, saw, missing}: moments a player would not know where to go
+var _tmp := ""
+
+
+func _init(p_tree: SceneTree, p_tag: String) -> void:
+	tree = p_tree
+	tag = p_tag
+	OS.add_logger(trap)
+
+
+# ------------------------------------------------------------------ boot: New Journey by its buttons
+
+func boot(seed_val := 11, experience := "", road_key: Key = KEY_1) -> bool:
+	_tmp = OS.get_user_data_dir().path_join("story_play_" + tag)
+	DirAccess.make_dir_recursive_absolute(_tmp)
+	launcher = FD.make_launcher(tree, _tmp, tag)
+	await frames(6)
+	var menu: Node = launcher.get(&"menu_node")
+	var nb := menu.find_child("NewGameButton", true, false) as Button if menu != null else null
+	if nb == null:
+		step("boot", "no New Journey button on the title")
+		return false
+	nb.pressed.emit()                                  # the title's New Journey plaque, clicked
+	await frames(10)
+	var spin := menu.find_child("SeedSpin", true, false) as SpinBox
+	if spin != null:
+		spin.value = seed_val                          # the player types a seed (a reproducible run)
+	await frames(2)
+	if experience != "":
+		var eb := menu.find_child("Experience_" + experience, true, false) as Button
+		if eb == null:
+			step("boot", "no way to begin called %s in the wizard" % experience)
+			return false
+		eb.pressed.emit()                              # the wizard's way to begin, clicked
+		await frames(4)
+		if spin != null:
+			spin.value = seed_val
+	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
+	if qb == null:
+		step("boot", "no Begin Journey button in the wizard")
+		return false
+	qb.pressed.emit()                                  # Begin Journey, clicked with every other default
+	var t0 := Time.get_ticks_msec()
+	while not (launcher.get(&"active_world") is LivingValley) and Time.get_ticks_msec() - t0 < 120000:
+		await tree.process_frame
+	v = launcher.get(&"active_world") as LivingValley
+	if v == null or v.session == null:
+		step("boot", "Begin Journey did not reach the valley")
+		return false
+	if v.atmosphere_rig != null:                       # the sky clock held: frame time is wall time
+		v.atmosphere_rig.set_hour(v.atmosphere_rig.get_hour(), true)
+	t0_tick = chron()
+	t0 = Time.get_ticks_msec()
+	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t0 < 60000:
+		await frames(1)
+	var asked := screen_words(ValleyOrientation.of(v)._choice) if ValleyOrientation.is_asking(v) else ""
+	t0 = Time.get_ticks_msec()
+	while ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t0 < 15000:
+		var t1 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t1 < 800:        # a reader's pause (the panel is deaf for its first moment)
+			await frames(1)
+		await key(road_key)
+	await frames(30)
+	step("New Journey (buttons) seed %d, way '%s'" % [seed_val, experience], "the road's ask: %s; answered with key %s" % [asked.left(300), OS.get_keycode_string(road_key)])
+	return true
+
+
+func finish() -> void:
+	if launcher != null and is_instance_valid(launcher):
+		launcher.queue_free()
+	for _i in 3:
+		await tree.process_frame
+
+
+# ------------------------------------------------------------------ eyes
+
+func chron() -> int:
+	return int(v.session._current_chronicle_tick()) if v != null and v.session != null else 0
+
+
+func day() -> int:
+	return int(chron() / 1440) - int(t0_tick / 1440) + 1
+
+
+func clock_str() -> String:
+	var t := chron()
+	return "d%d %02d:%02d" % [day(), int(posmod(t, 1440) / 60), posmod(t, 60)]
+
+
+func goal() -> String:
+	return v.hud.goal_text() if v.hud != null and v.hud.has_method(&"goal_text") else ""
+
+
+func prompt() -> String:
+	return v.hud.prompt_text() if v.hud != null and v.hud.is_prompt_visible() else ""
+
+
+func purse() -> int:
+	return int(v.session.surfaces.coin_of(v.local_slot))
+
+
+func card() -> Control:
+	return v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+
+
+func card_open() -> bool:
+	var c := card()
+	return c != null and bool(c.call(&"is_open"))
+
+
+func card_spec() -> Dictionary:
+	return card().get(&"_spec") as Dictionary if card_open() else {}
+
+
+func card_ids() -> PackedStringArray:
+	return LJ.card_ids(v)
+
+
+## The enabled buttons on the open card (a disabled one is greyed out on screen).
+func card_enabled() -> PackedStringArray:
+	var out := PackedStringArray()
+	var c := card()
+	if not card_open():
+		return out
+	for i in 12:
+		var b: Button = c.call(&"choice_button_at", i) as Button
+		if b != null and not b.disabled and b.visible:
+			out.append(String(b.get_meta(&"choice_id", "")))
+	return out
+
+
+func card_line() -> String:
+	var sp := card_spec()
+	return "%s | %s" % [String(sp.get("title", "")), String(sp.get("body", "")).replace("\n", " ").left(260)]
+
+
+## The map's pins as the M screen draws them, in world metres: [{label, x, z, kind}].
+func pins() -> Array:
+	var out: Array = []
+	for p: Dictionary in v._map_world_pins():
+		var c: Vector2 = p.get("pos", Vector2.ZERO)
+		out.append({"label": String(p.get("label", "")), "x": c.x * 2000.0 - 1000.0, "z": c.y * 2000.0 - 1000.0, "kind": String(p.get("kind", ""))})
+	return out
+
+
+## The compass ribbon's marks this frame (bearings the HUD draws as gilt diamonds).
+func compass_marks() -> Array:
+	var rib: Variant = v.hud.get(&"_compass_ribbon") if v.hud != null else null
+	return ((rib as Object).get(&"landmarks") as Array).duplicate() if rib is Object else []
+
+
+func compass_has_goal() -> bool:
+	for m: Variant in compass_marks():
+		if m is Dictionary and String((m as Dictionary).get("kind", "")) == "goal":
+			return true
+	return false
+
+
+func pos() -> Vector3:
+	return v.player_actor.global_position
+
+
+func screen_words(root: Node) -> String:
+	var bits: Array = []
+	_collect(root, bits)
+	return " | ".join(bits)
+
+
+func _collect(n: Node, out: Array) -> void:
+	if n == null or out.size() > 60:
+		return
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return
+	if n is Label and (n as Label).text.strip_edges() != "":
+		out.append((n as Label).text.strip_edges().replace("\n", " ").left(90))
+	elif n is RichTextLabel and (n as RichTextLabel).get_parsed_text().strip_edges() != "":
+		out.append((n as RichTextLabel).get_parsed_text().strip_edges().replace("\n", " ").left(90))
+	elif n is Button and (n as Button).text.strip_edges() != "":
+		out.append("[" + (n as Button).text.strip_edges().left(50) + "]")
+	for ch: Node in n.get_children():
+		_collect(ch, out)
+
+
+## Where to go next, from the screen alone: a map pin whose words name someone the goal line names (the goal line
+## says "Title: who, where. why"; a story's pin says "who (Title)"), else a pin of someone who "asks for you" (a
+## lead). {} when the screen says nothing a player could walk to.
+func read_target(prefer_lead := false) -> Dictionary:
+	var g := goal()
+	var best := {}
+	for p: Dictionary in pins():
+		var lbl := String(p["label"])
+		var who := lbl.get_slice(" (", 0).strip_edges()
+		if who.length() >= 3 and g.contains(who) and not prefer_lead:
+			return {"pos": Vector3(float(p["x"]), 0.0, float(p["z"])), "label": lbl, "why": "the goal line names %s; the map has a pin '%s'" % [who, lbl]}
+		if lbl.contains("asks for you") and best.is_empty():
+			best = {"pos": Vector3(float(p["x"]), 0.0, float(p["z"])), "label": lbl, "why": "a pin on the map: '%s'" % lbl}
+	return best
+
+
+# ------------------------------------------------------------------ hands
+
+func frames(n: int) -> void:
+	for _i in n:
+		await tree.process_frame
+
+
+func idle(sec: float) -> void:
+	var end := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await tree.process_frame
+
+
+func key(kc: Key) -> void:
+	keys_used[OS.get_keycode_string(kc)] = int(keys_used.get(OS.get_keycode_string(kc), 0)) + 1
+	for pressed: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = kc
+		ev.physical_keycode = kc
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await frames(1 if pressed else 2)
+
+
+func press_card(id: String) -> bool:
+	keys_used["click"] = int(keys_used.get("click", 0)) + 1
+	var ok := LJ.press_card(v, id)
+	await frames(4)
+	return ok
+
+
+func close_all() -> void:
+	for _i in 6:
+		if not v._is_any_modal_open():
+			return
+		await key(KEY_ESCAPE)
+	if v.pause_menu != null and v.pause_menu.visible:
+		await key(KEY_ESCAPE)
+
+
+func look_at(to: Vector3) -> void:
+	var p := pos()
+	var d := Vector2(to.x - p.x, to.z - p.z)
+	if d.length() < 0.01:
+		return
+	if v.player_ctrl != null:
+		v.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
+	LJ.face(v, to)
+
+
+## Holds W (and Shift) with the camera turned toward `to` (the mouse's job); stops when there, at a window, or after
+## four seconds without getting closer. Returns the distance still to go.
+func walk_keys(to: Vector3, stop := 2.0, max_s := 60.0) -> float:
+	var start := Time.get_ticks_msec()
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	var best := INF
+	var best_frame := 0
+	var nframe := 0
+	var left := 999.0
+	while true:
+		var p := pos()
+		left = Vector2(to.x - p.x, to.z - p.z).length()
+		if left <= stop or Time.get_ticks_msec() - start > int(max_s * 1000.0) or v._is_any_modal_open():
+			break
+		look_at(to)
+		await tree.physics_frame
+		nframe += 1
+		if left < best - 0.5:
+			best = left
+			best_frame = nframe
+		elif nframe - best_frame > 240:
+			break
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+	await frames(2)
+	return left
+
+
+## Walks round what stands in the way by keys (QA's seek): W toward the goal; when it stops getting closer, try the
+## headings off the line for a moment each and go on from the best. No teleport, no stepping. Bounded by `max_s`.
+func seek(to: Vector3, stop := 2.0, max_s := 90.0) -> float:
+	var start := Time.get_ticks_msec()
+	var p := pos()
+	var left := Vector2(to.x - p.x, to.z - p.z).length()
+	while left > stop and Time.get_ticks_msec() - start < int(max_s * 1000.0) and not v._is_any_modal_open():
+		var before := left
+		left = await walk_keys(to, stop, 20.0)
+		if left <= stop or before - left > 0.5:
+			continue
+		var base := pos()
+		for off_deg: float in [45.0, -45.0, 90.0, -90.0, 135.0, -135.0]:
+			var d := Vector2(to.x - base.x, to.z - base.z).normalized().rotated(deg_to_rad(off_deg)) * 5.0
+			await walk_keys(base + Vector3(d.x, 0, d.y), 0.5, 1.5)
+			if pos().distance_to(base) > 1.0:
+				break
+		var q := pos()
+		left = Vector2(to.x - q.x, to.z - q.z).length()
+	return left
+
+
+## The ways out of town a player learns in the first minutes: the green in the middle, and the four roads' mouths.
+const GREEN := Vector3(0, 0, -2.5)
+const ROAD_W := Vector3(-46, 0, 5)
+const ROAD_E := Vector3(46, 0, -5)
+const ROAD_N := Vector3(3, 0, -50)
+const ROAD_S := Vector3(5, 0, 45)
+
+
+## Walks to a target by keys and turns to face it: straight on first; where a house or a wall stops him, back to the
+## green and out by the road that faces the target, as a player finds his way round town. Bounded.
+func go(to: Vector3, stop := 2.2) -> float:
+	var left := await seek(to, stop, 40.0)
+	if left > stop + 0.6:
+		var via: Array = [GREEN]
+		if to.x < -40.0:
+			via.append(ROAD_W)
+		elif to.x > 40.0:
+			via.append(ROAD_E)
+		if to.z > 40.0:
+			via.append(ROAD_S)
+		elif to.z < -45.0:
+			via.append(ROAD_N)
+		for w: Vector3 in via:
+			await seek(w, 3.0, 60.0)
+		left = await seek(to, stop, 90.0)
+	look_at(to)
+	await frames(3)
+	return left
+
+
+## A night at the Sunken Flagon: walk to its forecourt, look away from the door, E (the game's own way to sleep).
+## Returns the Chronicle minutes it moved.
+func sleep_flagon(why := "") -> int:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	await go(door + od * 5.0, 0.8)
+	look_at(door + od * 10.0)
+	await frames(3)
+	var t0 := chron()
+	var pr := prompt()
+	await key(KEY_E)
+	await frames(10)
+	var took := chron() - t0
+	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
+	await close_all()
+	return took
+
+
+func quick_save_load() -> bool:
+	await key(KEY_F5)
+	await frames(10)
+	step("quick save (F5)", v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else "")
+	await key(KEY_F9)
+	await frames(30)
+	v = launcher.get(&"active_world") as LivingValley
+	step("quick load (F9)", v.hud.get(&"_status_toast_lbl").text.left(120) if v != null and v.hud.get(&"_status_toast_lbl") != null else "no valley")
+	return v != null and v.session != null
+
+
+# ------------------------------------------------------------------ the log
+
+func step(action: String, result := "") -> void:
+	steps += 1
+	var p := pos() if v != null and v.player_actor != null else Vector3.ZERO
+	print("  STEP %d [%s] (%d,%d) %s => %s | goal '%s' | prompt '%s'" % [steps, clock_str() if v != null and v.session != null else "-", roundi(p.x), roundi(p.z),
+		action, result, goal() if v != null else "", prompt() if v != null else ""])
+
+
+## A moment the player would not know where to go: what was on screen and what was missing.
+func lost_here(stage: String, missing: String) -> void:
+	for r: Dictionary in lost:
+		if String(r["missing"]) == missing:
+			r["times"] = int(r.get("times", 1)) + 1
+			return
+	# graded, not chosen by: was there a meeting or a lead the player could have gone to (the engine's view)?
+	var due := false
+	var e := StoryEngine.of(v.session)
+	if e != null:
+		for r: Dictionary in e.runs(v.local_slot).values():
+			if String(r.get("state", "")) in ["lead", "active"]:
+				due = true
+	var row := {"due": due, "step": steps, "stage": stage, "goal": goal(), "prompt": prompt(), "pins": pins().map(func(x: Dictionary) -> String: return String(x["label"])),
+		"compass_goal": compass_has_goal(), "missing": missing}
+	lost.append(row)
+	print("  LOST at step %d (%s): %s | on screen: %s" % [steps, stage, missing, str(row).left(400)])
+
+
+# ------------------------------------------------------------------ playing a line
+
+var _seen_prompts := {}
+
+
+## The open card's subtitle names the line ("The War - act 2"); a lead's card too.
+func card_line_title() -> String:
+	return String(card_spec().get("subtitle", ""))
+
+
+## The journal's state of a line as the J screen shows it (Active / Settled / set aside): "active" | "completed" |
+## "moot" | "" (not in the journal).
+func journal_state(line_id: String) -> String:
+	var acc: Dictionary = (v.session.quest_log.ensure_slot(v.local_slot) as Dictionary).get("accepted", {})
+	return String((acc.get("story:" + line_id, {}) as Dictionary).get("status", ""))
+
+
+## Presses buttons on the open card: for our line the first id of `want` that is on the card and enabled (else the
+## first enabled that is not in `avoid`); for another line's lead, its refusal. Up to `depth` presses; returns the ids
+## pressed.
+func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
+	var pressed: Array = []
+	for _d in depth:
+		if not card_open():
+			break
+		var ids := card_enabled()
+		var sub := card_line_title()
+		var ours := sub.begins_with(title) or String(card_spec().get("title", "")) == title
+		var pick := ""
+		if ids.size() == 1:
+			pick = ids[0]                                    # "Go": the card has said its piece
+		elif not ours:
+			for id: String in ids:
+				if id in ["refuse", "no"]:
+					pick = id
+		else:
+			for w: String in want:
+				if w in ids:
+					pick = w
+					break
+			if pick == "":
+				for id: String in ids:
+					if not (id in avoid) and id != "close" and id != "story:leave":
+						pick = id
+						break
+		if pick == "":
+			pick = "close"
+		var before := card_line()
+		var ok := await press_card(pick)
+		await frames(6)
+		step("click '%s' of %s on '%s'" % [pick, str(ids), sub], "ok=%s; the card said: %s; now: %s" % [str(ok), before.left(200), card_line().left(300)])
+		pressed.append(pick)
+		if not ok:
+			break
+	await close_all()
+	return pressed
+
+
+## Plays one line from wherever it stands to an ending, by what is on screen. `line_id` is used only to read the
+## journal's Active/Settled state (the J screen); `title` is the words the cards and pins carry. Returns
+## {ending, iterations, walks, sleeps, days}.
+func play_line(line_id: String, title: String, want: Array, avoid: Array, max_iter := 80, save_after_stage := -1) -> Dictionary:
+	var walks := 0
+	var sleeps := 0
+	var meetings := 0
+	var d0 := day()
+	var saved := false
+	for it in max_iter:
+		if journal_state(line_id) in ["completed", "moot"]:
+			break
+		if save_after_stage >= 0 and meetings >= save_after_stage and not saved:
+			saved = await quick_save_load()
+		var t := read_target_for(title)
+		if t.is_empty():
+			lost_here("iter %d" % it, "no pin or goal line says where %s goes on" % title)
+			sleeps += 1
+			await sleep_flagon("(nothing on screen to follow)")
+			continue
+		await close_all()
+		var left := await go(t["pos"], 2.2)
+		walks += 1
+		var who := String(t["label"]).get_slice(" (", 0).replace(" asks for you", "").strip_edges()
+		var pr := await find_prompt(t["pos"], who)
+		step("walk to %s" % String(t["label"]), "%s; %.1f m short; HUD prompt '%s'" % [String(t["why"]), left, pr])
+		if pr.contains(who):
+			await key(KEY_E)
+			await frames(8)
+			if card_open():
+				meetings += 1
+				step("E on '%s'" % pr, card_line())
+				await answer_card(title, want, avoid)
+				await idle(1.5)                      # a reader's moment: the journal and the goal line catch up
+				continue
+		# nobody there: the goal line or the pin should say when; a night at the Flagon passes the time
+		var g := goal()
+		if not (g.contains("tomorrow") or g.contains(" days")) and g.begins_with(title):
+			lost_here("iter %d" % it, "at the pin '%s' nobody is there and the goal line does not say when" % String(t["label"]))
+		if purse() < 20:
+			await work_forge()
+		sleeps += 1
+		await sleep_flagon("(waiting: '%s')" % g.left(80))
+	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "meetings": meetings, "days": day() - d0, "saved": saved}
+
+
+## At a pin, the HUD prompt that names `who`: as found, else after a step round the spot (four sides, 1.6 m out), as a
+## player turns about looking for the one he came for. Returns the prompt last seen.
+func find_prompt(at: Vector3, who: String) -> String:
+	var pr := prompt()
+	if pr.contains(who):
+		return pr
+	for ang: float in [0.0, PI * 0.5, PI, PI * 1.5]:
+		var spot := at + Vector3(cos(ang), 0.0, sin(ang)) * 1.6
+		await walk_keys(spot, 0.6, 4.0)
+		look_at(at)
+		await frames(4)
+		pr = prompt()
+		if pr.contains(who):
+			return pr
+	return pr
+
+
+## The target for our line: a pin that carries its title and whose person the goal line names; else a pin that
+## carries its title (the goal line was about something else: noted as a gap); else a lead's pin.
+func read_target_for(title: String) -> Dictionary:
+	var g := goal()
+	var mine: Array = []
+	var leads: Array = []
+	for p: Dictionary in pins():
+		var lbl := String(p["label"])
+		var row := {"pos": Vector3(float(p["x"]), 0.0, float(p["z"])), "label": lbl}
+		if lbl.ends_with("(" + title + ")"):
+			if lbl.contains("asks for you"):
+				leads.append(row)
+				continue
+			var who := lbl.get_slice(" (", 0).strip_edges()
+			if g.contains(who):
+				row["why"] = "the goal line names %s; the map pin '%s'" % [who, lbl]
+				return row
+			mine.append(row)
+		elif lbl.contains("asks for you"):
+			leads.append(row)
+	if not mine.is_empty():
+		var row: Dictionary = mine[0]
+		row["why"] = "only the map pin '%s' (the goal line says '%s')" % [String(row["label"]), g.left(80)]
+		lost_here("pin only", "the goal line does not name the next meeting of %s; only the map pin does" % title)
+		return row
+	# a lead of our line first, else any lead (its card will be turned down)
+	for r: Dictionary in leads:
+		if String(r["label"]).ends_with("(" + title + ")"):
+			r["why"] = "the lead's map pin '%s'" % String(r["label"])
+			return r
+	if not leads.is_empty():
+		var r: Dictionary = leads[0]
+		r["why"] = "another story's lead on the map '%s' (to say no to it)" % String(r["label"])
+		return r
+	return {}
+
+
+## A shift at the forge when the purse is thin (E at the forge: the game's own way to earn a room).
+func work_forge() -> void:
+	var sm: Vector3 = v.world.smithy_pos if v.world.smithy_pos != Vector3.ZERO else v.world.world_pos(Vector3(v.world.anchors.smithy_yard))
+	await go(sm, 1.4)
+	var p0 := purse()
+	var pr := prompt()
+	await key(KEY_E)
+	await frames(8)
+	step("a shift at the forge (purse thin)", "HUD said '%s'; purse %d -> %d" % [pr, p0, purse()])
+	await close_all()

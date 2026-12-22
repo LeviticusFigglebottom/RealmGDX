@@ -346,6 +346,10 @@ $godotSuites = @(
     @{ Name = "test_stories_journey"; Script = "res://tests/stories/test_stories_journey.gd" },
     # Cloud MQ: bots play every branch of the seven lines in three presets, with saves, cast deaths, a year later (about 4 min).
     @{ Name = "test_story_bots"; Script = "res://tests/stories/test_story_bots.gd" },
+    # Cloud MQ play: the war line as a player plays it from New Journey (buttons, keys, pins, goal line): enlist, a siege, a change of sides, F5/F9 (minutes).
+    @{ Name = "test_story_play_war"; Script = "res://tests/stories/test_story_play_war.gd" },
+    # Cloud MQ play: "What You Left Behind" as a first-timer plays it from New Journey beside the guided road, to an ending, F5/F9 (minutes).
+    @{ Name = "test_story_play_past"; Script = "res://tests/stories/test_story_play_past.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).

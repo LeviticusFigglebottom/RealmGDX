@@ -36,6 +36,9 @@ var _body_sig := ""
 var _told: Dictionary = {}                # "line:stage" journal lines already written to the quest log
 var last_result: Dictionary = {}
 var applied: Array[Dictionary] = []       # every world effect carried out {do, ok, ...} (tests and the doc read it)
+## Tests only (test_story_play_* --planted): true switches the way to the meetings off (no map marks, no compass goal,
+## no lead told), as before the play pass.
+static var planted_no_way := false
 
 
 # ------------------------------------------------------------------ the Chronicle snapshot
@@ -108,6 +111,7 @@ func sync(lv: Node) -> int:
 	for o: Dictionary in e.drain(slot):
 		apply_effects(lv, o.get("effects", []))
 	_tell(lv, e, slot)
+	_wayfind(lv, e, slot)
 	return n
 
 
@@ -138,16 +142,21 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 		if state == "lead":
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
+		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
+			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
 		if _told.has(key):
+			# play: the objective counts the days of a wait down (the goal line says when, not only where)
+			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
+				(accepted[qid] as Dictionary)["objective"] = obj
 			continue
 		_told[key] = true
-		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]), "why": String(j["why"])})
 		if state == "active":
 			if not accepted.has(qid):
 				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
 					"giver_name": String(j["who"]), "player_linked": true,
 					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
 					"clock": {"days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
+				ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
 			else:
 				var q: Dictionary = accepted[qid]
 				if String(q.get("status", "")) == "active":
@@ -162,6 +171,55 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:
 				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+## " (tomorrow)" / " (in 3 days)" / "" for a meeting that waits `days` more days.
+static func when_words(days: int) -> String:
+	if days <= 0:
+		return ""
+	return StoryEngine.word("when.one") if days == 1 else StoryEngine.word("when.many", {"days": days})
+
+
+## Play (docs/cloud/mq/PLAY.md): a way to every meeting. One map mark per line (MapKnowledge, id "story:<line>") at
+## the anchor of its current meeting, or of the lead's first, named "who (title)"; faded when the line closes. A new
+## lead is told once ("X is asking for you, at Y", paced by the first hour's gate). The compass ribbon's goal mark
+## (ValleyHUD.goal_point) points at the meeting the goal line names, else at the lead when the goal line is idle.
+func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
+	var session: Object = lv.get(&"session")
+	if session == null or planted_no_way:
+		return
+	var mk := MapKnowledge.of(session)
+	var tick := e.day * StoryEngine.TICKS_PER_DAY
+	var hud: Variant = lv.get(&"hud")
+	var goal := String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else ""
+	var point := Vector3.INF
+	var lead_point := Vector3.INF
+	for j: Dictionary in e.journal(slot):
+		var line_id := String(j["line"])
+		var id := "story:" + line_id
+		var state := String(j["state"])
+		if not (state in ["lead", "active"]):
+			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
+				mk.confirm(slot, id, "faded", "", tick)
+			continue
+		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
+		var where := anchor_pos(at)
+		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"])})
+		var m := mk.mark_of(slot, id)
+		if m.is_empty() or String(m.get("words", "")) != words or (m.get("pos", []) as Array) != [roundi(where.x), roundi(where.z)]:
+			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
+		if state == "lead":
+			lead_point = where
+			var tkey := "lead:%s:%d" % [line_id, int(e.run_of(slot, line_id).get("started", 0))]
+			if not _told.has(tkey):
+				_told[tkey] = true
+				ValleyFirstHour.tell(lv, StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])}), "story")
+		elif goal != "" and goal.begins_with(String(j["title"]) + ":"):
+			point = where
+	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
+		point = lead_point
+	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
+		(hud as Object).set(&"goal_point", point)
 
 
 # ------------------------------------------------------------------ where they are met
@@ -354,6 +412,8 @@ func choose(lv: Node, id: String) -> Dictionary:
 		last_result = {"line": line_id, "text": StoryEngine.word("put_aside_done")} if bool(r.get("ok", false)) else {}
 		_close(lv)
 		return r
+	# play: where this meeting is, read before the choice moves the run on (run is the engine's live dictionary)
+	var at_before := String(e.stage_of(run).get("at", ""))
 	var res := e.choose(slot, line_id, id, {"purse": _purse(lv)})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	if not bool(res.get("ok", false)):
 		return res
@@ -367,13 +427,19 @@ func choose(lv: Node, id: String) -> Dictionary:
 	# the next meeting at the same place, today, follows on the same card; anything else closes it
 	var nrun := e.run_of(slot, line_id)
 	if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
-		var same := e.ready(nrun) and String(e.stage_of(nrun).get("at", "")) == String(e.stage_of(run).get("at", "")) and String(nrun.get("state", "")) == "active"
+		var same := e.ready(nrun) and String(e.stage_of(nrun).get("at", "")) == at_before and String(nrun.get("state", "")) == "active"
 		if same or String(nrun.get("state", "")) in ["done", "left", "refused"]:
 			_present(lv)
 		else:
 			var note := String(res.get("text", ""))
-			var j := StoryEngine.word("next_meeting", {"where": StoryEngine.word("anchors.%s.name" % String(e.stage_of(nrun).get("at", ""))),
-				"who": String(((nrun["cast"] as Dictionary).get(String(e.stage_of(nrun).get("who", "")), {}) as Dictionary).get("name", ""))})
+			# play: the one who spoke says where to go next, and when (the next meeting may wait days)
+			var nst := e.stage_of(nrun)
+			var nwho := String(((nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {}) as Dictionary).get("name", ""))
+			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
+			var spk := String(((nrun["cast"] as Dictionary).get(String(was.get("who", "")), {}) as Dictionary).get("name", ""))
+			var wait_left := maxi(0, int(nrun.get("stage_day", 0)) + int(nst.get("wait_days", 0)) - e.day)
+			var j := StoryEngine.word("next_meeting_self" if spk == nwho else "next_meeting", {"speaker": spk, "who": nwho,
+				"where": StoryEngine.word("anchors.%s.name" % String(nst.get("at", ""))), "when": when_words(wait_left)})
 			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
 				"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
 	sync(lv)
@@ -449,7 +515,8 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 			var surf: Variant = s.get(&"surfaces")
 			if not (surf is Object):
 				return false
-			(surf as Object).call(&"submit", slot, &"add_map_pin", {pos = anchor_pos(String(ef.get("at", ""))), label = String(ef.get("label", ef.get("text", ""))), confidence = 80})
+			var ap := anchor_pos(String(ef.get("at", "")))  # play: the surfaces take a Vector2i (a Vector3 was refused, so no pin ever showed)
+			(surf as Object).call(&"submit", slot, &"add_map_pin", {pos = Vector2i(roundi(ap.x), roundi(ap.z)), label = String(ef.get("label", ef.get("text", ""))), confidence = 80})
 			(surf as Object).call(&"flush")
 			return true
 		"plot":
