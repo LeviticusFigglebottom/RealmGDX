@@ -1,4 +1,4 @@
-# Result 1222_230120_weapons-foes (part 1, 23:04 UTC: dbg_p6b; test_every_foe_hurts is running)
+# Result 1222_230120_weapons-foes (part 2, 23:04 UTC: dbg_p6b; test_every_foe_hurts is running)
 - branch: claude/wip-foe-hurts @ 3fcde7e3; Godot 4.8-beta5 Linux headless, own XDG_DATA_HOME
 - **The merge that turned P6B-08 red is claude/prod-home-land bf8dbfa4 (f40ab503).** 2d56f5a5 before it is green, that branch alone and everything after it is red (table in RES_1222_225055_weapons-p6b.md). It changed the ground: Belorgard now always stands on `HOME_LAND` seed 1, no longer on the journey's seed, so the wolves of the test stand on other land.
 - **P6B-08 is no foe who cannot be hurt.** The bolt never gets to the wolf: `DBG hit` is `Flora_2_3` (a plant's or rock's collider, `impact_material` stone) at (114.0, 9.38, 147.86), 0.14 m in front of the muzzle (114.0, 9.4, 148.0). The wolf stands 6 m away at z 142. The test teleports the hero to `wolf + (0, 0.2, 6)`, and on the new home land something solid stands right there. Repair in the test: pick a free place with a clear line; a player who stood behind a rock would see the same.
@@ -10,4 +10,167 @@ DBG hit { "position": (114.0, 9.381543, 147.8586), "normal": (0.075498, 0.0, 0.9
 DBG rows { "id": "wolf_stalker", "display_name": "Deepwood Stalker", "kind": "wolf", "armor_type": "hide", "armor_dr": 0.05, "hp": 46.0, "max_hp": 46.0, "alive": true, "state": "howl", "pos": (114.0, 8.0, 142.0), "hits_taken": 0, "last_damage": 0.0, "spar_active": false, "height": 0.9, "target_slot": -1, "present": true }
   [FAIL] [P6B-08] Recurve Bow lodges ballistic arrow, Spell Staff hits with elemental bolt & Woodland Stag flees sprint <= 16m -- wolf1_hp 58.0->0.0 wolf2_hp 46.0->46.0 stag_state=fleeing
 PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
+```
+
+## test_every_foe_hurts as it is: red, but by its own faults; it shows no foe who cannot be hurt
+- **EF1 (bolt) says nothing yet.** Line 119, `lv.last_projectile_fired.get("projectile") as RangedArrowProjectile`: the bolt is already freed when it is asked for, "Trying to cast a freed object" ends `_strike`, and that foe is written down with 0.0.
+- **EF2 (cut): all six who fight are hurt.** The three stags are not, because they run: they stand 9 to 35 m away when the blow falls.
+- GT4 is running a repaired scratch copy (the freed bolt is skipped, the hero stands by his foe again before every try, a stag is held on his spot).
+
+### EF_TRACE=1, EF_SEED unset: from "foes:" on (exit 1)
+```
+foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+    stag_buck bolt try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 105.3469), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.0, 96.60859), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 8.75, 88.32087), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 8.75, 79.97145), me (168.0, 9.500196, 119.0), met {  }
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 0.0, "bandit_cleaver": 0.0, "bandit_marksman": 0.0, "wolf_alpha": 0.0, "wolf_stalker": 0.0, "wolf_runner": 0.0, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 0.0 } UNHURT ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
+    bandit_skirmisher cut try 1: hp 85.0 -> 73.0, state chase, he (-42.38946, 20.5, 164.1904), me (-42.06762, 20.50946, 165.9894), met {  }
+    bandit_cleaver cut try 1: hp 130.0 -> 114.9, state chase, he (-33.4263, 20.75, 171.8639), me (-34.5415, 20.53405, 173.6457), met {  }
+    bandit_marksman cut try 1: hp 60.0 -> 40.5, state chase, he (-48.0, 20.5, 176.6239), me (-48.0, 20.50934, 178.1746), met {  }
+    wolf_alpha cut try 1: hp 58.0 -> 40.2, state circle, he (108.3805, 6.75, 137.1514), me (108.2651, 6.736714, 138.6267), met {  }
+    wolf_stalker cut try 1: hp 46.0 -> 27.2, state circle, he (103.8093, 6.0, 150.2666), me (106.555, 6.508947, 151.2652), met {  }
+    wolf_runner cut try 1: hp 46.0 -> 18.3, state recover, he (103.9847, 6.0, 148.0226), me (103.9845, 6.009152, 147.0127), met {  }
+    stag_hart cut try 1: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 48.42761), me (150.0, 8.009446, 58.23045), met {  }
+    stag_hart cut try 2: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 39.4902), me (150.0, 8.009446, 57.77564), met {  }
+    stag_hart cut try 3: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 30.83799), me (150.0, 8.009446, 57.32083), met {  }
+    stag_hart cut try 4: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 22.3008), me (150.0, 8.009446, 56.86602), met {  }
+    stag_buck cut try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.0, 69.91403), me (168.0, 8.759462, 79.61459), met {  }
+    stag_buck cut try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 61.39493), me (168.0, 8.759462, 79.15977), met {  }
+    stag_buck cut try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 52.8326), me (168.0, 8.759462, 78.70494), met {  }
+    stag_buck cut try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 44.31292), me (168.0, 8.759462, 78.25011), met {  }
+    stag_yearling cut try 1: hp 36.0 -> 36.0, state fleeing, he (124.0854, 6.25, 71.17347), me (124.0783, 5.913008, 80.84803), met {  }
+    stag_yearling cut try 2: hp 36.0 -> 36.0, state fleeing, he (124.0914, 6.0, 62.60887), me (124.0786, 5.913008, 80.3932), met {  }
+    stag_yearling cut try 3: hp 36.0 -> 36.0, state fleeing, he (124.0974, 6.0, 54.08879), me (124.0732, 5.958381, 79.94389), met {  }
+    stag_yearling cut try 4: hp 36.0 -> 36.0, state fleeing, he (124.1034, 6.25, 45.53923), me (124.0736, 6.009397, 79.49538), met {  }
+  [FAIL] EF2 the cut takes health from every foe: { "bandit_skirmisher": 12.0, "bandit_cleaver": 15.1, "bandit_marksman": 19.5, "wolf_alpha": 17.8, "wolf_stalker": 18.8, "wolf_runner": 27.7, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 0.0 } UNHURT ["stag_hart", "stag_buck", "stag_yearling"]
+  no open side: []
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+  [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
+SUMMARY: 1/3 PASS, 2 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+### EF_TRACE=1, EF_SEED=1: from "foes:" on (exit 1)
+```
+foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+    stag_buck bolt try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 105.3306), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.0, 97.03172), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 8.75, 88.70835), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 8.75, 80.39475), me (168.0, 9.500196, 119.0), met {  }
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 0.0, "bandit_cleaver": 0.0, "bandit_marksman": 0.0, "wolf_alpha": 0.0, "wolf_stalker": 0.0, "wolf_runner": 0.0, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 0.0 } UNHURT ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
+    bandit_skirmisher cut try 1: hp 85.0 -> 74.1, state windup, he (-42.28442, 20.5, 164.479), me (-42.01101, 20.50924, 165.9983), met {  }
+    bandit_cleaver cut try 1: hp 130.0 -> 119.9, state chase, he (-34.1327, 20.5, 172.1576), me (-34.56051, 20.54683, 173.8121), met {  }
+    bandit_marksman cut try 1: hp 60.0 -> 42.3, state chase, he (-48.00029, 20.5, 175.6415), me (-47.99982, 20.50937, 178.0078), met {  }
+    wolf_alpha cut try 1: hp 58.0 -> 41.8, state circle, he (108.2813, 6.75, 137.0748), me (108.1673, 6.753616, 138.5578), met {  }
+    wolf_stalker cut try 1: hp 46.0 -> 28.9, state circle, he (103.7972, 6.0, 150.4487), me (106.5633, 6.509483, 151.4196), met {  }
+    wolf_runner cut try 1: hp 46.0 -> 20.8, state recover, he (104.2206, 6.0, 148.6346), me (104.2206, 6.00881, 147.6253), met {  }
+    stag_hart cut try 1: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 48.34405), me (150.0, 8.009493, 58.12727), met {  }
+    stag_hart cut try 2: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 39.58458), me (150.0, 8.009493, 57.67245), met {  }
+    stag_hart cut try 3: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 30.73942), me (150.0, 8.009493, 57.21764), met {  }
+    stag_hart cut try 4: hp 42.0 -> 42.0, state fleeing, he (150.0, 8.0, 22.11855), me (150.0, 8.009493, 56.76283), met {  }
+    stag_buck cut try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.0, 69.72095), me (168.0, 8.759344, 79.54501), met {  }
+    stag_buck cut try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 60.96181), me (168.0, 8.759344, 79.09019), met {  }
+    stag_buck cut try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 52.35202), me (168.0, 8.759344, 78.63536), met {  }
+    stag_buck cut try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.25, 43.71112), me (168.0, 8.759344, 78.18053), met {  }
+    stag_yearling cut try 1: hp 36.0 -> 36.0, state fleeing, he (124.2078, 6.25, 71.15676), me (124.2012, 5.943146, 80.96328), met {  }
+    stag_yearling cut try 2: hp 36.0 -> 36.0, state fleeing, he (124.2139, 6.0, 62.5082), me (124.2015, 5.943146, 80.50851), met {  }
+    stag_yearling cut try 3: hp 36.0 -> 36.0, state fleeing, he (124.2198, 6.0, 53.95869), me (124.1986, 5.969125, 80.05695), met {  }
+    stag_yearling cut try 4: hp 36.0 -> 36.0, state fleeing, he (124.226, 6.25, 44.81039), me (124.1984, 5.998527, 79.60521), met {  }
+  [FAIL] EF2 the cut takes health from every foe: { "bandit_skirmisher": 10.9, "bandit_cleaver": 10.1, "bandit_marksman": 17.7, "wolf_alpha": 16.2, "wolf_stalker": 17.1, "wolf_runner": 25.2, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 0.0 } UNHURT ["stag_hart", "stag_buck", "stag_yearling"]
+  no open side: []
+SCRIPT ERROR: Trying to cast a freed object.
+          at: _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+          GDScript backtrace (most recent call first):
+              [0] _strike (res://scenes/valley/tests/test_every_foe_hurts.gd:119)
+              [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
+  [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
+SUMMARY: 1/3 PASS, 2 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
