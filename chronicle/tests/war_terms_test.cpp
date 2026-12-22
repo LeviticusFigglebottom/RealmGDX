@@ -279,6 +279,24 @@ int main() {
             m.settlement(cap.id).siege_progress = FX_ONE - 1;
             c.run_until(m.tick + 3 * TICKS_PER_HOUR, nullptr);
         };
+        {                                                               // the siege itself, from its first hour
+            Chronicle c9(nullptr, 64);
+            check(c9.load_bytes(eve, kSchema, err), "siege.load", err);
+            World& m = c9.world_mut();
+            Party& o = m.party(m.faction(fid).army); m.party_died(o); m.faction(fid).army = 0; m.faction(fid).treasury = 0;
+            EntityId tn = 0;
+            for (EntityId s : m.faction(fid).settlements) if (s != m.faction(fid).capital) { tn = s; break; }
+            Party& h = m.party(m.faction(enemy).army);
+            h.x = m.settlement(tn).x; h.z = m.settlement(tn).z; h.goal = tn; h.created -= 2 * TICKS_PER_DAY; h.troops = 60;
+            const Tick s0 = m.tick;
+            i64 days = -1;
+            for (int d = 1; d <= 8 && days < 0; ++d) {
+                c9.run_until(s0 + d * TICKS_PER_DAY, nullptr);
+                if (m.settlement(tn).owner == enemy) days = d;
+                if (army_alive(m, fid)) break;                          // the realm called out a new host: not this case
+            }
+            check(days > 0 && days <= m.P.war_siege_days + 1, "siege.a_realm_without_a_host_loses_the_town_in_days", n(days));
+        }
         Chronicle c7(nullptr, 64);
         lost(c7, false);
         const World& w7 = c7.world();

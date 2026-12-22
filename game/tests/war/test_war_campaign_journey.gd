@@ -14,7 +14,8 @@ extends SceneTree
 ##   LOSE   no setup at all: "Rule a Realm" with the beset crown; declare war on its strongest neighbour; stay; the battle
 ##          is lost; their herald's terms: the tribute is paid; the crown's standing falls and the reign goes on.
 ##   WALLS  the beset crown again: the battle lost, "Fight on" each time, night after night at the inn, until the victor
-##          stands under the walls and dictates a peace: land or coin is gone, the crown is still the player's.
+##          stands under the walls and dictates a peace: land or coin is gone, the crown is still the player's. Then
+##          war after war until nothing is left: the realm falls, and the life goes on without a crown (FALL).
 ## Every check names what the player saw or what changed. Run:
 ##   godot --headless --path game --script res://tests/war/test_war_campaign_journey.gd
 ## Planted faults (by hand, reverted; docs/cloud/u/WAR.md): the campaign never asks to march -> MARCH fails; terms never
@@ -416,9 +417,22 @@ func _journey_stay() -> void:
 		_ok("SAVE", "a campaign card open at the save is asked again after the load, in the same words", bool(sv.get("ok", false)) and bool(ld.get("ok", false))
 			and _wc().card_kind() == "answer" and _card_text() == before, "card '%s'" % _wc().card_kind())
 		await _click("stand")
+	# Pledged, but never falling in: he stays at the inn and closes the march card each time. No battle opens there.
+	var pledged := await _pledge()
 	await _flagon("sleep")
 	await _close_cards()
-	var h := await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
+	var asked := false
+	var h := 0
+	while h < 30 and _told("battle").is_empty() and not ValleyBattle.of(v).is_active():
+		await _flagon("wait_hour")
+		await _frames(10)
+		asked = asked or _wc().card_kind() == "march"
+		if _wc().card_kind() == "march":
+			await _close_cards()
+		h += 1
+	_ok("ASLEEP", "pledged but never on the road: the hosts fight without him, and no battle opens around the inn",
+		pledged.begins_with("march:") and asked and not ValleyBattle.of(v).is_active() and ValleyBattle.of(v).history.is_empty() and not _told("battle").is_empty(),
+		"pledge '%s', asked %s, battles here %d" % [pledged, asked, ValleyBattle.of(v).history.size()])
 	_ok("STAY", "at the march the neighbours stand with the enemy, as the envoys said", not _told("answered").is_empty(), str(_told("answered")))
 	_ok("STAY", "scouts warn the town before the hosts meet", not _told("warning").is_empty(), str(_told("warning")))
 	_ok("STAY", "the battle fought without the player reaches the town as news", not _told("battle").is_empty(), "after %d h: %s" % [h, str(_told("battle"))])
@@ -540,4 +554,38 @@ func _journey_walls() -> void:
 			break
 	_ok("WALLS", "a card says what was taken, and the crown is still the player's", _wc().card_kind() == "dictated" and _is_ruler() and int(_pol().get("wars", 0)) == 0, _card_text().left(400))
 	await _click("go_on")
+	# The same crown, war after war, until nothing is left to buy a peace with: the realm falls and the life goes on.
+	var wars_lost := 1
+	var spent := 0
+	while wars_lost < 12 and _told("fallen").is_empty() and spent < 160:
+		await _close_cards()
+		var targets: Array = v.session.directive_desk().options(v.local_slot).filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:") and bool(o.enabled))
+		if int(_pol().get("wars", 0)) == 0:
+			if targets.is_empty():
+				break
+			await _decrees_page()
+			await _click("decree_" + String(targets[0].id))
+			await _close_cards()
+			wars_lost += 1
+		var before := _told("dictated").size()
+		while spent < 160 and _told("dictated").size() == before and _told("fallen").is_empty() and int(_pol().get("wars", 0)) > 0:
+			await _close_cards()
+			await _flagon("sleep")
+			spent += 1
+			await _frames(10)
+		print("  war %d: night %d, treasury %d, wars %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0))])
+	_ok("FALL", "a realm with nothing left falls, and the town hears whose it is now", not _told("fallen").is_empty(), "after %d wars, %d more nights: %s" % [wars_lost, spent, str(_told("fallen"))])
+	for _i in 300:
+		await _frames(1)
+		if _wc().card_kind() == "fallen":
+			break
+	_ok("FALL", "a card says the crown is gone", _wc().card_kind() == "fallen", _card_text().left(400))
+	await _click("go_on")
+	await _close_cards()
+	var h0 := int(v.session.chronicle.call(&"get_tick"))
+	var slept := await _flagon("sleep")
+	var alive := false
+	for pl: Dictionary in v.session.chronicle.call(&"players"):
+		alive = alive or (int(pl.get("slot", -1)) == v.local_slot and bool(pl.get("active", false)))
+	_ok("FALL", "the life goes on without a crown: he sleeps, wakes and walks, and no longer rules", slept and alive and not _is_ruler() and int(v.session.chronicle.call(&"get_tick")) > h0)
 	await _quit_journey()

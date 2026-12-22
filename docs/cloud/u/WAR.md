@@ -46,7 +46,8 @@ declared at 18:10 is fought by about 10:00 the next morning and can be ended at 
 - The peace line counts the levy's hire: `cost0` is the treasury before the decree (`war_terms.levy_cost`).
 - A campaign card open at the save is asked again after the load (`WarCampaignLog.cards`).
 - **Knobs** (appended at the end of the schema, staged, live): `politics.war_upkeep` 1, `war_feed_days` 90,
-  `war_white_peace_days` 7, `war_march_hour` 8, `war_tribute_share` 0.1, `war_answer_max` 2, `war_answer_fear` 1.5. A staged
+  `war_white_peace_days` 7, `war_march_hour` 8, `war_tribute_share` 0.1, `war_answer_max` 2, `war_answer_fear` 1.5, `war_siege_days` 6 (a town whose realm has no host left falls
+  within that time in a declared war; before, a siege of 156 men on a village took two months and a lost war never ended). A staged
   knob at its default is not in the KNOB chunk, so the goldens do not move and no bless is needed.
 - **AI-only worlds are unchanged:** every new rule needs a decree war or a player on a throne.
 

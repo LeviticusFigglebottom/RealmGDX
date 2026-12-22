@@ -1891,7 +1891,8 @@ either side, are at peace with everyone, hold no pact with the declaring realm, 
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
 help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
 payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
-`war_white_peace_days`, `war_tribute_share`. When the siege of a **player's** capital succeeds while the realm still has another town or
+`war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
+a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
 50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;
 otherwise the town falls and the realm with it (`RealmFell`), and the player lives on as a subject. A player's realm is not
 annexed in peace. No draw anywhere; only worlds with a decree war or a player on a throne are touched.

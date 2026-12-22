@@ -7076,6 +7076,24 @@
       "live": true,
       "staged": true,
       "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_siege_days",
+      "type": "int",
+      "default": 6,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a town of a realm whose host is beaten and gone falls to a siege within this many days, in a declared war.",
+      "range": [
+        1,
+        360
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

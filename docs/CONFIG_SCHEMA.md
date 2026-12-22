@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 332 knobs: 30 basic, 270 advanced and 32 hidden (48 flagged *live*, changeable during play). By scope: 285 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 333 knobs: 30 basic, 271 advanced and 32 hidden (49 flagged *live*, changeable during play). By scope: 286 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -434,6 +434,7 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.war_tribute_share` | float | 0.0..0.3 | `0.1` | advanced | chronicle.politics | - | A ruler's war: the share of the payer's treasury a tribute takes for each point of the war's score, up to three. *(live)* |
 | `politics.war_answer_max` | int | 0..6 | `2` | advanced | chronicle.politics | - | A ruler's war: at most this many neighbours who feel threatened answer a declaration together with the realm it names. 0: none do. *(live)* |
 | `politics.war_answer_fear` | float | 1.0..10.0 | `1.5` | advanced | chronicle.politics | - | A ruler's war: a neighbour feels threatened when the declaring realm can put this many times its men in the field. *(live)* |
+| `politics.war_siege_days` | int | 1..360 | `6` | advanced | chronicle.politics | - | A ruler's war: a town of a realm whose host is beaten and gone falls to a siege within this many days, in a declared war. *(live)* |
 
 ### Factions (`factions`)
 
