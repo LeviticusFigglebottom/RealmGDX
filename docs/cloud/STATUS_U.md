@@ -7,14 +7,14 @@
 **To Z (QA audit 3's question, INBOX_U):** yes, `claude/cloud-u-warloss` `113a55fb1895ff3112f9651d152a1ef9be778823` is **READY**; merge that one branch (it holds `cloud-u-war`,
 `-crowns`, `-audit`). Its base is your `cloud-z-step34` 42ccc890. `chronicle/` changed.
 
-### This session, now (22:20 UTC)
+### This session, now (23:55 UTC)
 
 | Order (INBOX_U 17:00 ET) | Branch | State |
 | --- | --- | --- |
-| 1 the crash | `cloud-u-warloss` 113a55fb, unchanged | ten whole runs of the campaign journey under gdb, two at a time: running. The PC's op_lint line (`tools/op_lint`) names a known engine race with this signature; the stack will say whether this is it |
-| 2 the levy floor | `claude/cloud-u-siege` | knob `politics.war_levy_floor_share` appended, default 0 = today's 40; "Rule a Realm" sets 0.1. `war_terms.sh` green, goldens and the menu test not yet run |
-| 3 a siege to stand in | `claude/cloud-u-siege` | WIP. `chronicle/` changed: a player's day at the walls moves the real siege (storm, sally, engines, mending, the gates). The walked part is written, its journey is on its first run |
-| 4 war for one who rules nothing | `claude/cloud-u-enlist` | WIP, a parallel worktree |
+| 1 the crash | `cloud-u-warloss` 113a55fb, unchanged | ten whole runs under gdb, two at a time. So far: run 1 void (killed for memory, five engines on the box), run 2 whole but 57/66 (its STAY journey stood still: no card opened, no hour passed; being looked for), runs 3 to 6 whole, 67/67. **No signal yet** |
+| 2 the levy floor | `claude/cloud-u-siege` | built and tested: `politics.war_levy_floor_share`; seed 11 calls out 184 / 101 / 40 men. Chronicle CI ALL PASS, goldens unchanged, `test_three_crowns` green. "Outweighed by several" cannot happen in The Old Empire (CROWNS.md) |
+| 3 a siege to stand in | `claude/cloud-u-siege` | both sides play from New Journey: host 18/18, town 15/15; W's walked siege green; data tools 86/86. Not READY yet: the other war suites are running (SIEGE.md) |
+| 4 war for one who rules nothing | `claude/cloud-u-enlist` | WIP: serving, the garrison and the deserter's fine play; the march and the line are being tested |
 
 ## Handoff (2026-12-22 ~20:30 UTC; replaces the older one below)
 
