@@ -5,7 +5,7 @@ extends SceneTree
 ## proven there too; the rest are here because their place in play is slow or knob-gated to reach from New Journey
 ## (the needs' fever and healer need `player.needs = full`; a ward needs a composed spell, which has no key yet; a
 ## repossession needs weeks of unpaid upkeep; a band member must be knocked down in a fight).
-##   LORE20 medicine.brew_skill_add     StationCraft.tree_skill_add: the bench only, not the forge
+##   LORE20 medicine.brew_potency_mult  StationCraft.tree_potency_mult (_make's bench brew): the bench only, not the forge
 ##   LORE21 medicine.catch_mult         ValleyNeeds.catch_prob_for (drain_to_now's exposure to a sick resident)
 ##   LORE22 medicine.night_cure         ValleyNeeds.night_cure_for (after_sleep doses the felt sickness, free)
 ##   LORE23 medicine.sick_slow_mult     ValleyNeeds.pace_for (_apply_effects' stamina pace; a pace >= 1 untouched)
@@ -88,11 +88,11 @@ func _run() -> void:
 	# LORE20
 	var on := _with("medicine_1a")
 	var off := _other("medicine_1a")
-	_gate("LORE20", StationCraft.tree_skill_add(on, 0, "bench") == 10.0 and StationCraft.tree_skill_add(on, 0, "forge") == 0.0
-		and StationCraft.tree_skill_add(off, 0, "bench") == 0.0 and StationCraft.tree_skill_add(null, 0, "bench") == 0.0,
-		"medicine.brew_skill_add: +10 at the bench with Steady Hand; the forge, the other side and no book add nothing",
-		"on %.1f forge %.1f off %.1f" % [StationCraft.tree_skill_add(on, 0, "bench"), StationCraft.tree_skill_add(on, 0, "forge"), StationCraft.tree_skill_add(off, 0, "bench")])
-	_prove(["medicine.brew_skill_add"])
+	_gate("LORE20", is_equal_approx(StationCraft.tree_potency_mult(on, 0, "bench"), 1.15) and is_equal_approx(StationCraft.tree_potency_mult(on, 0, "forge"), 1.0)
+		and is_equal_approx(StationCraft.tree_potency_mult(off, 0, "bench"), 1.0) and is_equal_approx(StationCraft.tree_potency_mult(null, 0, "bench"), 1.0),
+		"medicine.brew_potency_mult: bench brews x1.15 with Steady Hand; the forge, the other side and no book x1",
+		"on %.2f forge %.2f off %.2f" % [StationCraft.tree_potency_mult(on, 0, "bench"), StationCraft.tree_potency_mult(on, 0, "forge"), StationCraft.tree_potency_mult(off, 0, "bench")])
+	_prove(["medicine.brew_potency_mult"])
 
 	# LORE21
 	on = _with("medicine_1b")

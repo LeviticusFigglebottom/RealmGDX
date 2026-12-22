@@ -193,14 +193,10 @@ func skill_of(slot: int, station: String) -> int:
 	return int((skill_by_slot.get(slot, {}) as Dictionary).get(station, SKILL_START))
 
 
-## cloud SK: the hands a brew is made with at the bench: the bench's own practice plus the tree's
-## medicine.brew_skill_add (identity 0 at the other stations, without a book or without the perk). 0..100.
-func working_skill(session: Object, slot: int, station: String) -> float:
-	return clampf(float(skill_of(slot, station)) + tree_skill_add(LoreSk.book(session), slot, station), 0.0, 100.0)
-
-
-static func tree_skill_add(b: SkillBook, slot: int, station: String) -> float:
-	return b.fx(slot, "medicine.brew_skill_add") if b != null and station == "bench" else 0.0
+## cloud SK: the strength a bench brew comes out with, x the tree's medicine.brew_potency_mult (identity 1 at the
+## other stations, without a book or without the perk). The potency is the draught's quality and so its worth.
+static func tree_potency_mult(b: SkillBook, slot: int, station: String) -> float:
+	return b.fx(slot, "medicine.brew_potency_mult") if b != null and station == "bench" else 1.0
 
 
 func deep_state(slot: int) -> Dictionary:
@@ -415,7 +411,6 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 		skill = 0.5 * skill + 0.5 * 100.0 * float(hands.get("timing", 0.75))
 	if hands.has("skill_override"):
 		skill = float(hands["skill_override"])
-	skill += tree_skill_add(LoreSk.book(session), slot, station)   # cloud SK: medicine.brew_skill_add at the bench
 	skill = clampf(skill, 0.0, 100.0)
 	var led := _ledger(session)
 	if led == null:
@@ -492,6 +487,8 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 					if it != null:
 						var pp: Dictionary = it.craft_profile.duplicate(true)
 						pp["potency"] = float((res["profile"] as Dictionary).get("potency", pp.get("potency", 0.0)))
+						# cloud SK: medicine.brew_potency_mult (tree_potency_mult), within the forge's potency cap.
+						pp["potency"] = snappedf(minf(0.6, float(pp["potency"]) * tree_potency_mult(LoreSk.book(session), slot, station)), 0.001)
 						pp["complexity_mode"] = mode
 						it.craft_profile = pp
 						res["profile"] = pp
