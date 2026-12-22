@@ -1,0 +1,9 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Sky-Calling",
+    "doc": "Calling fire, frost, lightning and wind.",
+    "work": "sky-calling"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Spirit-Ways",
+    "doc": "Calling water, stone, decay, the sacred and the mind.",
+    "work": "spirit-ways"
+  }
+}

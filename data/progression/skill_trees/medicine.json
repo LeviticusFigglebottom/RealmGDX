@@ -1,0 +1,376 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Medicine: brewing at the wise-woman's bench, remedies, the sick and the band's wounded. Cloud SK part lore.",
+  "skill": {
+    "kind": "mind"
+  },
+  "sources": {
+    "medicine_brew": {
+      "skill": "medicine",
+      "xp": 24,
+      "max_per_use": 60,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a draught or decoction finished at the wise-woman's bench (station_craft, station bench); amount 1 + its quality (0..1)"
+    },
+    "medicine_remedy": {
+      "skill": "medicine",
+      "xp": 6,
+      "max_per_use": 6,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a remedy bought from Matron Edyth and taken for a sickness you have (cure_disease that cured something)"
+    },
+    "medicine_forage": {
+      "skill": "medicine",
+      "xp": 3,
+      "max_per_use": 6,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "herbs foraged (gather_forage that yielded); at most 8 a game day count"
+    }
+  },
+  "effect_keys": {
+    "medicine.brew_potency_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "doc": "strength of a draught or decoction brewed at the bench (its quality, and what a buyer pays for it)"
+    },
+    "medicine.catch_mult": {
+      "op": "mul",
+      "min": 0.2,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_needs.gd",
+      "doc": "chance to catch Belorgard's fever from a sick resident (CATCH_PROB x this)"
+    },
+    "medicine.night_cure": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "min_step": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_needs.gd",
+      "doc": "on/off: a night's sleep doses your own felt sickness with its plain remedy, free"
+    },
+    "medicine.sick_slow_mult": {
+      "op": "mul",
+      "min": 0.3,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_needs.gd",
+      "doc": "share of the needs' stamina slowdown you feel (hunger, thirst, sickness)"
+    },
+    "medicine.remedy_price_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_needs.gd",
+      "doc": "what Matron Edyth asks for a remedy"
+    },
+    "medicine.getup_s_mult": {
+      "op": "mul",
+      "min": 0.3,
+      "max": 1.0,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "doc": "seconds a downed member of your band lies before getting up (12 s x this)"
+    },
+    "medicine.getup_hp_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "doc": "share of health a downed member gets up with, added to 0.35"
+    }
+  },
+  "perks": [
+    {
+      "id": "medicine_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.brew_potency_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.catch_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.getup_s_mult",
+          "value": 0.7,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "medicine_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.remedy_price_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.sick_slow_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.getup_hp_add",
+          "value": 0.15,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "medicine_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.night_cure",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.brew_potency_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.getup_s_mult",
+          "value": 0.8,
+          "scope": "band"
+        },
+        {
+          "key": "medicine.getup_hp_add",
+          "value": 0.1,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "medicine_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.catch_mult",
+          "value": 0.7,
+          "scope": "self"
+        },
+        {
+          "key": "medicine.sick_slow_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.brew_potency_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "medicine.remedy_price_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.getup_hp_add",
+          "value": 0.15,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "medicine_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.catch_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.getup_s_mult",
+          "value": 0.7,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "medicine_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.sick_slow_mult",
+          "value": 0.8,
+          "scope": "self"
+        },
+        {
+          "key": "medicine.brew_potency_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.remedy_price_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.getup_hp_add",
+          "value": 0.12,
+          "scope": "band"
+        },
+        {
+          "key": "medicine.getup_s_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "medicine_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.brew_potency_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "medicine.brew_potency_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "medicine_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "medicine.getup_s_mult",
+          "value": 0.6,
+          "scope": "band"
+        },
+        {
+          "key": "medicine.getup_hp_add",
+          "value": 0.2,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

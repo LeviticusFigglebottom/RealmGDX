@@ -225,6 +225,12 @@ static func sales_cap(session: Object, slot: int, station: String) -> int:
 	return sales_cap_for(_sk_book(session), slot) + (int(sk_fx(session, slot, "smithing.sales_add")) if station == "forge" else 0)
 
 
+## cloud SK: the strength a bench brew comes out with, x the tree's medicine.brew_potency_mult (identity 1 at the
+## other stations, without a book or without the perk). The potency is the draught's quality and so its worth.
+static func tree_potency_mult(b: SkillBook, slot: int, station: String) -> float:
+	return b.fx(slot, "medicine.brew_potency_mult") if b != null and station == "bench" else 1.0
+
+
 func deep_state(slot: int) -> Dictionary:
 	return (deep_by_slot.get(slot, {}) as Dictionary).duplicate(true)
 
@@ -537,6 +543,8 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 					if it != null:
 						var pp: Dictionary = it.craft_profile.duplicate(true)
 						pp["potency"] = float((res["profile"] as Dictionary).get("potency", pp.get("potency", 0.0)))
+						# cloud SK: medicine.brew_potency_mult (tree_potency_mult), within the forge's potency cap.
+						pp["potency"] = snappedf(minf(0.6, float(pp["potency"]) * tree_potency_mult(LoreSk.book(session), slot, station)), 0.001)
 						pp["complexity_mode"] = mode
 						it.craft_profile = pp
 						res["profile"] = pp
