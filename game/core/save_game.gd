@@ -74,6 +74,7 @@ const REGISTRY_LIST := [
 	{"tag": "ROUT", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "ANML", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "PSLT", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": true},
+	{"tag": "DIRV", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},   # a ruler's decrees; absent while there are none
 	{"tag": "STND", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "SCHD", "contract": true,  "scope": "world", "version": 1, "sections": [], "required": false},
 	{"tag": "JRNL", "contract": false, "scope": "world", "version": 2, "sections": [], "required": false},
@@ -173,8 +174,14 @@ static func _spec_sectioned(spec: Dictionary) -> bool:
 	return sc == "slot" or sc == "mixed" or not secs.is_empty()
 
 
+const CRC_NATIVE_FROM := 4096
+
 ## IEEE 802.3 CRC-32 (reflected 0xEDB88320), bit-identical to zlib.crc32 and chronicle/src/save.cpp.
 static func crc32(data: PackedByteArray) -> int:
+	if data.size() > CRC_NATIVE_FROM:             # P1 perf: a gzip trailer holds this same CRC, three times as fast
+		var z := data.compress(FileAccess.COMPRESSION_GZIP)
+		if z.size() > 18 and z.decode_u32(z.size() - 4) == (data.size() & 0xFFFFFFFF):
+			return z.decode_u32(z.size() - 8)
 	_ensure_tables()
 	var c: int = 0xFFFFFFFF
 	for b: int in data:
@@ -972,21 +979,68 @@ static func _write_bytes_raw(path: String, data: PackedByteArray) -> String:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return "cannot open %s for write (err %d)" % [path, FileAccess.get_open_error()]
-	f.store_buffer(data)
+	if at_step.is_valid():                 # a check that stops the program here: with half of the file written
+		f.store_buffer(data.slice(0, data.size() >> 1))
+		f.flush()
+		at_step.call("%s half written" % path.get_file())
+		f.store_buffer(data.slice(data.size() >> 1))
+	else:
+		f.store_buffer(data)
 	f.flush()
 	f.close()
 	return ""
 
 
+## For checks only (test_save_behind_play): called with the name of each step of a write, so a process can be killed there.
+static var at_step: Callable = Callable()
+static var _swap_mutex := Mutex.new()
+
+
 static func _rename_replace(src: String, dst: String) -> String:
+	_swap_mutex.lock()                       # `heal` must not see the moment between the two halves of a swap in this process
+	var err := _swap_locked(src, dst)
+	_swap_mutex.unlock()
+	return err
+
+
+static func _swap_locked(src: String, dst: String) -> String:
+	if not at_step.is_valid() and DirAccess.rename_absolute(src, dst) == OK:
+		return ""
 	if FileAccess.file_exists(dst):
 		var rm := DirAccess.remove_absolute(dst)
 		if rm != OK:
 			return "cannot remove old target %s (err %d)" % [dst, rm]
+		if at_step.is_valid():
+			at_step.call("%s taken away" % dst.get_file())
 	var rn := DirAccess.rename_absolute(src, dst)
 	if rn != OK:
 		return "cannot rename %s -> %s (err %d)" % [src, dst, rn]
 	return ""
+
+
+## A swap is two steps where the system cannot rename over a file: the old save goes, the new one takes its name. A program
+## killed between them leaves no "x.rlmsav", only its whole "x.rlmsav.tmp" (written and read back before the swap): such a
+## file gets its name here. Every way to look for a save comes by (list_saves, validate_file, the title's list).
+static func heal(slot_dir: String) -> int:
+	var abs_d := _abs_path(slot_dir)
+	if not DirAccess.dir_exists_absolute(abs_d):
+		return 0
+	var n := 0
+	for fn: String in DirAccess.get_files_at(abs_d):
+		if fn.ends_with(SAVE_EXT + TMP_SUFFIX):
+			n += int(_heal_file(abs_d.path_join(fn.trim_suffix(TMP_SUFFIX))))
+	return n
+
+
+static func _heal_file(abs_p: String) -> bool:
+	if FileAccess.file_exists(abs_p) or not FileAccess.file_exists(abs_p + TMP_SUFFIX):
+		return false
+	_swap_mutex.lock()
+	var done := not FileAccess.file_exists(abs_p) and FileAccess.file_exists(abs_p + TMP_SUFFIX) \
+		and bool(read_envelope(FileAccess.get_file_as_bytes(abs_p + TMP_SUFFIX))["ok"]) \
+		and DirAccess.rename_absolute(abs_p + TMP_SUFFIX, abs_p) == OK
+	_swap_mutex.unlock()
+	return done
 
 
 const _RESERVED_WIN_NAMES := [
@@ -1036,6 +1090,8 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	if not bool(check["ok"]):
 		DirAccess.remove_absolute(tmp_p)
 		return {"ok": false, "code": String(check["code"]), "error": "post-write validation failed: %s" % check["error"]}
+	if at_step.is_valid():
+		at_step.call("the new file is whole")
 
 	# 2. Keep-last-good: preserve previous valid primary as .bak (via .bak.tmp -> .bak)
 	if keep_backup and FileAccess.file_exists(abs_p):
@@ -1051,6 +1107,8 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	var rerr := _rename_replace(tmp_p, abs_p)
 	if rerr != "":
 		return {"ok": false, "code": "io", "error": rerr}
+	if at_step.is_valid():
+		at_step.call("done")
 	return {"ok": true, "code": "", "error": "", "path": abs_p, "envelope": check["envelope"]}
 
 
@@ -1065,6 +1123,7 @@ static var _memo_mutex := Mutex.new()
 
 static func validate_file(path: String, migrations: Dictionary = {}) -> Dictionary:
 	var abs_p := _abs_path(path)
+	_heal_file(abs_p)
 	if not FileAccess.file_exists(abs_p):
 		return {"ok": false, "path": abs_p, "code": "io", "error": "file not found: %s" % abs_p, "envelope": {}, "mtime": 0, "serial": -1}
 	var mtime := FileAccess.get_modified_time(abs_p)
@@ -1152,6 +1211,7 @@ static func list_saves(slot_dir: String, include_ironman_prev: bool = false) -> 
 	var out: Array[String] = []
 	if not DirAccess.dir_exists_absolute(abs_d):
 		return out
+	heal(abs_d)
 	for fn: String in DirAccess.get_files_at(abs_d):
 		if not fn.ends_with(SAVE_EXT):
 			continue
@@ -1233,6 +1293,7 @@ static func _clean_stray_tmps(slot_dir: String) -> void:
 	var abs_d := _abs_path(slot_dir)
 	if not DirAccess.dir_exists_absolute(abs_d):
 		return
+	heal(abs_d)
 	for fn: String in DirAccess.get_files_at(abs_d):
 		if fn.ends_with(TMP_SUFFIX):
 			DirAccess.remove_absolute(abs_d.path_join(fn))
@@ -1384,20 +1445,32 @@ static func save_chronicle_v3(
 	keep_backup: bool = true,
 	backup_path: String = ""
 ) -> Dictionary:
+	var took := take_chronicle(_abs_path(path) + ".chron" + TMP_SUFFIX, chronicle)
+	if not bool(took["ok"]):
+		return took
+	return write_chronicle_v3(path, took["bytes"], game_chunks, extra_header, keep_backup, backup_path)
+
+
+## P1 perf: the Chronicle as bytes, by way of the scratch file `chron_tmp` {ok, bytes} (on the thread that owns it).
+static func take_chronicle(chron_tmp: String, chronicle: Object) -> Dictionary:
 	if chronicle == null or not chronicle.has_method(&"save_snapshot"):
 		return {"ok": false, "code": "chronicle", "error": "invalid Chronicle object"}
-	var abs_p := _abs_path(path)
-	var parent := abs_p.get_base_dir()
+	var parent := chron_tmp.get_base_dir()
 	if parent != "" and not DirAccess.dir_exists_absolute(parent):
 		DirAccess.make_dir_recursive_absolute(parent)
-	var chron_tmp := abs_p + ".chron" + TMP_SUFFIX
 	if not bool(chronicle.call(&"save_snapshot", chron_tmp)):
 		if FileAccess.file_exists(chron_tmp):
 			DirAccess.remove_absolute(chron_tmp)
 		return {"ok": false, "code": "chronicle", "error": "Chronicle.save_snapshot failed"}
 	var base_bytes := FileAccess.get_file_as_bytes(chron_tmp)
 	DirAccess.remove_absolute(chron_tmp)
+	return {"ok": true, "code": "", "error": "", "bytes": base_bytes}
 
+
+## P1 perf: the rest of save_chronicle_v3, from bytes alone: any thread.
+static func write_chronicle_v3(path: String, base_bytes: PackedByteArray, game_chunks: Array, extra_header: Dictionary = {},
+		keep_backup: bool = true, backup_path: String = "") -> Dictionary:
+	var abs_p := _abs_path(path)
 	var base_check := read_envelope(base_bytes)
 	if not bool(base_check["ok"]):
 		return {"ok": false, "code": String(base_check["code"]), "error": "Chronicle snapshot invalid: %s" % base_check["error"]}

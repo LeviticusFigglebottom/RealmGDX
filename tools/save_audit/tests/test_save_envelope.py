@@ -2,6 +2,7 @@
 import dataclasses
 import json
 import os
+import re
 import struct
 import sys
 
@@ -372,3 +373,43 @@ def test_cli_validate_pick_sample_upgrade(tmp_path, capsys):
     assert E.validate_file(str(tmp_path / "new.rlmsav")).ok
     (tmp_path / "bad.rlmsav").write_bytes(b"RLMSAVE\x00junk")
     assert E.main(["validate", str(tmp_path / "bad.rlmsav")]) == 1
+
+
+# ------------------------------------------------------------------------------ one list, three places
+def _repo_text(*parts):
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir)
+    with open(os.path.join(root, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+def _cpp_chunks(text):
+    body = text.split("kChunks[] = {", 1)[1].split("\n};", 1)[0]
+    return [(t, int(v), c == "true") for t, v, c in re.findall(r'^\s*\{"(\w{4})", (\d+),[^}]*?>, (true|false)', body, re.M)]
+
+
+def _gd_chunks(text):
+    body = text.split("const REGISTRY_LIST := [", 1)[1].split("\n]", 1)[0]
+    return [(t, int(v), c == "true") for t, c, v in
+            re.findall(r'\{"tag": "(\w{4})", "contract": (true|false),.*?"version": (\d+)', body)]
+
+
+def _refused(cpp, reader):
+    """Chronicle records the reader would refuse: unknown, another version or flag, or out of order."""
+    known = {t: (v, c) for t, v, c in reader}
+    bad = [t for t, v, c in cpp if known.get(t) != (v, c)]
+    order = [t for t, _, _ in reader]
+    at = [order.index(t) for t, _, _ in cpp if t in known]
+    return bad + (["order"] if at != sorted(at) else [])
+
+
+def test_every_record_chronicle_writes_is_known_to_both_readers():
+    cpp = _cpp_chunks(_repo_text("chronicle", "src", "save.cpp"))
+    gd = _gd_chunks(_repo_text("game", "core", "save_game.gd"))
+    py = [(s.tag, s.version, s.contract) for s in E.REGISTRY_LIST]
+    assert len(cpp) >= 18 and ("DIRV", 1, True) in cpp
+    assert _refused(cpp, gd) == [] and _refused(cpp, py) == []
+    assert gd == py
+    # planted faults: a record nobody listed (DIRV, 2026-12-22: no ruler could save), an old version, a wrong order
+    assert _refused(cpp, [r for r in gd if r[0] != "DIRV"]) == ["DIRV"]
+    assert _refused(cpp, [(t, v - (t == "SITU"), c) for t, v, c in gd]) == ["SITU"]
+    assert _refused(cpp, list(reversed(gd))) == ["order"]

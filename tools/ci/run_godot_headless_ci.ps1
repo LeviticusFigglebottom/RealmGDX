@@ -255,6 +255,7 @@ $godotSuites = @(
     @{ Name = "test_valley_vitality"; Script = "res://tests/world/test_valley_vitality.gd" },
     @{ Name = "test_ruler_war"; Script = "res://world/realm/tests/test_ruler_war.gd" },
     @{ Name = "test_plot_live"; Script = "res://world/realm/tests/test_plot_live.gd" },
+    @{ Name = "test_ruler_save"; Script = "res://world/realm/tests/test_ruler_save.gd" },
     @{ Name = "test_valley_town_crisis"; Script = "res://scenes/valley/tests/test_valley_town_crisis.gd" },
     @{ Name = "test_town_talk"; Script = "res://dialogue/tests/test_town_talk.gd" },
     @{ Name = "test_valley_town_voices"; Script = "res://scenes/valley/tests/test_valley_town_voices.gd" },
