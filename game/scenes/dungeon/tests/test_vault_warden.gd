@@ -16,6 +16,7 @@ const LAUNCHER_SCRIPT := preload("res://scenes/launcher.gd")
 const DUNGEON_SCRIPT := preload("res://scenes/dungeon/dungeon.gd")
 const DT := 1.0 / 60.0
 
+var seen := {}                           # moments his body was shown in
 var _passed := 0
 var _failed := 0
 var vf: VaultFight
@@ -83,6 +84,7 @@ func _run() -> void:
 	_ok(not hz.is_panel_open and wf.active and hz.get_warden_duel_state(0).status == "active", "VW1 \"Draw, and face him\" closes the card and he is on")
 	vf.set_process(false)
 	wf.set_process(false)
+	wf.show_headless = true
 	hero.set_physics_process(false)
 	_tick(90)
 	var piv: Node3D = hz._warden_body_pivot
@@ -171,6 +173,10 @@ func _run() -> void:
 		riposte = false, clip_t = 0.0, counter = false, attack_id = "t", attacker_name = "t"})
 	_tick(5)
 	_ok(bool(third.ok) and hero.is_down() and not wf.active and hz.get_warden_duel_state(0).status == "defeat" and not bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 a hero who falls has lost, and no seal")
+	# ---------------------------------------------------------------- VW9
+	var missing := ["step_down", "stand", "shield_falls", "kneel", "plinth", "overhead", "left_cut", "right_cut", "thrust", "great_sweep"].filter(func(k: String) -> bool: return not seen.has(k))
+	_ok(wf._body != null and not piv.visible and missing.is_empty(), "VW9 he is seen as the stone knight and the plates are hidden; every moment of the fight was shown (missing: %s)" % str(missing))
+	_ok(wf.visor_light(["thrust", 0.5]) > 2.0 * wf.visor_light(["stand", 0.0]) and wf.visor_light(["kneel", 1.0]) <= 0.0, "VW9 the light behind the visor gathers before a blow and is out when he has knelt")
 	print("test_vault_warden: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -180,6 +186,9 @@ func _tick(n: int) -> void:
 		vf.bestiary.tick_combat(DT, vf.rows())
 		wf._run(DT) if wf.active else null
 		wf._draw(DT)
+		wf._show(DT)
+		if wf._body != null:
+			seen[String(wf.moment(wf.boss_rec() if wf.active else {}, false)[0])] = true
 
 
 ## Brings him to `frac` of his health by one blow.

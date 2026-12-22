@@ -2169,7 +2169,7 @@ func _build_vault_warden(world_pos: Vector3) -> void:
 	_warden_seal_ring = MeshInstance3D.new()
 	_warden_seal_ring.name = "WardenIronSealHalo"
 	_warden_seal_ring.mesh = seal_mesh
-	_warden_seal_ring.position = Vector3(0.0, 2.46, 0.0)
+	_warden_seal_ring.position = Vector3(0.0, 3.12, 0.0)      # clear of his crest: he is 2.6 m and stands on the plinth
 	_warden_seal_ring.material_override = _mat_glow(Color("#4ae8a4"), 1.6)
 	_warden_seal_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_warden_seal_ring.visible = false
@@ -2374,7 +2374,7 @@ func step_visuals(delta: float) -> void:
 		_warden_body_pivot.position.y = 0.26 + 0.012 * sin(t * 2.2)
 	if is_instance_valid(_warden_seal_ring) and _warden_seal_ring.visible:
 		_warden_seal_ring.rotation.y = t * 0.85
-		_warden_seal_ring.position.y = 2.46 + 0.03 * sin(t * 2.9)
+		_warden_seal_ring.position.y = 3.12 + 0.03 * sin(t * 2.9)
 
 
 # ==============================================================================
