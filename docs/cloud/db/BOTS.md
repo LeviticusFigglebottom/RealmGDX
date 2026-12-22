@@ -104,309 +104,210 @@ empty rooms; more than 3 empty rooms in a row; a steady bot entering rooms again
 | B8 | no run stuck (nothing to do, not cleared) | a stuck row |
 | B9 | a steady clear takes at most 2.5 x the size band's longest minutes | 76 minutes in a 10-30 minute hold |
 
-## Run status (handoff)
+## The four settings (dens and holds, 25 kinds, one seed each, 2026-12-22)
 
-The measured run on the merged lane (`claude/cloud-db-all` merged in, 25 kinds, den/hold/delve/deep_delve, setting
-`wayfarer`) finished groups g1-g3 and 11 rows of g4 (191 runs: barrow, beast_nest, catacomb, cave, crypt,
-cult_shrine, delve_hold, dragon_roost, fey_hollow, flooded_depth, haunted_manor, ice_cavern, insect_hive, lair,
-lava_depth, and mine's first rows). Rows: `docs/cloud/db/bots_rows.jsonl`. Not run: the rest of g4 and g5 (mine,
-oubliette, ruin_hideout, sewer, siege_tunnel, smugglers_cove, spire, sunken_temple, vault_library, warren) and the
-three other delve settings. To resume (one Godot process at a time, from `game/`; about 75 minutes a group, 30 a
-setting):
+| setting | den, steady | den, expert | hold, steady | hold, expert |
+|---|---|---|---|---|
+| Lantern lit | 25/25, 0 deaths, 1.1 min | 25/25, 0 deaths, 1.1 min | 25/25, 0 deaths, 2.6 min | 25/25, 0 deaths, 2.8 min |
+| Wayfarer (default) | 25/25, 3 deaths, 1.4 min | 25/25, 0 deaths, 1.2 min | 25/25, 4 deaths, 3.0 min | 25/25, 0 deaths, 2.9 min |
+| Old blood | 23/25, 14 deaths, 1.4 min | 25/25, 0 deaths, 1.2 min | 20/25, 31 deaths, 3.3 min | 25/25, 2 deaths, 3.0 min |
+| No quarter | 9/25, 61 deaths, 1.1 min | 24/25, 13 deaths, 1.4 min | 3/25, 71 deaths, 1.9 min | 19/25, 24 deaths, 3.0 min |
 
-    godot --headless --path . --script res://world/dungeons/db/tools/run_db_bots.gd -- --mode=full       --kinds=mine,oubliette,ruin_hideout,sewer,siege_tunnel --out=/tmp/g4.jsonl
-    ... --kinds=smugglers_cove,spire,sunken_temple,vault_library,warren --out=/tmp/g5.jsonl
-    ... --sizes=den,hold --skills=steady,expert --setting=lantern_lit --out=/tmp/s1.jsonl   (old_blood, no_quarter)
-    cat ../docs/cloud/db/bots_rows.jsonl /tmp/g4.jsonl ... > all.jsonl   (drop mine's 11 rows already there first)
-    ... --from=all.jsonl --md=../docs/cloud/db/BOTS.md
+What a reader should know: these are bots on a sim clock, one seed a cell, so a single kind's row is a hint and the
+column is the finding. The wayfarer den and hold rows were played just before tier 3's halls were thinned (nothing at
+tier 1 changed after). At tier 3 the hero is given what a journey would have given him by then (bots.json `fit`: a steel
+sword for the starting dagger, armour turning 0.12 more): with the starting gear steady clears almost no delve. Minutes
+are of play inside, not counting trips to town, and remain well under the size bands' 30-90 for a delve. Not run on
+these numbers: the novice, deep delves, delves under the three other settings, more than one seed.
 
 ## Results
 
 <!-- bots:results -->
-Run: mode `full`, 191 runs, delve setting `wayfarer`, 25 kinds, sizes den, hold, delve, deep_delve.
+Run: mode `full`, 150 runs, delve setting `wayfarer`, 25 kinds, sizes den, hold, delve, deep_delve.
 
 ### Per skill
 
 | skill | runs | cleared | deaths | mean min | supplies used | puzzles skipped | bosses slain | untold deaths |
 |---|---|---|---|---|---|---|---|---|
-| novice | 64 | 8 | 231 | 1.4 | 311 | 9 | 10 of 64 | 0 |
-| steady | 64 | 19 | 132 | 3.5 | 496 | 4 | 21 of 64 | 0 |
-| expert | 63 | 31 | 37 | 5.5 | 449 | 3 | 35 of 63 | 0 |
+| steady | 75 | 65 | 46 | 6.7 | 810 | 13 | 65 of 75 | 0 |
+| expert | 75 | 75 | 1 | 5.1 | 419 | 7 | 75 of 75 | 0 |
 
 ### Bands (the CI rules, applied to this run)
 
-- B2 bot_beast_nest_delve_t3_s11_expert: expert died 3 times
-- B1 bot_crypt_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_cult_shrine_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_delve_hold_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B2 bot_delve_hold_delve_t3_s11_expert: expert died 2 times
-- B1 bot_dragon_roost_den_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_dragon_roost_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B2 bot_dragon_roost_hold_t1_s11_expert: expert died 2 times
-- B2 bot_dragon_roost_delve_t3_s11_expert: expert died 3 times
-- B1 bot_fey_hollow_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_flooded_depth_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_ice_cavern_den_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B2 bot_ice_cavern_den_t1_s11_expert: expert died 3 times
-- B1 bot_ice_cavern_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B2 bot_ice_cavern_hold_t1_s11_expert: expert died 3 times
-- B2 bot_ice_cavern_delve_t3_s11_expert: expert died 4 times
-- B1 bot_lair_den_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_lair_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B2 bot_lair_delve_t3_s11_expert: expert died 3 times
-- B1 bot_lava_depth_hold_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B1 bot_mine_den_t1_s11_steady: steady did not clear a tier-1 sample (gave_up)
-- B3 *: experts died 37 times over the sample
-- B8 *: 2 runs stuck (nothing to do, not cleared)
+All bands kept.
 
 ### Every run
 
 | kind | size | tier | skill | cleared | min | deaths | back up | supplies used/found | dead ends (longest) | revisits/seen | empty in a row | puzzles solved/forced/skipped | boss reached/slain | loot (chests + kills) | untold hits |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| barrow | den | 1 | novice | no (gave_up) | 0.8 | 4 | 0 | 5/2 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | yes/no | 0 + 2 | 0 |
-| barrow | den | 1 | steady | yes | 2.1 | 1 | 0 | 6/2 | 0 (0) | 7/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 3 | 0 |
-| barrow | den | 1 | expert | yes | 1.5 | 0 | 0 | 5/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| barrow | hold | 1 | novice | no (gave_up) | 1.0 | 4 | 0 | 6/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| barrow | hold | 1 | steady | no (gave_up) | 2.7 | 4 | 0 | 7/2 | 0 (0) | 14/4 | 0 | 0/0/0 of 0 | no/no | 0 + 5 | 0 |
-| barrow | hold | 1 | expert | yes | 3.3 | 0 | 1 | 7/2 | 0 (0) | 9/6 | 0 | 0/0/0 of 0 | yes/yes | 1 + 9 | 0 |
-| barrow | delve | 3 | novice | no (gave_up) | 0.7 | 4 | 0 | 8/1 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| barrow | delve | 3 | steady | no (gave_up) | 2.3 | 3 | 1 | 8/1 | 0 (0) | 6/3 | 0 | 0/0/0 of 0 | no/no | 0 + 5 | 0 |
-| barrow | delve | 3 | expert | no (gave_up) | 7.8 | 0 | 4 | 11/4 | 0 (0) | 20/9 | 0 | 0/0/0 of 0 | yes/no | 2 + 13 | 0 |
-| barrow | deep_delve | 5 | novice | no (gave_up) | 0.9 | 4 | 0 | 10/1 | 0 (1) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| barrow | deep_delve | 5 | steady | no (gave_up) | 1.9 | 2 | 2 | 10/1 | 0 (1) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 6 | 0 |
-| barrow | deep_delve | 5 | expert | no (gave_up) | 5.6 | 0 | 4 | 10/1 | 0 (1) | 26/7 | 1 | 0/0/0 of 0 | no/no | 0 + 18 | 0 |
-| beast_nest | den | 1 | novice | no (gave_up) | 0.9 | 4 | 0 | 4/2 | 0 (0) | 7/3 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| beast_nest | den | 1 | steady | yes | 2.4 | 3 | 0 | 7/2 | 0 (0) | 9/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 3 | 0 |
-| beast_nest | den | 1 | expert | yes | 1.8 | 0 | 0 | 4/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| beast_nest | hold | 1 | novice | no (gave_up) | 0.4 | 4 | 0 | 1/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 0 | 0 |
-| beast_nest | hold | 1 | steady | no (gave_up) | 1.3 | 4 | 0 | 7/2 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | yes/no | 1 + 1 | 0 |
-| beast_nest | hold | 1 | expert | yes | 2.2 | 0 | 0 | 5/2 | 0 (0) | 2/4 | 0 | 0/0/0 of 0 | yes/yes | 2 + 4 | 0 |
-| beast_nest | delve | 3 | novice | no (gave_up) | 1.3 | 4 | 0 | 7/1 | 0 (0) | 6/3 | 0 | 0/0/0 of 0 | no/no | 0 + 7 | 0 |
-| beast_nest | delve | 3 | steady | no (gave_up) | 3.8 | 3 | 1 | 9/2 | 0 (0) | 12/5 | 0 | 0/0/0 of 0 | no/no | 0 + 9 | 0 |
-| beast_nest | delve | 3 | expert | no (gave_up) | 6.4 | 3 | 1 | 10/4 | 0 (0) | 12/7 | 0 | 1/0/0 of 1 | yes/no | 0 + 15 | 0 |
-| beast_nest | deep_delve | 5 | novice | no (gave_up) | 1.7 | 4 | 0 | 8/1 | 0 (0) | 15/4 | 2 | 0/0/0 of 0 | no/no | 0 + 3 | 0 |
-| beast_nest | deep_delve | 5 | steady | no (gave_up) | 4.2 | 2 | 2 | 10/1 | 0 (0) | 20/6 | 2 | 0/0/0 of 0 | no/no | 0 + 9 | 0 |
-| beast_nest | deep_delve | 5 | expert | no (gave_up) | 6.1 | 1 | 3 | 11/2 | 0 (0) | 21/10 | 2 | 0/0/0 of 0 | no/no | 0 + 16 | 0 |
-| catacomb | den | 1 | novice | no (gave_up) | 0.6 | 4 | 0 | 5/2 | 0 (0) | 5/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| catacomb | den | 1 | steady | yes | 2.4 | 2 | 2 | 7/2 | 0 (0) | 6/2 | 0 | 0/0/0 of 0 | yes/yes | 1 + 3 | 0 |
-| catacomb | den | 1 | expert | yes | 1.2 | 0 | 0 | 4/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| catacomb | hold | 1 | novice | yes | 1.9 | 0 | 0 | 0/2 | 0 (0) | 8/6 | 0 | 0/0/1 of 1 | yes/yes | 1 + 7 | 0 |
-| catacomb | hold | 1 | steady | yes | 2.4 | 0 | 0 | 0/2 | 0 (0) | 8/6 | 0 | 1/0/0 of 1 | yes/yes | 1 + 7 | 0 |
-| catacomb | hold | 1 | expert | yes | 2.4 | 0 | 0 | 1/2 | 0 (0) | 8/6 | 0 | 1/0/0 of 1 | yes/yes | 1 + 7 | 0 |
-| catacomb | delve | 3 | novice | no (gave_up) | 0.4 | 4 | 0 | 0/1 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| catacomb | delve | 3 | steady | no (gave_up) | 1.3 | 3 | 1 | 8/1 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| catacomb | delve | 3 | expert | no (gave_up) | 3.4 | 0 | 4 | 8/1 | 0 (0) | 18/7 | 0 | 0/0/0 of 0 | no/no | 0 + 9 | 0 |
-| catacomb | deep_delve | 5 | novice | no (gave_up) | 0.9 | 4 | 0 | 8/1 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 5 | 0 |
-| catacomb | deep_delve | 5 | steady | no (gave_up) | 4.6 | 1 | 3 | 10/1 | 0 (0) | 12/6 | 0 | 0/0/0 of 0 | no/no | 0 + 10 | 0 |
-| catacomb | deep_delve | 5 | expert | no (gave_up) | 7.8 | 0 | 5 | 10/1 | 0 (0) | 11/3 | 0 | 0/0/0 of 0 | no/no | 0 + 6 | 0 |
-| cave | den | 1 | novice | no (gave_up) | 0.5 | 4 | 0 | 1/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 0 | 0 |
-| cave | den | 1 | steady | no (gave_up) | 0.6 | 4 | 0 | 4/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 0 | 0 |
-| cave | den | 1 | expert | yes | 1.7 | 0 | 0 | 3/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| cave | hold | 1 | novice | no (gave_up) | 1.7 | 4 | 0 | 4/2 | 0 (0) | 11/5 | 0 | 0/0/1 of 1 | yes/no | 1 + 4 | 0 |
-| cave | hold | 1 | steady | yes | 2.4 | 0 | 0 | 7/2 | 0 (0) | 2/5 | 0 | 1/0/0 of 1 | yes/yes | 1 + 6 | 0 |
-| cave | hold | 1 | expert | yes | 2.4 | 0 | 0 | 2/2 | 0 (0) | 4/5 | 0 | 1/0/0 of 1 | yes/yes | 1 + 6 | 0 |
-| cave | delve | 3 | novice | yes | 6.4 | 0 | 0 | 3/4 | 0 (0) | 15/21 | 0 | 0/0/1 of 1 | yes/yes | 4 + 41 | 0 |
-| cave | delve | 3 | steady | yes | 8.5 | 0 | 0 | 7/4 | 0 (0) | 14/22 | 0 | 1/0/1 of 2 | yes/yes | 5 + 41 | 0 |
-| cave | delve | 3 | expert | yes | 9.3 | 0 | 0 | 6/4 | 0 (0) | 18/22 | 0 | 1/0/1 of 2 | yes/yes | 5 + 41 | 0 |
-| cave | deep_delve | 5 | novice | no (gave_up) | 2.6 | 4 | 0 | 10/1 | 0 (0) | 19/5 | 0 | 0/0/0 of 0 | no/no | 0 + 9 | 0 |
-| cave | deep_delve | 5 | steady | no (gave_up) | 10.3 | 1 | 3 | 10/1 | 0 (0) | 27/12 | 0 | 1/0/0 of 1 | no/no | 3 + 25 | 0 |
-| cave | deep_delve | 5 | expert | no (gave_up) | 22.2 | 0 | 4 | 11/2 | 0 (0) | 117/19 | 1 | 1/0/0 of 1 | no/no | 3 + 45 | 0 |
-| crypt | den | 1 | novice | yes | 0.9 | 3 | 0 | 6/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 1 | 0 |
-| crypt | den | 1 | steady | yes | 1.4 | 0 | 0 | 7/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 1 | 0 |
-| crypt | den | 1 | expert | yes | 1.2 | 0 | 0 | 3/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| crypt | hold | 1 | novice | no (gave_up) | 1.0 | 4 | 0 | 5/2 | 0 (0) | 5/4 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| crypt | hold | 1 | steady | no (gave_up) | 4.5 | 4 | 0 | 7/2 | 0 (0) | 14/5 | 0 | 0/0/0 of 0 | yes/no | 0 + 5 | 0 |
-| crypt | hold | 1 | expert | yes | 2.7 | 0 | 0 | 4/2 | 0 (0) | 5/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 6 | 0 |
-| crypt | delve | 3 | novice | no (gave_up) | 0.8 | 4 | 0 | 6/1 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| crypt | delve | 3 | steady | no (gave_up) | 2.7 | 2 | 2 | 8/1 | 0 (0) | 6/2 | 0 | 0/0/0 of 0 | no/no | 0 + 3 | 0 |
-| crypt | delve | 3 | expert | no (gave_up) | 4.5 | 1 | 3 | 8/1 | 0 (0) | 19/7 | 0 | 0/0/0 of 0 | no/no | 1 + 11 | 0 |
-| crypt | deep_delve | 5 | novice | no (gave_up) | 0.7 | 4 | 0 | 3/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 3 | 0 |
-| crypt | deep_delve | 5 | steady | no (gave_up) | 2.2 | 3 | 1 | 10/1 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 3 | 0 |
-| crypt | deep_delve | 5 | expert | no (gave_up) | 4.1 | 1 | 3 | 10/1 | 0 (0) | 18/5 | 0 | 0/0/0 of 0 | no/no | 0 + 14 | 0 |
-| cult_shrine | den | 1 | novice | no (gave_up) | 0.9 | 4 | 0 | 7/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 2 | 0 |
-| cult_shrine | den | 1 | steady | yes | 1.9 | 1 | 0 | 7/2 | 0 (0) | 2/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| cult_shrine | den | 1 | expert | yes | 1.7 | 0 | 0 | 4/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
-| cult_shrine | hold | 1 | novice | no (gave_up) | 0.3 | 4 | 0 | 4/2 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 1 | 0 |
-| cult_shrine | hold | 1 | steady | no (gave_up) | 3.2 | 0 | 4 | 7/2 | 0 (0) | 8/4 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| cult_shrine | hold | 1 | expert | no (gave_up) | 7.4 | 1 | 3 | 7/2 | 0 (0) | 8/4 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| cult_shrine | delve | 3 | novice | no (gave_up) | 1.2 | 4 | 0 | 8/1 | 0 (0) | 7/4 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| cult_shrine | delve | 3 | steady | no (gave_up) | 3.4 | 1 | 3 | 8/1 | 0 (0) | 13/5 | 0 | 0/0/0 of 0 | no/no | 0 + 6 | 0 |
-| cult_shrine | delve | 3 | expert | no (gave_up) | 4.9 | 0 | 4 | 8/1 | 0 (0) | 13/4 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| cult_shrine | deep_delve | 5 | novice | no (gave_up) | 1.0 | 4 | 0 | 7/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 5 | 0 |
-| cult_shrine | deep_delve | 5 | steady | no (gave_up) | 7.2 | 1 | 3 | 10/1 | 0 (0) | 30/11 | 1 | 0/0/0 of 0 | no/no | 0 + 22 | 0 |
-| cult_shrine | deep_delve | 5 | expert | no (gave_up) | 15.3 | 0 | 4 | 13/4 | 0 (0) | 44/18 | 1 | 0/0/0 of 0 | yes/no | 1 + 32 | 0 |
-| delve_hold | den | 1 | novice | yes | 0.5 | 0 | 0 | 1/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| delve_hold | den | 1 | steady | yes | 1.4 | 0 | 0 | 5/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| delve_hold | den | 1 | expert | yes | 1.1 | 0 | 0 | 0/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| delve_hold | hold | 1 | novice | no (gave_up) | 1.3 | 4 | 0 | 7/2 | 0 (0) | 10/4 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| delve_hold | hold | 1 | steady | no (gave_up) | 4.1 | 3 | 1 | 7/2 | 0 (0) | 16/6 | 0 | 1/0/0 of 1 | yes/no | 1 + 7 | 0 |
-| delve_hold | hold | 1 | expert | yes | 4.5 | 1 | 1 | 7/2 | 0 (0) | 11/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 8 | 0 |
-| delve_hold | delve | 3 | novice | no (gave_up) | 1.2 | 4 | 0 | 3/1 | 0 (0) | 6/3 | 0 | 0/0/0 of 0 | no/no | 0 + 7 | 0 |
-| delve_hold | delve | 3 | steady | no (gave_up) | 2.0 | 2 | 2 | 8/1 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | no/no | 0 + 5 | 0 |
-| delve_hold | delve | 3 | expert | no (gave_up) | 3.6 | 2 | 2 | 8/1 | 0 (0) | 13/5 | 0 | 0/1/0 of 1 | no/no | 2 + 11 | 0 |
-| delve_hold | deep_delve | 5 | novice | no (gave_up) | 4.0 | 4 | 0 | 6/1 | 0 (0) | 28/11 | 1 | 0/1/0 of 1 | no/no | 0 + 11 | 0 |
-| delve_hold | deep_delve | 5 | steady | no (gave_up) | 13.8 | 0 | 4 | 13/4 | 0 (1) | 50/21 | 1 | 1/0/1 of 2 | yes/yes | 2 + 30 | 0 |
-| delve_hold | deep_delve | 5 | expert | no (stuck) | 19.6 | 0 | 2 | 13/4 | 0 (1) | 76/33 | 2 | 3/0/1 of 4 | yes/yes | 4 + 48 | 0 |
-| dragon_roost | den | 1 | novice | no (gave_up) | 0.9 | 4 | 0 | 4/2 | 0 (0) | 7/3 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| dragon_roost | den | 1 | steady | no (gave_up) | 1.8 | 4 | 0 | 7/2 | 0 (0) | 7/3 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| dragon_roost | den | 1 | expert | no (gave_up) | 2.0 | 1 | 3 | 7/2 | 0 (0) | 7/3 | 0 | 0/0/0 of 0 | yes/no | 1 + 1 | 0 |
-| dragon_roost | hold | 1 | novice | no (gave_up) | 0.5 | 4 | 0 | 0/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 0 | 0 |
-| dragon_roost | hold | 1 | steady | no (gave_up) | 1.0 | 4 | 0 | 7/2 | 0 (0) | 5/2 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| dragon_roost | hold | 1 | expert | no (gave_up) | 2.0 | 2 | 2 | 7/2 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | yes/no | 1 + 0 | 0 |
-| dragon_roost | delve | 3 | novice | no (gave_up) | 0.5 | 4 | 0 | 0/1 | 0 (0) | 5/2 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| dragon_roost | delve | 3 | steady | no (gave_up) | 1.0 | 4 | 0 | 8/1 | 0 (0) | 5/2 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| dragon_roost | delve | 3 | expert | no (gave_up) | 2.5 | 3 | 1 | 8/1 | 0 (0) | 10/3 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| dragon_roost | deep_delve | 5 | novice | no (gave_up) | 0.3 | 4 | 0 | 6/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| dragon_roost | deep_delve | 5 | steady | no (gave_up) | 0.2 | 4 | 0 | 4/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| dragon_roost | deep_delve | 5 | expert | no (gave_up) | 6.7 | 1 | 3 | 10/1 | 0 (0) | 30/6 | 0 | 1/1/0 of 2 | no/no | 2 + 3 | 0 |
-| fey_hollow | den | 1 | novice | no (gave_up) | 0.6 | 4 | 0 | 3/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| fey_hollow | den | 1 | steady | yes | 2.3 | 1 | 0 | 7/2 | 0 (0) | 2/2 | 0 | 0/0/0 of 0 | yes/yes | 1 + 2 | 0 |
-| fey_hollow | den | 1 | expert | yes | 1.8 | 0 | 0 | 4/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| fey_hollow | hold | 1 | novice | no (gave_up) | 1.2 | 4 | 0 | 2/2 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 2 | 0 |
-| fey_hollow | hold | 1 | steady | no (gave_up) | 2.5 | 4 | 0 | 7/2 | 0 (0) | 8/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 2 | 0 |
-| fey_hollow | hold | 1 | expert | yes | 2.9 | 0 | 0 | 5/2 | 0 (0) | 3/5 | 0 | 1/0/0 of 1 | yes/yes | 3 + 5 | 0 |
-| fey_hollow | delve | 3 | novice | yes | 7.1 | 2 | 0 | 10/4 | 0 (0) | 15/14 | 0 | 0/0/2 of 2 | yes/yes | 1 + 25 | 0 |
-| fey_hollow | delve | 3 | steady | yes | 10.9 | 0 | 2 | 11/4 | 0 (0) | 21/14 | 0 | 2/0/0 of 2 | yes/yes | 2 + 25 | 0 |
-| fey_hollow | delve | 3 | expert | yes | 12.6 | 1 | 0 | 11/4 | 0 (0) | 20/15 | 0 | 2/0/0 of 2 | yes/yes | 3 + 26 | 0 |
-| fey_hollow | deep_delve | 5 | novice | no (gave_up) | 2.1 | 4 | 0 | 10/1 | 0 (0) | 11/4 | 1 | 0/0/0 of 0 | no/no | 0 + 5 | 0 |
-| fey_hollow | deep_delve | 5 | steady | no (gave_up) | 3.5 | 1 | 3 | 10/1 | 0 (0) | 14/5 | 1 | 0/0/0 of 0 | no/no | 0 + 6 | 0 |
-| fey_hollow | deep_delve | 5 | expert | no (gave_up) | 8.3 | 1 | 3 | 10/1 | 0 (0) | 25/11 | 1 | 0/1/0 of 1 | no/no | 0 + 20 | 0 |
-| flooded_depth | den | 1 | novice | no (gave_up) | 0.3 | 4 | 0 | 4/2 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 1 | 0 |
-| flooded_depth | den | 1 | steady | yes | 2.1 | 1 | 0 | 7/2 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 4 | 0 |
-| flooded_depth | den | 1 | expert | yes | 1.8 | 0 | 0 | 2/2 | 0 (0) | 1/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 4 | 0 |
-| flooded_depth | hold | 1 | novice | no (gave_up) | 2.0 | 4 | 0 | 7/2 | 0 (0) | 15/4 | 0 | 0/0/0 of 0 | yes/no | 0 + 5 | 0 |
-| flooded_depth | hold | 1 | steady | no (gave_up) | 3.7 | 4 | 0 | 7/2 | 0 (0) | 14/5 | 0 | 1/0/0 of 1 | yes/no | 1 + 6 | 0 |
-| flooded_depth | hold | 1 | expert | yes | 3.9 | 0 | 1 | 7/2 | 0 (0) | 11/5 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
-| flooded_depth | delve | 3 | novice | no (gave_up) | 2.0 | 4 | 0 | 7/1 | 0 (1) | 18/5 | 0 | 0/1/0 of 1 | no/no | 0 + 4 | 0 |
-| flooded_depth | delve | 3 | steady | no (gave_up) | 4.7 | 1 | 3 | 9/2 | 0 (1) | 13/7 | 0 | 1/0/0 of 1 | no/no | 0 + 7 | 0 |
-| flooded_depth | delve | 3 | expert | no (gave_up) | 10.5 | 0 | 4 | 9/2 | 0 (1) | 32/10 | 0 | 1/0/0 of 1 | no/no | 1 + 18 | 0 |
-| flooded_depth | deep_delve | 5 | novice | no (gave_up) | 0.5 | 4 | 0 | 9/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| flooded_depth | deep_delve | 5 | steady | no (gave_up) | 0.7 | 3 | 1 | 10/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| flooded_depth | deep_delve | 5 | expert | no (gave_up) | 2.4 | 1 | 3 | 10/1 | 0 (0) | 6/6 | 1 | 0/0/0 of 0 | no/no | 0 + 9 | 0 |
-| haunted_manor | den | 1 | novice | no (gave_up) | 0.4 | 4 | 0 | 5/2 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| haunted_manor | den | 1 | steady | yes | 1.3 | 1 | 0 | 7/2 | 0 (0) | 1/2 | 0 | 0/0/0 of 0 | no/yes | 0 + 3 | 0 |
-| haunted_manor | den | 1 | expert | yes | 1.7 | 0 | 0 | 2/2 | 0 (0) | 3/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
-| haunted_manor | hold | 1 | novice | no (gave_up) | 2.3 | 4 | 0 | 5/2 | 0 (0) | 14/6 | 0 | 0/0/1 of 1 | yes/no | 1 + 5 | 0 |
-| haunted_manor | hold | 1 | steady | yes | 3.1 | 0 | 0 | 6/2 | 0 (0) | 5/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
-| haunted_manor | hold | 1 | expert | yes | 3.0 | 0 | 0 | 2/2 | 0 (0) | 5/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
-| haunted_manor | delve | 3 | novice | no (gave_up) | 0.4 | 4 | 0 | 4/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| haunted_manor | delve | 3 | steady | no (gave_up) | 1.1 | 2 | 2 | 8/1 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | no/no | 0 + 3 | 0 |
-| haunted_manor | delve | 3 | expert | no (gave_up) | 4.7 | 0 | 4 | 8/1 | 0 (0) | 22/6 | 1 | 1/0/0 of 1 | no/no | 1 + 11 | 0 |
-| haunted_manor | deep_delve | 5 | novice | no (gave_up) | 1.6 | 4 | 0 | 5/1 | 0 (1) | 13/4 | 0 | 0/0/0 of 0 | no/no | 0 + 6 | 0 |
-| haunted_manor | deep_delve | 5 | steady | no (gave_up) | 12.8 | 1 | 3 | 13/4 | 0 (1) | 42/23 | 3 | 0/1/0 of 1 | yes/no | 1 + 19 | 0 |
-| haunted_manor | deep_delve | 5 | expert | no (gave_up) | 19.8 | 0 | 4 | 13/4 | 0 (1) | 60/33 | 3 | 1/0/0 of 1 | yes/yes | 2 + 32 | 0 |
-| ice_cavern | den | 1 | novice | no (gave_up) | 0.3 | 4 | 0 | 3/2 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| ice_cavern | den | 1 | steady | no (gave_up) | 1.3 | 4 | 0 | 7/2 | 0 (0) | 5/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 2 | 0 |
-| ice_cavern | den | 1 | expert | no (gave_up) | 1.6 | 3 | 1 | 7/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| ice_cavern | hold | 1 | novice | no (gave_up) | 0.3 | 4 | 0 | 3/2 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| ice_cavern | hold | 1 | steady | no (gave_up) | 3.2 | 3 | 1 | 7/2 | 0 (0) | 8/4 | 0 | 1/0/0 of 1 | no/no | 2 + 4 | 0 |
-| ice_cavern | hold | 1 | expert | no (gave_up) | 2.2 | 3 | 1 | 7/2 | 0 (0) | 6/4 | 0 | 0/0/0 of 0 | no/no | 1 + 3 | 0 |
-| ice_cavern | delve | 3 | novice | no (gave_up) | 0.2 | 4 | 0 | 2/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| ice_cavern | delve | 3 | steady | no (gave_up) | 0.3 | 4 | 0 | 3/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| ice_cavern | delve | 3 | expert | no (gave_up) | 0.5 | 4 | 0 | 5/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| ice_cavern | deep_delve | 5 | novice | no (gave_up) | 0.3 | 4 | 0 | 2/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 0 | 0 |
-| ice_cavern | deep_delve | 5 | steady | no (gave_up) | 2.7 | 3 | 1 | 10/1 | 0 (0) | 4/7 | 2 | 2/0/0 of 2 | no/no | 0 + 5 | 0 |
-| ice_cavern | deep_delve | 5 | expert | no (gave_up) | 11.2 | 1 | 3 | 13/4 | 0 (0) | 28/17 | 1 | 2/0/0 of 2 | yes/yes | 0 + 21 | 0 |
-| insect_hive | den | 1 | novice | yes | 0.4 | 0 | 0 | 0/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| insect_hive | den | 1 | steady | yes | 0.6 | 0 | 0 | 0/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| insect_hive | den | 1 | expert | yes | 0.6 | 0 | 0 | 0/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| insect_hive | hold | 1 | novice | no (gave_up) | 2.2 | 4 | 0 | 5/2 | 0 (0) | 11/5 | 0 | 0/1/0 of 1 | no/no | 0 + 4 | 0 |
-| insect_hive | hold | 1 | steady | yes | 2.7 | 0 | 1 | 7/2 | 0 (0) | 6/7 | 0 | 1/0/0 of 1 | yes/yes | 1 + 7 | 0 |
-| insect_hive | hold | 1 | expert | yes | 3.0 | 1 | 0 | 5/2 | 0 (0) | 10/6 | 0 | 1/0/0 of 1 | yes/yes | 0 + 7 | 0 |
-| insect_hive | delve | 3 | novice | no (gave_up) | 3.6 | 4 | 0 | 9/2 | 0 (0) | 22/9 | 1 | 0/0/1 of 1 | no/no | 1 + 9 | 0 |
-| insect_hive | delve | 3 | steady | no (gave_up) | 6.8 | 1 | 3 | 9/2 | 0 (0) | 25/9 | 1 | 0/0/1 of 1 | no/no | 1 + 13 | 0 |
-| insect_hive | delve | 3 | expert | yes | 16.8 | 0 | 3 | 11/4 | 0 (0) | 56/22 | 1 | 3/0/0 of 3 | yes/yes | 4 + 37 | 0 |
-| insect_hive | deep_delve | 5 | novice | no (gave_up) | 1.1 | 4 | 0 | 10/1 | 0 (0) | 9/3 | 0 | 0/0/0 of 0 | no/no | 0 + 4 | 0 |
-| insect_hive | deep_delve | 5 | steady | no (gave_up) | 2.5 | 2 | 2 | 10/1 | 0 (0) | 9/3 | 0 | 0/0/0 of 0 | no/no | 0 + 7 | 0 |
-| insect_hive | deep_delve | 5 | expert | no (gave_up) | 3.0 | 1 | 3 | 10/1 | 0 (0) | 14/3 | 0 | 0/0/0 of 0 | no/no | 0 + 10 | 0 |
-| lair | den | 1 | novice | yes | 0.3 | 0 | 0 | 1/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
-| lair | den | 1 | steady | no (gave_up) | 1.4 | 4 | 0 | 7/2 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 1 | 0 |
-| lair | den | 1 | expert | yes | 1.2 | 0 | 0 | 4/2 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
-| lair | hold | 1 | novice | no (gave_up) | 1.2 | 4 | 0 | 0/2 | 0 (0) | 10/3 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| lair | hold | 1 | steady | no (gave_up) | 2.3 | 4 | 0 | 7/2 | 0 (0) | 10/3 | 0 | 0/0/0 of 0 | yes/no | 0 + 1 | 0 |
-| lair | hold | 1 | expert | yes | 2.7 | 0 | 0 | 3/2 | 0 (0) | 0/4 | 0 | 0/0/0 of 0 | yes/yes | 1 + 4 | 0 |
-| lair | delve | 3 | novice | no (gave_up) | 6.3 | 4 | 0 | 5/4 | 0 (0) | 15/6 | 0 | 0/1/0 of 1 | yes/yes | 0 + 6 | 0 |
-| lair | delve | 3 | steady | yes | 10.3 | 2 | 1 | 11/4 | 0 (0) | 13/11 | 0 | 0/1/0 of 1 | yes/yes | 1 + 16 | 0 |
-| lair | delve | 3 | expert | yes | 11.0 | 3 | 0 | 11/4 | 0 (0) | 16/11 | 0 | 0/1/0 of 1 | yes/yes | 1 + 16 | 0 |
-| lair | deep_delve | 5 | novice | no (gave_up) | 1.9 | 4 | 0 | 10/1 | 0 (0) | 12/4 | 0 | 0/0/0 of 0 | no/no | 0 + 10 | 0 |
-| lair | deep_delve | 5 | steady | no (gave_up) | 5.4 | 1 | 3 | 10/1 | 0 (0) | 26/8 | 0 | 0/0/1 of 1 | no/no | 2 + 23 | 0 |
-| lair | deep_delve | 5 | expert | no (stuck) | 16.7 | 0 | 3 | 13/4 | 0 (0) | 33/19 | 0 | 2/0/1 of 3 | no/no | 6 + 52 | 0 |
-| lava_depth | den | 1 | novice | yes | 1.3 | 2 | 0 | 3/2 | 0 (0) | 9/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
-| lava_depth | den | 1 | steady | yes | 1.6 | 0 | 0 | 6/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
-| lava_depth | den | 1 | expert | yes | 1.5 | 0 | 0 | 3/2 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
-| lava_depth | hold | 1 | novice | no (gave_up) | 1.3 | 4 | 0 | 2/2 | 0 (0) | 7/4 | 0 | 0/0/1 of 1 | no/no | 1 + 3 | 0 |
-| lava_depth | hold | 1 | steady | no (gave_up) | 2.2 | 4 | 0 | 7/2 | 0 (0) | 14/4 | 0 | 0/0/0 of 0 | yes/no | 0 + 4 | 0 |
-| lava_depth | hold | 1 | expert | yes | 3.1 | 0 | 1 | 7/2 | 0 (0) | 6/5 | 0 | 0/0/0 of 0 | yes/yes | 1 + 7 | 0 |
-| lava_depth | delve | 3 | novice | no (gave_up) | 1.1 | 4 | 0 | 3/1 | 0 (0) | 4/3 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| lava_depth | delve | 3 | steady | no (gave_up) | 3.5 | 3 | 1 | 8/1 | 0 (0) | 13/6 | 0 | 0/0/0 of 0 | no/no | 0 + 6 | 0 |
-| lava_depth | delve | 3 | expert | no (gave_up) | 9.3 | 1 | 3 | 11/4 | 0 (0) | 19/9 | 0 | 2/0/0 of 2 | yes/no | 2 + 12 | 0 |
-| lava_depth | deep_delve | 5 | novice | no (gave_up) | 1.7 | 4 | 0 | 10/1 | 0 (0) | 8/3 | 0 | 0/0/1 of 1 | no/no | 0 + 1 | 0 |
-| lava_depth | deep_delve | 5 | steady | no (gave_up) | 2.0 | 2 | 2 | 10/1 | 0 (0) | 8/2 | 0 | 0/0/0 of 0 | no/no | 0 + 2 | 0 |
-| lava_depth | deep_delve | 5 | expert | no (gave_up) | 8.0 | 0 | 4 | 10/1 | 0 (0) | 24/13 | 1 | 2/0/0 of 2 | no/no | 2 + 13 | 0 |
-| mine | den | 1 | novice | no (gave_up) | 0.6 | 4 | 0 | 2/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 0 | 0 |
-| mine | den | 1 | steady | no (gave_up) | 1.2 | 4 | 0 | 7/2 | 0 (0) | 4/2 | 0 | 0/0/0 of 0 | yes/no | 0 + 0 | 0 |
-| mine | den | 1 | expert | yes | 1.9 | 0 | 1 | 7/2 | 0 (0) | 2/2 | 0 | 0/0/0 of 0 | yes/yes | 1 + 2 | 0 |
-| mine | hold | 1 | novice | no (gave_up) | 2.0 | 4 | 0 | 3/2 | 0 (0) | 14/5 | 0 | 0/0/0 of 0 | yes/no | 0 + 4 | 0 |
-| mine | hold | 1 | steady | yes | 4.6 | 2 | 0 | 7/2 | 0 (0) | 16/6 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
-| mine | hold | 1 | expert | yes | 4.0 | 0 | 0 | 3/2 | 0 (0) | 7/6 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
-| mine | delve | 3 | novice | no (gave_up) | 0.6 | 4 | 0 | 6/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 1 | 0 |
-| mine | delve | 3 | steady | no (gave_up) | 0.9 | 4 | 0 | 8/1 | 0 (0) | 4/1 | 0 | 0/0/0 of 0 | no/no | 0 + 1 | 0 |
-| mine | delve | 3 | expert | no (gave_up) | 9.0 | 0 | 4 | 11/4 | 0 (0) | 23/9 | 0 | 2/0/0 of 2 | yes/no | 2 + 14 | 0 |
-| mine | deep_delve | 5 | novice | no (gave_up) | 1.6 | 4 | 0 | 8/1 | 0 (1) | 13/6 | 0 | 0/0/0 of 0 | no/no | 0 + 9 | 0 |
-| mine | deep_delve | 5 | steady | no (gave_up) | 13.9 | 0 | 4 | 13/4 | 1 (1) | 48/24 | 1 | 1/0/0 of 1 | yes/no | 0 + 28 | 0 |
+| barrow | den | 1 | expert | yes | 1.2 | 0 | 0 | 2/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| barrow | den | 1 | steady | yes | 1.5 | 1 | 0 | 3/3 | 0 (0) | 5/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 3 | 0 |
+| barrow | hold | 1 | expert | yes | 2.5 | 0 | 0 | 2/3 | 0 (0) | 2/7 | 0 | 0/0/0 of 0 | yes/yes | 0 + 9 | 0 |
+| barrow | hold | 1 | steady | yes | 5.0 | 1 | 1 | 12/3 | 0 (0) | 20/7 | 0 | 0/0/0 of 0 | yes/yes | 1 + 9 | 0 |
+| barrow | delve | 3 | expert | yes | 15.8 | 0 | 1 | 17/7 | 0 (0) | 34/22 | 1 | 1/0/0 of 1 | no/yes | 4 + 38 | 0 |
+| barrow | delve | 3 | steady | no (gave_up) | 22.9 | 3 | 4 | 34/7 | 0 (0) | 69/22 | 1 | 1/0/0 of 1 | yes/no | 3 + 37 | 0 |
+| beast_nest | den | 1 | expert | yes | 1.4 | 0 | 0 | 1/3 | 0 (0) | 2/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| beast_nest | den | 1 | steady | yes | 1.4 | 0 | 0 | 3/3 | 0 (0) | 2/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| beast_nest | hold | 1 | expert | yes | 2.1 | 0 | 0 | 2/3 | 0 (0) | 2/4 | 0 | 0/0/0 of 0 | yes/yes | 2 + 4 | 0 |
+| beast_nest | hold | 1 | steady | yes | 2.9 | 1 | 0 | 8/3 | 0 (0) | 4/5 | 0 | 1/0/0 of 1 | yes/yes | 3 + 4 | 0 |
+| beast_nest | delve | 3 | expert | yes | 7.4 | 0 | 0 | 12/7 | 0 (0) | 3/11 | 0 | 1/0/0 of 1 | yes/yes | 1 + 20 | 0 |
+| beast_nest | delve | 3 | steady | no (gave_up) | 18.9 | 5 | 2 | 20/7 | 0 (0) | 54/10 | 0 | 0/0/1 of 1 | yes/no | 0 + 14 | 0 |
+| catacomb | den | 1 | expert | yes | 1.0 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| catacomb | den | 1 | steady | yes | 2.4 | 1 | 1 | 11/3 | 0 (0) | 6/2 | 0 | 0/0/0 of 0 | yes/yes | 1 + 3 | 0 |
+| catacomb | hold | 1 | expert | yes | 2.6 | 0 | 0 | 1/3 | 0 (0) | 12/6 | 0 | 1/0/0 of 1 | yes/yes | 1 + 7 | 0 |
+| catacomb | hold | 1 | steady | yes | 2.6 | 0 | 0 | 6/3 | 0 (0) | 12/6 | 0 | 1/0/0 of 1 | yes/yes | 1 + 7 | 0 |
+| catacomb | delve | 3 | expert | yes | 9.6 | 0 | 0 | 14/7 | 0 (0) | 19/20 | 1 | 1/0/0 of 1 | yes/yes | 2 + 24 | 0 |
+| catacomb | delve | 3 | steady | yes | 15.4 | 2 | 3 | 26/7 | 0 (0) | 69/20 | 1 | 0/0/1 of 1 | yes/yes | 3 + 24 | 0 |
+| cave | den | 1 | expert | yes | 0.5 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| cave | den | 1 | steady | yes | 0.6 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| cave | hold | 1 | expert | yes | 2.4 | 0 | 0 | 2/3 | 0 (0) | 6/5 | 0 | 1/0/0 of 1 | yes/yes | 1 + 6 | 0 |
+| cave | hold | 1 | steady | yes | 2.6 | 0 | 0 | 4/3 | 0 (0) | 2/5 | 0 | 1/0/0 of 1 | yes/yes | 1 + 6 | 0 |
+| cave | delve | 3 | expert | yes | 9.6 | 0 | 0 | 7/7 | 0 (0) | 18/22 | 0 | 1/0/1 of 2 | yes/yes | 5 + 34 | 0 |
+| cave | delve | 3 | steady | yes | 9.2 | 0 | 0 | 8/7 | 0 (0) | 16/22 | 0 | 1/0/1 of 2 | yes/yes | 5 + 34 | 0 |
+| crypt | den | 1 | expert | yes | 1.0 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| crypt | den | 1 | steady | yes | 1.0 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| crypt | hold | 1 | expert | yes | 3.1 | 0 | 0 | 3/3 | 0 (0) | 8/6 | 0 | 0/0/1 of 1 | yes/yes | 1 + 7 | 0 |
+| crypt | hold | 1 | steady | yes | 3.1 | 0 | 0 | 8/3 | 0 (0) | 4/6 | 0 | 0/0/1 of 1 | yes/yes | 1 + 7 | 0 |
+| crypt | delve | 3 | expert | yes | 14.6 | 0 | 0 | 14/7 | 0 (0) | 32/25 | 1 | 2/0/1 of 3 | yes/yes | 6 + 31 | 0 |
+| crypt | delve | 3 | steady | no (gave_up) | 26.8 | 3 | 4 | 34/7 | 0 (0) | 82/23 | 1 | 0/1/1 of 2 | yes/no | 5 + 33 | 0 |
+| cult_shrine | den | 1 | expert | yes | 1.4 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| cult_shrine | den | 1 | steady | yes | 1.5 | 0 | 0 | 8/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| cult_shrine | hold | 1 | expert | yes | 5.9 | 0 | 1 | 9/3 | 0 (0) | 22/7 | 0 | 0/0/0 of 0 | yes/yes | 0 + 9 | 0 |
+| cult_shrine | hold | 1 | steady | yes | 6.3 | 1 | 2 | 14/3 | 0 (0) | 27/7 | 0 | 0/0/0 of 0 | yes/yes | 1 + 9 | 0 |
+| cult_shrine | delve | 3 | expert | yes | 10.1 | 0 | 0 | 10/7 | 0 (0) | 17/17 | 0 | 2/0/1 of 3 | yes/yes | 4 + 31 | 0 |
+| cult_shrine | delve | 3 | steady | no (gave_up) | 25.1 | 5 | 2 | 21/7 | 0 (0) | 78/17 | 0 | 2/0/1 of 3 | yes/no | 4 + 28 | 0 |
+| delve_hold | den | 1 | expert | yes | 1.3 | 0 | 0 | 0/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| delve_hold | den | 1 | steady | yes | 1.1 | 0 | 0 | 0/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| delve_hold | hold | 1 | expert | yes | 3.6 | 0 | 0 | 5/3 | 0 (0) | 6/6 | 0 | 1/0/0 of 1 | yes/yes | 1 + 8 | 0 |
+| delve_hold | hold | 1 | steady | yes | 3.4 | 0 | 0 | 6/3 | 0 (0) | 6/6 | 0 | 1/0/0 of 1 | yes/yes | 1 + 8 | 0 |
+| delve_hold | delve | 3 | expert | yes | 15.3 | 1 | 1 | 14/7 | 0 (0) | 26/17 | 0 | 1/1/0 of 2 | yes/yes | 4 + 33 | 0 |
+| delve_hold | delve | 3 | steady | yes | 21.1 | 3 | 2 | 24/7 | 0 (0) | 56/16 | 0 | 1/1/0 of 2 | yes/yes | 3 + 34 | 0 |
+| dragon_roost | den | 1 | expert | yes | 1.2 | 0 | 0 | 1/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| dragon_roost | den | 1 | steady | yes | 1.8 | 0 | 0 | 4/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| dragon_roost | hold | 1 | expert | yes | 2.4 | 0 | 0 | 2/3 | 0 (0) | 1/4 | 0 | 0/0/0 of 0 | yes/yes | 2 + 3 | 0 |
+| dragon_roost | hold | 1 | steady | yes | 2.1 | 0 | 0 | 2/3 | 0 (0) | 2/4 | 0 | 0/0/0 of 0 | yes/yes | 1 + 3 | 0 |
+| dragon_roost | delve | 3 | expert | yes | 10.9 | 0 | 2 | 19/7 | 0 (0) | 19/13 | 0 | 3/0/0 of 3 | yes/yes | 2 + 15 | 0 |
+| dragon_roost | delve | 3 | steady | no (gave_up) | 16.0 | 3 | 4 | 29/7 | 0 (0) | 42/10 | 0 | 2/0/0 of 2 | no/no | 1 + 13 | 0 |
+| fey_hollow | den | 1 | expert | yes | 0.8 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| fey_hollow | den | 1 | steady | yes | 0.7 | 0 | 0 | 0/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| fey_hollow | hold | 1 | expert | yes | 2.6 | 0 | 0 | 3/3 | 0 (0) | 3/5 | 0 | 1/0/0 of 1 | yes/yes | 3 + 5 | 0 |
+| fey_hollow | hold | 1 | steady | yes | 1.6 | 0 | 0 | 3/3 | 0 (0) | 2/4 | 0 | 0/0/0 of 0 | yes/yes | 1 + 4 | 0 |
+| fey_hollow | delve | 3 | expert | yes | 7.4 | 0 | 0 | 7/7 | 0 (0) | 5/15 | 0 | 2/0/0 of 2 | yes/yes | 3 + 23 | 0 |
+| fey_hollow | delve | 3 | steady | yes | 8.4 | 1 | 0 | 11/7 | 0 (0) | 15/14 | 0 | 2/0/0 of 2 | yes/yes | 2 + 22 | 0 |
+| flooded_depth | den | 1 | expert | yes | 1.5 | 0 | 0 | 3/3 | 0 (0) | 1/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 4 | 0 |
+| flooded_depth | den | 1 | steady | yes | 2.2 | 1 | 0 | 7/3 | 0 (0) | 3/3 | 0 | 1/0/0 of 1 | yes/yes | 2 + 4 | 0 |
+| flooded_depth | hold | 1 | expert | yes | 5.3 | 0 | 0 | 6/3 | 0 (0) | 6/5 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
+| flooded_depth | hold | 1 | steady | yes | 3.8 | 0 | 0 | 6/3 | 0 (0) | 9/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
+| flooded_depth | delve | 3 | expert | yes | 16.2 | 0 | 2 | 23/7 | 0 (1) | 43/22 | 1 | 2/0/0 of 2 | yes/yes | 4 + 32 | 0 |
+| flooded_depth | delve | 3 | steady | no (gave_up) | 26.4 | 3 | 4 | 32/7 | 0 (1) | 87/22 | 1 | 2/0/0 of 2 | yes/no | 4 + 32 | 0 |
+| haunted_manor | den | 1 | expert | yes | 2.0 | 0 | 0 | 4/3 | 0 (0) | 3/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
+| haunted_manor | den | 1 | steady | yes | 1.6 | 0 | 0 | 4/3 | 0 (0) | 2/2 | 0 | 0/0/0 of 0 | no/yes | 0 + 4 | 0 |
+| haunted_manor | hold | 1 | expert | yes | 3.8 | 0 | 0 | 6/3 | 0 (0) | 5/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
+| haunted_manor | hold | 1 | steady | yes | 3.8 | 0 | 0 | 7/3 | 0 (0) | 5/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
+| haunted_manor | delve | 3 | expert | yes | 16.1 | 0 | 1 | 16/7 | 0 (0) | 30/18 | 0 | 2/0/0 of 2 | yes/yes | 3 + 30 | 0 |
+| haunted_manor | delve | 3 | steady | no (gave_up) | 24.4 | 3 | 4 | 34/7 | 0 (0) | 67/18 | 0 | 2/0/0 of 2 | yes/no | 3 + 28 | 0 |
+| ice_cavern | den | 1 | expert | yes | 2.1 | 0 | 0 | 2/3 | 0 (0) | 4/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
+| ice_cavern | den | 1 | steady | yes | 2.1 | 0 | 0 | 6/3 | 0 (0) | 2/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
+| ice_cavern | hold | 1 | expert | yes | 3.9 | 0 | 0 | 5/3 | 0 (0) | 7/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 8 | 0 |
+| ice_cavern | hold | 1 | steady | yes | 3.6 | 0 | 0 | 6/3 | 0 (0) | 7/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 8 | 0 |
+| ice_cavern | delve | 3 | expert | yes | 15.4 | 0 | 1 | 15/7 | 0 (0) | 25/23 | 1 | 2/0/0 of 2 | yes/yes | 4 + 33 | 0 |
+| ice_cavern | delve | 3 | steady | no (gave_up) | 18.9 | 2 | 5 | 31/4 | 0 (0) | 47/17 | 1 | 2/0/0 of 2 | no/no | 4 + 30 | 0 |
+| insect_hive | den | 1 | expert | yes | 0.8 | 0 | 0 | 2/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| insect_hive | den | 1 | steady | yes | 0.8 | 0 | 0 | 2/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| insect_hive | hold | 1 | expert | yes | 2.6 | 0 | 0 | 3/3 | 0 (0) | 2/7 | 0 | 1/0/0 of 1 | yes/yes | 0 + 7 | 0 |
+| insect_hive | hold | 1 | steady | yes | 2.8 | 0 | 0 | 7/3 | 0 (0) | 4/7 | 0 | 1/0/0 of 1 | yes/yes | 2 + 7 | 0 |
+| insect_hive | delve | 3 | expert | yes | 8.4 | 0 | 0 | 12/7 | 0 (0) | 18/22 | 1 | 2/0/0 of 2 | yes/yes | 4 + 22 | 0 |
+| insect_hive | delve | 3 | steady | yes | 9.8 | 0 | 1 | 16/7 | 0 (0) | 25/22 | 1 | 0/0/3 of 3 | yes/yes | 4 + 20 | 0 |
+| lair | den | 1 | expert | yes | 1.2 | 0 | 0 | 0/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| lair | den | 1 | steady | yes | 1.3 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| lair | hold | 1 | expert | yes | 1.8 | 0 | 0 | 3/3 | 0 (0) | 1/4 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| lair | hold | 1 | steady | yes | 1.7 | 0 | 0 | 5/3 | 0 (0) | 1/4 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| lair | delve | 3 | expert | yes | 5.1 | 0 | 0 | 6/7 | 0 (0) | 7/11 | 0 | 0/1/0 of 1 | yes/yes | 1 + 14 | 0 |
+| lair | delve | 3 | steady | yes | 7.2 | 1 | 0 | 13/7 | 0 (0) | 16/11 | 0 | 0/1/0 of 1 | yes/yes | 1 + 14 | 0 |
+| lava_depth | den | 1 | expert | yes | 1.4 | 0 | 0 | 0/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| lava_depth | den | 1 | steady | yes | 2.0 | 0 | 0 | 8/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| lava_depth | hold | 1 | expert | yes | 2.5 | 0 | 0 | 5/3 | 0 (0) | 3/5 | 0 | 0/0/0 of 0 | yes/yes | 1 + 7 | 0 |
+| lava_depth | hold | 1 | steady | yes | 2.5 | 0 | 0 | 6/3 | 0 (0) | 3/5 | 0 | 0/0/0 of 0 | yes/yes | 1 + 7 | 0 |
+| lava_depth | delve | 3 | expert | yes | 10.9 | 0 | 0 | 14/7 | 0 (0) | 20/17 | 0 | 2/0/0 of 2 | yes/yes | 3 + 29 | 0 |
+| lava_depth | delve | 3 | steady | no (gave_up) | 20.8 | 2 | 5 | 34/7 | 0 (0) | 57/17 | 0 | 1/0/1 of 2 | yes/no | 3 + 28 | 0 |
+| mine | den | 1 | expert | yes | 1.1 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| mine | den | 1 | steady | yes | 1.2 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| mine | hold | 1 | expert | yes | 3.3 | 0 | 0 | 3/3 | 0 (0) | 11/7 | 0 | 0/0/0 of 0 | yes/yes | 0 + 9 | 0 |
+| mine | hold | 1 | steady | yes | 3.3 | 0 | 0 | 5/3 | 0 (0) | 11/7 | 0 | 0/0/0 of 0 | yes/yes | 0 + 9 | 0 |
+| mine | delve | 3 | expert | yes | 14.1 | 0 | 2 | 22/7 | 0 (0) | 27/18 | 0 | 2/0/0 of 2 | no/yes | 2 + 33 | 0 |
+| mine | delve | 3 | steady | yes | 16.1 | 0 | 4 | 34/7 | 0 (0) | 41/19 | 0 | 2/0/0 of 2 | yes/yes | 2 + 35 | 0 |
+| oubliette | den | 1 | expert | yes | 0.7 | 0 | 0 | 0/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| oubliette | den | 1 | steady | yes | 0.8 | 0 | 0 | 0/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| oubliette | hold | 1 | expert | yes | 2.5 | 0 | 0 | 5/3 | 0 (0) | 0/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 7 | 0 |
+| oubliette | hold | 1 | steady | yes | 3.6 | 0 | 1 | 8/3 | 0 (0) | 6/5 | 0 | 0/0/0 of 0 | yes/yes | 1 + 7 | 0 |
+| oubliette | delve | 3 | expert | yes | 10.7 | 0 | 0 | 13/7 | 0 (0) | 26/18 | 0 | 1/1/0 of 2 | no/yes | 5 + 33 | 0 |
+| oubliette | delve | 3 | steady | yes | 13.2 | 0 | 2 | 23/7 | 0 (0) | 33/18 | 0 | 1/1/0 of 2 | no/yes | 5 + 33 | 0 |
+| ruin_hideout | den | 1 | expert | yes | 1.2 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| ruin_hideout | den | 1 | steady | yes | 1.3 | 0 | 0 | 3/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| ruin_hideout | hold | 1 | expert | yes | 4.5 | 0 | 0 | 4/3 | 0 (0) | 9/8 | 0 | 0/0/0 of 0 | yes/yes | 2 + 8 | 0 |
+| ruin_hideout | hold | 1 | steady | yes | 4.6 | 0 | 0 | 6/3 | 0 (0) | 7/8 | 0 | 1/0/0 of 1 | yes/yes | 2 + 8 | 0 |
+| ruin_hideout | delve | 3 | expert | yes | 11.8 | 0 | 0 | 10/7 | 0 (0) | 34/22 | 0 | 3/0/0 of 3 | yes/yes | 4 + 23 | 0 |
+| ruin_hideout | delve | 3 | steady | yes | 11.1 | 0 | 0 | 14/7 | 0 (0) | 23/22 | 0 | 3/0/0 of 3 | yes/yes | 4 + 23 | 0 |
+| sewer | den | 1 | expert | yes | 1.1 | 0 | 0 | 0/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| sewer | den | 1 | steady | yes | 0.9 | 0 | 0 | 1/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| sewer | hold | 1 | expert | yes | 2.1 | 0 | 0 | 0/3 | 0 (0) | 7/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 5 | 0 |
+| sewer | hold | 1 | steady | yes | 1.7 | 0 | 0 | 2/3 | 0 (0) | 1/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 5 | 0 |
+| sewer | delve | 3 | expert | yes | 10.1 | 0 | 0 | 12/7 | 0 (0) | 18/21 | 0 | 2/0/0 of 2 | yes/yes | 4 + 31 | 1 |
+| sewer | delve | 3 | steady | yes | 10.7 | 0 | 1 | 19/7 | 0 (0) | 23/21 | 0 | 2/0/0 of 2 | yes/yes | 4 + 30 | 0 |
+| siege_tunnel | den | 1 | expert | yes | 0.9 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| siege_tunnel | den | 1 | steady | yes | 1.3 | 0 | 0 | 4/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| siege_tunnel | hold | 1 | expert | yes | 2.2 | 0 | 0 | 1/3 | 0 (0) | 5/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 6 | 0 |
+| siege_tunnel | hold | 1 | steady | yes | 2.5 | 1 | 0 | 8/3 | 0 (0) | 12/5 | 0 | 0/0/0 of 0 | yes/yes | 1 + 6 | 0 |
+| siege_tunnel | delve | 3 | expert | yes | 12.6 | 0 | 0 | 12/7 | 0 (0) | 22/21 | 0 | 1/0/0 of 1 | yes/yes | 5 + 32 | 0 |
+| siege_tunnel | delve | 3 | steady | yes | 15.5 | 0 | 2 | 22/7 | 0 (0) | 39/20 | 0 | 0/0/0 of 0 | yes/yes | 4 + 32 | 0 |
+| smugglers_cove | den | 1 | expert | yes | 0.9 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 1 | 0 |
+| smugglers_cove | den | 1 | steady | yes | 0.9 | 0 | 0 | 3/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 1 | 0 |
+| smugglers_cove | hold | 1 | expert | yes | 3.1 | 0 | 0 | 2/3 | 0 (0) | 5/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 8 | 0 |
+| smugglers_cove | hold | 1 | steady | yes | 2.9 | 0 | 0 | 6/3 | 0 (0) | 6/6 | 0 | 1/0/0 of 1 | yes/yes | 2 + 8 | 0 |
+| smugglers_cove | delve | 3 | expert | yes | 8.9 | 0 | 0 | 10/7 | 0 (0) | 16/17 | 0 | 1/0/0 of 1 | yes/yes | 4 + 25 | 0 |
+| smugglers_cove | delve | 3 | steady | yes | 11.6 | 0 | 1 | 16/7 | 0 (0) | 27/17 | 0 | 1/0/0 of 1 | yes/yes | 5 + 25 | 0 |
+| spire | den | 1 | expert | yes | 1.3 | 0 | 0 | 0/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 5 | 0 |
+| spire | den | 1 | steady | yes | 2.2 | 0 | 0 | 8/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 1 + 5 | 0 |
+| spire | hold | 1 | expert | yes | 2.1 | 0 | 0 | 1/7 | 0 (0) | 1/6 | 0 | 0/0/0 of 0 | yes/yes | 0 + 5 | 0 |
+| spire | hold | 1 | steady | yes | 2.0 | 0 | 0 | 3/7 | 0 (0) | 1/6 | 0 | 0/0/0 of 0 | yes/yes | 0 + 5 | 0 |
+| spire | delve | 3 | expert | yes | 9.4 | 0 | 0 | 8/19 | 0 (0) | 10/20 | 0 | 2/0/0 of 2 | yes/yes | 5 + 15 | 0 |
+| spire | delve | 3 | steady | yes | 8.3 | 0 | 0 | 16/19 | 0 (0) | 7/19 | 0 | 2/0/0 of 2 | yes/yes | 4 + 15 | 0 |
+| sunken_temple | den | 1 | expert | yes | 1.1 | 0 | 0 | 1/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 1 |
+| sunken_temple | den | 1 | steady | yes | 1.1 | 0 | 0 | 4/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| sunken_temple | hold | 1 | expert | yes | 2.0 | 0 | 0 | 1/3 | 0 (0) | 5/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 6 | 0 |
+| sunken_temple | hold | 1 | steady | yes | 1.8 | 0 | 0 | 2/3 | 0 (0) | 3/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 6 | 0 |
+| sunken_temple | delve | 3 | expert | yes | 9.9 | 0 | 0 | 8/7 | 0 (0) | 23/18 | 1 | 1/0/1 of 2 | no/yes | 3 + 27 | 0 |
+| sunken_temple | delve | 3 | steady | yes | 11.6 | 0 | 1 | 19/7 | 0 (0) | 32/18 | 1 | 0/1/1 of 2 | no/yes | 3 + 28 | 0 |
+| vault_library | den | 1 | expert | yes | 1.1 | 0 | 0 | 0/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| vault_library | den | 1 | steady | yes | 1.1 | 0 | 0 | 3/3 | 0 (0) | 0/3 | 0 | 0/0/0 of 0 | yes/yes | 0 + 2 | 0 |
+| vault_library | hold | 1 | expert | yes | 2.5 | 0 | 0 | 1/3 | 0 (0) | 7/5 | 0 | 1/0/0 of 1 | no/yes | 1 + 5 | 0 |
+| vault_library | hold | 1 | steady | yes | 2.2 | 0 | 0 | 4/3 | 0 (0) | 5/5 | 0 | 0/1/0 of 1 | no/yes | 1 + 5 | 0 |
+| vault_library | delve | 3 | expert | yes | 9.2 | 0 | 0 | 9/7 | 0 (0) | 12/21 | 1 | 1/0/1 of 2 | yes/yes | 2 + 20 | 0 |
+| vault_library | delve | 3 | steady | no (gave_up) | 15.0 | 3 | 4 | 26/4 | 0 (0) | 58/11 | 1 | 0/0/1 of 1 | no/no | 1 + 9 | 0 |
+| warren | den | 1 | expert | yes | 1.0 | 0 | 0 | 0/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| warren | den | 1 | steady | yes | 1.0 | 0 | 0 | 2/3 | 0 (0) | 0/2 | 0 | 0/0/0 of 0 | yes/yes | 0 + 3 | 0 |
+| warren | hold | 1 | expert | yes | 1.9 | 0 | 0 | 0/3 | 0 (0) | 5/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| warren | hold | 1 | steady | yes | 1.5 | 0 | 0 | 1/3 | 0 (0) | 1/5 | 0 | 0/0/0 of 0 | yes/yes | 0 + 4 | 0 |
+| warren | delve | 3 | expert | yes | 9.4 | 0 | 0 | 12/7 | 0 (0) | 27/20 | 1 | 1/0/1 of 2 | yes/yes | 4 + 30 | 0 |
+| warren | delve | 3 | steady | yes | 11.5 | 0 | 1 | 18/7 | 0 (0) | 32/20 | 1 | 1/0/1 of 2 | yes/yes | 4 + 32 | 0 |
 
 ### Faults found by the bots
 
-- **unfair** barrow hold (steady): steady could not clear it (gave_up, 4 deaths)
 - **unfair** barrow delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** barrow deep_delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** beast_nest hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** beast_nest delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** beast_nest deep_delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** catacomb delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** catacomb deep_delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** cave den (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** cave deep_delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** crypt hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** crypt delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** crypt deep_delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** cult_shrine hold (steady): steady could not clear it (gave_up, 0 deaths)
-- **unfair** cult_shrine delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** cult_shrine deep_delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** delve_hold hold (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** delve_hold delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** delve_hold deep_delve (steady): steady could not clear it (gave_up, 0 deaths)
-- **unfair** delve_hold deep_delve (expert): nothing left to do and not cleared (a pack or the boss out of reach)
-- **unfair** dragon_roost den (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** dragon_roost hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** dragon_roost delve (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** dragon_roost deep_delve (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** fey_hollow hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** fey_hollow deep_delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** flooded_depth hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** flooded_depth delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** flooded_depth deep_delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** haunted_manor delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** haunted_manor deep_delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** ice_cavern den (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** ice_cavern hold (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** ice_cavern delve (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** ice_cavern deep_delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** insect_hive delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** insect_hive deep_delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** lair den (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** lair hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** lair deep_delve (steady): steady could not clear it (gave_up, 1 deaths)
-- **unfair** lair deep_delve (expert): nothing left to do and not cleared (a pack or the boss out of reach)
-- **unfair** lava_depth hold (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** lava_depth delve (steady): steady could not clear it (gave_up, 3 deaths)
-- **unfair** lava_depth deep_delve (steady): steady could not clear it (gave_up, 2 deaths)
-- **unfair** mine den (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** mine delve (steady): steady could not clear it (gave_up, 4 deaths)
-- **unfair** mine deep_delve (steady): steady could not clear it (gave_up, 0 deaths)
+- **unfair** beast_nest delve (steady): steady could not clear it (gave_up, 5 deaths)
+- **dull** catacomb hold (steady): 12 rooms entered again for 6 seen
+- **unfair** crypt delve (steady): steady could not clear it (gave_up, 3 deaths)
+- **unfair** cult_shrine delve (steady): steady could not clear it (gave_up, 5 deaths)
+- **unfair** dragon_roost delve (steady): steady could not clear it (gave_up, 3 deaths)
+- **unfair** flooded_depth delve (steady): steady could not clear it (gave_up, 3 deaths)
+- **unfair** haunted_manor delve (steady): steady could not clear it (gave_up, 3 deaths)
+- **unfair** ice_cavern delve (steady): steady could not clear it (gave_up, 2 deaths)
+- **unfair** lava_depth delve (steady): steady could not clear it (gave_up, 2 deaths)
+- **dull** mine hold (steady): 11 rooms entered again for 7 seen
+- **unfair** vault_library delve (steady): steady could not clear it (gave_up, 3 deaths)
 <!-- /bots:results -->
 
-## Faults the bots found, and what was done
+## Faults the first run found (its numbers are superseded), and what was done
 
 **Fixed here.**
 
