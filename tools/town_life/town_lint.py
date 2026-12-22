@@ -12,7 +12,7 @@ Checks the theme's `towns/town_life.json` and every `towns/kinds/<id>.json` it n
     C06 hours outside 0..24
     C07 a stock row or act id twice in one kind
     C08 a wealth table that is not four rows
-    C09 a crisis id not in crisis_order
+    C09 a crisis id (a kind's, or an act's `crises`) not in crisis_order
     C10 fewer than two fun acts
     C11 coverage: fewer working kinds than `--min-kinds` (default 0; the lane's gate asks 30)
     C12 a kind's host type is not a structure type in data/structures/_index.json
@@ -209,6 +209,9 @@ def validate(top: dict, kinds: dict, min_kinds: int = 0, types: set[str] | None 
         all_acts = list(acts) + [k[r] for r in ("thief", "lord", "friend") if isinstance(k.get(r), dict)]
         for a in all_acts:
             out += _check_act(kid, a)
+            for c in (a.get("crises", []) if isinstance(a, dict) and isinstance(a.get("crises"), list) else []):
+                if c not in crises:
+                    out.append(f"C09 {kid}: act {a.get('id')} crisis {c} not in crisis_order")
             aid = "a:" + str(a.get("id", "")) if isinstance(a, dict) else "a:?"
             if aid in seen:
                 out.append(f"C07 {kid}: act {aid[2:]} twice")

@@ -322,7 +322,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st):
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money}
+		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
@@ -557,7 +557,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
 	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot)}
+	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"]))}
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:

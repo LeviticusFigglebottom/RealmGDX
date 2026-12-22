@@ -95,7 +95,7 @@ func _initialize() -> void:
 				all_ok = all_ok and bool(res.get("ok", false)) and String(res.get("text", "")) != "" and (res.get("effects", []) as Array).size() > 0 \
 					or (bool(res.get("ok", false)) and a.has("chance") and res.get("won") == false and int(a.get("cost", 0)) > 0)
 			_ok(all_ok, "%s: act %s resolves" % [kid, String(a.get("id", ""))])
-		var listed := TownModel.acts_for(bh, {"open": true, "friend": 60, "rank": 3, "day": 1, "done": {}, "money": 1000})
+		var listed := TownModel.acts_for(bh, {"open": true, "friend": 60, "rank": 3, "day": 1, "done": {}, "money": 1000, "crises": TownCatalog.top().get("crisis_order", []) as Array})
 		_ok(listed.size() == acts.size(), "%s: acts_for offers all %d acts to a friendly lord" % [kid, acts.size()], listed.size())
 	_check_games(seed)
 	_check_special()

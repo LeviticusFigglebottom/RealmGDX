@@ -119,6 +119,23 @@ func _run() -> void:
 		if String((e["act"] as Dictionary)["id"]) == "haggle":
 			h_en = bool(e["enabled"])
 	_gate("TM16", not h_en, "planted: an act already done today is not offered again")
+	# an act with `crises` is offered only while one of them is on (the first kind in the catalogue that has one)
+	var cb: Dictionary = {}
+	var cid := ""
+	var cwant := ""
+	for kid: String in TownCatalog.kind_ids():
+		for a_v: Variant in (TownCatalog.kind(kid).get("acts", []) as Array):
+			if cid == "" and (a_v as Dictionary).get("crises", null) is Array:
+				cb = {"bid": "t:" + kid, "kind": kid, "sid": "t", "index": 0, "wealth": 1}
+				cid = String((a_v as Dictionary)["id"])
+				cwant = String(((a_v as Dictionary)["crises"] as Array)[0])
+	var ids_of := func(c: Dictionary) -> Array: return TownModel.acts_for(cb, c).map(func(e: Dictionary) -> String: return String((e["act"] as Dictionary)["id"]))
+	var c_on := ctx.duplicate()
+	c_on["crises"] = [cwant]
+	var c_other := ctx.duplicate()
+	c_other["crises"] = ["dragons"]
+	_gate("TM16b", cid != "" and (ids_of.call(c_on) as Array).has(cid) and not (ids_of.call(ctx) as Array).has(cid) and not (ids_of.call(c_other) as Array).has(cid),
+		"a crisis act (%s) is offered while its crisis (%s) is on, and not otherwise" % [cid, cwant])
 	var haggle: Dictionary = TownModel.act_by_id(b, "haggle")["act"]
 	var wins := 0
 	var same := true

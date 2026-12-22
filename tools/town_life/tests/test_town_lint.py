@@ -71,6 +71,8 @@ def test_c08_wealth():
 
 def test_c09_crisis():
     assert "C09" in codes(planted(lambda k: k["crisis"].update(dragons={})))
+    assert "C09" in codes(planted(lambda k: k["acts"][0].update(crises=["dragons"])))
+    assert "C09" not in codes(planted(lambda k: k["acts"][0].update(crises=["plague"])))
 
 
 def test_c10_fun():
