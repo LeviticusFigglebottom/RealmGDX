@@ -36,3 +36,5 @@
 - heartbeat 2026-12-22 12:30 UTC
 - 2026-12-22 12:50 UTC: RES_1222_110734_lead_core.md pushed: d6028e77 core 192/194, only the two timing suites. Started core of 110443_look (prod-look 5f16e72f).
 - heartbeat 2026-12-22 12:50 UTC
+- 2026-12-22 12:59 UTC: 110443_look core 40/194; test_landmarks_dry fails (watermill approach under water), pushed early
+- heartbeat 2026-12-22 12:59 UTC
