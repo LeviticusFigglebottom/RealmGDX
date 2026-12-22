@@ -458,11 +458,12 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		"date": String(res.get("date", "")), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
-	last_trip = out.duplicate(true)
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
 	var stage := String(cfg("director_stage").get(enc, enc))
 	if enc != "none" and stage in ENCOUNTER_KINDS:
 		out["stage"] = stage
+	last_trip = out.duplicate(true)   # the trip as the card and the tests read it (with the staged scene, if any; as fb9c58bb)
+	if out.has("stage"):
 		_stage(slot, stage, out, arrive)
 		open_road(slot)
 	else:
