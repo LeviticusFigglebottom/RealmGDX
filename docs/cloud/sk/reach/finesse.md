@@ -25,9 +25,11 @@ After a rest, when a tier is waiting, the choice card ("Thinking Over the Days")
   (needs a recruited war band in a fight) (FINK3, FINK4).
 
 ### Bows (`ranged`)
-- Practised: an arrow that strikes (combat_hit with the bow in hand -> `weapon_hit:ranged`). Reachable: the bow is
-  weapon slot 3 in the default loadout (`WeaponLoadoutController.reset_default_loadout`); the market_craft start
-  carries an axe there, and the yard's armory rack has bows. Hold attack to draw, let go to loose.
+- Practised: an arrow that strikes (combat_hit with the bow in hand -> `weapon_hit:ranged`). Reachable: a bow is
+  sold on the market stalls' boards ("Look over the wares"; short and long bows, with a quiver; the boards change
+  weekly, stalls are open 07:30-17:00) and some starts carry one on the quick bar; its quick-bar key takes it in hand.
+  Hold attack to draw, let go to loose. The market_craft start (the tests') has no bow, and the test reaches the
+  stalls after they shut, so it puts the rack's bow in hand (printed as a shortcut).
 - Perks act: `LivingValley.action_fire_recurve_bow` (speed, snap damage, head-shot bonus, and now the bow's felt armour
   pierce carried by the arrow), `RangedArrowProjectile.lodge_at` (head-shot bonus), ActionFSM draw speed and RigActor
   stamina (felt numbers, unchanged code).
