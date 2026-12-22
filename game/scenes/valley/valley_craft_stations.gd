@@ -20,11 +20,6 @@ const NODE_NAME := "ValleyCraftStations"
 ## (VoxelCraft._forge_yard: hearth at +2.4..3.8 m east, -1.75..-0.1 m north of the yard's centre).
 const FORGE_OFFSET := Vector3(1.2, 0.0, -2.4)
 
-## Lane N (QA audit 2): the game minutes a made piece takes, and the words on its button.
-const MAKE_MINUTES := {"forge": 120, "kitchen": 60, "bench": 30}
-const MAKE_WORDS := {"forge": "2 hours", "kitchen": "an hour", "bench": "half an hour"}
-const MAKE_PASSED := {"forge": "Two hours pass.", "kitchen": "An hour passes.", "bench": "Half an hour passes."}
-
 var host: Node = null
 var card: InteractionCardPresenter = null
 var open_station := ""
@@ -171,7 +166,7 @@ func choices(station: String) -> Array:
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
 		var need0 := StationCraft.needs(station, String(r0["id"]), String(m0["id"]))
 		var short0 := sc.shortfall(sess, slot, need0)
-		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), MAKE_WORDS[station]], "hint": "Takes " + needs_text(need0)
+		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), _time_words(station)], "hint": "Takes " + needs_text(need0)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
 	else:
 		var p := StationCraft.process_of(station, String(pk["process"]))
@@ -181,16 +176,20 @@ func choices(station: String) -> Array:
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
 		var need := StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]))
 		var short := sc.shortfall(sess, slot, need)
-		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it (%s)" % [_verb(station), MAKE_WORDS[station]]) if mode == "standard" else "Start the work by hand (%s)" % MAKE_WORDS[station],
+		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
+	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
+	var full := sc.buyer_full(sess, slot, station)
 	out.append({"id": "buy", "text": "Buy %s (%d copper)" % [String((StationCraft.SUPPLY[station] as Dictionary)["label"]), sc.supply_price(sess, station)],
-		"hint": "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left], "enabled": left > 0})
+		"hint": ("%s takes no more of your work today; come back tomorrow" % String(StationCraft.STATION_SPECS[station]["buyer"]).capitalize()) if full
+			else "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left],
+		"enabled": left > 0 and not full})
 	var best := sc.best_piece(sess, slot, station)
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
 		out.append({"id": "sell", "text": "Sell %s your %s (%d copper)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, int(q["price"])],
-			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), StationCraft.SALES_PER_DAY],
+			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), StationCraft.SALES_PER_DAY],
 			"enabled": int(q["sold_today"]) < StationCraft.SALES_PER_DAY and int(q["price"]) <= int(q["purse_left"])})
 	for md: String in StationCraft.MODES:
 		if md != mode:
@@ -271,6 +270,11 @@ func send(op: StringName, args: Dictionary) -> Dictionary:
 	return res
 
 
+## The time a piece takes, for its button (lane N, QA audit 2): the one number the work passes (StationCraft.WORK_MINUTES).
+static func _time_words(station: String) -> String:
+	return ValleyLand.span_words(int(StationCraft.WORK_MINUTES.get(station, 60)))
+
+
 func _on_choice(id: String) -> void:
 	var st := open_station
 	if st == "":
@@ -308,11 +312,13 @@ func _on_choice(id: String) -> void:
 			if id.begins_with("deep:"):
 				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "mode": "deep", "step": id.substr(5)})
 	last_line = outcome_line(st, id, res)
-	if bool(res.get("ok", false)) and (id == "make" or id == "deep:finish") and host != null:
-		# Lane N (QA audit 2, PLAY_2 R2-T4: "making takes no time"): the piece takes its time on the living clock,
-		# as the forge shift and the barrel do (ValleyLand.pass_time: the clock, the sky and the Chronicle together).
-		ValleyLand.of(host).pass_time(int(MAKE_MINUTES[st]))
-		last_line += " " + String(MAKE_PASSED[st])
+	if bool(res.get("ok", false)) and res.has("fair_cp"):
+		# Audit 1 round 2: a piece takes its hours; the walked clock runs them on (the land's own way of passing time).
+		var mins := int(StationCraft.WORK_MINUTES.get(st, 60))
+		var land := ValleyLand.of(host) if host != null and is_instance_valid(host) else null
+		if land != null:
+			land.pass_time(mins)
+			last_line += " It took %s." % ("an hour" if mins == 60 else "%s hours" % str(snappedf(mins / 60.0, 0.5)).trim_suffix(".0"))
 	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
 
 
