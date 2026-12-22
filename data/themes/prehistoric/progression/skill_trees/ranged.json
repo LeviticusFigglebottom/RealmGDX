@@ -7,17 +7,20 @@
     "work": "bow work"
   },
   "perks": {
-    "ranged_3a": {
-      "name": "Ember Tip"
-    },
-    "ranged_3b": {
+    "ranged_2a": {
       "name": "Sharp Flint"
     },
-    "ranged_6b": {
+    "ranged_4a": {
+      "name": "Great Bow"
+    },
+    "ranged_5b": {
       "name": "Heavy Point"
     },
-    "ranged_9a": {
+    "ranged_8a": {
       "name": "Through the Hide"
+    },
+    "ranged_10b": {
+      "name": "Hide Splitter"
     }
   }
 }

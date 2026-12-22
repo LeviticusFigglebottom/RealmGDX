@@ -8,52 +8,52 @@
   },
   "perks": {
     "ranged_1a": {
-      "name": "Steady Hold",
-      "doc": "Hold a full draw twice as long before your arm shakes."
+      "name": "Steady Draw",
+      "doc": "You draw 18% faster and spend 8% less stamina drawing."
     },
     "ranged_1b": {
-      "name": "Quick Draw",
-      "doc": "You come to full draw a fifth faster."
+      "name": "Snap Shot",
+      "doc": "An arrow loosed at a short draw still bites: at the shortest draw it does 85% of a normal shot, not 65%."
     },
     "ranged_2a": {
-      "name": "Pinning Shot",
-      "doc": "Any arrow can pin cloth to wood, not just a bolt."
+      "name": "Bodkin Habit",
+      "doc": "Your arrows find the gaps: +0.1 armour pierce, carried by every arrow."
     },
     "ranged_2b": {
-      "name": "Snap Shot",
-      "doc": "An arrow loosed at half draw still bites: a short draw does far more of a full draw's damage."
-    },
-    "ranged_3a": {
-      "name": "Ember Nock",
-      "doc": "Light an arrow from any ember or hot coal; fire arrows catch wider."
-    },
-    "ranged_3b": {
-      "name": "Bodkin Eye",
-      "doc": "Your arrows find the gaps: +0.12 armour pierce, carried by the arrow itself."
-    },
-    "ranged_4a": {
-      "name": "Called Shot",
-      "doc": "Aim at one part of him with time slowed for a moment (costs stamina)."
-    },
-    "ranged_4b": {
       "name": "Flat Shot",
       "doc": "Your arrow leaves the bow a fifth faster: it drops less and arrives sooner."
     },
-    "ranged_5a": {
+    "ranged_3a": {
+      "name": "Hunter's Pull",
+      "doc": "+0.15 armour pierce on your arrows and a 15% faster draw."
+    },
+    "ranged_3b": {
       "name": "Eye for the Head",
       "doc": "A head shot does a quarter more than a head shot already does."
     },
+    "ranged_4a": {
+      "name": "War Bow",
+      "doc": "A quarter faster draw and +0.2 armour pierce on your arrows."
+    },
+    "ranged_4b": {
+      "name": "Long Aim",
+      "doc": "Head shots do a fifth more and your arrows fly a tenth faster."
+    },
+    "ranged_5a": {
+      "name": "Quick Draw",
+      "doc": "You come to full draw a fifth faster."
+    },
     "ranged_5b": {
-      "name": "Easy Draw",
-      "doc": "Drawing the bow costs about a seventh less stamina."
+      "name": "Heavy Head",
+      "doc": "+0.12 armour pierce on every arrow."
     },
     "ranged_6a": {
-      "name": "Practised Draw",
-      "doc": "A fifth faster again to full draw."
+      "name": "Between the Eyes",
+      "doc": "Head shots do a fifth more again."
     },
     "ranged_6b": {
-      "name": "Heavy Head",
-      "doc": "+0.1 armour pierce on every arrow."
+      "name": "Easy Draw",
+      "doc": "Drawing the bow costs 15% less stamina."
     },
     "ranged_7a": {
       "name": "Hard Cast",
@@ -61,31 +61,31 @@
     },
     "ranged_7b": {
       "name": "Hip Shot",
-      "doc": "A short draw bites harder again."
+      "doc": "A short draw bites harder again: 15% more of a shot at the shortest draw."
     },
     "ranged_8a": {
-      "name": "Between the Eyes",
-      "doc": "Head shots do a fifth more again."
+      "name": "Through the Shield Rim",
+      "doc": "+0.1 armour pierce on every arrow."
     },
     "ranged_8b": {
       "name": "Loose and Nock",
       "doc": "A faster draw (15%) that costs a tenth less stamina."
     },
     "ranged_9a": {
-      "name": "Through the Shield Rim",
-      "doc": "+0.12 armour pierce on every arrow."
+      "name": "Running Shot",
+      "doc": "Arrows a tenth faster again, and a short draw bites a tenth harder."
     },
     "ranged_9b": {
-      "name": "Running Shot",
-      "doc": "Arrows a little faster again, and a short draw bites a little harder."
+      "name": "Death from Afar",
+      "doc": "Head shots do a fifth more again (as hard as a head shot gets)."
     },
     "ranged_10a": {
-      "name": "Death from Afar",
-      "doc": "Head shots do 30% more again (as hard as a head shot gets)."
-    },
-    "ranged_10b": {
       "name": "Arrow Storm",
       "doc": "A quarter faster to full draw again."
+    },
+    "ranged_10b": {
+      "name": "Plate Splitter",
+      "doc": "+0.12 armour pierce on every arrow."
     }
   }
 }

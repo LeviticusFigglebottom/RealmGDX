@@ -63,8 +63,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.draw_mult",
-          "value": 1.2,
+          "key": "ranged.snap_add",
+          "value": 0.2,
           "scope": "self"
         }
       ]
@@ -82,8 +82,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.snap_add",
-          "value": 0.2,
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.2,
           "scope": "self"
         }
       ]
@@ -101,8 +101,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.pierce_add",
-          "value": 0.12,
+          "key": "ranged.headshot_mult",
+          "value": 1.25,
           "scope": "self"
         }
       ]
@@ -120,8 +120,13 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.arrow_speed_mult",
+          "key": "ranged.headshot_mult",
           "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.1,
           "scope": "self"
         }
       ]
@@ -132,8 +137,8 @@
       "side": "a",
       "effects": [
         {
-          "key": "ranged.headshot_mult",
-          "value": 1.25,
+          "key": "ranged.draw_mult",
+          "value": 1.2,
           "scope": "self"
         }
       ]
@@ -144,8 +149,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.stamina_mult",
-          "value": 0.85,
+          "key": "ranged.pierce_add",
+          "value": 0.12,
           "scope": "self"
         }
       ]
@@ -156,7 +161,7 @@
       "side": "a",
       "effects": [
         {
-          "key": "ranged.draw_mult",
+          "key": "ranged.headshot_mult",
           "value": 1.2,
           "scope": "self"
         }
@@ -168,8 +173,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.pierce_add",
-          "value": 0.1,
+          "key": "ranged.stamina_mult",
+          "value": 0.85,
           "scope": "self"
         }
       ]
@@ -204,8 +209,8 @@
       "side": "a",
       "effects": [
         {
-          "key": "ranged.headshot_mult",
-          "value": 1.2,
+          "key": "ranged.pierce_add",
+          "value": 0.1,
           "scope": "self"
         }
       ]
@@ -233,8 +238,13 @@
       "side": "a",
       "effects": [
         {
-          "key": "ranged.pierce_add",
-          "value": 0.12,
+          "key": "ranged.snap_add",
+          "value": 0.1,
+          "scope": "self"
+        },
+        {
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.1,
           "scope": "self"
         }
       ]
@@ -245,13 +255,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.arrow_speed_mult",
-          "value": 1.12,
-          "scope": "self"
-        },
-        {
-          "key": "ranged.snap_add",
-          "value": 0.1,
+          "key": "ranged.headshot_mult",
+          "value": 1.2,
           "scope": "self"
         }
       ]
@@ -262,8 +267,8 @@
       "side": "a",
       "effects": [
         {
-          "key": "ranged.headshot_mult",
-          "value": 1.3,
+          "key": "ranged.draw_mult",
+          "value": 1.25,
           "scope": "self"
         }
       ]
@@ -274,8 +279,8 @@
       "side": "b",
       "effects": [
         {
-          "key": "ranged.draw_mult",
-          "value": 1.25,
+          "key": "ranged.pierce_add",
+          "value": 0.12,
           "scope": "self"
         }
       ]

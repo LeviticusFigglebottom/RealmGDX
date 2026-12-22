@@ -2,9 +2,9 @@ extends SceneTree
 ## Cloud SK part finesse: the consumers of the finesse keys that a walked test reaches too slowly (a live foe nearly
 ## dead, a war band, a blow on a rider in a war saddle), called as the game calls them with a book that chose the
 ## perk and one that chose the other side of the same tier (the planted fault). No valley.
-##   FINK1 short.backstab_arc_deg (short_2b): a stab 75 degrees off his back counts as from behind (x2); 2a: it does not
-##   FINK2 short.backstab_mult (short_4b): a stab in the back x2.6; 4a: x2
-##   FINK3 short.finish_frac (short_3b): a living bandit at 10% health takes x3; 3a: x1; a training post never
+##   FINK1 short.backstab_arc_deg (short_1b): a stab 75 degrees off his back counts as from behind (x2); 1a: it does not
+##   FINK2 short.backstab_mult (short_3b): a stab in the back x2.6; 3a: x2
+##   FINK3 short.finish_frac (short_2b): a living bandit at 10% health takes x3; 2a: x1; a training post never
 ##   FINK4 short.band_flank_rate (short_5a, scope band): a member strikes 1.25x sooner at a foe turned on the leader,
 ##         not at one turned on someone else; 5b: 1.0
 ##   FINK5 riding.band_pace_mult (riding_3b, band): the band's follow pace x1.25 while the leader rides, x1 on foot; 3a: 1
@@ -14,8 +14,8 @@ extends SceneTree
 ##         (MountGear.fall_check with ValleySaddle.rider_tree's seat); 2a: thrown
 ##   FINK8 riding.saddle_fight (riding_3a): ValleySaddle.can_fight in the stock saddle; 3b: refused.
 ##         riding.mounted_dmg_mult (riding_4a): x1.2; 4b: x1
-##   FINK9 ranged.headshot_mult: an arrow with the perk's head-shot bonus (1.5 x 1.25) does that on a head shot
-##         (RangedArrowProjectile.lodge_at); the default 1.5 without
+##   FINK9 ranged.headshot_mult (ranged_3b): an arrow with the perk's head-shot bonus (1.5 x 1.25) does that on a head shot
+##         (RangedArrowProjectile.lodge_at); 3a: the default 1.5
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_finesse_keys.gd
 
@@ -53,34 +53,34 @@ func _run() -> void:
 	var row := {"hp": 80.0, "max_hp": 80.0, "kind": "bandit"}
 	var side75 := cos(deg_to_rad(75.0))
 
-	var b2b := _book(["short_2b"])
-	var b2a := _book(["short_2a"])
+	var b1b := _book(["short_1b"])
+	var b1a := _book(["short_1a"])
 	var r0 := DungeonFight.short_blade_rule(null, 0, row, side75, bs)
-	var rb := DungeonFight.short_blade_rule(b2b, 0, row, side75, bs)
-	var ra := DungeonFight.short_blade_rule(b2a, 0, row, side75, bs)
+	var rb := DungeonFight.short_blade_rule(b1b, 0, row, side75, bs)
+	var ra := DungeonFight.short_blade_rule(b1a, 0, row, side75, bs)
 	_gate("FINK1", not bool(r0["backstab"]) and bool(rb["backstab"]) and is_equal_approx(float(rb["mult"]), 2.0)
 		and not bool(ra["backstab"]) and is_equal_approx(float(ra["mult"]), 1.0),
-		"From the Flank: 75 degrees off his back is a stab in the back; the other side's perk leaves it a plain blow",
-		"none %s / 2b %s / 2a %s" % [str(r0), str(rb), str(ra)])
-
-	var b4b := _book(["short_4b"])
-	var b4a := _book(["short_4a"])
-	var m4b := float(DungeonFight.short_blade_rule(b4b, 0, row, 1.0, bs)["mult"])
-	var m4a := float(DungeonFight.short_blade_rule(b4a, 0, row, 1.0, bs)["mult"])
-	_gate("FINK2", is_equal_approx(m4b, 2.6) and is_equal_approx(m4a, 2.0), "Deep Cut: a stab in the back x2.6; 4a x2", "%.3f / %.3f" % [m4b, m4a])
+		"From the Flank: 75 degrees off his back is a stab in the back; 1a leaves it a plain blow",
+		"none %s / 1b %s / 1a %s" % [str(r0), str(rb), str(ra)])
 
 	var b3b := _book(["short_3b"])
 	var b3a := _book(["short_3a"])
+	var m3b := float(DungeonFight.short_blade_rule(b3b, 0, row, 1.0, bs)["mult"])
+	var m3a := float(DungeonFight.short_blade_rule(b3a, 0, row, 1.0, bs)["mult"])
+	_gate("FINK2", is_equal_approx(m3b, 2.6) and is_equal_approx(m3a, 2.0), "Deep Cut: a stab in the back x2.6; 3a x2", "%.3f / %.3f" % [m3b, m3a])
+
+	var b2b := _book(["short_2b"])
+	var b2a := _book(["short_2a"])
 	var low := {"hp": 8.0, "max_hp": 80.0, "kind": "bandit"}
 	var post := {"hp": 8.0, "max_hp": 80.0, "kind": "dummy"}
-	var f3b := DungeonFight.short_blade_rule(b3b, 0, low, -1.0, bs)
-	var f3a := DungeonFight.short_blade_rule(b3a, 0, low, -1.0, bs)
-	var fpost := DungeonFight.short_blade_rule(b3b, 0, post, -1.0, bs)
-	var fhale := DungeonFight.short_blade_rule(b3b, 0, row, -1.0, bs)
-	_gate("FINK3", bool(f3b["finish"]) and is_equal_approx(float(f3b["mult"]), 3.0) and not bool(f3a["finish"]) and is_equal_approx(float(f3a["mult"]), 1.0)
+	var f2b := DungeonFight.short_blade_rule(b2b, 0, low, -1.0, bs)
+	var f2a := DungeonFight.short_blade_rule(b2a, 0, low, -1.0, bs)
+	var fpost := DungeonFight.short_blade_rule(b2b, 0, post, -1.0, bs)
+	var fhale := DungeonFight.short_blade_rule(b2b, 0, row, -1.0, bs)
+	_gate("FINK3", bool(f2b["finish"]) and is_equal_approx(float(f2b["mult"]), 3.0) and not bool(f2a["finish"]) and is_equal_approx(float(f2a["mult"]), 1.0)
 		and not bool(fpost["finish"]) and not bool(fhale["finish"]),
-		"Mercy Stroke: a bandit at 10% health takes x3; not with 3a, not a post, not a hale foe",
-		"3b %s 3a %s post %s hale %s" % [str(f3b), str(f3a), str(fpost), str(fhale)])
+		"Mercy Stroke: a bandit at 10% health takes x3; not with 2a, not a post, not a hale foe",
+		"2b %s 2a %s post %s hale %s" % [str(f2b), str(f2a), str(fpost), str(fhale)])
 
 	var b5a := _book(["short_5a"])
 	var b5b := _book(["short_5b"])
@@ -135,12 +135,12 @@ func _run() -> void:
 		"3a %s 3b %s 4a %s" % [str(t3a), str(t3b), str(ValleySaddle.rider_tree(r4a, 0))])
 	sd.free()
 
-	var h5a := _book(["ranged_5a"])
-	var h5b := _book(["ranged_5b"])
+	var h5a := _book(["ranged_3b"])
+	var h5b := _book(["ranged_3a"])
 	var hs_a := _headshot(1.5 * h5a.fx(0, "ranged.headshot_mult"))
 	var hs_b := _headshot(1.5 * h5b.fx(0, "ranged.headshot_mult"))
 	_gate("FINK9", is_equal_approx(hs_a, 20.0 * 1.875) and is_equal_approx(hs_b, 30.0),
-		"Eye for the Head: a head shot does 1.875x (5b: the default 1.5x)", "%.2f / %.2f" % [hs_a, hs_b])
+		"Eye for the Head: a head shot does 1.875x (3a: the default 1.5x)", "%.2f / %.2f" % [hs_a, hs_b])
 
 
 ## One second of a ridden gallop's wind with `rider_drain` (HorseBody._stamina).
