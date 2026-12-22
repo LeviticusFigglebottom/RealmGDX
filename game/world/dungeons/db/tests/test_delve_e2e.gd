@@ -219,6 +219,9 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	# IN
 	var items0 := lv.session.m9_world.item_ledger.list_items(lv.local_slot).size()
 	await _press(&"interact")
+	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+		await physics_frame
 	await _wait_unheld(lv, 300.0)
 	await _frames(30)
 	var inside := lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot

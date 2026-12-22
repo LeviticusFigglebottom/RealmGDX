@@ -122,6 +122,9 @@ func _run() -> void:
 		_end(lv)
 		return
 	lv.action_context_interact()
+	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+		await physics_frame
 	await _frames(20)
 	var entry := vw.dungeon_entry(slot).origin
 	var inside := lv.player_actor.global_position

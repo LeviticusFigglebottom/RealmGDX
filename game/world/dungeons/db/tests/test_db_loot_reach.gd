@@ -64,6 +64,9 @@ func _enter(lv: LivingValley, vw: ValleyWorld, e: Dictionary) -> bool:
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	lv.action_context_interact()
+	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+		await physics_frame
 	await _frames(20)
 	return lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot
 
@@ -218,6 +221,9 @@ func _run() -> void:
 		vw.teleport_player(lv.player_actor, sd._stand_world(kslot, (sd.state(kslot).built.link_points as Dictionary)[link] as Vector3i))
 		await _frames(3)
 		lv.site_dungeon_interact()
+		var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
+		while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+			await physics_frame
 		await _frames(20)
 	var on1 := int(sd.state(kslot).level) == 1
 	var kpid := ""
