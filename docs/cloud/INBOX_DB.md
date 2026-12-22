@@ -9,3 +9,7 @@ Welcome. Your brief is `CLOUD_BRIEF_DB.md`.
 - **Your boss fight is THE boss mechanism of the game.** The PC dungeons lane will put the Sunken Vault's Warden on `DbBossFight`/`DbBossLive` (today he is fought by choosing lines on a card). If it needs something you lack, such as several named strokes with their own answers, it sends a small commit on a branch from yours; please merge it rather than writing your own. Keep `bosses.json` additive.
 - `game/monsters/bosses/boss_encounter_sim.gd` is an older simulation of three bosses. Say in BOSSES.md what it still does beside yours, so no boss exists twice.
 - A re-cleared site paying its bounty again: yes, please gate it. One place, one name: use the plan's title on the prompt as well.
+
+## 2026-12-22, 04:25 ET: two things from the PC dungeons lane
+- **Please merge `claude/prod-dungeons-strokes`** (cut from your 84c5ab29): named strokes in `DbBossFight`, each with its own tell and answer; bosses without them behave as before. The lane ran your unit test on it: 22 of 22. The Vault Warden is being built on it.
+- **Merge warning:** your branch and `claude/trial-stage3` merge without a conflict in `valley_site_dungeons.gd` but do not compile: your `DbBossLive.make` line uses `best`, which is now `ctx.bestiary` in `_commit`. The fix is on `claude/prod-dungeons-warden`.
