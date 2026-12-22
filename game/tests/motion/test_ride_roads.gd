@@ -354,6 +354,20 @@ func _seed(s: int) -> void:
 	lv.set_physics_process(false)
 	lv.player_actor.set_physics_process(false)
 	print("    seed %d: %s" % [s, ", ".join(rg.design.settlement_recs.map(func(r: Dictionary) -> String: return "%s at %s" % [r.get("name", ""), r["pos"]]))])
+	if "only=entrances" in OS.get_cmdline_user_args():
+		for run: Variant in rg.site_runs:
+			var rect: Rect2 = run.rect
+			for id: Variant in rg.design.road_splines:
+				var pl: PackedVector2Array = rg.design.road_splines[id]
+				for k in range(1, pl.size()):
+					if rect.grow(1.0).intersects(Rect2(pl[k - 1], Vector2.ZERO).expand(pl[k])) and Geometry2D.get_closest_point_to_segment(rect.get_center(), pl[k - 1], pl[k]).distance_to(rect.get_center()) < rect.size.length() * 0.5:
+						print("    CROSSES road %s, point %d of %d, %s: %s" % [id, k, pl.size(), pl[k].snappedf(0.1), str((run.st as Dictionary).get("id", run.st.get("name", ""))) + " " + str(rect)])
+						break
+		lv.prepare_for_teardown()
+		_launcher.queue_free()
+		for _i in 4:
+			await process_frame
+		return
 	var hb := HorseBody.new()
 	root.add_child(hb)
 	hb.setup("bramble", HorseTerrain.new(vw), false)
@@ -456,7 +470,11 @@ func _ride(vw: ValleyWorld, rg: RegionPager, hb: HorseBody, at: Array, poly: Pac
 	while ticks < int((length / 2.0 + 30.0) / DT):
 		var here := Vector2(hb.global_position.x, hb.global_position.z)
 		at[0] = hb.global_position
-		while goal < poly.size() - 1 and here.distance_to(poly[goal]) < 5.0:
+		while goal < poly.size() - 1:
+			# round a hairpin he rides it out to its point; elsewhere he looks on a little earlier
+			var bend := absf((poly[goal] - poly[goal - 1]).angle_to(poly[goal + 1] - poly[goal]))
+			if here.distance_to(poly[goal]) >= (5.0 if bend < 0.9 else 1.8):
+				break
 			goal += 1
 		if goal == poly.size() - 1 and here.distance_to(poly[goal]) < 4.0:
 			return [metres, stops, true]
