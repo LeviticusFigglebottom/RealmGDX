@@ -29,6 +29,7 @@ func settlement_cards(gait: String = "trot", limit: int = 24) -> Array:
 	if ch == null or not (ch as Object).has_method(&"get_settlements"):
 		return out
 	var cur_sid := current_settlement_id()
+	var shut := roads_shut()
 	var dungeons_by_near := _count_dungeons_by_settlement()
 	var setls: Array = ((ch as Object).call(&"get_settlements") as Array).duplicate()
 	setls.sort_custom(func(a: Variant, b: Variant) -> bool:
@@ -52,8 +53,11 @@ func settlement_cards(gait: String = "trot", limit: int = 24) -> Array:
 			st = status("active", "atlas.here")
 		else:
 			plan = session.call(&"plan_settlement_travel", player_slot, sid, gait)
-			enabled = bool(plan.get("ok", false))
-			if enabled:
+			enabled = bool(plan.get("ok", false)) and shut == ""
+			if shut != "":
+				lines.append(shut)
+				st = status("blocked")
+			elif enabled:
 				var km := float(plan.get("distance_km", 0.0))
 				var hrs := float(plan.get("travel_hours", 1.0))
 				var days := int(plan.get("travel_days", 1))
@@ -90,7 +94,20 @@ func route_preview(to_settlement_id: int, gait: String = "trot") -> Dictionary:
 	return p
 
 
+## Why nobody can travel now, in the walked world's words ("" when they can, or with no valley up).
+func roads_shut() -> String:
+	var g: Variant = session.get(&"road_gate") if session != null else null
+	return String((g as Callable).call()) if g is Callable and (g as Callable).is_valid() else ""
+
+
+## With a valley up the trip is the waystone's own (ValleyRoadTravel: the clock, the road, the body set down there);
+## without one, the session's command.
 func travel(to_settlement_id: int, gait: String = "trot", advance_chronicle: bool = true) -> Dictionary:
+	var trip: Variant = session.get(&"road_trip") if session != null else null
+	if trip is Callable and (trip as Callable).is_valid():
+		var r: Dictionary = (trip as Callable).call(player_slot, to_settlement_id)
+		var ok := bool(r.get("ok", false))
+		return {"ok": ok, "message": t("card.done.generic") if ok else String(r.get("error", "")), "error": {} if ok else {"text": String(r.get("error", ""))}, "result": r}
 	return submit("travel_settlement", {
 		"to_settlement_id": to_settlement_id,
 		"gait": gait,

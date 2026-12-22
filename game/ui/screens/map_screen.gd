@@ -351,6 +351,9 @@ func request_travel_to_selected() -> Dictionary:
 		var err2 := tr_key("ui.map.err_same_place")
 		set_error(err2)
 		return {"ok": false, "error": err2}
+	if String(site.get("no_road", "")) != "":
+		set_error(String(site["no_road"]))
+		return {"ok": false, "error": String(site["no_road"])}
 	if not bool(site.get("reachable", true)):
 		var err3 := tr_key("ui.map.err_unreachable")
 		set_error(err3)
@@ -944,9 +947,18 @@ func _render_inspector() -> void:
 	travel_btn.name = "TravelHereButton"
 	travel_btn.theme_type_variation = "PrimaryButton"
 	travel_btn.text = "You are here" if is_here else tr_key("ui.map.btn_travel")
-	travel_btn.disabled = is_here
+	var no_road := "" if is_here else String(site.get("no_road", ""))     # why nobody can set out for it, in the world's words
+	travel_btn.disabled = is_here or no_road != ""
 	travel_btn.pressed.connect(func() -> void: request_travel_to_selected())
 	act_row.add_child(travel_btn)
+	if no_road != "":
+		var why := Label.new()
+		why.name = "NoRoadWords"
+		why.theme_type_variation = "SubtitleLabel"
+		why.text = no_road
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.custom_minimum_size = Vector2(80, 0)
+		_inspector_box.add_child(why)
 
 	# Quick site switcher buttons (for keyboard / gamepad navigation)
 	if _sites.size() > 1:

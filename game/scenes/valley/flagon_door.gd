@@ -28,6 +28,13 @@ const INTERIOR_ID := "sunken_flagon"
 const ARRIVE_FLAGON := "flagon_door"
 ## The interact key works this far either side of the door's plane (m); World's own `at_tavern_door` uses 1.25.
 const INTERACT_REACH_M := 1.6
+## The door's step on the forecourt side: this far out from its plane and this far to either side of its middle the
+## words are the door's own ("Enter the Sunken Flagon") and nothing else's (QA audit 2 #5: they showed only in the
+## doorway itself, so everybody met "Rest at the Tavern" first). Past the step the room is asked for, as before.
+const STEP_OUT_M := 1.9
+const STEP_SIDE_M := 1.3
+## What the door takes off its score in the interact pick: over the chest by the wall, a passer-by in the doorway.
+const STEP_BIAS_DEG := 200.0
 ## Walking in: the feet cross into the doorway's inner half (this far past the door's plane, m) while moving inward
 ## faster than WALK_IN_SPEED (m/s along -out_dir).
 const WALK_IN_DEPTH_M := 0.35
@@ -167,6 +174,20 @@ func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
 	return door_test(e, p, reach)
 
 
+## Where the door has the words and the key: in the doorway, or on its step outside.
+func on_step(p: Vector3) -> bool:
+	if at_door(p):
+		return true
+	var e := entry()
+	if e.is_empty():
+		return false
+	var d: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var rel := Vector2(p.x - d.x, p.z - d.z)
+	var along := rel.dot(Vector2(od.x, od.z))
+	return along > 0.0 and along <= STEP_OUT_M and absf(rel.dot(Vector2(-od.z, od.x))) <= STEP_SIDE_M and absf(p.y - d.y) < 1.0
+
+
 static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -210,7 +231,7 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 		if valley.get("world") == null:
 			return ""
 		door = of(valley)
-	return "[@interact] Enter the Sunken Flagon" if door.at_door(player_pos) else ""
+	return "[@interact] Enter the Sunken Flagon" if door.on_step(player_pos) else ""
 
 
 # ------------------------------------------------------------------ in through the door
@@ -232,7 +253,7 @@ func _physics_process(_dt: float) -> void:
 
 ## The interact key at the door: step into the Flagon. False when `pos` is not at the door.
 func try_interact(pos: Vector3) -> bool:
-	if not at_door(pos):
+	if not on_step(pos):
 		return false
 	return bool(enter().get("ok", false))
 

@@ -67,6 +67,10 @@ var world_seed: int = 1
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
+## The walked world's word on the roads, set by ValleyRoadTravel while a valley is up (not saved): `road_gate` () ->
+## why nobody can travel ("" when they can), `road_trip` (slot, settlement id) -> the trip itself, body and all.
+var road_gate := Callable()
+var road_trip := Callable()
 var structure_states: Dictionary = {}     # settlement_id: int -> {granary_burned, granary_condition, ...}
 var deed_history: Array[Dictionary] = []
 var voxel_hashes: Dictionary = {}         # settlement_id: int -> String (updated by ValleyWorld)
@@ -739,7 +743,7 @@ static func _settlement_exists(ch: Object, sid: int) -> bool:
 ##
 ## New Journey keys (WS1, all optional): `chronicle` (the wizard's live Chronicle, adopted when its state hash
 ## matches `chronicle_state_hash`), `settlement_id` (the chosen start settlement), `adopt_person`, `background`
-## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 18:00) on the
+## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 15:00) on the
 ## OPENING start date and draw the background's personal tie), `history_years` (years to replay when the wizard
 ## world cannot be adopted), `start_hour_by_clock` (true: run only to minute 0 of the OPENING day and let WS4's
 ## LivingClock.begin_journey set `start_hour`; the Living Valley sets it).
@@ -874,7 +878,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
-		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a
+		# OPENING (slice plan Q4): a new journey starts in the afternoon (`start_hour`, default 15:00), a few days before a
 		# core holiday.
 		var near_days := int(overrides.get(_JourneyStart.NEAR_HOLIDAY_KNOB, _JourneyStart.DEFAULT_NEAR_HOLIDAY_DAYS))
 		var start_h := _JourneyStart.start_hour_from_config(opts)
