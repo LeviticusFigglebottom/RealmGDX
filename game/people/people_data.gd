@@ -22,7 +22,7 @@ static func data(rel: String) -> Variant:
 	var p := root().path_join(rel)
 	if root_override == "" and not _cache.has(p) and DataPacks.has_overlay(rel):
 		var merged: Variant = DataPacks.load_json(rel)
-		if merged == null:
+		if typeof(merged) == TYPE_NIL:
 			push_error("PeopleData: cannot open %s" % p)
 		_cache[p] = merged
 	return load_path(p)
@@ -37,11 +37,11 @@ static func load_path(p: String) -> Variant:
 	if _cache.has(p):
 		return _cache[p]
 	var f := FileAccess.open(p, FileAccess.READ)
-	if f == null:
+	if not is_instance_valid(f):
 		push_error("PeopleData: cannot open %s" % p)
 		return null
 	var v: Variant = JSON.parse_string(f.get_as_text())
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		push_error("PeopleData: bad JSON %s" % p)
 	_cache[p] = v
 	return v

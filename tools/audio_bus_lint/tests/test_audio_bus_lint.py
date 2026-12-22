@@ -50,3 +50,10 @@ def test_even_the_one_place_may_not_go_without_the_lock(tmp_path):
 
 def test_the_game_is_clean():
     assert lint.main([]) == 0
+
+
+def test_only_the_planted_line_of_the_one_test_is_let_by(tmp_path):
+    rel, line = lint.PLANTED
+    assert tree(tmp_path, rel, "\t\t%s\n" % line) == []
+    assert len(tree(tmp_path / "b", rel, "\t\tAudioServer.set_bus_send(2, &\"Music\")\n")) == 1
+    assert len(tree(tmp_path / "c", "game/audio/tests/other.gd", "\t\t%s\n" % line)) == 1

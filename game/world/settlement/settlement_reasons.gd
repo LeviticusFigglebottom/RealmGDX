@@ -49,7 +49,7 @@ static func design_of(session: Object) -> RegionDesign:
 
 ## The Chronicle's hour of the day (its ticks are clock minutes and follow the sky clock).
 static func hour_of(session: Object) -> float:
-	var ch: Variant = session.get(&"chronicle") if session != null else null
+	var ch: Variant = session.get(&"chronicle") if is_instance_valid(session) else null
 	if not (ch is Object) or not (ch as Object).has_method(&"get_tick"):
 		return -1.0
 	return fposmod(float(int((ch as Object).call(&"get_tick"))), float(TICKS_PER_DAY)) / 60.0
