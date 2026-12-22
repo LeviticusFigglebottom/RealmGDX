@@ -790,11 +790,13 @@ the forge's shift, which move the body or the clock and were pressed in their ow
 | d1997 | Flagon (asked, slept to 07:00); 07:06 waystone "Take the road to Wilimere (3.5 h)" -> 10:00 "You reach Wilimere."; stalls: Tessa's sells luxury; buy x4 | **74 each (296)**; the row goes off after 4 |
 | | 10:31 waystone -> Belorgard, 13:00; sell 6 luxury (the 4 bought + 2 from the start) | 240, 232, 225, 218, 211, 204 = **1330**; board luxury 320 -> 262; **net +1034, purse 1863 -> 2897** |
 | d1998 | same trip; luxury in Wilimere 73 x4 (292); home board recovered overnight 262 -> 290 | sold 4 for 827; **net +535, purse 3420** |
+| d1999 | same trip; 72 x4 (288) | sold 4 for 621; **net +333, purse 3741** (+67 h 21 min) |
 
-R3-T10. **A runaway money loop between towns** (too much, W): Wilimere sells luxury at 73-74, and Belorgard buys it
-back at 240 falling by about 7 a unit. Four units a day (one stall's stock) pay **+535 net a day** for two road trips
-and no effort, against about +75 a day from a forge shift and three stews (R3-T8). Belorgard's board recovers
-overnight (262 -> 290), so the loop repeats. The travel takes about 6 game hours a day; there is no road toll, no
+R3-T10. **A money loop between towns, too rich but slowly closing** (too much, W): Wilimere sells luxury at 72-74,
+and Belorgard buys it back at 240 falling by about 7 a unit. Four units a day (one stall's stock) paid **+535 and
+then +333 net a day** for two road trips and no effort (purse 1863 -> 3741 in 54 h), against about +75 a day from a
+forge shift and three stews (R3-T8). Belorgard's board recovers only part of the way overnight (262 -> 290), so the
+margin shrinks day by day. It is bounded, but it is 4-7 times honest work for the first week. The travel takes about 6 game hours a day; there is no road toll, no
 risk met (the "road risk 9%" never struck in 4 trips), no carrying limit. The price was learnable at the waystone
 ("Word from there: luxury goods fetches 240 cp a unit (here 56)"), which is what the orders asked. The gap is
 three-fold and the glut is too small to close it.
@@ -812,7 +814,7 @@ three-fold and the glut is too small to close it.
 
 Against the lead's limits (4 notices, 8 new names a ten minutes), the lord's minutes 10-19 (the decrees page: 6
 toasts, 40 new words, 20 keys and clicks) and the chaos-maker's 10-19 (36 words) are over. The rest is under.
-Waiting: the trader stood 60 min real-time-equivalent for the stalls (08:00 -> the stall round) and every game starts
+Waiting: the trader stood still an in-game hour (07:00 -> 08:00) for the stalls, and every game starts
 at 18:00, when 4 of 5 stalls, the court bench and the fence are shut. Dead ends: "March with the levy" (flips to
 "Stay"), the assize card with no choices after a paid fine (fine: nothing to answer, but it opens anyway), the lord's
 table text "You lead nobody yet ... hire a sword from the Realm Ledger" after the band was hired (stale). Repeated
@@ -825,15 +827,15 @@ lines: "Captain Torwald Reed of the watch is asking after you." at every wake wh
 | 1 saving after a decree | **CLOSED** | T1 | Raise the taxes, F5, F9: "Journey saved." / "Journey restored.", raise_taxes 180 d and tax 2.49 % both sides; 7 F5/F9 over 54 h with 4 decrees and a band, all back (R3-L1) |
 | 3 E does what the words say | **CLOSED** (one small lag) | T2 | barrel 8 of 8 no sleep (7 opened the barrel, 1 nothing); Nell 6 of 6 talk, 0 dog; grid 1332 spots: 0 silent acts and 0 disagreements once walked to by keys; the side systems' words lag a few frames (R3-E1) |
 | 4 forge (shift) | **CLOSED** for the forge | T1 | +26/+27 and 6 h a shift, once a day, the HUD and the toast say when (R3-T6). Barrel: a set takes an hour (card "(an hour)"), not played here. Kitchen still timeless (R3-T7) |
-| 5 the merchant has something to trade | **HALF** | T1 + T2 | goods at start, stalls kept by day and staffed, prices differ by town and can be learnt at the waystone, selling moves the board (R3-T1..T3). But the other town is Belorgard renamed with Belorgard's keepers (R3-T4), and the price gap makes a runaway loop: +535 a day net for two trips (R3-T10) |
+| 5 the merchant has something to trade | **HALF** | T1 + T2 | goods at start, stalls kept by day and staffed, prices differ by town and can be learnt at the waystone, selling moves the board (R3-T1..T3). But the other town is Belorgard renamed with Belorgard's keepers (R3-T4), and the price gap makes a money loop worth +535, then +333 a day for two trips, shrinking slowly (R3-T10) |
 | 6 a ruler can rule | **HALF** | T1 | known at his hall, treasury on O, four measures in a season, no plot against himself, band paid and kept (R3-L2..L5); war raises the host (183, -366 treasury). But the war then does nothing a player can act on: no march, battle or siege in 54 h; the treasury never moves; any number of wars (R3-L6, L7) |
 | 8 time (the sleep part) | **CLOSED** on T2 (sleep and wait), OPEN on T1 | T2 | the inn asks first, rooms from dusk only, the wait key "Pass the time" anywhere (R3.5). Lost day and defeat clock not replayed |
 | 9 crime | **CLOSED** on T2, with two halves left | T2 | Resist: hp -15, Assault charge, bounty +30. Pay: warrant, bounty and U all cleared. One record (R3-C1..C3). Left: arson is charged only if seen, and only when the watch arrives (R3-C4); the confession names an arson not on the sheet; the loan default not replayed on T2 |
 
 ## R3.9 New findings, numbered, with lane
 
-1. **W** - A runaway money loop between Wilimere and Belorgard: luxury bought at 73-74, sold at 240 falling 7 a unit,
-   +1034 then +535 net a day for two road trips (R3-T10).
+1. **W** - A money loop between Wilimere and Belorgard: luxury bought at 72-74, sold at 240 falling 7 a unit,
+   +1034, +535, +333 net on three days for two road trips each (R3-T10). Bounded by the board, but 4-7x a day's work.
 2. **Y / W / lead (item 2)** - The other towns are Belorgard renamed: same waystone coordinates (-53, -2), same keepers
    (Harl, Maelis, Tessa, Vela, Dain), a different price list (R3-T4).
 3. **W** - The waystone's "here" price is not the board (cloth "here 72" with the board at 67), and in Wilimere all three
