@@ -38,7 +38,7 @@ The spike is self-contained inside `spikes/m5_bestiary/` with its own `project.g
 All headless gates run via:
 
 ```powershell
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --fixed-fps 60 --path spikes/m5_bestiary --script res://tests/test_m5_bestiary.gd
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --fixed-fps 60 --path spikes/m5_bestiary --script res://tests/test_m5_bestiary.gd
 ```
 
 Verified **31/31 PASS, 0 FAIL** across **2 independent processes** with bit-identical `MASTER_HASH=-7579195220833709980` (~3.8 s per run), alongside `python tools/datalint/datalint.py data` (**0 errors, 0 warnings**) and `python tools/m4_check/check_m4.py --strict` (**0 errors**).

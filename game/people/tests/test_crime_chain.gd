@@ -53,6 +53,14 @@ func _run(u: Variant, verbose: bool, branch: String) -> Dictionary:
 	var bard_eye := Layout.eye_m(seats[&"bard"])
 	var pillar := AABB((act + bard_eye) * 0.5 - Vector3(0.3, 1.0, 0.3), Vector3(0.6, 2.5, 0.6))
 	var obs := Layout.observers(s)
+	# The scene needs somebody with his back to the theft and out of hearing. Since the sleeper sits across the long table
+	# (InnLayout.MOVED, 18 December) the carter is 3.8 m from him and rightly hears it, so here he stands at the far end of
+	# the bar, 6 m off, his back turned.
+	for o: Dictionary in obs:
+		if int(o.id) == harl:
+			var away := ((o.pos as Vector3) - act).normalized()
+			o["pos"] = act + away * 6.0
+			o["facing"] = away
 	var wit: Array = W.witnesses(s, player, tobble, act, obs, W.los_boxes([pillar]))
 	var pip: int = s.person_by_key(&"pip")
 	if verbose:

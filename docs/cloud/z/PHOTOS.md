@@ -17,7 +17,7 @@ Flagon's hall (-23, -23.25) with its forecourt to the south around (-22, -14.4),
 check the right prompt shows from where you stand.
 
 Lanes: R realms/plots, V map, P town voices/crisis, X life (skills, factions, companions, property, law),
-Y encounters/villains/places, W war/travel/lordship/craft, N land/needs/home/family/water, T CI/settings/theme/mods/B9.
+Y encounters/villains/places, W war/travel/lordship/craft, N land, needs, home, family, water, T CI/settings/theme/mods/B9.
 
 **Clip and key checks at a glance:** Flagon forecourt (entry 1: companions, dice/barrel, hatch); forge (8: W craft,
 X shift, stables at the anvil 2.6 m); Bram by the timber post (11); notice board, wanted post, Maren (17); counting
