@@ -9,6 +9,7 @@ extends RefCounted
 ## routes them through the bound model (CommandBus); nothing here touches a simulation.
 
 const Page := preload("res://ui/screens/hub_page.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 
@@ -119,6 +120,23 @@ static func badge(st: Dictionary, ground: Color, text_scale: float) -> HBoxConta
 	return row
 
 
+## A wrapping label is never narrower than its longest word (larger text would break the word in two).
+static func keep_words_whole(l: Label) -> void:
+	if l == null or not is_instance_valid(l):
+		return
+	var f := l.get_theme_font(&"font")
+	var fs := l.get_theme_font_size(&"font_size")
+	if f == null:
+		return
+	var w := 0.0
+	for word: String in l.text.split(" ", false):
+		w = maxf(w, f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var sb := l.get_theme_stylebox(&"normal")
+	w += sb.get_minimum_size().x if sb != null else 0.0
+	if w > l.custom_minimum_size.x:
+		l.custom_minimum_size.x = ceilf(w) + 1.0
+
+
 ## Builds the card. `verbs`: [{id: String, text: String, enabled: bool}]; `on_verb` is called with (card, verb_id).
 static func build(card: Dictionary, th: Theme, material: String, text_scale: float, verbs: Array, on_verb: Callable) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -139,6 +157,7 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 	var title := Page.line(String(card.get("title", "")), "HeadingLabel")
 	title.name = "Title"
 	head.add_child(title)
+	title.ready.connect(func() -> void: keep_words_whole(title), CONNECT_ONE_SHOT)
 	var st: Dictionary = card.get("status", {}) if card.get("status") is Dictionary else {}
 	var b := badge(st, ground, text_scale)
 	if b != null:
@@ -182,6 +201,8 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 			btn.disabled = not bool(v.get("enabled", true))
 			btn.custom_minimum_size = Vector2(BUTTON_MIN_W, 0)
 			btn.add_theme_font_size_override(&"font_size", Page.button_px(text_scale))
+			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long verb wraps at large text, its words whole
+			WholeWords.keep(btn)
 			btn.set_meta(&"verb_id", String(v.get("id", "")))
 			var vid := String(v.get("id", ""))
 			var c := card

@@ -84,6 +84,7 @@ func _init(p_model: WorldCodexModel = null, p_slot: int = 0, p_skin: String = "h
 
 func _ready() -> void:
 	_ensure_ui()
+	resized.connect(_fit_emblem)
 	apply_skin(active_skin_id, active_text_scale, active_viewport_h)
 	if model != null:
 		refresh_all()
@@ -118,6 +119,16 @@ func set_viewer_slot(p_slot: int) -> void:
 	viewer_slot = p_slot
 	if _ui_built and model != null:
 		refresh_all()
+
+
+## The woodcut plate gives way on a short canvas (UI scale 2.0, larger text), so the page's foot stays on the page
+## (CONTROLS_WORDS.md): never over 30% of the codex's height.
+func _fit_emblem() -> void:
+	if _emblem_tex == null or compact_inset_mode or size.y < 1.0:
+		return
+	var h := clampf(size.y * 0.3, 118.0, 268.0)
+	if not is_equal_approx(_emblem_tex.custom_minimum_size.y, h):
+		_emblem_tex.custom_minimum_size = Vector2(0, h)
 
 
 func apply_skin(p_skin_id: String, p_text_scale: float = 0.86, p_viewport_h: int = 900) -> Dictionary:
