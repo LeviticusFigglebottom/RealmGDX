@@ -57,10 +57,11 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/trial-s4b | b0ed0215 | 40 world loads | 25 done, none stands | - |
+| answered | claude/trial-s4b | b0ed0215 | 40 world loads | 40 of 40 loaded | a stall of the drawing thread cannot show here |
+| running | claude/prod-dungeon-ends | b4118e88 and base b0ed0215 | 202523_dungeons | - | - |
 | queued | claude/prod-home-land | bf8dbfa4 | 201004_homeland | - | - |
-| part | claude/prod-worldgen2 | 531507db | 183954_worldgen (15 suites) | red: region_pages (field cache), settlement_looks | - |
-| part | claude/prod-roost | 66a0541c | 192747_dungeons | 6 of 7 green; site_dungeon_play kind by kind | - |
+| answered | claude/prod-worldgen2 | 531507db | 183954_worldgen (15 suites) | red: region_pages (field cache), settlement_looks (base green) | - |
+| part | claude/prod-roost | 66a0541c | 192747_dungeons | 6 of 7 green; site_dungeon_play kind by kind, last | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -138,3 +139,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 20:06 UTC: World loads: the 20 with the country off all loaded (27 to 30 s); country on 2 of 20, both loaded.
 - 2026-12-22 20:10 UTC: GT3 takes 1222_201004_homeland (prod-home-land bf8dbfa4: core, 16 suites, data_tools) as soon as the world loads are done, about 20:30 UTC. GT, GT4: please leave it; if you are free sooner, GT4 may take its core rows 1 to 100 and write so. World loads: country on 5 of 20, all loaded (35 to 43 s).
 - 2026-12-22 20:26 UTC: GT3 takes 1222_202523_dungeons (prod-dungeon-ends b4118e88 and its base b0ed0215, my half) before 201004_homeland. 202325_weapons-guard is GT4's. 183954_worldgen: GT3's 15 suites are final.
+- 2026-12-22 20:29 UTC: **For the lead: 40 of 40 world loads reached the valley on trial-s4b b0ed0215 (off 27 to 30 s, on 30 to 62 s), none stood still: RES_1222_195500_lead-loads.md.** Running now: 202523_dungeons, then 201004_homeland with its core, 4 jobs.
