@@ -76,10 +76,17 @@ static func pace(plan: Dictionary, puzzles: Dictionary = {}) -> Dictionary:
 					break
 			if turn_at >= 0:
 				break
+	if turn_at < 0 and n >= 2:
+		# cloud DB: a den (SiteSize), or any place whose boss stands next to its way in, with nothing else to turn the
+		# run: the turn is the last step before the boss's room
+		beats.turn = [String(spine[n - 2])]
+		turn_at = n - 2
 	for i in n:
 		var r := String(spine[i])
 		if (turn_at < 0 or i < turn_at) and i > 0 and (int(danger.get(r, 0)) > 0 or trapped.has(r)):
 			(beats.tension as Array).append(r)
+	if beats.tension.is_empty() and n >= 1 and (String(plan.get("size", "")) == "den" or n <= 2):
+		beats.tension = [String(spine[0])]   # cloud DB: a den's (or a two-room run's) tension is its mouth: the bones, the dark ahead
 	if beats.tension.is_empty():
 		for i in range(1, n):
 			var r := String(spine[i])
