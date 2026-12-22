@@ -28,7 +28,7 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 	s.settlement_info = se.duplicate(true)
 	var pk := {}
 	for p: Dictionary in c.places:
-		var type: int = E.T_BUILDING if p.type == "building" else E.T_SITE
+		var type: int = E.T_BUILDING if str(p.type) == "building" else E.T_SITE
 		pk[p.key] = s.add_place(type, StringName(p.role), p.name, s.settlement_id, StringName(p.key))
 	s.venue = pk.get("inn", 0)
 	var ids := {}
@@ -43,7 +43,7 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 		var b := 0
 		for bn in r[4]:
 			for bit: int in E.BOND_NAMES:
-				if E.BOND_NAMES[bit] == StringName(bn):
+				if StringName(E.BOND_NAMES[bit]) == StringName(bn):
 					b |= bit
 		s.set_rel(ids[r[0]], ids[r[1]], int(r[2]), int(r[3]), b)
 	var ek := {}

@@ -154,7 +154,7 @@ static func _with_country(rel: String, doc: Variant) -> Variant:
 			out["biomes"] = list
 			return out
 		return doc
-	if doc == null and not p.get_file().begins_with("_"):
+	if typeof(doc) == TYPE_NIL and not p.get_file().begins_with("_"):
 		return load_json("world/region_biomes/" + p.get_file())      # layered like any other: a pack changes them there
 	return doc
 

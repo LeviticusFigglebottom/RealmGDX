@@ -76,11 +76,11 @@ func material() -> ShaderMaterial:
 ## The near trees' own copy of the voxel material: CanopyFade (world/canopy/canopy_fade.gd) cuts their crowns out of
 ## the way of a fight through it, and buildings, hedges and far trees, which keep `material()`, are never cut.
 func tree_material() -> ShaderMaterial:
-	if _tree_mat == null and Bank.Fine.on():
+	if not is_instance_valid(_tree_mat) and Bank.Fine.on():
 		_tree_mat = ShaderMaterial.new()             # every plant of the country, near and far (nature_tree.gdshader)
 		_tree_mat.shader = load("res://shaders/nature_tree.gdshader")
 		_tree_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
-	if _tree_mat == null:
+	if not is_instance_valid(_tree_mat):
 		_tree_mat = material().duplicate() as ShaderMaterial
 	return _tree_mat
 
@@ -473,7 +473,7 @@ func _start_far_rows() -> void:
 			else:
 				r[i] = int(round(L.sample_vista_height(x, z) / RING_STEP))
 				var d := maxf(absf(x), absf(z))
-				if lk != null:
+				if is_instance_valid(lk):
 					var c0 := _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0)
 					var yy := float(r[i]) * RING_STEP
 					tc[i] = (lk.call(&"far_tint", c0, x, z, yy, yy > 140.0) as Color).lerp(haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
@@ -704,7 +704,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var vname := ""
 			var is_tree := false
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
-			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if page_flora != null else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if home_flora != null else [])
+			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(page_flora) else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if is_instance_valid(home_flora) else [])
 			if not pf.is_empty():
 				if String(pf[0]) == "":
 					continue
@@ -782,7 +782,7 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	world_seed = p_seed
 	_page = true
 	flora_k = from.flora_k
-	if bank != null and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
+	if is_instance_valid(bank) and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
 		page_flora = bank.region_flora(p_design as RegionDesign)
 
 

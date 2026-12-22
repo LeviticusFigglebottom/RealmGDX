@@ -34,7 +34,7 @@ static func row(kind: StringName) -> Dictionary:
 	if deeds.has(k):
 		return deeds[k]
 	if FALLBACK.has(kind):
-		return deeds.get("deed.%s" % FALLBACK[kind], {})
+		return deeds.get("deed.%s" % str(FALLBACK[kind]), {})
 	return {}
 
 
@@ -130,6 +130,6 @@ static func _flip_class(store: Object, judge_id: int, victim: int) -> bool:
 	var v: Dictionary = store.persons.get(victim, {})
 	if v.is_empty():
 		return false
-	if store.token(int(v.role)) == &"role.criminal" or (int(v.flags) & E.P_OUTLAW):
+	if StringName(store.token(int(v.role))) == &"role.criminal" or (int(v.flags) & E.P_OUTLAW):
 		return true
 	return (int(store.bonds(judge_id, victim)) & E.B_RIVAL) != 0

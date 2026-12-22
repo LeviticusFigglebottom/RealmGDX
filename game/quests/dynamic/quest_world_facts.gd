@@ -33,7 +33,7 @@ static func key(field: String, target: Variant, arg: Variant) -> String:
 
 
 static func _norm(v: Variant) -> String:
-	if v == null:
+	if typeof(v) == TYPE_NIL or (typeof(v) == TYPE_OBJECT and not is_instance_valid(v)):
 		return ""
 	if v is float and float(v) == floorf(float(v)):
 		return str(int(v))

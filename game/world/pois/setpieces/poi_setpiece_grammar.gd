@@ -43,7 +43,7 @@ static func layout_ids(kind: String) -> Array:
 
 static func _symbols() -> PoiSymbols:
 	_sym_lock.lock()
-	if _syms == null:
+	if not is_instance_valid(_syms):
 		_syms = PoiSymbols.new()
 	var s := _syms
 	_sym_lock.unlock()
@@ -121,7 +121,7 @@ static func grow(spec: Dictionary) -> Dictionary:
 	if half.x <= 0.0:
 		half.x = float(ex.get("span_half", 9.0))
 	var footing := 1.0
-	if def.get("place", "") == "river_span":
+	if str(def.get("place", "")) == "river_span":
 		footing = float(style["drop_m"]) + 1.0
 	var state := String(spec.get("state", "intact"))
 	var c := PoiCanvas.new(style, half, float(def.get("height", 10.0)), footing, int(spec["seed"]), state, String(spec.get("gore", "low")))

@@ -93,7 +93,7 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 	_warm = WorkerThreadPool.add_task(func() -> void:
 		for e: Array in list:
 			var m := CreatureLibrary.get_model(String(e[0]), e[1])
-			if m != null:
+			if is_instance_valid(m):
 				m.crowd_mesh(), true, "region fauna creatures")      # its mesh, coats and clip texture too
 	_motes = MultiMeshInstance3D.new()
 	_motes.name = "Motes"

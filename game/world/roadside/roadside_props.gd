@@ -19,7 +19,7 @@ const POST_TOP := 44                    # the post's height (voxels)
 const ARM_TOP := 38                     # the first arm's centre (voxels above the ground)
 const ARM_STEP := 5                     # each further arm this much lower
 
-var _craft = null
+var _craft: Craft = null
 var _cache := {}
 var _mutex := Mutex.new()
 

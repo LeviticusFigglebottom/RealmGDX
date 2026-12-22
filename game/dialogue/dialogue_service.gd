@@ -44,13 +44,13 @@ var price_board_fn: Callable = Callable()
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
 	store = p_store
-	grammar = p_grammar if p_grammar != null else Grammar.shared()
+	grammar = p_grammar if is_instance_valid(p_grammar) else Grammar.shared()
 	deed_surfacing = D.data("dialogue/deed_surfacing.json")
 	attitudes = D.data("dialogue/attitudes.json")
 	topics = D.data("dialogue/topics.json")
 	# Ops this service consumes or emits (CommandOps.register is idempotent; names stay stable for the journal).
 	var ops: Variant = load("res://core/commands/command_ops.gd") if ResourceLoader.exists("res://core/commands/command_ops.gd") else null
-	if ops != null:
+	if is_instance_valid(ops):
 		ops.register(&"learn_fact", 0, ["event"])
 		ops.register(&"converse", 0, ["npc"])
 

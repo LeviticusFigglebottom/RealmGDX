@@ -50,7 +50,7 @@ static func group_hexes(name: String, bjson: Dictionary) -> Array:
 	if own.has(name):
 		return own[name]
 	_lock.lock()
-	if _base_pal == null:
+	if not is_instance_valid(_base_pal):
 		_base_pal = VoxelPalette.new()
 	var bp := _base_pal
 	_lock.unlock()

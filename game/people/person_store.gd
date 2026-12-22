@@ -134,7 +134,7 @@ static func hour_of(t: int) -> int:
 
 func knob(key: String, fallback: Variant = null) -> Variant:
 	var v: Variant = knobs.get(key, fallback)
-	return fallback if v == null else v
+	return fallback if typeof(v) == TYPE_NIL else v
 
 
 func get_tick() -> int:

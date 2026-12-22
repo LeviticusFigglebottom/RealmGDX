@@ -82,18 +82,18 @@ static var _schema_cache: Dictionary = {}
 ## The journey's validated world overrides held by `holder`: a ValleySession (its GameSession's config_overrides), a
 ## GameSession, or any object with a `session` that is one of those. {} when there are none.
 static func overrides_of(holder: Object) -> Dictionary:
-	if holder == null or not is_instance_valid(holder):
+	if not is_instance_valid(holder):
 		return {}
 	var ov: Variant = holder.get(&"config_overrides")
 	if ov is Dictionary:
 		return ov as Dictionary
 	var gs: Variant = holder.get(&"game_session")
-	if gs is Object and gs != null:
+	if gs is Object and is_instance_valid(gs):
 		var gov: Variant = (gs as Object).get(&"config_overrides")
 		if gov is Dictionary:
 			return gov as Dictionary
 	var sess: Variant = holder.get(&"session")
-	if sess is Object and sess != null and sess != holder:
+	if sess is Object and is_instance_valid(sess) and (sess as Object).get_instance_id() != holder.get_instance_id():
 		return overrides_of(sess as Object)
 	return {}
 

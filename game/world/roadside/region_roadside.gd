@@ -817,12 +817,12 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 	var its := items_in(r)
 	if its.is_empty():
 		return {}
-	if kit == null:
+	if not is_instance_valid(kit):
 		kit = Props.new(rules.get("palette", {}))
 	var t0 := Time.get_ticks_usec()
 	var node := Node3D.new()
 	node.name = "Roadside_%d_%d" % [int(r.position.x), int(r.position.y)]
-	var batch = Kit.Batch.new()
+	var batch := Kit.Batch.new()
 	var faces := PackedVector3Array()
 	var labels: Array = []
 	for it: Dictionary in its:

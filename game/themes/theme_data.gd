@@ -76,10 +76,10 @@ static func load_json(sub: String) -> Variant:
 	var root := String(_pack_roots.get(_active, ""))
 	if root != "":
 		v = DataRoot.load_json(root.path_join(sub.trim_prefix("/")))
-		if v != null:
+		if typeof(v) != TYPE_NIL:
 			return v
 	v = DataRoot.load_json(rel(sub))
-	if v == null and _active != DEFAULT_ID:
+	if typeof(v) == TYPE_NIL and _active != DEFAULT_ID:
 		v = DataRoot.load_json(rel(sub, DEFAULT_ID))
 	return v
 
