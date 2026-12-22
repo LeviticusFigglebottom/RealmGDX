@@ -14,7 +14,7 @@ extends SceneTree
 ##   MF2  he winds up in the open: the lock-on row says "windup" for at least a second, its fraction climbs, the light at
 ##        his hand grows and its sound beats; then the bolt hits the hero who stands still, once, for its damage less what
 ##        his armour turned (planted: a bolt that reaches nobody costs him nothing)
-##   MF3  the walk key pressed as the bolt leaves the hand: it misses (planted: at the player's own 34 m/s it does not)
+##   MF3  the walk key pressed as the bolt leaves the hand: it misses (planted: a bolt eight times as fast does not)
 ##   MF4  the block key: the guard takes it for stamina (planted: with his back to it, it does not)
 ##   MF5  the attack key while he winds up: the spell breaks, its Will is spent, he is open (planted: a scratch breaks nothing)
 ##   MF6  he runs dry: no spell until his Will comes back (planted: a caster whose Will is topped up does not)
@@ -242,16 +242,16 @@ func _walk_off(k: float) -> Array:
 	_hold(&"move_right", true)
 	await _until(func() -> bool: return _bolt().is_empty() or not events.is_empty(), 3.0)
 	_hold(&"move_right", false)
-	var out := [hp0 - v.player_actor.hp, v.player_actor.global_position.distance_to(p0), "%s from %.1f m" % [(rec.spell as Dictionary).id, far], events.size()]
+	var out := [hp0 - v.player_actor.hp, v.player_actor.global_position.distance_to(p0), "%s from %.1f m: %s" % [(rec.spell as Dictionary).id, far, String(rec.get("result", "flew by"))], events.size()]
 	await J.frames(self, 10)
 	return out
 
 
 func _steps() -> void:
 	var a := await _walk_off(1.0)
-	var b := await _walk_off(34.0 / float(c.spells[0].speed_mps))
+	var b := await _walk_off(8.0)
 	_gate("MF3", float(a[0]) <= 0.0 and float(a[0]) > -1.0 and int(a[3]) == 0 and float(a[1]) > 0.8 and float(b[0]) > 0.0, "he walks out of its way by the key",
-		"%s, walked %.1f m; planted at 34 m/s: lost %.1f" % [a[2], a[1], b[0]])
+		"%s, walked %.1f m; planted: %s, walked %.1f m, lost %.1f" % [a[2], a[1], b[2], b[1], b[0]])
 
 
 func _guards() -> void:

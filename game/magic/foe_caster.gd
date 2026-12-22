@@ -210,16 +210,19 @@ static func in_fan(sp: Dictionary, from: Vector3, yaw: float, to: Vector3) -> bo
 
 # ------------------------------------------------------------------ the landing (valley and boss alike)
 
-## What a ward standing at `point` leaves of a spell: {final, turned}. SpellField is part "bodies" of the milestone: looked
-## up by its path, so this runs without it (nothing is turned then). `field`: a stand-in for it (tests).
-static func ward(lv: Node, point: Vector3, school: String, damage: float, field: Object = null) -> Dictionary:
+## What a ward over the one who stands at `point` leaves of a spell thrown from `from`: {final, turned}. SpellField is part "bodies" of the milestone: looked
+## up by its path, so this runs without it (nothing is turned then); one that asks where the spell came from is told.
+## `field`: a stand-in for it (tests).
+static func ward(lv: Node, point: Vector3, school: String, damage: float, from: Vector3, field: Object = null) -> Dictionary:
 	var f := field
 	if f == null and lv != null and ResourceLoader.exists(FIELD_PATH):
 		f = (load(FIELD_PATH) as Object).call(&"of", lv) as Object
 	if f == null or not f.has_method(&"ward_turns"):
 		return {"final": damage, "turned": false}
-	var r: Variant = f.call(&"ward_turns", point, school, damage)
-	return {"final": float((r as Dictionary).get("final", damage)), "turned": bool((r as Dictionary).get("turned", false))} if r is Dictionary else {"final": damage, "turned": false}
+	var r: Variant = f.callv(&"ward_turns", [point, school, damage, from] if f.get_method_argument_count(&"ward_turns") >= 4 else [point, school, damage])
+	if not (r is Dictionary):
+		return {"final": damage, "turned": false}
+	return {"final": float((r as Dictionary).get("final", damage)), "turned": bool((r as Dictionary).get("turned", false))}
 
 
 ## Spell `sp` reaches `target` at `at`, thrown from `from`. Returns the blow's info with result, hp_lost and turned;
@@ -238,7 +241,7 @@ func strike(sp: Dictionary, target: RigActor, at: Vector3, from: Vector3, attack
 	if target.is_down() or target.fsm.invulnerable():
 		info.result = target.receive_hit(info)              # it passes through him, and a ward is not asked for nothing
 		return info
-	var w := ward(lv, at, String(sp.school), float(sp.damage), field)
+	var w := ward(lv, target.global_position, String(sp.school), float(sp.damage), from, field)
 	info.warded = bool(w.turned)
 	info.damage = maxf(0.0, float(w.final))
 	if bool(w.turned) and float(info.damage) <= 0.5:

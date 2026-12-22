@@ -3661,6 +3661,11 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.boss_casts",
+   "match": "dungeons/db/boss_casts.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.boss_text",
    "match": "themes/*/dungeons/boss_text.json",
    "collections": []

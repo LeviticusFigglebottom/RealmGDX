@@ -83,6 +83,7 @@ func step(live: DbBossLive, rec: Dictionary, who: Dictionary, now: float) -> voi
 	rec.windup_s = s + HOLD_ON_S                        # (held a breath past it, so no blow of his begins on the tick it flies)
 	rec.hold_t = rec.windup_s
 	ends_at = now + s
+	rec["guard_break_blow"] = false                     # (his last stroke may have been one no guard holds: this one a guard does)
 	live._say(FoeCaster.word("tell", String(sp.school), {"name": String(rec.display_name)}))
 	live._cue(live.fight.phase if live.fight != null else 0, "cast_" + String(sp.school))
 
