@@ -89,6 +89,77 @@ func _roost(on: Node3D) -> void:
 		d.free()
 
 
+## The clips one live body is drawn in, in order, over `seconds` with these players near (`rows`).
+func _drawn(b: WildBestiary, seconds: float, rows: Array) -> Array:
+	var rec: Dictionary = b.occupants[0]
+	var out: Array = []
+	for i in roundi(seconds / 0.05):
+		b.tick_combat(0.05, rows)
+		b._sync_visuals(0.05)
+		for c: Node in b.get_children():
+			if c is CreatureCrowd and (c as CreatureCrowd).motion_clips.has("notice") and rec.has("play"):
+				for nm: String in (c as CreatureCrowd).motion_clips:
+					if int((c as CreatureCrowd).motion_clips[nm]["i"]) == (rec.play as CreatureCrowd.Play).clip and (out.is_empty() or out[-1] != nm):
+						out.append(nm)
+	return out
+
+
+## WILD-18: its moments are really played by a live body: `idle` now and then while it is left alone, its `signature` when it
+## first sees a man and before any blow, and only that once; WILD-19: with either clip gone from its data the rule goes red.
+func _moments(world: Object, md: MonsterData) -> void:
+	var hero := RigActor.new()
+	root.add_child(hero)
+	var bad: Array = []
+	var caught := 0
+	for id: String in ["hill_troll", "leshy", "ghoul", "dire_boar", "griffin", "restless_ghost"]:
+		var clips := MonsterLook.clips(id)
+		for gone: String in ["", "idle", "signature"]:
+			var kept: Variant = clips.get(gone)
+			clips.erase(gone)
+			var said := _acts(world, md, hero, id)
+			if gone != "":
+				clips[gone] = kept
+				caught += 1 if said.contains(gone) else 0
+			elif said != "":
+				bad.append("%s: %s" % [id, said])
+	hero.free()
+	_ok("WILD-18 a live body plays its idle, and its signature once, before any blow", bad.is_empty(), str(bad))
+	_ok("WILD-19 planted: with either gone from the data it is missed", caught == 12, "%d of 12" % caught)
+
+
+func _acts(world: Object, md: MonsterData, hero: RigActor, id: String) -> String:
+	var sid := id
+	for s: String in md.species:
+		if DungeonBestiary.creature_of(s) == id:
+			sid = s
+	var b := WildBestiary.new()
+	root.add_child(b)
+	b.setup_wild(world, "m_" + id, [{"species": sid, "pos": Vector3(700, 2, 700), "yaw": 0.0, "leads": false}], Vector3(700, 2, 700), 7, true, md)
+	var rec: Dictionary = b.occupants[0]
+	rec.uid = 1                                              # one that is up and feeding, not one asleep
+	var said: Array = []
+	if not _drawn(b, 40.0, []).has("idle"):
+		said.append("idle never")
+	hero.global_position = b.cell_to_world(rec.cell) + Vector3(0, 0, 7)
+	var row := {"slot": 0, "actor": hero, "untouchable": false}
+	var met := _drawn(b, 6.0, [row])
+	var first := met.find("signature")
+	var blow := met.size()
+	for c: String in ["rear", "rear2", "strike", "strike2"]:
+		if met.has(c):
+			blow = mini(blow, met.find(c))
+	if first < 0 or first > blow:
+		said.append("signature not first %s" % str(met))
+	_drawn(b, 1.0, [])
+	rec.awake = false
+	rec.seen_t = -1.0
+	var second := _drawn(b, 6.0, [row])
+	if second.has("signature") or not second.has("notice"):
+		said.append("again %s" % str(second))
+	b.free()
+	return ", ".join(said)
+
+
 func _ok(name: String, ok: bool, more := "") -> void:
 	print("%s %s%s" % ["PASS:" if ok else "FAIL:", name, "" if more == "" else "  (" + more + ")"])
 	if ok:
@@ -274,6 +345,7 @@ func _run() -> void:
 		_ok("WILD-10 let go when he leaves; whom he killed does not get up again", gone and dead_still)
 	_felt()
 	_roost(world)
+	_moments(world, md)
 	for w: WildMonsters in [a, again, off, none]:
 		w.free()
 	world.region = null

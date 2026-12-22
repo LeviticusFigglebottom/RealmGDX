@@ -248,7 +248,8 @@ void fragment() {
 	if (k == 8) {            // a ghost: brighter where it is seen edge on, thinning to nothing at its free ends
 		float drift = vnoise(vec3(body_pos.x * 3.0, body_pos.y * 2.2 + t * 0.35, body_pos.z * 3.0));
 		float dark = 1.0 - max(c.r, max(c.g, c.b));      // smoke hides more than a pale thing does
-		ALPHA = clamp((0.52 + dark * 0.3 + edge * 0.5 + (drift - 0.5) * 0.35) * (1.0 - loose * loose), 0.0, 0.96);
+		float soot = smoothstep(0.6, 0.85, dark);        // and black smoke all there is: grass seen through a coal mane read as a green one
+		ALPHA = clamp((0.52 + dark * 0.3 + soot * 0.22 + edge * 0.5 + (drift - 0.5) * 0.35 * (1.0 - soot * 0.6)) * (1.0 - loose * loose * (1.0 - soot * 0.75)), 0.0, 0.98);
 		ALBEDO = c.rgb * 0.45;
 		EMISSION = c.rgb * (0.16 + edge * 0.75 + max(0.0, drift - 0.6) * 0.7);
 		spec = 0.0;

@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --path game --script res://tools/creatures/warden_frames.gd -- out=<dir> [part=day,vault,strip,face]
 ## day: standing at his post, each stroke raised and landing, the shield falling, the kneel, in daylight.
 ## vault: the same in a dark hall with one brazier, the light behind his visor to see by. strip: each stroke in ten moments,
-## his walk, and the kneel. face: the broken helm, close.
+## his walk, and the kneel. face: the broken helm, close. eyes (only when asked for): each wind-up at its half and its end
+## as a hero two metres before him sees it in first person, one file a moment: can the stroke be told?
 
 const MOMENTS := [["plinth", 0.0, false], ["stand", 0.2, false], ["overhead", 0.5, false], ["overhead", 0.6, false], ["left_cut", 0.5, false], ["left_cut", 0.62, false],
 	["right_cut", 0.5, false], ["right_cut", 0.62, false], ["thrust", 0.5, false], ["thrust", 0.6, false], ["great_sweep", 0.5, true], ["great_sweep", 0.64, true],
@@ -81,12 +82,14 @@ func _run() -> void:
 	man.position = Vector3(-1.75, 0.0, -0.1)
 	man.rotation.y = 0.35
 	for part: String in _parts:
-		_light(part == "vault")
+		_light(part in ["vault", "eyes"])
 		match part:
 			"strip":
 				await _strips(man)
 			"face":
 				await _face(man)
+			"eyes":
+				await _eyes(man)
 			_:
 				await _moments(part, man)
 	_vp.queue_free()
@@ -223,3 +226,20 @@ func _face(man: Node3D) -> void:
 	sheet.save_jpg(_out.path_join("warden_face.jpg"), 0.93)
 	print("saved warden_face")
 	man.visible = true
+
+
+func _eyes(man: Node3D) -> void:
+	man.visible = false
+	_cam.fov = 62.0
+	for bare: bool in [false, true]:
+		for state: String in VaultWardenBody.STROKES:
+			for t: float in [VaultWardenBody.HELD * 0.5, VaultWardenBody.HELD]:
+				var b := _warden(bare)
+				_play_to(b, state, t)
+				var im := await _shoot(Vector2i(960, 540), Vector3(0.0, 1.6, 0.0), Vector3(0.0, 1.6, 2.0))
+				im.save_jpg(_out.path_join("eyes_%s_%s_%d.jpg" % ["bare" if bare else "shield", state, int(round(t * 100.0))]), 0.93)
+				_world.remove_child(b)
+				b.free()
+	_cam.fov = 30.0
+	man.visible = true
+	print("saved eyes")

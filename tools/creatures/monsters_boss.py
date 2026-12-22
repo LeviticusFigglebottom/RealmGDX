@@ -189,10 +189,10 @@ def _tower(k, at, bone):
 AIM = {
     "plinth": [((0, 1, .03), (0, 0, 1))], "stand": [((-.12, .97, .2), (0, 0, 1))], "walk": [((-.12, .97, .2), (0, 0, 1))],
     "overhead": [None, ((.12, .42, -.9), (0, .9, .42)), ((.12, .36, -.93), (0, .93, .36)), ((.02, -.02, 1), (0, -1, -.02)), ((.02, .02, 1), (0, -1, .02)), None],
-    "left_cut": [None, ((-.86, .16, -.48), (.45, 0, -.86)), ((-.88, .12, -.46), (.45, 0, -.86)), ((-.1, -.06, .99), (1, 0, .1)), ((.93, -.12, .34), (.34, 0, -.93)), None],
-    "right_cut": [None, ((.80, .26, -.52), (-.5, 0, -.8)), ((.82, .22, -.52), (-.5, 0, -.8)), ((.1, -.06, .99), (-1, 0, .1)), ((-.93, -.12, .34), (-.34, 0, -.93)), None],
-    "great_sweep": [None, ((-.52, .10, -.85), (.85, 0, -.52)), ((-.46, .06, -.88), (.88, 0, -.46)), ((-.2, -.10, .97), (1, 0, .2)), ((.72, -.16, -.67), (-.67, 0, -.72)), None],
-    "thrust": [None, ((.06, .05, .99), (0, -1, .05)), ((.06, .03, .99), (0, -1, .03)), ((0, -.02, 1), (0, -1, 0)), ((0, -.04, .99), (0, -1, 0)), None],
+    "left_cut": [None, ((.90, .30, -.32), (.1, -.9, .4)), ((.90, .26, -.36), (.1, -.9, .4)), ((.1, -.06, .99), (-1, 0, .1)), ((-.93, -.12, .34), (-.34, 0, -.93)), None],
+    "right_cut": [None, ((-.92, .30, -.22), (-.1, -.9, .4)), ((-.92, .26, -.26), (-.1, -.9, .4)), ((-.1, -.06, .99), (1, 0, .1)), ((.93, -.12, .34), (.34, 0, -.93)), None],
+    "great_sweep": [None, ((-.93, -.30, -.02), (0, -.9, .4)), ((-.93, -.32, -.06), (0, -.9, .4)), ((-.2, -.10, .97), (1, 0, .2)), ((.72, -.16, -.67), (-.67, 0, -.72)), None],
+    "thrust": [None, ((.42, -.25, .87), (-.7, -.7, 0)), ((.42, -.24, .87), (-.7, -.7, 0)), ((0, -.02, 1), (0, -1, 0)), ((0, -.04, .99), (0, -1, 0)), None],
     "step_down": [((0, 1, .03), (0, 0, 1)), ((-.05, .99, .05), (0, 0, 1)), ((-.2, .93, .3), (0, 0, 1)), None, None],
     "reel": [None, ((-.74, .55, -.38), (0, 0, 1)), ((-.35, .75, .55), (0, 0, 1)), None], "shield_falls": [None, ((-.3, .93, .2), (0, 0, 1)), ((-.2, .95, .2), (0, 0, 1)), None], "shield_falls_two": [None, ((.55, .42, .72), (.2, -.85, .5)), None],
     "kneel": [None, ((-.25, .9, .35), (0, 0, 1)), ((-.12, .99, .1), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1))],
@@ -287,6 +287,10 @@ def _strokes(k, two):
 
     def shield(rx, rz, bend):
         return {"upper_arm_l": [rx, 0, rz], "lower_arm_l": [bend, 0, 0]} if not two else {}
+    # The rule of every wind-up: a hero before him, looking out of his own eyes, sees the blade and on which side it is
+    # (warden_eyes.py draws just that). The shield hangs clear of it, edge on to him, and guards nothing while the arm is up.
+    clear = shield(14, 34, -20)
+    behind = shield(52, 16, -14)                            # with his side turned to one: the arm trails behind his back
     if two:
         guard = mix(guard, {"hand_r": [-8, 32, 0], "lower_arm_r": [-12, 0, 0]}, left(-52, -16, -48))
 
@@ -295,11 +299,11 @@ def _strokes(k, two):
     fa, fb = {"leg_l": [.4, 0, 2.2], "leg_r": [-.6, 0, -3.8]}, {"leg_l": [.4, 0, 6.4], "leg_r": [-.6, 0, -4.0]}
     # overhead: the whole of him goes up behind it, and it comes down with the knee
     stroke("overhead",
-           mix({"body": [-14, -8, 0, 0, .3 * u, -1.6 * u], "spine": [-8, 0, 0], "chest": [-14, -10, 0], "head": [14, 14, 0], "upper_arm_r": [-168, 0, -12], "lower_arm_r": [-44, 0, 0], "hand_r": [-8, 0, 0]}, L, left(-160, -20, -50)), fa,
+           mix({"body": [-14, -8, 0, 0, .3 * u, -1.6 * u], "spine": [-8, 0, 0], "chest": [-14, -10, 0], "head": [14, 14, 0], "upper_arm_r": [-168, 0, -12], "lower_arm_r": [-44, 0, 0], "hand_r": [-8, 0, 0]}, clear, left(-160, -20, -50)), fa,
            mix({"body": [22, 4, 0, 0, -3.4 * u, 2.4 * u], "spine": [12, 0, 0], "chest": [20, 6, 0], "head": [-26, 0, 0], "upper_arm_r": [-62, 0, -4], "lower_arm_r": [-12, 0, 0], "hand_r": [24, 0, 0]}, shield(18, 26, -50), left(-66, -24, -14)), fb,
            mix({"body": [28, 4, 0, 0, -4.2 * u, 2.8 * u], "spine": [14, 0, 0], "chest": [22, 6, 0], "head": [-32, 0, 0], "upper_arm_r": [-44, 0, -4], "lower_arm_r": [-14, 0, 0], "hand_r": [30, 0, 0]}, shield(22, 28, -46), left(-50, -24, -16)), fb)
 
-    def cut(name, s, big=1.0, cyc=1.5):                    # s +1: from his right across to his left; -1 back again
+    def cut(name, s, big=1.0, cyc=1.5):                    # s +1: drawn back on his right and across to his left; -1 the other way
         if s > 0:
             up = {"body": [2, -34 * big, 0, 0, -1.6 * u, -.6 * u], "spine": [0, -14 * big, 0], "chest": [2, -26 * big, -4], "head": [0, 62 * big, 0], "upper_arm_r": [-64, -20, -74], "lower_arm_r": [-34, 0, 0], "hand_r": [18, -34, 0]}
             hit = {"body": [8, 20 * big, 0, 0, -2.6 * u, 1.6 * u], "spine": [4, 8, 0], "chest": [10, 16 * big, 4], "head": [-6, -32, 0], "upper_arm_r": [-74, 0, 10], "lower_arm_r": [-14, 0, 0], "hand_r": [16, 4, 0]}
@@ -312,13 +316,17 @@ def _strokes(k, two):
             th = {"body": [8, -42 * big, 0, 0, -2.4 * u, 1.2 * u], "spine": [4, -14 * big, 0], "chest": [10, -32 * big, -6], "head": [-4, 62, 0], "upper_arm_r": [-66, -16, -76], "lower_arm_r": [-16, 0, 0], "hand_r": [14, -28, 0]}
             fu, fh = {"leg_l": [1.2, 0, -1.6], "leg_r": [-.6, 0, 2.6]}, {"leg_l": [.4, 0, -2.6], "leg_r": [-.8, 0, 4.4]}
             lw = [left(-66, 22, -70), left(-78, -20, -28), left(-74, -44, -60)]
-        stroke(name, mix(up, L, lw[0]), fu, mix(hit, shield(-10, 40, -60), lw[1]), fh, mix(th, shield(10, 40, -54), lw[2]), fh, cyc)
-    cut("left_cut", 1)
-    cut("right_cut", -1)
+        stroke(name, mix(up, clear if s < 0 else behind, lw[0]), fu, mix(hit, shield(-10, 40, -60), lw[1]), fh, mix(th, shield(10, 40, -54), lw[2]), fh, cyc)
+    cut("left_cut", -1)                                    # named, as in the words he is told by, for the shoulder it starts from
+    cut("right_cut", 1)
     cut("great_sweep", 1, 1.45, 1.9)
+    # the great sweep is told from the right cut by height: he goes down behind it, his back to one, the blade by the floor
+    low = {"upper_arm_r": [-46, 0, -8], "lower_arm_r": [-14, 0, 0], "body": [16, -58, 0, 0, -4.6 * u, -.8 * u], "chest": [14, -30, -4], "head": [-14, 78, 0]}
+    for q in k.clips["great_sweep"]["keys"][1:3]:
+        q["pose"].update({b: list(v) for b, v in low.items()})
     fc, fd = {"leg_l": [.4, 0, 1.6], "leg_r": [-1.2, 0, -5.0]}, {"leg_l": [.4, 0, 8.0], "leg_r": [-1.2, 0, -5.4]}
     stroke("thrust",
-           mix({"body": [4, -38, 0, 0, -2.6 * u, -2.2 * u], "spine": [2, -10, 0], "chest": [2, -20, 0], "head": [-4, 62, 0], "upper_arm_r": [46, 0, -26], "lower_arm_r": [-104, 0, 0], "hand_r": [54, 14, 0]}, L, left(-40, -40, -58)), fc,
+           mix({"body": [6, -26, 0, 0, -3.2 * u, -4.2 * u], "spine": [4, -8, 0], "chest": [4, -14, 0], "head": [-10, 42, 0], "upper_arm_r": [-30, 0, -112], "lower_arm_r": [-96, 0, 0], "hand_r": [54, 14, 0]}, clear, left(-40, -40, -58)), fc,
            mix({"body": [20, 16, 0, 0, -4.4 * u, 3.6 * u], "spine": [8, 8, 0], "chest": [10, 14, 0], "head": [-26, -28, 0], "upper_arm_r": [-88, 0, 4], "lower_arm_r": [-6, 0, 0], "hand_r": [4, 0, 0]}, shield(26, 22, -44), left(-60, -26, -40)), fd,
            mix({"body": [18, 14, 0, 0, -4.2 * u, 3.2 * u], "spine": [8, 8, 0], "chest": [10, 12, 0], "head": [-24, -26, 0], "upper_arm_r": [-82, 0, 2], "lower_arm_r": [-14, 0, 0], "hand_r": [8, 0, 0]}, shield(24, 22, -46), left(-56, -26, -44)), fd)
     return guard, gf

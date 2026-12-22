@@ -5,6 +5,8 @@ extends SceneTree
 ##   WB3 each stroke reaches: at the blow the halberd is out before him, and in the wind-up it is not
 ##   WB4 the shield falls once and lies on the floor; he takes it up again
 ##   WB5 his steps are felt: one contact a foot, dust with each; the kneel brings him down and puts out his light
+##   WB7 a hero two metres before him can tell the stroke while the arm is still up: where the blade stands names it, on the
+##       side the warning's words say, and the shield does not hang before it
 ##   WB6 nothing of him is left behind, and he costs at most five draw calls
 ## godot --headless --path game --script res://scenes/dungeon/tests/test_vault_warden_body.gd
 
@@ -63,7 +65,24 @@ func _run() -> void:
 			if tip.z < 1.6 or tip.z < held + 0.3 or tip.y < -0.05:
 				short.append("%s%s held %.2f lands %.2f, %.2f high" % [s, " bare" if two else "", held, tip.z, tip.y])
 	_ok("WB3 every stroke goes out before him", short.is_empty(), "%s %s" % [str(reach.slice(0, 5)), str(short)])
+	var muddled: Array = []
+	for two: bool in [false, true]:
+		b.two_handed = two
+		for s: String in VaultWardenBody.STROKES:
+			b.show_moment(s, VaultWardenBody.HELD, 0.0)
+			var into := b.global_transform.affine_inverse()
+			var sh := Vector3.INF if two else into * b.point("shield")
+			var says := told(into * b.point("halberd_edge"), into * b.point("halberd_tip"), sh)
+			if says != s:
+				muddled.append("%s%s reads as %s" % [s, " bare" if two else "", says])
+	_ok("WB7 each wind-up can be told by eye", muddled.is_empty(), str(muddled))
 	b.two_handed = false
+	b.show_moment("left_cut", VaultWardenBody.HELD, 0.0)
+	var inv := b.global_transform.affine_inverse()
+	var e := inv * b.point("halberd_edge")
+	var tp := inv * b.point("halberd_tip")
+	var m := Vector3(-1, 1, 1)
+	_ok("WB7 planted: drawn back on the wrong side, or behind his shield, it is not that stroke", told(e * m, tp * m, Vector3.INF) == "right_cut" and told(e, tp, EYE.lerp(e, 0.5)) == "hidden")
 	b.let_shield_fall()
 	for i in 40:
 		b.show_moment("shield_falls", i / 39.0, 0.05)
@@ -96,3 +115,21 @@ func _run() -> void:
 	_ok("WB6 nothing left, few draws", world.get_child_count() == 0 and draws <= 5, "%d" % draws)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
+
+
+const EYE := Vector3(0.0, 1.6, 2.0)      # a hero's, in the Warden's own space: +x his left, +z before him
+
+
+## The stroke a hero would name from where the blade stands, or "hidden" when the shield hangs before it.
+static func told(edge: Vector3, tip: Vector3, shield: Vector3) -> String:
+	if shield != Vector3.INF and shield.distance_to(EYE) < edge.distance_to(EYE) and (shield - EYE).angle_to(edge - EYE) < deg_to_rad(16.0):
+		return "hidden"
+	if tip.z > 0.8 and absf(tip.x) < 0.35 and tip.y > 1.0 and tip.y < 1.7:
+		return "thrust"
+	if edge.y > 2.7 and absf(edge.x) < 0.6:
+		return "overhead"
+	if edge.x < -1.2 and edge.y < 0.6:
+		return "great_sweep"
+	if edge.y > 1.5 and absf(edge.x) > 1.2:
+		return "left_cut" if edge.x > 0.0 else "right_cut"
+	return "nothing"

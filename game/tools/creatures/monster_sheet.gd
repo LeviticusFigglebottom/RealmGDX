@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane creatures: monsters of one group in a line beside a man of the game's own people, all at one scale, under the
 ## valley's kind of daylight; then the same line as black shapes against the sky; then what they do. For judging looks.
 ##   godot --path game --script res://tools/creatures/monster_sheet.gd -- out=<dir> job=<name>:<species[:coat]>,<...> [job=...]
-##       [mode=line,shape,acts,face,strip] [baked=1] [size=1920x1080] [dark=0] [people=1]
+##       [mode=line,shape,acts,face,strip,felt] [baked=1] [size=1920x1080] [dark=0] [people=1]
 ## A species may say its age (salamander_drake:slag@young). Human foes are drawn as the game draws them near: the people's
 ## figures (PersonFoe); people=0 shows the crowd bodies that stand in for them far off.
 ## Writes <dir>/<name>_<mode>.png.
@@ -82,6 +82,8 @@ func _run() -> void:
 					await _faces(j)
 				"strip":
 					await _strip(j)
+				"felt":
+					await _felt(j)
 				_:
 					ground.visible = m != "shape"
 					await _line(j, m)
@@ -246,6 +248,54 @@ func _strip(j: Array) -> void:
 		_vp.size = was
 		sheet.save_jpg(String(_a["out"]).path_join("%s_strip.jpg" % w.replace(":", "_").replace("@", "_")), 0.9)
 		print("saved %s_strip" % w)
+
+
+## What the ground and the air have of it (MonsterPresence): two steps, the blow, the signature, the fall, two moments of
+## each, from a man's height ten metres off or so. A row a species.
+func _felt(j: Array) -> void:
+	var cell := Vector2i(640, 400)
+	var whens: Array = [["walk", 0.05], ["walk", 0.3], ["strike", 0.12], ["strike", 0.4], ["signature", 0.15], ["dead", 0.2]]
+	var sheet := Image.create_empty(cell.x * whens.size() / 2, cell.y * 2 * (j[1] as Array).size(), false, Image.FORMAT_RGB8)
+	var was := _vp.size
+	_vp.size = cell
+	for r in (j[1] as Array).size():
+		var w := String(j[1][r])
+		var sp := w.get_slice("@", 0).get_slice(":", 0)
+		var h := maxf(1.8, float(MonsterLook.stature(sp).get("height", 1.4)) * _size_of(w))
+		var man := _man()
+		man.position = Vector3(-h * 0.55 - 0.8, 0.0, h * 0.2)
+		var dist := h * 0.62 / tan(deg_to_rad(_cam.fov * 0.5))
+		_cam.position = Vector3(0.0, 1.7, dist)
+		_cam.look_at(Vector3(0.0, h * 0.42, 0.0))
+		for c in whens.size():
+			var clip := String(whens[c][0])
+			var f := _figure(w, clip, 0.0)
+			f.rotation.y = deg_to_rad(40.0)
+			var air := MonsterPresence.new()
+			_world.add_child(air)
+			var cyc := float(((f as CreatureCrowd).motion_clips[clip] as Dictionary)["cycle_s"]) if clip != "walk" else 1.6
+			var lands: float = {"walk": 0.5, "strike": MonsterPresence.LANDS, "signature": 0.62, "dead": MonsterPresence.FALLS}[clip]
+			if clip == "strike":
+				cyc = 0.36
+			var stop: float = lands * cyc + float(whens[c][1])
+			for i in (300 if clip == "walk" else 0):
+				air.feel(1, sp, "stand", 0.0, Vector3.ZERO, f.rotation.y, _size_of(w), 0.02, [man])      # a while of standing: leaves are down already
+				air.settle(0.02)
+			for i in int(stop / 0.02) + 1:
+				var ph := minf(1.0, i * 0.02 / cyc)
+				air.feel(1, sp, clip, ph, Vector3.ZERO, f.rotation.y, _size_of(w), 0.02, [man])
+				air.settle(0.02)
+				_show(f, clip, ph)
+			var im := await _grab()
+			im.convert(Image.FORMAT_RGB8)
+			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c % 3 * cell.x, (r * 2 + c / 3) * cell.y))
+			_drop(f)
+			_world.remove_child(air)
+			air.free()
+		_drop(man)
+	_vp.size = was
+	sheet.save_jpg(String(_a["out"]).path_join("%s_felt.jpg" % j[0]), 0.92)
+	print("saved %s_felt" % j[0])
 
 
 ## All in a row, a man at the left end, one scale.
