@@ -7,6 +7,7 @@ extends "res://world/settlement/tools/settlement_walk.gd"
 ##     --saves-root=<dir> --prefs-dir=<dir> [stops=3] [every=140] [shots=1] [back=0] [preset=High] [inn=0]
 ## Prints one "JOURNEY:" line a leg and writes journey.json. Pictures cost a long frame each: shots=0 for clean numbers.
 
+var _saving: Array[int] = []                # pictures being written: claimed before the end, or the pool frees their lambdas after the scripts (exit 139)
 var _stops := 3
 var _inn := true                             # inn=0 leaves the Flagon unbuilt: what a small card would hold without it
 var _preset := "High"                       # preset=Low|Medium|High|Ultra
@@ -172,6 +173,8 @@ func _run() -> void:
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 	print("JOURNEY: stuck %d times, pager %s" % [_stuck_n, JSON.stringify(_rg.stats.get("over", {}))])
 	_write("journey.json", {"gpu": RenderingServer.get_video_adapter_name(), "legs": legs, "stuck": _stuck_n})
+	for id: int in _saving:
+		WorkerThreadPool.wait_for_task_completion(id)
 	quit()
 
 
@@ -250,7 +253,7 @@ func _shoot(n: String) -> void:
 	print("JOURNEY: picture %s: %d calls, sets on show %s" % [n, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), JSON.stringify(_living())])
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
-	WorkerThreadPool.add_task(func() -> void: img.save_jpg("%s/%s.jpg" % [_out, n], 0.92))
+	_saving.append(WorkerThreadPool.add_task(func() -> void: img.save_jpg("%s/%s.jpg" % [_out, n], 0.92)))
 
 
 func _leg(what: String, secs: float) -> Dictionary:
