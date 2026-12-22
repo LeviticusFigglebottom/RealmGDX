@@ -4,14 +4,9 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| core: catalogue, model, provider `townlife`, save `town_life` | `claude/cloud-ct-work` | `efb91125` | WIP | model test 19/19; town_lint 0 findings (C01-C13, 14 pytest); journey test in progress | - |
-| kinds batch 3: courthouse, gaol, barracks, guard tower, gatehouse, town hall, warehouse, wharf, shipyard | `claude/cloud-ct-kinds3` | `dcc02a5b` | merged into work | lint 0; own test 202 PASS | - |
-| kinds batch 1 (trade, craft, inn, alchemist's bench) | `claude/cloud-ct-kinds1` | - | subagent running | - | - |
-| kinds batch 2 (temple, care, learning, leisure, homes) | `claude/cloud-ct-kinds2` | - | subagent running | - | - |
-| bank and money changer | `claude/cloud-ct-bank` | - | subagent running | - | - |
-| arena | `claude/cloud-ct-arena` | - | subagent running | - | - |
-| rhythm and towns by size | `claude/cloud-ct-rhythm` | - | subagent running | - | - |
-| own a business | `claude/cloud-ct-own` | - | subagent running | - | - |
+| all parts merged: 37 kinds, arena, bank, brew, own, rhythm, sizes | `claude/cloud-ct-work` | `f99a8bcf` | WIP (journey test being finished) | town_lint 37 kinds 0 findings (C01-C13, floor 30 in data CI); model 19/19, kinds1 367, kinds2 528, kinds3 202, sizes 49, bank 94, arena 56, own 50, own_card 17: all pass; theme_lint, save_audit, l10n, input_lint, fork_drift clean; datalint: 510 U201 inherited from `cloud-s-interiors` (dungeon blueprints, clean on u-all and overhaul-integration) | Belorgard's seven business spots (section below, once the journey is green) |
+| kinds batch 1 (14), 2 (10), 3 (9); bank+changer (2); arena (1); +general shop | `claude/cloud-ct-kinds1/2/3`, `-bank`, `-arena` | merged | done | as above | - |
+| rhythm and sizes; own a business | `claude/cloud-ct-rhythm`, `-own` | merged | done | as above | - |
 
 ## Log
 
@@ -25,3 +20,10 @@
   town_life. Six subagents on kinds, bank, arena, rhythm, ownership. `chronicle/` unchanged. Linux toolchain OK.
 - 09:00 UTC: kinds batch 3 merged (9 kinds). Its notes, taken: deed names must be the game's (`Theft`, not `theft`):
   lint rule C13 added in Python and GDScript; town records carry no Chronicle facts yet (coast/river) - next.
+- 10:40 UTC: all six subagent parts merged into `claude/cloud-ct-work`. 37 kinds of business in data; core fixes
+  from their reports: the inn's bed goes through the one rest path with a lease; "today" from the Chronicle's tick
+  (the AI clock's day did not advance across a sleep headless); rarity draws mixed per kind (neighbouring settlement
+  ids drew close numbers on the raw RealmRng entity: worth a look by whoever owns `RealmRng`); a building goes first
+  to the kind it was built for; region towns now take the world's facts (water, coast, walls, war) through
+  `TownSizes`. Found and NOT fixed (other lanes): `datalint` 510 U201 errors on `origin/claude/cloud-s-interiors`
+  dungeon blueprint props (lane S).
