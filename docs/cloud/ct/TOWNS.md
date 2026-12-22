@@ -67,7 +67,7 @@ so a siege that begins while the player is in the country is there when he arriv
 ## 6. Known faults and findings (not this lane's to fix)
 
 - Quiet arrival: coming into a settlement starts `arrival` in `data/ui/first_hour.json` (45 game minutes, one paced notice, counting the last 20 minutes of the road);
-  the road's lines ("No sign now of ..."), a view from a height and the wayside's hangings and funerals now go through Z's
+  the road's lines ("No sign now of ...", a party's flight) and a view from a height now go through Z's
   one gate (`ValleyFirstHour.tell`) instead of straight to the feedback line. What yields waits its turn or is let go.
 - `culture.count` 10 is refused by the rules panel (supported 2..8); the proof uses the default.
 - Regions have three settlements; of 16 seeds scanned (v2), two towns and a village of different cultures came only with

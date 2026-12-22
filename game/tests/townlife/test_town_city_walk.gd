@@ -36,6 +36,22 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
 
 
+## Beds at the inn (the first row on its board that is a night's sleep) until it is day.
+func _bed(v: LivingValley, inn: Dictionary) -> void:
+	for _i in 4:
+		await _go(v, inn)
+		await D.press(&"interact")
+		await D.click("buy")
+		for cid: String in LJ.card_ids(v):
+			var r := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}
+			if (r.get("use", {}) as Dictionary).has("sleep") and await D.click(cid):
+				break
+		await D.click("back")
+		await D.click("leave")
+		if TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 12.0:
+			return
+
+
 func _go(_v: LivingValley, b: Dictionary) -> void:
 	await D.go_to(b)
 
@@ -50,32 +66,32 @@ func _use(v: LivingValley, tl: TownLife, b: Dictionary) -> bool:
 			continue
 		var e := TownModel.act_by_id(b, cid.substr(4))
 		var a: Dictionary = e.get("act", {})
-		if String(e.get("role", "")) == "acts" and String(a.get("handler", "")) == "" and LJ.press_card(v, cid):
+		if String(e.get("role", "")) == "acts" and String(a.get("handler", "")) == "" and await D.click(cid):
 			await process_frame
 			did = bool(tl.last_outcome.get("ok", false))
 	if not did and Array(ids).has("buy"):
-		LJ.press_card(v, "buy")
+		await D.click("buy")
 		await process_frame
 		for cid: String in LJ.card_ids(v):
-			if cid.begins_with("buy:") and LJ.press_card(v, cid):
+			if cid.begins_with("buy:") and await D.click(cid):
 				await process_frame
 				did = bool(tl.last_outcome.get("ok", false))
 				if did:
 					break
-		LJ.press_card(v, "back")
+		await D.click("back")
 		await process_frame
 	if not did:   # a part's act (the bank's counter, the arena's bill): it opens the part's own page
 		for cid: String in LJ.card_ids(v):
 			var e2 := TownModel.act_by_id(b, cid.substr(4)) if cid.begins_with("act:") else {}
 			if did or String(e2.get("role", "")) != "acts" or String((e2.get("act", {}) as Dictionary).get("handler", "")) == "":
 				continue
-			if LJ.press_card(v, cid):
+			if await D.click(cid):
 				await process_frame
 				did = bool(tl.last_outcome.get("ok", false)) and LJ.card_ids(v).has("back")
 				if LJ.card_ids(v).has("back"):
-					LJ.press_card(v, "back")
+					await D.click("back")
 					await process_frame
-	LJ.press_card(v, "leave")
+	await D.click("leave")
 	await process_frame
 	return did
 
@@ -114,19 +130,7 @@ func _run() -> void:
 	var h0 := TownLife.hour_of(v)
 	var t0 := TownLife.now_min(v)
 	if not inn.is_empty():
-		await _go(v, inn)
-		await D.press(&"interact")
-		LJ.press_card(v, "buy")
-		await process_frame
-		for cid: String in LJ.card_ids(v):   # the first row on the board that is a night's sleep
-			var r := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}
-			if (r.get("use", {}) as Dictionary).has("sleep") and LJ.press_card(v, cid):
-				break
-		await process_frame
-		LJ.press_card(v, "back")
-		await process_frame
-		LJ.press_card(v, "leave")
-		await process_frame
+		await _bed(v, inn)
 	var h1 := TownLife.hour_of(v)
 	_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 600.0 and h1 >= 6.5 and h1 < 9.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, h1], String(tl.last_outcome.get("text", "")) + " / " + v.interact_prompt())
 	var used: Dictionary = {}
@@ -134,19 +138,7 @@ func _run() -> void:
 	var rounds := 0 if OS.get_cmdline_user_args().has("fire_only") else 3   # `-- fire_only`: straight to the fire (CW3, CW4 then fail)
 	for round_i in rounds:
 		if round_i == 2 and not inn.is_empty():   # what was shut all day: another night at the inn, and back in the morning
-			await _go(v, inn)
-			await D.press(&"interact")
-			LJ.press_card(v, "buy")
-			await process_frame
-			for cid: String in LJ.card_ids(v):
-				var r2 := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}
-				if (r2.get("use", {}) as Dictionary).has("sleep") and LJ.press_card(v, cid):
-					break
-			await process_frame
-			LJ.press_card(v, "back")
-			await process_frame
-			LJ.press_card(v, "leave")
-			await process_frame
+			await _bed(v, inn)
 			print("  a second night: woke at %.1f h" % TownLife.hour_of(v))
 		# The last day: keep going round the doors still to see while the day goes on (a door that opens at nine, or a
 		# gaming house that opens at dusk), idling in between, until each is used or the night is late.
@@ -198,6 +190,8 @@ func _run() -> void:
 		if tl.crises_at(v, csid).has("fire"):
 			break
 		s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 60)
+	if not tl.is_open_now(v, shop):   # the walk may end late: another night at the inn, and to the shop by day
+		await _bed(v, inn)
 	for _try in 4:   # someone may be standing at the door: the player waits a moment and tries again
 		await _go(v, shop)
 		var pr := LJ.prompt(v)
@@ -210,7 +204,7 @@ func _run() -> void:
 	var body := String(tl.last_card.get("body", ""))
 	var p_fire := TownModel.price_of(shop, row, tl.crises_at(v, csid))
 	var mean_fire := TownModel.stock_mean(seed, shop, ["fire"])
-	LJ.press_card(v, "leave")
+	await D.click("leave")
 	await process_frame
 	var tot_b := 0
 	var tot_s := 0
