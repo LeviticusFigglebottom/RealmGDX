@@ -622,13 +622,13 @@ func interact_target(slot: int) -> Dictionary:
 static func prompt_of(kind: String) -> String:
 	match kind:
 		"well":
-			return "[E] %s" % L["prompt_well"]
+			return "[@interact] %s" % L["prompt_well"]
 		"river":
-			return "[E] %s" % L["prompt_river"]
+			return "[@interact] %s" % L["prompt_river"]
 		"hatch":
-			return "[E] %s" % L["prompt_hatch"]
+			return "[@interact] %s" % L["prompt_hatch"]
 		"healer":
-			return "[E] %s" % L["prompt_healer"]
+			return "[@interact] %s" % L["prompt_healer"]
 	return ""
 
 
