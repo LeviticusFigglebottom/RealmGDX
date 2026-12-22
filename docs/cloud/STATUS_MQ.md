@@ -54,6 +54,20 @@ sometimes hanging for good; cured (0 of 40).
   closed, so `prebuild_step` never runs): the first opening builds them. Left alone.
 - Worth a look later: 8,243 quests in a war world's quest director make 83 % of its save.
 
+## READY for the playtest: `claude/cloud-mq-pt3` = `e62e09efbffc746c5479b0cfaaac39edd8bce0ac`
+
+Two commits on `trial-s4b` f19a6d396 (your orders of 17:50 ET).
+
+1. **The card's height** (the head). Not one step's text: of the five beats and five notes eight were over 220 (224 to 280), and the **guided road's own steps,
+   which the red test does not look at, were 280 to 364 px**, the barrow's worst. Now every one is 188 to 216: short words of its own on the card (the journal keeps the full
+   ones), the yard's lesson in the title ("Ser Aldric's Yard · Parry 0/2", also on the folded line in a fight), no checklist beside a hint that says the same, and a text that is still too
+   long gives up whole sentences from its end. The limit is not raised. New: `test_onboarding_card_height` 5/5 (104 cards: every step, way to fight and reason to have come; planted: the full words are 328).
+   `test_live_play_fixes_b`: ONBOARD green; **one other red stays, ARCH (162 mesh surfaces, 120 allowed), not mine.** What is lost: a sentence or two of the lessons' and steps' colour on the card.
+2. **The vault's words** (`416403694`): "Your journey is kept from the hour you set out. If you leave now, what you found here stays here."
+
+On the head: leaving 11/11, orientation line 25/25 and live 16/16. Before the cherry-pick, same words: HUD layout 124, ten screens 19/19, extra screens 27/27, config wave 7b 33/33.
+`test_player_words` 10/11: PW3 names seven "Quick Slot" labels in the settings' controls page, not mine. Measured headless, no frame taken.
+
 ## READY one by one: `claude/cloud-mq-pt2` (repairs of AUDIT_PLAYTEST_2)
 
 | Row | Commit | State |
@@ -110,14 +124,10 @@ One picture taken of the question at text size 1.0 and 1.5 (llvmpipe / NOT GPU-v
 
 ## Quest lines, now
 
-`claude/cloud-mq-next2` `8fd9e1e014da1e179573f4b3af20d1f43e032e02` (**WIP**: `cloud-mq-next` 06cfa3fe + `cloud-z-step34` 42ccc890 + the cure). By keys and clicks from New
-Journey, autosaves on: **crown 8/8** (the king dies, the claimant the story names rules a week later: the lever proved by keys), **faith 8/8**,
-**guilds 8/8**; below 7/8 on an earlier sha (its one red was my check looking before the Chronicle's next tick), playing again; wild and war to come.
-What playing them found and this branch mends (docs/cloud/mq/PLAY.md): Marta could not be asked "Anyone need a hand?" inside the Flagon, where she is;
-the map's pin did not say when; two meeting places could not be reached in the walled town and one stood in a house; the Flagon's
-meetings stood where its door used to be; the old acquaintance at the tavern was the reigning king; the child pickpocket was
-"Old Tobin"; four lines were over in one evening; and no ending was ever heard of again. Now every ending has an echo: a
-week later one of the cast has a word for you (44 short scenes, both themes), a year later it is talk.
+`claude/cloud-mq-next2` (**WIP**, gates running). **All seven lines have now been played by keys to an ending**, autosaves on: crown, below, faith, guilds and wild 8/8 each, war 7/7
+(ten nights, killed for memory before the cure), past in the earlier pass. The verdict line by line (clear? does a choice hurt? remembered a week later?) is in `docs/cloud/mq/PLAY.md`.
+New since the last note: a meeting he waited for is told when its hour comes; "the the Empire" and two other words; a place no longer speaks.
+**One thing for Z to decide:** the goal line keeps the guided road's errand ("Buy at the market...") through a whole great line; a story meeting that is due should win it, at least after the first morning.
 
 ## Handoff
 
