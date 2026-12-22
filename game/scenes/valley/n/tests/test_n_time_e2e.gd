@@ -300,6 +300,7 @@ func _run() -> void:
 	p0 = purse()
 	await key(KEY_E)
 	await _frames(8)
+	var at_door := "HUD '%s', card %s" % [hud_prompt(), str(card_ids())]
 	if card_ids().has("sleep"):
 		await press_card("sleep")
 	await _frames(10)
@@ -336,7 +337,6 @@ func _run() -> void:
 	await to_flagon()
 	await key(KEY_E)
 	await _frames(8)
-	var at_door := "HUD '%s', card %s" % [hud_prompt(), str(card_ids())]
 	if card_ids().has("sleep"):
 		await press_card("sleep")
 	await _frames(10)
