@@ -123,6 +123,52 @@ INBOX 11:05 ET items 1, 3 and 5: not begun (above). Items 2 and 4: WIP (judge, e
 - `--only <substr>` matches the ps1 Name; tests not in the ps1 (e.g. `test_region_entrances`) must be run directly.
 - New data files must be registered in `data/packs/registries.json` or mod_lint fails in data_tools_ci.
 
+## Six whole dungeons by hand (INBOX 12:35 ET): the ideas
+Same plan format, lint, solver, save and lights as the generated ones; the layout, locks, puzzles, secrets and relic are
+written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `claude/cloud-db-handmade`.
+
+**1. The Borrowed Supper** (den, `fey_hollow`, tier 1)
+- Remembered by: one place laid at a table for somebody who has not come, and everything in the hollow is on loan.
+- The end from the beginning: the root stair bends round a gap; through it you look down on the table and who sits at it.
+- The way: a spiral round the outside of the feast room that comes back to the gap, now with a door in it.
+- Puzzles: give back each borrowed thing to its peg (the story says whose); take the seats in the order of the toast.
+- Relic and boss: the Lender's Spoon (what you eat with it heals you, and is owed); the thorn queen, who fights with the table between you.
+
+**2. The Widow's Light** (hold, `smugglers_cove`, tier 1-2)
+- Remembered by: a false beacon that wrecked ships; the last wreck still hangs in its cradle over the water.
+- The end from the beginning: from the sea door you see the wreck's lit stern window across the basin; she is behind it.
+- The way: round the basin at low tide, up through the beacon, and down the wreck's own rigging to where you came in.
+- Puzzles: set the beacon's shutters to the true harbour signal; float the wreck by the sluice at the right tide mark.
+- Relic and boss: the Widow's Lens (shows the hidden door in any lamplit wall); the smuggler queen on a tilting deck, the tide under it.
+
+**3. The House That Counts Its Dead** (hold, `crypt`, tier 2)
+- Remembered by: a roll of names read aloud by nobody, always one short; the empty niche has your height.
+- The end from the beginning: through the floor grating of the chapel, the founder's tomb and its lamp straight below.
+- The way: down one flank of the family, up the other, the bier hoist closing the ring at the chapel.
+- Puzzles: ring the house's bells in the order they died; put four effigies' hands to the oath they broke.
+- Relic and boss: the Founder's Signet (the lesser dead let its wearer pass once a night); the founder, who rises only for what you took.
+
+**4. Last Shift at Karrow Deep** (delve, `delve_hold`, tier 3)
+- Remembered by: a forge that is still being worked, by something on a chain, for masters gone two hundred years.
+- The end from the beginning: from the gatehouse the great shaft drops past every hall to the red mouth of the forge.
+- The way: down by the halls on one side, the thrall's chain runs through each; the ore lift comes back up the shaft to the gate.
+- Puzzles: turn three bellows valves so the heat goes where a door needs it; balance the ore lift with the tally of the last shift.
+- Relic and boss: the Shift-Whistle (one blast and hired hands or hounds come to you); the forge thrall, whose chain you may cut.
+
+**5. The Tower Built Downward** (delve, `spire`, tier 4)
+- Remembered by: a wizard's tower sunk point first: you climb down, and the sky at the bottom of it is the wrong one.
+- The end from the beginning: the first step looks down the open well onto a single lamp and a reader who does not look up.
+- The way: galleries wound about the well, each crossing it by a bridge you have already seen from above; the warden's rope back.
+- Puzzles: turn the orrery's rings until the bridge stars stand over the bridges; send a beam down the well by five mirrors.
+- Relic and boss: the Unread Page (once a day it answers what a locked thing wants); the lich, who fights from the lectern outward.
+
+**6. The Drowned Choir** (deep delve, `sunken_temple`, tier 5)
+- Remembered by: a temple that sings under the water; every level you drain, one voice falls silent.
+- The end from the beginning: the mirror pool at the door shows the high altar far below, lit, as it was on the last night.
+- The way: five terraces round one flooded nave; the water you let out of one is what lifts you to the next, and at last out.
+- Puzzles: open the sluices in the hymn's order; stand the four singers so their echoes meet; put out the lamps the pool still shows.
+- Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
+
 ## Now
 Updated 2026-12-22 20:40 UTC. **READY: `claude/cloud-db-all` @ `a8d88b7b`** (parts 1-5). It holds `cloud-u-all`,
 `cloud-z-all` (with integration `b033b701`), `overhaul-integration` (nothing newer), `cloud-s-blueprints`, the five
