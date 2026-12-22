@@ -258,7 +258,7 @@ func _run() -> void:
 	vp.open()
 	await _press(vp, "MainMenuButton")
 	var q8: LeaveQuestion = vp._leave_q
-	var only_two: bool = q8.visible and not q8.save_btn.visible and q8.words.text.contains("keeps no save") and left[0] == 0
+	var only_two: bool = q8.visible and not q8.save_btn.visible and q8.words.text.contains("kept from the hour you set out") and left[0] == 0
 	await _press(vp, "LeaveButton")
 	_ok("LA8", only_two and left[0] == 1, "the vault asks too, with nothing to save", [only_two, left[0], q8.words.text])
 	paused = false
