@@ -192,3 +192,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   band panel in words, places found only in view), town (26, against `TownMarks` names from `claude/prod-burnt` behind an
   adapter, not merged). Each first checks what the audit repairs already cured (22's strike and the 20/12 damage are on
   the tree). Godot runs are capped at 3 at once (OOM at more). Toolchain bootstrapping.
+- 15:10 UTC parts pushed WIP (`cloud-n-rv-fights` eaede796, `-cards` e44476be, `-words` c7a110a9, `-band` f5f24550,
+  `-town` 06d17c30). INBOX_N 14:50 UTC (QA audit 2): items 8 and 4 CLOSED; four new: healer only a talk by day, the
+  barrel's hour in one click, the barrel's E at (-18.4,-14.1) does nothing, the Flagon kitchen makes in no time. Taken on
+  `claude/cloud-n-rv-audit2` from `cloud-z-all` `6874f0c5`.
