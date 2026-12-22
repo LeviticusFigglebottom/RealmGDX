@@ -259,13 +259,17 @@ func _mount_player_hud() -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
-	host.on_back_taken = func() -> bool:      # the altar, the traps, the Warden, the alcove shut on the back key first
-		return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
+	host.on_back_taken = _panel_takes_back
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
 	set_view(&"entrance")
 	_mount_hero.call_deferred()
+
+
+## The altar, the traps, the Warden and the alcove shut on the back key before the pause menu opens.
+func _panel_takes_back() -> bool:
+	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
 
 
 ## The player's hero at the entrance: their created body (CreatorJourney.slot_desc_or, the slot the launcher
