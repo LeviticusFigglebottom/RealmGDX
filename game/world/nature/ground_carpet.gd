@@ -38,7 +38,7 @@ const DAY_FLIERS := [0, 1, 2]
 const ARRIVE_M := 36.0                       # what must stand about a body before it is let go after a long way (stands_at)
 ## How far the plants reach at Low, Medium, High and Ultra: a weaker machine draws a smaller carpet of the same plants.
 const REACH := [0.62, 0.80, 1.0, 1.12]
-const LIP := 3                               # cells a step falls before turf hangs over it (lower ones the ground slopes itself)
+const LIP := 2                               # cells a step falls before turf hangs over it (lower ones the ground slopes itself)
 const SHAFT := "shaft"                        # light through the leaves (nature_shaft.gdshader)
 const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rain": 0.08, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "sandstorm": 0.0}
 
@@ -150,7 +150,7 @@ func _ready() -> void:
 		for f: String in FLIERS:
 			o[f] = Plants.flier(FLIERS.find(f))
 		o[SHAFT] = Plants.shaft()
-		_built = o, false, "ground plants")
+		_built = o, true, "ground plants")                 # ahead of the pool's streaming: nothing grows until these stand
 
 
 func _exit_tree() -> void:

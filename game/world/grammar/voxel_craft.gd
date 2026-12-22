@@ -11,6 +11,7 @@ const S := 1.0 / 16.0
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const Fine := preload("res://world/nature/fine_flora.gd")
 
 var pal: VoxelPalette
 var _cache := {}
@@ -512,6 +513,15 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
+		return _cache[key]
+	if kind == "hedge" and Fine.on():
+		var cols := {}
+		for role: String in ["bush", "fern", "bark", "flower"]:
+			var cs: Array = []
+			for id: int in pal.groups[StringName(role)]:
+				cs.append(pal._entries[id][0])
+			cols[role] = cs
+		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
 	p.cx = 0

@@ -90,7 +90,42 @@ static func build(form: String, seed_v: int, params: Dictionary, groups: Diction
 	return m.call(&"result")
 
 
+## Half a metre of laid hedge (VoxelCraft.boundary_piece): twigs, a body of small dark leaves, new shoots along the top, a few
+## flowers. Pieces overlap, so a run reads as one hedge. Mesh arrays, its foot at the origin.
+static func hedge(variant: int, groups: Dictionary) -> Array:
+	var m: RefCounted = (load("res://world/nature/fine_flora.gd") as GDScript).new()
+	m.set(&"sd", 700 + variant)
+	m.set(&"p", {"flowers": 1 if variant == 1 else 0, "top": 0.98 + 0.07 * float(variant % 3)})
+	m.call(&"set_groups", groups)
+	m.call(&"_hedge")
+	return (m.call(&"result") as Dictionary)["arrays"]
+
+
+func _hedge() -> void:
+	var top := num("top", 1.0)
+	stream(100)
+	for i in 3:
+		var at_p := Vector3(rr(-0.16, 0.16), 0.0, rr(-0.16, 0.16))
+		limb(PackedVector3Array([at_p, at_p + Vector3(rr(-0.08, 0.08), 0.42, rr(-0.08, 0.08))]), PackedFloat32Array([0.030, 0.018]), "bark", 4)
+	stream(200)
+	crown(Vector3(0, 0.40, 0), Vector3(0.36, 0.30, 0.36), "leaf", 24.0, 0.15, 0.1, 0.60, 0.15, 0.82)
+	crown(Vector3(rr(-0.04, 0.04), top - 0.32, rr(-0.04, 0.04)), Vector3(0.34, 0.32, 0.34), "leaf", 26.0, 0.14, 0.0, 0.60, 0.25, 1.05)
+	stream(300)
+	for i in 7:
+		var o := Vector3(rr(-0.26, 0.26), top - 0.10, rr(-0.26, 0.26))
+		leaf(o, Vector3(rr(-0.4, 0.4), 1.0, rr(-0.4, 0.4)), rr(0.12, 0.20), 0.06, Vector3.UP, col("new", r(), 0.9), col("new", r(), 1.2), 0.5)
+	for i in int(num("flowers", 0.0)) * 9:
+		var d := Vector3(rr(-1, 1), rr(0.0, 1.0), rr(-1, 1)).normalized()
+		for k in 3:
+			leaf(Vector3(0, top - 0.34, 0) + d * 0.35 + Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)) * 0.02, Vector3(rr(-1, 1), 0.4, rr(-1, 1)), 0.05, 0.05, d, col("berry", r(), 1.0), col("berry", r(), 1.2), 0.3)
+
+
 func grow(form: String) -> void:
+	if form == "birch" and has("bark"):
+		# The voxel birch keeps its scars in the bark's own shades; here they are marks on a white pole.
+		var pale: Array = (g["bark"] as Array).filter(func(q: Color) -> bool: return q.get_luminance() > 0.28)
+		if not pale.is_empty():
+			g["bark"] = pale
 	if form == "snag":
 		bark_gain = 0.62 if not has("ember") else 1.5       # bleached wood stands in the open sun
 	elif form == "birch":

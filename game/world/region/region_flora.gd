@@ -285,7 +285,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			if mu < md.x * 0.42 and (moods.get("fey_in", []) as Array).has(bid):
 				v = "blossom" if mu < md.x * 0.27 else "giant_cap_teal"
 			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
-				v = "oak_dead" if mu < md.y * 0.32 else "charred_snag"
+				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:

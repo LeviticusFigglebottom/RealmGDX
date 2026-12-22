@@ -1042,12 +1042,15 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	LoadTrace.pump = Callable(v, &"pump_frame")   # P1 perf: the card keeps moving while the load blocks
 	await job.call()
 	LoadTrace.pump = Callable()
+	var tg := Time.get_ticks_usec()
 	await _ground_grown()
+	var grown_ms := (Time.get_ticks_usec() - tg) / 1000
 	var t2 := Time.get_ticks_usec()
 	_veiled_busy = false
 	await v.call(&"lower")
 	last_veiled_timings = {"raised_at_us": t0, "card_drawn_ms": (t1 - t0) / 1000, "job_ms": (t2 - t1) / 1000,
-		"lower_ms": (Time.get_ticks_usec() - t2) / 1000}
+		"lower_ms": (Time.get_ticks_usec() - t2) / 1000, "grown_ms": grown_ms}
+	print("LOADING_CARD ", last_veiled_timings)
 
 
 ## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card

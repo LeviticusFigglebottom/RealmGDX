@@ -28,9 +28,21 @@ Data (`data/themes/fantasy/lands/`): `ground_plants.json` (sward, drifts of plan
 ## Decisions (one line each)
 
 - Levels change plant by plant in the shader, so near and middle trees are one draw call a variant and never pop by the block.
-- Trees keep a rider's head clear (1.75 m at the smallest size), stand about 6 m apart, and stay off deer paths (3.1 m wide) and glades.
-- Belorgard keeps its scatter tree for tree (digest `e06d99166c033a12` with the voxel meshes); only the meshes, turn and size changed.
-- Density follows the graphics preset and `content.flora_density`; the art is the same at every preset.
+- Each broadleaf has a habit of its own (`FineFlora.HABITS`): how wide, how the limbs rise, storeys of leaf. Oak, lime, ash, beech, maple, elm, poplar, rowan.
+- Autumn is by kind and by calendar: `turns` in the data gives each kind its colour and its week; spring and summer are green, only the red maple and copper beech are red all year.
+- A wood is shut stands beside open groves (`NatureDesign.stand`, some 60 m across), full to their edges, saplings and shrubs under them; along roads a window opens now and then (`vista`).
+- Trees keep a rider's head clear (1.75 m at the smallest size), no two stems nearer than 2.2 m, and stay off deer paths (3.1 m wide) and glades.
+- Belorgard's woods are grown by the same rule (`home` in `biome_flora.json`) wherever the country stands round it. Its old scatter lives on under `REALM_FINE_FLORA=0`.
+- A body carried a long way waits, held or behind the card, until the plants within 36 m stand, 6 s at most.
+- Presets change how many plants, how far each reaches and where a tree changes level, never which kinds or their art:
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| ground plants an area (`foliage_density_scale`) | 0.35 | 0.65 | 1.0 | 1.35 |
+| how far the plants reach (`GroundCarpet.REACH`) | 0.62 | 0.80 | 1.0 | 1.12 |
+| where trees change level, and their shade (`FloraField.REACH`) | 0.55 | 0.78 | 1.0 | 1.15 |
+
+  Fewer tufts stand broader, so a thin preset is still a sward. `content.flora_density` multiplies the first row.
 - The voxel recipes stay in the data: they are the reference the gates check, and the look of `REALM_FINE_FLORA=0`.
 
 ## Numbers (RX 9070 XT, 1920x1080, High; the PC was running six other lanes, so compare columns, not targets)
@@ -45,15 +57,9 @@ Data (`data/themes/fantasy/lands/`): `ground_plants.json` (sward, drifts of plan
 
 The 60 fps 1 % low could not be judged: both runs hold stalls of seconds from the shared machine.
 
-## Not yet seen on the GPU (2026-12-22 04:50)
-
-Everything after the third tour: plants coming first on an arrival, darker pool and brook water, short grass about the set pieces, fewer
-plant kinds round villages, and the whole tree after merging prod-look 3dbbd2ac4 (its new water, packed ground, walking people). Headless gates only.
-
 ## Known faults
 
-- Belorgard's own woods keep the old even scatter (its digest is fixed); only their trees and ground are new.
 - No squirrels; frogs and fish are flat little shapes, not creatures one can meet.
 - Battlefields are placed by biome and mood, not by the Chronicle's battles.
 - A brook is a 15 m spring between stones; real streams through the woods are the look lane's water.
-- Terrace steps still show as dark risers through thin turf.
+- Natural ground still steps; the look lane has taken the slopes. Steps of two cells and more have turf hanging over them.

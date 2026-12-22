@@ -205,7 +205,7 @@ func _flora_data() -> Dictionary:
 	if region != null:
 		return region.get(&"data")
 	if _own_data.is_empty():
-		var raw: Variant = DataRoot.load_json("themes/fantasy/lands/biome_flora.json")
+		var raw: Variant = ThemeData.load_json("lands/biome_flora.json")
 		_own_data = raw if raw is Dictionary else {"turns": {}}
 	return _own_data
 

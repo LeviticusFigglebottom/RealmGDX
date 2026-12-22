@@ -38,7 +38,7 @@ const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
 const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
-const PLANTS_WAIT_S := 6.0              # ... but no longer than this
+const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
 const SWIM_WATER_Y_VOX := 33.5
@@ -934,6 +934,7 @@ class ArrivalHold extends RefCounted:
 	var at := Vector3.ZERO               # where it is pinned (never under the design's ground)
 	var t := 0.0
 	var corrected := false
+	var t_ground := 0.0                  # how long its ground has been live
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1286,7 +1287,14 @@ func _tick_holds(dt: float) -> void:
 			continue
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
-		if _ground_live_round(h.at.x, h.at.z) and (h.net or h.t >= PLANTS_WAIT_S or (h.t > 0.1 and plants_stand(h.at))):
+		if _ground_live_round(h.at.x, h.at.z):
+			h.t_ground += dt
+			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+				if h.rider == null:                    # pinned on until the plants in view stand
+					h.body.global_position = h.at
+					if h.body is CharacterBody3D:
+						(h.body as CharacterBody3D).velocity = Vector3.ZERO
+				continue
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
