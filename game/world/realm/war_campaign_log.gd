@@ -6,13 +6,19 @@ extends RefCounted
 ##          "terms_refused|<war>", "peace|<war>"); capped at ValleyWarCampaign.TOLD_CAP (the oldest goes first)
 ##   cost0  war key -> the realm's treasury when the war was first seen (the peace says what the war cost)
 ##   march  {army, h, t0}: a march with the host in progress ({} = none)
+##   cards  [{kind, key, text}]: the cards asked and not yet answered, oldest first; a load asks them again (absent in older
+##          saves: none)
 ## The object lives on the session (meta), so a scene rebuild keeps it. No player singletons.
 
 const SUB_NAME := "war_campaign"
 const META := &"war_campaign_log"
 const SCHEMA_VERSION := 1
 
+const CARDS_CAP := 6
+const TEXT_CAP := 800
+
 var _slots: Dictionary = {}
+var loads := 0                     # counts from_dict: the campaign drops what it held from before a load
 
 
 static func register(session: Object) -> WarCampaignLog:
@@ -34,7 +40,7 @@ static func of(session: Object) -> WarCampaignLog:
 
 func slot(s: int) -> Dictionary:
 	if not _slots.has(s):
-		_slots[s] = {"told": {}, "cost0": {}, "march": {}}
+		_slots[s] = {"told": {}, "cost0": {}, "march": {}, "cards": []}
 	return _slots[s]
 
 
@@ -61,13 +67,14 @@ func to_dict(s: int = -1) -> Dictionary:
 		return {}
 	var st: Dictionary = _slots[s]
 	return {"schema_version": SCHEMA_VERSION, "told": (st["told"] as Dictionary).duplicate(), "cost0": (st["cost0"] as Dictionary).duplicate(),
-		"march": (st["march"] as Dictionary).duplicate()}
+		"march": (st["march"] as Dictionary).duplicate(), "cards": (st["cards"] as Array).duplicate(true)}
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if not (s is int):
 		return {"ok": false, "error": "PLYR.war_campaign needs a slot"}
 	var si := int(s)
+	loads += 1
 	if not (d is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].war_campaign is not a Dictionary" % si}
 	var dd: Dictionary = d
@@ -86,5 +93,12 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var m_v: Variant = dd.get("march", {})
 	if m_v is Dictionary and not (m_v as Dictionary).is_empty():
 		march = {"army": int((m_v as Dictionary).get("army", 0)), "h": int((m_v as Dictionary).get("h", 0)), "t0": int((m_v as Dictionary).get("t0", 0))}
-	_slots[si] = {"told": told, "cost0": cost0, "march": march}
+	var cards: Array = []
+	var c_v: Variant = dd.get("cards", [])
+	if c_v is Array:
+		for q: Variant in c_v as Array:
+			if q is Dictionary and cards.size() < CARDS_CAP:
+				cards.append({"kind": String((q as Dictionary).get("kind", "")), "key": String((q as Dictionary).get("key", "")),
+					"text": String((q as Dictionary).get("text", "")).left(TEXT_CAP)})
+	_slots[si] = {"told": told, "cost0": cost0, "march": march, "cards": cards}
 	return {"ok": true, "error": ""}

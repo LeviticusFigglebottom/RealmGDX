@@ -87,6 +87,7 @@ static var TERMS: Array[Dictionary] = [
 	{"id": "terms_take_town", "kind": 10, "label": "Make peace with %s: they give up %s", "price": ValleyWarCampaign.words("terms_take_town.price")},
 	{"id": "terms_white", "kind": 7, "label": "Make peace with %s; nothing changes hands", "price": "the war ends; its cost is not repaid"},
 	{"id": "terms_pay_tribute", "kind": 9, "label": ValleyWarCampaign.words("terms_pay_tribute.label"), "price": ValleyWarCampaign.words("terms_pay_tribute.price")},
+	{"id": "terms_recall_war", "kind": 12, "label": ValleyWarCampaign.words("terms_recall_war.label"), "price": ValleyWarCampaign.words("terms_recall_war.price")},
 	{"id": "terms_cede_town", "kind": 11, "label": "Buy peace from %s with the town of %s", "price": ValleyWarCampaign.words("terms_cede_town.price")},
 ]
 
@@ -377,9 +378,24 @@ static func war_price_text(t: Dictionary) -> String:
 	var txt := ValleyWarCampaign.words("war_price") % [
 		String(t.get("town", "")), int(t.get("cost_now", 0)), int(t.get("levy", 0)), int(t.get("upkeep_week", 0)),
 		String(t.get("realm_name", "their realm")), int(t.get("enemy_levy", 0)), int(t.get("treasury", 0))]
+	var answer: Array = t.get("answer", [])
+	if not answer.is_empty():
+		txt += ValleyWarCampaign.words("war_price_answer") % [answer_names(answer), int(t.get("enemy_levy", 0)) + answer_men(answer), int(t.get("own_men", 0))]
 	if int(t.get("wars", 0)) > 0:
 		txt += ValleyWarCampaign.words("war_price_second") % int(t.get("feed_need", 0))
 	return txt
+
+
+## The realms of an "answer" list ([{realm, realm_name, men}], Chronicle war_targets / war_terms) in one phrase.
+static func answer_names(answer: Array) -> String:
+	return ValleyWarCampaign.words("answer_join").join(PackedStringArray(answer.map(func(a: Dictionary) -> String: return String(a.get("realm_name", "")))))
+
+
+static func answer_men(answer: Array) -> int:
+	var n := 0
+	for a: Dictionary in answer:
+		n += int(a.get("men", 0))
+	return n
 
 
 ## The realm's wars with their score and terms (Chronicle.war_terms), [] without a binding or a person.

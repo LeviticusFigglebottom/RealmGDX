@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 325 knobs: 30 basic, 263 advanced and 32 hidden (41 flagged *live*, changeable during play). By scope: 278 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 332 knobs: 30 basic, 270 advanced and 32 hidden (48 flagged *live*, changeable during play). By scope: 285 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -427,6 +427,13 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.tax_refuse_unrest` | float | 0.0..1.0 | `0.05` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): unrest (0..1) a refusal adds at once to the town where the collector stood; it eases back toward its daily target like any unrest. Staged: enters KNOB only when set. *(live)* |
 | `politics.tax_refuse_opinion` | int | 0..1000 | `80` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): opinion (of -1000..1000) a refusal costs the refuser with the realm's ruler, heir, office holders, nobles and officials. Staged: enters KNOB only when set. *(live)* |
 | `politics.model` | enum | auto \| living | `"auto"` | advanced | chronicle.politics | - | How realms live and fall. auto = follow world.generator (classic keeps the M1 politics bit-exact for its goldens; v2 runs living politics). living = living politics on any map: towns of another culture, unquiet or far from the court may rise and stand free against an over-stretched crown, wars are fought for a few towns and end, no realm grows past politics.max_realm_share in play, small realms still call out their townsfolk and man their walls. New Journey starts every world with living (docs/VISION.md section 4). |
+| `politics.war_upkeep` | float | 0.0..10.0 | `1.0` | advanced | chronicle.politics | - | A ruler's war: coin a day the treasury pays for each man of the host while a declared war lasts. An unpaid host melts away by a twentieth a day. *(live)* |
+| `politics.war_feed_days` | int | 0..360 | `90` | advanced | chronicle.politics | - | A ruler's war: a realm already at war may declare another only while its treasury holds this many days of upkeep for every war. *(live)* |
+| `politics.war_white_peace_days` | int | 0..90 | `7` | advanced | chronicle.politics | - | A ruler's war: days before an even war (as many battles won as lost) may end in a plain peace. *(live)* |
+| `politics.war_march_hour` | int | 0..23 | `8` | advanced | chronicle.politics | - | A ruler's war: the hour of the next morning at which the hosts of a declared war march. Until then the crown may call its heralds back. *(live)* |
+| `politics.war_tribute_share` | float | 0.0..0.3 | `0.1` | advanced | chronicle.politics | - | A ruler's war: the share of the payer's treasury a tribute takes for each point of the war's score, up to three. *(live)* |
+| `politics.war_answer_max` | int | 0..6 | `2` | advanced | chronicle.politics | - | A ruler's war: at most this many neighbours who feel threatened answer a declaration together with the realm it names. 0: none do. *(live)* |
+| `politics.war_answer_fear` | float | 1.0..10.0 | `1.5` | advanced | chronicle.politics | - | A ruler's war: a neighbour feels threatened when the declaring realm can put this many times its men in the field. *(live)* |
 
 ### Factions (`factions`)
 
