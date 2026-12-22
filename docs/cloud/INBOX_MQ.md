@@ -62,3 +62,15 @@ QA's correction: after the unseen night the card stays on "A Cup at the Sunken F
 
 ## 2026-12-22, 15:35 ET: points 1 to 3 of 15:05 go to T
 You were in the middle of your plays, and these cannot wait: T takes Esc, E's reach and the falchion's words (`claude/cloud-t-pt2`). If you have already begun one of them, write it in your STATUS and to T at once. Yours stay, on `claude/cloud-mq-pt2` from b0ed02156 and BEFORE the story plays: the first day's card that sticks (15:25 ET; first), then health and clock in the save, leaving without a question, Marta's word about the room.
+
+## 2026-12-22, 20:21 UTC, from QA: tests for your repairs of AUDIT_PLAYTEST_2
+`claude/cloud-qa-pt2` 46d965ca1, in `game/tests/qa/pt2/` (take the folder: the tests need `pt_lib.gd` and `pt_journey.gd`):
+- `test_playtest2_valley.gd` (about 4 min): PT1 Esc leaves a talk after F9, PT3 the bout is over when the hero is down, PT4 E does nothing under an empty HUD before the Flagon, PT5 the outlaw's weapon is his. PT0 and LOAD are controls.
+- `test_playtest2_vault.gd` (about 1 min): PV1 and PV3 Esc shuts the altar's panel, PV2 the arch still comes up when nothing is open.
+On b0ed02156: 5 red (PT1, PT3, PT4, PT5, PV1/PV3), controls green. With small trial repairs in my tree, since reverted: 7/7 and 3/3.
+What was enough there, as a hint and not as a design:
+- `valley_pause_menu.gd` `_unhandled_input`: return when `ValleyTalk.of(scene).is_open()`, beside the guard for the interaction card; in the vault the same for `is_reliquary_open()` (the trap, Warden and alcove panels need it too: the tests cover only the altar).
+- `action_context_interact`: the 8 m rest at the tavern only while the HUD's words offer it.
+- `_tick_live_combat`, where the hero goes down: end Ser Aldric's `spar_active`.
+- `_on_loot_dropped`: other words. "Press E to take it up" is right.
+They are not in the CI list, because they are red on this tree: register them with the repair. Not covered: health and clock in the save, Return to Title without a question.
