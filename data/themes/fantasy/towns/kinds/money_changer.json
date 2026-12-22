@@ -78,7 +78,7 @@
   "hint": "Your right as the town's lord: a share of the changer's bench.",
   "rank_min": 3,
   "once_per_day": true,
-  "effects": [{"till_take": 0.15}, {"friend": -8}, {"standing": "tax_collected"}],
+  "effects": [{"till_take": 0.15}, {"friend": -8}, {"standing": "civic_service"}],
   "text": "The changer weighs out your share, exactly, and says nothing."
  },
  "friend": {

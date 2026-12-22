@@ -82,7 +82,7 @@
   "hint": "Your right as the town's lord: a tenth of what passes the counter. The banker will lend to you less gladly.",
   "rank_min": 3,
   "once_per_day": true,
-  "effects": [{"till_take": 0.1}, {"friend": -8}, {"standing": "tax_collected"}],
+  "effects": [{"till_take": 0.1}, {"friend": -8}, {"standing": "civic_service"}],
   "text": "The banker opens the ledger with a thin smile and counts out the share."
  },
  "friend": {

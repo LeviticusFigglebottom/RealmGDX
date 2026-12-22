@@ -687,7 +687,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				tl.call(&"apply_effects", lv, biz, st, effs)
 				TownLifeLog.of(s).set_biz(slot, String(biz["bid"]), st)
 				text = _w(cfg, "weigh_win" if bool(r["right"]) else "weigh_miss", {"n": n})
-			tl.call(&"_present_main", lv, text)
+			tl.call(&"present_main", lv, text)
 			return {"ok": bool(r["ok"]), "text": text, "right": bool(r.get("right", false))}
 		_:
 			return {"ok": false, "text": ""}
