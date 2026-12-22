@@ -9,7 +9,17 @@
 | Voice | `claude/cloud-x-voice` `aa5df794e` | **READY for Z.** Already contains `cloud-z-all` `fbef1350`. Two suites are red and **not ours, proved on plain `fbef1350`**: `test_unified_playable_audit` 27/28 (MENU_UX "navigates cleanly", the same check) and `test_player_words` 10/11 (PW3, the same check) |
 | Crime (QA audit 2 #4, lead 10:15 item 1) | `claude/cloud-x-crime2` `455120362` (on the voice) | **READY for Z.** Gates below |
 | Defeat frame | `claude/cloud-x-defeat-frame` | WIP: its suites are running |
-| Lessons + AUDIT_2 #9 words | `claude/cloud-x-lessons` | WIP: `test_fix_lessons` 9/9; wider suites running |
+| Lessons + AUDIT_2 #9 words | `claude/cloud-x-lessons` `c278f1be5` (on the voice) | **READY**, merged below |
+| **All of the above in one** | **`claude/cloud-x-next` `d97748d50`** = voice + crime + lessons | **READY for Z: take this one.** On this sha: data_tools 80/80; crime_seen 9/9, fix_crime 13/13, fix_lessons, voice_slips, life_law 22/22, life_skills 13/13, ws5c_one_purse exit 0; voice/theme lint at baseline, save_audit OK, input_lint `--scan game --strict-raw` 0 in 1216 files |
+
+**`chronicle/` changed (lessons part): the PC rebuilds the DLLs.** A refactor plus two read-only fields (`directive_cost` both charges and quotes a decree); goldens 6/6 and 18/18 unchanged. Until the rebuild decree cards show the old words without a sum.
+
+**Lessons:** an hour each, one a day across all weapons, "after dawn (06:00)". **Words:** the doubled article, "SITUATION", "ARMY", the trip card's date, "No sign now of...", decree sums are fixed (`docs/cloud/x/VOICE.md` section 8). "[@interact]" at the five places is a **QA reading artefact**: the screen shows the key cap, QA's driver reads `prompt_text()`. **For N:** the healer who only talks is offered only with `player.needs` = full; N's fix is on `claude/cloud-n-rv-audit2` `987998bc0`.
+**Red on the base `aa5df794` too, not ours:** `test_w_travel_live` (T4, T5: 6 checks), `test_theme_fantasy_digest` (m4, m5), `test_theme_data` (contest prize), `test_player_words` PW3, `test_quests_integrated` M4-Q2.
+**Trap:** `input_lint --strict-raw` without `--scan game` scans 0 files and proves nothing.
+**Not run:** overhaul_checks_ci, the full chronicle_ci, the full core profile.
+**PC must look at (lessons, words):** the drill ring (x43.5 z17.4), a lesson and the sky an hour on; the decrees page's longer price lines; the arrival card after a trip; the prompt cap with interact on a mouse button.
+**PC-lane files (small):** `game/ui/kit/ui_keycap.gd`, `ui/models/civic_cards_model.gd`, `ui/strings/en_ui.json`, `scenes/menu/menu_format.gd`.
 
 **Crime, what changed** (`docs/cloud/x/law.md`, last section): an arsonist seen in the 20 s a fire takes to catch is charged there and then; unseen is uncharged (the absent keeper no longer names you at night; the PC dungeons lane's note is followed: who only comes to the fire is no witness of the hand). A burnt granary costs its bread, 160..300 (300 measured in both test journeys), on top of the petty cap of 120; a plea does not halve it. The guard told takes the warrant at once and catches a walking player (8 s in the test); a sprint gets away. A robbed keeper counts the till on the hour and tells the captain. The assize shelters you 30 s, not for ever. Its card shows the whole sheet before the plea. The stocks take their two hours. Crimes answered in the cells are not charged again.
 
