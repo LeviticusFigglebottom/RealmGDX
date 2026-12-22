@@ -13,8 +13,8 @@
 | answered | claude/prod-perf-graphics | ca4b03e9 | RES_1222_100708_perf-town2_core.md: 188/193; NEW ws9_census_valley worst heading 35/28; rest base | 0 SCRIPT ERROR | - |
 | answered | claude/prod-nature | a215626b | RES_1222_124642_nature_d_core.md: 190/196, nothing of nature's own (3 from prod-look, 3 timing/load) | 0 SCRIPT ERROR | - |
 | not begun | claude/prod-weapons | 3aecfd70 | core of REQ_1222_132557_weapons: left for the next session (INBOX 10:40 ET) | - | - |
-| running | claude/fix-barrow-pieces | 730d5641 | named suites of REQ_1222_144511_dungeons (INBOX 10:40 ET names it) -> RES_1222_144511_dungeons.md | - | - |
-| queued | claude/prod-nature | a305a120 | named suites of REQ_1222_153727_nature_final -> RES_1222_153727_nature_final.md | - | - |
+| answered by GT3 | claude/fix-barrow-pieces | 730d5641 | 144511_dungeons: GT2 ran it too and agrees (14/15 alone; p5_rank_manor_scene red on base d6028e77 as well; m_warband_live tick 9.94 ms under 3 jobs, 6.07 ms alone) | - | - |
+| answered | claude/prod-nature | a305a120 | RES_1222_153727_nature_final_core.md: NEW test_nature N9 (489 crowns collide below 2.9 m; PASS at a215626b), the other 5 PASS | 0 SCRIPT ERROR | - |
 | answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
 ## Log
@@ -70,3 +70,5 @@
 - heartbeat 2026-12-22 16:21 UTC
 - 2026-12-22 16:37 UTC: RES_1222_124642_nature_d_core.md final. Running 144511_dungeons named suites (15) on fix-barrow-pieces 730d5641.
 - heartbeat 2026-12-22 16:37 UTC
+- 2026-12-22 17:13 UTC: RES_1222_153727_nature_final_core.md pushed (named _core: GT2 may push only RES_*_core.md). 144511_dungeons was answered by GT3 meanwhile; GT2's own run agrees, recorded here only.
+- heartbeat 2026-12-22 17:13 UTC
