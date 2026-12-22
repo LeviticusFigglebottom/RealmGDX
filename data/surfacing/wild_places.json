@@ -7,9 +7,9 @@
     "doc": "What stands at a place (data/ai/voxel_props.json models, drawn when visuals are on): by the place's own id, else by its template; the nests by id. scale: models drawn at more than 1/16 m a voxel. Set pieces (the setpiece field) take over when that branch lands.",
     "templates": {"shrine": "waycairn", "wonder": "waycairn", "spring": "waycairn", "dweller": "hut", "work": "hut", "bridge": "waycairn", "ruin": "tower_stump", "entrance": "mine_mouth", "camp": "camp_tent", "battle": "old_spears", "grave": "barrow_mouth", "haunt": "altar", "nest": "den"},
     "places": {"windmill": "windmill", "fairy_ring": "fairy_ring", "fishing_weir": "reed_hide", "gibbet_cage": "gibbet", "gallows_hill": "gibbet", "hanging_tree": "gibbet", "pirate_gibbets": "gibbet", "execution_block": "gibbet", "haunted_manor": "tower_stump", "necromancer_tower": "tower_stump"},
-    "nests": {"deepwood_wolf_den": "den", "alder_boar_wallow": "wallow", "stag_hollow": "waycairn", "east_warren": "warren", "millpond_reeds": "reed_hide"},
+    "nests": {"deepwood_wolf_den": "den", "alder_boar_wallow": "wallow", "stag_hollow": "waycairn", "east_warren": "warren", "millpond_reeds": "reed_hide"}, "people": {"work": {"look": {"role": "farmer"}, "holds": "hoe"}, "dweller": {"look": {"role": "commoner", "age_band": "elder"}, "holds": "staff"}, "windmill": {"look": {"role": "baker", "sex": "m"}, "holds": "sack"}, "fishing_weir": {"look": {"role": "fisher"}, "holds": "pail"}, "woodcutters_camp": {"look": {"role": "woodcutter"}, "holds": "staff"}, "witch_hut": {"look": {"role": "healer", "sex": "f", "age_band": "elder"}, "holds": "basket"}, "hunting_lodge": {"look": {"role": "hunter"}, "holds": "spear"}, "bandit_camp": {"look": {"role": "guard", "gear_kit": "outlaw"}, "holds": "spear"}},
     "scale": {"windmill": 2.0},
-    "open": ["fairy_ring", "wallow", "old_spears", "reed_hide"]
+    "open": ["fairy_ring", "reed_hide"]
   },
   "doc": "The walked valley's countryside (valley_landscape_builder.gd, 512 m square round Belorgard). Spacing: a POI's min_spacing_km scales to valley metres by km_to_valley_m and never falls under min_spacing_m. Anchors put a place where the valley already has its landmark (no marker prop is built there).",
   "max_places": 14,

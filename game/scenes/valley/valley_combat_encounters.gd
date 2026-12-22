@@ -611,7 +611,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		role = spec.get("role", &"guard"),
 		gear_kit = spec.get("gear_kit", &""),
 		wealth = &"wealthy" if kind == "duelist" else &"common",
-		sex = &"m",
+		sex = spec.get("sex", &"m"),
 		age_band = &"adult",
 	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
@@ -2226,14 +2226,16 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var state := String(f["state"])
 	var kind := String(f["kind"])
 	var is_bandit := kind == "bandit"
-	var home: Vector3 = _bandit_home if is_bandit else (f["home_pos"] as Vector3)
+	# The crag's own men are leashed to the camp; outlaws met on the road ("side": a road encounter, a battle) to where
+	# they stood, or 40 m from the crag they would turn for home, wake, and turn again without ever striking.
+	var home: Vector3 = _bandit_home if is_bandit and not f.has("side") else (f["home_pos"] as Vector3)
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
 	if is_bandit and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
 		_alert_bandit_camp(id)
 		state = String(f["state"])
 
-	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind == "soldier") and bool(f["aggro"]))
+	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind in ["soldier", "chief"]) and bool(f["aggro"]))
 	var move_speed_actual := 0.0
 	f["cooldown_t"] = maxf(0.0, float(f["cooldown_t"]) - dt)
 	f["state_t"] = float(f["state_t"]) + dt
@@ -2438,6 +2440,12 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if has_target and to_p.length() <= 10.0 and to_p.length() > 0.1:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
+	# Round tents, engines and houses, not through them.
+	var was: Vector3 = f["pos"]
+	var round_it := WalkRound.of(f)
+	pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
+	if round_it.bent and move_speed_actual > 0.0 and (closing or not engaged or state in ["return", "flee"]):
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
 
@@ -2461,7 +2469,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	f["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		pos += step
+		pos = round_it.next(pos, pos + step, 0.0)
 		pos.y = _ground_y(pos.x, pos.z, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos
@@ -2779,6 +2787,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
+	pos = WalkRound.of(w).next(w["pos"], pos, dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
@@ -2922,6 +2931,7 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 	s["walking"] = walking
 
+	pos = WalkRound.of(s).next(s["pos"], pos, dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)
@@ -3279,6 +3289,8 @@ func _alert_bandit_camp(spotter_id: String = "") -> void:
 	for f: Dictionary in _fighters:
 		if String(f["kind"]) != "bandit" or not bool(f["alive"]):
 			continue
+		if f.has("side") and String(f["id"]) != spotter_id:
+			continue                       # a road fight and the crag camp do not wake each other
 		n += 1
 		var was := bool(f["aggro"])
 		f["aggro"] = true

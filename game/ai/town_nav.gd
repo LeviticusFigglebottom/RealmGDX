@@ -24,11 +24,13 @@ var _bb: PackedFloat32Array = PackedFloat32Array()
 const BB_SPARE_M := 0.001
 var _vis: PackedByteArray = PackedByteArray()
 var _warm_i := 0
+var _own := -1                 # how many boxes are the town's own; those after them are props (set_props)
 
 
 ## Reads every box collision shape under `body` (the town's static architecture body).
 func build_from_body(body: Node) -> int:
 	boxes.clear()
+	_own = -1
 	_corners.clear()
 	_bb.clear()
 	_open_ok = false
@@ -62,6 +64,24 @@ func add_box(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vec
 
 func add_circle(center: Vector2, radius: float) -> void:
 	add_box(center, radius, radius, Vector2(1, 0), Vector2(0, 1))
+
+
+## The things that stand about besides the houses (WalkRound), each [centre, half x, half z, axis x, axis z], in place of
+## those given before.
+func set_props(props: Array) -> void:
+	if _own < 0:
+		_own = boxes.size()
+	boxes.resize(_own)
+	_bb.resize(_own * 4)
+	_corners.resize(_own * 4)
+	_open_ok = false
+	for p: Array in props:
+		add_box(p[0], p[1], p[2], p[3], p[4])
+
+
+## Whether every pair of corners has been asked (a prop put up asks for them again).
+func is_warm() -> bool:
+	return _open_ok and _warm_i >= _vis.size()
 
 
 static func _local(b: Dictionary, p: Vector2) -> Vector2:

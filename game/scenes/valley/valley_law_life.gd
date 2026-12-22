@@ -63,8 +63,8 @@ func places(lv: Node) -> Dictionary:
 		var at: Vector3 = rec["pos"]
 		var away := Vector2(at.x - (cp as Vector3).x, at.z - (cp as Vector3).z)
 		away = away.normalized() if away.length() > 0.1 else Vector2(0.0, -1.0)
-		out["cell"] = _ground(lv, Vector2(at.x, at.z) + away * 3.6)
-		out["cell_door"] = _ground(lv, Vector2(at.x, at.z) + away * 3.6 + Vector2(-away.y, away.x) * 3.0)
+		out["cell"] = _ground(lv, Vector2(at.x, at.z) + away * 4.7)
+		out["cell_door"] = _ground(lv, Vector2(at.x, at.z) + away * 4.7 + Vector2(-away.y, away.x) * 3.0)
 	else:
 		out["cell"] = _ground(lv, Vector2(52.0, -14.0))
 		out["cell_door"] = _ground(lv, Vector2(55.0, -14.0))
@@ -464,6 +464,7 @@ static func _pen(at: Vector3, door: Vector3) -> Node3D:
 	mi.name = "LockUp"
 	mi.position = at
 	mi.rotation.y = atan2(door.x - at.x, door.z - at.z)
+	PropSolids.on(mi, "lockup")
 	return mi
 
 

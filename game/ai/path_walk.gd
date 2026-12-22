@@ -118,6 +118,15 @@ func done() -> bool:
 	return s >= length - 0.004
 
 
+## The height of somebody at `y` whose ground is now `ground`: a slope is walked as it is, a step (a stair, a bridge's
+## deck, a sill) is climbed over a stride and not in one frame. Further than STEP_MOST off they were set down elsewhere.
+const STEP_MOST := 0.7
+static func climb(y: float, ground: float, speed: float, dt: float) -> float:
+	if absf(ground - y) > STEP_MOST or dt <= 0.0:
+		return ground
+	return move_toward(y, ground, (speed * 1.3 + 0.9) * dt)
+
+
 ## Turns `from` toward `to` (radians) the way a person turns: quickly from far off, easing in. At most `rate` rad/s.
 static func turn(from: float, to: float, dt: float, rate := 7.0) -> float:
 	var d := angle_difference(from, to)

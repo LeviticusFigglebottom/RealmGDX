@@ -228,7 +228,8 @@ func _carrier(bid: int) -> BoatCarrier:
 		var mesh: Variant = built.get("mesh")
 		if mesh is Mesh:
 			var mi := MeshInstance3D.new()
-			mi.mesh = mesh
+			# The hull through the same bake as every voxel prop, or it draws with no material: white.
+			mi.mesh = RigBake.merge([{"mesh": mesh}])
 			var org: Vector3i = built["origin"]
 			mi.position = -Vector3(org) * RowboatSim.VOX
 			c.add_child(mi)

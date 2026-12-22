@@ -679,11 +679,11 @@ func _sync_bodies(lv: Node) -> void:
 			"board":
 				si.prop("wanted_post", StandIns.low_ground(world, at, 0.7), StandIns.yaw_to(at, Vector3(at.x, 0.0, at.z + 10.0)), true)
 			"lair":
-				var lk: Dictionary = (VillainRoll.words().get("looks", {}) as Dictionary).get("cult" if String(v.get("kind", "")) == "cult" else "band", {})
+				var lk: Dictionary = (VillainRoll.words().get("looks", {}) as Dictionary).get("cult" if String(v.get("kind", "")).begins_with("cult") else "band", {})
 				var face := StandIns.yaw_to(at, Vector3(0.0, 0.0, 60.0) if at.z > 0.0 else Vector3.ZERO)
 				var fwd := Vector3(sin(face), 0.0, cos(face))
 				var side := Vector3(fwd.z, 0.0, -fwd.x)
-				si.person("chief_" + String(s["vid"]), (lk.get("chief", {}) as Dictionary).merged({"person_seed": sd}), at, face, &"idle_look", StringName(String(lk.get("chief_holds", ""))))
+				si.person("chief_" + String(s["vid"]), (lk.get("chief", {}) as Dictionary).merged({"person_seed": sd, "lineage_seed": sd / 3, "sex": "m"}), at, face, &"idle_look", StringName(String(lk.get("chief_holds", ""))))
 				var holds: Array = lk.get("follower_holds", ["", ""])
 				for k: int in 2:                                # two of the band behind, in what light they have
 					var sg := -1.0 if k == 0 else 1.0
