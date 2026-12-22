@@ -185,7 +185,8 @@ func choose(slot: int, id: String) -> Dictionary:
 		"rest":
 			return _rest(slot)
 		"home":
-			return ValleyWarCampaign.of(vs.host).ride(slot, _home(slot))
+			ValleyWarCampaign.of(vs.host).ride.call_deferred(slot, _home(slot))
+			return {"ok": true, "gone": true}
 	if id.begins_with("terms_"):
 		var r := (vs._session().call(&"directive_desk") as DirectiveDesk).issue(slot, id)
 		r["line"] = String(r.get("text", "")) if bool(r.get("ok", false)) else String(r.get("reason_text", ""))
@@ -454,4 +455,4 @@ func _home(slot: int) -> int:
 
 func _home_name(slot: int) -> String:
 	var sid := _home(slot)
-	return String(vs._session().call(&"settlement_name", sid)) if sid != 0 and ValleyWarCampaign.hamlet_index(vs._session(), sid) >= 0 else ""
+	return String(vs._session().call(&"settlement_name", sid)) if sid != 0 else ""

@@ -48,6 +48,7 @@ var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _card_kind := ""
 var _card_key := ""
+var _card_sid := 0                 # the town a siege's card asks about
 var _loads_seen := 0               # WarCampaignLog.loads when this node last looked
 var _march_wait := 0               # frames between two marching hours (ValleyBattle reads each hour)
 
@@ -376,12 +377,16 @@ func _siege_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 		var ours := int(t.get("besieger", 0)) != 0 and int(t.besieger) == int(w.army) and int(t.get("owner", 0)) == int(war.enemy)
 		var theirs := int(t.get("besieger", 0)) != 0 and int(t.besieger) == int(war.enemy_army) and int(t.get("owner", 0)) == int(w.realm)
 		var k := "siege|%s|%d|%d" % [String(war.key), int(t.id), int(war.won) * 100 + int(war.lost)]
-		if not (ours or theirs) or _told(slot, k):
+		if not (ours or theirs):
 			continue
+		var shut := int((slot_state(slot)["told"] as Dictionary).get("siege_shut|%d" % int(t.id), -1))
+		if _told(slot, k) and (shut < 0 or _now() - shut < TERMS_AGAIN_H * 60):
+			continue
+		(slot_state(slot)["told"] as Dictionary).erase("siege_shut|%d" % int(t.id))
 		_mark(slot, k)
 		var vars := _vars(w, war)
 		_tell(slot, "siege", words("siege_ours" if ours else "siege_theirs") % [String(vars.realm if ours else vars.enemy), String(t.name)])
-		if int(t.id) != int(s.get(&"active_settlement_id")) and hamlet_index(s, int(t.id)) >= 0:
+		if int(t.id) != int(s.get(&"active_settlement_id")):
 			_offer_ride(slot, war, int(t.id), String(t.name), ours)
 
 
@@ -405,7 +410,7 @@ func _offer_ride(slot: int, war: Dictionary, sid: int, town: String, ours: bool)
 		"show_hints": true, "realm_material": words("card_material")}})
 
 
-## The valley map's index of settlement `sid`, -1 when no road of the walked country leads there.
+## The valley map's index of settlement `sid`, -1 when it is not one of the map's own hamlets.
 static func hamlet_index(s: Object, sid: int) -> int:
 	var vm: Variant = s.get(&"valley_map") if s != null else null
 	if vm == null:
@@ -417,12 +422,29 @@ static func hamlet_index(s: Object, sid: int) -> int:
 	return -1
 
 
-## Rides to town `sid` by the road as any journey does (ValleyRoadTravel: the hours, the road's encounters, the news).
+## Rides to town `sid`. One of the valley map's hamlets is reached as any journey is (ValleyRoadTravel: the road's
+## encounters, the news). A town of the wider realm is reached as the atlas reaches it (`travel_settlement`), with the
+## living clock run on by the road's hours and the ground built again as that town's.
 func ride(slot: int, sid: int) -> Dictionary:
-	var idx := hamlet_index(_session(), sid)
-	if idx < 0:
-		return {"ok": false, "line": "No road leads there."}
-	var r: Dictionary = ValleyRoadTravel.of(host).travel(slot, idx)
+	var s := _session()
+	var idx := hamlet_index(s, sid)
+	var r: Dictionary = {}
+	if idx >= 0:
+		r = ValleyRoadTravel.of(host).travel(slot, idx)
+	else:
+		var plan: Dictionary = s.call(&"plan_settlement_travel", slot, sid, "trot")
+		if bool(plan.get("ok", false)):
+			var clock: Variant = host.get(&"living_clock")
+			if clock is LivingClock and is_instance_valid(clock):
+				(clock as LivingClock).advance_minutes(maxi(30, roundi(float(plan.travel_hours) * 60.0)))
+				(clock as LivingClock).flush_jobs()
+			r = s.call(&"submit_sim_command", slot, &"travel_settlement", {"to_settlement_id": sid, "gait": "trot", "advance_chronicle": false, "mode": "road"})
+			if bool(r.get("ok", false)):
+				host.call(&"_rebuild_world_for_hamlet", 0)
+				s.call(&"sync_all")
+				_tell(slot, "ride", words("siege_card.arrived") % String(s.call(&"settlement_name", sid)))
+		else:
+			r = plan
 	r["gone"] = bool(r.get("ok", false))
 	r["line"] = String(r.get("error", ""))
 	return r
@@ -685,7 +707,10 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 	if kind == "fallen" or kind == "dictated" or (kind == "answer" and choice_id == "stand"):
 		return {"ok": true}
 	if kind == "siege":
-		return ride(slot, int(choice_id.get_slice(":", 1))) if choice_id.begins_with("ride:") else {"ok": true}
+		if not choice_id.begins_with("ride:"):
+			return {"ok": true}
+		ride.call_deferred(slot, int(choice_id.get_slice(":", 1)))      # the ride builds the ground the card stands on anew
+		return {"ok": true, "deferred": true}
 	if kind == "march":
 		var vb0 := _vb()
 		var aid := int(vb0.marching.get(slot, 0)) if vb0 != null else 0
@@ -746,6 +771,7 @@ func _show_next() -> void:
 	_card_slot = int(q.slot)
 	_card_kind = String(q.kind)
 	_card_key = String(q.key)
+	_card_sid = int(q.get("sid", 0))
 	_card.present(q.spec)
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -791,6 +817,7 @@ func pending() -> Array:
 
 func _on_card_choice(choice_id: String) -> void:
 	var kind := _card_kind
+	_card_sid = 0
 	_card.dismiss()
 	choose(_card_slot, kind, _card_key, choice_id)
 
@@ -799,6 +826,8 @@ func _on_card_dismissed() -> void:
 	_answered(_card_slot, _card_kind, _card_key)
 	if _card_kind == "terms":
 		_mark(_card_slot, "terms_refused|" + _card_key)      # closed without a choice: as "Fight on"
+	if _card_kind == "siege" and _card_sid != 0:
+		_mark(_card_slot, "siege_shut|%d" % _card_sid)       # closed without a word: asked again after a day
 	_card_kind = ""
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)

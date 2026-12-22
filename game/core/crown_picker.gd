@@ -5,7 +5,7 @@ extends RefCounted
 ##   great     whose ruler Rule a Realm has always taken over, the one who sits in the world's largest town; where
 ##             only a lord lives there, the ruler with the most men
 ##   beset     the one most neighbours outweigh, at least BESET_RATIO times in men each; among equals, the one its
-##             strongest neighbour outweighs most
+##             strongest neighbour outweighs most; one that can feed its levy, if there is one
 ##   middling  the median realm by men, then people, among the rest that border another: of those one neighbour outweighs
 ##             when there are any, with two towns or more when one has them
 ## Read from the Chronicle alone (get_realms, get_settlements, get_notables, war_targets, get_realm_policy). No draws;
@@ -23,6 +23,8 @@ const BESET_RATIO := 1.5
 ## A capital with fewer people than this does not fill the walked town (ValleyMap's own fallback for a town).
 const MIN_PEOPLE := 45
 const MIN_AGE := 16
+## A beset crown keeps its levy in the field for ten days, where the world has such a one: with less there is no war to lose.
+const FED_COIN_A_MAN := 10
 
 
 ## {ok, rows: [row in IDS order], missing: {id: words}}. `tell` is (key: String, params: Dictionary) -> String, the
@@ -146,6 +148,9 @@ static func _great(ch: Object, free: Array) -> Dictionary:
 
 
 static func _beset(free: Array) -> Dictionary:
+	var fed: Array = free.filter(func(r: Dictionary) -> bool: return int(r["stronger"]) > 0 and int(r["treasury"]) >= FED_COIN_A_MAN * int(r["men_full"]))
+	if not fed.is_empty():
+		free = fed
 	var best := {}
 	for r: Dictionary in free:
 		if int(r["stronger"]) > 0 and (best.is_empty() or int(r["stronger"]) > int(best["stronger"])

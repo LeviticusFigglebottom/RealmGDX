@@ -44,6 +44,7 @@
     "siege_card.theirs": "%s holds, for now. With its ruler on the walls it would hold longer.",
     "siege_card.ride": "Ride to the siege",
     "siege_card.ride_hint": "The hours of the road, and whom you meet on it",
+    "siege_card.arrived": "You ride into %s.",
     "siege_card.stay": "Leave it to the captains",
     "siege_card.stay_hint": "The news will come here",
     "siege_card.stayed": "The captains have your word to go on as they think best.",

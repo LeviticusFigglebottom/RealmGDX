@@ -285,7 +285,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
 	if session != null and session.get(&"chronicle") != null:
-		landscape.burnt = ValleySiege.burnt_sites(session, settlement_id)
+		landscape.burnt = ValleySiege.burnt_sites(session, int(session.active_settlement_id))
 	landscape.prepare(world_seed_val, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS

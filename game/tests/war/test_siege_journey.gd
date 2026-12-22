@@ -97,11 +97,14 @@ func _journey_host() -> void:
 		if _wc().card_kind() == "terms":
 			break
 	await _click("fight_on")
-	await _hours_until(func() -> bool: return _wc().card_kind() == "siege", 60)
+	await _until_card("siege", 40)
 	_ok("HOST", "the host stands before their town, and a card asks the ruler to come", _wc().card_kind() == "siege" and not _told("siege").is_empty(), _card_text().left(300))
 	var ride := await _click("ride:")
 	var town := int(ride.get_slice(":", 1))
-	await _frames(30)
+	for _i in 600:
+		await _frames(1)
+		if int(v.session.active_settlement_id) == town and _vs().props != null:
+			break
 	_ok("HOST", "the ride takes the player to the besieged town", town != 0 and int(v.session.active_settlement_id) == town, "%s; at %d" % [ride, int(v.session.active_settlement_id)])
 	if town == 0:
 		await _quit_journey()
@@ -124,7 +127,7 @@ func _journey_host() -> void:
 			_ok("HOST", "the lines' card is a commander's: storm, engines, the gates, each with its price in numbers",
 				_enabled("storm") and _enabled("press") and not _enabled("parley") and t.contains("of ours against") and t.contains("a breach after"), t.left(500))
 		var before := _done()
-		var act := "parley" if _enabled("parley") else ("meet" if _enabled("meet") else ("storm" if _enabled("storm") and days % 2 == 1 else ("press" if _enabled("press") else "rest")))
+		var act := "parley" if _enabled("parley") else ("meet" if _enabled("meet") else ("storm" if _enabled("storm") and climbs == 0 else ("press" if _enabled("press") else "rest")))
 		await _click(act)
 		acts[act] = int(acts.get(act, 0)) + 1
 		if act in ["storm", "meet"]:
@@ -149,6 +152,29 @@ func _journey_host() -> void:
 	await _after("HOST", town, true)
 	await _close_cards()
 	await _quit_journey()
+
+
+## Time at the inn as it offers it (an hour, until dusk, the night) until the campaign's card `kind` is open.
+func _until_card(kind: String, cap: int) -> void:
+	for i in cap:
+		if _wc().card_kind() == kind:
+			return
+		await _close_cards()
+		var t0 := int(v.session.chronicle.call(&"get_tick"))
+		for how: String in ["wait_hour", "wait_dusk", "sleep"]:
+			await _flagon(how)
+			for _j in 12:
+				await _frames(1)
+				if _wc().card_kind() == kind:
+					return
+			if int(v.session.chronicle.call(&"get_tick")) > t0:
+				break
+		var ch: Object = v.session.chronicle
+		for r: Dictionary in ch.call(&"get_realms"):
+			if int(r.id) == int(_pol().get("faction", 0)):
+				for pt: Dictionary in ch.call(&"get_parties"):
+					if int(pt.id) == int(r.get("army", 0)):
+						print("  wait %d: tick %d (+%d), host %d men at %d,%d goal %d, wars %s, told %s" % [i, int(ch.call(&"get_tick")), int(ch.call(&"get_tick")) - t0, int(pt.troops), int(pt.x), int(pt.z), int(pt.goal), str(_pol().get("wars")), str(_wc().log_lines.back()).left(160)])
 
 
 func _hours_on(n: int) -> void:
