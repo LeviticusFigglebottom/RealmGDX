@@ -339,6 +339,10 @@ $godotSuites = @(
     @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
     # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).
     @{ Name = "test_sk_finesse_keys"; Script = "res://tests/sk/test_sk_finesse_keys.gd" },
+    # Cloud SK part wits: every roguery/scouting/tactics/engineering key at its consumer, with and without the perk (pure).
+    @{ Name = "test_sk_wits_keys"; Script = "res://tests/sk/test_sk_wits_keys.gd" },
+    # Cloud SK part wits: New Journey -> theft, the fence, walking out, a battle, a plot; the choice card; perks live; save/load.
+    @{ Name = "test_sk_wits"; Script = "res://tests/sk/test_sk_wits.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.

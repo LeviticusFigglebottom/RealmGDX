@@ -1,0 +1,370 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Building, timber and stone, works on walls. Cloud SK part wits.",
+  "skill": {
+    "kind": "craft"
+  },
+  "sources": {
+    "build_plan": {
+      "skill": "engineering",
+      "xp": 20,
+      "max_per_use": 20,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "a plan chosen for your plot and the builders pegging it out (homestead_start)"
+    },
+    "build_stage": {
+      "skill": "engineering",
+      "xp": 45,
+      "max_per_use": 45,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "a stage of your building finished with its materials on site (homestead_deliver)"
+    },
+    "build_furnish": {
+      "skill": "engineering",
+      "xp": 10,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "a piece of furniture fitted in your house (homestead_furnish)"
+    },
+    "wall_defence": {
+      "skill": "engineering",
+      "xp": 30,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "an assault on the town's walls held with you on them (a siege's \"Man the walls\" won: ValleyBattle.history, why siege_assault)"
+    },
+    "repair_mend": {
+      "skill": "engineering",
+      "xp": 0.5,
+      "max_per_use": 15,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "gear mended from real wear (repair_item: XP by the durability hits restored; nothing for a sound item); three repairs a day teach"
+    }
+  },
+  "effect_keys": {
+    "engineering.days_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_homestead.gd",
+      "doc": "days the builders need for a stage (rounded, at least one: the two-day stages take one)"
+    },
+    "engineering.plan_fee_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_homestead.gd",
+      "doc": "what the mason asks for a plan"
+    },
+    "engineering.wage_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_homestead.gd",
+      "doc": "the builders' wage for a stage"
+    },
+    "engineering.salvage_frac": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.3,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_homestead.gd",
+      "doc": "share of a finished stage's materials that comes back to your pack as offcuts"
+    },
+    "engineering.furnish_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_homestead.gd",
+      "doc": "what furnishing your house costs"
+    },
+    "engineering.relief_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 2.0,
+      "min_step": 1,
+      "scopes": [
+        "town"
+      ],
+      "consumer": "game/scenes/valley/valley_siege.gd",
+      "doc": "days of relief added when the town holds an assault (your works on its walls)"
+    }
+  },
+  "perks": [
+    {
+      "id": "engineering_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.wage_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.days_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.salvage_frac",
+          "value": 0.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.furnish_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.relief_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "engineering_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.plan_fee_mult",
+          "value": 0.5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.wage_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.salvage_frac",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.furnish_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.relief_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "engineering_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.plan_fee_mult",
+          "value": 0.7,
+          "scope": "self"
+        },
+        {
+          "key": "engineering.wage_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.salvage_frac",
+          "value": 0.15,
+          "scope": "self"
+        },
+        {
+          "key": "engineering.furnish_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.wage_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.relief_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "engineering_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.days_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.furnish_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.salvage_frac",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.wage_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "engineering.relief_add",
+          "value": 1,
+          "scope": "town"
+        },
+        {
+          "key": "engineering.days_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "engineering_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "engineering.wage_mult",
+          "value": 0.85,
+          "scope": "self"
+        },
+        {
+          "key": "engineering.salvage_frac",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

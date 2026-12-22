@@ -1,0 +1,347 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Finding the way, seeing far, reading the road. Cloud SK part wits.",
+  "skill": {
+    "kind": "mind"
+  },
+  "sources": {
+    "fog_cells": {
+      "skill": "scouting",
+      "xp": 0.4,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "map cells first seen (walking, high places, signposts); the map is finite, so is this"
+    },
+    "place_found": {
+      "skill": "scouting",
+      "xp": 35,
+      "max_per_use": 35,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "a wild place found for the first time (its journal line and map pin)"
+    },
+    "road_met": {
+      "skill": "scouting",
+      "xp": 12,
+      "max_per_use": 12,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "someone met on the road (a road encounter logged); at most six a day teach"
+    }
+  },
+  "effect_keys": {
+    "scouting.walk_reveal_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/world/rumours/valley_rumours.gd",
+      "doc": "how far round you the map clears as you walk (36 m x this)"
+    },
+    "scouting.lookout_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/world/rumours/valley_rumours.gd",
+      "doc": "how far a high place lets you see (its radius x this, still within the map's cap x this)"
+    },
+    "scouting.encounter_rate_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "scopes": [
+        "self",
+        "band"
+      ],
+      "consumer": "game/world/wild/wild_encounters.gd",
+      "doc": "how often the road brings someone to meet you (self: alone or not; band: more when your war band walks with you)"
+    },
+    "scouting.odds_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.25,
+      "min_step": 0.05,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/world/wild/wild_encounters.gd",
+      "doc": "chance added to a road encounter's risky answer (talk, rob, fight): you saw them first"
+    },
+    "scouting.find_m_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 32.0,
+      "min_step": 4,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/world/wild/places/valley_places.gd",
+      "doc": "metres added to how close you must come to find a wild place (16 m + this)"
+    }
+  },
+  "perks": [
+    {
+      "id": "scouting_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.walk_reveal_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.find_m_add",
+          "value": 12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.lookout_mult",
+          "value": 1.4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.encounter_rate_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.odds_add",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.walk_reveal_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.encounter_rate_mult",
+          "value": 0.75,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "scouting_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.lookout_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.find_m_add",
+          "value": 12,
+          "scope": "self"
+        },
+        {
+          "key": "scouting.walk_reveal_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.odds_add",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.lookout_mult",
+          "value": 1.25,
+          "scope": "self"
+        },
+        {
+          "key": "scouting.walk_reveal_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.encounter_rate_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.odds_add",
+          "value": 0.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.find_m_add",
+          "value": 8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.walk_reveal_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.encounter_rate_mult",
+          "value": 0.8,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "scouting_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.lookout_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.odds_add",
+          "value": 0.07,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "scouting.walk_reveal_mult",
+          "value": 1.25,
+          "scope": "self"
+        },
+        {
+          "key": "scouting.find_m_add",
+          "value": 8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "scouting_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "scouting.encounter_rate_mult",
+          "value": 0.7,
+          "scope": "self"
+        },
+        {
+          "key": "scouting.odds_add",
+          "value": 0.05,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

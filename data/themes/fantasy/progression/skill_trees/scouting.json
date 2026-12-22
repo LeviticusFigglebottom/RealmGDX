@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Scouting",
+    "doc": "Finding places, clearing the map, seeing who is on the road before they see you.",
+    "work": "scouting"
+  },
+  "perks": {
+    "scouting_1a": {
+      "name": "Wide Eyes",
+      "doc": "As you walk, the map clears three tenths farther round you."
+    },
+    "scouting_1b": {
+      "name": "Old Paths",
+      "doc": "You find a wild place from 28 m, not 16 m."
+    },
+    "scouting_2a": {
+      "name": "High Ground",
+      "doc": "From a high place you see two fifths farther."
+    },
+    "scouting_2b": {
+      "name": "Quiet Ways",
+      "doc": "The road brings someone to meet you a quarter less often."
+    },
+    "scouting_3a": {
+      "name": "First Sight",
+      "doc": "On the road, a risky answer (talk them down, rob, fight) works 10 in a hundred more often: you saw them first."
+    },
+    "scouting_3b": {
+      "name": "Pathfinder",
+      "doc": "As you walk, the map clears a fifth farther round you."
+    },
+    "scouting_4a": {
+      "name": "The Band Moves Unseen",
+      "doc": "With your war band at your back, the road brings meetings a quarter less often."
+    },
+    "scouting_4b": {
+      "name": "Hawk's Perch",
+      "doc": "From a high place you see three tenths farther."
+    },
+    "scouting_5a": {
+      "name": "Keen Nose",
+      "doc": "You find a wild place from 12 m farther, and the map clears 15 in a hundred farther as you walk."
+    },
+    "scouting_5b": {
+      "name": "Ambusher's Eye",
+      "doc": "A risky answer on the road works 10 in a hundred more often."
+    },
+    "scouting_6a": {
+      "name": "Far Horizons",
+      "doc": "High places show a quarter farther and walking clears 15 in a hundred farther."
+    },
+    "scouting_6b": {
+      "name": "Shadowed Road",
+      "doc": "The road brings meetings a fifth less often."
+    },
+    "scouting_7a": {
+      "name": "Read the Ground",
+      "doc": "A risky answer on the road works 8 in a hundred more often."
+    },
+    "scouting_7b": {
+      "name": "Map in the Head",
+      "doc": "You find a wild place from 8 m farther."
+    },
+    "scouting_8a": {
+      "name": "Sentinel",
+      "doc": "As you walk, the map clears a fifth farther."
+    },
+    "scouting_8b": {
+      "name": "Ghost Band",
+      "doc": "With your war band along, a fifth fewer road meetings."
+    },
+    "scouting_9a": {
+      "name": "Eagle Sight",
+      "doc": "High places show three tenths farther."
+    },
+    "scouting_9b": {
+      "name": "Wolf's Pace",
+      "doc": "A risky answer on the road works 7 in a hundred more often."
+    },
+    "scouting_10a": {
+      "name": "Mapmaker",
+      "doc": "Walking clears a quarter farther and you find places from 8 m farther."
+    },
+    "scouting_10b": {
+      "name": "Trailmaster",
+      "doc": "Three tenths fewer road meetings, and the risky answer works 5 in a hundred more often."
+    }
+  }
+}
