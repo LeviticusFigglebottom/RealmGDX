@@ -132,7 +132,8 @@ func _rest() -> void:
 	v.player_actor.yielded = false
 	for _i in 90:
 		await physics_frame
-		if (v.player_actor.is_on_floor() or where == "saddle") and not v.player_actor.fsm.is_busy():
+		var still := absf(ValleyMounts.of(v).body(v.local_slot).speed) < 0.02 if where == "saddle" else v.player_actor.is_on_floor()
+		if still and not v.player_actor.fsm.is_busy():
 			break
 	await u.physics(6)
 
@@ -351,6 +352,11 @@ func _sweep() -> void:
 		if aid == "quick_load":
 			continue            # it takes the world away under the test; test_pad_first_hour loads by key and pad
 		var want := await _try(aid, _press_action(StringName(aid)))
+		# The town speaks its own lines meanwhile: one that shows by chance is not the action's, so look again.
+		for _i in 3:
+			if want != ["line"]:
+				break
+			want = await _try(aid, _press_action(StringName(aid)))
 		if want.is_empty():
 			unseen.append(aid)
 		for tok: String in (rec["default_keys"] as Array):
