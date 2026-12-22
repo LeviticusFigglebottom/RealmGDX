@@ -41,7 +41,7 @@ static func good_line() -> Dictionary:
 		"clock": {"days": 3, "next": "s8", "text": "late"}}
 	return {"schema": StoryEngine.LINE_SCHEMA, "id": "fixture_good", "title": "Fixture", "summary": "s", "start": "s1", "orphan": "one",
 		"roles": {"a": {"rule": "elder"}, "b": {"rule": "soldier"}},
-		"stages": st, "endings": {"one": {"title": "One", "text": "1"}, "two": {"title": "Two", "text": "2"}, "three": {"title": "Three", "text": "3"}},
+		"stages": st, "endings": {"one": {"title": "One", "text": "1", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}, "two": {"title": "Two", "text": "2", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}, "three": {"title": "Three", "text": "3", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}}},
 		"adapt": [{"when": "dead:b", "goto": "s8"}]}
 
 
@@ -99,6 +99,8 @@ func _run() -> void:
 		d["stages"]["s7"]["at"] = "moon", "unknown anchor moon")
 	_caught("SL4i", "an unknown effect", func(d: Dictionary) -> void:
 		d["stages"]["s7"]["choices"][0]["effects"] = [{"do": "teleport"}], "unknown effect teleport")
+	_caught("SL4k", "an ending nobody speaks of a week later", func(d: Dictionary) -> void:
+		(d["endings"]["two"] as Dictionary).erase("after"), "after")
 	_caught("SL4j", "a dead-end stage", func(d: Dictionary) -> void:
 		d["stages"]["s9"]["choices"] = [{"id": "loop", "text": "Loop", "next": "s9"}]
 		(d["stages"]["s9"] as Dictionary).erase("clock")

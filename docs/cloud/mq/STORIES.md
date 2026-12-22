@@ -75,7 +75,9 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
     }
   },
   "endings": {
-    "crowned": {"title": "...", "text": "...", "later": "what a year later looks like", "effects": [ ... ]}
+    "crowned": {"title": "...", "text": "...", "later": "what a year later looks like",
+                "after": {"at": "hall", "who": "claimant", "title": "...", "body": "a week later, one of the cast has a word for you"},
+                "effects": [ ... ]}
   },
   "adapt": [
     {"when": "dead:claimant", "goto": "s7"},
@@ -144,7 +146,7 @@ A theme other than the default re-words the lines without touching their structu
 
 - **Keyed like the base, words only.** A line file holds `title`, `summary`, `args` words, `roles.<id>.label`, and per
   stage `prompt` / `title` / `body` / `journal`, `choices.<choice id>.{text, hint, result}`, `clock.text`, and
-  `effects.<index>.{text, title}` (rumour, notice, proclaim, song); `endings.<id>.{title, text, later, effects}`;
+  `effects.<index>.{text, title}` (rumour, notice, proclaim, song); `endings.<id>.{title, text, later, after: {title, body}, effects}`;
   `adapt.<when>.note`. Choices are keyed by `id`, adapt rules by `when`, effects by their index in the base list.
 - **Only words move.** In a line, only strings under the word fields (`StoryEngine.WORD_FIELDS`) and under `args` are
   taken; `next`, `check`, `needs`, `cost`, odds, effects' kinds and numbers, roles' rules, anchors' places always stay
@@ -161,3 +163,14 @@ palisade; the chief's staff, a rival claimant and the chief's hard hunter; an ol
 barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading ground; the wood against the axe and
 the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
 the fish weir for the mill, the drying racks for the granary.
+
+## A week later, and a year later
+
+An ending has two echoes the player meets without looking for them (`StoryEngine._step_after`):
+
+- **`after`** (every ending has one; the validator refuses a line without): `AFTER_DAYS` (7) after the ending, one of
+  the cast who lives with it waits at an anchor with a few words, for `AFTER_LASTS_DAYS` (21). The map has a mark
+  ("X has a word for you"), it is told once, and it is never on the goal line. A speaker who has died has none. Saved
+  in the run as `after` (`waiting`, `met`, `passed`); a save from before this rule passes over what is long ended.
+- **`later`**: `LATER_DAYS` (360) after, the words go round as a rumour in the journal and a notice. (Until
+  2026-12-22 they were written and checked, and shown nowhere.)

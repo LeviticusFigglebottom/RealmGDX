@@ -236,6 +236,8 @@
       "title": "The Scales Hold",
       "text": "{boss}'s lads are taken one by one, quietly, by the watch. The back lane gets lamps at last, with the guild's mark on every one. The second rent stops. The first rent goes up. \"Order,\" says {master}, \"is not cheap.\"",
       "later": "A year later the lanes are safe and nobody in them can afford a new coat. The guild sets the price of bread, nails and rope. {pip} works for the guild now, carrying a ledger.",
+      "after": {"at": "cottage", "who": "smith", "title": "One Rent",
+        "body": "{smith} has a lamp over the door and no customers. \"You can see right down the lane now. You can see there's nobody in it.\" The dues paper is nailed up beside the hinge. \"One rent. That's what we asked for, isn't it? One rent. It's the size of two.\" A shrug. \"Nobody's kicked my door in, mind. I'm grateful. It says there that I'm grateful.\""},
       "effects": [
         {"do": "price", "by": 1200},
         {"do": "mood", "by": 3},
@@ -249,6 +251,8 @@
       "title": "The Knife Eats the Guild",
       "text": "The guild hall changes hands without a single paper signed. Goods come cheap: nobody asks from where. Every shop pays {boss} on the second, and nobody pays on the first. The streets are quiet, the way a held breath is quiet.",
       "later": "A year later bread is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
+      "after": {"at": "flagon", "who": "boss", "title": "Your Usual Stool",
+        "body": "{boss} has a chair now, with arms. \"Sit! You never have to ask which stool again.\" Somebody brings bread that nobody ordered. \"See that shop with the shutters up? The weaver said no to me, on the very first day. Said it ever so bravely.\" A fond sigh. \"I sent flowers to the house. My mother says it's the little things. You look thin. Eat.\""},
       "effects": [
         {"do": "price", "by": -1500},
         {"do": "mood", "by": -10},
@@ -262,6 +266,8 @@
       "title": "Your Purse Now",
       "text": "The book is yours, and so is the box. The guild bows. The Knife bows lower. Coin comes to you on the third of the month, after everyone else has been paid. You are, it turns out, who really runs {home}.",
       "later": "A year later {you} is a name said quietly in the lanes. The watch keeps a bounty on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
+      "after": {"at": "fountain", "who": "pip", "title": "The Third of the Month",
+        "body": "{pip} falls in beside you, not too near. \"Your money's in the wall, where you said. I counted it. I didn't take any.\" A pause, with sums in it. \"The other kids used to say, watch out, the Knife's coming. Now they say, watch out, and it's you they mean.\" Small cold eyes, very level. \"I told them you had hold of my wrist once and it wasn't that bad. They said that was before.\""},
       "effects": [
         {"do": "mark", "key": "guilds.boss", "value": "you"},
         {"do": "mark", "key": "guilds.grudge", "value": "boss"},
@@ -276,6 +282,8 @@
       "title": "The Lord's Justice",
       "text": "{lord} sits the assize in person, and is pleased with how it sounds. {boss} hangs at the crossroads, still joking. {reeve} goes in the very lock-up that used to be for rent. {master} pays a fine large enough to weep over, and is let go, and dines with the lord.",
       "later": "A year later the watch is harder and faster to hang. The lanes are quieter and much less friendly. Children are told: steal, and you end at the crossroads, like {boss}.",
+      "after": {"at": "highroad", "who": "pip", "title": "The Clean Scarf",
+        "body": "{pip} is sitting on the verge with both hands in plain sight. \"There's a mother. We all thought that was a joke.\" A nod toward the crossroads, not a look. \"She comes at noon with a clean scarf. She has to borrow a ladder.\" Small fingers are counted, all ten. \"They took a boy off our lane for a loaf, yesterday. The lord said to use the same rope. It's paid for.\""},
       "effects": [
         {"do": "kill", "on": "boss"},
         {"do": "deed", "kind": "IMPRISON", "on": "reeve"},
@@ -290,6 +298,8 @@
       "title": "The Lanes Stand Up",
       "text": "On one day nobody in the back lane pays anybody. The guild threatens fines; the Knife threatens fire. Neither can break every door at once. {boss} leaves by the south road with three carts and a grudge. {master} lowers the dues and calls it charity.",
       "later": "A year later the lanes keep a common box and elect their own collector, who is honest and very boring. Prices are down. {smith} has a new door, with two good hinges.",
+      "after": {"at": "cottage", "who": "smith", "title": "The Common Box",
+        "body": "{smith} is looking at a wooden box as though it might bite. \"They voted me to hold it. I said I'd sooner have the Knife back.\" It rattles; it is not full. \"One wants a roof out of it. One wants a lawyer. We sat till midnight over who pays for the candle we were sitting by.\" The beginnings of a grin. \"Nobody hit anybody, though. I kept waiting for it.\""},
       "effects": [
         {"do": "mood", "by": 12},
         {"do": "price", "by": -800},

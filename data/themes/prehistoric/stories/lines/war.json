@@ -236,6 +236,8 @@
       "title": "The Peace of the South Trail",
       "text": "The chief's red hand goes on the hide. Foster children walk both ways at the next new moon. The band goes home, those who can.",
       "later": "A year on, the south trail berry grounds are picked again and an {enemy} trader swaps salt at the spring. Spears at the long hearth still argue whether you saved the clan or gave the meadows away. Nobody who was on that trail argues.",
+      "after": {"title": "The Drum on a Peg",
+        "body": "{sergeant} has hung the war drum on a peg. \"Seven nights of peace. I've slept in a warm hut for all of them, and sat up shouting for most.\" A bowl is pushed your way. \"The young ones ask me did we win. I tell them to count the places at the fire.\" You both count. Four are empty. \"It could have been the lot. I know whose doing it is that it wasn't. I'll say so once, and never again. Thank you.\""},
       "effects": {
         "6": {"title": "Peace with {enemy}", "text": "By the hand of {ruler}: peace with {enemy}. The war band is sent home. Let the south trail be walked."},
         "7": {"text": "Lay down the spear, the meadow's gone, / {you} said it plain at the fire till dawn."}
@@ -245,6 +247,8 @@
       "title": "One Gap in the Stakes",
       "text": "{foe} opens the stakes to you alone. The hill-camp yields with its huts unburned, and your war leader does not know whether to cast you out or hug you.",
       "later": "A year on, {enemy} send hides they can spare each autumn and {foe} still leaves you a skin of honey at midwinter with no word. The war leaders call it luck. Forty families on the other side of the stakes call it something else.",
+      "after": {"title": "A Short Count",
+        "body": "{captain} is counting our dead on one hand, and has stopped at the thumb. \"A sledge-hauler. Kicked by his own ox.\" The other hand is checked, in case. \"I had a plan for those stakes. Ladders. It would have cost me two hundred, and they'd have sung about me.\" A dry look. \"I've told {ruler} that you don't listen and can't be relied on. I've also asked for forty more of you.\""},
       "effects": {
         "5": {"title": "A hill-camp yielded", "text": "{enemy}'s hill-camp has yielded to the spears of {realm} without a burning. The war band comes home."},
         "6": {"text": "Forty walked and one gap swung, / no fire that night, no grieving sung."}
@@ -254,6 +258,8 @@
       "title": "The Ditch and After",
       "text": "The ditch fills, then the stakes go. What happens among their huts goes on until morning. {foe} dies on the palisade, spear still up.",
       "later": "A year on, {home}'s trading ground is full of good hides and better amber at bad-luck prices, and nobody asks where it came from. Some of the band drink themselves to sleep every night. {enemy} have a new name for {realm}, and it will outlast everyone in this story.",
+      "after": {"title": "The Shell Cup",
+        "body": "{recruit} has a carved shell cup, and it isn't from here. \"It was by a hearth. The broth was still warm.\" It is filled, and emptied. \"I keep thinking they'll want it back.\" Somebody starts a tune; {recruit} gets up for it, and sits down again. \"You were there. What did we do at the second row of huts? I remember the first one. I remember the third.\""},
       "effects": {
         "6": {"text": "They say {enemy}'s hill-camp burned three days after it fell, and the {realm} war band came home with loaded sledges."},
         "7": {"text": "We filled their ditch, we pulled their stake, / and what came after, ask the lake."}
@@ -263,6 +269,8 @@
       "title": "The Stakes in the Night",
       "text": "Someone pulled the stakes, or the stakes just gave. {enemy} are in {home} by morning. You live, which in the end is the only thing a spear-carrier's sure of.",
       "later": "A year on, {enemy}'s painted poles stand at the chief's fire and every hearth sends them meat it never agreed to. The rack post still has {sergeant}'s notches in it. Children count them for a game.",
+      "after": {"title": "The Water Carrier",
+        "body": "One of the {enemy} spears is drinking at the spring. {sergeant} waits a turn behind him with a skin, like anybody. \"They asked what I did, and I said I carry water. So now I carry water.\" The skin fills. \"That one's homesick. His gran keeps geese. I'd like very much to hate him, and he will keep holding the skin for me.\""},
       "effects": {
         "3": {"text": "{home} fell to {enemy} after the meat ran out."},
         "4": {"text": "Fifteen days if we eat the dogs, / and then the stakes, and then the fogs."}
@@ -272,6 +280,8 @@
       "title": "Sold",
       "text": "What you sold is used exactly as you sold it. Your side bleeds for it. The shells are real, and so is the way people stop talking when you come to the fire.",
       "later": "A year on, there is a price on you among {realm} and a quiet hut for you among {enemy}, neither of them home. The long hearth has a song about you. It does not use your name, and everybody knows it.",
+      "after": {"title": "What You Were Worth",
+        "body": "{foe} has come to the crossing alone, in a plain cloak. \"I thought one of us should say it to you. It worked. Nine of mine are alive who wouldn't have been.\" No hand is held out. \"My people asked, would I have you at my fire? I said I'd sooner have a hole in my boot.\" A glance back at the far bank. \"I used what you sold me. I'd use it again. I just can't seem to like either of us for it.\""},
       "effects": {
         "4": {"text": "Somebody in the {realm} war band sold the hour of the rush. They say it was one of the leaders of ten."},
         "5": {"text": "Who sold the hour, who sold the stake? / Ask the one who came home late."}
@@ -281,6 +291,8 @@
       "title": "Gone",
       "text": "You are free, which mostly means alone. The war goes on without you, and your name is scratched on the speaking stone.",
       "later": "A year on, the band that came home does not share a fire with you. {recruit} might, if {recruit} lived. The speaking stone still has your mark, weathered to a guess.",
+      "after": {"title": "Scratched Wrong",
+        "body": "{recruit} finds you, which means anybody could. \"Don't run. I'm not here.\" Dried meat, in an old foot-wrap. \"They scratched your sign on the speaking stone. They got it wrong. I didn't say anything.\" A look back down the trail. \"When they called the band together, the war leader waited after your name. The way you do when somebody's only late.\" The bundle is pushed at you. \"I'd have come, if you'd asked. I've been trying to work out if I'm angry that you didn't.\""},
       "effects": {
         "3": {"text": "A spear of the {home} war band ran, and {sergeant} let it be known."}
       }
@@ -289,6 +301,8 @@
       "title": "The Long War",
       "text": "No peace. The drum is beaten again, and again. The war becomes the weather.",
       "later": "A year on, {home} has fewer young men and women than it should, and nothing trades cheap any more. The south trail is a trail nobody walks alone. The go-between's talking stick still leans unused at the chief's fire.",
+      "after": {"title": "The Next Lot",
+        "body": "There is a new line of young ones on the spear ground, and {sergeant} is teaching them to stand. \"Left. Your other left.\" Aside, to you: \"See that one? I had the father in my last lot. Same ears.\" The line sways. \"I used to learn the names on the first day. Now I give it seven sleeps. It saves on names.\" A bark, and the whole line jumps. \"Lovely. Again.\""},
       "effects": {
         "3": {"text": "The drum is beaten again against {enemy}. Every hearth sends one spear."},
         "4": {"text": "They beat the drum, they beat it twice, / the third time nobody counted the price."}
@@ -297,7 +311,9 @@
     "paper_peace": {
       "title": "A Peace Made Elsewhere",
       "text": "Word comes by runner: {realm} and {enemy} have made peace, somewhere far from you, by people who never saw the south trail. The band goes home. Nobody asks what you thought.",
-      "later": "A year on, the peace holds, more or less. Old spears at the long hearth tell the war as if they ended it. You were there; you know who ended it. Some elder, with a talking stick."
+      "later": "A year on, the peace holds, more or less. Old spears at the long hearth tell the war as if they ended it. You were there; you know who ended it. Some elder, with a talking stick.",
+      "after": {"title": "To the Feast",
+        "body": "{sergeant} has the peace-hide the runner brought, and is sitting on it, because the ground is wet. \"Made at some camp halfway between. Took them an afternoon, the runner says. There was a feast.\" It is not a very big hide. \"I wanted you to hear it from somebody who'd stood on that trail.\" A bowl is raised, at nobody much. \"To the feast.\""}
     }
   },
   "adapt": {

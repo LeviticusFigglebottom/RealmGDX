@@ -201,6 +201,9 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		var id := "story:" + line_id
 		var state := String(j["state"])
 		if not (state in ["lead", "active"]):
+			if state == "done" and String(e.run_of(slot, line_id).get("after", "")) == "waiting":
+				_wayfind_after(lv, e, slot, line_id, String(j["title"]), mk, tick)
+				continue
 			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
 				mk.confirm(slot, id, "faded", "", tick)
 			continue
@@ -224,6 +227,23 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		point = lead_point
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
 		(hud as Object).set(&"goal_point", point)
+
+
+## A week after an ending: one map mark at the one who has a word for the player, told once; no goal line, no compass.
+func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title: String, mk: MapKnowledge, tick: int) -> void:
+	var run := e.run_of(slot, line_id)
+	var af := StoryEngine.after_of(run)
+	var who := String(((run["cast"] as Dictionary).get(String(af.get("who", "")), {}) as Dictionary).get("name", ""))
+	var id := "story:" + line_id
+	var where := anchor_pos(String(af.get("at", "")))
+	var words := StoryEngine.word("pin.after", {"who": who, "title": title})
+	var m := mk.mark_of(slot, id)
+	if m.is_empty() or String(m.get("words", "")) != words or String(m.get("state", "")) == "faded":
+		mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
+	var tkey := "after:" + line_id
+	if not _told.has(tkey):
+		_told[tkey] = true
+		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.word("anchors.%s.name" % String(af.get("at", "")))}), "story")
 
 
 # ------------------------------------------------------------------ where they are met
@@ -261,7 +281,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
-			"singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
 	return out
 
 
@@ -275,7 +295,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var run := e.run_of(slot, String(t.get("line", "")))
 	if run.is_empty():
 		return ""
-	var st := e.stage_of(run)
+	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run).get("who", "")}
 	var p := String(st.get("prompt", ""))
 	if p == "":
 		var role := String(st.get("who", ""))
@@ -294,6 +314,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		if line_id == "":
 			return false
 		_ctx = {"line": line_id}
+		if bool(t.get("after", false)):
+			_ctx["after"] = _engine(lv).meet_after(int(lv.get(&"local_slot")), line_id)
 	last_result = {}
 	_present(lv)
 	return true
@@ -327,6 +349,10 @@ func card_spec(lv: Node) -> Dictionary:
 	var line_id := String(_ctx.get("line", ""))
 	var run := e.run_of(slot, line_id)
 	var def := StoryEngine.line(line_id)
+	if bool(_ctx.get("after", false)) and not run.is_empty():
+		var af := StoryEngine.after_of(run)
+		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word("after.subtitle", {"title": String(def.get("title", ""))}),
+			"body": e.fmt(slot, run, String(af.get("body", ""))), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if run.is_empty() or not e.ready(run):
 		var body := String(last_result.get("text", ""))
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
@@ -767,7 +793,7 @@ func _sync_bodies(lv: Node) -> void:
 		var look := {"role": &"commoner", "person_seed": maxi(1, int(who.get("ref", 0)) % 1000003)}
 		if String(s["line"]) != "":
 			var run := e.run_of(int(lv.get(&"local_slot")), String(s["line"]))
-			var role := String(e.stage_of(run).get("who", ""))
+			var role := String(s.get("role", e.stage_of(run).get("who", "")))
 			var spec: Dictionary = ((StoryEngine.line(String(s["line"])).get("roles", {}) as Dictionary).get(role, {}) as Dictionary)
 			var lk: Dictionary = spec.get("look", {})
 			for k: String in lk.keys():

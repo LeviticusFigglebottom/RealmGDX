@@ -231,6 +231,8 @@
       "title": "The Kind Chief Kept",
       "text": "{king} leads on, kindly and badly. Nobody is put out in the cold for carrying food. Nobody stops the raiders either.",
       "later": "A year on, the terraces are half planted and {raiders} raiders water their dogs at the stone crossing in daylight. {king} still sends words. {claimant} still waits in the hills, and the waiting grows teeth.",
+      "after": {"title": "The Same Raiders",
+        "body": "{farmer} has a wrapped arm and no goats. \"They came back. Watered their dogs first. Very polite.\" A long drink. \"I heard you told {king} to keep the staff. Kind soul, {king}. Sent a runner to tell me how sorry the lodge was about the goats.\" A pebble is turned over and over. \"He said it beautifully. I can't milk it.\""},
       "effects": {
         "4": {"text": "{raiders} raiders were seen on the {home} terraces again. Nobody went out."},
         "5": {"text": "A gentle hand upon the staff, / a hungry patch, a raider's laugh."}
@@ -240,6 +242,8 @@
       "title": "The Antlers in Blood",
       "text": "{king} dies in the lodge in a sleeping fur, still asking for someone to be reasonable. By morning {claimant}'s painted pole stands at the flap, and the people on the dancing ground don't know whether to cheer.",
       "later": "A year on, the raiders are gone: {claimant} burned two of {raiders}' camps to make the point. The terraces are planted. Nobody in {home} says the old chief's name aloud, and a pinch of ochre is left at the lodge's back flap every moon by someone.",
+      "after": {"title": "New Rushes",
+        "body": "{claimant} has had the lodge floor strewn with new rushes, twice, and stands where the stain was. \"You haven't asked me for anything. Everyone else has.\" The antlers sit a little too wide. \"I said I'd be better at this than {king}. I am. Four put out in the cold before the morning meal, and not one kind word.\" Quieter: \"People ask who held the flap. I say I don't recall. You're welcome.\""},
       "effects": {
         "7": {"title": "A new chief", "text": "{king} is dead. {claimant} holds the chief's staff of {realm}, by right of blood and by the night of the feast."},
         "8": {"text": "Who held the flap, who held the flint, / who wears the antlers now? Not me. Take the hint."}
@@ -249,6 +253,8 @@
       "title": "The Hard Hand",
       "text": "{hand} leads. {king} smiles at feasts and presses a red hand to whatever is put in front of the staff. The raiders are staked out at the ridge, and so are some others.",
       "later": "A year on, no goat goes missing among {realm}. Meat is shared at the same measure every week. The cage still stands on the dancing ground, empty mostly, and children walk around it. The long hearth is very quiet; songs got some people notched.",
+      "after": {"title": "Fine Weather",
+        "body": "{elder} takes the long way round the cage. \"Seven sleeps, and nobody's lost so much as a fish-hook. I ought to be pleased.\" The stick taps a bar. \"The story-singer was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the lodge flap. \"Fine weather. If anyone asks, that's all I said.\""},
       "effects": {
         "6": {"title": "By word of the hunter", "text": "By the staff of {king}, through {hand}: one measure for meat; every fire banked at dark; all who sheltered {claimant} will come forward."},
         "7": {"text": "{hand} keeps a tally stick. They say it gets more notches after every feast."}
@@ -258,6 +264,8 @@
       "title": "The Circle of Five",
       "text": "{king} keeps the antlers and the feasts. {steward}'s circle keeps the clan, slowly, with a great deal of talk. {claimant} takes a place at the fire and sulks magnificently. {hand} walks away with a share of every hunt and a look.",
       "later": "A year on, nothing is quick and little is cruel. The circle took four moons to send spears, and then the spears came. {elder} complains about the talking on the long hearth's bench, and has sat through all of it.",
+      "after": {"title": "The First Circle",
+        "body": "{elder} has been listening to the circle of five, and is hoarse from correcting it. \"Seven sleeps they sat. Four on who sits where. Two on the raiders. On the last one {claimant} and {steward} agreed about something, and it frightened them so badly they went home.\" The old knees are rubbed. \"I've outlived quicker chiefs. Never a duller lot. Keep it dull, I say.\""},
       "effects": {
         "7": {"title": "A circle of elders", "text": "{king} keeps the antlers of {realm}. A circle of five, {steward} at its head, will lead in the chief's name."},
         "8": {"text": "Five mats, one staff, and ochre in three hues, / slow as the river and nobody's news."}
@@ -267,6 +275,8 @@
       "title": "The Clan Torn",
       "text": "Both sides take up spears. By morning there are two painted poles among {realm} and a lot of people who don't know which one their cousin follows.",
       "later": "A year on, {realm} are two clans that both claim the name. The trails have watchers at both ends. {raiders} raid whichever half looks weaker that moon. The dancing ground has a new cairn every moon and nobody agrees whose side the dead were on.",
+      "after": {"title": "Two Poles",
+        "body": "There are two painted poles on the trail now, forty paces apart, with a guard at each. {farmer} has given a share at both. \"First lot asked was I for the true chief. Second lot asked was I for the true chief. I said yes. I was right twice.\" The pack is half empty. \"My sister's boy stands at that pole. Mine stands at this one. They wave, when nobody's looking.\""},
       "effects": {
         "4": {"text": "Two painted poles stand among {realm}. The trails between them are not safe."},
         "5": {"text": "One staff, two hands, and a spear for each, / and a patch in between that nobody reaps."}
@@ -275,7 +285,9 @@
     "passed": {
       "title": "The Staff Passed Without You",
       "text": "The staff changed hands at a fire you were never at. Everything you carried this moon is suddenly a story about someone else.",
-      "later": "A year on, the lodge has a new chief and the same old raiders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather."
+      "later": "A year on, the lodge has a new chief and the same old raiders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.",
+      "after": {"title": "Settled Elsewhere",
+        "body": "\"So that's that,\" says {elder}. \"Old seat, new backside. We had it from a salt trader.\" A shrug. \"All those words you carried up and down the hill, and it was settled in the dark by whoever was sitting nearest. Don't take it hard. I carried a plea about for eleven winters once. The chief it was for had been under a cairn for six.\""}
     }
   },
   "adapt": {

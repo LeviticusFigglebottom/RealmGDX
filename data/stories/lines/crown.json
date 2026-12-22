@@ -300,6 +300,8 @@
       "title": "The Good King Kept",
       "text": "{king} rules on, kindly and badly. Nobody is hanged for bread. Nobody stops the riders either.",
       "later": "A year on, the terraces are half sown and {raiders} riders water their horses at the stone bridge in daylight. {king} still writes letters. {claimant} still waits in the hills, and the waiting grows teeth.",
+      "after": {"at": "flagon", "who": "farmer", "title": "The Same Riders",
+        "body": "{farmer} has a bandage and no cows. \"They came back. Watered their horses first. Very civil.\" A long drink. \"I heard you told {king} to keep the chair. Kind soul, {king}. Sent me a letter about the cows.\" The letter comes out, folded small. \"It's a good letter. I can't milk it.\""},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "kept"},
         {"do": "mood", "by": 2},
@@ -313,6 +315,8 @@
       "title": "The Crown in Blood",
       "text": "{king} dies in the hall in a nightshirt, still asking for someone to be reasonable. By morning {claimant}'s banner hangs over the door, and the people on the green don't know whether to cheer.",
       "later": "A year on, the riders are gone: {claimant} burned two of {raiders}' villages to make the point. The terraces are sown. Nobody in {home} says the old ruler's name aloud, and a candle is left at the hall's back door every month by someone.",
+      "after": {"at": "hall", "who": "claimant", "title": "A Scrubbed Floor",
+        "body": "{claimant} has had the hall floor scrubbed twice, and stands where the stain was. \"You haven't asked me for anything. Everyone else has.\" A ring turns on a finger; it is a size too large. \"I said I'd be better at this than {king}. I am. Four hangings signed before breakfast, and not one letter.\" Quieter: \"People ask who held the door. I say I don't recall. You're welcome.\""},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "claimant"},
         {"do": "kill", "on": "king"},
@@ -329,6 +333,8 @@
       "title": "The Iron Hand",
       "text": "{hand} governs. {king} smiles at feasts and signs what is put in front of the seal. The riders hang at the border, and so do some others.",
       "later": "A year on, no hen goes missing in {realm}. Bread costs the same every week. The cage still stands on the green, empty mostly, and children walk around it. The Flagon's porch is very quiet; songs got some people listed.",
+      "after": {"at": "green", "who": "elder", "title": "Lovely Weather",
+        "body": "{elder} takes the long way round the cage. \"Seven days, and nobody's lost so much as a hen. I ought to be pleased.\" The stick taps a bar. \"The singer at the Flagon was asked in to explain a verse. Still explaining it, I suppose.\" A look at you, then at the hall windows. \"Lovely weather. If anyone asks, that's all I said.\""},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "hand"},
         {"do": "mood", "by": -10},
@@ -344,6 +350,8 @@
       "title": "The Table of Five",
       "text": "{king} keeps the crown and the feasts. {steward}'s council keeps the realm, slowly, with minutes. {claimant} takes a seat and sulks magnificently. {hand} rides away with a pension and a look.",
       "later": "A year on, nothing is quick and little is cruel. The council took four months to pay for riders, and then the riders came. {elder} complains about the minutes on the Flagon bench, and has read every one.",
+      "after": {"at": "flagon", "who": "elder", "title": "The First Minutes",
+        "body": "{elder} has the council's first minutes, eleven pages, and has corrected them. \"Seven days they sat. Four on who sits where. Two on the riders. On the last one {claimant} and {steward} agreed about something, and it frightened them so badly they went home.\" The paper is folded with care. \"I've outlived quicker governments. Never a duller one. Keep it dull, I say.\""},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "council"},
         {"do": "mood", "by": 6},
@@ -360,6 +368,8 @@
       "title": "The Realm Torn",
       "text": "Both sides draw. By morning there are two banners in {realm} and a lot of people who don't know which one their cousin follows.",
       "later": "A year on, {realm} is two realms that both claim the name. The roads have tolls on both ends. {raiders} raids whichever half looks weaker that week. The green has a new grave every month and nobody agrees whose side the dead were on.",
+      "after": {"at": "highroad", "who": "farmer", "title": "Two Poles",
+        "body": "There are two toll poles on the highroad now, forty paces apart, each with its own banner. {farmer} has paid both. \"First lot asked was I for the true crown. Second lot asked was I for the true crown. I said yes. I was right twice.\" The cart is half empty. \"My sister's boy stands at that pole. Mine stands at this one. They wave, when nobody's looking.\""},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "torn"},
         {"do": "mood", "by": -12},
@@ -373,6 +383,8 @@
       "title": "The Crown Passed Without You",
       "text": "The crown changed heads in a room you were never in. Everything you carried this month is suddenly a paper about someone else.",
       "later": "A year on, the hall has a new seat and the same old riders. People ask what you did in the troubles. You tell them, and it sounds like a story about weather.",
+      "after": {"at": "flagon", "who": "elder", "title": "Settled Elsewhere",
+        "body": "\"So that's that,\" says {elder}. \"Old chair, new backside. We had it from a salt pedlar.\" A shrug. \"All those words you carried up and down the hill, and it was settled behind a door by whoever was standing nearest. Don't take it hard. I took a petition round for eleven years once. The ruler it was for had been dead for six.\""},
       "effects": [
         {"do": "mark", "key": "crown.ruler", "value": "passed"},
         {"do": "mood", "by": -2}

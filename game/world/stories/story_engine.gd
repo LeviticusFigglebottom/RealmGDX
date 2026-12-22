@@ -36,6 +36,9 @@ const LINE_SCHEMA := "realm-story-line/1"
 const TICKS_PER_DAY := 1440
 
 const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd of leads)
+const AFTER_DAYS := 7            # a week after an ending somebody who lives with it has a word for the player ("after")
+const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
+const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
 const MAX_HISTORY := 40          # choices kept per run
 const MAX_NOTES := 6             # recent world notes per run (the card's "since we last spoke")
@@ -419,6 +422,13 @@ static func validate_line(def: Dictionary) -> Array[String]:
 				errs.append("%s: ending %s has no %s" % [id, en, k])
 			check_text.call("ending %s" % en, String(e.get(k, "")))
 		check_text.call("ending %s" % en, String(e.get("later", "")))
+		var af: Dictionary = e.get("after", {})
+		if not anc.has(String(af.get("at", ""))) or not roles.has(String(af.get("who", ""))):
+			errs.append("%s: ending %s has no after with a known at and who (a word a week later)" % [id, en])
+		for k: String in ["title", "body"]:
+			if String(af.get(k, "")) == "":
+				errs.append("%s: ending %s after has no %s" % [id, en, k])
+			check_text.call("ending %s after" % en, String(af.get(k, "")))
 		check_effects.call("ending %s" % en, e.get("effects", []))
 	for a_v: Variant in def.get("adapt", []):
 		var a: Dictionary = a_v
@@ -752,12 +762,47 @@ func step_day(snap: Dictionary, d: int) -> void:
 		ids.sort()
 		for lid: String in ids:
 			var run: Dictionary = runs(s)[lid]
+			if String(run.get("state", "")) == "done":
+				_step_after(snap, s, run, d)
 			if not (String(run.get("state", "")) in ["lead", "active"]):
 				continue
 			_watch(snap, s, run, d)
 			if String(run.get("state", "")) == "active":
 				_tick_clock(s, run, d)
 		_offer_lead(snap, s, d)
+
+
+## The ending's "after" block: {at, who, title, body}; {} when the ending has none.
+static func after_of(run: Dictionary) -> Dictionary:
+	var e: Dictionary = (line(String(run.get("line", ""))).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
+	return e.get("after", {})
+
+
+## A line that has ended: a week on, one of its cast waits with a word about it (run.after: waiting, met, passed); a
+## speaker who has died in between has none. A year on its "later" words go round as talk.
+func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
+	var since := d - int(run.get("ended", d))
+	var how := String(run.get("after", ""))
+	if how == "" and since >= AFTER_DAYS:
+		var who: Dictionary = (run["cast"] as Dictionary).get(String(after_of(run).get("who", "")), {})
+		var gone := who.is_empty() or (String(who.get("kind", "")) == "person" and not StoryCast.alive(snap, int(who.get("ref", 0))))
+		run["after"] = "passed" if gone or since >= AFTER_DAYS + AFTER_LASTS_DAYS else "waiting"
+	elif how == "waiting" and since >= AFTER_DAYS + AFTER_LASTS_DAYS:
+		run["after"] = "passed"
+	if since >= LATER_DAYS and not bool(run.get("later_told", false)):
+		run["later_told"] = true
+		var en: Dictionary = (line(String(run["line"])).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
+		if String(en.get("later", "")) != "":
+			_queue(s, run, [{"do": "rumour", "text": String(en["later"])}, {"do": "notice", "text": String(en["later"])}], d)
+
+
+## The player has heard the word somebody had for them a week after the ending. False when nobody waits.
+func meet_after(s: int, line_id: String) -> bool:
+	var run := run_of(s, line_id)
+	if String(run.get("after", "")) != "waiting" or String(run.get("state", "")) != "done":
+		return false
+	run["after"] = "met"
+	return true
 
 
 ## Ensures a slot exists (the provider calls it for the local slot before the first advance).
@@ -921,6 +966,12 @@ func meetings(s: int) -> Array:
 		var st := stage_of(run)
 		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),
 			"role": String(st.get("who", "")), "lead": String(run["state"]) == "lead"})
+	for lid: String in ids:          # last: a word about something that is over never takes the place of a meeting
+		var run: Dictionary = runs(s)[lid]
+		if String(run.get("state", "")) == "done" and String(run.get("after", "")) == "waiting":
+			var af := after_of(run)
+			out.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
+				"role": String(af.get("who", "")), "lead": false, "after": true})
 	return out
 
 

@@ -189,6 +189,8 @@
       "title": "The Ring Holds",
       "text": "{boss}'s lot are taken one by one, quietly, by the watch. The back paths get torches at last, with the Ring's mark on every pole. The second share stops. The first share goes up. \"Order,\" says {master}, \"is not cheap.\"",
       "later": "A year later the back paths are safe and nobody on them can afford a new hide. The Ring sets the worth of meat, flint and cord. {pip} works for the Ring now, carrying tally sticks.",
+      "after": {"title": "One Share",
+        "body": "{smith} has a torch over the door and nobody at it. \"You can see right down the path now. You can see there's nobody on it.\" The tally stick hangs beside the flap. \"One share. That's what we asked for, isn't it? One share. It's the size of two.\" A shrug. \"Nobody's kicked my hut in, mind. I'm grateful. There's a notch on the stick says I'm grateful.\""},
       "effects": {
         "4": {"text": "{master} cleaned the back paths. Everybody's paying for the scrubbing."},
         "5": {"text": "Torches on the path and a thong on the door, and a strip of meat costs a shell more."}
@@ -198,6 +200,8 @@
       "title": "The Knife Eats the Ring",
       "text": "The trading ground changes hands without a single word spoken at the fire. Goods come cheap: nobody asks from where. Every shelter pays {boss} the day after new moon, and nobody pays at new moon. The paths are quiet, the way a held breath is quiet.",
       "later": "A year later meat is cheap, the watch drinks free, and a weaver who said no is still missing. {boss} sends flowers to the widows. Everybody says how kind.",
+      "after": {"title": "Your Usual Log",
+        "body": "{boss} has a proper seat now, with a bear hide on it. \"Sit! You never have to ask which log again.\" Somebody brings meat that nobody asked for. \"See that hut with the flap tied down? The weaver said no to me, on the very first day. Said it ever so bravely.\" A fond sigh. \"I sent flowers. My mother says it's the little things. You look thin. Eat.\""},
       "effects": {
         "4": {"text": "Pay the day after new moon, and nothing burns."},
         "5": {"text": "Cheap is the meat and cheap is the mash, and dear is the neck that is late with the stash."}
@@ -207,12 +211,16 @@
       "title": "Your Pouch Now",
       "text": "The sticks are yours, and so is the cache. The Ring bows. The Knife bows lower. Shells come to you on the third day of the moon, after everyone else has been paid. You are, it turns out, who really runs {home}.",
       "later": "A year later {you} is a name said quietly on the back paths. The watch keeps a price on you it never collects. Somebody you broke is saving up. You can tell by how politely they nod.",
+      "after": {"title": "The Third Day of the Moon",
+        "body": "{pip} falls in beside you, not too near. \"Your shells are in the hollow tree, where you said. I counted them. I didn't take any.\" A pause, with sums in it. \"The other little ones used to say, watch out, the Knife's coming. Now they say, watch out, and it's you they mean.\" Small cold eyes, very level. \"I told them you had hold of my wrist once and it wasn't that bad. They said that was before.\""},
       "effects": {"6": {"text": "The Flint Ring and the Knife both pay {you} now."}}
     },
     "justice": {
       "title": "The Chief's Judgement",
       "text": "{lord} sits the judging fire in person, and is pleased with how it sounds. {boss} goes off the falls, still joking. {reeve} goes into the very pit that used to be for shares. {master} gives up enough amber to weep over, and is let go, and eats at the chief's fire.",
       "later": "A year later the watch is harder and quicker to throw people off the falls. The back paths are quieter and much less friendly. Children are told: steal, and you end at the falls, like {boss}.",
+      "after": {"title": "The Clean Fur",
+        "body": "{pip} is sitting by the trail with both hands in plain sight. \"There's a mother. We all thought that was a joke.\" A nod toward the falls, not a look. \"She goes when the sun's high, with a clean fur. In case he's cold, she says.\" Small fingers are counted, all ten. \"They took a boy off our path for a fish, yesterday. The chief said to use the same rock. Everyone knows the way now.\""},
       "effects": {
         "6": {"title": "By the chief's judgement", "text": "{boss} is sent off the falls for theft and killing. {reeve} is put in the pit for selling the watch. Let {home} take note."}
       }
@@ -221,6 +229,8 @@
       "title": "The Back Paths Stand Up",
       "text": "On one day nobody on the back paths gives anybody anything. The Ring threatens to shut them out of the trading ground; the Knife threatens fire. Neither can break every hut at once. {boss} leaves by the south trail with three sledges and a grudge. {master} lowers the share and calls it kindness.",
       "later": "A year later the back paths keep a common basket and choose their own collector, who is honest and very boring. Prices are down. {smith} has a new hide flap, with two good thongs.",
+      "after": {"title": "The Common Basket",
+        "body": "{smith} is looking at a basket as though it might bite. \"They chose me to hold it. I said I'd sooner have the Knife back.\" It rattles; it is not full. \"One wants a roof out of it. One wants a boat. We sat till the moon went over who brings wood for the fire we were sitting at.\" The beginnings of a grin. \"Nobody hit anybody, though. I kept waiting for it.\""},
       "effects": {"5": {"text": "One pouch, one hand, and one by one we said no, and the Knife took the south trail and the shares fell low."}}
     }
   },
