@@ -51,6 +51,7 @@ static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeo
 	else:
 		sd._drain(slot)
 	sd.step_ms.clear()
+	LoadTrace.reset()
 	RenderingServer.viewport_set_measure_render_time(t.root.get_viewport_rid(), true)
 	var t0 := Time.get_ticks_usec()
 	key.call()
@@ -103,5 +104,7 @@ static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeo
 		return
 	print("DESCENT %s %s: call %.1f ms, card or hold %s, in after %.0f ms, worst frame %.1f ms, over 33 ms %d, over 100 ms %d, steps %s" % [pass_name, what, call_ms,
 		held, arrived, worst, over33, over100, str(sd.step_ms)])
+	var sp := LoadTrace.snapshot()
+	print("DESCENT     the way in by its parts, ms: %s" % str(sp.keys().filter(func(k3: String) -> bool: return k3.begins_with("enter.")).map(func(k4: String) -> String: return "%s %.0f" % [k4.trim_prefix("enter."), sp[k4]])))
 	for fr: String in frames:
 		print("DESCENT     frame %s" % fr)

@@ -113,7 +113,33 @@ static func plan(design: RegionDesign) -> void:
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
+	var own: Array[PackedVector2Array] = []
+	for rec2: Dictionary in design.settlement_recs:
+		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
+			own.append(rec2["own_ground"])
+			_paving_last(design, rec2["own_ground"])
+	if not own.is_empty():
+		design.give_ground(own)
 	design.index_site_pads()
+
+
+## A town's pads in two layers: the level ground under its houses first, then all that has a surface of its own, so no house's
+## plot lays grass over the paving of a street that another of the town's sites holds.
+static func _paving_last(design: RegionDesign, ground: PackedVector2Array) -> void:
+	var all := design.site_pads
+	var out := PackedFloat64Array()
+	var top := PackedFloat64Array()
+	var box := Rect2(ground[0], Vector2.ZERO)
+	for q in ground:
+		box = box.expand(q)
+	for p in range(0, all.size(), 8):
+		var at := Vector2(all[p], all[p + 1])
+		if all[p + 4] >= 0.0 and box.has_point(at) and Geometry2D.is_point_in_polygon(at, ground):
+			top.append_array(all.slice(p, p + 8))
+		else:
+			out.append_array(all.slice(p, p + 8))
+	out.append_array(top)
+	design.site_pads = out
 
 
 # ------------------------------------------------------------------ dungeon mouths (docs/slice/b1/ENTRANCES.md)
@@ -1047,6 +1073,10 @@ static func decode_raw(raw: Dictionary) -> Array:
 
 static func part_xf(p: Dictionary) -> Transform3D:
 	var pos: Vector2 = p["pos"]
+	if p.has("dir"):
+		# A town wall's run (SettlementCity): it faces `dir`, any way at all, stretched `sx` along the wall to meet the next.
+		var f: Vector2 = p["dir"]
+		return Transform3D(Basis(Vector3(f.y, 0.0, -f.x) * float(p.get("sx", 1.0)), Vector3.UP, Vector3(f.x, 0.0, f.y)), Vector3(pos.x, float(p["y"]), pos.y))
 	return Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
 
 
@@ -1101,6 +1131,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var pbatch := Kit.Batch.new()        # the variants' panes at a site drawn part by part
 	var fbatch := Kit.Batch.new()        # ... and the panes of their coarse forms, whose walls stand a little further out
 	var chimneys := PackedVector3Array()
+	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -1108,7 +1139,16 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		var xf := part_xf(p)
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
-			faces.append_array(xf * cf)
+			if p.has("sx") and not is_equal_approx(float(p["sx"]), 1.0):
+				# A run of town wall stretched to meet the next: its own block (a shape may not be stretched), as high as its walk.
+				var bf := PackedVector3Array()
+				VoxelOverworld._box_faces(bf, Vector3(-4.0, -0.5, -0.9), Vector3(4.0, 5.0, 0.9))
+				faces.append_array(xf * bf)
+			elif (p.has("variant") or (dressed and String(p["kind"]) == "structure")) and shared_shapes:
+				# A repeated house or wall piece: its prefab's shapes, made once, set down where each stands (shape_places).
+				places.append([part_key(p), xf])
+			else:
+				faces.append_array(xf * cf)
 		if dressed and String(p["kind"]) == "structure":
 			faces.append_array(xf * door_ramp(pf))
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
@@ -1222,7 +1262,44 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	body.name = "SiteCollision_%s" % String(st["id"])
 	body.collision_layer = 1
 	body.collision_mask = 0
-	return {"node": node, "body": body, "faces": faces, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+	return {"node": node, "body": body, "faces": faces, "places": places, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+
+
+## The collision of a prefab many plots repeat: its faces cut into shapes of SHARED_TRIS triangles, each made once (its tree
+## is built on the main thread, a step a shape) and then only set down, however many houses use it. A town of ninety houses
+## cut into shapes of 128 triangles house by house was minutes of the pager's budget before a wall could be walked up to.
+const SHARED_TRIS := 144
+var shared_shapes := false               # RegionPager turns it on: it sets the places down; tools and tests read `faces`
+var _shapes := {}                        # prefab key -> Array[ConcavePolygonShape3D]
+
+
+## Main thread: makes the prefab's next shape; true when it has them all.
+func grow_shape(key: String) -> bool:
+	var have: Array = _shapes.get_or_add(key, [])
+	_mutex.lock()
+	var cf: PackedVector3Array = (_prefabs.get(key, {}) as Dictionary).get("col", PackedVector3Array())
+	_mutex.unlock()
+	var from := have.size() * SHARED_TRIS * 3
+	if from < cf.size():
+		var sh := ConcavePolygonShape3D.new()
+		sh.backface_collision = true
+		sh.set_faces(cf.slice(from, mini(from + SHARED_TRIS * 3, cf.size())))
+		have.append(sh)
+	return have.size() * SHARED_TRIS * 3 >= cf.size()
+
+
+## Main thread: sets the prefab's shapes from `from` on down on a site's body where one plot stands, DOWN_A_STEP at a time.
+## Returns where to go on, -1 when all are down.
+const DOWN_A_STEP := 12
+
+func set_down(body: StaticBody3D, key: String, xf: Transform3D, from := 0) -> int:
+	var all: Array = _shapes.get(key, [])
+	var o := body.create_shape_owner(body)
+	body.shape_owner_set_transform(o, xf)
+	var to := mini(from + DOWN_A_STEP, all.size())
+	for k in range(from, to):
+		body.shape_owner_add_shape(o, all[k])
+	return to if to < all.size() else -1
 
 
 ## Main thread: one concave shape of `faces[from .. from + SHAPE_TRIS * 3)` on a site's body (its tree is built here).
