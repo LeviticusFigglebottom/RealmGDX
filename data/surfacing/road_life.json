@@ -857,6 +857,13 @@
     "trade_none": "\"Sold out, I'm afraid. Next time.\"",
     "trade_poor": "\"You'll need more than that.\"",
     "toast_fled": "Travellers flee down {road}: {what}.",
+    "fled_words": {
+      "highwaymen": "robbers on the way",
+      "deserters": "deserters with drawn knives",
+      "beast_on_kill": "beasts on a fresh kill",
+      "ghost": "something dead and walking",
+      "player": "you frightened them"
+    },
     "distance_words": {
       "near": "a short walk",
       "far": "{km} km"

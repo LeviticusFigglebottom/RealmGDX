@@ -373,7 +373,10 @@ func _run() -> void:
 		await _leave()
 	await D.frames(4)
 	var h2 := TownLife.hour_of(v)
-	_gate("TT5", slept and TownLife.now_min(v) > t0 + 300.0 and h2 >= 5.5 and h2 < 10.0, "a night at %s in %s: the player wakes at %.1f h on day %d" % [String(inn.get("name", "-")), village["name"], h2, TownLife.today(v)],
+	# The bed keeps the player until first light (07:00): begun at 22:00 that is nine hours, begun at 04:30 two and a half.
+	# The clock must have moved by that whole stretch (it asked five hours of any night before, which a late one has not).
+	var to_light := fposmod(7.0 * 60.0 - fposmod(t0, 1440.0), 1440.0)
+	_gate("TT5", slept and TownLife.now_min(v) >= t0 + maxf(60.0, to_light - 10.0) and h2 >= 5.5 and h2 < 10.0, "a night at %s in %s: the player wakes at %.1f h on day %d" % [String(inn.get("name", "-")), village["name"], h2, TownLife.today(v)],
 		"slept %s, from %.1f h: %s" % [str(slept), fmod(t0 / 60.0, 24.0), String(tl.last_outcome.get("text", ""))])
 	# ---- TT6: only what is near lives at full cost
 	var log := TownLifeLog.of(s)

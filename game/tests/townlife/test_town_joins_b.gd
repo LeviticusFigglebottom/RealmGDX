@@ -328,7 +328,12 @@ func _run() -> void:
 		if all_done:
 			break
 		if day > 0:
-			var slept := await _sleep_at(inn)
+			var d0 := TownLife.today(v)
+			var slept := false
+			for _bed in 4:   # a bed taken by day wakes the player in the evening: to bed again until it is morning
+				slept = await _sleep_at(inn)
+				if not slept or (TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0):
+					break
 			_gate("JB-night%d" % day, slept and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0,
 				"a night at the inn: the player wakes at %.1f h" % TownLife.hour_of(v))
 		# by the clock: the doors open now, then the player idles in the square (no keys) for the rest, up to a cap

@@ -197,7 +197,7 @@ func _next_morning(v: LivingValley, inn: Dictionary) -> bool:
 	for _i in 4:
 		if not await _sleep_at_inn(v, inn):
 			return false
-		if TownLife.today(v) > d0 and TownLife.hour_of(v) < 10.0:
+		if TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0:
 			return true
 	return false
 

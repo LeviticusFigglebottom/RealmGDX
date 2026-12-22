@@ -623,7 +623,7 @@ func _announce(lv: Node, pos: Vector3) -> void:
 			continue
 		seen[key] = day_of(lv)
 		var kind := String(sc["kind"])
-		ValleyFirstHour.tell(lv, WaysideModel.fill(d, String(w.get("toast_" + kind, "")), _vars(lv, sc)), "road")   # the road's talk: paced
+		_toast(lv, WaysideModel.fill(d, String(w.get("toast_" + kind, "")), _vars(lv, sc)))
 		if kind == "hanging" or kind == "funeral":
 			_hear(lv, sc, kind + "_seen")
 
