@@ -111,7 +111,7 @@ func _square(looks: Array, style: RigStyle) -> void:
 		rig.set_casts_shadow(i < 3)
 		var an := RigAnimator.new(style)
 		an.on_floor = true
-		people.append({rig = rig, anim = an, look = look, d = far, walk = i % 3 == 2, acc = randf() * 0.05, t = float(i)})
+		people.append({rig = rig, anim = an, look = look, d = far, walk = i % 3 == 2, acc = fmod(float(i) * 0.618034, 1.0) * 0.05, t = float(i)})
 	var dt := 1.0 / 60.0
 	var tick := PackedFloat32Array()
 	var body := PackedFloat32Array()
