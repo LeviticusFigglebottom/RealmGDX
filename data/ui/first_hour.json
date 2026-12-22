@@ -15,6 +15,8 @@
   "feed_kinds": {"Villain": "villain"},
   "urgent_feed_keys": ["event.FireStarted", "event.Sacked", "event.PlayerJoined", "event.PlayerLeft"],
   "urgent_importance": 0.95,
+  "arrival_doc": "Cloud CT: coming into a settlement of the country (its radius and edge_m) is quiet for window_min: at most ambient_notices paced notices while it lasts, so that with one urgent notice an arrival shows two (test_town_towns_journey TTxA). The rest wait their turn or are let go: people, the board and the journal keep them.",
+  "arrival": {"window_min": 10, "ambient_notices": 1, "edge_m": 60.0},
   "goal": {
     "max_chars": 96
   }

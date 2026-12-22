@@ -359,7 +359,7 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 		"what": what}, int(td.get("danger_cap", 24)))
 	var v := vars_of(p)
 	v["what"] = what
-	_toast(lv, fill(String(td.get("toast_fled", "")), v))
+	ValleyFirstHour.tell(lv, fill(String(td.get("toast_fled", "")), v), "road")   # the road's talk: paced
 	var vl := ValleyLife.of(lv)
 	var rum: Object = vl.provider("rumours") if vl != null else null
 	if rum != null and rum.has_method(&"hear_event"):

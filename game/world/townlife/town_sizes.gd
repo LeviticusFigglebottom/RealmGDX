@@ -172,7 +172,7 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
 			"district": String(b.get("district", "")), "role": String(b.get("role", ""))})
 	var cid := String(chron.get("culture", rec.get("culture", "")))
-	return {"sid": "s%d" % sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
+	return {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
 		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
 
@@ -271,3 +271,36 @@ static func _district_for(t: String, dists: Array) -> String:
 				if d in dists:
 					return String(d)
 	return String(dists[0])
+
+
+# ------------------------------------------------------------------ the Chronicle's crises, live
+
+## The Chronicle's crises at settlement `id` now, or null when it has no such settlement: the same reasons Belorgard's
+## people feel (TownPressure.from_settlement over the get_settlements row and the realm's wars), as crisis ids.
+static func live_crises(ch: Object, id: int) -> Variant:
+	if ch == null or not ch.has_method(&"get_settlements"):
+		return null
+	for st: Variant in (ch.call(&"get_settlements") as Array):
+		if not (st is Dictionary) or int((st as Dictionary).get("id", 0)) != id:
+			continue
+		var row: Dictionary = st
+		var owner := int(row.get("owner", 0))
+		var at_war := false
+		if owner != 0 and ch.has_method(&"get_realm_policy"):
+			at_war = int((ch.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+		var out := crises_of_reasons(TownPressure.from_settlement(row, at_war)["reasons"] as Array)
+		if bool(row.get("plague", false)) and not ("plague" in out):   # the province's sickness (no term of the mood)
+			out.append("plague")
+		return out
+	return null
+
+
+## TownPressure's reason tokens as crisis ids (sizes.json `crisis_of_reason`), each once, in the reasons' order.
+static func crises_of_reasons(reasons: Array) -> Array:
+	var m: Dictionary = doc().get("crisis_of_reason", {}) as Dictionary
+	var out: Array = []
+	for r: Variant in reasons:
+		var c := String(m.get(String(r), ""))
+		if c != "" and not (c in out):
+			out.append(c)
+	return out

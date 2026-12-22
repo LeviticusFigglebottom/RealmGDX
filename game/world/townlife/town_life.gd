@@ -20,6 +20,8 @@ var last_outcome: Dictionary = {}
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
 var _towns_key := ""
+var _crises: Dictionary = {}       # region sid -> its crises in the Chronicle's hour `_crises_key`
+var _crises_key := ""
 var _card: InteractionCardPresenter = null
 var _talk: Dictionary = {}         # the business whose card is open
 var _page := "main"
@@ -179,22 +181,14 @@ func crises_at(lv: Node, sid: String) -> Array:
 			var r_v: Variant = (store as Object).get(&"town_reasons")
 			if r_v is Array:
 				rs = r_v
-		for r: Variant in rs:
-			match String(r):
-				"siege": out.append("siege")
-				"famine": out.append("famine")
-				"fire", "ruins":
-					if not ("fire" in out):
-						out.append("fire")
-				"war": out.append("war")
-				"unrest": out.append("unrest")
+		out.append_array(TownSizes.crises_of_reasons(rs))
 		var nd: Variant = lv.get_node_or_null("ValleyNeeds") if lv.has_method(&"get_node_or_null") else null
 		if nd is Object and nd != null and (nd as Object).get(&"outbreak") is Object:
 			var ob: Object = (nd as Object).get(&"outbreak")
 			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")):
 				out.append("plague")
 	else:
-		for c: Variant in (town_of(lv, sid).get("crises", []) as Array):
+		for c: Variant in _region_crises(lv, sid):
 			if not (String(c) in out):
 				out.append(String(c))
 	var forced: Variant = s.get_meta(&"town_life_crises", {}) if s.has_meta(&"town_life_crises") else {}
@@ -203,6 +197,25 @@ func crises_at(lv: Node, sid: String) -> Array:
 			if not (String(c) in out):
 				out.append(String(c))
 	return out
+
+
+## A region town's crises now: the Chronicle's own row for it, read again each hour of the Chronicle (a siege that
+## begins while the player is out in the country is there when he arrives); what its record said when the towns were
+## planned only where the Chronicle has no such settlement.
+func _region_crises(lv: Node, sid: String) -> Array:
+	var town := town_of(lv, sid)
+	var ch: Variant = (lv.get(&"session") as Object).get(&"chronicle")
+	var id := int(town.get("settlement_id", 0))
+	if id == 0 or not (ch is Object) or ch == null or not (ch as Object).has_method(&"get_tick"):
+		return town.get("crises", []) as Array
+	var key := "%d:%d" % [(ch as Object).get_instance_id(), int((ch as Object).call(&"get_tick")) / 60]
+	if key != _crises_key:
+		_crises_key = key
+		_crises.clear()
+	if not _crises.has(sid):
+		var live: Variant = TownSizes.live_crises(ch as Object, id)
+		_crises[sid] = live if live is Array else town.get("crises", [])
+	return _crises[sid] as Array
 
 
 ## The slot's state at `biz`, brought up to today (restocked toward the mean since the last visit).

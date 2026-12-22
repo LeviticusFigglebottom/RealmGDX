@@ -407,7 +407,7 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 		return
 	(_views[slot] as Dictionary)[key] = true
 	if knowledge(lv).reveal(slot, pos, r) > 0:
-		_toast(lv, String(view.get("toast", "")))
+		ValleyFirstHour.tell(lv, String(view.get("toast", "")), "view")   # the map has it either way: paced
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:

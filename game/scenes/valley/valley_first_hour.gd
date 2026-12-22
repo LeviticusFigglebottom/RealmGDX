@@ -44,6 +44,9 @@ var _goal_t := 0.0
 var _bar_ref: WeakRef = null
 var _hud_ref: WeakRef = null
 var _start_known := false
+var arrived_at := -1              # the minute the player last came into a settlement (cloud CT: a quiet arrival)
+var shown_since_arrival := 0      # notices on screen since then, of any kind
+var _in_town := ""
 
 
 static func of(valley: Node) -> ValleyFirstHour:
@@ -205,6 +208,8 @@ func may_show(text: String, kind: String) -> bool:
 	var span := int(_r("window_min", 10))
 	if _in_window(shown, now, span) >= int(_r("ambient_notices_per_window", 3)):
 		return false
+	if arriving() and shown_since_arrival >= int((_r("arrival", {}) as Dictionary).get("ambient_notices", 1)):
+		return false
 	if not ambient_log.is_empty() and now - int(ambient_log[-1]) < int(_r("min_gap_min", 2)):
 		return false
 	if played_min() < int(_r("first_hour_min", 60)):
@@ -213,10 +218,37 @@ func may_show(text: String, kind: String) -> bool:
 	return true
 
 
+## True for the first `arrival.window_min` minutes in a settlement: its ambient notices are fewer (`arrival.
+## ambient_notices`), so that with one urgent notice an arrival shows two; the rest wait, or go by untold.
+func arriving() -> bool:
+	return arrived_at >= 0 and now_min() - arrived_at < int((_r("arrival", {}) as Dictionary).get("window_min", 10))
+
+
+## Notes the settlement the player stands in or at the edge of (its radius and `arrival.edge_m`): coming into another
+## one than before starts an arrival. With no country (no settlement records) there is none.
+func _watch_arrival() -> void:
+	var d := SettlementServices.design_of(host)
+	var pa: Variant = host.get(&"player_actor")
+	if d == null or not (pa is Node3D) or not is_instance_valid(pa):
+		return
+	var at := (pa as Node3D).global_position
+	var edge := float((_r("arrival", {}) as Dictionary).get("edge_m", 60.0))
+	var here := ""
+	for r: Dictionary in (d.get(&"settlement_recs") as Array):
+		if Vector2(at.x, at.z).distance_to(r["pos"] as Vector2) <= float(r.get("radius", 0.0)) + edge:
+			here = String(r.get("id", ""))
+			break
+	if here != "" and here != _in_town:
+		arrived_at = now_min()
+		shown_since_arrival = 0
+	_in_town = here
+
+
 ## A notice reached the screen: counted, its names learnt, its kind's day count taken.
 func note_shown(text: String, kind := "") -> void:
 	var now := now_min()
 	shown.append(now)
+	shown_since_arrival += 1
 	_learn(text)
 	if kind != "":
 		ambient_log.append(now)
@@ -333,6 +365,7 @@ func tick(dt: float) -> void:
 	if _goal_t > 0.0:
 		return
 	_goal_t = GOAL_EVERY_S
+	_watch_arrival()
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)
