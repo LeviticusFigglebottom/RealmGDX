@@ -198,37 +198,59 @@
       "My house! My house!",
       "Is everyone out?",
       "Not the bed! Not the bed!",
-      "Help us! Please!"
+      "Help us! Please!",
+      "The children! Where are they?",
+      "Has anyone seen the cat?",
+      "All we have is in there!",
+      "Not my mother's chest!"
     ],
     "buckets": [
       "Bucket! Quick!",
       "Mind your backs!",
       "More water!",
-      "Keep it coming!"
+      "Keep it coming!",
+      "Pass it on! Pass it on!",
+      "Next! Next!",
+      "Full ones forward!",
+      "My arms! Keep going."
     ],
     "watch": [
       "Stand back! All of you!",
       "Buckets! From the well!",
       "Who saw this start?",
-      "Is anyone inside?"
+      "Is anyone inside?",
+      "Two lines! Move!",
+      "Clear the street!",
+      "Children to the green!",
+      "Count them! Count them again!"
     ],
     "cry": [
       "Fire! Fire!",
       "Wet the next roof!",
       "It's in the thatch!",
-      "Water! Bring water!"
+      "Water! Bring water!",
+      "Ring the bell!",
+      "Axes! Bring axes!",
+      "Pull that thatch down!",
+      "Everyone to the well!"
     ],
     "fear": [
       "Oh gods, it's burning.",
       "Keep the children back!",
       "It'll have the street.",
-      "Look at it go."
+      "I can feel it from here.",
+      "Gods, let it stop there.",
+      "We're next. We're next."
     ],
     "out": [
       "It's out. It's out.",
       "Look what's left.",
       "Those poor people.",
-      "I can still smell it."
+      "I can still smell it.",
+      "We'll rebuild. We always do.",
+      "Is everyone accounted for?",
+      "They'll need a bed tonight.",
+      "Sit down. Drink some water."
     ]
   },
   "road": {
