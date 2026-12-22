@@ -121,7 +121,7 @@ func _run() -> void:
 	var eid := mn.estate_here(slot)
 	u.check(eid != 0 and s.purse.coin(slot) == p0 - 240, "the deed is bought from the card (240 cp)", "%d -> %d" % [p0, s.purse.coin(slot)])
 	var ct := _card_text(lv)
-	u.check(ct.contains("80 cp") and (ct.contains("a day") or ct.contains("A DAY")), "the card's facts show the estate's numbers (treasury, raid risk)", ct.left(240))
+	u.check(ct.contains(VoiceWords.money(80)) and (ct.contains("a day") or ct.contains("A DAY")), "the card's facts show the estate's numbers (treasury, raid risk)", ct.left(240))
 	u.check(_choice(lv, "manor_hire_steward") != null and _press(lv, "manor_hire_steward"), "a steward is hired from the card")
 	await _settle(2)
 	lv.pillar_hub.close_card()
