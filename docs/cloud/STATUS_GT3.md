@@ -23,3 +23,5 @@
 - heartbeat 2026-12-22 14:39 UTC
 - 2026-12-22 14:48 UTC: RES pushed: 141603_motionsolids2 (all green), 142904_creatures (all green). 140902_worldgen: ways set 0-3 red (places a cart would stop at), settlement_dress and region_pages red as on base 97a3168d (shipped field cache stale for worldgen2); set 4 and 3 suites left.
 - heartbeat 2026-12-22 14:48 UTC
+- 2026-12-22 14:49 UTC: GT3 takes 144358_motiongrid (fix-prop-solids 1418de3a), started now.
+- heartbeat 2026-12-22 14:49 UTC
