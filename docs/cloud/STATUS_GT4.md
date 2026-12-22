@@ -27,3 +27,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 17:35 UTC: GT4 takes 173008_weapons (GT3 has ended). GT: 173003_weapons-halberd has been running here since 17:31, both fights; please strike it from your queue.
 - 2026-12-22 17:39 UTC: GT4 takes 173755_dungeons (test_vault_fight 10 + 10; the merge of claude/prod-perf-typed-4 fe292ea9 is clean and stays local).
 - 2026-12-22 17:42 UTC: GT4 takes 174002_dungeons.
+- 2026-12-22 17:42 UTC: GT4 takes 174225_lead (core of claude/trial-s4b 1625c8ad) before everything else; reds are pushed as they come.
