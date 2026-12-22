@@ -443,10 +443,18 @@ func _saddle(lv: LivingValley) -> void:
 		await _press_interact()
 	await _frames(20)
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
-	# Walk her out west along the gate's line, then gallop east at the straw man through the gate: a couched lance.
+	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
+	# west, then gallop back at him: a couched lance.
+	var man := enc.spawn_battle_fighter({"id": "lane_man", "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
+		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
+		"windup_sec": 0.6, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(dpos.x - 6.0, lane_z) if lv.world.has_method(&"ground_point") else Vector3(dpos.x - 6.0, float(lv.world.ground_y_at(dpos.x - 6.0, lane_z)), lane_z),
+		"patrol_points": [Vector3(dpos.x - 6.0, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
+	dpos = man["pos"]
+	_man = man
 	Input.action_press(&"move_forward")
 	t = 0.0
-	while t < 20.0 and hb.global_position.x > dpos.x - 34.0:
+	while t < 20.0 and hb.global_position.x > dpos.x - 30.0:
 		_look(lv, Vector2(hb.global_position.x - 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.1)
 		t += 0.1
@@ -458,12 +466,13 @@ func _saddle(lv: LivingValley) -> void:
 	var peak := 0.0
 	var a_touch := INF
 	var measure := func(_slot: int, _res: Dictionary) -> void:
-		var row := {"feet": dpos, "radius": 0.45, "height": 1.7}
-		_touch = float(MeleeContact.blade_gap(lv.player_actor.weapon_segment(), row, [])[0])
+		var row := {"feet": _man["pos"], "radius": 0.45, "height": 1.7, "node": _man.get("actor")}
+		_touch = float(MeleeContact.blade_gap(lv.player_actor.weapon_segment(), row, MeleeContact.boxes_of(row))[0])
 	vs.struck.connect(measure)
 	while t < 20.0 and vs.strikes == strikes0:
-		# Down the lane to the gate, and through it at him: past him a metre on her near side, the lance comes over to him.
-		var aim := Vector2(hb.global_position.x + 8.0, lane_z) if hb.global_position.x < dpos.x - 9.0 else Vector2(dpos.x + 3.0, dpos.z + 0.95)
+		dpos = man["pos"]
+		# Past him a metre off, on his right hand.
+		var aim := Vector2(dpos.x + 3.0, dpos.z - 0.95)
 		_look(lv, aim - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.05)
 		t += 0.05
@@ -480,7 +489,7 @@ func _saddle(lv: LivingValley) -> void:
 	await _frames(4)
 	a_touch = _touch
 	print("    (charge: peak %.1f m/s, run-up %.1f m)" % [peak, float(vs.run_up.get(slot, 0.0))])
-	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes the straw man", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
+	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes him", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
 		and bool(vs.last_strike.get("hit", false)) and float(vs.last_strike.get("damage_mult", 0.0)) > 1.5, str(vs.last_strike))
 	_ok("SADDLE", "its point is in him when it strikes", a_touch < 0.12, "%.2f m from his body" % a_touch)
 	_ok("SADDLE", "the charge costs her stamina; the rider stays up", hb.stamina < st0 and vm.is_mounted(slot), "%.1f -> %.1f" % [st0, hb.stamina])
@@ -493,7 +502,7 @@ func _saddle(lv: LivingValley) -> void:
 		_touch = INF
 		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos, row[1])
 		var held := String(vs.last_strike.get("weapon_id", ""))
-		_ok("SADDLE", "riding by, the attack key strikes the straw man with the %s on his %s" % [row[0], "right" if float(row[1]) < 0.0 else "left"], hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
+		_ok("SADDLE", "riding by, the attack key strikes him with the %s, the rider's %s" % [row[0], "right" if float(row[1]) < 0.0 else "left"], hit_swing and String(vs.last_strike.get("kind", "")) == "swing"
 			and held.begins_with("wpn.polearm." if row[0] == "ash_spear" else "wpn.blade.")
 			and float(vs.last_strike.get("damage", 0.0)) > 0.0 and float(vs.last_strike.get("damage", 0.0)) < lance_dmg, str(vs.last_strike) + " lance=%.1f" % lance_dmg)
 		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
@@ -537,6 +546,7 @@ func _film_at(dpos: Vector3, name: String) -> void:
 	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
 
 
+var _man := {}                     # the man in the lane
 var _touch := INF                 # how far the steel was from the straw man as the last blow was told
 
 
@@ -549,6 +559,7 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 	Input.action_press(&"move_forward")
 	Input.action_press(&"crouch")      # collected: she walks
 	while t < 60.0 and not hit:
+		him = Vector2((_man["pos"] as Vector3).x, (_man["pos"] as Vector3).z)
 		# out to eight metres from him, then past him
 		var out := him + (Vector2(hb.global_position.x, hb.global_position.z) - him).normalized() * 9.0
 		var to := func(at: Vector2, near: float, cut: bool) -> void:
