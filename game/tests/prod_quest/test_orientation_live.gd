@@ -214,6 +214,11 @@ func _run() -> void:
 	var tick_before := int(s.chronicle.call(&"get_tick"))
 	v.action_context_interact()
 	await _frames(3)
+	# The room is asked for on a card now (price, hour of waking); the player says yes.
+	var bed := v.hud_orchestrator.interaction_card.call(&"choice_button", "sleep") as Button if v.hud_orchestrator.is_interaction_card_open() else null
+	if bed != null:
+		bed.pressed.emit()
+	await _frames(3)
 	var tick_after := int(s.chronicle.call(&"get_tick"))
 	var hour_after := FlagonDoor.valley_minute_of_day(v) / 60
 	_note_card(v)

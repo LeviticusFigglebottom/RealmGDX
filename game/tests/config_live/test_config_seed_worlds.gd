@@ -3,7 +3,7 @@ extends SceneTree
 ## gives the same world twice.
 ##   S1  the realm: the Chronicle a ValleySession boots (settlement names, the valley's hamlets, the history's hash)
 ##   S2  the ground: the valley landscape's height (ValleyLandscapeBuilder.sample_height, the design ground the voxel
-##       field is cut from; ValleyWorld grows hamlet i from session.world_seed + i * 97) at 41 x 41 points over the
+##       field is cut from; ValleyWorld grows hamlet i > 0 from session.world_seed + i * 97, Belorgard from home_land_seed) at 41 x 41 points over the
 ##       playable valley: how many points stand more than half a metre apart
 ##   S3  the same seed twice: the same realm and the same ground (determinism)
 ##   godot --headless --path game --script res://tests/config_live/test_config_seed_worlds.gd   (exit = failures)

@@ -30,7 +30,7 @@ const EXTRA: Array[StringName] = [
 const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m
 
-static var _bone_index := {}
+static var _bone_index := _bones()      # made with the script, before any worker can ask
 
 var list := PackedFloat32Array()
 var far := PackedFloat32Array()    # more of it for the far meshes only: the face, painted on (FaceMesh draws the near one)
@@ -46,14 +46,16 @@ var _arm := {}                     # bone -> kind of part (see _kind)
 
 
 static func bone_index(b: StringName) -> int:
-	if _bone_index.is_empty():
-		var t := {}
-		for i in RigParts.BONES.size():
-			t[RigParts.BONES[i]] = i
-		for i in EXTRA.size():
-			t[EXTRA[i]] = RigParts.BONES.size() + i
-		_bone_index = t
 	return _bone_index.get(b, 1)
+
+
+static func _bones() -> Dictionary:
+	var t := {}
+	for i in RigParts.BONES.size():
+		t[RigParts.BONES[i]] = i
+	for i in EXTRA.size():
+		t[EXTRA[i]] = RigParts.BONES.size() + i
+	return t
 
 
 static func bone_count() -> int:

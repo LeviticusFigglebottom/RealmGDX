@@ -83,11 +83,11 @@ func _clear_view() -> void:
 	_ok(Fine.cleared(lens.lerp(chest, 0.5), lens, feet) == 1.0 and Fine.cleared(lens.lerp(chest, 0.5) + side, lens, feet) == 0.0, "N10 a leaf between the lens and his chest is gone, one 1.5 m beside the line is whole")
 	_ok(Fine.cleared(chest + Vector3(0.0, 0.2, -1.0), lens, feet) == 0.0, "N10 a leaf behind him is whole")
 	_ok(Fine.cleared(Vector3(0.3, 0.5, 0.35), lens, feet) == 1.0 and Fine.cleared(Vector3(-0.3, 1.6, 0.35), lens, feet) == 1.0, "N10 none hangs before his knees or his face")
-	_ok(Fine.cleared(lens + Vector3(0.5, 0.0, 0.3), lens, feet) == 1.0 and Fine.cleared(lens + Vector3(0.0, 0.0, 1.6), lens, feet) == 0.0, "N10 no leaf within 0.7 m of the lens, all beyond 1.5 m")
+	_ok(Fine.cleared(lens + Vector3(0.5, 0.0, 0.3), lens, feet) == 1.0 and Fine.cleared(lens + Vector3(0.0, 0.0, 1.8), lens, feet) == 0.0, "N10 no leaf within 0.9 m of the lens, all beyond 1.7 m")
 	_ok(Fine.cleared(chest + Vector3(0.0, 0.6, -1.7), chest + Vector3(0.0, 0.6, 0.0), feet) == 0.0, "N10 through his own eyes only the leaves before the lens give way")
 	var code := (load("res://shaders/nature_tree.gdshader") as Shader).code
 	_ok(code.contains("clear_line = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LINE.x, 0.01), snappedf(Fine.CLEAR_LINE.y, 0.01)]) and code.contains("clear_lens = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LENS.x, 0.01), snappedf(Fine.CLEAR_LENS.y, 0.01)])
-		and code.contains("cleared > 0.0 && !IN_SHADOW_PASS"), "N10 the shader has the same numbers and leaves the shade whole")
+		and code.contains("if (!IN_SHADOW_PASS && (cleared > 0.0 ||"), "N10 the shader has the same numbers and leaves the shade whole")
 
 
 func _riders_way() -> void:

@@ -9,13 +9,17 @@ const FALLBACK := &"hearthfolk"
 
 static var _dir_override := ""
 static var _cache := {}
+## Workers read this too: a cache several threads write without a lock is freed twice or read half made.
+static var _lock := Mutex.new()
 static var _people_cache: Array[StringName] = []
 
 
 static func set_dir(path: String) -> void:
+	_lock.lock()
 	_dir_override = path
 	_cache.clear()
 	_people_cache.clear()
+	_lock.unlock()
 
 
 static func data_dir() -> String:
@@ -42,12 +46,19 @@ static func _load_raw(id: StringName) -> Dictionary:
 
 
 static func get_culture(id: StringName) -> Dictionary:
+	_lock.lock()
+	var d := _culture_locked(id)
+	_lock.unlock()
+	return d
+
+
+static func _culture_locked(id: StringName) -> Dictionary:
 	if _cache.has(id):
 		return _cache[id]
 	var raw := _load_raw(id)
 	var d: Dictionary = raw if str(raw.get("kind", "")) == "people" else {}
 	if d.is_empty() and id != FALLBACK:
-		d = get_culture(FALLBACK)
+		d = _culture_locked(FALLBACK)
 	_cache[id] = d
 	return d
 
@@ -105,6 +116,13 @@ static func resolve_id(spec: Variant) -> StringName:
 
 ## The human cultures (kind = people), sorted by id.
 static func people_cultures() -> Array[StringName]:
+	_lock.lock()
+	var out := _people_locked()
+	_lock.unlock()
+	return out
+
+
+static func _people_locked() -> Array[StringName]:
 	if not _people_cache.is_empty():
 		return _people_cache.duplicate()
 	var seen := {}
