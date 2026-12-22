@@ -5,8 +5,8 @@
 |---|---|---|---|---|---|
 | queue runner | - | - | 3 jobs at once + the weapons fight table (niced, sequential); test_region_valley_build runs alone (OOM beside others) | - | - |
 | answered | - | - | 24 RES so far (see docs/cloud/gate/RES_*) | - | open findings below |
-| running | - | - | 094053_dungeons (merged 3 requests), 090544_dungeons (warden), 114151_motionhorse; weapons-table (niced, 2 of 10 parts posted) | - | - |
-| queued, in order | - | - | 120746_creatures, 120457_dungeons (burnt), 115654_worldgen, 111851_nature_c, 110734_lead (core), 094244_look (core), 083432_perf (core), 095450 + 095805 perf-typed (core), 100708_perf-town2 (core), 114147_look (core) | - | core costs ~2 h here; 7 queued |
+| running | - | - | 094053_dungeons (merged), 120457_dungeons (burnt), 122721_worldgen (+ ways_ridden set=0..4); weapons-table (niced, 3 of 10 parts posted) | - | - |
+| queued, in order | - | - | 111851_nature_c, 123958_lead (core), 094244_look (core), 083432_perf (core), 095450 + 095805 perf-typed (core), 100708_perf-town2 (core), 122929_look (core) | - | core costs ~2 h here; 7 queued; the cores start ~13:00 |
 
 Open findings: test_weapon_fit hangs after quit() on Linux (also at ae62fb98); test_ways_ridden hangs at the end; mod_lint expected.json stale on fix-prop-solids cc0a5df6 and motion-roads; trial-stage3 295bef01: quests M4-Q2 golden red, save_audit 2 unmapped tool writes; trial-stage3 c950405d core 188/193 (R0-05 digest banner, crime_chain witnesses, talk_face_hamlet H1); test_door_parking leaks 143 ObjectDB instances; fix-prop-solids 5fa4af11 breaks war band FOLLOW/HOLD, battle FIGHT, companions LC4 (base 7e1c3003 passes them); test_life_law LW19/LW21 red on cloud-ct-work (law lane); prod-weapons 9th stance vs P5-04B pin of 8; prod-perf 9ede25f6 codex 508 vs 507; worldgen2 c714ad28 theme_lint palette literals in region_bridge.gd; test_valley_site_dungeon_mount SM8 red at cloud-u-all 180d6825 (green on later lines); creatures BAKED shard_wraith stale at overhaul-integration ae62fb98.
 
@@ -28,3 +28,4 @@ Open findings: test_weapon_fit hangs after quit() on Linux (also at ae62fb98); t
 - heartbeat 2026-12-22 11:16 UTC
 - heartbeat 2026-12-22 11:43 UTC
 - heartbeat 2026-12-22 12:19 UTC
+- heartbeat 2026-12-22 12:43 UTC
