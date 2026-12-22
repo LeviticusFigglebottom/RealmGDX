@@ -41,11 +41,11 @@ const MILL_POS := Vector2(-96.0, 24.5)
 const RACE: PackedVector2Array = [Vector2(-79.0, 19.6), Vector2(-82.5, 18.6), Vector2(-86.0, 18.1), Vector2(-89.0, 18.5), Vector2(-91.4, 19.4), Vector2(-93.1, 20.6),
 	Vector2(-93.875, 22.0), Vector2(-93.875, 24.5), Vector2(-93.875, 28.5), Vector2(-93.2, 31.0), Vector2(-91.2, 33.6), Vector2(-88.4, 36.4)]
 const RACE_HALF: PackedFloat32Array = [2.4, 1.9, 1.6, 1.4, 1.2, 1.0, 0.8, 0.75, 0.85, 1.3, 1.9, 2.8]
-## The race's outer wall, laid in stone from its head in the river to its tail: [point, height over the water] by a quarter metre
-## and more; it thickens to the pier that carries the wheel's outer bearing.
-const MILL_WALL: Array = [[Vector2(-83.0, 21.0), 0.25], [Vector2(-86.2, 20.2), 0.5], [Vector2(-88.6, 20.5), 0.5], [Vector2(-90.2, 21.2), 0.5], [Vector2(-91.6, 22.2), 0.75],
-	[Vector2(-92.5, 23.0), 1.0], [Vector2(-92.5, 27.5), 1.0], [Vector2(-92.4, 28.9), 0.75], [Vector2(-91.5, 31.0), 0.5], [Vector2(-90.0, 33.0), 0.5], [Vector2(-88.2, 34.6), 0.25]]
-const MILL_WALL_R := 0.375          # half its thickness
+## The race's outer wall, one whole weir laid in stone from its head in the river to its tail: [point, height over the water up to the
+## next]. One level crest, half a metre up; it stands a course higher along the wheel, whose outer bearing it carries.
+const MILL_WALL: Array = [[Vector2(-83.0, 21.0), 0.5], [Vector2(-86.2, 20.2), 0.5], [Vector2(-88.6, 20.5), 0.5], [Vector2(-90.2, 21.2), 0.5], [Vector2(-91.6, 22.2), 0.5],
+	[Vector2(-92.5, 23.0), 1.0], [Vector2(-92.5, 27.5), 1.0], [Vector2(-92.4, 28.9), 0.5], [Vector2(-91.5, 31.0), 0.5], [Vector2(-90.0, 33.0), 0.5], [Vector2(-88.2, 34.6), 0.5]]
+const MILL_WALL_R := 0.5            # half its thickness: two half-metre blocks, whole where it runs aslant
 ## The road above the race stood on a sheer wall 3 m high. Its shoulder is a bank now, down to the water: points along the road's
 ## edge, the bank falling away from each.
 const ROAD_BANK: PackedVector2Array = [Vector2(-78.4, 11.0), Vector2(-81.2, 11.0), Vector2(-84.0, 11.2), Vector2(-86.4, 8.4), Vector2(-86.8, 11.2), Vector2(-88.0, 10.0), Vector2(-89.0, 11.4), Vector2(-90.0, 12.6), Vector2(-91.0, 13.8), Vector2(-91.9, 15.0), Vector2(-92.7, 16.2)]
@@ -219,7 +219,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		var wn := int(ceil(wa.distance_to(wb) / 0.3))
 		for q in wn:
 			var wt := float(q) / float(wn)
-			extra_pads.append([wa.lerp(wb, wt), 0.0, F.Mat.FLAG, wl + snappedf(lerpf(float(MILL_WALL[k][1]), float(MILL_WALL[k + 1][1]), wt), 0.25), Vector2(MILL_WALL_R, MILL_WALL_R), 0.05])
+			extra_pads.append([wa.lerp(wb, wt), 0.0, F.Mat.FLAG, wl + float(MILL_WALL[k][1]), Vector2(MILL_WALL_R, MILL_WALL_R), 0.001])      # no apron: a rim cell between wall and bed kept the bed's sand, a bite with a yellow block in it
 	extra_pads.append([MILL_POS + Vector2(3.5, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(0.625, 2.0), 0.05])      # the wheel's outer bearing
 	extra_pads.append([MILL_POS + Vector2(2.125, 0.75), 0.0, F.Mat.GRAVEL, wl - 1.25, Vector2(0.75, 4.35), 0.05])
 	_prop("mill_sacks", "crates", MILL_POS + Vector2(-2.5, 4.75), 2, 52, 0.0)
