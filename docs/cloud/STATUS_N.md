@@ -166,7 +166,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   `7e1c3003` (X). `test_n_land_e2e` MARKET (Z's red list) passed 45/45 here on `7e1c3003`: does not reproduce.
 - Load: more than three headless Godots at once were OOM-killed in this container (15 GB); runs now one at a time.
 - 11:30 UTC **barrel/dog READY** at `e7d5ea03` (gates above on the merge of `4cdf9647`). Healer: door point moved 2 m
-  out (`c` below) after Z's FIT2 caught it 1.3 m from her door step once the needs joined the valley's pick; fit 9/9.
+  out (`b51009f4`) after Z's FIT2 caught it 1.3 m from her door step once the needs joined the valley's pick; fit 9/9.
   Time: weave e2e and W's court/lord/travel tests pressed E at the Flagon or camped by day and expected a night; their
   helpers now wait for dusk with the wait key and click the Flagon card's "sleep" (test-only edits, listed in
   `fix_time.md`). Re-running the time branch on the merge of `4cdf9647`.
