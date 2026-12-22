@@ -727,7 +727,9 @@ func cast_composed(
 func _hand_refuses(player_slot: int, school: String) -> String:
 	if school != "sanctity" or _session_w == null:
 		return ""
-	var c := SpellCraft.of(_session_w.get_ref())
+	var s: Object = _session_w.get_ref()
+	var gs := s.get(&"game_session") as GameSession if s != null else null
+	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null else null   # (only looked at: a rig without it has no such rule)
 	return "rot_today" if c != null and c.rot_today(player_slot) else ""
 
 
