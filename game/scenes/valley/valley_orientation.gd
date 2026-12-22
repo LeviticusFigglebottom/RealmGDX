@@ -98,42 +98,115 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
 		return {"ok": false, "reason": "no rest"}
 	var res := sleep_until_morning(valley)
+	# Lane N (QA audit 1 round 2): a night in a bed mends the body, not only the purse's record of it (ValleySurfaces
+	# set its hp to the maximum; the fighter woke at hp 31 of 100 after three paid nights).
+	var pa: Variant = valley.get(&"player_actor")
+	if pa is Object and is_instance_valid(pa) and (pa as Object).get(&"vitals") is Object:
+		var vit: Object = (pa as Object).get(&"vitals")
+		vit.set(&"hp", float(vit.get(&"max_hp")))
+		vit.set(&"stamina", float(vit.get(&"max_stamina")))
 	var o := of(valley)
 	o._event("rested")
 	o._poll_facts()
 	return res
 
 
-## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep).
+## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep), counted from the minute
+## the player sees (`visible_minute`). Lane N (QA audit 1 item 8): it used to add the sky's minute to the Chronicle's
+## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
+## sleep just before midnight woke a day late (+1866 min).
 static func sleep_until_morning(valley: Node) -> Dictionary:
-	var s: Object = valley.get(&"session") as Object
-	var ch: Object = s.get(&"chronicle")
-	var t0 := int(ch.call(&"get_tick"))
-	var minute := posmod(t0, 1440)
-	var rig: Variant = valley.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		minute = clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
-	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
+	var now := visible_minute(valley)
+	var to_wake := posmod(WAKE_HOUR * 60 - posmod(now, 1440), 1440)
 	if to_wake == 0 or to_wake > 14 * 60:
 		to_wake = 8 * 60
-	var target := t0 - posmod(t0, 1440) + minute + to_wake
-	if target <= t0:
-		return {"ok": true, "advanced_min": 0}
+	return pass_minutes(valley, to_wake)
+
+
+## Lane N (QA audit 1 item 8): a bed is for the night. One is taken from SLEEP_FROM_HOUR until an hour before first
+## light; a sleep runs to WAKE_HOUR, so a night holds one sleep and no day is slept away. The player's ways to sleep
+## (the Flagon's room, a house, the homestead, a camp) ask this first; `rest_wait` passes the time in between.
+const SLEEP_FROM_HOUR := 18
+const SLEEP_UNTIL_HOUR := 6
+
+
+static func may_sleep(valley: Node) -> bool:
+	var m := posmod(visible_minute(valley), 1440)
+	return m >= SLEEP_FROM_HOUR * 60 or m < SLEEP_UNTIL_HOUR * 60
+
+
+## The absolute game minute the player sees: the Chronicle's tick (it moves in whole steps) set to the sky's minute of
+## the day, the nearer way round (the sky runs up to a step ahead; something that moved the Chronicle alone, behind).
+static func visible_minute(valley: Node) -> int:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return 0
+	var t := int(ch.call(&"get_tick"))
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var sky := clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
+		var d := posmod(sky - posmod(t, 1440), 1440)
+		if d > 720:
+			d -= 1440
+		return t + d
 	var clock: Variant = valley.get(&"living_clock")
 	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(target - t0)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", target)
-		s.call(&"sync_all")
+		return t + int(floor((clock as LivingClock).pending_minutes()))
+	return t
+
+
+## Lane N (QA audit 1 round 2): after a quick load the sky shows the loaded Chronicle's minute (it kept the hour of the
+## moment F9 was pressed, so the sky and the Chronicle stood hours apart and the next sleep counted from the wrong
+## hour); nothing is owed on the living clock any more.
+static func sky_to_chronicle(valley: Node) -> void:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return
+	var t := int(ch.call(&"get_tick"))
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var r := rig as AtmosphereRig
+		r.set_hour(float(posmod(t, 1440)) / 60.0, r.is_clock_held())
+		r.acknowledge_tick(t)
+	var clock: Variant = valley.get(&"living_clock")
+	if clock is LivingClock and is_instance_valid(clock):
+		(clock as LivingClock).set(&"_pending_minutes", 0.0)
+
+
+## Lane N (QA audit 1 item 8): the one way the valley's time is passed on purpose (sleep, waiting, a defeat's lost
+## hours, work that takes hours): the visible minute moves exactly `minutes`; the Chronicle follows through the living
+## clock (its refresh jobs and signals), the sky is set to the same minute, and what the Chronicle's whole steps do not
+## take stays owed on the clock. Returns {ok, from_tick, to_tick, target_tick, advanced_min}.
+static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return {"ok": false, "advanced_min": 0}
+	var t0 := int(ch.call(&"get_tick"))
+	var now := visible_minute(valley)
+	if minutes <= 0:
+		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
+	var target := now + minutes
+	var clock: Variant = valley.get(&"living_clock")
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
+	if target > t0:
+		if lc != null:
+			lc.advance_minutes(target - t0)
+			lc.flush_jobs()
+		else:
+			ch.call(&"run_to_tick", target)
+			s.call(&"sync_all")
 	var t1 := int(ch.call(&"get_tick"))
+	var rig: Variant = valley.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).set(&"_pending_minutes", float(clampi(target - t1, 0, maxi((clock as LivingClock).step_minutes - 1, 0))))
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": target - t0}
+	if lc != null:
+		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
 
 
 ## The one-line hook in LivingValley._process.
@@ -724,6 +797,16 @@ func card_beat() -> Dictionary:
 	if l.card_hidden(slot):
 		return {"hidden": true}
 	return l.beat(slot, Callable(self, &"_resolve_tokens"))
+
+
+## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
+## road is not being walked (set aside, finished, or the start choice not answered yet).
+func goal_line() -> String:
+	var l := line()
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
+		return ""
+	var sid := l.current_step_id(slot)
+	return _resolve_tokens(_walked_names(LineT.step_text(sid, "objective", l.flavour(slot)))) if sid != "" else ""
 
 
 func _overlay() -> Object:

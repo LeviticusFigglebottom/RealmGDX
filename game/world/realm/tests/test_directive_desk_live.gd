@@ -6,7 +6,7 @@ extends SceneTree
 ## table (war_council_table) the card's "Realm decrees" page issues "Raise the taxes" through the session's
 ## CommandBus -> Chronicle.submit_directive; the test then sees the PolicyEnacted event (DECREE line naming the
 ## issuer), the active directive, the realm's tax rate up by politics.directive_tax_raise, the realm line in the
-## F11 book (treasury, tax, host, decree), and a second decree refused ("already follows a decree") on the card.
+## F11 book (treasury, tax, host, decree), and the same decree again refused ("a decree of this kind already holds") on the card, another kind open.
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const U := preload("res://people/tests/t_util.gd")
@@ -140,13 +140,15 @@ func _run() -> void:
 	u.check(txt.contains("Realm: Treasury") and txt.contains("Tax ") and txt.contains("decree: raise taxes"),
 		"the book prints treasury, tax, host and the decree", txt.get_slice("\n", 2))
 
-	# ---- one decree at a time: the second is refused with the court's reason ----
+	# ---- one decree of each kind at a time: the same kind again is refused with the court's reason ----
 	u.check(_press(lv, "realm_decrees"), "the decrees page opens again")
 	await _settle(2)
-	var b2 := _choice(lv, "decree_lower_taxes")
-	u.check(b2 != null and b2.disabled, "a second decree is locked while one holds")
-	var r2 := desk.issue(0, "lower_taxes")
-	u.check(not bool(r2["ok"]) and String(r2["reason"]) == "active", "the desk refuses it: the realm already follows a decree", r2)
+	var b2 := _choice(lv, "decree_raise_taxes")
+	u.check(b2 != null and b2.disabled, "a second decree of the same kind is locked while one holds")
+	var b3 := _choice(lv, "decree_muster")
+	u.check(b3 != null and not b3.disabled, "a decree of another kind is open beside it")
+	var r2 := desk.issue(0, "raise_taxes")
+	u.check(not bool(r2["ok"]) and String(r2["reason"]) == "active", "the desk refuses it: a decree of this kind already holds", r2)
 
 	# ---- a month on: the treasury has gathered the higher tax ----
 	var t0 := float(after.get("treasury", 0.0))

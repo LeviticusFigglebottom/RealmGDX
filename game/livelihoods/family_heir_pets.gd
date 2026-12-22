@@ -679,7 +679,8 @@ func perform_act(
 	venue_kind: String,
 	skill_level: int = 2,
 	day: int = 0,
-	crowd_size: int = 12
+	crowd_size: int = 12,
+	tip_cap_cp: int = 0
 ) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {"ok": false, "error": "invalid_slot"}
@@ -695,6 +696,8 @@ func perform_act(
 	var quality := clampf(0.70 + float(maxi(1, skill_level)) * 0.12 + RealmRng.draw_bell(world_seed, eid, RealmRng.STREAM_CNT_TEXT, day, 0.22, perf_n), 0.35, 2.2)
 	var crowd_mult := clampf(float(maxi(1, crowd_size)) / 10.0, 0.3, 3.0)
 	var tips_cp := maxi(1, int(round(float(adef["base_tip_cp"]) * float(vdef["tip"]) * quality * crowd_mult)))
+	if tip_cap_cp > 0:
+		tips_cp = mini(tips_cp, tip_cap_cp)   # the caller's bound (the walked valley: a night's tips by skill and crowd)
 	var renown_gain := maxi(1, int(round(float(adef["base_renown"]) * float(vdef["renown"]) * quality)))
 
 	st["coin_cp"] = int(st["coin_cp"]) + tips_cp
