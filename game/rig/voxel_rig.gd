@@ -174,8 +174,6 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESET_PHYSICS_INTERPOLATION:
-		_tick_posed = -1                  # set down elsewhere: nothing to blend from
 	if what == NOTIFICATION_PREDELETE:
 		if _job != null:
 			FigureModel.abandon(_job)
@@ -583,7 +581,7 @@ func set_pose_at(pose: Dictionary, dist_m: float) -> void:
 
 
 func set_pose(pose: Dictionary, far := false) -> void:
-	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and is_physics_interpolated_and_enabled():
+	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and TickSmooth.smooths(get_parent()):
 		_tick_was.resize(_bone_list.size() + 1)
 		for i in _bone_list.size():
 			_tick_was[i] = _bone_list[i].transform
