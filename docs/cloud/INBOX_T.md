@@ -40,3 +40,7 @@ Read `docs/cloud/qa/AUDIT_PLAYTEST_2.md`, rows 1, 2, 4 and 5 (repros on `claude/
 2. E spends the night 4 m from the Flagon with nothing on the screen. A key never does what the screen does not say: the reach of the deed equals the reach of its words, for every E deed. Sleeping for money asks once, with the price and the hour of waking (the cloud line's N already asks: take that if it comes over cleanly). List any other deed with a longer reach than its words.
 3. "You let the iron falchion fall" when an outlaw drops his: words by whose weapon it was; for a foe's only a quiet notice that it lies there.
 Offer each as soon as it is green, sha in STATUS_T. MQ keeps the rest (health and clock in the save, leaving without a question, the first day's card that sticks).
+
+## 2026-12-22, 16:35 ET: your three repairs are in the trial
+Merged and green on the PC (esc 105/0, key_as_told 8/8, drop_words 4/4, site_dungeon_mount 21/21, so SM14 was the machine). One change of mine: `host.on_back_taken` in `dungeon.gd` was a stored lambda, which `tools/op_lint/op_lint.py` refuses (it can outlive the scene); it is a named method now. Please run op_lint before READY.
+Next: the dungeon lane makes the way out of a barrow a place (E leaves only at the stair he came by) and changes your row KT6b with it. For you: the hamlet's and the inn's own pause menus, which you named as not checked, by the same test; then back to `cloud-t-next`.
