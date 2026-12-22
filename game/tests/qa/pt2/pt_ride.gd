@@ -82,38 +82,49 @@ func _run() -> void:
 		p.log_row("E again", "mounted %s panel '%s'" % [str(m.is_mounted(0)), p.panel()], "key")
 		await p.close_all()
 	var a := p.v.player_actor
-	p.log_row("gallop east on the road", await ride(Vector3(150, 0, -15), 25.0), "keys")
-	p.log_row("and back", await ride(Vector3(40, 0, 0), 25.0), "keys")
-	await p.click_left(3)
-	await p.frames(20)
-	p.log_row("left mouse in the saddle", "toasts %s" % str(p.toasts.slice(maxi(0, p.toasts.size() - 2))))
+	if not m.is_mounted(0):
+		await p.close_all()
+		await p.walk_keys(a.global_position + Vector3(4, 0, -6), 0.8, 5.0)
+		await p.key("H")
+		await p.idle(6.0)
+		await p.key("E")
+		await p.idle(1.5)
+		p.log_row("away from the rail, H, E", "mounted %s" % str(m.is_mounted(0)), "key")
+	# The spot where she stuck, by the same line; then W every way round, then out by getting down.
+	p.log_row("from the stable toward the river", await ride(Vector3(-66, 0, 6), 15.0), "keys")
+	var stuck := a.global_position
+	for deg in range(0, 360, 45):
+		var dv := Vector3(sin(deg_to_rad(deg)), 0, cos(deg_to_rad(deg))) * 12.0
+		var from := a.global_position
+		await ride(from + dv, 3.0, false)
+		print("    W toward %d degrees for 3 s: moved %.2f m" % [deg, from.distance_to(a.global_position)])
+		if a.global_position.distance_to(stuck) > 3.0:
+			break
+	var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3(0, 0.3, 0), a.global_position + Vector3(0, -4, 0))
+	var skip: Array[RID] = [a.get_rid()]
+	for co: Node in m.body(0).find_children("*", "CollisionObject3D", true, false):
+		skip.append((co as CollisionObject3D).get_rid())
+	q.exclude = skip
+	var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
+	p.log_row("where she stands", "%s under her: %s/%s at y %.2f; ground %.2f" % [str(a.global_position), str((hit.get("collider") as Node).get_parent().name) if not hit.is_empty() else "-", str((hit.get("collider") as Node).name) if not hit.is_empty() else "-", (hit.get("position", Vector3.ZERO) as Vector3).y, float(p.v.world.landscape.ground_y_at(a.global_position.x, a.global_position.z))])
+	await p.key("E")
+	await p.idle(1.5)
+	await p.teleport(Vector3(-40, 0, 30))
+	await p.key("H")
+	await p.idle(8.0)
+	await p.key("E")
+	await p.idle(1.5)
+	p.log_row("HARNESS set him down in the open west meadow; H, E", "mounted %s, HUD '%s'" % [str(m.is_mounted(0)), p.hud_prompt()])
+	p.log_row("a gallop south", await ride(Vector3(-30, 0, 110), 20.0), "keys")
+	p.log_row("into the river", await ride(Vector3(-98, 0, 66), 25.0), "keys")
+	p.log_row("on, to the far bank", await ride(Vector3(-125, 0, 60), 20.0), "keys")
 	var s0 := p.body_state()
-	var sv := await p.save_key()
+	var sv: String = await p.save_key()
 	await p.idle(1.0)
-	var ld := await p.load_key()
+	var ld: String = await p.load_key()
 	await p.idle(2.0)
 	m = ValleyMounts.of(p.v)
-	a = p.v.player_actor
 	p.log_row("F5 and F9 in the saddle", "%s / %s | before %s | after %s | mounted %s, owns %s" % [sv, ld, str(s0), str(p.body_state()), str(m.is_mounted(0)), str(m.owns_horse(0))], "key")
-	if not m.is_mounted(0):
-		await p.key("H")
-		await p.idle(8.0)
-		p.log_row("H calls her", "she is %.0f m off" % m.body(0).global_position.distance_to(a.global_position), "key")
-		await p.go(m.body(0).global_position, 1.6)
-		await p.key("E")
-		await p.idle(2.0)
-		p.log_row("E to mount after loading", "mounted %s" % str(m.is_mounted(0)), "key")
-	p.log_row("into the river", await ride(Vector3(-66, 0, 6), 40.0), "keys")
-	p.log_row("on, to the far bank", await ride(Vector3(-100, 0, 6), 25.0), "keys")
-	var door: Vector3 = FlagonDoor.of(p.v).entry()["door"]
-	p.log_row("at a gallop into the Flagon's front", await ride(door, 40.0), "keys")
-	await p.key("E")
-	await p.idle(2.0)
-	p.log_row("E to get down by the door", "mounted %s, %s" % [str(m.is_mounted(0)), str(p.body_state())], "key")
-	await p.walk_keys(a.global_position + Vector3(25, 0, 10), 1.0, 12.0)
-	await p.key("H")
-	await p.idle(10.0)
-	p.log_row("H from 25 m", "she is %.1f m off" % m.body(0).global_position.distance_to(a.global_position), "key")
 	print("errors %d warnings %d %s" % [p.trap.count, p.trap.warn, str(p.trap.lines)])
 	p.write_json()
 	await p.finish()

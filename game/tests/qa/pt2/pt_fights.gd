@@ -55,7 +55,7 @@ func _run() -> void:
 		await p.idle(2.0)
 		p.log_row("E", "panel '%s'" % p.panel(), "key")
 		await p.idle(40.0)
-		for style: String in ["mash", "guard", "parry", "dodge"]:
+		for style: String in (["parry", "parry", "dodge", "mash"] if OS.get_cmdline_user_args().has("order=2") else ["mash", "guard", "parry", "dodge"]):
 			var at := pos_of("duelist_ser_aldric")
 			var via := await p.go(at, 2.0)
 			p.look_at(at)

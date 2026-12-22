@@ -83,8 +83,9 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("what=afterload"):
 		for phase: String in ["before any load", "after F9", "after title and Continue"]:
 			if phase == "after F9":
-				await p.save_key()
-				await p.load_key()
+				var sv: String = await p.save_key()
+				var ld: String = await p.load_key()
+				print("== F5 %s, F9 %s" % [sv, ld])
 			elif phase == "after title and Continue":
 				var la2: RealmLauncher = p.j.launcher
 				la2.return_to_menu()
@@ -114,17 +115,16 @@ func _run() -> void:
 			if await open_talk():
 				await shut("a talk")
 			if await open_talk():
-				raw9(true)
-				await p.frames(3)
-				raw9(false)
-				await p.idle(1.2)
-				print("   a talk, key 9 (Farewell): talk open %s" % str(ValleyTalk.of(p.v).is_open()))
-				if ValleyTalk.of(p.v).is_open():
+				for n9 in 4:
 					raw9(true)
 					await p.frames(3)
 					raw9(false)
-					await p.idle(1.2)
-					print("      9 again: talk open %s" % str(ValleyTalk.of(p.v).is_open()))
+					await p.idle(1.5)
+					print("   a talk, key 9 (Farewell) press %d: talk open %s" % [n9 + 1, str(ValleyTalk.of(p.v).is_open())])
+					if not ValleyTalk.of(p.v).is_open():
+						break
+				if p.v._is_any_modal_open():
+					await shut("the talk after the 9s")
 	elif OS.get_cmdline_user_args().has("what=talkload"):
 		if OS.get_cmdline_user_args().has("view"):
 			await p.key("V")

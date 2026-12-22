@@ -1078,6 +1078,7 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 	var guard := false
 	var side := KEY_A
 	var next_swing := 0
+	var last_raise := 0
 	var last_open := Time.get_ticks_msec()
 	var tl: PackedStringArray = []
 	var last_contact := start
@@ -1155,7 +1156,8 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 					guard = want
 					st.guards += int(want)
 			"parry":
-				if tell and float(b.t) < 0.14 and not guard:
+				if landing and not guard and now - last_raise > 500:
+					last_raise = now
 					mouse(MOUSE_BUTTON_RIGHT, true)
 					guard = true
 					st.guards += 1
