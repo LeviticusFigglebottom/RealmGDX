@@ -247,10 +247,15 @@ func place_duty(place: Dictionary) -> String:
 ## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
 ## no way was chosen, or once it has been told.
 func way_offer() -> Dictionary:
+	return {} if _way_told else way_words()
+
+
+## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
+func way_words() -> Dictionary:
 	var s := _session()
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
-	if _way_told or String(exp.get("id", "")) == "":
+	if String(exp.get("id", "")) == "":
 		return {}
 	var ways: Dictionary = LineT.data().get("offer_ways", {}) as Dictionary
 	var place := takeover_info()
@@ -761,7 +766,14 @@ func _wire_ui() -> void:
 	if js != null and is_instance_valid(js) and (_journal_wired == null or _journal_wired.get_ref() != js) and (js as Object).has_signal(&"quest_action_requested"):
 		_journal_wired = weakref(js)
 		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
+		(js as Object).set(&"opening_words", Callable(self, &"way_words"))
+		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
+
+
+## True for a step of the guided road that was set aside and never walked: the journal does not call it settled.
+func journal_unlived(entry: Dictionary) -> bool:
+	return String(entry.get("quest_kind", "")) == LineT.QUEST_KIND and String(entry.get("outcome_note", "")) == String(LineT.data().get("skip_outcome", ""))
 
 
 ## JournalScreen.quest_actions_provider: the orientation's own entries offer the skip while the line runs.

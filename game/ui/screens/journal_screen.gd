@@ -98,6 +98,10 @@ var _hint_buttons: Dictionary = {}       # level: String -> Button
 ## Optional: Callable(player_slot: int, entry: Dictionary) -> Array of {id, label}: extra buttons on a quest's page
 ## (prod-quest: the orientation's "Set the guided road aside").
 var quest_actions_provider: Callable = Callable()
+## () -> {title, body, told_hint}: who you are and where to go first, shown while no quest is open ({}: nothing to say).
+var opening_words: Callable = Callable()
+## (entry) -> bool: true for a closed entry that was never lived, so it is not listed as settled.
+var unlived: Callable = Callable()
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _tab_buttons: Dictionary = {}        # StringName -> Button
@@ -318,7 +322,7 @@ func refresh() -> void:
 			rec["is_pinned"] = (qid != "" and qid == pinned_id)
 			if String(rec.get("status", "")) == "active":
 				_cached_active.append(rec)
-			else:
+			elif not (unlived.is_valid() and bool(unlived.call(rec))):
 				_cached_settled.append(rec)
 		# Pinned active quest first, then fewest days remaining, then deterministic quest_id
 		_cached_active.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -781,6 +785,13 @@ func _render_detail_pane() -> void:
 	if not _ui_built or _active_tab == &"chronicle":
 		return
 	_clear_container(_right_box)
+	if _selected_entry.is_empty() and _active_tab == &"active" and opening_words.is_valid():
+		var w: Dictionary = opening_words.call()
+		if not w.is_empty():
+			for part: Array in [["HeadingLabel", String(w.get("title", ""))], ["", String(w.get("body", ""))], ["SubtitleLabel", String(w.get("told_hint", ""))]]:
+				if String(part[1]) != "":
+					_right_box.add_child(Page.line(String(part[1]), String(part[0])))
+			return
 	if _selected_entry.is_empty():
 		var rest_lbl := Label.new()
 		rest_lbl.theme_type_variation = "SubtitleLabel"

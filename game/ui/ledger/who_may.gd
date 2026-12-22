@@ -120,7 +120,7 @@ static func met(page_id: StringName, holds: Dictionary, model_of: Callable) -> b
 		return false
 	match page_id:
 		&"workshop": return not (m.call(&"known_pattern_cards") as Array).is_empty()
-		&"homestead": return not (m.call(&"farm_cards") as Array).is_empty() or not (m.call(&"homestead_cards") as Array).is_empty() or not (m.call(&"family_cards") as Array).is_empty()
+		&"homestead": return not (m.call(&"farm_cards") as Array).is_empty() or not (m.call(&"homestead_cards") as Array).is_empty()
 		&"depth": return not (m.call(&"mount_cards") as Array).is_empty() or not (m.call(&"naval_cards") as Array).is_empty() or not (m.call(&"lordship_cards") as Array).is_empty()
 		&"spells": return not (m.call(&"book") as Array).is_empty() or _trained_in_magic(m)      # theme-lint: ok (SpellComposerModel.book)
 		&"war_band": return not (m.call(&"member_cards") as Array).is_empty()

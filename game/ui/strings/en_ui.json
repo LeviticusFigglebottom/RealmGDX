@@ -2641,6 +2641,7 @@
       "one": "{count} vote",
       "other": "{count} votes"
     },
+    "screen.council_table.nobody": "A map held down with daggers. You lead nobody yet: ask for company at the Sunken Flagon, or hire a sword from the Realm Ledger, under War band.",
     "screen.crafting.btn_forge": "Forge item",
     "screen.crafting.btn_pull": "Pull",
     "screen.crafting.btn_quench": "Quench",

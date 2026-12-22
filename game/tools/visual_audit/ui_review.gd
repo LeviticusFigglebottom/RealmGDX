@@ -225,7 +225,7 @@ func _play(v: LivingValley, tag: String) -> void:
 	await _seconds(0.8)
 	await shot.call("ledger_key")
 	await _key(&"menu_back")
-	for stop: Array in [["market", Vector2(-6, -16), Vector2(-6, -24)], ["board", Vector2(-2, -19), Vector2(-9, -25)], ["council_table", Vector2.ZERO, Vector2.ZERO], ["stable", Vector2(40, 6), Vector2(46, 12)], ["flagon_door", Vector2(-23, -19), Vector2(-23, -26)]]:
+	for stop: Array in [["market", Vector2(-4.2, -20.6), Vector2(-3.4, -23.5)], ["board", Vector2(-8.4, -18.8), Vector2(-8.4, -22)], ["council_table", Vector2.ZERO, Vector2.ZERO], ["stable", Vector2(44, 13.5), Vector2(44, 9)], ["flagon_door", Vector2(-23, -19), Vector2(-23, -26)]]:
 		if stop[0] == "council_table":
 			v.action_open_activity_station("war_council_table")
 			await _seconds(0.6)
@@ -444,6 +444,7 @@ func _ledger(v: LivingValley) -> void:
 			await _grab("l_%s_far_end" % pid)
 	var h: RealmLedgerHost = hud.call("realm_ledger")
 	if h != null:
+		_note("ledger pages met: %s; now: %s" % [str(h.get(&"_met").keys()), str(h.get(&"_now").keys())])
 		h.close()
 	await _frames(4)
 
