@@ -447,7 +447,7 @@ func _saddle(lv: LivingValley) -> void:
 	# west, then gallop back at him: a couched lance.
 	var man := enc.spawn_battle_fighter({"id": "lane_man", "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
 		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
-		"windup_sec": 0.6, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(dpos.x - 12.0, lane_z) if lv.world.has_method(&"ground_point") else Vector3(dpos.x - 12.0, float(lv.world.ground_y_at(dpos.x - 12.0, lane_z)), lane_z),
+		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(dpos.x - 12.0, lane_z) if lv.world.has_method(&"ground_point") else Vector3(dpos.x - 12.0, float(lv.world.ground_y_at(dpos.x - 12.0, lane_z)), lane_z),
 		"patrol_points": [Vector3(dpos.x - 12.0, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
 	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
 	dpos = man["pos"]
@@ -572,8 +572,8 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 		# Out to nine metres from him, then to a place beside him, looked for anew at every step (with x east and z south his
 		# left hand is at (way.y, -way.x)).
 		if not pass_by:
-			pass_by = off.length() > 9.0
-			_look(lv, -off)
+			pass_by = off.length() > 9.0 or (hb.refusal != &"" and off.length() > 5.0)
+			_look(lv, Vector2(him.x + (11.0 if at.x > him.x else -11.0), YARD_GATE_Z) - at)       # (the lane is open, its sides are walls)
 		else:
 			_look(lv, him + Vector2(way.y, -way.x) * -side * 1.05 - at)
 			if ahead > 0.0 and off.length() < 2.4:
