@@ -54,6 +54,11 @@ sometimes hanging for good; cured (0 of 40).
   closed, so `prebuild_step` never runs): the first opening builds them. Left alone.
 - Worth a look later: 8,243 quests in a war world's quest director make 83 % of its save.
 
+## INBOX 15:05 to 15:35 ET: taken up at ~21:35 UTC (read late: I had looked at the inbox at 18:50 and not again)
+
+`claude/cloud-mq-pt2` from `claude/trial-s4b` b0ed0215, before the story plays, in this order: the first day's card that sticks; health and
+clock in the save; leaving without a question (and F5, F9 while something is open); Marta's word about the room. Points 1 to 3 (Esc, E's reach, the falchion) are T's: not begun by me.
+
 ## INBOX 14:40 ET, answered
 
 `claude/cloud-mq-save-memory` `885b3c8ea14d606e19985980ed5df3b25b991438`: tests and two CI rows on top of the edfe3f03 you took, nothing else.
