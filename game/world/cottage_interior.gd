@@ -1428,8 +1428,12 @@ func _lights(two: bool) -> void:
 						if vol.get_voxel(x + dx, y, z) == 0:
 							vol.set_voxel(x + dx, y, z, c._timber(x + dx, y, z, false))
 			kit.lantern(Vector3i(x, yb - 1, _table_top.z), maxi(1, yb - 1 - (G + 32) - 7))
-			kit.herbs(Vector3i(x, yb - 1, c.z0 + 4), 3)
-			kit.garlic(Vector3i(x + 1, yb - 1, c.z1 - 4))
+			if plan.interior.has("way"):              # region houses: nothing low hangs over a way or the open floor
+				kit.herbs(Vector3i(x, yb - 1, c.z0 + 2), 3)
+				kit.garlic(Vector3i(x + 1, yb - 1, c.z0 + 5))
+			else:
+				kit.herbs(Vector3i(x, yb - 1, c.z0 + 4), 3)
+				kit.garlic(Vector3i(x + 1, yb - 1, c.z1 - 4))
 
 
 # ---------- pieces (local frame: o front-left-bottom, a along, d toward the wall, k up) ----------
