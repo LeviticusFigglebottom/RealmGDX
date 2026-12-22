@@ -1,85 +1,65 @@
-# Livelihoods: fish and cook it, the strip, the pen, the quarry, the hunt, the buyer; Wade's boats
-coin 400
-hour 17
-land fishing 5
-shot la_race
-land fishing 1.6
+# The Flagon and the companions again, then hire and fight on the road, then steal and be judged
+at -21 -9 -21 -18
+shot st_flagon
+at -19.5 -13.5 -17 -16.8
+shot st_alden
+at -27 -13.5 -29 -16.8
+shot st_hilda
 key interact
-shot la_race_card
-pick buy:rod
-pick cast
-shot la_cast
-pick cast
-pick cast
-shot la_cast3
+shot st_hilda_card
 key ui_cancel
-hour 9
-at 95 31 101 32 -0.2
-shot la_strip
-walk 100 32 6
+at 47 12 43.5 17
+shot st_drillmaster
+walk 44.3 15.6 4
 key interact
-shot la_strip_card
-pick rent
-pick till
-pick sow:
-shot la_sown
-pick water
+shot st_lessons
 key ui_cancel
-at 96 28 101 32 -0.3
-shot la_strip_sown
-at 116 26 120 22
-shot la_pen
-walk 119.4 22.8 5
+at 9.5 -20.2 6.5 -22.5
 key interact
-shot la_pen_card
-pick buy:hen
-shot la_hen
+shot st_board_card
 key ui_cancel
-at 14 -139 15 -144
-shot la_quarry
-walk 15 -142.8 5
-key interact
-pick buy:pick
-pick dig
-shot la_dug
-key ui_cancel
-at -4.6 -14.5 -4.6 -18.4
-shot la_buyer
-walk -4.6 -17.2 4
-key interact
-shot la_buyer_card
-pick sell:
-shot la_sold
-key ui_cancel
-at -10 -19 -13.8 -24.2
-shot la_kitchen
-walk -13.4 -22.6 5
-key interact
-shot la_kitchen_card
-pick make|buy
-shot la_cooked
-key ui_cancel
+# Hire companions, walk out with them, an ambush on the road
+coin 300
 hour 10
-at -50 26 -55 28.4
-shot la_wade
-walk -54 28 6
+at 0.6 -17.6 2.5 -19.5
+shot co_vespera
+walk 1.6 -18.7 3
 key interact
-shot la_wade_card
-pick hire
-key ui_cancel
-at -66 30 -71 30.3 -0.2
-shot la_skiff
-walk -68.9 30.3 4
+shot co_vespera_card
+pick join
+wait 1.5
+shot co_joined
+at 11.8 -20.4 13.5 -21
 key interact
-shot la_aboard
-hold move_forward 4
-shot la_rowing
-film la_row 6 0.5
-hour 10
-at 5 45 9 50 -0.1
-shot la_agent
-walk 8 49 4
+shot co_maren_card
+pick join
+wait 2
+at 14 -8 40 -6
+walk 34 -6 12
+shot co_following
+cam 38 1.8 -4 32 1.1 -7 55
+shot co_following_front
+cam off
+at 150 -9 190 -14
+wait 3
+stage highwaymen
+shot co_ambush
+walk 155 -10 4
 key interact
-shot la_agent_card
-cam 4 3 44 12 0.5 53 60
-shot la_plot
+shot co_ambush_card
+pick fight
+wait 1
+film co_fight 5 0.6
+hold attack 0.2
+film co_fightb 5 0.5
+hold attack 0.2
+film co_fightc 6 0.6
+hour 21
+at 140 -8 190 -14
+wait 3
+talk vespera
+key interact
+shot co_card
+pick camp
+wait 2.5
+shot co_camp
