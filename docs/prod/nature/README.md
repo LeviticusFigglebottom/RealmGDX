@@ -27,6 +27,7 @@ Data (`data/themes/fantasy/lands/`): `ground_plants.json` (sward, drifts of plan
 
 ## Decisions (one line each)
 
+- Far trees share a dozen outlines (`far_shape`), each tree with its own kind's colour and autumn; two casters and a snag throw the shade of all trees.
 - Levels change plant by plant in the shader, so near and middle trees are one draw call a variant and never pop by the block.
 - Each broadleaf has a habit of its own (`FineFlora.HABITS`): how wide, how the limbs rise, storeys of leaf. Oak, lime, ash, beech, maple, elm, poplar, rowan.
 - Autumn is by kind and by calendar: `turns` in the data gives each kind its colour and its week; spring and summer are green, only the red maple and copper beech are red all year.
@@ -54,6 +55,13 @@ Data (`data/themes/fantasy/lands/`): `ground_plants.json` (sward, drifts of plan
 | the same, draw calls median / most | 223 / 380 | 269 / 468 (before village greens were thinned) |
 | Standing views, draw calls with shadows (22 pictures) | not split | 122 to 349 |
 | Ground plants in a view | a few dozen voxel tufts | 40 000 to 85 000 plants, 1.9 to 5.8 million triangles |
+
+Round two (one ride, `gdrun -m`, PC busier than before; Fenothas was rebuilt by the town lanes in between, so its share of the calls is not the same):
+
+| | round one | round two |
+|---|---|---|
+| draw calls on the ride, median / most | 269 / 468 | 315 / 396 |
+| of them sets of plants and trees in the thickest wood | not split | 37 plants, 3 light, 6 small life, 20 near, 27 middle, 5 shade, 12 far |
 
 The 60 fps 1 % low could not be judged: both runs hold stalls of seconds from the shared machine.
 
