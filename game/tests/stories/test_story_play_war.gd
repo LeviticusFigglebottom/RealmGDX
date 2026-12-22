@@ -4,6 +4,8 @@ extends SceneTree
 ## by a key; every target chosen from what is on screen (the goal line, the map's pins); walking by held keys with
 ## the camera turned (no teleport, no stepping); E through Input.parse_input_event; a card's buttons pressed; time
 ## passed by sleeping at the Flagon (E on its forecourt); one quick save and load (F5, F9) in the middle.
+## Before New Journey he switches "Autosave After Resting" off in Settings (by clicks): the line takes dozens of
+## nights, and each autosave after a rest holds about a gigabyte more in this build (PLAY.md Open).
 ## The player wants the war: other stories' leads are turned down on their cards; with nothing on screen to follow he
 ## sleeps at the Flagon until a new lead is told (the first hour's quiet passes by the game's own sleep; asking the
 ## innkeeper is in the lib, ask_innkeeper, but walking to her takes him through the Flagon's door into the inn); at the yard he signs the roll,
@@ -44,7 +46,7 @@ func _run() -> void:
 	ValleyStories.planted_no_way = planted
 	var wall := Time.get_ticks_msec()
 	var p := SP.new(self, "war")
-	var ok := await p.boot(11, "war")
+	var ok := await p.boot(11, "war", KEY_1, false)   # Settings first: "Autosave After Resting" Off (PLAY.md Open)
 	_gate("PW0", ok, "New Journey by its buttons ('A Land at War') reaches the valley")
 	if not ok:
 		_end(p)

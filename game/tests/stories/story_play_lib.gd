@@ -55,12 +55,41 @@ func _init(p_tree: SceneTree, p_tag: String) -> void:
 
 # ------------------------------------------------------------------ boot: New Journey by its buttons
 
-func boot(seed_val := 11, experience := "", road_key: Key = KEY_1) -> bool:
+## Settings from the title, by clicks: the Gameplay tab, "Autosave After Resting" switched off, Close. (The war line
+## takes dozens of nights; each autosave after a rest holds about a gigabyte more in this build: PLAY.md Open.)
+func settings_autosave_after_rest_off(menu: Node) -> bool:
+	var sb := menu.find_child("SettingsButton", true, false) as Button
+	if sb == null:
+		return false
+	sb.pressed.emit()
+	await frames(10)
+	for b: Node in menu.find_children("*", "Button", true, false):
+		if (b as Button).text == "Gameplay" and (b as Button).is_visible_in_tree():
+			(b as Button).pressed.emit()
+			break
+	await frames(4)
+	var row := menu.find_child("PrefRow_save_autosave_on_sleep", true, false)
+	var cb := row.find_child("Toggle", true, false) as CheckButton if row != null else null
+	var ok := cb != null
+	if cb != null and cb.button_pressed:
+		cb.button_pressed = false                      # the switch, clicked to Off
+	await frames(4)
+	var close := menu.find_child("SettingsCloseButton", true, false) as Button
+	if close != null:
+		close.pressed.emit()
+	await frames(10)
+	step("Settings (title): Gameplay, 'Autosave After Resting' clicked Off, Close", "switch found %s, now %s" % [str(ok), "On" if cb != null and cb.button_pressed else "Off"])
+	return ok
+
+
+func boot(seed_val := 11, experience := "", road_key: Key = KEY_1, autosave_after_rest := true) -> bool:
 	_tmp = OS.get_user_data_dir().path_join("story_play_" + tag)
 	DirAccess.make_dir_recursive_absolute(_tmp)
 	launcher = FD.make_launcher(tree, _tmp, tag)
 	await frames(6)
 	var menu: Node = launcher.get(&"menu_node")
+	if not autosave_after_rest and menu != null:
+		await settings_autosave_after_rest_off(menu)
 	var nb := menu.find_child("NewGameButton", true, false) as Button if menu != null else null
 	if nb == null:
 		step("boot", "no New Journey button on the title")
@@ -352,9 +381,21 @@ const ROAD_S := Vector3(5, 0, 45)
 ## Walks to a target by keys and turns to face it: straight on first; where a house or a wall stops him, back to the
 ## green and out by the road that faces the target, as a player finds his way round town. Bounded.
 func go(to: Vector3, stop := 2.2) -> float:
-	var left := await seek(to, stop, 40.0)
+	var from := pos()
+	var left := await seek(to, stop, 25.0)
 	if left > stop + 0.6:
-		var via: Array = [GREEN]
+		# caught on something: back out the way he came, then the road mouth nearest him (a yard or a back lane opens
+		# on a road), then the green
+		await walk_keys(from, 1.0, 8.0)
+		var via: Array = []
+		var me := pos()
+		if Vector2(me.x - GREEN.x, me.z - GREEN.z).length() > 32.0:
+			var best := ROAD_E
+			for r: Vector3 in [ROAD_W, ROAD_E, ROAD_N, ROAD_S]:
+				if me.distance_to(r) < me.distance_to(best):
+					best = r
+			via.append(best)
+		via.append(GREEN)
 		if to.x < -40.0:
 			via.append(ROAD_W)
 		elif to.x > 40.0:
