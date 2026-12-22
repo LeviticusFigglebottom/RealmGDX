@@ -20,6 +20,7 @@ var c := PackedColorArray()
 var uv := PackedVector2Array()
 var ix := PackedInt32Array()
 var sd := 1
+var lite := false                     # the plant as it is drawn beyond LITE_FROM: a fraction of the triangles
 var _k := 0
 
 
@@ -125,6 +126,10 @@ func head(at: Vector3, count: int, len_m: float, w: float, cup: float, col: Colo
 	var a0 := up.cross(Vector3.FORWARD if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
 	var b0 := up.cross(a0).normalized()
 	var turn := r() * TAU
+	if lite:                                              # from afar: fewer, broader petals and no eye
+		w *= 1.9 * float(count) / float(mini(count, 5)) * 0.7
+		count = mini(count, 5)
+		eye_r = 0.0
 	for i in count:
 		var a := turn + TAU * float(i) / float(count)
 		var out := a0 * cos(a) + b0 * sin(a)
@@ -133,6 +138,9 @@ func head(at: Vector3, count: int, len_m: float, w: float, cup: float, col: Colo
 		var belly := at + d * len_m * 0.58
 		var tip := at + d * len_m - up * len_m * 0.08 * (1.0 - cup)
 		var nrm := (up * (1.0 - cup * 0.6) - out * 0.25 + out * cup * 0.9).normalized()
+		if lite:
+			_tri(at, tip + side, tip - side, nrm, col, tipc, tipc, kind, 1.0, at.y)
+			continue
 		_tri(at, belly + side, belly - side, nrm, col, col, col, kind, 1.0, at.y)
 		_tri(belly - side, belly + side, tip, nrm, col, col, tipc, kind, 1.0, at.y)
 	if eye_r > 0.0:
@@ -150,6 +158,12 @@ func stem(a: Vector3, b: Vector3, w0: float, w1: float, ca: Color, cb: Color, si
 	var d := (b - a).normalized()
 	var s := d.cross(Vector3.RIGHT if absf(d.x) < 0.8 else Vector3.BACK).normalized()
 	var t := d.cross(s).normalized()
+	if sides <= 3:                                        # a stalk is a ribbon: no eye finds its other sides
+		var tw := (s * cos(a.x * 91.0 + a.z * 57.0) + t * sin(a.x * 91.0 + a.z * 57.0)).normalized()
+		var nr := (d.cross(tw) + Vector3(0, 0.6, 0)).normalized()
+		_tri(a - tw * w0, b - tw * w1, a + tw * w0, nr, ca, cb, ca, LEAF, stiff)
+		_tri(b - tw * w1, b + tw * w1, a + tw * w0, nr, cb, cb, ca, LEAF, stiff)
+		return
 	for i in sides:
 		var a1 := TAU * float(i) / float(sides)
 		var a2 := TAU * float(i + 1) / float(sides)
@@ -250,6 +264,16 @@ func _flier(style: int) -> void:
 				var u := Vector3(cos(a), 0, sin(a))
 				var s := Vector3(-u.z, 0, u.x) * 0.0022
 				_tri(Vector3.ZERO - s, Vector3.ZERO + s, u * 0.030, Vector3.UP, w, w, w, 0.0)
+		10:                                                # a frog: a wedge of a body on folded legs
+			for sd2: float in [-1.0, 1.0]:
+				_tri(Vector3(0, 0.055, 0.02), Vector3(0.038 * sd2, 0.02, -0.02), Vector3(0, 0.030, 0.062), Vector3(sd2, 0.8, 0.2).normalized(), w, w, w, 0.0)
+				_tri(Vector3(0, 0.055, 0.02), Vector3(0, 0.022, -0.055), Vector3(0.038 * sd2, 0.02, -0.02), Vector3(sd2, 0.8, -0.3).normalized(), w, w, w, 0.0)
+				_tri(Vector3(0.030 * sd2, 0.03, -0.02), Vector3(0.068 * sd2, 0.0, -0.045), Vector3(0.045 * sd2, 0.0, 0.02), Vector3(sd2, 0.5, 0).normalized(), w, w, w, 0.0)
+				_tri(Vector3(0.012 * sd2, 0.045, 0.045), Vector3(0.022 * sd2, 0.062, 0.040), Vector3(0.024 * sd2, 0.045, 0.030), Vector3(sd2, 0.5, 0.5).normalized(), w, w, w, 0.0)
+		11:                                                # a fish seen from above: a back and a tail
+			for sd3: float in [-1.0, 1.0]:
+				_tri(Vector3(0, 0, 0.13), Vector3(0.028 * sd3, 0, 0.03), Vector3(0, 0, -0.09), Vector3.UP, w, w, w, 0.0)
+				_tri(Vector3(0, 0, -0.08), Vector3(0.035 * sd3, 0, -0.15), Vector3(0, 0, -0.12), Vector3.UP, w, w, w, 0.0)
 		6, 7:
 			var l := 0.036 if style == 6 else 0.058
 			_wing(Vector3(0, 0, l), Vector3(l * 0.62, 0.004, 0), Vector3(0, 0, -l), w, w, 0.8)
@@ -261,8 +285,13 @@ func _flier(style: int) -> void:
 				_tri(Vector3.ZERO, Vector3(cos(a1), 0, sin(a1)) * q, Vector3(cos(a2), 0, sin(a2)) * q, Vector3.UP, w, w, w, 0.0)
 
 
+const LITE := "~lite"
+
+
 static func build(kind: String) -> Array:
 	var m: RefCounted = (load("res://world/nature/plant_meshes.gd") as GDScript).new()
+	m.set(&"lite", kind.ends_with(LITE))
+	kind = kind.trim_suffix(LITE)
 	m.set(&"sd", int(KINDS.get(kind, 1)))
 	m.call(&"_make", kind)
 	return m.call(&"arrays")
@@ -335,7 +364,7 @@ func _make(kind: String) -> void:
 				head(t, 7, 0.026, 0.017, 0.62, pc("clover", 2), pc("clover", 3), pc("clover", 4), 0.012)
 		"fern", "bracken":
 			var big := kind == "bracken"
-			var fronds := 7 if big else 8
+			var fronds := (7 if big else 8) if not lite else 6
 			for i in fronds:
 				var a := TAU * float(i) / float(fronds) + rr(-0.25, 0.25)
 				var length := rr(0.62, 0.86) if big else rr(0.40, 0.60)
@@ -345,7 +374,7 @@ func _make(kind: String) -> void:
 				var c0 := pc("fern", 0) if not big else pc("fern", 1)
 				var c1 := pc("fern", 2) if not big else pc("fern", 3)
 				var prev := Vector3.ZERO
-				const N := 7
+				var N := 7 if not lite else 3
 				for k in range(1, N + 1):
 					var t := float(k) / float(N)
 					var q := out * length * t + Vector3(0, rise * length * (1.9 * t - 1.55 * t * t), 0)
@@ -353,22 +382,22 @@ func _make(kind: String) -> void:
 					var w := length * 0.36 * sin(PI * minf(0.12 + t * 0.86, 1.0))
 					if k < N:
 						for s: float in [-1.0, 1.0]:
-							leaf(q, side * s + out * 0.55 + Vector3(0, 0.10, 0), w, w * 0.42, 0.12, c0.lerp(c1, t * 0.5), c1)
+							leaf(q, side * s + out * 0.55 + Vector3(0, 0.10, 0), w, w * (0.42 if not lite else 1.05), 0.12, c0.lerp(c1, t * 0.5), c1)
 					else:
 						leaf(prev, q - prev, length * 0.18, 0.05, 0.1, c1, c1)
 					prev = q
 		"heather":
-			for i in 15:
+			for i in (15 if not lite else 9):
 				var p := _spot(0.20)
 				var a := atan2(p.z, p.x) + rr(-0.4, 0.4)
 				var h := rr(0.16, 0.33)
 				var top := p + Vector3(cos(a) * h * 0.42, h, sin(a) * h * 0.42)
 				stem(p, top, 0.007, 0.004, pc("heather", 0), pc("heather", 1), 3, 0.5)
 				var hue := pc("heather", 2).lerp(pc("heather", 3), r())
-				for k in 5:
-					var q := p.lerp(top, 0.42 + 0.145 * float(k))
+				for k in (5 if not lite else 3):
+					var q := p.lerp(top, 0.42 + (0.145 if not lite else 0.27) * float(k))
 					var b := a + 2.2 * float(k)
-					leaf(q, Vector3(cos(b), 0.9, sin(b)), 0.058, 0.036, 0.35, dim(hue, 0.71), hue, PETAL, 0.5)
+					leaf(q, Vector3(cos(b), 0.9, sin(b)), 0.058 if not lite else 0.095, 0.036 if not lite else 0.06, 0.35, dim(hue, 0.71), hue, PETAL, 0.5)
 		"reed":
 			for i in 12:
 				var p := _spot(0.26)
@@ -474,8 +503,9 @@ func _make(kind: String) -> void:
 				var a := TAU * float(i) / 7.0 + r()
 				var p := Vector3.ZERO
 				var reach := rr(0.5, 0.8)
-				for k in range(1, 6):
-					var t := float(k) / 5.0
+				var steps := 5 if not lite else 2
+				for k in range(1, steps + 1):
+					var t := float(k) / float(steps)
 					var q := Vector3(cos(a), 0, sin(a)) * reach * t + Vector3(0, 1.7 * t * (1.05 - t) * 0.62, 0)
 					stem(p, q, 0.011, 0.009, pc("bramble", 0), pc("bramble", 1), 3, 0.3)
 					for s: float in [-1.0, 1.0]:
@@ -500,7 +530,7 @@ func _make(kind: String) -> void:
 		"bluebell":
 			_stalks(7, 0.24, 0.24, 0.40, func(t: Vector3, a: float, _h: float) -> void:
 				var out := Vector3(cos(a), 0, sin(a))
-				for k in 5:
+				for k in (5 if not lite else 3):
 					var q := t + out * (0.012 + 0.017 * float(k)) + Vector3(0, 0.012 - 0.012 * float(k * k) * 0.4, 0)
 					head(q, 5, 0.040, 0.020, 0.78, pc("bluebell", 0), pc("bluebell", 1), pc("bluebell", 2), 0.0, Vector3(out.x * 0.9, -1.4, out.z * 0.9)), 0)
 			for i in 6:
@@ -553,7 +583,7 @@ func _make(kind: String) -> void:
 				head(t + Vector3(0, 0.020, 0), 11, 0.062, 0.014, 0.62, pc("thistle", 2), pc("thistle", 3), pc("thistle", 4), 0.016, Vector3(cos(a), 0, sin(a)) * 0.15), 5, 0.17, hx("thistle", 5))
 		"yarrow":
 			_stalks(4, 0.20, 0.32, 0.55, func(t: Vector3, _a: float, _h: float) -> void:
-				for k in 9:
+				for k in (9 if not lite else 4):
 					var b := 2.4 * float(k)
 					var q := t + Vector3(cos(b), 0, sin(b)) * 0.020 * sqrt(float(k)) + Vector3(0, 0.006 * r(), 0)
 					stem(t - Vector3(0, 0.05, 0), q, 0.002, 0.002, pc("green", 1), pc("green", 0))

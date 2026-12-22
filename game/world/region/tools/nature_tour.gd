@@ -1,7 +1,7 @@
 extends "res://world/region/tools/region_tour.gd"
 ## The nature lane's tour: for every biome of the plan the same spots each time (from the design alone, so a change of
 ## plants or trees never moves them): the road from a walker's eye and a rider's, a forest's edge, its inside, a meadow
-## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,inside,meadow,clearing` those views.
+## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,path,inside,meadow,clearing` those views.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/nature_tour.gd -- out=<dir> nature=1 ...
 
 const EYE_WALK := 1.7
@@ -23,12 +23,62 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			ids = a.substr(4).split(",", false)
 		elif a.begins_with("kinds="):
 			kinds = a.substr(6).split(",", false)
+	if kinds.has("pieces") or kinds.has("moods"):
+		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d)
 	if kinds.is_empty():
-		kinds = ["ride", "edge", "inside", "meadow"]        # some 9 minutes for six biomes; also walk and clearing
+		kinds = ["ride", "edge", "path", "meadow"]        # some 9 minutes for six biomes; also walk and clearing
 	var out: Array = []
 	for s: Dictionary in nature_shots(d):
 		if (ids.is_empty() or ids.has(String(s["biome"]))) and (kinds.is_empty() or kinds.has(String(s["kind"]))):
 			out.append(s)
+	return out
+
+
+## One of each kind of set piece, the nearest to Belorgard, from a walker's eye a little beyond its edge; and a fey pool
+## and a glow ring by night among the hours asked for.
+func _piece_shots(d: RegionDesign) -> Array:
+	var seen := {}
+	var all := _rg.places.items_in(Rect2(-d.half, -d.half, d.half * 2.0, d.half * 2.0))
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).length_squared() < (b["pos"] as Vector2).length_squared())
+	for it: Dictionary in all:
+		if not seen.has(it["kind"]):
+			seen[it["kind"]] = it
+	var out: Array = []
+	var ks := seen.keys()
+	ks.sort()
+	for k: String in ks:
+		var it2: Dictionary = seen[k]
+		var p: Vector2 = it2["pos"]
+		var u := Vector2.from_angle(-float(it2["yaw"]) + 1.05)      # three quarters on: arches and brooks run along z
+		out.append({"name": "piece_" + k, "kind": "pieces", "biome": it2["biome"], "at": p + u * (float(it2["radius"]) + 5.5), "look": p, "h": 1.9, "lh": 1.2, "note": String(it2["biome"])})
+	return out
+
+
+## The middle of the largest fey and stark patches, and a deep place in the closest wood.
+func _mood_shots(d: RegionDesign) -> Array:
+	var nd := NatureDesign.new(d.seed_val)
+	var best := {}
+	var z := -d.half + 100.0
+	while z < d.half - 100.0:
+		var x := -d.half + 100.0
+		while x < d.half - 100.0:
+			var o := d.water_at(x, z) < -900.0 and d.pads_height(x, z, -999.0) == -999.0 and d._query_road_info(x, z).x > 12.0 and maxf(absf(x), absf(z)) > 330.0
+			if o and d.woods(x, z) > 0.45:
+				for k in 2:
+					var sc := 0.0
+					for a in 6:
+						var m := nd.mood(x + cos(TAU * float(a) / 6.0) * 18.0, z + sin(TAU * float(a) / 6.0) * 18.0)
+						sc += m.x if k == 0 else m.y
+					if sc > float((best.get(k, [0.5]) as Array)[0]):
+						best[k] = [sc, Vector2(x, z)]
+			x += 16.0
+		z += 16.0
+	var out: Array = []
+	for k2: int in best:
+		var p: Vector2 = best[k2][1]
+		for t in 2:
+			var u := Vector2.from_angle(TAU * 0.25 * float(t * 2 + 1) * 0.5)
+			out.append({"name": "mood_%s_%d" % ["fey" if k2 == 0 else "stark", t], "kind": "moods", "biome": d.biome_at(p.x, p.y), "at": p - u * 12.0, "look": p + u * 14.0, "h": 1.8, "lh": 1.6, "note": "%.1f" % float(best[k2][0])})
 	return out
 
 
@@ -47,6 +97,7 @@ func _save(shot: String) -> void:
 static func nature_shots(d: RegionDesign) -> Array:
 	var o := PackedFloat64Array()
 	o.resize(RegionDesign.O_N)
+	var nd := NatureDesign.new(d.seed_val)
 	var best := {}                                # "biome|kind" -> [score, at, look]
 	var keep := func(b: int, kind: String, score: float, at: Vector2, look: Vector2) -> void:
 		var k := "%02d|%s" % [b, kind]
@@ -110,6 +161,8 @@ static func nature_shots(d: RegionDesign) -> Array:
 					flat = u
 			var ease := float(a[1]) / (1.0 + lo * 0.25)
 			keep.call(int(a[0]), "inside", ease * w0 * minf(ring, w0), p, p + flat * 30.0)
+			if w0 > 0.5:
+				keep.call(int(a[0]), "path", ease * w0 * ring / (1.0 + minf(nd.path_dist(p.x, p.y), 40.0) * 0.6), p, p + nd.path_dir(p.x, p.y) * 20.0)
 			keep.call(int(a[0]), "edge", ease * (hi - w0) * (1.0 - w0), p, p + up * 30.0)
 			keep.call(int(a[0]), "meadow", ease * (1.0 - w0) * (1.0 - ring), p, p + flat * 40.0)
 			keep.call(int(a[0]), "clearing", ease * maxf(ring - w0, 0.0) * 2.0, p, p + flat * 25.0)
@@ -121,6 +174,17 @@ static func nature_shots(d: RegionDesign) -> Array:
 		var id := String(d.biome_ids[int(k.get_slice("|", 0))])
 		var kind := k.get_slice("|", 1)
 		var b: Array = best[k]
+		if kind == "path":
+			# From the found point onto the middle of its deer path, looking the way it goes.
+			var p0: Vector2 = b[1]
+			var at := p0
+			for q in 900:
+				var c := p0 + Vector2.from_angle(2.4 * float(q)) * 0.9 * sqrt(float(q))
+				if nd.path_dist(c.x, c.y) < 0.25:
+					at = c
+					break
+			var on := at + nd.path_dir(at.x, at.y) * 9.0
+			b = [b[0], at, on + nd.path_dir(on.x, on.y) * 9.0]
 		var row := {"name": "%s_%s" % [id, kind], "biome": id, "kind": kind, "at": b[1], "look": b[2], "h": EYE_WALK, "lh": 1.2,
 			"note": "score %.2f" % float(b[0])}
 		if kind == "road":

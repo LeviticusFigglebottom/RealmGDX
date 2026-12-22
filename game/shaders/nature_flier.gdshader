@@ -9,7 +9,7 @@ global uniform vec4 wind;
 global uniform float sky_night;
 
 uniform float calm = 1.0;                     // 0 in rain and storm: the small fliers keep under leaves
-instance uniform int style = 0;               // 0 butterfly 1 bee 2 dragonfly 3 moth 4 firefly 5 down 6 petal 7 leaf 8 wisp 9 spark
+instance uniform int style = 0;               // 0 butterfly 1 bee 2 dragonfly 3 moth 4 firefly 5 down 6 petal 7 leaf 8 wisp 9 spark 10 frog 11 fish
 
 varying vec3 tint;
 varying float glow;
@@ -26,6 +26,8 @@ vec3 pal(float h, int s) {
 	if (s == 6) { return mix(vec3(0.95, 0.55, 0.68), vec3(1.0, 0.84, 0.90), h); }
 	if (s == 7) { return h < 0.4 ? vec3(0.62, 0.36, 0.07) : (h < 0.7 ? vec3(0.50, 0.16, 0.05) : vec3(0.34, 0.42, 0.10)); }
 	if (s == 8) { return mix(vec3(0.35, 0.85, 1.0), vec3(0.75, 0.62, 1.0), h); }
+	if (s == 10) { return mix(vec3(0.20, 0.34, 0.08), vec3(0.34, 0.26, 0.10), h); }
+	if (s == 11) { return h < 0.3 ? vec3(0.75, 0.26, 0.08) : vec3(0.07, 0.10, 0.09); }
 	return vec3(1.0, 0.40, 0.10);
 }
 
@@ -59,6 +61,21 @@ void vertex() {
 		}
 		beat = style == 0 ? sin(t * 13.0 + sin(t * 1.7) * 3.0) * 0.95 : (style == 3 ? sin(t * 26.0) : sin(t * 90.0) * 0.7);
 		show = style <= 2 ? step(rnd, day * calm) : step(rnd, night * (0.3 + 0.7 * calm));
+	} else if (style == 10) {
+		// A frog sits, then hops to its next stone, and back again by a round of four.
+		float n4 = floor(t * 0.28);
+		float f4 = fract(t * 0.28);
+		float a0 = mod(n4, 4.0) * 1.571 + rnd * 6.283;
+		float a1 = a0 + 1.571;
+		float j = smoothstep(0.86, 0.98, f4);
+		vec2 p0 = vec2(cos(a0), sin(a0)) * stray;
+		vec2 p1 = vec2(cos(a1), sin(a1)) * stray;
+		off = vec3(mix(p0.x, p1.x, j), 0.26 * 4.0 * j * (1.0 - j), mix(p0.y, p1.y, j));
+		way = vec3(p1.x - p0.x, 0.0, p1.y - p0.y);
+	} else if (style == 11) {
+		float w4 = t * (0.22 + 0.2 * rnd);
+		off = vec3(cos(w4 + rnd * 9.0) * stray, 0.0, sin(w4 * 1.0 + rnd * 9.0) * stray * 0.8);
+		way = vec3(-sin(w4 + rnd * 9.0) + 0.16 * sin(t * 6.0), 0.0, cos(w4 + rnd * 9.0) * 0.8);
 	} else {
 		// Carried things: down the wind in long breaths, sinking (or, for down, wisps and sparks, rising), then gone.
 		float life = style == 7 ? 0.085 : (style == 6 ? 0.075 : (style == 9 ? 0.16 : 0.045));

@@ -89,6 +89,7 @@ func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+		_dirty = true                            # parked with a refill under way: ask again on coming back
 
 
 func _process(_dt: float) -> void:
