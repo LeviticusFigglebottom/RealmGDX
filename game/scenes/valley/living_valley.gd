@@ -1602,7 +1602,10 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, null)
+	# The hours pass as a night's rest does, the sky with the Chronicle. (Only the Chronicle went on: "Hours have
+	# passed" stood under a clock that had moved four minutes.)
+	ValleyLawLife.pass_minutes(self, int(last_defeat.get("hours", 0)) * 60)
 	defeat_plan = {}
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
