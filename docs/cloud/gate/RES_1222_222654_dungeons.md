@@ -22,3 +22,19 @@ The houses and the hero of the old save are right. The likely cause is the stair
 - plant wall: BM2 red (4.09 m short), as it must be.
 - running: the other plants, test_dungeon_puzzles_integrated, test_orientation_live, test_living_valley_integrated.
 - From 220425, on the base trial-s4b 950e90a4: test_live_play_fixes_b is red there too (ONBOARD 280 of 220 px; ARCH 162 mesh surfaces of 120, here 165).
+
+## Every run on 924cbb6b (22:47 UTC, 10 of 15; a plant must be red)
+| run | verdict | seconds | what is red |
+|---|---|---|---|
+| test_barrow_mouth | PASS | 332 |  |
+| test_barrow_end | PASS | 246 |  |
+| test_barrow_mouth, plant=wall | red, as it must be | 347 | [FAIL] BM2 from the road to the foot of the stair (4.09 m short, 0.18 m below the sill) and out again (0.32 m short) |
+| test_barrow_mouth, plant=village | red, as it must be | 266 | [FAIL] BM3 rode there true, down true; up 120.64 m from the sill, looking out 1.00, the horse moved 0.00 m; beside her the key is 'mount', in the arch '' <br> [FAIL] BM4 saved below twice false, loaded below false, up 120.64 m from the sill, the horse 117.11 m from where he left her |
+| test_barrow_mouth, plant=stray | red, as it must be | 345 | [FAIL] BM4 saved below twice true, loaded below true, up 0.10 m from the sill, the horse 117.11 m from where he left her |
+| test_barrow_end, plant=aloft | red, as it must be | 220 | [FAIL] BE8 loaded below (true), he stands 40.00 m from floor that leads to the stair |
+| test_barrow_end, plant=forget | red, as it must be | 210 | [FAIL] BE4 Fordkeeper 1 (story true), 3 things more, coin 120 to 210; a second go: 2 blades <br> [FAIL] BE5 after a load the chest is open (true) and there is 2 Fordkeeper |
+| test_dungeon_puzzles_integrated | PASS | 4 |  |
+| test_dungeon_puzzles_integrated, plant=haul | red, as it must be | 4 | [FAIL] The opened vault records the whole haul: 4 things of the catalogue, 901 pence by its prices :: pence=900, not in the catalogue at that price [], found ["saint_aldric_reliquary_chalice", "sunforged_ward_signet", "barony_chro |
+| test_dungeon_puzzles_integrated, plant=machine | red, as it must be | 2 | [FAIL] All 47 captions of the five locks are in words :: ["Turns outer rune drum CW (+3): outer->MOON(x)."] |
+
+SCRIPT ERROR 0
