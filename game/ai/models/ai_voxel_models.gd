@@ -39,6 +39,21 @@ static func model(model_name: String) -> Dictionary:
 	return (doc().get("models", {}) as Dictionary).get(model_name, {}) as Dictionary
 
 
+## The model's cells, [[x, y, z, material], ...], whichever way it ships: a small one as "voxels", a big one as "runs"
+## along x [x, y, z, material, length]. Whoever needs the cells (mesh, collision) asks here: a reader of "voxels" alone
+## finds nothing in a big model (the stable stood without collision, 12-22).
+static func cells_of(model_name: String) -> Array:
+	var m := model(model_name)
+	if not m.has("runs"):
+		return m.get("voxels", []) as Array
+	var out: Array = (m.get("voxels", []) as Array).duplicate()
+	for r_v: Variant in (m["runs"] as Array):
+		var r := r_v as Array
+		for i in int(r[4]):
+			out.append([int(r[0]) + i, r[1], r[2], r[3]])
+	return out
+
+
 ## Size in metres (x across, y up, z along).
 static func size_m(model_name: String) -> Vector3:
 	var sz: Array = model(model_name).get("size", [0, 0, 0])
@@ -68,12 +83,7 @@ static func mesh(model_name: String) -> ArrayMesh:
 		surfs.append(int(VoxelGear.SURFACES.get(String(mat.get("surface", "MATTE")), 0)))
 	var sz: Array = m.get("size", [1, 1, 1])
 	var o: Array = m.get("origin", [0, 0, 0])
-	var cells: Array = m.get("voxels", []) as Array
-	for r_v: Variant in (m.get("runs", []) as Array):      # a big model ships as runs along x: [x, y, z, material, length]
-		var r := r_v as Array
-		for i in int(r[4]):
-			cells.append([int(r[0]) + i, r[1], r[2], r[3]])
-	var full: ArrayMesh = VoxelGear._volume_mesh(cells, Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
+	var full: ArrayMesh = VoxelGear._volume_mesh(cells_of(model_name), Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
 			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2])))
 	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if full != null else null
 	_meshes[model_name] = out

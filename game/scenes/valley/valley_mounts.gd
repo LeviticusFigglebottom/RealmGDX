@@ -266,7 +266,7 @@ static func stable_boxes() -> Array[AABB]:
 		var o: Array = m.get("origin", [0, 0, 0])
 		var xf: Transform3D = p["xf"]
 		var oy := int(o[1])
-		for v_v: Variant in (m.get("voxels", []) as Array):
+		for v_v: Variant in AiVoxelModels.cells_of(String(p["model"])):
 			var v: Array = v_v
 			var vy := int(v[1]) - oy
 			if vy < STABLE_SOLID_LO or vy > STABLE_SOLID_HI:
