@@ -609,7 +609,9 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	if law != null:
 		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
-	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else " Under the hood, nobody knows your face."), "deed")
+	# cloud SK: unhooded and unnamed (roguery.name_range_mult): nobody who saw stood near enough to know you.
+	var unnamed_line := " Under the hood, nobody knows your face." if law != null and law.disguised(slot) else " Nobody who saw stood near enough to know your face."
+	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else unnamed_line), "deed")
 	return rec
 
 
