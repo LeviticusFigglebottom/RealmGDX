@@ -232,7 +232,7 @@ func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Imag
 					rig.set_pose(pose)
 				await process_frame
 			for k in 240:             # the near mesh is in, and not in a blink
-				if rig._full and rig._shown.get(&"eyes", &"eyes_open") == &"eyes_open":
+				if rig._full and rig.face.blink < 0.05:
 					break
 				await process_frame
 			await RenderingServer.frame_post_draw

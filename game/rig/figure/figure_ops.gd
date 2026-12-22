@@ -12,22 +12,26 @@ extends RefCounted
 
 enum { ELL, BOX, CONE, LOFT, TUBE, STAMP, REGION, PLATE }
 enum { ADD, CUT, PAINT, SHELL, FILL }
-enum { PLAIN, STRANDS, MAIL, QUILT, FOLDS, PLAID, FUR, ROWS, WOOD, STUBBLE, PLEATS, HAIR }
+enum { PLAIN, STRANDS, MAIL, QUILT, FOLDS, PLAID, FUR, ROWS, WOOD, STUBBLE, PLEATS, HAIR, ZIGZAG, STRIPES, CHECK, DIAMOND, SCALES, DOTS, SPECKS }
 
-## Skeleton bones after RigParts.BONES: the interchangeable faces and hands (VoxelRig shows one of each set).
+## Skeleton bones after RigParts.BONES: what moves in a face (FaceMesh, FacePlay), the interchangeable hands (VoxelRig shows
+## one of each set), and what sways (SWAY).
 const EXTRA: Array[StringName] = [
-	&"eyes_open", &"eyes_half", &"eyes_shut",
-	&"brow_rest", &"brow_angry", &"brow_up", &"brow_sad",
-	&"mouth_rest", &"mouth_smile", &"mouth_grim", &"mouth_talk", &"mouth_shout",
+	&"iris_r", &"iris_l", &"lid_r", &"lid_l", &"low_r", &"low_l", &"brow_r", &"brow_l", &"lip_up", &"lip_low", &"mouth_r", &"mouth_l",
 	&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast",
 	&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast",
 	&"hand_r_grip_thrust", &"hand_r_haft_thrust",       # the weapon hand in a thrust (HandMesh.SHAPES, right hand only)
+	&"hair_back", &"hair_r", &"hair_l", &"beard_tip", &"cloak_low", &"skirt_ur", &"skirt_ul", &"skirt_lr", &"skirt_ll",       # VoxelRig._sway_step
 ]
+const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m
 
 static var _bone_index := {}
 
 var list := PackedFloat32Array()
+var far := PackedFloat32Array()    # more of it for the far meshes only: the face, painted on (FaceMesh draws the near one)
+var hangs := {}                    # swaying bone -> [its parent, where it hangs from, where it ends, which way it is free (the other is the body), degrees]
+var sways: Array = []              # corners shared with a second bone: [bone, second, material, axis, from, to, most, lo, hi, fade], on the board
 var _colors := PackedColorArray()
 var _counts := PackedInt32Array()
 var _surfaces := PackedInt32Array()
@@ -123,7 +127,7 @@ func _kind(bone: StringName) -> int:
 		k = ARM
 	elif t.begins_with("foot"):
 		k = FOOT
-	elif t == "head" or t.begins_with("eyes") or t.begins_with("brow") or t.begins_with("mouth"):
+	elif t == "head":
 		k = FACE
 	_arm[bone] = k
 	return k
@@ -237,6 +241,17 @@ func tube(bone: StringName, m: int, pts: Array, o := {}) -> void:
 		var at := _at(bone, Vector3(p[0], p[1], p[2]))
 		var r := float(p[3]) * _by(bone, p[1], 0.1).x
 		list.append_array(PackedFloat32Array([at.x, at.y, at.z, maxf(r, minf(0.13, float(p[3])))]))
+
+
+## Hangs part of a bone's mesh on a second one: what lies past `from` along `axis` follows it, wholly (`most`) at `to`,
+## inside the box lo..hi. All on the board, like the recipes.
+func sway(bone: StringName, with: StringName, m: int, axis: int, from: float, to: float, most: float, lo := Vector3(-99, -99, -99), hi := Vector3(99, 99, 99), fade := 0.0) -> void:
+	sways.append([bone, with, m, axis, from, to, most, lo, hi, fade])
+
+
+## A swaying bone hangs from `at` down to `tip` (board, on `bone`); it swings `deg` at most and hardly at all against `free`.
+func hang(with: StringName, bone: StringName, at: Vector3, tip: Vector3, free: Vector3, deg := 32.0) -> void:
+	hangs[with] = [bone, at, tip, free, deg]
 
 
 # ---------- pixel art on a surface ----------

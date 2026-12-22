@@ -358,7 +358,7 @@ static func _dressed(s: Dictionary, bone: StringName, p: Vector3, up: float, arm
 	if b.begins_with("foot"):
 		return s.mats.has(&"boot")
 	if b.contains("leg"):
-		return not (String(s.garb) in ["kilt", "wrap_skirt"] or (s.garb == "dress" and not s.mats.has(&"trous")))
+		return not (String(s.garb) in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (s.garb == "dress" and not s.mats.has(&"trous")))
 	var sleeved: bool = tunic or s.over in ["coat", "wrap_coat"]
 	if b.begins_with("upper_arm"):
 		# a rolled sleeve is rolled clear of the crook (figure_body: bare a little over half way from the elbow to the

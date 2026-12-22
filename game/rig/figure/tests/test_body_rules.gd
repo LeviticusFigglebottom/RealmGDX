@@ -54,6 +54,14 @@ static func people() -> Array:
 		for ag: StringName in [&"child", &"youth", &"adult", &"elder"]:
 			for sex: StringName in [&"m", &"f"]:
 				out.append(["%s %s %s" % [c, ag, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 300 + out.size(), age_band = ag, sex = sex, culture = c}, {culture = c}))])
+		# by rank and calling: each people dresses these its own way (FigureGarb)
+		var i := 0
+		for more: Dictionary in [{role = &"ruler", wealth = &"noble"}, {role = &"priest"}, {role = &"guard"}, {role = &"merchant", wealth = &"wealthy"}, {wealth = &"wealthy"}, {wealth = &"wealthy"}]:
+			var sex: StringName = &"m" if (i + lands.find(land)) % 2 == 0 else &"f"
+			var p := {person_seed = 300 + out.size(), age_band = &"adult", sex = sex, culture = c}
+			p.merge(more)
+			out.append(["%s %s %s" % [c, more.get("role", "rich"), sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for(p, {culture = c}))])
+			i += 1
 	return out
 
 

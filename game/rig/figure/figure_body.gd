@@ -27,6 +27,8 @@ var st := 0.0                      # -1 lean .. 1 stout
 var kw := 1.0                      # trunk width against the reference (tw 11)
 var limb := 1.0                    # limb girth
 var fold := 0.0
+var hems := {}                     # cloth -> where its skirt ends
+var garb: FigureGarb
 
 
 func _init(ops: FigureOps, spec: Dictionary) -> void:
@@ -45,6 +47,7 @@ func _init(ops: FigureOps, spec: Dictionary) -> void:
 	old = s.age == "elder"
 	st = float(s.stout)
 	kw = 1.0 + (half - 5.5) * 0.15
+	garb = FigureGarb.new(self)
 	limb = clampf(1.0 + st * 0.09 + (half - 5.5) * 0.07, 0.8, 1.2) * (0.94 if fem else 1.0) * (0.84 if child else 1.0)
 
 
@@ -67,9 +70,13 @@ func build() -> void:
 	_trunk()
 	_arms()
 	_hands()
+	garb.legs()
+	garb.cloth()
 	_overs()
 	_armour()
-	_belt()
+	garb.over()
+	if not garb.has("broad_belt"):
+		_belt()
 
 
 ## A fold of cloth: a soft ridge from a to b. Folds are placed where cloth bunches (elbow, waist), never sprinkled.
@@ -81,9 +88,9 @@ func _fold(bone: StringName, mat: int, a: Vector3, b: Vector3, r := 0.17) -> voi
 # ---------- legs ----------
 
 func _legs() -> void:
-	var garb: String = s.garb
+	var kind: String = s.garb
 	var bare := not has(&"boot")
-	var bare_shin := garb in ["kilt", "wrap_skirt"] or (garb == "dress" and not has(&"trous"))
+	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
 	var r := limb
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
@@ -152,6 +159,7 @@ func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 	var rx := (3.62 + grow) * kw + st * 0.25 + (0.12 if fem else 0.0)
 	var rz := 2.42 + grow + st * 0.3
 	var span := maxf(ty - hem, 1.0)
+	hems[mat] = hem
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var at := func(y: float) -> Array:
@@ -171,7 +179,12 @@ func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 			o.box(up, mat, Vector3(0, y0 - 5.0, 0), Vector3(12, 5.0, 12), 0.0, {mode = FigureOps.CUT, shade = 1.3})
 		o.loft(up, mat, 0, 2, [[y0 - 0.5, 0, -0.1, float(at.call(y0)[3]) - 0.8, float(at.call(y0)[4]) - 0.75], [y0 + minf(1.6, (ty - y0) * 0.6), 0, 0, rx - 0.85, rz - 0.8]], {mode = FigureOps.CUT, shade = 1.5})
 		o.box(up, mat, cut, Vector3(10.0, 12.0, 12.0), 0.0, {mode = FigureOps.CUT, shade = 1.3})
-		_outer(up, mat, side, y0, ty + 1.6, op)
+		if not op.has("lone"):               # (laid on, it would lie on the outer skirt too)
+			_outer(up, mat, side, y0, ty + 1.6, op)
+		# toward the middle the cloth is shared with the other leg's, so a stride stretches it and does not tear it open
+		var mid := Vector3(-3.4 if side < 0 else -99.0, -99, -99)
+		var mid2 := Vector3(99.0 if side < 0 else 3.4, 99, 99)
+		o.sway(up, &"skirt_ur" if side < 0 else &"skirt_ul", mat, 0, side * 2.6, side * -0.25, 0.5, mid, mid2)
 		_hem(up, y0, hem >= knee - 0.2)
 		if hem < knee - 0.2:
 			var lo := StringName("lower_leg" + b)
@@ -179,7 +192,9 @@ func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 			o.box(lo, mat, Vector3(0, knee + 0.5 + 8.0, 0), Vector3(12, 8.0, 12), 0.0, {mode = FigureOps.CUT, shade = 1.3})
 			o.loft(lo, mat, 0, 2, [[hem - 0.5, 0, -0.1, rx + flare - 0.75, rz + flare * 0.85 - 0.7], [hem + 1.4, 0, -0.1, rx + flare * 0.5 - 0.8, rz + flare * 0.4 - 0.75]], {mode = FigureOps.CUT, shade = 1.5})
 			o.box(lo, mat, cut, Vector3(10.0, 12.0, 12.0), 0.0, {mode = FigureOps.CUT, shade = 1.3})
-			_outer(lo, mat, side, hem, knee + 0.5, op)
+			if not op.has("lone"):
+				_outer(lo, mat, side, hem, knee + 0.5, op)
+			o.sway(lo, &"skirt_lr" if side < 0 else &"skirt_ll", mat, 0, side * 2.6, side * -0.25, 0.5, mid, mid2)
 			_hem(lo, hem, true)
 
 
@@ -199,17 +214,23 @@ func _hem(bone: StringName, y: float, last: bool) -> void:
 
 func _skirts() -> void:
 	var over: String = s.over
-	if over in ["coat", "wrap_coat"] and s.garb == "tunic":
-		skirt(m(&"over"), knee + 0.2, 0.85, 0.12)
+	# two skirts, one over the other: the inner one hangs close and plain, or its folds come through
+	var under := garb.has("apron_dress") or float(s.get("coat_hem", 0.0)) > 0.0
+	var inner := {pd = 0.0, ps = 0.15, lone = true}
+	if garb.has("apron_dress"):
+		skirt(m(&"over"), 2.9, 1.45, 0.4)
+	var long: float = s.get("coat_hem", 0.0)
+	if over in ["coat", "wrap_coat"] and (s.garb == "tunic" or long > 0.0):
+		skirt(m(&"over"), long if long > 0.0 else knee + 0.2, 0.85 if long <= 0.0 else 1.6, 0.12 if long <= 0.0 else 0.42)
 		if over == "coat":
 			# open down the front
-			for b: StringName in [&"upper_leg_r", &"upper_leg_l"]:
-				o.box(b, m(&"over"), Vector3(0, ty - 3.0, 3.0), Vector3(0.55, 4.0, 2.2), 0.0, {mode = FigureOps.CUT, shade = 1.0})
+			for b: StringName in [&"upper_leg_r", &"upper_leg_l", &"lower_leg_r", &"lower_leg_l"]:
+				o.box(b, m(&"over"), Vector3(0, ty - 4.0, 3.4), Vector3(0.55 if long <= 0.0 else 0.75, 5.0, 2.6), 0.0, {mode = FigureOps.CUT, shade = 1.0})
 	match s.garb as String:
 		"robe":
-			skirt(m(&"tunic"), 1.3, 1.1)
+			skirt(m(&"tunic"), 1.3, 0.7 if under else 1.1, 0.0, inner if under else {})
 		"dress":
-			skirt(m(&"tunic"), 1.7 if not child else 2.4, 1.35, 0.0, {pf = 12.0})
+			skirt(m(&"tunic"), 1.7 if not child else 2.4, 0.85 if under else 1.35, 0.0, inner if under else {pf = 12.0})
 		"kilt", "wrap_skirt":
 			var g := m(&"skirt") if has(&"skirt") else m(&"tunic")
 			if s.garb == "kilt":
@@ -480,6 +501,8 @@ func _cloak() -> void:
 	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.7, w + 0.15, 1.7], [ty, 0, -1.3, w - 0.25, 1.65], [tt - 3.0, 0, -0.6, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
+	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
+	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, low, 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
 
 
 func _panel(mat: int, x0: float, x1: float, y0: float, y1: float, back: bool, thick := 0.24, opt := {}) -> void:
@@ -575,12 +598,12 @@ func _coat(g: int, wrap: bool) -> void:
 			if side > 0:
 				for bone: StringName in [TORSO, HIPS]:
 					o.box(bone, g, Vector3(0, (tt + ty) * 0.5 - 1.55, -5.0), Vector3(gap, (tt - ty) * 0.5 + 1.5, 4.6), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
-				if s.garb != "tunic":
+				if s.garb != "tunic" and not s.has("coat_hem"):
 					for up: StringName in [&"upper_leg_r", &"upper_leg_l"]:
 						o.box(up, g, Vector3(0, ty + 0.6, -5.0), Vector3(gap, 2.6, 4.6), 0.0, {mode = FigureOps.SHELL, thick = 0.27})
 			# lapels
 			o.box(TORSO, g, Vector3(side * 1.1, tt - 2.4, 2.5), Vector3(0.5, 1.6, 1.4), 0.0, {mode = FigureOps.PAINT, only = g, shade = -0.5})
-		if s.garb != "tunic":
+		if s.garb != "tunic" and not s.has("coat_hem"):
 			# over a robe or a dress the coat's own skirt lies on the cloth below it
 			for up: StringName in [&"upper_leg_r", &"upper_leg_l"]:
 				o.box(up, g, Vector3((x0 + x1) * 0.5, ty + 0.6, 0), Vector3((x1 - x0) * 0.5, 2.6, 9.0), 0.0, op.merged({mode = FigureOps.SHELL, thick = 0.27}))

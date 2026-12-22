@@ -35,8 +35,8 @@ static func model_at(rd: Dictionary, factor: int) -> FigureModel:
 	m.sculpt.sculptor.call(&"set_relax", 1 if factor < 0 else 0)
 	factor = absi(factor)
 	var all := PackedInt32Array(range(RigParts.BONES.size()))
-	var arr: Array = m.sculpt.sculptor.call(&"bake", FigureModel._with_extras(all, factor == 1), factor,
-		PackedInt32Array() if factor == 1 else FigureModel._rest_face(), true)
+	var arr: Array = m.sculpt.sculptor.call(&"bake", all, factor,
+		PackedInt32Array(), true)
 	m.base[FigureModel.key(all)] = FigureModel._mesh([arr], [])
 	m.release()
 	return m
