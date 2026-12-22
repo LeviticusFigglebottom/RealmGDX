@@ -2680,7 +2680,8 @@ func interact_candidates() -> Array:
 			var shut := dp.shut_stall_near(pos)
 			if shut >= 0:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
-					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
+					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
 	return out
 
 
