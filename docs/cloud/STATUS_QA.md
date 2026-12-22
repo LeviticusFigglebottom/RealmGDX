@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-22 18:10 UTC: new session started.** Order: short audit of `claude/trial-s4b` (AUDIT_PLAYTEST_2), then AUDIT_3 on Z's green candidate.
+
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
