@@ -175,6 +175,30 @@ func _level(kind: String, lv: int, nl: int, want: Array, seen: Dictionary) -> vo
 				a.rotation.y = a.face_yaw
 				_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
 				await _hero_shot(tag + "_fight", 26)
+	if want.has("third"):
+		# the lens where the owner looks from: a third-person fight in the first pack's room and in the boss's; how far
+		# behind him it comes to rest is written out (4.0 m when nothing pulls it in)
+		var best3: DungeonBestiary = st.bestiary
+		var picks := {}
+		if best3 != null:
+			for rec: Dictionary in best3.occupants:
+				if bool(rec.alive):
+					var bossy := boss_id != "" and String(rec.get("room_id", "")) == boss_id
+					if bossy and not picks.has("boss"):
+						picks["boss"] = rec
+					elif not bossy and lv == 0 and not picks.has("pack"):
+						picks["pack"] = rec
+		for k: String in picks:
+			var p3 := _rec_pos(picks[k])
+			_lv.world.teleport_player(_lv.player_actor, _open_near(b, p3, 2.4))
+			await _frames(4)
+			var a3 := _lv.player_actor
+			a3.face_yaw = atan2(p3.x - a3.global_position.x, p3.z - a3.global_position.z)
+			a3.rotation.y = a3.face_yaw
+			_lv.player_ctrl.set_view(&"tp")
+			_lv.player_ctrl.set("cam_yaw", wrapf(a3.face_yaw + PI, -PI, PI))
+			await _hero_shot("%s_third_%s" % [tag, k], 30)
+			print("LENS %s %s: %.2f m behind him" % [tag, k, _lv.player_ctrl.cam.global_position.distance_to(a3.global_position + Vector3.UP * 1.4)])
 	if want.has("trap") and not seen.has("trap"):
 		await _point_shot(b, "trap", tag + "_trap", seen, "trap")
 	if want.has("loot") and not seen.has("loot"):

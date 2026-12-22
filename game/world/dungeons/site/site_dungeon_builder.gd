@@ -1332,13 +1332,27 @@ class _B extends RefCounted:
 	func _lane_to_centre(rm: Dictionary, p: Vector3i, w: int) -> void:
 		var c: Vector2i = rm.c
 		var lanes: Array = rm.lanes
-		lanes.append(Rect2i(mini(p.x, c.x) - w / 2, p.z - w / 2, absi(p.x - c.x) + w, w))
-		lanes.append(Rect2i(c.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w))
+		# by the wall first or straight out first: the one that does not run back through what stands there
+		var legs := [Rect2i(mini(p.x, c.x) - w / 2, p.z - w / 2, absi(p.x - c.x) + w, w), Rect2i(c.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w)]
+		var other := [Rect2i(p.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w), Rect2i(mini(p.x, c.x) - w / 2, c.y - w / 2, absi(p.x - c.x) + w, w)]
+		var hits := [0, 0]
+		for pr: Rect2i in rm.props:
+			for k in 2:
+				for leg: Rect2i in ([legs, other][k] as Array):
+					hits[k] += int(leg.grow(-2).intersects(pr))
+		var turned := int(hits[1]) < int(hits[0])
+		if turned:
+			legs = other
+		lanes.append_array(legs)
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))
+		if turned:
+			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
+			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
+			return
 		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
 		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
 
@@ -3225,13 +3239,8 @@ class _B extends RefCounted:
 		var cx := lo.x if west else hi.x - 1
 		var cz := lo.z if north else hi.z - 1
 		var y0 := fy + HEAD + 2
-		for k in 12:
-			for t in 12:
-				var x := cx + (t if west else -t)
-				var z := cz + (k if north else -k)
-				var y := y0 + (24 - t - k) / 3
-				if air(x, y, z) and VoxelVolume.hash3(x, y, z) < 0.5:
-					put(x, y, z, &"sweb")
+		SiteDressingKit.soft(self, "nets", {pos = Vector3(cx + (0.0 if west else 1.0), y0 + 6 + R.i(0, 8), cz + (0.0 if north else 1.0)),
+			x = 1.0 if west else -1.0, z = 1.0 if north else -1.0})
 		(anchors.webs as Array).append(Vector3(cx, y0 + 4, cz))
 
 	func _scorch(rm: Dictionary, g: StringName, n: int) -> void:
