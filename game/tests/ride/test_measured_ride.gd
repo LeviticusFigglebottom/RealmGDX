@@ -189,7 +189,7 @@ func _near(v: LivingValley, p: Vector3) -> Array:
 	var ad: AiDirector = v.ai_director
 	var rl := _life(v, "roadlife")
 	var have_parties := rl != null and rl.has_method(&"parties_near")
-	if ad != null and ad.traffic != null and not have_parties:
+	if ad != null and ad.traffic != null:   # RoadTraffic's walkers and carts are not in parties_near
 		for g: Dictionary in ad.traffic.roster():
 			var gp: Vector3 = g["pos"]
 			if Vector2(gp.x, gp.z).distance_to(p2) <= REARM_M:
