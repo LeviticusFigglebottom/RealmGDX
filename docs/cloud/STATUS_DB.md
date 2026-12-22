@@ -170,19 +170,20 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
-**Updated 2026-12-22 (new session). `claude/cloud-db-play` @ `6b3a55803e54018583130531d37c0d09cb51d62b`: WIP, not READY.** It holds `cloud-db-bots`,
-`-play-judge`, `-play-econ`, `prod-dungeons-strokes` and `cloud-z-all` @ `fbef1350`. The older text below is history.
+**Updated 2026-12-22 23:40 UTC (new session). `claude/cloud-db-play` @ `742f43889e26389ed4c0f4751c247b8364f9909a`: WIP, not READY** (open rows below).
+It holds `cloud-db-bots`, `-play-judge`, `-play-econ`, `prod-dungeons-strokes` and `cloud-z-all` @ `fbef1350`.
 
 | Item | State |
 |---|---|
-| Judge live test; econ DL5/DL6 | green: 6/6; loot_reach 8/8 (a keepsake now lies in most sites) |
+| Handoff's three WIP branches | green and merged: judge live 6/6, loot_reach 8/8, loot_ten 7/7, test_db_bots 21/21 with no fault excused |
 | DB e2e | kinds 8/8, bosses 10/10, delve 22/22, after 22/22, loot 8/8; lane X's test_fix_defeat 19/19 |
-| Bosses by parry, dodge, guard | last full run of test_db_boss_duels: 74 of 75 reader duels won, stranger lost all 25; the one loss (deep serpent, dodge) retuned and won since, the full run is to be repeated |
-| Bots, tier 1 (dens and holds, 25 kinds) | steady clears 49/50 (8 deaths; cult_shrine hold fails); expert 46/46 before the last softening of tier 1 |
-| Bots, delves; other settings; deep delves | delves running; the rest not run |
-| data_tools_ci | 82/84, then save_audit's two repaired and rerun alone; a full rerun is to do |
-| `--only site`, chronicle_ci, test_db_bots | not run on this branch yet |
-| Six dungeons by hand | in work on `claude/cloud-db-handmade` |
+| Bosses by parry, dodge, guard | test_db_boss_duels 6/6: 75 of 75 reader duels won, the stranger lost all 25 |
+| Bots (BOTS.md) | wayfarer: dens and holds 100/100; delves expert 25/25, steady 15/25. Lantern lit 100/100; old blood 93/100; no quarter 55/100. Deep delves running |
+| `--only site` | 7/8, then the mount test alone 21/21. Its SM14 waits 1800 frames for a worker and can miss on a loaded machine |
+| data_tools_ci | 82/84, then save_audit's two repaired and rerun alone; to be rerun whole on the final head |
+| chronicle_ci | not run on this branch yet |
+| Six dungeons by hand | in work on `claude/cloud-db-handmade`, its own test 64/64; to be merged |
+| Play every kind by keys (PLAY.md) | not begun |
 
 For other lanes: (1) PC look: dungeon foes' telegraphs now use the "heavy" colour for a stroke no guard holds.
 (2) `living_valley._wake_clear_of_foes` (lane X): a fall in a site dungeon stays at its mouth, as its story says.
