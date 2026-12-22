@@ -385,6 +385,14 @@ func sleep_flagon(why := "") -> int:
 	await key(KEY_E)
 	await frames(10)
 	var took := chron() - t0
+	if took <= 0 and purse() < 24:
+		await work_forge()                             # no room without the coin: a shift at the forge, then the night
+		await go(door + od * 5.0, 0.8)
+		look_at(door + od * 10.0)
+		await frames(3)
+		await key(KEY_E)
+		await frames(10)
+		took = chron() - t0
 	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
 	await close_all()
 	return took
@@ -514,6 +522,13 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			await sleep_flagon("(nothing on screen to follow)")
 			continue
 		await close_all()
+		var g0 := goal()
+		if g0.begins_with(title) and (g0.contains(", tomorrow") or RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g0) != null):
+			sleeps += 1                              # the goal line says the meeting is days off: a night first
+			if purse() < 20:
+				await work_forge()
+			await sleep_flagon("(the goal line says when: '%s')" % g0.left(90))
+			continue
 		var left := await go(t["pos"], 2.2)
 		walks += 1
 		var who := String(t["label"]).get_slice(" (", 0).replace(" asks for you", "").strip_edges()
