@@ -1,0 +1,1205 @@
+class_name DelveBot
+extends RefCounted
+## One proof bot playing one site dungeon from its mouth (docs/cloud/db/BOTS.md), on a sim clock, deterministic by
+## seed. It plays only as a player can:
+##   - it walks over the stand cells SiteDungeonWalk floods with the blockers still shut (re-flooded after every door
+##     it opens), a coarse grid of them (4 x 4 voxels a node) for its paths, and the dwellers are ticked as it walks;
+##   - it uses what is in reach through ValleySiteDungeons.use_point / use_s_point (keys, locks, levers, secrets,
+##     one-way doors, rewards, traps; clues, lore, puzzles), whose effects go over the CommandBus
+##     (site_dungeon_progress), and goes up and down by ValleySiteDungeons.take_link;
+##   - it fights the level's own DungeonBestiary with a RigActor hero: its swings through DungeonFight.perform_swing
+##     (the live swing: reach, arc, profiles, walls), the dwellers' blows through RigActor.receive_hit (block, parry,
+##     dodge), and it sees a tell only as the HUD shows it (get_lock_on_candidates + DungeonBestiary.telegraph_shown).
+## The skill (data/dungeons/db/bots.json `skills`) decides how a tell is read and answered, which room comes next, when
+## to drink, bind, catch breath or go back up, and whether clues are read and puzzles solved, forced or skipped.
+## What it measures: DelveBot.run() returns one result row (see `_blank_result`).
+
+const CO := 4                       # voxels per coarse grid node (x and z)
+const CY := 8                       # voxels per coarse grid step in y
+const NEAR_M := 1.6                 # a point is walked to within this (ValleySiteDungeons reach is 2.2 m)
+const LEASH_M := 22.0               # DungeonBestiary.LEASH_M: an awake dweller this far off has let him go
+const MAX_ACTIONS := 4000           # a runaway guard: decisions per run
+
+var world: DelveBotWorld
+var sd: ValleySiteDungeons
+var session: ValleySession
+var save: SiteDungeonSave
+var slot := 1
+var site_id := ""
+var plan: Dictionary = {}
+var skill_id := ""
+var skill: Dictionary = {}
+var cfg: Dictionary = {}
+var pace: Dictionary = {}
+var setting: Dictionary = {}        # the delve setting's row (delve_settings.json), {} when none
+var R: SiteRng
+var hero: RigActor
+var loadout: WeaponLoadoutController
+var fight: DungeonFight
+var pslot := 0
+
+var t := 0.0                        # sim seconds of play in the dungeon
+var level := 0
+var out: Dictionary = {}
+var kit: Dictionary = {}            # item id -> count
+var item_heal: Dictionary = {}      # item id -> hp (items.json heal + food / 4, as ValleyGear._body_uses)
+
+# per level memory: level -> {visited, peeked, used, searched, spotted, read, dead_ends}
+var mem: Dictionary = {}
+var _walk: Dictionary = {}          # the current flood (SiteDungeonWalk.lint with the shut blockers)
+var _dirty := true
+var _nodes: Dictionary = {}         # coarse key Vector3i -> fine stand cell Vector3i (volume-local)
+var _room_of: Dictionary = {}       # coarse key -> room id ("" between rooms)
+var _room_cells: Dictionary = {}    # room id -> Array of coarse keys
+var _cur_room := ""
+var _empty_run := 0
+var _seen_tell: Dictionary = {}     # attacker id -> sim time a tell of it was last on screen
+var _answer: Dictionary = {}        # attacker id -> {read, how, at} for its wind-up now on screen
+var _blows: Array = []              # enemy_attack_resolved rows of this tick
+var _best_hooked: Dictionary = {}   # bestiary instance id -> true
+var _last_swing := -1
+var _swing_ready_at := 0.0
+var _press_down := false
+var _blocking := false
+var _actions := 0
+var _supplied: Dictionary = {}      # level -> true once its setting supplies were taken
+var _last_down_untold := false
+var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
+
+
+func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg: Dictionary, p_setting: Dictionary, seed_v: int) -> void:
+	world = p_world
+	sd = world.site_dungeons
+	session = world.session
+	save = SiteDungeonSave.of(session)
+	site_id = p_site_id
+	slot = world.slot_of(site_id)
+	plan = (session.site_dungeon_roster.get("plans_by_site_id", {}) as Dictionary).get(site_id, {})
+	cfg = p_cfg
+	pace = cfg.get("pace", {})
+	skill_id = p_skill_id
+	skill = (cfg.get("skills", {}) as Dictionary).get(skill_id, {})
+	setting = p_setting
+	pslot = int(cfg.get("player_slot", 0))
+	R = SiteRng.new(seed_v, RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
+	var f := FileAccess.open(GearCatalog.DATA, FileAccess.READ)
+	var items: Variant = JSON.parse_string(f.get_as_text()) if f != null else {}
+	if not (items is Dictionary):
+		items = {}
+	for id: String in ((items as Dictionary).get("items", {}) as Dictionary).keys():
+		var it: Dictionary = items.items[id]
+		var h := float(it.get("heal", 0.0)) + float(it.get("food", 0.0)) * 0.25
+		if h > 0.0:
+			item_heal[id] = h
+	for id: String in (cfg.get("kit", {}) as Dictionary).keys():
+		kit[id] = int(cfg.kit[id])
+	out = _blank_result()
+
+
+func _blank_result() -> Dictionary:
+	var stats: Dictionary = plan.get("stats", {})
+	return {site_id = site_id, kind = String(plan.get("kind", "")), size = String(plan.get("size", "")), tier = int(plan.get("tier", 0)),
+		skill = skill_id, levels = (plan.get("levels", []) as Array).size(), rooms = int(stats.get("rooms", 0)),
+		cleared = false, boss_reached = false, boss_slain = false, has_boss = false, minutes = 0.0, deaths = 0, retreats = 0,
+		downtime_h = 0.0, supplies_used = 0, supplies_found = 0, dead_ends = 0, longest_dead_end = 0, revisits = 0,
+		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
+		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
+		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
+		kills = 0, ended = "", notes = []}
+
+
+# ------------------------------------------------------------------ the run
+
+func run() -> Dictionary:
+	if plan.is_empty() or slot < 1:
+		out.ended = "no_site"
+		return out
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if String(pk.get("role", "")) == "boss":
+			out.has_boss = true
+	_spawn_hero()
+	if not _enter_level(0, ""):
+		out.ended = "no_level"
+		_teardown()
+		return out
+	var cap_s := float(pace.get("run_cap_min", 240.0)) * 60.0
+	while _actions < MAX_ACTIONS:
+		_actions += 1
+		if _is_cleared():
+			out.ended = "cleared"
+			break
+		if t > cap_s:
+			out.ended = "time_cap"
+			break
+		if int(out.deaths) + int(out.retreats) > int(pace.get("max_returns", 3)):
+			out.ended = "gave_up"
+			break
+		if not _step():
+			out.ended = "stuck"
+			break
+	if out.ended == "":
+		out.ended = "action_cap"
+	_finish()
+	_teardown()
+	return out
+
+
+func _is_cleared() -> bool:
+	return int(save.site_state(site_id).get("cleared", 0)) == 1
+
+
+## One decision: use what is here, else walk to the next thing worth doing (this level, then another).
+func _step() -> bool:
+	_refresh()
+	if hero.is_down():
+		_fallen()
+		return true
+	# 1. a usable point in reach of the room he is in (or a room he can reach and knows of)
+	var task := _next_task()
+	if not task.is_empty():
+		_do_task(task)
+		return true
+	# 2. a room he has not seen
+	var room := _pick_room()
+	if room != "":
+		_walk_to_room(room)
+		return true
+	# 3. another level with work left
+	var link := _pick_link()
+	if link != "" and _hops <= 2 * (plan.levels as Array).size() + 2:
+		_take_link(link)
+		return true
+	return false
+
+
+# ------------------------------------------------------------------ hero
+
+func _spawn_hero() -> void:
+	var mat := StandardMaterial3D.new()
+	hero = RigWorld.spawn_actor(world, Vector3.ZERO, 0.0, mat, mat, {}, &"blade", 90000 + slot)
+	hero.slot = pslot
+	hero.set_physics_process(false)
+	var wcfg: Dictionary = cfg.get("weapon", {})
+	loadout = WeaponLoadoutController.new(pslot)
+	loadout.equip_slot(1, String(wcfg.get("archetype", "arming_sword")), String(wcfg.get("tier", "steel")), "")
+	loadout.select_slot(1)
+	var fam := SceneGear.family_of(loadout)
+	if fam != &"":
+		hero.family = fam
+		hero.fsm.family = fam
+	CombatProfiles.bind(hero.fsm, String(wcfg.get("archetype", "arming_sword")), StringName(String(wcfg.get("profile", "tp"))))
+	fight = DungeonFight.new(self)
+
+
+func _teardown() -> void:
+	sd.unmount(slot)
+	if hero != null and is_instance_valid(hero):
+		hero.get_parent().remove_child(hero)
+		hero.free()
+	hero = null
+
+
+# DungeonFight host (the same calls LivingValley answers)
+func fight_actor(_s: int) -> RigActor:
+	return hero
+func fight_ctrl(_s: int) -> PlayerController:
+	return null
+func fight_loadout(_s: int) -> WeaponLoadoutController:
+	return loadout
+func fight_foes(_s: int) -> Variant:
+	return _best()
+func fight_profile(_s: int) -> String:
+	return String((cfg.get("weapon", {}) as Dictionary).get("profile", "tp"))
+func fight_archetype(_s: int) -> String:
+	return String((cfg.get("weapon", {}) as Dictionary).get("archetype", "arming_sword"))
+func fight_aim_ray(_s: int) -> Dictionary:
+	return {origin = hero.global_position + Vector3(0.0, 1.5, 0.0), forward = Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))}
+func fight_shot_exclude(_s: int) -> Array[RID]:
+	var a: Array[RID] = []
+	return a
+func fight_feel(_s: int) -> CombatFeelHooks:
+	return null
+func fight_trail(_s: int) -> WeaponTrailVfx:
+	return null
+func fight_weapons(_s: int) -> Array:
+	return [null, null]
+func fight_combat_sys() -> CombatSys:
+	return null
+func fight_audio(_s: int) -> WorldAudioBridge:
+	return null
+func fight_hitstop(_s: int, _sec: float) -> void:
+	pass
+
+
+func _best() -> DungeonBestiary:
+	var st := sd.state(slot)
+	var b: Variant = st.get("bestiary", null)
+	return b as DungeonBestiary if b is DungeonBestiary and is_instance_valid(b) else null
+
+
+func _hook_best() -> void:
+	var b := _best()
+	if b == null or _best_hooked.has(b.get_instance_id()):
+		return
+	_best_hooked[b.get_instance_id()] = true
+	b.enemy_attack_resolved.connect(func(ev: Dictionary) -> void: _blows.append(ev))
+	b.loot_rolled.connect(func(d: Dictionary) -> void:
+		if int(d.get("slot", pslot)) == pslot and bool(d.get("ok", false)):
+			out.kill_loot = int(out.kill_loot) + 1)
+	b.combat_hit.connect(func(h: Dictionary) -> void:
+		if bool(h.get("defeated", false)):
+			out.kills = int(out.kills) + 1)
+
+
+func _frac() -> float:
+	return hero.hp / maxf(hero.max_hp, 1.0)
+
+
+## One tick of the world while he walks or fights: the dwellers, then his own body (held where the bot put it).
+func _tick(dt: float) -> void:
+	t += dt
+	var b := _best()
+	var hp0 := hero.hp
+	_blows.clear()
+	if b != null:
+		var rows: Array = b.get_lock_on_candidates(pslot, false)
+		for row: Dictionary in rows:
+			if DungeonBestiary.telegraph_shown(row) and float(row.get("windup_sec", 0.0)) >= CombatProfiles.telegraph_min_sec() - 0.001:
+				_seen_tell[String(row.id)] = t
+		b.tick_combat(dt, [{"slot": pslot, "actor": hero, "untouchable": false}])
+	var keep := hero.global_position
+	var yaw := hero.face_yaw
+	hero.tick(dt)
+	hero.global_position = keep
+	hero.velocity = Vector3.ZERO
+	hero.knock = Vector3.ZERO
+	hero.face_yaw = yaw
+	hero.rotation.y = yaw
+	var explained := 0.0
+	for ev: Dictionary in _blows:
+		var lost := float(ev.get("hp_lost", 0.0))
+		var res := String(ev.get("result", ""))
+		var told := t - float(_seen_tell.get(String(ev.get("attacker_id", "")), -99.0)) <= 3.0
+		_answer.erase(String(ev.get("attacker_id", "")))
+		if res == "missed":
+			continue
+		explained += lost
+		out.blows_taken = int(out.blows_taken) + 1
+		if res == "parried":
+			out.blows_parried = int(out.blows_parried) + 1
+		elif res == "blocked":
+			out.blows_blocked = int(out.blows_blocked) + 1
+		if lost > 0.0 and not told:
+			out.untold_hits = int(out.untold_hits) + 1
+		if hero.is_down():
+			_last_down_untold = not told
+	var lost_all := maxf(0.0, hp0 - hero.hp)
+	if lost_all > explained + 0.01:
+		out.unexplained_hp = float(out.unexplained_hp) + (lost_all - explained)
+
+
+# ------------------------------------------------------------------ levels, the flood and the grid
+
+func _enter_level(lv: int, via_link: String) -> bool:
+	var at := Vector3.INF
+	if via_link == "":
+		if world.mount(slot, lv) == null:
+			return false
+		at = sd.entry_world(slot)
+	else:
+		var r := sd.take_link(slot, via_link)
+		if not bool(r.ok):
+			return false
+		at = r.at
+	level = lv
+	_hook_best()
+	if not mem.has(level):
+		mem[level] = {visited = {}, peeked = {}, used = {}, searched = {}, spotted = {}, read = {}, dead_ends = {}}
+		_level_dead_ends()
+	session.submit_sim_command(pslot, &"site_dungeon_progress", {site_id = site_id, action = "visit_level", arg = level})
+	_take_supplies()
+	_dirty = true
+	_refresh()
+	hero.global_position = at
+	_cur_room = ""
+	_enter_room(sd.room_at(slot, at))
+	return true
+
+
+## The delve setting's supplies for a level reached the first time (DelveLive.on_level's rule: per_level, and the
+## deepest level's own), into the bot's kit. Nothing when no setting is known.
+func _take_supplies() -> void:
+	if setting.is_empty() or _supplied.has(level):
+		return
+	_supplied[level] = true
+	var sup: Dictionary = setting.get("supplies", {})
+	var rows: Array = (sup.get("per_level", []) as Array).duplicate()
+	if level == (plan.levels as Array).size() - 1:
+		rows.append_array(sup.get("deepest", []))
+	for r: Variant in rows:
+		var a: Array = r
+		kit[String(a[0])] = int(kit.get(String(a[0]), 0)) + int(a[1])
+		out.supplies_found = int(out.supplies_found) + int(a[1])
+
+
+func _refresh() -> void:
+	if not _dirty:
+		return
+	_dirty = false
+	var st := sd.state(slot)
+	var built: Dictionary = st.built
+	var closed := SiteDungeonPlay.closed_blockers(save, site_id, built)
+	_walk = SiteDungeonWalk.lint(built, plan, level, {closed = closed, keep_reach = true})
+	_nodes.clear()
+	_room_of.clear()
+	_room_cells.clear()
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var rects: Array = []
+	var rids: Array = (built.rooms as Dictionary).keys()
+	rids.sort()
+	for rid: Variant in rids:
+		var rm: Dictionary = built.rooms[rid]
+		rects.append([String(rid), (rm.lo as Vector3i) - origin, (rm.hi as Vector3i) - origin])
+	for c: Vector3i in (_walk.get("reach", {}) as Dictionary).keys():
+		var k := Vector3i(c.x / CO, c.y / CY, c.z / CO)
+		if _nodes.has(k):
+			continue
+		_nodes[k] = c
+		var rid := ""
+		for rr: Array in rects:
+			var lo: Vector3i = rr[1]
+			var hi: Vector3i = rr[2]
+			if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z and c.y >= lo.y - 2 and c.y < hi.y:
+				rid = String(rr[0])
+				break
+		_room_of[k] = rid
+		if rid != "":
+			if not _room_cells.has(rid):
+				_room_cells[rid] = []
+			(_room_cells[rid] as Array).append(k)
+
+
+func _world_of(c: Vector3i) -> Vector3:
+	return sd.cell_world(slot, Vector3(float(c.x) + 0.5, float(c.y) + 0.3, float(c.z) + 0.5))
+
+
+func _key_of(w: Vector3) -> Vector3i:
+	var c := sd.world_cell(slot, w)
+	var k := Vector3i(floori(c.x) / CO, floori(c.y) / CY, floori(c.z) / CO)
+	if _nodes.has(k):
+		return k
+	var best := k
+	var bd := INF
+	for dx in range(-3, 4):
+		for dz in range(-3, 4):
+			for dy in range(-1, 2):
+				var q := k + Vector3i(dx, dy, dz)
+				if _nodes.has(q):
+					var d := float(dx * dx + dz * dz + dy * dy * 4)
+					if d < bd:
+						bd = d
+						best = q
+	return best
+
+
+const _NB := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1),
+	Vector3i(1, 0, 1), Vector3i(1, 0, -1), Vector3i(-1, 0, 1), Vector3i(-1, 0, -1)]
+
+
+## Dijkstra-lite over the coarse grid from `from`: {dist: {key: metres}, prev: {key: key}} (8-neighbour, a y step of
+## one band either way).
+func _flood_from(from: Vector3i) -> Dictionary:
+	var dist := {from: 0.0}
+	var prev := {}
+	var q: Array = [from]
+	var head := 0
+	var step := float(CO) / 16.0
+	while head < q.size():
+		var k: Vector3i = q[head]
+		head += 1
+		var d0 := float(dist[k])
+		for nb: Vector3i in _NB:
+			for dy in [0, 1, -1]:
+				var n := k + nb + Vector3i(0, dy, 0)
+				if not _nodes.has(n):
+					continue
+				var nd := d0 + step * (1.4142 if nb.x != 0 and nb.z != 0 else 1.0)
+				if not dist.has(n) or nd + 0.001 < float(dist[n]):
+					dist[n] = nd
+					prev[n] = k
+					q.append(n)
+				break
+	return {dist = dist, prev = prev}
+
+
+func _path_to(fl: Dictionary, goal: Vector3i) -> Array:
+	var p: Array = []
+	var k := goal
+	var prev: Dictionary = fl.prev
+	while prev.has(k):
+		p.push_front(k)
+		k = prev[k]
+	return p
+
+
+# ------------------------------------------------------------------ rooms: what is in them, dead ends
+
+func _points() -> Dictionary:
+	return ((sd.state(slot).built as Dictionary).get("mission_points", {}) as Dictionary)
+
+
+func _s_points() -> Dictionary:
+	return SiteLive.points(plan, level)
+
+
+func _room_of_point(mp: Dictionary) -> String:
+	var r := String(mp.get("room", mp.get("from_room", "")))
+	if r != "":
+		return r
+	return sd.room_at(slot, _world_of((mp.pos as Vector3i) - ((sd.state(slot).built as Dictionary).get("origin", Vector3i.ZERO) as Vector3i)))
+
+
+## Rooms of this level with something in them for a player: a pack, a usable point, a clue, lore or a puzzle, a link.
+func _busy_rooms() -> Dictionary:
+	var busy := {}
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if int(pk.get("level", -1)) == level:
+			busy[String(pk.get("room", ""))] = true
+	var mps := _points()
+	for id: String in mps.keys():
+		var kind := id.split(":", true, 1)[0]
+		if kind in ValleySiteDungeons.USABLE or kind == "boss":
+			busy[_room_of_point(mps[id])] = true
+	for id: String in _s_points().keys():
+		busy[String((_s_points()[id] as Dictionary).get("room", ""))] = true
+	var L: Dictionary = plan.levels[level]
+	busy[String(L.get("entry", ""))] = true
+	busy[String(L.get("exit_down", ""))] = true
+	return busy
+
+
+## The plan's dead ends of this level: a room with one way in and nothing in it, and the empty rooms in a row that
+## lead only to it. Longest in rooms goes to the result; each dead-end room is remembered (a bot entering one counts).
+func _level_dead_ends() -> void:
+	var L: Dictionary = plan.levels[level]
+	var deg := {}
+	var adj := {}
+	for e: Dictionary in L.get("edges", []):
+		for pair: Array in [[String(e.a), String(e.b)], [String(e.b), String(e.a)]]:
+			deg[pair[0]] = int(deg.get(pair[0], 0)) + 1
+			if not adj.has(pair[0]):
+				adj[pair[0]] = []
+			(adj[pair[0]] as Array).append(pair[1])
+	var busy := _busy_rooms()
+	var ids: Array = (L.rooms as Dictionary).keys()
+	ids.sort()
+	for id: String in ids:
+		if int(deg.get(id, 0)) != 1 or busy.has(id):
+			continue
+		var n := 1
+		var prev := id
+		var cur := String((adj[id] as Array)[0])
+		(mem[level].dead_ends as Dictionary)[id] = true
+		while int(deg.get(cur, 0)) == 2 and not busy.has(cur) and n < 20:
+			(mem[level].dead_ends as Dictionary)[cur] = true
+			n += 1
+			var nx := ""
+			for o: String in adj[cur]:
+				if o != prev:
+					nx = o
+			prev = cur
+			cur = nx
+		out.longest_dead_end = maxi(int(out.longest_dead_end), n)
+
+
+func _enter_room(room: String) -> void:
+	if room == "" or room == _cur_room:
+		return
+	_cur_room = room
+	var m: Dictionary = mem[level]
+	if (m.visited as Dictionary).has(room):
+		out.revisits = int(out.revisits) + 1
+		return
+	(m.visited as Dictionary)[room] = true
+	_hops = 0
+	out.rooms_seen = int(out.rooms_seen) + 1
+	var busy := _busy_rooms()
+	if busy.has(room):
+		_empty_run = 0
+	else:
+		_empty_run += 1
+		out.empty_in_a_row = maxi(int(out.empty_in_a_row), _empty_run)
+		if (m.dead_ends as Dictionary).has(room):
+			out.dead_ends = int(out.dead_ends) + 1
+	var bp: Dictionary = _points().get("boss", {})
+	if not bp.is_empty() and _room_of_point(bp) == room:
+		out.boss_reached = true
+	# what he notices on coming in: a plate (spot_traps), a wall with a tell (search)
+	for id: String in _points().keys():
+		var mp: Dictionary = _points()[id]
+		if _room_of_point(mp) != room:
+			continue
+		if id.begins_with("trap:") and R.chance(float(skill.get("spot_traps", 0.5))):
+			(m.spotted as Dictionary)[id] = true
+		if id.begins_with("secret:") and not (m.searched as Dictionary).has(id):
+			var p := float(skill.get("search", 0.5)) * (1.0 if String(mp.get("tell", "")) != "" else 0.4)
+			if R.chance(p):
+				(m.searched as Dictionary)[id] = "search"
+
+
+# ------------------------------------------------------------------ tasks
+
+## The nearest thing worth doing that he knows of and can reach: {kind: "point"|"s", id, room, target key}.
+func _next_task() -> Dictionary:
+	var m: Dictionary = mem[level]
+	var here := _key_of(hero.global_position)
+	var fl := _flood_from(here)
+	var best := {}
+	var bd := INF
+	var st := save.site_state(site_id)
+	var mps := _points()
+	var reached: Array = _walk.get("reached_points", [])
+	for id: String in mps.keys():
+		if (m.used as Dictionary).has(id):
+			continue
+		var kind := id.split(":", true, 1)[0]
+		if not (kind in ValleySiteDungeons.USABLE) or not reached.has(id):
+			continue
+		var mp: Dictionary = mps[id]
+		var room := _room_of_point(mp)
+		if not (m.visited as Dictionary).has(room):
+			continue                                  # he has not seen it yet
+		var arg := id.split(":", true, 1)[1] if id.contains(":") else ""
+		match kind:
+			"lock":
+				if save.is_lock_open(site_id, arg) or not save.has_key(pslot, site_id, arg):
+					continue
+			"secret":
+				if not (m.searched as Dictionary).has(id) or (st.secrets_opened as Array).has(arg):
+					continue
+			"trap":
+				if not (m.spotted as Dictionary).has(id) or (st.traps_sprung as Array).has(arg):
+					continue
+			"reward":
+				if (st.rewards_looted as Array).has(String(mp.get("room", ""))):
+					continue
+				if not (m.used as Dictionary).has("roll:" + id):
+					(m.used as Dictionary)["roll:" + id] = true
+					if not R.chance(float(skill.get("loot", 1.0))):
+						(m.used as Dictionary)[id] = true
+						continue
+			"oneway":
+				if (st.oneways_opened as Array).has(arg):
+					continue
+		var goal := _near_key(mp.pos as Vector3i, fl)
+		if goal == Vector3i(-999, -999, -999):
+			continue
+		var d := float((fl.dist as Dictionary)[goal])
+		if d < bd:
+			bd = d
+			best = {kind = "point", id = id, room = room, goal = goal, fl = fl}
+	var sps := _s_points()
+	for sid: String in sps.keys():
+		var sp: Dictionary = sps[sid]
+		if (m.read as Dictionary).has(sid) or not (m.visited as Dictionary).has(String(sp.room)):
+			continue
+		if String(sp.kind) == "puzzle" and save.is_puzzle_solved(site_id, String(sp.ref)):
+			continue
+		if String(sp.kind) != "puzzle" and not (m.read as Dictionary).has("roll:" + sid):
+			(m.read as Dictionary)["roll:" + sid] = true
+			if not R.chance(float(skill.get("read_clues", 1.0))):
+				(m.read as Dictionary)[sid] = "skimmed"
+				continue
+		var goal := _near_key(sp.pos as Vector3i, fl)
+		if goal == Vector3i(-999, -999, -999):
+			continue
+		var d := float((fl.dist as Dictionary)[goal])
+		if d < bd:
+			bd = d
+			best = {kind = "s", id = sid, room = String(sp.room), goal = goal, fl = fl}
+	return best
+
+
+## The reached grid node nearest a point's floor (within NEAR_M), else a sentinel.
+func _near_key(pos: Vector3i, fl: Dictionary) -> Vector3i:
+	var origin: Vector3i = (sd.state(slot).built as Dictionary).get("origin", Vector3i.ZERO)
+	var c := pos - origin
+	var k := Vector3i(c.x / CO, c.y / CY, c.z / CO)
+	var best := Vector3i(-999, -999, -999)
+	var bd := INF
+	var r := int(ceil(NEAR_M * 16.0 / CO))
+	var dist: Dictionary = fl.dist
+	for dx in range(-r, r + 1):
+		for dz in range(-r, r + 1):
+			for dy in range(-1, 2):
+				var q := k + Vector3i(dx, dy, dz)
+				if not dist.has(q):
+					continue
+				var f: Vector3i = _nodes[q]
+				var h := Vector2(float(f.x - c.x), float(f.z - c.z)).length() / 16.0
+				if h > NEAR_M or absi(f.y - c.y) > 20:
+					continue
+				var score := h * 4.0 + float(dist[q]) * 0.01
+				if score < bd:
+					bd = score
+					best = q
+	return best
+
+
+func _do_task(task: Dictionary) -> void:
+	var m: Dictionary = mem[level]
+	_walk_path(_path_to(task.fl, task.goal))
+	if hero.is_down():
+		return
+	var id := String(task.id)
+	if String(task.kind) == "s":
+		_use_s(id)
+		return
+	var from := sd.room_at(slot, hero.global_position)
+	var r := sd.use_point(slot, id, pslot, from)
+	(m.used as Dictionary)[id] = true
+	_wait(float(pace.get("search_s" if id.begins_with("secret:") else "use_s", 2.0)))
+	if not bool(r.ok):
+		if String(r.why) == "barred_from_this_side":
+			(m.used as Dictionary).erase(id)        # another side, another time
+			(m.used as Dictionary)["barred:" + id] = true
+		return
+	if id.begins_with("secret:"):
+		out.secrets_found = int(out.secrets_found) + 1
+	elif id.begins_with("trap:"):
+		out.traps_disarmed = int(out.traps_disarmed) + 1
+	elif id.begins_with("reward:"):
+		out.loot_found = int(out.loot_found) + 1
+	if not (r.opened as Array).is_empty():
+		_dirty = true
+		_hops = 0
+
+
+## A clue, lore, mark or puzzle: looked at, and a puzzle solved, forced or skipped as the skill plays it.
+func _use_s(sid: String) -> void:
+	var m: Dictionary = mem[level]
+	(m.read as Dictionary)[sid] = true
+	var look := sd.use_s_point(slot, sid, pslot, "")
+	_wait(float(pace.get("read_s", 6.0)))
+	if not sid.begins_with("puzzle:"):
+		out.clues_read = int(out.clues_read) + 1
+		var rv := String((_s_points().get(sid, {}) as Dictionary).get("reveals", ""))
+		if rv != "":
+			for id: String in _points().keys():
+				if id.begins_with("secret:") and id.contains(rv):
+					(m.searched as Dictionary)[id] = "lore"
+		return
+	out.puzzles = int(out.puzzles) + 1
+	var pid := sid.substr(7)
+	var pz := SiteLive.puzzle_of(plan, pid)
+	var alts: Dictionary = pz.get("alts", {})
+	for how: Variant in skill.get("puzzle", ["skip"]):
+		match String(how):
+			"solve":
+				var sol := SitePuzzleSolver.solve(pz)
+				if not bool(sol.get("ok", false)) or int(sol.length) > int(skill.get("max_puzzle_len", 0)) or not _clues_known(pz):
+					continue
+				var done := false
+				for a: Variant in sol.path:
+					var r := sd.use_s_point(slot, sid, pslot, String(a))
+					_wait(float(pace.get("puzzle_move_s", 3.0)))
+					if bool(r.solved):
+						done = true
+						break
+				if done:
+					out.puzzles_solved = int(out.puzzles_solved) + 1
+					_dirty = true
+					return
+			"force":
+				if not alts.has("force"):
+					continue
+				for _i in 12:
+					var r := sd.use_s_point(slot, sid, pslot, "force")
+					_wait(float(pace.get("puzzle_move_s", 3.0)))
+					if bool(r.solved):
+						out.puzzles_forced = int(out.puzzles_forced) + 1
+						_dirty = true
+						return
+					if not bool(r.ok):
+						break
+			"skip":
+				var r := sd.use_s_point(slot, sid, pslot, "skip")
+				_wait(float(pace.get("puzzle_move_s", 3.0)))
+				if bool(r.solved):
+					out.puzzles_skipped = int(out.puzzles_skipped) + 1
+					for ev: Variant in r.get("events", []):
+						if ev is Dictionary and String((ev as Dictionary).get("kind", "")) == "damage":
+							hero.vitals.hp = maxf(1.0, hero.vitals.hp - float((ev as Dictionary).get("damage", 0)))
+					_dirty = true
+					return
+	if look.is_empty():
+		pass
+
+
+## A puzzle's clues are known when every clue room of it has been seen and its clue read (expert and steady read them).
+func _clues_known(pz: Dictionary) -> bool:
+	for c: Dictionary in pz.get("clues", []):
+		var room := String(c.get("room", ""))
+		if room == String(pz.get("room", "")):
+			continue
+		var seen := false
+		for lv: Variant in mem.keys():
+			if ((mem[lv] as Dictionary).visited as Dictionary).has(room):
+				seen = true
+		if not seen:
+			return false
+	return true
+
+
+# ------------------------------------------------------------------ choosing where to go
+
+func _pick_room() -> String:
+	var m: Dictionary = mem[level]
+	var here := _key_of(hero.global_position)
+	var fl := _flood_from(here)
+	var dist: Dictionary = fl.dist
+	var front: Array = []          # [room, metres, goal key]
+	for room: String in _room_cells.keys():
+		if (m.visited as Dictionary).has(room) or (m.peeked as Dictionary).has(room):
+			continue
+		var bk := Vector3i.ZERO
+		var bdist := INF
+		for k: Vector3i in _room_cells[room]:
+			if dist.has(k) and float(dist[k]) < bdist:
+				bdist = float(dist[k])
+				bk = k
+		if bdist < INF:
+			front.append([room, bdist, bk])
+	if front.is_empty():
+		return ""
+	front.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]) or (float(a[1]) == float(b[1]) and String(a[0]) < String(b[0])))
+	# a dead end that shows itself empty from the door is looked into, not walked into (peek_dead_ends)
+	var busy := _busy_rooms()
+	for f: Array in front.duplicate():
+		var room := String(f[0])
+		if (m.dead_ends as Dictionary).has(room) and not busy.has(room) and _adjacent_to_seen(room) and R.chance(float(skill.get("peek_dead_ends", 0.0))):
+			(m.peeked as Dictionary)[room] = true
+			front.erase(f)
+	if front.is_empty():
+		return _pick_room()
+	var pick: Array = front[0]
+	match String(skill.get("pick", "nearest")):
+		"wander":
+			if R.chance(float(skill.get("wander_back", 0.0))) and (m.visited as Dictionary).size() > 1:
+				var seen: Array = (m.visited as Dictionary).keys()
+				seen.sort()
+				var back := String(R.pick(seen))
+				if back != _cur_room and _room_cells.has(back):
+					_walk_to(back, fl)
+			var w := {}
+			for f: Array in front:
+				w[String(f[0])] = 1.0 / (1.0 + float(f[1]) / 8.0)
+			var r := R.pick_w(w)
+			for f: Array in front:
+				if String(f[0]) == r:
+					pick = f
+		"main_way":
+			var spine: Array = (plan.get("mission", {}) as Dictionary).get("spine", [])
+			for f: Array in front:
+				if spine.has(String(f[0])) and float(f[1]) <= float((front[0] as Array)[1]) * 1.6 + 4.0:
+					pick = f
+					break
+	return String(pick[0]) + "|" + str(pick[2])
+
+
+func _adjacent_to_seen(room: String) -> bool:
+	for e: Dictionary in (plan.levels[level] as Dictionary).get("edges", []):
+		var o := String(e.b) if String(e.a) == room else (String(e.a) if String(e.b) == room else "")
+		if o != "" and ((mem[level].visited as Dictionary).has(o)):
+			return true
+	return false
+
+
+func _walk_to_room(pick: String) -> void:
+	var room := pick.get_slice("|", 0)
+	var fl := _flood_from(_key_of(hero.global_position))
+	_walk_to(room, fl)
+
+
+func _walk_to(room: String, fl: Dictionary) -> void:
+	var dist: Dictionary = fl.dist
+	var bk := Vector3i.ZERO
+	var bd := INF
+	for k: Vector3i in _room_cells.get(room, []):
+		if dist.has(k) and float(dist[k]) < bd:
+			bd = float(dist[k])
+			bk = k
+	if bd == INF:
+		(mem[level].peeked as Dictionary)[room] = true
+		return
+	# into the room a little way: two metres past its door, or its middle
+	var path := _path_to(fl, bk)
+	var cells: Array = _room_cells[room]
+	var mid := Vector3i.ZERO
+	for k: Vector3i in cells:
+		mid += k
+	mid /= maxi(cells.size(), 1)
+	var inner := bk
+	var idist := INF
+	for k: Vector3i in cells:
+		var dd := Vector3(k - mid).length()
+		if dist.has(k) and dd < idist:
+			idist = dd
+			inner = k
+	if inner != bk:
+		path = _path_to(fl, inner)
+	_walk_path(path)
+	if not (mem[level].visited as Dictionary).has(room):
+		(mem[level].peeked as Dictionary)[room] = true     # could not get in after all: do not try forever
+
+
+## A link to another level with work left (packs standing or rooms not seen), the deeper one first.
+func _pick_link() -> String:
+	var built: Dictionary = sd.state(slot).built
+	var best := ""
+	var best_score := -INF
+	var reached: Array = _walk.get("reached_links", [])
+	var fl := _flood_from(_key_of(hero.global_position))
+	for id: String in (built.get("link_points", {}) as Dictionary).keys():
+		var tg := sd.link_target(slot, id)
+		if tg.is_empty() or int(tg.level) == level or not reached.has(id):
+			continue
+		var lv := int(tg.level)
+		if not _work_left(lv):
+			continue
+		var goal := _near_key(built.link_points[id] as Vector3i, fl)
+		if goal == Vector3i(-999, -999, -999):
+			continue
+		var score := float(lv) * 100.0 - float((fl.dist as Dictionary)[goal])
+		if score > best_score:
+			best_score = score
+			best = id
+	return best
+
+
+func _work_left(lv: int) -> bool:
+	if not mem.has(lv):
+		return true
+	var st := save.site_state(site_id)
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if int(pk.get("level", -1)) == lv and String(pk.get("role", "")) != "wander" and not (st.packs_slain as Array).has(SiteDungeonSave.pack_key(pk)):
+			return true
+	var m: Dictionary = mem[lv]
+	if int(m.get("seen_all_at", -1)) == int(_opened_count()):
+		return false
+	return true
+
+
+func _opened_count() -> int:
+	var st := save.site_state(site_id)
+	return (st.locks_opened as Array).size() + (st.secrets_opened as Array).size() + (st.oneways_opened as Array).size() + \
+		(save.slot_state(pslot, site_id).get("keys", []) as Array).size()
+
+
+func _take_link(id: String) -> void:
+	_hops += 1
+	(mem[level] as Dictionary)["seen_all_at"] = _opened_count()
+	var built: Dictionary = sd.state(slot).built
+	var fl := _flood_from(_key_of(hero.global_position))
+	var goal := _near_key(built.link_points[id] as Vector3i, fl)
+	_walk_path(_path_to(fl, goal))
+	if hero.is_down():
+		return
+	var tg := sd.link_target(slot, id)
+	_wait(float(pace.get("use_s", 2.0)))
+	_enter_level(int(tg.level), id)
+
+
+# ------------------------------------------------------------------ walking
+
+func _walk_path(path: Array) -> void:
+	var step_m := float(pace.get("walk_tick_m", 0.6))
+	var mps := float(pace.get("walk_mps", 2.6))
+	var acc := 0.0
+	var last := hero.global_position
+	for k: Vector3i in path:
+		var w := _world_of(_nodes[k])
+		var d := w.distance_to(last)
+		var to := w - last
+		if Vector2(to.x, to.z).length() > 0.05:
+			hero.face_yaw = atan2(to.x, to.z)
+			hero.rotation.y = hero.face_yaw
+		hero.global_position = w
+		last = w
+		acc += d
+		_enter_room(String(_room_of.get(k, "")))
+		_trap_check()
+		if acc >= step_m:
+			_tick(acc / mps)
+			acc = 0.0
+			if _foes_awake():
+				_fight()
+				if hero.is_down():
+					return
+	if acc > 0.0:
+		_tick(acc / mps)
+	if _foes_awake():
+		_fight()
+
+
+## A plate underfoot that he did not see springs (LivingValley.site_dungeon_trap_tick's rule: over the bus, then its
+## hurt, never the last breath).
+func _trap_check() -> void:
+	var tr := sd.trap_underfoot(slot, hero.global_position)
+	if tr.is_empty():
+		return
+	var r := sd.use_point(slot, String(tr.id), pslot)
+	if not bool(r.ok):
+		return
+	out.traps_sprung = int(out.traps_sprung) + 1
+	var row: Array = LivingValley.SITE_TRAPS.get(String(tr.trap), LivingValley.SITE_TRAPS["dart_wall"])
+	if float(row[0]) > 0.0:
+		hero.vitals.hp = maxf(1.0, hero.vitals.hp - float(row[0]))
+
+
+func _wait(sec: float) -> void:
+	var dt := 0.25
+	var n := int(ceil(sec / dt))
+	for _i in n:
+		_tick(dt)
+		if _foes_awake():
+			_fight()
+			return
+
+
+# ------------------------------------------------------------------ fighting
+
+func _foes() -> Array:
+	var b := _best()
+	if b == null:
+		return []
+	var outr: Array = []
+	for row: Dictionary in b.get_lock_on_candidates(pslot, false):
+		if not bool(row.get("valid", false)) and not bool(row.get("lurking", false)):
+			continue
+		if not bool(row.get("aggro", false)):
+			continue
+		if (row.pos as Vector3).distance_to(hero.global_position) > LEASH_M:
+			continue
+		outr.append(row)
+	return outr
+
+
+func _foes_awake() -> bool:
+	return not _foes().is_empty()
+
+
+func _fight() -> void:
+	var dt := float(pace.get("fight_dt", 0.05))
+	var cap := t + float(pace.get("fight_cap_s", 240.0))
+	var wcfg: Dictionary = cfg.get("weapon", {})
+	var reach := float(CombatProfiles.resolve(String(wcfg.get("archetype", "arming_sword")), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
+	var pw := CombatRules.parry_window(hero.family, hero.stance)
+	while t < cap:
+		if hero.is_down():
+			return
+		var foes := _foes()
+		if foes.is_empty():
+			break
+		# the nearest standing foe
+		var tgt: Dictionary = {}
+		var td := INF
+		for row: Dictionary in foes:
+			var d := Vector2((row.feet as Vector3).x - hero.global_position.x, (row.feet as Vector3).z - hero.global_position.z).length()
+			if bool(row.get("valid", false)) and d < td:
+				td = d
+				tgt = row
+		if tgt.is_empty():
+			break                                 # only a lurker above: he walks on, it drops when it will
+		var incoming := _incoming(foes, pw)
+		if incoming != "":
+			_defend(incoming)
+		elif _blocking:
+			hero.command(&"block", {"on": false, "dir": &""})
+			_blocking = false
+		if incoming == "" and not _blocking:
+			if _frac() < float(skill.get("drink_at", 0.0)) and _drink():
+				continue
+			if _frac() < float(skill.get("retreat_at", 0.0)) and _supplies_left() == 0:
+				_go_back_up("retreat")
+				return
+			if true:
+				var f := tgt.feet as Vector3
+				var to := f - hero.global_position
+				if Vector2(to.x, to.z).length() > 0.05:
+					hero.face_yaw = atan2(to.x, to.z)
+					hero.rotation.y = hero.face_yaw
+				var want := reach + float(tgt.get("radius", 0.4)) * 0.5
+				if td > want:
+					_close_in(f, minf(td - want * 0.8, float(pace.get("walk_mps", 2.6)) * 1.6 * dt))
+				else:
+					_swing()
+		_tick(dt)
+		_land_swing()
+	if _blocking:
+		hero.command(&"block", {"on": false, "dir": &""})
+		_blocking = false
+	if not hero.is_down():
+		_after_fight()
+
+
+## The id of a foe whose shown wind-up is aimed at him and lands soon, "" when none (only what the HUD shows).
+func _incoming(foes: Array, pw: float) -> String:
+	var soonest := ""
+	var left_min := INF
+	for row: Dictionary in foes:
+		if not DungeonBestiary.telegraph_shown(row) or int(row.get("target_slot", pslot)) != pslot:
+			continue
+		var id := String(row.id)
+		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
+		if not _answer.has(id):
+			var read := R.chance(float(skill.get("read_tell", 0.5)))
+			var how := "block"
+			var x := R.f()
+			if x < float(skill.get("parry_share", 0.0)):
+				how = "parry"
+			elif x < float(skill.get("parry_share", 0.0)) + float(skill.get("dodge_share", 0.0)):
+				how = "dodge"
+			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
+			_answer[id] = {read = read, how = how, jit = jit}
+		var a: Dictionary = _answer[id]
+		if not bool(a.read):
+			continue
+		var lead := pw * 0.5 if String(a.how) == "parry" else (0.15 if String(a.how) == "dodge" else 0.45)
+		if left <= lead + float(a.jit) and left < left_min:
+			left_min = left
+			soonest = id
+	return soonest
+
+
+func _defend(id: String) -> void:
+	var a: Dictionary = _answer.get(id, {})
+	if String(a.get("how", "block")) == "dodge" and not _blocking:
+		var back := -Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
+		if hero.dodge(back):
+			_answer.erase(id)
+			return
+	if not _blocking:
+		hero.command(&"block", {"on": true, "dir": &""})
+		_blocking = true
+
+
+func _swing() -> void:
+	if hero.fsm.is_busy() or t < _swing_ready_at or _blocking:
+		return
+	hero.command(&"attack_press", {"dir": &"auto"})
+	hero.command(&"attack_release", {})
+	_swing_ready_at = t + float(skill.get("swing_gap_s", 0.3))
+
+
+## The blow lands on the tick his swing turns ACTIVE (DungeonFight.perform_swing: reach, arc, walls, profiles).
+func _land_swing() -> void:
+	if hero.fsm.state == ActionFSM.State.ACTIVE and hero.fsm.swing_id != _last_swing:
+		_last_swing = hero.fsm.swing_id
+		fight.perform_swing(pslot, hero.fsm.heavy)
+
+
+func _close_in(f: Vector3, by: float) -> void:
+	if by <= 0.0:
+		return
+	var to := f - hero.global_position
+	to.y = 0.0
+	var w := hero.global_position + to.normalized() * by
+	var k := _key_of(w)
+	if _nodes.has(k):
+		var c: Vector3i = _nodes[k]
+		var p := _world_of(c)
+		if p.distance_to(hero.global_position) < by * 3.0 + 0.5:
+			hero.global_position = p
+			_enter_room(String(_room_of.get(k, "")))
+
+
+func _supplies_left() -> int:
+	var n := 0
+	for id: String in kit.keys():
+		if item_heal.has(id):
+			n += int(kit[id])
+	return n
+
+
+## Drinks the strongest healing thing he carries (a draught), else binds; true when something was used.
+func _drink() -> bool:
+	var best := ""
+	for id: String in kit.keys():
+		if int(kit[id]) > 0 and item_heal.has(id) and (best == "" or float(item_heal[id]) > float(item_heal[best])):
+			best = id
+	if best == "":
+		return false
+	_use_item(best, float(pace.get("drink_s", 1.5)))
+	return true
+
+
+func _use_item(id: String, sec: float) -> void:
+	kit[id] = int(kit[id]) - 1
+	out.supplies_used = int(out.supplies_used) + 1
+	var n := int(ceil(sec / float(pace.get("fight_dt", 0.05))))
+	for _i in n:
+		_tick(float(pace.get("fight_dt", 0.05)))
+		if hero.is_down():
+			return
+	hero.vitals.hp = minf(hero.vitals.max_hp, hero.vitals.hp + float(item_heal.get(id, 0.0)))
+
+
+## After a fight: bind wounds below `bind_at` with the weakest thing that heals (bandages before a draught).
+func _after_fight() -> void:
+	_answer.clear()
+	while _frac() < float(skill.get("bind_at", 0.0)):
+		var best := ""
+		for id: String in kit.keys():
+			if int(kit[id]) > 0 and item_heal.has(id) and (best == "" or float(item_heal[id]) < float(item_heal[best])):
+				best = id
+		if best == "" or (best == "healing_draught" and _frac() > float(skill.get("drink_at", 0.0)) + 0.15):
+			break
+		_use_item(best, float(pace.get("bind_s", 2.0)))
+	if bool(skill.get("breath", false)):
+		_wait(float(pace.get("breath_s", 4.0)))
+
+
+## He fell: the dwellers carried the day. The valley's defeat sets him down outside the mouth (the delve setting's
+## fall story, when there is one: its hours and health); the place keeps what was done in it.
+func _fallen() -> void:
+	out.deaths = int(out.deaths) + 1
+	if _last_down_untold:
+		out.untold_deaths = int(out.untold_deaths) + 1
+	_last_down_untold = false
+	_go_back_up("fall")
+
+
+func _go_back_up(why: String) -> void:
+	var hp := float(pace.get("come_back_hp", 0.4))
+	var hours := 8.0
+	if why == "fall":
+		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
+		if not wake.is_empty():
+			hours = float(wake.get("hours", 6))
+	else:
+		out.retreats = int(out.retreats) + 1
+		hp = 1.0                              # a night at the inn, then back
+	out.downtime_h = float(out.downtime_h) + hours
+	t += float(pace.get("return_down_s_per_level", 45.0)) * float(level)
+	_blocking = false
+	_answer.clear()
+	if level != 0:
+		sd.unmount(slot)
+		world.mount(slot, 0)
+		level = 0
+		_hook_best()
+		_dirty = true
+	hero.revive(sd.entry_world(slot), 0.0)
+	hero.vitals.hp = hero.vitals.max_hp * hp
+	_refresh()
+	_cur_room = ""
+	_enter_room(sd.room_at(slot, hero.global_position))
+
+
+func _finish() -> void:
+	var st := save.site_state(site_id)
+	out.cleared = int(st.get("cleared", 0)) == 1
+	out.boss_slain = int(st.get("boss_slain", 0)) == 1
+	out.minutes = snappedf(t / 60.0, 0.1)
+	out.unexplained_hp = snappedf(float(out.unexplained_hp), 0.1)
