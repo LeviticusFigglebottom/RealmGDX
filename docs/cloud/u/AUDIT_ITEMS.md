@@ -38,3 +38,21 @@ banner and the calendar all say *Zanigard* there (the place stayed *Belorgard Vi
   ground is told it is Belorgard's again.
 - **Not done:** the towns are still the same scene (Z's and the lead's open item). Other lines that name Belorgard
   outright stay as they are in another town, for example the watch's card ("The watch of Belorgard") and the healer's.
+
+## 3. The valley map at the market stalls
+
+**Player-facing:** every kept market stall's card has a last row, *"A map of the valley? (12 copper)"*. One press buys it:
+the price Marta asks, the same roads, fog and journal line. The row goes once the player has a map (from anyone); with
+too thin a purse it is off and says *"Come back when your purse is heavier."*
+
+| File | What |
+| --- | --- |
+| `game/world/rumours/valley_rumours.gd` | `stall_choices` (the row) and `stall_buy` (the same `buy` as in talk) |
+| `game/scenes/valley/valley_deeds_presenter.gd` (another lane's) | 5 lines: the row appended in `open_stall`; the `rumours:` choice in `_on_choice` |
+| `data/surfacing/rumours.json` | `talk.map_hint` |
+
+- **Proof:** `game/tests/rumours/test_map_stall.gd`, **7/7**: New Journey, a night at the Flagon, a kept stall in the
+  morning by E, the row pressed: 12 copper, every road known, 31 to 200 map cells.
+- **Planted fault (MS6):** a real sale through the card at another price (15) fails the sale's check; it is undone before
+  the true sale. Money taken for no map also fails the check.
+- **Not done:** the traveller's book is still sold only in talk.

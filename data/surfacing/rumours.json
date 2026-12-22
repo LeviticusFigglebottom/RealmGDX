@@ -135,9 +135,10 @@
     "none": "Nothing new on the roads that I'd swear to."
   },
   "talk": {
-    "doc": "Rows a trader adds to talk (ValleyTalk): a map of the valley and a traveller's book for coin.",
+    "doc": "Rows a trader adds to talk (ValleyTalk; the map also on a market stall's card): a map of the valley and a traveller's book for coin.",
     "map_label": "A map of the valley? ({price} copper)",
     "map_price": 12,
+    "map_hint": "The roads out of town and what lies along them, drawn on your map.",
     "map_bought": "Here: the roads out of town and what lies along them. Mind the folds.",
     "map_owned": "You have my map already.",
     "tales_label": "A traveller's book of the valley? ({price} copper)",
