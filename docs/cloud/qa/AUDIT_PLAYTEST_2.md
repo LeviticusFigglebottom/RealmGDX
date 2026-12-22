@@ -126,11 +126,11 @@ saddle, and a control ride without a load stops at the same kind of thing. It is
 | Bramble at (3, 26) | Not a fault of its own: see the correction above |
 | The first day to its end | see below |
 
-**A spell cast at a straw man from nearer than 2.3 m does nothing, and the road waits for it.** The card says "Cast at a straw man (G)".
-With the crosshair on something that near, the cast becomes a touch (`spell_touch_wanted`): no damage, no word, no lesson.
-At 1.4 m, 16 holds of the button and 4 presses of G counted nothing. Along the row from 5.5 m, 5 of 5 counted. Somebody who walks up
-to the straw man, as for every other lesson, is stuck on step 5 of 8. `ValleyOrientation._on_combat_hit` hears only `spell_bolt`.
-Also: G with a sword in hand is only a shrug; the card does not say to take up the staff (Q).
+**WITHDRAWN (22:38 UTC): "a spell cast from nearer than 2.3 m counts for nothing".** That was wrong, and so was the cause given (the touch).
+Measured again on d001a62ba: along the row of straw men 22 of 24 casts counted, at every distance from 2 to 5 m, touches too, and 10 of 10 from 1.5 m.
+What is left is small: from two spots, (34.5, 14.7) and (34, 10.3), casts with the crosshair on a straw man did nothing (0 of 7 and 0 of 3, after one
+hit from the second). The cause is not known. A player who steps aside passes the lesson.
+G with a sword in hand is only a shrug; the card does not say to take up the staff (Q).
 
 ### The first day to its end
 
@@ -142,7 +142,7 @@ to go); the last one with the steps before it given by the harness, because the 
 | 18:00 - 18:17 | The Road In; A Cup at the Sunken Flagon | Going in is enough: Marta need not be spoken to |
 | 07:00 | A Night Under the Flagon's Roof | E outside the door |
 | 08:39 - 08:46 | Bread, Nails and Notices | Grain 3 copper, the board. 95 minutes of waiting for a keeper at the stall |
-| 08:46 - 09:58 | Ser Aldric's Yard | Guard, parry, light, heavy, bow, spell. Clear words at each. The spell only from farther than 2.3 m |
+| 08:46 - 09:58 | Ser Aldric's Yard | Guard, parry, light, heavy, bow, spell. Clear words at each. The spell: see the withdrawal above |
 | 11:12 | Smoke over the Watchtower Crag | Three outlaws in 48 s, 100 -> 32 health |
 | 11:43 | A Horse Called Bramble | "Ask Maud how a stranger might earn her": she is his |
 | - | The Barrow Mouth | Ridden up to it: "The Road In is behind you. The valley is yours now, with all its roads and all its troubles." |
@@ -154,3 +154,21 @@ be here: let this mouth lead down (to the Hollowbone Barrow, if need be), or let
 **What it is like:** the yard is the best part, each lesson has its own line and its own answer. After the crag nothing asks for him again.
 
 The PC should look at the mouth at (-14, 136): what does a player see there, and does it look as if one could go in?
+
+## Third round: the repairs, on d001a62ba (22:38 UTC; not yet named the final candidate)
+
+| Row | Now | Evidence |
+| --- | --- | --- |
+| 1 Esc after F9 | **Repaired** | PT1, by keys |
+| 2 Esc at the altar | **Repaired** | PV1 to PV3 |
+| 3 Ser Aldric stops | **Repaired.** "Enough. Up with you, and get your breath." Up with 100 health, let be for 20 s | PT3 |
+| 4 E under an empty HUD | **Repaired.** It does nothing; at the door a card asks, with the price and the hour | PT4; the day's run |
+| 5 The falchion's words | **Repaired.** "An iron falchion lies on the ground." | PT5 |
+| The Vault's treasure and time | **Repaired.** Pack 12 kinds -> 16; 18:01 -> 02:31 | `pt_vault.gd` |
+| The clock across F9 | **Repaired.** 18:41 stays 18:41 | `pt_probe.gd -- what=health` |
+| Health across a load | **Open.** F5 at 23, F9: 100 | the same run |
+| The road's end | **Open.** Nothing to do at the mouth (-14, 136): no words from eight places | `pt_day.gd -- part=mouth` |
+
+Tests: 10 of 10 (valley 7, vault 3). 0 SCRIPT ERROR in eight runs. **The whole guided road was played in one sitting**, ridden to its end: 18:01 to 13:42 the next day,
+under ten minutes of real play. The crag: 100 -> 68 health with the shield, against 32 before.
+Not seen again: Return to Title, the barrow's end, the millpond's bank, Continue's hour with the sky.

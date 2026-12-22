@@ -9,7 +9,7 @@
 4. E with an empty HUD 4.4 m before the Flagon's door sleeps the first night away for 12 copper, and the road's card then stays on "A Cup at the Sunken Flagon".
 5. "You let the iron falchion fall" is said of the outlaw's weapon.
 
-**Second round (b0ed02156), two more:** 6. the guided road ends at a barrow's mouth (-14, 136) with no words and no way in; the one with a stair is in the village. 7. The yard's spell lesson does not count a cast from nearer than 2.3 m, so somebody close to the straw man is stuck on step 5 of 8. Saddle fighting cannot be reached in the build.
+**Second round (b0ed02156), two more:** 6. the guided road ends at a barrow's mouth (-14, 136) with no words and no way in; the one with a stair is in the village. 7. *Withdrawn: the spell lesson counts at every distance; only two odd spots miss.* Saddle fighting cannot be reached in the build.
 
 Also: the Vault's 10,650 pence of relics never reach the purse or the pack; health is not saved, so a load heals; Return to Title asks nothing.
 Fixes belong to the PC lanes (the trial is theirs), so they stand here and in the audit, not in a cloud lane's inbox. Repros: `claude/cloud-qa-pt2`, `game/tests/qa/pt2/`.
@@ -59,3 +59,4 @@ Fixes belong to the PC lanes (the trial is theirs), so they stand here and in th
 - **2026-12-22 21:28 UTC:** tests for the five offered to MQ (red on b0ed02156, green with trial repairs). The first day played to its end; thrown weapons, bow, spell, saves in the saddle and mid-spar played. `pt_lib.duel()` mended (the weapons lane's find). Waiting for the lead's candidate sha.
 - **21:36 UTC: AUDIT_3 under way** on `cloud-z-gatefix` 2c226b87b (Z's candidate 42ccc890 plus its gate fixes; not yet named green). Drivers: play 1's in `game/tests/qa`, play 2's in `game/tests/qa2`, local worktree `claude/cloud-qa-audit3`. First result, the lord, 61 h, 0 SCRIPT ERROR: **war is still empty (AUDIT_2 #1 open)**. 183 marched, then three nights with no host, battle, siege or terms; a second war is free and raises nobody (treasury 25464 before and after). Better: the levy's march now answers in words, wages are taken nightly, the band stays. First-timer, trader and chaos-maker are running.
 - **22:14 UTC:** AUDIT_3 written, provisional: Z's candidate is not green yet, but its player-facing content is known. Copied to INBOX_Z and INBOX_U. Now replaying the playtest rows on `trial-s4b` d001a62ba.
+- **22:38 UTC: `trial-s4b` d001a62ba replayed: all five rows are repaired (10 of 10), the Vault's treasure and hours too. Open: health is not saved, and the guided road ends at a mouth with nothing to do.** Withdrawn: QA's URGENT about the spell lesson and 2.3 m; the audit says what was measured. Waiting for the final candidate's sha, then `cloud-z-next`.
