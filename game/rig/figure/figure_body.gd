@@ -443,7 +443,7 @@ func _arms() -> void:
 			# the wrist inside the cuff: no gap opens between sleeve and hand
 			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		if fore == m(&"skin"):
-			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
+			o.ell(lo, fore, el + Vector3(0, -0.7, 0.05), Vector3(0.72, 0.85, 0.72) * r, {k = 0.4})
 			if not bare:
 				# Rolled clear of the elbow: the crook is bare on both sides, so a bent forearm folds against the upper
 				# arm's skin and not into its sleeve (test_cover, the blade wind-ups). Two turns of cloth 12 cm above the
@@ -545,7 +545,7 @@ func _overs() -> void:
 					o.box(TORSO, -1, Vector3(0, tt + 0.2, 2.3), Vector3(0.45, 1.2, 2.0), 0.0, {mode = FigureOps.CUT})       # open at the throat by two fingers
 				# the fur is a solid roll: hollow it where the neck is, or it fills the throat under the skin and its own
 				# inside, the collar's, can be neither seen nor measured (test_cover, fjordfolk)
-				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() - 0.2, neck() - 0.2], [tt + 1.4, 0, -0.2, neck() - 0.05, neck() - 0.05]], {mode = FigureOps.CUT, only = m(&"fur")})
+				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() - 0.2, neck() - 0.32], [tt + 1.4, 0, -0.2, neck() - 0.05, neck() - 0.05]], {mode = FigureOps.CUT, only = m(&"fur")})
 			_stud(m(&"metal"), -1.5, tt - 1.5, 0.5, 0.5)
 		"mantle":
 			band(g, 1.5, 1, 0.42, {pat = FigureOps.ROWS, pf = 1.1, ps = 0.3, pd = 0.05})

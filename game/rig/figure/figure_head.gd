@@ -184,7 +184,7 @@ func _skull() -> void:
 	var cz := (2.3 if not (fem or child) else (2.11 if fem else 2.02)) + jut
 	var cr := 0.36 + cw * 0.3
 	o.ell(HEAD, skin, v(0, cy + 0.32, cz), Vector3(cr * 1.2, 0.5, 0.62), {k = 0.6})
-	o.ell(HEAD, skin, v(0, cy - 0.08, cz - 1.0), Vector3(cr * 1.5, 0.34, 0.9), {k = 0.4, shade = 0.2})        # under the chin the throat runs back into the neck
+	o.ell(HEAD, skin, v(0, cy - 0.08, cz - 1.0), Vector3(cr * 1.2, 0.32, 0.9), {k = 0.4, shade = 0.2})        # under the chin the throat runs back into the neck
 	o.ell(HEAD, skin, v(0, float(n.mouth_y) + 0.2, 2.16 - maxf(-jut, 0.0) * 0.2), Vector3(1.05 * w, 0.66, 0.52 if not child else 0.46), {k = 0.7})       # the mouth's own forward curve
 	if not child:
 		o.ell(HEAD, skin, v(0, lerpf(cy + 0.32, float(n.mouth_y), 0.52), 2.98 + jut * 0.6), Vector3(0.75, 0.15, 0.3), {mode = FigureOps.CUT, k = 0.4})       # the dip under the lip, which makes the chin a chin

@@ -125,7 +125,7 @@ func _judge(rig: VoxelRig, arr: Array, panels: Array, worst: Dictionary, at: Str
 	if worst.has("open"):
 		for a in AZ:
 			var y := low[a] + DY * 1.5
-			while y < top - 0.08:
+			while y < minf(top - 0.08, -0.1):          # (nearer the waist a lifted lap runs level: a column of directions says nothing there)
 				var row := int(floor((y + 5.0) / DY))
 				if not reach.has(a * 1000 + row):
 					worst.open = int(worst.open) + 1
