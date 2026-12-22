@@ -101,3 +101,12 @@ SUMMARY {"arm":"great_dane_axe","enc":"aldric","enemy_swings_per_fight":2.0,"gua
 SUMMARY {"arm":"wpn.heavy.axe+heater_shield","enc":"aldric","enemy_swings_per_fight":5.7,"guard_breaks_per_fight":0.0,"hits_per_fight":8.5,"hits_taken_per_fight":0.7,"mean_hp_left":0.83,"mean_time_s":17.3,"mean_win_s":17.2,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.8,"runs":30,"staggers_per_fight":2.4,"win_rate":0.83}
 ```
 Left: one more try of job 2 (runner B, after the weapons-point bandits job).
+
+## Part 10 (15:58 UTC): job 2 third try (aldric; knife, sickle, maul, ash_spear) — exit 0, 1549 s, all four arms accepted, 0 SCRIPT ERROR. The table is complete.
+```
+SUMMARY {"arm":"wpn.short.knife","enc":"aldric","enemy_swings_per_fight":7.8,"guard_breaks_per_fight":0.0,"hits_per_fight":11.4,"hits_taken_per_fight":1.0,"mean_hp_left":0.1,"mean_time_s":20.8,"mean_win_s":28.8,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.1,"runs":30,"staggers_per_fight":0.5,"win_rate":0.1}
+SUMMARY {"arm":"wpn.short.sickle","enc":"aldric","enemy_swings_per_fight":8.8,"guard_breaks_per_fight":0.0,"hits_per_fight":12.7,"hits_taken_per_fight":1.0,"mean_hp_left":0.43,"mean_time_s":24.3,"mean_win_s":26.5,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.2,"runs":30,"staggers_per_fight":1.2,"win_rate":0.43}
+SUMMARY {"arm":"wpn.blunt.maul","enc":"aldric","enemy_swings_per_fight":1.8,"guard_breaks_per_fight":0.0,"hits_per_fight":6.0,"hits_taken_per_fight":1.1,"mean_hp_left":0.97,"mean_time_s":11.4,"mean_win_s":11.0,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.0,"runs":30,"staggers_per_fight":5.0,"win_rate":0.97}
+SUMMARY {"arm":"ash_spear","enc":"aldric","enemy_swings_per_fight":4.5,"guard_breaks_per_fight":0.0,"hits_per_fight":11.6,"hits_taken_per_fight":1.1,"mean_hp_left":1.0,"mean_time_s":13.5,"mean_win_s":13.5,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.7,"runs":30,"staggers_per_fight":2.2,"win_rate":1.0}
+```
+Crash tally for this table: 3 of 9 aldric runs crashed (job 2 twice, job 5 once), 0 of 4 bandits runs; every crash is the propagate_notification-from-a-thread error then signal 11.
