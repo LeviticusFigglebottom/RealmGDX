@@ -3,12 +3,28 @@
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
 ## Now
-Updated 2026-12-17 14:40 UTC, on integration `5c7e1292`.
+Updated 2026-12-22 13:55 UTC. The Dec 17 fix (`aeaa3fa0`) is in integration; integration `ff0909c1` is green on all four checks.
 
 | What | Branch | Commit | State | Checks |
 |---|---|---|---|---|
-| Earlier E fixes (ci-fixes, grounding, older suites) | `claude/cloud-ci-fixes`, `claude/cloud-e-grounding`, `claude/project-thread-qke5fc` | 6085eaf7, 2b899243, 8e56583d | **already in integration** (5cbd11a5, 11bc98df, 2bfeb8f8); nothing to rebase | n/a |
-| datalint R108 + fork_drift check | `claude/project-thread-j29d3b` | aeaa3fa0 (two commits on `5c7e1292`) | **ready to merge** into integration | GitHub on aeaa3fa0: datalint, data_tools (55/55), overhaul_checks all success |
+| chronicle include + DIALOGUE.md totals, on `claude/cloud-z-all` `8ad22a4b` | `claude/project-thread-j29d3b` | 505e1634 (eb3bfda4, 505e1634) | **ready to merge into `claude/cloud-z-all`** (fast-forward from `8ad22a4b`) | GitHub on 505e1634: datalint, data_tools, chronicle, overhaul_checks all success |
+
+## Dec 22: what fails on GitHub, and why
+
+1. **chronicle "plots" and "rise", on cloud-z-all and every branch cut from it** (sk-wits, voice-lint, controls-words ...).
+   Build error on the Linux runner: `plots_test.cpp` and `rise_test.cpp` use std::sort / std::binary_search without
+   `#include <algorithm>` (MSVC lets it pass). Fix `eb3bfda4`. Linux: plots ALL PASS, rise ok.
+2. **datalint (doccounts), on cloud-z-all and every branch cut from it** (voice-*, db-bots, controls-pad, country-enc ...).
+   `docs/DIALOGUE.md` totals said 693 symbols / 3,522 fragments; the pack has 810 / 3,856 since `town.json` (P1 town talk).
+   Fix `505e1634`: totals and a town.json row. doccounts 93 tagged, 0 stale.
+3. **data_tools "ui_art" (numpy missing), on every `claude/cloud-hub` push.** The hub's tree is integration of Dec 15
+   (`528b6844`) plus docs, so its data_tools.yml never got the ui_art install. Not fixed here. Two-file fix for whoever owns
+   the hub: `git checkout origin/claude/overhaul-integration -- .github/workflows/data_tools.yml tools/ui_art/requirements.txt`
+   on cloud-hub, then commit. (Or add `paths-ignore: ['docs/cloud/**']` to the push triggers.)
+
+After merging 505e1634 into cloud-z-all, branches cut from it go green once they merge cloud-z-all again.
+
+## Dec 17 (done)
 
 ## What failed on GitHub this morning, and why
 
