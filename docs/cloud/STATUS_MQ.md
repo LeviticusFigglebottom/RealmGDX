@@ -1,5 +1,59 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## READY for the playtest: the memory of autosaves
+
+**`claude/cloud-mq-save-memory` = `edfe3f036173bb3ab5e8b895c7c839834d78bf3b`** (`claude/trial-stage3` 4822f529 + my commits + `claude/trial-s4b`
+12539b2e; the suites ran on `774f193c`, the head adds only a line to a measuring tool). All commits together: the
+launcher change is proved. No `chronicle/`, `gdx*`, `schema.json` change of mine; the save's bytes are the same.
+
+**Who held it (by us, not by the allocator), each named by letting it go and measuring:**
+
+1. `LivingValley.last_autosave_result` kept the last save whole, decoded; 2. `SaveGame._memo` kept the last file read,
+   decoded (the ring's check of its own files filled it at every save). 37 MB each at home, **490 MB each in "A Land at War"**
+   (file 57 MB, 47 MB of it 8,243 quests of the quest director). Once and then flat, as the owner of the numbers saw it:
+   +490 after the first save, +490 after the second.
+3. On top, up to 1 GB of passing copies a save, on whichever worker ran it: the process grew by 0.7 to 1 GB a save.
+4. After F9 **the whole old world stayed, every time** (Chronicle, sims): pages of the player screens nobody has opened yet
+   kept every bind ever made for them. The title and the launcher kept the first world as well.
+
+**One sitting: six rests, then F5 + F9 three times** (New Journey by the title's buttons, country off, saves behind play, Linux
+headless; static = the engine's count, process = VmRSS; video 0 headless; `tests/saves/probe_save_memory.gd -- kind=sitting [exp=war]`):
+
+| World | | start | after 6 rests | after 3 loads |
+| --- | --- | --- | --- | --- |
+| home valley, before (`trial-s4b`) | static / process MB | 1162 / 2390 | 1274 / 2756 | 1323 / 2891 |
+| home valley, after | static / process MB | 1162 / 2343 | **1165 / 2382** | 1196 / 2695 |
+| A Land at War, before (`trial-stage3`, 2 rests, saves not behind play) | static / process MB | 1291 / 2621 | 2766 / 5820 after two; 7.3 GB in the third, stopped by me | not run |
+| A Land at War, after | static / process MB | 1364 / 2596 | **1369 / 2794** (flat from the first) | 1759 / 4387 |
+
+Ten saves by the clock and ten minutes standing still at home, after: 1088 -> 1091 -> 1094 MB static, process flat at 2236.
+The main thread is held no longer (home 0.2 to 0.5 s headless, as before; at war 1.5 to 5 s, where a save not behind play held it 46 and 63 s).
+The two war rows are not like for like (see the end); a like run of "before" is going now and will be added here.
+
+**Proof on the merge:** `test_save_memory` 6/6 (new, in CI: seven autosaves add at most 8 MB, with three F5 at most 40; planted: one
+save kept decoded = 87 MB; after F9 nothing of the old world is left, planted: a call that keeps its Chronicle),
+`test_save_behind_play` 28/28, `test_valley_save_behind_play` 4/4, `test_save_released_formats` 50/50,
+`test_save_scale_recovery_and_migration` 24/24, `test_step0_core` 509/509, `test_valley_extended_wiring_save` 20/20,
+`test_m6_integrated` 19052/0, `test_launcher` 32/32, `test_flagon_door` 13/13, player screens 34/34, 19/19, 27/27. op_lint 0 open,
+public_lint 0, raw_rng 0, theme_lint 0 T01, l10n 0/0, fork_drift fresh.
+
+**The signal 11.** Not reproduced. A crash on a background thread is what your op_lint describes (two workers at the same new
+operator jump to address 0), and the cloud tree it happened on (`cloud-mq-next`) has no op_lint yet; I think that was it, unproved. One crash I
+did find is a test's own: the child of `test_save_behind_play` left a call in a static at exit and aborted every time (60 of 60),
+sometimes hanging for good; cured (0 of 40).
+
+**What is not proved, and what to know:**
+- Nothing on Windows or a GPU. The Windows heap has no per-thread arenas, so the process numbers will differ; the static ones should not.
+- The check after a write (and of the ring and the `.bak`) now reads every length, flag, version and CRC but **no longer decodes the
+  JSON**; a load still does. It would no longer notice our own encoder writing bad JSON (28 encoder checks guard that).
+- A load at war still adds 160 to 390 MB (once, not per load) and passes 4.4 GB for the process.
+- "before" at war was measured on `trial-stage3`, not on `trial-s4b`.
+- `test_playable_world_wiring` fails 1 of 24 (the hamlet's name on the calendar) without my commits too (measured on `trial-stage3` and on my branch before the merge; not run again on the merge).
+- `save_audit --check` names 3 rows (`face_dump.gd`, `region_tour.gd`, `head_stage.gd`), none mine.
+- For the perf lane: the player screens are never built behind play (`_sync_visibility` stops `_process` while they are
+  closed, so `prebuild_step` never runs): the first opening builds them. Left alone.
+- Worth a look later: 8,243 quests in a war world's quest director make 83 % of its save.
+
 ## Handoff
 
 Written 2026-12-22 ~16:50 UTC by the second MQ cloud session, on the lead's order of 10:40 ET. Everything is pushed.
