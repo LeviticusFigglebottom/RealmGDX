@@ -2973,6 +2973,8 @@ func interact_candidates() -> Array:
 			"reach": ValleyDeedsPresenter.GRANARY_REACH_M, "fixed": true})
 		var obs := dp.observers()
 		var keeper: int = ValleyPeople.stall_keeper_near(deeds_v.ensure(), obs, pos, ValleyDeedsPresenter.KEEPER_REACH_M)
+		if ValleySiegeLook.stalls_shut(session):
+			keeper = 0          # lane N item 26: the stalls are packed away for the siege; the shut stall says so
 		for o: Dictionary in obs:
 			if keeper != 0 and int(o.id) == keeper:
 				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,

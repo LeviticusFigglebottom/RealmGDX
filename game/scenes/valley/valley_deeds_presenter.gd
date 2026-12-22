@@ -138,7 +138,7 @@ func try_interact(pos: Vector3) -> bool:
 	if flat.distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M:
 		open_granary()
 		return true
-	var keeper := _stall_keeper_near(pos)
+	var keeper := _stall_keeper_near(pos) if not ValleySiegeLook.stalls_shut(_session()) else 0
 	if keeper != 0:
 		open_stall(keeper)
 		return true
@@ -176,6 +176,8 @@ func stall_front_at(i: int, y: float) -> Vector3:
 ## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens at half
 ## past seven, and is about the square at midday.
 func closed_stall_line() -> String:
+	if ValleySiegeLook.stalls_shut(_session()):
+		return ValleySiegeLook.word("stall_shut")       # lane N item 26: packed away for the siege
 	var r := _residents()
 	var clock: Variant = r.get(&"clock") if r != null else null
 	var m := int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60

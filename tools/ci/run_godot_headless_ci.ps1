@@ -468,6 +468,8 @@ $godotSuites = @(
     @{ Name = "test_n_healer_e2e"; Script = "res://scenes/valley/n/tests/test_n_healer_e2e.gd" }
     # lane N time (QA audit 1 item 8): the wait key, the Flagon asks first, one sleep a night, no lost day; by keys from New Journey (~3 min).
     @{ Name = "test_n_time_e2e"; Script = "res://scenes/valley/n/tests/test_n_time_e2e.gd" }
+    # lane N review item 26: a besieged town looks and acts besieged (bunting down, stalls packed, people in, the watch out) and is itself when it lifts; by keys and the ` console's `siege` from New Journey.
+    @{ Name = "test_n_siege_look_e2e"; Script = "res://scenes/valley/n/tests/test_n_siege_look_e2e.gd" }
 )
 
 if ($Profile -eq "full") {
