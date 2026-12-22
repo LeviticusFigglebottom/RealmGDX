@@ -116,12 +116,15 @@ func _go() -> void:
 			burns = burns or (s.site_id == seen and not s.watch.fires.is_empty())
 	_ok("SB5", seen != "" and seen != id and burns, "the town's fire is in %s, and it burns before him" % seen)
 	# ... and he walks away from it
-	lv.world.teleport_player(lv.player_actor, tm.house_pos(seen) + Vector3(0.0, 0.3, 130.0))
+	var there := tm.house_pos(seen) if seen != "" else Vector3.ZERO
+	var corner := Vector3(-78.0 if there.x > 0.0 else 78.0, 0.0, -78.0 if there.z > 0.0 else 78.0)      # (130 m on lay outside the valley)
+	corner.y = lv.world.landscape.sample_grid_height(corner.x, corner.z) + 0.3
+	lv.world.teleport_player(lv.player_actor, corner)
 	t0 = Time.get_ticks_msec()
 	while tm._live(seen) and Time.get_ticks_msec() - t0 < 20000:
 		tm.step()
 		await _frames(1)
-	_ok("SB6", burns and not tm._live(seen) and int(m.house(town, seen).get("live", 0)) >= TownMarks.BURNT_FROM and m.variant_of(town, seen) == &"burnt", "left alone it burns down: its live site is gone, and it is to be drawn burnt")
+	_ok("SB6", burns and not tm._live(seen) and int(m.house(town, seen).get("live", 0)) >= TownMarks.BURNT_FROM and m.variant_of(town, seen) == &"burnt", "left alone (%.0f m off) it burns down: its live site is %s, %d%% taken as lost, to be drawn %s" % [lv.player_actor.global_position.distance_to(there), "awake" if tm._live(seen) else "gone", int(m.house(town, seen).get("live", -1)), m.variant_of(town, seen)])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
