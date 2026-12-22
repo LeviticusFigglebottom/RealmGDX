@@ -7,11 +7,13 @@ extends VBoxContainer
 ##   page.setup(input_binder, player_slot, {persist = true, prefs = prefs_store, write_pref = func(k, v): ...})
 ##
 ## One row per action, grouped in the order a player meets them (moving, looking, using things, fighting, magic,
-## screens, talking, menus). Each row: the action's name, a key/mouse button and a pad button showing what is bound
-## now, a Hold/Toggle switch on actions that allow latching, and Default (back to the data default).
+## screens, talking, menus). Each row: the action's name, its first and its second key or mouse button, a
+## Clear button while there is a second key, a pad button, a Hold/Toggle switch on actions that allow latching, and Default (back to the data default).
 ## Pressing a binding button starts capture ("Press a key for Jump..."); the next key or mouse button (or, on the pad
 ## column, pad button, stick/trigger direction, or a held shoulder plus a button) binds. A clash names the other
-## action and offers Swap / Replace / Cancel. Locked rows (pause, menu confirm, menu back, dialogue choices) are shown
+## action, whichever of its two keys it is, and offers Swap / Replace / Cancel (no Swap from an empty second key: there
+## is nothing to give). A key the action has in its other slot trades places. Prompts in the world name the first key;
+## both act. Locked rows (pause, menu confirm, menu back, dialogue choices) are shown
 ## with their fixed binding and no buttons.
 ##
 ## Leaving capture cannot be swallowed:
@@ -39,6 +41,10 @@ const GROUP_HEADERS := {
 }
 const ESC_TOKEN := "KEY_ESCAPE"
 const PAD_CANCEL_TOKEN := "JOY_BUTTON_START"
+## Widths of the row's columns: name, two keys, Clear, pad, hold/toggle and Default stand on one line at normal text.
+const KEY_W := 124.0
+const CLEAR_W := 62.0
+const MODE_W := 80.0
 const MODIFIER_TOKENS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
 
 var binder: InputBinder = null
@@ -53,6 +59,7 @@ var set_status: Callable = Callable()
 var _rows: Dictionary = {}            # action id -> {row, key, pad, mode?, reset}
 var _capture_aid := ""
 var _capture_kind := ""               # "" | "keys" | "pad"
+var _capture_index := 0               # which key slot is being bound: 0 first, 1 second
 var _capture_btn: Button = null
 var _pending_mod := ""                # keyboard modifier pressed during capture, waiting for a chord key or release
 var _pad_layer := ""                  # pad shoulder held during capture, waiting for a chord button or release
@@ -116,8 +123,13 @@ func row_ids() -> PackedStringArray:
 	return out
 
 
-func key_button(aid: String) -> Button:
-	return (_rows[aid] as Dictionary).get("key") as Button if _rows.has(aid) else null
+## The button of an action's first (index 0) or second (1) key.
+func key_button(aid: String, index := 0) -> Button:
+	return (_rows[aid] as Dictionary).get("key" if index == 0 else "key2") as Button if _rows.has(aid) else null
+
+
+func clear_button(aid: String) -> Button:
+	return (_rows[aid] as Dictionary).get("clear") as Button if _rows.has(aid) else null
 
 
 func pad_button(aid: String) -> Button:
@@ -148,7 +160,8 @@ func _build() -> void:
 	if binder == null:
 		return
 	_add_heading("Key Bindings", &"SectionLabel")
-	_add_note("Press a binding, then the key, mouse button or controller button you want. Esc (or Start on the "
+	_add_note("Each action can have two keys and one controller button; signs and prompts name the first key. "
+		+ "Press a binding, then the key, mouse button or controller button you want. Esc (or Start on the "
 		+ "controller) stops without changing it.")
 	_top = HBoxContainer.new()
 	_top.name = "ControlsTopRow"
@@ -181,8 +194,8 @@ func _build() -> void:
 		_add_heading(String(GROUP_HEADERS.get(g, g.capitalize())), &"HeadingLabel")
 		for a: Dictionary in by_group[g]:
 			_build_row(a)
-	_link_focus()
 	refresh()
+	_link_focus()
 
 
 func _add_heading(text: String, variation: StringName) -> void:
@@ -227,7 +240,7 @@ func _build_row(a: Dictionary) -> void:
 	lbl.name = "ActionName"
 	lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.custom_minimum_size = Vector2(180, 0)
+	lbl.custom_minimum_size = Vector2(170, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.tooltip_text = String(a.get("doc", ""))
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -248,26 +261,43 @@ func _build_row(a: Dictionary) -> void:
 		rec["fixed"] = fixed
 		_rows[aid] = rec
 		return
-	var kb := _button("Key_" + aid, "", 200.0)
-	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb))
+	var kb := _button("Key_" + aid, "", KEY_W)
+	kb.tooltip_text = "First key or mouse button."
+	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb, 0))
 	row.add_child(kb)
-	var pb := _button("Pad_" + aid, "", 170.0)
+	var kb2 := _button("Key2_" + aid, "", KEY_W)
+	kb2.tooltip_text = "Second key or mouse button."
+	kb2.pressed.connect(_begin_capture.bind(aid, "keys", kb2, 1))
+	row.add_child(kb2)
+	# Clear and the gap that keeps its place: one of the two shows, so the columns stay in line.
+	var cb := _button("Clear2_" + aid, "Clear", CLEAR_W)
+	cb.tooltip_text = "Take the second key off."
+	cb.pressed.connect(_clear_second.bind(aid))
+	row.add_child(cb)
+	var cgap := Control.new()
+	cgap.custom_minimum_size = Vector2(CLEAR_W, 0)
+	cgap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(cgap)
+	var pb := _button("Pad_" + aid, "", 130.0)
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
 	rec["key"] = kb
+	rec["key2"] = kb2
+	rec["clear"] = cb
+	rec["clear_gap"] = cgap
 	rec["pad"] = pb
 	if _can_toggle(aid):
-		var mb := _button("HoldToggle_" + aid, "", 100.0)
+		var mb := _button("HoldToggle_" + aid, "", MODE_W)
 		mb.tooltip_text = "Hold: active while held. Toggle: press once to start, again to stop."
 		mb.pressed.connect(_flip_mode.bind(aid))
 		row.add_child(mb)
 		rec["mode"] = mb
 	else:
 		var gap := Control.new()
-		gap.custom_minimum_size = Vector2(100, 0)
+		gap.custom_minimum_size = Vector2(MODE_W, 0)
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(gap)
-	var rb := _button("Reset_" + aid, "Default", 90.0)
+	var rb := _button("Reset_" + aid, "Default", 84.0)
 	rb.pressed.connect(_reset_row.bind(aid))
 	row.add_child(rb)
 	rec["reset"] = rb
@@ -278,13 +308,14 @@ func _build_row(a: Dictionary) -> void:
 ## first row's up to the preset / Reset All row, so the d-pad and the arrows never depend on what is scrolled into
 ## view (Godot's own search skips controls a ScrollContainer clips).
 func _link_focus() -> void:
-	var grid: Array = []          # [[key, pad, mode-or-reset, reset], ...]
+	var grid: Array = []          # [[key, key2, clear-or-key2, pad, mode-or-reset, reset], ...]
 	for aid: String in _rows.keys():
 		var rec: Dictionary = _rows[aid]
 		if not rec.has("key"):
 			continue
 		var third: Button = rec.get("mode", rec["reset"])
-		grid.append([rec["key"], rec["pad"], third, rec["reset"]])
+		var clear: Button = rec["clear"] if (rec["clear"] as Button).visible else rec["key2"]
+		grid.append([rec["key"], rec["key2"], clear, rec["pad"], third, rec["reset"]])
 	var top: Array[Button] = []
 	for ch in _top.get_children():
 		if ch is Button:
@@ -304,6 +335,8 @@ func _link_focus() -> void:
 				line[k].focus_neighbor_right = line[k].get_path_to(line[k + 1])
 		for c in cols.size():
 			var b := cols[c] as Button
+			if c == 2 and b == cols[1]:
+				continue                  # no Clear in this row: the second key keeps to its own column
 			if i > 0:
 				b.focus_neighbor_top = b.get_path_to(grid[i - 1][c])
 			elif not top.is_empty():
@@ -312,7 +345,7 @@ func _link_focus() -> void:
 				b.focus_neighbor_bottom = b.get_path_to(grid[i + 1][c])
 	if not grid.is_empty():
 		for t in top.size():
-			top[t].focus_neighbor_bottom = top[t].get_path_to(grid[0][mini(t, 3)])
+			top[t].focus_neighbor_bottom = top[t].get_path_to(grid[0][[0, 1, 3, 5][mini(t, 3)]])
 
 
 func _can_toggle(aid: String) -> bool:
@@ -345,6 +378,7 @@ func _build_prompt() -> void:
 func refresh() -> void:
 	if binder == null:
 		return
+	var relink := false
 	for aid: String in _rows.keys():
 		var rec: Dictionary = _rows[aid]
 		var eff := binder.get_effective_binding(slot, aid)
@@ -352,11 +386,20 @@ func refresh() -> void:
 			(rec["fixed"] as Label).text = _keys_text(eff) + ("   [%s]" % _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "")
 			continue
 		if not (is_capturing() and aid == _capture_aid):
-			(rec["key"] as Button).text = _keys_text(eff)
+			var keys: Array = eff["keys"]
+			(rec["key"] as Button).text = _token_label(String(keys[0])) if keys.size() > 0 else "Unbound"
+			(rec["key2"] as Button).text = _token_label(String(keys[1])) if keys.size() > 1 else "Add"
 			(rec["pad"] as Button).text = _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "Unbound"
+		var two := (eff["keys"] as Array).size() > 1
+		if (rec["clear"] as Button).visible != two or (rec["clear_gap"] as Control).visible == two:
+			(rec["clear"] as Button).visible = two
+			(rec["clear_gap"] as Control).visible = not two
+			relink = true
 		if rec.has("mode"):
 			(rec["mode"] as Button).text = "Toggle" if binder.is_toggle_mode(slot, aid) else "Hold"
 		(rec["reset"] as Button).tooltip_text = "Already as at first." if binder.is_default_binding(slot, aid) else "Back to the first binding."
+	if relink:
+		_link_focus()
 
 
 static func _keys_text(eff: Dictionary) -> String:
@@ -416,18 +459,19 @@ func _changed(aid: String) -> void:
 
 # ------------------------------------------------------------------ capture
 
-func _begin_capture(aid: String, kind: String, btn: Button) -> void:
+func _begin_capture(aid: String, kind: String, btn: Button, index := 0) -> void:
 	if is_prompt_open():
 		return
 	cancel_capture("")
 	_capture_aid = aid
 	_capture_kind = kind
+	_capture_index = index
 	_capture_btn = btn
 	_pending_mod = ""
 	_pad_layer = ""
 	btn.text = "Press a key..." if kind == "keys" else "Press a button..."
 	if kind == "keys":
-		_open_prompt("Press a key or mouse button for %s. Esc or Cancel stops." % _label_of(aid), ["Cancel"], "capture", {}, btn, false)
+		_open_prompt("Press a key or mouse button for %s%s. Esc or Cancel stops." % [_label_of(aid), " (second key)" if index == 1 else ""], ["Cancel"], "capture", {}, btn, false)
 	else:
 		_open_prompt("Press a controller button for %s (hold a shoulder button first for a pair). Start or Esc stops." % _label_of(aid),
 			["Cancel"], "capture", {}, btn, false)
@@ -601,21 +645,36 @@ func _over_cancel(pos: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, c.size).has_point(xf.affine_inverse() * pos)
 
 
-## The captured key/mouse token for the capturing action: bound at once, or a clash prompt.
+## The captured key/mouse token for the capturing key slot: bound at once, or a clash prompt.
 func _offer_keys(tok: String) -> void:
 	var aid := _capture_aid
 	var btn := _capture_btn
+	var index := _capture_index
 	cancel_capture("")
-	var cur := binder.get_effective_binding(slot, aid)
-	if (cur["keys"] as Array).size() == 1 and String(cur["keys"][0]) == tok:
+	if binder.key_in_slot(slot, aid, index) == tok:
 		_status("%s is already %s." % [_label_of(aid), _token_label(tok)])
 		return
-	var res := binder.rebind_keys(slot, aid, [tok], false)
+	var res := binder.set_key_slot(slot, aid, index, tok)
 	if bool(res.get("ok", false)):
-		_status("%s is now %s." % [_label_of(aid), _token_label(tok)])
+		_say_bound(aid)
 		_changed(aid)
 		return
-	_clash(aid, tok, res, "keys", btn)
+	_clash(aid, tok, res, "keys", btn, index)
+
+
+func _say_bound(aid: String, more := "") -> void:
+	var keys: Array = binder.get_effective_binding(slot, aid)["keys"]
+	var parts: Array[String] = []
+	for k: Variant in keys:
+		parts.append(_token_label(String(k)))
+	_status("%s is now %s%s." % [_label_of(aid), " or ".join(parts), more])
+
+
+func _clear_second(aid: String) -> void:
+	binder.clear_second_key(slot, aid)
+	_say_bound(aid)
+	_changed(aid)
+	key_button(aid, 1).grab_focus()        # Clear is gone; its neighbour takes the focus
 
 
 func _offer_pad(tok: String) -> void:
@@ -633,16 +692,20 @@ func _offer_pad(tok: String) -> void:
 	_clash(aid, tok, res, "pad", btn)
 
 
-func _clash(aid: String, tok: String, res: Dictionary, kind: String, btn: Button) -> void:
+func _clash(aid: String, tok: String, res: Dictionary, kind: String, btn: Button, index := 0) -> void:
 	var code := String(res.get("code", ""))
 	var other := String(res.get("conflict_action", ""))
 	if code == "conflict" and other != "" and not bool((binder.actions_by_id.get(other, {}) as Dictionary).get("remappable", true)):
 		code = "conflict_locked"
 	if code == "conflict":
 		_status("%s is already used by %s." % [_token_label(tok), _label_of(other)])
+		if kind == "keys" and binder.key_in_slot(slot, aid, index) == "":
+			_open_prompt("%s is already used by %s. Replace takes it from %s." % [_token_label(tok), _label_of(other), _label_of(other)],
+				["Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind, "index": index}, btn)
+			return
 		_open_prompt("%s is already used by %s. Swap gives %s the binding %s had; Replace leaves %s without it."
 			% [_token_label(tok), _label_of(other), _label_of(other), _label_of(aid), _label_of(other)],
-			["Swap", "Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind}, btn)
+			["Swap", "Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind, "index": index}, btn)
 	elif code == "conflict_locked":
 		_status("%s is fixed to %s and cannot be used." % [_token_label(tok), _label_of(other)])
 		_open_prompt("%s is fixed to %s and cannot be used. Pick another." % [_token_label(tok), _label_of(other)],
@@ -651,13 +714,13 @@ func _clash(aid: String, tok: String, res: Dictionary, kind: String, btn: Button
 		_status("That cannot be bound (%s)." % String(res.get("error", code)))
 
 
-func _resolve(answer: String, aid: String, tok: String, kind: String) -> void:
+func _resolve(answer: String, aid: String, tok: String, kind: String, index: int) -> void:
 	var res := {}
 	match answer:
 		"Swap":
-			res = binder.rebind_keys(slot, aid, [tok], true) if kind == "keys" else binder.rebind_gamepad(slot, aid, tok, true)
+			res = binder.set_key_slot(slot, aid, index, tok, "swap") if kind == "keys" else binder.rebind_gamepad(slot, aid, tok, true)
 		"Replace":
-			res = binder.rebind_keys_replace(slot, aid, [tok]) if kind == "keys" else binder.rebind_gamepad_replace(slot, aid, tok)
+			res = binder.set_key_slot(slot, aid, index, tok, "replace") if kind == "keys" else binder.rebind_gamepad_replace(slot, aid, tok)
 		_:
 			_status("Binding kept.")
 			return
@@ -739,7 +802,7 @@ func _close_prompt() -> void:
 func _dispatch(kind: String, ctx: Dictionary, answer: String) -> void:
 	match kind:
 		"clash":
-			_resolve(answer, String(ctx["aid"]), String(ctx["tok"]), String(ctx["kind"]))
+			_resolve(answer, String(ctx["aid"]), String(ctx["tok"]), String(ctx["kind"]), int(ctx["index"]))
 		"reset_all":
 			if answer == "Reset All":
 				reset_all()

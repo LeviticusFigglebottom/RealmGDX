@@ -6,7 +6,8 @@ extends SceneTree
 ##   J2  every remappable world action is rebound through its row (arrows, Enter, the new key); one clash is answered
 ##       Swap (Move Forward takes Up from Look Up, which takes W until it gets its own key), the others Replace
 ##   J3  afterwards no clash; every action has exactly its new key; the retired keys (W A S D Space E I M F5, left
-##       mouse) act on no world action
+##       mouse) act on no world action. An action that ships with a second key loses it by its Clear button.
+##   J9  a second key: Jump gets Ctrl beside Kp 0 on the page; in the world both jump, and signs name Kp 0
 ##   J4  Esc closes Settings; New Journey and Begin Journey (button clicks, as the QA drivers do)
 ##   J5  in the valley, with the new keys only: walk (Up), jump (Kp 0), strike (Kp 5), satchel (B), map (G), talk
 ##       (Enter, in front of a resident: the body is put there, logged as such), quick save (F6); each old key does
@@ -29,6 +30,7 @@ const FIXED := {
 	"jump": "KEY_KP_0", "sprint": "KEY_KP_ADD", "interact": "KEY_ENTER", "attack": "KEY_KP_5",
 	"open_inventory": "KEY_B", "open_map": "KEY_G", "quick_save": "KEY_F6",
 }
+const SECOND_JUMP := "KEY_CTRL"
 ## Keys that must act on nothing in the world afterwards.
 const RETIRED := ["KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE", "KEY_E", "KEY_I", "KEY_M", "KEY_F5", "MOUSE_BUTTON_LEFT"]
 ## The rest of the new keys come from here, in order (never Esc, F12 or a modifier).
@@ -137,6 +139,7 @@ func _remap_all(page: Control) -> void:
 	var wrong: Array[String] = []
 	var unreached: Array[String] = []
 	var swap_ok := false
+	var seconds: Array[String] = []
 	for aid: String in order:
 		var b := page.call(&"key_button", aid) as Button
 		if not await u.walk_to(b):
@@ -156,6 +159,10 @@ func _remap_all(page: Control) -> void:
 				await u.tap("KEY_RIGHT")
 				await u.tap("KEY_ENTER")                    # Replace
 				replaces += 1
+		if ib.key_in_slot(0, aid, 1) != "":
+			seconds.append(aid)
+			await u.walk_to(page.call(&"clear_button", aid) as Button)
+			await u.tap("KEY_ENTER")
 		if ib.get_effective_binding(0, aid)["keys"] != [target[aid]]:
 			wrong.append("%s=%s" % [aid, str(ib.get_effective_binding(0, aid)["keys"])])
 	u.ok(unreached.is_empty(), "J2 every row reached by arrows and Enter started its capture (%s)" % ", ".join(unreached))
@@ -170,6 +177,13 @@ func _remap_all(page: Control) -> void:
 			if Common.acts(tok, StringName(aid)):
 				still.append("%s->%s" % [tok, aid])
 	u.ok(still.is_empty(), "J3 the retired keys act on no world action (%s)" % ", ".join(still))
+	u.ok(seconds.size() >= 2, "J3 the actions that ship with two keys kept the second until Clear took it (%s)" % ", ".join(seconds))
+	var second := page.call(&"key_button", "jump", 1) as Button
+	var got := await u.walk_to(second)
+	await u.tap("KEY_ENTER")
+	await u.tap(SECOND_JUMP)
+	u.ok(got and ib.get_effective_binding(0, "jump")["keys"] == [FIXED["jump"], SECOND_JUMP],
+		"J9 Jump's second key set on the page (%s)" % str(ib.get_effective_binding(0, "jump")["keys"]))
 
 
 func _new_journey(menu: MainMenu) -> bool:
@@ -277,6 +291,14 @@ func _play() -> void:
 	var j_old := await _jumped("KEY_SPACE")
 	var j_new := await _jumped("KEY_KP_0")
 	u.ok(j_new and not j_old, "J5 Kp 0 jumps (%s); Space no longer does (%s)" % [str(j_new), str(j_old)])
+	var j_two := await _jumped(SECOND_JUMP)
+	u.ok(j_two and InputPrompt.cap_text(&"jump", false) == InputPrompt.cap_text(&"jump", false).replace("Ctrl", "") and InputPrompt.cap_text(&"jump", false) != "",
+		"J9 the second key jumps too (%s); prompts name the first ('%s')" % [str(j_two), InputPrompt.cap_text(&"jump", false)])
+	# Planted: without its second key in the InputMap the same press does nothing, so the check above can fail.
+	ib.clear_second_key(0, "jump")
+	var j_gone := await _jumped(SECOND_JUMP)
+	ib.set_key_slot(0, "jump", 1, SECOND_JUMP)
+	u.ok(not j_gone, "J9 planted: a second key that is not in the InputMap is caught (jumped: %s)" % str(j_gone))
 	var a_old := await _struck("MOUSE_BUTTON_LEFT")
 	var a_new := await _struck("KEY_KP_5")
 	u.ok(a_new and not a_old, "J5 Kp 5 strikes; the left mouse button no longer does")
