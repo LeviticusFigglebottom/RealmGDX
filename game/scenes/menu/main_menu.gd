@@ -709,6 +709,7 @@ func open_mod_manager(mods_dir := "") -> RealmLedgerHost:
 	if mod_manager == null or not is_instance_valid(mod_manager):
 		mod_manager = RealmLedgerHost.new()
 		mod_manager.only_pages = [&"mods"]
+		mod_manager.text_scale = _effective_text_scale()
 		mod_manager.manage_mouse_mode = false        # the title already shows the cursor
 		add_child(mod_manager)
 		mod_manager.bind({"session": null, "mods_dir": mods_dir})

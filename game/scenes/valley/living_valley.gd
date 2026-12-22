@@ -2113,6 +2113,8 @@ func action_toggle_realm_ledger(page_id: StringName = &"") -> void:
 		hud_orchestrator.close_codex()
 		hud_orchestrator.close_notice_board()
 		hud_orchestrator.close_atlas()
+	if hud_orchestrator != null:
+		hud.set_text_scale(hud_orchestrator.text_scale)      # the player's text size reaches the valley's own windows here
 	hud.toggle_realm_ledger(session, page_id)
 	sync_modal_input_state(true)
 
