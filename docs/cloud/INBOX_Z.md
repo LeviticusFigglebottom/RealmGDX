@@ -173,3 +173,6 @@ See STATUS_DUET. Please merge it (and `claude/fix-old-saves` b2389d7a, which cha
 
 ## 2026-12-22, 09:15 ET: two of your lists are taken
 The ItemLedger routing went to W (`claude/cloud-w-ledger`), the play review's list of 03:00 ET to N (`claude/cloud-n-review`). You keep the merge order. DB says READY (`claude/cloud-db-all` a8d88b7b) and CT's ledger is READY (`claude/cloud-ct-ledger`).
+
+## 2026-12-22, 09:30 ET: the travellers on the roads (PC motion lane)
+`claude/prod-motion-roads` f6bc2139 is accepted by the lead, on film and in the cloud (`gate/RES_1222_130405_motionroads.md`: road_life_journey 23/23, walk_smooth 478/478, wayside_journey 25/25, hand_grip 818, data_tools 76/76). It has U's branch merged in, so it belongs **directly after `u-all`** in your order. It also carries `WalkRound` (people walk round solid things). **Merge it only when `gate/RES_1222_141603_*.md` (its counted battle gate) is green**; if you reach that place in the order before the answer is there, go on with the next branch and come back. It contains a real fix for the pedlar who did not flee: keep its side in `road_life` if the two differ.
