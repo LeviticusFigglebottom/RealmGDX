@@ -445,20 +445,29 @@ func _saddle(lv: LivingValley) -> void:
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
 	# A man stands in the lane, out before the gate (the yard's own straw man is fenced in: nobody can ride at him). Walk her out
 	# west, then gallop back at him: a couched lance.
+	var man_x := dpos.x - 12.0
+	for k in 14:
+		var stop := _in_the_lane(lv, dpos.x - 9.0 - k, lane_z)
+		if stop == "":
+			man_x = dpos.x - 9.0 - k
+			break
+		print("    (no room for him at x %.0f: %s)" % [dpos.x - 9.0 - k, stop])
 	var man := enc.spawn_battle_fighter({"id": "lane_man", "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
 		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
-		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(dpos.x - 12.0, lane_z) if lv.world.has_method(&"ground_point") else Vector3(dpos.x - 12.0, float(lv.world.ground_y_at(dpos.x - 12.0, lane_z)), lane_z),
-		"patrol_points": [Vector3(dpos.x - 12.0, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+		"windup_sec": 30.0, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(man_x, lane_z) if lv.world.has_method(&"ground_point") else Vector3(man_x, float(lv.world.ground_y_at(man_x, lane_z)), lane_z),
+		"patrol_points": [Vector3(man_x, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
 	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
 	dpos = man["pos"]
 	_man = man
 	Input.action_press(&"move_forward")
 	t = 0.0
-	while t < 40.0 and hb.global_position.x > dpos.x - 34.0:
+	while t < 40.0 and hb.global_position.x > dpos.x - 32.0:
 		_look(lv, Vector2(hb.global_position.x - 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.1)
 		t += 0.1
 	var st0 := hb.stamina
+	if OS.get_environment("N_WATER_VIEW") == "fp":
+		lv.player_ctrl.set_view(&"fp")                # the same ride seen by the rider himself
 	Input.action_press(&"sprint")
 	var charges0 := vs.charges
 	var strikes0 := vs.strikes
@@ -518,7 +527,7 @@ func _saddle(lv: LivingValley) -> void:
 		str(vs.capture_slot(slot)) if vs != null else "")
 
 
-## With a window and N_WATER_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
+## N_WATER_VIEW=fp: what the rider sees instead. With a window and N_WATER_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
 var _film: SubViewport = null
 var _film_name := ""
 var _film_n := 0
@@ -541,7 +550,7 @@ func _film_at(dpos: Vector3, name: String) -> void:
 		cam.current = true
 		process_frame.connect(func() -> void:
 			if _film_name != "" and Engine.get_process_frames() % 3 == 0:
-				_film.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
+				(root if OS.get_environment("N_WATER_VIEW") == "fp" else _film).get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
 				_film_n += 1)
 	_film_name = name
 	_film_n = 0
@@ -597,6 +606,19 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 	await _frames(4)
 	_film_at(dpos, "")
 	return _hit
+
+
+## What stands in the way of riding by a man at (x, z) on either side of him, seven metres each way; "" when nothing does.
+func _in_the_lane(lv: LivingValley, x: float, z: float) -> String:
+	var space := lv.get_world_3d().direct_space_state
+	for dz: float in [-1.6, -1.05, 0.0, 1.05, 1.6]:
+		var from := Vector3(x - 7.5, float(lv.world.ground_y_at(x - 7.5, z + dz)) + HorseBody.WALL_RAY_Y, z + dz)
+		var to := Vector3(x + 7.5, float(lv.world.ground_y_at(x + 7.5, z + dz)) + HorseBody.WALL_RAY_Y, z + dz)
+		for way: Array in [[from, to], [to, from]]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(way[0], way[1], 1))
+			if not hit.is_empty():
+				return "%s at %s" % [(hit.collider as Node).name, hit.position]
+	return ""
 
 
 ## N_WATER_TRACE=1: where the man is from her (x + left, z + ahead), her speed, and what the rider's arm is doing.
