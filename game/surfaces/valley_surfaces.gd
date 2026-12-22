@@ -36,6 +36,7 @@ const MAX_COIN := 1000000000
 ## rows; both grew by every rest, shift and trade for as long as the game ran (the save with them).
 const JOURNAL_KEEP := 200
 const DEEDS_LOG_KEEP := 256
+const COMMAND_LOG_KEEP := 4096
 
 const NEEDS_MODE_OFF := &"off"
 const NEEDS_MODE_WET_COLD := &"wet_cold"
@@ -455,6 +456,8 @@ func handle_sim_command(cmd: GameCommand) -> Dictionary:
 		reason = String(res.get("reason", "")),
 	}
 	command_log.append(rec)
+	if command_log.size() > COMMAND_LOG_KEEP:       # cloud Z: in memory for replay tests; the newest only in a long game
+		command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	if bool(res.ok):
 		command_applied.emit(rec)
 	else:
