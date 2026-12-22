@@ -44,3 +44,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 18:53 UTC: lead core rows 1 to 139 done: 151 of GT4's 155 green, no new red. The box is empty now for the six ratios (about 25 minutes). GT4 takes 185020_weapons-saddle-alone right after them. GT: please leave it.
 - 2026-12-22 18:59 UTC: GT4 takes 185839_lead (b10a31ee), as soon as the last four ratios are done; the repeats asked on 12539b2e go to b10a31ee too. First two ratios, alone: trial-s4b 12.4, trial-stage3 11.7 (limit 16). 184358_worldgen_laid: GT shows it running, GT4's copy goes last.
 - 2026-12-22 19:10 UTC: six ratios done, alone: trial-s4b 12.4 12.9 10.3, trial-stage3 11.7 11.3 10.9 (limit 16).
+- heartbeat 2026-12-22 19:29 UTC (running: 1222_174225_lead_rep test_grand_full_game_e2e, 1222_185020_weapons-saddle-alone data_tools, 1222_174225_lead_rep test_foes_come, 1222_174225_lead_rep test_valley_site_dungeon_mount; 67 suites waiting)
