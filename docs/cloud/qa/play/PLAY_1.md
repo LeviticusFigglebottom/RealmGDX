@@ -555,15 +555,22 @@ forge's free money; a horse bonded in two clicks. Nothing on the list is the que
 Raw logs are not committed (scratch only); every number above is from a log line of these drivers.
 
 
+
 ## Round 3 (AUDIT_2 replay on cloud-z-all c43a2c12, 2026-12-22)
 
-Tree: `claude/cloud-qa-play1` = `cloud-z-all` c43a2c12 (the AUDIT_1 repairs of Z, X, N, Y, W merged) + QA drivers.
-Headless Linux, Godot 4.8-beta5, llvmpipe, **not GPU-verified**; the CPU was shared with three Godot processes of
-the other QA agent for most runs (frame times are an upper bound). Seed 11, Old Empire. Raw logs stayed in scratch.
-Not merged on this tree, so not graded as repaired: N's time and sleep (item 8), X's companions (item 7, X part),
-the defeat fix (item 8 defeat part / round 2 R1-R2).
+Two trees, said per run:
+- **Tree A** = `claude/cloud-qa-play1` at `e5f94557` = `cloud-z-all` **c43a2c12** + QA drivers (the first batch of AUDIT_1
+  repairs: Z E-rule, Z first hour, X forge, N barrel/dog, Y places, W trade/ruler). Used for a first pass of all four
+  drivers; it is kept below only where it shows what the second batch changed.
+- **Tree B** = `claude/cloud-qa-play1` at `9e070df6` = `cloud-z-all` **8ad22a4b** (13:27 UTC: + N fix-time, X
+  fix-crime, fix-defeat, fix-companions, fix-factions, N fix-healer, fix-land-market) + QA drivers, toolchain re-imported.
+  **Every verdict below is graded on tree B** unless it says A.
 
-### Driver changes (all under `game/tests/qa/`)
+Headless Linux, Godot 4.8-beta5, llvmpipe, **not GPU-verified**; the CPU was shared with up to three Godot processes of
+the other QA agent (frame times are an upper bound). Seed 11, Old Empire, the wizard's defaults. Raw logs stayed in
+scratch (`scratchpad/play1/`, tree A logs under `old_tree/`).
+
+### Driver changes (all under `game/tests/qa/`, not registered in CI)
 
 | What | Why |
 | --- | --- |
@@ -574,94 +581,200 @@ the defeat fix (item 8 defeat part / round 2 R1-R2).
 | `sleep_flagon()` | presses E **only under the rest's words** (steps round the door by keys until the HUD says Rest), clicks a sleep choice if a card asks first, logs "ASKED" when it does. |
 | `names_by_bin()` | new capitalised words never also seen in lower case (a rough proper-name count; it still counts UI words from the I/J/K/L panels, read with that in mind). |
 | new drivers | `qa_play_bonds3.gd` (items 3/4: barrel, hound, forge, farrier, E on blank spots, rest twice), `qa_play_firsttimer3.gd` (item 7, to 37 h), `qa_play_explorer3.gd` (item 10: every planned place, every non-fight choice, the waystone walk), `qa_play_fighter3.gd` (barrow, den, captain, defeat clocks, nights to 30 h by the sky; `QA_SKIP_ROADS=1` skips the road leg). |
+| merge of `cloud-z-all` 8ad22a4b | Z's edit to `sleep_flagon` (2 m from the door) taken; its `LJ.answer_inn` was **not** kept: it presses E through `_unhandled_input`, not a key. Our `sleep_flagon` reads the Flagon's question (`ValleyRest` card), clicks `sleep` (by day `wait_dusk`, then E by key, then `sleep`) and logs `ASKED [...]`. |
 
-The mended clock (`_step_to` observing every stepped frame) works: a stuck walk now shows as `STUCK ... m short at
-(x,y,z) heading (x,z): <collider>` and its frames are ordinary (the stepped legs of round 3 have slowest frames of
-20-300 ms), and the F9 path would go to `loads` (no F9 in round 3 runs: `loads` empty).
+The mended clock (`_step_to` observing every stepped frame) works: a stuck walk shows as `STUCK n m short at (x,y,z)
+heading (x,z): <collider per height>` and its stepped frames are ordinary (20-300 ms). No F9 was pressed in round 3, so
+`loads` is empty; the waystone trip's 30 s frame (below) is a load in all but name and is listed with the loads.
 
-### The players, hours reached
+### Players and hours reached (tree B)
 
-| Player | Driver | Wall | Game time reached | Walks by keys / stepped | Script errors |
+| Player | Driver | Wall | Game time reached | Walks by keys / stepped where stuck | Script errors / warnings |
 | --- | --- | --- | --- | --- | --- |
-| Bonds probe | `qa_play_bonds3.gd` | 150 s | d2 21:17 (27 h) | 25 / 2 | 0 |
-| First-timer | `qa_play_firsttimer3.gd` | 213 s | d3 07:00 (37 h; **31 of them asleep or at the forge**) | 29 / 7 | 0 |
-| Explorer | `qa_play_explorer3.gd` | ~25 min | d4 15:00 (69 h by the clock; awake 6 h, the rest slept by E) | 46 / 15 | 0 |
-| Fighter run 1 | `qa_play_fighter3.gd` (with roads) | ~20 min | sky d3 03:00 (33 h of sky); the Chronicle read d4 (58 h) after 20 defeats | 101 / 13 | 0 |
-| Fighter run 2 | `qa_play_fighter3.gd`, `QA_SKIP_ROADS=1` | FIGHTER2_WALL | FIGHTER2_REACHED | FIGHTER2_HOW | FIGHTER2_ERR |
+| Bonds probe | `qa_play_bonds3.gd` | ~4 min | d4 07:00 (61 h; 2 waits, 3 nights) | 36 / 1 | 0 / 0 |
+| First-timer | `qa_play_firsttimer3.gd` | 385 s | d3 01:42 (**31.7 h**, sky and Chronicle agree) | 75 / 11 | 0 / 0 |
+| Explorer | `qa_play_explorer3.gd` | ~25 min | d3 07:00 (**37 h**) | 73 / 18 | 0 / 0 |
+| Fighter | `qa_play_fighter3.gd` (`QA_SKIP_ROADS=1`) | 862 s | d3 07:00 (**37 h of sky = 37 h of Chronicle**; round 1-2 never reached 30 h) | 92 / 10 | 0 / 0 |
 
-`how.tp = 0` and `how.code = 0` in every JSON. No crash, no stuck modal (Esc closed everything in every run).
+`how.tp = 0`, `how.code = 0` in every JSON; New Journey by clicks in every run (`boot_info.how = clicks`, boot 72-92 s).
+No crash, no stuck modal. Tree A: the same four, 0 errors, 0 crashes (fighter A run 1 to sky d3 03:00; a second fighter
+A run was stopped by QA when tree B landed).
 
-### Player 1, the first-timer (reads nothing; E only under a prompt; first button on every card)
+### Player 1, the first-timer (tree B)
 
 | Time (played) | What he did | What happened |
 | --- | --- | --- |
-| 18:00 (0) | arrives at (5,16) | **goal line: "Reach the door of the Sunken Flagon before full dark."**; no toast (the cult-leader proclamation of rounds 1-2 is now held: the gate had 8 notices held, 1 dropped) |
-| 18:11-18:13 | W toward the Flagon | stuck 13 m short at (-13.3,-5.1) on `VoxelDressing/CraftCollision_64_14` (0.5 m ahead, knee height: a market stall's dressing), stepped the rest |
-| 18:13 (13) | **E at the quest's door with no words on the HUD** | **nothing** (clock +0, purse +0, no panel). Round 2 run A slept 12 h 48 here. |
-| 18:15 | E "Look over the stall" | "The stall is shut for the day..." |
-| 18:22 (22) | I, J, M, K, F1, L | every panel opens and Esc closes it; 2.9 s frame on the atlas |
-| 18:24-18:29 | E "Talk to Orin Forge", "The produce buyer" | talk; "You carry nothing the buyer wants." |
-| **18:30-18:36** | E + first button on Vespera, the stray hound, Ser Alden | **-40, Vespera joins; Patch follows (free, one kneel); Alden joins free** ("Show me clean hands and I am yours" -> `join` at once). 3 followers in 6 minutes, 7 toasts in the window, both companions' "Still here. Still watching how you go about things." |
-| 18:37 -> 19:37 | E barrel, first act | **one click = one hour**: "An hour on the barrel: 8 copper in tips from a crowd of 16."; a second act refused; minutes 37-97 pass in one click (the "first hour" ends inside it) |
-| 19:38 | feeds Patch twice | first feed -2 (hunger 15 -> 0, loyalty 60 -> 70); second **refused**: "Patch sniffs the food and turns away: not hungry. You keep your copper." |
-| 20:10 -> 02:10 | E "Work at the Smithy" | **"You put in a 6-hour shift at the forge."** +26, clock +360, then the prompt reads "Work at the Smithy: worked today, again after dawn (06:00)" |
-| 02:22 d2 | walks to the Flagon to sleep | the goal turns over only now: **"Go into the Flagon and be welcomed by Marta Quillfeather."** (he stood 4 m from the door at 18:13 and it did not count) |
-| 02:22 -> 07:00 | E "Rest at the Tavern" | slept, -12, no question |
-| **07:00 -> 15:00** | E "Rest at the Tavern" (the roam stops for every fresh prompt) | **slept 8 h by day**, -12, no question |
-| **15:01 -> 23:01** | E "Rest at the Tavern" again | **another 8 h by day**, -12 |
-| 23:01 -> 07:00 d3 | E "Rest at the Tavern" | slept; F5 "Journey saved." |
+| 18:00 (0) | arrives at (5,16) | **goal line: "Reach the door of the Sunken Flagon before full dark."**; no toast (the cult-leader proclamation of rounds 1-2 is held to the first morning: the gate shows 8 held, 1 dropped at arrival) |
+| 18:11 | W toward the Flagon | stuck 13 m short at (-13.3, 3.3, -5.1) on `VoxelDressing/CraftCollision_64_14` at 0.5 m (knee to chest: market stall dressing) |
+| 18:13 (13) | **E at the quest's door, no words on the HUD** | **nothing** (clock +0, purse +0, no panel). Round 2 slept 12 h 48 here. |
+| 18:21-18:23 | I, J, M, K, F1, L | each opens, Esc closes; 3.0 s frame on M |
+| 18:31 | E "Ask Vespera the Cutpurse to join you", first button `hear` | **a test, not a sale**: "A fat merchant drops his purse... What do you do?"; first answer `answer:return` -> "Then you want a priest, not me. Ask me again when you've grown some teeth." (no join, no charge) |
+| 18:36 | E "Kneel by a stray hound", `adopt` | "Patch follows you now." (free; the one free follower) |
+| 18:37 | E "Ask Ser Alden of Oakhaven to join you" | **a deed asked**: "The crag bandits prey on the mill road. Bring one of them down, or do some plain good folk will speak of..."; buttons `leave, join` (first is now `leave`) |
+| 18:37 -> 19:37 | barrel, `act:lute` | one click = one hour: "An hour on the barrel: 8 copper in tips from a crowd of 16."; second act refused |
+| 19:37 | feeds Patch twice | -2 then **refused**: "Patch sniffs the food and turns away: not hungry. You keep your copper." |
+| 20:06-20:21 | barrow by E, a look round | trap and spider, hp 100 -> 44, E back up |
+| 20:22 -> 02:22 | E "Work at the Smithy" | "You put in a 6-hour shift at the forge." +26, clock +360; prompt then "Work at the Smithy: worked today, again after dawn (06:00)" |
+| 02:30 d2 | at the forecourt | goal turns: "Go into the Flagon and be welcomed by Marta Quillfeather." (the first goal still said "before full dark" until 02:30) |
+| 02:30 -> 07:00 | E "Rest at the Tavern" | **asked first**: card "A room for the night is 12 copper. You will sleep until first light (07:00)." `sleep, wait_hour, leave` -> slept, -12 |
+| 07:00 | E "Rest at the Tavern" again (by day) | **refused by day**: "The rooms are made up for the night and let from dusk (18:00)... wait anywhere with the rest key." `wait_hour, wait_dusk, leave`; first button: +60 min "You wait 1 h. It is 08:00." |
+| 08:02 | E "Trade at the stall" | Dain's stall is open by day and sells (grain 3); sold 2 grain at the produce buyer later for 2 each |
+| 09:22 | E "Talk to Marta Quillfeather" (outside) | **"Marta has decided you will do. For tonight."**; quest -> "A Night Under the Flagon's Roof", goal "Rest the night at the Sunken Flagon." |
+| 09:54-16:54 | farrier `groom_destrier`, forge | groom: an hour, bond 55%, second refused; forge 6 h, +26 |
+| 17:07 | barrow, down | 7.3 s frame; **"Someone found you, carried you to safety and tended your hurts. Hours have passed."**: woke in town (12,18) at 21:09 (**+4 h on the sky**), one defeat |
+| 21:40 -> 01:42 | barrow again, down | same words, +4 h, carried out, one defeat; F5 "Journey saved." |
 
-Samples: 1 h (played 97, the barrel's hour inside it): purse 118, hp 100, 3 followers, quest "Dusk on the Meadow
-Road". 5 h (played 490 = 8 h, the forge's six hours inside it): purse 142. End (37 h): purse 94, hp 100, **still the
-second step of the first quest**, 3 followers, 0 quests taken; the goal line read "Go into the Flagon and be welcomed
-by Marta Quillfeather." for the last 29 hours. **"[E] Enter the Sunken Flagon" never showed on his HUD** (it shows
-within 1.6 m of the door, `flagon_door.gd:30`; "Rest at the Tavern" shows from where a walker stops, 2-5 m out).
+Samples: 1 h (played 97, inside the barrel's hour): purse 158, hp 100, **1 follower** (Patch), quest "Dusk on the
+Meadow Road". 5 h (played 502): purse 182, hp 44. End (31.7 h): purse 197, hp 50, quest "A Night Under the Flagon's
+Roof", 1 follower. Tree A for contrast: Vespera joined for 40 and Alden free in the same minutes (3 followers by
+minute 36, 7 toasts in minutes 30-39), and "Rest at the Tavern" slept 8 h by day three times in a row (07:00 -> 15:00
+-> 23:00, no question).
 
-#### First hour, per ten played minutes (first-timer)
+#### First hour, per ten played minutes (first-timer, tree B)
 
-| Min | Goal line (exact) | Toasts | Distinct prompts | Keys | Panels | Proper names new | New systems | Followers |
+| Min | Goal line (exact, at the mark) | Toasts | Distinct prompts | Keys | Panels/cards | New proper names | New systems | Followers |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0-9 | "Reach the door of the Sunken Flagon before full dark." | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | 10-19 | same | 1 | 1 | 2 | 0 | 1 (Flagon) | 1 (stall) | 0 |
-| 20-29 | same | 0 | 3 | 16 | 7 | 11 from panels he opened (Sigrid, Pellaemund, Belorgard, Ciderfall, Dusk on the Meadow Road, Empire of Caeliabrook, Principality, Morawick, Reapmoon, Sunken Flagon, Orin Forge) | 7 (5 panels he opened, talk, produce buyer) | 0 |
-| **30-39** | same | **7** | **9** | 11 | 5 | 5 (Vespera, Vela Loom, Patch, Alden, Oakhaven) | **3 (war band, pet, barrel)** | **3** |
-| 40-59 | (inside the barrel's hour: no frame) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 20-29 | same | 0 | 3 | 16 | 7 | 1 told (Orin Forge) + ~11 in the panels he opened (Sigrid, Pellaemund, Belorgard, Ciderfall, Dusk on the Meadow Road, Empire of Caeliabrook, Principality, Morawick, Reapmoon, Sunken Flagon) | 7, of which 5 are panels he opened himself (talk, produce buyer) | 0 |
+| 30-39 | same | 2 | 7 | 8 | 5 | 5 (Vespera, Vela Loom, Patch, Alden, Oakhaven) | 3 (companions, pet, barrel) | 1 |
+| 40-59 | (inside the barrel's hour: one click, no frame) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-The goal line was on screen in **6,219 of 6,219** frames with no card or panel open (it steps aside under a card,
-by design). Against the limits: notices 7 > 4 in minutes 30-39 (all "urgent": the results of his own clicks, which
-the gate lets through by rule); names within 8 for what the world told him (the panels he opened himself add 11);
-systems 3 in one window; followers 3, of which **Alden and Patch cost nothing** and Alden's own words ask for a deed
-he never did.
+The goal line was on screen in **every frame with no card or panel open** (0 of 2,666 blank; it steps aside under a
+card). Against the limits: notices max 2 (<= 4), names within 8 for what the world tells him, followers 1 (free, by a
+kneel), systems over 1 in two windows (20-29 counts panels he opened himself; 30-39 offers three: companions, a dog, a
+stage).
 
-### Player 2, the explorer (item 10, the waystone stuck spot)
+### Player 2, the explorer (tree B)
 
-| Time | Place | Words on the HUD | E and the acts | What changed |
+| Time | Place | Words on the HUD | Choices pressed | What changed |
 | --- | --- | --- | --- | --- |
-| 18:07 | walk from (5,16) to the waystone (-53,0) | | | **stuck 40.4 m short at (-13.6, 3.3, 8.7) on `FloraCollision/Flora_1_2`, 0.3 m ahead at 0.1, 0.4, 0.8 and 1.2 m** (a tree trunk's collider on the straight line), on the floor (`ValleyTerrainCollision`, body y = ground y) |
-| 18:15 | waystone (-51,0) | "[E] Read the wayfarers' waystone" | card "Admiralty & Caravan Wayfarer Post" | toast "Admiralty & Caravan Wayfarer Post — Shipyards & Armadas · Royal Post-Roads & Relays" (unchanged jargon, 10 names in one line) |
-| 18:18 | bridge | "[E] Ask Bridge-warden Edwin about the toll" | | toll -3 as he walks over (now with a prompt to ask why) |
-| 18:27 | millpond reeds (-62,50) | "[E] Hunt fowl in the millpond reeds" | stalk / track / snares | stalk: "A twig... Nothing today here." (a miss); snares "set"; a second stalk (a fresh E) "You take a brace of wildfowl" then "hunted enough for one day" |
-| 18:46 | gibbet (-144,48) | "[E] Look up at the gibbet" | listen / lay / take | listen: "Come back at night"; **lay: purse -1**; **take: +victim_belongings** ("Ill omen") |
-| 18:58 | boar wallow (-140,100) | "[E] Creep up to the boar wallow" | scout / drive (fight not pressed) | scout: words; drive: "the roads will be quieter for 10 days" (no number moves) |
-| 19:18 | lookout (-66,151) | "[E] Look out over the valley" | (no card) | **+7 map pins** (bandit camp, cave mouth, altar, wolf den, stones, Stag Hollow, shrine), one toast |
-| 19:28 | crag camp (-28,150) | "[E] Creep up on the outlaws' camp" | scout / pay (raid not pressed) | scout: **+pin "The hedge-bank warren"**; pay: **purse -5**, "Safe passage" |
-| 19:36 | cave mouth (24,156) | "[E] Look into the cave mouth" | peer / mark | peer: **+pin "The fishing weir"** |
-| 19:57 | wolf den (112,147) | "[E] Creep up to the wolf den" | scout / drive (fight not pressed) | scout: "Settled..."; drive: "quieter for 10 days" (the fighter's `fight` here woke the pack: 9 foes) |
-| 20:06 | standing stones (136,145) | "[E] Walk among the standing stones" | ritual / rest / look | **ritual: hp 74 -> 99**; rest hp -> 100; look **+pin "The windmill"** |
-| 20:17 | Stag Hollow (140,94) | "[E] Hunt in Stag Hollow" | stalk / track | **stalk: +2 meat, +1 hide** |
-| 20:36 | warren (190,30) | "[E] Hunt along the warren bank" | stalk / track / snares | **stalk: +1 meat** |
-| 20:57 | windmill (192,-72) | "[E] Call at the windmill" | help / buy / news | help: "Nobody works in the dark"; **buy: -4, +flour**; news: **+pin "The hillfort"** |
-| 21:18 | hillfort (144,-168) | "[E] Walk the hillfort's banks" | search / view / read | **search: +old_weapon** |
-| 21:49 | wayside shrine (88,-14) | "[E] Kneel at the wayside shrine" | offer / pray | **offer: -2, hp 92 -> 100**; pray: **+pin "The barrow"** |
-| 22:33 | fishing weir (-96,-96) | "[E] Check the fishing weir" | help / buy / news | **buy: -4, +fish** |
-| 22:45 | waterfall grotto (-73,-155) | "[E] Stand in the spray of the falls" | ritual / rest / look | text only ("Clear head" boon in words; hp already full) |
-| 23:16 | barrow (-216,-168) | "[E] Kneel at the barrow's stone door" | respects / read (rob not pressed) | text only ("Ancestors' nod" boon in words); read: **"The valley remembers: SITUATION threat opens in Pellaemund"** (a raw caps id in the text) |
-| - | sacrificial altar (-204,204), caravan | | | **not reached** (see explorer finding 3); no caravan met in 6 waking hours |
+| 18:07 | walk (5,16) -> waystone (-53,0) | | | **stuck 40.4 m short at (-13.6, 3.3, 8.7) on `FloraCollision/Flora_1_2` at 0.3 m, at 0.1, 0.4, 0.8 and 1.2 m** (a tree trunk's collider on the straight line; on the floor, body y = ground y) - **same spot and collider in both trees** |
+| 18:15 | waystone (-51,0) | "[E] Read the wayfarers' waystone" | (read) | toast "Admiralty & Caravan Wayfarer Post — Shipyards & Armadas · Royal Post-Roads & Relays" (unchanged: 10 names in a line) |
+| 18:26 | millpond reeds (-62,50) | "[E] Hunt fowl in the millpond reeds" | stalk / track / snares | a miss ("Nothing today here"), sign read, snares "set" (taken next day) |
+| 18:44 | gibbet (-144,48) | "[E] Look up at the gibbet" | listen / lay / take | lay **purse -1**; take **+victim_belongings** |
+| 18:56 | boar wallow (-140,100) | "[E] Creep up to the boar wallow" | scout / drive (fight not pressed) | words only ("quieter for 10 days") |
+| 19:16 | lookout (-66,151) | "[E] Look out over the valley" | (no card) | **+7 map pins** |
+| 19:26 | crag camp (-28,150) | "[E] Creep up on the outlaws' camp" | scout / pay | **+pin** warren; **purse -5** safe passage |
+| 19:35 | cave mouth (24,156) | "[E] Look into the cave mouth" | peer / mark | **+pin** fishing weir |
+| 19:56 | wolf den (112,147) | "[E] Creep up to the wolf den" | scout / drive (fight not pressed) | words only; the fighter's `fight` here: "The pack is up", 9 wolves, 3 killed |
+| 20:05 | standing stones (136,145) | "[E] Walk among the standing stones" | ritual / rest / look | **hp 74 -> 99**, **+pin** windmill |
+| 20:17 | Stag Hollow (140,94) | "[E] Hunt in Stag Hollow" | stalk / track | **+2 meat, +1 hide** |
+| 20:36 | warren (190,30) | "[E] Hunt along the warren bank" | stalk / track / snares | **+1 meat** |
+| 20:57 | windmill (192,-72) | "[E] Call at the windmill" | help / buy / news | "Nobody works in the dark"; **-4 +flour** ("You pay and stow the a sack of flour."); **+pin** hillfort |
+| 21:18 | hillfort (144,-168) | "[E] Walk the hillfort's banks" | search / view / read | **+old_weapon** |
+| 21:50 | wayside shrine (88,-14) | "[E] Kneel at the wayside shrine" | offer / pray | **-2, hp 92 -> 100**; **+pin** barrow. Then see finding B2. |
+| 22:33 | fishing weir (-96,-96) | "[E] Check the fishing weir" | help / buy / news | **-4 +fish** |
+| 22:48 | waterfall grotto (-73,-155) | "[E] Stand in the spray of the falls" | ritual / rest / look | words only (a "Clear head" boon; hp already full) |
+| 23:18 | barrow (-216,-168) | "[E] Kneel at the barrow's stone door" | respects / read (rob not pressed) | words only; read: "The valley remembers: SITUATION threat opens in Pellaemund" (a raw caps id) |
+| 07:00 d2 | sleep | "[E] Rest at the Tavern" | asked first, `sleep` | +410 min to 07:00, -12 |
+| 08:54 | sacrificial altar (-204,204) | "[E] Approach the stained altar" | listen / lay / take | lay **-1**; take **+ritual_dagger** |
+| 11:00 | waystone trip_1 | | | **30.0 s frame**; card "News on arrival: Zanigard / 2.5 hours on the road from Belorgard. It is y  5 m07."; place still "Belorgard Village" at (-53,-1) (round 1 explorer 2 and 6 unchanged) |
+| 13:02 -> 07:00 d3 | the Flagon by day | "[E] Rest at the Tavern" | asked: `wait_hour, wait_dusk, leave` -> wait to dusk, E, `sleep` | one sleep, to 07:00 |
 
-16 of 17 planned places reached by keys; **every one showed its words and opened its own card**; 13 gave a
-consequence a player can see on a number (purse, pack, hp, map pins); 3 (wolf den, boar wallow without the fight;
-grotto; barrow without the robbery) give a consequence only in words (a boon, "quieter for 10 days").
-Hitches in this run (mended clock): 3.1 s (atlas opened at arrival), 2.3 s and 1.7 s (the wake after a sleep); **no
-frame over 3.1 s in 6 waking hours out of town**, against round 1's 54 s, 25 s, 18 s... (same machine class, shared
-CPU). Loads: none (no F9).
+**17 of 17 planned places reached by keys; each showed its words and E opened its own card on arrival; 14 gave a
+consequence a player sees on a number** (purse, pack, hp, map pins); 3 (wolf den and boar wallow without the fight,
+the grotto) give one only in words (a boon, "quieter for 10 days"), the barrow too unless robbed.
 
+### Player 3, the fighter (tree B)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 18:10 | timber post | 8 swings | "The post has taught your blade work all it can (it teaches to level 15)..." (round 2's silent post now says why) |
+| 18:15 | drill-master | `lesson_blade` twice | -60 -> blade 26, -62 -> blade 27, **clock +0 both** (a lesson takes no time; two in a minute) |
+| 18:24-20:02 | barrow | seek + left mouse | 3 rounds of 0 swings (foes behind walls, 2.4-3.7 m), then 88 swings: **5 foes killed** (goblins, skeletons), loot (Shiny Hoard, tribal token, Grave Goods, grave dust), hp 100 -> 33, "The bones knit together, and the skeleton rises again." |
+| 20:36 | wolf den | E, `fight` | "The pack is up." 9 wolves, 17 swings, 3 killed, blade 28 -> 30 |
+| 21:25 | bandit lookout | fight at hp 24 | **down after 1 swing** (the captain not reached this run) |
+| 21:25 -> 23:27 | | (down) | **"You come to with a lighter purse, dumped well clear of the fight."** -14; woke at (-37,108), 46 m from the fight; **one** defeat; sky 21:25 -> 23:27 (+2 h), Chronicle +120: **the clocks agree** |
+| 00:25 d2 | lookout, standing still | lose on purpose | **"You were held until a ransom was paid, then turned loose. Half a day is gone."** -3; woke 10:27 (+10 h sky, Chronicle +600); **one** defeat |
+| 11:19 | Edyth (-6,11) | E | HUD "[E] Talk to Edyth Barrow" -> talk (no healer card met; hp 30) |
+| 11:20 | town | **key N** | card "Pass the time" `wait_hour, wait_dusk, leave`; `wait_hour`: **+60 min**, "You wait 1 h. It is 12:20." |
+| 12:35 | drill-master | lesson | refused (purse 11) |
+| 12:40 -> 18:40 | forge | E | 6 h shift, +26 |
+| 21:01 -> 07:00 d3 | Flagon | E under "Rest at the Tavern" | asked: `sleep, wait_hour, leave`; slept 599 min, -12, **hp 30 -> 100** |
+
+Samples: 1 h (in the barrow, 0 swings yet): purse 28, hp 100. 5 h (23:27): purse 14, hp 25, robbed once. **30 h
+(37 h, d3 07:00): purse 25, hp 100, blade 31, smithing 41.5, quest "A Cup at the Sunken Flagon"**, 2 defeats, sky and
+Chronicle both at d3 07:00. Tree A for contrast (same seed and steps): the barrow defeat was **5 downs in 40 s**
+(rescued, down, robbed 28 -> 7, rescued, down), the lookout fight **7 downs in 40 s** and losing on purpose **7 more**:
+20 defeats in all, each moving the Chronicle 2-4 h while the sky moved 6-9 min, the Chronicle 34 h ahead of the sky by
+d3 02:00.
+
+### First hour counts, explorer and fighter (tree B, per ten played minutes: toasts / prompts / keys / panels / followers)
+
+| Min | Explorer | Fighter |
+| --- | --- | --- |
+| 0-9 | 0 / 1 / 2 / 1 / 0 | 0 / 6 / 7 / 0 / 0 |
+| 10-19 | 2 / 3 / 3 / 2 / 0 (10 names in the waystone's one toast and card) | 2 / 1 / 3 / 1 / 0 |
+| 20-29 | 1 / 3 / 4 / 1 / 0 | 1 / 4 / 1 / 0 / 0 |
+| 30-39 | 1 / 1 / 1 / 0 / 0 | in the barrow (W and the mouse; no toast) |
+| 40-49 | 1 / 2 / 4 / 1 / 0 | same |
+| 50-59 | 1 / 1 / 4 / 1 / 0 | same |
+
+### AUDIT_1 items (graded on tree B)
+
+| Item | Verdict | Steps and evidence |
+| --- | --- | --- |
+| **3** E does what the prompt says | **HALF** | Closed where QA met it before: E with a blank HUD did nothing **7 of 7** times round the Flagon's forecourt (bonds, clock +0, purse +0, no panel) and at the quest's door (first-timer 18:13); barrel prompt -> barrel card every time (0 rooms rented); "Talk to Nell Barrow" -> Patch did not recur. **Still open at the wayside shrine (88,-14)**: after the place's card closed, the HUD said "[E] Kneel at the wayside shrine" while the valley's pick was "[E] Look over the old shrine" (`rehost:shrine`); E opened **"Elder Moss Standing-Stone Wayshrine"**, a second shrine card from another system, whose `read_celestial_alignment` pressed 4 times gave 4 toasts "Elder Moss Wayshrine: Read waxing gibbous alignment & charted The Tide-Drifter / Reed-Coil Wyrm / Smith's Rest / Antlered King" (both trees, same spot). |
+| **4** forge, barrel, pet, horse | **CLOSED** | Forge: E -> "You put in a 6-hour shift at the forge." +26, **clock +360**, smithing +1.5; E twice more -> "You have worked your shift today. The smith has work again after dawn (06:00).", +0. Barrel: `act:lute` **+60 min, +7** (crowd 14; cap 14); a second act the same night `ok=false`, +0. Dog: fed at hunger 15 -> -2, loyalty 60 -> 70; fed full **refused**, "You keep your copper.", +0 x2. Horse: groom **+60 min**, bond 55%; second groom `ok=false`, bond unchanged. "When tired" not tested (no stamina on the actor to read). Not closed by this item but next to it: the drill-master sells two lessons in a minute with no time (-60, -62, blade 25 -> 27). |
+| **7** first hour | **HALF** | Closed: one goal on screen at all times (0 blank free frames in 2,666); ambient notices held (8 held, 1 dropped at arrival; the proclamation waits for morning); notices <= 2 per ten minutes; one free follower (Patch, by a kneel); Vespera now tests you ("What do you do?") and Alden asks a deed ("Bring one of them down"). Open: **3 new systems in minutes 30-39** (companions, pet, stage) against "at most 1"; the goal's words go stale ("...before full dark." shown until 02:30, finding B1); the waystone's toast still puts 10 names in one line (explorer minutes 10-19). |
+| **8** time and sleep (and the defeat part) | **CLOSED** (sleep, wait, defeat) | Wait key: N opens "Pass the time" (`wait_hour, wait_dusk/wait_dawn, wait_midday, leave`), `wait_hour` **+60** on both clocks, "You wait 1 h. It is 12:20." Sleep: E under "Rest at the Tavern" **asks first** ("A room for the night is 12 copper. You will sleep until first light (07:00)."); by day **refused** ("let from dusk (18:00)... wait anywhere with the rest key"); bonds took 3 nights in 3 days, one sleep each, none lost (d2 07:00, d3 07:00, d4 07:00). Defeat: **one defeat per fall** in 4 falls (first-timer x2, fighter x2: `downs_in_40s` = 1), each woken **away from the foes** ("carried you to safety", "dumped well clear of the fight", "held until a ransom was paid"), and **the words agree with the clock**: "Hours have passed" = +4 h sky; "lighter purse" = +2 h sky and Chronicle +120; "Half a day is gone" = +10 h sky and Chronicle +600. Tree A had 20 defeats in three falls and the Chronicle 34 h ahead. |
+| **10** places | **CLOSED** (with notes) | 17 of 17 planned places by keys, words and card each; 14 with a consequence on a number (table above); the three that change only words (wolf den/boar wallow without the fight, the grotto) have a fight or a boon as their act. Notes: writing slips ("stow the a sack of flour", "SITUATION threat opens in Pellaemund", "ARMY      the Empire of Caeliabrook raises a host" in the windmill's news); boons are told only in brackets in the card text. No caravan met in 37 h ("[E] Meet the caravan" not seen). |
+| waystone stuck spot | **found** | Both trees, explorer from the arrival spot: **stuck 40.4 m short at (-13.6, 3.3, 8.7) heading (-53, 0) on `FloraCollision/Flora_1_2`**, 0.3 m ahead at all four heights (0.1-1.2 m), standing on `ValleyTerrainCollision`. It is a flora (tree) collider on the straight line; a player turns round a tree, so this is a game fault only if no trunk is drawn there (PC). 18 stuck walks in the explorer B run: 12 on `FloraCollision/*` (trees), 3 on `VoxelDressing/BoundaryCollision_*`, 2 on `VoxelDressing/CraftCollision_*`, 1 on terrain. |
+
+### New findings (round 3)
+
+B1. **broken - the first goal goes stale and the second sits behind another prompt.** "Reach the door of the Sunken
+    Flagon before full dark." stays the goal line until the player stands right at the door (first-timer: 18:00 ->
+    d2 02:30, 8 h after full dark; he stood 4 m from the door at 18:13 and it did not count). The second goal, "Go
+    into the Flagon...", is met by talking to Marta outside (09:22); "[E] Enter the Sunken Flagon" never showed on any
+    player's HUD in round 3 (it shows within 1.6 m of the door, `flagon_door.gd:30`; "Rest at the Tavern" owns the
+    forecourt). **Z (orientation).**
+B2. **broken (item 3) - two shrines answer one E at the wayside shrine (88,-14).** HUD "[E] Kneel at the wayside
+    shrine", pick "[E] Look over the old shrine" (`rehost:shrine`), E -> "Elder Moss Standing-Stone Wayshrine" card;
+    its `read_celestial_alignment` is free and repeatable (4 presses, 4 jargon toasts, clock +0). Both trees. **Z
+    (E-rule, `rehost`) with Y (places).**
+B3. **too much - the drill-master sells levels with no time**: two lessons in one minute, -60 and -62, blade 25 -> 27,
+    clock +0 (both trees). The forge now takes 6 h; a lesson should take its hour too. **X.**
+B4. **dull - the barrow's foes sit behind walls for the first 30-40 minutes** (fighter, both trees: 3 rounds of 0
+    swings at 2.4-3.7 m) before they come out; round 2 R5 stands in part. **PC dungeons lane / K.**
+B5. **broken (writing) - Y's place texts**: "You pay and stow the a sack of flour." / "...the a string of fish."
+    (windmill, weir); "The valley remembers: SITUATION threat opens in Pellaemund" (barrow `read`); "ARMY      the
+    Empire of Caeliabrook raises a host of 174 at Pellaemund" (windmill and weir `news`). **Y.**
+B6. **broken (unchanged) - the trip to Zanigard**: a 30.0 s frame on `trip_1`, "It is y  5 m07." on the arrival card,
+    the place still reads "Belorgard Village" at (-53,-1). **Z / lead (item 2), U (roads).**
+B7. **dull - "No sign now of the ghost / toll-takers / refugees / pilgrims / hunters you saw on the open country."**
+    for parties the player never spoke to (round 1 explorer 11, reworded, still there). **W (road party).**
+B8. **dull - the healer is a talk**: at Matron Edyth's spot by day the HUD says "[E] Talk to Edyth Barrow" and opens
+    dialogue; the fighter at hp 30 met no healer card (N fix-healer may need its own prompt; not graded). **N.**
+B9. **good** - the forge's prompt tells when ("worked today, again after dawn (06:00)"); the post says why it stops
+    teaching; Dain's stall is open by day and sells; the defeat lines now say where you woke and what it cost; sleep
+    heals (30 -> 100).
+
+### Frames (mended clock; headless, shared CPU)
+
+| Run (tree B) | Frames over 1 s (ms, what) |
+| --- | --- |
+| First-timer | 3,033 (M, the atlas), 2,858 (E into the barrow), 3,554 (walking in town, d2 09:20), **7,325 (the barrow defeat, d2 17:07)**, 2,632 (barrow defeat, d3 01:42) |
+| Explorer | 2,540 (M at arrival), 2,106 and 9,088 (the wake after a sleep), 1,215 (M), **30,002 (waystone trip_1 -> Zanigard: a load, listed here)** |
+| Fighter | 2,276 (E into the barrow), 4,890 (the wake after a sleep) |
+
+**No frame over 3.6 s while walking out of town in 37 h** (round 1: 54 s, 25 s, 18 s...; round 2: 39 s, 36 s, 27 s).
+The old drivers counted a stuck stepped walk as one frame; with that mended, what is left are the atlas (2.5-3 s),
+going down a stair (2.3-2.9 s), the wake after a sleep (2-9 s), a defeat in the barrow (7.3 s) and the trip (30 s).
+Loads (F9): none pressed.
+
+### What the PC must look at
+
+1. **(-13.6, 8.7), Belorgard's green, facing west toward the waystone (-53,0)**, New Journey defaults, any hour: is a
+   tree trunk drawn 0.3 m ahead where `FloraCollision/Flora_1_2` stops the body? Photograph from the arrival spot
+   (5,16) walking straight at the waystone. Same question at (-110.6, 48.3) heading west and (-98.2, 128.9) heading
+   to the lookout.
+2. **The wayside shrine (88,-14) at ~21:50**: stand where "[E] Kneel at the wayside shrine" shows, open and close its
+   card, press E again: photograph the HUD words and the card that opens (B2).
+3. **The Flagon forecourt at 18:13 on day 1**: stand 4 m from the door (-21,-13): the goal line still says "Reach the
+   door"; then step to the door: where does "[E] Enter the Sunken Flagon" show, if anywhere (B1)?
+4. **The waystone's trip** (E, trip_1, day 2 morning): time the frame, photograph the arrival card's date line and the
+   place name (B6).
+5. **The barrow**: a defeat inside (7.3 s frame) and the wake "carried you to safety" at (12,18) - check the fade/black
+   screen covers the jump.
