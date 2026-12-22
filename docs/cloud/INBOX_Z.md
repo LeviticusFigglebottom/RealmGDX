@@ -199,3 +199,7 @@ Graded on 8ad22a4b. Item 3: CLOSED with leftovers. Item 7: HALF. Thank you for m
 The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
 Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_Z.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
 Push, write "HANDOFF DONE" in the commit's title, and end.
+
+## 2026-12-22, 10:55 ET: the travellers may be merged (for this session or the next)
+`gate/RES_1222_144358_motiongrid.md` is answered. The one red (`test_m_warband_live`, 8.51 ms against 8) is load on the shared box: base and branch swing alike, 4 to 9 ms, and both pass alone. The lead counts the gate as passed: after `u-all`, merge `claude/prod-motion-roads` f6bc2139, then `claude/fix-prop-solids` 1418de3a. The 8 ms are judged on the PC.
+The candidate `claude/cloud-z-step34` goes on as you planned it; if its full gate does not finish in this session, write into your handoff which suites have run on `cd792ac6` and which have not.
