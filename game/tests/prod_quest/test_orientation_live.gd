@@ -214,8 +214,14 @@ func _run() -> void:
 	var tick_before := int(s.chronicle.call(&"get_tick"))
 	v.action_context_interact()
 	await _frames(3)
-	# Lane N time (QA audit 1 item 8): the Flagon asks on a card first; by night its "sleep" takes the room.
+	# Lane N time (QA audit 1 item 8): the Flagon asks on a card first; by night its "sleep" takes the room. The journey
+	# begins in the afternoon, so first "until dusk" in the common room, then the key again.
 	var rest_q := ValleyRest.of(v)
+	if rest_q.card_open() and not rest_q.choice_ids().has("sleep") and rest_q.choice_ids().has("wait_dusk"):
+		rest_q._card.choice_selected.emit("wait_dusk")
+		await _frames(3)
+		v.action_context_interact()
+		await _frames(3)
 	if rest_q.card_open() and rest_q.choice_ids().has("sleep"):
 		rest_q._card.choice_selected.emit("sleep")
 		await _frames(3)
@@ -444,10 +450,18 @@ func _skip_run(full_end_json: String) -> void:
 	await _physics(2)
 	await _frames(2)
 	var at_welcome := l.current_step_id(sl) == "welcome"
-	# OQ14: WS3's ValleyTalk: a conversation with Marta during the welcome counts it, and her orientation line (data,
-	# by discipline) is in the same panel.
+	# OQ14: WS3's ValleyTalk: a conversation with Marta under the Flagon's roof during the welcome counts it, and her
+	# orientation line (data, by discipline) is in the same panel. On the forecourt it does not ("Go into the Flagon ...").
 	var talk := ValleyTalk.of(lv)
 	var marta := lv.session.deeds.person_by_key("marta_quillfeather")
+	talk.talking_key = "marta_quillfeather"
+	talk.talk_to(marta)
+	await _frames(2)
+	_gate("OQ14", talk.is_open() and l.current_step_id(sl) == "welcome", "a talk with Marta outside does not count as going in", l.current_step_id(sl))
+	talk.close()
+	await _frames(2)
+	lv.player_actor.global_position = (e["inside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
+	await _physics(2)
 	talk.talking_key = "marta_quillfeather"
 	var opened := talk.talk_to(marta)
 	await _frames(2)
