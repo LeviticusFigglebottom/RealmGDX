@@ -161,7 +161,7 @@ func _barrow(lv: LivingValley) -> void:
 	if b == null:
 		return
 	lv.player_ctrl.aim_assist = 0.0
-	b.hold_still = true                      # (each by himself: with all eight about him he is struck out of his cast)
+	b.hold_still = OS.get_environment("EF_LOOSE") == ""      # (each by himself: with all eight about him he is struck out of his cast)
 	for spell: bool in [true, false]:
 		await _take_up(lv, spell)
 		var took := {}
@@ -197,7 +197,11 @@ func _barrow(lv: LivingValley) -> void:
 					lv.player_actor.command(&"attack_release", {})
 				var said := {}
 				var met := {}
+				var states := []                 # what became of his cast
 				for _i in 70:
+					var st: String = ActionFSM.State.keys()[lv.player_actor.fsm.state]
+					if states.is_empty() or states[-1] != st:
+						states.append(st)
 					lv.player_actor.vitals.reset()
 					if lv.last_projectile_fired.is_empty():
 						_lay_on(lv, body.call())
@@ -209,6 +213,7 @@ func _barrow(lv: LivingValley) -> void:
 					await _both(1)
 				if OS.get_environment("EF_TRACE") != "":
 					if spell:
+						print("      hero ", states)
 						print("      left %s, on_body %s, muzzle %s, aim %s, met %s" % [not lv.last_projectile_fired.is_empty(), said.get("on_body"), said.get("muzzle"), said.get("aim_point"), met.get("position", "nothing")])
 					print("    %s %s try %d: hp %.1f -> %.1f, he %s lurk %s, me %s, wall %.1f m behind" % [rec.id, "bolt" if spell else "cut", tries + 1, hp0, ai.hp, b._body_pos(rec), rec.get("lurk", false), lv.player_actor.global_position, seen.wall])
 			if seen.is_empty() and ai.hp >= hp0:

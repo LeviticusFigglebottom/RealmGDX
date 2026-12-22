@@ -160,13 +160,9 @@ func _run() -> void:
 		quit(1)
 		return
 	var folk: Array = b.occupants.duplicate()
-	var foe: Dictionary = {}
-	var other: Dictionary = {}
-	for rec: Dictionary in folk:                # one of a man's height, so that the two views aim alike
-		if foe.is_empty() and b._height_of(rec) > 1.3:
-			foe = rec
-		elif other.is_empty():
-			other = rec
+	folk.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return b._height_of(x) > b._height_of(y))
+	var foe: Dictionary = folk[0]
+	var other: Dictionary = folk[1]
 	b.occupants.clear()
 	b.occupants.append(foe)
 	b.hold_still = true
