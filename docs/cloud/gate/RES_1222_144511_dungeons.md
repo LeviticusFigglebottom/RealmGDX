@@ -18,7 +18,7 @@
 | test_valley_m7_craft_property_faction_e2e | PASS: VALLEY M7 CRAFT/PROPERTY/FACTION E2E: 19 checks, 0 failed | 31 | direct |
 | test_valley_m8_m11_world_depth_e2e | PASS: VALLEY M8/M11 WORLD DEPTH E2E: 16 checks, 0 failed | 35 | direct |
 | test_valley_m9_spell_composer_backend | PASS: VALLEY M9 SPELL COMPOSER BACKEND: 16 checks, 0 failed | 30 | direct |
-| test_overhaul_p4_valley_world | PASS: PHASE4_VALLEY_passed=11 failed=0 total=11 | 91 | row |
+| test_overhaul_p4_valley_world | PASS: PHASE4_VALLEY_SUMMARY: passed=11 failed=0 total=11 | 91 | row |
 | test_living_valley_integrated | PASS: LIVING_VALLEY_INTEGRATED ALL_PASS passed=29 failed=0 total=29 | 280 | direct |
 
 - test_p5_rank_manor_scene: `CHECK FAIL the card's facts show the estate's numbers (treasury, raid risk) Queniathas Stead is yours for 240 coin.` Twice on this commit (in the job and alone) and the same on the base aee052b3 alone (20 checks, 1 failed): not this branch.
