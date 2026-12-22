@@ -84,6 +84,7 @@ func _new_host(vp: SubViewport, session: Object, strings: UiStrings, slot: int) 
 	host.player_slot = slot
 	host.manage_mouse_mode = false
 	host.input_enabled = false
+	host.include_out_of_play = true   # this suite tests every page's model and verbs, the out-of-play ones too
 	vp.add_child(host)
 	host.bind({"session": session, "strings": strings})
 	return host
@@ -245,7 +246,9 @@ func _check_verbs(session: Object, strings: UiStrings) -> void:
 	await process_frame
 	# A newcomer has met nothing yet: no homestead, craft, court or house page in the short index until they do.
 	var early: Array = Specs.page_ids().filter(func(p: StringName) -> bool: return RealmLedgerHost.WhoMay.met(p, {}, h1.model_of))
-	_ok(early.size() >= 9 and not early.any(func(p: StringName) -> bool: return String(p) in ["homestead", "workshop", "court", "depth", "heist", "institutions", "artisans"]),
+	# Nine pages in play (data/ui/out_of_play.json); five of them are met on the first day.
+	_ok(early.size() >= 4 and not early.any(
+		func(p: StringName) -> bool: return String(p) in ["homestead", "workshop", "court", "depth", "heist", "institutions", "artisans"]),
 		"L10 a newcomer's index is short: %s" % str(early))
 	var band0: WarBandModel = h0.model_of(&"war_band")
 	var band1: WarBandModel = h1.model_of(&"war_band")

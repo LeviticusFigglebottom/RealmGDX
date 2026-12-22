@@ -21,8 +21,17 @@ full` (210 suites parsed from the .ps1, 189 min of test time on a loaded machine
 | `test_valley_load_stress_long` hammer | Test signature counted vertices from `pf["mesh"]`, which a prefab read whole from `craftpf_*.bin` does not carry (0 vertices); when those files went (round ~20) the rounds fell back to the volume cache and the signature changed. Fresh, volume-cached and prefab-cached buildings were checked identical per key (tangents dropped by the cache; no shader reads them). | Path-independent `VoxelCraftJob.prefab_digest`; new `test_craft_cache_roundtrip` 19/19 with planted faults; long stress 6/6 (`claude/cloud-t-ci3`). |
 | `test_crime_chain` (4) | Inn layout: the carter at the bar hears the theft; the rumour reaches only Rusk. Already on PC_HANDOFF's known list. | Left to the PC (inn scene lane). |
 | `test_first_ten_minutes` TM04 | Gallows line of sight from the door. Already known. | Left to the PC (world look lane). |
-| `test_ai_round_three` R3-PERF-02 | p95 5.4 ms vs 4 ms with 4 jobs on 4 cores: load-sensitive. | Re-run quiet (see below). |
-| `test_door_parking` DP04 | Inn minute 1083 vs valley 1082 (one minute passed during a loaded frame): load-sensitive. | Re-run quiet (see below). |
+| `test_ai_round_three` R3-PERF-02 | p95 5.4-5.7 ms vs the 4 ms budget, also on a quiet machine (load ~1): the budget was set on the PC; this cloud vCPU is slower. **Platform limit**, not loosened. | Judge on the PC. |
+| `test_door_parking` DP04 | Deterministic (same numbers twice): the clock terms hold (1083 - 1 elapsed = 1082); the failing term is the player 0.49 m from the threshold spawn (gate 0.3 m) on re-entering a parked inn. | Inn scene spawn: PC lane. |
+
+## Merge gate run (`claude/cloud-t-merge`, parts 1-5 together)
+
+209 of 210 suites ran before the session's worker restarted (the last two re-run by hand). New reds against the
+baseline: `test_config_chronicle_reach` (modkit called `String()` on a list domain; fixed `784d7ac1`) and
+`test_valley_site_dungeon_mount` SM8, a **flaky** check: it gated the valley-wide orphan monitor across one frame of
+the live valley (its baseline swung 28..390 between runs; the same branch passed and failed). SM8 now follows every
+node of the mounted site levels and requires each to be freed or in the tree (planted leak caught: "1 left out of the
+tree"). Everything else matched the baseline classification above.
 
 ## Hidden faults the list did not show
 
@@ -48,3 +57,20 @@ Most of the time is valley/hamlet boots (15-45 s each). Sharding the list across
 
 Do not edit `tools/ci/run_godot_headless_ci.sh` while a run is using it: bash reads scripts lazily, and the baseline
 run died at its summary with a syntax error after an edit (the per-suite logs were kept).
+
+## READY gate: `claude/cloud-t-merge` `e7475dd9` (parts 1-5 + `claude/overhaul-integration` `49025eae`), 2026-12-22
+
+Full profile, Linux headless, with the 0-SCRIPT-ERROR rule: **221/227**. Every red is outside cloud T's changes:
+
+| Suite | Owner | Note |
+| --- | --- | --- |
+| `test_ai_round_three` R3-PERF-02 | PC (perf) | p95 5.7 ms vs 4 ms; platform speed on a cloud vCPU, also on a quiet machine. |
+| `test_crime_chain` (4) | PC (inn) | Known (PC_HANDOFF). |
+| `test_first_ten_minutes` TM04 | PC (world look) | Known (PC_HANDOFF). |
+| `test_door_parking` DP04 | PC (inn) | Player 0.49 m from the threshold spawn on re-entering a parked inn (gate 0.3 m). |
+| `test_ride_pose` WHISTLE | PC (rig/weapons) | Left hand 0.125 m from the mouth (gate 0.12 m). New with integration `49025eae`; reproduced on integration + theme only (no T rig change). |
+
+Also green on the merge: `data_tools_ci` 75/75, `chronicle_ci` ALL PASS (goldens 6/6, 18/18; standalone battle, cadence,
+world_sites), `overhaul_checks_ci` 69/69, `theme_lint` check 0/0 at 12970 and `branches` 0, `l10n_lint --strict` 0/0
+(3051 keys), `input_lint --strict-raw` 0 (130 actions), `save_audit` 475 OK, `config_reach` 0 errors, `raw_rng_lint` 0,
+`fork_drift` fresh. **chronicle/ changed (B9, `save.cpp`): the PC rebuilds the Windows chronicle DLLs.**

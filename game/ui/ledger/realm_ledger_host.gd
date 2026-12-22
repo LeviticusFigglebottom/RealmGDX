@@ -50,6 +50,9 @@ var only_pages: Array[StringName] = []
 
 ## The index holds the pages this person has met (who_may.gd); true shows every page.
 var show_all := false
+## Tests of the out-of-play pages' own models and verbs (data/ui/out_of_play.json): true binds those pages too. The
+## game never sets it.
+var include_out_of_play := false
 
 var _met: Dictionary = {}         # StringName -> true: pages met, worked out when the ledger opens and after a verb
 var _now: Dictionary = {}         # StringName -> true: pages that will not wait
@@ -251,7 +254,8 @@ func _first_page(ch: StringName) -> StringName:
 
 
 func _allowed(page_id: StringName) -> bool:
-	return page_id in Specs.page_ids() and (only_pages.is_empty() or page_id in only_pages)
+	var ids := Specs.all_page_ids() if include_out_of_play else Specs.page_ids()
+	return page_id in ids and (only_pages.is_empty() or page_id in only_pages)
 
 
 ## The chapters shown: every chapter, or (only_pages) those holding a page shown.
@@ -265,7 +269,8 @@ func _chapters() -> Array[StringName]:
 
 func _pages_of(ch: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for pid_v: Variant in Specs.CHAPTER_PAGES.get(ch, []):
+	var in_chapter: Array = Specs.CHAPTER_PAGES.get(ch, []) if include_out_of_play else Specs.pages_of_chapter(ch)
+	for pid_v: Variant in in_chapter:
 		var pid := StringName(pid_v)
 		if not _allowed(pid):
 			continue

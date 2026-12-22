@@ -1,0 +1,999 @@
+class_name RoadLife
+extends RefCounted
+## Cloud U part 1: the ValleyLife provider "roadlife". Everyday traffic on every road the walked world has
+## (Belorgard's valley roads; with REALM_REGION=1 the region plan's roads too), drawn from the simulated world and
+## met with the interact key.
+##
+##   the parties     RoadParties (pure: valley time + world state + saved deltas) on the roads near the player,
+##                   with the mix from RoadLifeMix (WildWorldRead's facts: war, armies, famine, season, weather,
+##                   wealth; the fair and market day; danger travellers reported here) and the Chronicle's own
+##                   caravans and armies at their true distance from the market cross (RoadParties.chronicle_on_road).
+##   bodies          RoadLifeView: crowd rigs and animals only near the player, never popping in or out in view.
+##   interact        "[E] Talk to <name>, <kind> bound for <place>": the card (greet, ask for news, ask the way, see
+##                   the wares of a pedlar or a caravan, share food, threaten, farewell). News comes from the
+##                   "rumours" provider's tell(lv, teller) when it is there (cloud U part 4), else from this lane's
+##                   own lines. Trade goes through the one purse (ValleySurfaces credit_coin / credit_goods, as the
+##                   road encounters do). A party stops while it is talked to, steps aside, camps at night, shelters
+##                   in rain, and flees from danger near it (a road encounter of the outlaws, the beasts or the dead):
+##                   the flight is a saved delta, the danger thins that road until it fades, and the "rumours"
+##                   provider hears of it (hear_event).
+##   memory          RoadLifeLog (GameSession subsystem `road_life`, PLYR, per slot): who the slot met, what it did
+##                   (helped, threatened, bought), where travellers fled.
+## Offers parties_near(lv, pos, radius_m) and danger_on_road(lv, pos) to the other parts (docs/cloud/u/PLAN.md).
+## Per player slot (lv.local_slot). Randomness only through RealmRng (in RoadParties).
+
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+
+const PROVIDER := "roadlife"
+const ID_PREFIX := "roadlife:"
+## How often the parties near the player are worked out again (real seconds); between, they walk on by their speed.
+const TICK_S := 0.25
+## How often the world's facts and the Chronicle's parties are read again (real seconds).
+const FACTS_S := 8.0
+## Roads further than this beyond the draw ring are not worked out at all.
+const ROAD_MARGIN_M := 40.0
+## A party that was threatened by the player runs from him on sight within this many metres.
+const SHY_M := 14.0
+
+var last_outcome: Dictionary = {}
+var last_card: Dictionary = {}       # what the card last showed (title, body, choices)
+var view: RoadLifeView = null
+var visuals := true
+
+var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
+var _roads_for := 0
+var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
+var _t_acc := TICK_S
+var _real_t := 0.0
+var _facts: Dictionary = {}
+var _facts_t := -INF
+var _chron: Dictionary = {}          # road id -> [chronicle party records]
+var _pauses: Array = []              # rain spells [[t0, t1]] seen this run (valley minutes)
+var _rain_open := -1.0
+var _rain_now := false
+var _halts: Dictionary = {}          # sid -> minutes stopped; sid + ":now" -> true while stopped
+var _fled_enc: Dictionary = {}       # encounter id -> true (one flight per encounter)
+var _card: InteractionCardPresenter = null
+var _card_slot := -1
+var _talk: Dictionary = {}           # the party on the card
+var _talk_mode := ""
+var _home_vox := Vector2.ZERO
+var _home_sid := 0
+var _names_by_sid: Dictionary = {}
+var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
+
+
+# ------------------------------------------------------------------ ValleyLife provider
+
+func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var out: Array = []
+	var reach := float(_talk_doc().get("reach_m", 4.0))
+	# A road encounter waiting right here (cloud Y) keeps the interact key: the travellers step back from it.
+	var vl := ValleyLife.of(lv)
+	var wild: Object = vl.provider("wild") if vl != null else null
+	if wild != null and wild.has_method(&"live_of"):
+		var e: Dictionary = wild.call(&"live_of", _slot(lv))
+		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
+			return out
+	for p: Dictionary in _near:
+		if String(p.get("state", "")) == "flee":
+			continue
+		var bp := _body_pos(p)
+		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach + 0.5:
+			out.append({"id": ID_PREFIX + String(p["sid"]), "pos": bp, "reach": reach, "fixed": false})
+	return out
+
+
+func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var p := _party_by_target(t)
+	if p.is_empty():
+		return ""
+	var td := _talk_doc()
+	var key := "prompt"
+	match String(p.get("state", "")):
+		"camp": key = "prompt_camp"
+		"shelter": key = "prompt_shelter"
+	return fill(String(td.get(key, "")), vars_of(p))
+
+
+func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var p := _party_by_target(t)
+	if p.is_empty() or String(p.get("state", "")) == "flee":
+		return false
+	open_card(lv, p)
+	return true
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	var s: Object = lv.get(&"session")
+	var pa: Variant = lv.get(&"player_actor")
+	if s == null or not (pa is Node3D) or not is_instance_valid(pa):
+		return
+	_real_t += dt
+	var pos: Vector3 = (pa as Node3D).global_position
+	var T := now_min(lv)
+	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
+	for p: Dictionary in _near:
+		var vel: Vector3 = p.get("vel", Vector3.ZERO)
+		if vel != Vector3.ZERO:
+			p["pos"] = (p["pos"] as Vector3) + vel * dt
+	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
+	var mins := dt * RoadLifeMix.time_scale() / 60.0
+	var halt_m := float(_talk_doc().get("halt_m", 3.0))
+	for p: Dictionary in _near:
+		var sid := String(p["sid"])
+		var talking := not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()
+		var bp := _body_pos(p)
+		var blocked := Vector2(bp.x - pos.x, bp.z - pos.z).length() < halt_m and String(p.get("state", "")) == "moving"
+		if talking or blocked:
+			_halts[sid] = float(_halts.get(sid, 0.0)) + mins
+			_halts[sid + ":now"] = true
+		else:
+			_halts.erase(sid + ":now")
+	_t_acc += dt
+	if _t_acc >= TICK_S:
+		_t_acc = 0.0
+		if _real_t - _facts_t >= FACTS_S:
+			_facts_t = _real_t
+			_read_world(lv, pos, T)
+		_near = parties_near(lv, pos, float(_view_doc().get("drop_ring_m", 190.0)) + 10.0)
+		_dangers(lv, pos, T)
+	_ensure_view(lv)
+	if view != null:
+		var fwd := _look_fwd(lv)
+		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H
+		for p: Dictionary in _near:
+			p["night"] = dark
+		view.update(dt, _near, pos, fwd)
+
+
+# ------------------------------------------------------------------ the parties (contract for the other parts)
+
+## The parties within `radius_m` of `pos`: [{id, sid, kind, pos, from, to, state, road, s, heading, people, names,
+## ...}] (RoadParties records with their place in the world).
+func parties_near(lv: Node, pos: Vector3, radius_m: float) -> Array:
+	_ensure_roads(lv)
+	var out: Array = []
+	var d := RoadLifeMix.doc()
+	var p2 := Vector2(pos.x, pos.z)
+	var ids: Array = _roads.keys()
+	ids.sort()
+	for id: String in ids:
+		var r: Dictionary = _roads[id]
+		var bb: Rect2 = r["bbox"]
+		if not bb.grow(radius_m).has_point(p2):
+			continue
+		for p_v: Variant in RoadParties.parties_on(d, r, ctx_for(lv, r)):
+			var p: Dictionary = p_v
+			_world_place(lv, r, p)
+			var pp: Vector3 = p["pos"]
+			if Vector2(pp.x - pos.x, pp.z - pos.z).length() <= radius_m:
+				out.append(p)
+	return out
+
+
+## Danger on the road nearest `pos` (0..1) from what travellers fled there lately.
+func danger_on_road(lv: Node, pos: Vector3) -> float:
+	_ensure_roads(lv)
+	var best := ""
+	var bd := 25.0
+	for id: String in _roads.keys():
+		var dd := _dist_to_road(_roads[id], Vector2(pos.x, pos.z))
+		if dd < bd:
+			bd = dd
+			best = id
+	if best == "":
+		return 0.0
+	var s: Object = lv.get(&"session")
+	return RoadParties.danger_at(RoadLifeMix.doc(), RoadLifeLog.of(s).danger_reports(_slot(lv), best), now_min(lv))
+
+
+## The model's inputs for one road now.
+func ctx_for(lv: Node, r: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var T := now_min(lv)
+	var fled: Dictionary = {}
+	var fl: Dictionary = log.slot(slot)["fled"]
+	for sid: String in fl.keys():
+		if String((fl[sid] as Dictionary).get("road", "")) == String(r["id"]):
+			fled[sid] = fl[sid]
+	var pauses := _pauses.duplicate()
+	if _rain_open >= 0.0:
+		pauses.append([_rain_open, INF])
+	var clk := _clock(lv)
+	return {"seed": _seed(s), "T": T, "knob": knob_of(s), "facts": _facts, "market_every": clk.market_day_every if clk != null else 7,
+		"market_offset": clk.market_day_offset if clk != null else 6, "danger": log.danger_reports(slot, String(r["id"])),
+		"pauses": pauses, "rain_now": _rain_now, "halts": _halts, "fled": fled, "chronicle": _chron.get(String(r["id"]), [])}
+
+
+func roads(lv: Node) -> Dictionary:
+	_ensure_roads(lv)
+	return _roads
+
+
+func near() -> Array:
+	return _near
+
+
+func party(sid: String) -> Dictionary:
+	for p: Dictionary in _near:
+		if String(p["sid"]) == sid:
+			return p
+	return {}
+
+
+## Sets the world's facts directly (tests): skips the next reads for `hold_s` real seconds.
+func set_facts(f: Dictionary, hold_s := 3600.0) -> void:
+	_facts = f.duplicate()
+	_facts_t = _real_t + hold_s - FACTS_S
+
+
+## Rain starts or stops at valley minute `t` (the weather read does this; tests may too).
+func set_rain(on: bool, t: float) -> void:
+	if on and _rain_open < 0.0:
+		_rain_open = t
+	elif not on and _rain_open >= 0.0:
+		_pauses.append([_rain_open, t])
+		if _pauses.size() > 8:
+			_pauses = _pauses.slice(_pauses.size() - 8)
+		_rain_open = -1.0
+	_rain_now = on
+
+
+# ------------------------------------------------------------------ the world
+
+func _read_world(lv: Node, pos: Vector3, T: float) -> void:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var read := WildWorldRead.read(s, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour_of(lv), "now_min": T}, {}, WildEncounterDirector.doc())
+	_facts = (read.get("facts", {}) as Dictionary).duplicate()
+	_world_names = ((read.get("ctx", {}) as Dictionary).get("names", {}) as Dictionary).duplicate()
+	set_rain(float(_facts.get("storm", 0.0)) > 0.0, T)
+	_read_chronicle(lv, T)
+
+
+func _read_chronicle(lv: Node, T: float) -> void:
+	_chron.clear()
+	var s: Object = lv.get(&"session")
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	if ch == null or not ch.has_method(&"get_settlements"):
+		return
+	_home_sid = int(s.get(&"active_settlement_id"))
+	var names: Dictionary = {0: String(_places_doc().get("fallback_settlement_words", ""))}
+	for st_v: Variant in ch.call(&"get_settlements"):
+		if st_v is Dictionary:
+			var st: Dictionary = st_v
+			names[int(st["id"])] = String(st.get("name", ""))
+			if int(st["id"]) == _home_sid:
+				_home_vox = Vector2(float(st.get("x", 0)), float(st.get("z", 0)))
+	if s.has_method(&"settlement_name"):
+		names[_home_sid] = String(s.call(&"settlement_name", _home_sid))
+	_names_by_sid = names
+	var cps: Array = []
+	var view_v: Variant = ch.call(&"view") if ch.has_method(&"view") else null
+	if view_v is Object and (view_v as Object).has_method(&"get_active_caravans"):
+		for c: Variant in (view_v as Object).call(&"get_active_caravans"):
+			if c is Dictionary and (int((c as Dictionary).get("origin", 0)) == _home_sid or int((c as Dictionary).get("destination", 0)) == _home_sid):
+				var cd: Dictionary = (c as Dictionary).duplicate()
+				cd["kind"] = "caravan"
+				cps.append(cd)
+	if ch.has_method(&"get_parties"):
+		for p_v: Variant in ch.call(&"get_parties"):
+			if p_v is Dictionary and String((p_v as Dictionary).get("kind", "")) == "army":
+				cps.append(p_v)
+	var bound := _bound_caravans(lv)
+	var d := RoadLifeMix.doc()
+	for id: String in _roads.keys():
+		var r: Dictionary = _roads[id]
+		if bool(r.get("region", false)) and not bool(r.get("from_hub", false)):
+			continue                                 # only roads that leave the market cross measure from it
+		var list: Array = []
+		for cp: Dictionary in cps:
+			if bound.has(int(cp.get("id", 0))):
+				continue                             # already the cart RoadTraffic draws (ValleyCaravanParties)
+			var rec := RoadParties.chronicle_on_road(d, r, cp, _home_vox, _home_sid, T, names)
+			if not rec.is_empty():
+				list.append(rec)
+		if not list.is_empty():
+			_chron[id] = list
+
+
+func _bound_caravans(lv: Node) -> Dictionary:
+	var out: Dictionary = {}
+	var eco := ValleyEconomyBinding.of(lv) if lv is LivingValley else null
+	var cv: Variant = eco.caravans if eco != null else null
+	if cv is Object and cv != null and (cv as Object).has_method(&"parties"):
+		for p_v: Variant in (cv as Object).call(&"parties"):
+			out[int((p_v as Dictionary).get("caravan_id", 0))] = true
+	out.erase(0)
+	return out
+
+
+## Travellers flee from danger near them: a road encounter of the outlaws, beasts or the dead (the "wild" provider's
+## live encounter), and from a player who threatened them before.
+func _dangers(lv: Node, pos: Vector3, T: float) -> void:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var td := _talk_doc()
+	log.prune(slot, T, 1440.0)
+	var src: Array = []        # [pos, what, key]
+	var vl := ValleyLife.of(lv)
+	var wild: Object = vl.provider("wild") if vl != null else null
+	if wild != null and wild.has_method(&"live_of"):
+		var e: Dictionary = wild.call(&"live_of", slot)
+		if not e.is_empty() and String(e.get("kind", "")) in (td.get("flee_from", []) as Array) and String(e.get("state", "")) in ["waiting", "fighting"]:
+			src.append([e["pos"], String(e["kind"]), "wild:%d" % int(e.get("id", 0))])
+	var radius := float(td.get("flee_radius_m", 70.0))
+	for p: Dictionary in _near:
+		if String(p.get("state", "")) == "flee":
+			continue
+		var pp: Vector3 = p["pos"]
+		var mem := log.memory_of(slot, String(p["sid"]))
+		if bool(mem.get("harmed", false)) and Vector2(pp.x - pos.x, pp.z - pos.z).length() < SHY_M:
+			flee(lv, p, T, "player", "")
+			continue
+		for sv: Array in src:
+			var dp: Vector3 = sv[0]
+			if Vector2(pp.x - dp.x, pp.z - dp.z).length() <= radius:
+				flee(lv, p, T, String(sv[1]), String(sv[2]))
+				break
+
+
+## Party `p` runs back the way it came. `what` is the danger; `key` (once per danger) reports it: the road thins,
+## a toast, and the rumours hear of it.
+func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var td := _talk_doc()
+	log.set_fled(slot, String(p["sid"]), {"road": String(p["road"]), "t": T, "s": float(p["s"]), "heading": -float(p.get("heading", 1.0))})
+	p["state"] = "flee"
+	if key == "" or _fled_enc.has(key):
+		return
+	_fled_enc[key] = true
+	var pp: Vector3 = p["pos"]
+	log.add_danger(slot, {"road": String(p["road"]), "s": float(p["s"]), "x": pp.x, "z": pp.z, "t": T, "level": float(td.get("danger_level", 1.0)),
+		"what": what}, int(td.get("danger_cap", 24)))
+	var v := vars_of(p)
+	v["what"] = what
+	_toast(lv, fill(String(td.get("toast_fled", "")), v))
+	var vl := ValleyLife.of(lv)
+	var rum: Object = vl.provider("rumours") if vl != null else null
+	if rum != null and rum.has_method(&"hear_event"):
+		rum.call(&"hear_event", lv, {"kind": "travellers_fled", "pos": pp, "what": what, "road": String(p["road"]), "road_words": v.get("road", ""),
+			"source": PROVIDER, "t": T})
+
+
+# ------------------------------------------------------------------ roads
+
+func _ensure_roads(lv: Node) -> void:
+	var w: Object = lv.get(&"world")
+	var wid := w.get_instance_id() if w != null else 0
+	if wid == _roads_for and not _roads.is_empty():
+		return
+	_roads_for = wid
+	_roads = build_roads(lv)
+
+
+## Every road the walked world has: Belorgard's (the windows RoadTraffic walks, so its keep-outs hold) and, with the
+## region on, the region plan's roads named from their nodes.
+func build_roads(lv: Node) -> Dictionary:
+	var out: Dictionary = {}
+	var w: Object = lv.get(&"world")
+	if w == null:
+		return out
+	var pd := _places_doc()
+	var vr: Dictionary = pd.get("valley_roads", {}) as Dictionary
+	var s: Object = lv.get(&"session")
+	var home := String(s.call(&"settlement_name", 0)) if s != null and s.has_method(&"settlement_name") else String(pd.get("inner_words", ""))
+	var tr_roads: Dictionary = {}
+	var ad: Variant = lv.get(&"ai_director")
+	if ad is Object and ad != null and is_instance_valid(ad):
+		var tr: Variant = (ad as Object).get(&"traffic")
+		if tr is Object and tr != null and is_instance_valid(tr):
+			tr_roads = (tr as Object).get(&"roads")
+	var ls: Object = w.get(&"landscape")
+	var spl: Dictionary = (ls.get(&"road_splines") as Dictionary) if ls != null else {}
+	var classes: Dictionary = {}
+	for r_v: Variant in (AiData.load_doc("road_traffic").get("roads", []) as Array):
+		classes[String((r_v as Dictionary)["id"])] = String((r_v as Dictionary)["class"])
+	for id: String in vr.keys():
+		var pts: PackedVector2Array = spl.get(id, PackedVector2Array())
+		if tr_roads.has(id):
+			pts = (tr_roads[id] as Dictionary)["pts"]
+		if pts.size() < 2:
+			continue
+		var rec := _road_rec(id, pts, String(classes.get(id, "lane")))
+		if tr_roads.has(id):
+			rec["s0"] = float((tr_roads[id] as Dictionary).get("s0", rec["s0"]))
+			rec["s1"] = float((tr_roads[id] as Dictionary).get("s1", rec["s1"]))
+		rec["inner_words"] = home if (pts[0] as Vector2).length() < 1.0 else String(pd.get("junction_words", ""))
+		rec["outer"] = _valley_outer(lv, rec, (vr[id] as Dictionary).get("outer", []) as Array)
+		var tags: Array = []
+		for o: Dictionary in rec["outer"]:
+			tags.append(String(o["tag"]))
+		rec["tags"] = tags
+		out[id] = rec
+	_region_roads(lv, w, out, home)
+	return out
+
+
+func _road_rec(id: String, pts: PackedVector2Array, klass: String) -> Dictionary:
+	var cum := PackedFloat32Array()
+	cum.resize(pts.size())
+	cum[0] = 0.0
+	var bb := Rect2(pts[0], Vector2.ZERO)
+	for i in range(1, pts.size()):
+		cum[i] = cum[i - 1] + pts[i].distance_to(pts[i - 1])
+		bb = bb.expand(pts[i])
+	var total := cum[cum.size() - 1]
+	var s0 := 30.0 if pts[0].length() < 1.0 else 6.0
+	return {"id": id, "key": RoadParties.road_key(id), "klass": klass, "len": total, "s0": minf(s0, total * 0.2), "s1": total - 8.0,
+		"pts": pts, "cum": cum, "bbox": bb, "bearing": (pts[pts.size() - 1] - pts[0]).normalized(), "region": false, "from_hub": pts[0].length() < 1.0}
+
+
+## A valley road's places past its outer end: a valley-map hamlet at its real distance, a landmark, or the
+## Chronicle settlement whose bearing matches the road's.
+func _valley_outer(lv: Node, rec: Dictionary, spec: Array) -> Array:
+	var out: Array = []
+	var s: Object = lv.get(&"session")
+	var pts: PackedVector2Array = rec["pts"]
+	var end := pts[pts.size() - 1]
+	var L := float(rec["len"])
+	for o_v: Variant in spec:
+		var o: Dictionary = o_v
+		var tag := String(o.get("tag", ""))
+		match tag:
+			"hamlet":
+				var vm: Variant = s.get(&"valley_map") if s != null else null
+				if vm is Object and vm != null:
+					for h: Dictionary in ((vm as Object).get(&"hamlets") as Array):
+						if String(h.get("key", "")) == String(o.get("hamlet", "")):
+							var hp: Vector2 = h.get("pos_m", end)
+							out.append({"tag": "hamlet", "words": String(h.get("name", "")), "dist_m": L + end.distance_to(hp)})
+			"settlement":
+				out.append(_settlement_by_bearing(lv, rec))
+			_:
+				out.append({"tag": tag, "words": String(o.get("words", "")), "dist_m": L + float(o.get("beyond_m", 0.0)) if not o.has("at_m") else float(o["at_m"])})
+	return out
+
+
+func _settlement_by_bearing(lv: Node, rec: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var pd := _places_doc()
+	var best := {"tag": "settlement", "words": String(pd.get("fallback_settlement_words", "")), "dist_m": 5000.0}
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	if ch == null or not ch.has_method(&"get_settlements"):
+		return best
+	var home_sid := int(s.get(&"active_settlement_id"))
+	var home := Vector2.INF
+	var all: Array = ch.call(&"get_settlements")
+	for st_v: Variant in all:
+		if st_v is Dictionary and int((st_v as Dictionary)["id"]) == home_sid:
+			home = Vector2(float((st_v as Dictionary).get("x", 0)), float((st_v as Dictionary).get("z", 0)))
+	if home == Vector2.INF:
+		return best
+	var bearing: Vector2 = rec["bearing"]
+	var score := 0.3
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	for st_v: Variant in all:
+		var st: Dictionary = st_v
+		if int(st["id"]) == home_sid:
+			continue
+		var rel := (Vector2(float(st.get("x", 0)), float(st.get("z", 0))) - home) / 16.0
+		if rel.length() < 1.0:
+			continue
+		var dot := rel.normalized().dot(bearing)
+		if dot > score:
+			score = dot
+			best = {"tag": "settlement", "words": String(st.get("name", "")), "dist_m": maxf(rel.length(), float(rec["len"]))}
+	return best
+
+
+## Region roads (REALM_REGION=1): each plan road between two named nodes; "*" places (any kind may travel it).
+func _region_roads(lv: Node, w: Object, out: Dictionary, home: String) -> void:
+	var reg: Variant = w.get(&"region")
+	if not (reg is Object) or reg == null or not is_instance_valid(reg):
+		return
+	var des: Variant = (reg as Object).get(&"design")
+	if not (des is RegionDesign):
+		return
+	var dz := des as RegionDesign
+	var pd := _places_doc()
+	var cls: Dictionary = pd.get("region_classes", {}) as Dictionary
+	var node_words: Dictionary = {}
+	var hamlet_names: Dictionary = {}
+	for rec: Dictionary in dz.settlement_recs:
+		hamlet_names[String(rec.get("hamlet_id", ""))] = String(rec.get("name", ""))
+	for h: Dictionary in dz.hamlets:
+		if String(h.get("name", "")) != "":
+			hamlet_names[String(h.get("id", ""))] = String(h["name"])
+	for nd: Dictionary in (dz.plan.get("nodes", []) as Array):
+		var nid := String(nd.get("id", ""))
+		var ref := String(nd.get("ref", ""))
+		var words := String(pd.get("junction_words", ""))
+		if nid == "hub" or ref == "hub":
+			words = home
+		elif hamlet_names.has(ref):
+			words = String(hamlet_names[ref])
+		elif hamlet_names.has(nid):
+			words = String(hamlet_names[nid])
+		elif nid.begins_with("edge_") or String(nd.get("kind", "")) == "gate":
+			words = String(pd.get("gate_words", ""))
+		node_words[nid] = words
+	for rd: Dictionary in (dz.plan.get("roads", []) as Array):
+		if bool(rd.get("basin", false)):
+			continue
+		var id := String(rd.get("id", ""))
+		if out.has(id) or not dz.road_splines.has(id):
+			continue
+		var pts: PackedVector2Array = dz.road_splines[id]
+		if pts.size() < 2:
+			continue
+		var rec := _road_rec(id, pts, String(cls.get(str(int(dz.road_kinds.get(id, 2))), "lane")))
+		rec["region"] = true
+		rec["s0"] = 4.0
+		rec["s1"] = float(rec["len"]) - 4.0
+		rec["inner_words"] = String(node_words.get(String(rd.get("from", "")), pd.get("junction_words", "")))
+		rec["outer"] = [{"tag": "*", "words": String(node_words.get(String(rd.get("to", "")), pd.get("junction_words", ""))), "dist_m": float(rec["len"])}]
+		rec["tags"] = ["*"]
+		rec["from_hub"] = String(rd.get("from", "")) == "hub"
+		out[id] = rec
+
+
+func road_point(r: Dictionary, s: float) -> Dictionary:
+	var pts: PackedVector2Array = r["pts"]
+	var cum: PackedFloat32Array = r["cum"]
+	var lo := 0
+	var hi := cum.size() - 1
+	while hi - lo > 1:
+		var mid := (lo + hi) >> 1
+		if cum[mid] <= s:
+			lo = mid
+		else:
+			hi = mid
+	var seg := maxf(cum[hi] - cum[lo], 0.0001)
+	var f := clampf((s - cum[lo]) / seg, 0.0, 1.0)
+	return {"p": pts[lo].lerp(pts[hi], f), "d": (pts[hi] - pts[lo]) / seg}
+
+
+func _dist_to_road(r: Dictionary, p: Vector2) -> float:
+	var pts: PackedVector2Array = r["pts"]
+	var best := INF
+	for i in range(1, pts.size()):
+		best = minf(best, Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i]).distance_to(p))
+	return best
+
+
+## A party's place in the world: on the right of the road as it walks, at the verge when it camps or shelters.
+func _world_place(lv: Node, r: Dictionary, p: Dictionary) -> void:
+	var vd := _view_doc()
+	var rp := road_point(r, float(p["s"]))
+	var dir: Vector2 = (rp["d"] as Vector2) * float(p.get("heading", 1.0))
+	var right := Vector2(-dir.y, dir.x)
+	var off := float(vd.get("lane_offset_m", 1.0))
+	match String(p.get("state", "")):
+		"camp": off = float(vd.get("camp_m", 6.0))
+		"shelter": off = float(vd.get("verge_m", 4.5))
+	var q: Vector2 = (rp["p"] as Vector2) + right * off
+	p["pos"] = Vector3(q.x, _ground(lv, q.x, q.y), q.y)
+	p["yaw"] = atan2(dir.x, dir.y)
+	var sp := 0.0
+	match String(p.get("state", "")):
+		"moving": sp = float(p.get("speed_mps", 1.0))     # valley metres per valley minute x valley minutes per real second
+		"flee": sp = float(_talk_doc().get("flee_speed_mps", 2.6))
+	p["vel"] = Vector3(dir.x, 0.0, dir.y) * sp
+
+
+# ------------------------------------------------------------------ the card
+
+func open_card(lv: Node, p: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var prior := log.memory_of(slot, String(p["sid"])).duplicate(true)
+	log.remember(slot, p, "", now_min(lv), int(_talk_doc().get("remember_cap", 64)))
+	_talk = p
+	_talk_mode = "talk"
+	var sid := String(p["sid"])
+	_halts[sid] = float(_halts.get(sid, 0.0)) + 0.01      # it stops where it stands while it is talked to
+	_halts[sid + ":now"] = true
+	if String(p.get("state", "")) == "moving":
+		p["state"] = "halt"
+	p["vel"] = Vector3.ZERO
+	var td := _talk_doc()
+	var v := vars_of(p)
+	var body := String(td.get("body_first", ""))
+	if bool(prior.get("harmed", false)):
+		body = String(td.get("body_again_harmed", ""))
+	elif bool(prior.get("helped", false)):
+		body = String(td.get("body_again_helped", ""))
+	elif not prior.is_empty():
+		body = String(td.get("body_again_met", ""))
+	return _present_talk(lv, fill(body, v))
+
+
+func _present_talk(lv: Node, body: String) -> Dictionary:
+	var slot := _slot(lv)
+	var p := _talk
+	var td := _talk_doc()
+	var v := vars_of(p)
+	var ch: Dictionary = td.get("choices", {}) as Dictionary
+	var s: Object = lv.get(&"session")
+	var harmed := bool(RoadLifeLog.of(s).memory_of(slot, String(p["sid"])).get("harmed", false))
+	var choices: Array = []
+	for id: String in ["greet", "news", "way", "trade", "help", "threaten", "leave"]:
+		if id == "trade" and not bool(p.get("trades", false)):
+			continue
+		if harmed and id in ["news", "trade", "help"]:
+			continue
+		var c: Dictionary = ch.get(id, {}) as Dictionary
+		var ok := true
+		if id == "help" and money_of(s, slot) < int(RoadLifeMix.doc().get("help_cost", 3)):
+			ok = false
+		choices.append({"id": id, "text": fill(String(c.get("label", id)), v), "enabled": ok, "hint": fill(String(c.get("hint", "")), v)})
+	var sw: Dictionary = td.get("state_words", {}) as Dictionary
+	var facts: Array = [
+		{"k": String(td.get("fact_from", "")), "v": String(p.get("from", ""))},
+		{"k": String(td.get("fact_to", "")), "v": String(p.get("to", ""))},
+		{"k": String(td.get("fact_state", "")), "v": String(sw.get(String(p.get("state", "moving")), ""))},
+		{"k": String(td.get("fact_count", "")), "v": str(int(p.get("people", 1)))},
+	]
+	_ensure_card(lv, slot)
+	last_card = {"title": fill(String(td.get("title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
+		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "manuscript"}
+	return _card.present(last_card)
+
+
+func _present_trade(lv: Node, body: String) -> Dictionary:
+	var slot := _slot(lv)
+	var s: Object = lv.get(&"session")
+	var p := _talk
+	var td := _talk_doc()
+	var v := vars_of(p)
+	_talk_mode = "trade"
+	var bought: Dictionary = RoadLifeLog.of(s).memory_of(slot, String(p["sid"])).get("bought", {}) as Dictionary
+	var pack := RoadParties.pack_of(RoadLifeMix.doc(), _seed(s), absi(int(p.get("id", 0))), bought)
+	var money := money_of(s, slot)
+	var choices: Array = []
+	for it: Dictionary in pack:
+		var vv := v.duplicate()
+		vv["good"] = String(it["words"])
+		vv["price"] = "%d %s" % [int(it["price"]), String(RoadLifeMix.doc().get("money_word", ""))]
+		choices.append({"id": "buy:" + String(it["id"]), "text": fill(String(td.get("trade_buy", "")), vv), "enabled": money >= int(it["price"]), "hint": ""})
+	choices.append({"id": "back", "text": fill(String(((td.get("choices", {}) as Dictionary).get("leave", {}) as Dictionary).get("label", "")), v), "enabled": true, "hint": ""})
+	if pack.is_empty():
+		body = fill(String(td.get("trade_none", "")), v)
+	_ensure_card(lv, slot)
+	last_card = {"title": fill(String(td.get("trade_title", "")), v), "subtitle": fill(String(td.get("subtitle", "")), v), "body": body,
+		"facts": [], "choices": choices, "show_hints": false, "realm_material": "manuscript"}
+	return _card.present(last_card)
+
+
+func _ensure_card(lv: Node, slot: int) -> void:
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "RoadLifeCard"
+		lv.add_child(_card)
+		_card.choice_selected.connect(func(id: String) -> void: choose(lv, id))
+	_card_slot = slot
+	_card.bind(lv.get(&"hud_orchestrator"), slot)
+
+
+func _card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+## The player's answer on the card. Returns {ok, choice, text, money_delta, ...}.
+func choose(lv: Node, choice_id: String) -> Dictionary:
+	if _talk.is_empty():
+		return {"ok": false, "error": "nobody to talk to"}
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var d := RoadLifeMix.doc()
+	var td := _talk_doc()
+	var p := _talk
+	var v := vars_of(p)
+	var T := now_min(lv)
+	var cap := int(td.get("remember_cap", 64))
+	var out := {"ok": true, "choice": choice_id, "sid": String(p["sid"]), "kind": String(p.get("kind", "")), "money_delta": 0, "text": ""}
+	var harmed := bool(log.memory_of(slot, String(p["sid"])).get("harmed", false))
+	if choice_id.begins_with("buy:"):
+		if _talk_mode != "trade":
+			return {"ok": false, "error": "not trading"}
+		var good := choice_id.trim_prefix("buy:")
+		var bought: Dictionary = log.memory_of(slot, String(p["sid"])).get("bought", {}) as Dictionary
+		var item: Dictionary = {}
+		for it: Dictionary in RoadParties.pack_of(d, _seed(s), absi(int(p.get("id", 0))), bought):
+			if String(it["id"]) == good:
+				item = it
+		if item.is_empty():
+			return {"ok": false, "error": "not in the pack"}
+		if money_of(s, slot) < int(item["price"]):
+			out["ok"] = false
+			out["text"] = fill(String(td.get("trade_poor", "")), v)
+			_present_trade(lv, out["text"])
+			last_outcome = out
+			return out
+		out["money_delta"] = _pay(s, slot, -int(item["price"]))
+		var sf: Object = s.get(&"surfaces")
+		var got := int(sf.call(&"credit_goods", slot, StringName(good), 1)) if sf != null else 0
+		out["goods"] = {good: got}
+		log.note_bought(slot, String(p["sid"]), good)
+		log.remember(slot, p, "trade", T, cap)
+		var vv := v.duplicate()
+		vv["good"] = String(item["words"])
+		out["text"] = fill(String(td.get("trade_bought", "")), vv)
+		_present_trade(lv, out["text"])
+		last_outcome = out
+		return out
+	match choice_id:
+		"greet":
+			out["text"] = fill(String(td.get("reply_greet", "")) if not harmed else String(td.get("reply_harmed", "")), v)
+		"news":
+			if harmed:
+				return {"ok": false, "error": "they will not talk to you"}
+			out["text"] = _news(lv, p, v)
+		"way":
+			out["text"] = fill(String(td.get("reply_way", "")), v)
+		"trade":
+			if not bool(p.get("trades", false)) or harmed:
+				return {"ok": false, "error": "nothing to trade"}
+			log.remember(slot, p, "", T, cap)
+			out["text"] = fill(String(td.get("trade_body", "")), v)
+			_present_trade(lv, out["text"])
+			last_outcome = out
+			return out
+		"back":
+			_talk_mode = "talk"
+			_present_talk(lv, fill(String(td.get("reply_greet", "")), v))
+			last_outcome = out
+			return out
+		"help":
+			if harmed:
+				return {"ok": false, "error": "they will not take it"}
+			var cost := int(d.get("help_cost", 3))
+			if money_of(s, slot) < cost:
+				return {"ok": false, "error": "not enough money"}
+			out["money_delta"] = _pay(s, slot, -cost)
+			out["deed"] = _deed(lv, slot, p, d.get("help_effect", {}) as Dictionary)
+			out["text"] = fill(String(td.get("reply_help", "")), v)
+		"threaten":
+			var r: Array = d.get("threaten_take", [2, 6]) as Array
+			var take := RealmRng.draw_int_range(_seed(s), absi(int(p.get("id", 0))), RealmRng.STREAM_TRV_ENCOUNTER, 0x54485254, slot, int(r[0]), int(r[1]))
+			out["money_delta"] = _pay(s, slot, take)
+			out["deed"] = _deed(lv, slot, p, d.get("threaten_effect", {}) as Dictionary)
+			out["text"] = fill(String(td.get("reply_threaten", "")), v)
+			log.remember(slot, p, "threaten", T, cap)
+			flee(lv, p, T, "player", "threat:" + String(p["sid"]))
+			if _card_open():
+				_card.dismiss()
+			_toast(lv, out["text"])
+			_talk = {}
+			last_outcome = out
+			return out
+		"leave":
+			if _card_open():
+				_card.dismiss()
+			_talk = {}
+			last_outcome = out
+			return out
+		_:
+			return {"ok": false, "error": "no such choice"}
+	log.remember(slot, p, choice_id, T, cap)
+	_present_talk(lv, out["text"])
+	last_outcome = out
+	return out
+
+
+func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
+	var vl := ValleyLife.of(lv)
+	var rum: Object = vl.provider("rumours") if vl != null else null
+	if rum != null and rum.has_method(&"tell"):
+		var teller := {"kind": String(p.get("teller", "traveller")), "id": PROVIDER + ":" + String(p["sid"]), "pos": p.get("pos", Vector3.ZERO),
+			"name": String(v.get("name", "")), "from_place": String(p.get("from", "")), "to_place": String(p.get("to", ""))}
+		var got: Variant = rum.call(&"tell", lv, teller)
+		if got is Dictionary and String((got as Dictionary).get("line", "")) != "":
+			return String((got as Dictionary)["line"])
+	var td := _talk_doc()
+	var f := _facts
+	if danger_on_road(lv, p.get("pos", Vector3.ZERO)) > 0.0:
+		return fill(String(td.get("news_danger", "")), v)
+	if float(f.get("war", 0.0)) > 0.0:
+		return fill(String(td.get("news_war", "")), v)
+	if float(f.get("famine_near", 0.0)) > 0.0:
+		return fill(String(td.get("news_famine", "")), v)
+	if RoadLifeMix.is_fair(RoadLifeMix.doc(), int(floor(now_min(lv) / 1440.0))):
+		return fill(String(td.get("news_fair", "")), v)
+	return fill(String(td.get("news_peace", "")), v)
+
+
+## Words for the texts: name, kind, from, to, road, dist, realm, enemy, place, home.
+func vars_of(p: Dictionary) -> Dictionary:
+	var d := RoadLifeMix.doc()
+	var td := _talk_doc()
+	var spec: Dictionary = RoadLifeMix.kinds(d).get(String(p.get("kind", "")), (d.get("chronicle", {}) as Dictionary).get(String(p.get("kind", "")), {}))
+	var names: Array = p.get("names", []) as Array
+	var kw := String(spec.get("words", p.get("kind", "")))
+	var r: Dictionary = _roads.get(String(p.get("road", "")), {})
+	var rn: Dictionary = WildEncounterDirector.doc().get("road_names", {}) as Dictionary
+	var left := absf(float(p.get("dist_m", 0.0)) - float(p.get("s", 0.0))) if float(p.get("heading", 1.0)) > 0.0 else float(p.get("s", 0.0))
+	var dw: Dictionary = td.get("distance_words", {}) as Dictionary
+	var dist := String(dw.get("near", "")) if left < 500.0 else fill(String(dw.get("far", "")), {"km": "%.1f" % (left / 1000.0)})
+	var greet := _greet_line(p)
+	var out := {"name": String(names[0]) if not names.is_empty() else "", "kind": kw, "kind_cap": kw.capitalize() if kw != "" else "",
+		"from": String(p.get("from", "")), "to": String(p.get("to", "")), "road": String(rn.get(String(p.get("road", "")), r.get("inner_words", ""))),
+		"dist": dist, "help_cost": "%d %s" % [int(d.get("help_cost", 3)), String(d.get("money_word", ""))], "greet": greet,
+		"realm": "", "enemy": "", "place": "", "home": String(r.get("inner_words", ""))}
+	if String(out["road"]) == "":
+		out["road"] = String(rn.get("", ""))
+	for k: String in ["realm", "enemy", "place"]:
+		out[k] = String(_world_names.get(k, ""))
+	return out
+
+
+func _greet_line(p: Dictionary) -> String:
+	var td := _talk_doc()
+	var key := "greet"
+	match String(p.get("state", "")):
+		"camp": key = "greet_night"
+		"shelter": key = "greet_rain"
+	if key == "greet" and float(_facts.get("war", 0.0)) > 0.0:
+		key = "greet_war"
+	var lines: Array = td.get(key, td.get("greet", [])) as Array
+	if lines.is_empty():
+		return ""
+	return String(lines[posmod(absi(int(p.get("id", 0))), lines.size())])
+
+
+static func fill(t: String, v: Dictionary) -> String:
+	return WildEncounterDirector.fill(t, v)
+
+
+# ------------------------------------------------------------------ money, standing, the law
+
+func _pay(s: Object, slot: int, delta: int) -> int:
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if sf == null or not bool(sf.call(&"has_player", slot)) or delta == 0:
+		return 0
+	var before := int(sf.call(&"coin_of", slot))  # theme-lint: ok (existing one-purse API name)
+	var after := int(sf.call(&"credit_coin", slot, delta))  # theme-lint: ok (existing one-purse API name)
+	var mirror: Variant = s.get(&"purse")  # theme-lint: ok (existing one-purse API name)
+	if mirror is Object and mirror != null:
+		(mirror as Object).call(&"reconcile", slot)
+	var dl: Object = s.get(&"deeds")
+	if dl != null and dl.get(&"store") != null:
+		dl.call(&"adopt_purse", slot)  # theme-lint: ok (existing one-purse API name)
+	return after - before
+
+
+## The realm's standing (ProgressionWorld.dispatch_deed) and a deed in Belorgard's book (ValleyDeeds.record), as
+## the road encounters do.
+func _deed(lv: Node, slot: int, p: Dictionary, eff: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var out: Dictionary = {}
+	var sd := String(eff.get("standing", ""))
+	var prog: Variant = s.get(&"progression") if s != null else null
+	if sd != "" and prog is Object and prog != null and bool((prog as Object).call(&"has_slot", slot)):
+		var fid := ValleyRankVerbs.of(s).home_faction(slot) if s is ValleySession else ""
+		if fid != "":
+			out["standing"] = (prog as Object).call(&"dispatch_deed", slot, fid, sd, 0, clampf(float(eff.get("standing_mag", 1.0)), 0.1, 10.0))
+	var lk := String(eff.get("law", ""))
+	var dl: Object = s.get(&"deeds") if s != null else null
+	if lk != "" and dl != null:
+		var opts := {"pos": p.get("pos", Vector3.ZERO), "observers": [], "magnitude": clampf(float(eff.get("law_mag", 1.0)), 0.1, 2.0),
+			"subkind": "road_" + String(p.get("kind", "")), "flags": 0}
+		if String(eff.get("law_report", "")) != "":
+			opts["report_to"] = String(eff["law_report"])
+		var rec: Dictionary = dl.call(&"record", slot, StringName(lk), opts)
+		out["law"] = {"ok": bool(rec.get("ok", false)), "kind": lk, "event": int(rec.get("event", 0)), "report_to": String(eff.get("law_report", ""))}
+	return out
+
+
+# ------------------------------------------------------------------ helpers
+
+func _ensure_view(lv: Node) -> void:
+	if view != null and is_instance_valid(view):
+		return
+	view = null
+	if not visuals:
+		return
+	var ad: Variant = lv.get(&"ai_director")
+	if not (ad is AiDirector) or not is_instance_valid(ad):
+		return
+	var a := ad as AiDirector
+	if not a.visuals or a.rigs == null:
+		return
+	var w: Object = lv.get(&"world")
+	view = RoadLifeView.new()
+	a.add_child(view)
+	view.setup(a.rigs, {"world_seed": a.world_seed, "culture": String(w.get(&"culture_id")) if w != null else "hearthfolk",
+		"npc_mat": w.get(&"_npc_mat") if w != null else null, "npc_glow": w.get(&"_npc_glow") if w != null else null,
+		"ground": func(x: float, z: float) -> float: return _ground(lv, x, z)})
+
+
+func _body_pos(p: Dictionary) -> Vector3:
+	if view != null and is_instance_valid(view) and view.has_body(String(p["sid"])):
+		return view.body_pos(String(p["sid"]))
+	return p.get("pos", Vector3.INF)
+
+
+func _party_by_target(t: Dictionary) -> Dictionary:
+	var id := String(t.get("id", ""))
+	if not id.begins_with(ID_PREFIX):
+		return {}
+	return party(id.trim_prefix(ID_PREFIX))
+
+
+func _look_fwd(lv: Node) -> Vector3:
+	var cam: Variant = lv.get_viewport().get_camera_3d() if lv.is_inside_tree() else null
+	if cam is Camera3D and is_instance_valid(cam):
+		return -(cam as Camera3D).global_transform.basis.z
+	var pa: Variant = lv.get(&"player_actor")
+	if pa is Object and &"face_yaw" in (pa as Object):
+		var y := float((pa as Object).get(&"face_yaw"))
+		return Vector3(sin(y), 0.0, cos(y))
+	return Vector3.FORWARD
+
+
+static func knob_of(s: Object) -> float:
+	var ks := RoadLifeMix.knob_spec(RoadLifeMix.doc())
+	var v := float(_JourneyKnobs.overrides_of(s).get(String(ks.get("override_key", "")), ks.get("default", 1.0))) if s != null else float(ks.get("default", 1.0))
+	return RoadLifeMix.clamp_knob(RoadLifeMix.doc(), v)
+
+
+static func money_of(s: Object, slot: int) -> int:
+	return WildEncounters.money_of(s, slot)
+
+
+static func _seed(s: Object) -> int:
+	return int(s.get(&"world_seed")) if s != null else 1
+
+
+static func _slot(lv: Node) -> int:
+	return int(lv.get(&"local_slot")) if lv != null else 0
+
+
+static func _clock(lv: Node) -> ValleyClock:
+	var ad: Variant = lv.get(&"ai_director")
+	if ad is Object and ad != null and is_instance_valid(ad):
+		var clk: Variant = (ad as Object).get(&"clock")
+		if clk is ValleyClock:
+			return clk
+	return null
+
+
+static func now_min(lv: Node) -> float:
+	return WildEncounters.now_min(lv)
+
+
+static func hour_of(lv: Node) -> float:
+	return WildEncounters.hour_of(lv)
+
+
+static func _ground(lv: Node, x: float, z: float) -> float:
+	return WildEncounters._ground(lv, x, z, 0.0)
+
+
+static func _talk_doc() -> Dictionary:
+	return RoadLifeMix.doc().get("talk", {}) as Dictionary
+
+
+static func _view_doc() -> Dictionary:
+	return RoadLifeMix.doc().get("view", {}) as Dictionary
+
+
+static func _places_doc() -> Dictionary:
+	return RoadLifeMix.doc().get("places", {}) as Dictionary
+
+
+func _toast(lv: Node, text: String) -> void:
+	if text == "":
+		return
+	var hud: Variant = lv.get(&"hud")
+	if hud is Object and hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", text)

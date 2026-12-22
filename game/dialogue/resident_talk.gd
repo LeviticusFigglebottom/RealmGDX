@@ -316,6 +316,7 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening:
 		_own_tic(out)
 	out = _decorate(out, opening)
+	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
 	if history.size() > 32:

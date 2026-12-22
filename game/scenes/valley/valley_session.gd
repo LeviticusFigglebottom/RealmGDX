@@ -691,8 +691,13 @@ func _register_session_subsystems() -> void:
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
+	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
+	WaysideLog.register(self)  # cloud U: life beside the road and animals seen, per slot (PLYR, wayside)
+	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 
@@ -863,6 +868,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		join_slot(sl, active_settlement_id, coin, adopt_person)
 
 	journey = {}
+	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
 		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a
@@ -2079,6 +2085,9 @@ func advance_world_days(days: int = 1) -> Dictionary:
 		for sl: int in slot_list:
 			telemetry.record_session_tick(sl, n_days * 86400)
 	_CausalRipples.on_day_advanced(self, n_days, w_state)
+	var after_ch := SiteAfterLive.on_days(self)   # cloud DB life after: cleared places change hands over the days
+	if not after_ch.is_empty():
+		summary["site_after"] = after_ch
 	reconcile_purses()
 	return summary
 
@@ -2379,6 +2388,8 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
+	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
@@ -3345,12 +3356,12 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 ## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
-		return site_dungeon_roster
+		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)   # cloud DB life after: plans as they stand now
 	var ov := _JourneyKnobs.overrides_of(self)
 	var knobs := DungeonRoster.resolve_knobs(ov)
 	if not region_plan.is_empty():
 		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
-		return site_dungeon_roster
+		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 	if chronicle != null and chronicle.has_method(&"get_sites"):
 		var world := {}
 		if chronicle.has_method(&"get_realms"):
@@ -3360,7 +3371,7 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 		if chronicle.has_method(&"get_year"):
 			world["year"] = int(chronicle.call(&"get_year"))
 		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
-	return site_dungeon_roster
+	return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 
 
 ## Returns SiteDungeonStory.hooks(plan, near) for `site_id`, or {} if not in the active roster.
@@ -3486,6 +3497,16 @@ func record_site_dungeon_progress(
 			res = save.slay(player_slot, site_id, String(arg), plan)
 		"visit_level":
 			res = save.visit_level(player_slot, site_id, int(arg))
+		"read_clue":   # cloud S: a clue, mark or lore note read (SiteLive)
+			res = save.read_clue(player_slot, site_id, String(arg))
+		"solve_puzzle", "skip_puzzle":   # cloud S: a puzzle solved, or skipped at its price (SiteLive)
+			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
+		"delve_supply", "delve_fall":   # cloud DB: a delve setting's supplies found, a fall below survived (DelveRecord)
+			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
+		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player
+			res = save.learn_boss(player_slot, site_id, String(arg))
+		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
+			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3513,7 +3534,11 @@ func record_site_dungeon_progress(
 			if deed_key != "" and deeds_map.has(deed_key):
 				hooks_fired += _emit_site_dungeon_hook_records(player_slot, deeds_map[deed_key], site_id, ev_salt)
 			ev_salt += 1
+	if action == "delve_fall" and not plan.is_empty():
+		hooks_fired += DelveRecord.after(self, player_slot, site_id, plan, near, res, arg)   # cloud DB: the fall remembered
 
+	if bool(res.get("ok", false)):
+		hooks_fired += DbBossEnd.on_events(self, player_slot, site_id, res.get("events", []), plan, near)   # cloud DB
 	var out_sd := {
 		"ok": bool(res.get("ok", false)),
 		"first": bool(res.get("first", false)),
@@ -3522,9 +3547,19 @@ func record_site_dungeon_progress(
 		"site_id": site_id,
 		"action": action,
 	}
+	if res.has("why"):
+		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
+	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
+	if not sd_loot.is_empty():
+		out_sd["loot"] = sd_loot
+	if not sd_loot.is_empty():
+		DbBossEnd.on_finds(self, player_slot, sd_loot)   # cloud DB bosses: a book found that teaches a boss's weakness
 	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
 	if not (sd_rip.get("ripples", []) as Array).is_empty():
 		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()
+	var sd_after := SiteAfterLive.on_progress(self, site_id, action, out_sd)   # cloud DB life after
+	if not sd_after.is_empty():
+		out_sd["site_after"] = sd_after
 	return out_sd
 
 

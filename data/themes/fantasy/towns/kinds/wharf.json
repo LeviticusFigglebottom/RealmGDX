@@ -1,0 +1,515 @@
+{
+ "id": "wharf",
+ "doc": "The town's mouth on the water: a wharfinger collecting berth fees, dockers, fishwives selling off the boats, and boatmen who will take you anywhere for a price.",
+ "types": [
+  "wharf",
+  "fishery",
+  "sea_wall"
+ ],
+ "tier_min": "village",
+ "needs": {
+  "facts": [
+   "water"
+  ]
+ },
+ "why": "{town} lives off the water, and the water comes in here.",
+ "words": {
+  "noun": "wharf",
+  "verb": "Walk out on",
+  "names": [
+   "{owner}'s Wharf",
+   "The {town} Quay",
+   "The Fish Steps",
+   "The Long Pier",
+   "The Salt Landing"
+  ],
+  "greet": [
+   "\"Mind the ropes! Fresh off the boat, still flapping!\"",
+   "\"Looking for passage, fish, or work? I've got all three.\"",
+   "\"Tide turns in an hour. Anything going out goes now.\""
+  ],
+  "crisis": {
+   "siege": "\"Chain's across the harbour mouth. Nothing in, nothing out but what we catch under the walls.\"",
+   "fire": "\"Pull the boats out! Wet the pilings! Not the warehouse, the wharf!\"",
+   "plague": "\"Ships from the south flying the yellow flag. Nobody lands, nobody boards.\"",
+   "famine": "\"Every boat's out day and night. What comes back goes to the council first.\"",
+   "war": "\"The lord's pressing boats for the war. Sell yours or lose it.\"",
+   "unrest": "\"Dockers are on strike. Half the cargo's rotting on the stones.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "wharfinger",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "fishwife",
+   "shift": "day",
+   "n": [
+    1,
+    3
+   ]
+  },
+  {
+   "role": "docker",
+   "shift": "day",
+   "n": [
+    2,
+    5
+   ]
+  },
+  {
+   "role": "boatman",
+   "shift": "always",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "night watchman",
+   "shift": "night",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 5,
+  "close": 20
+ },
+ "stock": [
+  {
+   "id": "fresh_fish",
+   "words": "a fresh fish off the boat",
+   "price": 5,
+   "qty": [
+    8,
+    24
+   ],
+   "use": {
+    "eat": {
+     "nutrition": 35.0
+    }
+   }
+  },
+  {
+   "id": "fish_basket",
+   "words": "a basket of the morning's catch",
+   "price": 16,
+   "qty": [
+    3,
+    10
+   ],
+   "use": {
+    "good": [
+     "meat_fish",
+     1
+    ]
+   }
+  },
+  {
+   "id": "ferry_token",
+   "words": "a ferry token across the water",
+   "price": 4,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "keep": "ferry_token"
+   }
+  },
+  {
+   "id": "passage_chit",
+   "words": "a deck-passage chit on the next coaster",
+   "price": 30,
+   "qty": [
+    1,
+    4
+   ],
+   "use": {
+    "keep": "passage_chit"
+   }
+  },
+  {
+   "id": "tarred_rope",
+   "words": "a coil of tarred rope",
+   "price": 10,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "keep": "rope"
+   }
+  }
+ ],
+ "buys": [
+  "meat_fish",
+  "timber",
+  "grain",
+  "cloth",
+  "luxury"
+ ],
+ "buy_bp": 9000,
+ "till": [
+  120,
+  300,
+  700,
+  1300
+ ],
+ "acts": [
+  {
+   "id": "haul_cargo",
+   "label": "Haul cargo off a coaster",
+   "hint": "Crates, barrels, a protesting goat. A few hours on the gangplank for a docker's pay.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "coin": 10
+    },
+    {
+     "tire": 240.0
+    },
+    {
+     "friend": 3
+    }
+   ],
+   "text": "The gangplank bounces under every crate. Ten copper, and you smell of tar for a day."
+  },
+  {
+   "id": "fish_pier",
+   "label": "Borrow a line and fish off the end of the pier",
+   "hint": "An hour with a line and a bucket. The old men on the pier have opinions about your bait.",
+   "once_per_day": true,
+   "open_only": false,
+   "chance": {
+    "p": 0.55,
+    "friend_bp": 15,
+    "busy_bp": -1000,
+    "win": [
+     {
+      "good": [
+       "meat_fish",
+       1
+      ]
+     },
+     {
+      "eat": {
+       "nutrition": 30.0
+      }
+     },
+     {
+      "tire": 30.0
+     }
+    ],
+    "lose": [
+     {
+      "tire": 40.0
+     },
+     {
+      "toast": "Not so much as a nibble."
+     }
+    ],
+    "win_text": "A tug, a fight, a silver flash on the planks. The old men nod, grudgingly.",
+    "lose_text": "Weed, a boot, and a crab that bit you. \"Wrong bait,\" says the old man. He's been saying it for an hour."
+   }
+  },
+  {
+   "id": "boat_race",
+   "label": "Bet on the evening boat race (5 copper)",
+   "hint": "The fishing crews race the harbour each evening for the honour of the quay. Pick a boat.",
+   "cost": 5,
+   "once_per_day": true,
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 20,
+    "busy_bp": 500,
+    "win": [
+     {
+      "coin": 13
+     },
+     {
+      "fame": 1
+     }
+    ],
+    "lose": [
+     {
+      "toast": "The Gull's Wing came in third. Your five went with it."
+     }
+    ],
+    "win_text": "The Salt Maid crosses the line by a bowsprit! The crowd on the quay roars, and so do you.",
+    "lose_text": "Your boat catches a crab two lengths from the line. So close, and so wet."
+   }
+  }
+ ],
+ "thief": {
+  "id": "nick_cargo",
+  "label": "Nick something off a stacked pallet",
+  "hint": "With five crews unloading, who's counting? The wharfinger is.",
+  "chance": {
+   "p": 0.5,
+   "friend_bp": 0,
+   "busy_bp": 2000,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -45
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "Tucked under your coat, over the side, into the shadows. Fishy, but yours.",
+   "lose_text": "A docker the size of a door blocks your way. \"Put it back, or go in the water.\""
+  }
+ },
+ "lord": {
+  "id": "berth_dues",
+  "label": "Collect the berth dues",
+  "hint": "Your right as lord: every boat at the quay pays its due to the realm.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.2
+   },
+   {
+    "friend": -6
+   },
+   {
+    "standing": "civic_service"
+   }
+  ],
+  "text": "Skipper by skipper, coin by coin. The wharfinger keeps the tally and a carefully neutral face."
+ },
+ "friend": {
+  "id": "boatmans_favour",
+  "label": "Ask the boatman for a free crossing and the harbour news",
+  "hint": "Friends of the quay ride free, and hear which ships came in with what.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "open_only": false,
+  "effects": [
+   {
+    "keep": "ferry_token"
+   },
+   {
+    "rumour": true
+   },
+   {
+    "eat": {
+     "nutrition": 25.0
+    }
+   }
+  ],
+  "text": "\"Hop in. Have a bit of smoked eel. Now, that ship there? Came in with no cargo and a lot of guards.\""
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 7000,
+   "drop": [
+    "passage_chit"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11000,
+   "stock_bp": 13000,
+   "add": [
+    {
+     "id": "oysters",
+     "words": "a dozen oysters",
+     "price": 12,
+     "qty": [
+      2,
+      6
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 25.0,
+       "buff": {
+        "id": "oyster_feast",
+        "label": "Fed on oysters",
+        "hours": 4,
+        "stamina": 0.05
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 12500,
+   "stock_bp": 15000,
+   "add": [
+    {
+     "id": "oysters",
+     "words": "a dozen oysters",
+     "price": 12,
+     "qty": [
+      3,
+      8
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 25.0,
+       "buff": {
+        "id": "oyster_feast",
+        "label": "Fed on oysters",
+        "hours": 4,
+        "stamina": 0.05
+       }
+      }
+     }
+    },
+    {
+     "id": "cabin_passage",
+     "words": "a cabin passage on a merchantman",
+     "price": 80,
+     "qty": [
+      0,
+      2
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       0
+      ],
+      "keep": "cabin_passage"
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "norse": {
+   "price_bp": 9000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "herring_barrel",
+     "words": "a keg of salt herring",
+     "price": 14,
+     "qty": [
+      2,
+      8
+     ],
+     "use": {
+      "good": [
+       "meat_fish",
+       1
+      ]
+     }
+    }
+   ],
+   "words": {
+    "greet": [
+     "\"Longships in at dawn. Herring, furs, and a lot of hungry rowers.\""
+    ]
+   }
+  },
+  "fjordfolk": {
+   "price_bp": 9000,
+   "stock_bp": 13000,
+   "words": {
+    "greet": [
+     "\"The fjord gives and the fjord takes. Today it gives. Buy now.\""
+    ]
+   }
+  },
+  "fenfolk": {
+   "drop": [
+    "passage_chit"
+   ],
+   "add": [
+    {
+     "id": "eel_trap_catch",
+     "words": "a creel of eels",
+     "price": 7,
+     "qty": [
+      4,
+      10
+     ],
+     "use": {
+      "eat": {
+       "nutrition": 35.0
+      }
+     }
+    }
+   ],
+   "words": {
+    "greet": [
+     "\"Eels, mostly. Punts for hire. Don't fall in, the mud keeps what it takes.\""
+    ]
+   }
+  },
+  "latin": {
+   "price_bp": 10500,
+   "words": {
+    "greet": [
+     "\"Portus fees by the tonnage. Garum on the left, grain ships on the right.\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 17000,
+   "stock_bp": 3000,
+   "drop": [
+    "passage_chit",
+    "ferry_token"
+   ]
+  },
+  "fire": {
+   "stock_bp": 6000,
+   "drop": [
+    "tarred_rope"
+   ]
+  },
+  "plague": {
+   "price_bp": 12000,
+   "drop": [
+    "passage_chit"
+   ],
+   "hours": {
+    "open": 6,
+    "close": 12
+   }
+  },
+  "famine": {
+   "price_bp": 15000,
+   "stock_bp": 5000
+  },
+  "war": {
+   "price_bp": 13000,
+   "drop": [
+    "passage_chit"
+   ]
+  },
+  "unrest": {
+   "stock_bp": 7000,
+   "hours": {
+    "open": 7,
+    "close": 17
+   }
+  }
+ },
+ "frontage": true,
+ "districts": [
+  "docks",
+  "market"
+ ]
+}

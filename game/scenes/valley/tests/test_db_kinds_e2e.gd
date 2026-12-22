@@ -1,0 +1,172 @@
+extends SceneTree
+## Cloud DB "kinds and sizes", end to end (docs/cloud/db/REACH.md "Kinds and sizes"): in the living valley with the
+## region on (seed 1, as New Journey makes it), by player commands only (teleport to stand, the interact key):
+##   DK1 the region places a dungeon of one of the twelve new kinds; the player stands at its mouth
+##   DK2 the interact prompt at the mouth names the site by its title and, in the reading's line under it, the kind
+##       and the size band ("[@interact] Go down into <title>" / "<signs>: a crypt and mausoleum; a hold, ...; <danger>")
+##   DK3 the mouth's key takes the player down into that site's level 0
+##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
+##   DK5 the entry toast the player reads carries it
+## Planted faults: a plan of a kind the theme has no words for gives no mouth line (the check fails), and a banner
+## whose label names another kind fails the banner check.
+## [NEEDS PC GPU REVIEW] nothing here is a look.
+## godot --headless --path game --script res://scenes/valley/tests/test_db_kinds_e2e.gd
+
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+const WAIT_MS := 300000
+const NEW := ["crypt", "dragon_roost", "beast_nest", "insect_hive", "oubliette", "smugglers_cove", "haunted_manor",
+	"ice_cavern", "fey_hollow", "cult_shrine", "siege_tunnel", "vault_library"]
+
+var fails := 0
+var passes := 0
+var _tmp_dirs: Array[String] = []
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("  [PASS] " if c else "  [FAIL] ") + what)
+	if c:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(1500.0).timeout.connect(func() -> void:
+		print("FAIL watchdog: the test ran past 1500 s")
+		quit(2))
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await physics_frame
+
+
+func _tmp(tag: String) -> String:
+	var p := OS.get_user_data_dir().path_join("db_kinds_" + tag)
+	DirAccess.make_dir_recursive_absolute(p)
+	_tmp_dirs.append(p)
+	return p
+
+
+## True when `text` names the plan's kind (its a_name) and its size band's name: what the player must be able to read.
+static func names_kind_and_size(text: String, plan: Dictionary) -> bool:
+	var kn := SiteSize.kind_name(plan)
+	var bn := SiteSize.band_name(plan)
+	return kn != "" and bn != "" and text.to_lower().contains(kn.to_lower()) and text.to_lower().contains(bn.to_lower())
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	var ps: PackedScene = ResourceLoader.load(VALLEY_SCENE)
+	var lv: LivingValley = ps.instantiate() as LivingValley
+	lv.valley_seed = 1
+	lv.autosave_root = _tmp("saves")
+	lv.prefs_dir = _tmp("prefs")
+	lv.enable_autosave = false
+	lv.quick_save_base = _tmp("quick").path_join("quick.rlmsav")
+	root.add_child(lv)
+	await _frames(6)
+	var vw: ValleyWorld = lv.world
+	if vw == null or vw.region == null:
+		_ok(false, "DK1 the valley is up with the region on")
+		_end()
+		return
+	vw.arrival_timeout_s = 280.0
+	# the roster is read through a reader of its own until the world makes its site dungeons (it does so as the
+	# player walks up to a mouth: interact_candidates -> prefetch_site_dungeon)
+	var reader: ValleySiteDungeons = vw.site_dungeons if vw.site_dungeons != null else ValleySiteDungeons.new(vw)
+	# DK1: the first mouth (in slot order) whose site is one of the new kinds; the kinds of all are printed
+	var ents: Array = (vw.region.design.entrances as Array).duplicate()
+	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["slot"]) < int(b["slot"]))
+	var pick: Dictionary = {}
+	var plan: Dictionary = {}
+	var seen: Array = []
+	for e: Dictionary in ents:
+		var site := reader.site_for_slot(int(e["slot"]))
+		if site.is_empty():
+			continue
+		var p: Dictionary = site.plan
+		seen.append("%d:%s/%s(%s)" % [int(e["slot"]), String(e.get("poi", "")), String(p.kind), String(p.get("size", ""))])
+		if pick.is_empty() and String(p.kind) in NEW:
+			pick = e
+			plan = p
+	print("     region sites: %s" % ", ".join(PackedStringArray(seen)))
+	_ok(not pick.is_empty(), "DK1 the region places a site of a new kind (%s, %s, slot %d)" % [plan.get("kind", "-"), plan.get("size", "-"), int(pick.get("slot", -1))])
+	if pick.is_empty():
+		_end(lv)
+		return
+	var slot := int(pick["slot"])
+	# stand at the mouth, facing the arch
+	var m: Vector2 = pick["mouth"]
+	var to_arch := ((pick["pos"] as Vector2) - m).normalized()
+	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
+		await physics_frame
+	await _frames(20)
+	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	await _frames(2)
+	# DK2: the prompt
+	var prompt := lv.interact_prompt()
+	print("     prompt: %s" % prompt)
+	var title := SiteDungeonStory.title_name(plan, reader.site_for_slot(slot).get("near", {}))
+	_ok(prompt.begins_with("[@interact] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 1), plan),
+		"DK2 the mouth's prompt names the site by its title, and the kind and the size band in the reading under it")
+	# DK3: in by the key
+	var sd: ValleySiteDungeons = vw.site_dungeons
+	_ok(sd != null, "DK2 walking up to the mouth made the world's site dungeons (prefetch)")
+	if sd == null:
+		_end(lv)
+		return
+	lv.action_context_interact()
+	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door while the level is finished (SiteDescent)
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 30000:
+		await physics_frame
+	await _frames(20)
+	var entry := vw.dungeon_entry(slot).origin
+	var inside := lv.player_actor.global_position
+	_ok(lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == slot and inside.distance_to(entry) < 2.0, "DK3 the mouth's key takes the player into slot %d" % slot)
+	# DK4: the entry banner
+	var st := sd.state(slot)
+	var entry_room := String((st.get("built", {}) as Dictionary).get("entry", ""))
+	var b := sd.banner(slot, entry_room, lv.local_slot)
+	print("     banner: %s | %s | %s" % [b.get("title", ""), b.get("room_label", ""), b.get("kind_label", "")])
+	_ok(names_kind_and_size(String(b.get("kind_label", "")), plan) and String(b.get("size_band", "")) == String(plan.size),
+		"DK4 the entry room's banner names the kind and the band (%s)" % b.get("kind_label", ""))
+	# DK5: the toast the player reads on the way in (the room tick names the entry room)
+	var toast := ""
+	if lv.hud != null and lv.hud.has_method(&"last_toast"):
+		toast = String(lv.hud.call(&"last_toast"))
+	lv._site_room = ""
+	lv._site_room_t = 1.0
+	lv.site_dungeon_room_tick(1.0)
+	if lv.hud != null and lv.hud.has_method(&"last_toast"):
+		toast = String(lv.hud.call(&"last_toast"))
+	var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
+	if String(b.get("era_line", "")) != "":
+		line += ". " + String(b.era_line)
+		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
+	print("     toast: %s" % (toast if toast != "" else line))
+	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
+	# planted faults
+	var bad_plan := plan.duplicate()
+	bad_plan["kind"] = "no_such_kind"
+	_ok(not names_kind_and_size(SiteSize.mouth_line(bad_plan), bad_plan), "planted: a kind the theme has no words for gives no mouth line (caught)")
+	var other := "beast_nest" if String(plan.kind) != "beast_nest" else "crypt"
+	var bad_b := plan.duplicate()
+	bad_b["kind"] = other
+	_ok(not names_kind_and_size(SiteSize.label(bad_b), plan), "planted: a banner naming another kind fails the banner check")
+	_end(lv)
+
+
+func _end(lv: LivingValley = null) -> void:
+	if lv != null and is_instance_valid(lv):
+		root.remove_child(lv)
+		lv.free()
+	for d in _tmp_dirs:
+		OS.move_to_trash(d)
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
+	quit(0 if fails == 0 else 1)

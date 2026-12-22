@@ -1,0 +1,112 @@
+{
+ "id": "general_shop",
+ "doc": "The first place a traveller looks for: rope, lamp oil, bread for the road, a blanket. Buys the farm's and the road's goods.",
+ "types": ["shop_house", "trading_post", "market_cross", "market_hall", "covered_bazaar"],
+ "tier_min": "hamlet",
+ "needs": {},
+ "words": {
+  "noun": "general shop",
+  "verb": "Shop at",
+  "names": ["{owner}'s Sundries", "The Wide Shelf", "{owner}'s Goods", "The Lantern and Rope", "{owner} and Daughters"],
+  "greet": ["\"Rope, oil, salt, needles. If I haven't got it, you don't need it.\"", "\"Mind the barrel. What can I find you?\"", "\"Back from the road? Sit a moment, then buy something.\""],
+  "crisis": {
+   "siege": "\"Prices are what they are. The gates are shut and the carts don't come.\"",
+   "famine": "\"No flour to sell. Salt, rope, oil — that I have.\"",
+   "fire": "\"Half the shelf went up with the street. I sell what I saved.\"",
+   "plague": "\"Coin on the counter, please. Don't come closer.\"",
+   "war": "\"Everyone wants rope and oil this month. I wonder why.\"",
+   "unrest": "\"Shutters stay half down. Quick, now.\""
+  }
+ },
+ "staff": [
+  {"role": "keeper", "shift": "day", "n": 1},
+  {"role": "hand", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 7, "close": 18},
+ "stock": [
+  {"id": "trail_bread", "words": "a loaf of trail bread", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 35.0}}},
+  {"id": "lamp_oil", "words": "a flask of lamp oil", "price": 6, "qty": [3, 8], "use": {"buff": {"id": "lit_lamp", "label": "Oil for the lamp", "hours": 12}}},
+  {"id": "rope", "words": "a coil of rope", "price": 9, "qty": [2, 6], "use": {"good": ["tools_weapons", 0], "keep": "rope"}},
+  {"id": "grain_sack", "words": "a sack of grain", "price": 13, "qty": [4, 12], "use": {"good": ["grain", 1]}},
+  {"id": "cloth_bolt", "words": "a bolt of plain cloth", "price": 26, "qty": [1, 4], "use": {"good": ["cloth", 1]}}
+ ],
+ "buys": ["grain", "meat_fish", "cloth", "timber"],
+ "till": [120, 260, 520, 900],
+ "acts": [
+  {
+   "id": "haggle",
+   "label": "Haggle over the price of salt",
+   "hint": "A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 50,
+    "win": [{"buff": {"id": "haggled", "label": "A good bargain struck", "hours": 10}}, {"friend": 1}],
+    "lose": [{"friend": -3}],
+    "win_text": "\"Fine, fine. You'd talk a goat out of its horns.\" Everything here is cheaper for you today.",
+    "lose_text": "\"That's my price.\" The keeper turns to the next customer."}
+  },
+  {
+   "id": "gossip",
+   "label": "Lean on the counter and listen",
+   "hint": "The shop hears everything that comes up the road.",
+   "once_per_day": true,
+   "effects": [{"rumour": true}, {"friend": 1}],
+   "text": "The keeper lowers their voice."
+  },
+  {
+   "id": "odd_job",
+   "label": "Ask for an odd job (an hour's carrying)",
+   "hint": "Sweep, carry, stack. A few coppers and a better name.",
+   "once_per_day": true,
+   "open_only": true,
+   "effects": [{"coin": 6}, {"friend": 3}, {"tire": 20.0}],
+   "text": "You haul sacks to the back room for an hour. Six copper, and a nod."
+  }
+ ],
+ "thief": {
+  "id": "lift",
+  "label": "Pocket something from the shelf",
+  "hint": "Easier when the shop is busy. Get caught and the whole town hears.",
+  "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "Nobody saw. Probably.",
+   "lose_text": "\"Thief!\" The keeper has you by the wrist."}
+ },
+ "lord": {
+  "id": "levy",
+  "label": "Ask the keeper for the market levy",
+  "hint": "Your right as the town's lord. They will pay, and remember.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.2}, {"friend": -8}, {"standing": "civic_service"}],
+  "text": "The keeper counts out the levy without a word."
+ },
+ "friend": {
+  "id": "credit",
+  "label": "Ask for supplies on credit",
+  "hint": "Only for friends: bread and oil now, pay when you can.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"eat": {"nutrition": 35.0}}, {"buff": {"id": "lit_lamp", "label": "Oil for the lamp", "hours": 12}}, {"debt": 10}],
+  "text": "\"Take it. Pay me when you're back.\""
+ },
+ "wealth": [
+  {"price_bp": 11500, "stock_bp": 6000, "drop": ["cloth_bolt"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 10500, "stock_bp": 13000},
+  {"price_bp": 12500, "stock_bp": 15000, "add": [{"id": "spice_twist", "words": "a twist of pepper", "price": 30, "qty": [1, 3], "use": {"good": ["luxury", 0], "keep": "spice"}}]}
+ ],
+ "culture": {
+  "norse": {"add": [{"id": "dried_fish", "words": "a string of dried fish", "price": 7, "qty": [4, 10], "use": {"eat": {"nutrition": 40.0}}}], "words": {"greet": ["\"Salt fish, rope, tar. Strong winds this week.\""]}},
+  "latin": {"add": [{"id": "olive_oil", "words": "a jar of olive oil", "price": 10, "qty": [2, 6], "use": {"eat": {"nutrition": 20.0}}}], "price_bp": 9500},
+  "fey": {"drop": ["lamp_oil"], "add": [{"id": "glowcap_jar", "words": "a jar of glowcaps", "price": 8, "qty": [2, 5], "use": {"buff": {"id": "lit_lamp", "label": "Glowcaps for light", "hours": 16}}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 18000, "stock_bp": 4000},
+  "famine": {"price_bp": 14000, "stock_bp": 6000, "drop": ["trail_bread", "grain_sack"]},
+  "fire": {"stock_bp": 5000},
+  "plague": {"price_bp": 12000, "hours": {"open": 10, "close": 14}},
+  "war": {"price_bp": 13000},
+  "unrest": {"hours": {"open": 9, "close": 15}}
+ }
+}

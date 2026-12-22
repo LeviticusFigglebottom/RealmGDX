@@ -205,6 +205,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 				break
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
+	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
+	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	return ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 
 
@@ -325,7 +327,9 @@ func _maud_trade(slot: int) -> void:
 
 
 func _scene_choice(choice: String) -> Dictionary:
-	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
+	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
+	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)
+	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home  # lane N family: courting rows
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)
 	if choice != "hook:accept":

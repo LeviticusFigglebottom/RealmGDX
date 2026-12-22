@@ -429,6 +429,65 @@ func notify_arrow_impact(at: Vector3) -> void:
 	_noises.append([at, r])
 
 
+## A noise at `at` (a rider at the gallop, a shout, a fight's clatter): everything within `radius` bolts on the next tick.
+func notify_noise(at: Vector3, radius: float) -> void:
+	_noises.append([at, clampf(radius, 0.0, 40.0)])
+
+
+## Cloud U part 3 (game/world/wayside): a herd that walks across the road from `from` to `to` (a trot at `speed`),
+## then grazes there like any herd (wary, flees from players, riders, carts, noise and arrows). Returns its herd id
+## (remove_herd lets it go). `n` is clamped to 1..16; ids are kept clear of the placed cells' (cell -1: never streamed out).
+func add_crossing(species: String, n: int, from: Vector2, to: Vector2, speed: float) -> int:
+	if _torn_down or not (species in SPECIES):
+		return -1
+	_herd_n += 1
+	var herd := _herd_n
+	var dir := (to - from).normalized() if from.distance_to(to) > 0.1 else Vector2(0, 1)
+	var side := Vector2(-dir.y, dir.x)
+	for i in clampi(n, 1, 16):
+		var a := Animal.new()
+		a.id = (1 << 40) + herd * 32 + i
+		a.cell = -1
+		a.species = species
+		a.herd = herd
+		var lat := (float(i) - float(n - 1) * 0.5) * 1.1
+		a.pos = from - dir * float(i) * 1.4 + side * lat
+		a.home = to + side * lat
+		a.flee_to = a.home
+		a.flee_speed = clampf(speed, 1.0, 8.0)
+		a.yaw = atan2(dir.x, dir.y)
+		a.y = _ground(a.pos.x, a.pos.y)
+		a.state = FLEE
+		a.delay = float(i) * 0.25
+		a.head_down = false
+		if species in ["birds", "crow"]:
+			a.lift = 4.0
+		a.beat = 2.0
+		animals.append(a)
+		counts[species] = int(counts[species]) + 1
+	return herd
+
+
+## Lets a crossing herd go (out of sight behind the player).
+func remove_herd(herd: int) -> void:
+	var kept: Array[Animal] = []
+	for a: Animal in animals:
+		if a.herd == herd and a.cell == -1:
+			counts[a.species] = int(counts[a.species]) - 1
+		else:
+			kept.append(a)
+	animals = kept
+
+
+## The animals of one herd: [{pos: Vector3, state, species}] (tests, the wayside's animals_near).
+func herd_members(herd: int) -> Array:
+	var out: Array = []
+	for a: Animal in animals:
+		if a.herd == herd:
+			out.append({"pos": Vector3(a.pos.x, a.y + a.lift, a.pos.y), "state": a.state, "species": a.species})
+	return out
+
+
 ## Where the road carts are now (Vector3 each): deer within triggers.cart_wary_m lift their heads and watch one pass.
 func set_carts(points: Array) -> void:
 	_carts = points

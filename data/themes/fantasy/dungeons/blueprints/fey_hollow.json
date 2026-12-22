@@ -1,0 +1,2952 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "fey_hollow",
+ "props": {
+  "fey_toadstool": {
+   "size": [
+    1.2,
+    1.2,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false
+  },
+  "fey_glowworm_drape": {
+   "size": [
+    3.0,
+    0.2,
+    2.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "fey_thorn_hedge": {
+   "size": [
+    3.0,
+    0.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "fey_root_throne": {
+   "size": [
+    2.4,
+    1.6,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "fey_banquet_board": {
+   "size": [
+    4.0,
+    1.4,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "grown, not built: the roots of an old tree drew back to make halls for the folk under the hill",
+  "rooms": [
+   {
+    "purpose": "root_gate",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "toadstool_court",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "glowworm_grotto",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "dancing_ring",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "dew_pool",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "thorn_maze",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "changeling_crib",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "trinket_trove",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "hob_pantry",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "root_curtain",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "throne_under_the_hill",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "mortal_bower",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "root_ladder",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "deep_root_way",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "midnight_banquet",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "hob_pantry",
+    "midnight_banquet"
+   ],
+   [
+    "changeling_crib",
+    "throne_under_the_hill"
+   ],
+   [
+    "dew_pool",
+    "glowworm_grotto"
+   ]
+  ],
+  "far": [
+   [
+    "throne_under_the_hill",
+    "root_gate"
+   ],
+   [
+    "mortal_bower",
+    "root_gate"
+   ]
+  ],
+  "reuse": {
+   "beasts": {
+    "toadstool_court": "web_cave",
+    "dancing_ring": "trampled_ring"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "fey_root_gate",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "root_gate"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "fey_glowworm_drape",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "glowworms",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "ring_of_mushrooms"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "The root gate: a round door of roots that closes behind you, glowworms in the roof like stars."
+  },
+  {
+   "id": "fey_toadstool_court",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "toadstool_court"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.2
+     ],
+     "kind": "glow",
+     "h": 1.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tiny_seats"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A court of toadstools as tall as a man, lit from within, a seat on each for someone small."
+  },
+  {
+   "id": "fey_glowworm_grotto",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "glowworm_grotto"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "fey_glowworm_drape",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_glowworm_drape",
+     "at": "wall"
+    },
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "glowworms",
+     "h": 2.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "spelled_names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A grotto whose roof is all glowworms: stand still long enough and the patterns spell names."
+  },
+  {
+   "id": "fey_dancing_ring",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "dancing_ring"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "ritual_circle",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "trodden_ring"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A ring of trodden moss where they dance; step into it and the music starts, and does not stop when you want it to."
+  },
+  {
+   "id": "fey_dew_pool",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "dew_pool"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "pool",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "wrong_reflection"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A pool of dew collected leaf by leaf, still as glass; the reflection in it is not quite yours."
+  },
+  {
+   "id": "fey_thorn_maze",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "thorn_maze"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "fey_thorn_hedge",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_thorn_hedge",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_thorn_hedge",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "torn_cloth"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A maze of thorn hedges grown in the dark, shifting when you are not looking."
+  },
+  {
+   "id": "fey_changeling_crib",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "changeling_crib"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     12
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "mortal_blanket"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "lullaby_wrong"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall"
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A crib of woven willow with a mortal baby's blanket in it, and something else asleep under the blanket."
+  },
+  {
+   "id": "fey_trinket_trove",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "trinket_trove"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "trinkets"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "leaf_promise"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall"
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A magpie's trove: thimbles, buttons, a ring, a silver spoon, a promise written on a leaf."
+  },
+  {
+   "id": "fey_hob_pantry",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "hob_pantry"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "jar_shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "table",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tempting_food"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall"
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A hob's pantry full of food that smells of home; the key hangs over it. Do not eat anything."
+  },
+  {
+   "id": "fey_root_curtain",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "root_curtain"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_glowworm_drape",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "proper_words"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall"
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A curtain of hanging roots that draws aside when you ask it properly, and not otherwise."
+  },
+  {
+   "id": "fey_throne_under_the_hill",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "throne_under_the_hill"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "fey_root_throne",
+     "at": "wall",
+     "min_side": 15.5
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "fey_glowworm_drape",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "hawthorn_crown"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "true_name"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 15.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 15.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 15.5
+      }
+     ]
+    }
+   ],
+   "doc": "The throne under the hill: a hall of living roots, a throne grown from them, and the lord or lady of the hollow on it, smiling."
+  },
+  {
+   "id": "fey_mortal_bower",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "mortal_bower"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     12
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bed",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "mortal_name"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "dusty_footprints"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall"
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A bower where a mortal was kept for what they thought was a night: a hundred years of dust on the bed."
+  },
+  {
+   "id": "fey_root_ways",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "root_ladder",
+    "deep_root_way"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "bark_steps"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "A way between the hollow's levels down the inside of a root, its bark worn into steps."
+  },
+  {
+   "id": "fey_midnight_banquet",
+   "kinds": [
+    "fey_hollow"
+   ],
+   "purposes": [
+    "midnight_banquet"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "fey_toadstool",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "fey_glowworm_drape",
+     "at": "wall"
+    },
+    {
+     "prop": "fey_banquet_board",
+     "at": "wall",
+     "min_side": 11.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "place_card"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fey_glowworm_drape",
+      "fey_toadstool"
+     ],
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "fey_toadstool"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fey_thorn_hedge",
+      "fey_glowworm_drape"
+     ]
+    },
+    "occupant": {
+     "fey_court": {
+      "add": [
+       {
+        "prop": "fey_toadstool",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "fey_thorn_hedge",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "root_mass",
+       "at": "wall",
+       "min_side": 11.5
+      }
+     ]
+    }
+   ],
+   "doc": "The midnight banquet: a board laid with food that never spoils, guests that never leave, and a place set for you."
+  }
+ ]
+}

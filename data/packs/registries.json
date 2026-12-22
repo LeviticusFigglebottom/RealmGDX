@@ -3,7 +3,7 @@
  "doc": "Shared rule source for layered data packs (docs/prod/packs/DESIGN.md). Read by the game (game/core/packs/), by tools/mod_lint and by tools/datalint (S003/S004 required keys come from the `required` lists tagged with a `shape`). A registry is every file whose path under data/ matches `match` ('*' is one path segment, '*.json' any JSON file name; `underscore` says whether '_shared' style file names count). A collection is a container of rows inside such a file: `path` is a dotted path from the document root, `kind` is 'list' (rows are objects identified by the string field `key`) or 'map' (the map's keys are the ids), `required` are dotted keys every row must have. `document.required` are keys the whole file must have, and `document.id_field` must equal the file name without '.json'. Lists not named here merge by 'id' when every row has a string 'id', otherwise a pack replaces them whole. A collection with `append_only` true keeps every existing row in its existing order: a pack may add rows at the end and change rows in place, never remove or reorder them, because saves or compiled tables refer to those rows by position, or the game's own code names every one of them.",
  "limits": {
   "max_packs": 32,
-  "max_files_per_pack": 512,
+  "max_files_per_pack": 1024,
   "max_file_bytes": 2097152,
   "max_pack_bytes": 16777216,
   "max_depth": 16,
@@ -320,6 +320,33 @@
      "required": [
       "id"
      ]
+    }
+   ]
+  },
+  {
+   "id": "stories.lines",
+   "match": "stories/lines/*.json",
+   "collections": [
+    {
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "stories.words",
+   "match": "stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
     }
    ]
   },
@@ -2885,6 +2912,11 @@
    "collections": []
   },
   {
+   "id": "ui.out_of_play",
+   "match": "ui/out_of_play.json",
+   "collections": []
+  },
+  {
    "id": "ui.codex_words",
    "match": "ui/codex_words.json",
    "collections": [
@@ -3232,9 +3264,36 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_life",
+   "match": "surfacing/road_life.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.rumours",
+   "match": "surfacing/rumours.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.villains",
    "match": "surfacing/villains.json",
    "collections": []
+  },
+  {
+   "id": "surfacing.wayside_life",
+   "match": "surfacing/wayside_life.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "surfacing.wild_encounters",
@@ -3451,6 +3510,225 @@
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
    "collections": []
+  },
+  {
+   "id": "themes.towns.town_life",
+   "match": "themes/*/towns/town_life.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.kinds",
+   "match": "themes/*/towns/kinds/*.json",
+   "collections": [
+    {
+     "path": "stock",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "words",
+      "price",
+      "qty"
+     ]
+    },
+    {
+     "path": "acts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "label"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.own",
+   "match": "themes/*/towns/own.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.rhythm",
+   "match": "themes/*/towns/rhythm.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.sizes",
+   "match": "themes/*/towns/sizes.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.bosses",
+   "match": "dungeons/db/bosses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_text",
+   "match": "themes/*/dungeons/boss_text.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.loot_rules",
+   "match": "dungeons/db/loot_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.loot",
+   "match": "themes/*/dungeons/loot.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.play_space",
+   "match": "dungeons/play_space.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.puzzle_rules",
+   "match": "dungeons/puzzle_rules.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.delve_settings",
+   "match": "dungeons/db/delve_settings.json",
+   "collections": [
+    {
+     "path": "settings",
+     "kind": "map",
+     "required": [
+      "wits",
+      "numbers",
+      "damage",
+      "tells",
+      "supplies"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dungeons.db.after_rules",
+   "match": "dungeons/db/after_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.after",
+   "match": "themes/*/dungeons/after.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.delve_text",
+   "match": "themes/*/dungeons/delve_text.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.props",
+   "match": "themes/*/dungeons/props.json",
+   "collections": [
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.blueprints",
+   "match": "themes/*/dungeons/blueprints/*.json",
+   "collections": [
+    {
+     "path": "blueprints",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kinds",
+      "purposes",
+      "roles",
+      "size",
+      "entrances",
+      "props",
+      "lights",
+      "patrol",
+      "change",
+      "variants"
+     ]
+    },
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.puzzles",
+   "match": "themes/*/dungeons/puzzles.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.furnish_text",
+   "match": "themes/*/dungeons/furnish_text.json",
+   "collections": []
+  },
+  {
+   "id": "themes.interiors.blueprints",
+   "match": "themes/*/interiors/blueprints.json",
+   "collections": [
+    {
+     "path": "blueprints",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "purposes",
+      "buildings",
+      "wealth",
+      "size",
+      "entrances",
+      "props"
+     ]
+    },
+    {
+     "path": "buildings",
+     "kind": "map",
+     "required": [
+      "types",
+      "wealth",
+      "rooms"
+     ]
+    },
+    {
+     "path": "trades",
+     "kind": "map",
+     "required": [
+      "roles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.interiors.props",
+   "match": "themes/*/interiors/props.json",
+   "collections": [
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    },
+    {
+     "path": "extend",
+     "kind": "map",
+     "required": []
+    }
+   ]
   }
  ]
 }

@@ -311,6 +311,8 @@ convention:
 | CRF_Repertoire 0x0E03 | `crafting.lore` | sim | entity = master, key 0 |
 | CRF_Feast 0x0E04 | `crafting.feasts` | sim | entity = eater (settlement for abstract feasts), key = meal serial |
 | PLR_Gather 0x0F01, PLR_Farm 0x0F02, PLR_Disease 0x0F03, PLR_Gamble 0x0F04 | `player.gather`, `player.farm`, `player.disease`, `player.gamble` | sim | entity = the acting player's Person (farm: the plot Building), key = that player's per-op serial. Drawn in P0 when the journaled command applies, so N players never share a counter. |
+| TWN_Life 0x1001, TWN_Act 0x1002, TWN_Arena 0x1003 | `town.life`, `town.acts`, `town.arena` | planner (life), sim (acts, arena) | life: entity = settlement, key = business index (who keeps it, its name, its quirk); acts: entity = the acting player's slot hashed with the business, key = that slot's per-business act serial; arena: entity = settlement, key = the bout's day and number (cloud CT, `game/world/townlife/`). |
+| PLR_Defeat 0x1101 | `player.defeat` | sim | entity = 0, world seed = the defeat's own draw key (world seed, slot, defeat serial hashed), key = which draw (outcome, wound, severity). Game side only (`game/scenes/valley/valley_defeat.gd`). |
 
 **Key conventions for existing streams (v0.3):** `GEN_Background` key 1 = start date and season; `QST_Director` key 0 =
 arrival start picker; `MON_LairGrowth` key = month index during play and year in epoch history, key = week for the
