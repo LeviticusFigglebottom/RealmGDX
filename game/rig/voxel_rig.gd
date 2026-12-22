@@ -88,6 +88,8 @@ var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
 var _bone_list: Array[Node3D] = []      # RigParts.BONES order
 var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
 var _skin_dirty := false
+var _tick_was: Array[Transform3D] = []    # the bones as the tick before left them (TickSmooth: drawn between ticks)
+var _tick_posed := -1
 var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
@@ -176,6 +178,8 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESET_PHYSICS_INTERPOLATION:
+		_tick_posed = -1                  # set down elsewhere: nothing to blend from
 	if what == NOTIFICATION_PREDELETE:
 		if _job != null:
 			FigureModel.abandon(_job)
@@ -543,6 +547,9 @@ func sync_skin(dt := 0.0) -> void:
 	var g: Array[Transform3D] = []
 	g.resize(_bone_list.size())
 	var body := _body.transform
+	var f := TickSmooth.fraction(self, _tick_posed) if _tick_was.size() == _bone_list.size() + 1 else 1.0
+	if f < 1.0:
+		body = _tick_was[_bone_list.size()].interpolate_with(body, f)
 	# P1 perf: every bone set marks the skeleton dirty, and Godot re-skins a dirty skeleton inside the draw call.
 	# Only bones that moved are set, so a rig whose pose did not change this frame costs the renderer nothing.
 	var full := _skin_dirty or _skin_last.size() != _bone_list.size()
@@ -551,7 +558,7 @@ func sync_skin(dt := 0.0) -> void:
 	var moved := 0
 	for i in _bone_list.size():
 		var pi := _parent_idx[i]
-		var x := (body if pi < 0 else g[pi]) * _bone_list[i].transform
+		var x := (body if pi < 0 else g[pi]) * (_bone_list[i].transform if f >= 1.0 else _tick_was[i].interpolate_with(_bone_list[i].transform, f))
 		g[i] = x
 		if full or x != _skin_last[i]:
 			_skin_last[i] = x
@@ -647,7 +654,8 @@ static func real_hips(ho: Vector3, k: float, at: float) -> Vector3:
 ## Applies a pose; bones missing from it go back to rest.
 ## Far residents (scenes, the hamlet's LOD pass): past FAR_M only the trunk and legs are posed; arms, hands and head
 ## keep the last pose they had and ride along with the torso. That is 8 bones of 15, and none of the arm's sockets,
-## hidden part meshes or held props is moved. Nearer than FAR_M it is set_pose() exactly.
+## hidden part meshes or held props is moved. Nearer than FAR_M it is set_pose() exactly. The gait's own keys (step_w,
+## step_r, step_l: where each foot stands) count at any distance, so far walkers keep their feet planted too.
 const FAR_M := 25.0
 const TRUNK_AND_LEGS: Array[StringName] = [&"hips", &"torso", &"upper_leg_r", &"lower_leg_r", &"foot_r", &"upper_leg_l", &"lower_leg_l", &"foot_l"]
 
@@ -657,6 +665,12 @@ func set_pose_at(pose: Dictionary, dist_m: float) -> void:
 
 
 func set_pose(pose: Dictionary, far := false) -> void:
+	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and is_physics_interpolated_and_enabled():
+		_tick_was.resize(_bone_list.size() + 1)
+		for i in _bone_list.size():
+			_tick_was[i] = _bone_list[i].transform
+		_tick_was[_bone_list.size()] = _body.transform
+		_tick_posed = Engine.get_physics_frames()
 	for b: StringName in (TRUNK_AND_LEGS if far else RigParts.BONES):
 		var n: Node3D = bones[b]
 		var r: Vector3 = pose.get(b, Vector3.ZERO)
@@ -684,6 +698,8 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
+	if pose.has(&"step_w") and rr == Vector3.ZERO and bind.is_empty():
+		walk_legs(pose[&"step_w"], pose[&"step_r"], pose[&"step_l"])
 	var plant := float((pose.get(&"plant", Vector3.ZERO) as Vector3).x)
 	if plant > 0.001 and rr == Vector3.ZERO:
 		var pl: Vector3 = pose[&"plant"]
@@ -870,6 +886,64 @@ func _rest_in_body(b: StringName) -> Transform3D:
 	var pb: Basis = bind.get(par, Basis.IDENTITY)
 	var local := Transform3D(pb * (_bind_inv.get(b, Basis.IDENTITY) as Basis), rest[b])
 	return local if par == &"" else _rest_in_body(par) * local
+
+
+## The walk's legs (lane prod-motion): each ankle is put where the gait has that foot (RigAnimator._step_legs) and the leg
+## is bent to it from wherever the pose, the posture and the load have left the hips, so a foot that stands on the ground
+## stays on its spot whatever the body above it does, for every length of leg. `how` = (weight, way of travel x, z).
+const TOE_OUT := 0.12             # rad the feet point outward
+const NARROW := 0.72              # a walker sets the feet nearer the middle line than he stands
+var _leg_geo := {}
+
+
+func walk_legs(how: Vector3, right: Vector3, left: Vector3) -> void:
+	if _leg_geo.is_empty():
+		for sd: String in ["_r", "_l"]:
+			_leg_geo[sd] = [_rest_in_body(StringName("foot" + sd)).origin, (rest[StringName("lower_leg" + sd)] as Vector3).length(),
+				(rest[StringName("foot" + sd)] as Vector3).length()]
+	var hips := (bones[&"hips"] as Node3D).transform
+	var hinv := hips.basis.inverse()
+	for sd: String in ["_r", "_l"]:
+		var st := right if sd == "_r" else left
+		var geo: Array = _leg_geo[sd]
+		var at0: Vector3 = geo[0]
+		var up_l := float(geo[1])
+		var lo_l := float(geo[2])
+		var up_n := bones[StringName("upper_leg" + sd)] as Node3D
+		var lo_n := bones[StringName("lower_leg" + sd)] as Node3D
+		var ft_n := bones[StringName("foot" + sd)] as Node3D
+		var hip := hips * (rest[StringName("upper_leg" + sd)] as Vector3)
+		var ankle := Vector3(at0.x * lerpf(1.0, NARROW, absf(how.z)) + st.x * how.y, at0.y + st.y, at0.z + st.x * how.z)
+		var most := (up_l + lo_l) * 0.997
+		var flat := Vector2(ankle.x - hip.x, ankle.z - hip.z)
+		if flat.length() > most * 0.94:
+			flat = flat.limit_length(most * 0.94)
+			ankle.x = hip.x + flat.x
+			ankle.z = hip.z + flat.y
+		# A leg too short for it comes up onto the toe (behind) or the heel (before); the foot keeps its spot.
+		ankle.y = maxf(ankle.y, hip.y - sqrt(most * most - flat.length_squared()))
+		var to := ankle - hip
+		var d := maxf(to.length(), 0.05)
+		var n := to / d
+		var out := (1.0 if sd == "_l" else -1.0) * TOE_OUT
+		var fwd := Vector3(sin(out), 0.0, cos(out))
+		var pole := (fwd - n * fwd.dot(n)).normalized()
+		var ca := clampf((up_l * up_l + d * d - lo_l * lo_l) / (2.0 * up_l * d), -1.0, 1.0)
+		var knee := hip + (n * ca + pole * sqrt(1.0 - ca * ca)) * up_l
+		var ux := pole.cross(n)
+		var uy := (hip - knee).normalized()
+		var g_up := Basis(ux, uy, ux.cross(uy))
+		var ly := (knee - ankle).normalized()
+		var g_lo := Basis(ux, ly, ux.cross(ly))
+		var g_ft := Basis(Vector3.UP, out) * Basis(Vector3.RIGHT, deg_to_rad(st.z) * how.z)
+		if how.x > 0.999:
+			up_n.basis = hinv * g_up
+			lo_n.basis = g_up.inverse() * g_lo
+			ft_n.basis = g_lo.inverse() * g_ft
+		else:
+			up_n.basis = up_n.basis.orthonormalized().slerp((hinv * g_up).orthonormalized(), how.x)
+			lo_n.basis = lo_n.basis.orthonormalized().slerp((g_up.inverse() * g_lo).orthonormalized(), how.x)
+			ft_n.basis = ft_n.basis.orthonormalized().slerp((g_lo.inverse() * g_ft).orthonormalized(), how.x)
 
 
 ## Feet on the ground (combat-anim, the owner's 12-17 direction: soles on flat ground on every tick of every stance

@@ -38,7 +38,61 @@ var pose_every := 0.0
 var lod_dist := INF
 const FAR_POSE_FULL_M := 25.0             # VoxelRig.FAR_M on the people lane's branch
 var _pose_accum := 0.0
+## Drawn between steps (lane prod-motion): the body is stepped on the physics tick, or a few times a second far off, but
+## the figure on it is drawn every frame on the way from its last step to this one (`draw_between`, called by the LOD
+## pass). It used to stand still between steps and jump at each.
+var _seen_at := Vector3.INF       # where and which way the figure was drawn last
+var _seen_yaw := 0.0
+var _from_at := Vector3.ZERO
+var _from_yaw := 0.0
+var _between_t := 0.0
+var _between_s := 0.0
+var _frame_s := 0.0               # the last drawn frame's length
+var _drawn_s := 0.0               # seconds drawn since the last pose
+const DRAW_MPS := 2.2
+const DRAW_TURN := 8.0            # rad/s
+const LEGS_M := 60.0              # to here a walker's legs go on between poses (RigAnimator.legs_on)
+const DRAW_JUMP_M := 1.5          # a step longer than this is a jump of the schedule, not a walk
+var _want_was := Vector3.INF      # the schedule's place last tick, and how it moves
+var _want_v := Vector3.ZERO
 const KIN_EASE_MPS := 2.2         # a kinematic resident closes the gap to its schedule point at most this fast
+
+
+func _init() -> void:
+	between_ticks = false             # draw_between does it, for every step length
+
+
+## Called when a step of `dt` has put the body somewhere: the figure sets out from where it was drawn.
+func _stepped(dt: float) -> void:
+	if _seen_at == Vector3.INF or _seen_at.distance_to(global_position) > DRAW_JUMP_M:
+		_seen_at = global_position
+		_seen_yaw = rotation.y
+	_from_at = _seen_at
+	_from_yaw = _seen_yaw
+	_between_t = 0.0
+	# a step the body made at once (up a stair, out of somebody's way) is drawn as fast as a person goes, no faster
+	# (with frames shorter than a tick, now two and now three to a tick: a frame over, so none of them stands still)
+	_between_s = maxf(dt + (_frame_s if _frame_s < 0.015 else 0.0), maxf(_from_at.distance_to(global_position) / DRAW_MPS, absf(angle_difference(_from_yaw, rotation.y)) / DRAW_TURN))
+
+
+## One drawn frame. Costs a transform when the figure moves and nothing when it stands.
+func draw_between(dt: float) -> void:
+	if rig == null or _seen_at == Vector3.INF:
+		return
+	_between_t += dt
+	_frame_s = dt
+	_drawn_s += dt
+	if (pose_every > 0.0 or dt < 0.015) and lod_dist < LEGS_M and anim.speed > 0.0:
+		anim.legs_on(rig, dt)
+	var k := clampf(_between_t / maxf(_between_s, 0.001), 0.0, 1.0)
+	var at := _from_at.lerp(global_position, k)
+	var yaw := lerp_angle(_from_yaw, rotation.y, k)
+	if at == _seen_at and yaw == _seen_yaw and k >= 1.0:
+		return
+	_seen_at = at
+	_seen_yaw = yaw
+	rig.rotation.y = angle_difference(rotation.y, yaw)
+	rig.position = global_transform.basis.inverse() * (at - global_position) + Vector3(0.0, step_smooth, 0.0)
 
 
 func configure_resident(p_world: HamletWorld, p_resident: Dictionary, p_plan: Dictionary,
@@ -57,6 +111,7 @@ func configure_resident(p_world: HamletWorld, p_resident: Dictionary, p_plan: Di
 	if eid == 0:
 		eid = int(p_resident.get("voxel_hash", 1))
 	setup(rd, p_style, p_mat, p_glow, &"", eid)
+	anim.walk = WalkStyle.of(look, eid)
 	name = String(p_resident.get("resident_id", "Npc_%d" % eid))
 
 	# Mount held item (book, tablet, bowl, basket, sickle) in right-hand socket if present.
@@ -113,6 +168,11 @@ func tick(dt: float) -> void:
 	if not full_sim and external_hold.is_empty() and not schedule_plan.is_empty() and world != null:
 		_tick_kinematic(dt)
 		return
+	_walk_physical(dt)
+	_stepped(dt)
+
+
+func _walk_physical(dt: float) -> void:
 	if not external_hold.is_empty():
 		hold_lag = minf(HOLD_LAG_MAX, hold_lag + dt * absf(day_rate))
 		super.tick(dt)
@@ -138,7 +198,13 @@ func tick(dt: float) -> void:
 		var flat := Vector3(want_w.x - global_position.x, 0.0, want_w.z - global_position.z)
 		var dist := flat.length()
 		var dy := absf(want_w.y - global_position.y)
+		if _want_was != Vector3.INF and dt > 0.0:
+			_want_v = _want_v.lerp((Vector3(want_w.x - _want_was.x, 0.0, want_w.z - _want_was.z) / dt).limit_length(2.0), 1.0 - exp(-8.0 * dt))
+		_want_was = want_w
 
+		if dist > SCHEDULE_SNAP_M and dist < 15.0 and dy <= 2.2 and lod_dist < 40.0:
+			_step_kinematic(dt)          # held up near somebody who sees it: walk back to the day, never a jump
+			return
 		if dist > SCHEDULE_SNAP_M or dy > 2.2:
 			global_position = want_w + Vector3(0.0, 0.01, 0.0)
 			velocity = Vector3.ZERO
@@ -159,10 +225,12 @@ func tick(dt: float) -> void:
 			if _seated_now:
 				_seated_now = false
 				command(&"sit", {pose = &""})
-			if dist > 0.14:
-				var spd_frac := clampf(float(schedule_plan.get("walk_speed_mps", 1.44)) * (1.0 + catchup) / WALK, 0.35, 0.72)
-				command(&"move", {dir = flat.normalized() * spd_frac, sprint = false})
-				command(&"look", {yaw = atan2(flat.x, flat.z), rate = 10.0})
+			# Beside their place in the day, at its pace, and a little more for what they are short of it. (At one set
+			# speed until within a hand of it and then none, they stopped and started all along the road.)
+			var go := (_want_v + flat * 1.6).limit_length(2.1 * (1.0 + catchup))
+			if go.length() > (0.12 if velocity.length() > 0.1 else 0.3):
+				command(&"move", {dir = go / WALK, sprint = false})
+				command(&"look", {yaw = atan2(go.x, go.z) if go.length() > 0.35 else float(smp.yaw), rate = 8.0})
 			else:
 				command(&"move", {dir = Vector3.ZERO, sprint = false})
 				command(&"look", {yaw = float(smp.yaw), rate = 8.0})
@@ -175,10 +243,16 @@ func tick(dt: float) -> void:
 ## step (schedule sample, move, pose) runs every `pose_every` seconds with the summed time, as the valley's tier B.
 func _tick_kinematic(step_dt: float) -> void:
 	_pose_accum += step_dt
-	if _pose_accum < pose_every:
+	if _pose_accum < pose_every and (pose_every > 0.5 or not anim.setting_off(anim.speed)):
 		return
 	var dt := _pose_accum
 	_pose_accum = 0.0
+	_step_kinematic(dt)
+	_stepped(dt)
+
+
+func _step_kinematic(dt: float) -> void:
+	_want_was = Vector3.INF
 	var catchup := 0.0
 	if hold_lag > 0.0:
 		catchup = HOLD_CATCHUP
@@ -201,6 +275,8 @@ func _tick_kinematic(step_dt: float) -> void:
 		velocity = Vector3(step.x, 0.0, step.z) / maxf(dt, 0.0001)
 		if dist > 0.14:
 			face_yaw = atan2(flat.x, flat.z)
+			if step.length() < 0.3 * dt:
+				face_yaw = float(smp.yaw)
 		else:
 			face_yaw = float(smp.yaw)
 		rotation.y = lerp_angle(rotation.y, face_yaw, 1.0 - exp(-8.0 * dt))
@@ -226,7 +302,10 @@ func _tick_kinematic(step_dt: float) -> void:
 	anim.torso_lead_rad = 0.0
 	anim.sprint_blend = 0.0
 	anim.landing_impact = 0.0
-	_pose(anim.evaluate(dt))
+	# The limbs go on by the time they were drawn for, not by the time the body made up (unseen until now, or put on
+	# another step length).
+	_pose(anim.evaluate(dt if _seen_at == Vector3.INF or pose_every > 0.5 else clampf(_drawn_s, 0.001, 0.12)))
+	_drawn_s = 0.0
 
 
 ## SCALE.md §10 N1 make-way: step laterally clear of any approaching player RigActor (never blocks doors/stairs!).
