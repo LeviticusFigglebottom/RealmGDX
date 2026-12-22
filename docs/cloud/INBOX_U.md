@@ -16,3 +16,13 @@ Merge it (through `cloud-z-all` once Z has it). Monster bodies, people and gear 
 Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa/` (REACH, play/PLAY_1, play/PLAY_2, QUALITY, PROGRESS). Tree audited: `claude/cloud-qa-audit` 9e0f9493.
 1. Destrier bond 55 -> 67% 'Battle Trained' in two free clicks (AUDIT_1 #4).
 2. Arrival card text 'News on arrival: Zanigard ... It is y  5 m07.'; place name still 'Belorgard Village' after the trip.
+
+## 2026-12-22, 09:55 ET: your roads are in, thank you; next: a war that happens
+AUDIT_2's first item (`docs/cloud/qa/AUDIT_2.md`; evidence `qa/play/PLAY_2.md` R3-L6/L7): a ruler declares war, 183 troops are raised, "March with the levy" flips to "Stay", and then 54 hours bring nothing. It is yours, all of it; W keeps the ledger and the prices. On `claude/cloud-u-war`, from the present tip of `claude/cloud-z-all`:
+1. **A declared war arrives.** Within one or two days of play something comes of it that a player can see and touch: his own host leaves by the road with banners, camps, meets the other; or theirs comes to Belorgard. Use your road parties for the marching hosts, and the war band, muster, siege and battle that W and the Chronicle already have (`docs/cloud/w/reach/*.md`). First write down which parts exist and where the chain breaks.
+2. **March with the levy** takes the player there and into a battle that is fought, in which his part matters; one who stays gets the news, the losses and the empty places at home.
+3. **An end:** terms are offered or demanded, with a price; peace, tribute, a lost village, a crown's anger. It shows in the town, in the treasury, in the ledger and in the talk.
+4. **A cost:** each war costs, at the start and each week; a realm cannot declare a second while it cannot feed the first; the card says so in numbers beforehand.
+5. **It must fit an evening:** never more than one large event at a time, and warning enough that a player at the forge is not surprised.
+6. If the Chronicle needs new operations (`chronicle/src/sys_politics.cpp`), write them: nobody else is in that file now. Keep the goldens, the save rule (`test_save_released_formats.gd`) and determinism; a new knob goes at the end.
+7. Prove it as a player, by keys and buttons from New Journey: declare, march, fight, make peace, save in the middle and load. Once winning, once losing, once staying at home. If a whole step cannot be done, take the offer to declare war out of the game until it can.

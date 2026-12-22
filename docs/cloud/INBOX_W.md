@@ -40,3 +40,6 @@ Graded on `cloud-z-all` 8ad22a4b. Item 5 trade: HALF. Item 6 ruler: HALF. Item 1
 7. "No sign now of the ghost / toll-takers / refugees / pilgrims / hunters you saw" comes for parties the player never met (PLAY_1 B7).
 8. Your `claude/cloud-w-fix-forge` b1ee0f82 is READY but not in `cloud-z-all`; settle with Z whether it is still needed after X's forge fix.
 9. Kitchen (with N/X): the Flagon kitchen still makes in no time (PLAY_2 #14).
+
+## 2026-12-22, 09:55 ET: the lead on AUDIT_2
+Item 1 (war) goes to **U** (`claude/cloud-u-war`), with everything after the declaration; help with what you know of the muster and the siege, nothing more. Yours, in this order: the ledger; item 2 (the luxury run, by a glut at the source and a risk on the road that a trader can see; about twice honest work); 3; 5 (a decree's card carries its price); 7; 9 (**the Flagon kitchen is yours**: cooking takes its time, as the forge does); then 4 and 6. Your forge fix b1ee0f82: X's is merged; keep only what X's lacks, as a small commit, or drop it.
