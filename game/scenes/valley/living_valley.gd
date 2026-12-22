@@ -1424,12 +1424,29 @@ var _town_name: Translation = null   # the home town under the name players know
 
 
 func _refresh_orchestrator_context() -> void:
+	_dress_orchestrator(0)
+	_dress_orchestrator(1)
+	_fill_orchestrator_pages()
+
+
+## The pages' dress: the culture of the place, or the dark. `half` 0 the screens, 1 the HUD (each some 25 ms).
+func _dress_orchestrator(half: int) -> void:
+	if hud_orchestrator == null or session == null:
+		return
+	var cult := session.settlement_culture(session.active_settlement_id)
+	if half == 0:
+		hud_orchestrator.dress_screens(cult, cult, _in_dungeon, false)
+	else:
+		hud_orchestrator.dress_hud(cult, cult, _in_dungeon, false)
+
+
+## What the pages show.
+func _fill_orchestrator_pages() -> void:
 	if hud_orchestrator == null or session == null:
 		return
 	var sid := session.active_settlement_id
 	var sname := dungeon_place_name() if _in_dungeon else session.settlement_name(sid)
 	var cult := session.settlement_culture(sid)
-	hud_orchestrator.set_culture_context(cult, cult, _in_dungeon, false)
 	if session.chronicle != null:
 		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, _current_calendar_weather_extra())
 	if hud_orchestrator.screens_host != null:
@@ -2461,16 +2478,16 @@ func action_toggle_dungeon(restoring := false) -> void:
 ## done when this returns.
 func _pages_and_music(mood: StringName, why: String) -> void:
 	var here := _in_dungeon
-	var spread := autosave_behind_play or _rising
-	if spread and not is_automated_mode() and is_inside_tree():
-		await get_tree().process_frame
-		if _torn_down or not is_inside_tree() or _in_dungeon != here:
-			return
-	_refresh_orchestrator_context()
-	if spread and not is_automated_mode() and is_inside_tree():
-		await get_tree().process_frame
-		if _torn_down or not is_inside_tree() or _in_dungeon != here:
-			return
+	var spread := (autosave_behind_play or _rising) and not is_automated_mode() and is_inside_tree()
+	for part: Callable in [_dress_orchestrator.bind(0), _dress_orchestrator.bind(1), _fill_orchestrator_pages, _door_music.bind(mood, why)]:
+		if spread:
+			await get_tree().process_frame
+			if _torn_down or not is_inside_tree() or _in_dungeon != here:
+				return
+		part.call()
+
+
+func _door_music(mood: StringName, why: String) -> void:
 	if hud_orchestrator != null:
 		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
 		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
@@ -3050,6 +3067,15 @@ func interact_candidates() -> Array:
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
 	return out
+
+
+## What E would do is worked out afresh once a day (the first asking after a midnight takes some 60 ms, the next 1):
+## asked here ahead of time, and as above ground when he is below it, because he wakes up the stair. It changes nothing.
+func warm_interact() -> void:
+	var below := _in_dungeon
+	_in_dungeon = false
+	interact_candidates()
+	_in_dungeon = below
 
 
 ## A thing's place at the player's height: the old checks were all flat, and some anchors carry no height.

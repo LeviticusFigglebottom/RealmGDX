@@ -22,6 +22,7 @@ var _move := {}                    # ValleyOrientation.begin_minutes' plan
 var _veil: CanvasLayer = null
 var _shown := 0                    # frames since the card was raised, and when that was
 var _since := 0
+var _warmed := false
 var _over := false
 var _paused := false               # this passage paused the tree (and gives it back)
 ## Tools and tests: frames of work and the longest of them.
@@ -117,7 +118,11 @@ func _process(_dt: float) -> void:
 	var clock: Variant = _move.get("clock")
 	var us0 := Time.get_ticks_usec()
 	if not is_instance_valid(clock) or not (clock as LivingClock).passing():
-		_end()                             # the wake has a frame of its own
+		if not _warmed and _host.has_method(&"warm_interact"):
+			_warmed = true                 # behind the card, not in the first frame he sees
+			_host.call(&"warm_interact")
+		else:
+			_end()                         # the wake has a frame of its own
 	else:
 		while not (clock as LivingClock).step_passage():
 			if Time.get_ticks_usec() - us0 > BUDGET_US:
