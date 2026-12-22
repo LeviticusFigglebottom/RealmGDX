@@ -1,6 +1,6 @@
 # Result 1222_232220_weapons-barewall2 (part, 23:28 UTC)
 - branch: A = claude/fix-bare-foes @ 47e62627, B = claude/wip-bare-foes-planted @ 33917ec9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 3 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 3 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - B as it is does not load: line 194, `var past := lv._bare_body_on(...)`, "Cannot infer the type", because the function is not there without the repair. GT4 runs a scratch copy with `var past: Dictionary =`, nothing else changed.
 
@@ -49,10 +49,34 @@ A2: test_every_foe_hurts, the EF lines before, then all from "down in the barrow
 SUMMARY: 6/6 PASS, 0 FAIL
 ```
 
+A3: test_every_foe_hurts, EF_LOOSE=1: barrow_goblin_tribe_6 with the two lines before each, EF lines
+```
+  [PASS] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 25.3, "bandit_cleaver": 23.9, "bandit_marksman": 28.7, "wolf_alpha": 37.8, "wolf_stalker": 37.9, "wolf_runner": 37.9 }
+  [PASS] EF2 the cut takes health from every foe: { "bandit_skirmisher": 12.0, "bandit_cleaver": 16.4, "bandit_marksman": 19.5, "wolf_alpha": 17.8, "wolf_stalker": 18.8, "wolf_runner": 27.7 }
+  [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
+  [PASS] EF4 down in the barrow, 8 foes
+      hero ["WINDUP", "ACTIVE", "RECOVER", "HITSTUN"]
+      left true, on_body true, muzzle (8173.821, 3.829428, 10.28672), aim (8172.578, 3.208966, 9.983771), met (8172.616, 3.231818, 9.998722)
+    barrow_goblin_tribe_6 bolt try 1: hp 60.0 -> 30.6, he (8172.67, 2.5, 10.03242) lurk false, me (8174.321, 2.509428, 10.13363), wall 0.8 m behind
+  [FAIL] EF4 the bolt takes health from the barrow's foes: { "barrow_skeleton_1": 37.7, "barrow_skeleton_2": 38.0, "barrow_skeleton_3": 37.7, "barrow_giant_spider_4": 52.2, "barrow_giant_spider_5": 55.6, "barrow_goblin_tribe_6": 29.4, "barrow_goblin_tribe_7": 29.0, "barrow_goblin_tribe_8": 0.0 }, 4 of them before a wall UNHURT ["barrow_goblin_tribe_8"]
+    barrow_giant_spider_4 cut try 4: hp 90.0 -> 68.4, he (8183.394, 2.5, 14.90432) lurk false, me (8182.174, 2.5, 14.75426), wall 0.5 m behind
+    barrow_giant_spider_5 cut try 1: hp 90.0 -> 76.1, he (8183.943, 2.5, 12.28443) lurk false, me (8184.856, 2.5, 13.66091), wall 0.7 m behind
+    barrow_goblin_tribe_6 cut try 1: hp 60.0 -> 45.4, he (8183.314, 2.5, 12.65175) lurk false, me (8182.45, 2.5, 11.52509), wall 0.7 m behind
+  [FAIL] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 10.2, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 19.4, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 13.9, "barrow_goblin_tribe_6": 14.6, "barrow_goblin_tribe_7": 0.0, "barrow_goblin_tribe_8": 13.9 }, 6 of them before a wall UNHURT ["barrow_goblin_tribe_7"]
+SUMMARY: 4/6 PASS, 2 FAIL
+```
+
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | A2_test_every_foe_hurts | PASS | 116 | 2.3 |  |
+| A3_test_every_foe_hurts_loose | **FAIL** (exit 1) | 134 | 2.4 |  |
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_valley_s10_spell_wiring | PASS | 68 | 2.3 |  |
 
-To come: A1_test_bare_foes_aim, A3_test_every_foe_hurts_loose, B_test_bare_foes_aim, test_overhaul_p6b_live_combat, test_throwing, test_yard_lessons_near
+```
+A3_test_every_foe_hurts_loose
+  [FAIL] EF4 the bolt takes health from the barrow's foes: { "barrow_skeleton_1": 37.7, "barrow_skeleton_2": 38.0, "barrow_skeleton_3": 37.7, "barrow_giant_spider_4": 52.2, "barrow_giant_spider_5": 55.6, "barrow_goblin_tribe_6": 29.4, "barrow_goblin_tribe_7": 29.0, "barrow_goblin_tribe_8": 0.0 }, 4 of them before a wall UNHURT ["barrow_goblin_tribe_8"]
+  [FAIL] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 10.2, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 19.4, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 13.9, "barrow_goblin_tribe_6": 14.6, "barrow_goblin_tribe_7": 0.0, "barrow_goblin_tribe_8": 13.9 }, 6 of them before a wall UNHURT ["barrow_goblin_tribe_7"]
+```
+
+To come: A1_test_bare_foes_aim, B_test_bare_foes_aim, test_overhaul_p6b_live_combat, test_throwing, test_yard_lessons_near
