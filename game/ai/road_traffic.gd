@@ -764,7 +764,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 		rig.position = p
 		rig.rotation.y = g.face[i]
 		rig.set_casts_shadow(shadow and i == 0)
-		if do_pose:
+		if do_pose:              # (the whole group at one rate)
 			var anim := g.anims[i]
 			anim.speed = walk
 			anim.local_vel = Vector3(g.vel[i].x, 0.0, g.vel[i].y).rotated(Vector3.UP, -g.face[i])

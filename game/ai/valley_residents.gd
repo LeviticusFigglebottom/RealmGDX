@@ -585,7 +585,7 @@ func tick(dt: float, players: Array = []) -> void:
 				_pose_rate(a, eyes)
 				if a.anim != null:
 					a.anim.plant_on = a.pose_every == 1      # feet planted only where they are seen up close
-				if a.pose_accum + dt < a.pose_wait:
+				if a.pose_accum + dt < a.pose_wait and a.anim != null and not a.anim.setting_off(a.speed_now):
 					a.pose_accum += dt              # this frame's time joins the next pose
 					a.rig.position = a.pos
 					a.rig.rotation.y = a.yaw

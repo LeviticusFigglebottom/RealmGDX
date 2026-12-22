@@ -334,6 +334,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_live_play_fixes_b"; Script = "res://tests/test_live_play_fixes_b.gd" },
         @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
+        # Motion: everybody who walks, measured as drawn, at 30, 60 and 144 fps (starts itself once a rate; about 6 minutes).
+        @{ Name = "test_walk_smooth"; Script = "res://tests/motion/test_walk_smooth.gd" },
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
         @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },

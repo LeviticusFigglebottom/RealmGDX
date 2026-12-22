@@ -172,6 +172,8 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESET_PHYSICS_INTERPOLATION:
+		_tick_posed = -1                  # set down elsewhere: nothing to blend from
 	if what == NOTIFICATION_PREDELETE:
 		if _job != null:
 			FigureModel.abandon(_job)

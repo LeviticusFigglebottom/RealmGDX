@@ -327,7 +327,7 @@ func _step_legs(p: Dictionary, dead: bool) -> void:
 ## A walker posed only a few times a second (far off): their legs alone, walked on by `dt` in the frames between two
 ## evaluate()s, so the standing foot stays planted while the body goes on. About a tenth of a whole pose.
 func legs_on(rig: VoxelRig, dt: float) -> void:
-	if leg_w < 0.02 or _phase_rate <= 0.0 or fsm != null and fsm.is_down():
+	if leg_w < 0.995 or _phase_rate <= 0.0 or fsm != null and fsm.is_down():
 		return
 	var d := _phase_rate * dt
 	phase = fmod(phase + d, TAU * 64.0)
@@ -336,6 +336,12 @@ func legs_on(rig: VoxelRig, dt: float) -> void:
 	_step_legs(p, false)
 	if p.has(&"step_w"):
 		rig.walk_legs(p[&"step_w"], p[&"step_r"], p[&"step_l"])
+
+
+## Whether the legs are just setting off or coming to a stand at `now` m/s: posed at the full rate for that moment,
+## however far off (a fifth of a second), or the feet jump.
+func setting_off(now: float) -> bool:
+	return (leg_w > 0.005 and leg_w < 0.995) or (now > 0.3) != (leg_w > 0.5)
 
 
 func _foot_at(u: float) -> Vector3:
@@ -466,7 +472,7 @@ func _base(dt: float) -> Dictionary:
 	if crouch_w > 0.5:
 		stride = minf(stride, g.g(&"crouch_stride", 0.6))
 	_stride_m = stride * (clampf(speed / eff, 0.0, 1.0) if eff > 0.01 else 0.0)
-	leg_w = move_toward(leg_w, smoothstep(0.04, 0.3, eff), dt * 6.0)
+	leg_w = move_toward(leg_w, smoothstep(0.04, 0.3, eff), minf(dt, 0.034) * 6.0)
 	var dphase := eff * dt / maxf(stride, 0.1) * TAU
 	if dt > 0.0:
 		foot_plant_pulse = foot_plant_pulse * exp(-14.0 * dt)

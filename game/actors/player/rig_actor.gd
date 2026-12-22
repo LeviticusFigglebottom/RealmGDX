@@ -933,6 +933,9 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
 	anim.begin_mount(kind, from)
+	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
+	_animate(0.0)
+	reset_physics_interpolation()
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.

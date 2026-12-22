@@ -238,7 +238,7 @@ func _walk_physical(dt: float) -> void:
 ## step (schedule sample, move, pose) runs every `pose_every` seconds with the summed time, as the valley's tier B.
 func _tick_kinematic(step_dt: float) -> void:
 	_pose_accum += step_dt
-	if _pose_accum < pose_every:
+	if _pose_accum < pose_every and (pose_every > 0.5 or not anim.setting_off(anim.speed)):
 		return
 	var dt := _pose_accum
 	_pose_accum = 0.0

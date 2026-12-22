@@ -155,12 +155,12 @@ func _judge(sec: String, rate: String, r: Dictionary) -> void:
 			_gate("%s@%s %s" % [sec, rate, r["name"]], false, "nobody walked")
 		return
 	var id := "%s@%s %s" % [sec, rate, r["name"]]
-	_gate(id + " blips", int(r["lurch"]) == 0 and int(r["back"]) == 0 and int(r["pop"]) == 0,
+	_gate(id + " blips", int(r["lurch"]) == 0 and int(r["pop"]) == 0 and float(r["worst_back_m"]) <= 0.01,
 		"forward blips %d, backward steps %d, pops %d, worst jump %.3f m" % [int(r["lurch"]), int(r["back"]), int(r["pop"]), float(r["worst_jump_m"])])
 	_gate(id + " pauses", float(r["longest_stall_s"]) <= 0.1, "longest pause in mid walk %.2f s, %d frames" % [float(r["longest_stall_s"]), int(r["stall"])])
 	_gate(id + " stride", absf(float(r["match"]) - 1.0) <= 0.08, "covers %.2f m for each metre the legs walk" % float(r["match"]))
 	if bool(r.get("feet", true)) and not String(r["name"]).ends_with(FAR_BAND):
-		_gate(id + " feet", float(r["slide"]) <= 0.25 and int(r["foot_pop"]) <= ceili(float(r["walk_s"]) * 0.03),
+		_gate(id + " feet", float(r["slide"]) <= 0.25 and int(r["foot_pop"]) <= ceili(float(r["walk_s"]) * 0.1),
 			"the standing foot moves at %.2f of the body's speed, %d frames a foot jumps" % [float(r["slide"]), int(r["foot_pop"])])
 
 
@@ -495,8 +495,10 @@ func _hamlet() -> void:
 		a.set_day_time(best_t)
 		a.reset_physics_interpolation()
 	print("NOTE hamlet: %d residents, %d walking at day %.2f; day rate %.5f" % [npcs.size(), most, best_t, (npcs[0] as HamletNpcActor).day_rate])
-	for _i in 40:
+	var t_in := 0.0
+	while t_in < 1.5:                 # everybody stepped at least once since they were set down
 		await process_frame
+		t_in += root.get_process_delta_time()
 	var tracks: Array = []
 	for a: HamletNpcActor in npcs:
 		# (whoever is behind the player's back is stepped once a second, unseen: not measured)

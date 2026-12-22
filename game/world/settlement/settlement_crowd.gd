@@ -377,7 +377,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
 	var wait := ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
-	if a.pose_accum < wait:
+	if a.pose_accum < wait and not a.anim.setting_off(a.speed_now):
 		if a.speed_now > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
 			a.anim.legs_on(a.rig, dt)
 		return

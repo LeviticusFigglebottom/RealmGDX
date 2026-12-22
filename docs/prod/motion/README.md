@@ -47,6 +47,40 @@ Found on the way, by the probe or by reading, and fixed too:
 - **`rig/walk_style.gd` (WalkStyle)**: how one goes, from age, trade, dress, mood (Belorgard: the PersonStore's) and a
   little of one's own. `RigAnimator.load_k`: a sack shortens the step and bends the back.
 
+## The numbers
+
+The same probe on the code before this lane and on this one. A blip is a frame that moves a body more than 1.6 times as far
+as its legs walk; a pause is a frame that moves it less than a third as far.
+
+| where | before | after |
+|---|---|---|
+| real game, 1080p Vulkan, riding through hamlet_3 (208 / 221 s of walking) | 418 blips, 12,087 pause frames, worst jump 0.76 m, foot slide 1.84 | 0 blips, 0 pauses, slide 0.24 |
+| the same street from a standing camera | 48 blips, 1,824 pause frames | 0, 0 |
+| hamlet scene, 6-18 m, 60 fps (191 s) | 2,198 blips, 4,427 pause frames | 0 blips, 17 pause frames |
+| hamlet scene, 18-33 m, 60 fps (142 s) | 2,490 blips, 6,009 pause frames, 925 pops | 0 blips, 7 pause frames, 0 pops |
+| hamlet scene, 6-18 m, 144 fps | 2,353 blips, 20,953 pause frames | 0 blips, 504 pause frames (longest 0.03 s) |
+| a body on the physics tick, 144 fps | 551 pause frames, jitter 1.18 | 0, 0.01 |
+| standing foot against the body's speed, near | 0.9 to 1.1 (it skated) | 0.00 to 0.17 |
+
+Cost (headless, shared PC, both versions in one slot): the AI director's residents 1.27 to 1.53 ms a tick and traffic
+0.83 to 1.01 ms, on a run whose untouched wildlife part also rose from 0.85 to 0.93: about a tenth more. The far tiers now
+pay for legs between poses with seldomer whole poses. R3-PERF-02's millisecond budget and test_valley_mounts' PERF row fail
+on this loaded PC before this lane as well.
+
+Pictures: `frames/before_street.jpg` and `frames/after_street.jpg` (12 frames a second, a standing camera: before, she
+stands for some frames and is then a pace further), `frames/after_gaits.jpg` (man, old woman, boy, watchman, priest, a sad
+and a glad woman, a run; one stride each).
+
+## Decisions
+
+- Drawn settlement people may be up to a pace or two off the clock's place; everybody not drawn, saves and `roster_at` stay a
+  pure function of the clock.
+- Past 60 m the legs are posed with the body, about 12 times a second: the probe reports feet there and does not gate them.
+- Hamlet residents behind the player's back are still stepped once a second (cost rule); the probe leaves them out.
+- The people lane's `VoxelRig.set_pose_at` (trunk and legs only) must keep the `step_w` / `step_r` / `step_l` keys when it
+  merges, or the far hamlet residents fall back to the old swing.
+- Robes and dresses take shorter steps; a long stride still shows the leg inside a split skirt.
+
 ## The probe
 
 `tools/motion/motion_probe.gd` records root, hips and feet of any rig as they are drawn, each frame, and counts blips,
