@@ -455,12 +455,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.2,
@@ -491,8 +491,8 @@
    "props": [
     {
      "at": [
-      0.14,
-      0.97
+      0.18,
+      1.0
      ],
      "facing": "n",
      "anchor": "wall:s",
@@ -500,8 +500,8 @@
     },
     {
      "at": [
-      0.86,
-      0.97
+      0.82,
+      1.0
      ],
      "facing": "n",
      "anchor": "wall:s",
@@ -509,18 +509,20 @@
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.6
      ],
+     "anchor": "wall:w",
      "prop": "warren_trophy_pole"
     },
     {
      "at": [
       0.0,
-      0.25
+      0.2
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "warren_junk"
     },
     {
@@ -564,15 +566,15 @@
    "cover": [
     {
      "at": [
-      0.14,
-      0.95
+      0.18,
+      0.97
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.86,
-      0.95
+      0.82,
+      0.97
      ],
      "kind": "high"
     }
@@ -619,7 +621,7 @@
    "clue_spots": [
     {
      "at": [
-      0.04,
+      0.02,
       0.6
      ],
      "kind": "skulls"
@@ -629,11 +631,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -642,11 +646,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -664,6 +670,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -676,11 +683,13 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -697,6 +706,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "warren_war_drum"
       }
      ]
@@ -725,12 +735,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.0,
@@ -806,9 +816,9 @@
     {
      "at": [
       0.5,
-      0.1
+      0.12
      ],
-     "prop": "campfire"
+     "prop": "hearth_fire"
     },
     {
      "at": [
@@ -824,7 +834,7 @@
     {
      "at": [
       0.5,
-      0.1
+      0.12
      ],
      "kind": "embers",
      "h": 0.3
@@ -899,11 +909,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -912,11 +924,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -934,6 +948,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -946,11 +961,17 @@
       "add": [
        {
         "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.0,
         "prop": "nest"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "warren_bedding"
       ]
      }
@@ -965,11 +986,12 @@
      "id": "cold",
      "weight": 1,
      "remove": [
-      "campfire"
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "sack_pile"
       }
      ]
@@ -990,7 +1012,7 @@
      ]
     }
    ],
-   "doc": "Where a goblin family sleeps in a heap: straw and furs round the walls, one fire in the middle, a chest of stolen things."
+   "doc": "Where a goblin family sleeps in a heap: straw and furs round the walls, one fire by the back wall, a chest of stolen things."
   },
   {
    "id": "warren_midden_pit",
@@ -1008,16 +1030,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     16
+     9,
+     12
     ],
     "h": [
      3.0,
-     3.8
+     4.0
     ]
    },
    "mirror": true,
@@ -1039,11 +1061,36 @@
    "props": [
     {
      "at": [
+      1.0,
+      0.08
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.35,
+      0.2
+     ],
+     "prop": "horse_bones"
+    },
+    {
+     "at": [
+      0.07,
+      0.07
+     ],
+     "min_side": 10.5,
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
       0.25,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
@@ -1053,6 +1100,7 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
@@ -1062,16 +1110,8 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "spoil_heap"
-    },
-    {
-     "at": [
-      1.0,
-      0.25
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "sack_pile"
     }
    ],
    "lights": [
@@ -1140,8 +1180,8 @@
    "clue_spots": [
     {
      "at": [
-      0.75,
-      0.15
+      0.35,
+      0.2
      ],
      "kind": "bones"
     }
@@ -1150,11 +1190,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1163,11 +1205,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -1185,6 +1229,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -1197,6 +1242,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ]
@@ -1219,6 +1265,7 @@
        ],
        "facing": "s",
        "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1240,12 +1287,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     11,
-     15
+     9,
+     12
     ],
     "h": [
      3.0,
@@ -1278,12 +1325,10 @@
      "anchor": "wall:w",
      "repeat": {
       "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.55
+      "n": 2,
+      "span": 0.4
      },
+     "min_side": 11.0,
      "prop": "warren_mushroom_bed"
     },
     {
@@ -1295,12 +1340,10 @@
      "anchor": "wall:e",
      "repeat": {
       "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.55
+      "n": 2,
+      "span": 0.4
      },
+     "min_side": 11.0,
      "prop": "warren_mushroom_bed"
     },
     {
@@ -1401,11 +1444,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1414,11 +1459,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -1436,6 +1483,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -1448,11 +1496,13 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -1469,10 +1519,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -1495,16 +1547,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.2,
-     4.2
+     4.0
     ]
    },
    "mirror": true,
@@ -1527,14 +1579,14 @@
     {
      "at": [
       0.15,
-      0.1
+      0.06
      ],
      "prop": "warren_trophy_pole"
     },
     {
      "at": [
       0.85,
-      0.1
+      0.06
      ],
      "prop": "warren_trophy_pole"
     },
@@ -1544,6 +1596,7 @@
       0.06
      ],
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "warren_war_drum"
     },
     {
@@ -1566,8 +1619,9 @@
     {
      "at": [
       0.7,
-      0.07
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     }
    ],
@@ -1575,7 +1629,7 @@
     {
      "at": [
       0.7,
-      0.07
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -1596,7 +1650,7 @@
    "cover": [
     {
      "at": [
-      0.5,
+      0.15,
       0.06
      ],
      "kind": "low"
@@ -1661,11 +1715,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1674,11 +1730,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -1696,6 +1754,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -1708,11 +1767,13 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -1729,16 +1790,18 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 9.5,
        "prop": "armour_stand"
       },
       {
        "at": "wall",
+       "min_side": 9.5,
        "prop": "armour_stand"
       }
      ]
     }
    ],
-   "doc": "The tribe's pride: skull poles, a war drum under the banner, the weapons of beaten foes on a rack."
+   "doc": "The tribe's pride: skull poles, a war drum under the banner when there is room for it, the weapons of beaten foes on a rack."
   },
   {
    "id": "warren_cook_pit",
@@ -1754,12 +1817,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.2,
@@ -1791,7 +1854,7 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.85,
       0.06
      ],
      "anchor": "wall:n",
@@ -1799,26 +1862,18 @@
     },
     {
      "at": [
-      0.5,
-      0.17
+      0.85,
+      0.14
      ],
-     "prop": "campfire"
-    },
-    {
-     "at": [
-      0.9,
-      0.12
-     ],
-     "prop": "cauldron"
+     "prop": "hearth_fire"
     },
     {
      "at": [
       1.0,
-      0.5
+      0.9
      ],
-     "facing": "w",
      "anchor": "wall:e",
-     "prop": "butcher_block"
+     "prop": "barrel"
     },
     {
      "at": [
@@ -1831,25 +1886,37 @@
     },
     {
      "at": [
-      0.95,
-      0.88
+      1.0,
+      0.5
      ],
-     "prop": "barrel"
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.0,
+     "prop": "butcher_block"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "cauldron"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
-      0.17
+      0.85,
+      0.14
      ],
      "kind": "fire",
      "h": 0.4
     },
     {
      "at": [
-      0.9,
-      0.12
+      0.95,
+      0.25
      ],
      "kind": "cauldron_glow",
      "h": 0.9
@@ -1894,7 +1961,7 @@
    "loot": [
     {
      "at": [
-      0.95,
+      0.9,
       0.5
      ],
      "kind": "block"
@@ -1913,11 +1980,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1926,11 +1995,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -1948,6 +2019,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -1960,11 +2032,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
       "remove": [
-       "campfire"
+       "hearth_fire"
       ]
      }
     }
@@ -1983,12 +2056,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "cauldron"
       }
      ]
     }
    ],
-   "doc": "A fire pit under a roasting spit, the stewpot, hooks of meat no one should ask about."
+   "doc": "A fire pit in the corner under a roasting spit, the stewpot, hooks of meat no one should ask about."
   },
   {
    "id": "warren_pen",
@@ -2006,12 +2080,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     13
     ],
     "d": [
-     12,
-     15
+     9,
+     13
     ],
     "h": [
      3.0,
@@ -2038,26 +2112,27 @@
     {
      "at": [
       0.2,
-      0.3
+      0.2
      ],
      "facing": "s",
+     "min_side": 12.0,
      "prop": "warren_pen_fence"
     },
     {
      "at": [
       0.8,
-      0.3
+      0.2
      ],
      "facing": "s",
+     "min_side": 12.0,
      "prop": "warren_pen_fence"
     },
     {
      "at": [
       0.2,
-      0.0
+      0.07
      ],
-     "anchor": "wall:n",
-     "prop": "nest"
+     "prop": "straw_pile"
     },
     {
      "at": [
@@ -2158,11 +2233,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2171,11 +2248,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -2193,6 +2272,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -2205,11 +2285,17 @@
       "add": [
        {
         "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.0,
         "prop": "nest"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "warren_bedding"
       ]
      }
@@ -2229,12 +2315,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
     }
    ],
-   "doc": "Pens of lashed sticks along the back wall for wolves, boars or worse; a trough, a stake and its chain."
+   "doc": "Pens along the back wall for wolves, boars or worse, fenced with lashed sticks in a bigger burrow; a trough, a stake and its chain."
   },
   {
    "id": "warren_dead_burrow",
@@ -2399,6 +2486,7 @@
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -2556,6 +2644,7 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
@@ -2569,6 +2658,7 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
@@ -2608,6 +2698,7 @@
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -2771,6 +2862,7 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
@@ -2784,6 +2876,7 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
@@ -2823,6 +2916,7 @@
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -2864,12 +2958,12 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     13
+     9,
+     12
     ],
     "d": [
-     11,
-     13
+     9,
+     12
     ],
     "h": [
      3.0,
@@ -2896,9 +2990,10 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.12
+      1.0,
+      0.08
      ],
+     "anchor": "wall:e",
      "prop": "cauldron"
     },
     {
@@ -2921,9 +3016,10 @@
     },
     {
      "at": [
-      0.12,
-      0.08
+      0.1,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "idol"
     },
     {
@@ -2936,16 +3032,17 @@
     {
      "at": [
       0.88,
-      0.85
+      0.88
      ],
+     "min_side": 10.5,
      "prop": "bone_pile"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
-      0.12
+      0.94,
+      0.08
      ],
      "kind": "cauldron_glow",
      "h": 0.9
@@ -3010,8 +3107,8 @@
    "clue_spots": [
     {
      "at": [
-      0.12,
-      0.08
+      0.1,
+      0.06
      ],
      "kind": "idol"
     },
@@ -3027,11 +3124,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3040,11 +3139,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -3077,11 +3178,13 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -3106,7 +3209,7 @@
      ]
     }
    ],
-   "doc": "The shaman's den: a bubbling pot, jars of things, a crude idol; the shaman keeps the key to the chief's door on a thong."
+   "doc": "The shaman's den: a bubbling pot in the corner, jars of things, a crude idol; the shaman keeps the key to the chief's door on a thong."
   },
   {
    "id": "warren_drop_gate",
@@ -3122,12 +3225,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     14
+     9,
+     12
     ],
     "d": [
-     12,
-     14
+     9,
+     12
     ],
     "h": [
      4.0,
@@ -3156,13 +3259,16 @@
       0.08,
       0.08
      ],
+     "min_side": 10.5,
      "prop": "counterweight"
     },
     {
      "at": [
       0.9,
-      0.08
+      0.0
      ],
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "winch"
     },
     {
@@ -3186,6 +3292,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "rubble"
     }
    ],
@@ -3253,11 +3360,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3266,11 +3375,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -3288,6 +3399,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -3300,11 +3412,13 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -3321,6 +3435,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 9.25,
        "prop": "collapsed_beam"
       }
      ]
@@ -3445,6 +3560,7 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
@@ -3458,6 +3574,7 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
@@ -3497,6 +3614,7 @@
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -3652,6 +3770,7 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
@@ -3665,6 +3784,7 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
@@ -3704,6 +3824,7 @@
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -3862,6 +3983,7 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
@@ -3875,6 +3997,7 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
@@ -3914,6 +4037,7 @@
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -3952,16 +4076,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     24
+     9,
+     14
     ],
     "d": [
-     18,
-     24
+     9,
+     14
     ],
     "h": [
-     5.0,
-     7.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3994,10 +4118,11 @@
     {
      "at": [
       0.0,
-      0.25
+      0.36
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "warren_mushroom_bed"
     },
     {
@@ -4007,34 +4132,39 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "warren_mushroom_bed"
     },
     {
      "at": [
-      0.15,
-      0.85
+      0.1,
+      0.9
      ],
+     "min_side": 12.0,
      "prop": "fungus_cluster"
     },
     {
      "at": [
-      0.85,
-      0.15
+      0.9,
+      0.1
      ],
+     "min_side": 12.0,
      "prop": "fungus_cluster"
     },
     {
      "at": [
       0.3,
-      0.1
+      0.06
      ],
+     "min_side": 13.0,
      "prop": "fungus_cluster"
     },
     {
      "at": [
       0.7,
-      0.9
+      0.94
      ],
+     "min_side": 13.0,
      "prop": "fungus_cluster"
     },
     {
@@ -4042,6 +4172,7 @@
       0.15,
       0.15
      ],
+     "min_side": 11.0,
      "prop": "warren_war_drum"
     },
     {
@@ -4049,7 +4180,7 @@
       0.5,
       0.5
      ],
-     "prop": "campfire"
+     "prop": "hearth_fire"
     }
    ],
    "lights": [
@@ -4063,16 +4194,16 @@
     },
     {
      "at": [
-      0.15,
-      0.85
+      0.1,
+      0.9
      ],
      "kind": "glowcap",
      "h": 1.0
     },
     {
      "at": [
-      0.85,
-      0.15
+      0.9,
+      0.1
      ],
      "kind": "glowcap",
      "h": 1.0
@@ -4103,15 +4234,15 @@
    "cover": [
     {
      "at": [
-      0.15,
-      0.85
+      0.1,
+      0.9
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.85,
-      0.15
+      0.9,
+      0.1
      ],
      "kind": "low"
     }
@@ -4172,11 +4303,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4185,11 +4318,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -4207,6 +4342,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "warren_junk"
        },
        {
@@ -4219,11 +4355,13 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "torch_sconce"
       ]
      }
@@ -4240,16 +4378,18 @@
      "add": [
       {
        "at": "wall",
-       "prop": "long_table"
+       "min_side": 10.0,
+       "prop": "table"
       },
       {
        "at": "wall",
+       "min_side": 9.75,
        "prop": "warren_spit"
       }
      ]
     }
    ],
-   "doc": "A natural hollow the burrows broke into, grown over with giant glowing caps: the tribe's court, its dance floor round the fire."
+   "doc": "A natural hollow the burrows broke into, grown over with giant glowing caps round its edge: the tribe's court, its dance floor round a fire you can stamp through."
   },
   {
    "id": "warren_slave_pen",
@@ -4265,16 +4405,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     20
+     9,
+     13
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     4.0,
-     5.0
+     3.5,
+     4.5
     ]
    },
    "mirror": true,
@@ -4296,23 +4436,29 @@
    "props": [
     {
      "at": [
-      0.12,
-      0.08
+      0.1,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "cage"
     },
     {
      "at": [
-      0.32,
-      0.08
+      0.9,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "cage"
     },
     {
      "at": [
-      0.88,
-      0.08
+      0.3,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "cage"
     },
     {
@@ -4326,11 +4472,11 @@
     },
     {
      "at": [
-      1.0,
-      0.65
+      0.85,
+      1.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "facing": "n",
+     "anchor": "wall:s",
      "prop": "stocks"
     },
     {
@@ -4342,26 +4488,27 @@
     },
     {
      "at": [
-      0.6,
-      0.12
+      0.0,
+      0.28
      ],
+     "anchor": "wall:w",
      "prop": "brazier"
     },
     {
      "at": [
-      1.0,
-      0.25
+      0.0,
+      0.88
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "butcher_block"
     }
    ],
    "lights": [
     {
      "at": [
-      0.6,
-      0.12
+      0.04,
+      0.28
      ],
      "kind": "brazier",
      "h": 1.0
@@ -4382,14 +4529,14 @@
    "cover": [
     {
      "at": [
-      0.12,
+      0.1,
       0.08
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.88,
+      0.9,
       0.08
      ],
      "kind": "high"
@@ -4421,15 +4568,15 @@
    "loot": [
     {
      "at": [
-      0.32,
+      0.3,
       0.18
      ],
      "kind": "cage"
     },
     {
      "at": [
-      0.9,
-      0.65
+      0.85,
+      0.88
      ],
      "kind": "stocks"
     }
@@ -4447,11 +4594,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4460,11 +4609,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -4493,11 +4644,17 @@
       "add": [
        {
         "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.0,
         "prop": "nest"
        }
       ],
       "remove": [
        "campfire",
+       "hearth_fire",
        "warren_bedding"
       ]
      }
@@ -4538,16 +4695,16 @@
    "fight": true,
    "size": {
     "w": [
-     18,
-     22
+     13,
+     17
     ],
     "d": [
-     18,
-     24
+     13,
+     18
     ],
     "h": [
-     6.0,
-     7.5
+     5.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4575,7 +4732,35 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 15.75,
      "prop": "warren_junk_throne"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
      "at": [
@@ -4584,6 +4769,7 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "loot_pile"
     },
     {
@@ -4593,48 +4779,53 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "loot_pile"
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.3
      ],
+     "anchor": "wall:w",
      "prop": "warren_trophy_pole"
     },
     {
      "at": [
-      0.96,
+      1.0,
       0.3
      ],
+     "anchor": "wall:e",
      "prop": "warren_trophy_pole"
     },
     {
      "at": [
-      0.04,
+      0.05,
       0.75
      ],
-     "prop": "campfire"
+     "prop": "hearth_fire"
     },
     {
      "at": [
-      0.96,
+      0.95,
       0.75
      ],
-     "prop": "campfire"
+     "prop": "hearth_fire"
     },
     {
      "at": [
-      0.96,
-      0.05
+      1.0,
+      0.2
      ],
+     "anchor": "wall:e",
+     "min_side": 15.0,
      "prop": "warren_war_drum"
     }
    ],
    "lights": [
     {
      "at": [
-      0.04,
+      0.05,
       0.75
      ],
      "kind": "fire",
@@ -4642,7 +4833,7 @@
     },
     {
      "at": [
-      0.96,
+      0.95,
       0.75
      ],
      "kind": "fire",
@@ -4664,7 +4855,7 @@
    "cover": [
     {
      "at": [
-      0.25,
+      0.08,
       0.05
      ],
      "kind": "low"
@@ -4722,11 +4913,13 @@
     "age": {
      "remove": [
       "campfire",
+      "hearth_fire",
       "torch_sconce"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 15.0,
        "prop": "rubble"
       }
      ]
@@ -4735,11 +4928,13 @@
      "water": 0.35,
      "remove": [
       "campfire",
+      "hearth_fire",
       "warren_bedding"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 14.5,
        "prop": "fungus_cluster"
       }
      ]
@@ -4757,6 +4952,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 14.5,
         "prop": "warren_junk"
        },
        {
@@ -4769,11 +4965,16 @@
       "add": [
        {
         "at": "wall",
-        "prop": "nest"
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 16.5,
+        "prop": "rat_heap"
        }
       ],
       "remove": [
-       "campfire"
+       "hearth_fire"
       ]
      }
     }
@@ -4789,12 +4990,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 16.0,
        "prop": "bone_midden"
       }
      ]
     }
    ],
-   "doc": "The chief's den, dug out of a hollow tall enough for his troll: a throne of junk between two heaps of loot, and room to die in."
+   "doc": "The chief's den, dug out of a hollow tall enough for his troll: a dais of junk (a throne on it when the hollow is wide), chests of loot either side, and room to die in."
   }
  ]
 }
