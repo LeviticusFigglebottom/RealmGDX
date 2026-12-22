@@ -48,3 +48,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - heartbeat 2026-12-22 19:29 UTC (running: 1222_174225_lead_rep test_grand_full_game_e2e, 1222_185020_weapons-saddle-alone data_tools, 1222_174225_lead_rep test_foes_come, 1222_174225_lead_rep test_valley_site_dungeon_mount; 67 suites waiting)
 - 2026-12-22 19:29 UTC: 185839_lead 10 of 10 green. 183539_weapons and 184358_worldgen_laid: GT answered them; GT4 adds only test_region_valley_build of 184358. **GT: 183954_worldgen and 185020 are running here since 19:09, please drop them.**
 - 2026-12-22 19:32 UTC: GT4 takes 192948_weapons-back (446875fe, three measurements, low priority). GT: please leave it.
+- 2026-12-22 19:39 UTC: GT4 takes 193734_lead (b0ed0215) before everything else. 185020_weapons-saddle-alone answered.
