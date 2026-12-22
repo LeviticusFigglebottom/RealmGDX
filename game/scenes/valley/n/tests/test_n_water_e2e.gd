@@ -569,10 +569,10 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 		var off := him - at
 		var way := off.normalized()
 		var ahead := off.dot(Vector2(sin(hb.heading), cos(hb.heading)))
-		# Out to nine metres from him, then to a place beside him, looked for anew at every step (with x east and z south his
+		# Out to six metres and a half from him, then to a place beside him, looked for anew at every step (with x east and z south his
 		# left hand is at (way.y, -way.x)).
 		if not pass_by:
-			pass_by = off.length() > 9.0 or (hb.refusal != &"" and off.length() > 5.0)
+			pass_by = off.length() > 6.5 or (hb.refusal != &"" and off.length() > 4.0)
 			_look(lv, Vector2(him.x + (11.0 if at.x > him.x else -11.0), YARD_GATE_Z) - at)       # (the lane is open, its sides are walls)
 		else:
 			_look(lv, him + Vector2(way.y, -way.x) * -side * 1.05 - at)
