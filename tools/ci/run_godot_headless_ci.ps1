@@ -468,6 +468,8 @@ $godotSuites = @(
     @{ Name = "test_n_healer_e2e"; Script = "res://scenes/valley/n/tests/test_n_healer_e2e.gd" }
     # lane N time (QA audit 1 item 8): the wait key, the Flagon asks first, one sleep a night, no lost day; by keys from New Journey (~3 min).
     @{ Name = "test_n_time_e2e"; Script = "res://scenes/valley/n/tests/test_n_time_e2e.gd" }
+    # lane N cards (play review items 12, 13, 15, 29, 30): keepers' hours close the trades, time on the buttons, the buyer's facts from the pack, prompts say what E does, no sword at the oars or in the lock-up; by keys from New Journey (~3 min).
+    @{ Name = "test_n_cards_e2e"; Script = "res://scenes/valley/n/tests/test_n_cards_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

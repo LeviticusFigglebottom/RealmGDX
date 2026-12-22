@@ -47,7 +47,7 @@
     "gasp_hp": 8.0
   },
   "prompts": {
-    "post": "Wade's Boats",
+    "post": "Hire a boat at Wade's Boats",
     "board": "Board your boat",
     "disembark": "Step ashore",
     "moor": "Tie up at the jetty",

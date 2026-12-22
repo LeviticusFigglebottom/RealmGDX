@@ -135,6 +135,7 @@ var _initial_load_path := ""
 var _active_projectiles: Array[RangedArrowProjectile] = []
 var _equipped_world_weapon: Node3D = null
 var _equipped_world_shield: Node3D = null
+var hands_stowed_by: Dictionary = {}   # asker -> true: weapon and shield put away (set_hands_stowed)
 var _equipped_vm_weapon: Node3D = null
 var _parry_window_t := 0.0
 var _was_blocking := false
@@ -3662,7 +3663,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	var st := weapon_loadout.get_active_loadout()
 	var mv := weapon_loadout.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
-	var rig_fam: StringName = &"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &"")
+	var stowed := not hands_stowed_by.is_empty()   # lane N cards (review item 29): aboard a boat, in the lock-up
+	var rig_fam: StringName = &"" if stowed else (&"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &""))
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
@@ -3673,8 +3675,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 		player_actor.anim.bow_draw_weight = 0.0
 	player_actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 
-	var world_wpn := weapon_loadout.build_active_weapon_node()
-	var world_sh := weapon_loadout.build_active_shield_node()
+	var world_wpn := weapon_loadout.build_active_weapon_node() if not stowed else null
+	var world_sh := weapon_loadout.build_active_shield_node() if not stowed else null
 	if player_actor.rig != null:
 		player_actor.rig.hold(&"weapon_r", world_wpn)
 		player_actor.rig.hold(&"weapon_l", world_sh)
@@ -3692,10 +3694,10 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 			PlayerController._layer_all(world_sh, PlayerController.FP_HIDE_LAYER)
 		player_ctrl._weapon_seen = world_wpn
 		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-			vm_wpn = weapon_loadout.build_active_weapon_node()
+			vm_wpn = weapon_loadout.build_active_weapon_node() if not stowed else null
 			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
 			# First person carries what the body carries: the shield rides the view model's left forearm.
-			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node())
+			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed else null)
 			_equipped_vm_weapon = vm_wpn
 		else:
 			_equipped_vm_weapon = null
@@ -3713,6 +3715,19 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	_sync_hud_weapon_bar()
 	_hud_last_sig = ""
 	_refresh_hud_if_dirty()
+
+
+## Lane N cards (play review item 29): the hero's weapon and shield put away while `asker` wants his hands free (the
+## rower at his oars: ValleyWater; the prisoner in the lock-up: ValleyLawLife), and taken up again when no one asks.
+## The rig's hand sockets hold nothing while stowed (rig.held(&"weapon_r") == null); the loadout itself is untouched.
+func set_hands_stowed(asker: StringName, on: bool) -> void:
+	if on == hands_stowed_by.has(asker):
+		return
+	if on:
+		hands_stowed_by[asker] = true
+	else:
+		hands_stowed_by.erase(asker)
+	_apply_active_weapon_loadout_to_player(false)
 
 
 func _sync_hud_weapon_bar() -> void:
