@@ -18,14 +18,14 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 | Carrion Hound `carrion_hound` | 1.1 m | **fought unseen**: site dungeons fielded it, nothing drew it | black, brindle, mangy | warscar | great beast guard |
 | Dire Boar `dire_boar` | 1.7 m | nothing: never fielded | black, rust, hoary | temperate meadow; mixed forest; deepwood | - |
 | Cave Bear `cave_bear` | 1.4 m | **fought unseen**: site dungeons fielded it, nothing drew it | brown, black, **grizzled** | pine upland | beasts guard; beasts boss |
-| Lion `lion` | 1.4 m | nothing: never fielded | **maned**, lioness, blackmane | savanna | - |
+| Lion `lion` | 1.3 m | nothing: never fielded | **maned**, lioness, blackmane | savanna | - |
 | Were-Jaguar `were_jaguar` | 1.4 m | nothing: never fielded | spotted, black | jungle | - |
 | Werewolf `werewolf` | 2.2 m | nothing: never fielded | grey, black, russet | deepwood | - |
 | Crocodile `crocodile` | 0.6 m | **fought unseen**: site dungeons fielded it, nothing drew it | river, old | river delta | beasts guard |
 | Swamp Crocodile `swamp_croc` | 0.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | mud, weed | mangrove | great beast boss |
 | Giant Serpent `giant_serpent` | 2.0 m | **fought unseen**: site dungeons fielded it, nothing drew it | emerald, mud | jungle | beasts guard; beasts boss; great beast boss |
 | Lake Pike `pike_monster` | 1.4 m | nothing: never fielded | green, grey | lakeland (in deep water: not yet met) | - |
-| Sea Serpent `sea_serpent` | 3.9 m | nothing: never fielded | deep, swell | coastal cliffs (in deep water: not yet met) | - |
+| Sea Serpent `sea_serpent` | 3.7 m | nothing: never fielded | deep, swell | coastal cliffs (in deep water: not yet met) | - |
 | Sand Wyrm `sand_wyrm` | 4.0 m | **fought unseen**: site dungeons fielded it, nothing drew it | dune, red | desert dunes | great beast boss |
 | Giant Termite `giant_termite` | 0.4 m | nothing: never fielded | soldier, worker, **king** | savanna | - |
 | Blossom Wasp `wasp_queen` | 1.7 m | nothing: never fielded | gold, crimson, petal | blossom vale | - |
@@ -61,8 +61,8 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 
 | Species | Stands | Before | Looks now | In the open country | In dungeons |
 | --- | --- | --- | --- | --- | --- |
-| Hedge Goblin `hedge_goblin` | 1.0 m | **fought unseen**: site dungeons fielded it, nothing drew it | tinker, gardener, pedlar, scrumper | temperate meadow | goblins guard |
-| Goblin `goblin_tribe` | 1.2 m | a stiff voxel figure, one pose, one look | scavenger, cutter, torchbearer, **chief** | underdeep | goblins guard; goblins boss |
+| Hedge Goblin `hedge_goblin` | 0.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | tinker, gardener, pedlar, scrumper | temperate meadow | goblins guard |
+| Goblin `goblin_tribe` | 1.1 m | a stiff voxel figure, one pose, one look | scavenger, cutter, torchbearer, **chief** | underdeep | goblins guard; goblins boss |
 
 ## Giant
 
@@ -71,17 +71,17 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 | Hill Troll `hill_troll` | 2.4 m | **fought unseen**: site dungeons fielded it, nothing drew it | mossy, **keeper**, bare | pine upland | great beast boss |
 | Cave Troll `cave_troll` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | pale, slate, shackled | karst | goblins boss; great beast boss |
 | Stone Giant `stone_giant` | 6.1 m | nothing: never fielded | menhir, thrower, **elder** | alpine | - |
-| Frost Giant `frost_giant` | 7.0 m | nothing: never fielded | reaver, **chieftain**, young | tundra | - |
+| Frost Giant `frost_giant` | 6.4 m | nothing: never fielded | reaver, **chieftain**, young | tundra | - |
 | Chalk Giant `chalk_giant` | 6.9 m | nothing: never fielded | scoured, overgrown | chalk downs | - |
 
 ## Dragon
 
 | Species | Stands | Before | Looks now | In the open country | In dungeons |
 | --- | --- | --- | --- | --- | --- |
-| Canyon Wyvern `canyon_wyvern` | 3.1 m | nothing: never fielded | red, dust, black | redrock canyon | - |
-| Salamander Drake `salamander_drake` | 2.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | slag, ember | ashlands | elementals lair; elementals boss |
-| River Drake `river_drake` | 2.4 m | nothing: never fielded | green, trout | river delta | - |
-| Prism Drake `prism_drake` | 2.7 m | nothing: never fielded | rose, ice, violet | crystal barrens | - |
+| Canyon Wyvern `canyon_wyvern` | 12.3 m | nothing: never fielded | red, dust, black | redrock canyon | - |
+| Salamander Drake `salamander_drake` | 11.3 m | **fought unseen**: site dungeons fielded it, nothing drew it | slag, ember | ashlands | elementals lair; elementals boss |
+| River Drake `river_drake` | 9.3 m | nothing: never fielded | green, trout | river delta | - |
+| Prism Drake `prism_drake` | 10.4 m | nothing: never fielded | rose, ice, violet | crystal barrens | - |
 | Frost Wyrm `frost_wyrm` | 5.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | glacier, black_ice | glacier | great beast boss |
 | Magma Wyrm `magma_wyrm` | 5.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | black, rust | obsidian fields | elementals boss; great beast boss |
 | Hearth Drake `hearth_drake` | 0.5 m | nothing (a voxel rig existed, fielded nowhere) | brick, soot, copper | - | - |
@@ -98,14 +98,14 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 | Drowned Dead `drowned_dead` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | sailor, netted, **captain** | coastal cliffs; karst; lakeland; mangrove; salt marsh | drowned guard |
 | Mummy `mummy` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | servant, priest, **king** | desert dunes | restless dead guard |
 | Mammoth Revenant `mammoth_revenant` | 3.0 m | nothing: never fielded | russet, rime | tundra | - |
-| Barrow-Wight `barrow_wight` | 2.0 m | **fought unseen**: site dungeons fielded it, nothing drew it | **king**, champion, thane | chalk downs; necropolis plain; temperate meadow | restless dead guard; restless dead boss |
-| Draugr `draugr` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | reaver, **jarl**, huscarl | birch hills | restless dead guard; restless dead boss |
+| Barrow-Wight `barrow_wight` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | **king**, champion, thane | chalk downs; necropolis plain; temperate meadow | restless dead guard; restless dead boss |
+| Draugr `draugr` | 1.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | reaver, **jarl**, huscarl | birch hills | restless dead guard; restless dead boss |
 | Ice Wight `ice_wight` | 1.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | spined, hooded | glacier | restless dead guard |
 | Kurgan Guardian `kurgan_guardian` | 2.3 m | **fought unseen**: site dungeons fielded it, nothing drew it | grey, red, mossed | steppe | restless dead guard |
-| Revenant Soldier `revenant_soldier` | 1.8 m | nothing: never fielded | pikeman, swordsman, standard, **serjeant** | warscar | - |
+| Revenant Soldier `revenant_soldier` | 1.7 m | nothing: never fielded | pikeman, swordsman, standard, **serjeant** | warscar | - |
 | Lich `lich` | 2.1 m | **fought unseen**: site dungeons fielded it, nothing drew it | violet, black, bone | necropolis plain | restless dead boss; cult boss |
-| Plague Lord `plague_lord` | 2.3 m | nothing: never fielded | **mitred**, bare | blighted land | - |
-| Bone Dragon `bone_dragon` | 5.5 m | nothing: never fielded | ivory, iron | badlands | - |
+| Plague Lord `plague_lord` | 2.0 m | nothing: never fielded | **mitred**, bare | blighted land | - |
+| Bone Dragon `bone_dragon` | 13.3 m | nothing: never fielded | ivory, iron | badlands | - |
 
 ## Spirit
 
@@ -115,7 +115,7 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 | Moor Hound `moor_hound` | 1.4 m | **fought unseen**: site dungeons fielded it, nothing drew it | mist, peat | highland moor | bandits lair |
 | Laughing Spirit `hyena_spirit` | 1.4 m | nothing: never fielded | dusk, pale | savanna | - |
 | Wendigo `wendigo` | 3.7 m | nothing: never fielded | ash, frost, blood | taiga | - |
-| Restless Ghost `restless_ghost` | 1.9 m | a stiff voxel figure, one pose, one look | shift, hooded, soldier, warm | - | restless dead lair; cult lair |
+| Restless Ghost `restless_ghost` | 1.8 m | a stiff voxel figure, one pose, one look | shift, hooded, soldier, warm | - | restless dead lair; cult lair |
 | Echo `echo_spirit` | 2.3 m | nothing: never fielded | rose, azure | crystal barrens | - |
 | Shard Wraith `shard_wraith` | 2.2 m | nothing: never fielded | obsidian, smoked, blood | obsidian fields | - |
 | Will-o'-the-Wisp `will_o_wisp` | 2.0 m | nothing: never fielded | marsh, corpse, rose | fen | - |
@@ -128,14 +128,14 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 | Species | Stands | Before | Looks now | In the open country | In dungeons |
 | --- | --- | --- | --- | --- | --- |
 | Pixie `pixie_swarm` | 1.6 m | nothing: never fielded | rose, blue, gold, leaf | blossom vale | - |
-| Redcap `redcap` | 1.4 m | nothing: never fielded | pike, bill, bare | blossom vale; highland moor | - |
+| Redcap `redcap` | 1.0 m | nothing: never fielded | pike, bill, bare | blossom vale; highland moor | - |
 | Huldra `huldra` | 1.7 m | nothing: never fielded | fair, copper, dark | birch hills | - |
 | Leshy `leshy` | 3.4 m | nothing: never fielded | summer, autumn, birch, winter | taiga; mixed forest | - |
 | Green Man `green_man` | 4.2 m | nothing: never fielded | oak, blossom, autumn | deepwood | - |
 | Woodwose `woodwose` | 1.9 m | nothing: never fielded | moss, russet, white | mixed forest | - |
 | Myconid `myconid` | 2.0 m | nothing: never fielded | violet, amber, ghost, scarlet | fungal forest | - |
-| Hag `hag` | 1.5 m | **fought unseen**: site dungeons fielded it, nothing drew it | hooded, **antlered**, bare | fen; witchwood | cult boss |
-| Bog Hag `bog_hag` | 1.6 m | nothing: never fielded | weeded, **crowned** | mangrove | - |
+| Hag `hag` | 1.4 m | **fought unseen**: site dungeons fielded it, nothing drew it | hooded, **antlered**, bare | fen; witchwood | cult boss |
+| Bog Hag `bog_hag` | 1.4 m | nothing: never fielded | weeded, **crowned** | mangrove | - |
 | Nixie `nixie` | 1.6 m | **fought unseen**: site dungeons fielded it, nothing drew it | weed, moonlit, dark | lakeland | drowned lair |
 | Kelpie `kelpie` | 2.4 m | nothing: never fielded | loch, peat | highland moor | - |
 | Marsh Kelpie `marsh_kelpie` | 1.8 m | nothing: never fielded | salt, dun | salt marsh | - |
@@ -154,20 +154,20 @@ region on), and the dungeons draw what they field. A look in bold is the leader'
 | --- | --- | --- | --- | --- | --- |
 | Crystal Golem `crystal_golem` | 2.6 m | **fought unseen**: site dungeons fielded it, nothing drew it | amethyst, citrine, ice | crystal barrens | constructs guard; constructs boss |
 | Obsidian Golem `obsidian_golem` | 2.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | black, mahogany, snowflake | obsidian fields | constructs boss |
-| Scarecrow Thing `scarecrow_thing` | 2.0 m | nothing: never fielded | brown, black, pumpkin | witchwood | - |
+| Scarecrow Thing `scarecrow_thing` | 1.7 m | nothing: never fielded | brown, black, pumpkin | witchwood | - |
 
 ## Humanoid
 
 | Species | Stands | Before | Looks now | In the open country | In dungeons |
 | --- | --- | --- | --- | --- | --- |
-| Bandit `bandit` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | footpad, cutter, poacher, highwayman, **baron** | highland moor; mixed forest; redrock canyon | grave robbers guard; grave robbers boss; bandits guard; bandits boss |
-| Tyrant's Guard `tyrant_guard` | 1.9 m | nothing: never fielded | halberdier, shieldman, serjeant, **tyrant** | anywhere (rare) | - |
-| Deserter `deserters` | 1.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | pikeman, swordsman, axeman, **captain** | warscar | bandits guard |
-| Grave Robber `grave_robbers` | 1.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | digger, boy, prybar, **leader** | necropolis plain | grave robbers guard |
-| Raider `raiders` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | veiled, lancer, bareheaded, **chief** | desert dunes; oasis | bandits guard |
-| Pirate `pirates` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | rigger, mate, harpooner, **captain** | archipelago; mangrove | bandits guard |
-| Smuggler `smugglers` | 1.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | boatman, carrier, lookout, **leader** | salt marsh | bandits guard; smugglers guard; smugglers boss |
-| Wrecker `wreckers` | 1.8 m | **fought unseen**: site dungeons fielded it, nothing drew it | gaffer, coatman, billwoman, **keeper** | coastal cliffs | smugglers guard |
-| Serpent Cultist `serpent_cult` | 1.9 m | **fought unseen**: site dungeons fielded it, nothing drew it | knife, guard, asp, **leader** | jungle | cult guard |
-| Bone Cultist `bone_cult` | 2.1 m | **fought unseen**: site dungeons fielded it, nothing drew it | reaper, digger, novice, **leader** | - | cult guard |
-| Centaur `centaur_band` | 2.5 m | nothing: never fielded | bay, captain, dun, **chief** | steppe | - |
+| Bandit `bandit` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | footpad, cutter, poacher, highwayman, **baron** | highland moor; mixed forest; redrock canyon | grave robbers guard; grave robbers boss; bandits guard; bandits boss |
+| Tyrant's Guard `tyrant_guard` | 1.8 m | nothing: never fielded | halberdier, shieldman, serjeant, **tyrant** | anywhere (rare) | - |
+| Deserter `deserters` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | pikeman, swordsman, axeman, **captain** | warscar | bandits guard |
+| Grave Robber `grave_robbers` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | digger, boy, prybar, **leader** | necropolis plain | grave robbers guard |
+| Raider `raiders` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | veiled, lancer, bareheaded, **chief** | desert dunes; oasis | bandits guard |
+| Pirate `pirates` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | rigger, mate, harpooner, **captain** | archipelago; mangrove | bandits guard |
+| Smuggler `smugglers` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | boatman, carrier, lookout, **leader** | salt marsh | bandits guard; smugglers guard; smugglers boss |
+| Wrecker `wreckers` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | gaffer, coatman, billwoman, **keeper** | coastal cliffs | smugglers guard |
+| Serpent Cultist `serpent_cult` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | knife, guard, asp, **leader** | jungle | cult guard |
+| Bone Cultist `bone_cult` | 1.7 m | **fought unseen**: site dungeons fielded it, nothing drew it | reaper, digger, novice, **leader** | - | cult guard |
+| Centaur `centaur_band` | 2.2 m | nothing: never fielded | bay, captain, dun, **chief** | steppe | - |

@@ -143,8 +143,8 @@ func _raise() -> void:
 	anim.leg_k = rig.leg_k
 	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	anim.on_floor = true
-	var arch := String(row.get("weapon", "arming_sword"))
-	var tier := String(row.get("tier", "steel"))
+	var arch := String(row["weapon"])
+	var tier := String(row["tier"])
 	var shield := String(row.get("shield", ""))
 	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", shield != "", tier)
 	_hands = int(mv.get("hands", 1))

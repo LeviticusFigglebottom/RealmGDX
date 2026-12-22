@@ -172,7 +172,17 @@ each: its size, looks, where it is met, and what was there before.
 - **Strength** of a species with no row of its own in `data/combat/encounter_tuning.json` comes from its archetype's row in `barrow.kinds`.
 - **Voices**: `data/ai/animal_voices.json` `kin`, pitched by the creature's own `voice`.
 
-Decisions (one line each): human foes are kit figures, not `NpcAssembler` people, so that a band is one draw call; the djinn is a horned storm, not a lamp genie;
+- **Human foes are people.** Near a player (38 m) a bandit, raider, pirate, cultist or tyrant's man is drawn on the people's own sculpted
+  figure (`PersonFoe`, `game/world/dungeons/person_foe.gd`): one draw call and one for what he holds, cut on a worker, moved by `RigAnimator` on
+  the fight's own clock. Who he is and what he wears: `data/monsters/people.json` (41 looks, named as the coats are). His masks and helms:
+  `game/rig/figure/figure_foe_gear.gd`. Further off, and where there is no sculptor, the band's kit crowd stands in: one call for all.
+- **Ages.** A kind whose maker sets `extra["ages"]` (the drakes, the wyvern) is met young (0.34), grown and ancient (1.3), named so, with
+  health and blows to match; never older than its roof is high. A grown drake is 19 to 20 m from nose to tail.
+- **Long bodies** (over 3 m) bite from the jaws and are struck at the flank (`DungeonBestiary._girth`).
+- **Falls are checked** at thirteen moments: nothing in the floor, nothing hanging over it (`tools/creatures/floor_check.py` in seconds; `test_creatures` FLOOR).
+- **One set of bodies**: the dungeon lane's stand-ins are gone; `test_monster_forms` MF3 fails if a second set comes back.
+
+Decisions (one line each): the djinn is a horned storm, not a lamp genie;
 deep-water species (`never_ashore`) have bodies but are not placed yet; a body too tall for a dungeon's roof is drawn as a young one.
 
 ## The risen skeleton
