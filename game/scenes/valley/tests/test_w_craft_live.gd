@@ -498,9 +498,34 @@ func _gate_sell(lv: LivingValley) -> void:
 		clock.call(&"flush_jobs")
 	var g1 := int(sc.buyer_state(lv.session, slot, "forge")["glut"])
 	_ok("SELL", "a day later the smith's glut has eased and the day's count is fresh", g1 < g0 and int((sc.sales_by_slot.get(slot, {}) as Dictionary).get("forge", 0)) == 0, "glut %d -> %d" % [g0, g1])
+	# The Crafting page's sale (`sell_crafted_item`, what CraftingWorkshopModel.sell_crafted_item submits) goes to the same
+	# bounded buyer: a fresh day's pieces sell there SALES_PER_DAY times, then the page is refused the day cap too.
+	var page_sold := 0
+	var page_err := ""
+	for _i in StationCraft.SALES_PER_DAY + 1:
+		var piece := sc.best_piece(lv.session, slot, "forge")
+		if piece == null:
+			lv.session.submit_sim_command(slot, &"station_buy", {"station": "forge"})
+			lv.session.submit_sim_command(slot, &"station_craft", {"station": "forge", "mode": "simple"})
+			piece = sc.best_piece(lv.session, slot, "forge")
+		if piece == null:
+			page_err = "no piece to sell"
+			break
+		var pr := lv.session.submit_sim_command(slot, &"sell_crafted_item", {"item_id": piece.item_id})
+		var pres: Dictionary = pr.get("result", pr) if pr.get("result") is Dictionary else pr
+		if bool(pres.get("ok", false)):
+			page_sold += 1
+		else:
+			page_err = String(pres.get("error", ""))
+			break
+	_ok("SELL", "the Crafting page's sale meets the same buyer's day cap (%d sold, then refused)" % page_sold,
+		page_sold == StationCraft.SALES_PER_DAY and page_err == "day cap", "sold %d, then %s" % [page_sold, page_err])
 	# Planted fault: wipe the day's count and the smith's spent purse behind the bounds' back and keep selling: the
 	# same bound (sales per day per buyer) catches it.
-	for _i in 2:
+	if clock != null:   # a fresh day's lots for the fault's pieces (the page's sales above used the day's)
+		clock.call(&"advance_minutes", 1440)
+		clock.call(&"flush_jobs")
+	for _i in 4:
 		sc._cmd_buy(lv.session, slot, {"station": "forge"})
 		sc._cmd_craft(lv.session, slot, {"station": "forge", "mode": "simple"})
 	var sold := 0
@@ -523,6 +548,10 @@ static func _bounded(sales_in_day: int) -> bool:
 func _gate_save(lv: LivingValley) -> void:
 	var slot := lv.local_slot
 	var sc := _sc(lv)
+	var clock: Variant = lv.living_clock
+	if clock != null:   # a fresh day's lots (the sale gates used the day's)
+		clock.call(&"advance_minutes", 1440)
+		clock.call(&"flush_jobs")
 	await _goto(lv, "forge")
 	await _choose(lv, "buy")
 	await _choose(lv, "buy")
