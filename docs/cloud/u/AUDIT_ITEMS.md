@@ -32,7 +32,7 @@ banner and the calendar all say *Zanigard* there (the place stayed *Belorgard Vi
 | `game/scenes/valley/valley_road_travel.gd` | `date_said(tick)`: the trip's last tick through `PlayerWords.date_words` (the pause menu's words, now with the day); Chronicle dates inside heard news are said the same way |
 | `game/scenes/valley/valley_world.gd` | `_own_district`: on another town's ground (region off, `built_hamlet_idx` not 0) the two districts named after Belorgard take the town's name; every reader of `get_district_at` agrees |
 
-- **Proof:** `game/tests/w_travel/test_arrival_truth.gd`, **6/6**, from New Journey: E at the wayfarers' waystone, `trip_1`,
+- **Proof:** `game/tests/w_travel/test_arrival_truth.gd`, **7/7**, from New Journey: E at the wayfarers' waystone, `trip_1`,
   the card, the HUD, out of town, and back home.
 - **Planted faults (AT5):** QA's own date line and place name fail the checks, and so does the walked world when its
   ground is told it is Belorgard's again.
@@ -65,7 +65,8 @@ joins: *"This is the road to Halafell. Back that way lies Beliawyn; on ahead, Ha
 junctions was *"the crossroads"* at both ends (7 of the 14 roads of this country), Belorgard's own road ends were *"the
 pass"*, and the road was called by its first place (*"This is Beliawyn"*).
 **Region off:** after a waystone trip the valley's roads start from the town the player is in, and the road that led
-there leads back to Belorgard. This part has no check of its own.
+there leads back to Belorgard (`test_arrival_truth` AT6; its planted fault is the roads as they were named before the
+trip, which is what they stayed).
 
 | File | What |
 | --- | --- |

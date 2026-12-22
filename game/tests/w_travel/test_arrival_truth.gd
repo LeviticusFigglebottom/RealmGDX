@@ -8,6 +8,8 @@ extends SceneTree
 ##   AT4  back by the waystone, Belorgard's ground is "Belorgard Village" again
 ##   AT5  planted faults: QA's own card line and place name fail the checks of AT1 and AT2, and so does the walked
 ##        world with its ground's name put back (built as Belorgard's)
+##   AT6  the travellers on the roads there come from and go to that town, and the road that led there leads home; the
+##        roads as they were named before the trip (what they stayed) fail the same check
 ## The trips go with the road encounters off (travel.encounter_rate 0), so the news card is what opens.
 ## Run: godot --headless --path game --script res://tests/w_travel/test_arrival_truth.gd
 
@@ -53,6 +55,21 @@ static func place_fault(shown: String, town: String) -> String:
 	return "" if shown.contains(town) else "'%s' does not name %s" % [shown, town]
 
 
+## What is wrong with the valley roads' names in `town`: they start there, and none leads from the town to itself.
+static func roads_fault(roads: Dictionary, town: String) -> String:
+	var from_town := 0
+	for id: String in roads.keys():
+		var rec: Dictionary = roads[id]
+		if bool(rec["from_hub"]):
+			from_town += 1
+			if String(rec["inner_words"]) != town:
+				return "%s starts at '%s'" % [id, String(rec["inner_words"])]
+		for o: Dictionary in (rec["outer"] as Array):
+			if String(o["words"]) == town:
+				return "%s leads to %s itself" % [id, town]
+	return "" if from_town > 0 else "no road starts at the square"
+
+
 func _shown() -> String:
 	v._sync_district_banner()
 	return String(v.hud.get(&"_last_district_name"))
@@ -89,6 +106,8 @@ func _run() -> void:
 	ov["travel.encounter_rate"] = 0.0
 	await _frames(20)
 	var home_shown := _shown()
+	var rl := ValleyLife.of(v).provider("roadlife") as RoadLife
+	var roads0 := rl.roads(v).duplicate(true)
 	var t := await _trip(1)
 	var town := String(t.get("to_name", ""))
 	var rt := ValleyRoadTravel.find(v)
@@ -118,6 +137,12 @@ func _run() -> void:
 			elif nm.contains(town) and nm != town:
 				out = nm
 	_gate("AT3", wrong.is_empty() and out != "", "outside its houses the country is %s's too" % town, "'%s' wrong %s" % [out, str(wrong)])
+	var roads1 := rl.roads(v)
+	var leads_home: Array = roads1.keys().filter(func(id: String) -> bool:
+		return ((roads1[id] as Dictionary)["outer"] as Array).any(func(o: Dictionary) -> bool: return String(o["words"]) == ValleyMap.HOME_NAME))
+	_gate("AT6", roads_fault(roads0, ValleyMap.HOME_NAME) == "" and roads_fault(roads1, town) == "" and not leads_home.is_empty() and roads_fault(roads0, town) != "",
+		"the roads start from %s and one leads home; planted fault: the roads of before the trip are caught" % town,
+		"%s | home by %s | %s" % [roads_fault(roads1, town), str(leads_home), roads_fault(roads0, town)])
 	# Planted faults.
 	var qa_date := date_fault("2.5 hours on the road from Belorgard. It is y  5 m07.")
 	var qa_place := place_fault("Belorgard Village", town)
