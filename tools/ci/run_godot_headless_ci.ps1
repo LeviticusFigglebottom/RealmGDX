@@ -71,6 +71,7 @@ $godotSuites = @(
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
+    @{ Name = "test_water_query_wired"; Script = "res://scenes/valley/tests/test_water_query_wired.gd" },
     @{ Name = "test_data_packs"; Script = "res://core/tests/test_data_packs.gd" },
     @{ Name = "test_mod_pack_multi_layer_stress"; Script = "res://core/tests/test_mod_pack_multi_layer_stress.gd" },
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
@@ -356,6 +357,8 @@ $godotSuites = @(
 
 if ($Profile -eq "full") {
     $godotSuites += @(
+        # Cloud CT (INBOX 15:55 ET): every button a player can see is pressed once in a real valley; any engine error line fails it (about ten minutes).
+        @{ Name = "test_press_every_button"; Script = "res://tests/ui/test_press_every_button.gd" },
         @{ Name = "test_l10n_string_table"; Script = "res://tests/l10n/test_l10n_string_table.gd" },
         @{ Name = "test_ui_reskin"; Script = "res://scenes/inn/tests/test_ui_reskin.gd" },
         @{ Name = "test_m6_integrated"; Script = "res://scenes/menu/tests/test_m6_integrated.gd" },
