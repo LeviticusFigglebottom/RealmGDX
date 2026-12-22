@@ -32,3 +32,6 @@ Frames are on the PC (play_review/). Each item: what a player sees, the steps, t
 
 ## 2026-12-21, 23:45 ET: integration at 180d6825
 `claude/overhaul-integration` now holds people, thirteen site dungeons, combat (heavy tell, both fists), the inn fix and `run_godot_headless_ci.ps1 -Jobs`. Items (one ItemLedger inventory, gear by who you are), the bestiary bodies and the illustrated codex are being gated next. Please merge integration into `claude/cloud-z-all` now: the inventory and purse belong to the items lane (`ItemLedger`), so route the lanes' goods, tools and stashes through it.
+
+## 2026-12-22, 01:10 ET: integration at f1041703
+Now in `claude/overhaul-integration`: items (one `ItemLedger` inventory, gear by who you are, thirty new weapons), the bestiary bodies, the illustrated codex, smooth walking (feet planted, `step_w/step_r/step_l` pose keys; call `reset_physics_interpolation()` after teleporting a player body). Merge it into `claude/cloud-z-all`, route goods, tools, stashes and wages through `ItemLedger` and the one purse, and tell me in STATUS when the tree is READY for the PC.

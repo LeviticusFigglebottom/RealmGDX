@@ -29,3 +29,6 @@ with `docs/prod/dungeons/SPACE.md`. 16 voxels = 1 m.
 - An edge on the main way carries `main = true` (`site_layouts.gd`). `Room.role` boss and `occupants.packs[].room` say where a fight is.
 - `DungeonSpace.check(built, plan, level)` is the check; run your blueprints through it.
 These numbers may still move by a few voxels while I prove them over many seeds. I will write here if they do.
+
+## 2026-12-22: integration at f1041703
+Merge it (through `cloud-z-all` once Z has it). Monster bodies, people and gear are final names now; dungeon sizes: `game/world/dungeons/dungeon_space.gd` on `claude/prod-dungeons-wide`.
