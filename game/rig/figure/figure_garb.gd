@@ -63,7 +63,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	out.pats = {}
 	var folk := String(look.recipe.get(&"culture", ""))
 	# the valley's own watch keeps its livery; every other people arms its soldiers its own way
-	var arms: bool = kit in [&"watch", &"sergeant"] and folk != "hearthfolk" and not look.recipe.get(&"named", false)
+	var arms: bool = kit in [&"watch", &"sergeant"] and folk != "hearthfolk" and (false if look.recipe.get(&"named", false) else true)
 	if look.archetype == &"hero" or not (kit in CIVIL or arms) or look.feature(&"sculpt", {}).get("own_clothes", false):
 		return
 	var all: Dictionary = (doc().cultures as Dictionary).get(folk, {})
@@ -72,7 +72,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var role := String(look.recipe.get(&"role", ""))
 	var wealth := String(look.recipe.get(&"wealth", "common"))
 	var sd := absi(look.seed)
-	var child: bool = out.age == "child"
+	var child: bool = str(out.age) == "child"
 	if child and wealth in ["wealthy", "noble"]:
 		wealth = "common"
 	var row := {}
@@ -115,7 +115,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		if String(tint[r]).begins_with("="):
 			out.mats[StringName(r)] = out.mats.get(StringName(String(tint[r]).substr(1)), out.mats.get(&"tunic", 0))
 	if child:
-		if out.sex == "f" and row.get("garb", "") in ["dress", "robe", "wrap_skirt"]:
+		if str(out.sex) == "f" and ["dress", "robe", "wrap_skirt"].has(str(row.get("garb", ""))):
 			out.garb = row.garb
 		_ground(sp, row, sd)
 		return
@@ -132,10 +132,10 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var garb := String(row.get("garb", out.garb))
 	if role == "guard" and not row.has("garb"):
 		garb = "tunic"
-	elif out.sex == "m" and garb == "dress":
+	elif str(out.sex) == "m" and garb == "dress":
 		garb = "robe"
 	out.garb = garb
-	if garb in ["kilt", "wrap_skirt"] and not out.mats.has(&"skirt"):
+	if garb in ["kilt", "wrap_skirt"] and not bool(out.mats.has(&"skirt")):
 		out.mats[&"skirt"] = out.mats.get(&"tunic", 0)
 	if row.has("hem"):
 		out.pieces["hem"] = float(row.hem)
@@ -160,9 +160,9 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 			out.wide_sleeve = true
 		elif ov == "coat" and wealth in ["wealthy", "noble"]:
 			out.coat_hem = 3.2
-		if ov != "" and not out.mats.has(&"over"):
+		if ov != "" and not bool(out.mats.has(&"over")):
 			out.mats[&"over"] = out.mats.get(&"trim", out.mats.get(&"tunic", 0))
-	elif trade and own_over in ["apron", "leather_apron"] and not (tint.has("over") and row.get("over", "") == own_over):
+	elif trade and own_over in ["apron", "leather_apron"] and not (tint.has("over") and str(row.get("over", "")) == own_over):
 		_colour(sp, &"over", "apron" if own_over == "leather_apron" else "linen")
 	out.erase("no_buckle")
 	if row.has("sash"):
@@ -176,23 +176,23 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	for e: String in ex:
 		out.extras[e] = true
 	if out.extras.has("scales"):
-		if not "purse" in out.belt_items:
+		if not (out.belt_items as Array).has("purse"):
 			out.belt_items.append("purse")
-		if out.back == "":
+		if str(out.back) == "":
 			out.back = "satchel"
-	if row.has("chest") and out.chest == "":
+	if row.has("chest") and str(out.chest) == "":
 		out.extras[String(row.chest)] = true
 	for bd: Array in row.get("bands", []):
 		(out.bands as Array).append(bd)
 	for r: String in row.get("pats", {}):
 		out.pats[r] = row.pats[r]
 	for name: String in ["saffron", "leaf"]:
-		if not out.mats.has(StringName(name)):
+		if not bool(out.mats.has(StringName(name))):
 			_colour(sp, StringName(name), name)
 	# on the head
-	if row.has("hat") and not (trade and (out.lamp or out.hat == "straw" or FigureFaces.roll(sd, 351) < 0.35)):
+	if row.has("hat") and not (trade and (out.lamp or str(out.hat) == "straw" or FigureFaces.roll(sd, 351) < 0.35)):
 		var hat := _pick(row.hat, sd, 43)
-		if out.hat != hat:
+		if str(out.hat) != str(hat):
 			out.feather = false
 			out.veil = false
 		out.hat = hat
@@ -206,7 +206,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 				_colour(sp, &"hat", "gold")
 			elif hat == "helmet":
 				_colour(sp, &"hat", "steel")
-			elif not out.mats.has(&"hat"):
+			elif not bool(out.mats.has(&"hat")):
 				out.mats[&"hat"] = out.mats.get(&"over", out.mats.get(&"trous", 0))
 		out.plume = row.get("plume", false)
 	_ground(sp, row, sd)
@@ -216,13 +216,13 @@ static func _ground(sp: FigureSpec, row: Dictionary, sd: int) -> void:
 	var out := sp.out
 	out.legs = _pick(row.get("legs", ""), sd, 44)
 	out.feet = _pick(row.get("feet", ""), sd, 45)
-	if out.legs == "bare":
+	if str(out.legs) == "bare":
 		out.bare_legs = true
-	if out.feet in ["bare", "sandals"]:
-		out.bare_legs = out.get("bare_legs", false) or out.garb in ["robe", "dress"]
+	if ["bare", "sandals"].has(str(out.feet)):
+		out.bare_legs = out.get("bare_legs", false) or ["robe", "dress"].has(str(out.garb))
 		out.clogs = false
 		out.mats.erase(&"boot")
-	elif not out.mats.has(&"boot") and out.feet != "":
+	elif not bool(out.mats.has(&"boot")) and str(out.feet) != "":
 		_colour(sp, &"boot", "boot")
 
 
@@ -311,7 +311,11 @@ func _weave(role: StringName, e: Array) -> void:
 		return
 	var m := b.m(role)
 	var opt := _pat(e, 0).merged({only = m})
-	for bone: StringName in [TORSO, HIPS, SKIRT] + LEGS + ([] if role == &"over" else SLEEVES):       # (a coat's sleeves are plain: the whole patterned is noise)
+	var on: Array = [TORSO, HIPS, SKIRT]
+	on.append_array(LEGS)
+	if role != &"over":
+		on.append_array(SLEEVES)
+	for bone: StringName in on:       # (a coat's sleeves are plain: the whole patterned is noise)
 		o.box(bone, m, Vector3(0, 9, 0), Vector3(14, 12, 14), 0.0, ({mode = FigureOps.PAINT} as Dictionary).merged(opt))
 
 
@@ -385,7 +389,7 @@ func legs() -> void:
 		var lo := StringName("lower_leg" + e)
 		var ft := StringName("foot" + e)
 		var x := (s.joints[lo] as Vector3).x
-		match kind if s.garb in ["tunic", "kilt", "wrap_skirt"] else "":     # (under a long skirt nobody sees them)
+		match kind if ["tunic", "kilt", "wrap_skirt"].has(str(s.garb)) else "":     # (under a long skirt nobody sees them)
 			"wraps":
 				_shell(lo, b.m(&"trim") if b.has(&"trim") else _named("cream"), Vector3(x, (b.knee + 1.6) * 0.5, 0), Vector3(2.2, (b.knee - 2.0) * 0.5, 2.6), 0.13, {only = tm, pat = FigureOps.ROWS, pf = 1.7, ps = 0.75, shade = 0.35, rot = Vector3(0, 0, side * 0.16)})
 			"stripes":
@@ -405,7 +409,7 @@ func legs() -> void:
 					_shell(ft, lt, Vector3(x, 0.7, float(q[0])), Vector3(2, 0.8, 0.17), 0.13, {shade = -0.2})
 				_shell(ft, lt, Vector3(x, 1.75, 0), Vector3(2, 0.17, 2), 0.13, {shade = -0.2})
 			"curl":
-				if b.has(&"boot") and not s.clogs:
+				if b.has(&"boot") and not bool(s.clogs):
 					o.tube(ft, b.m(&"boot"), [[x + side * 0.12, 0.62, 1.7, 0.62], [x + side * 0.12, 0.72, 2.6, 0.42], [x + side * 0.1, 1.25, 3.1, 0.26], [x + side * 0.1, 1.65, 2.85, 0.16]], {k = 0.2})
 
 
@@ -423,8 +427,10 @@ func over() -> void:
 	if has("shawl"):
 		var pl := {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t}
 		o.loft(TORSO, g, 0, 3, [[tt - 4.6, 0, -0.6, b.half - 0.3, 2.9], [tt - 2.2, 0, -0.2, b.half - 0.6, 2.8], [tt - 0.8, 0, -0.2, b.half - 1.8, 2.3], [tt + 0.2, 0, -0.25, b.neck() + 0.45, b.neck() + 0.4]], pl)
+		# over a rolled sleeve it ends where the roll does: lower, a forearm folded hard for a wind-up came through it
+		var low := maxf(tt - 2.9, b.elbow + 0.62 * maxf(tt - 1.65 - b.elbow, 0.2)) if s.rolled else tt - 2.9
 		for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
-			_shell(up, g, Vector3(0, tt - 1.0, 0), Vector3(12, 1.9, 6), 0.26, {pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t})
+			_shell(up, g, Vector3(0, (tt + 0.9 + low) * 0.5, 0), Vector3(12, (tt + 0.9 - low) * 0.5, 6), 0.26, {pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t})
 		o.ell(TORSO, -1, Vector3(0, tt - 0.4, 2.6), Vector3(0.85, 1.7, 1.4), {mode = FigureOps.CUT})
 	if has("apron_dress"):
 		# a tube of cloth to the armpits on two straps
@@ -568,11 +574,11 @@ func _fur_edge() -> void:
 	var fur := b.m(&"fur")
 	var op := {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.14}
 	var hem: float = b.hems.get(b.m(&"over"), b.knee + 0.2)
-	if s.over == "coat":
+	if str(s.over) == "coat":
 		for side: int in [-1, 1]:
 			for bone: StringName in [TORSO, HIPS, SKIRT]:
 				_shell(bone, fur, Vector3(side * 1.05, (hem + b.tt) * 0.5 - 0.6, 5), Vector3(0.42, (b.tt - hem) * 0.5 - 0.4, 5), 0.32, op.merged({only = b.m(&"over")}))
-	if s.over in ["coat", "wrap_coat"]:
+	if ["coat", "wrap_coat"].has(str(s.over)):
 		for bone: StringName in [SKIRT]:
 			_shell(bone, fur, Vector3(0, hem + 0.4, 0), Vector3(9, 0.42, 9), 0.3, op.merged({only = b.m(&"over")}))
 		for side: int in [-1, 1]:
@@ -700,7 +706,7 @@ func _hat(gr: FigureGear, kind: String) -> void:
 		"high_crown", "ring_crown", "iron_crown", "great_iron_crown", "diadem", "headband", "fringe_crown", "antlers", "antler_crown", "feathers", "feather_crown", "great_feather_crown", "mask_up", "flowers", "laurel", "gold_laurel", "oak_crown":
 			_crown(gr, kind, t, au)
 		"fur_cap":
-			gr._dome(b.m(&"over") if b.has(&"over") and s.over != "" else g, 6.0, 8.3, 2.95)
+			gr._dome(b.m(&"over") if b.has(&"over") and str(s.over) != "" else g, 6.0, 8.3, 2.95)
 			o.loft(HEAD, b.m(&"fur"), 0, 2, [[h + 5.25, 0, -0.35, 3.3, 3.5], [h + 5.9, 0, -0.35, 3.6, 3.8], [h + 6.6, 0, -0.35, 3.3, 3.5]], {pat = FigureOps.FUR, pf = 1.2, ps = 0.8, pd = 0.24})
 		"skullcap", "goggles":
 			gr._dome(b.m(&"leather") if kind == "goggles" else g, 5.9, 7.95, 2.95)

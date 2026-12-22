@@ -478,6 +478,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
 | `game/tools/visual_audit/s10_spell_frames.gd` | `none:tooling` | - | dungeons lane: s10_perf.json and frames under its out= folder; scratch saves under user://s10_frames, never the player's |
 | `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
+| `game/world/nature/tools/dump_plants.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/fp_combat_frames.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/mount_b_frames.gd` | `none:tooling` | - | mount-b: mount_b_measures.json and frames under its out= folder; scratch saves under user:// |
 | `game/tools/visual_audit/prod_ui_frames.gd` | `none:tooling` | - | |

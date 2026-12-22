@@ -1410,7 +1410,7 @@ class _B extends RefCounted:
 		for pr: Rect2i in rm.props:
 			for k in 2:
 				for leg: Rect2i in ([legs, other][k] as Array):
-					hits[k] += int(leg.grow(-2).intersects(pr))
+					hits[k] = int(hits[k]) + int(leg.grow(-2).intersects(pr))
 		var turned := int(hits[1]) < int(hits[0])
 		if turned:
 			legs = other
@@ -3428,7 +3428,7 @@ class _B extends RefCounted:
 			if fluid == "ice" or bool(amb.get("cold", false)):
 				_frost(rm)
 			if moist > 0.5:
-				(anchors.drips as Array).append(Vector3(rm.c.x + 5, int(rm.top) - 2, rm.c.y - 3))
+				(anchors.drips as Array).append(Vector3((rm.c as Vector2i).x + 5, int(rm.top) - 2, (rm.c as Vector2i).y - 3))
 
 	func _moss_floor(rm: Dictionary, m: float) -> void:
 		var lo: Vector3i = rm.lo

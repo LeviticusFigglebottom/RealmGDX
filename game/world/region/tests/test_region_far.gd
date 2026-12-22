@@ -257,6 +257,54 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	_ok(owner.state == RegionPager.IDLE and fs.visible and not folded.call(fmat), "let go: the stand-in is back (visible %s, mask %s)" % [fs.visible, str(fmat.get_shader_parameter(&"live_mask"))])
 
 
+## Fine flora (world/nature/flora_field.gd): a tree changes level by its own distance, in the shader. No tree undrawn: the
+## near set reaches past where the middle mesh folds away, the middle set past where the far one does, each by more than
+## a lens goes between refills. And every tree of a live block is in its quad's far MultiMesh and in the field's cells.
+func _fine_trees(rg: RegionPager, at: Vector3) -> void:
+	_ok(FloraField.NEAR_M - FloraField.REFRESH_M > FloraField.NEAR_HIDE and FloraField.MID_M - FloraField.REFRESH_M > FloraField.FAR_HIDE,
+		"levels overlap by more than a refill: near to %.0f m (middle from %.0f), middle to %.0f m (far from %.0f), a refill each %.0f m" % [FloraField.NEAR_M, FloraField.NEAR_HIDE, FloraField.MID_M, FloraField.FAR_HIDE, FloraField.REFRESH_M])
+	var field_n := 0
+	var hash_n := 0
+	var missing := 0
+	var ff := rg.overworld.field_nodes
+	for b: RegionPager.Block in rg._all_blocks:
+		if b.state != RegionPager.LIVE:
+			continue
+		for v: String in b.packs:
+			if not rg.overworld.bank.is_tree(v):
+				continue
+			for ck: Vector2i in b.packs[v]:
+				field_n += (b.packs[v][ck] as PackedFloat32Array).size() / FloraField.STRIDE
+				if not ((ff._cells.get(v, {}) as Dictionary).get(ck, []) as Array).has(b.packs[v][ck]):
+					missing += 1
+		for v2: String in b.trees:
+			for ck2: Vector2i in b.trees[v2]:
+				hash_n += (b.trees[v2][ck2] as Array).size()
+	_ok(field_n > 0 and field_n == hash_n and missing == 0, "every tree of the live blocks stands in the field (%d, the blocks' own count %d, %d cells missing)" % [field_n, hash_n, missing])
+	var quads := 0
+	var far_n := 0
+	for q: RegionPager.Quad in rg._quads:
+		if q.state != RegionPager.LIVE:
+			continue
+		quads += 1
+		for sp: String in q.far:
+			far_n += (q.far[sp] as PackedFloat32Array).size() / FloraField.STRIDE
+	var t := Time.get_ticks_msec()
+	while not (ff._far_dirty.is_empty() and ff._far_out.is_empty() and ff._far_task < 0) and Time.get_ticks_msec() - t < 20000:
+		await process_frame
+	var drawn := 0
+	var bad := 0
+	for sp2: String in ff._far:                          # Belorgard's own trees are in the same sets, under the key (0, 0)
+		far_n += ((ff._far[sp2] as Dictionary).get(Vector2i.ZERO, PackedFloat32Array()) as PackedFloat32Array).size() / FloraField.STRIDE
+	for id: String in ff._far_nodes:
+		var mi: MultiMeshInstance3D = ff._far_nodes[id]
+		drawn += mi.multimesh.instance_count
+		if mi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
+			bad += 1
+	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one an outline: %s), each tree folding away inside %.0f m (%d do not)" % [
+		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), ff._far_nodes.keys(), FloraField.FAR_HIDE, bad])
+
+
 func _run() -> void:
 	var counter := ErrCount.new()
 	OS.add_logger(counter)
@@ -391,6 +439,7 @@ func _run() -> void:
 			worst = minf(worst, gap)
 			sum += gap
 		pg.field = null
+		pg.ready = false                     # or the pager would hand out the field it makes next while it is half made
 		worst_all = minf(worst_all, worst)
 		var info := Vector2(design._query_road_info(worst_at.x, worst_at.y).x, design._query_river_info(worst_at.x, worst_at.y).x)
 		_ok(worst >= 0.0, "page %s: every far cell lies under the lowest of the %d field cells it covers (the nearest comes within %.2f m, at (%.0f, %.0f), %.0f m from a road and %.0f m from the river; %.2f m under on average)" % [p, per * per, worst, worst_at.x, worst_at.y, info.x, info.y, sum / float(tops.size())])
@@ -408,6 +457,8 @@ func _run() -> void:
 				done = false
 		if done:
 			break
+	if VoxelOverworld.Bank.Fine.on():
+		await _fine_trees(rg, at[0])
 	var quads := 0
 	var trees_q := 0
 	var trees_b := 0
@@ -506,10 +557,11 @@ func _run() -> void:
 			var blk := rg.block_at(bc.x, bc.z)
 			if blk != null and blk.state == RegionPager.LIVE:
 				trees_q_live += (c3 as MultiMeshInstance3D).multimesh.instance_count
-	_ok(quads > 0 and trees_q_live == trees_b and trees_b > 0, "round (300, 0): %d quads of far trees in %d ms (slowest job %.0f ms); over the live blocks they hold %d trees, the blocks' near MultiMeshes %d" % [
-		quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
-	_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
-	_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
+	if not VoxelOverworld.Bank.Fine.on():              # the voxel plants (REALM_FINE_FLORA=0): levels by block and quad
+		_ok(quads > 0 and trees_q_live == trees_b and trees_b > 0, "round (300, 0): %d quads of far trees in %d ms (slowest job %.0f ms); over the live blocks they hold %d trees, the blocks' near MultiMeshes %d" % [
+			quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
+		_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
+		_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
 
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()

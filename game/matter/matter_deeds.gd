@@ -41,7 +41,7 @@ func emit(kind: int, subkind: StringName, agent: int, targets: Array, place: Vec
 		if int(i) != 0 and int(i) != agent and not ins.has(int(i)):
 			ins.append(int(i))
 	var wit: Array = []
-	if actors != null:
+	if is_instance_valid(actors):
 		wit = actors.witnesses(place, witness_radius_m, [agent] + tg, 8)
 	var caught := agent != 0 and wit.size() > 0
 	seq += 1
@@ -85,7 +85,7 @@ func _on_harm(target: int, amount: float, kind: StringName, agent: int, act: Str
 	var acc: Dictionary = _harm_acc.get(key, {hp = 0.0, since = actors.time, reported = false})
 	if actors.time - float(acc.since) > WOUND_WINDOW_S:
 		acc = {hp = 0.0, since = actors.time, reported = false}
-	acc.hp += amount
+	acc.hp = float(acc.hp) + amount
 	_harm_acc[key] = acc
 	var pos := actors.position_of(target)
 	if bool(b.get("dead", false)) and not bool(b.get("death_reported", false)):
@@ -96,7 +96,7 @@ func _on_harm(target: int, amount: float, kind: StringName, agent: int, act: Str
 		else:
 			emit(Kind.DEATH, at.get("act", &"environment"), 0, [target], pos, 1.0, [], "Environment", 25.0)
 		return
-	if not acc.reported and acc.hp >= WOUND_HP and agent != 0:
+	if not bool(acc.reported) and float(acc.hp) >= WOUND_HP and float(agent) != 0:
 		acc.reported = true
 		emit(Kind.WOUND, act, agent, [target], pos, acc.hp, instruments, "Blame", 25.0)
 

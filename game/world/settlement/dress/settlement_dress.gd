@@ -1441,7 +1441,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			faces.append_array(xf * cf)
 		if not visuals or not pf.has("mesh"):
 			continue
-		if sites != null and sites.has_method(&"mesh_arrays"):
+		if is_instance_valid(sites) and sites.has_method(&"mesh_arrays"):
 			for sf: Array in sites.call(&"mesh_arrays", pf["mesh"]):      # read from the renderer once a mesh, not once a prop
 				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		else:

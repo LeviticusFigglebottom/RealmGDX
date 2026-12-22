@@ -85,7 +85,7 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 		to = Vector3i(builder.x1, int(builder.anchors.get("apex", builder.y0 + 60)), builder.z1) + shift}
 	# the water butt: a plank tub in the yard, off to the side of the door (water is painted after import)
 	var plank: Array = pal.groups.get(&"plank", pal.groups.get(&"wood", [1]))
-	var door_mid_x := int((door.from.x + door.to.x) / 2) if not door.is_empty() else size.x / 2
+	var door_mid_x := int(((door.from as Vector3i).x + (door.to as Vector3i).x) / 2) if not door.is_empty() else size.x / 2
 	var bx := clampi(door_mid_x + 40, 2, size.x - BUTT.x - 2)
 	if bx + BUTT.x >= size.x - 2:
 		bx = clampi(door_mid_x - 40 - BUTT.x, 2, size.x - BUTT.x - 2)
@@ -124,7 +124,7 @@ func _finish(opts: Dictionary, t0: int) -> ValleyMatterSite:
 	footprint_name = StringName(site_id)
 	if not door.is_empty():
 		# the leaf plus the doorway's open cell row in front of it (a box that is all leaf reads as all sill)
-		watch.watch_opening(opening_name, door.from, door.to + Vector3i(0, 0, 1), owner)
+		watch.watch_opening(opening_name, door.from, (door.to as Vector3i) + Vector3i(0, 0, 1), owner)
 	watch.watch_footprint(footprint_name, footprint.from, footprint.to, owner)
 	fire = FireResponse.new(region, watch, actors, deeds)
 	var ov_v: Variant = opts.get("config_overrides", {})

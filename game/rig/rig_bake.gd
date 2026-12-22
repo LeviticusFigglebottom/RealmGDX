@@ -19,7 +19,7 @@ static var _weights := PackedFloat32Array()
 
 ## The one material every baked rig and gear mesh uses.
 static func material() -> ShaderMaterial:
-	if _material == null:
+	if not is_instance_valid(_material):
 		_material = ShaderMaterial.new()
 		_material.shader = load(SHADER_PATH) as Shader
 		_material.resource_name = "RigVoxel"
@@ -37,7 +37,7 @@ static func merge(parts: Array, skinned := false) -> ArrayMesh:
 	var bones := PackedInt32Array()
 	for part: Dictionary in parts:
 		var mesh: Mesh = part.get("mesh", null)
-		if mesh == null:
+		if not is_instance_valid(mesh):
 			continue
 		var bone := int(part.get("bone", -1))
 		for s in mesh.get_surface_count():

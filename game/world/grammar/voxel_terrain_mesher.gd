@@ -69,19 +69,18 @@ static func ensure_tables() -> void:
 			top[m * 4 + s] = Color(String(ramp[s])).srgb_to_linear() * Color(TONE, TONE, TONE, 1.0)
 		var k := KIND_GRASS
 		var c := 0
-		match m:
-			F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.YARD, F.Mat.SAND, F.Mat.SILT:
-				k = KIND_SOIL
-				c = 1
-			F.Mat.MUD:
-				k = KIND_MUD
-				c = 1
-			F.Mat.COBBLE, F.Mat.COBBLE_Z, F.Mat.KERB, F.Mat.FLAG, F.Mat.GRAVEL, F.Mat.ROCK, F.Mat.SCREE:
-				k = KIND_STONE
-				c = 2
-			F.Mat.WET:
-				k = KIND_STONE
-				c = 3
+		if m == F.Mat.DIRT or m == F.Mat.RUT or m == F.Mat.SOIL or m == F.Mat.YARD or m == F.Mat.SAND or m == F.Mat.SILT:
+			k = KIND_SOIL
+			c = 1
+		elif m == F.Mat.MUD:
+			k = KIND_MUD
+			c = 1
+		elif m == F.Mat.COBBLE or m == F.Mat.COBBLE_Z or m == F.Mat.KERB or m == F.Mat.FLAG or m == F.Mat.GRAVEL or m == F.Mat.ROCK or m == F.Mat.SCREE:
+			k = KIND_STONE
+			c = 2
+		elif m == F.Mat.WET:
+			k = KIND_STONE
+			c = 3
 		kind[m] = k
 		cls[m] = c
 	var st := PackedColorArray()
@@ -162,8 +161,8 @@ class _Buf:
 static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 	const T := F.TILE
 	const W := T + 2
-	var gi0 := (t % F.TILES) * T
-	var gj0 := (t / F.TILES) * T
+	var gi0 := posmod(t, F.TILES) * T
+	var gj0 := int(t / float(F.TILES)) * T
 	var hh := PackedInt32Array()
 	hh.resize(W * W)
 	var own_h: PackedInt32Array = field.tiles_h[t]
@@ -186,7 +185,7 @@ static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 static func road_grade_flags(field: F, t: int) -> PackedByteArray:
 	const T := F.TILE
 	const W := T + 2
-	var sm: PackedByteArray = _road_grade(field, (t % F.TILES) * T, (t / F.TILES) * T, _padded_heights(field, t))[0]
+	var sm: PackedByteArray = _road_grade(field, posmod(t, F.TILES) * T, int(t / float(F.TILES)) * T, _padded_heights(field, t))[0]
 	var out := PackedByteArray()
 	out.resize(T * T)
 	for j in T:
@@ -211,8 +210,8 @@ static func build_tile(field: F, t: int) -> Array:
 static func build_tile_gd(field: F, t: int) -> Array:
 	const T := F.TILE
 	const W := T + 2
-	var ti := t % F.TILES
-	var tj := t / F.TILES
+	var ti := posmod(t, F.TILES)
+	var tj := int(t / float(F.TILES))
 	var gi0 := ti * T
 	var gj0 := tj * T
 	var hh := _padded_heights(field, t)
@@ -561,12 +560,12 @@ static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: 
 			if sm[j * W + i] != 0 or not field.cell_bends(ci, cj):
 				continue
 			var c := float(hh[j * W + i])
-			var y := [field.bend_at(ci, cj), field.bend_at(ci + 1, cj), field.bend_at(ci, cj + 1), field.bend_at(ci + 1, cj + 1)]
+			var y: Array[float] = [field.bend_at(ci, cj), field.bend_at(ci + 1, cj), field.bend_at(ci, cj + 1), field.bend_at(ci + 1, cj + 1)]
 			if not y.any(func(v: float) -> bool: return absf(v - c) > 0.0005):
 				continue                       # level ground stays in the greedy mesh
 			sm[j * W + i] = 2
 			any = true
-			var qs := [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]
+			var qs: Array[int] = [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]
 			for k in 4:
 				if rc[qs[k]] == 0:
 					ch[qs[k]] = y[k]
@@ -579,7 +578,7 @@ static func _bend_node_normal(field: F, a: int, b: int) -> Vector3:
 	var c := bn[k]
 	if is_nan(c):
 		return Vector3.UP
-	var g := [0.0, 0.0]
+	var g: Array[float] = [0.0, 0.0]
 	for ax in 2:
 		var o := 1 if ax == 0 else F.BN
 		var p := bn[k - o]
@@ -604,6 +603,18 @@ static func _bend_normal(field: F, cx: int, cz: int) -> Vector3:
 		_bend_node_normal(field, a, b + 1).lerp(_bend_node_normal(field, a + 1, b + 1), fx), fz).normalized()
 
 
+## Whether the tile's cell (i, j) of material byte `mb` lies on the bend and is not drawn yet.
+static func _bend_free(sm: PackedByteArray, done: PackedByteArray, own_m: PackedByteArray, i: int, j: int, mb: int) -> bool:
+	return sm[(j + 1) * (F.TILE + 2) + i + 1] == 2 and done[j * F.TILE + i] == 0 and own_m[j * F.TILE + i] == mb
+
+
+## Whether a graded road cell touches one of its corners.
+static func _bend_by_road(rc: PackedByteArray, i: int, j: int) -> bool:
+	const cw := F.TILE + 3
+	var q := (j + 1) * cw + i + 1
+	return rc[q] != 0 or rc[q + 1] != 0 or rc[q + cw] != 0 or rc[q + cw + 1] != 0
+
+
 ## The bend's tops: rectangles of one material inside a lattice cell (the surface is bilinear there: no cracks), lit by the bend.
 static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedByteArray, sm: PackedByteArray, ch: PackedFloat32Array, rc: PackedByteArray,
 		done: PackedByteArray, x_org: float, z_org: float) -> void:
@@ -612,25 +623,21 @@ static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedBy
 	const cw := W + 1
 	const BL := F.BL
 	var cs := F.CELL
-	var on := func(i: int, j: int, mb: int) -> bool: return sm[(j + 1) * W + i + 1] == 2 and done[j * T + i] == 0 and own_m[j * T + i] == mb
-	var by_road := func(i: int, j: int) -> bool:
-		var q := (j + 1) * cw + i + 1
-		return rc[q] != 0 or rc[q + 1] != 0 or rc[q + cw] != 0 or rc[q + cw + 1] != 0
 	for j in T:
 		for i in T:
 			var mb := int(own_m[j * T + i])
-			if not on.call(i, j, mb):
+			if not _bend_free(sm, done, own_m, i, j, mb):
 				continue
 			var wd := 1
 			var dp := 1
-			if not by_road.call(i, j):
+			if not _bend_by_road(rc, i, j):
 				var ie := (i / BL + 1) * BL
 				var je := (j / BL + 1) * BL
-				while i + wd < ie and on.call(i + wd, j, mb) and not by_road.call(i + wd, j):
+				while i + wd < ie and _bend_free(sm, done, own_m, i + wd, j, mb) and not _bend_by_road(rc, i + wd, j):
 					wd += 1
 				while j + dp < je:
 					var q := 0
-					while q < wd and on.call(i + q, j + dp, mb) and not by_road.call(i + q, j + dp):
+					while q < wd and _bend_free(sm, done, own_m, i + q, j + dp, mb) and not _bend_by_road(rc, i + q, j + dp):
 						q += 1
 					if q < wd:
 						break

@@ -108,7 +108,7 @@ func _clear_uninhabited_furniture() -> void:
 
 func _apply_decline(seed: int) -> void:
 	var sz := vol.get_size()
-	var patch_g: StringName = &"daub" if plan.materials.plaster != &"daub" else &"plast"
+	var patch_g: StringName = &"daub" if str(plan.materials.plaster) != "daub" else &"plast"
 	for y in range(c.y0 + 10, mini(sz.y, c.wall_top + 2)):
 		for z in range(c.rz0 - 2, c.rz1 + 3):
 			for x in range(c.x0 - 2, c.x1 + 3):
@@ -170,7 +170,7 @@ func _apply_worn(seed: int, abandoned: bool) -> void:
 				if y >= c.wall_top - 6 and _roof[id] == 1 and vol.get_voxel(x, y + 1, z) == 0:
 					var n := VoxelVolume.value_noise(x / 6.5, z / 6.5, seed + 7)
 					if n > moss_thr:
-						var is_tile_or_stone: bool = plan.roof.get("style", &"thatch") in [&"tile", &"slate"]
+						var is_tile_or_stone: bool = str(plan.roof.get("style", &"thatch")) in ["tile", "slate"]
 						var wg: StringName = &"soot" if (is_tile_or_stone and n < moss_thr + 0.07) else &"moss"
 						vol.set_voxel(x, y, z, pal.pick(wg, x, y, z))
 						altered_voxels += 1
@@ -237,8 +237,8 @@ func _apply_burned(seed: int, burn: float) -> void:
 	var plate_y := c.y0 + c._plate
 	upper_gone = c._up_h > 0
 	var ch_top: Vector3i = c.anchors.get(&"chimney", Vector3i(-1000, -1000, -1000))
-	var ch_gable: bool = plan.chimney.side != &"" and plan.chimney.get("style", &"gable") == &"gable"
-	var ch_x := (c.x1 + 4) if plan.chimney.side == &"east" else (c.x0 - 4)
+	var ch_gable: bool = str(plan.chimney.side) != "" and str(plan.chimney.get("style", &"gable")) == "gable"
+	var ch_x := (c.x1 + 4) if str(plan.chimney.side) == "east" else (c.x0 - 4)
 	var ch_z := (c.rz0 + c.rz1) / 2
 
 	var pot_mask := _mask([&"pot"])
@@ -346,8 +346,8 @@ func _apply_ruined(seed: int) -> void:
 	var dmg: Dictionary = CottageGrammar.plan_damage(plan)
 	var burn := clampf(float(dmg.get("burn", 0.0)), 0.0, 1.0)
 	upper_gone = c._up_h > 0
-	var ch_gable: bool = plan.chimney.side != &"" and plan.chimney.get("style", &"gable") == &"gable"
-	var ch_x := (c.x1 + 4) if plan.chimney.side == &"east" else (c.x0 - 4)
+	var ch_gable: bool = str(plan.chimney.side) != "" and str(plan.chimney.get("style", &"gable")) == "gable"
+	var ch_x := (c.x1 + 4) if str(plan.chimney.side) == "east" else (c.x0 - 4)
 	var ch_z := (c.rz0 + c.rz1) / 2
 	var ch_top: Vector3i = c.anchors.get(&"chimney", Vector3i(-1000, -1000, -1000))
 	var db := plan.door_bay()

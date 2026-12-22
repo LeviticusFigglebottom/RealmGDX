@@ -33,7 +33,7 @@ func clip_index(clip: String) -> int:
 
 
 func texture() -> Texture2DArray:
-	if _tex == null:
+	if not is_instance_valid(_tex):
 		var imgs: Array[Image] = []
 		for p in pixels:
 			var im := Image.new()
@@ -78,7 +78,7 @@ func skin_mesh() -> ArrayMesh:
 
 ## The same mesh for a MultiMesh of many (CreatureCrowd).
 func crowd_mesh() -> ArrayMesh:
-	if _crowd == null:
+	if not is_instance_valid(_crowd):
 		var a := arrays.duplicate()
 		a[Mesh.ARRAY_BONES] = null
 		a[Mesh.ARRAY_WEIGHTS] = null

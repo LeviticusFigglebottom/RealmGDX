@@ -7,6 +7,7 @@ extends ResidentTalk
 
 const NODE_NAME := "HamletTalk"
 const SvcT := preload("res://dialogue/dialogue_service.gd")
+const CastersT := preload("res://world/hamlet/hamlet_shadow_casters.gd")
 
 var host: Node = null
 var store: Object = null
@@ -139,6 +140,11 @@ func _speaker() -> Dictionary:
 		"turn": ValleyResidents.HEAD_YAW_MAX, "others": others, "skip": [a.get_rid()] as Array[RID]}
 
 
+func _speaker_rig(npc: int) -> VoxelRig:
+	var a := _actor_for(_resident_key(npc))
+	return a.rig if a != null else null
+
+
 func _speaker_looks(yaw: float) -> void:
 	for o_v: Variant in host.get(&"npc_actors"):
 		if o_v is HamletNpcActor and is_instance_valid(o_v):
@@ -193,6 +199,7 @@ func _hold_begin() -> bool:
 	if a == null:
 		return false
 	a.external_hold[_hold_tag()] = true
+	CastersT.wake(a)
 	a.command(&"move", {dir = Vector3.ZERO, sprint = false})
 	_held_npc = a
 	return true
@@ -221,3 +228,5 @@ func _hold_end() -> void:
 	if a == null or not is_instance_valid(a):
 		return
 	a.external_hold.erase(_hold_tag())
+	if a.external_hold.is_empty():
+		CastersT.let_go(a)
