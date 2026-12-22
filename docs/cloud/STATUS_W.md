@@ -1,7 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 03:05 UTC. Base `origin/claude/trial-stage3` `c416fbbc` (INBOX_W 2026-12-21).
+Updated 2026-12-22 02:10 UTC. Base `origin/claude/trial-stage3` `c416fbbc` (INBOX_W 2026-12-21).
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -57,7 +57,7 @@ the run's last suites (grounded_props, ws7_economy, extended_wiring_save, data_t
 limit and will be rerun on the final merge. War and travel round 2 pushing WIP (`d124141b`, `5fc2ab7b`).
 INBOX_W unchanged; integration not moved.
 
-### 2026-12-22 01:15 UTC
+### 2026-12-22 ~01:00 UTC
 INBOX_W 2026-12-21 evening read: later fixes go on top of `claude/cloud-w-all` as small commits noted here; nothing new starts
 until `claude/cloud-z-all` exists. Travel round 2 told to finish its current item and wrap up. `claude/overhaul-integration`
 `4f99e8ed` (now containing trial-stage3) merged into `claude/cloud-w-all` `782832a5` without conflicts, with war round 2
@@ -65,7 +65,7 @@ until `claude/cloud-z-all` exists. Travel round 2 told to finish its current ite
 on it. Integration's clock fix `d7c60f68` (a midnight ran the Chronicle's day twice) matches what war and travel saw (an hour's
 wait near midnight ran ~1500 minutes; inn nights of 32-38 hours); the war tests count days instead of assuming one.
 
-### 2026-12-22 03:05 UTC
+### 2026-12-22 02:10 UTC
 All five items have a live path from New Journey; `claude/cloud-w-all` `f67bb9e1` is READY with every W test green on a fresh merge
 of integration `0977ea4b` (numbers in the table). Fixes on top of what Z took, as the inbox asked: the lord test's inn rests (the
 clock fix made a rest 8 h, so 8 rests no longer covered 3 days of works) and three W gates that compared card text with "cp"
