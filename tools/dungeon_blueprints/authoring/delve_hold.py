@@ -297,7 +297,7 @@ B.append(bp("hold_chasm_bridge", ["chasm_bridge"], ["set_piece"], True, {"w": [1
    {"id": "chasm_rail", "at": [0.59, 0.5], "facing": "w", "repeat": {"along": "v", "n": [2, 2], "span": 0.11}},
    {"id": "statue", "at": [0.3, 0.68]}, {"id": "statue", "at": [0.7, 0.68]}, {"id": "statue", "at": [0.3, 0.32]}, {"id": "statue", "at": [0.7, 0.32]},
    {"id": "winch", "at": [0.0, 0.25], "facing": "e", "anchor": "wall:w"}, {"id": "brazier", "at": [0.15, 0.08]}, {"id": "brazier", "at": [0.85, 0.92]}],
-  [{"at": [0.15, 0.08], "kind": "brazier", "h": 1.0}, {"at": [0.85, 0.92], "kind": "brazier", "h": 1.0}, {"at": [0.5, 0.5], "kind": "chasm_glow", "h": -20.0}],
+  [{"at": [0.15, 0.08], "kind": "brazier", "h": 1.0}, {"at": [0.85, 0.92], "kind": "brazier", "h": 1.0}, {"at": [0.5, 0.5], "kind": "chasm_glow", "h": 0.0}],
   [AXIS], [{"at": [0.3, 0.68], "kind": "high"}, {"at": [0.7, 0.32], "kind": "high"}],
   [[0.5, 0.9], [0.5, 0.5], [0.5, 0.1]], [{"at": [0.3, 0.72], "kind": "behind_statue"}, {"at": [0.7, 0.28], "kind": "behind_statue"}],
   [{"at": [0.1, 0.1], "kind": "ledge"}], [{"at": [0.5, 0.5], "kind": "deck_runes"}],
