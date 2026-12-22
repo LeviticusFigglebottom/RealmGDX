@@ -29,6 +29,9 @@ const NODE_NAME := "ValleyNeeds"
 const HEALER_KEY := "edyth_barrow"
 const HEALER_HOME := "cottage_nw"
 const REACH_M := 2.2
+## The healer's offer before her talk (InteractPick bias) when the player is hurt or fevered: more than the pick's
+## sticky STICKY_DEG and a fixed thing's FIXED_BONUS_DEG, far below PRIORITY_DEG (combat props stay first).
+const HEALER_BIAS_DEG := 30.0
 const SICK_NEAR_M := 3.0
 const EFFECT_FLOOR := 0.5
 const EFFECT_CEIL := 1.25
@@ -54,14 +57,18 @@ const SICK_LINES: Array[String] = [
 const L := {
 	"prompt_well": "Drink from the well",
 	"prompt_river": "Drink from the river (the water is not clean)",
-	"prompt_hatch": "The Flagon's serving hatch",
-	"prompt_healer": "Matron Edyth, the healer",
+	"prompt_hatch": "Order at the Flagon's serving hatch",
+	"prompt_healer": "Ask Matron Edyth, the healer, for a remedy",
+	"prompt_healer_hurt": "Matron Edyth, the healer: have your wounds seen to",
+	"talk_dress": "Would you dress my wounds? (%d copper, half an hour)",
+	"talk_remedy": "I have a fever. Have you something for it?",
+	"talk_dressed": "\"There. Keep it clean and dry, and you'll mend.\"",
 	"drank_well": "You draw a bucket and drink. Cold and clean.",
 	"drank_river": "You cup the river water and drink. It tastes of mud.",
 	"hatch_title": "The Sunken Flagon",
 	"hatch_sub": "The serving hatch",
 	"hatch_body": "Marta's girl leans out of the hatch: \"Stew's hot, ale's cold. Or a bed, if you're done in.\"",
-	"meal": "A hot meal and a mug of ale (%d copper)",
+	"meal": "A hot meal and a mug of ale (%s)",
 	"meal_hint": "Fills you and warms you for hours",
 	"room": "Take a room and sleep till morning",
 	"room_hint": "Rest, warmth, and the night passes",
@@ -79,8 +86,8 @@ const L := {
 	"dress_hint": "Back on your feet whole",
 	"dressed": "Edyth cleans and binds your wounds with a poultice that stings like fire. You stand up whole.",
 	"cured": "You take the remedy. Before long the fever loosens its grip.",
-	"buy_remedy": "%s (%d copper)",
-	"broad_remedy": "%s, for anything that ails you (%d copper)",
+	"buy_remedy": "%s (%s)",
+	"broad_remedy": "%s, for anything that ails you (%s)",
 	"outbreak_start": "A spotted fever is going round Belorgard. Matron Edyth has draughts for it.",
 	"outbreak_end": "Belorgard's fever has passed. Those who had it are up and about again.",
 	"recovered": "%s is up and about again after the fever.",
@@ -153,6 +160,21 @@ func _actor(slot: int) -> RigActor:
 func _sim() -> FullNeedsDiseaseSim:
 	var s := _session()
 	return s.livelihoods.needs_disease if (s != null and s.livelihoods != null) else null
+
+
+## Lane N (QA audit 2, PLAY_1 B8): Matron Edyth dresses wounds in every journey, whatever `player.needs` says (the
+## fighter at hp 30 in a default journey met only her talk). Her remedies and everything else here wait on active().
+func healer_open() -> bool:
+	return _session() != null and host != null
+
+
+## True when `slot` has something for the healer: hurt (a dressing to pay for) or a fever they can feel.
+func wants_healer(slot: int) -> bool:
+	if not healer_open():
+		return false
+	if dressing_price(slot) > 0:
+		return true
+	return active() and not _shown_diseases(_state(slot)).is_empty()
 
 
 ## True only for a `player.needs = full` journey with its livelihoods up: everything here waits on this.
@@ -610,28 +632,48 @@ func apply_restored(d: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the places
 
+## Tests only (test_n_wading_e2e, the planted fault): the drink out of the water at one's feet wins the pick again.
+static var planted_wading_wins := false
+
+
 ## The needs' places as candidates of the valley's one pick (LivingValley.interact_candidates; kind "needs", ref the
 ## place's kind: well, river, hatch, healer). Lane N (QA audit 1 round 2): the needs used to read the interact key and
 ## write the HUD prompt themselves with their own chooser, so the HUD could say "Talk to Pip Marsh" while E opened the
 ## healer's card. Now one pick decides the words and the act, as for lane N's land places.
 func interact_candidates(pos: Vector3) -> Array:
 	var out: Array = []
-	if host == null or not active() or bool(host.get("_in_dungeon")):
+	if host == null or not healer_open() or bool(host.get("_in_dungeon")):
 		return out
+	var full := active()
+	# Lane N (QA audit 2, PLAY_1 B8): the hurt (or the fevered) come to the healer, and her offer comes before her
+	# talk where both are in reach: her door's point and Edyth herself say "the healer: dress your wounds" (ref
+	# healer_hurt) and win the pick by HEALER_BIAS_DEG.
+	var ref_h := "healer_hurt" if wants_healer(_slot()) else "healer"
+	var bias := HEALER_BIAS_DEG if ref_h == "healer_hurt" else 0.0
 	for id: String in _points.keys():
 		var pt: Dictionary = _points[id]
+		if not full and String(pt["kind"]) != "healer":
+			continue     # needs not full: only the healer (she dresses wounds in every journey)
 		var at: Vector3 = pt["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:
 			continue
-		out.append({"id": "needs:" + id, "kind": "needs", "ref": String(pt["kind"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+		var c := {"id": "needs:" + id, "kind": "needs", "ref": String(pt["kind"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true}
+		if String(pt["kind"]) == "healer":
+			c["ref"] = ref_h
+			c["bias_deg"] = bias
+		out.append(c)
 	var res := _residents()
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
 	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
 			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
-		out.append({"id": "needs:healer", "kind": "needs", "ref": "healer", "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false})
+		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
+			"bias_deg": bias})
+	if not full:
+		return out
 	var s := _session()
 	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
-		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true})
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
+			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
 	return out
 
 
@@ -658,6 +700,8 @@ static func prompt_of(kind: String) -> String:
 			return "[@interact] %s" % L["prompt_hatch"]
 		"healer":
 			return "[@interact] %s" % L["prompt_healer"]
+		"healer_hurt":
+			return "[@interact] %s" % L["prompt_healer_hurt"]
 	return ""
 
 
@@ -685,7 +729,7 @@ func _use(slot: int, kind: String) -> bool:
 		"hatch":
 			open_card(slot, "hatch")
 			return true
-		"healer":
+		"healer", "healer_hurt":
 			open_card(slot, "healer")
 			return true
 	return false
@@ -815,6 +859,83 @@ func dress_wounds(slot: int) -> Dictionary:
 	return {"ok": true, "paid": price, "line": L["dressed"]}
 
 
+# ------------------------------------------------------------------ her talk
+
+## ValleyTalk._decorate's hook (lane N, QA audit 2, PLAY_1 B8): talking with Matron Edyth while hurt or fevered, her
+## menu offers what the healer does ("Would you dress my wounds? (N copper, half an hour)"; with needs full and a fever
+## felt, "I have a fever..." opens her card). Not in a sub-menu of another system's (a "family:back" row).
+func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dictionary:
+	if npc == 0 or bool(resp.get("closed", false)) or not healer_open() or _talk_key(talk, npc) != HEALER_KEY:
+		return resp
+	var menu: Array = resp.get("menu", [])
+	for r: Variant in menu:
+		var rid := String((r as Dictionary).get("id", ""))
+		if rid == "family:back" or rid.begins_with("needs:"):
+			return resp
+	var rows: Array = []
+	var slot := talk.player_slot
+	var dp := dressing_price(slot)
+	if dp > 0:
+		rows.append({"id": "needs:dress", "label": L["talk_dress"] % dp})
+	if active() and not _shown_diseases(_state(slot)).is_empty():
+		rows.append({"id": "needs:remedy", "label": L["talk_remedy"]})
+	if rows.is_empty():
+		return resp
+	var m := menu.duplicate()
+	var at := 0     # first: what she is for, before small talk
+	for row: Dictionary in rows:
+		m.insert(at, row)
+		at += 1
+	resp["menu"] = m
+	return resp
+
+
+static func _talk_key(talk: ResidentTalk, npc: int) -> String:
+	if talk.has_method(&"_resident_key"):
+		return String(talk.call(&"_resident_key", npc))
+	return talk.talking_key
+
+
+## ValleyTalk._scene_choice's hook: the "needs:*" rows. {} when not ours.
+func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
+	var npc := talk.talking
+	var slot := talk.player_slot
+	if npc == 0 or not choice.begins_with("needs:"):
+		return {}
+	var s := _session()
+	var deeds: Variant = s.get(&"deeds") if s != null else null
+	var store: Object = (deeds as Object).call(&"ensure") if deeds != null else null
+	var pid := int(talk.call(&"_player_person"))
+	var speaker := String(store.call(&"display_name", npc)) if store != null else String(L["healer_title"])
+	if choice == "needs:remedy":
+		_card_from_talk.call_deferred(talk, slot)
+		return {"npc": npc, "player": pid, "speaker": speaker, "lines": [], "menu": [], "closed": true, "outcome": "healer"}
+	if choice != "needs:dress":
+		return {}
+	var r := dress_wounds(slot)
+	var lines: Array = []
+	if bool(r.get("ok", false)):
+		lines.append({"who": npc, "text": L["healer_hurt"], "kind": "needs"})
+		lines.append({"who": npc, "text": L["talk_dressed"], "kind": "needs"})
+		_toast(String(r.get("line", "")))
+	else:
+		lines.append({"who": npc, "text": String(r.get("line", L["short"])), "kind": "needs"})
+	var menu: Array = []
+	var svc: Object = (deeds as Object).get(&"dialogue") if deeds != null else null
+	if svc != null and store != null:
+		var c: Dictionary = ResidentTalk.Ctx.build(store, npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+		menu = svc.call(&"_menu", pid, npc, c, sess)
+	var out := {"npc": npc, "player": pid, "speaker": speaker, "lines": lines, "menu": menu, "closed": false, "outcome": "dressed" if bool(r.get("ok", false)) else ""}
+	return decorate_talk(talk, out, npc)
+
+
+func _card_from_talk(talk: ResidentTalk, slot: int) -> void:
+	if talk != null and is_instance_valid(talk) and talk.is_open():
+		talk.close()
+	open_card(slot, "healer")
+
+
 # ------------------------------------------------------------------ the cards
 
 func open_card(slot: int, kind: String) -> void:
@@ -841,7 +962,7 @@ func card_choices(slot: int) -> Array:
 	var s := _session()
 	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
 	if _card_kind == "hatch":
-		out.append({"id": "meal", "text": L["meal"] % MEAL_PRICE, "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
+		out.append({"id": "meal", "text": L["meal"] % VoiceWords.money(MEAL_PRICE), "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
 		var night := host == null or ValleyOrientation.may_sleep(host)   # lane N time: rooms by night (QA audit 1 item 8)
 		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"] if night else L["room_day"], "enabled": night})
 	elif _card_kind == "healer":
@@ -852,11 +973,11 @@ func card_choices(slot: int) -> Array:
 				var rem := String(rid)
 				if REMEDY_PRICES.has(rem) and rem != "apothecary_purge":
 					var p := remedy_price(rem, slot)
-					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), p],
+					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), VoiceWords.money(p)],
 						"hint": String(FullNeedsDiseaseSim.DISEASES[did]["name"]), "enabled": have >= p})
 		if not shown.is_empty():
 			var pp := remedy_price("apothecary_purge", slot)
-			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), pp],
+			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), VoiceWords.money(pp)],
 				"hint": "", "enabled": have >= pp})
 		var dp := dressing_price(slot)
 		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered

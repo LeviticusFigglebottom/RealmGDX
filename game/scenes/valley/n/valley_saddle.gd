@@ -207,7 +207,7 @@ func card_choices(slot: int) -> Array:
 				out.append({"id": "fit:" + id, "text": "Fit %s" % nm, "hint": String(it.get("doc", "")), "enabled": true})
 			else:
 				var price := int(it.get("price_cp", 0))
-				out.append({"id": "buy:" + id, "text": "Buy %s (%d copper)" % [nm, price],
+				out.append({"id": "buy:" + id, "text": "Buy %s (%s)" % [nm, VoiceWords.money(price)],
 					"hint": MountData.line("shut_hint") if not awake else String(it.get("doc", "")), "enabled": awake and have >= price})
 	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
 	return out

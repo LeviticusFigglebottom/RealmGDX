@@ -209,6 +209,11 @@ static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 		var victim := _actor(ev, E.R_VICTIM)
 		if victim != 0 and s.persons.has(victim) and (int(s.persons[victim].flags) & E.P_OUTLAW) != 0:
 			return false
+	# Nor is a blow in self-defence, when the deed says so (lane N): the road's toll-takers are no Persons of the town, so
+	# the rule above never saw them, and the watch hunted the traveller they had set upon.
+	var pay: Variant = ev.get("payload", [])
+	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & E.DF_SELF_DEFENCE) != 0:
+		return false
 	return true
 
 
@@ -509,7 +514,7 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 	if agent != 0:
 		s.add_info(agent, ev_id, 0, 255, 0, 0, sal)
 	for tg in targets:
-		if int(tg) != 0:
+		if int(tg) != 0 and (dflags & E.DF_UNSEEN_BY_VICTIM) == 0:
 			s.add_info(int(tg), ev_id, 0, 255, 0, 0, mini(sal + 40, 255))
 	for w in witnesses:
 		var wid := int(w)

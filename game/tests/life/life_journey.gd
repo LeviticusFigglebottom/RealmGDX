@@ -108,6 +108,26 @@ static func answer_inn(tree: SceneTree, v: LivingValley) -> bool:
 	return false
 
 
+## Stands where the HUD offers the Flagon's room: a few spots before its door, again a moment later when somebody in the
+## way has the key (a player steps aside, or waits; pressing E on the door step without the words walks in). False when
+## the words never came.
+static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> bool:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	for _t in tries:
+		for dist: float in [2.0, 1.5, 2.6]:
+			await walk_to(tree, v, door + od * dist, 0.0)
+			face(v, door + od * (dist + 4.0))
+			for _f in 2:
+				await tree.process_frame
+			if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
+				return true
+		for _f in 60:
+			await tree.process_frame
+	return false
+
+
 static func card_ids(v: LivingValley) -> PackedStringArray:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not bool(card.call(&"is_open")):

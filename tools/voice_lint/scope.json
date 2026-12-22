@@ -1,0 +1,119 @@
+{
+ "doc": "Scope of tools/voice_lint (VOICE.md section 7). include_gd / include_json are globs from the repo root; exclude holds folders or globs out of the walked world. The pillar and house sim folders below are a snapshot of what CT's hide list (data/ui/out_of_play.json on claude/cloud-ct-ledger, docs/cloud/ct/LEDGER.md sections 2-3) hides; when that file is in the tree the lint also reads it. Also out: data/ai files that are engineering specs (combat_enemies, road_traffic, voxel_props), lint/audit/probe/validator/telemetry scripts under game/, the six realm-house hub folders (built only by the hidden ledger pages) and the dev console. people: where the valley's living people are named (V05). misspellings_fallback is used only while data/names/canon.json is absent. pool_files: JSON files whose every list of one line is a bark/greeting/companion pool (V07). After changing this file run `voice_lint.py init`.",
+ "include_gd": [
+  "game/**/*.gd"
+ ],
+ "include_json": [
+  "data/themes/*/dialogue/*.json",
+  "data/themes/*/quests/*.json",
+  "data/ui/*.json",
+  "data/ai/*.json",
+  "data/progression/*.json",
+  "data/dialogue/barks.json",
+  "game/ui/strings/en_ui.json",
+  "data/l10n/ui_en.json"
+ ],
+ "exclude": [
+  "game/ui/dev_console.gd",
+  "game/*_audit.gd",
+  "game/*_probe.gd",
+  "game/*_lint.gd",
+  "game/*signoff*.gd",
+  "game/*telemetry*.gd",
+  "game/*_validator.gd",
+  "data/ui/out_of_play.json",
+  "game/world/agrarian",
+  "game/world/artisans",
+  "game/world/civic_martial",
+  "game/world/court_spectacle",
+  "game/world/enterprise",
+  "game/world/institutions",
+  "game/combat/chivalry",
+  "game/combat/fortifications",
+  "game/combat/tournaments",
+  "game/crafting/armoury",
+  "game/crafting/ceramics",
+  "game/crafting/chandlers",
+  "game/crafting/frescoes",
+  "game/crafting/goldsmiths",
+  "game/crafting/guilds",
+  "game/crafting/horology",
+  "game/crafting/luthiers",
+  "game/crafting/optics",
+  "game/crafting/papermills",
+  "game/crafting/sculptors",
+  "game/crafting/tannery",
+  "game/crafting/wheelwrights",
+  "game/economy/mint",
+  "game/livelihoods/amber",
+  "game/livelihoods/apiaries",
+  "game/livelihoods/banquets",
+  "game/livelihoods/culinary",
+  "game/livelihoods/distilleries",
+  "game/livelihoods/forestry",
+  "game/livelihoods/icehouses",
+  "game/livelihoods/mills",
+  "game/livelihoods/orangeries",
+  "game/livelihoods/polders",
+  "game/livelihoods/saltworks",
+  "game/livelihoods/stables",
+  "game/livelihoods/textiles",
+  "game/livelihoods/viticulture",
+  "game/magic/academy",
+  "game/people/intrigue",
+  "game/people/medicine",
+  "game/people/underworld",
+  "game/politics/cadastral",
+  "game/politics/dynasties",
+  "game/politics/judiciary",
+  "game/travel/alpine",
+  "game/travel/auctions",
+  "game/travel/canals",
+  "game/travel/caravanserai",
+  "game/travel/expeditions",
+  "game/travel/postroads",
+  "game/travel/signals",
+  "game/world/archaeology",
+  "game/world/baths",
+  "game/world/bridges",
+  "game/world/cathedrals",
+  "game/world/fauna",
+  "game/world/festivals",
+  "game/world/libraries",
+  "game/world/menagerie",
+  "game/world/monasteries",
+  "game/world/pageants",
+  "game/world/salvage",
+  "game/world/shipyards",
+  "game/world/troupes",
+  "game/world/universities",
+  "data/ai/combat_enemies.json",
+  "data/ai/road_traffic.json",
+  "data/ai/voxel_props.json"
+ ],
+ "people": [
+  {
+   "file": "data/ai/belorgard_residents.json",
+   "how": "json"
+  },
+  {
+   "file": "data/ai/mounts.json",
+   "how": "json"
+  },
+  {
+   "file": "data/ai/ambient_barks.json",
+   "how": "json"
+  },
+  {
+   "file": "game/progression/companion_party.gd",
+   "how": "gd_catalog"
+  }
+ ],
+ "misspellings_fallback": {
+  "Belongard": "Belorgard"
+ },
+ "pool_files": [
+  "data/themes/*/dialogue/barks.json",
+  "data/ai/ambient_barks.json"
+ ]
+}

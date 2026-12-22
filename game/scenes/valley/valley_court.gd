@@ -65,7 +65,7 @@ static func cfg() -> Dictionary:
 
 static func word(key: String, args: Dictionary = {}) -> String:
 	var w: Variant = (live_cfg().get("words", {}) as Dictionary).get(key, key)
-	return String(w).format(args)
+	return VoiceWords.fill(String(w), args)
 
 
 static func find(p_host: Node) -> ValleyCourt:
@@ -686,8 +686,8 @@ func _case_spec(cs: Dictionary) -> Dictionary:
 	choices.append({"id": "back", "text": word("back"), "hint": "", "enabled": true})
 	var facts: Array[Dictionary] = [
 		{"k": word("case_k_kin"), "v": ", ".join(kn) if not kn.is_empty() else word("kin_none")},
-		{"k": word("case_k_purse"), "v": "%d cp" % int(tm["purse"])},
-		{"k": word("case_k_fine"), "v": "%d cp" % int(tm["fine"])},
+		{"k": word("case_k_purse"), "v": VoiceWords.money(int(tm["purse"]))},
+		{"k": word("case_k_fine"), "v": VoiceWords.money(int(tm["fine"]))},
 	]
 	return {"title": word("case_title", cs), "subtitle": String(cs["charge"]),
 		"body": word("case_body", {"charge": cs["charge"], "plaintiff": cs["plaintiff_name"], "evidence": ev}), "facts": facts,

@@ -1,7 +1,7 @@
 {
   "format": "realm-items/1",
   "doc": "Items lane. Everyday things a person can own that the combat data does not define: clothes, tools and food. `wear`: the ItemLedger equipment slot; `look`: what it puts on the body (WornLook: a figure kit's own keys, FigureSpec); `use`: what the hand does with it. price_cp is a fair common price in copper pennies. Weapons, shields and armour take their numbers from data/combat; `gear_look` gives each armour piece its look on the body.",
-  "words": {"money": "%d coin", "take_money": "You take %d coin.", "sold": "Sold for %d coin.", "bought": "Yours, for %d coin.", "gives": "He gives %d coin for it.", "have": "%s. You have %d coin.", "money_and_spoil": "%d coin and some spoil", "purse_load": "%d coin, carrying %.1f of %.0f kg", "borrowed": "On loan from %s", "purse": "Purse: %d coin",
+  "words": {"money": "%s", "take_money": "You take %s.", "sold": "Sold for %s.", "bought": "Yours, for %s.", "gives": "He gives %s for it.", "have": "%s. You have %s.", "money_and_spoil": "%s and some spoil", "purse_load": "%s, carrying %.1f of %.0f kg", "borrowed": "On loan from %s", "purse": "Purse: %s",
     "kinds": {"weapon": "Weapon", "shield": "Shield", "armour": "Armour", "clothing": "Clothing", "food": "Food and drink", "potion": "Draught", "tool": "Belongings", "curio": "Curio"}},
   "wear": {
     "clo.rags": {"name": "Ragged tunic", "wear": "torso:under", "weight_kg": 0.5, "price_cp": 2, "warmth": 0, "look": {"tunic": "gear_rag"}},
@@ -64,7 +64,10 @@
     "trinket": {"name": "Keepsake", "kind": "tool", "weight_kg": 0.1, "price_cp": 2},
     "fishing_line": {"name": "Hooks and line", "kind": "tool", "weight_kg": 0.2, "price_cp": 5},
     "lute": {"name": "Travelling lute", "kind": "tool", "weight_kg": 1.3, "price_cp": 90},
-    "spade": {"name": "Gravedigger's spade", "kind": "tool", "weight_kg": 2.0, "price_cp": 14}
+    "spade": {"name": "Gravedigger's spade", "kind": "tool", "weight_kg": 2.0, "price_cp": 14},
+    "fishing_rod": {"name": "Hazel rod and a tin of worms", "kind": "tool", "weight_kg": 0.9, "price_cp": 12},
+    "quarry_pick": {"name": "Quarry pick", "kind": "tool", "weight_kg": 3.2, "price_cp": 30},
+    "hunting_bow": {"name": "Hunting bow and arrows", "kind": "tool", "weight_kg": 1.6, "price_cp": 45}
   },
   "gear_look": {
     "arm.gambeson": {"tunic": "gear_undyed", "pieces": {"arms": "quilt"}},

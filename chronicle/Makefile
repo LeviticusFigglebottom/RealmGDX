@@ -57,6 +57,13 @@ build/linux/directives_test: tests/directives_test.cpp $(LIB_LOBJ) $(HDR)
 directives_test: build/linux/directives_test
 .PHONY: directives_test
 
+# A ruler's war (cloud U): both hosts, the dawn hold, the meeting, upkeep, the feed rule, terms (tests/war_terms.sh)
+build/linux/war_terms_test: tests/war_terms_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/war_terms_test.cpp $(LIB_LOBJ) -o $@ -pthread
+war_terms_test: build/linux/war_terms_test
+.PHONY: war_terms_test
+
 # The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
 build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

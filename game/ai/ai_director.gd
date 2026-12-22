@@ -68,6 +68,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		clock.bind_source(_read_sky_clock)
 
 	gate = AmbientBarkGate.new(world_seed)
+	gate.clock = clock
 	gate.bind_strip(opts.get("caption_strip", null) as Object)
 	gate.overhead_labels = visuals and bool(opts.get("ai_bark_labels", true))
 
@@ -80,6 +81,10 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	_add_furniture_obstacles()
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
+	var gen_names: Array = []
+	for tp: Dictionary in table.people:
+		gen_names.append(String(tp["name"]))
+	gate.reserve_names(gen_names)
 	# Lane M: residents away with the levy (RealmWatch.absent_keys, the same Dictionary) take the road out.
 	var ses_rw: Variant = valley.get(&"session") if valley != null else null
 	var rw: Variant = (ses_rw as Object).get(&"realm_watch") if ses_rw is Object and is_instance_valid(ses_rw) else null

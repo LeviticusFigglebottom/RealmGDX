@@ -27,8 +27,8 @@ road's, the wayside shrine, the east fields and the waypost; the mill road to th
 the river meadows; the quarry road to the quarry, the north hamlet, the upland pastures; the switchback to the
 watchtower and the crag; the farmland lane to the farmsteads and the deepwood hamlet; the deepwood trail to the woods
 and the glade. Inner end: Belorgard (`settlement_name`). On the New Journey seed 11 the highroad reads
-`Zanigard, Beliaias, the wayside shrine, the east fields, the east waypost`. Region roads are named from the plan's
-nodes (the hamlets' names; a gate is "the pass"; a junction "the crossroads").
+`Zanigard, Beliaias, the wayside shrine, the east fields, the east waypost`. Region roads are named by the
+places reached past their ends (a settlement, else a pass or a wild site; AUDIT_ITEMS.md 4).
 
 ### What a meeting does
 
@@ -90,8 +90,7 @@ walking on as a ghost until out of sight; a body jumps to a far target only when
 
 `build_roads` adds every non-basin road of the region plan (`RegionDesign.plan.roads`, splines from `road_splines`,
 class from `road_kinds`: 1 highroad = arterial, 2 = lane), named from its two nodes. The model, the view and the
-card are the same. Not run end-to-end in this lane (the region boot is heavy for the shared 4 cores); the code path is
-the same functions the valley test drives. Chronicle caravans and armies are put only on roads that leave the market
+card are the same. Ridden end to end by `game/tests/roadlife/test_region_ride.gd` (AUDIT_ITEMS.md 4). Chronicle caravans and armies are put only on roads that leave the market
 cross (their distance is measured from it).
 
 ## Tests
@@ -183,7 +182,6 @@ list.
 ## Not done
 
 - No schema knob (see the request above); no menu row for the density.
-- Region roads: built and named, not driven end-to-end (stated above).
 - Rain shelter is under the trees at the verge, not at a real shelter; camps have no fire prop.
 - The rain spells seen are kept for the run only (after a load, sheltering parties may stand a little elsewhere; out
   of sight, since a load puts the player down fresh).

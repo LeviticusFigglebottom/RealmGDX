@@ -2,7 +2,7 @@
   "schema": "realm-valley-family/1",
   "id": "valley_family",
   "version": 1,
-  "doc": "Lane N family (docs/cloud/n/reach/family.md): courtship through the valley's talk, the wedding on the green, children over time, the heir who plays on, pets, the dice table and the performer's barrel by the Flagon. Words the player reads and the bounds; the rules are FamilyHeirPetsSim's (game/livelihoods/family_heir_pets.gd). Theme words live here, not in code. The barrel (docs/cloud/n/reach/fix_barrel_dog.md): a set takes `minutes` of the valley's time and `stamina` of the hero's, and pays once a night (the night turns at `night_turns`), tips at most tips_base_cp + tips_per_skill_cp a skill level + 1 a `listeners_per_cp` listeners, never over tips_max_cp. A pet eats only when hungry (hunger at least pets.hungry_at), and grows loyal from one feeding a day.",
+  "doc": "Lane N family (docs/cloud/n/reach/family.md): courtship through the valley's talk, the wedding on the green, children over time, the heir who plays on, pets, the dice table and the performer's barrel by the Flagon. Words the player reads and the bounds; the rules are FamilyHeirPetsSim's (game/livelihoods/family_heir_pets.gd). Theme words live here, not in code. The barrel (docs/cloud/n/reach/fix_barrel_dog.md): a set takes `minutes` of the valley's time and `stamina` of the hero's, and pays once a night (the night turns at `night_turns`); from the card the hour plays out in `set_beats` crowd lines `beat_s` real seconds apart (QA audit 2; `set_lines`, skippable), tips at most tips_base_cp + tips_per_skill_cp a skill level + 1 a `listeners_per_cp` listeners, never over tips_max_cp. A pet eats only when hungry (hunger at least pets.hungry_at), and grows loyal from one feeding a day.",
   "court": {
     "ages": ["adult", "elder"],
     "min_opinion_pm": -150,
@@ -89,7 +89,14 @@
       {"id": "lute", "label": "Play a set of tunes (an hour)"},
       {"id": "ballad", "label": "Sing ballads (an hour)"},
       {"id": "storytelling", "label": "Tell tales (an hour)"}
-    ]
+    ],
+    "set_beats": 4,
+    "beat_s": 1.5,
+    "set_lines": {
+      "lute": ["You tune the lute on the barrel's head; %d faces turn your way.", "A reel gets feet tapping by the Flagon's door.", "Someone claps along out of time; the crowd laughs with him.", "You finish on a slow air, and the hat goes round."],
+      "ballad": ["You clear your throat; %d folk drift over to hear.", "The first ballad is an old one: a few sing the refrain with you.", "A sad verse quiets the yard; even the dogs lie down.", "You end on a merry one, and the hat goes round."],
+      "storytelling": ["You climb up and raise a hand; %d folk gather to listen.", "A tale of the barrow and a fool who went down it gets a laugh.", "You lower your voice for the ghost; someone at the back gasps.", "The tale ends with a wink, and the hat goes round."]
+    }
   },
   "words": {
     "prompt_table": "Sit at the dice table",
@@ -150,6 +157,10 @@
     "notice_child": "A child, %s, is born to %s and %s.",
     "notice_remember": "Belorgard remembers %s. %s carries the family name on.",
     "notice_perform": "%s drew a crowd outside the Flagon.",
+    "set_title": "On the barrel",
+    "set_skip": "Pass the hat now",
+    "set_skip_hint": "The rest of the hour passes at once",
+    "set_wait": "%d of %d minutes played",
     "refuse_busy": "I've my own day to see to. Another time.",
     "refuse_not_looking": "You're kind, but my heart's not looking for that.",
     "refuse_cold": "I don't think so. Not with you.",

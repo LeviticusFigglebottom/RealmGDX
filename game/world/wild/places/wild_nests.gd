@@ -56,6 +56,22 @@ func _init(p_data: Dictionary = {}) -> void:
 				ids.append(String(r["id"]))
 
 
+## The wide country's own dens and grounds (WildCountryNests.plan rows), in place of any set before: they live by the
+## same rules as the data's own. A state in the store whose id is not among them is kept there and does nothing.
+func set_country(rows: Array) -> void:
+	for id: String in ids.duplicate():
+		if is_country(id):
+			by_id.erase(id)
+			ids.erase(id)
+	for row: Dictionary in rows:
+		by_id[String(row["id"])] = row["rec"]
+		ids.append(String(row["id"]))
+
+
+func is_country(id: String) -> bool:
+	return String(rec(id).get("source", "")) == "country"
+
+
 func rec(id: String) -> Dictionary:
 	return by_id.get(id, {})
 

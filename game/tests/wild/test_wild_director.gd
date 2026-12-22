@@ -13,6 +13,11 @@ var checks := 0
 var fails := 0
 
 
+class BareValley extends Node:
+	var local_slot := 0
+	var session: Object = null
+
+
 func _initialize() -> void:
 	_run()
 	print("WILD DIRECTOR: %d/%d passed" % [checks - fails, checks])
@@ -348,6 +353,7 @@ func _hour(d: Dictionary) -> void:
 		lg.add_play(0, 1.0)
 	lg.remember(0, "pilgrims", p)
 	lg.add_play(0, 600.0)                         # one frame counts a second at most
+	lg.slot(0)["last_play_s"] = 120.5
 	var saved := JSON.parse_string(JSON.stringify(lg.to_dict(0))) as Dictionary
 	var lg2 := WildEncounterLog.new()
 	var ok2 := bool(lg2.from_dict(0, saved)["ok"])
@@ -360,6 +366,13 @@ func _hour(d: Dictionary) -> void:
 	_gate("WD13e", ok2 and absf(lg2.play_s(0) - 121.5) < 0.01 and "pilgrims" in lg2.barred(0, p) and ok3 and lg3.play_s(0) == 0.0
 		and lg3.barred(0, p).is_empty(), "the play clock and the stamps survive a save; an old save loads with nothing barred",
 		"play %.2f barred %s old ok %s" % [lg2.play_s(0), str(lg2.barred(0, p)), ok3])
+	_gate("WD13f", absf(float(lg2.slot(0)["last_play_s"]) - 120.5) < 0.01 and float(lg3.slot(0)["last_play_s"]) >= 0.0,
+		"the play-time quiet stretch survives a save (a load is not a way to meet someone sooner)")
+	var no_last := saved.duplicate(true)
+	no_last.erase("last_play_ms")
+	var lg5 := WildEncounterLog.new()
+	lg5.from_dict(0, no_last)
+	_fault("WD13f", float(lg5.slot(0)["last_play_s"]) == 0.0, "a save without it starts the road as if nobody had just been met")
 	var cut := saved.duplicate(true)
 	cut.erase("recent_ms")
 	cut["memory"] = []
@@ -506,6 +519,33 @@ func _quiet_play(d: Dictionary) -> void:
 	var encs0 := _walk_played(d0, facts, 12000.0, 1.0, 11, 6.0)
 	_fault("WD16", _min_gap(encs0) < float(q["play_s"]), "with no play-time stretch meetings come closer than that",
 		"closest %.0f s, %d meetings" % [_min_gap(encs0), encs0.size()])
+
+	# WD18: a den near the road sends its own beasts, by their name.
+	var enc := WildEncounters.new()
+	var hk := {"kind": "beast_on_kill", "weight": 2.0, "ref": "x", "facts": {"species": "dire_boar", "beasts": "great boars", "den": "the wallow"}}
+	var c18 := D.cast_hook({"count": 2, "species": "wolf", "monster": "wolf", "tribe": ""}, hk)
+	var nobody := BareValley.new()                   # a valley without a session: the words need none
+	var v18: Dictionary = enc._vars(nobody, "beast_on_kill", (d["kinds"] as Dictionary)["beast_on_kill"], c18, {"world": {}, "facts": {}, "ctx": {}}, hk)
+	nobody.free()
+	_gate("WD18", String(c18["species"]) == "dire_boar" and String(v18["species"]) == String(D.species_words("dire_boar")["name"]) and not String(v18["species"]).contains("_")
+		and String(D.cast_hook({"species": "bandit"}, hk)["species"]) == "bandit", "a den's hook casts the den's own species, told by its name", str(v18["species"]))
+	_fault("WD18", String(D.cast_hook({"species": "wolf", "monster": "wolf"}, {"facts": {"species": "no_such"}})["species"]) == "wolf", "an unknown species in a hook is ignored")
+	# WD17: a find or a town just left holds the road quiet for a while, then lets go; rate 3 shortens it.
+	var st17 := {"walked_m": 5000.0, "last_m": 0.0, "now_min": 5000.0, "last_min": 0.0, "play_s": 1000.0, "last_play_s": 0.0, "checks": 0}
+	var hold := D.hold_s(d, "place", 1.0)
+	var lg17 := WildEncounterLog.new()
+	lg17.add_play(0, 1.0)
+	lg17.hold(0, hold)
+	var held := st17.duplicate()
+	held["hold_until_s"] = 1000.0 + hold - 1.0
+	var over := st17.duplicate()
+	over["hold_until_s"] = 999.0
+	_gate("WD17", hold >= 45.0 and D.hold_s(d, "town", 1.0) >= 30.0 and is_equal_approx(D.hold_s(d, "place", 3.0), hold / 3.0)
+		and String(D.due(d, held, 1.0, 11, 0)["reason"]) == "quiet" and String(D.due(d, over, 1.0, 11, 0)["reason"]) != "quiet"
+		and is_equal_approx(float(lg17.slot(0)["hold_until_s"]), 1.0 + hold),
+		"after a find nobody is met for %.0f s of play, then the road is open again" % hold)
+	held.erase("hold_until_s")
+	_fault("WD17", String(D.due(d, held, 1.0, 11, 0)["reason"]) != "quiet", "without the hold the next check may bring someone at once")
 
 
 static func _min_gap(encs: Array) -> float:

@@ -6950,6 +6950,150 @@
         "res://world/dungeons/db/tests/test_delve_settings.gd",
         "res://world/dungeons/db/tests/test_delve_e2e.gd"
       ]
+    },
+    {
+      "key": "politics.war_upkeep",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: coin a day the treasury pays for each man of the host while a declared war lasts. An unpaid host melts away by a twentieth a day.",
+      "range": [
+        0.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_feed_days",
+      "type": "int",
+      "default": 90,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a realm already at war may declare another only while its treasury holds this many days of upkeep for every war.",
+      "range": [
+        0,
+        360
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_white_peace_days",
+      "type": "int",
+      "default": 7,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: days before an even war (as many battles won as lost) may end in a plain peace.",
+      "range": [
+        0,
+        90
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_march_hour",
+      "type": "int",
+      "default": 8,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: the hour of the next morning at which the hosts of a declared war march. Until then the crown may call its heralds back.",
+      "range": [
+        0,
+        23
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_tribute_share",
+      "type": "float",
+      "default": 0.1,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: the share of the payer's treasury a tribute takes for each point of the war's score, up to three.",
+      "range": [
+        0.0,
+        0.3
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_answer_max",
+      "type": "int",
+      "default": 2,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: at most this many neighbours who feel threatened answer a declaration together with the realm it names. 0: none do.",
+      "range": [
+        0,
+        6
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_answer_fear",
+      "type": "float",
+      "default": 1.5,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a neighbour feels threatened when the declaring realm can put this many times its men in the field.",
+      "range": [
+        1.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_siege_days",
+      "type": "int",
+      "default": 6,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: a town of a realm whose host is beaten and gone falls to a siege within this many days, in a declared war.",
+      "range": [
+        1,
+        360
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

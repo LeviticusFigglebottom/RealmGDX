@@ -50,6 +50,8 @@ const DECREE_PREFIX := "decree_"
 const PLOTS_OPEN := "realm_plots"
 const PLOTS_BACK := "plots_back"
 const PLOT_PREFIX := "plot_"
+const PLOTS_PAGE := "plots_page:"     # play review item 25: claimant | court | blow
+const PLOTS_COURT_EACH := 3          # the court's page: the three most willing to persuade, and to take a gift
 
 const STATION_ORDER: Array[String] = [
 	"sparring_ring",
@@ -259,6 +261,8 @@ var retinue_sim: CompanionRetinueSim = null
 var wildlife_sim: WildlifeEcologySim = null
 
 ## Optional scene bindings (never static / singleton).
+## Play review item 25: which page of the plots page each slot reads (claimant | court | blow); presentation, not saved.
+var _plot_page: Dictionary = {}
 var _session: ValleySession = null
 var _sound_bank: SoundBank = null
 var _audio_bridge: WorldAudioBridge = null
@@ -1032,19 +1036,18 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var outcome := String(clash.get("outcome", "PERFECT_PARRY"))
 			var vfx: Dictionary = clash.get("vfx", {}) as Dictionary
 			var sparks := int(vfx.get("spark_count", 14))
-			var hitstop := int(clash.get("hitstop_ticks", 8))
 			var glyph := String((CombatFeelDirector.TELEGRAPH_SPECS[arc] as Dictionary)["shape_glyph"])
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "%s (%s) parried! Riposte window open · %d golden sparks · %dt hit-stop" % [
-				arc, glyph, sparks, hitstop,
+			var detail := "You parried the %s cleanly (%s). The post is open for an answer. %s." % [
+				_said(arc), glyph, VoiceWords.count(sparks, "spark"),
 			]
 			return {
 				"ok": bool(clash.get("ok", false)) and outcome == "PERFECT_PARRY",
 				"audio_cue": "combat_parry",
-				"badge": "PERFECT PARRY!",
+				"badge": "Clean parry",
 				"detail": detail,
-				"notice_line": "Sparring Ring: PERFECT PARRY! (%s) — %d sparks, riposte staggered!" % [arc, sparks],
+				"notice_line": "At the pell you parried the %s cleanly. Strike back while it is open." % _said(arc),
 				"sim_result": clash,
 			}
 
@@ -1063,17 +1066,16 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var clash := combat_sim.resolve_clash(sid, dummy_sid, {"auto_advance_to_active": true})
 			var outcome := String(clash.get("outcome", "RIPOSTE_STRIKE"))
 			var dmg := int(clash.get("damage_milli", 0)) / 1000
-			var kb := int(clash.get("knockback_mm_tick", 0))
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 10))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "%s landed for %d dmg · %d mm/t knockback · %d steel sparks" % [outcome, dmg, kb, sparks]
+			var detail := "Your answer landed (%s): %d damage, %s." % [_said(outcome), dmg, VoiceWords.count(sparks, "spark")]
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": outcome.replace("_", " "),
+				"badge": _said(outcome).capitalize(),
 				"detail": detail,
-				"notice_line": "Sparring Ring: %s — %d dmg, %d mm/t impulse!" % [outcome, dmg, kb],
+				"notice_line": "At the pell your answer landed (%s, %d damage)." % [_said(outcome), dmg],
 				"sim_result": clash,
 			}
 
@@ -1093,15 +1095,15 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 8))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "Weapon %s · Arc %s [%s] -> %s (%d sparks)" % [
-				wfam.to_upper(), arc, String(hud_desc.get("shape_glyph", "")), outcome, sparks,
+			var detail := "%s drill, the %s (%s): %s, %s." % [
+				wfam.capitalize(), _said(arc), String(hud_desc.get("shape_glyph", "")), _said(outcome), VoiceWords.count(sparks, "spark"),
 			]
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": "DRILL · %s" % wfam.to_upper(),
+				"badge": "%s drill" % wfam.capitalize(),
 				"detail": detail,
-				"notice_line": "Sparring Ring Drill: %s %s (%s) -> %s" % [wfam, arc, String(hud_desc.get("shape_glyph", "")), outcome],
+				"notice_line": "You drilled the %s with the %s at the pell: %s." % [_said(arc), _said(wfam), _said(outcome)],
 				"sim_result": {"clash": clash, "hud_descriptor": hud_desc, "weapon_family": wfam},
 			}
 		_:
@@ -1140,15 +1142,15 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 			var th: Dictionary = res.get("thermal", campcraft_sim.compute_thermal_balance(sid)) as Dictionary
 			var temp_c := float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0
 			var hrs := float(int(res.get("fire_hours_left_milli", 0))) / 1000.0
-			var detail := "Seasoned Oak burning at %.1f°C (%s) · %.1fh fuel · low smoke %d%%" % [
-				temp_c, String(th.get("exposure_status", "cozy")).to_upper(), hrs, int(res.get("smoke_plume_milli", 130)) / 10,
+			var detail := "Seasoned oak burns low and clean. The camp is %s (%s), with fuel for %s." % [
+				_warmth_word(temp_c), _exposure_word(String(th.get("exposure_status", "cozy"))), VoiceWords.count(roundi(hrs), "hour"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": cue,
-				"badge": "HEARTH STOKED",
+				"badge": "Fire stoked",
 				"detail": detail,
-				"notice_line": "Traveller's Hearth: Seasoned Oak stoked (%.1f°C, %.1fh fuel)." % [temp_c, hrs],
+				"notice_line": "You stoked the travellers' fire with seasoned oak. The camp is %s, with fuel for %s." % [_warmth_word(temp_c), VoiceWords.count(roundi(hrs), "hour")],
 				"sim_result": res,
 			}
 
@@ -1165,18 +1167,16 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 				return eat_res
 			var buffs: Dictionary = eat_res.get("buffs", {}) as Dictionary
 			var w_c := float(int(buffs.get("warmth_milli_c", 0))) / 1000.0
-			var stam_pct := int(buffs.get("stamina_buff_milli", 0)) / 10
-			var mor_pct := int(buffs.get("morale_buff_milli", 0)) / 10
-			var qual := String(meal.get("quality", "hearty")).to_upper()
-			var detail := "Venison Pottage [%s] -> +%.1f°C warmth · +%d%% stamina · +%d%% morale" % [
-				qual, w_c, stam_pct, mor_pct,
+			var qual := String(meal.get("quality", "hearty")).to_lower()
+			var detail := "A %s venison pottage: it warms you%s, and puts heart and wind back in you." % [
+				qual, " through" if w_c >= 2.0 else "",
 			]
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "POTTAGE [%s]" % qual,
+				"badge": "%s pottage" % qual.capitalize(),
 				"detail": detail,
-				"notice_line": "Traveller's Hearth: Brewed %s Venison Pottage (+%.1f°C, +%d%% stamina)!" % [qual, w_c, stam_pct],
+				"notice_line": "You cooked a %s venison pottage at the travellers' fire and ate it hot. You feel warmer and less weary." % qual,
 				"sim_result": {"cook": cook_res, "eat": eat_res},
 			}
 
@@ -1186,15 +1186,15 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 				return h_res
 			var dur_pct := int(h_res.get("durability_after_milli", 0)) / 1000
 			var sharp_m := int(h_res.get("sharpness_after_milli", 1000))
-			var detail := "Blade honed on oiled whetstone -> %d%% durability · %d.%02dx edge" % [
-				dur_pct, sharp_m / 1000, (sharp_m % 1000) / 10,
+			var detail := "You honed your blade on the oiled whetstone. It is %s, with %s edge." % [
+				_soundness_word(dur_pct), "a keen" if sharp_m >= 1000 else "a fair",
 			]
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "BLADE HONED",
+				"badge": "Blade honed",
 				"detail": detail,
-				"notice_line": "Traveller's Hearth: Broadsword honed (%d%% dur, %d.%02dx sharpness)." % [dur_pct, sharp_m / 1000, (sharp_m % 1000) / 10],
+				"notice_line": "You honed your blade at the travellers' fire. It is %s." % _soundness_word(dur_pct),
 				"sim_result": h_res,
 			}
 		_:
@@ -1771,6 +1771,11 @@ func _on_card_choice(choice_id: String) -> void:
 		return
 	if choice_id == PLOTS_OPEN or choice_id == PLOTS_BACK:       # §20.12: the map-table's plots page
 		ensure_slot_initialized(_active_slot_id)["plot_mode"] = choice_id == PLOTS_OPEN
+		_plot_page[_active_slot_id] = "claimant"
+		_refresh_modal()
+		return
+	if choice_id.begins_with(PLOTS_PAGE):                         # play review item 25: the plots page's pages
+		_plot_page[_active_slot_id] = choice_id.trim_prefix(PLOTS_PAGE)
 		_refresh_modal()
 		return
 	perform_station_action(_active_station_id, choice_id, _active_slot_id)
@@ -1797,10 +1802,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var cur_arc := SPARRING_ARCS[int(slot_rec["sparring_arc_idx"]) % SPARRING_ARCS.size()]
 			var glyph := String((CombatFeelDirector.TELEGRAPH_SPECS[cur_arc] as Dictionary)["shape_glyph"])
 			return [
-				{"k": "YOUR TALLY", "v": "%d clean parries · %d answers · %d hits" % [int(sts.get("perfect_parries", 0)), int(sts.get("ripostes_landed", 0)), int(sts.get("hits_landed", 0))]},
-				{"k": "NEXT DRILL", "v": "%s, %s guard [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), cur_arc.capitalize(), glyph]},
-				{"k": "YOUR BREATH", "v": "%d%% left; the post stands %d of %d" % [int(ps.get("stamina_milli", 0)) / 1000, int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
-				{"k": "LAST CLASH", "v": ("%s · %d sparks · %d drills" % [String(slot_rec.get("last_sparring_outcome", "")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]) if act_cnt > 0 else ""},
+				{"k": "Your tally", "v": "%s · %s · %s" % [VoiceWords.count(int(sts.get("perfect_parries", 0)), "clean parry", "clean parries"), VoiceWords.count(int(sts.get("ripostes_landed", 0)), "answer"), VoiceWords.count(int(sts.get("hits_landed", 0)), "hit")]},
+				{"k": "Next drill", "v": "%s, %s guard [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), _said(cur_arc), glyph]},
+				{"k": "Your breath", "v": "%s; the post stands %d of %d" % [_breath_word(int(ps.get("stamina_milli", 0)) / 1000), int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
+				{"k": "Last clash", "v": ("%s · %s · %s" % [_said(String(slot_rec.get("last_sparring_outcome", ""))), VoiceWords.count(int(slot_rec.get("last_sparring_sparks", 0)), "spark"), VoiceWords.count(act_cnt, "drill")]) if act_cnt > 0 else ""},
 			]
 
 		"travellers_hearth":
@@ -1809,12 +1814,12 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var buffs: Dictionary = st.get("buffs", {}) as Dictionary
 			var gear: Dictionary = st.get("gear", {}) as Dictionary
 			var stats: Dictionary = st.get("stats", {}) as Dictionary
-			var fire_txt := "LIT (%.1fh)" % (float(int(st.get("fire_hours_left_milli", 0))) / 1000.0) if bool(st.get("fire_lit", false)) else "UNLIT"
+			var fire_txt := "burning, fuel for %s" % VoiceWords.count(roundi(float(int(st.get("fire_hours_left_milli", 0))) / 1000.0), "hour") if bool(st.get("fire_lit", false)) else "out"
 			return [
-				{"k": "THE FIRE", "v": "%.1f°C · %s · %s" % [float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0, String(th.get("exposure_status", "chilly")).to_upper(), fire_txt]},
-				{"k": "THE POT GIVES", "v": "+%.1f°C Warmth · +%d%% Stam · +%d%% Morale" % [float(int(buffs.get("warmth_milli_c", 0))) / 1000.0, int(buffs.get("stamina_buff_milli", 0)) / 10, int(buffs.get("morale_buff_milli", 0)) / 10]},
-				{"k": "YOUR BLADE", "v": "%d%% sound, edge %d.%02d" % [int(gear.get("blade_durability_milli", 0)) / 1000, int(gear.get("blade_sharpness_milli", 1000)) / 1000, (int(gear.get("blade_sharpness_milli", 1000)) % 1000) / 10]},
-				{"k": "SO FAR", "v": "%d meals · %d fires · %d blades honed" % [int(stats.get("meals_cooked", 0)), int(stats.get("fires_lit", 0)), int(stats.get("gear_actions", 0))]},
+				{"k": "The fire", "v": "%s; the camp is %s (%s)" % [fire_txt, _warmth_word(float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0), _exposure_word(String(th.get("exposure_status", "chilly")))]},
+				{"k": "The pot gives", "v": "warmth, wind and heart" if int(buffs.get("stamina_buff_milli", 0)) > 0 or int(buffs.get("warmth_milli_c", 0)) > 0 else "nothing yet: cook a pottage"},
+				{"k": "Your blade", "v": "%s, edge %d.%02d" % [_soundness_word(int(gear.get("blade_durability_milli", 0)) / 1000), int(gear.get("blade_sharpness_milli", 1000)) / 1000, (int(gear.get("blade_sharpness_milli", 1000)) % 1000) / 10]},
+				{"k": "So far", "v": "%s · %s · %s" % [VoiceWords.count(int(stats.get("meals_cooked", 0)), "meal"), VoiceWords.count(int(stats.get("fires_lit", 0)), "fire"), VoiceWords.count(int(stats.get("gear_actions", 0)), "blade honed", "blades honed")]},
 			]
 
 		"guild_strongbox":
@@ -1909,10 +1914,40 @@ func _refresh_modal() -> void:
 	var leads_nobody := _active_station_id == "war_council_table" and band_size(_active_slot_id) == 0
 	var pdesk := _plot_desk() if _active_station_id == "war_council_table" else null
 	if pdesk != null and bool(slot_rec.get("plot_mode", false)):
+		# Play review item 25: the plot's acts in three pages, the claimant, then the court, then the blow (17 choices
+		# in one list before), and once a claimant has agreed to stand the others are no longer asked.
+		var pages := {"claimant": [], "court": [], "blow": []}
+		var standing := pdesk.state(_active_slot_id)
+		var claimant := int(standing.get("claimant", 0))
 		for o: Dictionary in pdesk.options(_active_slot_id):
+			var oid := String(o["id"])
 			var on := bool(o["enabled"])
-			choices.append({"id": PLOT_PREFIX + String(o["id"]), "text": String(o["label"]),
-				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
+			var row := {"id": PLOT_PREFIX + oid, "text": String(o["label"]), "hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on}
+			if oid.begins_with("back:"):
+				if claimant != 0:
+					continue
+				pages["claimant"].append(row)
+			elif oid.begins_with("win_"):
+				var kind := oid.get_slice(":", 0)       # the three most willing of each kind (PlotDesk lists them so)
+				if (pages["court"] as Array).filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with(PLOT_PREFIX + kind + ":")).size() < PLOTS_COURT_EACH:
+					pages["court"].append(row)
+			elif oid in ["strike", "revolt"]:
+				pages["blow"].append(row)
+			elif oid in ["start", "join"]:
+				(pages["claimant"] as Array).push_front(row)
+			else:
+				pages["blow"].append(row)
+		if claimant != 0:
+			var cn := String(standing.get("claimant_name", ""))
+			pages["claimant"].append({"id": PLOTS_PAGE + "stands", "text": pdesk.text("plot.page.claimant_stands", {"name": cn}),
+				"hint": pdesk.text("plot.page.claimant_stands.hint", {"name": cn}), "enabled": false})
+		var page := String(_plot_page.get(_active_slot_id, "claimant"))
+		if not pages.has(page) or (pages[page] as Array).is_empty():
+			page = "claimant"
+		choices.append_array(pages[page])
+		for pg: String in ["claimant", "court", "blow"]:
+			if pg != page and not (pages[pg] as Array).is_empty():
+				choices.append({"id": PLOTS_PAGE + pg, "text": pdesk.text("plot.page." + pg), "hint": pdesk.text("plot.page.%s.hint" % pg), "enabled": true})
 		choices.append({"id": PLOTS_BACK, "text": pdesk.text("plot.page.back"), "hint": "", "enabled": true})
 	elif desk != null and bool(slot_rec.get("decree_mode", false)):
 		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
@@ -2121,3 +2156,51 @@ func state_digest() -> String:
 			"wildlife": wildlife_sim.state_digest(),
 		},
 	})
+
+
+# ------------------------------------------------------------------ words (docs/cloud/x/VOICE.md)
+
+## An id or token said as words: "PERFECT_PARRY" -> "perfect parry".
+static func _said(id: String) -> String:
+	return id.replace("_", " ").strip_edges().to_lower()
+
+
+## How warm the camp feels, in words, never degrees.
+static func _warmth_word(c: float) -> String:
+	if c < 0.0:
+		return "freezing"
+	if c < 8.0:
+		return "cold"
+	if c < 14.0:
+		return "chilly"
+	if c < 20.0:
+		return "mild"
+	if c < 30.0:
+		return "warm"
+	return "hot"
+
+
+static func _exposure_word(status: String) -> String:
+	return "cosy" if status == "cozy" else _said(status)
+
+
+## A blade's soundness (percent) in words.
+static func _soundness_word(pct: int) -> String:
+	if pct >= 90:
+		return "sound"
+	if pct >= 60:
+		return "a little worn"
+	if pct >= 30:
+		return "worn"
+	return "badly worn"
+
+
+## Breath left (percent) in words.
+static func _breath_word(pct: int) -> String:
+	if pct >= 80:
+		return "fresh"
+	if pct >= 50:
+		return "breathing hard"
+	if pct >= 20:
+		return "winded"
+	return "spent"

@@ -21,7 +21,7 @@ extends SceneTree
 ## Run (one seed, ~15-40 min wall; JSON to out=, default user://country_count_<seed>.json):
 ##   REALM_REGION=1 XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --fixed-fps 60 --path game \
 ##       --script res://tests/wild/tools/country_count.gd -- seed=11 [preset=old_empire] [out=/abs/path.json] \
-##       [towns=3] [cap_min=120] [probe=1]
+##       [towns=3] [cap_min=120] [probe=1] [gait=walk]
 ## Seed also from env COUNT_SEED. probe=1 boots, prints the country and the planned loop, and quits.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -43,6 +43,7 @@ var out_path := ""
 var n_towns := 3
 var cap_s := 7200.0
 var probe := false
+var sprint := true              # gait=walk: W alone, no Shift
 
 var p: Variant = null            # QP
 var v: LivingValley = null
@@ -89,6 +90,7 @@ func _initialize() -> void:
 			"towns": n_towns = int(val)
 			"cap_min": cap_s = float(val) * 60.0
 			"probe": probe = val == "1"
+			"gait": sprint = val != "walk"
 	if OS.get_environment("COUNT_SEED") != "" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("seed=")):
 		seed_val = int(OS.get_environment("COUNT_SEED"))
 	if out_path == "":
@@ -409,7 +411,8 @@ func _release() -> void:
 
 func _hold() -> void:
 	Input.action_press(&"move_forward")
-	Input.action_press(&"sprint")
+	if sprint:
+		Input.action_press(&"sprint")
 
 
 ## Follows `path` by keys to its end. Returns true when the end was reached within 5 m.

@@ -57,6 +57,13 @@ func note_fragment(symbol: String, index: int) -> void:
 	town[k] = current_day
 
 
+## Whether this player heard fragment `index` of `symbol` today (TextGrammar leaves it out while another fits:
+## docs/cloud/x/VOICE.md, no line twice in a day).
+func heard_today(symbol: String, index: int) -> bool:
+	var k := "%s#%d" % [symbol, index]
+	return town.has(k) and int(town[k]) == current_day and town_day == current_day
+
+
 func penalty(symbol: String, index: int, _ctx: Dictionary) -> float:
 	var k := "%s#%d" % [symbol, index]
 	var m := 1.0
