@@ -1456,6 +1456,7 @@ func ensure_gather_sim(player_slot: int = 0) -> SgSession:
 			gather_sim.join_slot(player_slot, Vector3.ZERO)
 		if game_session != null and game_session.slots != null and game_session.slots.is_active(player_slot):
 			gather_sim.set_slot_agent(player_slot, int(game_session.slots.person_of(player_slot)))
+	migrate_gather_flora()
 	return gather_sim
 
 
@@ -1485,12 +1486,19 @@ func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}
 		item_id = String(drops[RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, drops.size() - 1)])
 		base_qty = RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
 	else:
-		var flora := ["herbs", "mushrooms", "wild_berries", "resin_bark"]
+		var flora := StationCraft.FORAGE_FLORA
 		item_id = String(flora[RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, flora.size() - 1)])
 		base_qty = RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
 	var qty := 0 if yield_mult <= 0.0 else maxi(1, int(round(float(base_qty) * yield_mult)))
+	# Cloud W ledger: a forage pick is ItemLedger goods on the body (seen in the one inventory, weighed, taken by the
+	# bench); the gather sim keeps only the world's side of it (its forage counters). Ore and game stay its records.
+	var in_ledger := kind == "forage" and m9_world != null and m9_world.item_ledger != null \
+		and m9_world.item_ledger.is_slot_active(player_slot)
 	if qty > 0:
-		sg._credit_item(player_slot, item_id, qty)
+		if in_ledger:
+			StationCraft.add_flora(self, player_slot, item_id, qty, StationCraft.SRC_GATHER)
+		else:
+			sg._credit_item(player_slot, item_id, qty)
 	return {
 		"ok": true,
 		"kind": kind,
@@ -1498,8 +1506,43 @@ func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}
 		"item_id": item_id,
 		"qty": qty,
 		"yield_mult": yield_mult,
-		"total_qty": sg.get_slot_item_qty(player_slot, item_id),
+		"in_ledger": in_ledger,
+		"total_qty": m9_world.item_ledger.goods_count(player_slot, item_id) if in_ledger else sg.get_slot_item_qty(player_slot, item_id),
 	}
+
+
+## Old saves (and picks made before the slot had a ledger): the walked forage's flora counted in the gather sim's slot
+## records moves into the ItemLedger once, live or still staged for the lazy gather sim. Returns the count moved.
+func migrate_gather_flora() -> int:
+	# A save carries a slot's gather records twice (GATH `gather_slots` and the valley chunk's `gather_state`) and
+	# ensure_gather_sim uses the first it finds (live sim, then GATH, then the valley chunk): the same order here, so
+	# the first copy moves and the later copies of that slot are only cleared.
+	var moved := 0
+	var done := {}
+	if gather_sim != null:
+		for sl_v: Variant in gather_sim.ledgers_by_slot.keys():
+			var rec: Variant = gather_sim.ledgers_by_slot[sl_v]
+			if rec is Dictionary and (rec as Dictionary).get("items") is Dictionary:
+				moved += StationCraft.migrate_gather_flora(self, int(sl_v), (rec as Dictionary)["items"])
+			done[int(sl_v)] = true
+	for staged: Variant in [_staged_extended.get("gather_slots", {}), _staged_gather_state]:
+		if not (staged is Dictionary):
+			continue
+		var here := {}
+		for sl_k: Variant in (staged as Dictionary).keys():
+			var sl_i := str(sl_k).to_int()
+			var row: Variant = (staged as Dictionary)[sl_k]
+			if row is Dictionary and (row as Dictionary).get("ledger") is Dictionary \
+					and ((row as Dictionary)["ledger"] as Dictionary).get("items") is Dictionary:
+				var items: Dictionary = ((row as Dictionary)["ledger"] as Dictionary)["items"]
+				if done.has(sl_i):
+					for id: String in StationCraft.FORAGE_FLORA:
+						items.erase(id)
+				else:
+					moved += StationCraft.migrate_gather_flora(self, sl_i, items)
+			here[sl_i] = true
+		done.merge(here)
+	return moved
 
 
 ## Lazy-creates & joins `player_slot` on ElectionCampaignSim (G-45), auto-seeding a Chronicle-backed council seat.
@@ -3250,6 +3293,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var ext_err := ValleyExtendedSave.apply_staged(self, valid_slots)
 	if ext_err != "":
 		push_warning("ValleySession.load_valley: %s" % ext_err)
+	migrate_gather_flora()  # cloud W ledger: an old save's gathered flora moves into the ledger once
 	var ld_ov := _JourneyKnobs.overrides_of(self)
 	if not ld_ov.is_empty():
 		if m9_world != null and m9_world.has_method(&"apply_knobs"):

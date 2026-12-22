@@ -439,7 +439,7 @@ folders) to a chunk.
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
 | `game/gather/forage_hunt.gd` | `GATH` | mixed | forage nodes, wildlife tracks, and gathering cooldowns |
-| `game/gather/sg_session.gd` | `ENVELOPE` | - | composite: `BUBL/STLH`, `GATH`, `VOXD` |
+| `game/gather/sg_session.gd` | `ENVELOPE` | - | composite: `BUBL/STLH`, `GATH`, `VOXD`. Cloud W ledger: in the walked valley the forage's flora (`herbs`, `mushrooms`, `wild_berries`, `resin_bark`) is no longer in a slot's `ledger.items`: it is `LDGR` goods (`src` `w_gather`); an older save's flora there moves into `LDGR` once on load (`ValleySession.migrate_gather_flora`) |
 | `game/monsters/lair_sim.gd` | `LAIR` | mixed | shared lairs/raids (255) + per-slot discovery/clear ledgers |
 | `game/monsters/monster_ai.gd` | `BUBL/MNST` | world | active bubble monster state |
 | `game/stealth/pickpocket.gd` | `BUBL/STLH` | world | stealth pickpocket state; crime records leave as Deeds |

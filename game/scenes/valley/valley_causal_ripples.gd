@@ -819,7 +819,13 @@ static func on_craft_camp_gather(
 	if op in [&"gather_forage", &"gather_mine", &"gather_hunt"]:
 		var raw_item := String(res.get("item_id", "")).strip_edges().to_lower()
 		var qty := maxi(0, int(res.get("qty", 0)))
-		if qty > 0:
+		if bool(res.get("in_ledger", false)):
+			# Cloud W ledger: the pick already lies in the ItemLedger as goods; crediting a market good for it too
+			# would count it twice (one thing owned, one place).
+			details["gathered_item"] = raw_item
+			details["in_ledger_qty"] = qty
+			ripples.append("gather_into_ledger")
+		elif qty > 0:
 			var good_sn := _map_gather_good(op, raw_item)
 			var surf: Object = _get_obj(session, &"surfaces")
 			if surf != null and surf.has_method(&"has_player") and bool(surf.call(&"has_player", slot)) and surf.has_method(&"credit_goods"):
