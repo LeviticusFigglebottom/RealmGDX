@@ -8,6 +8,7 @@ extends RefCounted
 ## strip's public `max_visible_captions` to 1 when bound, so captions pushed past the gate by other systems still
 ## cannot stack, and it listens to `caption_displayed` so an ambient bark waits its gap after ANY caption.
 
+const ValleyNames := preload("res://people/valley_names.gd")
 const PRIORITY_SFX := 0
 const PRIORITY_BARK := 1
 const PRIORITY_COMBAT := 2
@@ -42,6 +43,9 @@ var _role_ids: Dictionary = {}
 var _strip: Object = null
 var _speaker_last: Dictionary = {}
 var _line_last: Dictionary = {}
+var _road_names: Dictionary = {}    # entity id -> the road name it was given
+var _road_taken: Dictionary = {}    # first names given out on the road this round (and the reserved ones)
+var _reserved: Dictionary = {}      # first names of the valley's generated residents (reserve_names)
 var _last_caption_end_s := -1000.0
 var _current_priority := -1
 var _current_until_s := -1000.0
@@ -246,11 +250,32 @@ func _pick_fitting(speaker: String, pool: Array, entity_id: int) -> String:
 	return String(RealmRng.pick_from(fits, world_seed, entity_id, RealmRng.STREAM_CNT_TEXT, int(now_s), _pick_n))
 
 
-## A name for a road person: never a role id (spec: "a real speaker name").
+## A name for a road person: never a role id (spec: "a real speaker name"), never a hand-written valley person's first
+## name, and not a first name another road person or a generated resident already has while the pool lasts
+## (ValleyNames; when every given name is out, the round starts again). The same entity keeps its name.
 func road_name(entity_id: int) -> String:
+	if _road_names.has(entity_id):
+		return String(_road_names[entity_id])
 	var names: Dictionary = _doc.get("road_names", {}) as Dictionary
 	var given: Array = names.get("given", ["Aldous"]) as Array
 	var family: Array = names.get("family", ["Reeve"]) as Array
-	var g := String(RealmRng.pick_from(given, world_seed, entity_id, RealmRng.STREAM_GEN_NAME, 0, 0))
+	var gi := RealmRng.draw_int_range(world_seed, entity_id, RealmRng.STREAM_GEN_NAME, 0, 0, 0, maxi(0, given.size() - 1))
+	var free := 0
+	for g_v: Variant in given:
+		if not ValleyNames.hand_first_names().has(String(g_v)) and not _road_taken.has(String(g_v)):
+			free += 1
+	if free == 0:
+		_road_taken = _reserved.duplicate()
+	var g := ValleyNames.pick(given, gi, _road_taken)
 	var f := String(RealmRng.pick_from(family, world_seed, entity_id, RealmRng.STREAM_GEN_NAME, 1, 0))
-	return "%s %s" % [g, f]
+	var nm := "%s %s" % [g, f]
+	_road_names[entity_id] = nm
+	return nm
+
+
+## First names already worn in the valley by generated people (the residents' name pools): road names keep off them.
+func reserve_names(full_names: Array) -> void:
+	for n_v: Variant in full_names:
+		var f := ValleyNames.first_of(String(n_v))
+		_reserved[f] = true
+		_road_taken[f] = true

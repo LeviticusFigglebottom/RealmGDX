@@ -196,7 +196,7 @@ func _run() -> void:
 	for o: Dictionary in obs:
 		if String(o.key) == "vela_loom":
 			keeper_o = o
-	u.check(not keeper_o.is_empty(), "Vela Loom keeps her stall at 11:00")
+	u.check(not keeper_o.is_empty(), "Vela Ashcombe keeps her stall at 11:00")
 	if not keeper_o.is_empty():
 		var at: Vector3 = (keeper_o.pos as Vector3) + (keeper_o.facing as Vector3) * 1.0
 		var kw0 := int(dl.store.persons[int(keeper_o.id)].wealth)

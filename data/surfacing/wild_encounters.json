@@ -922,7 +922,7 @@
           "law_report": "tessa_road",
           "trace": "helped",
           "outcome": "You walk beside the lead wagon to the next milestone. The merchant pays {fee} {money}.",
-          "rumour": "Tessa Road heard a traveller rode guard on a caravan along {road}."
+          "rumour": "Tessa Merrow heard a traveller rode guard on a caravan along {road}."
         },
         {
           "id": "talk",
@@ -1012,7 +1012,7 @@
           "law_report": "tessa_road",
           "trace": "helped",
           "outcome": "Between you, you get the spare on. He pays {fee} {money} and swears he will stand you a drink.",
-          "rumour": "Tessa Road heard a traveller helped a carter fix his wheel on {road}."
+          "rumour": "Tessa Merrow heard a traveller helped a carter fix his wheel on {road}."
         },
         {
           "id": "talk",

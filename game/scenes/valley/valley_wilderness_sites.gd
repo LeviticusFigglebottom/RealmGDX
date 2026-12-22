@@ -3,7 +3,7 @@ extends Node3D
 ## Playable Living Valley Wilderness Exploration Sites (Wave 9C).
 ##
 ## Mounts 4 distinct, grounded 3D wilderness landmarks on the countryside meadows & woodland
-## slopes outside Belongard square (flush on real terrain height abs(y - terrain_h) <= 0.15 m,
+## slopes outside Belorgard square (flush on real terrain height abs(y - terrain_h) <= 0.15 m,
 ## strictly clear >= 6.0 m from ALL 5 Wave 5 Waystones, 6 Wave 7 Activity Stations,
 ## 3 Wave 8A Road Encounters, and hamlet buildings):
 ##   1. herbalist_glade         -> Moonwort Herbalist Glade (HerbalismSim + ItemLedger)
@@ -472,7 +472,7 @@ static func _grounded_world_pos_for_voxel(world: ValleyWorld, vox: Vector3i) -> 
 	return ValleyGround.grounded_voxel(world, vox)
 
 
-## Grounds and mounts all 4 Belongard Valley countryside wilderness exploration landmarks on `world`.
+## Grounds and mounts all 4 Belorgard Valley countryside wilderness exploration landmarks on `world`.
 func build_sites(world: ValleyWorld, build_visuals: bool = true) -> Array[Dictionary]:
 	_torn_down = false
 	_clear_visual_nodes()

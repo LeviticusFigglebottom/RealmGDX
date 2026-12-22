@@ -218,7 +218,7 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	# Position the wayfarer cleanly beside the stone bench (3/4 profile facing the lit altar & star runes)
 	# and place the camera slightly east-southeast looking west-northwest so the monolith circle, bench,
-	# glowing amber candles AND Belongard's northern woodland trees frame cleanly to the left of the overlay!
+	# glowing amber candles AND Belorgard's northern woodland trees frame cleanly to the left of the overlay!
 	valley.player_actor.global_position = shrine_pos + Vector3(-1.55, 0.05, 1.65)
 	valley.player_actor.rotation.y = atan2((shrine_pos.x + 0.10) - valley.player_actor.global_position.x, (shrine_pos.z - 0.55) - valley.player_actor.global_position.z)
 	shot_cam.fov = 50.0
@@ -427,7 +427,7 @@ func _run() -> void:
 	bot_bar.add_child(bot_vb)
 
 	var bot_hdr := Label.new()
-	bot_hdr.text = "LIVE BELONGARD VALLEY WILDERNESS EXPLORATION SCORECARD (REAL SIMULATOR STATE · MULTI-SLOT ISOLATED · 0 ORPHANS)"
+	bot_hdr.text = "LIVE BELORGARD VALLEY WILDERNESS EXPLORATION SCORECARD (REAL SIMULATOR STATE · MULTI-SLOT ISOLATED · 0 ORPHANS)"
 	bot_hdr.theme = neutral_th
 	bot_hdr.theme_type_variation = &"SectionLabel"
 	bot_hdr.add_theme_font_size_override(&"font_size", 11)

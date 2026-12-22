@@ -174,7 +174,7 @@ const STATION_SPECS: Array[Dictionary] = [
 	},
 ]
 
-const BELONGARD_CONTRACTS: Array[Dictionary] = [
+const BELORGARD_CONTRACTS: Array[Dictionary] = [
 	{
 		"contract_code": "belongard_road_salt_escort",
 		"title": "Salt-Road Escort",
@@ -1344,14 +1344,14 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 		"inspect_valley_contracts":
 			bounty["inspections"] = int(bounty["inspections"]) + 1
 			var engine_count := rumour_engine.list_contracts().size() if rumour_engine != null else 0
-			var total_bills := BELONGARD_CONTRACTS.size() + engine_count
+			var total_bills := BELORGARD_CONTRACTS.size() + engine_count
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
 			var line := "Inspected %d Belorgard Valley notices: Road-Salt Escort (18s), Caravan Watch (24s), Hearthwood Levy (14s)." % total_bills
 			return {
 				"ok": true,
-				"badge": "%d BELONGARD VALLEY BILLS POSTED" % total_bills,
+				"badge": "%d BELORGARD VALLEY BILLS POSTED" % total_bills,
 				"detail": line,
-				"contracts": BELONGARD_CONTRACTS.duplicate(true),
+				"contracts": BELORGARD_CONTRACTS.duplicate(true),
 				"rumour_engine_contracts": engine_count,
 				"inspections": int(bounty["inspections"]),
 				"cues": cues,
@@ -2066,7 +2066,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "PURSE", "v": "%d Coppers · Provision %s" % [silver, "CLAIMED" if bool(b["provision_claimed"]) else "AVAILABLE (+10 cp)"]},
 				{"k": "YOUR WORK", "v": "%d jobs in hand · escort %s" % [active_quests, "SIGNED" if (ROAD_SALT_QUEST_ID in accepted) else "OPEN"]},
 				{"k": "PINNED RUMOURS", "v": "%d Notes Pinned · %d Inspections" % [pinned.size(), int(b["inspections"])]},
-				{"k": "VALLEY BOARD", "v": "%d bills posted" % BELONGARD_CONTRACTS.size()},
+				{"k": "VALLEY BOARD", "v": "%d bills posted" % BELORGARD_CONTRACTS.size()},
 			]
 
 

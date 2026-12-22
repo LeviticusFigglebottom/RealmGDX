@@ -1532,7 +1532,7 @@ func ensure_election_sim(player_slot: int = 0) -> ElectionCampaignSim:
 			if npc_cands.is_empty():
 				npc_cands = [
 					{"id": "npc_1", "name": "Alder", "platform_id": "low_levy"},
-					{"id": "npc_2", "name": "Bram", "platform_id": "strong_watch"},
+					{"id": "npc_2", "name": "Cuthwin", "platform_id": "strong_watch"},
 				]
 			if electors.is_empty():
 				for ei in range(5):

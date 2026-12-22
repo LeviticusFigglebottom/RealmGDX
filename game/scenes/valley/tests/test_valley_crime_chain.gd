@@ -51,7 +51,7 @@ func _theft_run(u: Variant, verbose: bool) -> Dictionary:
 	for o: Dictionary in obs:
 		if String(o.key) == "vela_loom":
 			keeper_o = o
-	ok.call(not keeper_o.is_empty(), "Vela Loom keeps her stall at 11:00 (the schedule table)")
+	ok.call(not keeper_o.is_empty(), "Vela Ashcombe keeps her stall at 11:00 (the schedule table)")
 	if keeper_o.is_empty():
 		return {}
 	var at: Vector3 = (keeper_o.pos as Vector3) + (keeper_o.facing as Vector3) * 1.0
