@@ -783,7 +783,7 @@ func _cmd_buy(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if not SUPPLY.has(station):
 		return {"ok": false, "error": "nothing for sale here"}
 	var left := supply_left_today(session, slot, station)
-	if left <= 0 or int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0)) >= SALES_PER_DAY:
+	if left <= 0 or buyer_full(session, slot, station):
 		return {"ok": false, "error": "day cap"}
 	var price := supply_price(session, station)
 	var surf := _surfaces(session)
@@ -811,6 +811,16 @@ func supply_price(session: Object, station: String) -> int:
 	for f: String in (sup.get("flora", {}) as Dictionary):
 		c += float(FLORA_COST_CP * int(sup["flora"][f])) * town_factor(session, station)
 	return maxi(1, int(round(c * SUPPLY_MARKUP)))
+
+
+## True when the station's buyer takes no more of the slot's work today: the day's sales are made, or the buyer's
+## day purse cannot pay for another lot's worth of work. Then the keeper sells no more stock today (audit 1 round 2).
+func buyer_full(session: Object, slot: int, station: String) -> bool:
+	_roll_day(session, slot)
+	if int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0)) >= SALES_PER_DAY:
+		return true
+	var b := buyer_state(session, slot, station)
+	return buyer_purse(session, station) - int(b["spent_cp"]) < supply_price(session, station)
 
 
 func supply_left_today(session: Object, slot: int, station: String) -> int:

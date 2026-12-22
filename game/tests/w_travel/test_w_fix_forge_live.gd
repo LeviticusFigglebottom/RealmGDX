@@ -11,8 +11,8 @@ extends SceneTree
 ##   F2  WORTH     the piece's worth is measured against that cost (0.35x botched .. 1.6x masterwork), and the
 ##                 smith's offer for it is that worth (less glut), so a good piece can pay and a poor one loses.
 ##   F3  TIME      making the piece runs the walked clock on by its hours (the forge two).
-##   F4  BOUNDED   three rounds of buy, make, sell: the purse moves by at most the smith's day purse, the offers sag
-##                 with each sale, and after the third sale the smith sells no more stock today.
+##   F4  BOUNDED   rounds of buy, make, sell: the offers sag with each sale, the smith's day purse and three sales a day
+##                 bound what he pays, and once he takes no more work today he sells no more stock today.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_fix_forge_live.gd
 const QP := preload("res://tests/qa/qa_play_common.gd")
 
@@ -61,6 +61,8 @@ func _run() -> void:
 		_finish()
 		return
 	await p.frames(30)
+	# QA arrived at 18:00; the smith's day is the morning's: a night at the Flagon first (three pieces take six hours).
+	await p.sleep_flagon()
 	await p.survey("forge")
 	var pts: Array = p.find(["rehost:craft:forge"])
 	if pts.is_empty():
@@ -101,7 +103,8 @@ func _run() -> void:
 		var mm := rx.search(String(sell.get("text", "")))
 		var offer := int(mm.get_string(1)) if mm != null else -1
 		var p1 := p.purse()
-		await p.click_choice(["sell"])
+		if bool(sell.get("on", false)):
+			await p.click_choice(["sell"])
 		offers.append({"offer": offer, "paid": p.purse() - p1, "fair": int(res.get("fair_cp", 0)), "cost": int(res.get("cost_cp", 0)), "town_cost": town_cost, "q": float(res.get("quality01", 0.0))})
 		rounds.append({"k": k, "lot": lot_prices[k], "res_cost": int(res.get("cost_cp", 0)), "fair": int(res.get("fair_cp", 0))})
 		await p.close_all()
@@ -111,7 +114,8 @@ func _run() -> void:
 	for o: Dictionary in offers:
 		honest = honest and int(o.cost) == int(o.town_cost) and int(o.cost) > 0
 		var r := float(o.fair) / maxf(1.0, float(o.cost))
-		worth_ok = worth_ok and r >= 0.35 - 0.01 and r <= 1.6 * 1.6 + 0.01 and int(o.paid) == int(o.offer) and int(o.offer) <= int(o.fair)
+		worth_ok = worth_ok and r >= 0.35 - 0.01 and r <= 1.6 * 1.6 + 0.01 and int(o.offer) <= int(o.fair) and (int(o.paid) == int(o.offer) or int(o.paid) == 0)
+	worth_ok = worth_ok and offers.size() >= 2 and int(offers[0].paid) == int(offers[0].offer) and int(offers[0].paid) > 0
 	var said_ok := not made_lines.is_empty() and offers.size() == made_lines.size()
 	for i in made_lines.size():
 		said_ok = said_ok and String(made_lines[i]).contains("the materials cost %d" % int(offers[i].cost))
@@ -122,10 +126,10 @@ func _run() -> void:
 	_gate("F3", timed, "TIME: forging a piece runs the walked clock on by about two hours", str(minutes))
 	var c3 := await _open_forge(pt)
 	var buy3 := _choice(c3, "buy")
-	var sag := offers.size() == 3 and float(offers[2].paid) / maxf(1.0, float(offers[2].fair)) < float(offers[0].paid) / maxf(1.0, float(offers[0].fair))
+	var sag := offers.size() >= 2 and float(offers[1].offer) / maxf(1.0, float(offers[1].fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair))
 	var spent := start_purse - p.purse()
-	_gate("F4", offers.size() == 3 and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
-		"BOUNDED: offers sag with each sale, the purse moves within the day's bounds, and after three sales the smith sells no more stock today",
+	_gate("F4", offers.size() >= 2 and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
+		"BOUNDED: offers sag with each sale, the purse moves within the day's bounds, and once the smith takes no more work he sells no more stock today",
 		"purse %d -> %d, buy now %s" % [start_purse, p.purse(), str(buy3)])
 	_finish()
 

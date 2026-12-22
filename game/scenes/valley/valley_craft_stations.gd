@@ -180,8 +180,7 @@ func choices(station: String) -> Array:
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
 	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
-	var sold := int((sc.sales_by_slot.get(slot, {}) as Dictionary).get(station, 0))
-	var full := sold >= StationCraft.SALES_PER_DAY
+	var full := sc.buyer_full(sess, slot, station)
 	out.append({"id": "buy", "text": "Buy %s (%d copper)" % [String((StationCraft.SUPPLY[station] as Dictionary)["label"]), sc.supply_price(sess, station)],
 		"hint": ("%s takes no more of your work today; come back tomorrow" % String(StationCraft.STATION_SPECS[station]["buyer"]).capitalize()) if full
 			else "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left],
