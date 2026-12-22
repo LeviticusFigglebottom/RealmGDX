@@ -335,6 +335,12 @@ func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
 	return n
 
 
+## One cube of each kind at `at`, so that their pipelines are built before a fight.
+func warm(at: Vector3) -> void:
+	_flash_cube(at)
+	set_telegraph("warm", at, 0.5)
+
+
 ## A landed hit: 3 cubes in the target's material colour and a contact flash. They fly at once and are gone
 ## in HIT_LIFE_S: dark red cubes that hung for 0.3 s read as debris stuck in the air, not as a blow.
 func spawn_hit(at: Vector3, normal: Vector3, material := "flesh", source := "player") -> int:

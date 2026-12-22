@@ -654,6 +654,7 @@ func _ready() -> void:
 	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
 	_warm_spell_looks()
+	_warm_combat()
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -1015,6 +1016,8 @@ func _mount_audio_stack() -> void:
 	sound_bank.name = "SoundBank"
 	add_child(sound_bank)
 	sound_bank.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, prefs_store, local_slot)
+	if OS.get_environment("REALM_COLD_COMBAT") != "1":      # (first_blow_perf measures without)
+		sound_bank.warm()
 
 	audio_bridge = WorldAudioBridge.new()
 	audio_bridge.name = "WorldAudioBridge"
@@ -3826,6 +3829,21 @@ func spell_form_vfx() -> SpellFormVfx:
 		add_child(_form_vfx)
 		_form_vfx.staged.connect(_on_spell_staged)
 	return _form_vfx
+
+
+## The first blow of a journey pays for nothing of its own: the rules it reads are read, and its cubes and the flash on the
+## hero are drawn once behind the loading cover, so that their pipelines are built (its sounds: SoundBank.warm).
+func _warm_combat() -> void:
+	if OS.get_environment("REALM_COLD_COMBAT") == "1":
+		return
+	EncounterTuning.encounter("barrow")
+	CombatImpactFeel.doc()
+	if DisplayServer.get_name() == "headless" or combat_feedback_vfx == null or player_ctrl == null or player_ctrl.cam == null:
+		return
+	var cam: Camera3D = player_ctrl.cam
+	combat_feedback_vfx.warm(cam.global_position - cam.global_basis.z * 2.0)
+	if player_actor != null and player_actor.rig != null:
+		combat_feedback_vfx.flash_target(player_actor.rig, 0.6)
 
 
 ## Fire, smoke, steam and the spell cubes are drawn once, a pixel wide, while the loading cover is up: their pipelines
