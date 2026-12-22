@@ -197,26 +197,6 @@ func _casts(view: String) -> void:
 			await _wait(50)
 
 
-## Are the trees where their regions are? One picture of the square as the game draws it, then every MultiMesh node's own
-## place is handed to the renderer again and a second is taken: two different pictures mean the places had been lost.
-func _place_flora(at: Vector3) -> void:
-	_lv.get("world").call("teleport_player", _a, at)
-	_pc.set_view(&"tp")
-	await _wait(60)
-	_kit = "square"
-	await RenderingServer.frame_post_draw
-	_save(root.get_texture().get_image(), "as_drawn", RES)
-	var n := 0
-	for m: Node in root.find_children("*", "MultiMeshInstance3D", true, false):
-		var mi := m as MultiMeshInstance3D
-		RenderingServer.instance_set_transform(mi.get_instance(), mi.global_transform)
-		n += 1
-	await _wait(3)
-	await RenderingServer.frame_post_draw
-	_save(root.get_texture().get_image(), "placed_again", RES)
-	print("KIT square: %d MultiMesh nodes placed again, physics interpolation %s" % [n, str(physics_interpolation)])
-
-
 func _main() -> void:
 	if DisplayServer.get_name() == "headless":
 		push_error("kit_stills: needs a real window")
@@ -259,7 +239,6 @@ func _main() -> void:
 	_foe.anim.ready = true
 	_pc.lock.providers.append(func(_slot: int) -> Array:
 		return [{"id": "stills_foe", "point": _foe.global_position + Vector3(0, 1.2, 0), "valid": true, "height": 1.8}])
-	await _place_flora(at)
 	for n in _only.size() + _more.size():
 		var kit: String = _only[n] if n < _only.size() else _more[n - _only.size()]
 		if n == _only.size():                  # more=: these after the others in one start, both views, the kit's own blows
