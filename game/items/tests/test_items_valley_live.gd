@@ -176,12 +176,13 @@ func _run() -> void:
 	u.check(bare and heap.size() == 1 and g.in_hand() == w and g.heaps().is_empty(), "LV5 laid down it leaves the hand, and taken up it is back")
 	var shop := vg.open_shop("smith")
 	await _settle(3)
+	var opened := shop != null and vg.is_exchange_open()
 	var blocked := not lv.player_ctrl.input_enabled
 	await _key(KEY_E)                 # the world does not hear keys meant for the boards
 	blocked = blocked and vg.is_exchange_open() and not lv.pause_menu.visible
 	await _key(KEY_ESCAPE)
 	await _settle(4)
-	u.check(shop != null and blocked and not vg.is_exchange_open() and lv.player_ctrl.input_enabled, "LV5 the smith's boards open, hold the player's input, and close on Esc", {"opened": shop != null, "held": blocked, "still_open": vg.is_exchange_open(), "input_back": lv.player_ctrl.input_enabled, "screens": lv.hud_orchestrator.is_screens_open()})
+	u.check(opened and blocked and not vg.is_exchange_open() and lv.player_ctrl.input_enabled, "LV5 the smith's boards open, hold the player's input, and close on Esc", {"opened": opened, "held": blocked, "still_open": vg.is_exchange_open(), "input_back": lv.player_ctrl.input_enabled, "screens": lv.hud_orchestrator.is_screens_open()})
 
 	# LV6
 	var before := RealmRng.canonical_json(led.to_slot_save_dict(0))
