@@ -22,6 +22,8 @@ const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const PoiPlan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+const PoiGrammar := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 const BEL_HALF := 256.0
 
 ## The proof farmstead (the hamlet lane brings the rest): on page (1, 0), beside a lane.
@@ -163,6 +165,8 @@ static func _lay(design: RegionDesign) -> Array[PackedVector2Array]:
 			own.append(gt["ground"])
 	if not own.is_empty():
 		design.give_ground(own)
+	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
+	PoiPlan.plan_into(design)
 	design.index_site_pads()
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
@@ -361,7 +365,9 @@ static func _paving_last(design: RegionDesign, ground: PackedVector2Array) -> vo
 
 const MOUTH_RELIEF_M := 8.0            # most the ground under a mouth's pad may rise and fall before a calmer spot is sought
 const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is sought
-const MOUTH_SEEK_STEP_M := 4.0
+const MOUTH_SEEK_STEP_M := 2.0
+const MOUTH_WALK_M := 4.0              # and its forecourt likes a walk of about this length, so that who stands there is not in the road
+const MOUTH_OFF_M := 1.5               # its ground keeps this far from a road's edge
 
 
 ## The dungeon roster of a design: DungeonRoster.plan over the plan's sites, the world seed and the default dungeon
@@ -388,8 +394,7 @@ static func entrance_piece(spec: Dictionary) -> Dictionary:
 
 ## One mouth per dungeon of the roster (every dungeon site of the plan), each a site of kind "entrance" in
 ## design.sites (its piece built by the block that holds it, like any site's craft) with its pads in design.site_pads.
-## The piece stands on its site, its way in turned to the site's trail; ground too rough is levelled by its pad, and
-## where even that is too much the calmest spot within MOUTH_SEEK_M is taken. Returns the records
+## The piece stands beside the road at its site, its way in turned to it (_mouth_spot); rough ground is levelled by its pad. Returns the records
 ## [{id, plan_site, poi, slot, pos, rot, y, mouth: Vector2, out: Vector2 (the way out, unit), seed, piece}].
 static func plan_mouths(design: RegionDesign) -> Array:
 	var out: Array = []
@@ -403,29 +408,11 @@ static func plan_mouths(design: RegionDesign) -> Array:
 			continue
 		var piece := entrance_piece(spec)
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
-		# The way in faces the trail (the road that ends at the site's node), else +Z.
-		var face := Vector2(0, 1)
-		for rd: Dictionary in design.plan.get("roads", []):
-			if String(ps.get("node", "")) != "" and (String(rd.get("from", "")) == String(ps["node"]) or String(rd.get("to", "")) == String(ps["node"])):
-				var pts: PackedVector2Array = rd["points"]
-				var near := pts[1] if pts[0].distance_to(site_c) < pts[pts.size() - 1].distance_to(site_c) else pts[pts.size() - 2]
-				face = (near - site_c).normalized()
-				break
-		var rot := SitePlan.quarter(face)
-		var best: Dictionary = {}
-		var ring := 0.0
-		while ring <= MOUTH_SEEK_M and (best.is_empty() or float(best["relief"]) > MOUTH_RELIEF_M):
-			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
-			for k in n:
-				var a := TAU * float(k) / float(n)
-				var c := (site_c + Vector2(cos(a), sin(a)) * ring).snapped(Vector2(0.5, 0.5))
-				var m := _mouth_at(design, c, rot, piece)
-				if not m.is_empty() and (best.is_empty() or float(m["relief"]) < float(best["relief"])):
-					best = m
-			ring += MOUTH_SEEK_STEP_M
+		var best := _mouth_spot(design, site_c, piece)
 		if best.is_empty():
 			continue
 		var c2: Vector2 = best["pos"]
+		var rot := int(best["rot"])
 		var mouth: Vector2 = best["mouth"]
 		var y := float(best["y"])
 		var half: Vector2 = best["half"]
@@ -436,34 +423,121 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		design.sites.append({"id": id, "kind": "entrance", "pos": c2, "rot": rot, "seed": sd, "y": y, "half": half,
 			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
 			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c2 - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
-			"keep_clear": [Vector3(mouth.x, mouth.y, fm)], "pads": best["pads"], "road": "", "reach": half.length() + fm})
+			"keep_clear": [Vector3(mouth.x, mouth.y, fm)] + (best["walk"] as Array).map(func(w: Vector2) -> Vector3: return Vector3(w.x, w.y, TRACK_R + 0.5)), "pads": best["pads"], "road": "", "reach": half.length() + fm})
 		design.site_pads.append_array(best["pads"])
 		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
 			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
 	return out
 
 
-## A mouth's piece standing at `c` turned `rot`: {pos, mouth, y, half, relief, pads}; {} when its pads may not lie there.
-static func _mouth_at(design: RegionDesign, c: Vector2, rot: int, piece: Dictionary) -> Dictionary:
+## The best place for a mouth near its site: beside the road, never on it. The piece looks at the nearest road, its ground keeps
+## MOUTH_OFF_M from every road's edge, a short walk of its own joins its forecourt to the road; calm ground, near the site and
+## with an easy walk is preferred. (It stood on the site's own point, which is a point of the road: a horse was stopped by it.)
+static func _mouth_spot(design: RegionDesign, site_c: Vector2, piece: Dictionary) -> Dictionary:
+	var roads: Array = []                    # [from, to, half width] of every stretch of road that matters here
+	var far := MOUTH_SEEK_M + 40.0
+	for i: int in _segments_near(design, site_c.x - far, site_c.y - far, site_c.x + far, site_c.y + far, 1.0):
+		roads.append([Vector2(design._sax[i], design._saz[i]), Vector2(design._sbx[i], design._sbz[i]), float(design._shw[i])])
+	var best := {}
+	for dry: bool in [true, false]:
+		var ring := 0.0
+		while ring <= MOUTH_SEEK_M:
+			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
+			for k in n:
+				var c := (site_c + Vector2.from_angle(TAU * float(k) / float(n)) * ring).snapped(Vector2(0.5, 0.5))
+				var m := _mouth_at(design, c, piece, roads, dry)
+				if m.is_empty():
+					continue
+				m["cost"] = float(m["cost"]) + c.distance_to(site_c) * 0.3
+				if best.is_empty() or float(m["cost"]) < float(best["cost"]):
+					best = m
+			ring += MOUTH_SEEK_STEP_M
+		if not best.is_empty():
+			break
+	return best
+
+
+## The nearest point of `roads` to `p`: [point, distance to its edge]; [] without a road.
+static func _road_point(roads: Array, p: Vector2) -> Array:
+	var out: Array = []
+	for r: Array in roads:
+		var q := SettlementCity._near_pt(p, r[0], r[1])
+		var e := q.distance_to(p) - float(r[2])
+		if out.is_empty() or e < float(out[1]):
+			out = [q, e]
+	return out
+
+
+## A mouth's piece standing at `c`, its way in to the nearest road: {pos, rot, mouth, y, half, relief, pads, walk, cost}; {} when it
+## would stand in a road, in water (`dry`) or by a bridge, or its pads may not lie there.
+static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads: Array, dry: bool) -> Dictionary:
+	var to := _road_point(roads, c)
+	var look: Vector2 = ((to[0] as Vector2) - c).normalized() if not to.is_empty() and (to[0] as Vector2).distance_to(c) > 0.1 else Vector2(0, 1)
+	var rot := SitePlan.quarter(look)
 	var hp: Vector2 = piece["half"]
 	var half := hp if (rot & 1) == 0 else Vector2(hp.y, hp.x)
+	var body := Rect2(c - half, half * 2.0)
+	for r: Array in roads:
+		if SettlementCity.rect_seg_dist(body, r[0], r[1]) < float(r[2]) + MOUTH_OFF_M:
+			return {}
+	for bg: Dictionary in design.bridges:
+		if (bg["pos"] as Vector2).distance_to(c) < float(bg["half_len"]) + half.length() + 6.0:
+			return {}
 	var front := SitePlan.turn(rot, Vector2(0, 1))
 	var fm := float(piece["forecourt_m"])
 	var lo := INF
 	var hi := -INF
 	for v: Vector2 in [c, c + half, c - half, c + Vector2(half.x, -half.y), c + Vector2(-half.x, half.y), c + front * (half.y + fm)]:
+		if dry and design._query_river_info(v.x, v.y).x < 4.0:
+			return {}
 		var h := design.sample_height(v.x, v.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
-	var y := snappedf((lo + hi) * 0.5, 0.25)
+	var y := (lo + hi) * 0.5
 	var mouth := c + front * (half.y + fm * 0.5)
+	var near := _road_point(roads, mouth)
+	var walk: Array = []
+	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0
+	var bed := 0.0
+	var gap := 0.0
+	if not near.is_empty():
+		gap = maxf(float(near[1]), 0.0)
+		bed = _road_at(design, (near[0] as Vector2).x, (near[0] as Vector2).y).y
+		y = clampf(y, minf(bed - gap * TRACK_GRADE, hi), maxf(bed + gap * TRACK_GRADE, lo))      # as near the road's level as the ground lets it
+	y = snappedf(y, 0.25)
 	var apron := maxf(3.0, (hi - lo) * 0.75)
-	var pads := PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
-		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)])
+	var pads := PackedFloat64Array()
+	if not near.is_empty():
+		cost += absf(float(near[1]) - MOUTH_WALK_M) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
+		var steps := int(ceil(gap))
+		for k in range(steps, 0, -1):                       # the walk: an even slope from the road to the forecourt
+			var t := float(k) / float(steps)
+			var q := mouth + ((near[0] as Vector2) - mouth).normalized() * (gap * t)
+			walk.append(q)
+			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
+	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
+		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	for p in range(0, pads.size(), 8):
 		if not pad_allowed(design, pads, p):
 			return {}
-	return {"pos": c, "mouth": mouth, "y": y, "half": half, "relief": hi - lo, "pads": pads}
+	return {"pos": c, "rot": rot, "mouth": mouth, "y": y, "half": half, "relief": hi - lo, "pads": pads, "walk": walk, "cost": cost}
+
+
+## Every dungeon's mouth and farmstead that stands in a road's way, in words (none should: they belong beside it).
+static func across_roads(design: RegionDesign) -> PackedStringArray:
+	var out := PackedStringArray()
+	for st: Dictionary in design.sites:
+		if not ["entrance", "farmstead"].has(String(st["kind"])):
+			continue
+		var c: Vector2 = st["pos"]
+		var h: Vector2 = st["half"]
+		for rd: Dictionary in design.plan.get("roads", []):
+			var pts: PackedVector2Array = rd["points"]
+			for i in range(1, pts.size()):
+				if SettlementCity.rect_seg_dist(Rect2(c - h, h * 2.0), pts[i - 1], pts[i]) < float(rd["half_width"]) + 0.5:
+					out.append("%s at (%.1f, %.1f) stands in %s" % [st["id"], c.x, c.y, rd["id"]])
+					break
+	return out
 
 
 ## SHA-256 prefix of every site and pad: the same seed and plan give the same digest.
@@ -836,38 +910,51 @@ func prefab(part: Dictionary) -> Dictionary:
 		_key_locks[key] = Mutex.new()
 	var kl: Mutex = _key_locks[key]
 	_mutex.unlock()
-	if pf != null:
+	if typeof(pf) != TYPE_NIL:
 		return pf
 	kl.lock()
 	_mutex.lock()
 	pf = _prefabs.get(key)
 	var src := _src_hash
 	_mutex.unlock()
-	if pf != null:
+	if typeof(pf) != TYPE_NIL:
 		kl.unlock()
 		return pf
 	var t0 := Time.get_ticks_usec()
-	if src == "-":
-		src = CraftJob._sources_hash()
-	var job := CraftJob.new()
-	job.craft = Craft.new()
-	job._src_hash = src
-	job._specs = [part.duplicate(true)]
-	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
-	job.built.resize(1)
-	job._grow(0)
+	var out := {}
+	if String(part["kind"]) == "poi":
+		# A place of interest grows from its own grammar (docs/cloud/l/POIS.md), not the craft job.
+		out = PoiGrammar.prefab(part["spec"])
+	else:
+		if src == "-":
+			src = CraftJob._sources_hash()
+		var job := CraftJob.new()
+		job.craft = Craft.new()
+		job._src_hash = src
+		job._specs = [part.duplicate(true)]
+		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
+		job.built.resize(1)
+		job._grow(0)
+		out = job.built[0]
+		if not out.has("mesh") and out.has("surfaces"):
+			# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
+			var m := ArrayMesh.new()
+			for sf: Array in out["surfaces"]:
+				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+				if bool(sf[1]):
+					m.surface_set_name(m.get_surface_count() - 1, "glow")
+			out["mesh"] = m
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
-	var out: Dictionary = job.built[0]
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
-	if out.has("surfaces") and out.get("mesh") == null:
+	if out.has("surfaces") and not is_instance_valid(out.get("mesh")):
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
 		_surfs[key] = out["surfaces"]
 	if out.get("coarse") is Array:
 		var cs: Array = out["coarse"]
-		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return sf[0] != null)
+		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return typeof(sf[0]) != TYPE_NIL)
 		_used[key + "|coarse"] = Time.get_ticks_msec()
 		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -952,7 +1039,7 @@ func prefab_drawable(part: Dictionary) -> Dictionary:
 
 ## A prefab's mesh: its own, or (once let go) one made again from its surfaces (the unmerged path only).
 func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
-	if pf.get("mesh") != null:
+	if is_instance_valid(pf.get("mesh")):
 		return pf["mesh"]
 	var m := ArrayMesh.new()
 	for sf: Array in _surface_arrays(key):
@@ -964,12 +1051,12 @@ func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
 ## The surfaces of a mesh that sites merge by hand (SettlementDress's props) as [[arrays, glow]], read back once: from a
 ## worker each read waits for the main thread's next flush, a frame a surface, and a town's dressing is hundreds of props.
 func mesh_arrays(m: ArrayMesh) -> Array:
-	if m == null:
+	if not is_instance_valid(m):
 		return []
 	_mutex.lock()
 	var have: Variant = _read.get(m)
 	_mutex.unlock()
-	if have != null:
+	if typeof(have) != TYPE_NIL:
 		return have
 	var out: Array = []
 	for si in m.get_surface_count():
@@ -1011,14 +1098,14 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 		buf[o + 15] = 1.0                 # the vertex colour's alpha is the sky openness: never tinted
 		buf[o + 16] = float(g["wears"][i])
 	var solid: Variant = (g["solid"] as Array)[0]
-	if solid == null:
+	if typeof(solid) == TYPE_NIL:
 		return 0
 	var coarse: Variant = null
 	for cf: Array in g["coarse"]:
 		if not bool(cf[1]):
 			coarse = cf[0]
 	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
-	if coarse == null:
+	if typeof(coarse) == TYPE_NIL:
 		return 1
 	# Far off, the same houses in voxels twice the size: past COARSE_M the nearest of them is some 100 m from the eye,
 	# where such a voxel is about a pixel. Only one of the two is ever drawn.
@@ -1031,8 +1118,8 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 func _instances(node: Node3D, key: String, solid: Array, count: int, buf: PackedFloat32Array, mat: Material, ups: Variant) -> MultiMeshInstance3D:
 	_mutex.lock()
 	var wr: WeakRef = _inst_mesh.get(key)
-	var mesh: ArrayMesh = wr.get_ref() if wr != null else null
-	if mesh == null:
+	var mesh: ArrayMesh = wr.get_ref() if is_instance_valid(wr) else null
+	if not is_instance_valid(mesh):
 		mesh = ArrayMesh.new()
 		_inst_mesh[key] = weakref(mesh)
 	_mutex.unlock()
@@ -1043,7 +1130,7 @@ func _instances(node: Node3D, key: String, solid: Array, count: int, buf: Packed
 	# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
 	var up_mesh := [mesh, [solid], mat, RegionPager.arrays_bytes(solid as Array)]
 	var up_inst := [mm, count, buf, mesh, buf.size() * 4]
-	if ups == null:
+	if typeof(ups) == TYPE_NIL:
 		RegionPager.upload(up_mesh)
 		RegionPager.upload(up_inst)
 	else:
@@ -1061,7 +1148,7 @@ func _instances(node: Node3D, key: String, solid: Array, count: int, buf: Packed
 ## material, so they are joined once and kept in the prefab's surfaces' place (merging and the stand-ins read them too).
 func _variant_arrays(key: String, pf: Dictionary) -> Array:
 	var s := _surface_arrays(key)
-	var fresh := s.is_empty() and pf.get("mesh") != null
+	var fresh := s.is_empty() and is_instance_valid(pf.get("mesh"))
 	if fresh:                                  # tools and tests: not read back yet
 		var m: ArrayMesh = pf["mesh"]
 		for si in m.get_surface_count():
@@ -1099,7 +1186,7 @@ func _surfaces(key: String) -> Array:
 	var s: Array = _surfs.get(key, [])
 	var z: Variant = _zipped.get(key) if s.is_empty() else null
 	_mutex.unlock()
-	if z == null:
+	if typeof(z) == TYPE_NIL:
 		return s
 	s = _unzip(z as Array)                     # on the worker that asks: some 20 ms a house
 	_mutex.lock()
@@ -1175,12 +1262,12 @@ static func _unzip_buffer(v: Variant) -> Variant:
 	if not (v is Array) or (v as Array).size() != 3 or not (v[2] is PackedByteArray):
 		return v
 	var b: PackedByteArray = (v[2] as PackedByteArray).decompress(int(v[1]), FileAccess.COMPRESSION_ZSTD)
-	match int(v[0]):
-		TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
-		TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
-		TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
-		TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
-		TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
+	var which: int = int(v[0])
+	if which == TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
+	elif which == TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
+	elif which == TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
+	elif which == TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
+	elif which == TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
 	return b
 
 
@@ -1292,7 +1379,9 @@ static func part_xf(p: Dictionary) -> Transform3D:
 		# A town wall's run (SettlementCity): it faces `dir`, any way at all, stretched `sx` along the wall to meet the next.
 		var f: Vector2 = p["dir"]
 		return Transform3D(Basis(Vector3(f.y, 0.0, -f.x) * float(p.get("sx", 1.0)), Vector3.UP, Vector3(f.x, 0.0, f.y)), Vector3(pos.x, float(p["y"]), pos.y))
-	return Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+	# (A place of interest may turn freely: its part's yaw, docs/cloud/l/POIS.md.)
+	var ang := float(p["yaw"]) if p.has("yaw") else float(int(p["rot"])) * PI * 0.5
+	return Transform3D(Basis(Vector3.UP, ang), Vector3(pos.x, float(p["y"]), pos.y))
 
 
 ## A settlement building's door ramp (collision only, prefab space): from the sill down to the ground over its steps,
@@ -1378,7 +1467,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			if not inst.has(ik):
 				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": _surfaces(ik + "|coarse") if pf.has("coarse") else [], "xfs": [], "tints": [], "wears": []}
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
-			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
+			if typeof(lit) != TYPE_NIL:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
 			for cf2: Array in inst[ik]["coarse"]:
 				if bool(cf2[1]):
@@ -1469,7 +1558,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		bmi.visibility_range_end_margin = 10.0
 		node.add_child(bmi)
 	for ch in node.get_children():
-		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
+		if ch is MeshInstance3D and is_instance_valid((ch as MeshInstance3D).mesh):
 			draws += ((ch as MeshInstance3D).mesh as ArrayMesh).get_surface_count()
 	# One body for the whole site, without its shapes: a concave shape's tree is built where the physics server runs
 	# (the main thread, whichever thread asks), so RegionPager adds the faces in steps of SHAPE_TRIS triangles.
@@ -1541,14 +1630,14 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 			continue
 		var wx := (float(c2.x) + 0.5) * 0.5
 		var wz := (float(c2.y) + 0.5) * 0.5
-		if batch != null:
+		if is_instance_valid(batch):
 			batch.add_arrays(pick[0], Transform3D(Basis(Vector3.UP, float(int(pick[1])) * PI * 0.5), Vector3(wx, y, wz)))
 		VoxelOverworld._box_faces(faces, Vector3(wx - 0.25, y - 0.25, wz - 0.25), Vector3(wx + 0.25, y + float(pick[2]), wz + 0.25))
 	for w2: Vector2 in st["posts"]:
 		var c3 := Vector2i(int(floor(w2.x * 2.0)), int(floor(w2.y * 2.0)))
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
-		if batch != null:
+		if is_instance_valid(batch):
 			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
@@ -1767,7 +1856,7 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 				continue
 			var rec: Array = tops[key]
 			var run := 1
-			while tops.has(Vector2i(i + run, j)) and float(tops[Vector2i(i + run, j)][0]) == float(rec[0]) and tops[Vector2i(i + run, j)][1] == rec[1]:
+			while tops.has(Vector2i(i + run, j)) and float(tops[Vector2i(i + run, j)][0]) == float(rec[0]) and (tops[Vector2i(i + run, j)][1] as Color) == (rec[1] as Color):
 				run += 1
 			var x0 := float(i) * g
 			var x1 := float(i + run) * g
@@ -1795,7 +1884,7 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 			var z0 := float(j) * g
 			var z1 := z0 + g
 			for s4 in 4:
-				var nk: Vector2i = key + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4]
+				var nk: Vector2i = key + ([Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4] as Vector2i)
 				var yb := float(tops[nk][0]) if tops.has(nk) else base
 				if yb >= y - 0.001:
 					continue

@@ -84,7 +84,7 @@ func create_from_local(vol: VoxelVolume, p_pal: VoxelPalette, p_registry: Matter
 	volume = vol
 	pal = p_pal
 	size = vol.get_size()
-	registry = p_registry if p_registry != null else MatterRegistry.new().load_all()
+	registry = p_registry if is_instance_valid(p_registry) else MatterRegistry.new().load_all()
 	sim = ClassDB.instantiate("MatterSim")
 	sim.create(size, voxel_m)
 	sim.set_ambient(15.0)
@@ -98,7 +98,7 @@ func create_from_local(vol: VoxelVolume, p_pal: VoxelPalette, p_registry: Matter
 	for id in n:
 		var d: Dictionary = sim.get_material(id)
 		phase_of[id] = ["solid", "powder", "liquid", "gas"].find(String(d.get("phase", "solid")))
-		_ground[id] = 1 if sim.get_material_name(id) in GROUND else 0
+		_ground[id] = 1 if GROUND.has(sim.get_material_name(id)) else 0
 		electric_of[id] = float(d.get("electric", 0.0))
 		fuel_of[id] = float(d.get("fuel", 0.0))
 	sim.import_volume(volume, registry.palette_map(pal, ids))
@@ -373,11 +373,11 @@ func scan(p: Vector3, radius_m: float, field: String, stride := 2) -> Dictionary
 						var m: int = sim.get_cell(q)
 						if phase_of[m] != PHASE_LIQUID:
 							continue
-						v = 1.0 + (1.0 if sim.get_blame(q) != 0 else 0.0)
+						v = 1.0 + (1.0 if float(sim.get_blame(q)) != 0 else 0.0)
 				if v > bv:
 					bv = v
 					best = {cell = q, value = v}
-				if v > bb and v > 0.0 and sim.get_blame(q) != 0:
+				if v > bb and float(v) > 0.0 and float(sim.get_blame(q)) != 0:
 					bb = v
 					blamed = q
 	if not best.is_empty():
@@ -385,7 +385,7 @@ func scan(p: Vector3, radius_m: float, field: String, stride := 2) -> Dictionary
 		best.material = sim.get_material_name(sim.get_cell(best.cell))
 		# heat and charge spread to unstamped neighbours by conduction: the hottest/most charged STAMPED cell
 		# nearby is the cause when the very hottest one carries no blame
-		if best.slot == 0 and blamed != Vector3i(-1, -1, -1):
+		if float(best.slot) == 0 and blamed != Vector3i(-1, -1, -1):
 			best.slot = sim.get_blame(blamed)
 			best.blamed_value = bb
 	return best
@@ -404,15 +404,15 @@ func count_box(from_cell: Vector3i, to_cell: Vector3i, stride := 1) -> Dictionar
 		for z in range(a.z, b.z + 1, stride):
 			for x in range(a.x, b.x + 1, stride):
 				var m: int = sim.get_cell(Vector3i(x, y, z))
-				out.total += 1
+				out.total = int(out.total) + 1
 				if m == 0:
-					out.air += 1
+					out.air = int(out.air) + 1
 				else:
-					match phase_of[m]:
-						PHASE_SOLID: out.solid += 1
-						PHASE_POWDER: out.powder += 1
-						PHASE_LIQUID: out.liquid += 1
-						_: out.gas += 1
+					var which: int = phase_of[m]
+					if which == PHASE_SOLID: out.solid = int(out.solid) + 1
+					elif which == PHASE_POWDER: out.powder = int(out.powder) + 1
+					elif which == PHASE_LIQUID: out.liquid = int(out.liquid) + 1
+					else: out.gas = int(out.gas) + 1
 	return out
 
 

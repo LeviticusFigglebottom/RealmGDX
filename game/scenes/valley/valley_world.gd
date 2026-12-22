@@ -37,6 +37,8 @@ const KILL_BELOW := 4.0
 const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
+const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
 const SWIM_WATER_Y_VOX := 33.5
@@ -73,6 +75,8 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
+var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
@@ -197,6 +201,8 @@ func _exit_tree() -> void:
 		stream_col.call(&"finish")
 	if granary_mesh != null:
 		granary_mesh.cancel()           # WS5b: a patch still in flight leaves no off-tree body behind
+	if region != null:
+		GraphicsQuality.set_region_far(get_tree(), 0.0)
 
 
 func _init_materials() -> void:
@@ -221,7 +227,7 @@ func _init_materials() -> void:
 ## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
 ## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
-	return OS.get_environment("REALM_REGION") == "1"
+	return DataRoot.country_on()
 
 
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
@@ -295,8 +301,13 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id)))
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
+		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
+		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
+	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
+	# 1.9 km from high ground); the preset's own distance alone with it off.
+	GraphicsQuality.set_region_far(get_tree() if is_inside_tree() else null, region.design.view_far_m() if region != null else 0.0)
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
@@ -328,9 +339,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld = _VoxelOverworldT.new()
 		overworld.name = "VoxelOverworld"
 		overworld.focus_fn = _overworld_focus_points
+		overworld.flora_k = LookKnobs.num(LookKnobs.from(preload("res://core/journey_knobs.gd").overrides_of(session)), "flora")
 		_terrain_root.add_child(overworld)
 		if region != null:
 			overworld.ring_design = region.design
+			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
@@ -339,6 +352,32 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.priority_fn = held_points
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
+		if build_visuals_enabled and GroundCarpet.on():
+			var carpet := GroundCarpet.new()
+			carpet.name = "GroundCarpet"
+			carpet.setup(overworld, region, world_seed_val, String(biome_id), overworld.flora_k)
+			carpet.focus_fn = _overworld_focus_points
+			carpet.heads_fn = player_heads
+			_terrain_root.add_child(carpet)
+			ground_carpet = carpet
+		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+			var voice := WaterVoice.new()
+			voice.flows.append(WaterFlow.belorgard(landscape))
+			if region != null and region.water_flow != null:
+				voice.flows.append(region.water_flow)
+			voice.focus_fn = _overworld_focus_points
+			nature_voice = NatureVoice.new()
+			nature_voice.name = "NatureVoice"
+			nature_voice.region = region
+			nature_voice.seed_val = world_seed_val
+			nature_voice.basin = String(biome_id)
+			nature_voice.focus_fn = _overworld_focus_points
+			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0
+			_terrain_root.add_child(nature_voice)
+			voice.places = region.places if region != null else null
+			voice.spots = [[Vector3(-84.0, water_level + 1.0, _LandscapeBuilderT.FALLS_POOL_Z + 1.0), -1.0, 0.72, 110.0],
+				[Vector3(-93.9, water_level + 0.3, 25.5), -11.0, 1.12, 26.0]]
+			_terrain_root.add_child(voice)
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
 		for k: String in ["terrain_ms", "water_ms", "dressing_ms", "flora_ms"]:   # P1 perf: the overworld's own split
@@ -481,6 +520,16 @@ func _overworld_focus_points() -> Array[Vector3]:
 	return out
 
 
+## Where the players' heads are, on foot or in the saddle: leaves give way between them and the lens (GroundCarpet).
+func player_heads() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for a in players:
+		if is_instance_valid(a) and a.is_inside_tree():
+			var bone: Node3D = a.rig.bones.get(&"head") as Node3D if a.rig != null else null
+			out.append(bone.global_position if bone != null else a.global_position + Vector3(0.0, 1.5, 0.0))
+	return out
+
+
 ## What the pager streams round: every player's camera and every player's body (two bodies may share one camera, and
 ## a camera may be far from its body), and every place a held arrival waits at.
 func _region_focus_points() -> Array[Vector3]:
@@ -587,9 +636,9 @@ func _populate_world_anchors_and_structures() -> void:
 
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
 func ground_y_at(x: float, z: float) -> float:
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
-	if landscape != null:
+	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
 
@@ -666,6 +715,11 @@ func water_level_at(x: float, z: float) -> float:
 	if f is RegionPageField:
 		return (f as RegionPageField).water_at(x, z)
 	if f != null:
+		if region != null:
+			# Belorgard's own upper channel, where the region runs water (RegionDesign.bel_reach).
+			var reach := region.design.bel_reach_level(x, z)
+			if reach > -999.0:
+				return reach
 		return f.water_level
 	return region.design.water_at(x, z) if region != null else water_level
 
@@ -687,6 +741,8 @@ func is_walkable(pos: Vector3) -> bool:
 	var h := landscape.sample_grid_height(pos.x, pos.z)
 	if h < water_level - 0.85:
 		return false
+	if region != null and h < region.reach_water_y(pos.x, pos.z) - 0.85:
+		return false             # too deep to wade in the region's water down Belorgard's upper channel
 	# Walkable: not a cliff (the voxel ground rises less than 1 m across the 1 m around the spot).
 	var hr := landscape.voxel_field.height_range(pos.x, pos.z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
@@ -744,9 +800,11 @@ func get_draw_call_estimate() -> int:
 	var stack: Array[Node] = [self]
 	while not stack.is_empty():
 		var cur := stack.pop_back() as Node
+		if cur is Node3D and not (cur as Node3D).visible:
+			continue                             # nothing under it is drawn (a level nobody is in)
 		if cur is MeshInstance3D:
 			var mi := cur as MeshInstance3D
-			if mi.visible and mi.mesh != null:
+			if mi.mesh != null:
 				total += mi.mesh.get_surface_count()
 		elif cur is MultiMeshInstance3D:
 			var mmi := cur as MultiMeshInstance3D
@@ -890,6 +948,7 @@ class ArrivalHold extends RefCounted:
 	var at := Vector3.ZERO               # where it is pinned (never under the design's ground)
 	var t := 0.0
 	var corrected := false
+	var t_ground := 0.0                  # how long its ground has been live
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1101,7 +1160,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or ground_live_at(p.x, p.z):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1118,6 +1177,16 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	_arrival_note("%s held at %s until the ground there is live" % [body.name, _FallNetT.pos_str(h.at)])
 	arrival_held.emit(body, h.at)
 	return {"held": true, "corrected": corrected, "at": h.at}
+
+
+## True when the plants a body at `p` will see stand (nobody is let go onto bare ground: the card stays up for them).
+func plants_stand(p: Vector3) -> bool:
+	if in_dungeon(p):
+		return true
+	if ground_carpet != null and is_instance_valid(ground_carpet) and ground_carpet.is_inside_tree() and not ground_carpet.stands_at(p):
+		return false
+	var ff: FloraField = overworld.field_nodes if overworld != null else null
+	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1233,6 +1302,13 @@ func _tick_holds(dt: float) -> void:
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
+			h.t_ground += dt
+			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+				if h.rider == null:                    # pinned on until the plants in view stand
+					h.body.global_position = h.at
+					if h.body is CharacterBody3D:
+						(h.body as CharacterBody3D).velocity = Vector3.ZERO
+				continue
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
@@ -1355,6 +1431,30 @@ func hamlet_containing(pos: Vector3) -> int:
 	return int(RegionPlaces.containing(others, pos.x, pos.z).get("idx", -1))
 
 
+## True when a body fits at `pos` in the level that stands in its dungeon slot: open for its height and width, with floor
+## within a step under it.
+func dungeon_stand_ok(pos: Vector3) -> bool:
+	var slot := dungeon_slot_at(pos)
+	var st: Dictionary = site_dungeons.state(slot) if slot > 0 and site_dungeons != null else {}
+	var built: Dictionary = st.get("built", {}) if slot > 0 else dungeon_built
+	if built.is_empty():
+		return false
+	var vol: VoxelVolume = built.volume
+	var size := vol.get_size()
+	var off: Vector3 = st.get("local_off", Vector3.ZERO) if slot > 0 else ValleySiteDungeons.local_off_of(size)
+	var c := Vector3i(((pos - dungeon_origin(slot)) / S - off).floor())
+	if c.x < 6 or c.z < 6 or c.y < 2 or c.x >= size.x - 6 or c.z >= size.z - 6 or c.y >= size.y - 28:
+		return false
+	for d: Vector2i in [Vector2i(0, 0), Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, 4), Vector2i(0, -4)]:
+		for y in range(c.y + 5, c.y + 26, 4):
+			if vol.get_voxel(c.x + d.x, y, c.z + d.y) != 0:
+				return false
+	for y in range(c.y + 1, maxi(0, c.y - 14), -1):
+		if vol.get_voxel(c.x, y, c.z) != 0:
+			return true
+	return false
+
+
 ## Where a loaded player record (ValleyEconomySave, already migrated) puts its player in this world.
 ## `host_hamlet_idx` is the hamlet the scene holds as current. Returns {ok, pos, in_dungeon, why}: not ok means the
 ## player keeps the arrival spawn. The world position is the truth; `hamlet_idx` only says which valley an old
@@ -1368,6 +1468,8 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
 		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
+		if not dungeon_stand_ok(pos):             # saved where the level had floor before it changed its shape
+			return {"ok": true, "pos": dungeon_entry(dungeon_slot_at(pos)).origin, "in_dungeon": true, "why": "the level has changed there: at its entrance"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))
@@ -1436,6 +1538,67 @@ func spot_ok(w: Vector3) -> bool:
 	return out_of_world(w) == ""
 
 
+# ===================================================================== A level is not left through its walls
+
+const LEVEL_RING := 6                  # firm spots remembered a body ...
+const LEVEL_STEP_M := 0.75             # ... this far apart
+var level_rescues := 0                 # bodies put back into their level (tests want none from walking)
+var _firm := {}                        # body instance id -> {ring: Array[Vector3], at, slot, last_put, frames}
+
+
+## Why `pos` is not in the level that stands in its slot ("" when it is): past its volume on any side, or under its floor.
+func level_out_reason(pos: Vector3) -> String:
+	var slot := dungeon_slot_at(pos)
+	var st: Dictionary = site_dungeons.state(slot) if slot > 0 and site_dungeons != null else {}
+	var built: Dictionary = st.get("built", {}) if slot > 0 else dungeon_built
+	if built.is_empty() or not (built.get("volume", null) is VoxelVolume):
+		return "fell under the level" if pos.y < -4.0 else ""
+	var size := Vector3((built.volume as VoxelVolume).get_size())
+	var off: Vector3 = st.get("local_off", Vector3.ZERO) if slot > 0 else ValleySiteDungeons.local_off_of(Vector3i(size))
+	var c := (pos - dungeon_origin(slot)) / S - off
+	if c.y < -4.0:
+		return "fell under the level"
+	if c.x < 0.0 or c.z < 0.0 or c.x > size.x or c.z > size.z:
+		return "left the level"
+	return ""
+
+
+## The fall net of the country does not reach down here, so a body that slipped out of a level fell for ever, and was
+## caught only far off where the country's net begins. Each step on firm ground is remembered, and whoever is out of the
+## level stands on the last of them again; said once a fall, not once a frame.
+func _keep_in_level(a: CharacterBody3D) -> void:
+	var id := a.get_instance_id()
+	var at := a.global_position
+	var slot := dungeon_slot_at(at)
+	var k: Dictionary = _firm.get(id, {})
+	if k.is_empty() or int(k.slot) != slot or (k.at as Vector3).distance_to(at) > 6.0:      # he came in, or was set down elsewhere
+		k = {ring = [] as Array[Vector3], at = at, slot = slot, last_put = -100000, frames = 0}
+		_firm[id] = k
+	k.at = at
+	k.frames = int(k.frames) + 1
+	var ring: Array[Vector3] = k.ring
+	var why := level_out_reason(at)
+	if why == "":
+		if a.is_on_floor() and (ring.is_empty() or ring[-1].distance_to(at) > LEVEL_STEP_M) and dungeon_stand_ok(at):
+			ring.append(at)
+			if ring.size() > LEVEL_RING:
+				ring.pop_front()
+		return
+	if int(k.frames) - int(k.last_put) < 120 and ring.size() > 0:
+		ring.pop_back()                    # it did not hold him: the one before it
+	var to: Vector3 = ring[-1] if not ring.is_empty() else dungeon_entry(slot).origin
+	if int(k.frames) - int(k.last_put) >= 120:
+		push_warning("%s %s at %s; back on firm ground at %s" % [a.name, why, _FallNetT.pos_str(at), _FallNetT.pos_str(to)])
+	k.last_put = k.frames
+	level_rescues += 1
+	a.global_position = to + Vector3(0.0, 0.05, 0.0)
+	a.velocity = Vector3.ZERO
+	if "knock" in a:
+		a.set("knock", Vector3.ZERO)
+	a.reset_physics_interpolation()
+	k.at = a.global_position
+
+
 func _physics_process(dt: float) -> void:
 	if not _holds.is_empty():
 		_tick_holds(dt)
@@ -1444,7 +1607,10 @@ func _physics_process(dt: float) -> void:
 	for a in players:
 		if is_instance_valid(a):
 			var at := a.global_position
-			if in_dungeon(at) or is_held(a):
+			if is_held(a):
+				continue
+			if in_dungeon(at):
+				_keep_in_level(a)
 				continue
 			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not ground_live_at(at.x, at.z):
 				arrive(a, at)                # set down by a direct write where the ground is still to come: held, not thrown back
@@ -1470,6 +1636,11 @@ func query_water_y(w_pos: Vector3) -> float:
 		return -INF
 	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w_pos.x, w_pos.z)):
 		return region.water_y(w_pos.x, w_pos.z)
+	if region != null:
+		# The region's water in Belorgard's own upper channel (drawn by RegionPager._start_bel_reach).
+		var reach := region.reach_water_y(w_pos.x, w_pos.z)
+		if reach > -INF:
+			return reach
 	var rinfo := landscape._query_river_info(w_pos.x, w_pos.z)
 	if rinfo.x > 1.5:
 		return -INF
@@ -1520,8 +1691,30 @@ func sync_caravans_from_session() -> void:
 	caravan_nodes.clear()
 
 
+## A level is drawn only while somebody looks at it: a player's body or the lens stands in its slot. The slots lie eight
+## kilometres off, past every camera's far plane; that kept the barrow's pieces out of the fields, but nothing said so.
+func _draw_levels() -> void:
+	if _dungeon_root == null or not is_instance_valid(_dungeon_root):
+		return
+	var seen := {}
+	for a in players:
+		if is_instance_valid(a) and in_dungeon(a.global_position):
+			seen[dungeon_slot_at(a.global_position)] = true
+	var lens := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if lens != null and in_dungeon(lens.global_position):
+		seen[dungeon_slot_at(lens.global_position)] = true
+	for ch: Node in _dungeon_root.get_children():
+		if String(ch.name) in ["DungeonVisuals", "ReliquaryWaterMesh"]:
+			(ch as Node3D).visible = seen.has(0)
+		else:
+			var vis := ch.get_node_or_null(^"DungeonVisuals") as Node3D
+			if vis != null:
+				vis.visible = seen.has(dungeon_slot_at((ch as Node3D).global_position))
+
+
 func _process(dt: float) -> void:
 	_sim_time += dt
+	_draw_levels()
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
@@ -1631,7 +1824,7 @@ func _build_embedded_dungeon() -> void:
 	# long before this point; the visual mesh is the whole volume in one build_mesh (what merging the ~35 chunk
 	# meshes into one batched mesh made, without reading every chunk back from the GPU: 1.3-1.7 s of the load).
 	var col_faces: Array = _dungeon_pre_mesh[0]
-	var vis_mesh: ArrayMesh = _dungeon_pre_mesh[1]
+	var vis_meshes: Array = _dungeon_pre_mesh[1] if _dungeon_pre_mesh[1] is Array else []
 	_dungeon_pre_mesh = []
 	var want_vis := build_visuals_enabled
 
@@ -1650,15 +1843,17 @@ func _build_embedded_dungeon() -> void:
 			sh.backface_collision = true
 			cs.shape = sh
 			d_col_body.add_child(cs)
-	if want_vis and d_vis_holder != null and vis_mesh != null and vis_mesh.get_surface_count() > 0:
-		var bmi := MeshInstance3D.new()
-		bmi.name = "BatchedStaticMesh"
-		bmi.mesh = vis_mesh
+	if want_vis and d_vis_holder != null and not vis_meshes.is_empty():
 		dungeon_view = InteriorView.new()
-		for si in vis_mesh.get_surface_count():
-			bmi.set_surface_override_material(si, dungeon_view.glow_material() if vis_mesh.surface_get_name(si) == "glow" else dungeon_view.material())
-		bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
-		d_vis_holder.add_child(bmi)
+		for vi in vis_meshes.size():
+			if vis_meshes[vi] == null:
+				continue
+			var bmi := MeshInstance3D.new()
+			bmi.name = "BatchedStaticMesh_%d" % vi
+			bmi.mesh = vis_meshes[vi]
+			ValleySiteDungeons._dress_mesh(bmi, dungeon_view)
+			bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
+			d_vis_holder.add_child(bmi)
 		dungeon_view.furnish(_dungeon_root, -0.5, Vector3.ZERO, 70.0)
 		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
 			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S, Vector3(dr.hi - dr.lo) * S))
@@ -1698,16 +1893,16 @@ func _build_embedded_dungeon() -> void:
 				# P3 combat-feel: a pool of torchlight that dies a few strides out, so the barrow between the torches is
 				# dark (at 8.5 m with no falloff every room was one flat yellow).
 				l.light_color = Color(1.0, 0.60, 0.28)
-				l.light_energy = 2.4
-				l.omni_range = 6.0
+				l.light_energy = 3.2
+				l.omni_range = 9.0                # the rooms are twice as wide as they were
 				l.omni_attenuation = 1.7
 				_dungeon_root.add_child(l)
 		for ll: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
 			var p := OmniLight3D.new()
 			p.position = ((ll.pos as Vector3) + d_off) * S
 			p.light_color = ll.color
-			p.light_energy = float(ll.energy)
-			p.omni_range = float(ll.range)
+			p.light_energy = float(ll.energy) * 1.3
+			p.omni_range = float(ll.range) * 1.4
 			p.omni_attenuation = 1.4
 			_dungeon_root.add_child(p)
 		var hero_v: Vector3i = dungeon_built["hero_room_pos"]
@@ -1758,7 +1953,12 @@ func _start_dungeon_prefetch() -> void:
 					faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
 			mesh_out[0] = faces
 			if want_vis:
-				mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
+				# in pieces, as the site levels are: what the lens cannot see is not drawn
+				var parts: Array = []
+				for cz in range(0, dsz.z, ValleySiteDungeons.VIS_CHUNK):
+					for cx in range(0, dsz.x, ValleySiteDungeons.VIS_CHUNK):
+						parts.append(ValleySiteDungeons.vis_mesh(dvol, Vector2i(cx, cz), d_off))
+				mesh_out[1] = parts,
 			true, "valley dungeon geometry")
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
 		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of

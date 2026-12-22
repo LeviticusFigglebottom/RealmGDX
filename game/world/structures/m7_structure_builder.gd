@@ -180,24 +180,24 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var raw_cmap: Variant = ctx.get("culture_map", {})
 	var cmap: Dictionary = raw_cmap if raw_cmap is Dictionary else {}
 	var culture_ovr := M7BiomeData.resolve_culture_id(raw_culture, biome, cmap)
-	var data_dir := str(ctx.get("data_dir", "")) if ctx.get("data_dir", null) != null else ""
+	var data_dir := str(ctx.get("data_dir", "")) if typeof(ctx.get("data_dir", null)) != TYPE_NIL else ""
 	var prof := M7BiomeData.profile(biome, culture_ovr, data_dir)
 
 	var base_seed: int = _safe_int(ctx.get("seed", ctx.get("plan_seed", 101)), 101)
 	var b_id: int = _safe_int(b.get("id", 0), 0)
 	var b_seed: int = base_seed + b_id * 7919
-	if b.has("seed") and b["seed"] != null:
+	if b.has("seed") and typeof(b["seed"]) != TYPE_NIL:
 		b_seed = _safe_int(b["seed"], b_seed)
-	elif b.has("plan_seed") and b["plan_seed"] != null:
+	elif b.has("plan_seed") and typeof(b["plan_seed"]) != TYPE_NIL:
 		b_seed = _safe_int(b["plan_seed"], b_seed)
 
 	var raw_var: Variant = b.get("variant", ctx.get("variant", &""))
-	var variant := StringName(str(raw_var).strip_edges().to_lower()) if raw_var != null else &""
+	var variant := StringName(str(raw_var).strip_edges().to_lower()) if typeof(raw_var) != TYPE_NIL else &""
 	if variant == &"":
 		variant = _default_variant(stype, biome)
 
 	var raw_wealth: Variant = b.get("wealth", ctx.get("wealth", &"common"))
-	var wealth := StringName(str(raw_wealth).strip_edges().to_lower()) if raw_wealth != null else &""
+	var wealth := StringName(str(raw_wealth).strip_edges().to_lower()) if typeof(raw_wealth) != TYPE_NIL else &""
 	if wealth == &"" or not (wealth in [&"poor", &"common", &"wealthy"]):
 		var wtier: int = _safe_int(ctx.get("wealth_tier", 1), 1)
 		wealth = &"poor" if wtier <= 0 else (&"wealthy" if wtier >= 2 else &"common")
@@ -213,7 +213,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 
 	var tmeta: Dictionary = TYPE_META.get(stype, {group = &"urban_civic", role = &"hall", dark = false, tall = false})
 	var raw_role: Variant = b.get("role", tmeta.role)
-	var role_sn := StringName(str(raw_role).strip_edges().to_lower()) if raw_role != null else StringName(tmeta.role)
+	var role_sn := StringName(str(raw_role).strip_edges().to_lower()) if typeof(raw_role) != TYPE_NIL else StringName(tmeta.role)
 	if role_sn == &"":
 		role_sn = StringName(tmeta.role)
 
@@ -269,7 +269,7 @@ static func _default_variant(stype: StringName, biome: StringName) -> StringName
 
 ## Builds the planned M7 structure into `world` anchored at `origin` (NW ground corner; origin.y = first air above ground).
 static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dictionary:
-	if world == null:
+	if not is_instance_valid(world):
 		return {}
 	var vsz := world.get_size()
 	if vsz.x <= 0 or vsz.y <= 0 or vsz.z <= 0:
@@ -280,11 +280,11 @@ static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dic
 
 	var stype := canonical_type(norm_plan.get("type", &"bakery"))
 	var raw_biome: Variant = norm_plan.get("biome", &"temperate_meadow")
-	var biome := StringName(str(raw_biome).strip_edges().to_lower()) if raw_biome != null else &"temperate_meadow"
+	var biome := StringName(str(raw_biome).strip_edges().to_lower()) if typeof(raw_biome) != TYPE_NIL else &"temperate_meadow"
 	if not biome in M7BiomeData.M7_BIOMES:
 		biome = &"temperate_meadow"
 	var culture: Variant = norm_plan.get("culture", &"")
-	var data_dir: String = str(norm_plan.get("data_dir", "")) if norm_plan.get("data_dir", null) != null else ""
+	var data_dir: String = str(norm_plan.get("data_dir", "")) if typeof(norm_plan.get("data_dir", null)) != TYPE_NIL else ""
 	var prof := M7BiomeData.profile(biome, culture, data_dir)
 
 	var bound := M7BiomeData.bind_palette_to_volume(world, prof)
@@ -360,24 +360,24 @@ static func _apply_wealth_adaptation(prof: Dictionary, plan: Dictionary) -> void
 	var pal: VoxelPalette = prof.palette
 	var mats: Dictionary = prof.materials
 	if wealth == &"wealthy":
-		if not prof.is_underground:
-			if mats.plaster == &"plast" and pal.groups.has(&"whitewash"):
+		if not bool(prof.is_underground):
+			if str(mats.plaster) == "plast" and pal.groups.has(&"whitewash"):
 				mats.plaster = &"whitewash"
-			if mats.door == &"plank" and pal.groups.has(&"rpaint"):
+			if str(mats.door) == "plank" and pal.groups.has(&"rpaint"):
 				mats.door = &"rpaint"
-			if mats.thatch in [&"straw", &"reedthatch", &"shingle"] and pal.groups.has(&"slate"):
+			if str(mats.thatch) in ["straw", "reedthatch", "shingle"] and pal.groups.has(&"slate"):
 				mats.thatch = &"slate"
 				mats.roof = &"slate"
 				mats.ridge = &"sridge"
 				prof.roof_style = &"slate"
 	elif wealth == &"poor":
-		if not prof.is_underground:
-			if mats.plinth == &"ashlar" and pal.groups.has(&"cobble"):
+		if not bool(prof.is_underground):
+			if str(mats.plinth) == "ashlar" and pal.groups.has(&"cobble"):
 				mats.plinth = &"cobble"
 				mats.stone = &"cobble"
-			if mats.door in [&"rpaint", &"dpaint"]:
+			if str(mats.door) in ["rpaint", "dpaint"]:
 				mats.door = &"wood"
-			if mats.plaster == &"whitewash":
+			if str(mats.plaster) == "whitewash":
 				mats.plaster = &"plast"
 
 
@@ -618,7 +618,7 @@ static func _blit_and_transform(src: VoxelVolume, s_origin: Vector3i, canon_lot:
 		var av: Variant = res.anchors[ak]
 		if av is Vector3i:
 			new_anchors[ak] = _rot_world_pt(av, s_origin, canon_lot, d_origin, facing)
-		elif ak == &"stair" and not new_stairs.is_empty():
+		elif str(ak) == "stair" and not new_stairs.is_empty():
 			new_anchors[ak] = new_stairs[0]
 		else:
 			new_anchors[ak] = av
@@ -837,9 +837,9 @@ class BuildState:
 		var g: StringName = group if group != &"" else mats.stone
 		if not pal.groups.has(g):
 			g = &"stone"
-		if prof.masonry == &"rubble":
+		if str(prof.masonry) == "rubble":
 			return Masonry.rubble(pal, p.x, p.y, p.z, g)
-		if prof.masonry == &"brick" and g == &"brick":
+		if str(prof.masonry) == "brick" and str(g) == "brick":
 			return Masonry.brick(pal, p.x, p.y, p.z, g)
 		if pal.groups.has(&"mortar"):
 			return Masonry.ashlar(pal, p.x, p.y, p.z, g)
@@ -937,7 +937,7 @@ class BuildState:
 		bp.thatch = 4 if rstyle in [&"thatch", &"turf"] else 2
 		bp.facade = facade
 		bp.storeys = storeys
-		bp.flower_boxes = bool(opts.get("flower_boxes", not prof.is_underground and prof.window_style != &"slit" and plan.type in [&"bakery", &"manor_house", &"guildhall"]))
+		bp.flower_boxes = bool(opts.get("flower_boxes", not bool(prof.is_underground) and str(prof.window_style) != "slit" and str(plan.type) in ["bakery", "manor_house", "guildhall"]))
 		bp.gable_window = opts.get("gable_window", {west = true, east = true, lo = 16, width = 10})
 		var ch_ovr: Dictionary = opts.get("chimney", {side = &""})
 		var ch := bp.chimney.duplicate()
@@ -949,9 +949,9 @@ class BuildState:
 		bp.wing = opts.get("wing", {})
 		bp.lean_to = opts.get("lean_to", {})
 		bp.dormers = opts.get("dormers", [])
-		if bp.chimney.get("side", &"") == &"west":
+		if str(bp.chimney.get("side", &"")) == "west":
 			bp.gable_window = {west = false, east = bool(bp.gable_window.get("east", true)), lo = int(bp.gable_window.get("lo", 16)), width = int(bp.gable_window.get("width", 10))}
-		elif bp.chimney.get("side", &"") == &"east":
+		elif str(bp.chimney.get("side", &"")) == "east":
 			bp.gable_window = {west = bool(bp.gable_window.get("west", true)), east = false, lo = int(bp.gable_window.get("lo", 16)), width = int(bp.gable_window.get("width", 10))}
 		if storeys > 1.0:
 			var up_h: int = int(opts.get("upper_h", 40))
@@ -996,7 +996,7 @@ class BuildState:
 		cb.auto_interior = false
 		cb.wall_infill_mode = wall_mode_ovr if wall_mode_ovr != &"" else prof.wall_mode
 		cb.stilt_foundation = stilt_found
-		cb.window_slit_mode = prof.window_style == &"slit"
+		cb.window_slit_mode = str(prof.window_style) == "slit"
 		cb.build()
 		if cb.anchors.has(&"lamp") and cb.anchors[&"lamp"] is Vector3i:
 			add_light(Vector3(cb.anchors[&"lamp"]), &"COLD" if prof.is_underground else &"LAMP", 1.1, 4.5)
@@ -1275,7 +1275,7 @@ static func build_exterior_steps(st: BuildState, cx: int, base_y: int, top_y: in
 ## bronze bell, and optional pitched spire + cross finial!
 static func build_square_tower(st: BuildState, lx0: int, lx1: int, lz0: int, lz1: int, base_y: int, tower_h: int, opts: Dictionary = {}) -> void:
 	var sg: StringName = opts.get("stone", st.mats.stone)
-	var roof_g: StringName = opts.get("roof", st.mats.roof if st.mats.roof != &"drock" else &"slate")
+	var roof_g: StringName = opts.get("roof", st.mats.roof if str(st.mats.roof) != "drock" else &"slate")
 	var has_belfry: bool = bool(opts.get("belfry", true))
 	var has_spire: bool = bool(opts.get("spire", true))
 	var has_crenels: bool = bool(opts.get("crenels", not has_spire))

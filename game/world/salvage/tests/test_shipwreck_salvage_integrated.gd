@@ -3,7 +3,7 @@ extends SceneTree
 ## Pearl-Diving, Sunken Treasure Galleons & Admiralty Wreckers' Law (`game/world/salvage/`).
 ##
 ## Run TWICE after `--import` for 100% bit-identical SHA-256 SALVAGE_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://world/salvage/tests/test_shipwreck_salvage_integrated.gd
+##   godot --headless --path game -s res://world/salvage/tests/test_shipwreck_salvage_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 9601960196019601  # > 2^52, exercises lossless $i64

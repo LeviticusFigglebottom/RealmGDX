@@ -419,12 +419,14 @@ func _resolve_notice_stage(sit_kind: String, preferred_stage: String) -> String:
 # ------------------------------------------------------------------ Live Chronicle Sync
 ## Synchronizes materialized Quests against live Chronicle Situations via `chronicle.view()`.
 ## Returns summary `{active_count, total_count, newly_materialized, newly_moot, newly_resolved, newly_failed, stage_escalations}`.
-func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: int = 0) -> Dictionary:
+## `ctx`: world_context(), when one is at hand (a caller that syncs place by place builds it once).
+func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: int = 0, ctx: Dictionary = {}) -> Dictionary:
 	bind_world_seed(chronicle)
 	var view: Object = chronicle.view()
 	var tick: int = int(chronicle.get_tick())
 	_last_sync_tick = tick
-	var ctx := _build_world_context(chronicle, view)
+	if ctx.is_empty():
+		ctx = _build_world_context(chronicle, view)
 
 	var active_sits: Array = view.get_active_situations(settlement_id)
 	var all_sits: Array = view.get_all_situations(settlement_id)
@@ -1558,6 +1560,31 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 
 
 # ------------------------------------------------------------------ Internals
+## What every quest's wording reads of the realm (names, people, caravans) at this minute.
+func world_context(chronicle: Object) -> Dictionary:
+	return _build_world_context(chronicle, chronicle.view())
+
+
+## The places the realm's situations stand at, each once: syncing them one by one is syncing them all. [] when some stand at no
+## place (the caller syncs the whole then).
+func situation_places(chronicle: Object) -> Array[int]:
+	var seen := {}
+	var out: Array[int] = []
+	var view: Object = chronicle.view()
+	for list: Array in [view.get_active_situations(0), view.get_all_situations(0)]:
+		for s: Variant in list:
+			if not (s is Dictionary):
+				continue
+			var p := int((s as Dictionary).get("place", 0))
+			if p == 0:
+				var none: Array[int] = []
+				return none
+			if not seen.has(p):
+				seen[p] = true
+				out.append(p)
+	return out
+
+
 func _build_world_context(chronicle: Object, view: Object) -> Dictionary:
 	var setl_names := {}
 	var setl_by_id := {}

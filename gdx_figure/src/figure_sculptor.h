@@ -32,7 +32,11 @@ class FigureSculptor : public RefCounted {
 		std::vector<uint8_t> mat; // 0 = air, else material + 1
 		std::vector<int8_t> lvl;  // shade offset, sixteenths of a ramp step
 		std::vector<int8_t> nr;   // three per cell: the way the plane this cell was cut by faces, x127; 0 = not known
+		std::vector<int16_t> by;  // whose plane faces out of this cell, not worked out yet: operation + 1, minus for a cut (norm())
 		inline void set_n(size_t i, const Vector3 &v) {
+			if (!by.empty()) {
+				by[i] = 0;
+			}
 			nr[i * 3] = (int8_t)std::lround(v.x * 127.0f);
 			nr[i * 3 + 1] = (int8_t)std::lround(v.y * 127.0f);
 			nr[i * 3 + 2] = (int8_t)std::lround(v.z * 127.0f);
@@ -65,12 +69,27 @@ class FigureSculptor : public RefCounted {
 	struct Out;
 	struct Space;
 	int relax = 0;
+	bool round_head = true;
+	struct Sway {
+		int bone = 0, with = 0, mat = -1, axis = 1;
+		float from = 0, to = 1, most = 1, fade = 0;
+		Vector3 lo, hi;
+	};
+	std::vector<Sway> sways;
+	void hang(int bone, int mat, const Vector3 &p, Out &out) const;
+	int skirt = -1, skirt_first = 0; // the bone the skirts are carved on, and the first of its sixteen panels
+	float skirt_waist = 0, skirt_ring = 0, skirt_z = 0;
+	int read(const PackedFloat32Array &ops, std::vector<Op> &list) const;
 	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
 	static const int HAND_R = 5, HAND_L = 8;
 	float prim(const Op &o, const Vector3 &p, float &along, float &cap) const;
 	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
 	float pattern(const Op &o, const Vector3 &p, float along) const;
-	void run(const Op &o);
+	void run(const Op &o, int number);
+	const std::vector<Op> *live = nullptr; // the list being run
+	Vector3 facing(const Op &o, const Vector3 &p) const;
+	Vector3 norm(Grid &g, size_t i) const;
+	float slope(const Op &o) const;
 	void stamp(const Op &o);
 	void region(const Op &o);
 	void plate(const Op &o);
@@ -93,6 +112,16 @@ public:
 	// 0: every cell is a cube. 1 or more: the painted cells stay, but the surface they lie on is drawn out onto the
 	// surface they were cut from (a surface net over the distance field).
 	void set_relax(int p_relax) { relax = p_relax; }
+	// The head and all on it are round (true ellipsoids, melted joins, eased light); false: cut in planes like the rest.
+	void set_round(bool on) { round_head = on; }
+	// Corners shared with a second bone. Rows of 14: bone, second bone, material (-1 any), axis, from, to, most, box lo xyz,
+	// box hi xyz, fade (metres from the box's sides over which it dies out). Metres in the bone's own space.
+	void set_sways(const PackedFloat32Array &rows);
+	// The cloth round the legs (FigureCloth): carved on `bone` in the hips' space, hung on the panels from `first`.
+	void set_skirt(int bone, int first, float waist, float ring, float z) { skirt = bone, skirt_first = first, skirt_waist = waist, skirt_ring = ring, skirt_z = z; }
+	// Runs more operations on the figure as it stands.
+	void add(const PackedFloat32Array &ops);
+	PackedFloat32Array front(int bone, const PackedVector2Array &points, const PackedInt32Array &own) const;
 	Array bake(const PackedInt32Array &bones, int factor, const PackedInt32Array &folded, bool skinned) const;
 	// The box of a bone's solid cells, figure units relative to the bone's joint.
 	AABB bone_box(int bone) const;

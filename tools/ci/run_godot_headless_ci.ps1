@@ -66,6 +66,8 @@ function Resolve-GodotConsole {
 $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
+    @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
+    @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
     @{ Name = "test_data_packs"; Script = "res://core/tests/test_data_packs.gd" },
@@ -103,6 +105,8 @@ $godotSuites = @(
     @{ Name = "test_config_chronicle_reach"; Script = "res://tests/config_live/test_config_chronicle_reach.gd" },
     @{ Name = "test_config_seed_worlds"; Script = "res://tests/config_live/test_config_seed_worlds.gd" },
     @{ Name = "test_config_region_reach"; Script = "res://tests/config_live/test_config_region_reach.gd" },
+    @{ Name = "test_config_live_look_knobs"; Script = "res://tests/config_live/test_config_live_look_knobs.gd" },
+    @{ Name = "test_water"; Script = "res://world/water/tests/test_water.gd" },
     @{ Name = "test_config_live_phase_b_reach"; Script = "res://tests/config_live/test_config_live_phase_b_reach.gd" },
     @{ Name = "test_config_live_wave6_reach"; Script = "res://tests/config_live/test_config_live_wave6_reach.gd" },
     @{ Name = "test_config_live_wave7a_world_systems"; Script = "res://tests/config_live/test_config_live_wave7a_world_systems.gd" },
@@ -113,6 +117,7 @@ $godotSuites = @(
     @{ Name = "test_config_live_wave10_culture_biomes_world"; Script = "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd" },
     @{ Name = "test_config_live_wave12_rng_salts"; Script = "res://tests/config_live/test_config_live_wave12_rng_salts.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
+    @{ Name = "test_audio_buses"; Script = "res://audio/tests/test_audio_buses.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
@@ -350,6 +355,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_hamlet_integration"; Script = "res://scenes/hamlet/tests/test_hamlet_integration.gd" },
         @{ Name = "test_valley_polish"; Script = "res://scenes/valley/tests/test_valley_polish.gd" },
         @{ Name = "test_save_behind_play"; Script = "res://core/tests/test_save_behind_play.gd" },
+        @{ Name = "test_save_released_formats"; Script = "res://tests/saves/test_save_released_formats.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
         @{ Name = "test_overhaul_p1_ui_detox"; Script = "res://tests/test_overhaul_p1_ui_detox.gd" },
         @{ Name = "test_overhaul_p2_perf_and_viewmodel"; Script = "res://polish/tests/test_overhaul_p2_perf_and_viewmodel.gd" },
@@ -366,6 +372,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
         # WS8b: a live arrow in the crypt and Continue after a fight, on the live valley (two boots, about a minute).
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
+        @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
         @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).

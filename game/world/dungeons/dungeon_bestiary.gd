@@ -28,7 +28,7 @@ const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
 const PLAYER_RADIUS_M := 0.3         # the hero's capsule (RigActor.RADIUS is about this)
-const STAND_OFF_M := 0.55            # P3: a body stops this far short of the hero's and steps in with its strike (it used
+const STAND_OFF_M := 0.9             # P3: a body stops this far short of the hero's and steps in with its strike (it used
                                      # to walk into his chest: MonsterAI strikes from 0.3 m off the surface it is shown)
 const ARENA_SIZE := Vector3i(64, 24, 64)      # 4 m x 1.5 m x 4 m of live matter around a lair's centre
 const RUN_MPS := 2.2                      # drawn at a run above this
@@ -76,6 +76,7 @@ const BURN_DMG := 6.0
 
 var world_seed: int = 1
 var world_base := Vector3.ZERO          # world position of the dungeon root (ValleyWorld.DUNGEON_WORLD_OFFSET)
+var _walls: VoxelVolume = null          # the level's stone, for what stands between two bodies (wall_between)
 var local_off := Vector3.ZERO           # volume-local voxel -> root-local voxel offset (dungeon_built.local_off)
 var visuals_built := false
 var monster_data: MonsterData = null
@@ -90,6 +91,7 @@ var _rows: Array = []                 # this tick's player rows (the drawn strik
 var sim_time := 0.0
 
 var _stand_cols: Dictionary = {}        # Vector2i(x, z) -> PackedInt32Array of stand ys
+var paths: DungeonPaths = null          # the ways through the level, for whoever has no straight one to his quarry
 var _ai_accum := 0.0
 var _matter_accum := 0.0
 var _matter_dirty := true
@@ -150,14 +152,24 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 	if not bool(md_res.get("ok", false)):
 		push_warning("DungeonBestiary: monster data did not load: %s" % str(md_res.get("errors", [])))
 	_stand_cols = pre["stand_cols"]
+	paths = pre.get("paths", null)
 	layout = pre["layout"]
 	dungeon_seed = p_seed
 	var vol_v: Variant = built.get("volume", null)
+	_walls = vol_v as VoxelVolume if vol_v is VoxelVolume else null
 	if vol_v is VoxelVolume:
 		var vsz := (vol_v as VoxelVolume).get_size()
 		_bounds_lo = cell_to_world(Vector3.ZERO) - Vector3.ONE
 		_bounds_hi = cell_to_world(Vector3(vsz)) + Vector3.ONE
 		_vol = vol_v as VoxelVolume
+	if paths != null and _walls != null:
+		var org: Vector3i = built.get("origin", Vector3i.ZERO)
+		for bk: Dictionary in built.get("blockers", []):
+			var lo := (bk.lo as Vector3i) - org
+			var hi := (bk.hi as Vector3i) - org
+			var mid := (lo + hi) / 2
+			if _walls.get_voxel(mid.x, mid.y, mid.z) != 0:
+				paths.shut_door(String(bk.id), lo, hi)
 	add_to_group(PROJECTILE_GROUP)
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
@@ -181,7 +193,7 @@ static func plan_data(built: Dictionary, reach: Dictionary, p_seed: int, roster:
 		var ys: PackedInt32Array = cols.get(col, PackedInt32Array())
 		ys.append(p.y)
 		cols[col] = ys
-	return {monster_data = md, md_res = md_res, stand_cols = cols, roster = roster,
+	return {monster_data = md, md_res = md_res, stand_cols = cols, roster = roster, paths = DungeonPaths.build(cols),
 		layout = DungeonOccupants.plan(built, reach, p_seed, md, roster)}
 
 
@@ -232,7 +244,240 @@ func _stand_at(c: Vector3) -> Vector3i:
 		if d < bd:
 			bd = d
 			best = Vector3i(col.x, y, col.y)
+	if best.x >= 0 and paths != null and not paths.shut.is_empty() and paths.in_shut(best.x, best.y, best.z):
+		return Vector3i(-1, -1, -1)          # a shut door: nobody of the level walks through it
 	return best
+
+
+## Is there wall between two bodies standing at these cells: solid at the chest and at the eyes on the way (a ledge,
+## a table or a low rail is not). A blow does not go through it, from either side.
+func wall_between(a: Vector3, b: Vector3) -> bool:
+	if _walls == null:
+		return false
+	var d := b - a
+	var n := maxi(1, int(ceilf(Vector2(d.x, d.z).length())))
+	var sz := _walls.get_size()
+	for i in range(1, n):
+		var p := a + d * (float(i) / n)
+		var x := roundi(p.x)
+		var z := roundi(p.z)
+		var y := roundi(p.y)
+		if x < 0 or z < 0 or y < 0 or x >= sz.x or z >= sz.z or y + 23 >= sz.y:
+			continue
+		if _walls.get_voxel(x, y + 17, z) != 0 and _walls.get_voxel(x, y + 23, z) != 0:
+			return true
+	return false
+
+
+## A post or a corner stands between it and a hero in arm's reach: it steps round to where it has a clear line,
+## instead of striking at the stone. True when it did (or when there is no way round from here: it only waits).
+const ROUND_M := 3.0
+
+func _step_round(rec: Dictionary, rows: Array) -> bool:
+	var hp := _nearest_pos(rec, rows)
+	var me := Vector3(rec.cell)
+	var to := world_to_cell(hp) - me
+	to.y = 0.0
+	if to.length() * S > ROUND_M or to.length() < 1.0 or not wall_between(me, world_to_cell(hp)):
+		return false
+	var side := to.normalized().rotated(Vector3.UP, PI / 2.0)
+	for k: float in [4.0, 8.0, 12.0, 16.0, 22.0]:
+		for s: float in [1.0, -1.0]:
+			var c := me + side * k * s
+			if _stand_at(c).x < 0 or wall_between(c, world_to_cell(hp)):
+				continue
+			var next := _move_clamped(rec, me, me + side * s * minf(k, AI_WALK_MPS / AI_HZ / S))
+			if next.distance_to(me) > 0.01:
+				rec.cell = next
+				rec.yaw = atan2(to.x, to.z)
+				return true
+	return false
+
+
+## The way to a hero whom a body cannot walk straight up to, in its record for WAY_S: {way, i, len, t, to}.
+const WAY_S := 0.6
+var _ways_sought := 0            # in this AI step
+
+func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
+	var w: Dictionary = rec.get("way", {})
+	var old := w.is_empty() or sim_time - float(w.t) > WAY_S * maxf(1.0 if float(w.len) < 12.0 else 2.5, occupants.size() / 5.0) or (w.to as Vector3).distance_to(hero) * S > 2.0
+	if old and _ways_sought > 0 and not w.is_empty():
+		old = false                          # one search a step for the whole level: this one goes on along the way it has
+	elif old and _ways_sought > 0:
+		return {way = PackedVector3Array(), i = 0, len = INF, t = -INF, to = hero, whole = false, later = true}
+	if old:
+		_ways_sought += 1
+		var pts := paths.way(Vector3(rec.cell), hero)
+		w = {way = pts, i = 0, len = (DungeonPaths.length_of(pts) + (pts[0].distance_to(Vector3(rec.cell)) if not pts.is_empty() else 0.0)) * S, t = sim_time, to = hero,
+			whole = not pts.is_empty() and pts[-1].distance_to(hero) * S < 2.0}
+		rec["way"] = w
+	return w
+
+
+## Whether a body at `rec` could hear or see him from there: nothing between them, or a way no longer than WAY_ROUND
+## times the distance at which he is noticed. (By distance alone it noticed him through three metres of rock.)
+const WAY_ROUND := 1.6
+
+func _knows_of(rec: Dictionary, row: Dictionary, hero_w: Vector3) -> bool:
+	var hero := world_to_cell(hero_w)
+	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)) or not wall_between(Vector3(rec.cell), hero):
+		return true
+	var w := _way_to(rec, hero)
+	return bool(w.whole) and float(w.len) <= wake_radius(rec, row) * WAY_ROUND
+
+
+## It has noticed him and there is no straight way to where it would strike from: it takes the way round. True when this
+## step went to that. Where no way leads to him it goes as near as one does, and stands facing him.
+## Whether he is out of its reach for good: behind a shut door, or so far round that it would have to leave its own part of
+## the level, for LOSE_S on end. As long as it knows where he is, it notes the place (_search goes there).
+const LOSE_S := 5.0
+
+func _lost_him(rec: Dictionary, rows: Array) -> bool:
+	var q := _nearest_quarry(rec, rows)
+	if q.is_empty() or bool(rec.get("lurk", false)) or paths.graph.get_point_count() == 0:
+		return false
+	var hero := world_to_cell((q.actor as RigActor).global_position)
+	if wall_between(Vector3(rec.cell), hero):
+		var w := _way_to(rec, hero)
+		if bool(w.get("later", false)):
+			return false
+		if not bool(w.whole) or float(w.len) > LEASH_M:
+			if float(rec.get("lost_t", -1.0)) < 0.0:
+				rec["lost_t"] = sim_time
+			return sim_time - float(rec.lost_t) > LOSE_S
+	rec["lost_t"] = -1.0
+	rec["last_hero"] = hero
+	return false
+
+
+const FROM_HERE_M := 0.8
+const STILL_S := 1.0             # awake, not in reach and on the same spot this long: something low is in the way
+
+func _go_round(rec: Dictionary, rows: Array) -> bool:
+	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)) or (rec.ai as MonsterAI).state in [&"telegraph", &"flee"]:
+		return false
+	var q := _nearest_quarry(rec, rows)
+	if q.is_empty():
+		return false
+	var on: Dictionary = rec.get("way", {})
+	if not on.is_empty() and float(on.len) > 6.0 and sim_time < float(rec.get("look_at", 0.0)) and int(on.i) < (on.way as PackedVector3Array).size() - 1 \
+			and _along(rec, on, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
+		return true                          # far from him and on its way: it looks up only every LOOK_UP_S
+	rec["look_at"] = sim_time + LOOK_UP_S
+	var hw := (q.actor as RigActor).global_position
+	var hero := world_to_cell(hw)
+	var me := Vector3(rec.cell)
+	var short := (PLAYER_RADIUS_M + _girth(rec, hw) + STAND_OFF_M) / S + 3.0
+	if (rec.get("still_at", Vector3.INF) as Vector3).distance_to(me) > 5.0 or float(rec.attack_t) >= 0.0:
+		rec["still_at"] = me
+		rec["still_t"] = sim_time
+	var held := sim_time - float(rec.get("still_t", sim_time)) > STILL_S and me.distance_to(hero) * S > float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m)
+	var walled := wall_between(me, hero)
+	if held and not walled and me.distance_to(hero) * S <= (short - 3.0) * S + FROM_HERE_M and not _token_held_by_other(rec, rows):
+		# something low keeps it a hand's breadth out of its reach: it strikes from where it is
+		var ai0: MonsterAI = rec.ai
+		ai0.target_slot = int(q.slot)
+		ai0.call("_transition", &"telegraph")
+		ai0.telegraph_ticks_left = 1
+		rec.hold_t = float(rec.windup_s)
+		rec.windup_at = sim_time
+		rec.swing_n = int(rec.swing_n) + 1
+		rec.lunging = true
+		rec["still_t"] = sim_time
+		_face(rec, hw)
+		return true
+	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short):
+		rec["round"] = false
+		rec.erase("way")
+		return false
+	rec["round"] = held or bool(rec.get("round", false))
+	var w := _way_to(rec, hero)
+	var pts: PackedVector3Array = w.way
+	if pts.is_empty():
+		return false
+	if not _along(rec, w, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * (HURRY if float(w.len) > HURRY_M else 1.0)):
+		rec["round"] = false                 # as near as there is a way: he is over there
+		_face(rec, hw)
+		return wall_between(me, hero)
+	return true
+
+
+const LOOK_UP_S := 0.35
+const HURRY := 1.6               # a body that hunts him round a corner goes at a run ...
+const HURRY_M := 3.0             # ... until this near, by the way it takes
+
+## One step along a way (`w` as _way_to makes it) at `mps`. False when it stands where the way ends, or cannot go on.
+func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
+	var pts: PackedVector3Array = w.way
+	var left := mps / AI_HZ / S
+	var me := Vector3(rec.cell)
+	var at := me
+	if not pts.is_empty():
+		w.i = paths.ahead(at, pts, int(w.i))
+	while left > 0.01 and not pts.is_empty():
+		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
+			w.i = paths.ahead(at, pts, int(w.i) + 1)
+		var to := pts[int(w.i)] - at
+		to.y = 0.0
+		if to.length() < 0.5:
+			break
+		var next := _move_clamped(rec, at, at + to.normalized() * minf(minf(left, STRIDE_CELLS), to.length()))
+		if next.distance_to(at) < 0.01:
+			break
+		rec.yaw = atan2(next.x - at.x, next.z - at.z)
+		at = next
+		left -= STRIDE_CELLS
+	rec.cell = at
+	return at.distance_to(me) > 0.05
+
+
+## It has lost him: it goes to where it last knew him, looks about there for LOOK_S, and walks back to its own place.
+const LOOK_S := 4.0
+
+func _search(rec: Dictionary) -> void:
+	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)):
+		return
+	var h: Dictionary = rec.get("hunt", {})
+	if h.is_empty():
+		if Vector3(rec.cell).distance_to(Vector3(rec.home)) * S < 0.5:
+			return
+		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home)), i = 0, back = true, look = 0.0}
+		rec["hunt"] = h
+	if not bool(h.back):
+		if _along(rec, h, AI_WALK_MPS * maxf(float(rec.pace), 1.0)):
+			return
+		h.look = float(h.look) + 1.0 / AI_HZ
+		rec.yaw = float(rec.yaw) + sin(float(h.look) * 2.2) * 0.12
+		if float(h.look) >= LOOK_S:
+			rec["hunt"] = {}
+		return
+	if not _along(rec, h, AI_WALK_MPS * 0.7):
+		rec["hunt"] = {}
+		if Vector3(rec.cell).distance_to(Vector3(rec.home)) * S < 1.5 or bool(rec.get("astray", false)):
+			rec.home = Vector3(rec.cell)     # (home, or as near to it as it can get)
+		rec["astray"] = true
+
+
+## An awake body does not let the hero walk into its chest: nearer than a sword's length it gives ground, a step at a
+## time (not while it reels, for that is when he may close in, nor in the last of its wind-up).
+const YIELD_MPS := 1.6
+
+func _keep_off(rows: Array, dt: float) -> void:
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or not bool(rec.awake) or bool(rec.get("lurk", false)) or float(rec.reel_t) > 0.0 \
+				or bool(rec.get("lunging", false)) or (float(rec.hold_t) > 0.0 and float(rec.hold_t) < 0.2):
+			continue
+		var me := cell_to_world(rec.cell)
+		for row: Dictionary in rows:
+			var actor := row.get("actor") as RigActor
+			if actor == null or not is_instance_valid(actor) or actor.is_down() or absf(actor.global_position.y - me.y) > 1.5:
+				continue
+			var from := Vector3(me.x - actor.global_position.x, 0.0, me.z - actor.global_position.z)
+			var want := PLAYER_RADIUS_M + minf(_girth(rec, actor.global_position), 0.8) + STAND_OFF_M - 0.1
+			var d := from.length()
+			if d >= want or d < 0.05:
+				continue
+			rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + from / d * minf(want - d, YIELD_MPS * dt) / S)
 
 
 # ------------------------------------------------------------------ build
@@ -323,6 +568,10 @@ func _spawn_occupants() -> void:
 		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
 		var cell: Vector3i = o.cell
+		if paths != null and paths.graph.get_point_count() > 0 and not paths.room_at(Vector3(cell)):
+			var roomy := paths.graph.get_point_position(paths.graph.get_closest_point(Vector3(cell)))
+			if roomy.distance_to(Vector3(cell)) * S < 2.5:
+				cell = Vector3i(roomy)       # set down where it could not take a step: to the nearest place it can
 		var attacks: Array = resolved.get("attacks", [])
 		var a0: Dictionary = attacks[0] if not attacks.is_empty() else {}
 		var rec := {
@@ -494,7 +743,7 @@ static func warm(roster: Array) -> void:
 			looks = [["plain", [], "", false]]
 		for v: Array in looks:
 			var m := CreatureLibrary.get_model(cid, v[1] as Array)
-			if m != null:
+			if is_instance_valid(m):
 				m.crowd_mesh()
 
 
@@ -702,7 +951,7 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 		var tp := cell_to_world(rec.cell)
 		var to := Vector3(tp.x - attacker_pos.x, 0.0, tp.z - attacker_pos.z)
 		var dist := to.length()
-		if absf(tp.y - attacker_pos.y) > 1.8:
+		if absf(tp.y - attacker_pos.y) > 1.8 or wall_between(Vector3(rec.cell), world_to_cell(attacker_pos)):
 			continue
 		if want_id != "":
 			if String(rec.id) == want_id and dist <= reach + _girth(rec, attacker_pos) + 0.35:
@@ -937,11 +1186,13 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 
 
 func _ai_step(rows: Array, out: Dictionary) -> void:
+	_ways_sought = 0
 	var sensed_this_step := false
 	for rec: Dictionary in occupants:
 		if _step_one(rec, rows, out, not sensed_this_step):
 			sensed_this_step = true
 	_keep_apart()
+	_keep_off(rows, 1.0 / AI_HZ)
 
 
 ## P3: awake bodies do not stand in one another: each pair is eased apart to their radii and APART_M more (one whose
@@ -995,7 +1246,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if actor == null or not is_instance_valid(actor):
 			continue
 		var d := actor.global_position.distance_to(my_w)
-		var noticed := d <= wake_radius(rec, row) or (bool(rec.awake) and d <= LEASH_M) or int(rec.hurt_by_slot) == slot
+		var noticed := (d <= wake_radius(rec, row) and (bool(rec.awake) or _knows_of(rec, row, actor.global_position))) or (bool(rec.awake) and d <= LEASH_M) or int(rec.hurt_by_slot) == slot
 		var active := noticed and not bool(row.get("untouchable", false)) and not actor.is_down()
 		var gap := (PLAYER_RADIUS_M + _girth(rec, actor.global_position) + STAND_OFF_M) / S
 		var pc := world_to_cell(actor.global_position)
@@ -1006,9 +1257,17 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			(ai.actors_by_slot[slot] as Dictionary)["stamina_frac"] = actor.vitals.stamina / maxf(actor.vitals.max_stamina, 1.0)
 		if active:
 			any = true
+	if any and bool(rec.awake) and paths != null and _lost_him(rec, rows):
+		any = false
 	if not any:
+		if bool(rec.awake) and rec.has("last_hero") and paths != null:
+			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero), i = 0, back = false, look = 0.0}
+			rec["astray"] = false
 		rec.awake = false
+		rec["lost_t"] = -1.0
+		_search(rec)
 		return false
+	rec["hunt"] = {}
 	if not bool(rec.awake) and not IMPACT_MATERIAL.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
@@ -1016,13 +1275,23 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if float(rec.seen_t) >= 0.0:
 		_face(rec, _nearest_pos(rec, rows))
 		return false
-	if _begin_special(rec, rows):
+	# (no spitting through a wall: who has one before him goes round it first)
+	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
+	if not walled and _begin_special(rec, rows):
+		return false
+	if _go_round(rec, rows):
 		return false
 	# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
 	# already in reach holds its ground instead of starting a wind-up of its own (data: encounter_tuning barrow).
 	# (a body whose wind-up has been shown strikes on time: the token only stops a new wind-up starting)
-	if (rec.ai as MonsterAI).state != &"telegraph" and (_token_held_by_other(rec, rows) or _behind_a_watchful(rec, rows)):
+	var behind := (rec.ai as MonsterAI).state != &"telegraph" and _behind_a_watchful(rec, rows)
+	rec["behind_s"] = float(rec.get("behind_s", 0.0)) + 1.0 / AI_HZ if behind else 0.0
+	if behind and float(rec.behind_s) > BEHIND_S:
+		behind = false                    # it had no room to come round to his side, and he has not turned: it strikes
+	if (rec.ai as MonsterAI).state != &"telegraph" and (_token_held_by_other(rec, rows) or behind):
 		_flank_step(rec, rows)            # a pack species circles to the hero's side while it waits
+		return false
+	if (rec.ai as MonsterAI).state != &"telegraph" and _step_round(rec, rows):
 		return false
 	if _try_lunge(rec, rows):
 		return false
@@ -1209,7 +1478,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		"attacker_id": String(rec.id), "attacker_name": String(rec.display_name), "species": String(rec.species),
 		"hit_pos": hit_pt, "spark_pos": at + Vector3(0.0, h * 0.6, 0.0) + push.normalized() * 0.3 if dist > 0.01 else hit_pt,
 	}
-	if dist > float(rec.reach_m) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35:
+	if dist > float(rec.reach_m) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
 		enemy_attack_resolved.emit(base)
@@ -1347,6 +1616,8 @@ func _is_greedy(actor: RigActor, t: Dictionary) -> bool:
 ## P3: a pack species never begins a blow from outside the arc the hero's guard covers: it holds off until it has come
 ## round to his side, so every blow of the pack can be read and answered. Who lets one behind him has it in his back
 ## only if he turned away after it began.
+const BEHIND_S := 2.5            # a body holds off behind his back this long at most (a wall may bar the way round him)
+
 func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
 	if not bool(EncounterTuning.species(String(rec.species)).get("flank", false)):
 		return false
@@ -1962,8 +2233,8 @@ func _visual_pos(rec: Dictionary) -> Vector3:
 
 # ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
 
-const SAVE_SCHEMA := 3                # 3: the barrow has halls (BarrowHalls); an older save's bodies go to their new places
-const SAVE_SCHEMA_HALLS := 3          # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
+const SAVE_SCHEMA := 4                # 3: the barrow has halls (BarrowHalls); an older save's bodies go to their new places
+const SAVE_SCHEMA_HALLS := 4          # 4: the halls and passages widened (DungeonSpace), 3: the first halls; 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
 const SAVE_SCHEMA_MIN := 1            # a WS8b save (no fire, no awareness) still loads: calm and cold
 ## Lair matter kept in a save (cells by material).
 const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]
@@ -2647,9 +2918,27 @@ func _sync_crowds(dt: float) -> void:
 			basis = basis.scaled(Vector3.ONE * float(rec.size_k))
 		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
 			continue
-		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)))
+		var solid := 1.0 - _ghost(rec, world_base + at, dt)
+		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
+
+
+## How far this body is faded: one that stands between a third-person lens and its hero hid the fight (the fader of the
+## people, ActorFader, knows no body of a crowd). The same rule and the same pace.
+func _ghost(rec: Dictionary, feet: Vector3, dt: float) -> float:
+	var want := 0.0
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null and bool(rec.alive):
+		for row: Dictionary in _rows:
+			var actor := row.get("actor") as RigActor
+			if actor == null or not is_instance_valid(actor):
+				continue
+			var chest := actor.global_position + Vector3(0.0, 1.0, 0.0)
+			if cam.global_position.distance_to(chest) > 1.1:      # nearer than that he looks out of his own eyes
+				want = maxf(want, ActorFader.wanted(cam.global_position, chest, feet, _height_of(rec)))
+	rec["ghost"] = move_toward(float(rec.get("ghost", 0.0)), want, ActorFader.RATE * dt) if dt > 0.0 else want
+	return rec.ghost
 
 
 ## A human foe near a player is drawn as one of the people (PersonFoe) instead of by the crowd. False: the crowd's.

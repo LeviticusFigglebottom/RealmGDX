@@ -65,6 +65,7 @@ def test_valley_roads_parse():
                                         "south_watchtower_switchback", "east_farmland_lane", "deepwood_glade_trail"}
     assert river.length > 400
     assert landmarks["stone_bridge"] == (-66.0, 6.0)
+    assert landmarks["farmland_barn"] == (112.0, 18.0)      # its line carries a comment behind the comma
 
 
 def test_plan_is_deterministic_and_matches_golden():

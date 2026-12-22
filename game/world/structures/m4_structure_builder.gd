@@ -302,24 +302,24 @@ static func _apply_wealth_adaptation(prof: Dictionary, plan: Dictionary) -> void
 	var pal: VoxelPalette = prof.palette
 	var mats: Dictionary = prof.materials
 	if wealth == &"wealthy":
-		if not prof.is_underground:
-			if mats.plaster == &"plast" and pal.groups.has(&"whitewash"):
+		if not bool(prof.is_underground):
+			if str(mats.plaster) == "plast" and pal.groups.has(&"whitewash"):
 				mats.plaster = &"whitewash"
-			if mats.door == &"plank" and pal.groups.has(&"rpaint"):
+			if str(mats.door) == "plank" and pal.groups.has(&"rpaint"):
 				mats.door = &"rpaint"
-			if mats.thatch == &"straw" and pal.groups.has(&"tile"):
+			if str(mats.thatch) == "straw" and pal.groups.has(&"tile"):
 				mats.thatch = &"tile"
 				mats.roof = &"tile"
 				mats.ridge = &"tile"
 				prof.roof_style = &"tile"
 	elif wealth == &"poor":
-		if not prof.is_underground:
-			if mats.plinth == &"ashlar" and pal.groups.has(&"cobble"):
+		if not bool(prof.is_underground):
+			if str(mats.plinth) == "ashlar" and pal.groups.has(&"cobble"):
 				mats.plinth = &"cobble"
 				mats.stone = &"cobble"
-			if mats.door in [&"rpaint", &"dpaint"]:
+			if str(mats.door) in ["rpaint", "dpaint"]:
 				mats.door = &"wood"
-			if mats.plaster == &"whitewash":
+			if str(mats.plaster) == "whitewash":
 				mats.plaster = &"plast"
 
 
@@ -450,7 +450,7 @@ static func _blit_and_transform(src: VoxelVolume, s_origin: Vector3i, canon_lot:
 		var av: Variant = res.anchors[ak]
 		if av is Vector3i:
 			new_anchors[ak] = _rot_world_pt(av, s_origin, canon_lot, d_origin, facing)
-		elif ak == &"stair" and not new_stairs.is_empty():
+		elif str(ak) == "stair" and not new_stairs.is_empty():
 			new_anchors[ak] = new_stairs[0]
 		else:
 			new_anchors[ak] = av
@@ -636,7 +636,7 @@ class _M4CottageShell extends CottageBuilder:
 	func _init(volume: VoxelVolume, palette: VoxelPalette, building_plan: BuildingPlan, origin: Vector3i) -> void:
 		super(volume, palette, building_plan, origin)
 		var rstyle: StringName = plan.roof.get("style", &"thatch")
-		_tiled = rstyle != &"thatch" and rstyle != &"none" and rstyle != &"turf" and pal.groups.has(_m.thatch) and pal.groups[_m.thatch].size() >= 4
+		_tiled = rstyle != &"thatch" and rstyle != &"none" and rstyle != &"turf" and pal.groups.has(_m.thatch) and float(pal.groups[_m.thatch].size()) >= 4
 		no_roof = rstyle == &"none"
 
 	func _m4_door_bay() -> int:
@@ -697,8 +697,8 @@ class _M4CottageShell extends CottageBuilder:
 			_lean_to()
 		if not plan.wing.is_empty():
 			_wing()
-		if plan.chimney.side != &"":
-			if plan.chimney.get("style", &"gable") == &"ridge":
+		if str(plan.chimney.side) != "":
+			if str(plan.chimney.get("style", &"gable")) == "ridge":
 				_chimney_ridge()
 			else:
 				_chimney()
@@ -945,8 +945,8 @@ class _M4CottageShell extends CottageBuilder:
 	func _gable(gx: int, out: int, window: bool) -> void:
 		var zc := (rz0 + rz1) / 2.0
 		var wlo: int = plan.gable_window.lo
-		var whi: int = wlo + plan.gable_window.width - 1
-		var wm: int = wlo + (plan.gable_window.width - 2) / 2
+		var whi: int = wlo + int(plan.gable_window.width) - 1
+		var wm: int = wlo + (int(plan.gable_window.width) - 2) / 2
 		for z in range(rz0, rz1 + 1):
 			var u := z - rz0
 			var under := _roof_top(z) - _thatch
@@ -987,7 +987,7 @@ class _M4CottageShell extends CottageBuilder:
 
 	func _chimney() -> void:
 		var c: Dictionary = plan.chimney
-		var east: bool = c.side == &"east"
+		var east: bool = str(c.side) == "east"
 		var zc := (rz0 + rz1) / 2
 		var sh: int = c.shoulder
 		if no_roof:
@@ -1021,12 +1021,12 @@ class _M4CottageShell extends CottageBuilder:
 						var step := y <= y0 + 6 - (3 if z >= z1 + depth - lower + 1 else 0)
 						if step:
 							vol.set_voxel(x, y, z, _ashlar(x, y, z))
-		if not e.lamp or not plan.porch.is_empty():
+		if not bool(e.lamp) or not bool(plan.porch.is_empty()):
 			return
-		var right: bool = e.lamp_side > 0
+		var right: bool = float(e.lamp_side) > 0
 		if not plan.wing.is_empty():
 			var wl: int = int(plan.wing.bays) * _bay
-			var wx0 := x0 if plan.wing.side == &"west" else x1 - wl
+			var wx0 := x0 if str(plan.wing.side) == "west" else x1 - wl
 			var lx0 := b + 2 if right else a - 3
 			if lx0 >= wx0 - 1 and lx0 <= wx0 + wl + 1:
 				right = not right
@@ -1160,7 +1160,7 @@ class _M4CottageShell extends CottageBuilder:
 			return
 		var a := x0 + bay * _bay + 2
 		var b := a + _bay - 3
-		if plan.porch.style == &"hood":
+		if str(plan.porch.style) == "hood":
 			var hx0 := a - 2
 			var hx1 := b + 2
 			for d in range(2, 9):
@@ -1266,7 +1266,7 @@ class _M4CottageShell extends CottageBuilder:
 		if not plan.wing.is_empty():
 			var wd: Dictionary = plan.wing
 			var wl: int = int(wd.bays) * _bay
-			var wx0 := x0 if wd.side == &"west" else x1 - wl
+			var wx0 := x0 if str(wd.side) == "west" else x1 - wl
 			var a := wx0 + (int(wd.bays) - 1) / 2 * _bay + 2
 			var b := a + _bay - 3
 			_doorway(Vector3i(a, 0, z1), _X, Vector3i(0, 0, 1), b - a)
@@ -1274,7 +1274,7 @@ class _M4CottageShell extends CottageBuilder:
 					h = _door_top - 6, n = Vector3i(0, 0, 1), open = true})
 		if not plan.lean_to.is_empty():
 			var l: Dictionary = plan.lean_to
-			var east: bool = l.side == &"east"
+			var east: bool = str(l.side) == "east"
 			var j: int = (int(l.z_lo_bays) + plan.bays_z - 1) / 2
 			var a := z0 + j * _bay + 2
 			var b := a + _bay - 3
@@ -1371,9 +1371,9 @@ class _BuildState:
 				for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
 					var p := wp(x, y, z)
 					var id: int
-					if prof.masonry == &"rubble":
+					if str(prof.masonry) == "rubble":
 						id = Masonry.rubble(pal, p.x, p.y, p.z, g)
-					elif prof.masonry == &"brick" and g == &"brick":
+					elif str(prof.masonry) == "brick" and str(g) == "brick":
 						id = Masonry.brick(pal, p.x, p.y, p.z, g)
 					elif pal.groups.has(&"mortar"):
 						id = Masonry.ashlar(pal, p.x, p.y, p.z, g)
@@ -1466,7 +1466,7 @@ class _BuildState:
 		bp.thatch = 4 if rstyle in [&"thatch", &"turf"] else 2
 		bp.facade = facade
 		bp.storeys = storeys
-		bp.flower_boxes = bool(opts.get("flower_boxes", not prof.is_underground and prof.window_style != &"slit" and stype_has_flowers(plan.type)))
+		bp.flower_boxes = bool(opts.get("flower_boxes", not bool(prof.is_underground) and str(prof.window_style) != "slit" and stype_has_flowers(plan.type)))
 		bp.gable_window = opts.get("gable_window", {west = true, east = true, lo = 16, width = 10})
 		bp.chimney = opts.get("chimney", {side = &""})
 		bp.entrance = opts.get("entrance", {steps = true, steps_depth = 12, lamp = true, lamp_side = 1})
@@ -1474,9 +1474,9 @@ class _BuildState:
 		bp.wing = opts.get("wing", {})
 		bp.lean_to = opts.get("lean_to", {})
 		bp.dormers = opts.get("dormers", [])
-		if bp.chimney.get("side", &"") == &"west":
+		if str(bp.chimney.get("side", &"")) == "west":
 			bp.gable_window = {west = false, east = bool(bp.gable_window.get("east", true)), lo = int(bp.gable_window.get("lo", 16)), width = int(bp.gable_window.get("width", 10))}
-		elif bp.chimney.get("side", &"") == &"east":
+		elif str(bp.chimney.get("side", &"")) == "east":
 			bp.gable_window = {west = bool(bp.gable_window.get("west", true)), east = false, lo = int(bp.gable_window.get("lo", 16)), width = int(bp.gable_window.get("width", 10))}
 		if storeys > 1.0:
 			var up_h: int = int(opts.get("upper_h", 40))
@@ -1526,7 +1526,7 @@ class _BuildState:
 		cb.auto_interior = false
 		cb.wall_infill_mode = wall_mode_ovr if wall_mode_ovr != &"" else prof.wall_mode
 		cb.stilt_foundation = stilt_found
-		cb.window_slit_mode = prof.window_style == &"slit"
+		cb.window_slit_mode = str(prof.window_style) == "slit"
 		cb.build()
 		# Copy standard lights from CottageBuilder anchors
 		if cb.anchors.has(&"lamp") and cb.anchors[&"lamp"] is Vector3i:
@@ -1953,10 +1953,10 @@ static func _log_pile(st: _BuildState, lx: int, ly: int, lz: int, length: int, r
 static func _biome_tree(st: _BuildState, lx: int, ly: int, lz: int, seed: int, height := 56) -> void:
 	var bark_g: StringName = st.mats.bark
 	var leaf_g: StringName = st.mats.leaf
-	var is_pine: bool = st.plan.biome == &"pine_upland"
-	var is_under: bool = st.plan.biome == &"underdeep"
-	var is_deep: bool = st.plan.biome == &"deepwood"
-	var is_mixed: bool = st.plan.biome == &"mixed_forest"
+	var is_pine: bool = str(st.plan.biome) == "pine_upland"
+	var is_under: bool = str(st.plan.biome) == "underdeep"
+	var is_deep: bool = str(st.plan.biome) == "deepwood"
+	var is_mixed: bool = str(st.plan.biome) == "mixed_forest"
 	if is_under:
 		var sh := 35 + int(VoxelVolume.hash3(seed, 1, 7) * 9.0)
 		for y in range(-2, sh):
@@ -2125,7 +2125,7 @@ static func _seed_approach_pebbles(st: _BuildState) -> void:
 
 static func _build_granary(st: _BuildState) -> void:
 	st.fill_ground_pad()
-	var is_tithe: bool = st.plan.variant == &"tithe"
+	var is_tithe: bool = str(st.plan.variant) == "tithe"
 	var bx := 5 if is_tithe else 4
 	var bz := 3
 	var facade := {
@@ -2259,7 +2259,7 @@ static func _build_watermill(st: _BuildState) -> void:
 	var u_y := cb._y_up
 	st.paint_path(ox + 16, oz + bz * 16 + 12, ox + 36, st.lot.z - 1)
 
-	var overshot: bool = st.plan.variant == &"overshot" or st.plan.biome == &"pine_upland"
+	var overshot: bool = str(st.plan.variant) == "overshot" or str(st.plan.biome) == "pine_upland"
 	var wheel_lx := ox + bx * 16 + 2
 	var wheel_lz := oz + 29
 	st.place_op(&"waterwheel", Vector3i(wheel_lx, 0, wheel_lz), {
@@ -2293,7 +2293,7 @@ static func _build_watermill(st: _BuildState) -> void:
 	for y in range(g_y, g_y + 5):
 		for dz in range(-1, 2):
 			st.put_w(Vector3i(cb.x1 - 5, y, wz_w + dz), st.pal.groups[tg][0])
-	for x in range(ms_res.origin.x + 1, cb.x1 - 3):
+	for x in range((ms_res.origin as Vector3i).x + 1, cb.x1 - 3):
 		for dy in range(0, 2):
 			st.put_w(Vector3i(x, g_y + 3 + dy, wz_w), st.pal.groups[&"iron" if dy == 1 else tg][0])
 
@@ -2324,7 +2324,7 @@ static func _build_watermill(st: _BuildState) -> void:
 		{id = &"ground", name = &"Mill Floor", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"mill_floor", &"storeroom"]},
 		{id = &"upper", name = &"Miller Loft", y = u_y, rect = Rect2i(cb.x0 + 1, cb.rz0 + 1, cb.x1 - cb.x0 - 1, cb.rz1 - cb.rz0 - 1), rooms = [&"bedchamber"]},
 	]
-	st.add_slot(&"work", &"mill_stones", Vector3i(ms_res.origin.x - 16, g_y, ms_res.origin.z + 2), &"ground", &"mill_floor", Vector3i(1, 0, 0), &"millstones")
+	st.add_slot(&"work", &"mill_stones", Vector3i((ms_res.origin as Vector3i).x - 16, g_y, (ms_res.origin as Vector3i).z + 2), &"ground", &"mill_floor", Vector3i(1, 0, 0), &"millstones")
 	st.add_slot(&"work", &"mill_tally_bench", mb_o + Vector3i(7, 0, -6), &"ground", &"storeroom", Vector3i(0, 0, 1))
 	st.add_slot(&"sleep", &"miller_bed", Vector3i(cb.x0 + 27, u_y, cb.rz1 - 20), &"upper", &"bedchamber", Vector3i(-1, 0, 0))
 
@@ -2397,8 +2397,8 @@ static func _build_smithy(st: _BuildState) -> void:
 	st.floors = [
 		{id = &"ground", name = &"Forge Floor", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"forge_floor", &"shopfront"]},
 	]
-	st.add_slot(&"work", &"smithy_anvil", Vector3i(anv_res.origin.x, g_y, anv_res.origin.z + 10), &"ground", &"forge_floor", Vector3i(0, 0, -1), &"anvil")
-	st.add_slot(&"work", &"smithy_forge", Vector3i(fh_res.origin.x - 10, g_y, fh_res.origin.z + 10), &"ground", &"forge_floor", Vector3i(0, 0, -1), &"forge_hearth")
+	st.add_slot(&"work", &"smithy_anvil", Vector3i((anv_res.origin as Vector3i).x, g_y, (anv_res.origin as Vector3i).z + 10), &"ground", &"forge_floor", Vector3i(0, 0, -1), &"anvil")
+	st.add_slot(&"work", &"smithy_forge", Vector3i((fh_res.origin as Vector3i).x - 10, g_y, (fh_res.origin as Vector3i).z + 10), &"ground", &"forge_floor", Vector3i(0, 0, -1), &"forge_hearth")
 	st.add_slot(&"shop", &"smithy_repair_counter", cnt_o + Vector3i(-6, 0, 8), &"ground", &"shopfront", Vector3i(1, 0, 0))
 
 
@@ -2406,7 +2406,7 @@ static func _build_smithy(st: _BuildState) -> void:
 
 static func _build_market_cross(st: _BuildState) -> void:
 	st.fill_ground_pad()
-	var is_under: bool = st.plan.variant == &"loot_market" or st.prof.is_underground
+	var is_under: bool = str(st.plan.variant) == "loot_market" or st.prof.is_underground
 	var cob_g: StringName = st.mats.cobble
 	var curb_g: StringName = st.mats.stone
 
@@ -2444,7 +2444,7 @@ static func _build_market_cross(st: _BuildState) -> void:
 	st.floors = [
 		{id = &"ground", name = &"Market Square", y = st.origin.y, rect = Rect2i(st.origin.x + 8, st.origin.z + 8, 96, 96), rooms = [&"sales_floor"]},
 	]
-	st.add_slot(&"price_board", &"market_price_board", Vector3i(pb_res.origin.x, st.origin.y, pb_res.origin.z + 9), &"ground", &"sales_floor", Vector3i(0, 0, -1), &"price_board")
+	st.add_slot(&"price_board", &"market_price_board", Vector3i((pb_res.origin as Vector3i).x, st.origin.y, (pb_res.origin as Vector3i).z + 9), &"ground", &"sales_floor", Vector3i(0, 0, -1), &"price_board")
 	st.add_slot(&"work", &"stall_west_merchant", st.wp(11, 0, 44), &"ground", &"sales_floor", Vector3i(1, 0, 0))
 	st.add_slot(&"shop", &"stall_west_shopper", st.wp(31, 0, 44), &"ground", &"sales_floor", Vector3i(-1, 0, 0))
 	st.add_slot(&"work", &"stall_east_merchant", st.wp(99, 0, 44), &"ground", &"sales_floor", Vector3i(-1, 0, 0))
@@ -2841,7 +2841,7 @@ static func _build_chapel(st: _BuildState) -> void:
 # ===================================================================== 8. grove_sanctuary
 
 static func _build_grove_sanctuary(st: _BuildState) -> void:
-	st.fill_ground_pad(st.mats.moss if st.plan.biome == &"deepwood" else st.mats.ground)
+	st.fill_ground_pad(st.mats.moss if str(st.plan.biome) == "deepwood" else st.mats.ground)
 	var cx := st.lot.x / 2
 	var cz := st.lot.z / 2
 
@@ -2870,7 +2870,7 @@ static func _build_grove_sanctuary(st: _BuildState) -> void:
 	for sx: int in [cx - 12, cx + 10]:
 		st.fill_stone_box(Vector3i(sx, -1, st.lot.z - 16), Vector3i(sx + 3, 7, st.lot.z - 13))
 		st.put_g(sx + 1, 8, st.lot.z - 15, st.mats.glow, 0)
-		st.add_light(Vector3(st.wp(sx + 1, 9, st.lot.z - 15)), &"FUNGUS" if st.plan.biome in [&"deepwood", &"underdeep"] else &"LAMP", 0.95, 5.5)
+		st.add_light(Vector3(st.wp(sx + 1, 9, st.lot.z - 15)), &"FUNGUS" if str(st.plan.biome) in ["deepwood", "underdeep"] else &"LAMP", 0.95, 5.5)
 
 	for y in range(-1, 9):
 		for dz in range(-5, 6):
@@ -2922,7 +2922,7 @@ static func _build_grove_sanctuary(st: _BuildState) -> void:
 		{id = &"ground", name = &"Sacred Grove Clearing", y = st.origin.y, rect = Rect2i(st.origin.x + 14, st.origin.z + 14, st.lot.x - 28, st.lot.z - 28), rooms = [&"shrine_niche", &"camp_hearth"]},
 	]
 	st.add_slot(&"shrine", &"grove_altar", st.wp(cx, 0, cz + 11), &"ground", &"shrine_niche", Vector3i(0, 0, -1))
-	st.add_slot(&"shrine", &"grove_carved_post", Vector3i(cp_n.origin.x, st.origin.y, cp_n.origin.z + 10), &"ground", &"shrine_niche", Vector3i(0, 0, -1), &"carved_post")
+	st.add_slot(&"shrine", &"grove_carved_post", Vector3i((cp_n.origin as Vector3i).x, st.origin.y, (cp_n.origin as Vector3i).z + 10), &"ground", &"shrine_niche", Vector3i(0, 0, -1), &"carved_post")
 	st.add_slot(&"work", &"grove_keeper_hearth", st.wp(hx, 0, hz + 10), &"ground", &"camp_hearth", Vector3i(0, 0, -1))
 
 
@@ -2986,7 +2986,7 @@ static func _build_charcoal_camp(st: _BuildState) -> void:
 		{id = &"ground", name = &"Burner Hut", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"tent_interior"]},
 		{id = &"yard", name = &"Charcoal Clearing", y = st.origin.y, rect = Rect2i(st.origin.x + 60, st.origin.z + 20, 48, 72), rooms = [&"camp_hearth"]},
 	]
-	st.add_slot(&"work", &"charcoal_clamp_tend", Vector3i(cc_res.origin.x, st.origin.y, cc_res.origin.z + 19), &"yard", &"camp_hearth", Vector3i(0, 0, -1), &"charcoal_clamp")
+	st.add_slot(&"work", &"charcoal_clamp_tend", Vector3i((cc_res.origin as Vector3i).x, st.origin.y, (cc_res.origin as Vector3i).z + 19), &"yard", &"camp_hearth", Vector3i(0, 0, -1), &"charcoal_clamp")
 	st.add_slot(&"work", &"charcoal_chopping", st.wp(94, 0, 89), &"yard", &"camp_hearth", Vector3i(0, 0, -1))
 	st.add_slot(&"sleep", &"burner_hut_bed", Vector3i(cb.x1 - 24, g_y, cb.z0 + 18), &"ground", &"tent_interior", Vector3i(1, 0, 0))
 
@@ -2995,7 +2995,7 @@ static func _build_charcoal_camp(st: _BuildState) -> void:
 
 static func _build_sawmill(st: _BuildState) -> void:
 	st.fill_ground_pad()
-	var is_water_saw: bool = st.plan.variant == &"water_sawmill" or st.plan.biome == &"pine_upland"
+	var is_water_saw: bool = str(st.plan.variant) == "water_sawmill" or str(st.plan.biome) == "pine_upland"
 	var bx := 5
 	var bz := 3
 	var ox := 14
@@ -3053,7 +3053,7 @@ static func _build_sawmill(st: _BuildState) -> void:
 		{id = &"ground", name = &"Sawmill Floor", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"workshop_floor", &"storeroom"]},
 		{id = &"yard", name = &"Timber Yard", y = st.origin.y, rect = Rect2i(st.origin.x + 12, st.origin.z + oz + bz * 16 + 14, 88, 28), rooms = [&"yard"]},
 	]
-	st.add_slot(&"work", &"sawmill_saw_frame", Vector3i(sf_res.origin.x, g_y, sf_res.origin.z + 12), &"ground", &"workshop_floor", Vector3i(0, 0, -1), &"saw_frame")
+	st.add_slot(&"work", &"sawmill_saw_frame", Vector3i((sf_res.origin as Vector3i).x, g_y, (sf_res.origin as Vector3i).z + 12), &"ground", &"workshop_floor", Vector3i(0, 0, -1), &"saw_frame")
 	st.add_slot(&"work", &"sawmill_lumber_bench", wb_o + Vector3i(7, 0, 14), &"ground", &"storeroom", Vector3i(0, 0, -1))
 
 
@@ -3159,7 +3159,7 @@ static func _build_fishery(st: _BuildState) -> void:
 		{id = &"pier", name = &"Drying Pier", y = st.origin.y + deck_y, rect = Rect2i(st.origin.x + 64, st.origin.z + 22, 48, 52), rooms = [&"dock_shed"]},
 	]
 	st.add_slot(&"work", &"fishery_cleaning_bench", fc_o + Vector3i(-6, 0, 9), &"ground", &"dock_shed", Vector3i(1, 0, 0))
-	st.add_slot(&"work", &"fishery_net_rack", Vector3i(nr_res.origin.x, st.origin.y + deck_y, nr_res.origin.z + 8), &"pier", &"dock_shed", Vector3i(0, 0, -1), &"net_rack")
+	st.add_slot(&"work", &"fishery_net_rack", Vector3i((nr_res.origin as Vector3i).x, st.origin.y + deck_y, (nr_res.origin as Vector3i).z + 8), &"pier", &"dock_shed", Vector3i(0, 0, -1), &"net_rack")
 	st.add_slot(&"shop", &"fishery_market_stall", stall_o + Vector3i(8, 0, -6), &"pier", &"dock_shed", Vector3i(0, 0, 1))
 
 
@@ -3232,7 +3232,7 @@ static func _build_mine_head(st: _BuildState) -> void:
 		{id = &"ground", name = &"Assay House", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"workshop_floor", &"dormitory"]},
 		{id = &"yard", name = &"Mine Hoist Yard", y = st.origin.y, rect = Rect2i(st.origin.x + 12, st.origin.z + 18, 52, 76), rooms = [&"workshop_floor"]},
 	]
-	st.add_slot(&"work", &"mine_headframe_windlass", Vector3i(hf_res.origin.x, st.origin.y, hf_res.origin.z + 16), &"yard", &"workshop_floor", Vector3i(0, 0, -1), &"headframe")
+	st.add_slot(&"work", &"mine_headframe_windlass", Vector3i((hf_res.origin as Vector3i).x, st.origin.y, (hf_res.origin as Vector3i).z + 16), &"yard", &"workshop_floor", Vector3i(0, 0, -1), &"headframe")
 	st.add_slot(&"work", &"mine_assay_bench", ab_o + Vector3i(11, 0, 14), &"ground", &"workshop_floor", Vector3i(0, 0, -1))
 	st.add_slot(&"sleep", &"miner_bunk", Vector3i(cb.x1 - 24, g_y, cb.z0 + 18), &"ground", &"dormitory", Vector3i(1, 0, 0))
 
@@ -3243,7 +3243,7 @@ static func _build_bridge(st: _BuildState) -> void:
 	st.fill_ground_pad()
 	var cx := st.lot.x / 2
 	var cz := st.lot.z / 2
-	var timber_piles: bool = st.plan.variant == &"lakeland" or st.plan.biome == &"lakeland"
+	var timber_piles: bool = str(st.plan.variant) == "lakeland" or str(st.plan.biome) == "lakeland"
 
 	var br_res := st.place_op(&"stone_arch_bridge", Vector3i(cx, 0, cz), {
 		facing = Vector3i(0, 0, 1),
@@ -3271,7 +3271,7 @@ static func _build_bridge(st: _BuildState) -> void:
 	st.paint_path(cx - 11, 2, cx + 11, cz - 34, st.mats.cobble)
 	st.paint_path(cx - 11, cz + 34, cx + 11, st.lot.z - 2, st.mats.cobble)
 
-	if st.plan.biome == &"lakeland":
+	if str(st.plan.biome) == "lakeland":
 		_reed_clump(st, 15, cz + 16, -4, int(st.plan.seed) + 3, 11)
 		_reed_clump(st, st.lot.x - 16, cz - 16, -4, int(st.plan.seed) + 17, 11)
 		_reed_clump(st, 12, cz - 17, -4, int(st.plan.seed) + 31, 7)
@@ -3280,7 +3280,7 @@ static func _build_bridge(st: _BuildState) -> void:
 				for dx in range(-1, 2):
 					if absi(dx) + absi(dz) <= 1:
 						st.put_g(lp.x + dx, -5, lp.y + dz, &"leaf", 0)
-	elif st.plan.biome == &"underdeep":
+	elif str(st.plan.biome) == "underdeep":
 		for sx: int in [14, st.lot.x - 16]:
 			st.put_g(sx, 0, cz + 24, &"fungus", 0)
 			st.put_g(sx, 1, cz + 24, &"fungus", 1)

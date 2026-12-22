@@ -127,12 +127,16 @@ const SIZE_SCALE := {"many_small": 0.75, "balanced": 1.0, "few_large": 1.3, "one
 ## {rural_spread, identity_strength, max_wealth, size}.
 static func knobs_from(overrides: Dictionary) -> Dictionary:
 	var get_k := func(k: String, dflt: Variant) -> Variant: return overrides.get("settlement." + k, dflt)
-	return {
+	var out := {
 		"rural_spread": clampf(float(get_k.call("rural_spread", 1.0)), 0.0, 2.0),
 		"identity_strength": clampf(float(get_k.call("identity_strength", 1.0)), 0.0, 2.0),
 		"max_wealth": int(MAX_TIER_WEALTH.get(String(get_k.call("max_tier", "city")), 3)),
 		"size": float(SIZE_SCALE.get(String(get_k.call("size_distribution", "balanced")), 1.0)),
 	}
+	var look := LookKnobs.from(overrides)          # the rules that change how things look; none on a default journey
+	if not look.is_empty():
+		out["look"] = look
+	return out
 
 
 ## The Chronicle's facts for the plan's settlements: {settlement id: {culture, prosperity, unrest, founding_reason}}.
@@ -176,12 +180,16 @@ static func journey_inputs(session: Object, plan: Dictionary, lay_key := "") -> 
 		var gs: Variant = session.get("game_session")
 		if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 			over = (gs as Object).get("config_overrides")
+	var poi_plan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+	var out := {"knobs": knobs_from(over), "poi_knobs": poi_plan.knobs_from(over),
+		"poi_sites": poi_plan.sites_from(ch, plan), "poi_events": poi_plan.events_from(ch, plan)}
 	var lay := RegionLay.register(session) if lay_key != "" else null
+	# As they stood when the country was first built, not as they stand today (RegionLay).
+	out["facts"] = lay.facts(lay_key, func() -> Dictionary: return facts_from(ch, plan)) if lay != null and ch != null else facts_from(ch, plan)
 	if lay != null and ch != null:
-		# As they stood when the country was first built, not as they stand today (RegionLay).
-		return {"facts": lay.facts(lay_key, func() -> Dictionary: return facts_from(ch, plan)), "knobs": knobs_from(over),
-			"laid": lay.laid(lay_key), "keep_laid": func(ground: Dictionary) -> void: lay.keep_laid(lay_key, ground)}
-	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over)}
+		out["laid"] = lay.laid(lay_key)
+		out["keep_laid"] = func(ground: Dictionary) -> void: lay.keep_laid(lay_key, ground)
+	return out
 
 
 # ------------------------------------------------------------------ worldgen v2: the Chronicle's plan of the place
@@ -603,7 +611,9 @@ static func inn_variant(r: Dictionary, wealth: int, trade: String, used: Diction
 ## The looks {walls, roof} a settlement's houses take, in the order they are handed out (SETTLEMENTS.md 18): the biome's
 ## own walls and roofs first (data/biomes settlement.materials.walls, roof_styles), then its trade's (rules.looks.by_trade),
 ## every pairing once, turned by the seed so that two places of one biome and trade still begin differently.
-static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: int) -> Array:
+## `lk` (LookKnobs) and `culture`: under content.variety 1 fewer looks, down to one; culture.biome_adaptation under 0.8 puts
+## the culture's own walls and roofs in place of the land's, over it the trade's outlandish ones go.
+static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: int, lk: Dictionary = {}, culture := "") -> Array:
 	var lr: Dictionary = r.get("looks", {})
 	if lr.is_empty():
 		return []
@@ -619,6 +629,22 @@ static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: 
 		if not roofs.has(String(e.get("style", ""))):
 			roofs.append(String(e.get("style", "")))
 	var bt: Dictionary = (lr.get("by_trade", {}) as Dictionary).get(trade, {})
+	if lk.has("adapt"):
+		var ad := LookKnobs.num(lk, "adapt")
+		if ad > 0.8:
+			bt = {}
+		else:
+			var arch: Dictionary = culture_rec(culture).get("architecture", {})
+			var cw: Array = []
+			for w3: Variant in (arch.get("materials_default", {}) as Dictionary).get("walls", []):
+				if not cw.has(String(w3)):
+					cw.append(String(w3))
+			var cr: Array = _culture_roofs(arch)
+			var keep := ad / 0.8                                # the share of the land's own looks that stays
+			walls = cw + walls.slice(0, int(roundf(float(walls.size()) * keep))).filter(func(w4: String) -> bool: return not cw.has(w4))
+			roofs = cr + roofs.slice(0, int(roundf(float(roofs.size()) * keep))).filter(func(r4: String) -> bool: return not cr.has(r4))
+			if ad < 0.4:
+				bt = {}
 	for w2: Variant in bt.get("walls", []):
 		if not walls.has(String(w2)):
 			walls.append(String(w2))
@@ -635,6 +661,22 @@ static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: 
 		var turn := int(RealmRng.draw_f01(s, ent, S_LOOK, 0) * float(mini(out.size(), maxi(walls.size(), 1))))
 		var head := out.slice(0, turn)
 		out = out.slice(turn) + head
+	if LookKnobs.num(lk, "variety") < 1.0 and not out.is_empty():
+		out = out.slice(0, maxi(1, int(roundf(float(out.size()) * LookKnobs.num(lk, "variety")))))
+	return out
+
+
+## A culture's roof styles, the commonest first (architecture.materials_default.roof_styles: [{style, weight}]).
+static func _culture_roofs(arch: Dictionary) -> Array:
+	var rows: Array = []
+	for e: Variant in (arch.get("materials_default", {}) as Dictionary).get("roof_styles", []):
+		if e is Dictionary:
+			rows.append([float((e as Dictionary).get("weight", 0.0)), String((e as Dictionary).get("style", ""))])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else String(a[1]) < String(b[1]))
+	var out: Array = []
+	for row: Array in rows:
+		if row[1] != "" and not out.has(row[1]):
+			out.append(row[1])
 	return out
 
 

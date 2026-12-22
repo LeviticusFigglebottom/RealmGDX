@@ -1,0 +1,457 @@
+{
+  "format": "realm-lands-roadside",
+  "schema_version": 1,
+  "doc": "Roadside life between the places of the paged region (docs/cloud/l/ROADSIDE.md): milestones on the highroads in the style of the kingdom whose road it is, fingerposts at every fork naming the next places with their distance, wayside graves and travellers' cairns, broken-down and resting carts, and travellers on the roads. Read by game/world/roadside/region_roadside.gd (the plan and the props) and roadside_travellers.gd (the travellers). Every choice is a RealmRng draw of the world seed and the place, or a Chronicle fact: same seed, same roadside on every machine. Shrines are the POI lane's, not built here. Every number below is a tunable; culture and species names live here, never in the code.",
+  "units": {
+    "doc": "Distances on signs and milestones are told in road units of `unit_m` metres (the country is drawn smaller than it is walked: a sign that said 640 m would break the spell). Each culture names its unit (cultures.<id>.unit). Signs round to `round_to` units; less than `least` units reads as `near_text`.",
+    "unit_m": 200.0,
+    "round_to": 0.5,
+    "least": 0.5,
+    "near_text": "near"
+  },
+  "verge": {
+    "doc": "Where a roadside thing may stand. `offset_m`: from the carriageway's edge to the thing's centre (a range; the draw picks in it). It must stay `clear_of_road_m` off every carriageway (its footprint radius included), `clear_of_water_m` off the river's edge, out of Belorgard's square by `basin_clear_m`, `hamlet_clear_m` past a hamlet's pad, `bridge_clear_m` from a bridge, off every site's yard, and on ground no steeper than `max_slope` (rise over run, measured `probe_m` either side). A refused spot is moved along the road by `retry_step_m` up to `retries` times, the other side tried first.",
+    "offset_m": [
+      0.9,
+      1.8
+    ],
+    "clear_of_road_m": 0.35,
+    "clear_of_water_m": 6.0,
+    "basin_clear_m": 6.0,
+    "hamlet_clear_m": 8.0,
+    "bridge_clear_m": 14.0,
+    "max_slope": 0.42,
+    "probe_m": 1.0,
+    "retry_step_m": 4.0,
+    "retries": 6,
+    "min_gap_m": 6.0
+  },
+  "milestones": {
+    "doc": "A milestone every `every_units` road units along each road whose kind is in `road_kinds`, counted from the hub along the road (the first at `first_units`). Its style is the culture of the kingdom whose stretch of road it stands on (the nearest place by road). The face reads the count in the culture's numerals and the name of the place it counts from.",
+    "road_kinds": [
+      "highroad"
+    ],
+    "every_units": 1.0,
+    "first_units": 1.0,
+    "radius_m": 0.5,
+    "text_format": "{place}\n{n}",
+    "label_range_m": 22.0
+  },
+  "signposts": {
+    "doc": "A fingerpost at every node where `min_arms` or more region roads meet. One arm a road; an arm names the nearest `places_per_arm` places whose shortest way from the post starts down that road, with the distance along the roads. An arm that leads to no place (a trail to a ruin, a highroad out of the valley) names the country at its far end (RegionNames) with no distance when it leaves the valley. Text is upright on both faces of each arm (no billboard), within `label_range_m`.",
+    "min_arms": 3,
+    "places_per_arm": 2,
+    "verge_m": 1.4,
+    "radius_m": 0.6,
+    "arm_format": "{place} {dist} {unit}",
+    "arm_format_far": "{place}",
+    "label_range_m": 30.0,
+    "poi_names": {"border_post": {"_": "Border Post", "ruined": "Old Border Post"}, "waystation": {"_": "Waystation", "ruined": "Ruined Waystation", "abandoned": "Old Waystation"}, "watchtower": {"_": "Watchtower", "ruined": "Ruined Tower"}, "roadside_shrine": {"_": "Wayshrine"}, "old_bridge": {"_": "Old Bridge"}},
+    "poi_road_m": 30.0,
+    "poi_min_m": 25.0,
+    "pois_per_arm": 1
+  },
+  "graves": {
+    "doc": "Wayside graves. With a Chronicle, a grave for each death-like event (`event_kinds`: EK numbers of chronicle/src/core_tokens.h: death, battle, execution, caravan lost, fell in battle, missing presumed dead, duel, monster raid, massacre) at a plan settlement, on a road out of it within `reach_m`, at most `chronicle_max` (newest first); the event's text is its epitaph. Then seeded graves at `per_km` by road kind. The grave's form is the culture's burial custom (data/cultures/<id>.json death_customs.burial, weighted) through `burial_forms`.",
+    "event_kinds": [
+      2,
+      6,
+      12,
+      39,
+      41,
+      62,
+      85,
+      88,
+      101
+    ],
+    "chronicle_max": 6,
+    "reach_m": 420.0,
+    "near_place_m": 30.0,
+    "per_km": {
+      "highroad": 0.5,
+      "lane": 0.8,
+      "trail": 1.2
+    },
+    "radius_m": 0.7,
+    "burial_forms": {
+      "churchyard": "headstone",
+      "crypt": "headstone",
+      "cairn": "cairn",
+      "barrow": "mound",
+      "kurgan": "mound",
+      "pyre_field": "pyre_stone",
+      "sea_burial": "headstone",
+      "roadside_tombs": "stele",
+      "ash_urn_wall": "stele",
+      "domed_tomb": "stele",
+      "ossuary": "stele",
+      "yew_ring": "post",
+      "bog": "stake",
+      "sky_platform": "post",
+      "ancestor_cave": "cairn",
+      "tree_burial": "post",
+      "midden_pit": "stake"
+    },
+    "default_form": "headstone"
+  },
+  "cairns": {
+    "doc": "Travellers' cairns: a stone added by each who passes. Seeded at `per_km` by road kind, likelier where the road climbs (`climb_boost` times the chance where the road's grade is over `climb_grade`).",
+    "per_km": {
+      "highroad": 0.25,
+      "lane": 0.4,
+      "trail": 0.9
+    },
+    "climb_grade": 0.08,
+    "climb_boost": 2.5,
+    "radius_m": 0.9
+  },
+  "carts": {
+    "doc": "Carts on the verge: `broken_share` of them broken down (a wheel off, the load spilt), the rest resting (shafts down, a sack or two). Seeded at `per_km` by road kind; never on a trail a cart cannot take.",
+    "per_km": {
+      "highroad": 0.6,
+      "lane": 0.45,
+      "trail": 0.0
+    },
+    "broken_share": 0.45,
+    "radius_m": 1.8
+  },
+  "cultures": {
+    "doc": "Per culture: the milestone's `shape` (slab | drum | obelisk | rune_stone | boulder | post | stake | tablet | pillar | pole), its `stone` and `mark` palette groups and `mark_kind` (band | disc | cross | notch | rune | star | ring | none), the fingerpost's `post` and `arm` groups and `cap` (ball | roof | point | horn | none), the `unit` its signs count in and its `numerals` (arabic | roman | tally).",
+    "hearthfolk": {
+      "shape": "slab",
+      "stone": "ashlar",
+      "mark": "rpaint",
+      "mark_kind": "band",
+      "post": "oak",
+      "arm": "plank",
+      "cap": "roof",
+      "unit": "mi",
+      "numerals": "arabic"
+    },
+    "imperial": {
+      "shape": "drum",
+      "stone": "whitewash",
+      "mark": "mustard",
+      "mark_kind": "ring",
+      "post": "dplank",
+      "arm": "whitewash",
+      "cap": "ball",
+      "unit": "m.p.",
+      "numerals": "roman"
+    },
+    "fjordfolk": {
+      "shape": "rune_stone",
+      "stone": "stone",
+      "mark": "paint",
+      "mark_kind": "rune",
+      "post": "pinebark",
+      "arm": "dplank",
+      "cap": "horn",
+      "unit": "rast",
+      "numerals": "tally"
+    },
+    "clanfolk": {
+      "shape": "boulder",
+      "stone": "dstone",
+      "mark": "moss",
+      "mark_kind": "notch",
+      "post": "bark",
+      "arm": "goak",
+      "cap": "none",
+      "unit": "miles",
+      "unit_one": "mile",
+      "numerals": "tally"
+    },
+    "hedgefolk": {
+      "shape": "post",
+      "stone": "oak",
+      "mark": "flower",
+      "mark_kind": "ring",
+      "post": "birch",
+      "arm": "plank",
+      "cap": "point",
+      "unit": "furlongs",
+      "unit_one": "furlong",
+      "numerals": "arabic"
+    },
+    "forgefolk": {
+      "shape": "pillar",
+      "stone": "flint",
+      "mark": "iron",
+      "mark_kind": "band",
+      "post": "iron",
+      "arm": "dstone",
+      "cap": "point",
+      "unit": "fathom-miles",
+      "unit_one": "fathom-mile",
+      "numerals": "arabic"
+    },
+    "fenfolk": {
+      "shape": "stake",
+      "stone": "doak",
+      "mark": "ochre",
+      "mark_kind": "band",
+      "post": "doak",
+      "arm": "reedthatch",
+      "cap": "none",
+      "unit": "poles",
+      "unit_one": "pole",
+      "numerals": "tally"
+    },
+    "steppe_riders": {
+      "shape": "pole",
+      "stone": "deadwood",
+      "mark": "rpaint",
+      "mark_kind": "ring",
+      "post": "deadwood",
+      "arm": "leather",
+      "cap": "horn",
+      "unit": "gallops",
+      "unit_one": "gallop",
+      "numerals": "arabic"
+    },
+    "wellfolk": {
+      "shape": "tablet",
+      "stone": "plast",
+      "mark": "dpaint",
+      "mark_kind": "star",
+      "post": "goak",
+      "arm": "bluewash",
+      "cap": "ball",
+      "unit": "leagues",
+      "unit_one": "league",
+      "numerals": "arabic"
+    },
+    "canopy_kin": {
+      "shape": "post",
+      "stone": "trunk",
+      "mark": "capred",
+      "mark_kind": "disc",
+      "post": "trunk",
+      "arm": "bark",
+      "cap": "point",
+      "unit": "walks",
+      "unit_one": "walk",
+      "numerals": "tally"
+    },
+    "goblin_warren": {
+      "shape": "pole",
+      "stone": "deadwood",
+      "mark": "bone",
+      "mark_kind": "cross",
+      "post": "deadwood",
+      "arm": "dplank",
+      "cap": "horn",
+      "unit": "stomps",
+      "unit_one": "stomp",
+      "numerals": "tally"
+    }
+  },
+  "default_culture": "hearthfolk",
+  "palette": {
+    "doc": "Palette groups the roadside's props use that the craft palette lacks (registered on the roadside's own palette, game/world/roadside/roadside_props.gd): group -> shades.",
+    "rpaint": [
+      "#6e2a22",
+      "#58201a",
+      "#7e342a"
+    ],
+    "whitewash": [
+      "#ece4d2",
+      "#e2d8c4",
+      "#f2ecdf"
+    ],
+    "mustard": [
+      "#b08a3a",
+      "#94722c",
+      "#765a20"
+    ],
+    "dplank": [
+      "#4a3019",
+      "#5a3b20",
+      "#6a4628",
+      "#7a5230"
+    ],
+    "flint": [
+      "#3a3a3c",
+      "#4a4846",
+      "#2c2c2e",
+      "#5a5652"
+    ],
+    "doak": [
+      "#3e2c1e",
+      "#30221a",
+      "#241a12"
+    ],
+    "ochre": [
+      "#d9b46e",
+      "#cda660",
+      "#e2c283"
+    ],
+    "reedthatch": [
+      "#8c7648",
+      "#7c6840",
+      "#9c8452"
+    ],
+    "leather": [
+      "#7a5236",
+      "#62402a",
+      "#4a301e"
+    ],
+    "dpaint": [
+      "#3e5e5a",
+      "#2e4a46",
+      "#4a6c66"
+    ],
+    "goak": [
+      "#7c6e5e",
+      "#685c4e",
+      "#564c40"
+    ],
+    "bluewash": [
+      "#b9c6c6",
+      "#aab9ba",
+      "#c7d2d1"
+    ],
+    "bone": [
+      "#9c9480",
+      "#c4bca4",
+      "#e2dcc6"
+    ]
+  },
+  "travellers": {
+    "doc": "People on the roads, as cheap ambient agents (pillar P8): each walks a route (the roads between two places, or a place and the valley's edge) to and fro, waits at each end, and where it is is a pure function of the world seed and the clock (seconds). `per_km`: how many walk each km of road of a kind (counted over the routes' unique roads). `routes`: which ends a kind's routes join (place-place, place-edge, gate-edge). `people` and `animals` are [least, most]; `species` is drawn per group. A patrol wears its kingdom's culture. The drawn pool: at most `people_max` figures and `animals_max` animals, only within `draw_m` of a viewer (let go past `drop_m`).",
+    "kinds": [
+      {
+        "id": "pedlar",
+        "role": "merchant",
+        "hold": "sack",
+        "routes": [
+          "place-place",
+          "place-edge"
+        ],
+        "per_km": 0.9,
+        "speed_mps": [
+          1.0,
+          1.3
+        ],
+        "people": [
+          1,
+          1
+        ],
+        "animals": [
+          0,
+          1
+        ],
+        "species": [
+          "mule"
+        ],
+        "outfit": "pack_load",
+        "dwell_s": [
+          40.0,
+          120.0
+        ],
+        "lane_m": 0.9
+      },
+      {
+        "id": "pilgrim",
+        "role": "priest",
+        "hold": "staff",
+        "routes": [
+          "place-place"
+        ],
+        "per_km": 0.5,
+        "speed_mps": [
+          0.8,
+          1.05
+        ],
+        "people": [
+          1,
+          3
+        ],
+        "animals": [
+          0,
+          0
+        ],
+        "species": [],
+        "outfit": "",
+        "dwell_s": [
+          60.0,
+          200.0
+        ],
+        "lane_m": 1.1
+      },
+      {
+        "id": "drover",
+        "role": "farmer",
+        "hold": "staff",
+        "routes": [
+          "place-place",
+          "place-edge"
+        ],
+        "per_km": 0.45,
+        "speed_mps": [
+          0.7,
+          0.95
+        ],
+        "people": [
+          1,
+          2
+        ],
+        "animals": [
+          4,
+          8
+        ],
+        "species": [
+          "sheep",
+          "cow",
+          "goat"
+        ],
+        "outfit": "",
+        "dwell_s": [
+          80.0,
+          200.0
+        ],
+        "lane_m": 0.0
+      },
+      {
+        "id": "patrol",
+        "role": "guard",
+        "hold": "spear",
+        "routes": [
+          "gate-edge",
+          "place-edge"
+        ],
+        "per_km": 0.35,
+        "speed_mps": [
+          1.15,
+          1.4
+        ],
+        "people": [
+          2,
+          3
+        ],
+        "animals": [
+          0,
+          0
+        ],
+        "species": [],
+        "outfit": "",
+        "dwell_s": [
+          30.0,
+          90.0
+        ],
+        "lane_m": 0.6
+      }
+    ],
+    "max_routes_per_kind": 6,
+    "least_per_kind": 1,
+    "pool": {
+      "people_max": 10,
+      "animals_max": 24,
+      "draw_m": 140.0,
+      "drop_m": 165.0
+    },
+    "file_gap_m": 1.3,
+    "herd_spread_m": 2.6
+  }
+}

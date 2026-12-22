@@ -1,4 +1,4 @@
 ﻿Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
-PERF_FIRE done -> C:\Users\Aaron\Documents\GitHub\RealmGDX\spikes\world\results\m2perf\final/v0_r2.json
+PERF_FIRE done -> C:\Users\<user>\Documents\GitHub\RealmGDX\spikes\world\results\m2perf\final/v0_r2.json
 {"options":{"budget":2,"collision":1,"fbudget":0,"inc":1,"mode":"legacy","mover":"body","ticks":300,"verify":0,"wcommit":1},"state_md5":"937eb39fb437153c3b4b87b453b2eebb","tick":{"max_ms":171.639,"mean_ms":81.249,"median_ms":94.306,"min_ms":25.469,"n":300,"p95_ms":109.488,"total_ms":24374.656},"verify":{}}

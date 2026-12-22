@@ -26,7 +26,7 @@ python3 tools/overhaul_checks/run_checks.py --strict            # exit 1 on any 
 On the PC (Git Bash), with Godot 4.8:
 
 ```
-GODOT=/c/Users/Aaron/Tools/godot-4.8-beta5/<godot exe> bash tools/overhaul_checks/run_probes.sh
+GODOT=/c/Users/<user>/Tools/godot-4.8-beta5/<godot exe> bash tools/overhaul_checks/run_probes.sh
 ```
 
 That runs the five probes in `game/tests/overhaul_checks/` (under `tests/` so release exports, fork_drift

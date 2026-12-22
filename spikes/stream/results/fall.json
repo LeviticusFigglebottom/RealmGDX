@@ -37,7 +37,7 @@
     "minutes": 2.0,
     "mode": "fall",
     "near": 4,
-    "out": "C:\\Users\\Aaron\\AppData\\Local\\Temp\\realm_ag\\wave_m4_stream\\m3_streaming\\spikes\\stream\\results/fall.json",
+    "out": "C:\\Users\\<user>\\AppData\\Local\\Temp\\realm_ag\\wave_m4_stream\\m3_streaming\\spikes\\stream\\results/fall.json",
     "players": 2,
     "rid_budget": 450,
     "seed": 7,

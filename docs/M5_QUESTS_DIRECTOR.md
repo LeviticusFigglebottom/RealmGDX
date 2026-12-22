@@ -92,8 +92,8 @@ Gate Q2 additionally proves **same-seed branching divergence**: taking the exact
 **Fresh Checkout Prerequisite:** On a fresh checkout without `spikes/m5_quests_director/.godot/`, run `--headless --import` once so Godot registers `bin/chronicle.gdextension`:
 
 ```powershell
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m5_quests_director --import
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m5_quests_director --script res://tests/test_m5_quests_director.gd
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m5_quests_director --import
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path spikes/m5_quests_director --script res://tests/test_m5_quests_director.gd
 ```
 
 Executed **twice** in separate fresh Godot 4.8-beta5 headless processes:
@@ -117,7 +117,7 @@ Executed **twice** in separate fresh Godot 4.8-beta5 headless processes:
 
 Rendered via:
 ```powershell
-C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path spikes/m5_quests_director --fixed-fps 30 --script res://tools/capture_m5_director.gd
+C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path spikes/m5_quests_director --fixed-fps 30 --script res://tools/capture_m5_director.gd
 ```
 
 - **Output:** `spikes/m5_quests_director/results/m5_director_and_resolutions.png` (`1600 × 900` RGB8 PNG).

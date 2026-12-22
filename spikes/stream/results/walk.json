@@ -357,7 +357,7 @@
     "minutes": 1.0,
     "mode": "hitch_gate",
     "near": 4,
-    "out": "C:\\Users\\Aaron\\AppData\\Local\\Temp\\realm_ag\\wave_m4_stream\\m3_streaming\\spikes\\stream\\results/walk.json",
+    "out": "C:\\Users\\<user>\\AppData\\Local\\Temp\\realm_ag\\wave_m4_stream\\m3_streaming\\spikes\\stream\\results/walk.json",
     "players": 2,
     "rid_budget": 450,
     "seed": 7,

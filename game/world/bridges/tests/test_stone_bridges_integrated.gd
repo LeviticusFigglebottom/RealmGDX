@@ -4,7 +4,7 @@ extends SceneTree
 ## (`game/world/bridges/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 BRIDGE_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://world/bridges/tests/test_stone_bridges_integrated.gd
+##   godot --headless --path game -s res://world/bridges/tests/test_stone_bridges_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 9401940194019401  # > 2^52, exercises lossless $i64 encoding

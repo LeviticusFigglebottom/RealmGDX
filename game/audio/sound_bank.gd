@@ -161,13 +161,7 @@ func setup(
 
 ## Configures Master -> Music, SFX, Voice, Ambience idempotently (headless-safe).
 func ensure_buses() -> Dictionary:
-	for bus_name: StringName in SUB_BUSES:
-		var idx := AudioServer.get_bus_index(bus_name)
-		if idx == -1:
-			AudioServer.add_bus()
-			idx = AudioServer.bus_count - 1
-			AudioServer.set_bus_name(idx, bus_name)
-		AudioServer.set_bus_send(idx, BUS_MASTER)
+	AudioBuses.need(SUB_BUSES)
 	return bus_status()
 
 

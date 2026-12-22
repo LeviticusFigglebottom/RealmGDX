@@ -3,7 +3,7 @@ extends SceneTree
 ## Contraband Coves & Sea-Monster Encounters (`game/world/maritime/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://world/maritime/tests/test_maritime_shipping_integrated.gd
+##   godot --headless --path game --script res://world/maritime/tests/test_maritime_shipping_integrated.gd
 
 const VOX := 1.0 / 16.0
 const LOT_MARGIN := 10

@@ -497,8 +497,11 @@ func _reset_tp_blend() -> void:
 
 ## The ray under the crosshair: from the lens through the screen centre, in either view. Shots are solved to
 ## pass through the first thing this ray meets (spec 5.2), so a shoulder offset never moves the hit.
+## While the view alone is turned (a foe on him indoors, or the walk round to where there is room) the lens looks another
+## way than he does: the ray is then his own, from his eyes along cam_yaw, or a spell would fly 17 degrees wide.
 func aim_ray() -> Dictionary:
-	if cam != null and is_instance_valid(cam) and cam.is_inside_tree():
+	var turned := view == &"tp" and tp_profile != &"aim" and absf(_int_walk_off + _fight_turn) > 0.02
+	if not turned and cam != null and is_instance_valid(cam) and cam.is_inside_tree():
 		return {"origin": cam.global_position, "forward": (-cam.global_basis.z).normalized(), "from_camera": true}
 	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
 	var at := actor.global_position + Vector3(0.0, 1.34, 0.0) if actor != null else Vector3.ZERO
@@ -622,9 +625,24 @@ static func _layer_all(n: Node, layers: int) -> void:
 		_layer_all(c, layers)
 
 
+var _helm: HelmView = null
+
+
+## The sight slit of a closed helm (combat.helmet_vision), while this player's own eyes are the camera.
+func _update_helm() -> void:
+	var on := view == &"fp" and cam.is_current() and not actor.is_down() and bool(actor.config.get("combat.helmet_vision", true)) \
+		and actor.rig != null and HelmView.closed(actor.rig.desc)
+	if on and _helm == null:
+		_helm = HelmView.new()
+		add_child(_helm)
+	if _helm != null and _helm.visible != on:
+		_helm.visible = on
+
+
 func _update_vm(dt: float) -> void:
 	if vm == null or cam == null:
 		return
+	_update_helm()
 	if actor.weapon != _weapon_seen:
 		_weapon_seen = actor.weapon
 		if actor.weapon:
@@ -1269,6 +1287,14 @@ const INTERIOR_OWN_VIEW_M := 1.0          # lens behind his head (m, along the l
 const INTERIOR_OWN_VIEW_OFF_M := 1.15     # view is his own, until it is further than this. Round nine: the boom shortens first
                                           # (along the shoulder line), first person is the last resort (was 1.25 / 1.4, level);
                                           # round eleven (lead): from 1.0 m, not 0.8, so no frame shows his helmet a metre off
+const FP_DOWN_EYE_M := 0.38               # first person, downed: the lens is at least this far over the floor
+## A foe within arm's length before him, indoors, and no lock: he hid it (it stood exactly behind his head). The lens
+## steps out to the locked view's own shoulder and turns a little across him, so the foe stands clear beside his head.
+## Only the view turns, never cam_yaw: his aim and his steps stay the player's.
+const INTERIOR_FIGHT_TURN := 0.30
+const INTERIOR_FIGHT_RATE := 1.2          # rad/s
+var _fight_side := 0.0                    # +1 right, -1 left, 0 nobody on him
+var _fight_turn := 0.0
 const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
 const INTERIOR_EYE_M := 1.62
 const INTERIOR_SIDE_SHORT_K := 0.55       # ... but never more than this times the boom (+5 cm): his head stays in the frame
@@ -1301,6 +1327,23 @@ func _track_interior(feet: Vector3, eff_dt: float, inside: bool) -> void:
 	if _group_t <= 0.0 and lock != null and is_inside_tree():
 		_group_t = 0.1
 		_group = interior.frame_group(feet, lock.candidates(get_tree()), lock.target_id, actor.face_yaw)
+
+
+## The side of him with the more room for the lens (his own shoulder when both have it).
+func _roomier_side(feet: Vector3) -> float:
+	var own := -1.0 if tp_shoulder < -0.01 else 1.0
+	var space := cam.get_world_3d().direct_space_state if cam != null and cam.is_inside_tree() else null
+	if space == null or _tp_probe_query == null:
+		return own
+	var b := Basis.from_euler(Vector3(0.0, cam_yaw, 0.0))
+	var from := feet + Vector3(0.0, 1.4, 0.0)
+	var free := {}
+	for s: float in [own, -own]:
+		var q := PhysicsRayQueryParameters3D.create(from, from + b.x * s * 1.0 + b.z * 2.4, 1)
+		q.exclude = _tp_probe_query.exclude
+		var hit := space.intersect_ray(q)
+		free[s] = 9.0 if hit.is_empty() else from.distance_to(hit.position)
+	return own if float(free[own]) + 0.3 >= float(free[-own]) else -own
 
 
 func _walk_to_room(feet: Vector3, eff_dt: float, snap: bool) -> void:
@@ -1498,7 +1541,8 @@ func update_camera(dt: float = -1.0) -> void:
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
-	var body := actor.get_global_transform_interpolated() if Engine.is_in_physics_frame() == false else actor.global_transform
+	var body := TickSmooth.at(actor)                          # where he is drawn, between two ticks
+	var drawn := body * actor.global_transform.affine_inverse()
 	var trauma := _shake
 	var shake_off := _shake_offset(eff_dt)
 	var kick_rot := _kick_rot(eff_dt, trauma)
@@ -1510,12 +1554,14 @@ func update_camera(dt: float = -1.0) -> void:
 		# and every swing would pass a hand's width from the lens and fill the screen.
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
-		var eye := head.get_global_transform_interpolated() * FP_EYE
+		var eye := drawn * head.global_transform * FP_EYE
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
 		# Bow drawn past 60%: a short zoom (spec 2.6).
 		var want_zoom := FP_AIM_ZOOM_DEG if (ranged_aiming and ranged_draw > 0.6) else 0.0
 		_fp_aim_zoom_cur = lerpf(_fp_aim_zoom_cur, want_zoom, 1.0 - exp(-eff_dt / 0.05)) if eff_dt > 0.0 else want_zoom
+		if actor.is_down():                      # lying, his eye was in the floor and the lens looked under it
+			eye.y = maxf(eye.y, body.origin.y + FP_DOWN_EYE_M)
 		_cam_root.global_transform = Transform3D(cb_fp, eye)
 		cam.position = shake_off
 		# combat-anim: the view takes part in the blow (ViewModel.view_sway: into the cut, the overhead's dip, kicks).
@@ -1544,6 +1590,14 @@ func update_camera(dt: float = -1.0) -> void:
 		want_shoulder = float(prof["shoulder"]) * (_lock_side if lock_tight else lock.side_sign)
 	elif tp_profile == &"tight":
 		want_shoulder = 0.0
+	var on_him := inside and tp_profile == &"explore" and not ranged_aiming and _group.has("facing")
+	if not on_him:
+		_fight_side = 0.0
+	elif _fight_side == 0.0:
+		_fight_side = _roomier_side(body.origin)
+	if on_him:
+		want_shoulder = float(TP_PROFILES[&"locked"]["shoulder"]) * _fight_side
+	_fight_turn = INTERIOR_FIGHT_TURN * _fight_side if snap else move_toward(_fight_turn, INTERIOR_FIGHT_TURN * _fight_side, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
 	if inside and tp_profile != &"locked":
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
 		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)
@@ -1587,7 +1641,7 @@ func update_camera(dt: float = -1.0) -> void:
 	else:
 		_int_walk_off = 0.0
 	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
-	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw + _int_walk_off, 0.0))
+	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw + _int_walk_off + _fight_turn, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
 	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
@@ -1746,7 +1800,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if own_view_t > 0.0:
 		var k := smoothstep(0.0, 1.0, own_view_t)
 		var head_b: Node3D = actor.rig.bones[&"head"]
-		var eye_b := head_b.get_global_transform_interpolated() * FP_EYE
+		var eye_b := drawn * head_b.global_transform * FP_EYE
 		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
 		if vm != null and vm.visible and not motion_reduction:
 			cb_own = cb_own * Basis.from_euler(vm.view_sway())

@@ -27,6 +27,7 @@ const NODE_PREFIX := "DungeonSlot_"
 const POINT_REACH_M := 2.2
 const LINK_REACH_M := 2.6
 const MOUTH_REACH_M := 2.5
+const STAIR_AHEAD_M := 45.0        # a level takes seconds to build since the halls were widened: begun this far from its stair
 const TRAP_TREAD_M := 0.32          # a plate is 6 voxels across
 
 ## Point kinds a player may use (the rest of `mission_points`, such as set pieces and the boss dais, are scenery).
@@ -127,7 +128,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var wat := water_of(built)
 	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
 		wf = DungeonGrammar.build_water_field(wat, S)
-		if wf != null:
+		if is_instance_valid(wf):
 			wf.set(&"offset", off)
 			_wet_cells(wf, wat)
 			if want_vis:
@@ -153,7 +154,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3) -> ArrayMesh:
 	var sz := vol.get_size()
 	var m: ArrayMesh = vol.build_mesh_merged(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off)
-	return m if m != null and m.get_surface_count() > 0 else null
+	return m if is_instance_valid(m) and m.get_surface_count() > 0 else null
 
 
 ## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
@@ -205,7 +206,7 @@ static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
 		var sid := String(r.species)
 		var display := sid.capitalize()
 		var hoard := ""
-		var res: Dictionary = md.resolve_species(sid) if md != null and md.loaded else {}
+		var res: Dictionary = md.resolve_species(sid) if is_instance_valid(md) and md.loaded else {}
 		if bool(res.get("ok", false)):
 			display = String(res.get("display_name", display))
 			hoard = DungeonOccupants._hoard_of(res)
@@ -333,7 +334,7 @@ func _note(what: String, since_us: int) -> void:
 
 ## Starts the levels a stair away from where `w` is in slot `slot`, once it is within `reach_m` of the stair, and lets go
 ## of assembled levels no stair of this one leads to.
-func prefetch_links(slot: int, w: Vector3, reach_m := 14.0) -> void:
+func prefetch_links(slot: int, w: Vector3, reach_m := STAIR_AHEAD_M) -> void:
 	if not slots.has(slot):
 		return
 	var lps: Dictionary = (slots[slot].built as Dictionary).get("link_points", {})
@@ -348,6 +349,16 @@ func prefetch_links(slot: int, w: Vector3, reach_m := 14.0) -> void:
 	for lv: Variant in (_pending.get(slot, {}) as Dictionary).keys():
 		if not near.has(int(lv)) and bool(_pending[slot][lv].ready):
 			_drop_job(slot, int(lv))
+
+
+## Lets go of assembled levels that wait at a mouth he has left behind (every slot but `slot` that nobody stands in).
+func keep_only(slot: int) -> void:
+	for s: Variant in _pending.keys():
+		if int(s) == slot or slots.has(s):
+			continue
+		for lv: Variant in (_pending[s] as Dictionary).keys():
+			if bool(_pending[s][lv].ready):
+				_drop_job(int(s), int(lv))
 
 
 func _drop_job(slot: int, lv: int) -> void:
@@ -402,6 +413,7 @@ func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 		var t := Time.get_ticks_usec()
 		_commit(slot, root, rel, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
 		_note("commit", t)
+		sync_blockers(slot)                 # what was opened since the worker began it
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
 	return n as Node3D if n is Node3D and is_instance_valid(n) else null
@@ -466,8 +478,8 @@ static func _as_dressing(vis: Node3D, prep: Dictionary) -> void:
 		ol.light_color = l.color
 		ol.light_energy = float(l.energy)
 		ol.omni_range = float(l.range)
-		ol.omni_attenuation = 1.6 if String(l.kind) != "fill" else 0.9
-		ol.light_specular = 0.0 if String(l.kind) == "fill" else 0.4
+		ol.omni_attenuation = 1.6 if not (String(l.kind) in ["fill", "way"]) else 0.9
+		ol.light_specular = 0.0 if String(l.kind) in ["fill", "way"] else 0.4
 		fx.add_light(ol, String(l.kind))
 
 
@@ -481,9 +493,9 @@ func _as_water(n: Node3D, prep: Dictionary) -> void:
 		wmat = (wmat as ShaderMaterial).duplicate()
 		var c := Color.html(wc)
 		(wmat as ShaderMaterial).set_shader_parameter(&"scatter_color", c)
-		(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 1.5)
+		(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 0.8)
 		(wmat as ShaderMaterial).set_shader_parameter(&"absorption", Vector3(4.5 - 3.5 * c.r, 4.5 - 3.5 * c.g, 4.5 - 3.5 * c.b))
-		(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.3)
+		(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.55)
 		(wmat as ShaderMaterial).set_shader_parameter(&"clarity", 0.8)
 	var wmi := MeshInstance3D.new()
 	wmi.name = "SiteWaterMesh"
@@ -857,6 +869,9 @@ func sync_blockers(slot: int) -> Array:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
 			done.append(String(id))
+			var foes: Variant = st.get("bestiary", null)
+			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
+				(foes as DungeonBestiary).paths.open_door(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin

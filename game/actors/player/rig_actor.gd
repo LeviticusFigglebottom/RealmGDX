@@ -950,7 +950,8 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
 	anim.begin_mount(kind, from)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
-	reset_physics_interpolation()
+	rig._tick_posed = -1
+	TickSmooth.reset(self)
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.

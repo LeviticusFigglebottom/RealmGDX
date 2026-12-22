@@ -112,6 +112,18 @@ func _run() -> void:
 	_ok(_lay(h2) == first, "loaded thirty years on, the same streets and the same house ids")
 	_ok(was_laid, "and it was put back, not planned again")
 	_ok(_ground(design) == ground_first, "to the last pad, wall and thing in a yard")
+	_ok(design.sites.any(func(st: Dictionary) -> bool: return String(st["kind"]).begins_with("poi_")), "with the places of interest among it")
+	var held: Dictionary = (kept["records"] as Dictionary).values()[0]
+	print("       kept: rows and facts %d KB, plan %d KB, ground %d KB" % [(String(held["rows"]).length() + String(held["facts"]).length()) / 1024, String(held["plan"]).length() / 1024, String(held["laid"]).length() / 1024])
+	var old := Host.new()                                # a save of the first form: rows and facts, no plan and no ground
+	old.chronicle = h2.chronicle
+	old.game_session = Subs.new()
+	var form1 := {"schema_version": 1, "records": {}}
+	for k1: String in kept["records"]:
+		form1["records"][k1] = {"rows": kept["records"][k1]["rows"], "facts": kept["records"][k1]["facts"]}
+	_ok(bool(RegionLay.register(old).load_shared_dict(form1)["ok"]), "a save of the first form loads")
+	_ok(_lay(old) == first and not was_laid, "and is laid once more, the same streets")
+	_ok(_lay(old) == first and was_laid, "and is kept from then on")
 	use_other_planner = true
 	_ok(_lay(h2) == first and _ground(design) == ground_first, "a later planner leaves an opened country alone")
 	var bare := h2.game_session.call(&"get_subsystem", RegionLay.SUB_NAME) as RegionLay

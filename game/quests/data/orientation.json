@@ -47,7 +47,7 @@
   "skip_outcome": "Set aside: you already knew this road.",
   "finished_toast": {
     "complete": "The Road In is behind you. The valley is yours now, with all its roads and all its troubles.",
-    "skipped": "You set the guided road aside. Your things are in your pack, and {horse}"
+    "skipped": "You set the guided road aside. Your things are in your pack. {horse}"
   },
   "places": {
     "flagon": {

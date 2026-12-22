@@ -15,7 +15,7 @@ extends SceneTree
 ##     37-Biome Climate & Soundscape (`Underdeep Caverns`) with climate/acoustic medallion & mastery bar.
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://ui/codex/tools/capture_world_codex.gd
+##   godot --path game --fixed-fps 30 --script res://ui/codex/tools/capture_world_codex.gd
 
 const CAP_W := 1600
 const CAP_H := 900

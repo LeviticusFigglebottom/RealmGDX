@@ -3,14 +3,17 @@ extends SceneTree
 ## every gate of its towns and over every bridge, nothing stands up more than LIP_M, no slope is steeper than a cart climbs, and
 ## nothing bars the way. The country is built as the game builds it, without pictures; rays go down on three tracks every ten
 ## centimetres and feel what a hoof would meet.
-##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..4] [only=gates]
+##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..6] [only=gates]
 ## A horse's own bulk goes along the middle too (a rail or a leaf that stands too near). A set is a seed and three places; the first four
-## hold all ten peoples. Belorgard's own bridge has a test of its own (test_hub_bridge_ridden). Planted: a sill laid across a way, and a step in it.
+## hold all ten peoples. No way ends short of a dungeon's mouth or of a square's middle: both stand beside it. Belorgard's own bridge has a test of its own (test_hub_bridge_ridden). Through every
+## gate, both ways, goes a cart's box and a horse with her rider, whether or not a way was felt there.
+## Planted: a sill laid across a way, a step in it, and in a gate a rail at a horse's chest and a beam at the rider's head.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const SETS := [[1, "town:hearthfolk", "town:fjordfolk", "village:clanfolk"], [2, "town:fenfolk", "city:imperial", "village:hedgefolk"],
 	[3, "town:wellfolk", "town:steppe_riders", "village:hearthfolk"], [4, "town:forgefolk", "town:canopy_kin", "village:imperial"],
-	[1, "village:clanfolk", "village:clanfolk", "village:clanfolk"]]            # the lead's ride of 2026-12-22
+	[1, "village:clanfolk", "village:clanfolk", "village:clanfolk"],            # the lead's ride of 2026-12-22
+	[1], [3]]                                                                  # New Journeys' own countries, no towns set into them: the first is what a player gets who touches nothing (Fenothas)
 const LIP_M := 0.10
 const GRADE := 0.32                  # over a metre: the lanes are laid at 1 in 4 at most, and a little for the cells
 const STEP_M := 0.1
@@ -19,7 +22,6 @@ const HEAD_M := 2.4                  # a rider's head and shoulders above the wa
 
 var fails := 0
 var judged := 0
-var rounds := {}                      # settlement id -> how far from its middle one rides round what stands there; INF: no way round
 
 
 func _ok(c: bool, what: String) -> void:
@@ -37,51 +39,6 @@ static func ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> fl
 		var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x + off.x, y + HEAD_M, p.y + off.y), Vector3(p.x + off.x, y - 3.0, p.y + off.y), 1))
 		if not r.is_empty():
 			return (r["position"] as Vector3).y
-	return INF
-
-
-## The widest ring round `c`, up to 5.5 m, on which a horse goes at least half way round, on level enough ground (what stands inside
-## it, a well and its bench, is gone round); failing that the first one beyond; 0 where the middle itself is free; INF: none in nine metres.
-func _round(rg: RegionPager, space: PhysicsDirectSpaceState3D, d: RegionDesign, c: Vector2) -> float:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 60000:
-		var live := true
-		for k in 8:
-			var q := c + Vector2.from_angle(float(k) * TAU / 8.0) * 9.0
-			live = live and (maxf(absf(q.x), absf(q.y)) < RegionDesign.HALF_B or rg.collision_live(q.x, q.y))
-		if live:
-			break
-		await process_frame
-	await physics_frame
-	await physics_frame
-	var y := rg.ground_y(c.x, c.y)
-	var barred := true
-	var t1 := Time.get_ticks_msec()
-	while barred and Time.get_ticks_msec() - t1 < 120000:      # the pager's own barriers, till the walls round the square are in
-		barred = false
-		for k2 in 16:
-			var q2 := c + Vector2.from_angle(float(k2) * TAU / 8.0) * (4.0 if k2 < 8 else 8.0)
-			barred = barred or bulk(space, q2, Vector2.RIGHT, rg.ground_y(q2.x, q2.y)).contains(", 90.0, ")
-		if barred:
-			await physics_frame
-	var g := ground(space, c, y)
-	if absf(g - y) < 0.2 and bulk(space, c, Vector2.RIGHT, g) == "":
-		return 0.0
-	for r: float in [5.5, 4.5, 3.5, 2.5, 6.5, 7.5, 8.5]:
-		var n := int(ceil(TAU * r / 0.8))
-		var run := 0
-		var best := 0
-		var was := INF
-		for k in n * 2:                                    # twice round, so that a run may cross the start
-			var a := float(k) * TAU / float(n)
-			var p := c + Vector2.from_angle(a) * r
-			var h := ground(space, p, rg.ground_y(p.x, p.y))
-			var free := not is_inf(h) and bulk(space, p, Vector2.from_angle(a + PI * 0.5), h) == "" and (is_inf(was) or absf(h - was) <= LIP_M + GRADE * 0.8)
-			run = run + 1 if free else 0
-			was = h
-			best = maxi(best, run)
-		if best * 2 >= n:
-			return r
 	return INF
 
 
@@ -116,6 +73,44 @@ static func bulk(space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y
 			n += 1
 	var c := co.global_transform * co.shape_owner_get_transform(o)
 	return "%s %s %s, %.1f m off" % [String(co.name).left(34), sh.get_class(), str((sh as BoxShape3D).size.snappedf(0.1)) if sh is BoxShape3D else "", Vector2(c.origin.x, c.origin.z).distance_to(p)]
+
+
+## What stops a horse and her rider, or a cart, in the gate at `pos` that faces `dir`: they go in, and they go out. The horse feels
+## ahead as HorseBody does, a ray from her chest 1.7 m on; the cart is 1.9 m wide, the rider's head 2.7 m up.
+static func gate_bars(space: PhysicsDirectSpaceState3D, pos: Vector2, dir: Vector2, y0: float) -> Array:
+	var out: Array = []
+	for on: Vector2 in [-dir, dir]:
+		var n := Vector2(-on.y, on.x)
+		var said := {}
+		var y := y0
+		for i in 51:
+			var p := pos + on * (float(i) * 0.2 - 5.0)
+			var g := ground(space, p, y)
+			if is_inf(g):
+				if not said.has("ground"):
+					out.append([p, "no ground in the gate"])
+				said["ground"] = true
+				continue
+			y = g
+			var turned := Basis(Vector3(on.x, 0, on.y), Vector3.UP, Vector3(-on.y, 0, on.x))
+			for of: Array in [["a cart", Vector3(2.2, 1.4, 1.9), 0.65], ["a rider's head", Vector3(0.5, 1.0, 0.6), 1.7]]:
+				var shape := BoxShape3D.new()
+				shape.size = of[1]
+				var q := PhysicsShapeQueryParameters3D.new()
+				q.shape = shape
+				q.collision_mask = 1
+				q.transform = Transform3D(turned, Vector3(p.x, g + float(of[2]) + shape.size.y * 0.5, p.y))
+				var hit := space.intersect_shape(q, 1)
+				if not hit.is_empty() and not said.has(of[0]):
+					said[of[0]] = true
+					out.append([p, "%s strikes %s" % [of[0], String((hit[0]["collider"] as Node).name).left(34)]])
+			for side: float in [0.0, 0.5, -0.5]:
+				var from := Vector3(p.x + n.x * side, g + HorseBody.WALL_RAY_Y, p.y + n.y * side)
+				var ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3(on.x, 0, on.y) * (HorseBody.BODY_HALF + 0.6), 1))
+				if not ray.is_empty() and not said.has("horse"):
+					said["horse"] = true
+					out.append([p, "a horse refuses %s, %.2f m over the ground at %s" % [String((ray["collider"] as Node).name).left(34), (ray["position"] as Vector3).y - g, str((ray["position"] as Vector3).snappedf(0.1))]])
+	return out
 
 
 ## Faults along a stretch of heights taken STEP_M apart: [[metres along, what]].
@@ -159,11 +154,14 @@ func _run() -> void:
 func _ride(set_i: int, only: String) -> void:
 	var spec: Array = SETS[set_i]
 	judged = 0
-	rounds = {}
 	SettlementPlanner.tool_facts = spec.slice(1).map(func(p: String) -> Dictionary: return Lab.facts_of(p))
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
-	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false, "seed": int(spec[0])})
+	var journey: ValleySession = null
+	if spec.size() == 1:                              # as a New Journey has it: its towns from the world's own past
+		journey = ValleySession.new()
+		journey.boot({"seed": int(spec[0]), "player_slots": [0], "jump_in_year": 2})        # LivingValley.jump_in_year
+	vw.build_valley(journey, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false, "seed": int(spec[0])})
 	SettlementPlanner.tool_facts = []
 	var rg: RegionPager = vw.region
 	_ok(rg != null, "set %d: a country opened, seed %d" % [set_i, rg.design.seed_val if rg != null else -1])
@@ -172,6 +170,7 @@ func _ride(set_i: int, only: String) -> void:
 		return
 	var d := rg.design
 	_ok(d.settlement_recs.size() >= 1 and int(d.seed_val) == int(spec[0]), "its seed is the one asked for, %d towns" % d.settlement_recs.size())
+	_beside(d)
 	var at := [Vector3(1.0e6, 5, 0)]
 	rg.focus_fn = func() -> Array[Vector3]: return [at[0]]
 	var space := vw.get_world_3d().direct_space_state
@@ -179,7 +178,7 @@ func _ride(set_i: int, only: String) -> void:
 	for rec: Dictionary in d.settlement_recs:
 		for w: Dictionary in rec.get("walls", []):
 			if bool(w["gate"]):
-				gates.append([w["pos"], "%s %s %s" % [rec["culture"], rec["tier"], rec["hamlet_id"]]])
+				gates.append([w["pos"], "%s %s %s" % [rec["culture"], rec["tier"], rec["hamlet_id"]], w["dir"]])
 	print("       %s; %d gates, %d bridges" % [str(spec.slice(1)), gates.size(), d.bridges.size()])
 	# ---- the ways: every road, and every town's main streets
 	var ways: Array = []
@@ -195,6 +194,7 @@ func _ride(set_i: int, only: String) -> void:
 	var plant_at := Vector2.INF
 	var barred := Vector2.INF
 	var late := 0
+	var gate_planted := false
 	for way: Array in ways:
 		var pts: PackedVector2Array = way[1]
 		var L := SettlementPlanner.poly_len(pts)
@@ -206,20 +206,6 @@ func _ride(set_i: int, only: String) -> void:
 			var skip := maxf(absf(p.x), absf(p.y)) < RegionDesign.HALF_B + 1.0            # Belorgard's own ground
 			if only == "gates" and not skip:
 				skip = not gates.any(func(g: Array) -> bool: return (g[0] as Vector2).distance_to(p) < 45.0) and not d.bridges.any(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 15.0)
-			if not skip:
-				# Two places where a way is not ridden on its middle line: at a dungeon's mouth it ends, and what stands in the middle of
-				# a square (a well, a fountain) is gone round, if there is a way round.
-				skip = d.sites.any(func(st: Dictionary) -> bool: return String(st["kind"]) == "entrance" and (st["pos"] as Vector2).distance_to(p) < 12.0)
-				for rec3: Dictionary in d.settlement_recs:
-					if skip or (rec3["pos"] as Vector2).distance_to(p) > 9.0:
-						continue
-					var rid := String(rec3["id"])
-					if not rounds.has(rid):
-						at[0] = Vector3(p.x, 5, p.y)
-						rounds[rid] = await _round(rg, space, d, rec3["pos"])
-						if is_inf(rounds[rid]):
-							_note(faults, rec3["pos"], "no way round the middle of the square", way, d, gates)
-					skip = (rec3["pos"] as Vector2).distance_to(p) < (float(rounds[rid]) if is_finite(rounds[rid]) else 0.0) + 0.6
 			if skip:
 				for h0: Array in hs:
 					h0.append(INF)
@@ -263,6 +249,43 @@ func _ride(set_i: int, only: String) -> void:
 				await _planted(vw, space, p, pa[1], y)
 			k += STEP_M
 		_close(hs, faults, way, L, d, gates)
+	# ---- through every gate, in and out
+	var through := 0
+	for gt: Array in gates:
+		var gp: Vector2 = gt[0]
+		var gd: Vector2 = (gt[2] as Vector2).normalized()
+		at[0] = Vector3(gp.x, 5, gp.y)
+		var t2 := Time.get_ticks_msec()
+		while not [gp, gp + gd * 7.0, gp - gd * 7.0].all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)) and Time.get_ticks_msec() - t2 < 60000:
+			await process_frame
+		await physics_frame
+		await physics_frame
+		var bars := gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
+		while bars.any(func(b0: Array) -> bool: return String(b0[1]).contains("SiteFence")) and Time.get_ticks_msec() - t2 < 180000:      # the pager's own barrier, till the site's walls are in
+			await physics_frame
+			bars = gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
+		through += 1
+		for b1: Array in bars:
+			(faults.get_or_add("gate", []) as Array).append("%s at (%.1f, %.1f), %s, gate at (%.1f, %.1f)" % [b1[1], (b1[0] as Vector2).x, (b1[0] as Vector2).y, gt[1], gp.x, gp.y])
+		if bars.is_empty() and through > 0 and not gate_planted:
+			gate_planted = true
+			var gy := ground(space, gp, rg.ground_y(gp.x, gp.y))
+			for beam: Array in [["a rail at a horse's chest", 0.9, "a horse"], ["a beam at the rider's head", 2.4, "a rider's head"]]:
+				var body := StaticBody3D.new()
+				var cs := CollisionShape3D.new()
+				var bx := BoxShape3D.new()
+				bx.size = Vector3(0.2, 0.2, 6.0)
+				cs.shape = bx
+				body.add_child(cs)
+				vw.add_child(body)
+				body.global_transform = Transform3D(Basis(Vector3(gd.x, 0, gd.y), Vector3.UP, Vector3(-gd.y, 0, gd.x)), Vector3(gp.x, gy + float(beam[1]), gp.y))
+				await physics_frame
+				await physics_frame
+				var felt := gate_bars(space, gp, gd, gy).filter(func(b2: Array) -> bool: return String(b2[1]).begins_with(String(beam[2])))
+				_ok(felt.size() == 2, "%s across a gate stops them going in and going out" % beam[0])
+				body.free()
+				await physics_frame
+	_ok(gates.is_empty() or gate_planted, "a gate stood clear for the planted beams (%d gates gone through)" % through)
 	var n_bad := 0
 	for kind: String in faults:
 		n_bad += (faults[kind] as Array).size()
@@ -277,6 +300,22 @@ func _ride(set_i: int, only: String) -> void:
 	vw.queue_free()
 	await process_frame
 	await process_frame
+
+
+## A dungeon's mouth and a farmstead stand beside their road, and the check knows one put back on it.
+func _beside(d: RegionDesign) -> void:
+	var across := RegionSites.across_roads(d)
+	_ok(across.is_empty(), "no mouth and no farmstead stands in a road%s" % ("" if across.is_empty() else ": " + "; ".join(across)))
+	for st: Dictionary in d.sites:
+		if String(st["kind"]) != "entrance":
+			continue
+		var was: Vector2 = st["pos"]
+		for ps: Dictionary in d.plan["sites"]:
+			if String(st["id"]) == "entrance_%s" % String(ps["id"]):
+				st["pos"] = ps["pos"]                      # where they all stood until 2026-12-22: on the road's own point
+		var caught := not RegionSites.across_roads(d).is_empty()
+		st["pos"] = was
+		_ok(caught, "%s put back on its road is caught" % st["id"])
 
 
 ## Judges the heights gathered up to `k` metres along the way and starts anew.

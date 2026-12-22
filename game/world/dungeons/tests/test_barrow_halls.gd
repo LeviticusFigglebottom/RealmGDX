@@ -86,10 +86,48 @@ func _halls() -> void:
 	_ok("H3", least_open >= 0.98, "Their middle 6 x 6 m stands open", "least open share %.3f" % least_open)
 	_ok("H4", overlap.is_empty() and burrows_min >= 3, "Rooms and burrows never run into one another; at least three burrows", "%s, fewest burrows %d" % [str(overlap), burrows_min])
 	_ok("H5", homes_bad.is_empty(), "Every goblin starts in a burrow of the warren", str(homes_bad))
+	_space()
 	var a := DungeonGrammar.build(BarrowHalls.plan_for(42, &"lakeland", &"reliquary"), null, Vector3i.ZERO)
 	var b := DungeonGrammar.build(BarrowHalls.plan_for(42, &"lakeland", &"reliquary"), null, Vector3i.ZERO)
 	_ok("H6", (a.volume as VoxelVolume).get_data() == (b.volume as VoxelVolume).get_data(), "The same seed digs the same barrow", "")
 	_packs(a)
+
+
+## Every crypt a barrow can have, measured.
+func _space() -> void:
+	var tight: Array = []
+	var least := {way = 999, door = 999, lair = 999, hero = 999, room = 999}
+	for theme: StringName in [&"reliquary", &"crypt", &"strongroom"]:
+		for sd: int in SEEDS.slice(0, 4):
+			var plan := BarrowHalls.plan_for(sd, &"lakeland", theme)
+			var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
+			# room to fight (DungeonSpace, docs/prod/dungeons/SPACE.md), in the voxels as they stand
+			var data := DungeonSpace.open_data(built)
+			var sol := DungeonSpace.solid_ids(built.pal)
+			var sz := (built.volume as VoxelVolume).get_size()
+			for rid: StringName in plan.rooms:
+				var r2: Dictionary = plan.rooms[rid]
+				if r2.kind == &"alcove":
+					continue
+				var got := int(DungeonSpace.clear_disc(data, sol, sz, r2).r)
+				var k := "lair" if rid in plan.lairs.values() else ("hero" if rid == &"hero_room" else "room")
+				least[k] = mini(int(least[k]), got)
+				if got < DungeonSpace.FIGHT_R and k != "room":
+					tight.append([theme, sd, rid, got])
+			for c: Dictionary in plan.corridors:
+				var ax := int(c.axis) == 0
+				var mid2 := Vector3i((c.lo.x + c.hi.x) / 2, 0, (c.lo.z + c.hi.z) / 2)
+				var y0 := int(c.from_y if plan.rooms[c.from].lo.x + plan.rooms[c.from].lo.z < plan.rooms[c.to].lo.x + plan.rooms[c.to].lo.z else c.to_y)
+				var y1 := int(c.to_y) if y0 == int(c.from_y) else int(c.from_y)
+				var path := [Vector3i(c.lo.x, y0, mid2.z), Vector3i(c.hi.x, y1, mid2.z)] if ax else [Vector3i(mid2.x, y0, c.lo.z), Vector3i(mid2.x, y1, c.hi.z)]
+				var g2 := DungeonSpace.way_clear(data, sol, sz, {path = path, w = BarrowHalls.WAY_W})
+				var hung := plan.doors.any(func(d: Dictionary) -> bool: return d.corridor_id == c.id)
+				var need := DungeonSpace.DOOR_W if hung else DungeonSpace.MAIN_W
+				least["door" if hung else "way"] = mini(int(least["door" if hung else "way"]), int(g2.w))
+				if int(g2.w) < need:
+					tight.append([theme, sd, c.id, g2])
+	_ok("H7", tight.is_empty(), "Its lairs and crypt have 8 m clear, its stairs 3 m, the doors in its passages 2 m, whatever the crypt",
+		"least %s %s" % [least, str(tight.slice(0, 6)) if not tight.is_empty() else ""])
 
 
 ## Round seven: the occupants come from the site's spec (DungeonRoster `pack`), the barrow's own ids do not move, and

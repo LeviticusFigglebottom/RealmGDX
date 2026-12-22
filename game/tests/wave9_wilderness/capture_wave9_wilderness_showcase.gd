@@ -2,13 +2,13 @@ extends SceneTree
 ## Forward+ Vulkan MSAA 4x 1920x1080 Showcase Capture for Wave 9C Living Valley Wilderness Sites.
 ##
 ## Saves PNG outside the git repo to:
-##   C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9c_valley_wilderness_showcase.png
+##   C:/Users/<user>/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9c_valley_wilderness_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot --fixed-fps 30 --resolution 1920x1080 --path game --script res://tests/wave9_wilderness/capture_wave9_wilderness_showcase.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
-const OUT_PNG_ABS := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave9c_valley_wilderness_showcase.png"
+const OUT_PNG_ABS := "user://renders/wave9c_valley_wilderness_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

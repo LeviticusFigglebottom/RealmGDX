@@ -28,9 +28,9 @@
   "options": {
     "budget": 3000,
     "km": 2.0,
-    "out": "C:\\Users\\Aaron\\Documents\\GitHub\\RealmGDX\\spikes\\world\\results/walk_d3d12.json",
+    "out": "C:\\Users\\<user>\\Documents\\GitHub\\RealmGDX\\spikes\\world\\results/walk_d3d12.json",
     "radius": 12,
-    "shot": "C:/Users/Aaron/Documents/GitHub/RealmGDX/captures/world_parity_v2/walk_mid_d3d12.png",
+    "shot": "C:/Users/<user>/Documents/GitHub/RealmGDX/captures/world_parity_v2/walk_mid_d3d12.png",
     "speed": 10.0,
     "threads": 6,
     "walls": 0.3
