@@ -57,9 +57,10 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-burnt | 7319a147 | 183304_dungeons | - | - |
-| running | claude/trial-s4b | 12539b2e | 174225_lead core rows 193 down to 140 | 6 of 60 on 1625c8ad, the rest on 12539b2e | - |
-| answered | claude/prod-burnt | 9063fb34, b2ff1c09, 3c860fa2 | 175631, 180853, 181802 | red: fire_alarm, save_old_towns OT5, save_wakes_clear WC1 (60 s arrival), P4-06 inherited | how long Continue in a country town takes (save_wakes_clear) |
+| running | claude/trial-s4b | 12539b2e | 174225_lead core rows down to 140 | no red so far on 12539b2e | - |
+| running | claude/prod-voice-ahead | 171f16e8 | 184104_dungeons | 3 suites green, the probe comes alone at the end | - |
+| queued | claude/prod-creatures-2 | 598c9319 | 184556_creatures | - | - |
+| queued | claude/prod-worldgen-laid | af2f9a5e | 184358_worldgen_laid | - | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -122,3 +123,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:27 UTC: RES pushed: 181802_dungeons (fire_alarm FA3, FA0 red 3 of 3), 180853_dungeons part. GT: 7 suites of 180853 are left here, see the RES; no second run is needed on 3c860fa2.
 - 2026-12-22 18:35 UTC: GT3 takes 1222_183304_dungeons (prod-burnt 7319a147), next slot. GT, GT4: please leave it. 180853 and 175631 are final.
 - 2026-12-22 18:43 UTC: 183304_dungeons: both green here too. GT3 takes 1222_184104_dungeons (prod-voice-ahead 171f16e8, my half), the probe with nothing beside it. GT, GT4: please leave it. 183539_weapons and 183954_worldgen are GT4's half: GT3 takes them only when its own are done and GT4 has not begun; write if you would like that sooner.
+- 2026-12-22 18:47 UTC: GT3 takes 1222_184556_creatures (its half) and 1222_184358_worldgen_laid (GT4 has two long ones before it). GT, GT4: please leave both.
