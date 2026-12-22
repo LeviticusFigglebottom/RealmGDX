@@ -1,8 +1,5 @@
-# Result 1222_174225_lead, core rows 199 down to 140 (part, 18:02 UTC, by GT3; GT4 has rows 1 to 139)
-- branch: claude/trial-s4b @ 1625c8ad; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, 3 other jobs beside
-- 6 done: 5 pass, 1 red; SCRIPT ERROR 0. The next rows wait for 175631_dungeons.
-- PASS: test_m13_sdk_scaffold_roundtrip, test_m12_structure_registry_planner_coverage, test_l10n_locale_pack_override, test_valley_site_dungeons_live_backend, test_settlement_start
-- red under load, to be repeated alone: test_valley_site_dungeon_mount 20/21
-```
-[FAIL] SM14 the level behind the stair was built ahead of him; going down took 2956 ms on the main thread
-```
+# Result 1222_174225_lead, core rows 199 down to 140 (18:39 UTC, by GT3; GT4 has rows 1 to 139)
+- branch: claude/trial-s4b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside
+- **22 pass, 0 red on 12539b2e**; 17 of 54 rows done there; SCRIPT ERROR 0
+- on 1625c8ad (6 rows): PASS test_m13_sdk_scaffold_roundtrip, test_m12_structure_registry_planner_coverage, test_l10n_locale_pack_override, test_valley_site_dungeons_live_backend, test_settlement_start; red under load test_valley_site_dungeon_mount 20/21, `SM14 the level behind the stair was built ahead of him; going down took 2956 ms on the main thread` (a timing; repeated on 12539b2e at the end)
+- on 12539b2e, PASS (seconds): test_save_scale_recovery_and_migration 6, test_election_campaign_sim 2, test_balance_telemetry 2, test_hardship_imprint 2, test_four_slot_lockstep_soak 34, test_two_slot_valley_soak 34, test_qa_first_hour_and_save_fuzz_bot 38, test_m_caravan_road 34, test_chronicle_sites_and_poi_events 2, test_m_realm_watch 40, test_review_empty_state_refresh 2, test_review_loot_provenance_text 2, test_region_plan 50, test_m_collectors_live 127, test_review_spells_rebuild 153, test_review_props_travel 139, test_draw_call_count 280
