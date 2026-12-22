@@ -45,3 +45,6 @@ SUMMARY {"arm":"wpn.blade.thin","enc":"aldric","enemy_swings_per_fight":8.1,"gua
 SUMMARY {"arm":"wpn.blade.chopper","enc":"aldric","enemy_swings_per_fight":6.8,"guard_breaks_per_fight":0.0,"hits_per_fight":11.6,"hits_taken_per_fight":0.7,"mean_hp_left":0.83,"mean_time_s":18.8,"mean_win_s":18.0,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":2.4,"win_rate":0.83}
 ```
 Next: aldric 2, aldric 3 (dagger, stiletto), aldric 4 (mace+heater_shield, flail, lucerne), aldric 5 (boar_spear, halberd, glaive), then the bandits group 1 rerun.
+
+## Closed (13:31 UTC)
+Stopped as asked by REQ_1222_132550_weapons-table2: aldric group 2 was running and is dropped (no SUMMARY written); aldric 3-5 and the bandits group 1 rerun are not run. Parts 1-5 above are the whole result of this request. The new table runs as RES_1222_132550_weapons-table2.md (two niced runners: jobs 1 and 2 first).
