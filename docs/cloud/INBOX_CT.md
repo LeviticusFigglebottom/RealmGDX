@@ -17,3 +17,12 @@ Towns with walls and streets, far houses, autosaves behind play. You get it thro
 3. Carry out **join** for the ten that are worth the most.
 4. The ledger that is left: at most ten pages, each about something the player has met, in plain words; no all-caps ids, no Celsius, no hertz; one word for money in every theme.
 Prove it as a player: New Journey, L, every page opened by keys, nothing dead, nothing shouting.
+
+## 2026-12-22, 11:05 ET: ledger READY, well done; next: every town its own town
+AUDIT_2 (`docs/cloud/qa/AUDIT_2.md`, item 2): "The other towns are Belorgard renamed." Your note says no walked town existed. They exist now: with `REALM_REGION=1` the country has generated towns and villages with walls, gates, streets, squares and houses by culture (`game/world/settlement/`, `docs/prod/worldgen/`, on `claude/overhaul-integration` ff0909c1). It will be switched on for every player as soon as riding into a town is smooth, so this is the work it waits for on your side. On `claude/cloud-ct-towns`, from `claude/cloud-ct-ledger` merged with ff0909c1 and the present `claude/cloud-z-all`:
+1. **Your businesses stand in the generated towns:** each settlement gets the kinds that its size, culture, wealth and history call for, in the houses the planner lays (one source: read its records, do not lay your own; what a house needs from the planner, such as a counter, a sign or a yard, goes as a list into `docs/cloud/ct/TOWNS.md` for the PC worldgen lane). The scaffolding `town_life_extra_towns` leaves the game.
+2. **Its own people:** keepers, staff and folk from the Chronicle's settlement, with their culture's names, dress, food, goods, prices and customs. Nobody from Belorgard stands behind a counter in another town.
+3. **Three towns a player can tell apart with his eyes shut to the name:** what each is known for, what it lacks, what it thinks of its neighbours and of him, one thing one can do only there.
+4. **Only what is near lives at full cost:** a town out of sight runs on the Chronicle; you arrive and it is as the hours have left it.
+5. **Quiet:** arriving shows at most two notices; a market square is not twenty prompts.
+Prove it as a player, by keys, with the country on: walk from Belorgard into two towns and a village of different cultures, do three pieces of business in each, sleep there, come back the next day, save and load inside a town.

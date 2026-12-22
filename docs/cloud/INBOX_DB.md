@@ -22,3 +22,11 @@ Read `docs/cloud/AUDIT1_ORDERS.md`. For you: prove reach the way a player gets t
 
 ## 2026-12-22, 05:50 ET: integration is `b033b701`
 Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.
+
+## 2026-12-22, 11:05 ET: parts 1-5 READY, well done; next: play them all
+Your branch waits in Z's order. Meanwhile, on `claude/cloud-db-play`, from your READY head:
+1. **Play every kind of dungeon from door to door by keys**, as QA's drivers do, each kind in a small and a large size, with a hero of the level it is made for and one three levels below: how long, how many fights, what he found, what killed him, how often he stood without knowing where to go, whether the secret and the puzzle can be found by a player who only looks and reads. Write `docs/cloud/db/PLAY.md`, one row a run.
+2. **Judge it as a player would:** no kind may feel like another with other walls; every one has a moment to tell about, a choice, and a way out after the boss that is not the whole way back. Repair what fails, the dullest first.
+3. **Bosses:** each of the 22 or 23 beaten once by someone who reads its tells and lost once by someone who does not. No boss that is only a large number of hit points.
+4. **Loot:** over ten dungeons a hero finds several things he wants to use at once, few he throws away, and nothing that makes the smith or the merchants pointless (W's prices, X's skills).
+5. The PC dungeons lane is giving foes a way round walls (`claude/fix-foes-come`: a graph of ways for each level): do not write your own; take it when it is on `claude/trial-stage3`, and replay part 1 for the kinds it changes.
