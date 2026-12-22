@@ -250,7 +250,7 @@
   "reuse": {
    "beasts": {
     "sleeping_hollow": "web_cave",
-    "cub_den": "egg_hollow_web"
+    "cub_den": "web_nest"
    }
   }
  },

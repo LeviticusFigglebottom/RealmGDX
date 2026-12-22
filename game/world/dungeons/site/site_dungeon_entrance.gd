@@ -135,6 +135,7 @@ class _B:
 	var keep: Array[Rect2i] = []
 	var anchors := {torches = [], braziers = [], lamps = [], smoke = [], glow = [], drips = []}
 	var _dark_of := {}
+	var band_scale := 1.0
 	var mark_count := 0             # cloud DB: waymark cairns set for the size band (SiteEntranceKinds.marks)
 
 	func _init(p: Dictionary, r: Dictionary, d: Dictionary, id: String) -> void:
@@ -146,7 +147,8 @@ class _B:
 		R = SiteRng.new(seed, K_ENTRANCE + absi(eid.hash()) % 100000)
 		salt = absi(seed * 7919 + eid.hash()) % 100003
 		tier = clampi(int(p.get("tier", 1)), 1, 6)
-		s = (1.0 + float(r.get("grow", 0.06)) * (tier - 1)) * SiteSize.entrance_scale(p, d)   # cloud DB: a den stands smaller
+		band_scale = SiteSize.entrance_scale(p, d)       # cloud DB: a den stands smaller, a deep delve bigger
+		s = (1.0 + float(r.get("grow", 0.06)) * (tier - 1)) * band_scale
 		var wl: Array = (D.get("tier", {}) as Dictionary).get("wear", [0.1, 0.2, 0.32, 0.45, 0.58, 0.7])
 		wear = clampf(float(wl[tier - 1]) + R.f() * 0.12 - 0.06, 0.0, 0.95)
 		family = String(p.get("family", ""))
@@ -182,7 +184,8 @@ class _B:
 
 	func rr(key: String, dflt: Array) -> int:
 		var a: Array = rec.get(key, dflt)
-		return int(round(R.i(int(a[0]), int(a[1])) * s))
+		var k := s if key == "w" else s / band_scale      # the band scales the width only: depth and height keep the way
+		return int(round(R.i(int(a[0]), int(a[1])) * k))
 
 	func m(role: String) -> StringName:
 		var v := String((rec.get("materials", {}) as Dictionary).get(role, role))
@@ -564,7 +567,7 @@ class _B:
 			facing = Vector3i(0, 0, 1), rot = 0, trigger_box = {lo = trig_lo, hi = trig_hi}, anchors = anchors,
 			voxel_hash = hc.finish().hex_encode().substr(0, 16), entrance_id = eid, style = String(rec.style),
 			mood = String(rec.get("mood", "plain")), tier = tier, wear = wear, family = family, culture = culture,
-			arch = arch_kind, way_w = 2 * hw, way_h = wh, size = String(plan.get("size", "")), marks = mark_count, scale = s,
+			arch = arch_kind, way_w = 2 * hw, way_h = wh, size_band = String(plan.get("size", "")), marks = mark_count, scale = s,
 		}
 
 	# ---------------------------------------------------------------- the styles

@@ -588,6 +588,8 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["story_line"] = String(SiteFurnish.furnish(st.plan).story_line) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
+	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
+	b["size_band"] = SiteSize.band(st.plan)
 	return b
 
 

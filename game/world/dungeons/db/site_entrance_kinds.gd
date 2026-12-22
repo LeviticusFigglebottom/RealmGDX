@@ -245,7 +245,8 @@ static func _root_door(b: Object) -> void:
 		for side: int in [-1, 1]:
 			var x0 := int(b.cx) + side * (int(b.hw) + 14)
 			if x0 > 4 and x0 < int(b.W) - 5:
-				V.fill_taper(Vector3(x0, V.get_column_top(x0, z) - 1, z), Vector3(int(b.cx) + side * 3, top, z), 4.5, 2.5, b.ids(trunk), int(b.salt) % 41)
+				V.fill_taper(Vector3(x0, V.get_column_top(x0, z) - 1, z), Vector3(x0 - side * 2, top, z), 4.5, 3.5, b.ids(trunk), int(b.salt) % 41)
+				V.fill_taper(Vector3(x0 - side * 2, top, z), Vector3(int(b.cx) + side * 2, top + 4, z), 3.5, 2.5, b.ids(trunk), int(b.salt) % 43)
 	for sp: Array in _spots(b, 3, int(b.Dz) - 6, 10, 10):
 		_box(b, int(sp[0]), int(sp[1]), int(sp[2]), int(sp[0]) + 1, int(sp[1]) + 2, int(sp[2]) + 1, &"stem")
 		_box(b, int(sp[0]) - 1, int(sp[1]) + 3, int(sp[2]) - 1, int(sp[0]) + 2, int(sp[1]) + 3, int(sp[2]) + 2, caps)

@@ -18,15 +18,7 @@
   "dgrass": ["#5a5a36", "#4c4c2e", "#686640", "#42422a"],
   "drock": ["#2e2c2a", "#363431", "#3f3c38", "#242220"],
   "rust": ["#4a3426", "#5a3e2a", "#3a2a22"],
-  "lichen": ["#7a8a5a", "#8c9a66", "#6a7a4e"],
-  "gold": ["#c8a040", "#e0bc58", "#a8842c", "#f0d070"],
-  "ice": ["#bfe4f2", "#a6d4ea", "#d8f0f8", "#8cc2de"],
-  "clay": ["#a07850", "#8e6a46", "#b48a5c", "#7c5c3c"],
-  "verdigris": ["#5a8a6a", "#4a7a5c", "#6a9a7a"],
-  "marble": ["#d8d4cc", "#c8c4bc", "#e6e2da", "#b8b4ac"],
-  "books": ["#6a2a22", "#2a3a5a", "#3a5a2a", "#8a6a2a", "#5a2a4a"],
-  "fur": ["#4a3a2a", "#5a4a36", "#3a2e22"],
-  "glassrock": ["#1a1614", "#26201c", "#0e0c0a", "#3a2a22"]
+  "lichen": ["#7a8a5a", "#8c9a66", "#6a7a4e"]
  },
  "family_default": "temperate",
  "families": {
@@ -50,7 +42,7 @@
   "arch_default": {"round": 1}
  },
  "tier": {"wear": [0.1, 0.2, 0.32, 0.45, 0.58, 0.7]},
- "sizes": {"doc": "The entrance piece read from outside: its scale by the plan's size band (data/dungeons/site_rules.json size_bands) on top of the tier's grow.", "den": 0.72, "hold": 1.0, "delve": 1.06, "deep_delve": 1.12},
+ "sizes": {"doc": "The entrance piece read from outside: its width scaled by the plan's size band (data/dungeons/site_rules.json size_bands) on top of the tier's grow; depth and height keep the way in.", "den": 0.85, "hold": 1.0, "delve": 1.06, "deep_delve": 1.12},
  "marks": {"doc": "Waymark cairns beside the front of the way, by size band (SiteEntranceKinds.marks); four or more carry a lamp.", "den": 0, "hold": 1, "delve": 2, "deep_delve": 4},
  "entrances": {
   "barrow_mound":  {"style": "mound", "mood": "dark", "w": [96, 116], "d": [150, 180], "h": [34, 44], "grow": 0.07, "descend": 20, "way_w": 24, "way_h": 44,
@@ -80,13 +72,13 @@
   "lair_mouth":    {"style": "maw", "mood": "dark", "w": [140, 156], "d": [150, 166], "h": [66, 80], "grow": 0.05, "descend": 24, "way_w": 56, "way_h": 60,
                     "materials": {"rock": "@rock", "rock2": "drock", "floor": "mud", "bone": "bone", "wood": "deadwood"}},
   "mausoleum_door": {"style": "mausoleum", "mood": "grand", "w": [70, 80], "d": [100, 112], "h": [56, 64], "grow": 0.06, "descend": 48, "way_w": 24, "way_h": 44,
-                    "materials": {"walls": "marble", "trim": "@accent", "roof": "stone", "floor": "cobble", "metal": "verdigris", "statue": "marble", "urn": "verdigris"}},
+                    "materials": {"walls": "whitewash", "trim": "@accent", "roof": "stone", "floor": "cobble", "metal": "lichen", "statue": "whitewash", "urn": "lichen"}},
   "roost_ledge": {"style": "roost", "mood": "dark", "w": [176, 196], "d": [176, 196], "h": [86, 104], "grow": 0.06, "descend": 28, "way_w": 60, "way_h": 70,
-                    "materials": {"rock": "@rock", "rock2": "glassrock", "floor": "ash", "bone": "bone", "wood": "char", "glass": "glassrock", "coin": "gold"}},
-  "nest_hole": {"style": "nest_burrow", "mood": "plain", "w": [88, 100], "d": [96, 110], "h": [30, 38], "grow": 0.05, "descend": 12, "way_w": 24, "way_h": 40,
-                    "materials": {"bank": "@soil", "floor": "mud", "junk": "deadwood", "stake": "deadwood", "bone": "bone", "roots": "trunk", "fur": "fur"}},
+                    "materials": {"rock": "@rock", "rock2": "basalt", "floor": "ash", "bone": "bone", "wood": "char", "glass": "basalt", "coin": "ochre"}},
+  "nest_hole": {"style": "nest_burrow", "mood": "plain", "w": [96, 108], "d": [140, 150], "h": [30, 38], "grow": 0.05, "descend": 12, "way_w": 24, "way_h": 40,
+                    "materials": {"bank": "@soil", "floor": "mud", "junk": "deadwood", "stake": "deadwood", "bone": "bone", "roots": "trunk", "fur": "deadwood"}},
   "hive_mound": {"style": "hive", "mood": "dark", "w": [104, 120], "d": [108, 124], "h": [80, 100], "grow": 0.06, "descend": 16, "way_w": 24, "way_h": 46,
-                    "materials": {"rock": "clay", "rock2": "adobe", "glow": "clay", "ground": "@ground", "floor": "clay"}},
+                    "materials": {"rock": "adobe", "rock2": "adobe", "glow": "adobe", "ground": "@ground", "floor": "adobe"}},
   "gaol_hatch": {"style": "gaol", "mood": "dark", "w": [92, 100], "d": [92, 100], "h": [14, 20], "grow": 0.04, "descend": 44, "way_w": 24, "way_h": 44,
                     "materials": {"walls": "@masonry", "trim": "@accent", "water": "drock", "timber": "oak", "rope": "rope", "floor": "@accent", "metal": "iron"}},
   "sea_cave_mouth": {"style": "sea_cave", "mood": "plain", "w": [104, 124], "d": [96, 114], "h": [60, 76], "grow": 0.07, "descend": 12, "way_w": 26, "way_h": 46,
@@ -94,14 +86,14 @@
   "manor_steps": {"style": "manor", "mood": "grand", "w": [100, 116], "d": [108, 122], "h": [44, 66], "grow": 0.07, "descend": 48, "way_w": 24, "way_h": 44,
                     "materials": {"walls": "@masonry", "trim": "@accent", "floor": "cobble", "debris": "rubble", "ivy": "leaf"}},
   "ice_mouth": {"style": "ice_arch", "mood": "plain", "w": [100, 124], "d": [92, 112], "h": [60, 78], "grow": 0.07, "descend": 12, "way_w": 26, "way_h": 46,
-                    "materials": {"rock": "ice", "rock2": "snow", "floor": "snow", "cover": "snow", "ice": "ice"}},
-  "root_door": {"style": "root_door", "mood": "grand", "w": [110, 126], "d": [116, 134], "h": [40, 52], "grow": 0.05, "descend": 16, "way_w": 24, "way_h": 42,
+                    "materials": {"rock": "pane", "rock2": "snow", "floor": "snow", "cover": "snow", "ice": "pane"}},
+  "root_door": {"style": "root_door", "mood": "grand", "w": [110, 126], "d": [140, 152], "h": [40, 52], "grow": 0.05, "descend": 16, "way_w": 24, "way_h": 42,
                     "materials": {"bank": "turf", "floor": "moss", "junk": "trunk", "stake": "trunk", "bone": "lichen", "roots": "trunk", "caps": "capred"}},
-  "shrine_porch": {"style": "shrine", "mood": "dark", "w": [60, 68], "d": [86, 96], "h": [46, 54], "grow": 0.05, "descend": 48, "way_w": 24, "way_h": 44,
+  "shrine_porch": {"style": "shrine", "mood": "dark", "w": [66, 74], "d": [86, 96], "h": [46, 54], "grow": 0.05, "descend": 48, "way_w": 24, "way_h": 44,
                     "materials": {"walls": "@masonry", "trim": "@accent", "roof": "slate", "floor": "cobble", "metal": "iron", "statue": "@masonry"}},
   "sap_head": {"style": "sap_trench", "mood": "plain", "w": [124, 142], "d": [166, 184], "h": [50, 64], "grow": 0.05, "descend": 0, "way_w": 26, "way_h": 44,
                     "materials": {"hill": "@soil", "rock": "@rock", "timber": "deadwood", "plank": "plank", "spoil": "rubble", "metal": "rust", "floor": "mud"}},
   "library_door": {"style": "library_porch", "mood": "grand", "w": [150, 170], "d": [160, 180], "h": [60, 74], "grow": 0.06, "descend": 32, "way_w": 30, "way_h": 54,
-                    "materials": {"walls": "@masonry", "trim": "@accent", "columns": "marble", "floor": "cobble", "roots": "trunk", "statue": "marble", "books": "books", "metal": "iron", "timber": "oak"}}
+                    "materials": {"walls": "@masonry", "trim": "@accent", "columns": "whitewash", "floor": "cobble", "roots": "trunk", "statue": "whitewash", "books": "rpaint", "metal": "iron", "timber": "oak"}}
  }
 }

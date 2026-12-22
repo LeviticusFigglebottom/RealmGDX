@@ -69,5 +69,5 @@ k.room("gaol_gallows_yard", ["gallows_yard"], ["set_piece"],
 k.near(["guard_room", "gatehouse_stair"], ["turnkeys_room", "guard_room"], ["question_room", "cell_block"], ["confiscated_goods", "guard_room"])
 k.far(["the_oubliette", "gatehouse_stair"], ["escape_tunnel", "guard_room"])
 k.reuse("bandits", {"guard_room": "bandit_mess", "debtors_hall": "ransom_cells"})
-k.reuse("vermin", {"debtors_hall": "rat_court_gaol"})
+k.reuse("vermin", {"debtors_hall": "rat_court"})
 k.emit()

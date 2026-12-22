@@ -64,5 +64,5 @@ k.room("nest_killing_ring", ["killing_ring"], ["set_piece"],
 
 k.near(["cub_den", "sleeping_hollow"], ["gnawed_bone_cave", "drag_trail"], ["poachers_camp", "root_choke"])
 k.far(["alpha_den", "scratched_hole"], ["poachers_camp", "alpha_den"])
-k.reuse("beasts", {"sleeping_hollow": "web_cave", "cub_den": "egg_hollow_web"})
+k.reuse("beasts", {"sleeping_hollow": "web_cave", "cub_den": "web_nest"})
 k.emit()

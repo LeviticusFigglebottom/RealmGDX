@@ -2,7 +2,7 @@ extends SceneTree
 ## Room programmes and blueprints (cloud S, docs/cloud/s/BLUEPRINTS.md): the shipped blueprints load and pass the
 ## in-game validator (the same rules as tools/dungeon_blueprints/blueprint_lint.py), planted faults are caught and the
 ## faulty row is left out of the library, every kind has a programme, and the furnish layer gives every room of
-## plans over all 13 kinds, tiers 1-6 and many seeds a purpose and (where the kind's data is in) a blueprint, places
+## plans over all 25 kinds, tiers 1-6 and many seeds a purpose and (where the kind's data is in) a blueprint, places
 ## its props inside the room box, keeps the plan digest, is deterministic, and writes a one-line story.
 ## godot --headless --path game --script res://world/dungeons/tests/test_room_blueprints.gd [-- --seeds N]
 
@@ -100,7 +100,7 @@ func _run() -> void:
 	for kind: String in kinds:
 		if (lib.programmes as Dictionary).has(kind):
 			with_prog += 1
-	_ok("P0", with_prog == kinds.size(), "every kind has a programme", "%d/%d" % [with_prog, kinds.size()])
+	_ok("P0", with_prog == kinds.size() and kinds.size() >= 25, "every kind (25) has a programme", "%d/%d" % [with_prog, kinds.size()])
 	var tot := {rooms = 0, fit_ok = 0, fit_under = 0, fit_over = 0, no_blueprint = 0}
 	var near := {near_ok = 0, near_n = 0, far_ok = 0, far_n = 0}
 	for kind: String in kinds:

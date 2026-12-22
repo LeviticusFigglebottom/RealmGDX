@@ -601,6 +601,96 @@
       "ancestor_bones": 2,
       "brazier_ring": 1,
       "counterweight_scales": 1
+    },
+    "crypt": {
+      "ancestor_bones": 5,
+      "history_seal": 4,
+      "bell_chime": 2,
+      "brazier_ring": 2,
+      "many_way_lock": 2,
+      "statue_push": 2,
+      "pressure_plates": 1
+    },
+    "dragon_roost": {
+      "statue_push": 3,
+      "counterweight_scales": 3,
+      "brazier_ring": 2,
+      "many_way_lock": 2,
+      "pressure_plates": 1
+    },
+    "beast_nest": {
+      "statue_push": 3,
+      "pressure_plates": 2,
+      "many_way_lock": 1
+    },
+    "insect_hive": {
+      "water_channels": 3,
+      "sluice_pools": 2,
+      "statue_push": 2,
+      "pressure_plates": 2,
+      "brazier_ring": 1
+    },
+    "oubliette": {
+      "lever_bank": 5,
+      "many_way_lock": 4,
+      "pressure_plates": 3,
+      "counterweight_scales": 2,
+      "history_seal": 1
+    },
+    "smugglers_cove": {
+      "sluice_pools": 4,
+      "water_channels": 3,
+      "counterweight_scales": 3,
+      "many_way_lock": 3,
+      "lever_bank": 2,
+      "star_dials": 1
+    },
+    "haunted_manor": {
+      "history_seal": 4,
+      "bell_chime": 4,
+      "many_way_lock": 3,
+      "ancestor_bones": 3,
+      "mirror_beam": 2,
+      "star_dials": 1
+    },
+    "ice_cavern": {
+      "mirror_beam": 4,
+      "water_channels": 3,
+      "sluice_pools": 2,
+      "statue_push": 2,
+      "counterweight_scales": 1
+    },
+    "fey_hollow": {
+      "bell_chime": 4,
+      "star_dials": 3,
+      "mirror_beam": 3,
+      "brazier_ring": 2,
+      "pressure_plates": 2,
+      "history_seal": 1
+    },
+    "cult_shrine": {
+      "brazier_ring": 4,
+      "bell_chime": 3,
+      "history_seal": 3,
+      "mirror_beam": 2,
+      "star_dials": 2,
+      "pressure_plates": 1
+    },
+    "siege_tunnel": {
+      "counterweight_scales": 4,
+      "lever_bank": 4,
+      "statue_push": 3,
+      "water_channels": 2,
+      "many_way_lock": 2,
+      "pressure_plates": 1
+    },
+    "vault_library": {
+      "star_dials": 4,
+      "history_seal": 4,
+      "mirror_beam": 3,
+      "many_way_lock": 3,
+      "lever_bank": 2,
+      "bell_chime": 1
     }
   },
   "names": {

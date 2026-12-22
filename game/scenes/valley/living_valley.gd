@@ -2550,6 +2550,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
+			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
+				line += ". " + String(b.kind_label)       # cloud DB: the kind and its size, once, at the way in
 		hud.show_toast(line)
 	return rid
 
@@ -2866,7 +2868,8 @@ func interact_candidates() -> Array:
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
 		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
-			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
+			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth),
+			"size_line": SiteSize.mouth_line_for_slot(world.site_dungeons, int(mouth.get("slot", 0)))})   # cloud DB: kind and size, read at the mouth
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
@@ -2962,7 +2965,8 @@ func interact_prompt() -> String:
 		"deeds_stall":
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+			var sl := String(t.get("size_line", ""))     # cloud DB: "a crypt and mausoleum; a hold, two levels down: ..."
+			return "[E] Go down into the %s" % String(t.get("name", "dark")) + (" (%s)" % sl if sl != "" else "")
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":

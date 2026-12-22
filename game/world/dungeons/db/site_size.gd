@@ -128,7 +128,17 @@ static func label(plan: Dictionary) -> String:
 	if kn == "" or bn == "":
 		return ""
 	var form: Dictionary = _text().get("size_line", {})
-	return String(form.get("label", "{kind}, {band}")).replace("{kind}", kn).replace("{band}", bn)
+	var out := String(form.get("label", "{kind}, a {band}")).replace("{kind}", kn).replace("{band}", bn)
+	return out.substr(0, 1).to_upper() + out.substr(1)
+
+
+## The mouth line of the site dungeon in slot `slot` of `site_dungeons` (ValleySiteDungeons; "" when none): what the
+## mouth's interact prompt adds after the place's name.
+static func mouth_line_for_slot(site_dungeons: Object, slot: int) -> String:
+	if site_dungeons == null or slot <= 0 or not site_dungeons.has_method(&"site_for_slot"):
+		return ""
+	var site: Dictionary = site_dungeons.call(&"site_for_slot", slot)
+	return mouth_line(site.get("plan", {})) if not site.is_empty() else ""
 
 
 ## The entrance piece's scale for the plan's band (entrances.json `sizes.<band>`; 1.0 when none).
