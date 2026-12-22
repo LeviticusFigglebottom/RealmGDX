@@ -1092,9 +1092,10 @@ func slot_snapshot(slot: int) -> Dictionary:
 
 const PRESETS_REL_DIR := "input/presets"
 const PRESET_FORMAT := "realm-input-preset/1"
-## Pad buttons a player may hold as a layer while pressing another to record a chord ("LB+X"). The chord is only kept
-## when the gamepad token grammar accepts it (is_valid_gamepad_token); otherwise the second button binds alone.
-const PAD_CHORD_LAYERS := ["JOY_BUTTON_LEFT_SHOULDER", "JOY_BUTTON_RIGHT_SHOULDER"]
+## Pad buttons a player may hold as a layer while pressing another to record a chord ("LB+X"; the layers of
+## docs/CONTROLS.md). The chord is only kept when the gamepad token grammar accepts it (is_valid_gamepad_token);
+## otherwise the second button binds alone. Pressed and let go alone, a layer button binds itself.
+const PAD_CHORD_LAYERS := ["JOY_BUTTON_LEFT_SHOULDER", "JOY_BUTTON_RIGHT_SHOULDER", "JOY_BUTTON_BACK"]
 
 
 ## Sets the keyboard/mouse list of (slot, action_id) exactly; an empty list unbinds the keys. No clash check: the
@@ -1189,7 +1190,7 @@ func is_default_binding(slot: int, action_id: String) -> bool:
 static func pad_capture_token(layer: String, button_token: String) -> String:
 	if layer != "" and layer != button_token:
 		var chord := "%s+%s" % [layer, button_token]
-		if gamepad_token_to_event(chord) != null:
+		if is_valid_gamepad_token(chord):
 			return chord
 	return button_token
 

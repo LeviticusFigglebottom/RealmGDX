@@ -152,6 +152,8 @@ func walk_to(target: Control, by_pad := false, max_steps := 400) -> bool:
 				dir = "right" if tc.x > fc.x else "left"
 			else:
 				dir = "down" if tc.y > fc.y else "up"
+		if by_pad and OS.has_environment("REMAP_DEBUG"):
+			print("    walk ", u_name(f), " -> ", target.name, " ", dir)
 		if by_pad:
 			var b: JoyButton = {"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}[dir]
 			await pad(b, 1, 1)
@@ -201,3 +203,7 @@ static func disk_diff(live: InputBinder, dir: String, slot: int) -> PackedString
 static func acts(tok: String, action: StringName) -> bool:
 	var ev := token_event(tok, true)
 	return ev != null and InputMap.has_action(action) and InputMap.event_is_action(ev, action, true)
+
+
+static func u_name(c: Control) -> String:
+	return String(c.name) if c != null else "<none>"

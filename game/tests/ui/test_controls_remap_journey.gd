@@ -13,6 +13,7 @@ extends SceneTree
 ##       nothing (W, Space, left mouse, I, M, E, F5)
 ##   J6  hold / toggle obeyed live: Esc, the pause menu's Settings by keys, Sprint's switch to Toggle; one tap of the new
 ##       sprint key keeps the hero sprinting after it is let go; a second tap stops it
+##   J8  a pad rebind by pad events on the same page (Jump to Y, Swap by A) is obeyed in the world: Y jumps, A no longer
 ##   J7  saved per slot: a fresh binder reading the prefs folder has slot 0's bindings, the toggle pref is on disk,
 ##       slot 1 has the defaults
 ## Planted faults for the probes used here live in test_controls_remap_page.gd (R15, R16).
@@ -220,6 +221,16 @@ func _jumped(tok: String) -> bool:
 	return false
 
 
+func _pad_jumped(btn: JoyButton) -> bool:
+	await _ground_settle()
+	await u.pad(btn, 2, 0)
+	for _i in 20:
+		if v.player_actor.velocity.y > 1.0 or not v.player_actor.is_on_floor():
+			return true
+		await physics_frame
+	return false
+
+
 func _struck(tok: String) -> bool:
 	await u.physics(30)
 	await u.down(tok)
@@ -336,10 +347,24 @@ func _sprint_toggle() -> void:
 	# The pause menu's page shows this journey's remap too.
 	u.ok(String((page.call(&"key_button", "move_forward") as Button).text) == "Up",
 		"J6 the pause menu's Controls page shows the new keys (%s)" % (page.call(&"key_button", "move_forward") as Button).text)
+	# J8: the pad column by pad on the same page: Jump moves from A to Y (Y clashes with the stance cycle: A on Swap).
+	var pj := page.call(&"pad_button", "jump") as Button
+	got = await u.walk_to(pj, true)
+	await u.pad(JOY_BUTTON_A)
+	await u.pad(JOY_BUTTON_Y)
+	var swap_focus := u.fname() == "PromptSwap"
+	await u.pad(JOY_BUTTON_A)
+	u.ok(got and swap_focus and str(ib.get_effective_binding(v.local_slot, "jump")["gamepad"]) == "JOY_BUTTON_Y",
+		"J8 by pad on the pause menu's page: Jump's pad button takes Y (Swap with the stance cycle) (reached %s, swap focus %s, jump %s, focus %s, msg '%s')"
+		% [str(got), str(swap_focus), str(ib.get_effective_binding(v.local_slot, "jump")["gamepad"]), u.fname(), String(page.get(&"last_message"))])
 	await u.tap("KEY_ESCAPE", 1, 4)
 	await u.tap("KEY_ESCAPE", 1, 4)
 	await u.frames(4)
 	u.ok(not pm.visible and not bool(sw.call(&"is_open")), "J6 Esc twice: back in the world")
+	await _ground_settle()
+	var pa_old := await _pad_jumped(JOY_BUTTON_A)
+	var py_new := await _pad_jumped(JOY_BUTTON_Y)
+	u.ok(py_new and not pa_old, "J8 in the world pad Y jumps; pad A no longer does")
 	await _ground_settle()
 	var pc := v.player_ctrl
 	await u.tap("KEY_KP_ADD", 2, 2)       # one tap, let go

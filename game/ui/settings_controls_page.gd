@@ -17,7 +17,8 @@ extends VBoxContainer
 ## Leaving capture cannot be swallowed:
 ##   - keyboard capture: Esc cancels (Esc is the locked pause / back key, so it can never be a world binding);
 ##     any pad button cancels; a click on the Cancel button cancels (any other click binds that mouse button);
-##   - pad capture: Start cancels (locked to pause, never a binding); Esc cancels; other keys are ignored;
+##   - pad capture: Start cancels (locked to pause, never a binding alone; with a layer held it is a chord's base, as
+##     View + Start for quick save); Esc cancels; other keys are ignored;
 ##   - both: CAPTURE_TIMEOUT_S with nothing pressed cancels; closing Settings cancels.
 ## A clash or confirm prompt answers ui_cancel / menu_back (Esc, B) as Cancel.
 ## Every change goes into the InputMap at once (InputBinder applies the active slot) and is written to
@@ -288,6 +289,17 @@ func _link_focus() -> void:
 			top.append(ch as Button)
 	for i in grid.size():
 		var cols: Array = grid[i]
+		# Left and right stay in the row (a row without a Hold/Toggle switch has a gap the geometric search would
+		# cross into the row above).
+		var line: Array[Button] = []
+		for c in cols.size():
+			if not (cols[c] in line):
+				line.append(cols[c])
+		for k in line.size():
+			if k > 0:
+				line[k].focus_neighbor_left = line[k].get_path_to(line[k - 1])
+			if k < line.size() - 1:
+				line[k].focus_neighbor_right = line[k].get_path_to(line[k + 1])
 		for c in cols.size():
 			var b := cols[c] as Button
 			if i > 0:
@@ -551,7 +563,7 @@ func _capture_pad(event: InputEvent) -> bool:
 		if tok == "":
 			return true
 		if jb.pressed:
-			if tok == PAD_CANCEL_TOKEN:
+			if tok == PAD_CANCEL_TOKEN and _pad_layer == "":
 				cancel_capture("Binding kept.")
 				return true
 			if tok in InputBinder.PAD_CHORD_LAYERS and _pad_layer == "":
@@ -569,7 +581,7 @@ func _capture_pad(event: InputEvent) -> bool:
 		if absf(jm.axis_value) >= AXIS_CAPTURE:
 			var at := InputBinder.event_to_token(jm)
 			if at != "":
-				_offer_pad(at)
+				_offer_pad(InputBinder.pad_capture_token(_pad_layer, at))
 		return true
 	return true
 
