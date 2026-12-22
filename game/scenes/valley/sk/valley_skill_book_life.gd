@@ -357,13 +357,13 @@ func _watch_rest(lv: Node) -> void:
 		return
 	if rc > _rest_seen:
 		_rest_seen = rc
-		if not _book.pending(_slot).is_empty():
+		if _has_choices():
 			open_choice_card(lv)
 
 
 func open_choice_card(lv: Node) -> bool:
 	_lv = lv
-	if ensure(lv) == null or _book.pending(_slot).is_empty():
+	if ensure(lv) == null or not _has_choices():
 		return false
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -382,9 +382,69 @@ func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and not last_card.is_empty() and bool(last_card.get("open", false))
 
 
+func _has_choices() -> bool:
+	var pts := _book.free_points(_slot)
+	return not _book.pending(_slot).is_empty() or int(pts["focus"]) > 0 or int(pts["attr"]) > 0
+
+
+## The skills most practised (by XP earned in play), best first, at most `n`.
+func practised_skills(n: int) -> Array[String]:
+	var pr: Dictionary = {}
+	for s: String in _book.skill_order:
+		var x := _book.xp(_slot, s)
+		if x > 0.0:
+			pr[s] = x
+	var ks: Array = pr.keys()
+	ks.sort_custom(func(x: Variant, y: Variant) -> bool: return float(pr[x]) > float(pr[y]) or (float(pr[x]) == float(pr[y]) and String(x) < String(y)))
+	var out: Array[String] = []
+	for k: Variant in ks.slice(0, n):
+		out.append(String(k))
+	return out
+
+
+## Free points, by the fire: focus into the skills you practise most; strength into their attributes.
+func _present_points(notice: Dictionary) -> void:
+	var pts := _book.free_points(_slot)
+	var choices: Array = []
+	var fmax := int(_book.rules.get("focus_max", 5))
+	var amax := int(_book.rules.get("attr_max", 10))
+	var top := practised_skills(4)
+	if int(pts["focus"]) > 0:
+		for sk: String in top:
+			var f := _book.focus(_slot, sk)
+			choices.append({"id": "focus:" + sk, "text": "Focus on %s (%d of %d)" % [_book.word("skills", sk), f, fmax],
+				"hint": "Learn it faster and further: its limit rises to %d." % mini(_book.level_cap(), _book.limit(_slot, sk) + int(_book.rules.get("limit", {}).get("per_focus", 30))),
+				"enabled": f < fmax})
+	if int(pts["attr"]) > 0:
+		var seen := {}
+		for sk: String in top:
+			var a := _book.attribute_of(sk)
+			if seen.has(a):
+				continue
+			seen[a] = true
+			choices.append({"id": "attr:" + a, "text": "Grow in %s (%d)" % [_book.word("attributes", a), _book.attr(_slot, a)],
+				"hint": _book.word("attributes", a, "doc"), "enabled": _book.attr(_slot, a) < amax})
+	choices.append({"id": "later", "text": "Decide later", "hint": "", "enabled": true})
+	last_card = {"open": true, "points": true, "focus": int(pts["focus"]), "attr": int(pts["attr"])}
+	_card.present({
+		"title": _book.line("reflect_title"),
+		"subtitle": "Growing",
+		"body": _book.line("reflect_body"),
+		"facts": [{"k": "Focus to give", "v": str(int(pts["focus"]))}, {"k": "Attribute to give", "v": str(int(pts["attr"]))}],
+		"notice": notice,
+		"choices": choices,
+		"show_hints": true,
+		"realm_material": "parchment",
+	})
+
+
 func _present(_lv_arg: Node, notice: Dictionary) -> void:
 	var pend := _book.pending(_slot)
 	if pend.is_empty():
+		var pts := _book.free_points(_slot)
+		if (int(pts["focus"]) > 0 or int(pts["attr"]) > 0) and not practised_skills(1).is_empty():
+			_present_points(notice)
+			return
 		last_card = {"open": false}
 		_card.dismiss()
 		return
@@ -418,6 +478,12 @@ func choose_on_card(choice_id: String) -> void:
 
 func _on_card_choice(choice_id: String) -> void:
 	if _book == null or _card == null:
+		return
+	if choice_id.begins_with("focus:") or choice_id.begins_with("attr:"):
+		var what := choice_id.get_slice(":", 1)
+		var r := _book.add_focus(_slot, what) if choice_id.begins_with("focus:") else _book.raise_attribute(_slot, what)
+		var nm := _book.word("skills", what) if choice_id.begins_with("focus:") else _book.word("attributes", what)
+		_present(_lv, {"title": nm, "text": _book.line("chosen") % nm} if bool(r.get("ok", false)) else {})
 		return
 	if not choice_id.begins_with("perk:"):
 		last_card = {"open": false}

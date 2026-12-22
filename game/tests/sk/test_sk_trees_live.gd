@@ -8,6 +8,7 @@ extends SceneTree
 ##   TR3  a tier opening is told once and quietly (one toast line, no flood)  [short blades seeded to 24 to save time]
 ##   TR4  planted fault: a rest at the Flagon opens the choice card; "Decide later" chooses nothing
 ##   TR5  the next rest's card: pressing a perk's button chooses it; the card moves on or closes
+##   TR5b character levels give focus points; by the fire they go into the skill practised most  [XP given]
 ##   TR6  the drill-master unlearns the blade's choice: the price is paid, a day of practice is lost (never below the
 ##        tier's own level, so the choice stays open), the older perk stops counting and the felt reach drops
 ##   TR7  the screen model: every skill has a card; the next choice is the blade's tier; what changed says why
@@ -139,6 +140,36 @@ func _run() -> void:
 	_gate("TR5", pressed and b.chosen(slot, "short", 1) == b_id.trim_prefix("perk:"),
 		"the next rest's card: the perk's button chooses it", "chosen %s" % b.chosen(slot, "short", 1))
 	if not LJ.card_ids(v).is_empty():
+		LJ.press_card(v, "later")
+		await _frames(5)
+
+	# ---- TR5b: free points by the fire  [a day of practice given as XP to save time]
+	var cl0 := b.char_level(slot)
+	b.practise(slot, "short", 6000.0, "weapon_hit")
+	var pts: Dictionary = b.free_points(slot)
+	var top := sk.practised_skills(1)
+	var f0 := b.focus(slot, top[0]) if not top.is_empty() else -1
+	v.action_rest_tavern()
+	await _frames(10)
+	var pids := LJ.card_ids(v)
+	var guard := 0
+	while guard < 8 and not pids.has("focus:" + (top[0] if not top.is_empty() else "")):
+		guard += 1
+		var perk_ids := Array(pids).filter(func(x: String) -> bool: return x.begins_with("perk:"))
+		if not perk_ids.is_empty():
+			LJ.press_card(v, String(perk_ids[0]))   # waiting perk choices come first; take side a and go on
+			await _frames(5)
+		else:
+			v.action_rest_tavern()
+			await _frames(10)
+		pids = LJ.card_ids(v)
+	var pressed_f := not top.is_empty() and LJ.press_card(v, "focus:" + top[0])
+	await _frames(5)
+	_gate("TR5b", b.char_level(slot) > cl0 and int(pts["focus"]) > 0 and pressed_f and b.focus(slot, top[0]) == f0 + 1
+		and int(b.free_points(slot)["focus"]) == int(pts["focus"]) - 1,
+		"character levels give focus; by the fire it goes into the skill practised most",
+		"level %d->%d pts %s top %s focus %d->%d ids %s" % [cl0, b.char_level(slot), str(pts), str(top), f0, b.focus(slot, top[0]) if not top.is_empty() else -1, str(pids)])
+	while not LJ.card_ids(v).is_empty():
 		LJ.press_card(v, "later")
 		await _frames(5)
 
