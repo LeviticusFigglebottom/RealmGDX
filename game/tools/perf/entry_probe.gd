@@ -31,7 +31,11 @@ func _run() -> void:
 	await _t("music mood", func() -> Variant: return lv.hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 1.2, "probe", false))
 	await _t("hud refresh", func() -> void: lv.hud.refresh(lv.session, lv.world, lv.current_camera_label(), false))
 	await _t("autosave", func() -> Variant: return lv.request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "probe", true, {"force": true}))
+	lv.autosave_behind_play = true
+	lv.autosave_manager.advance_clock(1000.0)
+	LoadTrace.reset()
 	var t0 := Time.get_ticks_usec()
 	lv.action_toggle_dungeon()
 	print("ENTRY the whole way in: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+	print("ENTRY its parts %s" % str(LoadTrace.snapshot()))
 	quit()

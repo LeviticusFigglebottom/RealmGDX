@@ -28,9 +28,16 @@ func _ok(cond: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("child="):
+			_child(arg.trim_prefix("child=").split("|"))
+			return
 	_encoding()
 	_checksum()
 	_behind_play()
+	_copy()
+	_ironman()
+	_killed()
 	print("SAVE BEHIND PLAY: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
 	quit(0 if failures == 0 else 1)
 
@@ -174,6 +181,200 @@ func _behind_play() -> void:
 	for f: String in DirAccess.get_files_at(dir.path_join("behind-play")):
 		left += int(f.ends_with(SaveGame.TMP_SUFFIX))
 	_ok(left == 0, "S5 no scratch file stays behind (%d)" % left)
+
+
+## What the worker holds is its own: nothing play does to a subsystem's data afterwards reaches it.
+func _copy() -> void:
+	var gs := GameSession.new()
+	gs.slots.join(1, 0, 0)
+	var notes := Notes.new()
+	notes.d = {"packed": PackedInt64Array([1, 2, 3]), "words": PackedStringArray(["a"]), "deep": [{"in": [{"n": 1}]}], "held": null}
+	gs.register_subsystem("notes", notes)
+	RealmRng.hold_encoding = true
+	var inner := {"purse": [100], "of": PackedInt32Array([5])}
+	notes.d["held"] = RealmRng.encode_json_safe(inner, true)
+	RealmRng.hold_encoding = false
+	var before := GameSession.encode_game_plan(gs._collect_game_plan())
+	var taken := gs.take_for_save(OS.get_user_data_dir().path_join("copy.chron.tmp"), {}, true)
+	notes.d["packed"][0] = 99
+	(notes.d["words"] as PackedStringArray)[0] = "z"
+	notes.d["deep"][0]["in"][0]["n"] = 99
+	inner["purse"][0] = 0
+	inner["of"][0] = 0
+	notes.d["new"] = true
+	var now := GameSession.encode_game_plan(gs._collect_game_plan())
+	var after := GameSession.encode_game_plan(taken["plan"])
+	_ok(_payloads(before) == _payloads(after) and _payloads(now) != _payloads(before), "S6 lists, packed arrays and held values changed afterwards do not reach what was taken")
+
+
+func _payloads(chunks: Array) -> Array:
+	return chunks.map(func(c: Dictionary) -> Variant: return c["payload"])
+
+
+func _notes_in(path: String) -> int:
+	var v := SaveGame.validate_file(path)
+	if not bool(v["ok"]):
+		return -1
+	var secs: Dictionary = ((v["envelope"]["chunks_by_tag"] as Dictionary)["NOTB"] as Dictionary)["decoded_sections"]
+	return int(secs["0"]["notes"]["save"])
+
+
+func _fresh(dir: String, world: String, iron: bool) -> Array:
+	var gs := GameSession.new()
+	gs.world_id = world
+	gs.ironman = iron
+	gs.slots.join(1, 0, 0)
+	var notes := Notes.new()
+	notes.d = {"save": 0, "lines": []}
+	for i in 300:
+		notes.d["lines"].append({"n": i, "text": "line %d" % i})
+	gs.register_subsystem("notes", notes)
+	return [gs, notes, AutosaveManager.new(null, dir, true)]
+
+
+func _save(it: Array, n: int, kind: String, background: bool) -> Dictionary:
+	(it[1] as Notes).d["save"] = n
+	var am: AutosaveManager = it[2]
+	am.request_autosave(AutosaveManager.TRIGGER_MANUAL_QUICK if kind == "quick" else AutosaveManager.TRIGGER_TRAVEL, {"force": true, "session": it[0]})
+	return am.flush_pending(it[0], {"force": true, "background": background})
+
+
+## The one file of an Ironman journey: a second save, leaving and dying while it is being written.
+func _ironman() -> void:
+	var dir := _dir("iron")
+	var it := _fresh(dir, "iron", true)
+	var am: AutosaveManager = it[2]
+	_save(it, 1, "iron", false)
+	var a := _save(it, 2, "iron", true)
+	it[1].d["save"] = 3
+	var b := am.save_on_exit(it[0], "leaving")
+	var f := String(am.ironman_slot_path("iron")["path"])
+	_ok(bool(a.get("started", false)) and bool(b.get("saved", false)) and _notes_in(f) == 3 and _notes_in(f + SaveGame.BAK_SUFFIX) == 2, "S7 Ironman: leaving while a save is written: both are written, in their order")
+	_save(it, 4, "iron", true)
+	var dead := am.on_player_death_ironman("iron")
+	var left := Array(DirAccess.get_files_at(dir.path_join("iron")))
+	_ok(bool(dead["ok"]) and bool(dead["archived"]) and left.size() == 1 and _notes_in(String(dead["archive_path"])) == 4 and am.is_ironman_closed("iron"), "S7 Ironman: death while a save is written archives that save and leaves nothing to go on with %s" % str(left))
+	var late := _save(it, 5, "iron", true)
+	am.settle()
+	_ok(String(late.get("code", "")) == "ironman_closed" and DirAccess.get_files_at(dir.path_join("iron")).size() == 1, "S7 Ironman: nothing is written for the dead")
+	# killed between the two halves of a swap, then dead before the next save: the leftover may not bring him back
+	var it2 := _fresh(dir, "iron2", true)
+	_save(it2, 1, "iron", false)
+	var f2 := String((it2[2] as AutosaveManager).ironman_slot_path("iron2")["path"])
+	DirAccess.copy_absolute(f2, f2 + SaveGame.TMP_SUFFIX)
+	var dead2 := (it2[2] as AutosaveManager).on_player_death_ironman("iron2")
+	_ok(bool(dead2["ok"]) and SaveGame.list_saves(dir.path_join("iron2"), true).is_empty() and (it2[2] as AutosaveManager).is_ironman_closed("iron2"), "S7 Ironman: a leftover of a killed write does not outlive him")
+
+
+var _step := 0
+
+
+## Run as a program of its own by _killed: three saves in the open, then one behind play, in which it kills itself at step `k`.
+func _child(a: PackedStringArray) -> void:
+	var it := _fresh(a[0], "killed", a[1] == "iron")
+	for n in range(1, 5):
+		_save(it, n, a[1], false)
+	var k := a[2].to_int()
+	if k < 0:                              # killed from outside at some moment: saves without end
+		var n2 := 4
+		while true:
+			n2 += 1
+			_save(it, n2, a[1], true)
+			(it[2] as AutosaveManager).settle()
+			print("SAVED %d" % n2)
+	SaveGame.at_step = func(what: String) -> void:
+		_step += 1
+		if _step == k:
+			var f := FileAccess.open(a[0].path_join("step.txt"), FileAccess.WRITE)
+			f.store_string(what)
+			f.close()
+			OS.kill(OS.get_process_id())
+	_save(it, 5, a[1], true)
+	(it[2] as AutosaveManager).settle()
+	quit(0)
+
+
+## The program killed at every step of a save's writing, and at any moment: the save before it, or it, is there whole.
+func _killed() -> void:
+	for kind: String in ["ring", "iron", "quick"]:
+		var lost: Array = []
+		var steps: Array = []
+		for k in range(1, 20):
+			var dir := _dir("killed_%s_%d" % [kind, k])
+			OS.execute(OS.get_executable_path(), _args("%s|%s|%d" % [dir, kind, k]))
+			var at := FileAccess.get_file_as_string(dir.path_join("step.txt")) if FileAccess.file_exists(dir.path_join("step.txt")) else ""
+			if at != "":
+				steps.append(at)
+			var got := _after(dir, kind)
+			if got.x < 4 or got.y != 1:
+				lost.append([at, got])
+			if at == "":
+				_ok(got.x == 5 and steps.size() >= 4 and (kind == "ring" or steps.size() == 6), "S8 %s: left alone it writes the fifth save (%d steps)" % [kind, steps.size()])
+				break
+		_ok(lost.is_empty(), "S8 %s: killed at each of %s: the fourth save or the fifth loads, and the next save is written %s" % [kind, str(steps), str(lost)])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var bad: Array = []
+	var highest := 0
+	for r in 9:
+		var kind2: String = ["ring", "iron", "quick"][r % 3]
+		var dir2 := _dir("any_%d" % r)
+		var pid := OS.create_process(OS.get_executable_path(), _args("%s|%s|-1" % [dir2, kind2]))
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 30000 and _newest(dir2) < 6:
+			OS.delay_msec(20)
+		OS.delay_msec(rng.randi_range(0, 60))
+		OS.delay_usec(rng.randi_range(0, 999))
+		OS.kill(pid)
+		while OS.is_process_running(pid):
+			OS.delay_msec(5)
+		var was := _newest(dir2)
+		highest = maxi(highest, was)
+		var got2 := _after(dir2, kind2)
+		if got2.x < 6 or got2.y != 1:
+			bad.append([kind2, was, got2])
+	_ok(bad.is_empty() and highest >= 6, "S9 killed at any moment, 9 times (up to save %d): a whole save loads each time %s" % [highest, str(bad)])
+
+
+func _args(child: String) -> PackedStringArray:
+	return PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://core/tests/test_save_behind_play.gd", "--", "child=" + child])
+
+
+func _dir(name: String) -> String:
+	var d := OS.get_user_data_dir().path_join("save_behind_play_%d" % OS.get_process_id()).path_join(name)
+	DirAccess.make_dir_recursive_absolute(d)
+	return d
+
+
+## The number of the newest save in the folder by its file dates alone (only while another program writes there).
+func _newest(dir: String) -> int:
+	var w := dir.path_join("killed")
+	var best := 0
+	if DirAccess.dir_exists_absolute(w):
+		for fn: String in DirAccess.get_files_at(w):
+			if fn.ends_with(SaveGame.SAVE_EXT):
+				var env := SaveGame.read_envelope(FileAccess.get_file_as_bytes(w.path_join(fn)))
+				if bool(env["ok"]):
+					best = maxi(best, int((env["envelope"]["header"] as Dictionary).get("save_serial", 0)))
+	return best
+
+
+## (the number of the save a new program loads there, 1 when the title lists it too, the next save is written and no scratch file stays)
+func _after(dir: String, kind: String) -> Vector2i:
+	var listed := false
+	for p: String in load("res://scenes/menu/main_menu.gd").call("_collect_rlmsav_files", dir):
+		listed = listed or bool(SaveGame.validate_file(p)["ok"])
+	var it := _fresh(dir, "killed", kind == "iron")
+	var am: AutosaveManager = it[2]
+	var lr := am.load_quicksave(it[0], "killed") if kind == "quick" else am.load_latest_good(it[0], "killed")
+	var n := int((it[1] as Notes).d.get("save", 0)) if bool(lr.get("ok", false)) else -1
+	it[0].ironman = kind == "iron"
+	var nx := _save(it, 77, kind, true)
+	am.settle()
+	var tmps := 0
+	for fn: String in DirAccess.get_files_at(dir.path_join("killed")):
+		tmps += int(fn.ends_with(SaveGame.TMP_SUFFIX))
+	return Vector2i(n, int(listed and bool(nx.get("started", false)) and _notes_in(String(am.get_history()[0]["path"])) == 77 and tmps == 0))
 
 
 # ---- the encoder as it was (7a920fb5), for S1
