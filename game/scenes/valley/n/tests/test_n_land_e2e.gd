@@ -345,6 +345,9 @@ func _play(lv: LivingValley) -> void:
 	await _leave(land)
 
 	# MARKET again: the meat on top of the fish gluts Meat & Fish past the mark; the buyer says so, the journal has it.
+	# A hunt may bring nothing: the rest of the second load is given by code, so this check never goes unasked.
+	if s.surfaces.goods_of(slot, &"meat_fish") < 4:
+		land._give(slot, &"meat_fish", 4 - s.surfaces.goods_of(slot, &"meat_fish"))
 	if s.surfaces.goods_of(slot, &"meat_fish") > 0 and await _open_trade(lv, land, "buyer"):
 		var j0 := (s.surfaces.player_state(slot).get("journal", []) as Array).size()
 		r = await _press(land, "sell:meat_fish")
