@@ -36,6 +36,9 @@ const ROWS := {
 }
 const ORDER := ["siege", "famine", "fire", "ruins", "hunger", "plenty"]
 const TOKENS := ["siege", "famine", "fire", "ruins", "war", "hunger", "unrest", "want", "plenty"]
+## Reason tokens the valley adds to TownPressure's (not loosened: each is a real token with its own source).
+## ValleySiegeLook.SHUT_TOKEN: lane N item 26, while a siege shuts the market (the keepers stay in).
+const VALLEY_TOKENS := [ValleySiegeLook.SHUT_TOKEN]
 
 var u: Object
 
@@ -244,7 +247,7 @@ static func _check_rules(rules: Array, places: BelorgardPlaces, ruin_lot: String
 	var bad: Array = []
 	for i in rules.size():
 		var r := rules[i] as Dictionary
-		if not (String(r.get("reason", "")) in TOKENS):
+		if not (String(r.get("reason", "")) in TOKENS or String(r.get("reason", "")) in VALLEY_TOKENS):
 			bad.append("rule %d: reason %s is no TownPressure token" % [i, r.get("reason", "")])
 		var act := String(r.get("activity", ""))
 		var zone := String(r.get("zone", ""))
