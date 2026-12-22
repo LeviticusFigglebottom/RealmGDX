@@ -160,7 +160,7 @@
           "result": "The reeve goes grey. The door opens. The copy of the book comes through the bars by itself.",
           "next": "g7", "set": {"reeve_copy": 1}, "effects": [{"do": "deed", "kind": "THREATEN", "on": "reeve"}]},
         {"id": "wait", "text": "Sit it out.", "hint": "Days in the straw. Someone else will buy your door.",
-          "result": "You sit. Somewhere, somebody is deciding what you are worth.", "next": "g8"}
+          "stay": true}
       ],
       "clock": {"days": 3, "next": "g10", "text": "Nobody you know paid. Somebody you don't did. You were let out at dawn, and told the Knife would like to see the new property."}
     },
