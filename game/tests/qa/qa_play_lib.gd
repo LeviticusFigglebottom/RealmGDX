@@ -75,8 +75,9 @@ func boot(all_rules := false, preset := "old_empire", seed_val := 11) -> bool:
 	if not bool(j.get("ok", false)) or v == null:
 		print("QA BOOT FAILED: " + String(j.get("error", "")))
 		return false
-	await frames(90)
 	t0_tick = tick()
+	_next_mark = 10
+	await frames(90)
 	_prev = state()
 	return true
 
@@ -432,6 +433,9 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 	var last_p := v.player_actor.global_position
 	var still := 0
 	var left := 999.0
+	var best := INF
+	var best_frame := 0
+	var nframe := 0
 	while true:
 		var p := v.player_actor.global_position
 		left = Vector2(to.x - p.x, to.z - p.z).length()
@@ -443,6 +447,12 @@ func walk_keys(to: Vector3, stop := 1.5, max_s := 60.0, sprint := false) -> floa
 		look_at(to)
 		await tree.physics_frame
 		observe()
+		nframe += 1
+		if left < best - 0.5:
+			best = left
+			best_frame = nframe
+		elif nframe - best_frame > 240:
+			break                      # four seconds without getting closer: up against a wall, a fence, a crowd
 		if p.distance_to(last_p) < 0.002:
 			still += 1
 			if still > 120:

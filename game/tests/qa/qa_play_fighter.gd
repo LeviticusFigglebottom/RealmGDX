@@ -70,6 +70,16 @@ func _run() -> void:
 		await p.go(DRILL + Vector3(0.3, 0, 0), 1.0)
 		if p.hud_prompt() != "":
 			await p.use_prompt(pick, "(drill-master again)", 2)
+	# The forge shift, pressed again and again (is there a cap, does the clock move?).
+	await p.go(Vector3(16, 0, 18), 1.0)
+	for i in 5:
+		var c0 := p.tick()
+		var p0 := p.purse()
+		var hp_s := p.hud_prompt()
+		await p.key("E")
+		await p.frames(20)
+		p.log_row("E #%d at the smithy (HUD '%s')" % [i + 1, hp_s], "purse %+d clock %+d panel '%s'" % [p.purse() - p0, p.tick() - c0, p.panel()], "key")
+		await p.close_all()
 	# Round the yard for whatever else answers (armory rack, muster, sellswords).
 	await p.roam([YARD + Vector3(0, 0, 7), YARD + Vector3(-9, 0, 7.5), Vector3(23.2, 0, 13.6), YARD], p.played_min() + 15, pick, 40.0)
 	var sampled1 := false
