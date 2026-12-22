@@ -87,6 +87,7 @@
       "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",
       "inn_sleep": "Take a room and sleep until {wake} ({rate} copper)",
       "inn_short": "{purse} in your purse; a room is {rate}",
+      "inn_wanted": "The watch is asking after you: no room here until that's settled",
       "inn_day": "The rooms are made up for the night and let from dusk ({from}). It is {now}. You can sit in the common room, or wait anywhere with the rest key.",
       "fact_time": "Time",
       "fact_purse": "Your purse",

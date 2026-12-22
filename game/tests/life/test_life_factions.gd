@@ -284,6 +284,7 @@ func _run() -> void:
 			for _n in 4:
 				var r0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
 				await _key(KEY_E)
+				await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 				if int(v.session.surfaces.player_state(slot).get("rest_count", 0)) > r0:
 					rests += 1
 				if c.today() > d0:

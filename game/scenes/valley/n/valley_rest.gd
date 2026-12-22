@@ -168,8 +168,13 @@ func card_spec() -> Dictionary:
 		title = word("inn_title")
 		if ValleyOrientation.may_sleep(host):
 			body = word("inn_night", {"rate": rate, "wake": clock_text(ValleyOrientation.WAKE_HOUR * 60)})
+			# Lane X law (AUDIT_1 item 9): no quiet night while the watch holds a warrant. The card says so on the button
+			# instead of offering a room action_rest_tavern would refuse (one rule, ValleyLaw.refuses_rest).
+			var law := ValleyLaw.of(s) if s != null else null
+			var wanted := law != null and law.refuses_rest(_slot())
 			choices.append({"id": "sleep", "text": word("inn_sleep", {"rate": rate, "wake": clock_text(ValleyOrientation.WAKE_HOUR * 60)}),
-				"enabled": purse >= rate, "hint": "" if purse >= rate else word("inn_short", {"rate": rate, "purse": purse})})
+				"enabled": purse >= rate and not wanted,
+				"hint": word("inn_wanted") if wanted else ("" if purse >= rate else word("inn_short", {"rate": rate, "purse": purse}))})
 		else:
 			body = word("inn_day", {"from": clock_text(ValleyOrientation.SLEEP_FROM_HOUR * 60), "now": clock_text(now)})
 		for o: Dictionary in wait_options(now):

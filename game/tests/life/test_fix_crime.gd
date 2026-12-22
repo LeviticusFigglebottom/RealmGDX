@@ -116,23 +116,33 @@ func _card_facts() -> String:
 	return " | ".join(out)
 
 
-## A night at the Sunken Flagon: a few steps out from its door, E (as test_life_law's _rest, by Input).
+## A night at the Sunken Flagon: by its door under the rest's words, E, the card's night (minutes slept).
 func _rest() -> int:
 	await _esc()
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	var t0 := tick()
-	for dist: float in [5.0, 6.5, 4.0]:
+	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
 		await LJ.walk_to(self, v, door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(1)
-		if v.interact_target().is_empty():
+		await _frames(2)
+		if v.hud.prompt_text().contains("Rest at the Tavern"):
 			break
 	if dp().is_card_open():
 		await _esc()
 	await _key(&"interact")
+	# Lane N time: the Flagon asks first. By day the common room's "until dusk" comes first; only the night is
+	# measured (CR6: no quiet night while wanted, the card's "sleep" is shut with the innkeeper's reason).
+	await LJ.wait_to_night(self, v)
+	var t0 := tick()
+	var rq := ValleyRest.of(v)
+	var sleep_on := rq.card_choices.any(func(c: Dictionary) -> bool: return String(c["id"]) == "sleep" and bool(c.get("enabled", true)))
+	if rq.card_open() and sleep_on:          # a player cannot press a shut button
+		rq._card.choice_selected.emit("sleep")
 	await _frames(3)
+	if rq.card_open():
+		rq._card.choice_selected.emit("leave")
+		await _frames(2)
 	return tick() - t0
 
 
