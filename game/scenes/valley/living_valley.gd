@@ -1668,6 +1668,7 @@ func _process(dt: float) -> void:
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	_dungeon_ahead_tick(dt)
 	_sync_form_vfx(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
@@ -2411,6 +2412,33 @@ func _site_burn_tick(slot: int) -> void:
 	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
+
+
+## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
+## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
+const MOUTH_AHEAD_M := 180.0
+var _ahead_t := 0.0
+
+
+func _dungeon_ahead_tick(dt: float) -> void:
+	_ahead_t -= dt
+	if _ahead_t > 0.0 or world == null or world.region == null or player_actor == null:
+		return
+	_ahead_t = 0.5
+	var pos := player_actor.global_position
+	if ValleyWorld.in_dungeon(pos):
+		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	var best := -1
+	var bd := MOUTH_AHEAD_M
+	for e: Dictionary in SettlementEntrances.entrances_of(self):
+		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < bd and int(e.get("slot", 0)) > 0:
+			bd = d
+			best = int(e["slot"])
+	if best > 0:
+		world.prefetch_site_dungeon(best)
+	if world.site_dungeons != null:
+		world.site_dungeons.keep_only(best)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
