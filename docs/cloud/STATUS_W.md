@@ -1,6 +1,13 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-22 23:02 UTC: new session started.** On the lead's 18:05 ET order: `claude/cloud-w-join` = `cloud-z-all` `48e000a1` + `trial-s4b` `1a96e6f7`.
+**2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
+
+| Part | Branch | State | Gates |
+|---|---|---|---|
+| **the join**: `cloud-z-all` `48e000a1` + `trial-s4b` `1a96e6f7` + `prod-weapons-saddle-alone` `4a778655` (the weapons lane's own join of its saddle fight with N's war saddle) | `claude/cloud-w-join` | **WIP**, every conflict settled (`docs/cloud/w/JOIN.md` on the branch) | import 0 script errors; op_lint, lambda_lint, signal_fit, audio_bus_lint ok; data_tools 89/92 on the first run, the three reds (op_lint twice, signal_fit) mended and rerun; caches baked again; released_formats 50/50; the other suites run now (23:40 UTC) |
+
+Checked, not trusted: `chronicle/` is unchanged on the playtest line since the merge base `b2389d7a`. Its `gdx/` and `gdx_figure/` did change. The join has no
+one ledger yet: `cloud-w-ledger` is in `cloud-z-next`, not in `48e000a1`. `trial-s4b` has moved to `f19a6d39` since the order; it comes in when the lead names the sha.
 
 ## Now (session of 18:06 UTC on; read this first, the Handoff below is the session before)
 Updated 2026-12-22 21:45 UTC. The session before has ended; its branches are taken over. `claude/cloud-w-next-ledger` is only another name for the
