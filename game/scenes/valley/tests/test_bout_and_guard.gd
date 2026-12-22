@@ -178,15 +178,18 @@ func _guards() -> void:
 		_ok("GD1", float(r.lost) <= 15.0 and int((r.how as Dictionary).get(&"blocked", 0)) == BLOWS and float(r.stamina) > 60.0, "%s: ten blows of %.0f cost %.1f health and %.0f stamina" % [id, BLOW, r.lost, r.stamina])
 	var own := a.weapon                   # (he sets out with a knife)
 	a.weapon = WeaponMeshFactory.build_item("", "arming_sword")
+	a.add_child(a.weapon)
 	var sword := _take("")
 	a.weapon.free()
 	_ok("GD2", float(sword.lost) > worst * 2.0 and float(sword.lost) <= BLOWS * BLOW * 0.27, "the sword alone lets %.1f through, for %.0f stamina" % [sword.lost, sword.stamina])
 	for two: String in ["great_dane_axe", "halberd"]:
 		a.weapon = WeaponMeshFactory.build_item("", two)
+		a.add_child(a.weapon)
 		var r2 := _take("")
 		a.weapon.free()
 		_ok("GD2", float(r2.lost) <= BLOWS * BLOW * 0.27 and float(r2.stamina) > float(sword.stamina) * 0.99, "%s alone: %.1f through, %.0f stamina" % [two, r2.lost, r2.stamina])
 	a.weapon = WeaponMeshFactory.build_item("", "rondel_dagger")
+	a.add_child(a.weapon)
 	var knife := _take("")
 	a.weapon.free()
 	a.weapon = own
