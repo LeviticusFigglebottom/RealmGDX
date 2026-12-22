@@ -2,6 +2,8 @@
 
 Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render is `llvmpipe / NOT GPU-verified`.
 
+**2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
+
 ## Handoff
 
 Written 2026-12-22 ~16:55 UTC on the PC lead's order (INBOX_N 10:40 ET). A stranger can go on from here. Every branch
