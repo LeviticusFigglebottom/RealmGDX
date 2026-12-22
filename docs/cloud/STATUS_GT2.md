@@ -18,3 +18,5 @@
 - heartbeat 2026-12-22 10:12 UTC
 - 2026-12-22 10:25 UTC: INBOX order read. Stopped the just-started 083226_look core; started core of 094000_lead (trial-stage3 295bef01, contains prod-perf cd543dfb and look-voxel-crash-fix 1e6371f8). 083432_perf and 090315_look core answered with a pointer. 083226_look next.
 - heartbeat 2026-12-22 10:25 UTC
+- 2026-12-22 10:42 UTC: 094000_lead core 58/193; new failure test_config_validator_and_calendar_hud G01 (client_prefs 44 vs pinned 43, from prod-weapons gameplay.directional_assist), pushed early in RES_1222_094000_lead_core.md.
+- heartbeat 2026-12-22 10:42 UTC
