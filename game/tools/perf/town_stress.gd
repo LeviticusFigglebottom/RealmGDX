@@ -204,7 +204,7 @@ func _run() -> void:
 			await _save("town_stress_%s" % pair[0])
 	await _ride("after_%d" % offsets.size(), lv, world, rider, cam, path)
 	if OS.get_cmdline_user_args().has("shots=1"):
-		await _coarse_ab(world, rider, cam, c, radius)
+		await _coarse_ab(lv, world, rider, cam, c, radius, rec["arrival"], snap)
 		holder.queue_free()
 		cam.clear_current(true)
 		await _seconds(1.0)
@@ -216,15 +216,23 @@ func _run() -> void:
 
 
 ## The same eye with the far houses in coarse voxels and with every house whole: two pictures and the GPU time of each,
-## from the edge of the town at eye height and from above.
-func _coarse_ab(world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float) -> void:
+## from the edge of the town at eye height, from above, and from the road 120 and 160 m short of its arrival point at a
+## rider's height, at noon and at dusk (most of the houses are then past RegionSites.COARSE_M).
+func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, arr: Vector2, snap: Dictionary) -> void:
 	var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)
 	var vr := root.get_viewport_rid()
-	for v: Array in [["street", Vector2(-radius * 1.1, 6.0), 1.7], ["above", Vector2(-radius * 1.4, -radius), 40.0]]:
+	var out_d := (arr - c).normalized()
+	for v: Array in [["street_12", Vector2(-radius * 1.1, 6.0), 1.7, 12], ["above_12", Vector2(-radius * 1.4, -radius), 40.0, 12],
+			["road120_12", arr + out_d * 120.0 - c, 2.6, 12], ["road160_12", arr + out_d * 160.0 - c, 2.6, 12],
+			["road160_19", arr + out_d * 160.0 - c, 2.6, 19], ["road120_19", arr + out_d * 120.0 - c, 2.6, 19]]:
 		var e: Vector2 = c + (v[1] as Vector2)
+		snap["hour"] = int(v[3])
+		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(e.x, world.ground_y_at(e.x, e.y), e.y),
+			"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
 		world.teleport_player(rider, Vector3(e.x - 3.0, world.ground_y_at(e.x - 3.0, e.y) + 0.3, e.y))
 		cam.global_position = Vector3(e.x, world.ground_y_at(e.x, e.y) + float(v[2]), e.y)
-		cam.look_at(Vector3(c.x + radius, world.ground_y_at(c.x, c.y) + 3.0, c.y))
+		var tgt := c if String(v[0]).begins_with("road") else Vector2(c.x + radius, c.y)
+		cam.look_at(Vector3(tgt.x, world.ground_y_at(c.x, c.y) + 3.0, tgt.y))
 		cam.make_current()
 		await _seconds(4.0)
 		for coarse: bool in [true, false]:
