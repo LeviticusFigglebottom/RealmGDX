@@ -272,7 +272,7 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 
 
 ## The town and city structures (halls, temples, market halls, keeps; M7 / M8 builders) a settlement's Chronicle plan
-## asks for (worldgen v2, docs/prod/worldgen/RECORDS.md section 2): 7 M7, 8 M8 town, 9 M8 city, 0 none. The frame-first
+## asks for (worldgen v2, docs/prod/worldgen/RECORDS.md section 2): 7 M7, 8 M8 town, 9 M8 city, 10 M9, 11 M12 crafts and commerce, 12 M12 grand, 0 none. The frame-first
 ## house types (CottageGrammar.TYPES: longhouse, townhouse ...) keep their own grammar.
 static func civic_builder(kn: StringName) -> int:
 	if String(kn) in CottageGrammar.TYPES or kn in CottageGrammar.TYPES:
@@ -283,6 +283,12 @@ static func civic_builder(kn: StringName) -> int:
 		return 8
 	if kn in M8CityStructureBuilder.ALL_TYPES:
 		return 9
+	if kn in M9Structures.ALL_TYPES:
+		return 10
+	if kn in M12CraftCivicBuilder.ALL_TYPES:
+		return 11
+	if kn in M12GrandSacredBuilder.ALL_TYPES:
+		return 12
 	return 0
 
 
@@ -292,6 +298,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
+	if CultureForms.has_type(kn):
+		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
 		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
@@ -303,6 +311,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan = M8TownStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		elif civic == 9:
 			plan = M8CityStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 10:
+			plan = M9Structures.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 11:
+			plan = M12CraftCivicBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 12:
+			plan = M12GrandSacredBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		elif m5:
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
@@ -324,6 +338,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			res = M8TownStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		elif civic == 9:
 			res = M8CityStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 10:
+			res = M9Structures.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 11:
+			res = M12CraftCivicBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 12:
+			res = M12GrandSacredBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		elif m5:
 			res = M5StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		else:
@@ -362,7 +382,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
 	if ctx.get("look") is Dictionary:
 		cctx["look"] = ctx["look"]              # a region house's walls and roof (SETTLEMENTS.md 18); Belorgard passes none
-	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
+	var row := {type = kind, plan_seed = seed_v}
+	if String(ctx.get("state", "")) == "burnt":
+		row["condition"] = "burned"             # a shell left from a sack (SettlementCity, SETTLEMENTS.md 21)
+	var plan2 := CottageGrammar.plan_for(row, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
 		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
 	var pf := CottageGrammar.prefab(plan2)
@@ -532,7 +555,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = _campfire(seed_v)
+		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else _campfire(seed_v)
 	return out
 
 

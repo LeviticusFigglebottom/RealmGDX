@@ -591,6 +591,7 @@ func _allocate_serial(world_id: String, wdir: String) -> int:
 static func _clean_stray_tmps(wdir: String) -> void:
 	if not DirAccess.dir_exists_absolute(wdir):
 		return
+	SaveGame.heal(wdir)
 	for fn: String in DirAccess.get_files_at(wdir):
 		if fn.ends_with(SaveGame.TMP_SUFFIX):
 			DirAccess.remove_absolute(wdir.path_join(fn))
@@ -665,7 +666,7 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 	_pending.clear()
 	_in_flight = true
 
-	var job := {"trigger": trigger, "iron": iron, "wid": wid, "wdir": wdir, "req": req, "ring_index": -1}
+	var job := {"trigger": trigger, "iron": iron, "wid": wid, "wdir": wdir, "req": req, "ring_index": -1}  # theme-lint: ok (Ironman mode flag, not a metal)
 	var save_kind := SaveGame.SAVE_KIND_AUTO
 	var fixed: Dictionary = {}
 	if iron:
@@ -791,7 +792,7 @@ func _finish_job(job: Dictionary) -> Dictionary:
 		"serial": int(job["serial"]),
 		"ring_index": int(job["ring_index"]),
 		"save_kind": int(job["save_kind"]),
-		"ironman": bool(job["iron"]),
+		"ironman": bool(job["iron"]),  # theme-lint: ok (Ironman mode flag, not a metal)
 		"trigger": trigger,
 		"triggers": req.get("triggers", [trigger]),
 		"coalesced_count": int(req.get("coalesced_count", 1)),
@@ -1029,6 +1030,7 @@ func on_player_death_ironman(
 	archive_chronicle: bool = true,
 	cause: String = "permadeath"
 ) -> Dictionary:
+	settle_all()                  # a save under way is the fallen run's last: whole first, then archived with it
 	var wd := resolve_world_dir(world_id)
 	if not bool(wd["ok"]):
 		return wd
@@ -1046,6 +1048,9 @@ func on_player_death_ironman(
 	var archived := false
 	var deleted_files: Array[String] = []
 	if DirAccess.dir_exists_absolute(wdir):
+		for ft: String in DirAccess.get_files_at(wdir):      # first: a leftover may not take the run's name once that is gone
+			if ft.ends_with(SaveGame.TMP_SUFFIX) and DirAccess.remove_absolute(wdir.path_join(ft)) == OK:
+				deleted_files.append(ft)
 		if archive_chronicle:
 			var src_for_archive := ""
 			if FileAccess.file_exists(im_path) and bool(SaveGame.validate_file(im_path)["ok"]):

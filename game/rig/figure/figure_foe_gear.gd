@@ -69,11 +69,13 @@ static func _great_helm(g: FigureGear, crowned: bool) -> void:
 	for sd: int in [-1, 1]:
 		o.box(H, ember, g.v(sd * 1.25, 4.55, 3.4), Vector3(0.45, 0.12, 2.0), 0.0, {mode = FigureOps.PAINT})          # eyes that find you
 	o.loft(H, gilt, 0, 3, [[h + 6.3, 0, -0.38, 3.4, 3.62], [h + 7.2, 0, -0.38, 3.45, 3.66]], {shade = -0.2})
-	for i in 10:
-		var a := (i + 0.5) * TAU / 10.0
-		var tall := 2.9 if i in [0, 9] else (2.3 if i % 2 == 0 else 1.6)
-		var foot := g.v(sin(a) * 3.2, 7.0, cos(a) * 3.4 - 0.38)
-		o.cone(H, gilt, foot, 0.42, foot + Vector3(sin(a) * 0.45, tall, cos(a) * 0.45), 0.08, {shade = -0.2})
+	for i in 7:                            # tines a man can count from across a field: thick, few, the brow's the highest
+		var a := i * TAU / 7.0
+		var tall: float = [5.2, 3.6, 4.4, 3.4, 3.4, 4.4, 3.6][i]
+		var foot := g.v(sin(a) * 3.15, 6.9, cos(a) * 3.35 - 0.38)
+		var tip := foot + Vector3(sin(a) * 0.9, tall, cos(a) * 0.9)
+		o.cone(H, gilt, foot, 0.85, foot.lerp(tip, 0.55), 0.6, {shade = -0.2})
+		o.cone(H, gilt, foot.lerp(tip, 0.5), 0.62, tip, 0.24, {shade = -0.35})
 	for i in 5:
 		var a2 := i * TAU / 5.0
 		o.ell(H, o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), g.v(sin(a2) * 3.5, 6.75, cos(a2) * 3.7 - 0.38), Vector3(0.32, 0.36, 0.3))

@@ -33,6 +33,13 @@ var figure_height := 1.6875
 var shield: Node3D = null
 var overlay: Dictionary = {}       # bone -> Euler radians laid over the pose while no attack plays (alert, flee, yield)
 var _lunge_dir := Vector3.ZERO
+var _was_at := Vector3.INF         # where the last step left it: the legs play how it really moved, sideways and back too
+var _went := Vector3.ZERO
+
+
+func _init() -> void:
+	between_ticks = false              # the encounter moves it every frame
+
 var _lunge_left := 0.0
 
 
@@ -42,6 +49,7 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	archetype = arch
 	setup(desc, p_style, RigBake.material(), null, &"", id)
 	collision_mask = 0                     # placed, never slid
+	anim.walk = WalkStyle.of(null, id)
 	for hb_v: Variant in _hurt_areas():
 		(hb_v as Hurtbox).collision_layer = 0
 	_hurt_rids.clear()
@@ -165,8 +173,11 @@ func encounter_tick(dt: float) -> Vector3:
 			anim.hit_react(_pending_react[0], _pending_react[1])
 			_pending_react = []
 		_pending_knock = Vector3.ZERO
-		anim.speed = move_speed_now
-		anim.local_vel = Vector3(0.0, 0.0, move_speed_now)
+		var went := Vector3(global_position.x - _was_at.x, 0.0, global_position.z - _was_at.z) if _was_at != Vector3.INF else Vector3.ZERO
+		if dt > 0.0 and went.length() < 1.0:
+			_went = _went.lerp(went / dt, 1.0 - exp(-18.0 * dt))
+		anim.speed = _went.length() if _went.length() > 0.06 else 0.0
+		anim.local_vel = global_transform.basis.inverse() * _went
 		anim.on_floor = true
 		if is_ranged():
 			var draw := fsm.draw_amount() if (fsm.state == ActionFSM.State.WINDUP and bool(spec.get("ranged", false))) else 0.0
@@ -174,6 +185,7 @@ func encounter_tick(dt: float) -> Vector3:
 			if weapon != null and weapon.has_method(&"set_draw_amount"):
 				weapon.call(&"set_draw_amount", draw)
 		_pose(anim.evaluate(dt))
+	_was_at = global_position
 	if downed_t >= 0.0:
 		downed_t += dt
 	_combat(dt)
@@ -201,6 +213,7 @@ func _pose(pose: Dictionary) -> void:
 			pose[&"upper_arm_r"] = Vector3(-20.0, 0.0, -14.0) * D
 			pose[&"lower_arm_r"] = Vector3(-30.0, 0.0, 0.0) * D
 		else:
+			pose.erase(&"step_w")                 # the kick has the legs
 			pose[&"upper_leg_r"] = Vector3(lerpf(-70.0 * k, -88.0, u) * out, 0.0, 0.0) * D
 			pose[&"lower_leg_r"] = Vector3(lerpf(95.0 * k, 6.0, u) * out, 0.0, 0.0) * D
 			pose[&"torso"] = Vector3(lerpf(-12.0 * k, -16.0, u) * out, 0.0, 0.0) * D

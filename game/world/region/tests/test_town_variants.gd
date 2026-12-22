@@ -52,10 +52,12 @@ static func _solid(kit: RegionSites, r: Dictionary) -> Array:
 		first = false
 	var body: StaticBody3D = r["body"]
 	if body.get_shape_owners().is_empty():
-		for sc: Array in r["shared"]:
-			var own := -1
-			for i in kit.shared_steps(sc[0]):
-				own = kit.add_shared(body, sc[0], sc[1], i, own)
+		for pl: Array in r["places"]:
+			while not kit.grow_shape(String(pl[0])):
+				pass
+			var next := 0
+			while next >= 0:
+				next = kit.set_down(body, String(pl[0]), pl[1], next)
 	for o: int in body.get_shape_owners():
 		for k in body.shape_owner_get_shape_count(o):
 			for v2: Vector3 in (body.shape_owner_get_shape(o, k) as ConcavePolygonShape3D).get_faces():
@@ -105,6 +107,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var kit := RegionSites.new()
+	kit.shared_shapes = true
 	var mat := StandardMaterial3D.new()
 	var glow := StandardMaterial3D.new()
 	var s1 := _site("t1", Vector2.ZERO)

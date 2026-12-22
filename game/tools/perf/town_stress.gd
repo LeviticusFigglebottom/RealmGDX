@@ -193,10 +193,12 @@ func _run() -> void:
 		var t_all := Time.get_ticks_msec()
 		var n_shapes := 0
 		for res: Dictionary in out:             # its collision, 6 ms of shapes a frame (the pager has 1 ms)
-			for sc: Array in res["shared"]:
-				var own := -1
-				for i4 in rg.sites_kit.shared_steps(sc[0]):
-					own = rg.sites_kit.add_shared(res["body"] as StaticBody3D, sc[0], sc[1], i4, own)
+			for pl: Array in res["places"]:
+				while not rg.sites_kit.grow_shape(String(pl[0])):
+					pass
+				var next := 0
+				while next >= 0:
+					next = rg.sites_kit.set_down(res["body"] as StaticBody3D, String(pl[0]), pl[1], next)
 					n_shapes += 1
 			var faces: PackedVector3Array = res["faces"]
 			for f0 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):

@@ -168,6 +168,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
 	for pw: Node in [_parked_valley, _parked_inn]:   # P1 perf: their detached WorldEnvironments go with them
 		if pw != null and is_instance_valid(pw):
 			WorldParkingT.discard(pw)

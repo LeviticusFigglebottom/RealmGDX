@@ -5,6 +5,8 @@ extends SceneTree
 ##   PF3 near he is a person, far one of the crowd, further let go; nothing is left of him or his worker after
 ##   PF4 a leader's look in the band is a leader's here: the names are the coats'
 ##   PF5 a long body bites from its jaws and is struck at its flank: a dragon's reach is not its belly's
+##   PF7 he wears his own: every garment the sculptor is given has the colours his row states, his hat is his row's, a cloth
+##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
 ##   PF6 dragons are met young, grown and ancient; none is taller than its roof; a leader is no hatchling
 ## godot --headless --path game --script res://ai/tests/test_person_foe.gd
 
@@ -77,6 +79,26 @@ func _run() -> void:
 	_ok("PF1 every human look is cut and armed", bad.is_empty() and n >= 40, "%d looks, at most %d vertices far mesh; bad %s" % [n, most, str(bad)])
 	_ok("PF2 he goes through a foe's every clip, and his blow goes out", wrong.is_empty() and tried == n and n > 0, "%d tried; %s" % [tried, str(wrong.slice(0, 6))])
 	_ok("PF4 looks are the coats' own names", names.is_empty(), str(names))
+	# PF7
+	var strange: Array = []
+	for sp: String in PersonFoe.rows():
+		for l: String in PersonFoe.rows()[sp]:
+			var r: Dictionary = PersonFoe.rows()[sp][l]
+			var d := PersonFoe._describe(r, 991)["desc"] as Dictionary
+			var ops := FigureOps.new()
+			var got := FigureSpec.from_desc(d, ops)
+			if d.has("worn_kit"):
+				strange.append("%s:%s dressed by another" % [sp, l])
+			for role: String in (r["kit"]["ramps"] as Dictionary):
+				var want := Color(String(r["kit"]["ramps"][role][0][0])).srgb_to_linear()
+				if not (got.mats as Dictionary).has(StringName(role)) or not (ops.ramp_of(int(got.mats[StringName(role)]))[0] as Color).is_equal_approx(want):
+					strange.append("%s:%s %s" % [sp, l, role])
+			var hat := String((r["acc"] as Dictionary).get("hat", ""))
+			if String(got.hat) != hat:
+				strange.append("%s:%s hat %s, not %s" % [sp, l, got.hat, hat])
+			if hat != "" and not hat in ["helmet", "nasal_helm", "mail_coif", "great_helm"] and not (r["kit"]["ramps"] as Dictionary).has("hat"):
+				strange.append("%s:%s no colour for his %s" % [sp, l, hat])
+	_ok("PF7 every one wears his own kit in its own colours", strange.is_empty(), str(strange.slice(0, 8)))
 	# PF3
 	var nodes0 := world.get_child_count()
 	var q := PersonFoe.make(world, "bandit", "baron", 1, 5)

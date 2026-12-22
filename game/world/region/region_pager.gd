@@ -21,6 +21,7 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
+const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
@@ -273,6 +274,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 		_start_far_ground()
 	_assign_sites()
 	sites_kit.drop_meshes = merge_sites
+	sites_kit.shared_shapes = true
 
 
 func page_field(x: float, z: float) -> RegionPageField:
@@ -379,6 +381,7 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 func _exit_tree() -> void:
 	for gj: Array in _grow:
+		_CraftJob.serve_growth(gj[0], false)
 		WorkerThreadPool.wait_for_task_completion(gj[0])
 	_grow.clear()
 	if _pack_task >= 0:
@@ -858,10 +861,9 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 					_misc_steps.append(_step_site_shape.bind(run2, k4))
-				for sc: Array in run2.out["shared"]:
-					var own := [-1]
-					for i4 in sites_kit.shared_steps(sc[0]):
-						_misc_steps.append(_step_site_shared.bind(run2, sc, i4, own))
+				var places: Array = run2.out.get("places", [])
+				for k5 in places.size():
+					_misc_steps.append(_step_site_set_down.bind(run2, k5))
 				_misc_steps.append(_step_site_place.bind(run2, 0))
 				_misc_steps.append(_step_site_commit.bind(run2))
 			else:
@@ -945,15 +947,24 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
-## One step: one piece of a variant's solid on the site's body, as _step_site_shape does with the site's own triangles.
-func _step_site_shared(run: SiteRun, sc: Array, i: int, own: Array) -> void:
+## One step: a repeated house's shared collision (RegionSites.grow_shape makes a shape a step, once a prefab), then set down
+## where this plot stands.
+func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
+		return
+	var t := Time.get_ticks_usec()
+	var pl: Array = (run.out["places"] as Array)[at]
+	if not sites_kit.grow_shape(String(pl[0])):
+		_misc_steps.push_front(_step_site_set_down.bind(run, at, from))
 		return
 	var body: StaticBody3D = run.out["body"]
 	if body.get_parent() == null:
 		add_child(body)
 		run.block.bodies.append(body)
-	own[0] = sites_kit.add_shared(body, sc[0], sc[1], i, own[0])
+	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
+	if next >= 0:
+		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
+	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
 ## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
@@ -1658,7 +1669,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
-			for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+			for pd: int in RegionPageField.pads_near(d.pad_cells, cx - half_c, cz - half_c, cx + half_c, cz + half_c):
 				var reach := RegionSites.pad_reach(d.site_pads, pd)
 				if absf(cx - d.site_pads[pd]) < reach.x + half_c and absf(cz - d.site_pads[pd + 1]) < reach.y + half_c:
 					lo = minf(lo, d.site_pads[pd + 3] - 0.5)
