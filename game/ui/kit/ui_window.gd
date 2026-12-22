@@ -58,7 +58,7 @@ var close_button: Button
 var header_row: HBoxContainer
 var header_extra: Container
 var tab_row: HBoxContainer
-var footer_row: HBoxContainer
+var footer_row: Container
 var _tab_rod: Panel
 var _tab_box: VBoxContainer
 var _content: VBoxContainer
@@ -192,9 +192,9 @@ func _build() -> void:
 	_content.add_theme_constant_override(&"separation", 10)
 	col.add_child(_content)
 
-	footer_row = HBoxContainer.new()
+	footer_row = WordRow.new()               # larger text or a small canvas: its buttons go on on a second line
 	footer_row.name = "Footer"
-	footer_row.add_theme_constant_override(&"separation", 12)
+	footer_row.set(&"separation", 12)
 	footer_row.visible = false
 	col.add_child(footer_row)
 

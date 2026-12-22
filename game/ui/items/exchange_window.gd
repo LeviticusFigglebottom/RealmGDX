@@ -128,6 +128,26 @@ func _side(row: Control, p_name: String, cols: int) -> GridContainer:
 	return g
 
 
+var _cols := COLS_THEIRS
+
+
+## Both heaps stand in as many columns as leave the maker's tag its words: five, fewer on a small canvas.
+func _fit_cols() -> void:
+	if win == null or win.panel == null or not is_inside_tree():
+		return
+	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
+	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1120, 660)).x
+	for c in range(_cols, 1, -1):           # only ever fewer: the heaps do not jump as things are looked at
+		_cols = c
+		for w: Control in wells:
+			w.custom_minimum_size.x = c * 64.0 + 34.0
+		for g: GridContainer in [_theirs, _mine]:
+			if g.columns != 1 or g == _mine:
+				g.columns = c
+		if win.panel.get_combined_minimum_size().x <= room + 0.5:
+			break
+
+
 func close() -> void:
 	if is_queued_for_deletion():
 		return
@@ -205,11 +225,12 @@ func refresh() -> void:
 		_theirs.columns = 1
 		_theirs.add_child(Page.empty_state(Page.line("Nothing more.", "SubtitleLabel")))
 	else:
-		_theirs.columns = COLS_THEIRS
+		_theirs.columns = _cols
 	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
 		_pick = null
 	_draw_card()
 	_draw_acts()
+	_fit_cols()
 	if keep != "" and _socks.has(keep):
 		(_socks[keep] as Control).grab_focus.call_deferred()
 	elif keep != "":
@@ -254,6 +275,7 @@ func _choose(it: ItemModel, mine: bool) -> void:
 			s.queue_redraw()
 	_draw_card()
 	_draw_acts()
+	_fit_cols()
 
 
 ## A press on a thing already looked at does what the button says; from a body, one press takes.

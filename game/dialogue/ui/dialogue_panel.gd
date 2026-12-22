@@ -90,7 +90,7 @@ var selected := -1
 var _root: PanelContainer
 var _row: HBoxContainer
 var _column: VBoxContainer
-var _head: HBoxContainer
+var _head: Container
 var _body: HBoxContainer
 var _portrait: DialoguePortrait
 var _text_col: VBoxContainer
@@ -202,9 +202,9 @@ func _build() -> void:
 	_column.add_theme_constant_override("separation", 4)
 	_row.add_child(_column)
 
-	_head = HBoxContainer.new()
+	_head = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container    # a long name puts the keys under it
 	_head.name = "SpeakerRow"
-	_head.add_theme_constant_override("separation", 16)
+	_head.set(&"separation", 16)
 	_column.add_child(_head)
 
 	# The name in the speaker culture's display font (UI_STYLE.md §4); a plaque of its own where no face stands above.
@@ -444,7 +444,7 @@ func _fit() -> void:
 	if short > 0.0:
 		text_w += short
 		inner_w += short
-	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, inner_w - side - plaque_pad - hint_w))
+	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, inner_w - side - plaque_pad))
 	var w: float = inner_w + pad.x
 
 	var bottom_gap: float = float(Metrics.SAFE) if sits_low else maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)

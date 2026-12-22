@@ -1,12 +1,14 @@
 extends SceneTree
 ## Controls words (cloud T): larger text without cut words, the windows the world itself opens (docs/cloud/t/
-## CONTROLS_WORDS.md section 3), at text 1.75 on a real 1280x720 canvas (TextFitHost, checked with every page):
+## CONTROLS_WORDS.md section 3), at every row of the interface scale's limit (AccessibilityLive.SMALLEST_CANVAS: a text size
+## and the smallest canvas it may stand on), checked with every page (TextFitHost):
 ##
 ##   TD1  a townsperson, pad X in front of them: the talk, at the player's text size, each choice said in turn
 ##   TD2  the talk with the longest real answers and nine choices
 ##   TC1..the interaction card: a stall by pad X; every station, road meeting and wild place; granary, board, watch,
 ##        rest, stable, sellswords, muster, family, homestead, needs, water, companions, craft, homes: with what a
 ##        choice says back; and one card holding the longest real title, words and choices
+##   TC4  by pad X where they stand: a town business, a house for sale, life beside the road, the realm's arrivals if any
 ##   TL   the Realm Ledger in play, every page
 ##   TX   the trade window (smith, market), buying and selling; a chest
 ##   TR   the road choice, the way to begin; the arrival card; the valley map, the Codex, the notice board
@@ -33,15 +35,24 @@ func _run() -> void:
 	h = Host.new(self)
 	await h.check_canvas()
 	v = await h.open_valley("words_text_fit_cards")
-	await _road_choice()
-	await _talk()
-	await _stall()
-	await _open_cards()
-	await _longest_card()
-	await _trade()
-	await _ledger()
-	await _windows()
-	await _arrival()
+	for row: Dictionary in Host.rows():
+		await h.set_row(float(row["text"]), row["canvas"])
+		h.row_tag = "%.2f %dx%d " % [h.TEXT_MAX, h.CANVAS.x, h.CANVAS.y]
+		_cards = 0
+		# Mid-morning on every row: the stalls are kept and people are about (they shut at dusk, where a journey begins).
+		v.atmosphere_rig.set_hour(10.0, true)
+		v.ai_director.set_hour(10.0)
+		await h.settle(40)
+		await _road_choice()
+		await _talk()
+		await _door_cards()
+		await _open_cards()
+		await _stall()                       # by now the keepers have walked to their stalls
+		await _longest_card()
+		await _trade()
+		await _ledger()
+		await _windows()
+		await _arrival()
 	quit(await h.finish("TEXT_FIT_IN_WORLD_CARDS_SUMMARY"))
 
 
@@ -79,7 +90,7 @@ func _talk() -> void:
 	if not h.ok(opened, "TD1 pad X in front of a townsperson opens the talk (%d about)" % cands.size()):
 		return
 	var root_c := talk.panel.get(&"_root") as Control
-	h.ok(is_equal_approx(talk.panel.text_scale, Host.TEXT_MAX), "TD1 the talk is set in the player's text size (%.2f)" % talk.panel.text_scale)
+	h.ok(is_equal_approx(talk.panel.text_scale, h.TEXT_MAX), "TD1 the talk is set in the player's text size (%.2f)" % talk.panel.text_scale)
 	await h.fit("TD1 talk / greeting", root_c)
 	var said := {}
 	for i in 8:
@@ -142,7 +153,7 @@ func _fit_card(tag: String) -> void:
 	_cards += 1
 	var win := c.get(&"window") as Control
 	await h.fit(tag, win)
-	h.ok(is_equal_approx(float(win.get(&"text_scale")), Host.TEXT_MAX), "%s: set in the player's text size (%.2f)" % [tag, float(win.get(&"text_scale"))])
+	h.ok(is_equal_approx(float(win.get(&"text_scale")), h.TEXT_MAX), "%s: set in the player's text size (%.2f)" % [tag, float(win.get(&"text_scale"))])
 
 
 func _shut_card() -> void:
@@ -159,7 +170,9 @@ func _shut_card() -> void:
 func _stall() -> void:
 	var dp := v.deeds_presenter
 	var opened := false
-	for i in 6:
+	for k in 12:
+		var i := k % 6
+		ValleyTalk.of(v).close()
 		var front: Vector3 = dp.stall_front_at(i, 0.0)
 		front.y = v.player_actor.global_position.y
 		v.player_actor.global_position = front
@@ -169,6 +182,7 @@ func _stall() -> void:
 		if _card() != null:
 			opened = true
 			break
+		print("    stall %d: prompt '%s', target %s, hour %.1f" % [i, v.interact_prompt(), str(v.interact_target().get("id", "")), v.atmosphere_rig.get_hour()])
 	h.ok(opened, "TC1 pad X at a stall opens its card")
 	if opened:
 		await _fit_card("TC1 stall")
@@ -197,6 +211,46 @@ func _walk_card(tag: String, opener: Callable, act := true) -> void:
 		if _card() != null:
 			await _fit_card("TC2 %s / after a choice" % tag)
 	await _shut_card()
+
+
+## Cards a player opens by walking up and pressing the interact button (X on the pad): the town's businesses, houses for
+## sale, life beside the road, and whoever the realm has sent. The hero is stood there; the press is the pad's.
+func _door_cards() -> void:
+	var vl := ValleyLife.of(v)
+	var tl := vl.provider("townlife") as TownLife
+	var spots: Array = []
+	for b: Dictionary in tl.businesses(v).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == TownLife.VALLEY_SID).slice(0, 4):
+		spots.append(["town life " + String(b["kind"]), "townlife", b["pos"]])
+	var homes: Object = (vl.provider("property") as ValleyHomesLife).call(&"_homes", v)
+	for site: String in (homes.call(&"site_ids") as Array).slice(0, 2):
+		spots.append(["home " + site, "homes", ValleyHomesLife.door_point(homes.call(&"house", site))])
+	var ws := vl.provider("wayside") as WaysideLife
+	for sc: Dictionary in ws.scenes_now(v).slice(0, 4):
+		spots.append(["wayside " + String(sc["kind"]), "wayside", ws.call(&"_ground_v3", v, sc["pos"])])
+	var av := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	if av != null:
+		for w: Variant in av.walkers.values():
+			spots.append(["arrival " + String(w.spec.role), "arrivals", w.pos])
+	var opened := {}
+	for sp: Array in spots:
+		await _stand_by(sp[2], 1.0)
+		await h.settle(10)
+		await h.pad(JOY_BUTTON_X)
+		await h.settle(3)
+		if _card() == null:
+			print("  INFO %s: X opened no card (prompt '%s')" % [sp[0], v.interact_prompt()])
+			ValleyTalk.of(v).close()
+			continue
+		opened[sp[1]] = int(opened.get(sp[1], 0)) + 1
+		await _fit_card("TC4 " + String(sp[0]))
+		if _first_choice() != "":
+			await h.pad(JOY_BUTTON_A)
+			await h.settle(2)
+			if _card() != null:
+				await _fit_card("TC4 %s / after a choice" % sp[0])
+		await _shut_card()
+	h.ok(int(opened.get("townlife", 0)) > 0 and int(opened.get("homes", 0)) > 0 and int(opened.get("wayside", 0)) > 0,
+		"TC4 pad X opened a business's, a house's and a roadside card (%s; arrivals about: %d)" % [str(opened), av.walkers.size() if av != null else 0])
 
 
 func _open_cards() -> void:
@@ -248,20 +302,31 @@ func _longest_card() -> void:
 	var c := _card()
 	if c == null:
 		return
+	# The longest title any card in the world has (the Quarry's), over the longest words: on a low canvas words and choices
+	# then share one scroll. Nothing cut, every choice reached. (A title of twice that fills the card by itself at 1.75.)
+	v.hud_orchestrator.open_interaction_card({"title": "Old Quarry Ore Outcrop and Prospector's Cairn",
+		"subtitle": "The Empire of Norunric", "body": String(offer["body"]), "choices": choices, "show_hints": true, "footer": "Step away to leave it for another day."})
+	await h.settle(4)
+	await _fit_card("TC3 longest title")
+	c.call(&"focus_first_choice")
+	await h.settle(2)
+	var r: Dictionary = await Host.Reach.reach(c.get(&"window") as Control, h.vp, {"Close": "B closes the card"})
+	h.ok((r["unreachable"] as Array).is_empty(), h.row_tag + "TC3 the d-pad reaches every choice under the longest title (one scroll: %s)%s" % [
+		str((c.get(&"choice_box") as Node).get_parent() == c.get(&"_body_col")), " MISSED " + String(r["unreachable_names"]) if not (r["unreachable"] as Array).is_empty() else ""])
 	var body := c.get(&"body_label") as Label
 	body.autowrap_mode = TextServer.AUTOWRAP_OFF
 	body.clip_text = true
 	await h.settle(3)
-	var found: Array = Host.Fit.scan(c.get(&"window") as Control, Rect2(Vector2.ZERO, Vector2(Host.CANVAS)))
+	var found: Array = Host.Fit.scan(c.get(&"window") as Control, Rect2(Vector2.ZERO, Vector2(h.CANVAS)))
 	h.ok(found.any(func(f: Dictionary) -> bool: return String(f["path"]).ends_with("Body") and String(f["kind"]) == "cut"),
 		"TF1 planted fault: the card's words on one clipped line are caught (%d found)" % found.size())
 	body.clip_text = false
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	c.set(&"text_scale", 1.0)
+	c.set(&"text_scale", h.TEXT_MAX * 0.9)
 	c.call(&"configure_card", {"title": "The Smithy", "body": "The forge is hot.", "choices": []})
-	h.ok(not is_equal_approx(float((c.get(&"window") as Control).get(&"text_scale")), Host.TEXT_MAX),
-		"TF2 planted fault: a card left at text 1.0 fails the text-size check")
-	c.set(&"text_scale", Host.TEXT_MAX)
+	h.ok(not is_equal_approx(float((c.get(&"window") as Control).get(&"text_scale")), h.TEXT_MAX),
+		"TF2 planted fault: a card left at another text size fails the text-size check")
+	c.set(&"text_scale", h.TEXT_MAX)
 	await _shut_card()
 
 
@@ -355,6 +420,6 @@ func _arrival() -> void:
 	var veil := card.get(&"veil") as Node
 	await h.settle(2)
 	await h.fit("TR2 arrival card", veil.get(&"_root") as Control)
-	h.ok((veil.get(&"_line") as Label).get_theme_font_size(&"font_size") > 26, "TR2 its words follow the player's text size")
+	h.ok((veil.get(&"_line") as Label).get_theme_font_size(&"font_size") > (26 if h.TEXT_MAX > 1.05 else 25), "TR2 its words follow the player's text size")
 	(card.get(&"clock") as Object).call(&"released", 1)
 	card.call(&"update", 0.0)

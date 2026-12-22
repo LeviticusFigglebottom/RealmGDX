@@ -177,6 +177,7 @@ var _window_root: Control = null
 var _title_view: Control = null
 var _title_column: VBoxContainer = null
 var _nav_wrap: VBoxContainer = null
+var _nav_scroll: ScrollContainer = null
 var _nav_panel: PanelContainer = null
 var _nav_vb: VBoxContainer = null
 var _title_eyebrow_lbl: Label = null
@@ -416,6 +417,22 @@ func _fs(base: float, floor_du: int = Metrics.FLOOR_LABEL) -> int:
 	return Metrics.font(base, _effective_text_scale(), floor_du)
 
 
+var _realm_cards: GridContainer = null
+
+
+## Three realms a row, two where a name would not fit beside its picture (docs/cloud/t/UI_SCALE.md).
+func _fit_realm_cards() -> void:
+	if _realm_cards == null or not is_instance_valid(_realm_cards) or not is_inside_tree():
+		return
+	var w := Metrics.canvas_size(get_viewport()).x
+	_realm_cards.columns = 2 if w < 1000.0 or w / _effective_text_scale() < 712.0 else 3
+
+
+func _fit_nav_scroll() -> void:
+	if _title_column != null and _nav_scroll != null and _title_column.size.y > 1.0:
+		_nav_scroll.custom_minimum_size.y = minf(_nav_wrap.get_combined_minimum_size().y, _title_column.get_parent_area_size().y)
+
+
 func _apply_responsive_title_sizing() -> void:
 	if _title_column == null or _nav_wrap == null:
 		return
@@ -427,7 +444,8 @@ func _apply_responsive_title_sizing() -> void:
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
 	# Larger text: the wordmark (a logo, not words to read) and the air between plaques give way, so the five plaques
 	# still stand on a 720-high canvas at text 1.75 (CONTROLS_WORDS.md).
-	var big_text := _effective_text_scale() >= 1.5
+	var host_h := _screen_host.size.y if (_screen_host != null and _screen_host.size.y > 1.0) else Metrics.CANVAS_H
+	var big_text := _effective_text_scale() >= 1.5 or host_h < 640.0
 	if _nav_vb != null:
 		_nav_vb.add_theme_constant_override(&"separation", 6 if big_text else 10)
 	if _wordmark_lbl != null:
@@ -1712,7 +1730,16 @@ func _build_title_view() -> void:
 	_nav_wrap.name = "NavWrap"
 	_nav_wrap.custom_minimum_size = Vector2(NAV_WIDTH, 0)
 	_nav_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_column.add_child(_nav_wrap)
+	# On a canvas too low for the five plaques they scroll (focus moves them); else this holds them and does nothing.
+	_nav_scroll = ScrollContainer.new()
+	_nav_scroll.name = "NavScroll"
+	_nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_nav_scroll.follow_focus = true
+	_nav_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_column.add_child(_nav_scroll)
+	_nav_scroll.add_child(_nav_wrap)
+	_nav_wrap.minimum_size_changed.connect(_fit_nav_scroll)
+	_title_column.resized.connect(_fit_nav_scroll)
 
 	_nav_panel = PanelContainer.new()
 	_nav_panel.name = "NavPanel"
@@ -2237,6 +2264,10 @@ func _build_realm_page() -> void:
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
+	_realm_cards = grid
+	_fit_realm_cards()
+	if not get_viewport().size_changed.is_connected(_fit_realm_cards):
+		get_viewport().size_changed.connect(_fit_realm_cards)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override(&"h_separation", 12)
 	grid.add_theme_constant_override(&"v_separation", 12)
@@ -2287,9 +2318,9 @@ func _build_realm_page() -> void:
 		card.add_child(btn)
 		_preset_cards_buttons[pid] = btn
 
-	var seed_row := HBoxContainer.new()
+	var seed_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container   # its words wrap onto a second line
 	seed_row.name = "SeedRow"
-	seed_row.add_theme_constant_override(&"separation", 10)
+	seed_row.set(&"separation", 10)
 	_wizard_body.add_child(seed_row)
 
 	var slbl := _label("World seed", &"SectionLabel")
@@ -2326,8 +2357,7 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.name = "RealmForecastLabel"
 	_preset_forecast_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preset_forecast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_preset_forecast_lbl.clip_text = true
-	_preset_forecast_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seed_row.add_child(_preset_forecast_lbl)
 
 	_build_setting_row()

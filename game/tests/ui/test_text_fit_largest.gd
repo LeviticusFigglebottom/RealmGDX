@@ -60,12 +60,13 @@ func _pad(btn: JoyButton) -> void:
 	await _frames(3)
 
 
-func _fit(tag: String, page: Control) -> void:
+func _fit(p_tag: String, page: Control) -> void:
+	var tag := "%.2f %dx%d %s" % [TEXT_MAX, CANVAS.x, CANVAS.y, p_tag]
 	await _frames(3)
 	if page == null:
 		_ok(false, "TF %s: the page opens" % tag)
 		return
-	if page.get_viewport().get_visible_rect().size != Vector2(WINDOW) / UI_MAX:
+	if page.get_viewport().get_visible_rect().size != Vector2(CANVAS):
 		_ok(false, "TF %s: the page stands on the canvas meant (it has %s)" % [tag, str(page.get_viewport().get_visible_rect().size)])
 		return
 	var found := Fit.scan(page, Rect2(Vector2.ZERO, Vector2(_vp.size)))
@@ -96,18 +97,15 @@ func _run() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.gui_disable_input = false
 	root.add_child(_vp)
-	_ok(_vp.get_visible_rect().size == Vector2(_vp.size) and Vector2i(preload("res://ui/kit/ui_metrics.gd").canvas_size(_vp)) == Vector2i(1280, 720),
+	_ok(_vp.get_visible_rect().size == Vector2(_vp.size) and Vector2i(preload("res://ui/kit/ui_metrics.gd").canvas_size(_vp)) == CANVAS,
 		"the pages lay out on a real canvas of %s, not on a headless window without a size" % str(_vp.get_visible_rect().size))
 	await _planted()
-	# OS environment TEXT_FIT_ROW="1.0 1066x600" measures one other row (to try a looser limit); CI runs the table.
-	var rows: Array[Dictionary] = AccessibilityLive.SMALLEST_CANVAS
-	var tries := OS.get_environment("TEXT_FIT_ROW").split(" ", false)
-	if tries.size() == 2:
-		rows = [{"text": float(tries[0]), "canvas": Vector2(float(tries[1].get_slice("x", 0)), float(tries[1].get_slice("x", 1)))}]
-	_ok(is_equal_approx(float(rows[-1]["text"]), 1.75) or tries.size() == 2, "the table's last row is the largest text size offered")
+	# OS environment TEXT_FIT_ROW="1.0 1066x600,1.25 1142x642" measures other rows (to try a looser limit); CI runs the table.
+	var rows: Array = preload("res://tests/ui/text_fit_host.gd").rows()
+	_ok(is_equal_approx(float(rows[-1]["text"]), 1.75) or OS.get_environment("TEXT_FIT_ROW") != "", "the table's last row is the largest text size offered")
 	for row: Dictionary in rows:
 		TEXT_MAX = float(row["text"])
-		CANVAS = Vector2i(row["canvas"])
+		CANVAS = row["canvas"]
 		_vp.size = CANVAS
 		await _pages()
 	print("TEXT_FIT_LARGEST_SUMMARY: passed=%d failed=%d cut=%d" % [_passed, _failed, _all.size()])

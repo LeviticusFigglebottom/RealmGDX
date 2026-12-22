@@ -10,9 +10,11 @@ const Reach := preload("res://polish/pad_reach_audit.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
-const TEXT_MAX := 1.75
-## The largest UI scale (2.0) on a 2560x1440 window, or a 1280x720 window at UI scale 1.0.
-const CANVAS := Vector2i(1280, 720)
+## The row being measured (AccessibilityLive.SMALLEST_CANVAS): the player's text size and the canvas its pages stand on.
+var TEXT_MAX := 1.75
+var CANVAS := Vector2i(AccessibilityLive.smallest_canvas(1.75))
+## Before a tag, so a page measured on two rows is two lines ("" on one row).
+var row_tag := ""
 
 var tree: SceneTree
 var vp: SubViewport
@@ -61,27 +63,27 @@ func pad(btn: JoyButton) -> void:
 
 ## True when pages on `v` are laid out in, and measured against, a canvas of `want`: its visible rect is that size and
 ## the UI kit reads the same number (it silently falls back to 1600x900 when the viewport has no real size).
-static func canvas_ok(v: Viewport, want: Vector2i = CANVAS) -> bool:
+static func canvas_ok(v: Viewport, want: Vector2i) -> bool:
 	return v != null and v.get_visible_rect().size.is_equal_approx(Vector2(want)) and Metrics.canvas_size(v).is_equal_approx(Vector2(want))
 
 
 ## The canvas holds, and the check would see it collapse: the root window (the old host of these tests) is no canvas.
 func check_canvas() -> void:
-	ok(canvas_ok(vp), "TC1 the screen is %s (visible rect %s)" % [str(CANVAS), str(vp.get_visible_rect().size)])
+	ok(canvas_ok(vp, CANVAS), "TC1 the screen is %s (visible rect %s)" % [str(CANVAS), str(vp.get_visible_rect().size)])
 	var root := tree.root
 	root.size = CANVAS
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	await settle(2)
-	ok(DisplayServer.get_name() != "headless" or not canvas_ok(root),
+	ok(DisplayServer.get_name() != "headless" or not canvas_ok(root, CANVAS),
 		"TC2 planted fault: the headless root window, told to be %s, is refused as a screen (visible rect %s)" % [str(CANVAS), str(root.get_visible_rect().size)])
 
 
 ## The walked valley with this player's text size at the largest, as Settings leaves it.
-func open_valley(tag: String, scale := TEXT_MAX) -> LivingValley:
+func open_valley(tag: String) -> LivingValley:
 	var tmp := OS.get_user_data_dir().path_join(tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var prefs := ClientPrefsStore.new(true, "", tmp)
-	prefs.set_pref(0, "accessibility.text_size", scale)
+	prefs.set_pref(0, "accessibility.text_size", TEXT_MAX)
 	prefs.save_slot(0)
 	valley = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
 	valley.valley_seed = 42
@@ -91,22 +93,48 @@ func open_valley(tag: String, scale := TEXT_MAX) -> LivingValley:
 	vp.add_child(valley)
 	await settle(6)
 	# Automated runs do not read the prefs file at boot.
-	valley.prefs_store.set_pref(0, "accessibility.text_size", scale)
-	valley.hud_orchestrator.apply_client_prefs(valley.prefs_store)
-	valley.hud.set_text_scale(valley.hud_orchestrator.text_scale)
-	await settle(3)
-	print("  INFO text scale: hub %.2f, hud %.2f" % [float(valley.hud_orchestrator.text_scale), float(valley.hud.text_scale)])
+	await set_row(TEXT_MAX, CANVAS)
 	return valley
 
 
+## The player turns the text size to `text` and the pages get a canvas of `canvas`, in the running valley.
+func set_row(text: float, canvas: Vector2i) -> void:
+	TEXT_MAX = text
+	CANVAS = canvas
+	vp.size = canvas
+	await settle(2)
+	if valley != null:
+		valley.prefs_store.set_pref(0, "accessibility.text_size", text)
+		valley.hud_orchestrator.apply_client_prefs(valley.prefs_store)
+		valley.hud.set_text_scale(valley.hud_orchestrator.text_scale)
+	await settle(3)
+	print("--- text %.2f on %s" % [text, str(canvas)])
+	if valley != null:
+		var got := [valley.hud_orchestrator.text_scale, valley.hud.text_scale, valley.hud_orchestrator.screens_host.text_scale]
+		ok(got.all(func(f: float) -> bool: return is_equal_approx(f, text)), "the game took text size %.2f (HUD orchestrator, HUD, hub: %s)" % [text, str(got)])
+
+
+## The rows to measure: the limit's own table, or the environment's TEXT_FIT_ROW="1.0 1066x600,1.25 1142x642" to try others.
+static func rows() -> Array:
+	var out: Array = []
+	for one: String in OS.get_environment("TEXT_FIT_ROW").split(",", false):
+		var p := one.strip_edges().split(" ", false)
+		out.append({"text": float(p[0]), "canvas": Vector2i(int(p[1].get_slice("x", 0)), int(p[1].get_slice("x", 1)))})
+	if out.is_empty():
+		for r: Dictionary in AccessibilityLive.SMALLEST_CANVAS:
+			out.append({"text": float(r["text"]), "canvas": Vector2i(r["canvas"])})
+	return out
+
+
 ## Measures one open page: it stands on the real canvas, and no word on it is cut. Returns what it found.
-func fit(tag: String, page: Control) -> Array:
+func fit(p_tag: String, page: Control) -> Array:
+	var tag := row_tag + p_tag
 	await settle(4)
 	if page == null or not page.is_visible_in_tree():
 		ok(false, "%s: the page opens" % tag)
 		return []
 	var pv := page.get_viewport()
-	if not canvas_ok(pv):
+	if not canvas_ok(pv, CANVAS):
 		ok(false, "%s: the page stands on a %s canvas (visible rect %s)" % [tag, str(CANVAS), str(pv.get_visible_rect().size)])
 		return []
 	var found: Array = Fit.scan(page, Rect2(Vector2.ZERO, Vector2(CANVAS)))

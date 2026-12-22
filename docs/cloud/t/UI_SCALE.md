@@ -1,14 +1,14 @@
 # UI_SCALE: the interface scale is limited by the canvas, and Settings says so
 
-Cloud T, branch `claude/cloud-t-uiscale`, 2026-12-22. Headless Linux only (Godot 4.8-beta5; window sizes also read
+Cloud T, branches `claude/cloud-t-uiscale` and `claude/cloud-t-text175`, 2026-12-22. Headless Linux only (Godot 4.8-beta5; window sizes also read
 under Xvfb with llvmpipe / NOT GPU-verified).
 
 ## What a player sees
 
 Settings > Display & Graphics > Interface Scale goes from 75% to 200% as before, and the choice is saved as chosen. When
 words would no longer fit, the interface is shown at the largest scale at which they do, and a line under the slider
-says so: "Shown at 125%: at 200% some words would not fit on the screen. Your choice is kept. A larger window makes
-everything in it bigger." It is worked out again when the window is resized or goes full screen, when the text size
+says so: "Shown at 150%: at 200% some words would not fit on the screen. Your choice is kept. For larger words, turn up
+Text Size: every page keeps its words up to 175%. A larger window makes everything in it bigger." It is worked out again when the window is resized or goes full screen, when the text size
 changes, and when the choice changes; on the Title and in every world. When smaller text would allow more, the line
 says at which text size and how much; in full screen the larger window is not mentioned.
 
@@ -39,45 +39,45 @@ room do that.
 
 ## Measured: cut words by text size and scale
 
-`TextFitAudit` findings. "Title side" is `test_text_fit_largest` (Title, New Journey, Load, Credits, World Codex, Co-op,
-Settings, Mod Manager, creator, Realm Ledger). "World" is `game/tests/ui/ui_scale_grid.gd` (pause menu, ten hub pages,
-Chronicle Book, Worldline) in the real valley, in a window node with a size of its own. `-` was not measured.
+`TextFitAudit` findings, in its strict form (a scroll box past its window, a box squeezed under one line, speeches, field
+hints and option arrows count too). "Title side" is `test_text_fit_largest` (Title, New Journey, Load, Credits, World Codex, Co-op,
+Settings, Mod Manager, creator, Realm Ledger). "Hub" is `ui_scale_grid.gd`: pause menu, ten hub pages and every tab of their
+own, Chronicle Book, Worldline, in the real valley on `TextFitHost`'s screen. Title side / Hub, measured on the commit
+that set the table to 1066x600:
 
-| Scale (canvas) | text 1.0: Title / World | text 1.25 | text 1.5 | text 1.75 |
+| Scale (canvas) | text 1.0 | text 1.25 | text 1.5 | text 1.75 |
 |---|---|---|---|---|
-| 1.00 (1600x900) | - / 7 | - / 8 | - / 20 | - / 29 |
-| 1.25 (1280x720) | 0 / 6 | - / 12 | - / 25 | 0 / 34 |
-| 1.30 (1230x692) | - / 7 | - / 14 | 0 / 26 | 8 / 36 |
-| 1.35 (1185x666) | 0 / - | - | - | 17 / - |
-| 1.40 (1142x642) | - / 13 | 4 / 30 | 13 / 34 | - / 51 |
-| 1.50 (1066x600) | 0 / 25 | 13 / 43 | - / 51 | 45 / 60 |
-| 1.60 (1000x562) | 26 / 43 | - / 50 | - / 54 | - / 85 |
-| 1.75 (914x514) | 55 / 50 | - / 75 | - / 87 | 93 / 97 |
-| 2.00 (800x450) | 97 / 80 | - / 94 | - / 113 | 114 / 113 |
+| 1.25 (1280x720) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 1.40 (1142x642) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 1.50 (1066x600) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 1.60 (1000x562) | 0 / 1 | 0 / 1 | 0 / 2 | 151 / 68 |
 
-Read from it:
+The world's own windows (`test_text_fit_world_cards`: talk, every kind of card, trade, chest, ledger in play, road question,
+arrival card, valley map, Codex, notice board) and the inn's talk (`test_text_fit_inn_talk`): 0 on 1066x600 at the text
+sizes of the table.
 
-- The Title side alone would allow 1.50 at text 1.0, 1.25 at text 1.25 (4 cuts at 1.40; 1.30 not measured), 1.30 at text 1.5
-  and 1.25 at text 1.75.
-- The world's pages cut words at every scale, 1.0 included: a scale limit cannot mend those (another part fixes the
-  pages at 1280x720). What the scale adds starts under 1280x720 at every text size: up to 1.25 the count at text 1.0
-  does not rise (7, 6), at 1.40 it doubles (13). At text 1.25 to 1.75 the step from 1.0 to 1.25 adds 4 to 5, three of
-  them the Chronicle Book's page-turn row below the window's edge.
-- So today the limit is 1280x720 at every text size: 125%. The numbers do not support a larger one for smaller text
-  until the world's pages fit a smaller canvas.
+So the limit is 1066x600 at every text size: 150%. Before the pages were made to wrap and scroll it was 1280x720 (125%): on the
+old audit the same hub pages cut 25 words at 1.50 and text 1.0, and 60 at text 1.75.
+
+What gives way on a small canvas, so that words need not: tab, filter and foot rows go on on a second line; a page taller than
+its window scrolls as a whole; the pack stands in three to six columns and the trade window's heaps in two to five; the
+paper doll, the creator's figure, the Codex plate and the valley map's sketch get smaller; the realm cards stand two a row. There
+is no second layout for any page.
 
 ## The one table, and how to loosen it
 
-`AccessibilityLive.SMALLEST_CANVAS` (`game/polish/accessibility_live.gd`): one row per text size, smallest canvas its
+`AccessibilityLive.SMALLEST_CANVAS` (`game/polish/accessibility_live.gd`): one row per text size (1.0, 1.25, 1.5 and 1.75; the
+middle ones are there because a page can cut a word at 1.25 that it wraps at 1.75, as the Codex chapters did), smallest canvas its
 pages keep their words on. A text size between two rows uses the larger one's. Everything else (the limit, the notice, the
-offer of smaller text, the page gate) follows the table. Once the hub pages are fixed:
+offer of smaller text, the page gate) follows the table. To loosen a row:
 
-1. `godot --headless --path game --script res://tests/ui/ui_scale_grid.gd` (~10 min): the World column again.
-2. `TEXT_FIT_ROW="1.0 1066x600"` in the environment of `test_text_fit_largest`: the Title column for one row.
-3. Change the row; run `test_text_fit_largest` (it measures every row) and `test_ui_scale_limit`.
+1. `TEXT_FIT_ROW="1.0 1000x562,1.75 1000x562"` in the environment of `tests/ui/ui_scale_grid.gd` (the hub, ~5 s a page), of
+   `test_text_fit_largest` (the Title side) and of `test_text_fit_world_cards` (the world's windows): any rows, in one run.
+2. Change the row; run `test_text_fit_largest`, `test_text_fit_in_world` (with the d-pad's reach), `test_text_fit_world_cards`,
+   `test_text_fit_inn_talk` (each walks every row of the table) and `test_ui_scale_limit`.
 
-Up to 1.50 at text 1.0 is there to be won: the notice then offers it by itself ("With Text Size at 100% it can be shown
-at 150%").
+A larger scale at smaller text is offered by the notice by itself as soon as the table has one ("With Text Size at 100% it
+can be shown at 160%"). Next step, by the PC lead's order: 1.75 (914x514) on the same terms.
 
 ## Proof
 
@@ -85,8 +85,8 @@ at 150%").
   largest text, the notice, the choice on disk, six window sizes, room gained and lost, text size both ways (with a
   planted table of two different rows, since today's are equal), slot 1 untouched. Planted: a scale put on without the
   limit; a window that does not follow its size.
-- `test_accessibility_live_reach` A6b: 200% by pad in the valley's pause menu: shown at 1.25, told why.
-- `test_text_fit_largest` (66): every row of the table, 0 cut.
+- `test_accessibility_live_reach` A6b: 200% by pad in the valley's pause menu: shown at 1.50, told why.
+- `test_text_fit_largest`, `test_text_fit_in_world`, `test_text_fit_world_cards`, `test_text_fit_inn_talk`: every row of the table, 0 cut.
 
 A headless root window has no size (`root.size = ...` is ignored; it stays 0x0), and with the stretch switched off it is
 a 2x2 canvas. A test that measures a page must put it in a Window or SubViewport with a size.

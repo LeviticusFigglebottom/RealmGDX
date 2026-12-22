@@ -83,10 +83,14 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 		start = vp.gui_get_focus_owner()
 	var reached: Dictionary = {}
 	var edges := 0
+	# Where each reached control stands. A page writes some buttons again as the walk goes (an option stepped, a thing
+	# looked at): the button now at the same place under the same name is the one the pad reached, not a missed one.
+	var places: Dictionary = {}
 	var queue: Array[Control] = []
 	if start != null and (start == wr or wr.is_ancestor_of(start)):
 		queue.append(start)
 		reached[start] = true
+		places[String(wr.get_path_to(start))] = true
 	# Moves: the four d-pad directions, and "right stick down/up, then d-pad down/up" (a long page whose next control
 	# lies more than a screen below, past rows of text, is reached by scrolling to it first, as a player would).
 	var moves: Array = []
@@ -115,12 +119,13 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 				edges += 1
 				if not reached.has(nf):
 					reached[nf] = true
+					places[String(wr.get_path_to(nf))] = true
 					queue.append(nf)
 	var interactive := interactive_under(root)
 	var unreachable: Array[Control] = []
 	var exempted: Array[String] = []
 	for c: Control in interactive:
-		if reached.has(c):
+		if reached.has(c) or (places.has(String(wr.get_path_to(c))) and not String(c.name).begins_with("@")):
 			continue
 		# A control inside a reached ScrollContainer-like focus holder that is itself the reach (OptionButton popup
 		# items, SpinBox's inner LineEdit) counts through its owner.
@@ -137,6 +142,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 			exempted.append("%s (%s)" % [c.name, String(exempt[String(c.name)])])
 			continue
 		unreachable.append(c)
+	var missed := names(unreachable, root)           # now: a page may rebuild its rows while the option lists are tried below
 	var reached_list: Array[Control] = []
 	for k: Variant in reached.keys():
 		if is_instance_valid(k):
@@ -172,7 +178,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_roo
 		if not moved:
 			stuck.append(c)
 	return {"start": start, "reached": reached_list, "edges": edges, "interactive": interactive,
-		"unreachable": unreachable, "exempted": exempted, "stuck": stuck}
+		"unreachable": unreachable, "unreachable_names": missed, "exempted": exempted, "stuck": stuck}
 
 
 static func names(controls: Array, root: Node, limit := 8) -> String:
