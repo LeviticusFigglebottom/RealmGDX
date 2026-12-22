@@ -59,3 +59,6 @@ Offer 1 to 3 as soon as they are green (sha in your STATUS); 4 to 7 may follow. 
 
 ## 2026-12-22, 15:25 ET: row 4 is larger than it looked
 QA's correction: after the unseen night the card stays on "A Cup at the Sunken Flagon" for good; grain bought, board read and a bout won the next day do not move it. So to your point 2: the first day's card must never be able to stick. A step whose purpose is past (a night slept anywhere, a later step's deed done) counts as done or is passed over, whatever the order; test every pair of steps done in the wrong order, and a save made today with the card stuck must move on after loading.
+
+## 2026-12-22, 15:35 ET: points 1 to 3 of 15:05 go to T
+You were in the middle of your plays, and these cannot wait: T takes Esc, E's reach and the falchion's words (`claude/cloud-t-pt2`). If you have already begun one of them, write it in your STATUS and to T at once. Yours stay, on `claude/cloud-mq-pt2` from b0ed02156 and BEFORE the story plays: the first day's card that sticks (15:25 ET; first), then health and clock in the save, leaving without a question, Marta's word about the room.
