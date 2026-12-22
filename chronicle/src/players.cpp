@@ -814,10 +814,11 @@ void apply_directive(World& w, const Command& c) {
         }
     }
     // Their realm answers in arms (cloud U, AUDIT_2 #1): a decree war's enemy calls up its host at once, as the
-    // decree card says, at its plain levy; paid from its treasury, and a realm of 800 souls musters 40 men unpaid.
+    // decree card says, at its plain levy (at least 40 of its townsfolk), paid or not: its treasury may go into debt, and an
+    // unpaid host melts away by a twentieth a day (war_upkeep).
     // Both hosts wait at home for the first dawn (war_host_holds), so the town has a night's warning.
     if (kind == DIR_DECLARE_WAR && enemy && faction_alive_u(w, enemy) && !party_alive_u(w, w.faction(enemy).army)) {
-        const i64 troops = war_levy_estimate(w, enemy);
+        const i64 troops = war_levy_estimate(w, enemy, true);
         if (troops >= 40) raise_realm_army(w, enemy, (u32)troops, ev);
     }
     ++w.faction_gen;
@@ -1505,7 +1506,7 @@ EntityId cede_town(const World& w, EntityId loser, EntityId winner) {
 }
 } // namespace
 
-i64 war_levy_estimate(const World& w, EntityId fid) {
+i64 war_levy_estimate(const World& w, EntityId fid, bool defend) {
     if (!faction_alive_u(w, fid)) return 0;
     const Faction& f = w.faction(fid);
     if (party_alive_u(w, f.army)) return 0;
@@ -1513,8 +1514,8 @@ i64 war_levy_estimate(const World& w, EntityId fid) {
     const fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
     i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
     const i64 afford = fxl_floor(f.treasury) / 2;
-    if (troops > afford) troops = afford;
-    if (pop >= 800 && troops < 40) troops = 40;                 // the townsfolk are called out, paid or not
+    if (troops > afford && !defend) troops = afford;            // a realm attacked calls out every hand, paid or not
+    if (troops < 40) troops = 40;                               // the townsfolk are called out, paid or not
     return troops > 0 ? troops : 0;
 }
 

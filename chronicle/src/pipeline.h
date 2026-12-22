@@ -169,7 +169,7 @@ void expire_directives(World& w, Tick t);
 // A ruler's war (cloud U, AUDIT_2 #1; players.cpp). Only realms in a war a directive declared are touched, so a world
 // without directives (every golden) is unchanged.
 struct WarTerms { DirectiveReject why = DR_OK; i64 amount = 0; EntityId town = 0; };
-i64 war_levy_estimate(const World& w, EntityId faction);       // the host a war decree would raise now (0: one is out)
+i64 war_levy_estimate(const World& w, EntityId faction, bool defend = false);   // the host a war decree raises now (0: one is out)
 i64 war_upkeep_day(const World& w, EntityId faction);          // coin a day its host costs in a directive war
 i64 war_feed_need(const World& w, EntityId faction);           // treasury a second war needs (0: no war yet)
 i32 war_score(const World& w, EntityId a, EntityId b, i32* won = nullptr, i32* lost = nullptr, i32* took = nullptr, i32* gave = nullptr);

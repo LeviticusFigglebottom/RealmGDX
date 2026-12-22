@@ -1185,7 +1185,7 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         const int64_t men = levy + (f.army && chr::id_index(f.army) < w.parties.size() && (w.party(f.army).flags & chr::PTF_ALIVE) ? (int64_t)w.party(f.army).troops : 0);
         d["levy"] = levy; d["cost_now"] = levy * 2; d["upkeep_week"] = men * 7; d["feed_need"] = chr::war_feed_need(w, fid);
         d["treasury"] = (int64_t)(f.treasury >> 16); d["wars"] = (int64_t)f.wars.size();
-        d["enemy_levy"] = chr::war_levy_estimate(w, kv.first);
+        d["enemy_levy"] = chr::war_levy_estimate(w, kv.first, true);
         out.push_back(d);
     }
     return out;
