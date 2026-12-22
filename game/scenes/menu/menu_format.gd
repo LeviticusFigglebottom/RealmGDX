@@ -207,6 +207,8 @@ static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary
 			tag = t
 			body = s.substr(t.length()).strip_edges()
 			break
+	if tag == "":      # a tag of the core with no label here ("ARMY      the Empire ..."): never a word to read
+		body = RegEx.create_from_string("^[A-Z]{3,}(?: [A-Z]{3,})? {2,}(?=\\S)").sub(body, "")
 
 	body = collapse_spaces(body)
 	if tag == "SITUATION":

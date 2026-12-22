@@ -41,11 +41,11 @@
     "south_watchtower_switchback": "the watchtower switchback",
     "east_farmland_lane": "the farmland lane",
     "deepwood_glade_trail": "the deepwood trail",
-    "": "the open country"
+    "": "the open ground"
   },
   "words": {
     "toast_left": "They are gone down the road behind you.",
-    "toast_wandered": "No sign now of the {who} you saw on {road}.",
+    "toast_wandered": "No sign now of the {who} you met on {road}.",
     "fact_money": "Your purse",
     "fact_number": "Their number",
     "fact_road": "Where",

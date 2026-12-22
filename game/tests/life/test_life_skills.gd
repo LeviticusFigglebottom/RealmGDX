@@ -185,9 +185,9 @@ func _run() -> void:
 		"prompt=%s coin %d->%d price %d blade %d->%d taken %d" % [prompt, coin0, coin1, price, int(blade_a.get("level", 0)),
 			int(blade_b.get("level", 0)), lessons.taken(slot)])
 
-	# ---- SK7: a second lesson (short blades), then planted fault: a third the same day is refused
-	# (AUDIT_1 round 2, R7: lessons are half the old price, so the purse no longer runs dry after one; the day's
-	# two-lesson bound is what stops a third.)
+	# ---- SK7: a second lesson the same day is refused, for this family and for another
+	# (AUDIT_2 #6: a lesson takes its hour and is one a day, until the dawn after it, as the forge's shift; it was two
+	# a day, both in one game minute. test_fix_lessons plays the whole bound.)
 	var short_a := ws.get_skill(slot, "short")
 	var sprice := ValleySkillLessons.price_cp(int(short_a.get("level", 0)))
 	if LJ.card_ids(v).is_empty():
@@ -196,14 +196,14 @@ func _run() -> void:
 	await _frames(4)
 	var coin2 := v.session.surfaces.coin_of(slot)
 	var short_b := ws.get_skill(slot, "short")
-	var second_ok := bool(sl.last_lesson.get("ok", false)) and coin2 == coin1 - sprice and lessons.taken(slot) == 2
+	var second_ok := String(sl.last_lesson.get("reason", "")) == "today" and coin1 >= sprice and coin2 == coin1 and lessons.taken(slot) == 1
 	var blade_c := ws.get_skill(slot, "blade")
 	LJ.press_card(v, "lesson_blade")
 	await _frames(4)
 	var refused_ok := second_ok and String(sl.last_lesson.get("reason", "")) == "today" and v.session.surfaces.coin_of(slot) == coin2 \
-		and int(ws.get_skill(slot, "blade").get("xp", -1)) == int(blade_c.get("xp", -2)) and lessons.taken(slot) == 2 \
-		and int(short_b.get("level", 0)) > int(short_a.get("level", 0))
-	_gate("SK7", refused_ok, "a second lesson is paid and learnt; planted fault: a third the same day is refused, nothing paid, nothing learned",
+		and int(ws.get_skill(slot, "blade").get("xp", -1)) == int(blade_c.get("xp", -2)) and lessons.taken(slot) == 1 \
+		and int(short_b.get("xp", -1)) == int(short_a.get("xp", -2))
+	_gate("SK7", refused_ok, "a second lesson the same day is refused in any family: nothing paid, nothing learned",
 		"short price %d purse %d->%d->%d reason=%s taken=%d" % [sprice, coin1, coin2, v.session.surfaces.coin_of(slot), String(sl.last_lesson.get("reason", "")), lessons.taken(slot)])
 	LJ.press_card(v, "leave")
 	await _frames(4)

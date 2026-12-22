@@ -434,8 +434,6 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 	var p := _pacing()
 	var ep: Vector3 = e["pos"]
 	var dist := Vector2(pos.x - ep.x, pos.z - ep.z).length()
-	if dist <= float(p.get("seen_m", 35.0)):
-		e["seen"] = true                 # came near enough to see them: only then is their leaving told
 	match String(e["state"]):
 		"waiting":
 			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)) or dist > float(p.get("leave_behind_m", 120.0)):
@@ -451,7 +449,7 @@ func _wander_off(lv: Node, slot: int, e: Dictionary) -> void:
 	var tx := _texts(String(e["kind"]))
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
 	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
-	if bool(e.get("seen", false)):        # QA audit 1: "moved on" toasts for people the player never saw
+	if bool(e.get("met", false)):         # QA audits 1 and 2: their leaving is told only to one who spoke with them
 		_toast(lv, WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("toast_wandered", "")), e["vars"]))
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)

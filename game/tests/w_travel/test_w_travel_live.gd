@@ -366,6 +366,8 @@ func _run() -> void:
 		var t := _card_text(v)
 		if t.contains("News on arrival") and t.contains(s.settlement_name(s.active_settlement_id)):
 			news_seen = true
+			# AUDIT_2 #9: "It is y  5 m07." on the card: the date is said in words.
+			_gate("T3", t.contains("Year") and RegEx.create_from_string("(?i)\\by ?\\s*\\d+ m\\d").search(t) == null, "the card's date is in words", t.left(160))
 		rt.close_card()
 		await _frames(2)
 		if road_resolved:

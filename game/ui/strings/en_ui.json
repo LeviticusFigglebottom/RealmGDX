@@ -170,6 +170,7 @@
     "card.craft.no_inputs": "Choose what goes in first",
     "card.craft.ready": "Ready to work",
     "card.craft.station": "At the {station}",
+    "card.directive.cost": "Price: {cost} from the treasury",
     "card.directive.may_issue": "You may give this order",
     "card.directive.refused": "Not open to you",
     "card.done.accept_quest": "Taken into your journal.",
