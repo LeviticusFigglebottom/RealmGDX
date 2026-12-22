@@ -424,6 +424,7 @@
    ],
    "weakness": {"dtype": "sanctity", "open": true, "from": ["record", "rumour"]},
    "endings": [{"id": "spare", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": false, "result": "gone"}]
-  }
- ]
+  },
+    {"id": "vault_warden", "host": "vault", "kinds": [], "factions": [], "bodies": ["draugr"], "named": false, "hp_k": 2.0, "poise": 80, "strokes": {"overhead": {"windup_k": 1.25, "damage_k": 1.3, "cone_deg": 44.0, "commit_s": 0.42, "reach_add_m": 0.5}, "left_cut": {"windup_k": 0.9, "damage_k": 0.85, "cone_deg": 170.0, "commit_s": 0.35, "reach_add_m": 0.2}, "right_cut": {"windup_k": 0.9, "damage_k": 0.85, "cone_deg": 170.0, "commit_s": 0.35, "reach_add_m": 0.2}, "thrust": {"windup_k": 1.05, "damage_k": 1.1, "cone_deg": 26.0, "commit_s": 0.4, "reach_add_m": 1.0}, "great_sweep": {"windup_k": 1.8, "damage_k": 1.6, "guard_break": true, "cone_deg": 0.0, "commit_s": 0.6, "reach_add_m": -0.1, "big": true}}, "phases": [{"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "", "strokes": ["overhead", "left_cut", "thrust", "right_cut", "overhead", "great_sweep"], "room": []}, {"at": 0.5, "windup_k": 0.88, "damage_k": 1.15, "sig": "", "strokes": ["great_sweep", "thrust", "left_cut", "right_cut", "great_sweep", "overhead"], "room": []}], "weakness": {"dtype": "", "open": true, "from": ["rumour"]}, "endings": []}
+  ]
 }

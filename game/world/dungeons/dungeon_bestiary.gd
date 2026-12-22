@@ -1223,7 +1223,12 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		"attacker_id": String(rec.id), "attacker_name": String(rec.display_name), "species": String(rec.species),
 		"hit_pos": hit_pt, "spark_pos": at + Vector3(0.0, h * 0.6, 0.0) + push.normalized() * 0.3 if dist > 0.01 else hit_pt,
 	}
-	if dist > float(rec.reach_m) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35:
+	# cloud DB, a boss's named stroke: its own reach, and the line it was committed to (DbBossFight.stroke)
+	var cone := float(rec.get("blow_cone_deg", 0.0))
+	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.get("blow_yaw", rec.yaw)), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
+	if cone > 0.0:
+		rec.yaw = float(rec.get("blow_yaw", rec.yaw))      # the AI turns to the hero as it strikes: the committed line stands
+	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35:
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
 		enemy_attack_resolved.emit(base)

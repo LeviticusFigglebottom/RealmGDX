@@ -55,6 +55,7 @@ var hazards: Array = []               # live stones and fire: {kind, at (world),
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
+var _told: Dictionary = {}            # named strokes whose tell has been said (each once: the body shows it after that)
 var _cur: Dictionary = {}
 var _room: Dictionary = {}            # action -> {next: sim time}
 var _dark_until := -1.0
@@ -217,6 +218,18 @@ func step() -> void:
 		rec.windup_s = float(w.s)
 		rec["deal_k"] = float(w.deal_k)
 		rec["guard_break_blow"] = bool(w.guard_break)
+		rec["blow_cone_deg"] = float(w.cone_deg)
+		rec["blow_reach_add_m"] = float(w.reach_add_m)
+		rec["stroke"] = String(w.stroke)
+		rec["blow_yaw"] = float(rec.yaw)
+		if String(w.stroke) != "":
+			if not _told.has(w.stroke):
+				_told[w.stroke] = true
+				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
+				if known(striker):
+					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
+				_say(ts)
+			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
 			var t := DbBossBook.line(card, "tells/%s" % String(w.sig))
 			if known(striker):
@@ -225,6 +238,12 @@ func step() -> void:
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
+	# a named stroke: he turns after the hero until he commits, then its line stands
+	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
+		var to := (who.actor as Node3D).global_position - best.cell_to_world(rec.cell)
+		if Vector2(to.x, to.z).length() > 0.05:
+			rec.yaw = atan2(to.x, to.z)
+			rec["blow_yaw"] = rec.yaw
 	if _gaze_at > 0.0 and now >= _gaze_at:
 		_gaze_at = -1.0
 		_gaze(rec)
