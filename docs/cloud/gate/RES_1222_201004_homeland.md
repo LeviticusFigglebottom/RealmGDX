@@ -28,7 +28,7 @@
 ```
 - P4-06 is known (the floor of 8000 trees). P4-09: the digest is the same, the draw calls differ by one; GT4 saw this come and go on trial/s4b (97/96). Repeated: red 2 of 3 here (dc 101/102), red 2 of 2 on the base b0ed0215 (96/97). **Both reds are the base's.**
 
-## Core rows 101 to 199, without the named suites (20:55 UTC; rows 1 to 100: GT4, RES_1222_201004_homeland_gt4.md)
-**4 pass, 0 red of 95; 4 done.** SCRIPT ERROR 0
+## Core rows 101 to 199, without the named suites (20:59 UTC; rows 1 to 100: GT4, RES_1222_201004_homeland_gt4.md)
+**22 pass, 0 red of 95; 22 done.** SCRIPT ERROR 0
 
-PASS (seconds): test_valley_crime_chain 42, test_m4_proof 44, test_valley_quest_board 72, test_valley_deeds_live 87
+PASS (seconds): test_valley_crime_chain 42, test_m4_proof 44, test_valley_quest_board 72, test_valley_deeds_live 87, test_valley_region_on 42, test_crime_chain 2, test_next_day 2, test_bandit_captain_notice 55, test_opening 2, test_m4_proof_live_clock 51, test_creator_rules 10, test_directive_desk_live 85, test_creator_journey 42, test_valley_spell_matter 56, test_valley_spell_deed 56, test_valley_fire_crew 58, test_valley_spell_granary 58, test_valley_site_draw 105, test_world_living_politics 4, test_valley_s10_spell_wiring 93, test_world_living_economy 8, test_valley_vitality 14
