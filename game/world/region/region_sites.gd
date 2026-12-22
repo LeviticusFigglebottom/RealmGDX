@@ -113,7 +113,33 @@ static func plan(design: RegionDesign) -> void:
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
+	var own: Array[PackedVector2Array] = []
+	for rec2: Dictionary in design.settlement_recs:
+		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
+			own.append(rec2["own_ground"])
+			_paving_last(design, rec2["own_ground"])
+	if not own.is_empty():
+		design.give_ground(own)
 	design.index_site_pads()
+
+
+## A town's pads in two layers: the level ground under its houses first, then all that has a surface of its own, so no house's
+## plot lays grass over the paving of a street that another of the town's sites holds.
+static func _paving_last(design: RegionDesign, ground: PackedVector2Array) -> void:
+	var all := design.site_pads
+	var out := PackedFloat64Array()
+	var top := PackedFloat64Array()
+	var box := Rect2(ground[0], Vector2.ZERO)
+	for q in ground:
+		box = box.expand(q)
+	for p in range(0, all.size(), 8):
+		var at := Vector2(all[p], all[p + 1])
+		if all[p + 4] >= 0.0 and box.has_point(at) and Geometry2D.is_point_in_polygon(at, ground):
+			top.append_array(all.slice(p, p + 8))
+		else:
+			out.append_array(all.slice(p, p + 8))
+	out.append_array(top)
+	design.site_pads = out
 
 
 # ------------------------------------------------------------------ dungeon mouths (docs/slice/b1/ENTRANCES.md)

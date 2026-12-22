@@ -51,7 +51,7 @@ func _run() -> void:
 		return
 	var world: ValleyWorld = lv.get("world")
 	var rg: RegionPager = world.region
-	print("tier_frames: loaded in %d ms" % (Time.get_ticks_msec() - t0))
+	print("tier_frames: loaded in %d ms, design seed %d" % [Time.get_ticks_msec() - t0, rg.design.seed_val])
 	var rider := lv.get("player_actor") as RigActor
 	var pc := lv.get("player_ctrl") as PlayerController
 	pc.set("input_enabled", false)
@@ -95,6 +95,18 @@ func _run() -> void:
 		await _seconds(3.0)
 		print("tier_frames: %s stood up in %d ms, %d blocks live, video %d MB, %d draws" % [tag, Time.get_ticks_msec() - tw, int(rg.stats["blocks_live"]),
 			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
+		# What the wait went on: the growths (cached ones read in milliseconds) and the pager's steps, dearest first.
+		var grown := 0
+		var grow_s := 0.0
+		for gk: String in rg.sites_kit.grow_ms:
+			grow_s += float(rg.sites_kit.grow_ms[gk]) / 1000.0
+			grown += 1 if float(rg.sites_kit.grow_ms[gk]) > 1500.0 else 0
+		var per: Dictionary = rg.stats.get("steps", {})
+		var top: Array = per.keys()
+		top.sort_custom(func(x: String, y: String) -> bool: return int(per[x][2]) > int(per[y][2]))
+		print("tier_frames: %d prefabs, %d over 1.5 s, %.1f s in all; steps %s" % [rg.sites_kit.grow_ms.size(), grown, grow_s,
+			str(top.slice(0, 9).map(func(x: String) -> String: return "%s %d x %.1f s" % [x, int(per[x][0]), int(per[x][2]) / 1000000.0]))])
+		var crowd: Array = lv.find_children("*", "SettlementCrowd", true, false)
 		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
 		snap["hour"] = hour
 		snap["minute"] = 0
@@ -116,8 +128,10 @@ func _run() -> void:
 			cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + float(v[4]), tgt.y))
 			cam.make_current()
 			rider.visible = up > 5.0
-			await _seconds(1.0)
+			await _seconds(3.0)                       # the crowd finds who is near
 			await _save("%s_%s" % [tag, v[0]])
+			if not crowd.is_empty():
+				print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
 			print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
 	OS.kill(OS.get_process_id())
 

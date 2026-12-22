@@ -758,6 +758,45 @@ class _Ctx:
 			return float(hm["ground_y"])
 		return snappedf((lo + hi) * 0.5, 0.25)
 
+	## A town's one ground (SettlementCity): the country's height smoothed over some eight metres, easing into the level middle, the
+	## compounds' levels (`flats`: [rect, y]) and the beds of the region's roads. Streets, houses and yards all take theirs from
+	## it, so where two meet they agree and no street climbs by more than the smoothed slope.
+	var smooth := false
+	var flats: Array = []
+	var _lay := {}
+
+	func lay_y(p: Vector2) -> float:
+		var q := p * 0.5
+		var i := int(floor(q.x))
+		var j := int(floor(q.y))
+		var t := q - Vector2(i, j)
+		return lerpf(lerpf(_lay_node(i, j), _lay_node(i + 1, j), t.x), lerpf(_lay_node(i, j + 1), _lay_node(i + 1, j + 1), t.x), t.y)
+
+	func _lay_node(i: int, j: int) -> float:
+		var k := Vector2i(i, j)
+		if _lay.has(k):
+			return _lay[k]
+		var p := Vector2(i, j) * 2.0
+		var h := 0.0
+		for a in range(-2, 3):
+			for b in range(-2, 3):
+				h += design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+		h /= 25.0
+		var o := PackedFloat64Array()
+		o.resize(RegionDesign.O_N)
+		design._road(p.x, p.y, o)
+		if o[RegionDesign.O_ROAD] < 14.0:
+			h = lerpf(o[RegionDesign.O_BED], h, RegionDesign._ss(1.0, 14.0, o[RegionDesign.O_ROAD]))
+		for f: Array in flats:
+			var d := SettlementCity.rect_pt_dist(f[0], p)
+			if d < 14.0:
+				h = lerpf(float(f[1]), h, RegionDesign._ss(2.0, 14.0, d))
+		var far := p.distance_to(hm["pos"])
+		if far < level_r + 16.0:
+			h = lerpf(float(hm["ground_y"]), h, RegionDesign._ss(level_r + 3.0, level_r + 16.0, far))
+		_lay[k] = h
+		return h
+
 	func dry(rc: Rect2) -> bool:
 		var m := float(r["plots"]["river_clear_m"])
 		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
@@ -774,6 +813,8 @@ class _Ctx:
 
 ## The bed or lane level at street point `p`.
 static func _street_y(cx: _Ctx, st: Dictionary, p: Vector2) -> float:
+	if cx.smooth:
+		return snappedf(cx.lay_y(p), 0.25)
 	var c0: Vector2 = cx.hm["pos"]
 	if p.distance_to(c0) <= cx.level_r + 5.0:
 		return float(cx.hm["ground_y"])          # on (or reaching) the level disc: its level, as the plan keeps it
@@ -942,7 +983,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square"]:
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():

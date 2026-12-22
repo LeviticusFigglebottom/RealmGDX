@@ -549,6 +549,10 @@ func _setup_roads() -> void:
 	_sha = PackedFloat64Array(ha)
 	_shb = PackedFloat64Array(hb)
 	_skind = kind
+	_index_roads()
+
+
+func _index_roads() -> void:
 	var boxes: Array = []
 	for i in _sax.size():
 		var pad := _shw[i] + 14.0
@@ -556,6 +560,72 @@ func _setup_roads() -> void:
 	var c := _csr(boxes)
 	_sb_start = c[0]
 	_sb_items = c[1]
+
+
+## The ground inside a town's wall is the town's (SettlementCity "own_ground"): its streets are laid as its own pads, paved and
+## level with its houses, so the region's roads stop at its gates. Bridges and their banks stay the region's. The plan's roads,
+## which journeys and maps follow, are not touched. After the settlements are planned, before any page is built.
+func give_ground(towns: Array[PackedVector2Array]) -> void:
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	var ax := PackedFloat64Array()
+	var az := PackedFloat64Array()
+	var bx := PackedFloat64Array()
+	var bz := PackedFloat64Array()
+	var hw := PackedFloat64Array()
+	var ha := PackedFloat64Array()
+	var hb := PackedFloat64Array()
+	var kind := PackedByteArray()
+	var segs: Array[Dictionary] = []
+	var cut := false
+	for i in _sax.size():
+		var a := Vector2(_sax[i], _saz[i])
+		var b := Vector2(_sbx[i], _sbz[i])
+		var ts: Array[float] = [0.0, 1.0]
+		for poly in towns:
+			for k in poly.size():
+				var x: Variant = Geometry2D.segment_intersects_segment(a, b, poly[k], poly[(k + 1) % poly.size()])
+				if x != null:
+					ts.append(clampf(a.distance_to(x) / maxf(a.distance_to(b), 0.001), 0.0, 1.0))
+		ts.sort()
+		for q in range(1, ts.size()):
+			var t0: float = ts[q - 1]
+			var t1: float = ts[q]
+			if t1 - t0 < 0.0005:
+				continue
+			var mid := a.lerp(b, (t0 + t1) * 0.5)
+			if towns.any(func(poly2: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(mid, poly2)):
+				_river(mid.x, mid.y, o)
+				if o[O_EDGE] > 10.0:
+					cut = true
+					continue
+			var pa := a.lerp(b, t0)
+			var pb := a.lerp(b, t1)
+			ax.append(_sax[i] if t0 <= 0.0 else float(pa.x))
+			az.append(_saz[i] if t0 <= 0.0 else float(pa.y))
+			bx.append(_sbx[i] if t1 >= 1.0 else float(pb.x))
+			bz.append(_sbz[i] if t1 >= 1.0 else float(pb.y))
+			hw.append(_shw[i])
+			ha.append(lerpf(_sha[i], _shb[i], t0))
+			hb.append(lerpf(_sha[i], _shb[i], t1))
+			kind.append(int(_skind[i]))
+			segs.append({"a": pa, "b": pb, "hw": _shw[i], "kind": int(_skind[i])})
+	if not cut:
+		return
+	_sax = ax
+	_saz = az
+	_sbx = bx
+	_sbz = bz
+	_shw = hw
+	_sha = ha
+	_shb = hb
+	_skind = kind
+	_road_segments.assign(segs)
+	_index_roads()
+	data.merge({"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
+		"sb_start": _sb_start, "sb_items": _sb_items}, true)
+	if native != null:
+		native.call(&"setup", data)
 
 
 var road_beds := {}                   # region road id -> PackedFloat64Array of bed heights, one per point
