@@ -1149,7 +1149,7 @@ Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t se
     d["officer"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid);
     d["station"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid, false);   // officer without fame
     d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
-    if (const chr::Directive* a = fid ? w.directive_of(fid) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
+    if (const chr::Directive* a = fid ? w.directive_of(fid, k) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
     return d;
 }
 // The realms bordering the actor's realm (a declare-war directive's targets): one row per realm, ascending id, with
@@ -1215,14 +1215,19 @@ Dictionary Chronicle::get_realm_policy(int64_t faction_id) const {
     d["wars"] = (int64_t)f.wars.size(); d["cohesion"] = fxd(f.cohesion); d["legitimacy"] = fxd(f.legitimacy);
     d["capital"] = (int64_t)f.capital;
     if (f.capital && chr::id_index(f.capital) < w.settlements.size()) d["capital_walls"] = (int64_t)w.settlement(f.capital).walls;
-    if (const chr::Directive* x = w.directive_of(fid)) {
+    // "directives": every decree the realm holds (one per kind, per town for walls and wars); "directive": the first.
+    Array all;
+    for (const chr::Directive& x : w.directives) {
+        if (x.faction != fid) continue;
         Dictionary a;
-        a["kind"] = (int64_t)x->kind; a["kind_token"] = String(chr::directive_kind_token(x->kind));
-        a["issuer"] = (int64_t)x->issuer; a["issuer_name"] = S(theme::person_name(w, x->issuer));
-        a["since"] = (int64_t)x->since; a["until"] = (int64_t)x->until; a["target"] = (int64_t)x->target;
-        a["days_left"] = (int64_t)std::max<chr::Tick>(0, (x->until - w.tick + chr::TICKS_PER_DAY - 1) / chr::TICKS_PER_DAY);
-        d["directive"] = a;
+        a["kind"] = (int64_t)x.kind; a["kind_token"] = String(chr::directive_kind_token(x.kind));
+        a["issuer"] = (int64_t)x.issuer; a["issuer_name"] = S(theme::person_name(w, x.issuer));
+        a["since"] = (int64_t)x.since; a["until"] = (int64_t)x.until; a["target"] = (int64_t)x.target;
+        a["days_left"] = (int64_t)std::max<chr::Tick>(0, (x.until - w.tick + chr::TICKS_PER_DAY - 1) / chr::TICKS_PER_DAY);
+        if (all.is_empty()) d["directive"] = a;
+        all.push_back(a);
     }
+    d["directives"] = all;
     return d;
 }
 Array Chronicle::directive_rejections(int64_t since_index) const {

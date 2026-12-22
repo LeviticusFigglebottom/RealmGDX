@@ -78,6 +78,36 @@ static func press(tree: SceneTree, v: LivingValley, action_id: StringName) -> vo
 	await tree.process_frame
 
 
+## The Flagon's card after E: by day, "until dusk" in the common room, then E again, so the card offers the night.
+static func wait_to_night(tree: SceneTree, v: LivingValley) -> void:
+	var rq := ValleyRest.of(v)
+	for _f in 4:
+		if rq.card_open():
+			break
+		await tree.process_frame
+	if rq.card_open() and not rq.choice_ids().has("sleep") and rq.choice_ids().has("wait_dusk"):
+		rq._card.choice_selected.emit("wait_dusk")
+		for _f in 3:
+			await tree.process_frame
+		await press(tree, v, &"interact")
+		for _f in 3:
+			await tree.process_frame
+
+
+## Lane N time (QA audit 1 item 8): E at the Flagon asks for the room on a card. Answers it as a player would: by night
+## "sleep"; by day "until dusk" in the common room, then E again and "sleep". True when a night was taken.
+static func answer_inn(tree: SceneTree, v: LivingValley) -> bool:
+	await wait_to_night(tree, v)
+	var rq := ValleyRest.of(v)
+	var sleep_on := rq.card_choices.any(func(c: Dictionary) -> bool: return String(c["id"]) == "sleep" and bool(c.get("enabled", true)))
+	if rq.card_open() and sleep_on:          # a player cannot press a shut button
+		rq._card.choice_selected.emit("sleep")
+		for _f in 3:
+			await tree.process_frame
+		return true
+	return false
+
+
 static func card_ids(v: LivingValley) -> PackedStringArray:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null or not bool(card.call(&"is_open")):

@@ -354,9 +354,42 @@ func waystone_card(slot: int) -> Dictionary:
 		var hrs := float(plan.get("travel_hours", 1.0))
 		choices.append({"id": TRIP_PREFIX + str(int(d["idx"])),
 			"text": word("trip_offer", {"to": String(d["name"]), "km": snappedf(float(plan.get("distance_km", 0.0)), 0.1), "hours": snappedf(hrs, 0.5)}),
-			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))}),
+			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))})
+				+ price_word(slot, int(d["settlement_id"])),
 			"enabled": not busy})
 	return {"facts": facts, "choices": choices}
+
+
+## Audit 1 item 5: a price the trader can learn before the trip. For the good in the pack that sells best there
+## (else the good dearest there), what a unit fetches at that town's stalls and here: ValleySession.price_board, the
+## same board the arrival card and the stalls read. "" when neither board is known.
+func price_word(slot: int, sid: int) -> String:
+	var s := _session()
+	if s == null or s.surfaces == null:
+		return ""
+	var there := s.price_board(sid)
+	var here := s.price_board(_here(slot))
+	var home := {}
+	for r: Dictionary in (here.get("goods", []) as Array):
+		home[String(r["theme_id"])] = r
+	var best := {}
+	var best_d := -1000000
+	var carried := false
+	for r: Dictionary in (there.get("goods", []) as Array):
+		var g := String(r["theme_id"])
+		if not home.has(g):
+			continue
+		var has := s.surfaces.goods_of(slot, StringName(g)) > 0
+		if carried and not has:
+			continue
+		var d := int(r["shop_sell_cp"]) - int((home[g] as Dictionary)["shop_sell_cp"])
+		if (has and not carried) or d > best_d:
+			best_d = d
+			best = {"good": String(r["label"]).to_lower(), "there": int(r["shop_sell_cp"]), "here": int((home[g] as Dictionary)["shop_sell_cp"])}
+			carried = carried or has
+	if best.is_empty():
+		return ""
+	return word("trip_price_word", best)
 
 
 func _busy(slot: int) -> bool:
@@ -995,6 +1028,9 @@ func _pay_fines(slot: int) -> int:
 	s.surfaces.flush()
 	if s.purse != null:
 		s.purse.reconcile(slot)
+	var law := ValleyLaw.of(s)
+	if law != null:
+		paid += maxi(0, law.settle(slot))   # the one wanted record: the rest of the bounty is paid and its charges answered
 	return paid
 
 
