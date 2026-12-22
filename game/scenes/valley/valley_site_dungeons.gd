@@ -36,7 +36,8 @@ var world: Node3D = null
 ## slot -> {site_id, plan, near, level, built, reach_n, walk_ok, occupants, lights, local_off, node, cleared}
 var slots := {}
 ## slot -> {level, task, out: Array}
-var _pending := {}
+var _pending := {}                 # Vector2i(slot, level) -> {task, out}: levels being built on workers, ahead of him
+const AHEAD := 2                   # levels built ahead of the one he is in
 var _roster_digest := ""
 
 
@@ -230,9 +231,8 @@ func prefetch(slot: int, level := -1) -> bool:
 	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
 	if slots.has(slot) and int(slots[slot].level) == lv:
 		return true
-	if _pending.has(slot) and int(_pending[slot].level) == lv:
+	if _pending.has(Vector2i(slot, lv)):
 		return true
-	_drain(slot)
 	var plan: Dictionary = site.plan
 	var save := save_of(world.get(&"session"))
 	var opened := open_ids(save, String(site.site_id))
@@ -242,7 +242,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	var task := WorkerThreadPool.add_task(func() -> void:
 		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain),
 		true, "site dungeon level")
-	_pending[slot] = {level = lv, task = task, out = out}
+	_pending[Vector2i(slot, lv)] = {task = task, out = out}
 	return true
 
 
@@ -261,9 +261,50 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 
 
 func _drain(slot: int) -> void:
-	if _pending.has(slot):
-		WorkerThreadPool.wait_for_task_completion(int(_pending[slot].task))
-		_pending.erase(slot)
+	for k: Vector2i in _pending.keys():
+		if k.x == slot:
+			WorkerThreadPool.wait_for_task_completion(int(_pending[k].task))
+			_pending.erase(k)
+
+
+## True when `slot` can be entered at `level` (-1: as it stands, or 0) with no wait.
+func is_ready(slot: int, level := -1) -> bool:
+	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
+	if slots.has(slot) and int(slots[slot].level) == lv:
+		return true
+	return _pending.has(Vector2i(slot, lv)) and WorkerThreadPool.is_task_completed(int(_pending[Vector2i(slot, lv)].task))
+
+
+## Lets go of levels that were built ahead for a mouth he has left behind.
+func keep_only(slot: int) -> void:
+	for k: Vector2i in _pending.keys():
+		if k.x != slot and WorkerThreadPool.is_task_completed(int(_pending[k].task)):
+			WorkerThreadPool.wait_for_task_completion(int(_pending[k].task))
+			_pending.erase(k)
+
+
+## The levels behind the ways out of the one that stands in `slot`, built ahead: the nearest to `pos` first, at most AHEAD
+## of them; one that is built and leads nowhere from here is let go. Call it now and then while he is in there.
+func look_ahead(slot: int, pos: Vector3) -> void:
+	if not slots.has(slot):
+		return
+	var st: Dictionary = slots[slot]
+	var near: Array = []
+	for id: String in (st.built as Dictionary).get("link_points", {}):
+		var t := link_target(slot, id)
+		if not t.is_empty() and int(t.level) != int(st.level):
+			near.append([_stand_world(slot, st.built.link_points[id]).distance_to(pos), int(t.level)])
+	near.sort()
+	var want: Array[int] = []
+	for n: Array in near:
+		if not (int(n[1]) in want) and want.size() < AHEAD:
+			want.append(int(n[1]))
+	for k: Vector2i in _pending.keys():
+		if k.x == slot and not (k.y in want) and WorkerThreadPool.is_task_completed(int(_pending[k].task)):
+			WorkerThreadPool.wait_for_task_completion(int(_pending[k].task))
+			_pending.erase(k)
+	for lv: int in want:
+		prefetch(slot, lv)
 
 
 ## The site level standing in slot `slot` (built at `level`, -1 = as it stands or 0), mounted under `root` at
@@ -271,11 +312,16 @@ func _drain(slot: int) -> void:
 func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 	if root == null or not prefetch(slot, level):
 		return null
-	if _pending.has(slot):
-		var p: Dictionary = _pending[slot]
+	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
+	var site := site_for_slot(slot)
+	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
+	var key := Vector2i(slot, lv)
+	if _pending.has(key):
+		var p: Dictionary = _pending[key]
 		WorkerThreadPool.wait_for_task_completion(int(p.task))
-		_pending.erase(slot)
+		_pending.erase(key)
 		_install(slot, root, rel, (p.out as Array)[0] as Dictionary)
+		sync_blockers(slot)                 # what was opened since it was begun
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
 	return n as Node3D if n is Node3D and is_instance_valid(n) else null
@@ -326,8 +372,8 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 			ol.light_color = l.color
 			ol.light_energy = float(l.energy)
 			ol.omni_range = float(l.range)
-			ol.omni_attenuation = 1.6 if String(l.kind) != "fill" else 0.9
-			ol.light_specular = 0.0 if String(l.kind) == "fill" else 0.4
+			ol.omni_attenuation = 1.6 if not (String(l.kind) in ["fill", "way"]) else 0.9
+			ol.light_specular = 0.0 if String(l.kind) in ["fill", "way"] else 0.4
 			fx.add_light(ol, String(l.kind))
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
@@ -353,9 +399,9 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 					wmat = (wmat as ShaderMaterial).duplicate()
 					var c := Color.html(wc)
 					(wmat as ShaderMaterial).set_shader_parameter(&"scatter_color", c)
-					(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 1.5)
+					(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 0.8)
 					(wmat as ShaderMaterial).set_shader_parameter(&"absorption", Vector3(4.5 - 3.5 * c.r, 4.5 - 3.5 * c.g, 4.5 - 3.5 * c.b))
-					(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.3)
+					(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.55)
 					(wmat as ShaderMaterial).set_shader_parameter(&"clarity", 0.8)
 				if wm != null and wm.get_surface_count() > 0:
 					var wmi := MeshInstance3D.new()
@@ -455,8 +501,8 @@ func unmount(slot: int) -> void:
 
 ## Waits for every worker and frees every mounted level (the world is being rebuilt or freed).
 func clear() -> void:
-	for s: Variant in _pending.keys():
-		_drain(int(s))
+	for k: Vector2i in _pending.keys():
+		_drain(k.x)
 	for s: Variant in slots.keys():
 		unmount(int(s))
 

@@ -1654,7 +1654,7 @@ func _build_embedded_dungeon() -> void:
 	# long before this point; the visual mesh is the whole volume in one build_mesh (what merging the ~35 chunk
 	# meshes into one batched mesh made, without reading every chunk back from the GPU: 1.3-1.7 s of the load).
 	var col_faces: Array = _dungeon_pre_mesh[0]
-	var vis_mesh: ArrayMesh = _dungeon_pre_mesh[1]
+	var vis_meshes: Array = _dungeon_pre_mesh[1] if _dungeon_pre_mesh[1] is Array else []
 	_dungeon_pre_mesh = []
 	var want_vis := build_visuals_enabled
 
@@ -1673,15 +1673,17 @@ func _build_embedded_dungeon() -> void:
 			sh.backface_collision = true
 			cs.shape = sh
 			d_col_body.add_child(cs)
-	if want_vis and d_vis_holder != null and vis_mesh != null and vis_mesh.get_surface_count() > 0:
-		var bmi := MeshInstance3D.new()
-		bmi.name = "BatchedStaticMesh"
-		bmi.mesh = vis_mesh
+	if want_vis and d_vis_holder != null and not vis_meshes.is_empty():
 		dungeon_view = InteriorView.new()
-		for si in vis_mesh.get_surface_count():
-			bmi.set_surface_override_material(si, dungeon_view.glow_material() if vis_mesh.surface_get_name(si) == "glow" else dungeon_view.material())
-		bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
-		d_vis_holder.add_child(bmi)
+		for vi in vis_meshes.size():
+			if vis_meshes[vi] == null:
+				continue
+			var bmi := MeshInstance3D.new()
+			bmi.name = "BatchedStaticMesh_%d" % vi
+			bmi.mesh = vis_meshes[vi]
+			ValleySiteDungeons._dress_mesh(bmi, dungeon_view)
+			bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
+			d_vis_holder.add_child(bmi)
 		dungeon_view.furnish(_dungeon_root, -0.5, Vector3.ZERO, 70.0)
 		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
 			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S, Vector3(dr.hi - dr.lo) * S))
@@ -1721,16 +1723,16 @@ func _build_embedded_dungeon() -> void:
 				# P3 combat-feel: a pool of torchlight that dies a few strides out, so the barrow between the torches is
 				# dark (at 8.5 m with no falloff every room was one flat yellow).
 				l.light_color = Color(1.0, 0.60, 0.28)
-				l.light_energy = 2.4
-				l.omni_range = 6.0
+				l.light_energy = 3.2
+				l.omni_range = 9.0                # the rooms are twice as wide as they were
 				l.omni_attenuation = 1.7
 				_dungeon_root.add_child(l)
 		for ll: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
 			var p := OmniLight3D.new()
 			p.position = ((ll.pos as Vector3) + d_off) * S
 			p.light_color = ll.color
-			p.light_energy = float(ll.energy)
-			p.omni_range = float(ll.range)
+			p.light_energy = float(ll.energy) * 1.3
+			p.omni_range = float(ll.range) * 1.4
 			p.omni_attenuation = 1.4
 			_dungeon_root.add_child(p)
 		var hero_v: Vector3i = dungeon_built["hero_room_pos"]
@@ -1781,7 +1783,13 @@ func _start_dungeon_prefetch() -> void:
 					faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
 			mesh_out[0] = faces
 			if want_vis:
-				mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
+				# in pieces, as the site levels are: one mesh of the widened barrow came out empty, and what the lens
+				# cannot see is not drawn
+				var parts: Array = []
+				for cz in range(0, dsz.z, ValleySiteDungeons.VIS_CHUNK):
+					for cx in range(0, dsz.x, ValleySiteDungeons.VIS_CHUNK):
+						parts.append(ValleySiteDungeons.vis_mesh(dvol, Vector2i(cx, cz), d_off))
+				mesh_out[1] = parts,
 			true, "valley dungeon geometry")
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
 		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of

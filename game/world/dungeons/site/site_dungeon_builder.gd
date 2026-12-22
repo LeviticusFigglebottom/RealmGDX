@@ -3265,6 +3265,15 @@ class _B extends RefCounted:
 	# ------------------------------------------------------------------------------------------ light + life + gore
 
 	func _lights() -> void:
+		var ways: Array = []                     # a passage has a little light of its own, as a room has
+		for cb: Dictionary in corr_boxes:
+			var lo: Vector3i = cb.lo
+			var hi: Vector3i = cb.hi
+			var ln := maxi(hi.x - lo.x, hi.z - lo.z)
+			if ln < 28 or String(cb.kind) == "crawl":
+				continue
+			ways.append(Vector3((lo.x + hi.x) * 0.5, hi.y - 14, (lo.z + hi.z) * 0.5))
+		anchors["way"] = ways
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
 			if natural:

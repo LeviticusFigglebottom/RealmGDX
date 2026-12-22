@@ -50,5 +50,10 @@ func _initialize() -> void:
 		var hi: Vector3i = r.hi
 		var g := DungeonSpace.clear_disc(data, sol, b.volume.get_size(), {lo = lo, hi = hi, floor_y = lo.y}, PackedByteArray(), BODY)
 		print("VAULT %-10s %.1f x %.1f x %.1f m  clear %.1f m across" % [id, (hi.x - lo.x) * S, (hi.z - lo.z) * S, (hi.y - lo.y) * S, g.r * 2 * S])
+	# the reliquary altar is a scene of its own (dungeon.gd, voxel 283, 196), not in the volume: the hall with it standing
+	b.volume.fill_box(Vector3i(270, DungeonBuilder.FY, 183), Vector3i(296, DungeonBuilder.FY + 30, 209), 1)
+	var h: Dictionary = b.plan.room(&"HALL")
+	var g2 := DungeonSpace.clear_disc(b.volume.get_data(), sol, b.volume.get_size(), {lo = h.lo, hi = h.hi, floor_y = h.lo.y}, PackedByteArray(), BODY)
+	print("VAULT HALL with its altar: clear %.1f m across, about %s" % [g2.r * 2 * S, g2.at])
 	print("SUMMARY interior_space done")
 	quit()
