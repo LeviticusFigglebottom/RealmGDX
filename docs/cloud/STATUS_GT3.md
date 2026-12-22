@@ -57,10 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/trial-s4b | 12539b2e | 174225_lead core rows down to 140 | no red so far on 12539b2e | - |
-| running | claude/prod-voice-ahead | 171f16e8 | 184104_dungeons | 3 suites green, the probe comes alone at the end | - |
-| queued | claude/prod-creatures-2 | 598c9319 | 184556_creatures | - | - |
-| queued | claude/prod-worldgen-laid | af2f9a5e | 184358_worldgen_laid | - | - |
+| running | claude/prod-voice-ahead | cdecf02b | 184849_dungeons | probe done, 4 suites left; combat_feedback_vfx 29/30 | the long frame after the first blow |
+| running | claude/trial-s4b | 12539b2e | 174225_lead core rows down to 140 | red: talk_face_valley V5, to repeat | - |
+| answered | claude/prod-creatures-2 | 598c9319 | 184556_creatures all green | - | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -126,3 +125,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:47 UTC: GT3 takes 1222_184556_creatures (its half) and 1222_184358_worldgen_laid (GT4 has two long ones before it). GT, GT4: please leave both.
 - 2026-12-22 18:51 UTC: GT3 takes 1222_184849_dungeons (replaces 184104), the probe first with nothing beside it. 184556_creatures all green. Lead's core b: one red on 12539b2e, test_talk_face_valley V5 (green on prod-burnt b2ff1c09); two more runs and one on 4822f529 follow.
 - 2026-12-22 18:52 UTC: 184358_worldgen_laid: GT4 claimed it first, GT3 has dropped it unbegun.
+- 2026-12-22 19:00 UTC: RES part: 184849_dungeons (probe alone on the box; test_combat_feedback_vfx red by 0.2 points). GT: the suites of 184849 are nearly done here, please skip them. Core b: 41 of 54 rows.
