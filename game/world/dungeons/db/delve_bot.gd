@@ -204,7 +204,7 @@ func _step() -> bool:
 		return true
 	# 3. another level with work left
 	var link := _pick_link()
-	if link != "" and _hops <= 3 * (plan.levels as Array).size() + 4:
+	if link != "" and _hops <= 8 * (plan.levels as Array).size() + 6:
 		_take_link(link)
 		return true
 	return false
@@ -265,6 +265,7 @@ func _spawn_hero() -> void:
 	if not loadout.is_armed() or arch in (cfg.get("not_melee", []) as Array) or arch == WeaponLoadoutController.UNARMED:
 		loadout.equip_slot(1, String(wcfg.get("archetype", "")), String(wcfg.get("tier", "")), "")
 		loadout.select_slot(1)
+	_fit_weapon()
 	_choose_weapon()
 	_fit_for_tier()
 	out.weapon = _arch()
@@ -363,6 +364,19 @@ static func _monster_data() -> MonsterData:
 	return _md
 
 
+## By the deeper tiers he no longer carries the dagger he set out with (bots.json fit.<tier>.weapon).
+func _fit_weapon() -> void:
+	var w := ""
+	var at := 0
+	for k: String in (cfg.get("fit", {}) as Dictionary).keys():
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and int(k) > at:
+			at = int(k)
+			w = String((cfg.fit[k] as Dictionary).get("weapon", ""))
+	if w != "":
+		loadout.equip_slot(1, w, String((cfg.get("weapon", {}) as Dictionary).get("tier", "")), "")
+		loadout.select_slot(1)
+
+
 ## A hero fit for the place's tier (bots.json `fit`, the highest row at or under the tier): his Vigor (max health by
 ## the vitals rule 100 x (0.7 + 0.006 x Vigor)) and what more he carries.
 func _fit_for_tier() -> void:
@@ -374,6 +388,11 @@ func _fit_for_tier() -> void:
 			row["_t"] = int(k)
 	if row.is_empty():
 		return
+	var add := float(row.get("turn_add", 0.0))
+	if add > 0.0:
+		var base: Callable = hero.armour_turn
+		hero.armour_turn = func(zone: StringName, dtype: String) -> float:
+			return clampf((float(base.call(zone, dtype)) if base.is_valid() else 0.0) + add, 0.0, 0.7)
 	if row.has("vigor"):
 		hero.vitals.max_hp = float(hero.vitals.max_hp) * (0.7 + 0.006 * float(row.vigor))
 		hero.vitals.hp = hero.vitals.max_hp

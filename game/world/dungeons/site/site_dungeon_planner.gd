@@ -339,7 +339,7 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 			elif (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) == "spiral_stair"):
 				continue                          # a stair fills the middle: nobody waits to fight in a stairwell
 			elif role in ["hall", "key", "lever", "reward"] or (spine.has(id) and R.chance(0.55)):
-				line = {role = "guard", count = [1 + tier / 3, 2 + tier / 2]}
+				line = {role = "guard", count = [1 + tier / 4, 2 + tier / 3 if tier >= 3 else 2 + tier / 2]}   # cloud DB bots: a hall of three at tier 3 wore most players out
 			elif role in ["room", "junction"] and R.chance(0.35):
 				line = {role = "wander", count = [1, 2]}
 			if line.is_empty():
