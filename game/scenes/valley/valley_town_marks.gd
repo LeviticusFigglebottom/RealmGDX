@@ -75,6 +75,43 @@ func _watch(site: ValleyMatterSite) -> void:
 	site.watch.fire_out.connect(func(_f: Dictionary) -> void: _out(site, false))
 
 
+const LIGHT_M := 70.0                  # the town's fire burns for real when a player is this near
+var caster_of := Callable()            # () -> ValleySpellCaster, made on first use
+var _lit := {}                         # house -> the day its live fire was lit
+
+
+## The town's own fire, seen: the house the record names burns in the thatch as any house does, so that the bucket chain
+## comes and a player can help.
+func _light(t: int) -> void:
+	var id := marks.burning_house(town)
+	if id == "" or String(marks.house(town, id).by) != "town" or int(_lit.get(id, -1)) == int(marks.house(town, id).day) or not caster_of.is_valid():
+		return
+	var at := house_pos(id)
+	var near := false
+	for a: Variant in world.get(&"players"):
+		near = near or (is_instance_valid(a) and (a as Node3D).global_position.distance_to(at) < LIGHT_M)
+	if not near:
+		return
+	var c := caster_of.call() as ValleySpellCaster
+	if c == null:
+		return
+	bind_caster(c)
+	var site := c.ensure_site_near(at)            # (built on a worker: null until it is there)
+	if site == null or site.site_id != id:
+		return
+	_lit[id] = int(marks.house(town, id).day)
+	var f: Dictionary = site.footprint
+	var lo := Vector3(f.from)
+	var hi := Vector3(f.to)
+	for k in 5:                                    # in the thatch, along one slope
+		var cell := Vector3(lerpf(lo.x, hi.x, 0.25 + 0.12 * k), lerpf(lo.y, hi.y, 0.62), lerpf(lo.z, hi.z, 0.3))
+		for y in range(int(hi.y), int(lo.y), -1):
+			if site.region.sim.get_cell(int(cell.x), y, int(cell.z)) != 0:
+				cell.y = y
+				break
+		site.region.add_heat(0, site.region.cell_to_world(cell), 4.0, 900.0)
+
+
 ## Percent of the house's solid voxels gone.
 static func _lost(site: ValleyMatterSite) -> int:
 	var f: Dictionary = site.watch.footprints.get(site.footprint_name, {})
@@ -86,6 +123,9 @@ static func _lost(site: ValleyMatterSite) -> int:
 
 func _out(site: ValleyMatterSite, going: bool) -> void:
 	if marks == null or String(marks.house(town, site.site_id).get("state", "")) != "burning" or (not going and not site.watch.fires.is_empty()):
+		return
+	if String(marks.house(town, site.site_id).by) == "town":
+		marks.live_fire_out(town, site.site_id, _lost(site))       # the town's fire goes on in the ledger; this house is decided
 		return
 	marks.set_burning(town, site.site_id, _lost(site), "player", tick())
 	marks.burnt_out(town, site.site_id, tick(), int(world.get(&"local_slot")) if world.get(&"local_slot") != null else 0)
@@ -120,12 +160,15 @@ func _process(_dt: float) -> void:
 
 ## One look a frame: the record once an hour of the Chronicle, then at most one house redrawn at a time.
 func step(block := false) -> void:
-	if marks == null or world == null or world.get(&"overworld") == null:
+	if marks == null or world == null:
 		return
 	var t := tick()
 	if t / 60 != _tick_seen / 60 or _tick_seen < 0:
 		_tick_seen = t
 		marks.sync(town, t)
+	_light(t)
+	if world.get(&"overworld") == null:
+		return                                # no drawn town (headless): the record and the fire go on
 	if _patch != null:
 		if block:
 			_patch.finish()
@@ -191,7 +234,7 @@ func _smokes(t: int) -> void:
 
 
 ## Billboards in the form MatterSim.build_gas_mesh gives them (corners in UV, size and hash in UV2, colour and density).
-static func smoke_mesh(seed: int, n := 26) -> ArrayMesh:
+static func smoke_mesh(seed: int, n := 70) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
@@ -204,7 +247,7 @@ static func smoke_mesh(seed: int, n := 26) -> ArrayMesh:
 		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			v.append(p)
 			uv.append(c)
-			uv2.append(Vector2(0.75 + (h >> 21) % 40 / 100.0, (h % 97) / 2550.0))
+			uv2.append(Vector2(0.9 + (h >> 21) % 60 / 100.0, (h % 97) / 2550.0))
 			col.append(Color.from_string("#4a4642", Color.GRAY) * Color(1, 1, 1, 0.0) + Color(0, 0, 0, 0.42))
 		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
 	var a := []

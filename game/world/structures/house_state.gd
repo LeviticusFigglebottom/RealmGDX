@@ -17,13 +17,100 @@ static func apply(vol: VoxelVolume, pal: VoxelPalette, materials: Dictionary, st
 		return {}
 	if pal == null:
 		pal = VoxelPalette.new(&"cottage")     # a cottage's volume is bound to this one and carries none (VoxelCraftJob)
-	var groups := FireDamagePass.groups_for(materials, pal)
+	var groups := groups_of(materials, pal)
 	match state:
 		&"scorched":
-			return FireDamagePass.apply(vol, pal, groups, state, seed)
+			return _scorched(vol, pal, groups, seed)
 		&"burnt":
 			return _burnt(vol, pal, groups, seed)
 	return _scaffold(vol, pal, groups, seed)
+
+
+## FireDamagePass's classes by name, and for everything the names do not know what its surface says: wood of any kind is
+## timber (floorboards, stairs, furniture), cloth, leaf, glass and whatever glows (a candle, the hearth) are gone.
+static func groups_of(materials: Dictionary, pal: VoxelPalette) -> Dictionary:
+	var g := FireDamagePass.groups_for(materials, pal)
+	var known := {}
+	for cls: int in g:
+		for id: Variant in g[cls]:
+			known[int(id)] = true
+	for id in range(1, mini(256, pal._entries.size())):
+		if known.has(id) or pal._entries[id] == null:
+			continue
+		var s := pal.surface_of(id)
+		if bool(pal._entries[id][2]) or s in [VoxelPalette.Surface.CLOTH, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.HANG]:
+			(g[FireDamagePass.C_GLASS] as Array).append(id)
+		elif s == VoxelPalette.Surface.WOOD:
+			(g[FireDamagePass.C_TIMBER] as Array).append(id)
+	return g
+
+
+## What nothing holds any more comes down: a table on a floor that is gone, half a dormer. A little of it lies charred
+## where it fell. Returns how many voxels fell.
+static func _settle(vol: VoxelVolume, y_ground: int, bits: Array, seed: int) -> int:
+	var sz := vol.get_size()
+	var runs := CultureForms.loose_runs(vol, y_ground)
+	var data := vol.get_data()
+	var n := 0
+	for r: Array in runs:
+		for y in range(int(r[1]), int(r[2]) + 1):
+			data[int(r[0]) + sz.x * sz.z * y] = 0
+			n += 1
+	for r: Array in runs:
+		if bits.is_empty() or (FireDamagePass._h(int(r[0]), seed + 11) & 0xff) > 110:
+			continue
+		for y in range(int(r[1]) - 1, 0, -1):
+			if data[int(r[0]) + sz.x * sz.z * (y - 1)] != 0:
+				data[int(r[0]) + sz.x * sz.z * y] = int(bits[FireDamagePass._h(int(r[0]), seed) % bits.size()])
+				break
+	vol.set_data(data)
+	return n
+
+
+## Saved in time: smoke has licked up the walls in broad tongues, a hole is burnt in the thatch, its rim charred. It is
+## lived in, so the windows are as they were.
+static func _scorched(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed: int) -> Dictionary:
+	var sz := vol.get_size()
+	var lut := _lut(groups)
+	var data := vol.get_data()
+	var sp := _span(data, sz, lut)
+	if sp.is_empty():
+		return {}
+	var soot: Array = FireDamagePass._ensure(pal, &"soot", FireDamagePass.SOOT_HEX, VoxelPalette.Surface.STONE)
+	var chr: Array = FireDamagePass._ensure(pal, &"char", FireDamagePass.CHAR_HEX, VoxelPalette.Surface.WOOD)
+	pal.apply_to(vol)
+	var lo: Vector3i = sp.lo
+	var hi: Vector3i = sp.hi
+	var eave := int(sp.wall_hi)
+	var layer := sz.x * sz.z
+	var res := {"state": "scorched", "sooted": 0, "charred": 0, "thatch_lost": 0}
+	var hole := Vector2(lerpf(lo.x, hi.x, 0.3 + 0.4 * (seed % 7) / 6.0), lerpf(lo.z, hi.z, 0.3 + 0.4 * (seed % 5) / 4.0))
+	var wide := minf(hi.x - lo.x, hi.z - lo.z) * 0.32
+	for i in data.size():
+		var c := lut[data[i]]
+		if c == FireDamagePass.C_NONE or c == FireDamagePass.C_GLASS:
+			continue
+		var y := i / layer
+		var r := i - y * layer
+		var x := r % sz.x
+		var z := r / sz.x
+		if c == FireDamagePass.C_THATCH:
+			var d := Vector2(x, z).distance_to(hole) + (VoxelVolume.value_noise(x / 5.0, z / 5.0, 23) - 0.5) * 14.0
+			if d < wide:
+				data[i] = 0
+				res.thatch_lost += 1
+			elif d < wide + 7.0:
+				data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
+				res.charred += 1
+			continue
+		var up := clampf(float(y - int(sp.wall_lo)) / maxf(1.0, eave - int(sp.wall_lo)), 0.0, 1.3)
+		var lick := VoxelVolume.value_noise((x + z) / 9.0 + seed % 53, y / 34.0, 41)          # tall and narrow: smoke goes up
+		if lick < 0.86 - 0.34 * up:
+			continue
+		data[i] = int((soot if c == FireDamagePass.C_PLASTER else chr)[FireDamagePass._h(i, seed) % (soot.size() if c == FireDamagePass.C_PLASTER else chr.size())])
+		res["sooted" if c == FireDamagePass.C_PLASTER else "charred"] += 1
+	vol.set_data(data)
+	return res
 
 
 static func _lut(groups: Dictionary) -> PackedByteArray:
@@ -140,6 +227,7 @@ static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed
 				if data[i] == 0:
 					data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
 	vol.set_data(data)
+	res["loose"] = _settle(vol, wall_lo, chr, seed)
 	res["walls"] = kept
 	res["fallen"] = fell
 	return res
@@ -210,4 +298,5 @@ static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 					var inw := d if side in [0, 2] else -d
 					put.call(a if ax else w + inw, y, w + inw if ax else a, plank)
 	vol.set_data(data)
+	res["loose"] = _settle(vol, wall_lo, [], seed)
 	return res

@@ -65,7 +65,10 @@ func variant_of(town: int, id: String) -> StringName:
 	if h.is_empty():
 		return &""
 	var s := String(h.state)
-	return &"burnt" if s == "burning" else StringName(s)
+	if s == "burning":
+		var live := int(h.get("live", -1))                  # its live fire is over before the town's: as that left it
+		return &"scorched" if live >= 0 and live < BURNT_FROM else &"burnt"
+	return StringName(s)
 
 
 ## Nobody sleeps there and no lamp is lit (a scorched house is lived in).
@@ -134,6 +137,15 @@ func set_burning(town: int, id: String, how: int, by: String, tick: int) -> void
 		h["how"] = maxi(int(h.how), clampi(how, 0, 100))
 
 
+## The town's own fire, burning for real in house `id` before the player's eyes, is out there: `how` percent of the house
+## is lost. Whoever fought it (the bucket chain, the player) saved the house if that is little: it will be scorched, not
+## a ruin, whatever the ledger loses that night, and no other house falls down in its stead.
+func live_fire_out(town: int, id: String, how: int) -> void:
+	var h := house(town, id)
+	if not h.is_empty() and String(h.state) == "burning":
+		h["live"] = clampi(how, 0, 100)
+
+
 ## The fire in `id` is out. A ruin is told to the Chronicle as the deed of player `slot` (-1: nobody's, and then nobody pays), on a
 ## standing dwelling of its own, so that the town grieves, remembers who, and pays for the rebuilding out of its real stock.
 func burnt_out(town: int, id: String, tick: int, slot := -1) -> StringName:
@@ -180,6 +192,9 @@ func sync(town: int, tick: int) -> Array[String]:
 			if on_fire != "" and String(house(town, on_fire).by) == "town":     # the town's fire is out: a ruin, or only soot
 				var h := house(town, on_fire)
 				var bld := _unclaimed(town, ruined)
+				if bld != 0 and int(h.get("live", 100)) < BURNT_FROM:
+					_town(town)["spared"] = int(_town(town).get("spared", 0)) + 1
+					bld = 0
 				h["bld"] = bld
 				h["how"] = 100 if bld != 0 else 20
 				h["state"] = "burnt" if bld != 0 else "scorched"
@@ -188,7 +203,9 @@ func sync(town: int, tick: int) -> Array[String]:
 				changed.emit(town, on_fire, StringName(String(h.state)))
 				out.append(on_fire)
 		# its other ruins: as large a share of the walked houses as of the Chronicle's
-		var share := clampi(ceili(float(ruined.size()) * ids.size() / maxf(1.0, dwellings)), 0, ids.size())
+		if ruined.is_empty():
+			_town(town).erase("spared")
+		var share := clampi(ceili(float(ruined.size()) * ids.size() / maxf(1.0, dwellings)) - int(_town(town).get("spared", 0)), 0, ids.size())
 		var shown := 0
 		for id: String in _ids(town):
 			shown += int(int(house(town, id).bld) != 0 and ruined.has(int(house(town, id).bld)))
@@ -348,10 +365,10 @@ func save_shared_dict() -> Dictionary:
 		var hs := {}
 		for id: String in _ids(t):
 			var h := house(t, id)
-			hs[id] = {"state": String(h.state), "day": int(h.day), "how": int(h.how), "by": String(h.by), "bld": str(int(h.bld)), "paid": int(h.paid), "step": int(h.step), "seen": bool(h.get("seen", false))}
+			hs[id] = {"state": String(h.state), "day": int(h.day), "how": int(h.how), "by": String(h.by), "bld": str(int(h.bld)), "paid": int(h.paid), "step": int(h.step), "seen": bool(h.get("seen", false)), "live": int(h.get("live", -1))}
 		var st: Dictionary = (towns[t] as Dictionary).town
 		if not hs.is_empty() or not st.is_empty():
-			out[str(t)] = {"houses": hs, "town": st.duplicate(true)}
+			out[str(t)] = {"houses": hs, "town": st.duplicate(true), "spared": int((towns[t] as Dictionary).get("spared", 0))}
 	return {} if out.is_empty() else {"schema_version": SCHEMA_VERSION, "towns": out}
 
 
@@ -372,6 +389,8 @@ func load_shared_dict(d: Variant) -> Dictionary:
 			if not STATES.has(String(h.get("state", ""))):
 				return {"ok": false, "error": "ECON[255].town_marks: %s is %s" % [str(id), str(h.get("state"))]}
 			(t.houses as Dictionary)[String(id)] = {"state": String(h.state), "day": int(h.get("day", 0)), "how": int(h.get("how", 100)), "by": String(h.get("by", "town")),
-				"bld": String(h.get("bld", "0")).to_int(), "paid": int(h.get("paid", -1)), "step": int(h.get("step", h.get("day", 0))), "seen": bool(h.get("seen", false))}
+				"bld": String(h.get("bld", "0")).to_int(), "paid": int(h.get("paid", -1)), "step": int(h.get("step", h.get("day", 0))), "seen": bool(h.get("seen", false)), "live": int(h.get("live", -1))}
+		if int((row as Dictionary).get("spared", 0)) > 0:
+			t["spared"] = int(row.spared)
 		t["town"] = ((row as Dictionary).get("town", {}) as Dictionary).duplicate(true)
 	return {"ok": true, "error": ""}

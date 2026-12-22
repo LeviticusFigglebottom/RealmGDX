@@ -295,6 +295,27 @@ static func civic_builder(kn: StringName) -> int:
 ## The slow half of a building: its grammar fills a volume. Returns {vol, meta}; meta holds only ints, floats,
 ## strings, arrays and dictionaries of them (it is written as JSON by the craft job's cache).
 func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
+	var state := StringName(String(ctx.get("state", "")))
+	if not HouseState.STATES.has(state):
+		return _grow_whole(kind, seed_v, ctx)
+	# A house that burned (TownMarks), or a shell left from a sack (SettlementCity, SETTLEMENTS.md 21): grown whole by
+	# whichever grammar, then the one pass over it that every people's buildings share. Without a state nothing changes.
+	var whole := ctx.duplicate()
+	whole.erase("state")
+	var g := _grow_whole(kind, seed_v, whole)
+	if g.is_empty():
+		return g
+	var vol: VoxelVolume = g["vol"]
+	var mats: Dictionary = (M4BiomeData.profile(StringName(String(ctx.get("biome", "temperate_meadow"))), StringName(String(ctx.get("culture", "hearthfolk")))).get("materials", {}) as Dictionary).duplicate(true)
+	var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else null
+	(g["meta"] as Dictionary)["state"] = HouseState.apply(vol, pal, mats, state, seed_v)
+	if state != &"scorched":
+		(g["meta"] as Dictionary)["lights"] = []            # nobody lights a lamp in it
+		(g["meta"] as Dictionary)["dark"] = true
+	return g
+
+
+func _grow_whole(kind: String, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
@@ -383,8 +404,6 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if ctx.get("look") is Dictionary:
 		cctx["look"] = ctx["look"]              # a region house's walls and roof (SETTLEMENTS.md 18); Belorgard passes none
 	var row := {type = kind, plan_seed = seed_v}
-	if String(ctx.get("state", "")) == "burnt":
-		row["condition"] = "burned"             # a shell left from a sack (SettlementCity, SETTLEMENTS.md 21)
 	var plan2 := CottageGrammar.plan_for(row, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
 		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
@@ -446,7 +465,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	solid_slices(vol, off2, ccol)
 	var out2 := {"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
 		"col": ccol,
-		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
+		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [] if bool(meta.get("dark", false)) else [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _chimney_top(vol, off2)}
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]

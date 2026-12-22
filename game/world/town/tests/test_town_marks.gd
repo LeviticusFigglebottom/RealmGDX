@@ -8,6 +8,7 @@ extends SceneTree
 ##   TM4  the record survives a save byte for byte (64-bit ids too); a save without it loads with every house whole; a
 ##        broken one is refused
 ##   TM5  planted: a house the Chronicle never burnt gets no scaffold in 200 days; one that is only scorched is mended
+##   TM7  the town's fire fought out in the live house (12 percent lost): it is scorched, and no other house is a ruin
 ##   TM6  a town-wide state (for a siege) is kept beside the houses and through the save
 ## godot --headless --path game --script res://world/town/tests/test_town_marks.gd
 
@@ -146,5 +147,20 @@ func _go() -> void:
 	var m6 := TownMarks.new()
 	m6.load_shared_dict(JSON.parse_string(JSON.stringify(m2.save_shared_dict())))
 	_ok("TM6", String((m6.town_state(t2, &"besieged").get("data", {}) as Dictionary).get("host", "")) == "Draidor" and m6.town_state(t2, &"fair").is_empty(), "a state of the whole town is saved beside the houses")
+	var s7 := _session()
+	var m7 := TownMarks.of(s7)
+	var t7 := int(s7.active_settlement_id)
+	m7.set_roll(t7, HOUSES)
+	s7.chronicle.call(&"debug_ignite", t7, 90, 0)
+	var at7 := ""
+	for i in 72:
+		_run_hours(s7, 1)
+		m7.sync(t7, _tick(s7))
+		if at7 == "" and m7.burning_house(t7) != "":
+			at7 = m7.burning_house(t7)
+			m7.live_fire_out(t7, at7, 12)
+	var stand: Array = m7._ids(t7).filter(func(id: String) -> bool: return String(m7.house(t7, id).state) == "burnt")
+	_ok("TM7", at7 != "" and String(m7.house(t7, at7).get("state", "")) == "scorched" and stand.is_empty(),
+		"a fire of the usual strength, fought before his eyes: %s is only scorched, though the Chronicle lost %d dwellings, and no other house fell (%s)" % [at7, _ruined(s7, t7), str(stand)])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(1 if _f > 0 else 0)

@@ -3268,6 +3268,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	})
 	if world.town_marks != null:
 		world.town_marks.bind_residents(ai_director.residents)
+		world.town_marks.caster_of = _valley_spells
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).
