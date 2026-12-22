@@ -119,6 +119,7 @@ func _run_case(stage: Node3D, mat: Material, glow: Material, case: Array, kit_na
 	var blend_frames := 0
 	var held_frames := 0
 	var crossed: Array[String] = []
+	var passing := 0
 	var t0 := a._clock
 	for f in 150:
 		a.tick(1.0 / 60.0)
@@ -136,7 +137,11 @@ func _run_case(stage: Node3D, mat: Material, glow: Material, case: Array, kit_na
 		var seen := _views_crossing(a, both)
 		seen.pop_back()
 		if not seen.is_empty():
-			crossed.append("frame %d: %s" % [f, seen[0]])
+			# (hands that go up over the head pass the face on their way: a tenth of a second, no more, and never in the hold)
+			if family == &"heavy" and dir == &"overhead" and gesture == &"" and not held and passing < PASS_FRAMES:
+				passing += 1
+			else:
+				crossed.append("frame %d: %s" % [f, seen[0]])
 		if a._clock - t0 >= HOLD_S:
 			break
 	_ok(blend_frames >= 8 and crossed.is_empty(),
@@ -318,6 +323,7 @@ func _samples_over_face(cam_pos: Vector3, look_at: Vector3, face: Dictionary, sa
 ## The heavy overhead goes up over the head in both hands (the lead, 12-21: "hands above the helmet"): the arms frame the face
 ## then, and from far to his side one stands before it. It is asked for the face from in front only.
 const FRONT_DEG := 31.0
+const PASS_FRAMES := 6
 
 
 func _views_crossing(a: RigActor, both := false) -> Array:

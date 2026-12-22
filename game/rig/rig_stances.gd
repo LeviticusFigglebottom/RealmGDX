@@ -495,6 +495,17 @@ const ATTACKS := {
 	&"heavy_right_wind": {hips = Vector3(0, -24, 0), torso = Vector3(0, -34, 0), head = Vector3(0, 26, 0),
 		# (Stage four, round five: nearer the body, the haft steeper: the forward hand hung 12 cm off it at the end of the wind-up.)
 		r = {fist = Vector3(-6.25, 2.72, 5.18), fwd = Vector3(-0.51, 0.80, -0.31), up = Vector3(-0.29, -0.50, -0.81), pole = Vector3(-0.09, -1.17, -1.98)}},
+	# The heavy cut from the right at its top (the lead: "a deep twist with the back turned to the foe and the weapon low and far
+	# behind"): the trunk wound right round, the hands before the belly, the haft trailing behind him and down; and its end: carried
+	# round by the weight.
+	&"heavy_right_low": {hips = Vector3(0, -44, 0), torso = Vector3(12, -56, 0), head = Vector3(-8, 86, 0), hips_offset = Vector3(0, -1.7, -0.5),
+		r = {fist = Vector3(0.27, 2.45, 5.20), fwd = Vector3(-0.92, -0.35, 0.16), up = Vector3(-0.28, 0.34, -0.90), pole = Vector3(-1.16, 0.17, -0.31)}},
+	&"heavy_right_round": {hips = Vector3(0, 20, 0), torso = Vector3(12, 48, 0), head = Vector3(-8, -52, 0), hips_offset = Vector3(0, -0.8, 0.6),
+		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.86, -0.25, 0.45), up = Vector3(-0.3, 0.0, -0.95)}},
+	&"heavy_left_low": {hips = Vector3(0, 40, 0), torso = Vector3(12, 56, 0), head = Vector3(-8, -84, 0), hips_offset = Vector3(0, -1.7, -0.5),
+		r = {fist = Vector3(-1.60, 2.00, 5.60), fwd = Vector3(0.93, -0.32, 0.18), up = Vector3(0.25, 0.20, -0.95), pole = Vector3(-1.00, -0.40, -0.20)}},
+	&"heavy_left_round": {hips = Vector3(0, -26, 0), torso = Vector3(10, -52, 0), head = Vector3(-8, 60, 0), hips_offset = Vector3(0, -0.8, 0.6),
+		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.90, -0.08, 0.43), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_mid": {hips = Vector3(0, -20, 0), torso = Vector3(8, -44, 0), head = Vector3(-8, 40, 0),
 		r = {fist = Vector3(-1.8, 3.2, 6.0), fwd = Vector3(0.80, 0.16, 0.57), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_end": {torso = Vector3(14, 28, 0), head = Vector3(-10, -22, 0),
@@ -517,8 +528,8 @@ const ATTACKS := {
 	# The heavy overhead at its top (the lead: "hands above the helmet, the head of the weapon high and behind, chest open, weight on
 	# the back foot"): the body stands nearly side-on to the foe, so that both arms reach up before the chest and beside the face,
 	# not across it; the weapon's head hangs high behind him.
-	&"heavy_overhead_high": {slide_l = 1.0, hips = Vector3(0, -38, 0), torso = Vector3(-10, -31, 0), head = Vector3(10, 62, 0), hips_offset = Vector3(0, -0.5, -0.6),
-		r = {fist = Vector3(-0.90, 8.70, 4.80), fwd = Vector3(-0.47, 0.87, -0.16), up = Vector3(-0.74, -0.48, -0.46), pole = Vector3(-1.00, -0.55, -0.10)}},
+	&"heavy_overhead_high": {slide_l = 1.0, hips = Vector3(0, -44, 0), torso = Vector3(-10, -33, 0), head = Vector3(10, 70, 0), hips_offset = Vector3(0, -0.5, -0.6),
+		r = {fist = Vector3(-3.37, 8.71, 5.87), fwd = Vector3(-0.37, 0.89, -0.28), up = Vector3(-0.13, -0.35, -0.93), pole = Vector3(-1.07, -0.42, -0.82)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-2.01, 3.95, 5.73), fwd = Vector3(0.76, 0.54, 0.35), up = Vector3(-0.46, 0.07, -0.88), pole = Vector3(-0.99, -0.79, -0.01)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
@@ -534,6 +545,9 @@ const ATTACKS := {
 	&"heavy_shove_hit": {torso = Vector3(10, 0, 0),
 		r = {fist = Vector3(-3.2, 5.4, 6.4), fwd = Vector3(0.98, 0.18, 0.05), up = Vector3(0.0, 0.0, -1.0)}},
 }
+
+## Keys a two-handed HEAVY blow plays in place of the light one's ("<dir>_<part>" -> the key's own tail): RigAnimator._key_spec.
+const HEAVY_KEYS := {"overhead_wind": "overhead_high", "right_wind": "right_low", "left_wind": "left_low", "right_end": "right_round", "left_end": "left_round"}
 
 ## `grip = "thrust"` on a swing key (the lead's ruling, 12-17): the weapon hand holds the handle in the thrust grip there,
 ## laid diagonally across the palm, so that blade and forearm can stand 150 to 170 degrees apart (the hammer grip, 90

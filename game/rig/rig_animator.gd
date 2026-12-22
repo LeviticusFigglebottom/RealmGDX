@@ -660,6 +660,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 
 func _clip_layer(p: Dictionary, dt: float) -> void:
+	_high_step(dt)
 	var name := fsm.clip if fsm else &""
 	var stepping := 0.0
 	thrust_grip = 0.0
@@ -1045,23 +1046,43 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 ## (RigStances.STANCE_SWINGS: the staff is swung one-handed, whatever its family says).
 func _key_spec(name: StringName) -> Dictionary:
 	var sp := _key_spec_flat(name)
-	if not (_last_weapon_stance in TWO_HAND_STANCES) or not String(name).ends_with("_overhead_wind"):
+	if not (_last_weapon_stance in TWO_HAND_STANCES):
 		return sp
-	# The heavy overhead is hoisted over the head; the light one is wound up at the shoulder. A blow that is held goes up as it
-	# is held (RigStances *_overhead_high).
+	# A two-handed heavy has a wind-up (and an end) of its own: over the head, or low behind a back turned to the foe
+	# (RigStances.HEAVY_KEYS). A blow that is held goes there as it is held.
+	var n := String(name)
+	var tail := n.substr(n.find("_") + 1)
+	var own := String(RigStances.HEAVY_KEYS.get(tail, ""))
+	if own == "":
+		return sp
 	var w := _high_w()
 	if w <= 0.0:
 		return sp
-	var high := RigStances.attack_spec(StringName(String(RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy")) + "_overhead_high"))
-	return RigPoseKit.mix(sp, high if not high.is_empty() else RigStances.attack_spec(&"heavy_overhead_high"), w)
+	var far := RigStances.attack_spec(StringName("%s_%s" % [RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy"), own]))
+	return RigPoseKit.mix(sp, far if not far.is_empty() else RigStances.attack_spec(StringName("heavy_" + own)), w)
+
+
+## 0..1: how much of the heavy's own keys is in the blow. All of it from the start of a blow begun as a heavy (a foe's told one
+## too); a held one goes over in HIGH_S from the moment the hold makes it heavy, also when it is let go meanwhile.
+const HIGH_S := 0.2
+var _high := 0.0
+var _high_id := -1
 
 
 func _high_w() -> float:
-	if fsm == null:
-		return 0.0
-	if fsm.heavy or (telegraph and telegraph_heavy):
-		return 1.0
-	return smoothstep(0.0, ActionFSM.HOLD_T * 1.7, fsm.hold) if fsm.charging else 0.0
+	return _high
+
+
+func _high_step(dt: float) -> void:
+	if fsm == null or not fsm.is_attack():
+		_high = 0.0
+		return
+	var on := fsm.heavy or (telegraph and telegraph_heavy)
+	if fsm.swing_id != _high_id:
+		_high_id = fsm.swing_id
+		_high = 1.0 if on else 0.0
+	elif dt > 0.0:
+		_high = move_toward(_high, 1.0 if on or (fsm.charging and fsm.hold >= ActionFSM.HOLD_T) else 0.0, dt / HIGH_S)
 
 
 func _key_spec_flat(name: StringName) -> Dictionary:

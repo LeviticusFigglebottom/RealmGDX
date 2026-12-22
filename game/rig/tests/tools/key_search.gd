@@ -153,6 +153,11 @@ func _stoop(set_: Dictionary) -> float:
 	if _high:
 		for n: String in set_:
 			var r: Dictionary = set_[n].r
+			if n.ends_with("_low"):       # trailing low behind a turned back
+				m += maxf(0.0, (r.fwd as Vector3).normalized().y + 0.15) * 20.0 + maxf(0.0, (r.fist as Vector3).y - 3.0) * 4.0 + maxf(0.0, 50.0 - absf((set_[n].torso as Vector3).y)) * 0.2
+				continue
+			if n.ends_with("_round"):
+				continue
 			m += maxf(0.0, 8.6 - (r.fist as Vector3).y) * 4.0 + maxf(0.0, 0.85 - (r.fwd as Vector3).normalized().y) * 20.0
 	return m
 
