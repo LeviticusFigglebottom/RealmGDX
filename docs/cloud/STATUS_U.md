@@ -2,6 +2,8 @@
 
 ## Now
 
+**2026-12-22 14:50 UTC: new session on INBOX_U 09:55 ET (a war that happens), branch `claude/cloud-u-war` from `cloud-z-all` `6874f0c5`. In progress; the table below is the earlier roads work.**
+
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | all (merge of 1-6) | `claude/cloud-u-all` | `f97d0ee9` (on `cloud-z-all` `c2c1212d`) | **READY** (gates run on `a0ee959f` = z-all `7f185fd3`; the last z-all commits after it change docs and two W tests only) | Results on the fresh merge, below this table | Merge this one branch. See "For the PC" below the table |
@@ -94,3 +96,6 @@
   `f1041703`, the faulty one, so U did not take it either. **U will merge again** once z-all or integration carries
   `ae62fb98` with those seven files resolved, and re-run the gates. Until then the READY above stands for
   `f97d0ee9` on z-all `c2c1212d`.
+- **2026-12-22 ~14:50 UTC:** New scheduled session. INBOX_U 09:55 ET: a war that happens (AUDIT_2 #1). Branch
+  `claude/cloud-u-war` from `cloud-z-all` `6874f0c5`. Toolchain bootstrap running. First step: the chain audit
+  (`docs/cloud/u/WAR_REACH.md`): which parts exist and where a declared war stops.
