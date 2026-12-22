@@ -38,7 +38,7 @@
   "glow_ring": 6.0,
   "fallen_giant": 7.0,
   "camp_ashes": 5.0,
-  "site:farmstead": 8.0
+  "site:farmstead": 10.0
  },
  "luck_risk_mult": 0.6,
  "trace_days": 2,
@@ -77,7 +77,7 @@
  },
  "boons": {},
  "items": {
-  "eggs": "a dozen eggs",
+  "eggs": "dozen eggs",
   "tinder_fungus": "a bracket of tinder fungus"
  },
  "places": {

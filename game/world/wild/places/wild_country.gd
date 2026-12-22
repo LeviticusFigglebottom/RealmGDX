@@ -30,7 +30,7 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return []
 	func towns() -> Array:                       # [{pos: Vector2, radius: float, hub: bool}]
 		return []
-	func keep_outs() -> Array:                   # [{pos: Vector2, kind: String, id: String, gate: Vector2 (a farmstead's)}]
+	func keep_outs() -> Array:                   # [{pos, kind, id, gate, lane: Vector2 (a farmstead's gateway, its track's end on the lane)}]
 		return []
 	func playable() -> Rect2:
 		return Rect2(-1000, -1000, 2000, 2000)
@@ -75,7 +75,9 @@ class RegionTerrain extends CountryTerrain:
 		for s: Dictionary in d.get(&"sites"):
 			var k := String(s.get("kind", ""))
 			if k == "entrance" or k == "farmstead":
-				out.append({"pos": s["pos"] as Vector2, "kind": k, "id": String(s.get("id", "")), "gate": s.get("gate", s["pos"])})
+				var tr: Variant = s.get("track", PackedVector2Array())
+				out.append({"pos": s["pos"] as Vector2, "kind": k, "id": String(s.get("id", "")), "gate": s.get("gate", s["pos"]),
+					"lane": (tr as PackedVector2Array)[(tr as PackedVector2Array).size() - 1] if tr is PackedVector2Array and not (tr as PackedVector2Array).is_empty() else s.get("gate", s["pos"])})
 		for e: Dictionary in d.get(&"entrances"):
 			if e.get("mouth") is Vector2:
 				out.append({"pos": e["mouth"] as Vector2, "kind": "entrance", "id": String(e.get("id", ""))})
@@ -185,7 +187,7 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 ## both sides, a few steps along. INF when none.
 func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int, world_seed: int) -> Vector3:
 	var fit := String(((wp.places.get(poi, {}) as Dictionary).get("valley", {}) as Dictionary).get("fit", ""))
-	var band: Array = _r("roadside_m", [4.0, 10.0]) if fit == "roadside" else _r("off_road_m", [14.0, 34.0])
+	var band: Array = _r("roadside_m", [3.0, 8.0]) if fit == "roadside" else _r("off_road_m", [8.0, 18.0])
 	var side := 1.0 if RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 7) < 0.5 else -1.0
 	var nrm := Vector2(-dir.y, dir.x)
 	for along: float in [0.0, 24.0, -24.0, 48.0, -48.0]:
@@ -210,7 +212,7 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 		var r := lerpf(r0, r1, float(k % 4) / 3.0)
 		var q := at + Vector2(cos(a), sin(a)) * r
 		stats["tried"] = int(stats.get("tried", 0)) + 1
-		if t.road_edge(q.x, q.y) < float((_r("off_road_m", [14.0, 34.0]) as Array)[0]):
+		if t.road_edge(q.x, q.y) < float((_r("off_road_m", [8.0, 18.0]) as Array)[0]):
 			continue
 		if ground_ok(t, q.x, q.y) == "":
 			return Vector3(q.x, t.height(q.x, q.y), q.y)
@@ -232,9 +234,9 @@ func plan(world_seed: int, t: CountryTerrain) -> Array:
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
 	for k: Dictionary in t.keep_outs():
 		if String(k["kind"]) == "farmstead" and wp.places.has(FARM_POI):
-			var c: Vector2 = k["pos"]                 # called from its gateway, on the track out to the lane
-			var g: Vector2 = k.get("gate", c) if k.get("gate", c) is Vector2 else c
-			var p := g + (g - c).normalized() * 3.0 if g.distance_to(c) > 0.5 else c
+			var c: Vector2 = k["pos"]                 # called from the lane, where its track meets the road
+			var g: Vector2 = k.get("lane", c) if k.get("lane", c) is Vector2 else c
+			var p := g if g.distance_to(c) > 0.5 else c
 			out.append(_row(FARM_POI, Vector3(p.x, t.height(p.x, p.y), p.y), "site", {"site_id": String(k["id"])}))
 	# along the roads
 	var step := float(_r("road_step_m", 400.0))

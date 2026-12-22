@@ -30,6 +30,7 @@ const MAX_ACTS := 4
 
 var checks := 0
 var fails := 0
+var floor_waits := 0
 var skips := 0
 
 
@@ -55,8 +56,8 @@ static func _places(v: LivingValley) -> ValleyPlaces:
 	return ValleyLife.of(v).provider("places") as ValleyPlaces
 
 
-## The roads from Belorgard's hub to the nearest outlying hamlet (Dijkstra over the plan's road graph), as points.
-static func route_to_hamlet(d: RegionDesign) -> Dictionary:
+## The plan's road graph: node -> [{to, id, len, rev}].
+static func road_graph(d: RegionDesign) -> Dictionary:
 	var edges := {}
 	for rd: Dictionary in d.plan["roads"]:
 		var a := String(rd.get("from", ""))
@@ -67,9 +68,14 @@ static func route_to_hamlet(d: RegionDesign) -> Dictionary:
 			if not edges.has(pair[0]):
 				edges[pair[0]] = []
 			(edges[pair[0]] as Array).append({"to": pair[1], "id": String(rd["id"]), "len": float(rd.get("length_m", 1.0)), "rev": pair[2]})
-	var dist := {"hub": 0.0}
+	return edges
+
+
+## Dijkstra from `src`: {dist, prev}.
+static func shortest(edges: Dictionary, src: String) -> Dictionary:
+	var dist := {src: 0.0}
 	var prev := {}
-	var open: Array = ["hub"]
+	var open: Array = [src]
 	while not open.is_empty():
 		open.sort_custom(func(x: String, y: String) -> bool: return float(dist[x]) < float(dist[y]))
 		var u: String = open.pop_front()
@@ -79,30 +85,92 @@ static func route_to_hamlet(d: RegionDesign) -> Dictionary:
 				dist[e["to"]] = nd
 				prev[e["to"]] = [u, e]
 				open.append(e["to"])
-	var best := ""
-	for k: Variant in dist.keys():
-		if String(k).begins_with("hamlet_") and (best == "" or float(dist[k]) < float(dist[best])):
-			best = String(k)
+	return {"dist": dist, "prev": prev}
+
+
+static func legs_to(sp: Dictionary, src: String, dst: String) -> Array:
 	var legs: Array = []
-	var n := best
-	while n != "hub" and prev.has(n):
-		legs.push_front(prev[n][1])
-		n = String(prev[n][0])
+	var n := dst
+	while n != src and (sp["prev"] as Dictionary).has(n):
+		legs.push_front(sp["prev"][n][1])
+		n = String(sp["prev"][n][0])
+	return legs
+
+
+static func leg_points(d: RegionDesign, e: Dictionary) -> PackedVector2Array:
+	var poly: PackedVector2Array = (d.road_splines[String(e["id"])] as PackedVector2Array).duplicate()
+	if bool(e["rev"]):
+		poly.reverse()
+	return poly
+
+
+## The walk out of Belorgard by its roads: to the road node nearest the farmstead's lane, up that road to the lane and
+## back, then on to the nearest outlying hamlet by a road that is not the farmstead's (more of the country seen).
+static func route_out(d: RegionDesign, lane: Vector2) -> Dictionary:
+	var g := road_graph(d)
+	var from_hub := shortest(g, "hub")
 	var pts := PackedVector2Array()
-	for e: Dictionary in legs:
-		var poly: PackedVector2Array = (d.road_splines[String(e["id"])] as PackedVector2Array).duplicate()
-		if bool(e["rev"]):
-			poly.reverse()
-		pts.append_array(poly)
+	var names: Array = []
+	var j := "hub"
+	var lane_road := ""
+	if lane.is_finite():
+		var bd := INF
+		for e_list: Variant in g.values():
+			for e: Dictionary in e_list:
+				var poly: PackedVector2Array = d.road_splines[String(e["id"])]
+				for q: Vector2 in poly:
+					if q.distance_to(lane) < bd:
+						bd = q.distance_to(lane)
+						lane_road = String(e["id"])
+		var bj := INF
+		for rd: Dictionary in d.plan["roads"]:
+			if String(rd["id"]) != lane_road:
+				continue
+			for nd: String in [String(rd["from"]), String(rd["to"])]:
+				if float((from_hub["dist"] as Dictionary).get(nd, INF)) < bj:
+					bj = float(from_hub["dist"][nd])
+					j = nd
+	for e: Dictionary in legs_to(from_hub, "hub", j):
+		pts.append_array(leg_points(d, e))
+		names.append(String(e["id"]))
+	if lane_road != "":
+		for e: Dictionary in g.get(j, []):
+			if String(e["id"]) == lane_road:
+				var poly := leg_points(d, e)
+				var spur := PackedVector2Array()
+				for q: Vector2 in poly:
+					spur.append(q)
+					if q.distance_to(lane) < 4.0:
+						break
+				pts.append_array(spur)
+				spur.reverse()
+				pts.append_array(spur)
+				names.append(lane_road + " (to the farmstead and back)")
+				break
+	var from_j := shortest(g, j)
+	var best := ""
+	for k: Variant in (from_j["dist"] as Dictionary).keys():
+		if not String(k).begins_with("hamlet_"):
+			continue
+		var legs := legs_to(from_j, j, String(k))
+		if not legs.is_empty() and String((legs[0] as Dictionary)["id"]) == lane_road:
+			continue
+		if best == "" or float(from_j["dist"][k]) < float(from_j["dist"][best]):
+			best = String(k)
+	for e: Dictionary in legs_to(from_j, j, best):
+		pts.append_array(leg_points(d, e))
+		names.append(String(e["id"]))
 	var out := PackedVector2Array()
 	var acc := STEP_M
+	var total := 0.0
 	for i in range(pts.size()):
 		if i > 0:
 			acc += pts[i].distance_to(pts[i - 1])
+			total += pts[i].distance_to(pts[i - 1])
 		if acc >= STEP_M:
 			out.append(pts[i])
 			acc = 0.0
-	return {"hamlet": best, "length_m": float(dist.get(best, 0.0)), "points": out, "roads": legs.map(func(e: Dictionary) -> String: return String(e["id"]))}
+	return {"hamlet": best, "length_m": total, "points": out, "roads": names}
 
 
 ## What a player can see change: purse, health, pack, blessings, map pins, places found, the place's own state, thirst.
@@ -159,6 +227,7 @@ func approach(p: Variant, at: Vector3, reach: float) -> float:
 	var away := Vector2(me.x - at.x, me.z - at.z)
 	var stand := clampf(reach - 3.0, 2.0, 8.0)
 	var to := at + Vector3(away.normalized().x, 0.0, away.normalized().y) * stand if away.length() > stand else me
+	await ground_ready(p, me, to)
 	var left: float = await p.walk_keys(to, 1.5, 60.0, true)
 	if left > 1.5 and left < 25.0:
 		await p.go(to, 1.5)
@@ -168,13 +237,43 @@ func approach(p: Variant, at: Vector3, reach: float) -> float:
 	return Vector2(at.x - now.x, at.z - now.z).length()
 
 
+## A player waits where the world has not loaded yet: up to 20 s for the floor (a physics ray) to be under every few
+## metres from here to `to` (headless the country's blocks stream in behind; a body set on a block before its floor
+## is there falls through, which FallNet catches and sends home).
+func ground_ready(p: Variant, from: Vector3, to: Vector3) -> bool:
+	var v: LivingValley = p.v
+	var w := v.world
+	var end := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < end:
+		var space := v.player_actor.get_world_3d().direct_space_state
+		var ok := true
+		var n := maxi(1, int(Vector2(to.x - from.x, to.z - from.z).length() / 3.0))
+		for k in range(n + 1):
+			var q := from.lerp(to, float(k) / float(n))
+			if not w.ground_live_at(q.x, q.z):          # the pager's own word: the block's floor and trees are in
+				ok = false
+				break
+			var gy := w.ground_y_at(q.x, q.z)
+			var rq := PhysicsRayQueryParameters3D.create(Vector3(q.x, gy + 2.5, q.z), Vector3(q.x, gy - 4.0, q.z))
+			rq.exclude = [v.player_actor.get_rid()]
+			if space.intersect_ray(rq).is_empty():
+				ok = false
+				break
+		if ok:
+			return true
+		await p.frames(10)
+	floor_waits += 1
+	print("  no floor yet between (%d,%d) and (%d,%d) after 20 s" % [roundi(from.x), roundi(from.z), roundi(to.x), roundi(to.z)])
+	return false
+
+
 ## A spot 12-28 m from `at` from which the ground hides the place's post (all its heights), on walkable ground.
 func hidden_spot(v: LivingValley, pl: ValleyPlaces, at: Vector3) -> Vector3:
 	var w := v.world
 	var rules: Dictionary = (pl.wp.valley.get("sight", {}) as Dictionary).duplicate()
 	rules["sight_m"] = float((pl.wp.data.get("country", {}) as Dictionary).get("sight_m", 32.0))
 	var post := Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)
-	for r: float in [16.0, 20.0, 24.0, 28.0, 13.0]:
+	for r: float in [16.0, 20.0, 24.0, 28.0, 31.0, 13.0]:
 		for k in 24:
 			var a := TAU * float(k) / 24.0
 			var q := Vector3(at.x + cos(a) * r, 0.0, at.z + sin(a) * r)
@@ -239,7 +338,11 @@ func _run() -> void:
 			bad.append("%s off the land" % r["id"])
 	_gate("WC1", bad.is_empty() and farm == 1, "the country plan keeps its rules (no town, no basin, no dungeon mouth, on the land; one farmstead)", str(bad.slice(0, 4)))
 
-	var route := route_to_hamlet(d)
+	var lane := Vector2.INF
+	for r: Dictionary in cl:
+		if String(r["poi"]) == "site:farmstead":
+			lane = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+	var route := route_out(d, lane)
 	var pts: PackedVector2Array = route["points"]
 	print("  route to %s: %.0f m by %s, %d waypoints" % [route["hamlet"], float(route["length_m"]), str(route["roads"]), pts.size()])
 	var st := pl.store(v)
@@ -252,11 +355,24 @@ func _run() -> void:
 	var nat_api := pl.nature_api(v)
 	var toasts0: int = p.toasts.size()
 	var seen_found: Array = []
+	var hidden_plan := {}                     # place -> a spot near it where a rise hides it (from the design's ground)
+	for r: Dictionary in cl:
+		var rp: Vector3 = r["pos"]
+		if String(r["poi"]).begins_with("site:"):
+			continue
+		for q: Vector2 in pts:
+			if q.distance_to(Vector2(rp.x, rp.z)) < 250.0:
+				var sp := hidden_spot(v, pl, rp)
+				if sp.is_finite():
+					hidden_plan[String(r["id"])] = sp
+				break
+	print("  places near the route with a spot a rise hides them from: %s" % str(hidden_plan))
 	var lost := false
 	var falls0 := w.respawns
 	for i in range(pts.size()):
 		var wp2 := pts[i]
 		var t_leg := Time.get_ticks_msec()
+		await ground_ready(p, v.player_actor.global_position, Vector3(wp2.x, 0.0, wp2.y))
 		var via: String = await p.go(Vector3(wp2.x, 0.0, wp2.y), 3.0)
 		if v._is_any_modal_open():
 			await p.close_all()
@@ -277,10 +393,11 @@ func _run() -> void:
 				var rid := String(r["id"])
 				if found.has(rid) or hidden_res.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > 140.0 or String(r["poi"]).begins_with("site:"):
 					continue
-				hidden_res[rid] = true
-				var sp := hidden_spot(v, pl, rp)
-				if not sp.is_finite():
+				if not hidden_plan.has(rid):
 					continue
+				hidden_res[rid] = true
+				var sp: Vector3 = hidden_plan[rid]
+				await ground_ready(p, v.player_actor.global_position, sp)
 				var gone: float = await p.walk_keys(sp, 1.5, 60.0, true)
 				if gone > 6.0:
 					print("  WC3 could not walk to the hidden spot of %s (%.0f m short); next" % [rid, gone])
@@ -350,7 +467,7 @@ func _run() -> void:
 	if hidden_res.get("done", false):
 		_gate("WC3", bool(hidden_res["ok"]), "a country place behind a rise is not found from there; walked up to, it is (planted fault: ground ignored finds it)", String(hidden_res["detail"]))
 	else:
-		_gate("WC3", false, "a country place behind a rise is not found from there", "no hidden spot found near the route (%s)" % str(hidden_res.keys()))
+		_gate("WC3", false, "a country place behind a rise is not found from there", "no hidden spot used near the route (tried %s; candidates %s)" % [str(hidden_res.keys()), str(hidden_plan.keys())])
 	var good := 0
 	var notes: Array = []
 	for a: Dictionary in acts:

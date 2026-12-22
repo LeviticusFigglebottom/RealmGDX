@@ -279,7 +279,8 @@ func reach_of(id: String) -> float:
 	if not p.is_empty():
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
-		return float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
+		var bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0)) if String(p.get("source", "")) == WildCountry.SOURCE else 0.0
+		return bonus + float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
 	var r := wn.rec(id)
 	if not r.is_empty():
 		return float(r.get("reach_m", rm.get("default", REACH_DEFAULT_M)))
