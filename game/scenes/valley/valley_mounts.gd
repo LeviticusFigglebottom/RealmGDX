@@ -8,8 +8,9 @@ extends Node3D
 ##
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Everything is keyed by
 ## player slot; the local slot's input arrives here first (a child gets _unhandled_input before its parent): interact
-## mounts, dismounts or opens the stable's card; `call_horse` whistles. Fighting from the saddle is not in this
-## release: an attack, guard, dodge or shove asked for in the saddle does nothing but tell the player to dismount.
+## mounts, dismounts or opens the stable's card; `call_horse` whistles. Fighting from the saddle needs a war saddle
+## (lane N water, ValleySaddle); otherwise an attack, guard, dodge or shove asked for in the saddle does nothing but
+## tell the player to dismount (guard, dodge and shove always).
 
 signal mount_acquired(slot: int, horse_id: String, how: String)
 signal mounted(slot: int, horse_id: String)
@@ -661,6 +662,12 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
+	if op == &"attack_press":
+		var vs := ValleySaddle.find(host)   # lane N water: a rider in a war saddle strikes (ValleySaddle), else refused
+		if vs != null and bool(vs.strike_from_saddle(slot, cmd.args).get("handled", false)):
+			if a.fsm.state != ActionFSM.State.IDLE and a.fsm.state != ActionFSM.State.DEAD:
+				a.fsm.call(&"_enter", ActionFSM.State.IDLE)
+			return
 	var refused := false
 	match op:
 		&"attack_press", &"shove":
@@ -980,6 +987,8 @@ func card_choices(slot: int) -> Array:
 			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
 	if awake:
 		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
+	if ValleySaddle.find(host) != null and owns_horse(slot):
+		out.append(ValleySaddle.find(host).stable_card_row(slot))   # lane N water: tack and gear
 	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
 	return out
 
@@ -1030,6 +1039,10 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "talk":
 		_card.dismiss()
 		talk_to_master(_card_slot)
+		return
+	if choice_id == "gear" and ValleySaddle.find(host) != null:
+		_card.dismiss()
+		ValleySaddle.find(host).open_card(_card_slot)   # lane N water: the gear card
 		return
 	var out := choose(_card_slot, choice_id)
 	if choice_id == "earn" or (bool(out.get("ok", false)) and choice_id in ["saddle", "stable"]):

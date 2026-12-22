@@ -851,7 +851,7 @@ func _handle_livelihoods_extra(cmd: GameCommand) -> Dictionary:
 			res = liv.homesteads.fire_staff(slot, String(a.get("business_id", "shop_1")), int(a.get("staff_id", 1)))
 		&"business_withdraw":
 			var bid := String(a.get("business_id", "shop_1"))
-			var hst := liv.homesteads.state_of(slot)
+			var hst := liv.homesteads.ensure_slot(slot)  # lane N home: the live slot, not state_of's copy (the till was never emptied)
 			var biz_map: Dictionary = hst.get("businesses", {})
 			if not biz_map.has(bid):
 				return {"ok": false, "error": "unknown_business"}

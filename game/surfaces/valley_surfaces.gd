@@ -1329,3 +1329,17 @@ class _LocalNeedsState extends RefCounted:
 		for s: int in keys:
 			(out["slots"] as Array).append(slot_hash(s))
 		return RealmRng.hash_string(RealmRng.canonical_json(out))
+
+
+## lane N home (ValleyHomestead): a night in the slot's own bed, in a homestead it built: the &"rest" outcome (hp,
+## warm and dry, rest_count, journal, chime) without an inn's lease. The world hour moves only in single player (Rule
+## 8); the living clock is run to morning by the caller (ValleyOrientation.after_rest), as after the Flagon's rest.
+func rest_at_home(player_slot: int, home_id: StringName, hours := 8) -> Dictionary:
+	if not _players.has(player_slot):
+		return {ok = false, reason = "unknown player_slot %d" % player_slot}
+	if hours <= 0 or hours > 24:
+		return {ok = false, reason = "invalid sleep hours %d (must be 1..24)" % hours}
+	_complete_sleep(player_slot, home_id, hours)
+	if slots.count() <= 1:
+		world_hour += hours
+	return {ok = true}

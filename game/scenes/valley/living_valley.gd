@@ -1652,13 +1652,7 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
-		if session.player_needs_mode == FullNeedsDiseaseSim.MODE_FULL and session.livelihoods != null:
-			session.livelihoods.needs_disease.tick_hours(local_slot, dt / 60.0, {
-				"in_water": bool(sst.get("in_water", false)),
-				"submersion": float(sst.get("submersion", 0.0)),
-				"ambient_temp_c": amb_temp,
-				"near_hearth": near_h,
-			})
+		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
 			if hud_orchestrator != null:
@@ -2457,6 +2451,7 @@ func action_rest_tavern() -> Dictionary:
 		if hud != null:
 			hud.show_toast("The innkeeper shakes their head: a room is %d copper and your purse cannot pay it." % session.surfaces.room_rate(&"sunken_flagon"))
 		return {"ok": false, "error": "no_room"}
+	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
@@ -2660,6 +2655,7 @@ func interact_candidates() -> Array:
 		out.append_array(arrivals.interact_candidates(pos))
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
+	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -2753,6 +2749,8 @@ func interact_prompt() -> String:
 			return ValleyLife.of(self).prompt(self, t)
 		"w_travel", "w_lord":
 			return String(t.get("prompt", ""))
+		"land":  # lane N land
+			return ValleyLand.prompt_for(t)
 	return ""
 
 
@@ -2822,6 +2820,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyRoadTravel.of(self).interact(t)
 		"w_lord":
 			return ValleyLordWorks.of(self).interact(t)
+		"land":  # lane N land
+			return ValleyLand.of(self).interact(t)
 	return false
 
 
