@@ -223,6 +223,7 @@ func round_roof(x: float, z: float, r1: float, t: int, g: StringName, f: Callabl
 
 ## A door hole in a wall facing +Z, framed; `arch` rounds its head.
 func doorway(x: int, y: int, z0: int, z1: int, ww: int, hh: int, frame: StringName, arch := false) -> void:
+	ww = maxi(ww, 20)                                  # a way in no narrower than 1.3 m
 	var hw := ww / 2
 	for z in range(z0, z1 + 1):
 		for iy in range(y, y + hh + 3):
@@ -259,13 +260,53 @@ func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
 				put(x + a, y, z + b, &"cobble" if r2 > 12 else &"ember")
 	put(x, y + 1, z, &"ember")
 	rod(Vector3(x - 3, y + 1, z - 2), Vector3(x + 3, y + 2, z + 2), 0.6, &"char")
-	# bed against the back, left; a chest, right
-	box(x - half, y, z - half, x - half + 11, y + 4, z - half + 22, &"plank")
-	box(x - half + 1, y + 5, z - half + 1, x - half + 10, y + 6, z - half + 21, cloth)
-	box(x - half + 1, y + 7, z - half + 1, x - half + 10, y + 8, z - half + 5, &"linen")
-	box(x + half - 13, y, z - half, x + half - 1, y + 7, z - half + 7, &"oak")
-	box(x + half - 13, y + 4, z - half + 8, x + half - 1, y + 4, z - half + 8, &"iron")
-	box(x + half - 9, y, z + 2, x + half - 2, y + 5, z + 9, &"plank")
+	# bed against the back, left; a chest, right; a stool: each as far out as the walls let it, so the floor stays open
+	var b0 := shove(Vector3i(x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(-1, -1))
+	box(b0.x, y, b0.z, b0.x + 11, y + 4, b0.z + 22, &"plank")
+	box(b0.x + 1, y + 5, b0.z + 1, b0.x + 10, y + 6, b0.z + 21, cloth)
+	box(b0.x + 1, y + 7, b0.z + 1, b0.x + 10, y + 8, b0.z + 5, &"linen")
+	var c0 := shove(Vector3i(x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(1, -1))
+	box(c0.x, y, c0.z, c0.x + 12, y + 7, c0.z + 7, &"oak")
+	box(c0.x, y + 4, c0.z + 8, c0.x + 12, y + 4, c0.z + 8, &"iron")
+	var s0 := shove(Vector3i(x + 7, y, z + 3), Vector3i(8, 7, 8), Vector2i(1, 0))
+	box(s0.x, y, s0.z, s0.x + 7, y + 5, s0.z + 7, &"plank")
+
+
+## A piece `size` large, set down at `at` inside the room, pushed out along `way` (across, then along the back) until a wall, the
+## edge of the floor or another piece stops it. Returns its low corner.
+func shove(at: Vector3i, size: Vector3i, way: Vector2i) -> Vector3i:
+	var p := at
+	if not _stands(p, size):                    # a small room: the nearest spot that takes it
+		var best := INF
+		for dx in range(-16, 17, 2):
+			for dz in range(-16, 17, 2):
+				var t := at + Vector3i(dx, 0, dz)
+				if absf(dx) + absf(dz) < best and _stands(t, size):
+					best = absf(dx) + absf(dz)
+					p = t
+	for turn in 2:                              # both ways at once where it can, then each to its own wall
+		for step: Vector2i in ([way] if turn == 0 else [Vector2i(0, way.y), Vector2i(way.x, 0)]):
+			if step == Vector2i.ZERO:
+				continue
+			for _k in 90:
+				var q := p + Vector3i(step.x, 0, step.y)
+				if not _stands(q, size):
+					break
+				p = q
+	return p
+
+
+func _stands(q: Vector3i, size: Vector3i) -> bool:
+	for ix in range(q.x, q.x + size.x):
+		for iz in range(q.z, q.z + size.z):
+			if (ix > q.x and ix < q.x + size.x - 1 and iz > q.z and iz < q.z + size.z - 1) and (ix + iz) % 4 != 0:
+				continue                              # the rim, and one in four within
+			if not filled(ix, q.y - 1, iz):
+				return false
+			for iy in range(q.y, q.y + size.y):
+				if filled(ix, iy, iz):
+					return false
+	return true
 
 
 func rug(x: int, y: int, z: int, a: int, b: int) -> void:
