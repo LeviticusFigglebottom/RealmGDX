@@ -1872,7 +1872,8 @@ raise/lower taxes multiply the monthly tax rate (`politics.directive_tax_raise` 
 `politics.directive_unrest_raise` / `_lower` to every town's daily unrest target; `make_peace` adds
 `politics.directive_peace_bonus` to the monthly peace chance (same `POL_Diplomacy` draw) and becomes the treaty's second
 cause; `muster` raises the host at once (even in peace; `EK_ARMY_RAISED` caused by the decree), keeps it under arms
-at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; `build_wall` pays
+at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; a `declare_war` the
+crown decrees also raises the host at once at the plain levy when none is under arms (the treasury pays, at most half); `build_wall` pays
 the treasury and raises `Settlement.walls` by one at once (a `BR_WALL` Building row waits for a wall building type in
 `sites.cpp`). Enacting emits `PolicyEnacted` (place = capital or the target town, actors issuer/faction/target,
 `subkind` = `DirectiveKind`, importance 0.6); the daily pass lapses it with `PolicyRepealed` (cause = the enactment,
