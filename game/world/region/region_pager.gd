@@ -495,10 +495,11 @@ func _exit_tree() -> void:
 		overworld.bank.region.call(&"let_go")          # after the blocks above, which wait for the variants they draw
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
 		return
+	_note_ride(focus, dt)
 	var t0 := Time.get_ticks_usec()
 	if _did > 0:                          # the frame that just ended: it carried steps, or their uploads
 		commit_frames.append((t0 - _last_us) / 1000.0)
@@ -563,6 +564,45 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 	var d := INF
 	for f in focus:
 		d = minf(d, RegionGrid.rect_distance(r, f.x, f.z))
+	return d
+
+
+const RIDE_LOOK_S := 8               # how far ahead of a rider the order of the work looks, in seconds of the way
+const RIDE_MIN_MPS := 3.0
+const RIDE_JUMP_M := 30.0            # further in a frame than anyone rides: carried off, not ridden
+var _was_at: Array[Vector3] = []
+var _ride: Array[Vector3] = []       # each focus point's speed over the ground, smoothed (m/s)
+
+
+## Keeps each focus point's speed, for _reach.
+func _note_ride(focus: Array[Vector3], dt: float) -> void:
+	if _was_at.size() != focus.size():
+		_ride.clear()
+		for f in focus:
+			_ride.append(Vector3.ZERO)
+	elif dt > 0.0:
+		for i in focus.size():
+			var by := focus[i] - _was_at[i]
+			by.y = 0.0
+			_ride[i] = Vector3.ZERO if by.length() > RIDE_JUMP_M else _ride[i].lerp(by / dt, minf(dt * 3.0, 1.0))
+	_was_at = focus.duplicate()
+
+
+## How soon a place is needed, in metres: its distance, and for one on the way of somebody riding less: how near it comes in the
+## next seconds, each of them counted as half the way ridden in it. (By distance alone a house behind a galloping rider was built
+## before the one he was about to stand in front of: a fence round nothing yet to be seen.) Never more than the distance.
+func _reach(r: Rect2, focus: Array[Vector3]) -> float:
+	var d := _distance(r, focus)
+	for i in mini(focus.size(), _ride.size()):
+		var v := _ride[i]
+		var speed := v.length()
+		if speed < RIDE_MIN_MPS:
+			continue
+		for t in range(1, RIDE_LOOK_S + 1):
+			var way := speed * float(t) * 0.5
+			if way >= d:
+				break
+			d = minf(d, RegionGrid.rect_distance(r, focus[i].x + v.x * t, focus[i].z + v.z * t) + way)
 	return d
 
 
@@ -700,7 +740,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	var busy := 0
 	var held_working := false
 	var best: Block = null
-	var best_d := load_m
+	var best_d := INF
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
 	_first = first
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
@@ -718,9 +758,11 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		var d := _distance(b.rect, focus)
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
-		if b.state == IDLE and b.page.ready and d < best_d:
-			best = b
-			best_d = d
+		if b.state == IDLE and b.page.ready and d < load_m:
+			var soon := d if d < 0.0 else _reach(b.rect, focus)
+			if soon < best_d:
+				best = b
+				best_d = soon
 		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
 			_commit.append(b)
@@ -992,12 +1034,11 @@ func _roadside(b: Block, root: Node3D) -> void:
 	b.out["roadside_body"] = res["body"]
 
 
-## How much a site is needed now: -1 when its block holds an arrival, else the distance from its footprint to the
-## nearest focus point.
+## How much a site is needed now: -1 when its block holds an arrival, else how soon its footprint is reached (_reach).
 func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
 	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
-	return _distance(run.rect, focus)
+	return _reach(run.rect, focus)
 
 
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
