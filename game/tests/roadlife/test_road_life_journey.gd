@@ -178,7 +178,7 @@ func _run() -> void:
 			await process_frame
 		var fled_p := rl.party(String(vic["sid"]))
 		var mem3 := log.memory_of(slot, String(vic["sid"]))
-		var dng := rl.danger_on_road(v, vic["pos"])
+		var dng := RoadParties.danger_at(RoadLifeMix.doc(), log.danger_reports(slot, String(vic["road"])), RoadLife.now_min(v))
 		_gate("RJ17", bool(mem3.get("harmed", false)) and RoadLife.money_of(s, slot) >= purse3 and (fled_p.is_empty() or String(fled_p["state"]) == "flee") and dng > 0.0,
 			"threatened, the %s drop a little and flee; the road is the more dangerous for it" % String(vic["kind"]), "danger %.2f" % dng)
 		var forged := {"kind": ValleyLife.KIND, "provider": "roadlife", "id": "roadlife:" + String(vic["sid"])}

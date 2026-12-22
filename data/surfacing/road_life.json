@@ -115,12 +115,12 @@
       "danger_full": 0.25,
       "min_total": 0.05
     },
-    "knob": {
-      "doc": "Traffic density, 0..3 (0 = no road life, 1 = the named mean, 3 = crowded, still under cap_per_km). A data value, not a schema knob: a schema knob needs chronicle/src/knob_ids.h regenerated (chronicle/ is read-only for this lane). Request in docs/cloud/u/TRAFFIC.md.",
-      "key": "travel.traffic_density",
+    "scale": {
+      "doc": "Traffic density scale, 0..3 (0 = no road life, 1 = the named mean, 3 = crowded, still under cap_per_km). Read from the journey's overrides under 'override_key' when present, else 'default'. A data value, not a schema knob: a schema knob needs chronicle/src/knob_ids.h regenerated (chronicle/ is read-only for this lane). Request in docs/cloud/u/TRAFFIC.md.",
       "default": 1.0,
       "min": 0.0,
-      "max": 3.0
+      "max": 3.0,
+      "override_key": "travel.traffic_density"
     }
   },
   "time": {

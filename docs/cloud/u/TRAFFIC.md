@@ -71,7 +71,7 @@ not a flight trigger (armies thin the road through the mix instead).
   6 parties, 16 people, 28 animals, 3 riders drawn (ghosts and bodies kept while seen count against the 6); memory
   capped at 64 parties, dangers at 24, flights pruned after a valley day.
 - **Knob**: `travel.traffic_density` (0..3, default 1), read from the journey's overrides (`JourneyKnobs.overrides_of`)
-  with the default from `density.knob` in the data. It is **a data value, not a schema knob**: adding a key to
+  with the default from `density.scale` in the data (named `scale`, not `knob`: datalint K302 refuses a `knob` block naming a key the schema lacks). It is **a data value, not a schema knob**: adding a key to
   `data/config/schema.json` requires regenerating `chronicle/src/knob_ids.h` (`chronicle/tools/gen_knob_ids.py`,
   checked in CI), and `chronicle/` is read-only for this lane. **Request**: append `travel.traffic_density` (float,
   0..3, default 1, scope world, group travel, read_by player, reach live) to the schema, regenerate knob ids, docs and

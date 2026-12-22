@@ -44,7 +44,7 @@ static func m_per_game_min(speed_mps: float) -> float:
 
 
 static func knob_spec(d: Dictionary) -> Dictionary:
-	return (d.get("density", {}) as Dictionary).get("knob", {}) as Dictionary
+	return (d.get("density", {}) as Dictionary).get("scale", {}) as Dictionary
 
 
 static func clamp_knob(d: Dictionary, k: float) -> float:

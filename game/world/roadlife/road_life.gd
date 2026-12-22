@@ -935,7 +935,7 @@ func _look_fwd(lv: Node) -> Vector3:
 
 static func knob_of(s: Object) -> float:
 	var ks := RoadLifeMix.knob_spec(RoadLifeMix.doc())
-	var v := float(_JourneyKnobs.overrides_of(s).get(String(ks.get("key", "")), ks.get("default", 1.0))) if s != null else float(ks.get("default", 1.0))
+	var v := float(_JourneyKnobs.overrides_of(s).get(String(ks.get("override_key", "")), ks.get("default", 1.0))) if s != null else float(ks.get("default", 1.0))
 	return RoadLifeMix.clamp_knob(RoadLifeMix.doc(), v)
 
 
