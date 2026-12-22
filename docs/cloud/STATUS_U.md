@@ -117,7 +117,7 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| **war** (INBOX 11:50 ET, order 1) | `claude/cloud-u-war` | `800b16899b997de7f202f4953bd3d8aa419e7024` (on `cloud-z-step34` 42ccc890) | **READY** | campaign journey 44/44; W's war band, walked siege, sellsword-muster journeys green; released saves, ruler_war, ruler_save green; data_tools 86/86 and overhaul OK on the merge before two small GDScript fixes; Chronicle CI unchanged from the Handoff | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md |
+| **war** (INBOX 11:50 ET, order 1) | `claude/cloud-u-war` | `1733695b12b7c59e05084fc931a96f34968f4cb2` (on `cloud-z-step34` 42ccc890) | **READY withdrawn, re-running** | campaign journey 44/44; W's war band, walked siege, sellsword-muster journeys green; released saves, ruler_war, ruler_save green; data_tools 86/86 and overhaul OK on the merge before two small GDScript fixes; Chronicle CI unchanged from the Handoff | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md |
 | losing a war, three crowns, knobs, audit items (orders 2-6) | `claude/cloud-u-warloss` (holds `cloud-u-war`, `cloud-u-crowns`, `cloud-u-audit`) | see log | WIP | Chronicle CI green, goldens unchanged; lost by play from New Journey 9/9 | `chronicle/` changed again |
 | all (merge of 1-6) | `claude/cloud-u-all` | `f97d0ee9` (on `cloud-z-all` `c2c1212d`) | **READY** (gates run on `a0ee959f` = z-all `7f185fd3`; the last z-all commits after it change docs and two W tests only) | Results on the fresh merge, below this table | Merge this one branch. See "For the PC" below the table |
 | 1 traffic | `claude/cloud-u-traffic` | `baa42fba` | done, in `all` | model 37/37, journey 23/23 | `docs/cloud/u/TRAFFIC.md` |
@@ -252,3 +252,7 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
   - `cloud-u-warloss`: from New Journey with the beset crown, declaring on the empire next door loses the battle, and the tribute
     ends the war (9/9, no test setup). The peace under the walls did not come in 45 nights: the siege was too slow. A knob now
     bounds it (6 days once the realm has no host); that journey is running again.
+- **2026-12-22 ~18:55 UTC: READY of `cloud-u-war`
+  withdrawn for now.** `test_war_band_journey` on the merged tree went 28/29: my fix for wars others brought let the
+  campaign's march card open over the battle, and it swallowed the CHARGE key. Fixed in `1733695b`; W's journeys run again. Do
+  not merge an earlier commit.
