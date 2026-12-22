@@ -107,7 +107,7 @@ save_audit --check OK. `tools/ci/data_tools_ci.sh`: 70/70 (the first run caught 
 1. **The training yard, New Journey at dusk (18:00):** Bram Ironheel stands 6 m west and 5 m north (world -x, -z) of
    the yard centre, clear of Ser Aldric and the rack. Face him; the prompt reads `[E] Ask Bram Ironheel to join you`.
    Press E for the card (terms: none).
-2. **The Sunken Flagon's door, dusk:** Hilda Hearthguard (+3.0 x, +3.5 z of the door) and Ser Alden (-3.5 x, +4.0 z).
+2. **The Sunken Flagon's door, dusk:** Hilda Hearthguard (6 m to one side of the door, 2 m out) and Ser Alden (6 m to the other side, 2 m out); moved at the merge so neither stands on the inn's rest step.
    Ask Hilda for the price refusal on the card's notice ("wants 2500 copper ... Your purse holds 130").
 3. **The square by the notice board (6.5, -22.5):** Sister Maren (+3.5, +3.5) and Vespera (-4.0, +3.0). Recruit Vespera
    (the purse drops by 40) and photograph the four followers behind you in formation.

@@ -85,6 +85,15 @@ func _press_card(id: String) -> bool:
 
 ## A night at the Sunken Flagon: stand a few steps out from its door (not in it) and press interact.
 func _rest() -> int:
+	# A room costs money: when the purse is short (how many wares a theft lifts varies run to run), the player works
+	# forge shifts first, as a player would. Without this a short purse leaves the night unslept and the run drifts.
+	var rate := int(v.session.surfaces.room_rate(&"sunken_flagon"))
+	for _i in 8:
+		if purse() >= rate:
+			break
+		await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
+		await LJ.press(self, v, &"interact")
+		await _frames(2)
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]

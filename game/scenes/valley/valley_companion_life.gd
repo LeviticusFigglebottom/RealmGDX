@@ -159,6 +159,17 @@ func place_of(lv: Node, cid: String) -> Vector3:
 			var e := FlagonDoor.of(lv).entry()
 			if e.get("door") is Vector3:
 				base = e["door"]
+				# At the Flagon the offset is [sideways, outward] from the door, so whoever waits there stands beside
+				# the door and never on the step where E rests at the inn (FlagonDoor.rest_point).
+				var od: Variant = e.get("out_dir", null)
+				if od is Vector3 and Vector2((od as Vector3).x, (od as Vector3).z).length() > 0.01:
+					var out := Vector2((od as Vector3).x, (od as Vector3).z).normalized()
+					var side := Vector2(-out.y, out.x)
+					var fo: Array = d.get("offset", [0.0, 0.0])
+					var w2 := side * float(fo[0]) + out * float(fo[1])
+					var pf := Vector3(base.x + w2.x, 0.0, base.z + w2.y)
+					pf.y = _ground(lv, pf.x, pf.z, base.y)
+					return pf
 	if not base.is_finite():
 		return Vector3.INF
 	var off: Array = d.get("offset", [0.0, 0.0])

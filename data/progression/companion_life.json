@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "doc": "B2 companions in the walked valley (cloud X, docs/cloud/x/companions.md): where each CompanionParty catalog companion waits to be asked, the terms they set, and the words of recruiting, opinions, camp, gear, leaving and death. place: yard (the training yard's centre), square (the notice board), flagon (the Sunken Flagon's door), granary (the tithe granary); offset: metres east (x) and south (z) of it. terms: price_cp (paid from the one purse when they join), clean_hands (refuses a slot with a crime of its own on record), min_standing (the slot's standing with the realm that holds the valley). Lines take %s for names; the companions' own barks (approve, disapprove, strained, broken, loyal) stay in CompanionParty's catalog.",
+  "doc": "B2 companions in the walked valley (cloud X, docs/cloud/x/companions.md): where each CompanionParty catalog companion waits to be asked, the terms they set, and the words of recruiting, opinions, camp, gear, leaving and death. place: yard (the training yard's centre), square (the notice board), flagon (the Sunken Flagon's door), granary (the tithe granary); offset: metres east (x) and south (z) of it; at the flagon instead [sideways, outward] from the door, so nobody waits on the step where E rests at the inn. terms: price_cp (paid from the one purse when they join), clean_hands (refuses a slot with a crime of its own on record), min_standing (the slot's standing with the realm that holds the valley). Lines take %s for names; the companions' own barks (approve, disapprove, strained, broken, loyal) stay in CompanionParty's catalog.",
   "candidates": {
     "comp_bram": {"place": "yard", "offset": [-6.0, -5.0], "terms": {},
       "ask": "Bram watches the recruits drill and does not look round. 'You want a shield on your flank? I go where the line goes.'",
       "accept": "Bram shoulders his pole-arm. 'Lead on. I'll keep the square.'"},
-    "comp_alden": {"place": "flagon", "offset": [-3.5, 4.0], "terms": {"clean_hands": true},
+    "comp_alden": {"place": "flagon", "offset": [-6.0, 2.0], "terms": {"clean_hands": true},
       "ask": "Alden closes his vow-book. 'I ride with honest folk. Show me clean hands and I am yours.'",
       "accept": "Alden bows his head. 'Then my blade and my name ride with you.'"},
     "comp_maren": {"place": "square", "offset": [3.5, 3.5], "terms": {"clean_hands": true},
@@ -14,7 +14,7 @@
     "comp_vespera": {"place": "square", "offset": [-4.0, 3.0], "terms": {"price_cp": 40},
       "ask": "Vespera flips a groat and catches it. 'Forty up front, captain. After that we split what we find.'",
       "accept": "Vespera pockets the money. 'Pleasure doing business. Let's find something worth taking.'"},
-    "comp_hilda": {"place": "flagon", "offset": [3.0, 3.5], "terms": {"price_cp": 2500},
+    "comp_hilda": {"place": "flagon", "offset": [6.0, 2.0], "terms": {"price_cp": 2500},
       "ask": "Hilda sets down her mug. 'My axe costs two thousand five hundred. Paid now, and I swing it for you till the end.'",
       "accept": "Hilda drains her mug. 'Paid in full. Point me at something.'"},
     "comp_torin": {"place": "granary", "offset": [6.0, 3.0], "terms": {"min_standing": 25},
