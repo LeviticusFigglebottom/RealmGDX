@@ -626,7 +626,8 @@ static func report() -> Dictionary:
 ## shipped index has (a set left empty is "all"); the full value still drives the region. Any other knob: unchanged.
 static func chronicle_value(kdef: Dictionary, val: Variant) -> Variant:
 	var t := String(kdef.get("type", ""))
-	var by_reg := t == "weights" and String(kdef.get("domain", "")) == "biome_registry"
+	var dom: Variant = kdef.get("domain", "")   # a list of keys on other weights knobs: never String(Array)
+	var by_reg := t == "weights" and dom is String and String(dom) == "biome_registry"
 	if t != "biome_set" and not by_reg:
 		return val
 	var core := {}
