@@ -14,7 +14,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `387b92c9` | READY via `claude/cloud-n-all` | e2e 52/52, rules 35/35 (4 planted save faults), test_valley_mounts 100/100, data_tools_ci 70/70, overhaul OK | at 10:00: Wade's Boats post (-55,0,28.4) facing west; skiff off jetty head (-68.9,-1,30.25); rowing south; boat beached ~(-67,-1,42); diving at (-78,34) breath then gasp toast; stable card "Tack and gear"; gallop east along z=16 through the training yard west gate with a spear at the straw man |
 | fix: time and sleep (AUDIT1 item 8 + round 2 F9 sky, nights mend) | `claude/cloud-n-fix-time` | `034b5095` | gates running on the merge of `cloud-z-all` `4cdf9647` | `test_n_time_e2e` 13/13 by keys (11/13 red on `cloud-z-all`); needs/home/land e2e, life_property, orientation_live, flagon_door, hud_layout, config_live_defeat green; data_tools_ci 76/76; input/save/theme/config lints 0 | Flagon forecourt 10:00 and 20:00, E: the card; N anywhere: "Pass the time"; F1 help row |
 | fix: healer dresses wounds; needs places in the one pick (QA round 2 #4) | `claude/cloud-n-fix-healer` | `289579c6` (merged `4cdf9647`) | gates running | `test_n_healer_e2e` 5/5 (3/5 red on base), `test_n_needs_e2e` green on the merge | Edyth's door after a fight, Needs: full: the prompt names her, the dressing and its price |
-| fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | `e7d5ea03` (merged `4cdf9647`) | gates running on the merge | `test_n_fix_barrel_dog` 23/23 by keys (8 red before), 7 planted faults; family unit 21/21, family e2e, weave, z fit green on `7e1c3003`; data_tools 76/76, lints 0 | barrel by the Flagon 19:00: a set takes an hour, tips <=14, once a night; Patch fed when hungry only |
+| fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | `e7d5ea03` | **READY** (fresh merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_fix_barrel_dog` 23/23 by keys (8 red before the fix), `test_n_family_unit` 21/21, `test_n_family_e2e` green, 0 SCRIPT ERROR; data_tools_ci 76/76; 7 planted faults each red | barrel by the Flagon 19:00: a set takes an hour, tips <=14, once a night; Patch fed when hungry only |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
@@ -165,4 +165,9 @@ built from plans on the player's own land outside town and reuses whatever X lan
 - **Pre-existing, not N:** `test_life_factions` F5/F7/F9/F10/F11 fail identically on untouched `cloud-z-all`
   `7e1c3003` (X). `test_n_land_e2e` MARKET (Z's red list) passed 45/45 here on `7e1c3003`: does not reproduce.
 - Load: more than three headless Godots at once were OOM-killed in this container (15 GB); runs now one at a time.
+- 11:30 UTC **barrel/dog READY** at `e7d5ea03` (gates above on the merge of `4cdf9647`). Healer: door point moved 2 m
+  out (`c` below) after Z's FIT2 caught it 1.3 m from her door step once the needs joined the valley's pick; fit 9/9.
+  Time: weave e2e and W's court/lord/travel tests pressed E at the Flagon or camped by day and expected a night; their
+  helpers now wait for dusk with the wait key and click the Flagon card's "sleep" (test-only edits, listed in
+  `fix_time.md`). Re-running the time branch on the merge of `4cdf9647`.
 
