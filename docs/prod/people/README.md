@@ -58,89 +58,71 @@ away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); wha
 - **Cloak, mantle, plaid, fur and hood collars** are pulled to the neck. The belt goes under the cloak.
 - **test_cover** measures every collar kind, as open air beside the neck. Hair is not counted as neck. A wholly covered neck is proven with a planted nape lump.
 
+## Round four (2026-12-21), ready-for-main sheets
+
+Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trades.png`, `cloaks.png`, `pregens.png`.
+
+- **Hair is combed.** `FigureOps.HAIR` (sculptor pattern) paints strands that leave the whorl or the knot and run the way the
+  hair is combed, each ending in a point. Hair takes the light of the head it lies on, not of each lock: that was the blotches.
+- **Elder:** the horseshoe and the beard are one piece in one stuff, from the temples round the back and into the beard.
+- **Smith:** the trades sheet passed the pose time as the person's role, so everybody on it was a commoner. It now asks
+  for people as the valley does. The smith's bracers are gone: they kept his sleeves long under the apron.
+- **Hands:** they always had the face's own ramp (measured on all eight people of the old sheet). They read as gloves because a
+  bowed or hatted face was in shade and the hand's back open to the sun. Bare hands are now a step browner than the face;
+  nails follow the skin.
+- **Sleeves:** both were the same cloth; the raised one was in blue shade. Pale cloth keeps some warmth in shade
+  (`rig_voxel.gdshader`).
+- **Outrider's shut eyes** were a blink. `heads.gd`, `trade_sheet.gd` and the ready-made capture wait for open eyes.
+- **Tools** are cut at 1/64 m (`voxel_m` in `tools/ai_props`): hoe blade 19 x 13 cm, hammer head 6 x 14 cm with its peen, scythe
+  blade 72 cm and curved, ledger a thin open book.
+- **Hoe pose:** the arms had come out of the shoulders. Elbows hang, the left hand closes on the haft (`grip_l` behind the
+  fist), a trade's shoulder may roll 3.2 cm at most.
+- **Hero hands** (`test_figure_sculpt`): the check was wrong, not the hands. It read the sculptor's grip bone, which has been
+  empty for everybody since HandMesh; the message only had room for the first three heroes. It reads the drawn hand now,
+  with an open hand and a missing hand planted.
+- **Profiles:** brow, nose and chin stand further out, with a dip under the lip and a throat under the chin.
+- Also found and fixed: the shirt showing over a mail collar from behind, the cloak's lining coming through its back in dark
+  scraps, a scrap of fletching hanging in the air beside a hunter's head.
+- **Quick looks:** `tools/face_board.gd` (any bone, headless `dump=`), `trade_sheet.gd only=cloaks`,
+  `capture_heroes.gd only=pregens`.
+
 ## Where I stopped (keep current)
 
-- **Branch:** `claude/prod-people` at f9fb5ca3 or later, pushed. Integration 6453f306 is merged.
-- **Round three done:**
-  - The seven wide collars are closed: rolled hood ends sit beside the neck; the mantle top is drawn in.
-  - test_cover no longer counts the air across a hood's face opening (to chin or hair) as a collar gap.
-  - A hood drawn round the throat counts as its own collar.
-  - Light hair and beards on dark skin are toned to silver.
-  - The beard goes to stubble up the cheek on dark skin.
-  - A veil under a metal cap is linen.
-- **Queued behind other lanes' window locks when last checked:**
-  - the trade sheet, into `.userdata/trade3/trades.png`;
-  - faces in three lights, by the scratchpad script `faces.sh`, into `.userdata/h/fa|fb|fc`.
-  - Make the sheets with `facesheet.py`, judge them, then copy them into `frames/`.
-- **test_cover default: 876 passed, 0 failed.**
-  - Every collar is measured; the worst collar gap is 18.8 mm.
-  - Planted wide collars are caught on every kind: flat, mantle, plate, hood, carried gear, plaid, cloak and fur cloak.
-  - The fur-cloak cause: the plant measured the neck's width as the outermost head cell. Long hair hanging round the neck put the ring 2.95 out, past where a collar is looked for. The fur roll is now also hollow where the neck is.
-- **test_cover all (every pose, 179 people): 891 passed, 0 failed.**
-- **Trade sheet:** rendered on the merged tree and copied to `frames/trades.png`.
-  - The props still wrong are written to `requests/weapons.md`: the hoe blade is as big as a torso; the hammer head is as big as a forearm.
-  - The ledger, the shoulder carries and the hoe grips read right.
-  - The smith's left hand sits palm-down at anvil height, but with no anvil in the sheet it read as hanging. `trade_sheet.gd` now puts an anvil and hot work under that hand.
-- **Queued (window locks, behind the perf lane's measurements):**
-  - the trade sheet with the anvil, into `.userdata/trade4`;
-  - the faces, by the scratchpad script `faces.sh`, into `.userdata/h/fa|fb|fc`.
-- **Open:**
-  1. When `.userdata/trade4/trades.png` appears, judge the smith's left hand on the anvil. If it is right, copy it over `frames/trades.png`.
-  2. When the faces appear, run `facesheet.py` (scratchpad) to make the three sheets, judge the elder (silver beard, stubble at the cheek), copy the sheets to `frames/creator_faces_*.png`, and delete the raw frames.
-- **Raw frames:** the old ones in `.userdata/h` and `.userdata/p3` are deleted. The scratch worktree `pre` is removed.
+- **Branch:** `claude/prod-people`, with `trial/stage3` merged; it merges without conflict into `trial/stage3` and `claude/prod-weapons` (33381b09).
+- **Round four is done**; the sheets above are for the lead to judge.
+- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch.
 
 ## Gates
 
-Round two, run on `claude/prod-people` after merging integration at 4881c47a. Every test ended with no script errors.
+Round four, run on the code of 572bc6c3 unless marked. Every run ended with no script errors.
 
 | gate | result |
 |---|---|
-| `test_cover.gd` default (people, strangers, planted faults) | 867 passed, 10 failed (below) |
-| `test_cover.gd -- all pose=stand` (179 people) | 885 passed, 7 failed (the same seven collars) |
-| `test_cover.gd -- all who=canopy_kin` (all poses, after the kneel fix) | 33 / 0 |
-| planted wide collars: flat collar, mantle, plate, hood, carried gear, plaid, cloak | all caught (22 to 97 mm) |
-| planted wide collar under a fur cloak | **not caught: the neck reads as unmeasured** |
-| planted skin through a wholly covered neck | caught |
-| test_body_rules | 1969 / 0 |
+| `test_cover.gd -- all` (179 people, every pose) | 891 / 0; worst collar gap 18.8 mm (the rule is 20.5) |
+| `test_cover.gd` default | 876 / 0 |
+| test_figure_sculpt | 16 / 0 |
+| test_body_rules (now with hand and sleeve colours, and shoulders in the trades) | 2528 / 0 |
 | test_headgear | 557 / 0 |
-| test_hero_look | 301 / 301 |
 | test_figures | 95 / 0 |
-| test_valley_life, test_resident_schedules | 17 / 0, 13 / 0 |
-| test_figure_sculpt | 13 / 1: hero drover, wayfarer and veteran "hand does not close round the grip". The hands are HandMesh's since the merge; the same with the people lane's elbow cap removed |
-
-Not rerun this round (nothing of theirs changed here): test_windup_pose_face, test_shoulder_attach, test_soles,
-test_relaxed_no_cost. test_arm_clear (12 failed), test_weapon_fit (10 failed) and test_hand_grip (41 failed) fail on
-the merged tree with or without the people lane's elbow cap: written to `requests/weapons.md`.
-
-**Collars measured but too wide (real, not fixed):** kit traveller 22 mm, hero masc lean short 38, hero masc heavy
-average 28, hero fem average short 38, hero fem broad tall 25, garren_pike 25 (hood), edyth_barrow 34 (hood). All are
-open air beside the neck at 0.15 to 0.75 above its joint. On the heroes it is the green shoulder cowl, which stands
-off at the front; from behind it lies close (`frames/cloaks_*`).
+| test_hero_look, test_character_creator, test_creator_pregens (before the last collar and chin change) | pass, 31 / 31, 11 / 11 |
+| test_valley_life (before the last collar and chin change) | 17 / 0 |
+| `tools/ai_props` pytest | 333 / 0 |
+| test_hand_grip (before the last collar and chin change) | **777 checks, 32 failed**: every one a wrist angle in a weapon swing. Those poses are the weapons lane's |
 
 ## Frames
 
 | file | what |
 |---|---|
-| `creator_faces_noon.png`, `_dusk.png`, `_inn.png` | the eight creator presets, front, three-quarter and side, in three lights |
-| `trades.png` | smith, hoe, clerk and the shoulder carry, 2 m and 5 m, three headings |
+| `creator_faces_noon.png`, `_dusk.png`, `_inn.png` | round four: the eight creator presets, front, three-quarter, side and back, in three lights |
+| `trades.png` | round four: two smiths, hoe raised and biting, two clerks, hoe and scythe carried; 2.2 m and 5 m, three headings |
+| `cloaks.png` | round four: hood and mantle, coat, cloak, plaid, fur cloak; front, three-quarter, back |
+| `pregens.png` | round four: the six ready-made characters in the creator's own preview, front, back, face and profile |
 | `work.png` | baker at work, smith, hoe, ledger and shoulder carry, four headings |
 | `ride_death.png` | the baker's bent elbow in a thrust, a rider from behind at halt and gallop, death_a |
-| `cloaks_front.png`, `cloaks_back.png` | six cloaks and mantles and a knight's plate, front and back (taken before the belt went under the cloak: the belt drawn on the cloaks' backs is gone since 694e3e8f) |
-| `cloaks_r2_upper.png` | round two: four cloaks, front (top) and back (bottom), shoulders and neck, after the belt fix and the collars pulled in |
-| `cloaks_belt_under.png` | two of them again after that fix: the belt in front, the cloak's back clear |
-| `heads_noon.png`, `heads_dusk.png`, `heads_inn.png` | 33 heads, 8 headings and 3 pitches |
 | `01_`, `02_`, `03_`, `leather.png` | turnarounds, the square at talking distance, leather under a low sun |
 
 ## Not done
 
-- **The fur-cloak collar check.** It is still unmeasured. Every fur-cloak wearer is a fjordfolk woman with long hair. The
-  probe reads her neck as one surface out to 1.3 units on the head bone, wider than the planted ring, so the ring is never
-  "beside" it. The cause is not found yet. Unmeasured counts as failed: the check fails.
-- **The elder** has an ebony skin tone, chosen by the preset, and a long white beard. The scalp is now in the skin's own
-  tone, and sideburns join the horseshoe to the beard. The beard's cheek line is lower. Read small, though, the face is
-  still a dark band between white brows and a white beard. The next step would be a lighter, greyer beard tone for dark
-  skin, or a beard that thins at the cheek.
-- **The veteran's crop** is banded (crown light, nape dark) and warm by the fire, but at dusk its shaded side is grey,
-  not slate.
-- **The smith's hammer head** is still forearm-sized (`requests/weapons.md`).
-- **No Linux build** of `gdx_figure`.
+- **No Linux build** of `gdx_figure`; without one people fall back to the coarse parts.
+- **Shadow edges on a bare forearm** held level under a high sun: a row of small hard notches (Wendel, hoe raised, at 2 m). The
+  arm's mesh and paint are clean; it is the shadow map on a grazing plane.
