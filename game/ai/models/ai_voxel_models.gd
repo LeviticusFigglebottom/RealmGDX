@@ -81,7 +81,7 @@ static func mesh(model_name: String) -> ArrayMesh:
 	var o: Array = m.get("origin", [0, 0, 0])
 	var full: ArrayMesh = VoxelGear._volume_mesh(cells_of(model_name), Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
 			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2])))
-	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if full != null else null
+	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if is_instance_valid(full) else null
 	_meshes[model_name] = out
 	return out
 
@@ -89,7 +89,7 @@ static func mesh(model_name: String) -> ArrayMesh:
 ## A node drawing one model. Small props cast no shadow (each cascade a caster falls in is a draw call).
 static func make(model_name: String, shadows := false) -> MeshInstance3D:
 	var me := mesh(model_name)
-	if me == null:
+	if not is_instance_valid(me):
 		return null
 	var mi := MeshInstance3D.new()
 	mi.name = "Model_" + model_name

@@ -120,7 +120,7 @@ func prop(model: Variant, at: Vector3, yaw: float, solid := false, scale_k := 1.
 
 ## `at` on the walked ground, at the lowest corner of a footprint `half` metres each way, so no part of it floats.
 static func low_ground(world: Object, at: Vector3, half := 0.0) -> Vector3:
-	if world == null or not is_instance_valid(world) or not world.has_method(&"ground_y_at"):
+	if not is_instance_valid(world) or not world.has_method(&"ground_y_at"):
 		return at
 	var y := float(world.call(&"ground_y_at", at.x, at.z))
 	if half > 0.0:

@@ -290,6 +290,12 @@ func _foes() -> Variant:
 	return null
 
 
+## Whom he may strike from up there (SaddleFight.foes).
+func _saddle_rows(slot: int) -> Array:
+	var foes: Variant = _foes()
+	return (foes as Object).call(&"get_lock_on_candidates", slot, false) if foes != null else []
+
+
 ## A rider in a saddle he can fight from has a SaddleFight (the weapons lane's: the poses, the side, the lance, the moment the
 ## steel meets the man). Here are the rules it asks for: what a blow is worth at her speed, what it costs her, and what is
 ## told to the player. Taken away with the saddle, and when he gets down.
@@ -297,9 +303,7 @@ func _arm_rider(slot: int, a: RigActor, hb: HorseBody) -> void:
 	if a.saddle != null and a.saddle.hb == hb:
 		return
 	var f := SaddleFight.new(hb, a)
-	f.foes = func() -> Array:
-		var foes: Variant = _foes()
-		return (foes as Object).call(&"get_lock_on_candidates", slot, false) if foes != null else []
+	f.foes = _saddle_rows.bind(slot)
 	f.shape_cut = _shape_cut.bind(slot)
 	f.land_lance = _land_lance.bind(slot)
 	f.struck.connect(_on_struck.bind(slot))

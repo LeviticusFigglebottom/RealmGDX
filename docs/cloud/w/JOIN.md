@@ -16,5 +16,6 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
 - **A blow's cost**: PT's thrown weapons and the cloud's stamina skill, both.
 - **Caches read by workers** (`TextGrammar.shared`, `SiteDungeonPlanner.theme_kinds`): PT's lock around the cloud's by-theme cache.
 - **`TextGrammar`, `DialogueService`, `MagicSystem`** conflicted whole only for their line ends: merged on one line end (LF, the cloud's); no line was lost by either side.
+- **Worker code** (`op_lint`, `lambda_lint`, `signal_fit` over the cloud's scripts, which had never met them): the war saddle's list of foes is a named method (a lambda outlived its owner); five open operators typed; `ValleySiegeProps.tent`/`banner`, `valley_homes_life._piece` and the battle's `on_close` renamed, because only their names were shared with worker code; `PropSolids` and `StoryEngine` statics marked main thread only. The table of our native classes (`tools/op_lint/extension_classes.json`) now knows the cloud's Chronicle.
 - **Shipped caches**: neither side's; baked again on the join.
 - **`theme_lint` baseline**: the cloud's total and PT's reasoned raises (12978 + 80 = 13058).

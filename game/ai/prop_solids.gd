@@ -12,8 +12,8 @@ const HOW := [[1, 2], [2, 2], [4, 4], [4, 8]]     # voxels a column, and the ste
 const MOST := 110
 const GAP := 6                    # voxels of air that part one column into two boxes (a table under an awning)
 
-static var _boxes: Dictionary = {}        # "model@scale" -> Array[AABB]
-static var _shapes: Dictionary = {}       # "model@scale" -> Array[BoxShape3D]
+static var _boxes: Dictionary = {}        # op_lint: static ok, "model@scale" -> Array[AABB]; main thread only (a worker's call of `on` or `boxes` is another class's: the name alone)
+static var _shapes: Dictionary = {}       # op_lint: static ok, "model@scale" -> Array[BoxShape3D]; as _boxes
 
 
 ## The boxes of `model` drawn at `scale` (1 = its own size), in the model's own frame, metres as drawn.
