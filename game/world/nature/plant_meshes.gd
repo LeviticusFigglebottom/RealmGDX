@@ -278,7 +278,7 @@ func _flier(style: int) -> void:
 			var l := 0.036 if style == 6 else 0.058
 			_wing(Vector3(0, 0, l), Vector3(l * 0.62, 0.004, 0), Vector3(0, 0, -l), w, w, 0.8)
 		_:
-			var q := 0.022 if style == 4 else (0.050 if style == 8 else 0.016)
+			var q := 0.036 if style == 4 else (0.050 if style == 8 else 0.016)
 			for i in 6:
 				var a1 := TAU * float(i) / 6.0
 				var a2 := TAU * float(i + 1) / 6.0

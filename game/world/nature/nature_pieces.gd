@@ -147,7 +147,7 @@ func _mushroom_ring(fey: bool) -> void:
 			_mushroom(o * 1.18, h, h * 0.42, "glow", false, true)
 			_solid(o * 1.18 + Vector3(0, h * 0.5, 0), Vector3(0.35, h, 0.35))
 			continue
-		var s := rr(0.55, 1.35)
+		var s := rr(0.9, 2.1)
 		_mushroom(o, 0.20 * s, 0.15 * s, "glow" if fey else ("capred" if i % 3 != 0 else "capbrown"), not fey, fey)
 		if r() < 0.6:
 			_mushroom(o + Vector3(rr(-0.25, 0.25), 0, rr(-0.25, 0.25)), 0.11 * s, 0.09 * s, "glow" if fey else "capred", not fey, fey)
@@ -478,11 +478,11 @@ func _hedge(l: float) -> void:
 	for i in k:
 		var x := (float(i) - float(k - 1) * 0.5) * 0.95
 		var q := rr(0.62, 0.85)
-		crown(Vector3(x, 0.72 + rr(-0.08, 0.1), rr(-0.1, 0.1)), Vector3(q, 0.80, 0.62), "leaf", 40.0, 0.17, 0.0, 0.55, 0.35, rr(0.85, 1.12))
-		for j in 9:
+		crown(Vector3(x, 0.86 + rr(-0.08, 0.14), rr(-0.1, 0.1)), Vector3(q, 0.98, 0.70), "leaf", 40.0, 0.17, 0.0, 0.55, 0.35, rr(0.42, 0.62))
+		for j in 16:
 			if r() < 0.75:
 				var a := r() * TAU
-				leaf(Vector3(x + cos(a) * q, 0.75 + rr(-0.2, 0.75), sin(a) * 0.66), Vector3(cos(a), 0.5, sin(a)), 0.07, 0.07, Vector3(cos(a), 0.4, sin(a)), col("white", r(), 0.95), col("blossom", r(), 1.0), 0.4)
+				leaf(Vector3(x + cos(a) * q, 0.95 + rr(-0.2, 0.85), sin(a) * 0.74), Vector3(cos(a), 0.5, sin(a)), 0.10, 0.10, Vector3(cos(a), 0.4, sin(a)), col("white", r(), 0.95), col("blossom", r(), 1.0), 0.4)
 
 
 func _hedgerow() -> void:
@@ -529,7 +529,7 @@ func _burnt() -> void:
 
 ## Where a fight ended: spears, split shields, a wheel, crows' work done.
 func _battle() -> void:
-	for i in 11:
+	for i in 19:
 		var o := _ring_pt(r() * TAU, rr(0.5, 4.8))
 		var lean_v := Vector3(rr(-0.6, 0.6), rr(1.2, 2.0), rr(-0.6, 0.6))
 		bough(o - Vector3(0, 0.1, 0), o + lean_v, 0.02, 0.016, "wood", 4, 0.0, 1)
@@ -538,7 +538,7 @@ func _battle() -> void:
 		elif i % 3 == 0:
 			for k in 3:
 				leaf(o + lean_v * (0.95 - 0.12 * float(k)), Vector3(0.9, -0.6, 0.2), rr(0.4, 0.75), 0.16, Vector3(0, 0.2, 1), col("cloth", r(), 0.8), col("cloth", r(), 1.2), 1.0)
-	for i in 5:
+	for i in 9:
 		var o2 := _ring_pt(r() * TAU, rr(0.8, 4.2)) + Vector3(0, 0.08, 0)
 		_put(o2, r() * TAU, func() -> void:
 			var role := "cloth" if r() < 0.5 else "blue"
@@ -629,7 +629,7 @@ func _dolmen() -> void:
 	for q: Array in [[Vector3(-1.15, 0.95, 0), Vector3(0.45, 2.1, 1.7)], [Vector3(1.15, 0.95, 0), Vector3(0.45, 2.1, 1.7)], [Vector3(0, 0.95, -0.95), Vector3(1.9, 2.0, 0.42)]]:
 		_block(q[0], q[1], rr(-0.06, 0.06), "stone", 0.4)
 		_solid(q[0], q[1])
-	_stone(Vector3(0, 2.28, -0.05), Vector3(1.95, 0.42, 1.55), 0.9)
+	_stone(Vector3(0, 2.32, -0.05), Vector3(1.85, 0.62, 1.50), 0.55)
 	for i in 5:
 		_stone(_ring_pt(r() * TAU, rr(2.1, 3.2)) + Vector3(0, 0.12, 0), Vector3(0.45, 0.3, 0.38), 0.8, false)
 

@@ -578,6 +578,11 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade]
 	if ring == "mid":
 		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and region != null and region.places != null else [])
+	# Beasts and people keep the grass short about a set piece, so it stands clear of the sward.
+	var trodden: Array = []
+	if not home and region != null and region.places != null and ring != "mid":
+		for it: Dictionary in region.places.items_in(rect.grow(9.0)):
+			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	# Round houses the geese and the goats keep the grass down.
 	var grazed := false
 	if not home and design != null:
@@ -683,7 +688,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					if roll > fill:
 						continue
 					var tall := float(g["tall"]) * smoothstep(0.42, 0.72, wide) * 2.0
-					if grazed:
+					var low := grazed
+					for tr: Vector3 in trodden:
+						low = low or Vector2(x - tr.x, z - tr.y).length() < tr.z
+					if low:
 						high *= 0.55
 						tall = 0.0
 					if road < 1.8 or hab == "forest":

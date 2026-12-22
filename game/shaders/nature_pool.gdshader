@@ -41,8 +41,8 @@ void fragment() {
 	vec3 sky = mix(sky_horizon, sky_zenith, smoothstep(0.0, 0.7, r.y)) * mix(1.0, 0.12, sky_night);
 	float glint = smoothstep(0.78, 0.92, b) * (0.10 + 0.35 * run);
 	ALBEDO = deep;
-	EMISSION = sky * (0.05 + 0.60 * fres) + vec3(0.55, 0.62, 0.62) * glint * 0.18 * mix(1.0, 0.1, sky_night);
-	ROUGHNESS = 0.08;
-	SPECULAR = 0.5;
+	EMISSION = sky * (0.012 + 0.20 * fres) + vec3(0.55, 0.62, 0.62) * glint * 0.07 * mix(1.0, 0.1, sky_night);
+	ROUGHNESS = 0.22;
+	SPECULAR = 0.28;
 	ALPHA = mix(0.55, 0.96, smoothstep(0.0, 0.28, UV.x));
 }
