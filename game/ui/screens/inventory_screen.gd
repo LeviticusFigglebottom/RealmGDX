@@ -41,7 +41,7 @@ const UI_EQUIP_SLOTS: Array[Dictionary] = [
 ]
 const PACK_COLS := 6
 ## The figure gives some of its width to the words beside it at a large text size.
-const PACK_COLS_MIN := 3
+const PACK_COLS_MIN := 2
 const DOLL_W := 212.0
 const DOLL_W_LARGE_TEXT := 176.0
 
@@ -767,6 +767,7 @@ func _ensure_ui() -> void:
 	# Main split: himself, his pack, the maker's tag.
 	var split := HBoxContainer.new()
 	split.name = "InventorySplit"
+	split.minimum_size_changed.connect(func() -> void: _fit_pack_cols.call_deferred())
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 16)
@@ -1100,6 +1101,7 @@ func _fit_pack_cols() -> void:
 	if _bag_list == null or size.x < 1.0:
 		return
 	var split := _bag_list.find_parent("InventorySplit") as Control
+	_card_panel.custom_minimum_size.x = 290.0 if size.x >= 900.0 else 250.0
 	var step := 61.0                                     # one place and its gap
 	var others := split.get_combined_minimum_size().x - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
 	var doll_room := size.x - others - float(PACK_COLS - 1) * step
@@ -1241,6 +1243,17 @@ func _link_pack_to_tag() -> void:
 		if b is Button and not (b as Button).disabled and not b.is_queued_for_deletion():
 			first = b as Button
 			break
+	var prev: Button = null
+	for n: Node in (row.get_children() if row != null else []):      # the tag's buttons lead to each other over their line breaks
+		var b := n as Button
+		if b == null or b.disabled or b.is_queued_for_deletion() or not b.is_inside_tree():
+			continue
+		if prev != null:
+			prev.focus_neighbor_right = prev.get_path_to(b)
+			prev.focus_neighbor_bottom = prev.get_path_to(b)
+			b.focus_neighbor_left = b.get_path_to(prev)
+			b.focus_neighbor_top = b.get_path_to(prev)
+		prev = b
 	for box: Control in [_bag_list, _quick_row, _spell_row]:
 		var kids := box.get_children().filter(func(n: Node) -> bool: return n is Button and not n.is_queued_for_deletion())
 		for i in kids.size():

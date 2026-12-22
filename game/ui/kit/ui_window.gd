@@ -41,6 +41,10 @@ var frame_art: String = ""
 ## Lines the title may take. 1 clips with an ellipsis; 2 lets a long name ("Captain's Tilting Pell & Sparring
 ## Ring") wrap instead of losing its end.
 var title_lines: int = 1
+## On a canvas so low that the header and the tabs leave the page no room, the whole window scrolls. Set before it is
+## built; not with `fit_height`, whose window is as tall as what it holds.
+var scroll_when_low: bool = false
+var column_scroll: ScrollContainer = null
 ## True: the window is as tall as its contents need, up to max_size.y (cards). False: always max_size.
 var fit_height: bool = false
 ## True: the subtitle line keeps its height when a page has no subtitle, so a tabbed window's tab row and
@@ -104,7 +108,15 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.name = "Column"
 	col.add_theme_constant_override(&"separation", 10)
-	panel.add_child(col)
+	if scroll_when_low:
+		column_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+		column_scroll.name = "ColumnScroll"
+		panel.add_child(column_scroll)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		column_scroll.add_child(col)
+	else:
+		panel.add_child(col)
 
 	header_row = HBoxContainer.new()
 	header_row.name = "Header"

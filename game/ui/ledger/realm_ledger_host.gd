@@ -231,7 +231,8 @@ func _build() -> void:
 	_win.content().add_child(row)
 	var w := Page.well("Index", "InnerRecessPanel", 6)
 	var idx_panel: PanelContainer = w["panel"]
-	idx_panel.custom_minimum_size = Vector2(INDEX_WIDTH * maxf(1.0, text_scale * 0.8), 0)   # larger text: the index widens, words stay whole
+	# Larger text: the index widens, words stay whole; on a narrow canvas it leaves the page its share.
+	idx_panel.custom_minimum_size = Vector2(minf(INDEX_WIDTH * maxf(1.0, text_scale * 0.8), maxf(180.0, Page.Metrics.canvas_size(get_viewport()).x * 0.275)), 0)
 	idx_panel.visible = only_pages.size() != 1       # one page needs no index
 	idx_panel.size_flags_horizontal = Control.SIZE_FILL
 	idx_panel.size_flags_stretch_ratio = 0.0

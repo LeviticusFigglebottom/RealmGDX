@@ -348,13 +348,18 @@ func _road_choice() -> void:
 		await h.settle(4)
 		await h.fit(String(row[0]), p)
 		# Down shows the lit plaque, then the next: neither is passed over unseen, and each comes into view whole.
-		var seen: Array[bool] = [false, false]
-		for _i in 4:
+		# (One taller than the room is shown down to its foot, a step at a time: its top and its foot are each seen.)
+		var tops: Array[bool] = [false, false]
+		var feet: Array[bool] = [false, false]
+		for _i in 8:
+			var room: Rect2 = p.get(&"_story").get_global_rect().grow(2.0)
 			for k in p.buttons.size():
-				seen[k] = seen[k] or (p.selected == k and p.get(&"_story").get_global_rect().grow(2.0).encloses(p.buttons[k].get_global_rect()))
+				var pr := p.buttons[k].get_global_rect()
+				tops[k] = tops[k] or (p.selected == k and pr.position.y >= room.position.y and pr.position.y < room.end.y - 20.0)
+				feet[k] = feet[k] or (p.selected == k and pr.end.y <= room.end.y and pr.end.y > room.position.y + 20.0)
 			print("    plaque %d lit: %s in %s" % [p.selected, str(p.buttons[p.selected].get_global_rect()), str(p.get(&"_story").get_global_rect())])
 			await h.pad(JOY_BUTTON_DPAD_DOWN)
-		h.ok(seen.slice(0, p.buttons.size()).all(func(b: bool) -> bool: return b), "%s: the d-pad shows each plaque whole (%s)" % [row[0], str(seen)])
+		h.ok((tops.slice(0, p.buttons.size()) + feet.slice(0, p.buttons.size())).all(func(b: bool) -> bool: return b), "%s: the d-pad shows each plaque from top to foot while it is lit (%s, %s)" % [row[0], str(tops), str(feet)])
 		layer.queue_free()
 		await h.settle(2)
 

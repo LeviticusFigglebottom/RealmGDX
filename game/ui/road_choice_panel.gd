@@ -263,10 +263,22 @@ func _focus(i: int) -> void:
 
 ## Up / down: to the other plaque. When the lit one is scrolled out of view it is shown first, so none is skipped.
 func _step(by: int) -> void:
-	var lit := buttons[selected]
-	if _story.get_global_rect().grow(2.0).encloses(lit.get_global_rect()) or lit.size.y > _story.size.y:
-		_focus(0 if by < 0 else 1)
-	_story.ensure_control_visible(buttons[selected])
+	# A plaque taller than the room is read down first, a step at a time.
+	var room := _story.get_global_rect()
+	var lit := buttons[selected].get_global_rect()
+	var step := room.size.y * 0.8
+	if by > 0 and lit.end.y > room.end.y + 2.0:
+		_story.scroll_vertical += ceili(minf(lit.end.y - room.end.y, maxf(step, lit.position.y - room.position.y - 1.0)))
+		return
+	if by < 0 and (lit.position.y < room.position.y - 2.0 or (selected == 0 and _story.scroll_vertical > 0)):
+		_story.scroll_vertical -= ceili(step)
+		return
+	_focus(0 if by < 0 else 1)
+	lit = buttons[selected].get_global_rect()
+	if lit.end.y > room.end.y:
+		_story.scroll_vertical += ceili(minf(lit.end.y - room.end.y, lit.position.y - room.position.y))
+	elif lit.position.y < room.position.y:
+		_story.scroll_vertical -= ceili(room.position.y - lit.position.y)
 
 
 func _choose(id: String) -> void:

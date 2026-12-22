@@ -796,7 +796,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 	var grid := GridContainer.new()
 	grid.name = "PriceTable"
 	grid.columns = 4
-	grid.add_theme_constant_override(&"h_separation", 44)
+	grid.add_theme_constant_override(&"h_separation", 44 if size.x / text_scale > 640.0 else 12)
 	grid.add_theme_constant_override(&"v_separation", 4)
 	_body_box.add_child(grid)
 	for h: String in ["Goods", "Price today", "Against the usual", "In the stores"]:
