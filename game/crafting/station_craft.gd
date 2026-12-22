@@ -193,6 +193,16 @@ func skill_of(slot: int, station: String) -> int:
 	return int((skill_by_slot.get(slot, {}) as Dictionary).get(station, SKILL_START))
 
 
+## cloud SK: the hands a brew is made with at the bench: the bench's own practice plus the tree's
+## medicine.brew_skill_add (identity 0 at the other stations, without a book or without the perk). 0..100.
+func working_skill(session: Object, slot: int, station: String) -> float:
+	return clampf(float(skill_of(slot, station)) + tree_skill_add(LoreSk.book(session), slot, station), 0.0, 100.0)
+
+
+static func tree_skill_add(b: SkillBook, slot: int, station: String) -> float:
+	return b.fx(slot, "medicine.brew_skill_add") if b != null and station == "bench" else 0.0
+
+
 func deep_state(slot: int) -> Dictionary:
 	return (deep_by_slot.get(slot, {}) as Dictionary).duplicate(true)
 
@@ -405,6 +415,7 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 		skill = 0.5 * skill + 0.5 * 100.0 * float(hands.get("timing", 0.75))
 	if hands.has("skill_override"):
 		skill = float(hands["skill_override"])
+	skill += tree_skill_add(LoreSk.book(session), slot, station)   # cloud SK: medicine.brew_skill_add at the bench
 	skill = clampf(skill, 0.0, 100.0)
 	var led := _ledger(session)
 	if led == null:

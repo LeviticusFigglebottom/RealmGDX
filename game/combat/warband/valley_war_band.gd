@@ -569,11 +569,13 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		actor.move_speed_now = 0.0
 		actor.targets = []
 		actor.encounter_tick(dt)
-		if float(bd["down_t"]) >= WarBandData.fight_f("downed_get_up_s", 12.0):
+		# cloud SK: the leader's medicine for the band (getup_for): sooner up, and with more of their health.
+		var sk_up := getup_for(LoreSk.book(_session()), slot)
+		if float(bd["down_t"]) >= float(sk_up["after_s"]):
 			actor.stand_up(pos, yaw)
 			actor.collision_layer = 0
 			actor.vitals.max_hp = float(m["max_hp"])
-			actor.vitals.hp = float(m["max_hp"]) * WarBandData.fight_f("get_up_hp_frac", 0.35)
+			actor.vitals.hp = float(m["max_hp"]) * float(sk_up["hp_frac"])
 			m["down"] = false
 			bd["down_t"] = 0.0
 			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("stand_up"), b.world_seed, slot * 1000 + int(m["num"]), 3, 0))
@@ -952,6 +954,13 @@ func _map_actor(id: int) -> int:
 			_person_of_actor[id] = p
 			return p
 	return 0
+
+
+## cloud SK: how a downed member of `slot`'s band gets up with the leader's medicine perks (band scope):
+## {after_s: downed_get_up_s x medicine.getup_s_mult, hp_frac: get_up_hp_frac + medicine.getup_hp_add (at most 0.9)}.
+static func getup_for(bk: SkillBook, slot: int) -> Dictionary:
+	return {"after_s": WarBandData.fight_f("downed_get_up_s", 12.0) * LoreSk.fx(bk, slot, "medicine.getup_s_mult", 1.0, "band"),
+		"hp_frac": minf(0.9, WarBandData.fight_f("get_up_hp_frac", 0.35) + LoreSk.fx(bk, slot, "medicine.getup_hp_add", 0.0, "band"))}
 
 
 func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:

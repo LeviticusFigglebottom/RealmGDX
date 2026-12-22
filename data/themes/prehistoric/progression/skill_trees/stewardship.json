@@ -1,0 +1,20 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Keeping",
+    "doc": "Keeping a dwelling and its stores, and those who share them.",
+    "work": "keeping"
+  },
+  "perks": {
+    "stewardship_5a": {
+      "name": "Known by the Elders"
+    },
+    "stewardship_8b": {
+      "name": "Huts by the Gathering-Place"
+    },
+    "stewardship_7b": {
+      "name": "Good Name for Debts"
+    }
+  }
+}

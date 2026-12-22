@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Stewardship",
+    "doc": "Keeping what you hold: houses bought, furnished and let, their upkeep, and the decrees of a holding.",
+    "work": "stewardship"
+  },
+  "perks": {
+    "stewardship_1a": {
+      "name": "Good Landlord",
+      "doc": "Lodgers in your houses pay 4 coppers more a week."
+    },
+    "stewardship_1b": {
+      "name": "Thrifty Keeping",
+      "doc": "Your houses' weekly upkeep costs a fifth less."
+    },
+    "stewardship_2a": {
+      "name": "Eye for a Bargain",
+      "doc": "Furnishing sets cost you 30% less."
+    },
+    "stewardship_2b": {
+      "name": "Patient Creditors",
+      "doc": "A house of yours with upkeep owed is repossessed a week later than it would be."
+    },
+    "stewardship_3a": {
+      "name": "A Room Made Over",
+      "doc": "Each of your houses may hold one more furnishing set, and a lodger pays for it."
+    },
+    "stewardship_3b": {
+      "name": "Fair Rents",
+      "doc": "Lodgers in your houses pay 5 coppers more a week."
+    },
+    "stewardship_4a": {
+      "name": "Mended Roofs",
+      "doc": "Your houses' weekly upkeep costs a fifth less."
+    },
+    "stewardship_4b": {
+      "name": "Joiner's Friend",
+      "doc": "Furnishing sets cost you a quarter less."
+    },
+    "stewardship_5a": {
+      "name": "Known at the Counting-House",
+      "doc": "One more week of grace on owed upkeep, and upkeep a tenth less."
+    },
+    "stewardship_5b": {
+      "name": "Sought-After Rooms",
+      "doc": "Lodgers in your houses pay 6 coppers more a week."
+    },
+    "stewardship_6a": {
+      "name": "Under the Eaves",
+      "doc": "Each of your houses may hold one more furnishing set."
+    },
+    "stewardship_6b": {
+      "name": "Careful Books",
+      "doc": "Your houses' weekly upkeep costs a quarter less."
+    },
+    "stewardship_7a": {
+      "name": "Furnished to Let",
+      "doc": "Lodgers pay 5 coppers more a week, and furnishing sets cost 15% less."
+    },
+    "stewardship_7b": {
+      "name": "Good Name for Debts",
+      "doc": "Two more weeks of grace before a house with upkeep owed is repossessed."
+    },
+    "stewardship_8a": {
+      "name": "Sound Timbers",
+      "doc": "Your houses' weekly upkeep costs a fifth less."
+    },
+    "stewardship_8b": {
+      "name": "Rooms by the Market",
+      "doc": "Lodgers in your houses pay 6 coppers more a week."
+    },
+    "stewardship_9a": {
+      "name": "Master of the House",
+      "doc": "Furnishing sets cost 30% less, and each house may hold one more."
+    },
+    "stewardship_9b": {
+      "name": "The Long Lease",
+      "doc": "One more week of grace on owed upkeep, and lodgers pay 4 coppers more."
+    },
+    "stewardship_10a": {
+      "name": "The Best Rooms in Town",
+      "doc": "Lodgers in your houses pay 8 coppers more a week."
+    },
+    "stewardship_10b": {
+      "name": "Nothing Wasted",
+      "doc": "Your houses' weekly upkeep costs 40% less."
+    }
+  }
+}

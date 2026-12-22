@@ -1,0 +1,338 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Elements: the magic of heat, cold, charge and air (Flame and Storm, and composed spells of those schools). Practised by casting; the per-substance magic skill (data/magic/progression.json) stays the M9 arena's own. Cloud SK part lore.",
+  "skill": {
+    "kind": "magic",
+    "schools": [
+      "heat",
+      "cold",
+      "charge",
+      "air"
+    ]
+  },
+  "sources": {
+    "elements_cast": {
+      "skill": "elements",
+      "xp": 4,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a spell of heat, cold, charge or air that left the hand (cast_submitted ok); at most 60 casts a game day count"
+    },
+    "elements_cast_matter": {
+      "skill": "elements",
+      "xp": 10,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "the same spell landing on a matter site (it burned, froze or shocked something real); counted with elements_cast"
+    }
+  },
+  "effect_keys": {
+    "elements.will_cost_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "token": "\".will_cost_mult\"",
+      "doc": "Will a heat, cold, charge or air spell costs"
+    },
+    "elements.bolt_damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/living_valley.gd",
+      "token": "\".bolt_damage_mult\"",
+      "doc": "damage of a Flame or Storm bolt to what it hits"
+    },
+    "elements.overcast_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.6,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "token": "\".overcast_add\"",
+      "doc": "share of the Will pool you may cast into debt (0.5 + this) before a spell is refused"
+    },
+    "elements.backlash_mult": {
+      "op": "mul",
+      "min": 0.2,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_spell_caster.gd",
+      "token": "\".backlash_mult\"",
+      "doc": "the overspend a backlash is rolled on (lower: casting into debt bites less often)"
+    }
+  },
+  "perks": [
+    {
+      "id": "elements_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.will_cost_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.overcast_add",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.backlash_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.backlash_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.overcast_add",
+          "value": 0.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.will_cost_mult",
+          "value": 0.9,
+          "scope": "self"
+        },
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.overcast_add",
+          "value": 0.1,
+          "scope": "self"
+        },
+        {
+          "key": "elements.backlash_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.overcast_add",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.backlash_mult",
+          "value": 0.7,
+          "scope": "self"
+        },
+        {
+          "key": "elements.will_cost_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.overcast_add",
+          "value": 0.1,
+          "scope": "self"
+        },
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.will_cost_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.backlash_mult",
+          "value": 0.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "elements.bolt_damage_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "elements_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "elements.overcast_add",
+          "value": 0.25,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

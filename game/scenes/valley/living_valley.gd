@@ -4012,6 +4012,9 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var speed := float(bolt.get("speed_mps", 34.0))
 	var grav := float(bolt.get("gravity_scale", 1.2))
 	var dmg := snappedf(float(mv.get("base_damage", 24.0)) * lerpf(0.8, 1.3, clamped_c), 0.1)
+	# cloud SK: the readied spell's school group (elements) hits harder with the tree's elements.bolt_damage_mult.
+	var sk_sp := _valley_spells()
+	dmg = snappedf(dmg * ValleySpellCaster.sk_school_fx(sk_sp.sk_book(), local_slot, String(sk_sp.spell_of(local_slot).school), ".bolt_damage_mult", 1.0), 0.1)
 
 	var shot := _solve_shot(speed, grav, 0.65)
 	var proj := RangedArrowProjectile.create_launched(
