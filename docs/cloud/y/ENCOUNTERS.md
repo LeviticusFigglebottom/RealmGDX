@@ -132,3 +132,17 @@ crowd rigs and the outlaw / watch / sergeant kits; only the fight path spawns th
 - The fighters on the road use the crag bandits' CombatBrain rows; a duel is to the death or until the player walks
   away (no yield rule yet for the challenger).
 - Region roads (REALM_REGION=1) are not walked by this provider yet: it reads the valley's six roads.
+
+## One encounter at a time with the road party (2026-12-22, `claude/cloud-y-fix-roadparty`)
+
+The open item in `docs/cloud/z/OWNERS.md` ("W's road party and a Y walk-in encounter do not check each other"):
+- While lane W's road party from a trip stands (stage open or fight), it is the encounter: the walk-in director draws
+  nothing, and the party's time and place count as the last encounter, so the quiet stretch runs from its end.
+- A trip's encounter (`travel_encounter`) counts as the last one too: the quiet stretch runs from the arrival.
+- A waiting walk-in left behind by a trip (a jump of the body, a rebuilt hamlet world, or a new road trip) is traced
+  as passed with no "No sign now of ..." toast in the town of arrival.
+- W's `_stage` sets the party down on dry ground (`_dry_spot`): in a river the wading "Drink" prompt took E from
+  every side and the party could not be spoken to.
+- Test `game/tests/wild/test_wild_road_party.gd` (New Journey by clicks with encounter rate 3, trips by E at the
+  wayfarers' waystone and the trip's button, walking by keys): 6/6; on `cloud-z-all` `b274da63` without the repair
+  3/6 (RP2: highwaymen drawn while the pilgrims' party stood; RP3: the party in the river; RP4 follows).
