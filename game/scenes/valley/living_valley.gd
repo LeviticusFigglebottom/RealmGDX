@@ -2534,7 +2534,7 @@ func site_dungeon_interact() -> bool:
 	if String(u.kind) == "link":
 		var link := String(u.id)
 		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
-			var r := sd.take_link(slot, link)
+			var r := sd.take_link(slot, link, local_slot)
 			if bool(r.ok) and (r.at as Vector3).is_finite():
 				world.teleport_player(player_actor, r.at as Vector3)
 				_site_room = ""
@@ -2609,6 +2609,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
 			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
+		if String(b.get("moment_line", "")) != "":
+			line += " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
 		hud.show_toast(line)
 	return rid
 

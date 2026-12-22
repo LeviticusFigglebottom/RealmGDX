@@ -155,6 +155,19 @@ static func _own_boss(plan: Dictionary, r: Dictionary, TH: Dictionary) -> void:
 	pk["species"] = was
 
 
+## The moment's line when `room_id` is the plan's moment room and this slot state `st` ({plan, level, ...}, the
+## live slot of ValleySiteDungeons) has not shown it yet; it is then marked shown for this visit. "" otherwise.
+static func moment_line(st: Dictionary, room_id: String) -> String:
+	var plan: Dictionary = st.get("plan", {})
+	var mo: Dictionary = (plan.get("mission", {}) as Dictionary).get("moment", {})
+	if mo.is_empty() or String(mo.get("room", "")) != room_id or int(mo.get("level", -1)) != int(st.get("level", -2)):
+		return ""
+	if bool(st.get("judge_moment_shown", false)):
+		return ""
+	st["judge_moment_shown"] = true
+	return String((row(String(plan.get("kind", ""))).get("moment", {}) as Dictionary).get("line", ""))
+
+
 # ------------------------------------------------------------------ check
 
 ## Rooms walked: from the way in to the boss (`in`), from the boss out to the way in with the way out open (`out`), and
