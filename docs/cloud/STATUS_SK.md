@@ -7,7 +7,7 @@ Design: `docs/cloud/sk/MAGIC.md` on `claude/cloud-sk-magic-core`. Base: Z's cand
 
 | Part | Branch | Commit | State | Gates |
 | --- | --- | --- | --- | --- |
-| **all four parts together** | `claude/cloud-sk-magic-all` | see branch | **gating, not READY** | full SK magic set, law, DB, wild, spells and data_tools running on the merge |
+| **all four parts together** | `claude/cloud-sk-magic-all` | `825cd25c` | **gates green but one: `test_life_law`**; not READY until that is explained | core 10/10, places 6/6, bodies 10/10 + 16/16, law 13/13 + 9/9, foes 9/9 + 20/20, lore 13/13, fix_crime 13/13, wild journeys 22/22 and 13/13, toll-takers 5/5, DB bosses unit and e2e, ws8b, all valley spell suites, panel models, ledger: green. data_tools 85/88, the three reds (generated pages out of date) fixed and rerun green one by one; overhaul checks rc 0 |
 | core: learn, write, ready, cast, save | `-magic-core` | `ec12a4cf` | merged into all | core 9/9, places 6/6, lore 13/13 |
 | bodies: seven schools on foes, rot, sanctity, runes and wards anywhere | `-magic-bodies` | `a0153227` | merged into all | live 10/10, keys 16/16 |
 | law: licence, warning, charge | `-magic-law` | `c534016f` | merged into all | live 13/13, rules 9/9, fix_crime 13/13, **life_law 20/22** (below) |
@@ -216,9 +216,11 @@ Headless Linux only: nothing here is GPU-verified.
   `DbBossLive.step` (`BossCaster.tick`), data in `data/dungeons/db/boss_casts.json`. **To Z / combat:** foe bolts were found stepped
   twice a tick (fixed for ours); by the code the marksman's arrow is too, so it may fly at twice its 34 m/s: not measured, not
   touched. Bodies and law are in their last tests. INBOX: nothing new.
-- 21:35 UTC: all four magic parts merged into `claude/cloud-sk-magic-all`; its gates are running. **A fault of the base fixed there, for Z:**
+- 21:09 UTC: all four magic parts merged into `claude/cloud-sk-magic-all`; its gates are running. **A fault of the base fixed there, for Z:**
   after a quick load the first shot or spell was sometimes swallowed (the valley kept the old body's swing number; the new body counts
   from one). `living_valley.gd`, where the body is made; `test_sk_magic_core` MC7b holds it. The bow used the same check.
   **Open, base, X/Z:** `test_life_law` LW21 fails here and on the part without the law: the test finds no spot where the HUD says
   "Rest at the Tavern", presses E at the last one and goes in by the door; `test_sk_presence` PRES6 showed the same once. LW10 depends on
   how many thefts it takes to be seen (purse 156, the test wants under 150).
+- 21:45 UTC: every suite run on the merge is green but `test_life_law`: another failure than before (LW3, LW4: six thefts and nobody
+  saw one). It changes from run to run, so it runs three times on the base without magic and three times with it before we say whose it is.
