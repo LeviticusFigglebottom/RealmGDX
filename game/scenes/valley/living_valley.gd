@@ -172,6 +172,7 @@ var defeat_plan: Dictionary = {}
 var last_defeat: Dictionary = {}
 ## The defeat's hours pass a little a frame behind the loading card (ValleyPassage); false: in one call (tests compare).
 var defeat_behind_fade := true
+var _rising := false
 var _down_info: Dictionary = {}
 var _defeat_seq := 0
 var _target_bar_t := 0.0
@@ -1628,7 +1629,9 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
+	_rising = defeat_behind_fade
 	_wake_clear_of_foes()
+	_rising = false
 
 
 ## Cloud X (QA audit 1 round 2 #2): one defeat is one consequence. The hero does not wake among the foes that downed
@@ -2454,15 +2457,17 @@ func action_toggle_dungeon(restoring := false) -> void:
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
-## after the one that carries him through the door. Headless they are done when this returns.
+## after the one that carries him through the door, and always in a wake from a defeat (`_rising`). Else, headless, they are
+## done when this returns.
 func _pages_and_music(mood: StringName, why: String) -> void:
 	var here := _in_dungeon
-	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+	var spread := autosave_behind_play or _rising
+	if spread and not is_automated_mode() and is_inside_tree():
 		await get_tree().process_frame
 		if _torn_down or not is_inside_tree() or _in_dungeon != here:
 			return
 	_refresh_orchestrator_context()
-	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+	if spread and not is_automated_mode() and is_inside_tree():
 		await get_tree().process_frame
 		if _torn_down or not is_inside_tree() or _in_dungeon != here:
 			return

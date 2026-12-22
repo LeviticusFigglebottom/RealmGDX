@@ -12,8 +12,9 @@ extends Node
 
 const NODE_NAME := "ValleyPassage"
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
-## No new step is begun in a frame that has worked this long.
-const BUDGET_US := 8000
+## No new step is begun in a frame that has worked this long: the hours themselves (microseconds each) share a frame,
+## and the steps that weigh something (the people brought up to the hour, a midnight's board, the quests) have their own.
+const BUDGET_US := 2000
 
 var _host: Node = null
 var _done := Callable()

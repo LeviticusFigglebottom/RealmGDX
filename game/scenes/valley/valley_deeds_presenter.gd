@@ -38,6 +38,7 @@ var _resist_grace := 0.0
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
+var _pages_due := false
 ## WS5b: the guard holding this slot's warrant walks to the player (valley_watch_pursuit.gd).
 var pursuit := ValleyWatchPursuit.new()
 
@@ -655,9 +656,12 @@ func tick(dt: float) -> void:
 		var first := _board_day < 0
 		_board_day = now / 1440
 		bd.on_sync({})
-		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages.
-		if not first and valley.has_method(&"_refresh_orchestrator_context"):
-			valley.call(&"_refresh_orchestrator_context")
+		_pages_due = not first
+	elif _pages_due and valley.has_method(&"_refresh_orchestrator_context"):
+		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages. On the tick after
+		# the board's (each some 50 ms: together they were a frame of over 0.1 s at every midnight).
+		_pages_due = false
+		valley.call(&"_refresh_orchestrator_context")
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:
