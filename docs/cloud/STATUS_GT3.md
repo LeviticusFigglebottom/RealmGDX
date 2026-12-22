@@ -57,10 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-home-land | bf8dbfa4 | 201004_homeland core 101 to 199 and 19 rows of GT4's | 2 timing reds (matter_perf, valley_mounts), repeats alone at the end | - |
-| running | claude/fix-playtest2-fights | bc192bdf | 212222_weapons-prompt | - | - |
-| queued | base b0ed0215 | b0ed0215 | 212235_weapons-axebase | - | - |
-| queued | claude/prod-roost | 66a0541c | 192747: site_dungeon_play kind by kind | 6 of 7 green | - |
+| running, first | claude/prod-dungeon-ends | 073d6f85 | 220425_dungeons, playtest blocker | - | - |
+| part | claude/prod-home-land | bf8dbfa4 | 201004_homeland: all rows done; matter_perf, valley_mounts, resident_lod green alone | SM14 to repeat alone | - |
+| later | claude/prod-roost | 66a0541c | 192747: site_dungeon_play, 11 kinds left | 2 kinds green | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -146,3 +145,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 21:24 UTC: GT4: GT3 has your 19 heavy homeland rows (the lints among them are green here already), and takes 212222_weapons-prompt (next slots) and 212235_weapons-axebase (last). Core rows 101 to 199: 65 of 95 done, two timing reds.
 - 2026-12-22 21:48 UTC: RES pushed: 212235_weapons-axebase final (every heavy arm wins 10 of 10 on the base too). 212222: 5 green, valley_mounts PERF to be repeated alone. Homeland: the last rows run, then the quiet repeats.
 - 2026-12-22 21:56 UTC: 212222_weapons-prompt final, all six green (GT4's valley_mounts run settles PERF). Homeland: matter_perf and region_valley_build green alone; four suites to repeat alone.
+- 2026-12-22 22:04 UTC: GT3 takes 1222_220425_dungeons (PLAYTEST BLOCKER, prod-dungeon-ends 073d6f85) before everything else, in its order. GT4: please leave it.
