@@ -122,11 +122,14 @@ func set_viewer_slot(p_slot: int) -> void:
 
 
 ## The woodcut plate gives way on a short canvas (UI scale 2.0, larger text), so the page's foot stays on the page
-## (CONTROLS_WORDS.md): never over 30% of the codex's height.
+## (CONTROLS_WORDS.md): on a codex shorter than SHORT_CANVAS_H, never over 30% of its height.
+const SHORT_CANVAS_H := 700.0
+
+
 func _fit_emblem() -> void:
 	if _emblem_tex == null or compact_inset_mode or size.y < 1.0:
 		return
-	var h := clampf(size.y * 0.3, 118.0, 268.0)
+	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3, 118.0, 268.0)
 	if not is_equal_approx(_emblem_tex.custom_minimum_size.y, h):
 		_emblem_tex.custom_minimum_size = Vector2(0, h)
 
