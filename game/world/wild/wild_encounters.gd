@@ -124,6 +124,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 		return
 	_next_check[slot] = walked + cm
 	check(lv, pos, now)
+	last_draw["from"] = pos                         # where the player stood for this check
 
 
 # ------------------------------------------------------------------ drawing and placing
