@@ -63,6 +63,18 @@ dragon body is fielded by today's kinds (the new `dragon_roost` should list `bon
 - The ward: pale-fire anchors at `points` `anchor:i`; the record (a lectern, slate or bundle) and the survivor (a
   sitting figure) at their points; the dark (the boss room's own lights only).
 
+## With the loot part (`claude/cloud-db-loot`, merged here)
+
+- A lore find whose catalogue row has `book_teaches` (a boss body id) teaches every roster boss of that body as a
+  `record` (`DbBossEnd.on_finds`, called right after `SiteLoot.after_progress` in `record_site_dungeon_progress`); its
+  line joins the find's lines (BU12).
+- The boss hoard is the loot part's (granted on `boss_slain`). An ending that forfeits it marks it taken
+  (`SiteLootBook.mark_boss(save, site, -1)`), so a trick that slays the boss gives no hoard (BU12).
+- A named boss's relic (BossEncounterSim) is minted only after `SiteLoot.claim_unique(relic name)` says it is free.
+  BossEncounterSim's relic prefix "Wyrmbane" (the loot catalogue's dragon-hoard blade) is now "Wyrmsorrow".
+- `data/packs/registries.json` lists `dungeons/db/bosses.json`, `themes/*/dungeons/boss_text.json` and the loot
+  part's `dungeons/db/loot_rules.json`, `themes/*/dungeons/loot.json` (mod_lint's every-open-data-file test).
+
 ## The bosses
 
 ### `barrow_king`
