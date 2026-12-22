@@ -289,7 +289,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else float(dd.get("reach_m", 4.5)) + 2.5
 		if sp.distance_to(p2) > reach + 1.0:
 			continue
-		out.append({"id": String(sc["id"]), "pos": _ground_v3(lv, sp), "reach": reach, "fixed": true})
+		var cp := _ground_v3(lv, sp)
+		if crowd:
+			cp.y = pos.y        # a crowd is watched from where you stand, up or down the slope
+		out.append({"id": String(sc["id"]), "pos": cp, "reach": reach, "fixed": true})
 	for c: Dictionary in _crossings.get(_slot(lv), []):
 		var cp := _herd_centre(lv, int(c["herd"]))
 		if cp == Vector3.INF:

@@ -75,6 +75,7 @@ func _run() -> void:
 	await _walk_all(v, ws, "WJ12", "war")
 	await _animals(v, ws)
 	_save(v, ws, j)
+	await _bodies(v, ws)
 	await _end(j)
 
 
@@ -326,6 +327,28 @@ func _save(v: LivingValley, _ws: WaysideLife, j: Dictionary) -> void:
 	var bad := WaysideLog.new().from_dict(v.local_slot, {"schema_version": 99, "log": "x"})
 	_gate("WJ20p", not bool(bad.get("ok", true)), "planted fault: a corrupt saved section is refused", String(bad.get("error", "")))
 	s2.release()
+
+
+## The people are real crowd rigs when the valley draws: remount the AI stack with its bodies (as the AI soak tests do),
+## stand by a scene with people and let the rig factory build and pose them.
+func _bodies(v: LivingValley, ws: WaysideLife) -> void:
+	v._mount_ai_stack(true)
+	v.set_meta(&"wayside_facts", {"season": "summer", "war": 0.0, "fair": true, "hour": 11.0, "condemned": []})
+	var sc := _scene_of_kind(v, ws, ["fair"])
+	if sc.is_empty():
+		sc = _scene_of_kind(v, ws, ["field_work", "camp", "woodcutters", "charcoal", "traveller_rest"])
+	if sc.is_empty():
+		_gate("WJ21", false, "a scene with people to stand by")
+		return
+	LJ.stand(v, LJ.ground(v, _v3((sc["pos"] as Vector2) + Vector2(8, 0))), LJ.ground(v, _v3(sc["pos"])))
+	for _i in 240:
+		await process_frame
+		if ws.body_count() >= mini(3, int(sc["people"])):
+			break
+	for _i in 10:
+		await process_frame
+	_gate("WJ21", ws.body_count() >= mini(3, int(sc["people"])), "with the valley drawing, the people at %s are crowd rigs, posed" % String(sc["kind"]),
+		"%d rigs for %d people" % [ws.body_count(), int(sc["people"])])
 
 
 static func _v3(p: Vector2) -> Vector3:
