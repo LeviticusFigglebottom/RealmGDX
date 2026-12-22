@@ -16,14 +16,26 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    scene, the choices with their costs and odds, "Put this business aside" and "Not now".
 3. **The journal** (J screen, Active): the quest `story:<line>`, objective "Title: who, where. why", one note per
    stage; settled with the ending's title and text; moot when put aside.
-4. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
+4. **The hour.** A stage may keep `hours` (a span of `stories.json` `hours`: `dawn` 5-8, `morning` 7-12, `day`
+   8-18, `noon` 11-14, `dusk` 17.5-21, `night` 21-5, `midnight` 23-2, game hours on the Chronicle's clock). Outside
+   them the person is not at the anchor and there is no prompt; the card's When row and the journal say it ("the
+   mill, after dark"). Every stage whose words are set at night, dawn, dusk or noon keeps the matching span; waits
+   and clocks count days as before (a clock of 4 days gives four nights).
+5. **The first hour** (AUDIT1_ORDERS item 7). For `FIRST_HOUR_MIN` = 2880 game minutes from a slot's first day in
+   the stories (one real hour at the default 30-minute day) no lead is offered except a line whose `lead` says
+   `"first_hour": true` (only "Your own past"), so nothing of the other lines speaks (no notice, rumour,
+   proclamation, song or pin), until the player asks: "Anyone need a hand?" at the innkeeper (ValleyTalk row
+   `stories:ask`, `StoryEngine.ask`) ends the quiet and offers a lead at once (past `LEAD_GAP_DAYS`, never past
+   `MAX_ACTIVE`); the innkeeper names who and where. The slot's `quiet_until` and `asked` are saved; a save from
+   before this rule has no quiet hour.
+6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
    without the player after so many days, to a worse stage, never to a dead end: failure goes on.
-5. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
+7. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
    (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
    `no_recast`, in which case the line ends in its `orphan` ending. `town_fallen` (the valley's town ruined or taken),
    `war` / `peace` (with the cast `enemy_realm`), `ruler_changed` (the realm's leader changed) fire the line's
    `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`).
-6. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
+8. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
    term (TownPressure "story", within +-30), the market's price term (+-25%), songs sung at the Flagon's porch,
    and the Chronicle (deeds, a death, trait nudges, R's plot desk).
 
@@ -35,7 +47,7 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   "id": "crown",
   "title": "The Crown",
   "summary": "one line for the doc",
-  "lead": {"priority": 20},
+  "lead": {"priority": 20, "first_hour": false},
   "requires": [],
   "material": "forge_iron",
   "orphan": "<an ending id used when a no_recast role dies>",
@@ -48,7 +60,7 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   "start": "s1",
   "stages": {
     "s1": {
-      "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "prompt": "optional custom HUD words",
+      "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "hours": "night", "prompt": "optional custom HUD words",
       "title": "...", "body": "... {king} ... {home} ...", "journal": "why you are going there",
       "choices": [
         {"id": "yes", "text": "...", "hint": "...", "result": "what happens, said once", "next": "s2",
@@ -78,7 +90,8 @@ Rules the validator (`StoryEngine.validate_line`, run by `tests/stories/test_sto
 3 or more endings besides `refused`/`left`; the start stage offers `end:refused`; every choice has exactly one of
 `next`/`check`/`fight` (or `stay`); every target exists; every stage reachable from the start and able to reach an
 ending; every ending reachable; every `who` a role; every `at` an anchor in `stories.json`; every `{placeholder}` a
-role, an `args` key or one of `home realm you days cost`; effects of known kinds naming known roles.
+role, an `args` key or one of `home realm you days cost`; effects of known kinds naming known roles; `hours` a span of `stories.json` `hours` with from, to and words; a
+`first_hour` lead true/false and its first stage keeping no hours.
 
 Every run's vars start with `past` (sellsword, pilgrim, hedge_witch, smuggler, nobody or ""), `tie` (kin, debt_owed,
 debt_due, rival, mentor, heirloom, liege, counsel) and `family` from the character creator: a `hidden` choice with
@@ -109,7 +122,11 @@ Carried out by the provider: `purse` `{by}`, `deed` `{kind: ACCUSE|BRIBE|GIFT|BE
 MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POISON|ARSON|THEFT|ASSAULT|..., on: role}`,
 `kill` `{on: role}` (the Chronicle person dies: DEED_KILL_BANDIT_CAPTAIN; a ruler's death brings a real succession),
 `nudge` `{on: role, trait: bold|kind|honest|greedy|pious|ambitious|loyal, by}`, `bounty` `{by, crime}`, `rumour`
-`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`.
+`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`, `crown` `{on: role}` (the
+Chronicle's succession by claim, SIM_CONTRACT §20.13: the named claimant takes their realm's seat, the old ruler
+exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`, `not_sworn` - or `figure` when the
+role fell back to a story figure; `ValleyStories.last_seat` keeps the answer). "The Crown"'s `crowned` ending kills
+the king, then crowns the claimant it names.
 
 ## Writing
 

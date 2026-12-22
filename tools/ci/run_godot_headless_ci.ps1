@@ -342,10 +342,14 @@ $godotSuites = @(
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
+    # Cloud MQ: night scenes at night (through a save), the first hour's quiet, asking the innkeeper for work (about 15 s).
+    @{ Name = "test_story_hours"; Script = "res://tests/stories/test_story_hours.gd" },
     # Cloud MQ: a great line from New Journey by player commands (the Flagon, the green, the hall, the bridge, the singer, save).
     @{ Name = "test_stories_journey"; Script = "res://tests/stories/test_stories_journey.gd" },
     # Cloud MQ: bots play every branch of the seven lines in three presets, with saves, cast deaths, a year later (about 4 min).
     @{ Name = "test_story_bots"; Script = "res://tests/stories/test_story_bots.gd" },
+    # Cloud MQ: "The Crown" keeps its word: the crowned ending seats the named claimant (Chronicle OP_P_SEAT), three presets.
+    @{ Name = "test_story_claim"; Script = "res://tests/stories/test_story_claim.gd" },
     # Cloud MQ play: the war line as a player plays it from New Journey (buttons, keys, pins, goal line): enlist, a siege, a change of sides, F5/F9 (minutes).
     @{ Name = "test_story_play_war"; Script = "res://tests/stories/test_story_play_war.gd" },
     # Cloud MQ play: "What You Left Behind" as a first-timer plays it from New Journey beside the guided road, to an ending, F5/F9 (minutes).

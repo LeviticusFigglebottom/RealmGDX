@@ -14,17 +14,34 @@
   "days": "{days} days",
   "act": "{title} - act {act}",
   "since": "Since you last spoke: {text}",
-  "next_meeting": "{speaker}: \"Find {who} at {where}{when}.\" It is in your journal and marked on your map.",
-  "next_meeting_self": "{speaker}: \"Find me at {where}{when}.\" It is in your journal and marked on your map.",
+  "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your journal and marked on your map.",
+  "next_meeting_self": "{speaker}: \"Look for me. {where}{when}.\" It is in your journal and marked on your map.",
   "when": {
-    "one": " tomorrow",
-    "many": " in {days} days"
+    "one": ", tomorrow",
+    "many": ", in {days} days"
   },
   "pin": {
     "lead": "{who} asks for you ({title})",
     "meet": "{who} ({title})"
   },
-  "lead_told": "{who} is asking for you, at {where}.",
+  "lead_told": "{who} is asking for you: {where}.",
+  "where_when": "{where}, {when}",
+  "hours": {
+    "_doc": "Spans of the day a stage may keep (a line's stage \"hours\": key). from/to are game hours (to < from wraps midnight); when is said on the card and in the journal. Kept to the sky clock's phases (AtmosphereRig.time_of_day_label_for_hour).",
+    "dawn": {"from": 5, "to": 8, "when": "at dawn"},
+    "morning": {"from": 7, "to": 12, "when": "in the morning"},
+    "day": {"from": 8, "to": 18, "when": "by day"},
+    "noon": {"from": 11, "to": 14, "when": "about noon"},
+    "dusk": {"from": 17.5, "to": 21, "when": "at dusk"},
+    "night": {"from": 21, "to": 5, "when": "after dark"},
+    "midnight": {"from": 23, "to": 2, "when": "about midnight"}
+  },
+  "ask": {
+    "label": "Anyone need a hand?",
+    "lead": "{who} was in here asking after someone handy. {where}, if you want it.",
+    "busy": "You've your hands full already, by the look of you. Finish something first.",
+    "none": "Nothing I've heard of. Quiet, for once. Ask me again in a day or two."
+  },
   "proclaim_title": "By the town's word",
   "why": {
     "purse": "(not enough coin)",
@@ -37,6 +54,7 @@
   "facts": {
     "who": "Who",
     "where": "Where",
+    "when": "When",
     "purse": "Your purse",
     "clock": "Time left"
   },

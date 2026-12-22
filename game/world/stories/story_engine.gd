@@ -52,9 +52,15 @@ const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
 ## bounty, rumour, notice, proclaim, pin, plot, fight).
 const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
-const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
 const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost"]
+## The first hour of a new journey (AUDIT1_ORDERS item 7): game minutes from the slot's first day in the stories
+## during which no lead is offered (only a line whose lead says "first_hour": the first lead of "Your own past")
+## until the player has asked (ask(): "Anyone need a hand?" at the Flagon). 2880 game minutes = one real hour at
+## the default 30-minute day (AtmosphereRig.DEFAULT_DAY_LENGTH_MIN). A slot loaded from a save made before this
+## rule has no quiet hour.
+const FIRST_HOUR_MIN := 2880
 
 var day := -1
 var seed_v := 0
@@ -64,7 +70,9 @@ var songs: Array = []             # shared [{line, ending, day}] newest first
 var mood := 0                     # shared town mood term (sum of endings' "mood")
 var price_bp := 0                 # shared market price term in basis points
 var names: Dictionary = {}        # {home, realm}: the snapshot's names (for words)
-var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you}
+var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you,
+                                  #          quiet_until (game minute; -1 not begun), asked}
+var now_min := -1                 # the game clock (Chronicle tick: minutes) as of the last snapshot; -1 unknown
 var session: Object = null        # set by register(); never read by the pure model
 
 static var _words: Dictionary = {}
@@ -283,6 +291,13 @@ static func validate_line(def: Dictionary) -> Array[String]:
 	for sid: String in stages.keys():
 		var st: Dictionary = stages[sid]
 		var where := "stage %s" % sid
+		if st.has("hours"):
+			var hk: Variant = st["hours"]
+			var sp: Dictionary = span(String(hk)) if hk is String else {}
+			var fr := float(sp.get("from", -1))
+			var to := float(sp.get("to", -1))
+			if sp.is_empty() or String(sp.get("when", "")) == "" or fr < 0.0 or fr >= 24.0 or to < 0.0 or to > 24.0:
+				errs.append("%s: %s hours %s is not a span of stories.json hours" % [id, where, str(hk)])
 		if not anc.has(String(st.get("at", ""))):
 			errs.append("%s: %s at unknown anchor %s" % [id, where, String(st.get("at", ""))])
 		if not roles.has(String(st.get("who", ""))):
@@ -339,6 +354,12 @@ static func validate_line(def: Dictionary) -> Array[String]:
 			check_effects.call("%s clock" % where, clock.get("effects", []))
 	if not refusable:
 		errs.append("%s: the first stage offers no way to refuse (end:refused)" % id)
+	var lead_spec: Variant = def.get("lead", {})
+	if lead_spec is Dictionary and (lead_spec as Dictionary).has("first_hour"):
+		if not ((lead_spec as Dictionary)["first_hour"] is bool):
+			errs.append("%s: lead first_hour is not true/false" % id)
+		elif bool((lead_spec as Dictionary)["first_hour"]) and (stages.get(String(def.get("start", "")), {}) as Dictionary).has("hours"):
+			errs.append("%s: a first-hour lead's start stage keeps hours" % id)
 	for en: String in ends.keys():
 		var e: Dictionary = ends[en]
 		for k: String in ["title", "text"]:
@@ -431,7 +452,7 @@ static func validate_all() -> Dictionary:
 
 func _slot(s: int) -> Dictionary:
 	if not slots.has(s):
-		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": ""}
+		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": "", "quiet_until": -1, "asked": false}
 	return slots[s]
 
 
@@ -547,6 +568,8 @@ func advance(snap: Dictionary) -> int:
 	names = {"home": String(snap.get("home_name", "")), "realm": String(snap.get("realm_name", ""))}
 	StoryCast.index(snap)
 	var to := int(snap.get("day", 0))
+	var prev := now_min
+	see_clock(snap)
 	if day < 0:
 		day = to
 		step_day(snap, to)
@@ -557,7 +580,113 @@ func advance(snap: Dictionary) -> int:
 		step_day(snap, d)
 		n += 1
 	day = maxi(day, to)
+	_wake(snap, prev)
 	return n
+
+
+## Reads the game clock from a snapshot: the minute of the day from snap.tick on snap.day (a snapshot without a tick
+## leaves the clock unknown: every hour fits). A slot that has not begun its first hour begins it now.
+func see_clock(snap: Dictionary) -> void:
+	if not snap.has("tick"):
+		return
+	now_min = int(snap.get("day", 0)) * TICKS_PER_DAY + posmod(int(snap["tick"]), TICKS_PER_DAY)
+	for s_v: Variant in slots.keys():
+		var sl: Dictionary = slots[s_v]
+		if int(sl.get("quiet_until", -1)) < 0:
+			sl["quiet_until"] = now_min + FIRST_HOUR_MIN
+
+
+## The clock moved within the day (the provider's poll between day rollovers): a slot whose first hour has just ended
+## is offered its lead now rather than at the next dawn.
+func see_hour(snap: Dictionary) -> void:
+	var prev := now_min
+	see_clock(snap)
+	_wake(snap, prev)
+
+
+func _wake(snap: Dictionary, prev: int) -> void:
+	if day < 0 or now_min < 0:
+		return
+	var slot_ids: Array = slots.keys()
+	slot_ids.sort()
+	for s_v: Variant in slot_ids:
+		var sl: Dictionary = slots[s_v]
+		var q := int(sl.get("quiet_until", -1))
+		if bool(sl.get("asked", false)) or q < 0 or prev >= q or now_min < q:
+			continue
+		StoryCast.index(snap)
+		_offer_lead(snap, int(s_v), day)
+
+
+## The hour of the day (0..24) on the game clock, or -1.0 when unknown.
+func hour() -> float:
+	return float(posmod(now_min, TICKS_PER_DAY)) / 60.0 if now_min >= 0 else -1.0
+
+
+## Is slot s still in its first hour, not having asked? (at game minute `at`; default now)
+func quiet(s: int, at := -1) -> bool:
+	var sl := _slot(s)
+	var t := at if at >= 0 else now_min
+	if bool(sl.get("asked", false)) or t < 0:
+		return false
+	var q := int(sl.get("quiet_until", -1))
+	return q < 0 or t < q
+
+
+## The player asked for work ("Anyone need a hand?"): the first hour's quiet is over for this slot, and a lead is
+## offered now if none is (asking opts in, so LEAD_GAP_DAYS does not hold it back; MAX_ACTIVE still does). Returns
+## the lead's line id ("" when nothing is offered).
+func ask(s: int, snap: Dictionary) -> String:
+	var sl := _slot(s)
+	sl["asked"] = true
+	if snap.is_empty():
+		return String(sl.get("lead", ""))
+	see_clock(snap)
+	StoryCast.index(snap)
+	var keep := int(sl.get("next_lead_day", -1))
+	sl["next_lead_day"] = mini(keep, maxi(day, 0))
+	_offer_lead(snap, s, maxi(day, 0))
+	if String(sl.get("lead", "")) == "":
+		sl["next_lead_day"] = keep
+	return String(sl.get("lead", ""))
+
+
+## The named spans of the day a stage may keep ("hours": "night"): stories.json "hours" {from, to, when}; to < from
+## wraps midnight.
+static func hours_spans() -> Dictionary:
+	return words().get("hours", {})
+
+
+static func span(span_id: String) -> Dictionary:
+	var sp: Variant = hours_spans().get(span_id, {})
+	return sp if sp is Dictionary else {}
+
+
+static func hour_in(span_id: String, h: float) -> bool:
+	var sp := span(span_id)
+	if sp.is_empty() or h < 0.0:
+		return true
+	var a := float(sp.get("from", 0.0))
+	var b := float(sp.get("to", 24.0))
+	return (h >= a and h < b) if a <= b else (h >= a or h < b)
+
+
+## Game minutes until the stage's hours begin (0 when they fit now, or it keeps none, or the clock is unknown).
+func minutes_to_hours(st: Dictionary) -> int:
+	var hk := String(st.get("hours", ""))
+	if hk == "" or now_min < 0 or hour_in(hk, hour()):
+		return 0
+	var a := int(round(float(span(hk).get("from", 0.0)) * 60.0))
+	return posmod(a - posmod(now_min, TICKS_PER_DAY), TICKS_PER_DAY)
+
+
+## Where a stage's meeting is, with its hours: "the mill, after dark".
+static func where_of(st: Dictionary) -> String:
+	var w := word("anchors.%s.name" % String(st.get("at", "")))
+	var hk := String(st.get("hours", ""))
+	if hk == "":
+		return w
+	return word("where_when", {"where": w, "when": String(span(hk).get("when", hk))})
 
 
 ## One day for every slot: the world's answer first (cast deaths, the town, war and peace), then clocks, then leads.
@@ -683,6 +812,7 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	sl["lead"] = ""
 	if active_count(s) >= MAX_ACTIVE or d < int(sl.get("next_lead_day", -1)):
 		return
+	var hushed := quiet(s, d * TICKS_PER_DAY + posmod(now_min, TICKS_PER_DAY) if now_min >= 0 else -1)
 	var best := ""
 	var best_p := 1 << 30
 	for lid: String in line_ids():
@@ -690,6 +820,8 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 			continue
 		var def := line(lid)
 		if not requires_met(snap, def):
+			continue
+		if hushed and not bool((def.get("lead", {}) as Dictionary).get("first_hour", false)):
 			continue
 		var p := int((def.get("lead", {}) as Dictionary).get("priority", 50))
 		if p < best_p:
@@ -717,7 +849,10 @@ func stage_of(run: Dictionary) -> Dictionary:
 func ready(run: Dictionary) -> bool:
 	if not (String(run.get("state", "")) in ["lead", "active"]):
 		return false
-	return day >= int(run.get("stage_day", 0)) + int(stage_of(run).get("wait_days", 0))
+	var st := stage_of(run)
+	if day < int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)):
+		return false
+	return minutes_to_hours(st) == 0
 
 
 ## The meetings offered to a slot today: [{line, stage, at, who: cast entry, lead}] (one lead at most).
@@ -728,6 +863,8 @@ func meetings(s: int) -> Array:
 	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		if not ready(run):
+			continue
+		if String(run["state"]) == "lead" and quiet(s) and not bool((line(lid).get("lead", {}) as Dictionary).get("first_hour", false)):
 			continue
 		var st := stage_of(run)
 		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),
@@ -1021,7 +1158,7 @@ func journal(s: int) -> Array:
 		var st := stage_of(run)
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
-			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": word("anchors.%s.name" % String(st.get("at", ""))),
+			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
 			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": maxi(0, int(run.get("clock_due", -1)) - day) if int(run.get("clock_due", -1)) >= 0 else -1,
 			"waiting_days": maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
@@ -1057,7 +1194,7 @@ func on_leave_slot(slot_i: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "day": day, "seed": seed_v, "marks": marks.duplicate(true),
-		"endings": endings.duplicate(true), "songs": songs.duplicate(true), "mood": mood, "price_bp": price_bp, "names": names.duplicate()}, false)
+		"endings": endings.duplicate(true), "songs": songs.duplicate(true), "mood": mood, "price_bp": price_bp, "names": names.duplicate(), "now_min": now_min}, false)
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -1081,6 +1218,7 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	mood = clampi(int(dd.get("mood", 0)), -MOOD_CAP, MOOD_CAP)
 	price_bp = clampi(int(dd.get("price_bp", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
 	names = (dd.get("names", {}) as Dictionary).duplicate()
+	now_min = int(dd.get("now_min", -1))
 	return {"ok": true, "error": ""}
 
 
@@ -1089,7 +1227,8 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		return {}
 	var sl: Dictionary = slots[slot_i]
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "runs": (sl["runs"] as Dictionary).duplicate(true), "lead": String(sl["lead"]),
-		"next_lead_day": int(sl["next_lead_day"]), "renown": int(sl["renown"]), "outbox": (sl["outbox"] as Array).duplicate(true), "you": String(sl.get("you", ""))}, false)
+		"next_lead_day": int(sl["next_lead_day"]), "renown": int(sl["renown"]), "outbox": (sl["outbox"] as Array).duplicate(true), "you": String(sl.get("you", "")),
+		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
 const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen"]
@@ -1141,7 +1280,8 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 	for o: Variant in ob:
 		(o as Dictionary)["day"] = int((o as Dictionary).get("day", 0))
 	slots[s] = {"runs": rs, "lead": String(dd.get("lead", "")), "next_lead_day": int(dd.get("next_lead_day", -1)),
-		"renown": int(dd.get("renown", 0)), "outbox": ob, "you": String(dd.get("you", ""))}
+		"renown": int(dd.get("renown", 0)), "outbox": ob, "you": String(dd.get("you", "")),
+		"quiet_until": int(dd.get("quiet_until", 0)), "asked": bool(dd.get("asked", false))}   # a save before the first-hour rule: no quiet
 	return {"ok": true, "error": ""}
 
 
