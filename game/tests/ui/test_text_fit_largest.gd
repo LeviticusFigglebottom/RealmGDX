@@ -26,9 +26,9 @@ const WINDOW := Vector2i(2560, 1440)
 
 ## Found, measured and left to the part that owns the file, with the reason. Each still counts and is printed; the
 ## check fails if one is fixed and still listed here (so the list only shrinks).
-const OWNED_ELSEWHERE := {
-	"/Binding_": "Settings, Controls: a binding's keys are shown in a 260 px label that clips (game/ui/settings_window.gd belongs to the settings part; the change is described in docs/cloud/t/CONTROLS_WORDS.md)",
-}
+## Cut words that belong to another lane's file and are reported there; empty now (the old read-only bindings grid
+## in settings_window.gd gave way to the Controls page, which wraps).
+const OWNED_ELSEWHERE := {}
 
 var _passed := 0
 var _owned_seen := {}

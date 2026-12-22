@@ -207,26 +207,28 @@ func _button(n: String, text: String, w: float) -> Button:
 	b.name = n
 	b.text = text
 	b.focus_mode = Control.FOCUS_ALL
-	b.clip_text = true
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Never clipped: at large text the button grows with its words, and the row (an HFlowContainer) moves the
+	# buttons onto a second line instead of cutting a binding's name.
 	b.custom_minimum_size = Vector2(w, 40)
 	return b
 
 
 func _build_row(a: Dictionary) -> void:
 	var aid := String(a.get("id", ""))
-	var row := HBoxContainer.new()
+	# A flow row: the name and its buttons on one line at normal text, the buttons wrapping below the name when the
+	# text is large (no word is ever cut; test_text_fit_largest).
+	var row := HFlowContainer.new()
 	row.name = "ControlsRow_" + aid
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override(&"separation", 10)
+	row.add_theme_constant_override(&"h_separation", 10)
+	row.add_theme_constant_override(&"v_separation", 4)
 	add_child(row)
 	var lbl := Label.new()
 	lbl.name = "ActionName"
 	lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.custom_minimum_size = Vector2(180, 0)
-	lbl.clip_text = true
-	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.tooltip_text = String(a.get("doc", ""))
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
