@@ -415,7 +415,7 @@ func _run() -> void:
 	var pb := Button.new()
 	pb.name = "PlantedButton"
 	pb.text = "planted"
-	pb.pressed.connect(_planted_handler)
+	pb.pressed.connect(_planted_handler)   # signal_fit: ok the planted fault of this test
 	root.add_child(pb)
 	var seen := _buttons().has(pb)
 	await _click(pb)
