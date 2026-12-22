@@ -202,7 +202,7 @@ func _layout() -> void:
 		return
 	var canvas := Metrics.canvas_size(get_viewport())
 	var safe := Metrics.safe_rect(canvas)
-	var w := minf(WIDTH * minf(Metrics.text_scale(text_scale), 1.3), safe.size.x)
+	var w := minf(minf(WIDTH * minf(Metrics.text_scale(text_scale), 1.3), maxf(WIDTH, canvas.x * 0.40)), safe.size.x)
 	panel.custom_minimum_size.x = w
 	for i in buttons.size():
 		buttons[i].custom_minimum_size.y = _inners[i].get_combined_minimum_size().y
