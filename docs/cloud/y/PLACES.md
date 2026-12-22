@@ -176,3 +176,181 @@ test reached them: shrine from (94,-17) at 18:20; Stag Hollow from (131,90) at 1
 19:00 (dusk light); the wolf den from (120,137) at 19:00 with the pack up; the crag camp from (-29,145) at 19:30; the
 switchback lookout from (-58,148) at 19:40 looking south-east over the valley.
 
+
+## After QA audit 2 (2026-12-22): no act that only talks, no raw line
+
+QA found every place, but the wolf den and the boar wallow (when not fought) and the grotto changed only words, and four
+lines read wrong. Now:
+
+| Place | Act | What changes |
+|---|---|---|
+| wolf den | watch from cover | a hide they dragged in, into the pack, once in 6 days (`wild_nests.json` `find`); a fight or drive today still goes better |
+| wolf den | drive them off | fresh meat from their kill (`left`); for 10 days the valley's own pack lies low: it breaks off and starts on nobody who walks by (a blow still wakes it), and the roads see fewer beasts. Too many of them: the drive fails and costs 12 % of your health |
+| boar wallow | watch from cover | a broken tusk, once in 9 days |
+| boar wallow | drive them off | the miller's lad pays six copper; raids pause; the same price for failing |
+| either, while driven off | drive again | refused: they have not come back yet (no pay twice) |
+| waterfall grotto | reach behind the water | a river pearl, once in 9 days (`more`: an act only this place has) |
+| waterfall grotto | the spray | also quenches thirst (`also`: what a template's act does besides, here) |
+
+Words: goods carry their own article ("You pay and stow a sack of flour."), and a Chronicle line is told as a sentence
+(`ValleyPlaces.told`, through `ChronicleFormat.prose`): "SITUATION threat opens in Pellaemund" is told as "A threat troubles
+Pellaemund.", and the "ARMY" tag is dropped. Running past a place (over 3.6 m/s) its words come only within 3 m of it
+(`valley.reach_m.running`); slow down or stop and the whole area offers them as before.
+
+Tests: `test_wild_places_change` (New Journey by clicks, keys and card buttons only) and `test_wild_places_data` WD12, WD13
+with planted faults. PC-lane edit, function-scoped: `game/scenes/valley/valley_combat_encounters.gd` (`wolves_lie_low`,
+`set_wolves_lie_low`, one term in `_tick_wolf`).
+
+## Country (REALM_REGION=1) (owner's order 2026-12-22 07:05 ET, item 2)
+
+Branch `claude/cloud-y-country-places`. Every place has an act with a consequence where the player stands; with the
+region on, the places plan covers the wide country and not only Belorgard's +-228 m; no place is found while it is out
+of sight; the region's farmstead has a small act; and the PC nature lane's set pieces of the ten kinds that invite a
+hand get one each, the other fifteen kinds none. Region off: the valley plans exactly as before (the country rows are
+only added when `world.region` exists), and only discovery changed (sight, below).
+
+### What changed
+
+| What | Where | How |
+| --- | --- | --- |
+| Country places | `game/world/wild/places/wild_country.gd` (`WildCountry`, pure of a `CountryTerrain`; `RegionTerrain` reads the region's design, never a loaded page, so the plan is the same whatever is streamed) | Along every region road (not the basin's) places at uneven gaps drawn from `country.road_gaps_m` (300, 600, 900 or 1300 m; mean about 770 m: now two close together, now a long quiet stretch), the first at 120 m plus a seeded shift; beside the road (3-8 m from its edge for a roadside kind, else 8-18 m); one on a ring 70-120 m past each outlying hamlet's pad; one in each open page with nothing within 260 m of its middle; the farmstead. Never on Belorgard's page (+24 m), within a hamlet's radius + 70 m, within 60 m of a dungeon mouth (its own act is not duplicated) or 45 m of the farmstead, on water, a pad, a slope over 0.6, or within 40 m of the edge. Kind drawn by `region.design.biome_at` from `data/biomes/<biome>.json` pois (no nests, bridges or entrances); the same kind never twice within 4 km (the whole country), nor one that stands in Belorgard's own valley; 150 m apart; at most 40. Seeded (`RealmRng` STREAM_WG_POI); planned once a world (8-40 ms on the real country, measured in WC0), cached by world and seed, then added to `plan_list`: the same prompt, card, choices, found, pin, map and road-director hooks as a valley place. A country place is seen from 32 m and its prompt reaches 3 m further (a rider on the road). Rules: `data/surfacing/wild_places.json` `country`. |
+| The farmstead | `nature_acts.json` `places["site:farmstead"]` (template `work`) | `[E] Call at the farmstead`, called from the lane where its track meets the road: lend a hand by day (5 copper), buy a dozen eggs (4 copper, into the pack), ask for news (points to a place you have not found), go on. |
+| No place found out of sight | `game/world/wild/places/wild_sight.gd` (`WildSight`, pure) and `ValleyPlaces.sees` | Found only within sight (valley 16 m, country 32 m, a nest its reach + 6 m), inside the cone the camera faces (75 degrees either side), and with a clear line from the eye (1.6 m) to one of the post's heights (0.8 / 1.6 / 2.6 m): the ground between (`world.ground_y_at` every 1.5 m, 0.25 m clearance) and a physics ray (walls; a hit within 2.5 m of the post is the place's own marker). Within 3 m it is found whatever the way you face; opening a card on a place or nest finds it (you are looking at it). Rules: `wild_places.json` `valley.sight`. Told places (a prayer's reveal, a vantage, far sight) are still marked: that is being told, not seeing. |
+| Nature set pieces | `ValleyPlaces.nature_api` / `nature_near` (duck-typed: `region.places` or `region.nature_places` with `items_in(Rect2)`; a test may set `nature_source`); words and numbers in `data/surfacing/nature_acts.json` (registered in `data/packs/registries.json`) | Ten kinds, each a card of `wild_places.json` shape, resolved by `WildPlaces.resolve` (the files are joined by `WildPlaces.with_acts`): **old_well** draw water (thirst through `ValleyNeeds.drink`), wish (1 copper, small luck); **shrine** the shrine template (offering: 2 copper, half your hurts, wayfarer's grace, tended 5 days; prayer: lore and a place you have not found); **standing_stones** touch (far sight: places within 160 m on your map), walk the ring (a place you have not found); **dolmen** a coin (ancestors' nod; 25 % the coin slides into the dark: an ill omen), look in (lore, a place); **cairn** add a stone (careful step, luck); **fallen_giant** reach in (tinder fungus into the pack; 30 % an adder: hurt, nothing), rest; **blossom_ring** lie down (60 % of your hurts; 40 % the fey's price: an ill omen), a gift (1 copper, fey luck); **glow_ring** step in (fey luck and a little healing; 35 %: bruised and an ill omen), walk round it (a place); **hives** honey into the pack (50 % stung); **camp_ashes** read the ashes (who camped here: highwaymen, deserters, refugees, pilgrims or hunters; the road director is offered that kind within 420 m for 2 days through `encounter_hooks`, and meeting them spends the trace), rest. Every act once a day per kind and player except drinking (thirst is its own limit); a luck boon held makes a risk rarer (x0.6). Set pieces are not "found" or pinned (170 pins would bury the map). The fifteen others (`quiet`) have no button. |
+| New effect keys | `WildPlaces.resolve` | `drink`, `risk {p, hurt, heal, boon, item, text}` (drawn in `ValleyPlaces._strike_risk` from RealmRng: the piece, the act, the day, the slot), `trace`. |
+| Saves | `WildPlacesStore` unchanged in shape | Country places, set-piece acts and traces are new keys in the existing maps (`docs/SAVES.md` row updated); old saves load unchanged. |
+
+### Density (seed 11, old_empire, measured by test_wild_country_places WC0)
+
+The real country of seed 11 (2 km across, 4.6 km of region road, three outlying hamlets) holds 29 country places: the
+farmstead, 9 by the roads, 1 round a hamlet, 18 in otherwise empty pages; one per 513 m of road (the 320 m step loses
+steps to towns, mouths, the basin and spacing) and one per 0.13 km2 of country; planned in 7-40 ms. At a run (5 m/s) a
+road place comes about every 1.7 min, at a walk (2.8 m/s) about every 3 min; every one has an act (template cards; none
+is words-only, `consequence_gaps` WD9). With the nature lane merged (scratch run) the same seed held 27 country places,
+and a set piece stands on about every 94 m glade, a share of them of the ten kinds.
+
+### Gates
+
+| Test | Checks | Planted faults | Fails on the base |
+| --- | --- | --- | --- |
+| `game/tests/wild/test_wild_country_data.gd` (seconds) | CD1-CD7: sight over a rise, through a wall, the cone; the ten kinds act and the fifteen are quiet, each act has a free consequence at every hour; the adapter gives the ten kinds only and nothing without the API; the planner bounded, deterministic, clear of towns, mouths, basin and edge, a place every road step, the farmstead; risk, drink, trace reach the outcome | ground ignored (CD1), no ray (CD2), no cone (CD3), a talking hive (CD4), a quiet kind slipped in (CD5), no town clearing (CD6) | all (no such classes or data) |
+| `game/tests/wild/test_wild_country_places.gd` (about 8-10 min; REALM_REGION=1 set by the test) | WC0-WC7 by New Journey clicks and keys out of Belorgard by its roads, to the farmstead's lane and back, on to the nearest other hamlet (seed 11: Halafell): plan covers the country; plan rules; places found in sight; a place behind a rise not found from there; places met: prompt, card, a change; the farmstead's act; a nature set piece (SKIP without the API, counted as skipped); no errors, no teleport, no fall | a press that changes nothing (WC4); ground ignored (WC3) | WC0-WC5 (no country places, no farmstead act) |
+| `game/tests/wild/test_wild_places_reach.gd` (valley, unchanged) | 9/9 with the sight rule on (QA's explorer route) | - | - |
+| `game/tests/wild/test_wild_places_journey.gd`, `_data`, `test_wild_nests` (unchanged) | 13/13, 11/11, 10/10 | - | - |
+
+Results on this branch (seed 11, shared 4-core box): test_wild_country_data 7/7; test_wild_country_places 6/7 passed,
+1 skipped (WC6: no nature API on this base), **WC3 fails**: on seed 11 no place near the walked roads stands behind a
+rise from them (the country there is gentle: the only place a rise hides within its sight range is the valley's crag
+camp, and the way to that spot passes it in plain sight, so it is found first, as it should be). The rule itself is
+proved by CD1-CD3 with planted faults and by the valley tests above; WC3 also looks, at every waypoint, for any place in
+range and faced that the ground hides (and that ignoring the ground would have found). A seed or route with relief will
+pass it; the gate stays as it is rather than be bent to pass.
+
+**Proved only in a local scratch merge with `claude/prod-nature`** (worktree `/home/user/wt-y-scratch-nature`, local
+branch `scratch-nature-test`, deleted afterwards, never pushed; prod-nature's natives rebuilt; `REALM_FINE_FLORA` unset,
+which is on): `RegionPager.places` is a `NaturePlaces` whose `items_in` answers; ValleyPlaces finds it duck-typed; WC6:
+walking by keys to a dolmen by the east road (`nat:dolmen:440833`), `[E] Stoop at the dolmen`, its card, "Lay a coin"
+took 1 copper and (the 25 % risk struck) laid an ill omen; WC5 (the farmstead) passed there too. In that merge the walk
+fell through the country's floor (FallNet, see below) in one of two runs, and its plan differs (27 places).
+
+**Found on the way (region lane, not Y):** walking by keys in the country headless, the body fell through the floor
+(FallNet sent it back to Belorgard) in about half the runs: at (561, -18) and (550, -16) inside the farmstead's yard, at
+(537, -25) and (519, -80) near it, at (531, 158) off road_8, at (368, -268) and (383, -227) by road_3, at (401, -61) and
+(413, -77) on road_5 (scratch merge), each 5-16 m under `ground_y_at`, sometimes where `ground_live_at` had said the
+floor was in. The farmstead's place is called from its lane, not its yard, for that reason. The test waits for
+`ground_live_at` and a floor ray before each leg and fails WC7 on any fall.
+
+Both are registered in `tools/ci/run_godot_headless_ci.ps1` after `test_wild_places_reach`.
+
+### Photo list for the PC (llvmpipe / NOT GPU-verified; no photo taken here)
+
+New Journey old_empire seed 11 with `REALM_REGION=1` (and, for 5-6, the nature lane merged with `REALM_FINE_FLORA` not
+`0`); New Journey starts at 18:00, the times are those the test reached.
+
+1. The farmstead's lane at (542, -10), about 19:45, from the road at (541, -18) facing north: `[E] Call at the farmstead`,
+   then its card (help by day, buy eggs, news) and the notice after "buy".
+2. The granite tor by road_3 near (366, -277) (seed 11; its exact point is printed by WC0 as `wc:tor:...`), about 20:30,
+   from the road facing west: the marker, `[E] Climb the tor`, the card, the far-sight notice and the new pins.
+3. The country map after the walk: the pins "The farmstead", "The granite tor" and whatever far sight marked.
+4. A country place in an empty page from 30 m on a moor (e.g. `wc:peat_cuttings` in highland_moor; WC0 prints them all)
+   at noon, to judge whether a placeholder marker reads at all in the open country.
+5. (nature lane merged) The dolmen by the east highroad's spur (`nat:dolmen:440833`, scratch run) at dusk: `[E] Stoop at
+   the dolmen`, the card, and the ill-omen notice when the coin slides off.
+6. (nature lane merged) A cold camp (`camp_ashes`): the card's "Read the ashes" line, then the road ahead for the kind it
+   names (the road director's weight for it is up for two days).
+
+## Country nests (REALM_REGION=1): the wide country's own dens and hunting grounds
+
+Branch `claude/cloud-y-nests`. The basin's two nests and three grounds are fixed; the country beyond Belorgard's page had
+none. Now each world has 3 to 5 of its own (4 to 7 until the count showed them crowding the road places), on the same rules (`WildNests`), cards and consequences. Region off: the
+basin is as it was, but for the sight past a trunk (below).
+
+| What | How |
+| --- | --- |
+| How many | `country.count` [4, 7], drawn by the seed; at most 4 nests and 4 grounds, 2 to a biome; each kind and each beast at most once a country (`like`: great and wild boar count as one), so no two cards in a world read alike |
+| Where | `WildCountryNests` (`game/world/wild/places/wild_country_nests.gd`, pure of a `CountryTerrain`): 25-45 m from a region road's edge (bends may bring it to 51 m), with no rise between it and the road (`seen_from_road`), at least 500 m apart, 260 m from any country place, 60 m from a live lair of the open country (`WildMonsters.plan`), 130 m past a town's edge, and only where a country place could stand (not on the basin's page, by a dungeon mouth, the farmstead, water, a pad, a steep slope, the edge). Those the roads have no room for stand out in the pages, away from every road, for whoever leaves it |
+| What | 27 nests and 22 grounds in `data/surfacing/wild_nests.json` `country`. A nest stands only in a biome its species lives in (`data/monsters/species.json` `habitat` / `suggest_biomes`), a ground where the biome's `fauna` has its animal: read, not written twice. `biomes` narrows a kind to where its words are true; `fit: waterside` asks for a bank within 34 m |
+| Words | each kind has its own name, prompt, sign and (`words.say`) its own way of telling a stalk, a fight, a clearing, a drive, a find and what is left behind; test NN11 refuses a line used twice |
+| Found | in sight only, from up to 48 m (`country.sight_m`): a toast (a nest warns), a journal line, a pin |
+| On the road | `encounter_hooks` within 140 m offers `beast_on_kill` with the den's species and name by its pressure; driven off or cleared: none; a beast killed on the road is one fewer in the den. It turns the director's choice of kind, never how often it speaks |
+| Fight | on the card (`"fight": "card"`); only the basin's wolves are a live pack |
+
+**Sight past a trunk** (`wild_places.json` `valley.sight` `thin_m` 1.25, `trunks` 3; all places): the first walk to a
+country ground stood 29, 21 and 19 m from it, faced, on open ground, and did not find it: one old tree (a box 1.7 m
+across) stopped the ray to all three of the post's heights, though `WildSight` says trees are thin.
+`ValleyPlaces._wall_ray` now looks past up to three things no more than 2.5 m across; a wall, a house, a rise or a thick
+wood hides a place as before (WN7).
+
+### Mean, loop, bounds (VISION 2.1)
+
+The same as the basin's table above: mean K_eff; loop `RECOVERY_LOGISTIC`; disruptions season, famine, war, the player's
+hunting and clearing; bounds `K_BAND`, `FLOOR_PAIRS`, N <= K_eff, one resettling a clearing (never in winter), two stalks
+a ground a day. A find comes back after its own `days` (5-14), so watching a den is not a purse. The number of dens is a
+fixed rule (`country.count`): a cleared den is resettled where it was, never replaced elsewhere.
+
+### Biomes with none of a kind
+
+No nest: archipelago, desert_dunes, lakeland, oasis, salt_marsh (their species are people, spirits or sea beasts). No
+ground: blighted_land, necropolis_plain, warscar (no game lives there). Neither: crystal_barrens, obsidian_fields,
+skyshard_reach.
+
+### Saves
+
+`WildPlacesStore` is unchanged in shape: the country's dens are new keys `country_<kind>` in `nests` (and in the slot's
+`discovered`, `tracked`, `hunts`, `snares`). The id is the kind, not the position. An old save loads without them and they
+begin that day; a state whose den is not in this world stays in the store and does nothing.
+
+### Measured
+
+Ten real regions (seeds 1, 2, 3, 5, 7, 11, 13, 17, 23, 42): 5, 7, 6, 4, 6, 7, 5, 6, 5, 5 dens and grounds, every rule kept,
+planned in at most 107 ms on a loaded 4-core box, once a world (there without the live lairs). In New Journey, seed 11, with
+the lairs: 7 (4 nests, 3 grounds) in 100-240 ms. Beasts by the road stand 26-44 m from its edge; the ones out in the pages
+250-750 m from it.
+
+### Tests
+
+| Test | Checks | Planted faults |
+| --- | --- | --- |
+| `test_wild_nests` NN10, NN11 | all 49 kinds recover, keep their floor, clear, resettle once, stay under K; the data: habitat, goods named, models exist, every line there and none twice | two that do not breed; a stolen line; a lion on the moor |
+| `test_wild_country_data` CD8-CD10 | a made-up country over 20 seeds and the real regions of three (`Y_NEST_SEEDS=1,2,...` for others; about half a minute each): count, determinism, spacing, towns, places, lairs, habitat, sight from the road; the store and an old save | each rule switched off in turn; a den on the road; a save that forgot them |
+| `test_wild_country_nests` WN0-WN7 (5-7 min) | New Journey with the country on, by keys to the nearest den or ground: found in sight, prompt, card, the pack changed, its beasts on the road and gone when driven off, quick save and load | no press, no change; nothing thin, a trunk hides |
+
+`Y_NEST_KIND=nest` walks to the nearest den instead (seed 11: the bear's hole, 672 m by road): run by hand, not in CI,
+where the nearest is the roe coppice.
+
+### Not proved
+
+- Nothing was looked at: headless only. What stands at each is a stand-in model (`prop`: den, wallow, warren, reed_hide,
+  waycairn, mine_mouth).
+- A winter, a famine and a resettling in the country were not lived through in a journey, only in the pure tests.
+- The dens and the live lairs of `WildMonsters` do not know of each other beyond keeping 60 m apart: killing a live pack
+  does not thin a den.
+
+### Species without a scene of their own (for the monsters lane)
+
+Every nest names a species of `species.json`: basilisk, bat_swarm, blight_hound, canyon_wyvern, carrion_hound, cave_bear,
+crocodile, crow_murder, dire_boar, ettercap, giant_leech, giant_rat, giant_serpent, giant_spider, giant_termite,
+gloom_moth, griffin, harpy, hedge_goblin, lion, moor_hound, salamander_drake, swamp_croc, wasp_queen, wolf, yeti. Most often
+met on the ten seeds: wolf, dire_boar, hedge_goblin, gloom_moth, moor_hound, giant_spider. Grounds: red deer, roe deer,
+hare, rabbit, elk, reindeer, grouse, capercaillie, snipe, otter, wild boar, ibex, goat, bighorn, antelope, oryx, saiga,
+water buffalo, tapir, arctic fox, cave deer, ibis.

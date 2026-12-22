@@ -379,6 +379,19 @@ $godotSuites = @(
     @{ Name = "test_wild_places_journey"; Script = "res://tests/wild/test_wild_places_journey.gd" },
     # QA audit 1 #10 (Y): the explorer's route by clicks and keys; every place there has a prompt and an act that changes something.
     @{ Name = "test_wild_places_reach"; Script = "res://tests/wild/test_wild_places_reach.gd" },
+    # Cloud Y: the den, the wallow and the grotto change something; the cards tell sentences (QA audit 2, a few minutes).
+    @{ Name = "test_wild_places_change"; Script = "res://tests/wild/test_wild_places_change.gd" },
+    # INBOX_Y 2026-12-22 #3: with the country on (sets REALM_REGION=1 itself), by keys out of Belorgard to a hamlet; walk-ins fit the ground, none in a town, none twice in the hour (about 10 min).
+    @{ Name = "test_wild_country_encounters"; Script = "res://tests/wild/test_wild_country_encounters.gd" },
+    @{ Name = "test_wild_road_party"; Script = "res://tests/wild/test_wild_road_party.gd" },
+    # Cloud Y: the encounter standing before the player (or the fight with it) is in the save, by keys F5/F9 and Continue; never twice, never after it is answered.
+    @{ Name = "test_wild_encounter_save"; Script = "res://tests/wild/test_wild_encounter_save.gd" },
+    # Owner's order 2026-12-22 item 2 (Y): sight for discovery, the country planner, the nature acts and their adapter (pure, seconds).
+    @{ Name = "test_wild_country_data"; Script = "res://tests/wild/test_wild_country_data.gd" },
+    # Owner's order 2026-12-22 item 2 (Y): REALM_REGION=1 set by the test; by keys out of Belorgard to a hamlet: country places found in sight, acted on (about 10 min).
+    @{ Name = "test_wild_country_places"; Script = "res://tests/wild/test_wild_country_places.gd" },
+    # Cloud Y: REALM_REGION=1 set by the test; by keys out of Belorgard to one of the country's own dens or hunting grounds: found in sight, its card changes something, kept by a save (about 10 min).
+    @{ Name = "test_wild_country_nests"; Script = "res://tests/wild/test_wild_country_nests.gd" },
     # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).

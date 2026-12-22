@@ -53,6 +53,21 @@ func _init(p_data: Dictionary = {}) -> void:
 	rules = data.get("rules", {})
 
 
+## The places data with the acts of data/surfacing/nature_acts.json joined in (its places, templates, items, boons and
+## words beside the 88's; a key of its own never replaces one of theirs). A copy: the cached file is not touched.
+static func with_acts(base: Dictionary, acts: Dictionary) -> Dictionary:
+	var out := base.duplicate()
+	for k: String in ["places", "templates", "items", "boons", "words"]:
+		var m: Dictionary = (base.get(k, {}) as Dictionary).duplicate()
+		var add: Dictionary = acts.get(k, {})
+		for ak: Variant in add.keys():
+			if not m.has(ak):
+				m[ak] = add[ak]
+		out[k] = m
+	out["acts"] = acts
+	return out
+
+
 ## The registry's POI ids (data/biomes/_pois.json), in registry order.
 static func registry_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -110,7 +125,7 @@ static func check(p_data: Dictionary, ids: Array[String]) -> Array[String]:
 ## QA audit 1 #10: every place has, at every hour, at least one act that costs nothing and changes something
 ## (heals, pays, gives, blesses, marks the map, points you to another place, or changes the place). Lore alone is
 ## not one. Returns "poi@hour" for each place and hour with none; [] is good.
-const CONSEQUENCE_KEYS: Array[String] = ["heal", "pay_cp", "item", "boon", "mark", "reveal", "tend_days", "lay_days", "loot_days", "clear_days"]
+const CONSEQUENCE_KEYS: Array[String] = ["heal", "pay_cp", "item", "boon", "mark", "reveal", "tend_days", "lay_days", "loot_days", "clear_days", "drink", "trace"]
 const CHECK_HOURS: Array[float] = [2.0, 6.5, 12.0, 19.0]
 
 
@@ -573,9 +588,14 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	var e: Dictionary = places.get(poi, {})
 	var vars := vars_of(poi, states)
 	var out: Array = []
-	for c_v: Variant in (templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []):
+	var rows: Array = ((templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []) as Array).duplicate()
+	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
+		rows.insert(maxi(0, rows.size() - 1), m_v)
+	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
 		var eff: Dictionary = c.get("effect", {})
+		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
 			var v: Variant = eff[k]
 			if v is String and String(v).begins_with("{") and String(v).ends_with("}"):
@@ -665,6 +685,9 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["mark"] = bool(eff.get("mark", false))
 	out["rumour"] = String(eff.get("rumour", ""))
 	out["reveal"] = bool(eff.get("reveal", false))
+	out["drink"] = float(eff.get("drink", 0.0))          # nature_acts.json: thirst quenched (ValleyNeeds)
+	out["risk"] = (eff.get("risk", {}) as Dictionary).duplicate()   # drawn by the caller (RealmRng)
+	out["trace"] = bool(eff.get("trace", false))         # who camped here: a hook for the road director
 	out["used_key"] = used_key if bool(eff.get("once_per_day", false)) else ""
 	var setd: Dictionary = out["set"]
 	if eff.has("tend_days"):

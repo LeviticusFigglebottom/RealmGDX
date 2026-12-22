@@ -594,6 +594,7 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 	var out_dir: Vector3 = arrive.get("out", Vector3(-1.0, 0.0, 0.0))
 	var at: Vector3 = (arrive.get("at", Vector3.ZERO) as Vector3) + out_dir * float(cfg("trip").get("encounter_out_m", 10.0))
 	if w != null:
+		at = _dry_spot(w, at, out_dir)   # cloud Y: a party set down in a river could not be spoken to (wading wins E)
 		at.y = w.ground_y_at(at.x, at.z)
 	var p := {"kind": kind, "stage": "open", "to_id": int(trip["to_id"]), "to_name": String(trip["to_name"]),
 		"from_name": String(trip["from_name"]), "pos": at, "fighters": [], "caravan": {}, "outcome": "", "lines": [],
@@ -610,6 +611,19 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> vo
 		"broken_wagon":
 			p["node"] = _prop_node("cart_raided", at + Vector3(-out_dir.z, 0.0, out_dir.x) * 2.5, atan2(out_dir.z, out_dir.x))
 	pending[slot] = p
+
+
+## `at`, or the nearest spot on dry ground round it (back toward the arrival first, then to either side).
+static func _dry_spot(w: ValleyWorld, at: Vector3, out_dir: Vector3) -> Vector3:
+	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
+	for i in 13:
+		var back := float((i + 1) / 2) * 1.5
+		var sgn := 0.0 if i == 0 else (1.0 if i % 2 == 1 else -1.0)
+		for c: Vector3 in [at - out_dir * back, at - out_dir * back + side * sgn * back]:
+			var g := w.ground_y_at(c.x, c.z)
+			if w.query_water_y(Vector3(c.x, g, c.z)) < g + 0.1:
+				return c
+	return at
 
 
 func _prop_node(what: String, at: Vector3, yaw: float) -> Node3D:

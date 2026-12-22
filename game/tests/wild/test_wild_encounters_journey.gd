@@ -94,7 +94,7 @@ func _run() -> void:
 	_gate("WJ5", ids.size() >= 3 and ids.size() <= 5 and Array(ids) == want_ids, "interact opens the card with its choices", str(ids))
 	# ---- press a choice
 	var pick := ""
-	for c: String in ["help", "pay", "buy", "rob", "talk"]:
+	for c: String in ["help", "pay", "buy", "rob", "talk", "wait"]:      # "wait": beasts on a kill offer no talk
 		if c in Array(ids):
 			pick = c
 			break

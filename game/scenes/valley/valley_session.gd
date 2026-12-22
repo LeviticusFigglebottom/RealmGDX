@@ -3002,6 +3002,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyHomesteadSave.begin_load(self)  # lane N home
+	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
