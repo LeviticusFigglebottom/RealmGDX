@@ -302,6 +302,16 @@ func _longest_card() -> void:
 	var c := _card()
 	if c == null:
 		return
+	# A title so long that words and choices share one scroll on a low canvas: nothing cut, every choice reached.
+	v.hud_orchestrator.open_interaction_card({"title": "Old Quarry Ore Outcrop and Prospector's Cairn, and the wrong name in the old rival's mouth",
+		"subtitle": "The Empire of Norunric", "body": String(offer["body"]), "choices": choices, "show_hints": true, "footer": "Step away to leave it for another day."})
+	await h.settle(4)
+	await _fit_card("TC3 longest title")
+	c.call(&"focus_first_choice")
+	await h.settle(2)
+	var r: Dictionary = await Host.Reach.reach(c.get(&"window") as Control, h.vp, {"Close": "B closes the card"})
+	h.ok((r["unreachable"] as Array).is_empty(), h.row_tag + "TC3 the d-pad reaches every choice under the longest title (one scroll: %s)%s" % [
+		str((c.get(&"choice_box") as Node).get_parent() == c.get(&"_body_col")), " MISSED " + String(r["unreachable_names"]) if not (r["unreachable"] as Array).is_empty() else ""])
 	var body := c.get(&"body_label") as Label
 	body.autowrap_mode = TextServer.AUTOWRAP_OFF
 	body.clip_text = true

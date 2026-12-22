@@ -1223,6 +1223,13 @@ func _render_item_card() -> void:
 		db.pressed.connect(func() -> void: drop_selected())
 		btn_row.add_child(db)
 	_link_pack_to_tag.call_deferred()
+	for box: Container in [_bag_list, _quick_row]:       # and again once the rows have found their places
+		if not box.sort_children.is_connected(_link_later):
+			box.sort_children.connect(_link_later)
+
+
+func _link_later() -> void:
+	_link_pack_to_tag.call_deferred()
 
 
 ## Right from the end of a row of the pack or the hands leads to the tag's first button, also when the tag's buttons are

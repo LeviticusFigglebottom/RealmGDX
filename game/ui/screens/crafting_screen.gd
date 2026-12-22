@@ -1528,6 +1528,7 @@ func _render_preview_card() -> void:
 
 	# Forge + Save Pattern action row
 	var act_row := Page.WordRow.new()
+	act_row.name = "ForgeActs"
 	act_row.separation = 8
 	_preview_box.add_child(act_row)
 

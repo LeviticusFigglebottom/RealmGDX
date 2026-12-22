@@ -248,7 +248,8 @@ func _fit_body() -> void:
 		return
 	_fitting = true
 	_scroll.custom_minimum_size.y = 0.0
-	_choice_scroll.visible = choice_box.visible
+	var joined := choice_box.get_parent() == _body_col
+	_choice_scroll.visible = choice_box.visible and not joined
 	_choice_scroll.custom_minimum_size.y = 0.0
 	var base := window.panel.get_combined_minimum_size().y
 	var need := _body_col.get_combined_minimum_size().y
@@ -256,11 +257,35 @@ func _fit_body() -> void:
 	var cap := minf(_max_size().y, Metrics.safe_rect(canvas).size.y)
 	var left := maxf(0.0, cap - base)
 	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
+	if joined:
+		need = maxf(0.0, need - picks - float(_body_col.get_theme_constant(&"separation")))
 	# On a low canvas both keep something: the words at least two lines, the choices at least one whole.
 	var one := float(Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)) * 1.4 * 2.0
+	# No room for two boxes under a long title: the words and the choices scroll as one.
+	var together := picks > 0.0 and left < need + picks and left < one * 2.6
+	_join_choices(together)
+	if together:
+		_scroll.custom_minimum_size.y = left
+		_fitting = false
+		return
 	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(minf(left - minf(need, one), one * 1.6), left - minf(need, BODY_KEEP_H)))
 	_scroll.custom_minimum_size.y = clampf(need, 0.0, maxf(0.0, left - _choice_scroll.custom_minimum_size.y))
 	_fitting = false
+
+
+## The choices stand in their own scroll under the words, or (a very low canvas) after the words in theirs.
+func _join_choices(together: bool) -> void:
+	var home: Node = _body_col if together else _choice_scroll
+	_choice_scroll.visible = choice_box.visible and not together
+	_scroll.follow_focus = together
+	if choice_box.get_parent() == home:
+		return
+	var fo := get_viewport().gui_get_focus_owner()
+	var held := fo if fo != null and choice_box.is_ancestor_of(fo) else null
+	choice_box.get_parent().remove_child(choice_box)
+	home.add_child(choice_box)
+	if held != null:
+		held.grab_focus()
 
 
 func _rebuild_facts(facts: Array) -> void:
