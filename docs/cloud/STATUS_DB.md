@@ -21,6 +21,7 @@ rebuilds the DLLs. No other `chronicle/` change.
 | 3 loot | `claude/cloud-db-loot` -> `cloud-db-all` | `f2e6d2d3` | READY on `a8d88b7b` | above | LOOT.md: reward toast slot 1 L0R05; boss toast L0R03 and the knife's card; keepsake to Orin Forge; set ward line |
 | 4 difficulty | `claude/cloud-db-difficulty` -> `cloud-db-all` | `5da9e4c8` | READY on `a8d88b7b` | above | DIFFICULTY.md: New Journey row "The places below"; the two-line mouth prompt at dusk under each setting; heavy-blow toast; a fall told at the mouth |
 | 5 life after | `claude/cloud-db-after` -> `cloud-db-all` | `2bbac420` | READY on `a8d88b7b` | above | AFTER.md: a guarded mouth, a resettled mine, a looted barrow, a haunted crypt (looks to make) |
+| play (INBOX 11:05 ET) | `claude/cloud-db-play` (from `a8d88b7b`) | - | WIP: item 2 judge and repair (`-play-judge`), item 4 loot over ten dungeons (`-play-econ`); items 1 and 3 build on the bots' harness when it lands; item 5 waits for `claude/fix-foes-come` on `trial-stage3` | - | - |
 | 6 proof bots | `claude/cloud-db-bots` | WIP | WIP: being merged with `cloud-db-all` for the measured run over 25 kinds, 4 sizes, 4 settings | - | - |
 
 Lead decisions on the merge, for the record: `valley_site_dungeons.gd` is the stepped builder as `claude/prod-dungeons`
@@ -40,6 +41,11 @@ has it (DB's hooks on top: delve on the bestiary in `_as_occupants`, the boss in
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 23:10 UTC: INBOX 11:05 ET read. `claude/cloud-db-play` made from the READY head. Started item 2 (judge as a
+  player: no two kinds alike, a moment, a choice, a way out after the boss; repair the dullest first) and item 4 (loot
+  over ten dungeons against the smith's and merchants' numbers). Items 1 and 3 (play every kind by keys, every boss won
+  and lost) follow on the bots' harness, whose measured run over 25 kinds is under way. Item 5: DB writes no path graph
+  of its own and will take `claude/fix-foes-come` from `trial-stage3`.
 - 2026-12-22 20:40 UTC: parts 1-5 READY on `claude/cloud-db-all` @ `a8d88b7b` (gates in "Now"). Merged `cloud-z-all`:
   the stepped level assembly holds the player at the door while a level is finished, so the four DB e2e tests now
   wait out `SiteDescent` after a mouth's or a stair's key, as a player does. Lead slip, fixed: a cleanup command
