@@ -19,7 +19,10 @@
 - 0 SCRIPT ERROR.
 - data_tools 76/76, overhaul OK, datalint 0, input strict 0, save_audit OK, theme_lint 0 T01 (12970 = baseline),
   l10n strict 0/0, raw_rng 0, config_reach 0 errors, fork_drift fresh.
-- `test_z_long_play` (z-all's own, run because U shares the interact key): result to follow.
+- `test_z_long_play` (z-all's own, run because U shares the interact key): 10/11, 0 SCRIPT ERROR. All U-relevant
+  checks pass: LP8 (cards close), LP9 (forge key), LP10 (rumours capped at 55), LP6 (frame logic does not grow,
+  43.8 -> 46.5 ms headless). The one miss is LP4 band S16 (static memory +1770 KB a day). That is the same miss
+  STATUS_Z reports on z-all without U, where it is attributed to the autosave and sent to the PC save lane.
 - Not run: the full core profile. There is no `make lint` (no Makefile).
 
 **For the PC:**
@@ -79,3 +82,6 @@
   on this node" first. The re-run passed 12/12, and two earlier runs on the previous merges passed too. U's folders
   contain no thread code, and the integration diff adds none. Probably a race in an existing worker thread (the voxel
   meshing?). Watch for it in the PC's runs.
+- **2026-12-22 ~08:00 UTC:** `test_z_long_play` on the merge: 10/11. The S16 memory band misses (+1.77 MB a day), as it
+  does on z-all alone (STATUS_Z: attributed to the autosave). All other long-play checks pass with U's providers in.
+  Session U's list is done; the open items are in the "For the PC" notes above.
