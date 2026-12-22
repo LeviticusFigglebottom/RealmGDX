@@ -1,3 +1,5 @@
+**Newer: 924cbb6b, RES_1222_222654_dungeons.md: test_barrow_mouth is green there.**
+
 # Result 1222_220425_dungeons, the playtest blocker (part 1, 22:12 UTC, by GT3)
 - branch: claude/prod-dungeon-ends @ 073d6f85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside. The runs go on; these lines are printed already.
 
@@ -24,7 +26,7 @@ test_barrow_end    [PASS] BE8 BE5
                    [FAIL] BE7 a chest of 6: one out, his own in, 5; after a load 5, nothing on the floor (0 heaps)
                    [FAIL] BE6 0 ways into the water, 0 without a way out []
 ```
-- **BM4 is the one a player would meet:** he saves below, loads, comes up, and the horse is 92.94 m from where he left her (limit 0.5 m), the same number three times of three.
+- **Correction, 22:38 UTC: BM4 is not what a player meets by riding there.** On 924cbb6b the test saddles and rides her first, and she stands where he left her, 0.00 m, after two saves and loads (RES_1222_222654_dungeons.md). On this commit she had only been granted and placed, never ridden. First reading, too strong: he saves below, loads, comes up, and the horse is 92.94 m from where he left her (limit 0.5 m), the same number three times of three.
 - BE7: one thing is taken out, but nothing goes back in: the chest holds 5 where the check wants 6 (`left.items.size() == inside`). The test looks for a `healing_draught` among his things to put in; either he has none here or `put` refuses it. After the load the 5 are kept.
 - BE6: `tried > 0` fails: this barrow has no way into water at the four corners of a pool, so nothing was tested (no pool, or all corners dry).
 
@@ -38,7 +40,7 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (22:29 UTC, 7 of 28 runs)
+## The other suites (22:36 UTC, 10 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
@@ -48,6 +50,9 @@ BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM
 | test_home_land | **red** (rc=1) | 647 | 3.0 |
 | test_region_readers | PASS | 170 | 2.2 |
 | test_region_safety | killed for memory by this box, runs again | 561 | 3.4 |
+| test_settlement_reasons | PASS | 298 | 2.6 |
+| test_region_entrances | PASS | 635 | 3.6 |
+| test_living_valley_integrated | PASS | 514 | 3.2 |
 
 test_live_play_fixes_b:
 ```
