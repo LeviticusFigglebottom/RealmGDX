@@ -51,11 +51,12 @@ static func _bare(full: String) -> String:
 	return " ".join(w.slice(i))
 
 
-## True when a and b name the same person: one bare name is the other, or starts it ("Aldric" / "Aldric of Belorgard").
+## True when a and b name the same person: the bare names match, or one is the other with its "of <place>"
+## ("Aldric" / "Aldric of Belorgard"). "Marta" and "Marta Quillfeather" are two people.
 static func _same(a: String, b: String) -> bool:
 	var x := _bare(a)
 	var y := _bare(b)
-	return x == y or x.begins_with(y + " ") or y.begins_with(x + " ")
+	return x == y or x.begins_with(y + " of ") or y.begins_with(x + " of ")
 
 
 ## Rows {who, name} -> ["First: name (who) / name (who)", ...] for every first name two different people share.
