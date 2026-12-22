@@ -223,3 +223,9 @@ valley's session, scene and economy binding. Proved on that sha: test_save_memor
 door 13/13, player screens 34/34, 19/19, 27/27; public_lint 0, theme 0 T01, l10n 0/0. Not run on it: op_lint (not in your tree yet; 0 open on the playtest tree).
 
 **The same evening, later:** two more tests on top (tests and two CI rows only): `claude/cloud-mq-save-cure-cloud` `b201d304827a5e2a82d60d649cc13c1fb41d4660`. Take this one.
+
+## 2026-12-22, 17:00 ET: the core list has run whole, well done; the order from here
+1. Finish `cloud-z-gatefix`: rerun only what was red, one Godot at a time. Green: it goes into `cloud-z-step34`, and that becomes `cloud-z-all`. Write the full sha at the top of STATUS_Z: QA's AUDIT_3 and the PC both wait for exactly that line.
+2. Then into `cloud-z-next`, each with its named suites, in this order: X `claude/cloud-x-next` d97748d50; W with N already joined `claude/cloud-w-ledger-n` 3350793de; U `claude/cloud-u-warloss` 113a55fb (chronicle changed: rebuild, goldens); Y `claude/cloud-y-country` 372fed66; CT `claude/cloud-ct-days` 86536c2e. Take the later sha where a STATUS says so. SK's magic comes when its STATUS says READY (`test_life_law` is open).
+3. The playtest line (`claude/trial-s4b`) comes over after the playtest is built, in one merge; I will name the sha. Do not chase it now.
+4. The square's 29 sun shadows in the start view: I take that look to the PC.
