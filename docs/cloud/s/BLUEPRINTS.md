@@ -102,6 +102,17 @@ with `{"blueprints": [{"id": "my_room", ...}]}` adds a blueprint; the validator 
 }
 ```
 
+A prop's `at` may be `"wall"` instead of `[u, v]`: it then goes to the first wall slot where it fits (inside the walls,
+clear of blocking props and of every entrance's keep-clear), facing into the room, in a fixed slot order (walls n, e,
+w, s, rotated by the prop's index among the free props; along each wall t = 0.15, 0.85, 0.5, 0.3, 0.7, 0.05, 0.95,
+0.4, 0.6, 0.2, 0.8). Use it for clutter that age, flood, fire or a new owner brings. The validator and the realizer use
+the same order, so what is checked is what is built.
+
+Prop sizes are `[w, d, h]`: w along the prop's front, d from front to back. A prop facing `e` or `w` has its w along z.
+
+Authoring: each kind's file is written by `tools/dungeon_blueprints/authoring/<kind>.py` (plain Python that prints the
+JSON) so shared change blocks are written once; the JSON is the shipped data, the script its source.
+
 Required: `id` (unique over all files), `kinds`, `purposes`, `roles`, `size` (w, d, h ranges, min <= max), at least
 one `main` entrance, `props`, `lights`, `patrol` (>= 2 points), `loot` (>= 1, except `roles` only `junction`),
 `change` with `age`, `flood`, `fire` and `occupant`, and `variants` (>= 2). The rest is optional.

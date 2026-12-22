@@ -1,7 +1,7 @@
 {
  "format": "realm-dungeon-props",
  "schema_version": 1,
- "doc": "Furniture and dressing a room blueprint may place (docs/cloud/s/BLUEPRINTS.md). size [w, d, h] metres in the prop's own frame (its front faces +z before facing); blocks: the player cannot walk through it; cover: low (crouch behind) or high (stand behind); light: it lights; climb: it can be climbed. A kind's blueprint file may add props of its own in its `props` block.",
+ "doc": "Furniture and dressing a room blueprint may place (docs/cloud/s/BLUEPRINTS.md). size [w, d, h] metres in the prop's own frame (w along its front, d from front to back; facing turns it: a prop facing e or w has its w along z); blocks: the player cannot walk through it; cover: low (crouch behind) or high (stand behind); light: it lights; climb: it can be climbed. A kind's blueprint file may add props of its own in its `props` block.",
  "props": {
   "pillar": {
    "size": [
@@ -60,8 +60,8 @@
   },
   "bone_shelf": {
    "size": [
-    0.6,
     3.0,
+    0.6,
     2.4
    ],
    "blocks": true,
@@ -82,8 +82,8 @@
   },
   "niche_wall": {
    "size": [
-    0.4,
     3.0,
+    0.4,
     2.4
    ],
    "blocks": true,
