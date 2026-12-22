@@ -426,7 +426,12 @@ func _build_right_page() -> void:
 	var v := VBoxContainer.new()
 	v.name = "DetailFolioVBox"
 	v.add_theme_constant_override("separation", 8)
-	_detail_panel.add_child(v)
+	var page_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	page_scroll.name = "DetailPageScroll"
+	_detail_panel.add_child(page_scroll)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(v)
 	_detail_vbox = v
 
 	_emblem_frame = PanelContainer.new()
@@ -459,6 +464,7 @@ func _build_right_page() -> void:
 	_detail_scroll.name = "EntryScroll"
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_scroll.custom_minimum_size.y = 0.0 if small else 130.0     # like the list on the left page
 	v.add_child(_detail_scroll)
 	var body := VBoxContainer.new()
 	body.name = "EntryBody"

@@ -194,7 +194,11 @@ func _build() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override(&"separation", 8)
-	row.add_child(right)
+	# The figure and its buttons scroll together on a canvas too low for both; else this does nothing.
+	var right_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	right_scroll.name = "PreviewScroll"
+	row.add_child(right_scroll)
+	right_scroll.add_child(right)
 	var frame := PanelContainer.new()
 	frame.name = "PreviewFrame"
 	frame.theme_type_variation = &"InnerRecessPanel"
@@ -244,9 +248,25 @@ func _build() -> void:
 	_voice_player.name = "VoicePreview"
 	_voice_player.bus = &"Master"
 	add_child(_voice_player)
+	_left_stack = stack
+	_fit_canvas()
+	get_viewport().size_changed.connect(_fit_canvas)
 	_refresh_preview(true)
 	_rebuild_page()
 	_attach_pad_nav()
+
+
+var _left_stack: Control
+
+
+## On a small canvas (a large interface scale) the choices' column and the figure give way, not the words
+## (docs/cloud/t/UI_SCALE.md).
+func _fit_canvas() -> void:
+	if not is_inside_tree() or _left_stack == null:
+		return
+	var canvas := Metrics.canvas_size(get_viewport())
+	_left_stack.custom_minimum_size.x = minf(LEFT_W, canvas.x * 0.59)
+	preview.custom_minimum_size = Vector2(280, 180) if canvas.y >= 700.0 else Vector2(240, 100)
 
 
 ## The fade at the column's foot: transparent to the window's wine, and "More below" in small italic.

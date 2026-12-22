@@ -1037,8 +1037,8 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		preset_buttons[pid] = btn
 
 	# 3. Filter Toolbar: Tier pills + Group OptionButton + Search LineEdit + Count
-	var filter_row := HBoxContainer.new()
-	filter_row.add_theme_constant_override(&"separation", 6)
+	var filter_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container
+	filter_row.set(&"separation", 6)
 	root_box.add_child(filter_row)
 
 	var basic_count := 0

@@ -177,6 +177,7 @@ var _window_root: Control = null
 var _title_view: Control = null
 var _title_column: VBoxContainer = null
 var _nav_wrap: VBoxContainer = null
+var _nav_scroll: ScrollContainer = null
 var _nav_panel: PanelContainer = null
 var _nav_vb: VBoxContainer = null
 var _title_eyebrow_lbl: Label = null
@@ -414,6 +415,11 @@ func _notification(what: int) -> void:
 ## Text size helper: `base` du at the player's text scale, never under `floor_du`.
 func _fs(base: float, floor_du: int = Metrics.FLOOR_LABEL) -> int:
 	return Metrics.font(base, _effective_text_scale(), floor_du)
+
+
+func _fit_nav_scroll() -> void:
+	if _title_column != null and _nav_scroll != null and _title_column.size.y > 1.0:
+		_nav_scroll.custom_minimum_size.y = minf(_nav_wrap.get_combined_minimum_size().y, _title_column.get_parent_area_size().y)
 
 
 func _apply_responsive_title_sizing() -> void:
@@ -1713,7 +1719,16 @@ func _build_title_view() -> void:
 	_nav_wrap.name = "NavWrap"
 	_nav_wrap.custom_minimum_size = Vector2(NAV_WIDTH, 0)
 	_nav_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_column.add_child(_nav_wrap)
+	# On a canvas too low for the five plaques they scroll (focus moves them); else this holds them and does nothing.
+	_nav_scroll = ScrollContainer.new()
+	_nav_scroll.name = "NavScroll"
+	_nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_nav_scroll.follow_focus = true
+	_nav_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_column.add_child(_nav_scroll)
+	_nav_scroll.add_child(_nav_wrap)
+	_nav_wrap.minimum_size_changed.connect(_fit_nav_scroll)
+	_title_column.resized.connect(_fit_nav_scroll)
 
 	_nav_panel = PanelContainer.new()
 	_nav_panel.name = "NavPanel"

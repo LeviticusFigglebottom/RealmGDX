@@ -17,6 +17,7 @@ const MIN_SCALE := 0.75
 const MAX_SCALE := 2.0
 const SCALE_KEY := "display.ui_scale"
 const TEXT_KEY := "accessibility.text_size"
+const TEXT_LARGEST := 1.75
 ## The scales on offer are the slider's own steps.
 const SCALE_STEP := 0.05
 
@@ -144,6 +145,8 @@ static func scale_notice(node: Node, prefs: ClientPrefsStore, slot: int) -> Stri
 		if row_text < text - 0.001 and there > shown + 0.001:
 			out += " With Text Size at %s it can be shown at %s." % [_pct(row_text), _pct(there)]
 			break
+	if text < TEXT_LARGEST - 0.001:
+		out += " For larger words, turn up Text Size: every page keeps its words up to %s." % _pct(TEXT_LARGEST)
 	if w.mode == Window.MODE_WINDOWED or w.mode == Window.MODE_MAXIMIZED:
 		out += " A larger window makes everything in it bigger."
 	return out

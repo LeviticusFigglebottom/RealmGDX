@@ -47,6 +47,10 @@ static func words_px(c: Control) -> float:
 	if c.has_method(&"row_words_px"):
 		return float(c.call(&"row_words_px"))
 	var least := c.get_combined_minimum_size().x
+	if c is LineEdit and (c as LineEdit).placeholder_text != "":       # a field's hint is words too
+		var fsb := c.get_theme_stylebox(&"normal")
+		var hint := c.get_theme_font(&"font").get_string_size((c as LineEdit).placeholder_text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size(&"font_size")).x
+		return maxf(least, ceilf(hint + (fsb.get_minimum_size().x if fsb != null else 0.0)) + 1.0)
 	if not (c is Button or c is Label):
 		return least
 	var text := String(c.get(&"text"))

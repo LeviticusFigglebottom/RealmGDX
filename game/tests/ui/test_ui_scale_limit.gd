@@ -195,8 +195,9 @@ func _run() -> void:
 	var top_small := Live.largest_scale(Vector2(1600, 900), 1.0)
 	_ok(offered and top_small > top and is_equal_approx(w.content_scale_factor, top_small) and _too_small() == "",
 		"UL5 smaller text, as the notice offered, allows more at once: %.2f, canvas %s" % [w.content_scale_factor, str(_canvas())])
-	_ok(_notice().begins_with("Shown at %d%%" % roundi(top_small * 100.0)) and not _notice().contains("Text Size"),
-		"UL6 at the smallest row no smaller text is offered: '%s'" % _notice())
+	_ok(_notice().begins_with("Shown at %d%%" % roundi(top_small * 100.0)) and not _notice().contains("With Text Size")
+		and _notice().contains("turn up Text Size") and _notice().contains("175%"),
+		"UL6 at the smallest row no smaller text is offered, and larger text is named as the way to larger words: '%s'" % _notice())
 	w.mode = Window.MODE_FULLSCREEN
 	var full := Live.scale_notice(sw, prefs, 0)
 	w.mode = Window.MODE_WINDOWED
