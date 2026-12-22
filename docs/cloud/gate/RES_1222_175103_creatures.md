@@ -5,7 +5,7 @@
 |---|---|---|
 | test_wild_monsters | PASS | 9 |
 | test_vault_warden_body | PASS | 2 |
-| test_canopy_fade | PASS 14/14 | 0.4 (rounds to 0) |
+| test_canopy_fade | PASS 14/14 | < 1 |
 | test_creatures | PASS 905/905 | 62 |
 | data_tools | **FAIL 68/74** | 387 |
 
