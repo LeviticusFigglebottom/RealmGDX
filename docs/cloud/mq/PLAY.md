@@ -23,13 +23,19 @@ would not have known where to go, with what was changed. Branch `claude/cloud-mq
 
 | Test | Line | Path played | Result |
 | --- | --- | --- | --- |
-| `test_story_play_past.gd` | What You Left Behind (`past.json`) | default New Journey ("A Guided Beginning", pilgrim): the tie at the Flagon (listen), the collector on the green (time), the reeve at the hall (truth), the elder at the back-lane cottage (the pilgrim's word), the tie at the Flagon (forgive), the collector at the stone bridge (talk), the tie at the Flagon (say both names) -> **named** | PP 7/7; 31 steps, 7 walks, 7 meetings, 0 sleeps, F5/F9 after the second meeting; under one in-game evening |
-| `test_story_play_war.gd` | The War (`war.json`) | "A Land at War": the past and crown leads turned down on their cards; nights at the Flagon until the war's lead is told; at the yard he signs the roll, drills in camp, marches (east highroad), holds the line on the south road at night; won -> outside their wall (the siege) he sells the hour, or lost -> behind our granary (our siege) he sells the gate: **turncoat** | see the report row below |
+| `test_story_play_past.gd` | What You Left Behind (`past.json`) | default New Journey ("A Guided Beginning", pilgrim): the tie at the Flagon (listen), the collector on the green (time), the reeve at the hall (truth), the elder at the back-lane cottage (the pilgrim's word), the tie at the Flagon (forgive), the collector at the stone bridge (talk), the tie at the Flagon (say both names) -> **named** | PP 7/7; 31 steps, 7 walks, 7 meetings, 0 sleeps, F5/F9 after the second meeting; one in-game evening (d1 18:00 to 19:00); 330 s wall |
+| `test_story_play_war.gd` | The War (`war.json`) | "A Land at War": the past and crown leads turned down on their cards; nights at the Flagon until the war's lead is told; at the yard he signs the roll, drills in camp, marches (east highroad), holds the line on the south road at night; won -> outside their wall (the siege) he sells the hour, or lost -> behind our granary (our siege) he sells the gate: **turncoat** | PW 7/7; 92 steps, 8 meetings (two leads turned down), 42 nights, a shift at the smithy on most days, F5/F9 after enlisting; 19 in-game days; 1269 s wall |
 
-War result (filled from the run): WAR_RESULT
+The war as played (seed 11, "A Land at War"): d1 the past lead turned down; d4 the crown lead turned down; d6 the
+war's lead told ("Yvain of Corunholt is asking for you: the training yard"), the roll signed; d7 camp (drill); d11 the
+east highroad (strip the farm); d14 22:00 the south road after dark (hold: the road held); d15 the road held (obey);
+d20 outside the Empire of Caeliabrook's wall, Captain Orlen Vasse under a white rag: he sells the hour of the
+assault: **Sold** (`turncoat`), the journal settled.
 
 Planted fault (each new check catches it): `--planted` sets `ValleyStories.planted_no_way` (no map marks, no
-compass goal, no lead told, as before this pass). PLANTED_RESULT
+compass goal, no lead told, as before this pass). Past `--planted`: PP0 and PP6 pass, PP1-PP5 fail (60 nights at the
+Flagon, nothing on screen to follow; exit 5). War `--planted`: PW0 and PW6 pass, PW1-PW5 fail (90 nights, 37 in-game
+days, the war's lead never found; exit 5).
 
 ## Every moment a player would not have known where to go
 
@@ -41,7 +47,7 @@ compass goal, no lead told, as before this pass). PLANTED_RESULT
 | G4 | war muster | "[E] [E] Ask about the drum" | whose drum: the pin named the sergeant, the prompt nobody (and a doubled key cap) | the prompt is "Ask {sergeant} about the drum" (base and prehistoric words) |
 | G5 | every stage change elsewhere | "Next: X, at Y. It is in your journal." said by nobody | a person saying it, and when | the one who spoke says it: `Kn: "Look for Maud of Elaemere. The realm hall door, in 3 days." It is in your journal and marked on your map.` (`next_meeting`, `next_meeting_self` when the same person; hours from MQ night's `where_of`, days from the stage's wait) |
 | G6 | war camp/march/eve/won/wall (waits of 1-5 days) | the goal line said who and where; at the pin nobody stood | when: a pin to an empty place with no word of the wait | the objective carries the wait ("..., tomorrow" / "..., in N days") and counts it down each poll |
-| G7 | after saying yes | Z's goal line showed the first accepted quest (the guided road's step, or "Find work in town") | that the line just taken up is now the business | the story quest is pinned when the player says yes, so Z's goal line names its meeting (unless the guided road is being walked: then the road's step is shown first, by Z's rule; the story still has its pin and mark) |
+| G7 | after saying yes | Z's goal line showed the first accepted quest (the guided road's step, or "Find work in town") | that the line just taken up is now the business | the story quest is pinned when the player says yes, so Z's goal line names its meeting. In both plays the goal line named every next meeting after the first yes (no "pin only" moment in the past play beside the guided road); while the road's own step is active Z's rule shows it first, and the story still has its pin and mark |
 | G8 | every line's `pin` effect | no pin ever appeared | the pin: `add_map_pin` wants a `Vector2i` and was sent a `Vector3`, so it was refused | the anchor is sent as a `Vector2i` |
 | G9 | a "no" to a lead | a card with an empty body and one "Go" | any word (lines whose refusal has no `result`) | `refused_done`: "You say no, and mean it. They go to look for somebody else." |
 | G10 | between leads (after a "no": 2 days; and the first hour's quiet) | goal line "Find work in town: the notice board by the market cross, or ask at the Flagon." and nothing else | a pin: nothing is offered yet by design | not changed: Z's line already points at the Flagon, and MQ night's "Anyone need a hand?" at the innkeeper offers the next lead at once. The war test passes these days by sleeping at the Flagon (see Open) |
@@ -65,9 +71,9 @@ No edit in game/rig, game/ui, menu scenes, game/world/settlement, game/world/reg
 
 ## Open
 
-- **The guided road wins the goal line.** While "The Road In" is walked, Z's goal line shows the road's step even
-  when a story is pinned (Z's rule: road first). The story has its map mark and its person's word; whether a pinned
-  story should win is Z's call.
+- **The guided road wins the goal line while its step is active** (Z's rule: road first, `ValleyOrientation.goal_line`).
+  It did not hide a meeting in the past play, but a story taken up in the middle of the road would wait behind it;
+  whether a pinned story should win is Z's call.
 - **Asking the innkeeper from the test.** `ask_innkeeper()` in the lib walks to Marta by keys, but her valley agent
   stands at the Flagon's door: walking to her takes him through the door into the inn (InnEvening), where the talk
   row was not reached in this pass. The war test passes the first hour and the gaps between leads by sleeping.
