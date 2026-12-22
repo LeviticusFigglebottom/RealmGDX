@@ -5,8 +5,9 @@ shader_type spatial;
 //  - `year` turns the leaves: each kind to its own colour (`autumn`) at its own time, each tree at its own pace;
 //  - `lod_hide` (x from, y to; metres): an instance nearer than x (or, y > 0, beyond y) folds to nothing, because another
 //    level of the same plant draws there. The levels are whole-world MultiMeshes, so this is judged tree by tree;
-//  - leaves clear the view: what hangs on the line from the lens to a player, or right before the lens, thins away in the
-//    grain of InteriorView's walls (`players`; the shade on the ground stays whole);
+//  - leaves clear the view: what hangs on the line from the lens to a player, or right before the lens, or before a foe who
+//    fights him (canopy_cut.gdshaderinc), goes leaf by leaf, each at its own share of the way (`hold`), with a clean edge and
+//    no grain (`players`; the shade on the ground stays whole);
 //  - boughs swing as a whole, leaves flutter on them, light comes through the leaves.
 render_mode diffuse_lambert, specular_schlick_ggx;
 
@@ -20,7 +21,7 @@ uniform vec4 pushers[16];                    // bodies that part the undergrowth
 uniform int pusher_count = 0;
 uniform vec4 players[4];                     // the players' heads, w 1 when the row is used (GroundCarpet)
 uniform vec2 clear_line = vec2(0.7, 1.25);   // metres from the lines of sight to his head and a metre under it: no leaf inside x, all beyond y
-uniform vec2 clear_lens = vec2(0.7, 1.5);    // metres from the lens itself, the same
+uniform vec2 clear_lens = vec2(0.9, 1.7);    // metres from the lens itself, the same
 instance uniform vec2 lod_hide = vec2(0.0, 0.0);
 instance uniform vec4 autumn = vec4(0.0, 0.0, 0.0, -1.0);   // the kind's autumn colour (linear) and when it comes; -1: it keeps its leaves; -2: INSTANCE_CUSTOM holds it (far trees, many kinds to an outline)
 instance uniform float tree_like = 1.0;      // 0: undergrowth, which parts round a body; 2: a block of set pieces (no swing)
@@ -30,6 +31,7 @@ varying float openness;
 varying float kind;
 varying float leafy;
 varying float cleared;                       // 0 a whole leaf .. 1 none
+varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
 
 #include "res://shaders/canopy_cut.gdshaderinc"
 
@@ -103,6 +105,7 @@ void vertex() {
 		}
 	}
 	cleared = leafy > 0.5 && far_off < 24.0 ? leaf_cleared(wp, CAMERA_POSITION_WORLD) : 0.0;
+	hold = fract(sin(dot(UV2 * 7.0 + org.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.90 + 0.05;
 	world_pos = wp;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	if (gone > 0.5) {
@@ -130,11 +133,11 @@ void vertex() {
 }
 
 void fragment() {
-	if (canopy_cut_test(world_pos, FRAGCOORD.xy, CAMERA_POSITION_WORLD, IN_SHADOW_PASS)) {
-		discard;
-	}
-	if (cleared > 0.0 && !IN_SHADOW_PASS && cleared > canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01) {
-		discard;
+	if (!IN_SHADOW_PASS && (cleared > 0.0 || canopy_cut > 0.0)) {
+		bool leaf = leafy > 0.5;
+		if (max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, leaf)) > (leaf ? hold : canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01)) {
+			discard;
+		}
 	}
 	ALBEDO = COLOR.rgb * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;

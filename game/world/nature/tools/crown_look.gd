@@ -1,7 +1,8 @@
 extends "res://tools/visual_audit/first_look.gd"
 ## Under the small crowns, as a player meets them: a new journey, then past the trees with the lowest leaves near the
 ## arrival, on foot and in the saddle, with the move key, the lens behind him at a level and a steep pitch.
-##   REALM_REGION=0 godot --path game --script res://world/nature/tools/crown_look.gd -- out=<dir> only=arrival,choice,yard [trees=4] [near=x,z]
+##   REALM_REGION=0 godot --path game --script res://world/nature/tools/crown_look.gd -- out=<dir> only=arrival,choice,yard [trees=4] [near=x,z] [foot=0] [fight=0] [ride=0]
+##       [low=1] [cost=High,Low] [old=<name>,.. shaders=<dir>]   (each old shader pair: <dir>/<name>_tree.gdshader, <name>_plant.gdshader)
 ## A picture as he passes each bole. Prints "CROWN" lines: how near he and the lens came, and whether he stuck.
 
 
@@ -12,8 +13,17 @@ func _yard(v: LivingValley) -> void:
 	var n := mini(int(_a.get("trees", "4")), trees.size())
 	print("CROWN %d trees with leaves under 6 m within 70 m" % trees.size())
 	for i in n:
-		for pitch: float in [-0.2, -0.6]:
+		for pitch: float in ([-0.2, -0.6] if _a.get("foot", "1") != "0" else []):
 			await _pass(v, trees[i], pitch, "70_foot_%d_%s" % [i, "level" if pitch > -0.4 else "steep"], null)
+	if _a.get("low", "0") != "0":
+		await _low_lens(v)
+	if _a.has("cost"):
+		await _leaf_cost(v, trees[0])
+	if _a.get("fight", "1") != "0":
+		for i in n:
+			await _fight(v, trees[i], i)
+	if _a.get("ride", "1") == "0":
+		return
 	var vm := ValleyMounts.of(v)
 	vm.grant_horse(0)
 	for i in n:
@@ -117,3 +127,104 @@ func _pass(v: LivingValley, tree: Array, pitch: float, shot: String, vm: ValleyM
 	if vm != null and vm.is_mounted(0):
 		vm.dismount(0, true)
 		await _seconds(0.8)
+
+
+## A foe on the other side of the bole, standing still and knowing of him: in both views, with the crown's cut held off
+## and then as the game has it. Prints what the frame's look for foes costs.
+func _fight(v: LivingValley, tree: Array, i: int) -> void:
+	var t: Vector3 = tree[0]
+	var d := _way(v, t)
+	if d == Vector3.ZERO:
+		return
+	var s := t + d.cross(Vector3.UP) * 1.3
+	var at := s + d * 1.5
+	at.y = v.world.ground_y_at(at.x, at.z)
+	var id := "crown_foe_%d" % i
+	var f: Dictionary = v.combat_encounters.spawn_battle_fighter({"id": id, "brain_id": "bandit_skirmisher", "display_name": "Bandit", "kind": "soldier", "faction": "bandits", "role": &"guard",
+		"archetype": "arming_sword", "pos": at, "gear_kit": &"outlaw", "move_speed": 0.0, "hp": 500.0, "side": "b", "hostile": true})
+	var live := v.world.fight_ctrl_fn
+	for view: StringName in [&"tp", &"fp"]:
+		v.player_ctrl.set_view(view)
+		for pitch: float in ([-0.15, -0.55] if view == &"tp" else [0.0]):
+			await _stand(v, s - d * 4.5, at, pitch, 0.6)
+			for on: bool in [false, true]:
+				v.world.fight_ctrl_fn = live if on else Callable()
+				if not on:
+					v.world.canopy_fade.follow([v.world.overworld.tree_material()], Vector3.ZERO, [], false, 0.0)
+				f["aggro"] = true
+				f["pos"] = at
+				await _seconds(0.6)
+				f["aggro"] = true
+				f["pos"] = at
+				await _frames(3)
+				await _save("72_fight_%d_%s%s_%s" % [i, view, "_steep" if pitch < -0.4 else "", "cut" if on else "whole"],
+					"cut %.2f, foes %d, tree (%.1f, %.1f)" % [v.world.canopy_fade.cut, v.world.canopy_fade.foes.size(), t.x, t.z])
+	var t0 := Time.get_ticks_usec()
+	for k in 200:
+		v.world.call("_clear_fight", 0.0)
+	print("CROWN the look for foes: %.1f us a frame with a foe in reach" % ((Time.get_ticks_usec() - t0) / 200.0))
+	v.player_ctrl.set_view(&"tp")
+	v.combat_encounters.remove_battle_fighter(id)
+
+
+## The plants' and trees' shaders as they are ("new") and as the old files named in `old` have them.
+func _shader_pairs(v: LivingValley) -> Dictionary:
+	var out := {"new": [v.world.overworld.tree_material().shader, (v.world.ground_carpet.get(&"_mat") as ShaderMaterial).shader]}
+	for n: String in String(_a.get("old", "")).split(",", false):
+		var pair: Array = []
+		for k: String in ["tree", "plant"]:
+			var sh := Shader.new()
+			sh.code = FileAccess.get_file_as_string("%s/%s_%s.gdshader" % [_a.shaders, n, k])
+			pair.append(sh)
+		out[n] = pair
+	return out
+
+
+func _wear(v: LivingValley, pair: Array) -> void:
+	v.world.overworld.tree_material().shader = pair[0]
+	(v.world.ground_carpet.get(&"_mat") as ShaderMaterial).shader = pair[1]
+
+
+## A lens low behind him, among bushes and blades: the falls, a meadow, the river path.
+func _low_lens(v: LivingValley) -> void:
+	var pairs := _shader_pairs(v)
+	v.atmosphere_rig.set_hour(9.0)
+	for s: Array in [["falls", Vector3(-75.5, 0, -157.5), v.world.waterfall_pos], ["meadow", Vector3(-60, 0, 20), Vector3(-90, 0, 60)],
+			["river", Vector3(-84.8, 0, 8.9), Vector3(-93.2, 0, 13.8)]]:
+		for pitch: float in [0.12, -0.05]:
+			await _stand(v, s[1], s[2], pitch, 1.2)
+			for n: String in pairs:
+				_wear(v, pairs[n])
+				await _seconds(0.5)
+				await _save("73_low_%s_%s_%s" % [s[0], "up" if pitch > 0.0 else "level", n])
+	_wear(v, pairs["new"])
+
+
+## The frame under a willow with each shader in turn, ten rounds: the median of the card's time a frame.
+func _leaf_cost(v: LivingValley, tree: Array) -> void:
+	var pairs := _shader_pairs(v)
+	var t: Vector3 = tree[0]
+	var d := _way(v, t)
+	var s := t + d.cross(Vector3.UP) * 1.3
+	var vp := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	for preset: String in String(_a.cost).split(","):
+		load("res://polish/graphics_quality.gd").call("apply_preset", preset, v, root)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		await _stand(v, s + d * 1.0, s + d * 9.0, -0.3, 3.0)
+		var ms := {}
+		for n: String in pairs:
+			ms[n] = []
+		for r in 10:
+			for n: String in pairs:
+				_wear(v, pairs[n])
+				await _frames(20)
+				for k in 60:
+					await process_frame
+					(ms[n] as Array).append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		for n: String in pairs:
+			var a: Array = ms[n]
+			a.sort()
+			print("CROWN cost %s %s: median %.3f ms, quarter %.3f, three quarters %.3f of %d frames" % [preset, n, a[a.size() / 2], a[a.size() / 4], a[a.size() * 3 / 4], a.size()])
+	_wear(v, pairs["new"])
