@@ -14,6 +14,8 @@ extends RefCounted
 ##  (c) Trades: a shift at the smithy's forge (ValleySurfaces day_labour, workplace smithy, the forge's existing
 ##      E) teaches smithing ("craft", ItemLedger knowledge; TradeSkills) and pays a skilled hand a bonus.
 ##  (d) The drill-master at the drill ring: paid lessons (ValleySkillLessons: price per level, per day, level cap).
+##  (e) The day's bounds (AUDIT_1 item 4): a shift or a grooming taken owes the clock its minutes; paid here, each
+##      frame, through the living clock. The bound itself is ValleySkillLessons'; the router and the stables ask it.
 
 const PROVIDER := "skills"
 const TRAINER_ID := "skills:drill_master"
@@ -142,6 +144,23 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_watch_levels(lv)
 	_pump_toasts(lv)
 	_stand_trainer(lv)
+	_pay_owed_time(lv)
+
+
+## Work taken under a day's bound (a shift, a grooming: ValleySkillLessons) owes the clock its minutes; they are run
+## here through the living clock (ValleyLawLife.pass_minutes, the path sleep and the law's waits use). MULTIPLAYER
+## Rule 8: only a single player moves the shared clock (ValleySurfaces day_labour keeps the same rule).
+var last_paid_min := 0
+
+func _pay_owed_time(lv: Node) -> void:
+	var s := _session(lv)
+	var bl := ValleySkillLessons.of(s) if s != null else null
+	if bl == null:
+		return
+	var owed := bl.take_owed_minutes(_slot(lv))
+	if owed <= 0 or s.surfaces == null or s.surfaces.slots.count() > 1:
+		return
+	last_paid_min = ValleyLawLife.pass_minutes(lv, owed)
 
 
 var _trainer_body: StandIns = null

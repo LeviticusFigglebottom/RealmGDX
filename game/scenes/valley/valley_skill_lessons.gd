@@ -9,6 +9,13 @@ extends RefCounted
 ##   level cap  no lesson at or past LESSON_MAX_LEVEL: the rest is learned in real fights
 ## A GameSession subsystem ("skill_lessons", PLYR chunk, per slot): the day of the last lesson, lessons that day,
 ## lessons taken and copper spent in all. Strictly per player slot; no singletons; no RNG.
+##
+## The day's bounds (AUDIT_1 item 4): the one rule for work and care that pays or bonds by the press. A bound
+## (BOUND_KEYS: "shift" = a day's labour at any workplace, by any route through the session's router; "groom" = a
+## mount groomed, at the Royal Stables' card or the ledger) is taken once and then refused until the first dawn
+## (DAWN_HOUR) after the work is done. Taking it owes the clock its minutes: the walked valley's skills provider pays
+## them through the living clock (ValleyLawLife.pass_minutes, the path sleep and waits use), so a six-hour shift
+## takes six hours. The bound's next tick is saved per slot with the lessons; what is owed is paid the next frame.
 
 const SUB_NAME := "skill_lessons"
 const SCHEMA_VERSION := 1
@@ -17,9 +24,16 @@ const LESSONS_PER_DAY := 2
 const LESSON_MAX_LEVEL := 30
 const BASE_PRICE_CP := 20
 const PRICE_PER_LEVEL_CP := 4
+const DAWN_HOUR := 6
+const BOUND_KEYS: Array[String] = ["shift", "groom"]
+const MAX_OWED_MIN := 24 * 60
+const GROOM_MINUTES := 60
+## Tests only (test_fix_forge, the planted fault): true lets every bound through, as before the fix.
+static var planted_off := false
 
 var session: Object = null               # ValleySession (duck-typed)
-var _slots: Dictionary = {}               # slot -> {day, today, taken, spent_cp}
+var _slots: Dictionary = {}               # slot -> {day, today, taken, spent_cp, bounds {key: next tick}}
+var _owed: Dictionary = {}                # slot -> minutes the clock owes for work taken (not saved: paid next frame)
 
 
 static func register(p_session: Object) -> ValleySkillLessons:
@@ -51,14 +65,67 @@ static func price_cp(level: int) -> int:
 
 
 func today() -> int:
+	return now_tick() / TICKS_PER_DAY
+
+
+func now_tick() -> int:
 	var ch: Object = session.get(&"chronicle") as Object if session != null else null
-	var tick := int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
-	return tick / TICKS_PER_DAY
+	return int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
+
+
+## The first DAWN_HOUR strictly after `tick`.
+static func next_dawn_after(tick: int) -> int:
+	var t := tick - posmod(tick, TICKS_PER_DAY) + DAWN_HOUR * 60
+	return t if t > tick else t + TICKS_PER_DAY
+
+
+## "06:00" for a tick.
+static func clock_words(tick: int) -> String:
+	var m := posmod(tick, TICKS_PER_DAY)
+	return "%02d:%02d" % [m / 60, m % 60]
+
+
+## Whether `slot` may take the bound `key` now: {ok, next_tick, at ("06:00", the hour it opens again)}.
+func bound_check(slot: int, key: String) -> Dictionary:
+	var nxt := int((_st(slot)["bounds"] as Dictionary).get(key, -1))
+	var ok := planted_off or nxt < 0 or now_tick() >= nxt
+	return {"ok": ok, "next_tick": nxt, "at": clock_words(nxt) if nxt >= 0 else ""}
+
+
+## Takes the bound `key` for work of `minutes`: refused ({ok false}) while it is not open; else it closes until the
+## first dawn after the work ends and the clock is owed `minutes`.
+func bound_take(slot: int, key: String, minutes: int) -> Dictionary:
+	var chk := bound_check(slot, key)
+	if not bool(chk["ok"]):
+		return chk
+	var m := clampi(minutes, 0, MAX_OWED_MIN)
+	var nxt := next_dawn_after(now_tick() + m)
+	(_st(slot)["bounds"] as Dictionary)[key] = nxt
+	_owed[slot] = mini(MAX_OWED_MIN, int(_owed.get(slot, 0)) + m)
+	return {"ok": true, "next_tick": nxt, "at": clock_words(nxt)}
+
+
+## The minutes the clock owes `slot` for work taken, and forgets them (the valley pays them on its clock).
+func take_owed_minutes(slot: int) -> int:
+	var m := int(_owed.get(slot, 0))
+	_owed.erase(slot)
+	return m
+
+
+## What the player is told when a bound refuses.
+func refusal_line(slot: int, key: String) -> String:
+	var at := String(bound_check(slot, key)["at"])
+	match key:
+		"shift":
+			return "You have worked your shift today. The smith has work again after dawn (%s)." % at
+		"groom":
+			return "The horse is groomed for today. Groom it again after dawn (%s)." % at
+	return "Not again today: after dawn (%s)." % at
 
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"day": -1, "today": 0, "taken": 0, "spent_cp": 0}
+		_slots[slot] = {"day": -1, "today": 0, "taken": 0, "spent_cp": 0, "bounds": {}}
 	return _slots[slot]
 
 
@@ -154,14 +221,23 @@ func on_join_slot(_slot: int, _person_id: int = 0, _tick: int = 0) -> void:
 
 func on_leave_slot(slot: int) -> void:
 	_slots.erase(slot)
+	_owed.erase(slot)
 
 
 func to_dict(slot: int = -1) -> Dictionary:
 	if slot < 0 or not _slots.has(slot):
 		return {}
 	var st: Dictionary = _slots[slot]
-	return {"schema_version": SCHEMA_VERSION, "day": int(st["day"]), "today": int(st["today"]), "taken": int(st["taken"]),
+	var out := {"schema_version": SCHEMA_VERSION, "day": int(st["day"]), "today": int(st["today"]), "taken": int(st["taken"]),
 		"spent_cp": int(st["spent_cp"])}
+	var b: Dictionary = st.get("bounds", {})
+	if not b.is_empty():      # only once a bound was taken: older saves and untouched slots keep their bytes
+		var bo := {}
+		for k: String in BOUND_KEYS:
+			if b.has(k):
+				bo[k] = int(b[k])
+		out["bounds"] = bo
+	return out
 
 
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
@@ -171,11 +247,18 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].skill_lessons is not a Dictionary" % s}
 	var dd: Dictionary = d
+	_owed.erase(int(slot))      # a load forgets work owed to the clock before it
 	if dd.is_empty():
 		_slots.erase(s)
 		return {"ok": true, "error": ""}
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "PLYR[%d].skill_lessons: bad schema" % s}
+	var bounds := {}
+	var bi: Variant = dd.get("bounds", {})
+	if bi is Dictionary:
+		for k: String in BOUND_KEYS:
+			if (bi as Dictionary).has(k):
+				bounds[k] = int((bi as Dictionary)[k])
 	_slots[s] = {"day": int(dd.get("day", -1)), "today": clampi(int(dd.get("today", 0)), 0, LESSONS_PER_DAY),
-		"taken": maxi(0, int(dd.get("taken", 0))), "spent_cp": maxi(0, int(dd.get("spent_cp", 0)))}
+		"taken": maxi(0, int(dd.get("taken", 0))), "spent_cp": maxi(0, int(dd.get("spent_cp", 0))), "bounds": bounds}
 	return {"ok": true, "error": ""}
