@@ -199,6 +199,7 @@ static func prompt_line(action: StringName, words: String) -> String:
 	return ("[%s] %s" % [k, words]) if k != "" else words
 
 
-## True when a gamepad is connected (the help and prompts then name pad buttons).
+## True when the local player is using a pad now (InputDeviceMode: the last event, else a connected pad); the help
+## and prompts then name pad buttons.
 static func pad_connected() -> bool:
-	return not Input.get_connected_joypads().is_empty()
+	return InputDeviceMode.is_pad(0)
