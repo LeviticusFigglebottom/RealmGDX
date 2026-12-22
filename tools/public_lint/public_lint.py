@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 HOME = re.compile(rb"(?:[Uu]sers[\\/]+|/home/)([A-Za-z0-9][A-Za-z0-9._-]*)[\\/]")
-NOBODY = {b"public", b"default", b"user", b"you", b"me", b"name", b"username", b"runner", b"runneradmin", b"root", b"claude", b"ubuntu", b"build", b"someone"}
+NOBODY = {b"public", b"default", b"user", b"you", b"me", b"name", b"username", b"runner", b"runneradmin", b"root", b"claude", b"ubuntu", b"build", b"someone", b"dev"}
 HELD = ("analysis/ghidra/", "reference/")
 
 
