@@ -54,7 +54,7 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	arrived = false
 	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
 		var nav: Variant = residents.get(&"nav")
-		path = (nav as Object).call(&"find_path", here, goal) if nav != null else PackedVector2Array([goal])
+		path = (nav as Object).call(&"find_path", here, WalkRound.outside(goal)) if nav != null else PackedVector2Array([goal])
 		if path.is_empty():
 			path = PackedVector2Array([goal])
 		path_i = 0

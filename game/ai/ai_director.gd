@@ -78,6 +78,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	if body is Node and is_instance_valid(body):
 		nav.build_from_body(body as Node)
 	_add_furniture_obstacles()
+	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
 	# Lane M: residents away with the levy (RealmWatch.absent_keys, the same Dictionary) take the road out.
 	var ses_rw: Variant = valley.get(&"session") if valley != null else null
@@ -327,6 +328,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		rigs.begin_frame()
 	clock.advance(dt)
 	gate.tick(dt)
+	if nav != null and WalkRound.sync(nav):
+		_nav_warm = false
 	if nav != null and not _nav_warm:
 		_nav_warm = not nav.warm(NAV_WARM_US)
 	if in_dungeon:

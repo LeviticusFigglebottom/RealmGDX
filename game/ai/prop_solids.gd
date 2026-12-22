@@ -53,6 +53,17 @@ static func body(parts: Array, scale := 1.0, body_name := "Solid") -> StaticBody
 			cs.shape = (_shapes[key] as Array[BoxShape3D])[i]
 			cs.transform = Transform3D(xf.basis, xf * list[i].get_center())
 			b.add_child(cs)
+	var foot := Rect2()
+	for p: Dictionary in parts:
+		var pxf: Transform3D = p["xf"]
+		pxf.origin *= scale
+		for a: AABB in boxes(String(p["model"]), scale):
+			var w := pxf * a
+			var r := Rect2(w.position.x, w.position.z, w.size.x, w.size.z)
+			foot = r if foot.size == Vector2.ZERO else foot.merge(r)
+	if foot.size != Vector2.ZERO:                 # and whoever walks without physics goes round it
+		b.tree_entered.connect(func() -> void: WalkRound.stand(b, foot))
+		b.tree_exiting.connect(WalkRound.gone.bind(b.get_instance_id()))
 	return b
 
 
