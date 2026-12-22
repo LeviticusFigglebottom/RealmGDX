@@ -354,30 +354,19 @@ func rest(lv: Node, bid: int) -> Dictionary:
 	if h == null or not h.door_open_for(slot, bid):
 		return {"ok": false, "text": ValleyHomes.word("locked")}
 	var s: Object = lv.get(&"session")
-	var ch: Object = s.get(&"chronicle")
-	var t0 := int(ch.call(&"get_tick"))
-	var minute := posmod(t0, 1440)
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		minute = clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
-	var to_wake := posmod(ValleyOrientation.WAKE_HOUR * 60 - minute, 1440)
-	if to_wake < 60:
-		to_wake += 1440
-	var target := t0 - posmod(t0, 1440) + minute + to_wake
-	var clock: Variant = lv.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(target - t0)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", target)
-		s.call(&"sync_all")
-	var t1 := int(ch.call(&"get_tick"))
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var ar := rig as AtmosphereRig
-		ar.set_hour(float(posmod(target, 1440)) / 60.0, ar.is_clock_held())
-		ar.acknowledge_tick(t1)
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).set(&"_pending_minutes", float(clampi(target - t1, 0, maxi((clock as LivingClock).step_minutes - 1, 0))))
+	var t0 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
+	# Cloud Z: one way to sleep. A night in an owned house takes the same path as the Flagon's room and lane N's
+	# homestead bed (ValleySurfaces.rest_at_home, then ValleyOrientation.after_rest runs the clock to first light, then
+	# ValleyNeeds.after_sleep rests the needs). Before, the house moved the clock by its own code and the needs never
+	# heard of the night (test_z_long_play / docs/cloud/STATUS_Z.md).
+	var surf0: ValleySurfaces = s.get(&"surfaces") as ValleySurfaces
+	var before := int(surf0.player_state(slot).get("rest_count", 0)) if surf0 != null and surf0.has_player(slot) else 0
+	var rr: Dictionary = surf0.rest_at_home(slot, &"house", 8) if surf0 != null else {"ok": false}
+	if not bool(rr.get("ok", false)):
+		return {"ok": false, "text": ValleyHomes.word("locked")}
+	ValleyOrientation.after_rest(lv, before)
+	ValleyNeeds.of(lv).after_sleep(slot, before)
+	var t1 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
 	var surf: ValleySurfaces = s.get(&"surfaces") as ValleySurfaces
 	if surf != null and surf.has_player(slot):
 		surf.set_hp(slot, int(surf.player_state(slot).get("max_hp", 100)))
