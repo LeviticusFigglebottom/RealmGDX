@@ -338,7 +338,19 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
     @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
-    @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" }
+    @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },
+    # The valley suites that no list named until 22 December.
+    @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" },
+    @{ Name = "test_m_battle_live"; Script = "res://scenes/valley/tests/test_m_battle_live.gd" },
+    @{ Name = "test_m_deeds_live"; Script = "res://scenes/valley/tests/test_m_deeds_live.gd" },
+    @{ Name = "test_m_warband_live"; Script = "res://scenes/valley/tests/test_m_warband_live.gd" },
+    @{ Name = "test_p5_rank_manor_scene"; Script = "res://scenes/valley/tests/test_p5_rank_manor_scene.gd" },
+    @{ Name = "test_stall_manned"; Script = "res://scenes/valley/tests/test_stall_manned.gd" },
+    @{ Name = "test_valley_adaptive_music_backend"; Script = "res://scenes/valley/tests/test_valley_adaptive_music_backend.gd" },
+    @{ Name = "test_valley_interact_pick"; Script = "res://scenes/valley/tests/test_valley_interact_pick.gd" },
+    @{ Name = "test_valley_m7_craft_property_faction_e2e"; Script = "res://scenes/valley/tests/test_valley_m7_craft_property_faction_e2e.gd" },
+    @{ Name = "test_valley_m8_m11_world_depth_e2e"; Script = "res://scenes/valley/tests/test_valley_m8_m11_world_depth_e2e.gd" },
+    @{ Name = "test_valley_m9_spell_composer_backend"; Script = "res://scenes/valley/tests/test_valley_m9_spell_composer_backend.gd" }
 )
 
 if ($Profile -eq "full") {
