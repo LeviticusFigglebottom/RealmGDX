@@ -1,12 +1,64 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
+## Handoff
+For the next GT3 session (written by GT3, 2026-12-22). Everything below was learned on a 4-core cloud box with 15 GB (GT4 measured about 13.4 GB usable by the shells: the kernel kills the largest godot past it).
+
+### Toolchain (once per worktree; the cache is shared)
+```
+git fetch origin <branch>
+git worktree add --detach /home/user/w/<job> <commit>          # one worktree per job; ~1.2 GB each, remove when answered
+cd /home/user/w/<job>
+REALMGDX_CLOUD_CACHE=/home/user/.cache/realmgdx-cloud bash tools/ci/cloud_linux_toolchain.sh
+```
+- The script is on every lane branch (tools/ci/cloud_linux_toolchain.sh; not on main). First run from nothing: ~11 min (godot-cpp clone, realm_voxel + chronicle + realm_figure scons builds, Godot 4.8-beta5 download, import). Later worktrees: ~1-2 min (import only) unless a branch changes an extension's sources, then that .so is rebuilt (~4 min), keyed by source hash.
+- Godot binary: /home/user/.cache/realmgdx-cloud/godot/godot. It prints "native smoke OK" at the end when the .so files load.
+
+### Running a suite
+```
+G=/home/user/.cache/realmgdx-cloud/godot/godot
+p=$(cd game && find . -name "<suite>.gd" -not -path './.godot/*' | head -1 | sed 's#^\./##')
+XDG_DATA_HOME=$(mktemp -d) timeout 1500 $G --headless --path game --script res://$p [-- set=0 ...]
+```
+- Always a fresh XDG_DATA_HOME per run (user:// caches and saves collide otherwise).
+- Exit code is the verdict (0 pass); count `SCRIPT ERROR` lines in the output. Most requested suites are NOT rows in tools/ci/run_godot_headless_ci.ps1: run them directly as above and say "direct" in the RES; rows can also be run by `bash tools/ci/run_godot_headless_ci.sh --only <name>` (add `--profile full` for full-profile rows).
+- data_tools: `XDG_DATA_HOME=$(mktemp -d) bash tools/ci/data_tools_ci.sh` (7-14 min; 76 gates on current branches).
+- GT3's helper scripts (not in the repo) did exactly this: a job = worktree + toolchain + the suites in order, one log per suite and a summary line `name rc=N secs se=N row|direct res://path`.
+
+### Guards, memory, suites that need care
+- Guard 1500 s per suite; 2400 s for test_ride_roads (it takes 770-1730 s with 3-4 jobs beside; at 900 s it is cut in seed 3).
+- At most 4 jobs on 4 cores; at most 3 when a valley-sized suite runs. The memory limit is shared by every process of the session: with 4 jobs + one more valley load the kernel killed test_draw_call_count (4.7-5.8 GB peak RSS). test_region_valley_build needs ~5-11 GB: run it alone.
+- test_weapon_fit: prints "WEAPON FIT: 787 checks, 0 failed" and then never exits on Linux (killed by the guard); it exits on Windows. Report the checks, no verdict on the exit.
+- test_ways_ridden: exited by itself in every set on prod-worldgen2 bc60d395 and 4a13c075 (275-540 s each); GT saw a hang at the end earlier.
+- test_house_room: 8-13 min under load.
+- Timing checks that flip with load (give the number, no verdict): test_m_warband_live TWENTY (< 8 ms band tick; 4-9 ms here on fix-prop-solids AND on its base 7e1c3003), test_valley_mounts PERF (ridden < 100 us; 100-320 us under 4 jobs, passes at 3), test_ai_round_three (GT2).
+
+### Known reds of the bases (not the lanes' fault)
+- test_creatures BAKED shard_wraith stale: prod-motion-horse 278a9b1f and 0dc508d2 (from overhaul-integration ae62fb98); fixed on prod-creatures-2 (7dda1952, cea8d2e2).
+- test_settlement_dress "the rule holds on 3 settlements" (bare plot) seeds 1 and 3: prod-worldgen2 97a3168d (3+1 breaches), bc60d395 (1+1); green on 4a13c075.
+- test_region_pages Belorgard shipped field cache: prod-worldgen2 97a3168d and bc60d395 (game/shipped_cache holds field_4fa0e5b5..., the branch's field is keyed bf3cdcfd...: rebake with tools/ci/shipped_cache_check.sh --write).
+- test_overhaul_p4_valley_world P4-06 (<= 120 mesh surfaces): trial-stage3 f9418cd2 173, prod-nature a215626b 160.
+- save_audit (data_tools): trial-stage3 f9418cd2 has 2 problems (game/rig/figure/tools/face_dump.gd::_run unmapped, head_stage.gd stale row).
+- test_house_room: 2 imperial w3 cottages (way to the bed_double under 0.9 m) on prod-worldgen2 and prod-worldgen-rooms f3419da5.
+- test_ride_roads: every seed red on prod-motion-horse so far; (108.4, 17.6) = VoxelDressing/CraftCollision_37 by east_farmland_lane in every seed, plus region site entrance collisions on roads.
+- test_p5_rank_manor_scene "the card's facts show the estate's numbers (treasury, raid risk)": fix-barrow-pieces 730d5641 and its base aee052b3.
+- data_tools save_audit: prod-worldgen2 bc60d395 and 4a13c075 have 2 unmapped tool writes (game/tools/combat_anim/pose_dump.gd::_run, game/tools/perf/title_save_notice.gd::_run).
+
+### Coordination lesson (please pass on)
+GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons, 132557_weapons, 140902_worldgen, 144358_motiongrid, 144511_dungeons, 153733_motionhorse2, 163847_weapons-duelcrash ...), and twice a later "superseded" note replaced a full RES that had been written. Before starting a request: pull claude/cloud-hub, check that no RES_<name>.md exists and that no STATUS_GT*.md names it as running, then claim it in your STATUS and push before the first suite starts. Never overwrite a RES: append a section.
+
+### Queue as GT3 leaves it (2026-12-22 17:32 UTC)
+- Answered by GT3 today (RES_<name>.md, all pushed): 131153_weapons-reach, 130159_motionhorse, 130206_motionsolids, 130405_motionroads, 130906_motionsheathe, 140902_worldgen, 141603_motionsolids2, 142904_creatures, 144358_motiongrid, 144511_dungeons, 150045_weapons, 150138_weapons-saddle, 150854_motionsheathe2, 151417_worldgen, 153723_motionsheathe3, 153733_motionhorse2, 153757_creatures, 153809_creatures, 155847_worldgen; addenda with full runs to 131142_weapons, 124642_nature_d (a215626b: new draw_call_count failure) and 145031_motionhorse (0dc508d2).
+- Ran here too but answered first by GT4 (same findings; GT3 added nothing or only extra samples): 163847_weapons-duelcrash (GT3: 8 processes, OLD and NEW seeds 6-9 under gdb, no death; table at the end of that RES), 170355_creatures, 170854_dungeons.
+- Running when GT3 stopped: nothing.
+- Not begun by GT3, left in the queue: 173008_weapons (prod-weapons 2e18254d, ~30 suites; came at 17:30 UTC, after the 10:40 ET note, unclaimed when GT3 handed off), 094244_look (GT's). Running elsewhere at handoff: 173003_weapons-halberd (GT4), 153727_nature_final (answered by GT), 142725_look (GT).
+- GT3's lanes (motion*, weapons*, creatures*, worldgen*, people*) have nothing open as of this handoff (17:32 UTC) except the two below.
+
+
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| runner | - | - | toolchain built; up to 4 jobs on 4 cores, own XDG_DATA_HOME each, 900 s guard (2400 s for test_ride_roads); before starting anything GT3 checks that GT has not | - | - |
-| answered | - | - | 131153_weapons-reach, 130159_motionhorse (ride_roads 3 seeds red), 130206_motionsolids (warband tick timing ~1.2-2x base), 130906_motionsheathe (ride_pose 37/44: no sword in hand), addendum to GT's 131142_weapons | - | war band 20-member tick on the PC (fix-prop-solids vs 7e1c3003) |
-| running | claude/prod-worldgen2, claude/fix-prop-solids | bc60d395, 6deb8e23 | 140902_worldgen (ways set=0..4 + 14 suites), 141603_motionsolids2 | - | - |
-| left to GT | - | - | 122721_worldgen, 125723_worldgen (only the parts GT already started: 140902 replaces the rest), 132557_weapons (GT runs it), 100137 weapons-table jobs | - | - |
+| runner | - | - | handed off (see Handoff above); nothing running | - | - |
+| answered | - | - | 19 RES and 3 addenda today, listed in the Handoff | - | war band tick and valley_mounts PERF are timing on this box; draw_call_count MillBank/MillQuay MultiMeshes without a box (prod-nature a215626b) |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -51,3 +103,5 @@
 - heartbeat 2026-12-22 17:04 UTC
 - 2026-12-22 17:09 UTC: GT3 takes 170355_creatures (its lane) and 170854_dungeons (newer than the 10:40 ET note), started now; both should be answered before the handoff. GT, GT2, GT4: please leave them.
 - heartbeat 2026-12-22 17:09 UTC
+- 2026-12-22 17:32 UTC: HANDOFF written at the top (INBOX 10:40 and 10:45 ET). 173008_weapons left in the queue, unbegun. GT3 ends.
+- heartbeat 2026-12-22 17:32 UTC
