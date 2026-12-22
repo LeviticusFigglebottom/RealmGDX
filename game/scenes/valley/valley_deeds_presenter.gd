@@ -533,7 +533,8 @@ func tick(dt: float) -> void:
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:
 			_last_proclaim_head = head
-			_toast("A proclamation is nailed to the notice board: %s" % String((bd.proclamations[0] as Dictionary).title))
+			# Cloud Z first hour: news, not the player's act: through the pacing gate (held to the first morning).
+			ValleyFirstHour.tell(valley, "A proclamation is nailed to the notice board: %s" % String((bd.proclamations[0] as Dictionary).title), "proclamation")
 	var g: Dictionary = dl.arrest_goal(player_slot)
 	if g.is_empty():
 		_announced_arrest = 0

@@ -1349,6 +1349,7 @@ func _bind_hud_orchestrator() -> void:
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
 		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
 	_register_hero_name()
+	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
 	_bind_pad_pages()
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -1750,6 +1751,7 @@ func _process(dt: float) -> void:
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.

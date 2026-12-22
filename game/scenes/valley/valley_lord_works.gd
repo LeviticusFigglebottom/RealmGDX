@@ -233,9 +233,7 @@ func grumble() -> String:
 	_grumble_t = 0.0
 	last_grumble = String(lines[grumbles % lines.size()])
 	grumbles += 1
-	var h: Variant = host.get(&"hud")
-	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
-		(h as Object).call(&"show_toast", last_grumble)
+	ValleyFirstHour.tell(host, last_grumble, "talk")   # the market's talk: paced (cloud Z first hour)
 	return last_grumble
 
 
