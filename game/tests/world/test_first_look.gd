@@ -163,7 +163,9 @@ func _save_words(v: LivingValley) -> void:
 	var a := lbl.text
 	v.action_quick_load(true)
 	var b := v.hud._status_toast_lbl.text
-	_gate("FL12", a == "Journey saved." and b == "Journey restored.", "the save and the load in plain words", [a, b])
+	# Cloud Z: a toast that comes before the last one could be read is stacked above it (ValleyHUD.show_toast), so the
+	# load's line leads and the save's line, a frame old, stays readable under it.
+	_gate("FL12", a == "Journey saved." and b.begins_with("Journey restored."), "the save and the load in plain words", [a, b])
 
 
 func _photo(v: LivingValley) -> void:

@@ -12,6 +12,8 @@ extends SceneTree
 ##         prompt the HUD shows is the pick's own (interact_prompt() names what interact_target() would use);
 ##   FIT6  one press, one owner: the systems that read the interact key in their own handler (side_answers) yield to
 ##         the valley's pick when it is nearer (ValleyKeyGate), and no two of them answer at one spot;
+##   FIT8  where nothing is picked, the HUD's words for the old Flagon / smithy / barrow uses name what E does there
+##         (LivingValley.legacy_key_action, the key's own rule; PC play review: "Work at the Smithy" took players down);
 ##   FIT5  planted faults: a probe station dropped on a waystone, on the Flagon's door and on an existing stall is
 ##         caught by FIT1 and FIT2 (the checks run on the gathered list plus the planted points).
 ## Prints every use point by system (the photo list's source) and every near pair it tolerated.
@@ -80,6 +82,10 @@ func _run() -> void:
 	var compete := {}         # "sysA|sysB" -> count of grid spots where both are in reach
 	var prompt_bad: Array = []
 	var double := {}          # "sysA + sysB" -> {n, at}: grid spots where two key readers would both answer
+	var words_wrong: Array = []
+	var words_wrong_n := 0
+	var silent := {}          # act -> grid spots where the key does it with no words on the HUD (reported)
+	var planted_words := ""   # an act the HUD named at a spot: planted fault, the key doing the barrow there instead
 	var planted_spot := {}    # a spot where a key reader would take the key from a nearer pick without the gate
 	var resolved := {}        # "pick < side": the valley's pick is there too, the nearer one takes the key
 	var clock: LivingClock = v.living_clock as LivingClock
@@ -140,6 +146,19 @@ func _run() -> void:
 					if not double.has(akey):
 						double[akey] = {"n": 0, "at": "(%.1f,%.1f) h%.1f" % [x, z, h]}
 					double[akey]["n"] = int(double[akey]["n"]) + 1
+				# FIT8: where nothing is picked, the HUD's words for the old Flagon/smithy/barrow uses name the act the key
+				# would do (living_valley.legacy_key_action), never another one.
+				if v.interact_target().is_empty():
+					var said := hud_act(String(v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position)))
+					var does := String(v.legacy_key_action(v.player_actor.global_position))
+					if words_contradict(said, does):
+						if words_wrong.size() < 6:
+							words_wrong.append("(%.1f,%.1f) says %s, does %s" % [x, z, said, does if does != "" else "nothing"])
+						words_wrong_n += 1
+					elif said == "" and does != "":
+						silent[does] = int(silent.get(does, 0)) + 1
+					elif said != "" and planted_words.is_empty() and said != "barrow":
+						planted_words = said
 				if ks.size() >= 2 and prompt_bad.size() < 5:
 					var t := v.interact_target()
 					var pr := v.interact_prompt()
@@ -192,6 +211,10 @@ func _run() -> void:
 	rl.sort()
 	print("   pick and a key reader both near, the nearer takes the key: " + ", ".join(rl))
 	_gate("FIT6", double.is_empty(), "one press, one owner: no spot where two key readers both answer", "%d pairs" % double.size())
+	print("   the key acts with no words on the HUD (grid spots, tolerated: the old uses reach further than their prompt): " + str(silent))
+	var caught8 := words_contradict(planted_words, "barrow")     # planted: the key takes the stair where the HUD named another act
+	_gate("FIT8", words_wrong_n == 0 and caught8, "the HUD's words at the Flagon, the smithy and the barrow name what E does (planted: %s vs barrow caught)" % planted_words,
+		"%d spots: %s" % [words_wrong_n, "; ".join(words_wrong)])
 	# Planted fault for FIT6: with the gate off (as before cloud Z) a key reader answers over a nearer pick.
 	var caught6 := false
 	if not planted_spot.is_empty():
@@ -228,6 +251,21 @@ func _run() -> void:
 		"planted faults: a probe on a waystone, on the Flagon's door and on a stall are caught",
 		"stone=%s door=%s stall=%s" % [caught_stone, caught_door, caught_stall])
 	await _end(j)
+
+
+static func words_contradict(said: String, does: String) -> bool:
+	return said != "" and said != does
+
+
+## The act a HUD prompt names for the old anchors ("" when it names none of them).
+static func hud_act(txt: String) -> String:
+	if txt.contains("Rest at the Tavern"):
+		return "rest"
+	if txt.contains("Work at the Smithy"):
+		return "forge"
+	if txt.contains("Descend into"):
+		return "barrow"
+	return ""
 
 
 ## The systems with their own interact handler that would act at the player's spot now.
