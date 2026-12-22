@@ -424,7 +424,21 @@ func _thrown(lv: LivingValley, vm: ValleyMounts, vs: ValleySaddle, hb: HorseBody
 	var push := hb.forward().rotated(Vector3.UP, PI * 0.5)
 	var blow := {attacker = null, attacker_id = 99, target = a, target_id = a.actor_id, zone = &"torso", bone = &"", point = a.global_position, from = a.global_position - push,
 		dir = push, push = push, swing = &"right", heavy = true, family = &"heavy", kind = &"swing", style = &"simple", stance = &"guard", from_back = false, damage = 60.0, dtype = "blunt", knock = 1.0, poise = 5.0}
+	var hips := a.rig.bones[&"hips"] as Node3D
+	var y0 := hips.global_position.y
 	a.receive_hit(blow)
+	var ys: Array[float] = [hips.global_position.y]
+	var t := 0.0
+	while t < 1.0:                        # (a second of the game's time: headless frames are short)
+		await process_frame
+		t += root.get_process_delta_time()
+		ys.append(hips.global_position.y)
+	var leap := 0.0
+	for i in ys.size() - 1:
+		leap = maxf(leap, ys[i + 1] - ys[i])
+	_ok("THROWN", "he falls: from the saddle's height, never back up it, down to the ground", absf(ys[0] - y0) < 0.2 and leap < 0.12 and ys.min() < y0 - 0.9,
+		"saddle %.2f, first %.2f, lowest %.2f, greatest rise in a frame %.3f" % [y0, ys[0], ys.min(), leap])
+	_ok("THROWN", "to the side the blow drives him", (a.global_position - hb.global_position).dot(push) > 0.3, "%.2f m" % (a.global_position - hb.global_position).dot(push))
 	await _seconds(1.5)
 	_ok("THROWN", "it throws him: beside her, on his feet, alive", not vm.is_mounted(slot) and vs.falls == 1 and a.vitals.hp >= 1.0 and a.global_position.distance_to(hb.global_position) < 5.0,
 		"hp %.0f, %.1f m from her, %s" % [a.vitals.hp, a.global_position.distance_to(hb.global_position), str(vs.last_fall)])
@@ -627,6 +641,8 @@ func _finish(base_orphans: int) -> void:
 	await _frames(10)
 	_rm(_root_dir)
 	var leaked := _orphans() - base_orphans
+	if leaked > 0:
+		Node.print_orphan_nodes()
 	_ok("ORPHANS", "teardown leaves no orphan nodes", leaked <= 0, "orphans=%d" % leaked)
 	print("VALLEY_SADDLE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

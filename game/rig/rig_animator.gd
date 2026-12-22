@@ -159,7 +159,7 @@ var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind
 var _charge_beat := false
 var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
-var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting on or off
+var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
@@ -1651,7 +1651,32 @@ func play_gesture(kind: StringName) -> void:
 	event.emit(kind, {})
 
 
+## Struck out of the saddle: the limbs are the knockdown's (ActionFSM.stagger), only the hips come from up there: across
+## at an even pace and down as anything falls.
+const THROWN_LIFT_M := 0.12
+const THROWN_G := 9.8
+
+
+func _thrown_layer(p: Dictionary, dt: float) -> void:
+	_mclip_t += dt
+	var end := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	var up := maxf(_mclip_from.y - end.y, 0.05)
+	var v0 := sqrt(2.0 * THROWN_G * THROWN_LIFT_M)
+	var land := (v0 + sqrt(v0 * v0 + 2.0 * THROWN_G * up)) / THROWN_G
+	if _mclip_t >= land:
+		_mclip = &""
+		event.emit(&"body_fall", {weight = 1.0})
+		return
+	var u := _mclip_t / land
+	var y := _mclip_from.y + v0 * _mclip_t - 0.5 * THROWN_G * _mclip_t * _mclip_t
+	p[&"hips_offset"] = Vector3(lerpf(_mclip_from.x, end.x, u), y, lerpf(_mclip_from.z, end.z, u))
+	p[&"hips_abs"] = Vector3.ONE
+
+
 func _mount_layer(p: Dictionary, dt: float) -> void:
+	if _mclip == &"thrown":
+		_thrown_layer(p, dt)
+		return
 	var c := style.clip(_mclip)
 	if c.is_empty():
 		_mclip = &""
