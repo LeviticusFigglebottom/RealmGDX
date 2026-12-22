@@ -108,6 +108,10 @@ class SiteRun:
 	var gen := -1                    # the block's gen it was built for
 	var out := {}
 	var fence: StaticBody3D = null
+	var node: Node3D = null          # what stands of it, and its collision, while it stands
+	var body: StaticBody3D = null
+	var again := false               # its parts were changed (change_town): to be built again, what stands stays until then
+	var held := false                # built again, and waiting for its houses' whole meshes (RegionTown.fetching)
 
 
 ## A 256 m quarter of a page: its trees' far meshes, per species (one MultiMesh for the quad far off, one per block
@@ -340,6 +344,52 @@ func block_at(x: float, z: float) -> Block:
 	return pg.blocks[bz * RegionGrid.BLOCKS + bx]
 
 
+## Changes houses of a town that may be standing: a fire's work, a scaffold, a house raised again. `change` edits the parts in
+## design.sites and gives back the ids of the houses it changed; it is called once, from _process, when no worker reads that
+## town's sites. Only the sites of those houses are built again: what stands stays until the new one is whole, then house,
+## collision, shell and far form change in one frame. A town farther off changes as its new prefabs grow. A changed part keeps a
+## `variant` (0 will do: its prefab is its own by its style or seed), or the town cannot draw it from afar.
+func change_town(settlement: String, change: Callable) -> void:
+	(_changes.get_or_add(settlement, []) as Array).append(change)
+
+
+## True while a change of that town is not wholly drawn.
+func changing(settlement: String) -> bool:
+	if _changes.has(settlement):
+		return true
+	for run in site_runs:
+		if String(run.st.get("settlement", "")) == settlement and (run.again or (run.node != null and run.state != LIVE)):
+			return true
+	return false
+
+
+var _changes := {}                    # settlement -> the changes asked for (change_town)
+
+
+func _make_changes() -> void:
+	for tid: String in _changes.keys():
+		var pgs := {}
+		var read := false
+		for run in site_runs:
+			if String(run.st.get("settlement", "")) == tid:
+				pgs[run.block.page.id] = true
+				read = read or run.state == WORKING
+		for job: Array in _site_far_jobs:
+			read = read or pgs.has(job[2])
+		if read:
+			continue                         # no new one starts meanwhile (_want_sites, _want_far_sites)
+		var asked: Array = _changes[tid]
+		_changes.erase(tid)
+		var ids := {}
+		for c: Callable in asked:
+			for id: Variant in c.call():
+				ids[String(id)] = true
+		for run2 in site_runs:
+			if String(run2.st.get("settlement", "")) == tid and (run2.st["parts"] as Array).any(func(p: Dictionary) -> bool: return ids.has(String(p["id"]))):
+				_site_keys(run2)
+				run2.again = true
+
+
 ## The block under (x, z) is wholly in: its floor and every tree's collision. A body may be set down on it.
 func collision_live(x: float, z: float) -> bool:
 	var b := block_at(x, z)
@@ -347,7 +397,7 @@ func collision_live(x: float, z: float) -> bool:
 		return false
 	# A site still to come: its walls are not in yet (PADS.md section 9), so nobody is set down where one will stand.
 	for run in site_runs:
-		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
+		if run.node == null and run.rect.has_point(Vector2(x, z)):
 			return false
 	return true
 
@@ -828,6 +878,8 @@ func _block_task(b: Block) -> void:
 func _want_sites(focus: Array[Vector3]) -> void:
 	if site_runs.is_empty():
 		return
+	if not _changes.is_empty():
+		_make_changes()
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
 	for k in range(_grow.size() - 1, -1, -1):
 		var gj: Array = _grow[k]
@@ -880,12 +932,24 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			else:
 				working += 1
 			continue
-		if run2.state != IDLE or run2.block.state != LIVE or run2.fence == null:
+		if run2.held and not _town_fetching(run2):
+			run2.held = false
+			_misc_steps.append(_step_site_commit.bind(run2))
+		if run2.state == IDLE and not run2.again and (run2.block.state != LIVE or run2.fence == null):
+			continue
+		if (run2.state != IDLE and not (run2.state == LIVE and run2.again)) or _changes.has(String(run2.st.get("settlement", ""))):
 			continue
 		var ready := true
 		for key3: String in run2.keys:
 			ready = ready and int(_key_state.get(key3, 0)) == 3
 		if not ready:
+			continue
+		if run2.again and run2.node == null:        # far off: the town draws it from here on
+			run2.again = false
+			var tn3: RegionTown = towns.get(String(run2.st.get("settlement", "")))
+			if tn3 != null:
+				tn3.expect(String(run2.st["id"]), RegionSites.town_items(run2.st))
+		if run2.block.state != LIVE or (run2.fence == null and run2.node == null):
 			continue
 		var d2 := _site_need(run2, focus, first)
 		if d2 < best_d:
@@ -893,6 +957,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			best_d = d2
 	if best != null and working < SITE_JOBS:
 		best.state = WORKING
+		best.again = false
 		best.gen = best.block.gen
 		var mat := overworld.material() if visuals else null
 		var glow := overworld.glow_material() if visuals else null
@@ -1007,6 +1072,9 @@ func _step_site_commit(run: SiteRun) -> void:
 		_drop_site_out(run)
 		run.state = IDLE
 		return
+	if run.node != null and _town_fetching(run):
+		run.held = true                       # _want_sites asks again, once a frame
+		return
 	var t := Time.get_ticks_usec()
 	(run.out["node"] as Node3D).visible = true
 	var t_node := Time.get_ticks_usec() - t
@@ -1019,6 +1087,10 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.fence.free()
 		run.fence = null
 	run.state = LIVE
+	if run.node != null:
+		_site_away(run)
+	run.node = run.out["node"]
+	run.body = body
 	if not (run.out["town"] as Dictionary).is_empty():
 		var tid := String(run.st["settlement"])
 		(towns[tid] as RegionTown).add_site(String(run.st["id"]), run.out["town"])
@@ -1035,6 +1107,30 @@ func _step_site_commit(run: SiteRun) -> void:
 	run.out = {}
 
 
+## True while the town still loads the whole mesh of a house built again beside a player: it would show as a shell first.
+func _town_fetching(run: SiteRun) -> bool:
+	var tn: RegionTown = towns.get(String(run.st.get("settlement", "")))
+	return tn != null and run.block.state == LIVE and run.block.gen == run.gen and not run.out.is_empty() and tn.fetching((run.out["town"] as Dictionary).get("items", []))
+
+
+## What stood of a site that is built again.
+func _site_away(run: SiteRun) -> void:
+	var b := run.block
+	var old := run.node
+	if far_shadows:
+		var theirs := func(c: Dictionary) -> bool: return not old.is_ancestor_of(c["mi"])
+		b.casters = b.casters.filter(theirs)
+		_casters.assign(_casters.filter(theirs))
+	if old.get_parent() != null:
+		old.get_parent().remove_child(old)
+	_unhung.append(old)
+	b.bodies.erase(run.body)
+	run.body.process_mode = Node.PROCESS_MODE_DISABLED       # out of the space now, freed in a step of its own
+	_misc_steps.append(_step_free_body.bind(run.body))
+	run.node = null
+	run.body = null
+
+
 func _drop_site_out(run: SiteRun) -> void:
 	for kid: Node in run.out.get("kids", []):
 		if is_instance_valid(kid) and kid.get_parent() == null:
@@ -1048,7 +1144,7 @@ func _drop_site_out(run: SiteRun) -> void:
 
 ## A fence over a site's footprint while its block is live and it is not: nobody walks into a building still to come.
 func _site_fence(run: SiteRun) -> void:
-	if run.fence == null and run.state != LIVE:
+	if run.fence == null and run.node == null:
 		run.fence = _box(Vector3(run.rect.get_center().x, 10.0, run.rect.get_center().y), Vector3(run.rect.size.x, FENCE_H, run.rect.size.y), "SiteFence")
 
 
@@ -1139,7 +1235,7 @@ func _apply_site_mask(p: Vector2i) -> void:
 		if run.block.page.id != p:
 			continue
 		var tid := String(run.st.get("settlement", ""))
-		if run.state == LIVE or (towns.has(tid) and (towns[tid] as RegionTown).covers(String(run.st["id"]))):      # RegionTown draws its houses
+		if run.node != null or (towns.has(tid) and (towns[tid] as RegionTown).covers(String(run.st["id"]))):      # RegionTown draws its houses
 			mask[run.slot >> 5] |= 1 << (run.slot & 31)
 		else:
 			all_live = false
@@ -1163,7 +1259,7 @@ func _want_far_sites() -> void:
 	var by_page := {}
 	for run in site_runs:
 		var p := run.block.page.id
-		if _site_far_started.has(p):
+		if _site_far_started.has(p) or _changes.has(String(run.st.get("settlement", ""))):
 			continue
 		if not by_page.has(p):
 			by_page[p] = []
@@ -1225,12 +1321,7 @@ func _assign_sites() -> void:
 			for kr: Rect2 in st["keep_rects"]:
 				rr = rr.merge(kr)
 			run.rect = rr.grow(1.0)
-			for part: Dictionary in st["parts"]:
-				var key := RegionSites.part_key(part)
-				if not key in run.keys:
-					run.keys.append(key)
-				if not _key_part.has(key) or (part.has("variant") and not (_key_part[key] as Dictionary).has("variant")):      # a town's grows its forms too
-					_key_part[key] = part.duplicate(true)
+			_site_keys(run)
 			var items := RegionSites.town_items(st) if visuals and st.has("settlement") else []
 			if not items.is_empty():
 				var tid := String(st["settlement"])
@@ -1243,6 +1334,17 @@ func _assign_sites() -> void:
 				(towns[tid] as RegionTown).expect(String(st["id"]), items)
 			b.runs.append(run)
 			site_runs.append(run)
+
+
+## The prefabs a site needs, by its parts as they are now.
+func _site_keys(run: SiteRun) -> void:
+	run.keys.clear()
+	for part: Dictionary in run.st["parts"]:
+		var key := RegionSites.part_key(part)
+		if not key in run.keys:
+			run.keys.append(key)
+		if not _key_part.has(key) or (part.has("variant") and not (_key_part[key] as Dictionary).has("variant")):      # a town's grows its forms too
+			_key_part[key] = part.duplicate(true)
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
@@ -2300,8 +2402,11 @@ func _step_hide(b: Block) -> void:
 		_casters.assign(keep2)
 	b.casters = []
 	for run in b.runs:
-		if run.state == LIVE:
-			run.state = IDLE
+		if run.node != null:
+			run.node = null
+			run.body = null
+			if run.state == LIVE:
+				run.state = IDLE
 			var tid2 := String(run.st.get("settlement", ""))
 			if towns.has(tid2):
 				(towns[tid2] as RegionTown).drop_site(String(run.st["id"]))
