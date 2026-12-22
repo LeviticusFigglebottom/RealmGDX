@@ -900,6 +900,7 @@ func choose(action_id: String) -> bool:
 		return false
 	match action_id:
 		"begin":
+			ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
 			return l.begin(slot)
 		"skip":
 			return l.skip(slot)

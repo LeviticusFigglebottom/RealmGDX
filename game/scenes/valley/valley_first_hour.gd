@@ -295,11 +295,12 @@ func _older_waiting(seq: int) -> int:
 # ------------------------------------------------------------------ one new system at a time
 
 var met := {}                     # system -> played minute it was first offered
+var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
 
 
 ## Only the first hour of a player being shown the valley is paced; one who set the road aside goes his own way.
 func pacing_systems() -> bool:
-	if planted_no_pacing or not _start_known or played_min() >= int(_r("first_hour_min", 60)):
+	if planted_no_pacing or not shown_round or not _start_known or played_min() >= int(_r("first_hour_min", 60)):
 		return false
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var l: OrientationLine = o.line() if o != null else null

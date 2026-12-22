@@ -138,7 +138,7 @@ func _run() -> void:
 	var tp: Vector3 = sk.call(&"trainer_pos", v)
 	await LJ.walk_to(self, v, tp, 1.4)
 	await LJ.press(self, v, &"interact")
-	print("  the drill-master at %s: '%s' -> %s" % [str(tp), LJ.prompt(v), str(LJ.card_ids(v))])
+	print("  the drill-master at %s, he at %s: '%s' (%s) -> %s" % [str(tp), str(v.player_actor.global_position), LJ.prompt(v), str(v.interact_target()).left(300), str(LJ.card_ids(v))])
 	for id: String in LJ.card_ids(v):
 		if id.begins_with("lesson_") and LJ.press_card(v, id):
 			break
