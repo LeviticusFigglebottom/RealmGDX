@@ -318,6 +318,10 @@ $godotSuites = @(
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
     @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
+    # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
+    @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
+    # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).
+    @{ Name = "test_wayside_journey"; Script = "res://tests/wayside/test_wayside_journey.gd" },
     # Cloud Z: the lanes fit together in Belorgard: use points, door and waystone steps, the square, one owner of the interact key (about 6 min).
     @{ Name = "test_z_belorgard_fit"; Script = "res://tests/z/test_z_belorgard_fit.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
