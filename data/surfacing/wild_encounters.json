@@ -23,7 +23,18 @@
     "done_clear_m": 40.0,
     "reach_km": 60.0,
     "trace_window": 8,
-    "log_cap": 48
+    "log_cap": 48,
+    "repeat_window_play_min": 60.0, "quiet_play_s": 150.0, "floor_play_s": 45.0, "quiet_play_doc": "Seconds of play (the slot's play clock) between two encounters, divided by the rate, never under floor_play_s: with the metres and game minutes it keeps the road to about one meeting in three minutes of walking at rate 1 (COUNTRY.md measured one a minute without it).",
+    "repeat_window_doc": "No kind is met again within this many minutes of play (the slot's play clock: real seconds in the valley, saved), on top of the short memory. Play time, not the valley clock: the clock runs 48 game minutes a real minute and jumps on a sleep or a trip, so an hour on it would be 75 seconds of walking. 0 keeps the short memory only. docs/cloud/y/ENCOUNTERS.md."
+  },
+  "country": {
+    "doc": "The country round Belorgard (REALM_REGION=1): which region road kinds are which road class here (arterial: carts and caravans; trail/lane: hunters and beasts), what to call a country road on the card, the plan node kinds that are crossroads, how far past a hamlet's pad (radius_m) its streets still count as town, and the distances from a town's edge that make the near_town (1 at the edge, 0 at near_town_m) and far_from_town (0 at near_town_m, 1 at far_town_m) facts the kinds weigh.",
+    "road_class": {"highroad": "arterial", "lane": "lane", "trail": "trail"},
+    "road_kind_names": {"highroad": "the highroad", "lane": "the country lane", "trail": "the trail"},
+    "junction_node_kinds": ["junction"],
+    "town_pad_m": 20.0,
+    "near_town_m": 150.0,
+    "far_town_m": 450.0
   },
   "road_biomes": {
     "doc": "The walked valley's own country along each road (the hamlet's biome is the fallback): the woods and hills the roads run into.",
@@ -69,6 +80,7 @@
       "weight": {
         "base": 0.55,
         "add": {
+          "far_from_town": 0.3,
           "bandit_lairs_near": 0.9,
           "home_unrest": 0.8,
           "famine_near": 0.3,
@@ -190,6 +202,7 @@
       "weight": {
         "base": 0.0,
         "add": {
+          "far_from_town": 0.6,
           "war": 0.6,
           "armies_near": 0.9,
           "army_morale_low": 0.6,
@@ -422,6 +435,7 @@
       "weight": {
         "base": 0.5,
         "add": {
+          "near_town": 0.5,
           "season_spring": 0.3,
           "season_autumn": 0.3,
           "refugees_recent": -0.2
@@ -516,6 +530,7 @@
       "weight": {
         "base": 0.35,
         "add": {
+          "far_from_town": 0.3,
           "road_trail": 0.5,
           "season_autumn": 0.4,
           "season_winter": 0.3,
@@ -647,6 +662,7 @@
       "weight": {
         "base": 0.3,
         "add": {
+          "near_town": 0.7,
           "war": 0.5,
           "home_unrest": 0.4,
           "patrol_strength": 0.5,
@@ -654,6 +670,7 @@
           "trace_robbed": 0.8
         },
         "mult": {
+          "far_from_town": -0.5,
           "night": -0.4
         },
         "need": [],
@@ -868,6 +885,7 @@
       "weight": {
         "base": 0.0,
         "add": {
+          "near_town": 0.3,
           "caravans_transit": 0.7,
           "road_arterial": 0.2
         },
@@ -959,6 +977,7 @@
       "weight": {
         "base": 0.35,
         "add": {
+          "near_town": 0.4,
           "caravans_transit": 0.6,
           "road_arterial": 0.3,
           "storm": 0.3
@@ -1049,6 +1068,7 @@
       "weight": {
         "base": 0.25,
         "add": {
+          "far_from_town": 0.8,
           "beasts_near": 0.7,
           "lairs_near": 0.3,
           "season_winter": 0.4,
@@ -1056,6 +1076,7 @@
           "road_trail": 0.4
         },
         "mult": {
+          "near_town": -0.5,
           "road_arterial": -0.3
         },
         "need": [
@@ -1145,6 +1166,7 @@
       "weight": {
         "base": 0.0,
         "add": {
+          "far_from_town": 0.6,
           "crossroads": 0.8,
           "barrows_near": 0.5,
           "night": 0.3,

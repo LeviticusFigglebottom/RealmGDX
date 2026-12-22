@@ -173,6 +173,8 @@ func _run() -> void:
 	if not vic.is_empty():
 		await LJ.press(self, v, &"interact")
 		var purse3 := RoadLife.money_of(s, slot)
+		# The parties are worked out anew between the card and the threat, as happens now and then: they flee all the same.
+		rl._near = rl.parties_near(v, v.player_actor.global_position, 200.0)
 		LJ.press_card(v, "threaten")
 		for _i in 3:
 			await process_frame

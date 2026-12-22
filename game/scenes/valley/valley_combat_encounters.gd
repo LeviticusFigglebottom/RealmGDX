@@ -64,6 +64,8 @@ var _wolves: Array[Dictionary] = []
 var _stags: Array[Dictionary] = []
 var _loot_drops: Array[Dictionary] = []
 var _enemy_arrows: Array[Dictionary] = []
+var _call_out_at := 0.0            # nobody calls into a tent before this
+var called_out := 0                # tests
 var _targets_by_id: Dictionary = {}
 
 ## Wolves and stags are frame-swapped voxel models (data/ai/voxel_props.json): one MultiMesh per pose frame in use.
@@ -752,6 +754,36 @@ func spawn_battle_fighter(p_spec: Dictionary) -> Dictionary:
 func friendly_fire_mult() -> float:
 	var ov: Dictionary = preload("res://core/journey_knobs.gd").of_node(self) if is_inside_tree() else {}
 	return CombatRules.friendly_fire_mult(ov)
+
+
+## He has gone into a tent: they are not shaken off. They come round to its mouth, stand before it in a half ring, one
+## of them where his blow reaches in, and call him out.
+func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt: float) -> Vector3:
+	var there: Array = []
+	for o: Dictionary in _fighters:
+		if bool(o["alive"]) and bool(o.get("aggro", false)) and _flat_dist(o["pos"] as Vector3, Vector3(door.x, 0.0, door.y)) < 14.0:
+			there.append(String(o["id"]))
+	there.sort()
+	var k := maxi(0, there.find(String(f["id"])))
+	var here := Vector2(was.x, was.z)
+	var place := door
+	if k > 0:                                        # the others to both sides, further out by twos
+		var out := WalkRound.facing_out(door)
+		var turn := deg_to_rad(38.0) * float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0)
+		place = door + out.rotated(clampf(turn, -1.35, 1.35)) * (1.5 + 0.35 * float(k / 4))
+	var to := place - here
+	var to3 := was
+	if to.length() > 0.12:
+		var way := to.normalized() * minf(speed * dt, to.length())
+		to3 = WalkRound.of(f).next(was, was + Vector3(way.x, 0.0, way.y), dt, Vector3(place.x, was.y, place.y))
+	elif sim_time >= _call_out_at and k <= 1 and f.get("actor") is Node3D:
+		_call_out_at = sim_time + 7.0
+		var lines: Array = (_brain.doc.get("states", {}) as Dictionary).get("call_out", [])
+		if not lines.is_empty():
+			var line := String(lines[RealmRng.draw_int_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 9, int(sim_time) & 0xFFFF, 0, lines.size() - 1)])
+			called_out += 1
+			BarkLabel.spawn(_encounters_root, was + Vector3(0.0, 1.9, 0.0), line, 3.0, 30, int(f["eid"]))
+	return to3
 
 
 ## Takes a battle soldier off the field (its body freed; its tokens given back).
@@ -2447,6 +2479,17 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if has_target and to_p.length() <= 10.0 and to_p.length() > 0.1:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
+	# Round tents, engines and houses, not through them.
+	var was: Vector3 = f["pos"]
+	var round_it := WalkRound.of(f)
+	var door := WalkRound.door_of(Vector2(player_pos.x, player_pos.z)) if engaged and has_target else Vector2.INF
+	if door != Vector2.INF and state == "chase":
+		pos = _at_the_mouth(f, was, door, speed, dt)
+		move_speed_actual = Vector2(pos.x - was.x, pos.z - was.z).length() / maxf(dt, 0.001)
+	else:
+		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
+	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
 
@@ -2470,7 +2513,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	f["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		pos += step
+		pos = round_it.next(pos, pos + step, 0.0)
 		pos.y = _ground_y(pos.x, pos.z, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos
@@ -2788,6 +2831,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
+	pos = WalkRound.of(w).next(w["pos"], pos, dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
@@ -2953,6 +2997,7 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 	s["walking"] = walking
 
+	pos = WalkRound.of(s).next(s["pos"], pos, dt)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)
