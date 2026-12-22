@@ -60,7 +60,7 @@
     "next_stage_4": "the finishing",
     "progress_wait_stuff": "The builders wait for stuff for {next}.",
     "progress_wait_wage": "Everything for {next} is on site; the builders want their wage.",
-    "progress_working": "The builders are at work on {next}: {left} day(s) to go.",
+    "progress_working": "The builders are at work on {next}: {left|day} to go.",
     "fact_stage": "Stage",
     "fact_needs": "Needs for {next}",
     "fact_on_site": "On site",

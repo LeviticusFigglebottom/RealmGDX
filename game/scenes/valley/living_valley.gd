@@ -2670,7 +2670,7 @@ func action_rest_tavern() -> Dictionary:
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
-			hud.show_toast("The innkeeper shakes their head: a room is %d copper and your purse cannot pay it." % session.surfaces.room_rate(&"sunken_flagon"))
+			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
 		return {"ok": false, "error": "no_room"}
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
@@ -2940,7 +2940,7 @@ func interact_target() -> Dictionary:
 func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
-		return "[E] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
+		return "[@interact] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
 	return String(key_use().get("words", ""))
 
 
@@ -2969,40 +2969,40 @@ func pick_words(t: Dictionary) -> String:
 		"combat":
 			return String(t.get("prompt", ""))
 		"caravan":
-			return "[E] Meet the caravan"
+			return "[@interact] Meet the caravan"
 		"rehost":
-			return "[E] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", "Look")))
+			return "[@interact] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", "Look")))
 		"station":
-			return "[E] Use %s" % String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", "Station"))
+			return "[@interact] Use %s" % String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", "Station"))
 		"waystone":
-			return "[E] Inspect %s" % String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", "Notice-Post"))
+			return "[@interact] Inspect %s" % String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", "Notice-Post"))
 		"road_encounter":
-			return "[E] Speak with %s" % String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", "Traveller"))
+			return "[@interact] Speak with %s" % String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", "Traveller"))
 		"wilderness_site":
-			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
+			return "[@interact] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
 		"flagon_door":
-			return "[E] %s" % ThemeData.word("prompt.flagon_door", "Enter the Sunken Flagon")
+			return "[@interact] %s" % ThemeData.word("prompt.flagon_door", "Enter the Sunken Flagon")
 		"settlement_service":
 			var sp: Dictionary = t.get("pt", {})
 			if String(sp.get("kind", "")) == "bed":
-				return "[E] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[E] Ask %s for a bed" % String(sp["seller"])
-			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
+				return "[@interact] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[@interact] Ask %s for a bed" % String(sp["seller"])
+			return "[@interact] Trade" if String(sp.get("seller", "")) == "" else "[@interact] Trade with %s" % String(sp["seller"])
 		"talk", "settlement_talk":
-			return "[E] Talk to %s" % String(t.get("name", "them"))
+			return "[@interact] Talk to %s" % String(t.get("name", "them"))
 		"gear_heap":
-			return "[E] Take up %s" % String(t.get("name", "your things"))
+			return "[@interact] Take up %s" % String(t.get("name", "your things"))
 		"home_chest":
-			return "[E] Open your chest"
+			return "[@interact] Open your chest"
 		"deeds_board":
-			return "[E] %s" % ThemeData.word("prompt.board", "Read the notice board")
+			return "[@interact] %s" % ThemeData.word("prompt.board", "Read the notice board")
 		"deeds_granary":
-			return "[E] %s" % ThemeData.word("prompt.granary", "The tithe granary")
+			return "[@interact] %s" % ThemeData.word("prompt.granary", "The tithe granary")
 		"deeds_stall":
-			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
+			return "[@interact] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return "[@interact] Go down into the %s" % String(t.get("name", "dark"))
 		"deeds_stall_shut":
-			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
+			return "[@interact] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
 		ValleyLife.KIND:
@@ -3160,9 +3160,9 @@ func action_forge_shift() -> Dictionary:
 ## On a tie the earlier row wins (the forge before the barrow's stair 8 m off: "Work at the Smithy" never takes
 ## anybody underground, PC play review).
 const LEGACY_USES := [
-	{"act": &"forge", "anchor": "smithy_yard", "words": "[E] Work at the Smithy"},
-	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[E] Descend into Hollowbone Barrow"},
-	{"act": &"rest", "anchor": "tavern_door", "words": "[E] Rest at the Tavern"},
+	{"act": &"forge", "anchor": "smithy_yard", "words": "[@interact] Work at the smithy"},
+	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[@interact] Descend into Hollowbone Barrow"},
+	{"act": &"rest", "anchor": "tavern_door", "words": "[@interact] Rest at the tavern"},
 ]
 ## Tests only (test_z_belorgard_fit FIT8, test_z_e_rule: the planted fault): the old uses act at their old reach
 ## (barrow 6 m, Flagon 8 m, forge 7 m) with words only at the prompt's, as before this rule.
@@ -4532,7 +4532,7 @@ func _tick_combat_feedback(dt: float) -> void:
 				var mp := float(cur.get("max_poise", 0.0))
 				var po_r := clampf(float(cur.get("poise", 0.0)) / mp, 0.0, 1.0) if mp > 0.0 else -1.0
 				if String(cur.get("state", "")) == "staggered":
-					sub = "Reeling - strike!"
+					sub = "Reeling: strike now"
 					po_r = 0.0 if mp > 0.0 else -1.0
 				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, po_r, sub):
 					hud.show_combat_target(String(cur.get("name", "Target")), hp_r, sub, 0.6)
@@ -4600,11 +4600,11 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 		var armor_t := String(hit_info.get("armor_type", ""))
 		var tag := "-%.0f%s" % [dmg, (" · " + armor_t.capitalize()) if armor_t != "" and armor_t != "none" else ""]
 		if bool(hit_info.get("blocked", false)):
-			tag = "BLOCKED · -%.0f" % dmg
+			tag = "Blocked · -%.0f" % dmg
 		elif bool(hit_info.get("guard_broken", false)):
-			tag = "GUARD BROKEN · -%.0f" % dmg
+			tag = "Guard broken · -%.0f" % dmg
 		elif bool(hit_info.get("is_headshot", false)):
-			tag = "CRIT · -%.0f" % dmg
+			tag = "A telling blow · -%.0f" % dmg
 		hud.show_combat_target(tname, hp_val / mhp_val, tag, 3.2)
 	_hud_last_sig = ""
 

@@ -1057,7 +1057,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Use %s" % String(near_st.get("short_label", "Station"))
+					best_txt = "[@interact] Use %s" % String(near_st.get("short_label", "Station"))
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1066,7 +1066,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+					best_txt = "[@interact] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1075,7 +1075,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
+					best_txt = "[@interact] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1084,7 +1084,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+					best_txt = "[@interact] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
 	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):
@@ -1809,11 +1809,11 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — Buy %d cp / Sell %d cp (%s)" % [
+			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
 				String(r["label"]),
-				int(r["shop_buy_cp"]),
-				int(r["shop_sell_cp"]),
-				String(r["band"]).capitalize(),
+				VoiceWords.money(int(r["shop_buy_cp"])),
+				VoiceWords.money(int(r["shop_sell_cp"])),
+				String(r["band"]),
 			])
 		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
 

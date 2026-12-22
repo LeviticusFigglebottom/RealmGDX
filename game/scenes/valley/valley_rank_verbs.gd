@@ -286,7 +286,7 @@ func _volunteer_watch(slot: int, g: Dictionary) -> Dictionary:
 	var r := rep(slot)
 	var detail := "A night on the road for %s · standing %+d (now %d) · trust %d" % [realm_name(fid),
 		int(deed.get("standing_delta", 0)), int(r.get("standing", 0)), int(r.get("trust", 0))]
-	return {"ok": true, "audio_cue": "step_stone_1", "badge": "WATCH STOOD", "detail": detail,
+	return {"ok": true, "audio_cue": "step_stone_1", "badge": "Watch stood", "detail": detail,
 		"notice_line": "You stood a night watch for %s unpaid." % realm_name(fid), "sim_result": {"deed": deed, "rep": r}}
 
 
@@ -338,11 +338,11 @@ func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
 	st["shifts"] = int(st["shifts"]) + 1
 	st["shift_pay_cp"] = int(st["shift_pay_cp"]) + pay
 	var wn := watch_notices(slot)
-	var detail := "Shift paid %d cp%s · %d hostile band(s), %d under arms near · unrest %d%% · purse %d cp" % [pay,
-		" (war pay)" if wars > 0 else "", int(wn["hostile_parties"]), int(wn["hostile_troops"]),
-		int(round(float(wn["unrest"]) * 100.0)), purse_after]
-	return {"ok": true, "audio_cue": "ui_coin_clink", "badge": "SHIFT +%d CP" % pay, "detail": detail,
-		"notice_line": "The watch of %s paid you %d cp for a shift on the road." % [realm_name(fid), pay],
+	var detail := "Shift paid %s%s · %s, %d under arms near · unrest %d in the hundred · purse %s" % [VoiceWords.money(pay),
+		" (war pay)" if wars > 0 else "", VoiceWords.count(int(wn["hostile_parties"]), "hostile band"), int(wn["hostile_troops"]),
+		int(round(float(wn["unrest"]) * 100.0)), VoiceWords.money(purse_after)]
+	return {"ok": true, "audio_cue": "ui_coin_clink", "badge": "Shift paid, %s" % VoiceWords.money(pay), "detail": detail,
+		"notice_line": "The watch of %s paid you %s for a shift on the road." % [realm_name(fid), VoiceWords.money(pay)],
 		"sim_result": {"pay_cp": pay, "wars": wars, "notices": wn, "deed": deed, "purse": purse_after}}
 
 
@@ -372,7 +372,7 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var rolled := LootRoller.roll_npc_weapon(led.data, biome, place, quartermaster, "Quartermaster",
 		String(vd.get("quality", "middling")), seed_v, year, now_tick(), String(vd.get("weapon_base", "wpn.blade.arming")))
 	if not bool(rolled.get("ok", false)):
-		return {"ok": false, "error": "stores_empty", "reason_text": "The stores have nothing to give (%s)." % String(rolled.get("error", ""))}
+		return {"ok": false, "error": "stores_empty", "reason_text": "The stores have nothing to give."}
 	var it: ItemModel = rolled["item"]
 	var gs: GameSession = session.get(&"game_session") as GameSession
 	var pid := int(gs.slots.person_of(slot)) if gs != null and gs.slots.is_active(slot) else 0
@@ -387,8 +387,8 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	if purse is ValleyPurse:
 		(purse as ValleyPurse).reconcile(slot)
 	var nm := it.display_name if it.display_name != "" else String(vd.get("weapon_base", "a weapon"))
-	return {"ok": true, "audio_cue": "clang_metal", "badge": "REQUISITIONED",
-		"detail": "%s from the stores of %s · next draw in %d day(s)" % [nm, realm_name(fid), every],
+	return {"ok": true, "audio_cue": "clang_metal", "badge": "Requisitioned",
+		"detail": "%s from the stores of %s · next draw %s" % [nm, realm_name(fid), "tomorrow" if every == 1 else "in %s" % VoiceWords.count(every, "day")],
 		"notice_line": "Requisitioned %s from the realm's stores." % nm,
 		"sim_result": {"item_id": int(added.get("item_id", 0)), "name": nm, "every_days": every}}
 

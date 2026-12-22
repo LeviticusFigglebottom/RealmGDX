@@ -302,9 +302,9 @@ func _run() -> void:
 		"every PriceShock/Famine under the 0.3 floor at the valley became a rumour, and nothing else (%d)" % want_ids.size())
 	var num_ok := 0
 	for s: String in e1_news:
-		if s.contains(" cp"):
+		if s.contains(" " + VoiceWords.unit(2)) or s.contains(" " + VoiceWords.unit(1)):
 			num_ok += 1
-	_ok("E4", num_ok == e1_news.size(), "each economy rumour carries the price in cp (%d/%d)" % [num_ok, e1_news.size()])
+	_ok("E4", num_ok == e1_news.size(), "each economy rumour carries the price in the money word (%d/%d)" % [num_ok, e1_news.size()])
 	if want_ids.is_empty():
 		print("  [INFO] the sim made no sub-floor PriceShock/Famine at the valley in these days")
 	print("  [PERF] news pass %s" % str(news.perf_report()))

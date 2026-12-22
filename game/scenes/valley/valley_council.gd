@@ -72,7 +72,7 @@ static func data() -> Dictionary:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
-	return String((data().get("words", {}) as Dictionary).get(key, key)).format(args)
+	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 static func council_cfg() -> Dictionary:

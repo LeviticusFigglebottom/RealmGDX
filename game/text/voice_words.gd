@@ -44,3 +44,28 @@ static func money(n: int) -> String:
 ## A count with its noun: count(1, "day") "1 day", count(3, "day") "3 days", count(2, "loaf", "loaves") "2 loaves".
 static func count(n: int, one: String, many: String = "") -> String:
 	return "%d %s" % [n, one if absi(n) == 1 else (many if many != "" else one + "s")]
+
+
+static var _fill_rx: RegEx = null
+
+
+## A data template filled with `args` as String.format does, plus counted words: "{price|money}" says the sum
+## (money), "{days|day}" a count with its noun (count), "{n|man|men}" with an irregular plural. Used by the word
+## tables the valley reads (manor, court, road, council...), so a template never builds a plural with "(s)".
+static func fill(template: String, args: Dictionary = {}) -> String:
+	var out := template
+	if out.contains("|"):
+		if _fill_rx == null:
+			_fill_rx = RegEx.create_from_string("\\{(\\w+)\\|([^|{}]+)(?:\\|([^|{}]+))?\\}")
+		for m: RegExMatch in _fill_rx.search_all(template):
+			var key := m.get_string(1)
+			if not args.has(key):
+				continue
+			var v: Variant = args[key]
+			if not (v is int or v is float or String(v).is_valid_int()):
+				out = out.replace(m.get_string(), "{%s}" % key)   # not a number: said as given
+				continue
+			var n := int(v)
+			var noun := m.get_string(2)
+			out = out.replace(m.get_string(), money(n) if noun == "money" else count(n, noun, m.get_string(3)))
+	return out.format(args)

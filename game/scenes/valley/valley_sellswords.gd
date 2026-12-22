@@ -270,12 +270,12 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var co := company()
 	var nm := String(co.get("name", ""))
 	var ct := SellswordContract.contract(b, slot)
-	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _coin(slot)}]
+	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}]
 	if not ct.is_empty():
 		facts.append({"k": "Contract", "v": "until day %d" % int(ct.end_day)})
 	var debt := int(SellswordContract.merc_row(b, slot, String(co.get("id", ""))).debt_cp)
 	if debt > 0:
-		facts.append({"k": "Owed them", "v": "%d copper" % debt})
+		facts.append({"k": "Owed them", "v": VoiceWords.money(debt)})
 	var body := SellswordContract.words("body") % [String(co.get("captain", "")), nm]
 	if not ct.is_empty() and String(ct.company) == String(co.get("id", "")):
 		body = SellswordContract.words("on_contract") % [SellswordContract._cap(nm), int(ct.end_day)]

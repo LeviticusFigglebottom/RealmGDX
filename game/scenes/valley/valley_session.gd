@@ -2655,18 +2655,17 @@ func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Di
 		if String(r["theme_id"]) == "grain":
 			grain_row = r
 			break
-	var g_price := float(grain_row.get("price", 1.0))
 	var g_band := String(grain_row.get("band", "fair"))
 	var g_buy := int(grain_row.get("shop_buy_cp", 12))
 	var st := get_structure_state(sid)
 
 	var lines: Array[String] = []
 	if bool(st.get("granary_burned", false)):
-		lines.append("Ash still drifts off the burned granary in %s — folk are paying %d copper for a measure of grain." % [sname, g_buy])
+		lines.append("Ash still drifts off the burned granary in %s; folk are paying %s for a measure of grain." % [sname, VoiceWords.money(g_buy)])
 	elif bool(st.get("granary_resupplied", false)):
-		lines.append("Fresh grain wagons reached %s at last; the market board has eased to %d copper (%s)." % [sname, g_buy, g_band])
+		lines.append("Fresh grain wagons reached %s at last; the market board has eased to %s (%s)." % [sname, VoiceWords.money(g_buy), g_band])
 	else:
-		lines.append("Grain trades %s at %s today — %d copper on the square board (index %.2f)." % [g_band, sname, g_buy, g_price])
+		lines.append("Grain trades %s at %s today: %s on the square board." % [g_band, sname, VoiceWords.money(g_buy)])
 
 	if bool(st.get("bandits_cleared", false)):
 		lines.append("Word from the watch: the raider captain troubling %s is down, and the road is breathing easier." % sname)

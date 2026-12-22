@@ -143,13 +143,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	match String(t.get("what", "")):
 		"cell":
-			return "[E] The lock-up door"
+			return "[@interact] The lock-up door"
 		"court":
-			return "[E] Go before the assize"
+			return "[@interact] Go before the assize"
 		"fence":
-			return "[E] Speak to the hooded man" if fence_here(lv) else "[E] Look down the alley"
+			return "[@interact] Speak to the hooded man" if fence_here(lv) else "[@interact] Look down the alley"
 		"drop":
-			return "[E] Leave the parcel"
+			return "[@interact] Leave the parcel"
 	return ""
 
 
@@ -212,7 +212,7 @@ func _say(lv: Node, line: String) -> void:
 
 static func _hours(m: int) -> String:
 	var h := int(ceil(float(m) / 60.0))
-	return "%d hour%s" % [h, "" if h == 1 else "s"]
+	return VoiceWords.count(h, "hour")
 
 
 func open_cell(lv: Node) -> Dictionary:
@@ -226,7 +226,7 @@ func open_cell(lv: Node) -> Dictionary:
 		held_n += int(held[g])
 	return _present(lv, "cell", {"title": "The Lock-up", "subtitle": "The road watch's checkpoint",
 		"body": "Stout posts and a barred gate. A guard leans on the checkpoint rail, in no hurry. You were %s." % String(sn.get("reason", "locked up")),
-		"facts": [{"k": "Time left", "v": _hours(left)}, {"k": "Held by the watch", "v": "%d thing%s from your pack" % [held_n, "" if held_n == 1 else "s"]}],
+		"facts": [{"k": "Time left", "v": _hours(left)}, {"k": "Held by the watch", "v": "%s from your pack" % VoiceWords.count(held_n, "thing")}],
 		"choices": [
 			{"id": "wait_hour", "text": "Wait an hour", "enabled": left > 0, "hint": "The day goes on outside the bars."},
 			{"id": "wait_out", "text": "Sit out the rest (%s)" % _hours(left), "enabled": left > 0, "hint": "Sleep on the straw until the guard unlocks the gate."},
@@ -238,7 +238,7 @@ func open_court(lv: Node) -> Dictionary:
 	var slot := int(lv.get(&"local_slot"))
 	var charges := lw.open_charges(slot)
 	var judge := lw.magistrate()
-	var facts: Array = [{"k": "Bounty on you", "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]}]
+	var facts: Array = [{"k": "Bounty on you", "v": VoiceWords.money(lw.bounty(slot))}]
 	var body := "The assize sits under the scales of the waystone. %s hears whoever gives themselves up." % String(judge.name)
 	var choices: Array = []
 	if charges.is_empty():
@@ -271,21 +271,21 @@ func open_fence(lv: Node) -> Dictionary:
 	var job := lw.job(slot)
 	var choices: Array = [
 		{"id": "fence_sell", "text": "Sell him your stolen goods (%d)" % goods.size(), "enabled": not goods.is_empty(),
-			"hint": ("He offers %d %s for the lot." % [lw.fence_quote(slot), ValleyLaw.COIN_WORD]) if not goods.is_empty() else "You carry nothing he would want."},
+			"hint": ("He offers %s for the lot." % VoiceWords.money(lw.fence_quote(slot))) if not goods.is_empty() else "You carry nothing he would want."},
 	]
 	if not owned:
-		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%d %s)" % [ValleyLaw.DISGUISE_PRICE_CP, ValleyLaw.COIN_WORD], "enabled": true,
+		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%s)" % VoiceWords.money(ValleyLaw.DISGUISE_PRICE_CP), "enabled": true,
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
-		choices.append({"id": "collect_job", "text": "Tell him the parcel is at the well", "enabled": true, "hint": "%d %s waiting." % [int(job.reward), ValleyLaw.COIN_WORD]})
+		choices.append({"id": "collect_job", "text": "Tell him the parcel is at the well", "enabled": true, "hint": "%s waiting." % VoiceWords.money(int(job.reward))})
 	var h := lw.heat()
 	return _present(lv, "fence", {"title": "The Hooded Man", "subtitle": "Behind the Sunken Flagon",
 		"body": "A man in a dark hood leans by the rain butt, a shuttered lantern at his feet. \"Buying, selling, or looking for work?\"",
-		"facts": [{"k": "Your purse", "v": "%d %s" % [lw.purse(slot), ValleyLaw.COIN_WORD]},
+		"facts": [{"k": "Your purse", "v": VoiceWords.money(lw.purse(slot))},
 			{"k": "Watch on the street", "v": "quiet" if h < 0.4 else ("wary" if h < 0.7 else "everywhere")}],
 		"choices": choices})
 
@@ -403,7 +403,7 @@ func _check_release(lv: Node) -> void:
 	var n := int(r.get("items_back", 0))
 	for g: Variant in (r.get("held_inv", {}) as Dictionary).keys():
 		n += int(r.held_inv[g])
-	_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %d thing%s back in your pack." % [n, "" if n == 1 else "s"])
+	_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %s back in your pack." % VoiceWords.count(n, "thing"))
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
