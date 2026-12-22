@@ -540,6 +540,8 @@ func _day_and_night() -> bool:
 	if not await _flagon("sleep"):
 		await _flagon("wait_dusk")
 		await _frames(6)
+		if _wc().card_kind() == "dictated" or _wc().card_kind() == "fallen":
+			return true                           # the war came to its end in the day: the card is read first
 		await _close_cards()                      # a campaign card that came in the day: "Fight on"
 		await _flagon("sleep")
 	return int(v.session.chronicle.call(&"get_tick")) > t0
@@ -585,7 +587,7 @@ func _journey_walls() -> void:
 			await _day_and_night()
 			spent += 1
 			await _frames(10)
-		print("  war %d: night %d, treasury %d, wars %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0))])
+		print("  war %d: night %d, treasury %d, wars %s, last told %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0)), str(_wc().log_lines.back()).left(260)])
 	_ok("FALL", "a realm with nothing left falls, and the town hears whose it is now", not _told("fallen").is_empty(), "after %d wars, %d more nights: %s" % [wars_lost, spent, str(_told("fallen"))])
 	for _i in 300:
 		await _frames(1)

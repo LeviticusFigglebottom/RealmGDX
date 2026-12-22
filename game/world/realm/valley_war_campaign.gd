@@ -604,7 +604,7 @@ func _offer_news(slot: int, kind: String, key: String, text: String) -> void:
 	if text == "":
 		return
 	_enqueue({"slot": slot, "kind": kind, "key": key, "text": text, "spec": {
-		"title": words(kind + "_card.title"), "subtitle": words("fallen_card.sub") if kind == "fallen" else "", "body": text, "facts": [],
+		"title": words(kind + "_card.title"), "subtitle": words("fallen_card.sub") if kind == "fallen" else "", "body": RealmWatch._sentence_case(text), "facts": [],
 		"choices": [{"id": "go_on", "text": words(kind + "_card.go"), "hint": "", "enabled": true}],
 		"show_hints": false, "realm_material": words("card_material")}})
 
@@ -728,7 +728,8 @@ func _on_card_dismissed() -> void:
 		host.call(&"sync_modal_input_state", true)
 
 
-func _tell(slot: int, kind: String, text: String) -> void:
+func _tell(slot: int, kind: String, said: String) -> void:
+	var text := RealmWatch._sentence_case(said)
 	log_lines.append({"t": _now(), "slot": slot, "kind": kind, "text": text})
 	if log_lines.size() > 200:
 		log_lines.pop_front()
