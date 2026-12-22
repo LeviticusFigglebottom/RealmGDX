@@ -917,12 +917,12 @@ class _B extends RefCounted:
 	func _stone_len(row: int) -> int:
 		return 11 + int(VoxelVolume.hash3(row, 3, 23) * 9.99)
 
-	## The stone at course `row`, `k` along: its own shade, and here and there one gone to moss or patched with rubble.
+	## The stone at course `row`, `k` along: its own shade, and here and there one patched with rougher stone.
 	func _stone_id(row: int, k: int, w: int, g: StringName) -> int:
 		var shades: Array = pal.groups[g]
 		var worn := VoxelVolume.value_noise(k * 0.7 + w * 0.31, row * 0.8, 47)
 		if worn > 0.80:
-			return gid(&"dcobble" if VoxelVolume.hash3(k, row, w) < 0.6 or style == "great_halls" else &"dmoss", 1 + int(VoxelVolume.hash3(k, row, 9) * 1.99))
+			return gid(&"dcobble", 1 + int(VoxelVolume.hash3(k, row, 9) * 1.99))
 		return int(shades[mini(shades.size() - 1, 1 + int(VoxelVolume.hash3(k, row, 7) * (shades.size() - 1)))])      # (the first shade is the joints')
 
 	func wall_id(x: int, y: int, z: int, u: int, g: StringName, pat: String) -> int:
@@ -1115,9 +1115,20 @@ class _B extends RefCounted:
 						break
 				if not face:
 					continue
+				# Round a curve the stones are counted along the arc: on x or z they broke at every step of it, into ribs.
+				var bay := _coursed(wp) and String(rm.shape) in ["round", "tower", "octagon"]
+				if bay:
+					var cx := (lo.x + hi.x) * 0.5
+					var cz := (lo.z + hi.z) * 0.5
+					u = roundi((atan2(z - cz, x - cx) + PI) * minf(hi.x - lo.x, hi.z - lo.z) * 0.5)
+				var strip := posmod(u, 44) < 6                 # (the bays of a round room: strips of dressed stone between)
 				for y in range(fy, top + 1):
 					if solid(x, y, z):
-						put_id(x, y, z, wall_id(x, y, z, u, wg, wp))
+						var h := y - fy
+						if bay and (h < 6 or (h >= 31 and h < 34) or strip):
+							put_id(x, y, z, gid(trim_g, 0 if h == 5 or h == 33 or (strip and posmod(u, 44) in [0, 5]) else 1 + int(VoxelVolume.hash3(floori(u / 14.0), h / 9, 3) * 1.99)))
+						else:
+							put_id(x, y, z, wall_id(x, y, z, u, wg, wp))
 
 	## On a blob room of a breach level's seam: the builder's dressed stone on the lower walls.
 	func _seam_paint(rm: Dictionary, g: StringName, pat: String) -> void:
