@@ -211,7 +211,8 @@
    },
    "matrix_doc": "matrix[your move][their move] = [hurt to them, hurt to you, crowd favour, riles (optional, 1)]. Each move beats one: guard beats attack, feint beats guard, attack beats feint and taunt. A taunt that meets a guard riles the opponent: next round they lean riled_bonus more to riled_move."
   },
-  "buffs": {"drilled": 8, "well_rested": 3, "cooked_meal": 2, "bruised": -10, "drunk": -6, "good_seat": 0},
+  "buffs": {"drilled": 8, "bruised": -10},
+  "buffs_doc": "TownLifeLog buff ids running on the player and what they add to (or take from) the player's strength on the sand: a drill at the barracks, the arena's own bruise (wound.buff).",
   "wound": {"buff": {"id": "bruised", "label": "Bruised from the sand", "hours": 20}, "hp_per_point": 0.05, "tire_per_point": 6.0},
   "fame": {"win": 2, "title": 10, "defend": 3, "lose": 0, "favour_div": 3, "challenge_min": 6, "wins_to_challenge": 2},
   "favour_pay": 1,
