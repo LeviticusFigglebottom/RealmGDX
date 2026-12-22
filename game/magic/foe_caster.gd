@@ -478,7 +478,7 @@ static func bolt(sp: Dictionary, from: Vector3, to: Vector3, shooter: int) -> Ra
 	var p := RangedArrowProjectile.create_launched(from, (to - from).normalized() * float(sp.speed_mps), "spell_bolt", "steel",
 		float(sp.damage), 0.25, shooter, String(ELEMENTS.get(String(sp.school), "arcane")))
 	p.gravity = 0.0
-	p.set_physics_process(false)
+	p.ready.connect(p.set_physics_process.bind(false))     # (entering the tree turns it on: he would fly at twice his speed)
 	return p
 
 

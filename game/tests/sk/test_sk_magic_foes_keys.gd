@@ -217,12 +217,13 @@ func _bodies() -> void:
 
 	var rec := _shoot("heat_bolt")
 	var hp0 := hero.hp
+	var once := not (rec.node as Node).is_physics_processing()     # (the encounters step it: the physics tick must not as well)
 	var t := _fly(rec)
 	var lost := hp0 - hero.hp
 	for _i in 180:
 		FoeCaster.of(foe).tick_touches(DT)
 	var burnt := hp0 - lost - hero.hp
-	_gate("FK8a", seen.size() == 1 and is_equal_approx(lost, 15.0) and absf(burnt - 3.0) < 0.1 and String(seen[0].source) == "enemy_spell", "a standing hero is hit once, for its damage, and singed",
+	_gate("FK8a", once and absf(t - 0.89) < 0.05 and seen.size() == 1 and is_equal_approx(lost, 15.0) and absf(burnt - 3.0) < 0.1 and String(seen[0].source) == "enemy_spell", "a standing hero is hit once, for its damage, and singed",
 		"%.1f hp after %.2f s, then %.1f more" % [lost, t, burnt])
 	_fly(_shoot("cold_bolt"))
 	var slowed := hero.vitals.limp

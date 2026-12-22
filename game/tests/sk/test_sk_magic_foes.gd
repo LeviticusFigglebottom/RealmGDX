@@ -14,7 +14,7 @@ extends SceneTree
 ##   MF2  he winds up in the open: the lock-on row says "windup" for at least a second, its fraction climbs, the light at
 ##        his hand grows and its sound beats; then the bolt hits the hero who stands still, once, for its damage less what
 ##        his armour turned (planted: a bolt that reaches nobody costs him nothing)
-##   MF3  the walk key pressed as the bolt leaves the hand: it misses (planted: a bolt eight times as fast does not)
+##   MF3  the walk key pressed as the bolt leaves the hand: it misses, and it flew at the speed its row says (planted: a bolt eight times as fast does not)
 ##   MF4  the block key: the guard takes it for stamina (planted: with his back to it, it does not)
 ##   MF5  the attack key while he winds up: the spell breaks, its Will is spent, he is open (planted: a scratch breaks nothing)
 ##   MF6  he runs dry: no spell until his Will comes back (planted: a caster whose Will is topped up does not)
@@ -238,14 +238,21 @@ func _walk_off(k: float) -> Array:
 	await _fresh()
 	var rec := await _next_bolt(k)
 	if rec.is_empty():
-		return [-1.0, 0.0, "no bolt"]
+		return [-1.0, 0.0, "no bolt", 0, 0.0, 1.0]
 	var hp0 := v.player_actor.hp
 	var p0 := v.player_actor.global_position
 	var far := p0.distance_to(rec.from)
+	var node := rec.node as RangedArrowProjectile
+	var b0 := node.global_position
+	var t0 := ce.sim_time
+	var mps := [0.0]
 	_hold(&"move_right", true)
-	await _until(func() -> bool: return _bolt().is_empty() or not events.is_empty(), 3.0)
+	await _until(func() -> bool:
+		if is_instance_valid(node) and node.is_flying() and ce.sim_time > t0 + 0.2:
+			mps[0] = node.global_position.distance_to(b0) / (ce.sim_time - t0)
+		return _bolt().is_empty() or not events.is_empty(), 3.0)
 	_hold(&"move_right", false)
-	var out := [hp0 - v.player_actor.hp, v.player_actor.global_position.distance_to(p0), "%s from %.1f m: %s" % [(rec.spell as Dictionary).id, far, String(rec.get("result", "flew by"))], events.size()]
+	var out := [hp0 - v.player_actor.hp, v.player_actor.global_position.distance_to(p0), "%s from %.1f m: %s" % [(rec.spell as Dictionary).id, far, String(rec.get("result", "flew by"))], events.size(), mps[0], float((rec.spell as Dictionary).speed_mps)]
 	await J.frames(self, 10)
 	return out
 
@@ -253,8 +260,8 @@ func _walk_off(k: float) -> Array:
 func _steps() -> void:
 	var a := await _walk_off(1.0)
 	var b := await _walk_off(8.0)
-	_gate("MF3", float(a[0]) <= 0.0 and float(a[0]) > -1.0 and int(a[3]) == 0 and float(a[1]) > 0.8 and float(b[0]) > 0.0, "he walks out of its way by the key",
-		"%s, walked %.1f m; planted: %s, walked %.1f m, lost %.1f" % [a[2], a[1], b[2], b[1], b[0]])
+	_gate("MF3", float(a[0]) <= 0.0 and float(a[0]) > -1.0 and int(a[3]) == 0 and float(a[1]) > 0.8 and absf(float(a[4]) - float(a[5])) < 0.5 and float(b[0]) > 0.0, "he walks out of its way by the key",
+		"%s, at %.1f m/s (its row says %.1f), walked %.1f m; planted: %s, walked %.1f m, lost %.1f" % [a[2], a[4], a[5], a[1], b[2], b[1], b[0]])
 
 
 func _guards() -> void:
