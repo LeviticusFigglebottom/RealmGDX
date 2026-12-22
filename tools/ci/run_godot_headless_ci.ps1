@@ -475,6 +475,8 @@ $godotSuites = @(
     # lane N review, words (play review items 17, 18, 28, 25): gossip comes, a thief is told where they stand, the verdict on the court's card, the plots page in pages (~5 min each).
     @{ Name = "test_n_rv_words_e2e"; Script = "res://scenes/valley/n/tests/test_n_rv_words_e2e.gd" }
     @{ Name = "test_n_rv_plots_e2e"; Script = "res://scenes/valley/n/tests/test_n_rv_plots_e2e.gd" }
+    # lane N review (band): followers behind and aside from the one met, no follower's E in a fight, the band in words, wild places found in view, cleared, a way from the road (~6 min).
+    @{ Name = "test_n_band_e2e"; Script = "res://scenes/valley/n/tests/test_n_band_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

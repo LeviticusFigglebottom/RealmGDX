@@ -231,6 +231,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(ap.x - pos.x, ap.z - pos.z).length() <= OFFER_RADIUS_M:
 			out.append({"id": "comp:ask:" + cid, "pos": Vector3(ap.x, pos.y, ap.z), "reach": ASK_REACH_M, "fixed": false,
 				"what": "ask", "cid": cid})
+	if ValleyBandView.foes_engaged(lv, slot):         # lane N review (item 9): no follower offers E while enemies fight you
+		return out
 	var wb := ValleyWarBand.of(lv)
 	for m: Dictionary in cp.get_party(slot):
 		var cid := String(m["companion_id"])

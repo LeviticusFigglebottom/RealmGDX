@@ -38,6 +38,7 @@ var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows on
 var _shadow_focus: Array[Vector3] = []
 var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
+var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes flora stays out of (a wild place's way from the road)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
 var fires: Array = []                # open flames: [place, size]
@@ -622,6 +623,13 @@ func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
 		var dz := z - k.y
 		var r := k.z + pad
 		if dx * dx + dz * dz < r * r:
+			return false
+	for ln: Array in keep_lanes:                      # lane N review: the way from the road to a wild place
+		var a: Vector2 = ln[0]
+		var ab: Vector2 = (ln[1] as Vector2) - a
+		var t := clampf((Vector2(x, z) - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var rl := float(ln[2]) + pad
+		if (a + ab * t).distance_squared_to(Vector2(x, z)) < rl * rl:
 			return false
 	return true
 

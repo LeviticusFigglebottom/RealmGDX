@@ -51,6 +51,7 @@ var wage_log: Array = []             # {slot, day, paid, short, deserted, owed}
 var last_hud_text := ""
 var last_prompt := ""
 var hud_visible := true
+var debug_numbers := false           # lane N review: show the numbers line (hud_text) on screen; the player sees ValleyBandView's words
 
 var _style: RigStyle = null
 var _enc_bound: Object = null
@@ -489,6 +490,7 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 		anchor = b.hold_point(slot)
 		yaw = b.hold_yaw(slot)
 	var fm := WarBandData.formation(key)
+	var side_m := ValleyBandView.place_f("side_m", 1.6) if order == "follow" else 0.0
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	for i in n:
@@ -505,12 +507,20 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 			var in_rank := mini(per, n - rank * per)
 			var file := i % per
 			var lateral := (float(file) - float(in_rank - 1) * 0.5) * float(fm.get("file_m", 1.7))
+			if order == "follow":                  # lane N review: behind and to the side, never in the hero's line
+				lateral = (1.0 if file % 2 == 0 else -1.0) * (side_m + float(file / 2) * float(fm.get("file_m", 1.7)))
 			var back := float(fm.get("first_rank_m", 2.6)) + float(rank) * float(fm.get("rank_m", 1.9))
 			if order == "hold":
 				back = float(rank) * float(fm.get("rank_m", 1.4))
 			p = anchor - fwd * back + right * lateral
 		p.y = _ground(p.x, p.z, anchor.y)
 		out.append([p, yaw])
+	var view := ValleyBandView.find(host) if order == "follow" and slot == local_slot() else null
+	if view != null:                                # lane N review: aside from the one met (camera and hero lines)
+		view.place_spots(self, slot, b.living(slot), out, lp)
+		for e: Array in out:
+			var q: Vector3 = e[0]
+			e[0] = Vector3(q.x, _ground(q.x, q.z, anchor.y), q.z)
 	return out
 
 
@@ -1216,7 +1226,8 @@ func hud_text(slot: int) -> String:
 func _update_hud(_b: WarBand) -> void:
 	var txt := hud_text(local_slot())
 	last_hud_text = txt
-	if not hud_visible or DisplayServer.get_name() == "headless":
+	# Lane N review: the numbers line is a debug line (debug_numbers); the player's panel is ValleyBandView's words.
+	if not hud_visible or not debug_numbers or DisplayServer.get_name() == "headless":
 		if _hud_label != null:
 			_hud_label.visible = false
 		return
