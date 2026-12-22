@@ -1465,6 +1465,11 @@
    ]
   },
   {
+   "id": "magic.form_looks",
+   "match": "magic/form_looks.json",
+   "collections": []
+  },
+  {
    "id": "magic.forms",
    "match": "magic/forms.json",
    "collections": [
@@ -1725,6 +1730,11 @@
    "collections": []
   },
   {
+   "id": "monsters.forms",
+   "match": "monsters/forms.json",
+   "collections": []
+  },
+  {
    "id": "monsters.lairs",
    "match": "monsters/lairs.json",
    "collections": [
@@ -1797,6 +1807,11 @@
    "collections": []
   },
   {
+   "id": "monsters.people",
+   "match": "monsters/people.json",
+   "collections": []
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [
@@ -1820,6 +1835,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "monsters.wilds",
+   "match": "monsters/wilds.json",
+   "collections": []
   },
   {
    "id": "quests._index",
@@ -2827,6 +2847,16 @@
    ]
   },
   {
+   "id": "ui.codex_plates",
+   "match": "ui/codex_plates.json",
+   "collections": []
+  },
+  {
+   "id": "ui.ledger_who_may",
+   "match": "ui/ledger_who_may.json",
+   "collections": []
+  },
+  {
    "id": "ui.codex_words",
    "match": "ui/codex_words.json",
    "collections": [
@@ -2982,6 +3012,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.dungeons.moods",
+   "match": "themes/*/dungeons/moods.json",
+   "collections": []
   },
   {
    "id": "themes.dungeons.entrances",

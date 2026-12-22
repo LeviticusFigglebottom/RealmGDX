@@ -397,18 +397,60 @@ func _region_on() -> void:
 	await _frames(5)
 	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
-	var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var had := _loose(vw)
 	sd.clear()
 	await process_frame
-	var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	# The pager's workers build the blocks round the mouth off the tree meanwhile (orphans until they are hung): a leak stays.
-	var t8 := Time.get_ticks_msec()
-	while o1 > o0 and Time.get_ticks_msec() - t8 < 20000:
-		await process_frame
-		o1 = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	_ok(sd.slots.is_empty() and o1 <= o0 and _site_kids(barrow_root) == 0,
-		"SM8 unmounting every level leaves no site node and no orphan (%d -> %d)" % [o0, o1])
+	var left := _new_loose(vw, had)
+	_ok(sd.slots.is_empty() and left.is_empty() and _site_kids(barrow_root) == 0,
+		"SM8 unmounting every level leaves no site node and no orphan %s" % ", ".join(left))
+	# ... and the count still sees one: a level's node let go without its free, and a stray that only bears the name of the
+	# country's bodies
+	var stray := Node3D.new()
+	stray.name = "DungeonSlot_1"
+	var alike := StaticBody3D.new()
+	alike.name = "Flora_9_0"
+	left = _new_loose(vw, had)
+	_ok(left.size() == 2, "SM8 two planted orphans are both counted (%s)" % ", ".join(left))
+	stray.free()
+	alike.free()
 	await _drop(lv)
+
+
+## The nodes in no tree that nobody holds: {instance id: true}. The country's pager makes a block's bodies out of the tree
+## and hangs them a few a frame, or frees them itself (RegionPager._plan_commit): those are its own, by identity.
+func _loose(vw: ValleyWorld) -> Dictionary:
+	var held := {}
+	if vw.region != null:
+		for b: Variant in vw.region.get("_all_blocks"):
+			for n: Variant in (b.out as Dictionary).get("new_bodies", []) + (b.out as Dictionary).get("kids", []) + b.bodies + [(b.out as Dictionary).get("root"), b.root, b.fence]:
+				if is_instance_valid(n):
+					held[(n as Node).get_instance_id()] = true
+		for n: Variant in vw.region.get("_unhung"):
+			if is_instance_valid(n):
+				held[(n as Node).get_instance_id()] = true
+	var out := {}
+	for oid: int in Node.get_orphan_node_ids():
+		var n := instance_from_id(oid) as Node
+		if n == null:
+			continue
+		var top := n
+		while top.get_parent() != null:
+			top = top.get_parent()
+		if not held.has(top.get_instance_id()):
+			out[oid] = true
+	return out
+
+
+## What is loose now and was not in `had`, by name, for the one who has to find it.
+func _new_loose(vw: ValleyWorld, had: Dictionary) -> Array[String]:
+	var left: Array[String] = []
+	for oid: int in _loose(vw):
+		if had.has(oid):
+			continue
+		var n := instance_from_id(oid) as Node
+		var sc := n.get_script() as Script
+		left.append("%s (%s%s)" % [n.name, n.get_class(), " " + sc.resource_path.get_file() if sc != null else ""])
+	return left
 
 
 func _site_kids(r: Node3D) -> int:

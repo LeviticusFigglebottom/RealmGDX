@@ -651,7 +651,8 @@ func prefab(part: Dictionary) -> Dictionary:
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
 		_surfs[key] = out["surfaces"]
 	if out.get("coarse") is Array:
-		_surfs[key + "|coarse"] = [[(out["coarse"] as Array)[0], false]] if (out["coarse"] as Array)[0] != null else []
+		var cs: Array = out["coarse"]
+		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return sf[0] != null)
 		_used[key + "|coarse"] = Time.get_ticks_msec()
 		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -797,7 +798,10 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 	var solid: Variant = (g["solid"] as Array)[0]
 	if solid == null:
 		return 0
-	var coarse: Variant = ((g["coarse"] as Array)[0] as Array)[0] if not (g["coarse"] as Array).is_empty() else null
+	var coarse: Variant = null
+	for cf: Array in g["coarse"]:
+		if not bool(cf[1]):
+			coarse = cf[0]
 	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
 	if coarse == null:
 		return 1
@@ -1125,6 +1129,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var sbatch := Kit.Batch.new()
 	var inst := {}                       # prefab key -> {solid, xfs, tints, wears}: the variants (_instance_layer)
 	var pbatch := Kit.Batch.new()        # the variants' panes at a site drawn part by part
+	var fbatch := Kit.Batch.new()        # ... and the panes of their coarse forms, whose walls stand a little further out
 	var chimneys := PackedVector3Array()
 	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
 	for p: Dictionary in st["parts"]:
@@ -1160,6 +1165,9 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
 			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
+			for cf2: Array in inst[ik]["coarse"]:
+				if bool(cf2[1]):
+					fbatch.add_arrays(cf2[0] as Array, xf, true)
 			(inst[ik]["xfs"] as Array).append(xf)
 			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
 			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
@@ -1199,6 +1207,14 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var draws := 0
 	for ik2: String in inst:
 		draws += _instance_layer(node, ik2, inst[ik2], mat, glow_mat, ups)
+	if not fbatch.is_empty():
+		var fmi := MeshInstance3D.new()
+		fmi.name = "PanesFar"
+		fmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fmi.visibility_range_begin = COARSE_M
+		RegionPager.pend_mesh(fmi, RegionPager.batch_surfaces(fbatch, mat, glow_mat), ups)
+		draws += 1
+		node.add_child(fmi)
 	if not pbatch.is_empty():
 		var pmi := MeshInstance3D.new()
 		pmi.name = "Panes"

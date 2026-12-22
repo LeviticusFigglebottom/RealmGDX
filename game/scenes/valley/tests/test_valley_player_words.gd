@@ -119,6 +119,7 @@ func _run() -> void:
 	await physics_frame
 	var shifts1 := int(lv.session.surfaces.player_state(lv.local_slot).get("shifts_worked", 0))
 	shown.append(["smithy", _toast(lv) if shifts1 == shifts0 + 1 else ""])
+	TestArms.give(lv)
 	lv.action_select_weapon_slot(4)
 	lv.action_select_spell(1)
 	await physics_frame
@@ -159,6 +160,27 @@ func _run() -> void:
 	_ok(rel_debug == 0 and photo.size() == 1 and String((photo[0] as Dictionary).get("group", "")) == "camera"
 			and String((photo[0] as Dictionary).get("title", (photo[0] as Dictionary).get("label", ""))) == "Photo Mode" and not perf_rel and dev_debug > 0,
 		"W4 release Controls list %d cards, no developer keys (debug build: %d), photo mode under Camera; no frame-time readout key" % [rel_cards.size(), dev_debug])
+	# W5: the key itself, pressed in the running valley of a release build: no readout comes up (a debug build's does)
+	var up := {}
+	for mode: int in [dg.FORCE_OFF, dg.FORCE_ON]:
+		dg.force_for_tests(mode)
+		var tel: CanvasLayer = null
+		for n: Node in lv.find_children("PerfTelemetryHud", "", true, false):
+			tel = n as CanvasLayer
+		up[mode] = "no node"
+		if tel != null:
+			for ev: InputEvent in InputMap.action_get_events(&"debug_render_overlay"):
+				var k := ev.duplicate() as InputEventKey
+				if k == null:
+					continue
+				k.pressed = true
+				tel.call(&"_unhandled_input", k)
+				break
+			up[mode] = tel.visible
+			tel.call(&"set_hud_enabled", false, 0)
+	dg.force_for_tests(dg.FORCE_NONE)
+	_ok(up[dg.FORCE_OFF] is bool and not up[dg.FORCE_OFF] and up[dg.FORCE_ON] is bool and up[dg.FORCE_ON],
+		"W5 the frame-time key brings up nothing in a release build (release: %s, debug: %s)" % [up[dg.FORCE_OFF], up[dg.FORCE_ON]])
 	root.remove_child(lv)
 	lv.free()
 	await process_frame

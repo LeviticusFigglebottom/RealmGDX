@@ -33,9 +33,6 @@ const COIN_MIN := 0
 const COIN_MAX := 600
 const NAME_MAX := 32
 const DEFAULT_DISCIPLINE := "blade"
-## WeaponLoadoutController.reset_default_loadout order; empty discipline slots are filled from it in iron.
-## Rows are [archetype, shield]; the arming sword keeps its heater shield.
-const DEFAULT_LOADOUT: Array = [["arming_sword", "heater_shield"], ["great_dane_axe", ""], ["recurve_bow", ""], ["spell_staff", ""]]
 const FILL_TIER := "iron"
 const LOADOUT_SLOTS := 4
 ## RealmRng entity for the creator's Randomise draws (GEN_Background stream; key = stage index, 4 = discipline).
@@ -282,6 +279,8 @@ static func resolve(creator: Dictionary, offered_archetypes: Array = []) -> Dict
 	var disc := discipline(String(creator.get("discipline", "")))
 	if disc.is_empty():
 		disc = discipline(DEFAULT_DISCIPLINE)
+	if creator.get("taken_over") is Dictionary:
+		return _resolve_taken_over(creator, creator["taken_over"])
 	parts.append(disc)
 
 	var attrs := {}
@@ -333,7 +332,25 @@ static func resolve(creator: Dictionary, offered_archetypes: Array = []) -> Dict
 	}
 
 
-## The four loadout rows [archetype, tier, shield]: the discipline's first, then the default set in iron.
+## Someone else's life (New Journey's take-over): their own purse and things (StartGear reads the role), no discipline's.
+static func _resolve_taken_over(creator: Dictionary, who: Dictionary) -> Dictionary:
+	var attrs := {}
+	for a: String in ATTRIBUTES:
+		attrs[a] = ATTR_BASE
+	var skills := {}
+	for s: String in SKILLS:
+		if (who.get("skills", {}) as Dictionary).has(s):
+			skills[s] = clampi(int(who["skills"][s]), SKILL_MIN, SKILL_MAX)
+	var appearance := normalize_appearance(creator.get("appearance", {}))
+	return {
+		"attributes": attrs, "skills": skills, "kit": [], "coin_cp": maxi(0, int(who.get("coin_cp", 0))), "loadout": [], "spells": [],
+		"opening_preset": "", "tie_kind": "", "background_archetype": "adopt_notable",
+		"look_phrase": "someone you have seen about the place", "pronoun": "she" if String(appearance["body"]) == "fem" else "he", "dress": "plain",
+	}
+
+
+## The discipline's own arms, [archetype, tier, shield], and no more (owner, 2026-12-21: nobody starts with a weapon that is
+## not theirs).
 static func loadout_rows(disc: Dictionary) -> Array:
 	var rows: Array = []
 	var placed: Array[String] = []
@@ -345,12 +362,6 @@ static func loadout_rows(disc: Dictionary) -> Array:
 				continue
 			rows.append([arch, String(r[1]) if r.size() > 1 else FILL_TIER, String(r[2]) if r.size() > 2 else ""])
 			placed.append(arch)
-	for d: Array in DEFAULT_LOADOUT:
-		if rows.size() >= LOADOUT_SLOTS:
-			break
-		if not (String(d[0]) in placed):
-			rows.append([String(d[0]), FILL_TIER, String(d[1])])
-			placed.append(String(d[0]))
 	return rows
 
 
@@ -426,6 +437,9 @@ static func finalize(creator: Dictionary, offered_archetypes: Array = []) -> Dic
 		"discipline": disc,
 		"orientation_flavour": String(discipline(disc).get("orientation_flavour", disc)),
 	}
+	if creator.get("taken_over") is Dictionary:
+		var w: Dictionary = creator["taken_over"]
+		c["taken_over"] = {"role": String(w.get("role", "")), "coin_cp": maxi(0, _whole(w.get("coin_cp", 0), 0)), "skills": _ints(w.get("skills", {}))}
 	c["derived"] = resolve(c, offered_archetypes)
 	c["digest"] = digest(c)
 	return c
@@ -648,8 +662,8 @@ static func grant_kit(session: Object, player_slot: int, kit: Array) -> Dictiona
 	if led == null or not led.is_slot_active(player_slot):
 		return {"ok": false, "added": [], "error": "no ledger for slot %d" % player_slot}
 	for it: ItemModel in led.list_items(player_slot):
-		if String(it.craft_profile.get("source", "")) == KIT_SOURCE:
-			return {"ok": true, "added": [], "skipped": true}
+		if String(it.craft_profile.get("source", "")) == KIT_SOURCE or not led.list_items(player_slot).is_empty():
+			return {"ok": true, "added": [], "skipped": true}     # StartGear gave this person their things as they joined
 	var ch: Object = session.get("chronicle")
 	var year := int(ch.call(&"get_year")) if ch != null and ch.has_method(&"get_year") else 100
 	var tick := int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
@@ -716,18 +730,18 @@ static func make_kit_item(kit_id: String, row: Dictionary, index: int, player_sl
 	return it
 
 
-## Equips the creator's four loadout rows on a WeaponLoadoutController and makes slot 1 active.
+## The discipline's arms on a bare loadout controller, for a preview with no ledger. Play uses StartGear and PlayerGear.
 static func apply_loadout(controller: Object, creator: Dictionary) -> Dictionary:
 	if controller == null:
 		return {"ok": false, "error": "no loadout controller"}
 	var der: Dictionary = creator.get("derived", {}) if creator.get("derived") is Dictionary else {}
-	var rows: Array = der.get("loadout", []) if der.get("loadout") is Array else []
-	if rows.is_empty():
-		rows = loadout_rows(discipline(String(creator.get("discipline", DEFAULT_DISCIPLINE))))
+	var rows: Array = der.get("loadout", []) if der.get("loadout") is Array else loadout_rows(discipline(String(creator.get("discipline", DEFAULT_DISCIPLINE))))
+	controller.call(&"clear_loadout")
 	for i in mini(rows.size(), LOADOUT_SLOTS):
 		var r: Array = rows[i]
 		controller.call(&"equip_slot", i + 1, String(r[0]), String(r[1]), String(r[2]) if r.size() > 2 else "")
-	controller.call(&"select_slot", 1)
+	if not rows.is_empty():
+		controller.call(&"select_slot", 1)
 	return {"ok": true, "slots": mini(rows.size(), LOADOUT_SLOTS)}
 
 

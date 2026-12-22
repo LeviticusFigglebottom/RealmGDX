@@ -105,9 +105,12 @@ func set_loadout(lo: WeaponLoadoutController, keys: bool, in_hand := 0) -> void:
 	if lo == null:
 		return
 	var lit := in_hand if in_hand > 0 else lo.get_active_slot()
+	if gear != null:
+		_feed_cells(QuickBar.cells(gear), title_of(lo.get_active_loadout()), keys)
+		return
 	var labels := PackedStringArray()
 	for n in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
-		labels.append(short_name(String(lo.get_slot(n).get("archetype", "arming_sword"))))
+		labels.append(short_name(String(lo.get_slot(n).get("archetype", ""))) if not lo.is_slot_empty(n) else "")
 	var title := title_of(lo.get_slot(lit))
 	var sig := "%d|%s|%s|%s" % [lit, title, "|".join(labels), keys]
 	if sig == _sig:
@@ -120,6 +123,24 @@ func set_loadout(lo: WeaponLoadoutController, keys: bool, in_hand := 0) -> void:
 	weapon_name.text = title
 	for i in _slots.size():
 		_slots[i].configure(labels[i], VH._slot_key_text(i + 1) if keys else "", i + 1 == lit)
+
+
+## The slot's own things, when the scene has a ledger: the sockets then show the real quick bar.
+var gear: PlayerGear = null
+
+
+func _feed_cells(cells: Array[Dictionary], title: String, keys: bool) -> void:
+	var sig := "%s|%s|%s" % [str(cells), title, keys]
+	if sig == _sig:
+		return
+	if _sig != "":
+		_show_s = VH.WEAPON_SHOW_S
+	else:
+		weapons.visible = vitals.visible
+	_sig = sig
+	weapon_name.text = title
+	for i in mini(_slots.size(), cells.size()):
+		_slots[i].show_cell(cells[i], VH._slot_key_text(i + 1) if keys else "")
 
 
 ## This frame's state: shares 0..1 and whether the hero is in a fight or running.
@@ -156,11 +177,16 @@ static func short_name(archetype: String) -> String:
 		"rondel_dagger": return "Dagger"
 		"recurve_bow": return "Bow"
 		"spell_staff": return "Staff"
+		"unarmed": return "Fists"
 		_: return archetype.replace("_", " ").capitalize()
 
 
 ## A socket's full name: "Arming Sword & Heater Shield".
 static func title_of(slot: Dictionary) -> String:
+	if String(slot.get("title", "")) != "":
+		return String(slot["title"])
+	if bool(slot.get("empty", false)):
+		return "Bare hands"
 	var shield := String(slot.get("shield_kind", ""))
 	var arch := String(slot.get("archetype", "arming_sword")).replace("_", " ").capitalize()
 	return "%s & %s" % [arch, shield.replace("_", " ").capitalize()] if shield != "" else arch

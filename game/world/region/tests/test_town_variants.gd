@@ -90,6 +90,9 @@ func _run() -> void:
 	var bc := coarse.get_aabb()
 	_ok(full.get_surface_count() == 1 and _tris(coarse) * 4 <= _tris(full) * 1.1 and bc.grow(0.01).encloses(bf) and bf.grow(0.13).encloses(bc),
 		"V2 the coarse house fills the same box with %d triangles of %d" % [_tris(coarse), _tris(full)])
+	var pf := (a["node"] as Node).get_node_or_null(^"PanesFar") as MeshInstance3D
+	_ok(pf != null and is_equal_approx(pf.visibility_range_begin, far.visibility_range_begin) and pf.mesh.get_surface_count() == 1 and pf.mesh.get_aabb().size.y > 1.0,
+		"V2 the coarse houses bring lit panes of their own, so none is buried in a coarser wall")
 	_ok(is_equal_approx(near.visibility_range_end, far.visibility_range_begin) and near.visibility_range_end > 0.0 and far.visibility_range_end == 0.0,
 		"V2 they hand over at %.0f m" % near.visibility_range_end)
 	OS.set_environment("REALM_NO_VARIANTS", "1")

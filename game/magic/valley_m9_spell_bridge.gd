@@ -17,6 +17,10 @@ const OP_CAST_COMPOSED := &"cast_composed"
 const HARMFUL_CLASSES := ["harmful", "destructive", "feared", "forbidden"]
 const WILD_SURGE_KINDS: Array[String] = ["arcane_echo", "thermal_flare", "static_arc", "mana_bloom"]
 const BASE_WILD_SURGE_CHANCE := 0.25
+## step_site runs once a matter step (MatterRegion.step_hz): a rune's and a ward's life in seconds is this many steps.
+const STEPS_PER_S := 30.0
+const RUNE_ARMED_S := 600.0          # data/magic/forms.json rune armed_s
+const WARD_STANDS_S := 60.0
 
 var composer: M9SpellComposer
 var law_morph: M9CasterLawMorph
@@ -675,7 +679,7 @@ func _arm_site_rune(
 	var rid := _next_rune_id
 	_next_rune_id += 1
 	var trig_m := 0.85
-	var armed_ticks := int(round(600.0 * float(recipe.get("lifetime_mult", 1.0))))
+	var armed_ticks := int(round(RUNE_ARMED_S * STEPS_PER_S * float(recipe.get("lifetime_mult", 1.0))))
 	_runes[rid] = {
 		"rune_id": rid,
 		"site_id": site.site_id,
@@ -774,7 +778,7 @@ func _deploy_site_ward(
 			counters.append("heat")
 
 	var max_hp := 120.0 * float(recipe.get("intensity_mult", 1.0))
-	var dur_ticks := int(round(360.0 * float(recipe.get("lifetime_mult", 1.0))))
+	var dur_ticks := int(round(WARD_STANDS_S * STEPS_PER_S * float(recipe.get("lifetime_mult", 1.0))))
 	_wards[wid] = {
 		"ward_id": wid,
 		"site_id": site.site_id,
@@ -785,6 +789,7 @@ func _deploy_site_ward(
 		"profane": is_profane,
 		"local_pos": [snappedf(local_pt.x, 0.001), snappedf(local_pt.y, 0.001), snappedf(local_pt.z, 0.001)],
 		"radius_m": 1.6,
+		"face": [snappedf(dir.x, 0.001), snappedf(dir.y, 0.001), snappedf(dir.z, 0.001)],
 		"hp": max_hp,
 		"max_hp": max_hp,
 		"remaining_ticks": dur_ticks,
@@ -932,6 +937,37 @@ func evaluate_ward_mitigation(site_id: String, local_pt: Vector3, incoming_subst
 		"final_damage": maxf(0.0, raw_damage - absorbed),
 		"ward_hp_remaining": float(ward["hp"]),
 	}
+
+
+## What stands on the sites now, for the view (SpellFormVfx.sync_standing): every armed rune or every ward that still
+## holds, as {id, site_id, substance, pos (site-local), dir (a ward's facing)}, in id order.
+func standing(kind: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var src: Dictionary = _runes if kind == "rune" else _wards
+	var ids := src.keys()
+	ids.sort()
+	for id_v: Variant in ids:
+		var r: Dictionary = src[id_v]
+		if kind == "rune":
+			if not bool(r.get("armed", false)) or bool(r.get("triggered", false)):
+				continue
+		elif float(r.get("hp", 0.0)) <= 0.0 or int(r.get("remaining_ticks", 0)) <= 0:
+			continue
+		var lp: Array = r["local_pos"]
+		var fc: Array = r.get("face", [0.0, 0.0, 1.0])
+		out.append({
+			"id": int(id_v), "site_id": String(r.get("site_id", "")),
+			"substance": String((r.get("recipe", {}) as Dictionary).get("substance", "")) if kind == "rune" else String(r.get("substance", "")),
+			"pos": Vector3(float(lp[0]), float(lp[1]), float(lp[2])), "dir": Vector3(float(fc[0]), float(fc[1]), float(fc[2])),
+		})
+	return out
+
+
+## True when rune `id` was stepped on, or ward `id` was beaten down (not merely run out).
+func was_spent(kind: String, id: int) -> bool:
+	if kind == "rune":
+		return bool((_runes.get(id, {}) as Dictionary).get("triggered", false))
+	return _wards.has(id) and float((_wards[id] as Dictionary).get("hp", 0.0)) <= 0.0
 
 
 func get_rune(rune_id: int) -> Dictionary:

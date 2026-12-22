@@ -222,6 +222,21 @@ func _walked_names(t: String) -> String:
 	return t.replace(rec, walked) if rec != "" and walked != "" and rec != walked else t
 
 
+## True when this person has a horse from the first day (orientation.json `horse`): their place keeps one, or the life
+## they were given taught them to ride. Everyone else earns or buys Bramble at Harrow's Stable.
+func horse_is_theirs() -> bool:
+	var h: Dictionary = LineT.data().get("horse", {}) as Dictionary
+	var place := takeover_info()
+	if not place.is_empty():
+		return String(place.get("role", "")) in (h.get("roles", []) as Array)
+	var s := _session()
+	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
+	var c: Dictionary = j.get("creator", {}) as Dictionary if j.get("creator") is Dictionary else {}
+	var der: Dictionary = c.get("derived", {}) as Dictionary if c.get("derived") is Dictionary else {}
+	var skills: Dictionary = der.get("skills", {}) as Dictionary if der.get("skills") is Dictionary else {}
+	return int(skills.get("riding", 0)) >= int(h.get("riding", 10))
+
+
 ## What the player's place lets them do, in their words (orientation.json offer_takeover.skip_hint by group).
 func place_duty(place: Dictionary) -> String:
 	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
@@ -232,10 +247,15 @@ func place_duty(place: Dictionary) -> String:
 ## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
 ## no way was chosen, or once it has been told.
 func way_offer() -> Dictionary:
+	return {} if _way_told else way_words()
+
+
+## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
+func way_words() -> Dictionary:
 	var s := _session()
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
-	if _way_told or String(exp.get("id", "")) == "":
+	if String(exp.get("id", "")) == "":
 		return {}
 	var ways: Dictionary = LineT.data().get("offer_ways", {}) as Dictionary
 	var place := takeover_info()
@@ -263,6 +283,7 @@ static func _one_lord(t: String) -> String:
 ## place lets you do (VISION P4(d)).
 func road_offer() -> Dictionary:
 	var base: Dictionary = (LineT.data().get("offer", {}) as Dictionary).duplicate(true)
+	base["skip_hint"] = _resolve_tokens(String(base.get("skip_hint", "")))
 	var place := takeover_info()
 	if place.is_empty():
 		return base
@@ -324,7 +345,7 @@ func _boot() -> void:
 	_bought_seen = _bought_count()
 	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
-	if "stable" in (st.get("done", []) as Array) or "stable" in (st.get("set_aside", []) as Array):
+	if "stable" in (st.get("done", []) as Array) or ("stable" in (st.get("set_aside", []) as Array) and horse_is_theirs()):
 		var m := mounts()
 		if m != null and not bool(m.call(&"owns_horse", slot)):
 			m.call(&"grant_horse", slot, "bramble", "earned")
@@ -419,6 +440,8 @@ func _grant_horse_for_line(p_slot: int) -> bool:
 	if m == null:
 		return false
 	_offer_stable(false, p_slot)
+	if not horse_is_theirs():
+		return false                 # the road was set aside, not ridden: she stays Maud's to sell
 	var r: Variant = m.call(&"grant_horse", p_slot, "bramble", "earned")
 	return r is Dictionary and bool((r as Dictionary).get("ok", false))
 
@@ -664,7 +687,7 @@ func _resolve_tokens(t: String) -> String:
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
 		"heavy_attack": "hold left mouse", "cast_bolt": "G", "open_market": "the Market page", "open_ledger": "\\"}
-	var out := t
+	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
 			continue
@@ -743,7 +766,14 @@ func _wire_ui() -> void:
 	if js != null and is_instance_valid(js) and (_journal_wired == null or _journal_wired.get_ref() != js) and (js as Object).has_signal(&"quest_action_requested"):
 		_journal_wired = weakref(js)
 		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
+		(js as Object).set(&"opening_words", Callable(self, &"way_words"))
+		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
+
+
+## True for a step of the guided road that was set aside and never walked: the journal does not call it settled.
+func journal_unlived(entry: Dictionary) -> bool:
+	return String(entry.get("quest_kind", "")) == LineT.QUEST_KIND and String(entry.get("outcome_note", "")) == String(LineT.data().get("skip_outcome", ""))
 
 
 ## JournalScreen.quest_actions_provider: the orientation's own entries offer the skip while the line runs.
@@ -843,6 +873,8 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 	var l := line()
 	if step_id == "stable":
 		_offer_stable(false)
+	if step_id == "yard":
+		_yard_arms(false)
 	_toast(LineT.step_text(step_id, "done", l.flavour(slot) if l != null else "blade"))
 
 
@@ -853,13 +885,27 @@ func _on_step_started(p_slot: int, step_id: String) -> void:
 		_bought_seen = _bought_count()
 	if step_id == "stable":
 		_offer_stable(true)
+	if step_id == "yard":
+		_yard_arms(true)
 	_beat_sig = ""
+
+
+## Ser Aldric teaches with his own practice arms: a pupil who owns no blade, bow or staff is lent one for the lesson and
+## hands it back when it is done (owner, 2026-12-21: nobody is given a weapon that is not theirs).
+func _yard_arms(lend: bool) -> void:
+	var vg: Variant = host.get(&"valley_gear")
+	if vg is ValleyGear and is_instance_valid(vg):
+		if lend:
+			(vg as ValleyGear).lend_practice_arms("Ser Aldric")
+		else:
+			(vg as ValleyGear).return_loans()
 
 
 func _on_line_finished(p_slot: int, how: String) -> void:
 	if p_slot != slot:
 		return
 	_offer_stable(false)
-	_toast(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, "")))
+	_yard_arms(false)
+	_toast(_resolve_tokens(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, ""))))
 	_beat_sig = ""
 	_sync_card()

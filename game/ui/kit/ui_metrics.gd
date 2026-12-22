@@ -7,10 +7,10 @@ const CANVAS_H := 900.0
 const CANVAS_W_16_9 := 1600.0
 ## Safe margin from every canvas edge. 32 du = 25.6 px at 1280x720, so the 20 px gate holds at every size.
 const SAFE := 32.0
-## Floors at text size 1.0 (du). The label floor is 12, not 11: at 1280x720 (0.8 px per du) an 11 du Cinzel
-## label is 8.8 px and breaks up; 12 du is 9.6 px and holds.
-const FLOOR_LABEL := 12
-const FLOOR_BODY := 16
+## Floors at text size 1.0 (du), raised 2026-12-21 so a page reads from a chair across the room: body 18 du is 21.6 px at 1080p,
+## a label 16.8 px (at 1280x720, 0.8 px per du, a label is still 11 px and holds).
+const FLOOR_LABEL := 14
+const FLOOR_BODY := 18
 const FLOOR_HUD_NUMBER := 13
 const CAPTION_FONT := 18
 const PROMPT_FONT := 16

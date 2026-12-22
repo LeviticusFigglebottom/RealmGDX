@@ -73,6 +73,7 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
@@ -1001,6 +1002,8 @@ func all_bestiaries() -> Array:
 		out.append(dungeon_bestiary)
 	if site_dungeons != null:
 		out.append_array(site_dungeons.bestiaries())
+	if wild_monsters != null and is_instance_valid(wild_monsters):
+		out.append_array(wild_monsters.all())
 	return out
 
 

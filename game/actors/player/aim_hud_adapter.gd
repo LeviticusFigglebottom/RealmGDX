@@ -63,6 +63,13 @@ func set_crosshair(shown: bool, close := 0.0, third_person := true) -> void:
 		_widget.call(&"set_crosshair_spread", 1.0 - clampf(close, 0.0, 1.0))
 
 
+## combat.style = directional: the side of the hero's blow or guard, and the side a winding foe's blow comes from
+## (ValleyHUD.set_combat_sides).
+func set_combat_sides(on: bool, mine: StringName = &"", guarding := false, theirs: StringName = &"") -> void:
+	if is_forwarding() and _widget.has_method(&"set_combat_sides"):
+		_widget.call(&"set_combat_sides", on and not _suppressed, mine, guarding, theirs)
+
+
 ## Marks `world_point` (the locked target's lock point). The HUD projects it and hides it behind the lens.
 func set_lock_marker(shown: bool, world_point := Vector3.ZERO, _cam: Camera3D = null) -> void:
 	var was := _lock_on

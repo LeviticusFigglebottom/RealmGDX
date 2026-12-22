@@ -11,11 +11,13 @@ extends Node3D
 ## of place, a walk along the settlement's streets (a graph of the record's street polylines, the centre and every
 ## door) that leaves at the hour plus a few minutes of the person's own and goes at ValleyResidents' walk speeds,
 ## converted to clock minutes by the clock's time scale. Same seed and minute, same positions on every machine.
+## Whoever is drawn walks that same route in metres (PathWalk), a little quicker or slower to keep to the clock, never
+## set down on it: a clock that ticks, stops or is changed moves nobody by itself (lane prod-motion).
 ## Home and inn are indoors (not drawn); work is done in front of the work building, the centre round its pieces.
 ##
 ## Drawn the way Belorgard's residents are (ValleyResidents): the AiDirector's CrowdRigFactory, culture of the
 ## settlement, one CrowdRig per person, tier A (TIER_A_M, at most TIER_A_CAP posed every frame), tier B (TIER_B_M,
-## posed at 10 Hz), nobody farther; SHADOW_CASTERS cast a shadow. Per frame: the lod check over the settlements, a
+## posed at ValleyResidents.pose_step's rates), nobody farther; SHADOW_CASTERS cast a shadow. Per frame: the lod check over the settlements, a
 ## round-robin scan of SCAN_PER_FRAME residents (their distance; a full sweep re-tiers), and the drawn ones; nothing
 ## grows with a settlement's size beyond the drawn caps. Viewers are every player slot's position (AiDirector._players).
 
@@ -98,8 +100,13 @@ class Agent extends RefCounted:
 	var t := 0.0
 	var held := false
 	var talk_look := NAN
-	var rejoin := false
-	var rejoin_pos := Vector2.ZERO
+	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
+	var walk_key := ""                  # the route it is on ("from>to")
+	var walk_to := -1                   # the schedule entry it leads to
+	var synced := false                 # drawn: standing or walking where the clock had them when they came into view
+	var aside := StepAside.new()
+	var base := Vector2.ZERO            # their place without the room they give others
+	var vel := Vector2.ZERO             # how they moved in the last frame, m/s
 	var rig: CrowdRig = null
 	var anim: RigAnimator = null
 	var look: NpcLook = null
@@ -129,6 +136,12 @@ var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
 var _design: Object = null
+var _going: Array = []             # just gone from the drawn ones, fading (CrowdRig.come_or_go)
+var _was_minute := 0.0
+var _jumped := false
+var _viewer_was: Array[Vector2] = []
+var _viewer_v: Array[Vector2] = []
+var _viewer_moves: Array = []      # [{p, v, player}] the players, for StepAside
 
 
 ## `design` is the region's RegionDesign; `opts` AiDirector's common options (rigs, world_seed, visuals, npc_mat,
@@ -203,10 +216,11 @@ func tick(dt: float, viewers: Array) -> void:
 		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live"
 		if want and not tw.live:
 			# P1 perf: a city's street graph is laid on a worker and its residents come a few a frame: some 60 people
-			# and 30 streets in one frame was a hitch as a rider neared the walls. With nothing drawn, all at once.
+			# and 30 streets in one frame was a hitch as a rider neared the walls. With nothing drawn, or a caller that asked
+			# for no threads (threaded_rigs false: the checks), all at once.
 			if not tw.waking:
 				_wake_begin(tw)
-			if _wake_some(tw, WAKE_US if visuals else -1):
+			if _wake_some(tw, WAKE_US if visuals and _rigs != null and _rigs.threaded else -1):
 				changed = true
 		elif not want and (tw.live or tw.waking):
 			changed = changed or tw.live
@@ -218,11 +232,24 @@ func tick(dt: float, viewers: Array) -> void:
 	if _all.is_empty():
 		return
 	var minute := clock.minute_f()
+	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
+	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
+	_was_minute = minute
+	_viewer_moves.clear()
+	for i in viewers.size():
+		if viewers[i] is Vector3:
+			var p := Vector2((viewers[i] as Vector3).x, (viewers[i] as Vector3).z)
+			if i >= _viewer_was.size():
+				_viewer_was.append(p)
+				_viewer_v.append(Vector2.ZERO)
+			_viewer_v[i] = StepAside.pace(_viewer_v[i], _viewer_was[i], p, dt)
+			_viewer_was[i] = p
+			_viewer_moves.append({"p": p, "v": _viewer_v[i], "player": true})
 	# Round-robin scan: a few residents a frame; a full sweep re-tiers everyone.
 	var n := mini(SCAN_PER_FRAME, _all.size())
 	for _k in n:
 		var a: Agent = _all[_scan_i]
-		if not a.drawn:
+		if not a.drawn and not _going.has(a):
 			_eval(a, minute, true)
 		a.dist = _dist(a, viewers)
 		last_frame["scanned"] = int(last_frame["scanned"]) + 1
@@ -234,6 +261,13 @@ func tick(dt: float, viewers: Array) -> void:
 	# The drawn ones.
 	for a: Agent in _drawn:
 		_tick_drawn(a, dt, minute, viewers)
+	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
+		var g: Agent = _going[i]
+		if g.drawn:
+			_going.remove_at(i)              # back again before they were gone: on from where they are
+		elif g.rig == null or not is_instance_valid(g.rig) or not g.rig.come_or_go(false, dt):
+			_going.remove_at(i)
+			g.synced = g.synced and g.tier != TIER_C
 
 
 func _dist(a: Agent, viewers: Array) -> float:
@@ -255,15 +289,22 @@ func _assign_tiers() -> void:
 	for a: Agent in _all:
 		if a.phase != PH_INDOORS or a.held:
 			order.append(a)
-	order.sort_custom(func(x: Agent, y: Agent) -> bool: return x.dist < y.dist or (x.dist == y.dist and x.key < y.key))
+	# Whoever is drawn keeps their place against one no more than TIER_HYST_M nearer: in a crowd past the caps the two
+	# used to change places at every sweep, coming and going before one's eyes.
+	order.sort_custom(func(x: Agent, y: Agent) -> bool:
+		var dx := x.dist - (TIER_HYST_M if x.tier != TIER_C else 0.0)
+		var dy := y.dist - (TIER_HYST_M if y.tier != TIER_C else 0.0)
+		return dx < dy or (dx == dy and x.key < y.key))
 	var n_a := 0
 	var n_b := 0
 	var n_sh := 0
+	var had := {}
 	for a: Agent in _all:
+		had[a] = a.tier
 		a.tier = TIER_C
 	_drawn.clear()
 	for a: Agent in order:
-		var a_lim := TIER_A_M + (TIER_HYST_M if a.tier == TIER_A else 0.0)
+		var a_lim := TIER_A_M + (TIER_HYST_M if int(had[a]) == TIER_A else 0.0)
 		if a.dist <= a_lim and n_a < TIER_A_CAP:
 			a.tier = TIER_A
 			n_a += 1
@@ -307,26 +348,27 @@ func _count(n_sh: int) -> void:
 func _hide(a: Agent) -> void:
 	a.drawn = false
 	if a.rig != null and a.rig.visible:
-		a.rig.visible = false
+		if not _going.has(a):
+			_going.append(a)
+	elif a.tier == TIER_C:
+		a.synced = false
 
 
 func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.t += dt
+	var was := a.pos2
 	if not a.held:
-		_eval(a, minute, false)
-		if a.rejoin:
-			# Back from a talk: walk from where they stood to where the schedule has them by now.
-			var to := a.pos2 - a.rejoin_pos
-			var spd := float(WALK_SPEED.get(a.age, 1.44))
-			if to.length() <= maxf(0.2, spd * dt):
-				a.rejoin = false
-			else:
-				var dir := to.normalized()
-				a.rejoin_pos += dir * spd * dt
-				a.pos2 = a.rejoin_pos
-				a.yaw = atan2(dir.x, dir.y)
-				a.speed_now = spd
-				a.phase = PH_WALK
+		_follow(a, dt, minute)
+		if a.phase != PH_INDOORS:
+			if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
+				_look_round(a)
+			a.pos2 = a.base + a.aside.step(dt)
+		a.vel = (a.pos2 - was) / dt if dt > 0.0 and a.synced and was.distance_to(a.pos2) < 1.0 else Vector2.ZERO
+		a.speed_now = a.vel.length()
+		if a.speed_now < 0.03:
+			a.speed_now = 0.0
+	else:
+		a.vel = Vector2.ZERO
 	_ground(a)
 	a.dist = _dist(a, viewers)
 	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held)
@@ -341,17 +383,19 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		if a.rig == null:
 			a.drawn = false
 			return
-	if not a.rig.visible:
-		a.rig.visible = true
+	a.rig.come_or_go(true, dt)
 	a.rig.position = a.pos
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
-	if a.tier == TIER_B and a.pose_accum < 0.1:
+	var wait := ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
+	if a.pose_accum < wait and not a.anim.setting_off(a.speed_now):
+		if a.speed_now > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
+			a.anim.legs_on(a.rig, dt)
 		return
 	var pdt := a.pose_accum
 	a.pose_accum = 0.0
 	a.anim.speed = a.speed_now
-	a.anim.local_vel = Vector3(0.0, 0.0, a.speed_now)
+	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw)
 	a.anim.sit = &""
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0)
@@ -366,6 +410,114 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.rig.set_pose(pose)
 	a.draws += 1
 	last_frame["posed"] = int(last_frame["posed"]) + 1
+
+
+## Moves a drawn resident's own place (`base`) on by `dt`: along the route the clock has them on, at their walk speed,
+## a little more or less by how far the clock is ahead of them; to a stand when the route ends.
+func _follow(a: Agent, dt: float, minute: float) -> void:
+	if _jumped or not a.synced:
+		_eval(a, minute, false)
+		a.base = a.pos2
+		a.synced = true
+		a.walk = null
+		a.walk_key = ""
+		var p0 := _plan(a, minute, false)
+		if p0.has("route"):
+			_set_out(a, p0, a.pos2)
+			a.walk.seek(float(p0["walked"]), float(WALK_SPEED.get(a.age, 1.44)))
+			a.base = a.walk.pos
+			a.pos2 = a.base
+		a.aside.at = Vector2.ZERO
+		a.aside.v = Vector2.ZERO
+		return
+	last_frame["evaluated"] = int(last_frame["evaluated"]) + 1
+	var plan := _plan(a, minute, false)
+	var spd := float(WALK_SPEED.get(a.age, 1.44))
+	var to := int(plan["entry"])
+	if a.walk == null and a.entry != to or (a.walk != null and a.walk_to != to):
+		_set_out(a, plan, a.base)
+	if a.walk != null:
+		var want := spd
+		if plan.has("route") and a.walk_key == String(plan["key"]):
+			# behind the clock: brisker; ahead of it (it stands still, or runs slow): easing down to a stop
+			want = spd * clampf(1.0 + 0.5 * (float(plan["walked"]) - (a.walk.s - (a.walk.length - float(plan["length"])))), 0.0, 1.25)
+		else:
+			want = spd * 1.1
+		if a.walk.step(dt, want):
+			a.base = a.walk.pos
+			a.phase = PH_WALK
+			a.entry = to
+			a.place_kind = String(a.spots[to]["kind"])
+			if a.walk.dir != Vector2.ZERO:
+				a.yaw = PathWalk.turn(a.yaw, atan2(a.walk.dir.x, a.walk.dir.y), dt)
+			return
+		a.base = a.walk.pos
+		a.walk = null
+	var s: Dictionary = a.spots[to]
+	a.entry = to
+	a.phase = PH_INDOORS if bool(s["indoors"]) else PH_AT
+	a.place_kind = String(s["kind"])
+	a.yaw = PathWalk.turn(a.yaw, float(s["yaw"]), dt, 4.0)
+
+
+## Starts the walk to the plan's place from where they are: along its route when it begins here (else on along the walk
+## they were on and then that), straight when there is no route.
+func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
+	var path := PackedVector2Array()
+	if a.walk != null and not a.walk.done():
+		for i in a.walk.pts.size():
+			if a.walk.cum[i] > a.walk.s:
+				path.append(a.walk.pts[i])
+	var to := int(plan["entry"])
+	if plan.has("route"):
+		path.append_array((plan["route"] as Dictionary)["pts"] as PackedVector2Array)
+	else:
+		path.append(a.spots[to]["pt"] as Vector2)
+	if a.walk == null:
+		a.walk = PathWalk.new()
+	a.walk.start(path, from)
+	a.walk_key = String(plan.get("key", ""))
+	a.walk_to = to
+
+
+## What the clock says of a resident: {entry} standing there, or {entry, key, route, walked, length} on the way to it.
+func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
+	var m := fposmod(minute, 1440.0)
+	var h := int(m / 60.0)
+	var cur := a.by_hour[h]
+	var h0 := h
+	var back := 0
+	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
+		h0 = posmod(h0 - 1, 24)
+		back += 1
+	if back >= 23:
+		return {"entry": cur}
+	var prev := a.by_hour[posmod(h0 - 1, 24)]
+	var dep := float(h0 * 60 + a.stag[h0])
+	if h0 > h:
+		dep -= 1440.0
+	if m < dep:
+		return {"entry": prev}
+	var rt := _route(a, prev, cur, budgeted)
+	if rt.is_empty():
+		return {}
+	var ts := clock.time_scale if clock != null else 20.0
+	var walked := (m - dep) * 60.0 / maxf(ts, 0.001) * float(WALK_SPEED.get(a.age, 1.44))
+	var cum: PackedFloat32Array = rt["cum"]
+	var length := cum[cum.size() - 1]
+	if walked >= length:
+		return {"entry": cur}
+	return {"entry": cur, "key": "%d>%d" % [prev, cur], "route": rt, "walked": walked, "length": length}
+
+
+## Who is near enough to be given room: the other drawn residents and every viewer.
+func _look_round(a: Agent) -> void:
+	var movers: Array = _viewer_moves.duplicate()
+	for o: Agent in _drawn:
+		if o != a and o.tier == TIER_A and o.phase != PH_INDOORS and o.pos2.distance_squared_to(a.pos2) < 9.0:
+			movers.append({"p": o.pos2, "v": o.vel, "player": false})
+	var walking := a.walk != null
+	a.aside.think(a.base, a.walk.dir if walking else Vector2.ZERO, a.walk.v if walking else 0.0, movers)
 
 
 func _ground(a: Agent) -> void:
@@ -492,6 +644,7 @@ func _sleep(tw: Town) -> void:
 func _rebuild_all(viewers: Array) -> void:
 	_all.clear()
 	_drawn.clear()
+	_going.clear()
 	for tw: Town in towns:
 		if tw.live:
 			_all.append_array(tw.agents)
@@ -585,36 +738,17 @@ func _kit() -> Object:
 ## later frame when this frame's searches are spent (the scan); drawn residents always search.
 func _eval(a: Agent, minute: float, budgeted: bool) -> void:
 	last_frame["evaluated"] = int(last_frame["evaluated"]) + 1
-	var m := fposmod(minute, 1440.0)
-	var h := int(m / 60.0)
-	var cur := a.by_hour[h]
-	var h0 := h
-	var back := 0
-	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
-		h0 = posmod(h0 - 1, 24)
-		back += 1
 	a.speed_now = 0.0
-	if back >= 23:
-		_at(a, cur)
-		return
-	var prev := a.by_hour[posmod(h0 - 1, 24)]
-	var dep := float(h0 * 60 + a.stag[h0])
-	if h0 > h:
-		dep -= 1440.0
-	if m < dep:
-		_at(a, prev)
-		return
-	var rt := _route(a, prev, cur, budgeted)
-	if rt.is_empty():
+	var plan := _plan(a, minute, budgeted)
+	if plan.is_empty():
 		return                    # not searched yet: keep the last state
-	var ts := clock.time_scale if clock != null else 20.0
-	var spd := float(WALK_SPEED.get(a.age, 1.44))
-	var walked := (m - dep) * 60.0 / maxf(ts, 0.001) * spd
-	var cum: PackedFloat32Array = rt["cum"]
-	if walked >= cum[cum.size() - 1]:
+	var cur := int(plan["entry"])
+	if not plan.has("route"):
 		_at(a, cur)
 		return
-	var pts: PackedVector2Array = rt["pts"]
+	var cum: PackedFloat32Array = (plan["route"] as Dictionary)["cum"]
+	var pts: PackedVector2Array = (plan["route"] as Dictionary)["pts"]
+	var walked := float(plan["walked"])
 	var lo := 0
 	var hi := cum.size() - 1
 	while hi - lo > 1:
@@ -624,13 +758,12 @@ func _eval(a: Agent, minute: float, budgeted: bool) -> void:
 		else:
 			hi = mid
 	var seg := cum[hi] - cum[lo]
-	var tt := (walked - cum[lo]) / seg if seg > 0.0 else 1.0
-	a.pos2 = pts[lo].lerp(pts[hi], tt)
+	a.pos2 = pts[lo].lerp(pts[hi], (walked - cum[lo]) / seg if seg > 0.0 else 1.0)
 	var dir := pts[hi] - pts[lo]
 	if dir.length() > 0.001:
 		a.yaw = atan2(dir.x, dir.y)
 	a.phase = PH_WALK
-	a.speed_now = spd
+	a.speed_now = float(WALK_SPEED.get(a.age, 1.44))
 	a.entry = cur
 	a.place_kind = String(a.spots[cur]["kind"])
 
@@ -1001,7 +1134,8 @@ func _build_rig(a: Agent) -> void:
 	rig.rotation.y = a.yaw
 	rig.set_casts_shadow(false)
 	a.rig = rig
-	a.anim = RigAnimator.new(_style)
+	a.anim = RigAnimator.new(_style).fit(rig)
+	a.anim.walk = WalkStyle.of(a.look, a.eid)
 	a.anim.on_floor = true
 	a.anim.ready = false
 	a.pose_accum = float(a.eid % 6) * 0.016
@@ -1043,11 +1177,13 @@ func hold(key: String, on: bool) -> bool:
 	if on:
 		a.held = true
 		a.speed_now = 0.0
-		a.rejoin_pos = a.pos2
+		a.vel = Vector2.ZERO
+		a.aside.v = Vector2.ZERO
+		if a.walk != null:
+			a.walk.v = 0.0                 # off again from a stand when it is over
 	elif a.held:
 		a.held = false
 		a.talk_look = NAN
-		a.rejoin = true
 	return true
 
 
@@ -1061,6 +1197,7 @@ func roster_at(minute: float) -> Array:
 			continue
 		for a: Agent in tw.agents:
 			_eval(a, minute, false)
+			a.synced = false
 			out.append({"key": a.key, "name": a.name, "settlement": String(tw.rec["id"]), "phase": String(a.phase),
 				"kind": a.place_kind, "entry": a.entry, "pos": a.pos2, "spot": a.spots[a.entry]["pt"]})
 	_route_budget = keep

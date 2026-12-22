@@ -29,7 +29,7 @@ const NPC_KITS := {
 	&"outlaw": {tunic = &"gear_rag", trous = &"gear_hose", boot = &"gear_hide", belt = &"gear_undyed", pieces = {boots = 2, bracers = &"gear_hide", jerkin = &"gear_hide", laced = false, cord = true, half_mask = true}},
 	&"working": {boot = &"gear_hide", belt = &"gear_leather", pieces = {boots = 2}},
 	&"aproned": {boot = &"gear_leather", belt = &"gear_leather", pieces = {boots = 1}, over = "apron", over_group = &"gear_undyed"},
-	&"smith": {boot = &"gear_leather", belt = &"gear_hide", pieces = {boots = 3, bracers = &"gear_leather"}, over = "leather_apron", over_group = &"gear_leather"},
+	&"smith": {boot = &"gear_leather", belt = &"gear_hide", pieces = {boots = 3}, over = "leather_apron", over_group = &"gear_leather"},
 	&"robed": {boot = &"gear_leather", belt = &"gear_undyed", pieces = {boots = 1, cord = true}},
 	&"child": {boot = &"gear_hide", belt = &"gear_undyed", pieces = {boots = 1, cord = true}},
 }
@@ -166,7 +166,15 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 
 
 func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
-	var k: Dictionary = HERO_KITS.get(StringName(String(rd.get("dress", kit))), NPC_KITS.get(kit, {}))
+	var k: Dictionary = rd.get("kit_def", HERO_KITS.get(StringName(String(rd.get("dress", kit))), NPC_KITS.get(kit, {})))      # kit_def: a foe's own (data/monsters/people.json)
+	var worn: Dictionary = rd.get("worn_kit", {})        # items lane: what this person really has on (WornLook.kit_of)
+	if not worn.is_empty():
+		k = worn
+		for role: StringName in [&"boot", &"glove", &"sash", &"hat"]:
+			if not k.has(String(role)) and out.mats.has(role):
+				out.mats.erase(role)                 # nothing on the feet is bare feet
+		if k.has("hat_group"):
+			_mat(&"hat", k["hat_group"])
 	if k.is_empty():
 		return
 	if k.get("worn", false):
@@ -198,13 +206,31 @@ func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
 	if k.has("over") and out.over == "":
 		out.over = k.over
 		o.mats.erase(&"over")
-		_mat(&"over", k.over_group)
+		_mat(&"over", k.get("over_group", &""))
 	if p.get("half_mask", false):
 		# some pull the scarf up over the nose; some do not care who sees them
-		p.half_mask = posmod(look.seed, 3) == 0 and not look.feature(&"sculpt", {}).get("bare_face", false)
+		p.half_mask = posmod(look.seed, 3) == 0 and not look.feature(&"sculpt", {}).get("bare_face", false) or bool(look.feature(&"sculpt", {}).get("always_mask", false))
 	if out.age == "child":
 		p.erase("mantle")
+	for role: String in (k.get("ramps", {}) as Dictionary):          # its own colours: role -> [hexes lit to dark, surface]
+		var r: Array = k.ramps[role]
+		o.mats.erase(StringName(role))
+		out.mats[StringName(role)] = o.mat(StringName(role), FigureOps.full_ramp(r[0]), int(r[1]))
 	out.pieces = p
+
+
+## Skin and hair in shade stay warm and keep a colour: under a blue sky a yellow-brown shadow turns olive, and the last
+## step of a ramp was near black under a chin or a nose.
+static func warm_shade(r: Array, hair := false) -> Array:
+	var o := r.duplicate()
+	if o.size() > 3:
+		o[3] = (o[2] as Color).lerp(o[3], 0.45)
+	for i in range(1, o.size()):
+		var c: Color = o[i]
+		if c.s > 0.2 and c.h > 0.055 and c.h < 0.18:
+			c.h = lerpf(c.h, 0.055, ([0.0, 0.5, 0.85, 0.95] if hair else [0.0, 0.25, 0.6, 0.75])[mini(i, 3)])
+			o[i] = c
+	return o
 
 
 func _face(look: NpcLook, hero: bool) -> void:
@@ -230,6 +256,8 @@ func _face(look: NpcLook, hero: bool) -> void:
 		f.beard_ramp = f.hair
 	elif own.has("beard_ramp") and not own.has("hair"):
 		f.hair = f.beard_ramp
+	for k: String in ["skin", "hair", "beard_ramp"]:
+		f[k] = warm_shade(f[k], k != "skin")
 	var eye := _colours(look.slot(&"eye"))
 	f.iris = eye[0] if not eye.is_empty() else Color("#4a2e1a")
 	f.hair_style = String(look.feature(&"hair_style", &"short"))
@@ -275,6 +303,8 @@ func _face(look: NpcLook, hero: bool) -> void:
 		if String(k) in ["iris", "lip", "brow_colour"]:
 			val = Color(String(val))
 		f[String(k)] = val
+	if own.get("no_pipe", false):
+		out.face_items.erase("pipe")
 	if out.pieces.get("half_mask", false) and f.beard in ["full", "long", "forked", "goatee"]:
 		f.beard = "short"                  # tucked into the scarf
 	out.face = f

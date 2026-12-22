@@ -87,6 +87,8 @@ var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
 var _bone_list: Array[Node3D] = []      # RigParts.BONES order
 var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
 var _skin_dirty := false
+var _tick_was: Array[Transform3D] = []    # the bones as the tick before left them (TickSmooth: drawn between ticks)
+var _tick_posed := -1
 var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
@@ -105,6 +107,7 @@ var _actor: Node         # the RigActor this is the body of, once found
 var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
+var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
@@ -170,6 +173,8 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESET_PHYSICS_INTERPOLATION:
+		_tick_posed = -1                  # set down elsewhere: nothing to blend from
 	if what == NOTIFICATION_PREDELETE:
 		if _job != null:
 			FigureModel.abandon(_job)
@@ -523,6 +528,9 @@ func sync_skin() -> void:
 	var g: Array[Transform3D] = []
 	g.resize(_bone_list.size())
 	var body := _body.transform
+	var f := TickSmooth.fraction(self, _tick_posed) if _tick_was.size() == _bone_list.size() + 1 else 1.0
+	if f < 1.0:
+		body = _tick_was[_bone_list.size()].interpolate_with(body, f)
 	# P1 perf: every bone set marks the skeleton dirty, and Godot re-skins a dirty skeleton inside the draw call.
 	# Only bones that moved are set, so a rig whose pose did not change this frame costs the renderer nothing.
 	var full := _skin_dirty or _skin_last.size() != _bone_list.size()
@@ -531,7 +539,7 @@ func sync_skin() -> void:
 	var moved := 0
 	for i in _bone_list.size():
 		var pi := _parent_idx[i]
-		var x := (body if pi < 0 else g[pi]) * _bone_list[i].transform
+		var x := (body if pi < 0 else g[pi]) * (_bone_list[i].transform if f >= 1.0 else _tick_was[i].interpolate_with(_bone_list[i].transform, f))
 		g[i] = x
 		if full or x != _skin_last[i]:
 			_skin_last[i] = x
@@ -557,8 +565,25 @@ static func real_hips(ho: Vector3, k: float, at: float) -> Vector3:
 
 
 ## Applies a pose; bones missing from it go back to rest.
-func set_pose(pose: Dictionary) -> void:
-	for b: StringName in RigParts.BONES:
+## Far residents (scenes, the hamlet's LOD pass): past FAR_M only the trunk and legs are posed; arms, hands and head
+## keep the last pose they had and ride along with the torso. That is 8 bones of 15, and none of the arm's sockets,
+## hidden part meshes or held props is moved. The walk's feet (step_w, step_r, step_l) are placed here too. Nearer than FAR_M it is set_pose() exactly.
+const FAR_M := 25.0
+const TRUNK_AND_LEGS: Array[StringName] = [&"hips", &"torso", &"upper_leg_r", &"lower_leg_r", &"foot_r", &"upper_leg_l", &"lower_leg_l", &"foot_l"]
+
+
+func set_pose_at(pose: Dictionary, dist_m: float) -> void:
+	set_pose(pose, dist_m > FAR_M)
+
+
+func set_pose(pose: Dictionary, far := false) -> void:
+	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and is_physics_interpolated_and_enabled():
+		_tick_was.resize(_bone_list.size() + 1)
+		for i in _bone_list.size():
+			_tick_was[i] = _bone_list[i].transform
+		_tick_was[_bone_list.size()] = _body.transform
+		_tick_posed = Engine.get_physics_frames()
+	for b: StringName in (TRUNK_AND_LEGS if far else RigParts.BONES):
 		var n: Node3D = bones[b]
 		var r: Vector3 = pose.get(b, Vector3.ZERO)
 		if bind.is_empty():
@@ -577,14 +602,16 @@ func set_pose(pose: Dictionary) -> void:
 	if ho.z > step_room:
 		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
-	if pose.has(&"shoulder_r"):
+	if pose.has(&"shoulder_r") and not far:
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
-	if pose.has(&"shoulder_l"):
+	if pose.has(&"shoulder_l") and not far:
 		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3)
 	var rr: Vector3 = pose.get(&"root_rot", Vector3.ZERO)
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
+	if pose.has(&"step_w") and rr == Vector3.ZERO and bind.is_empty():
+		walk_legs(pose[&"step_w"], pose[&"step_r"], pose[&"step_l"])
 	var plant := float((pose.get(&"plant", Vector3.ZERO) as Vector3).x)
 	if plant > 0.001 and rr == Vector3.ZERO:
 		var pl: Vector3 = pose[&"plant"]
@@ -592,6 +619,8 @@ func set_pose(pose: Dictionary) -> void:
 		# A blow's step goes no further than the room before the body (step_room), and a hand's width past it.
 		step.x = minf(step.x, maxf(step_room, 0.0) + 0.12)
 		plant_feet(plant, pose.get(&"feet", Vector3.ZERO), pl.y if pl.y > 0.0 else 0.08, step)
+	if far:
+		return
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
 	_hands_posed = pose.has(&"gear_ik")
@@ -618,23 +647,6 @@ func _make_sling_sockets() -> void:
 		sb.basis = Basis(Vector3.UP, PI)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
-		# the strap: from the left shoulder across the chest to the right of the waist, just off the front
-		var strap := MeshInstance3D.new()
-		strap.name = "SlingStrap"
-		var bm := BoxMesh.new()
-		var a := Vector3(tb.end.x - 1.0 * S, tb.end.y - 0.5 * S, tb.end.z + 0.35 * S)
-		var b := Vector3(tb.position.x + 1.0 * S, tb.position.y + 1.0 * S, tb.end.z + 0.35 * S)
-		bm.size = Vector3(1.1 * S, a.distance_to(b), 0.3 * S)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = SLING_STRAP
-		mat.roughness = 0.9
-		bm.material = mat
-		strap.mesh = bm
-		strap.position = (a + b) * 0.5
-		strap.basis = Basis(Vector3.BACK, Vector2(b.x - a.x, b.y - a.y).angle() + PI * 0.5)
-		strap.visible = false
-		strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		(bones[&"torso"] as Node3D).add_child(strap)
 	if hips != null and hips.mesh != null and not sockets.has(&"buckler_belt"):
 		var hb := hips.mesh.get_aabb()
 		var bb := Node3D.new()
@@ -643,6 +655,69 @@ func _make_sling_sockets() -> void:
 		bb.basis = Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0))
 		(bones[&"hips"] as Node3D).add_child(bb)
 		sockets[&"buckler_belt"] = bb
+
+
+## The strap of a slung shield: a flat band laid on the drawn body from the back of the left shoulder over it, down across
+## the chest and round the right of the waist to the back again. (One straight box before: its end stood up off the shoulder.)
+func _make_strap(m: Mesh) -> MeshInstance3D:
+	var tb := m.get_aabb()
+	var pts := PackedVector3Array()
+	for k in m.get_surface_count():
+		pts.append_array(m.surface_get_arrays(k)[Mesh.ARRAY_VERTEX])
+	# How far out the body stands at a height and place across it, on its front (+1) or its back (-1).
+	var skin := func(x: float, y: float, face: float) -> float:
+		var best := -INF
+		for p: Vector3 in pts:
+			if absf(p.x - x) < 1.3 * S and absf(p.y - y) < 1.3 * S:
+				best = maxf(best, p.z * face)
+		return (best if best > -INF else (tb.end.z if face > 0.0 else -tb.position.z)) * face
+	var top := Vector2(tb.get_center().x + tb.size.x * 0.27, tb.end.y - 0.9 * S)
+	var low := Vector2(tb.position.x + 0.7 * S, tb.position.y + 1.4 * S)
+	var line: Array[Vector3] = []
+	for f: float in [0.45, 0.0]:
+		var q := top.lerp(low, f)
+		line.append(Vector3(q.x, q.y, float(skin.call(q.x, q.y, -1.0))))
+	var over := -INF
+	for p: Vector3 in pts:
+		if absf(p.x - top.x) < 0.9 * S:
+			over = maxf(over, p.y)
+	line.append(Vector3(top.x, over, tb.get_center().z))
+	for i in 6:
+		var q := top.lerp(low, float(i) / 5.0)
+		line.append(Vector3(q.x, q.y, float(skin.call(q.x, q.y, 1.0))))
+	line.append(Vector3(tb.position.x, low.y - 0.3 * S, tb.get_center().z))
+	line.append(Vector3(low.x + 0.6 * S, low.y, float(skin.call(low.x, low.y, -1.0))))
+	var mid := tb.get_center()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wide := 0.5 * S
+	var rows: Array = []
+	for i in line.size():
+		var along := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var out := line[i] - mid
+		out -= along * out.dot(along)
+		out = out.normalized()
+		var side := along.cross(out)
+		var c := line[i] + out * 0.14 * S
+		rows.append([c - side * wide, c + side * wide, c - side * wide + out * 0.2 * S, c + side * wide + out * 0.2 * S])
+	for i in rows.size() - 1:
+		var a: Array = rows[i]
+		var b: Array = rows[i + 1]
+		for quad: Array in [[a[2], a[3], b[3], b[2]], [a[0], a[2], b[2], b[0]], [a[3], a[1], b[1], b[3]]]:
+			for v: int in [0, 1, 2, 0, 2, 3]:
+				st.add_vertex(quad[v])
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = SLING_STRAP
+	mat.roughness = 0.9
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(mat)
+	var strap := MeshInstance3D.new()
+	strap.name = "SlingStrap"
+	strap.mesh = st.commit()
+	strap.visible = false
+	strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return strap
 
 
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
@@ -699,7 +774,20 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 
 func _show_strap(on: bool) -> void:
 	var t := bones.get(&"torso") as Node3D
-	var s := t.get_node_or_null("SlingStrap") as Node3D if t != null else null
+	if t == null:
+		return
+	var s := t.get_node_or_null("SlingStrap") as Node3D
+	# Laid on the body as it is drawn: made the first time it shows, and again when the sculpted figure has come in.
+	if on and (s == null or bool(s.get_meta(&"coarse", false)) == (figure != null)):
+		if s != null:
+			t.remove_child(s)
+			s.queue_free()
+		var m: Mesh = figure.bone_mesh(&"torso") if figure != null else (meshes[&"torso"] as MeshInstance3D).mesh if meshes.has(&"torso") else null
+		if m == null:
+			return
+		s = _make_strap(m)
+		s.set_meta(&"coarse", figure == null)
+		t.add_child(s)
 	if s != null:
 		s.visible = on
 
@@ -710,6 +798,64 @@ func _rest_in_body(b: StringName) -> Transform3D:
 	var pb: Basis = bind.get(par, Basis.IDENTITY)
 	var local := Transform3D(pb * (_bind_inv.get(b, Basis.IDENTITY) as Basis), rest[b])
 	return local if par == &"" else _rest_in_body(par) * local
+
+
+## The walk's legs (lane prod-motion): each ankle is put where the gait has that foot (RigAnimator._step_legs) and the leg
+## is bent to it from wherever the pose, the posture and the load have left the hips, so a foot that stands on the ground
+## stays on its spot whatever the body above it does, for every length of leg. `how` = (weight, way of travel x, z).
+const TOE_OUT := 0.12             # rad the feet point outward
+const NARROW := 0.72              # a walker sets the feet nearer the middle line than he stands
+var _leg_geo := {}
+
+
+func walk_legs(how: Vector3, right: Vector3, left: Vector3) -> void:
+	if _leg_geo.is_empty():
+		for sd: String in ["_r", "_l"]:
+			_leg_geo[sd] = [_rest_in_body(StringName("foot" + sd)).origin, (rest[StringName("lower_leg" + sd)] as Vector3).length(),
+				(rest[StringName("foot" + sd)] as Vector3).length()]
+	var hips := (bones[&"hips"] as Node3D).transform
+	var hinv := hips.basis.inverse()
+	for sd: String in ["_r", "_l"]:
+		var st := right if sd == "_r" else left
+		var geo: Array = _leg_geo[sd]
+		var at0: Vector3 = geo[0]
+		var up_l := float(geo[1])
+		var lo_l := float(geo[2])
+		var up_n := bones[StringName("upper_leg" + sd)] as Node3D
+		var lo_n := bones[StringName("lower_leg" + sd)] as Node3D
+		var ft_n := bones[StringName("foot" + sd)] as Node3D
+		var hip := hips * (rest[StringName("upper_leg" + sd)] as Vector3)
+		var ankle := Vector3(at0.x * lerpf(1.0, NARROW, absf(how.z)) + st.x * how.y, at0.y + st.y, at0.z + st.x * how.z)
+		var most := (up_l + lo_l) * 0.997
+		var flat := Vector2(ankle.x - hip.x, ankle.z - hip.z)
+		if flat.length() > most * 0.94:
+			flat = flat.limit_length(most * 0.94)
+			ankle.x = hip.x + flat.x
+			ankle.z = hip.z + flat.y
+		# A leg too short for it comes up onto the toe (behind) or the heel (before); the foot keeps its spot.
+		ankle.y = maxf(ankle.y, hip.y - sqrt(most * most - flat.length_squared()))
+		var to := ankle - hip
+		var d := maxf(to.length(), 0.05)
+		var n := to / d
+		var out := (1.0 if sd == "_l" else -1.0) * TOE_OUT
+		var fwd := Vector3(sin(out), 0.0, cos(out))
+		var pole := (fwd - n * fwd.dot(n)).normalized()
+		var ca := clampf((up_l * up_l + d * d - lo_l * lo_l) / (2.0 * up_l * d), -1.0, 1.0)
+		var knee := hip + (n * ca + pole * sqrt(1.0 - ca * ca)) * up_l
+		var ux := pole.cross(n)
+		var uy := (hip - knee).normalized()
+		var g_up := Basis(ux, uy, ux.cross(uy))
+		var ly := (knee - ankle).normalized()
+		var g_lo := Basis(ux, ly, ux.cross(ly))
+		var g_ft := Basis(Vector3.UP, out) * Basis(Vector3.RIGHT, deg_to_rad(st.z) * how.z)
+		if how.x > 0.999:
+			up_n.basis = hinv * g_up
+			lo_n.basis = g_up.inverse() * g_lo
+			ft_n.basis = g_lo.inverse() * g_ft
+		else:
+			up_n.basis = up_n.basis.orthonormalized().slerp((hinv * g_up).orthonormalized(), how.x)
+			lo_n.basis = lo_n.basis.orthonormalized().slerp((g_up.inverse() * g_lo).orthonormalized(), how.x)
+			ft_n.basis = ft_n.basis.orthonormalized().slerp((g_lo.inverse() * g_ft).orthonormalized(), how.x)
 
 
 ## Feet on the ground (combat-anim, the owner's 12-17 direction: soles on flat ground on every tick of every stance
@@ -881,7 +1027,7 @@ func _gear_ik(g: Vector3) -> void:
 			# anything else that reads "GripL" sees where the hand really is.
 			var sh: Vector3 = (bones[&"upper_arm_l"] as Node3D).get_parent().global_transform * (rest[&"upper_arm_l"] as Vector3)
 			var y_full := float(main.get_meta(&"grip_l_y", grip.position.y))
-			var y := y_full
+			var y := lerpf(y_full, minf(GRIP_MIN * S, y_full), slide_l)
 			var limit := (GRIP_REACH * S) * global_transform.basis.get_scale().y
 			while y > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, y, 0)) > limit:
 				y -= 0.5 * S

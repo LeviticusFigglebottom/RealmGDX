@@ -1776,6 +1776,12 @@ func render_fog_map_image(
 	var draw_sight_ring := bool(options.get("draw_sight_ring", true))
 	var draw_compass := bool(options.get("draw_compass", true))
 	var draw_filigree := bool(options.get("draw_filigree", true))
+	# `window` [x, z, cells wide, cells high]: a closer sheet of the same map, for a country known only round one town.
+	var win: Array = options.get("window", [0, 0, GRID_W, GRID_H])
+	var wx := int(win[0])
+	var wz := int(win[1])
+	var ww := maxi(1, int(win[2]))
+	var wh := maxi(1, int(win[3]))
 	var show_all_override := bool(options.get("reveal_all_preview", false))
 
 	var map_l := 12
@@ -1850,8 +1856,8 @@ func render_fog_map_image(
 				continue
 
 			# Map pixel -> 64x64 cell + subcell fixed-point coords (0..255)
-			var u256 := ((px_i - map_l) * GRID_W * 256) / mw
-			var v256 := ((py - map_t) * GRID_H * 256) / mh
+			var u256 := wx * 256 + ((px_i - map_l) * ww * 256) / mw
+			var v256 := wz * 256 + ((py - map_t) * wh * 256) / mh
 			var gx := clampi(u256 >> 8, 0, GRID_W - 1)
 			var gz := clampi(v256 >> 8, 0, GRID_H - 1)
 			var idx := cell_index(gx, gz)
@@ -1997,12 +2003,12 @@ func render_fog_map_image(
 	for gz in range(2, GRID_H - 2, 2):
 		for gx in range(2, GRID_W - 2, 2):
 			var idx := cell_index(gx, gz)
-			if land_grid[idx] == 0:
+			if land_grid[idx] == 0 or gx < wx or gz < wz or gx >= wx + ww or gz >= wz + wh:
 				continue
 			if (not show_all_override) and int(fog[idx]) != FOG_CHARTED:
 				continue
-			var cx := map_l + ((gx * 2 + 1) * mw) / (GRID_W * 2)
-			var cy := map_t + ((gz * 2 + 1) * mh) / (GRID_H * 2)
+			var cx := map_l + (((gx - wx) * 2 + 1) * mw) / (ww * 2)
+			var cy := map_t + (((gz - wz) * 2 + 1) * mh) / (wh * 2)
 			var e := int(elevation_grid[idx])
 			var bid := biome_id_at(gx, gz)
 			if e >= 400:
@@ -2053,11 +2059,11 @@ func render_fog_map_image(
 				continue
 			var sa: Dictionary = settlements[sa_id]
 			var sb: Dictionary = settlements[sb_id]
-			var x0 := map_l + ((int(sa["gx"]) * 2 + 1) * mw) / (GRID_W * 2)
-			var y0 := map_t + ((int(sa["gz"]) * 2 + 1) * mh) / (GRID_H * 2)
-			var x1 := map_l + ((int(sb["gx"]) * 2 + 1) * mw) / (GRID_W * 2)
-			var y1 := map_t + ((int(sb["gz"]) * 2 + 1) * mh) / (GRID_H * 2)
-			_draw_fogged_dashed_line(px, w, h, fog, map_l, map_t, mw, mh, x0, y0, x1, y1, 82, 56, 36, show_all_override)
+			var x0 := map_l + (((int(sa["gx"]) - wx) * 2 + 1) * mw) / (ww * 2)
+			var y0 := map_t + (((int(sa["gz"]) - wz) * 2 + 1) * mh) / (wh * 2)
+			var x1 := map_l + (((int(sb["gx"]) - wx) * 2 + 1) * mw) / (ww * 2)
+			var y1 := map_t + (((int(sb["gz"]) - wz) * 2 + 1) * mh) / (wh * 2)
+			_draw_fogged_dashed_line(px, w, h, fog, map_l, map_t, mw, mh, x0, y0, x1, y1, 82, 56, 36, show_all_override, [wx, wz, ww, wh])
 
 	# Pass 5: Landmarks / POIs (Charted = amber diamond, Sketched = bright gold star, Rumored = faint sepia ring)
 	var sketches: Dictionary = sl.get("sketches", {}) if not sl.is_empty() else {}
@@ -2066,10 +2072,10 @@ func render_fog_map_image(
 		var lx := int(lm["gx"])
 		var lz := int(lm["gz"])
 		var fstate := FOG_CHARTED if show_all_override else int(fog[cell_index(lx, lz)])
-		if fstate == FOG_UNEXPLORED:
+		if fstate == FOG_UNEXPLORED or lx < wx or lz < wz or lx >= wx + ww or lz >= wz + wh:
 			continue
-		var sx := map_l + ((lx * 2 + 1) * mw) / (GRID_W * 2)
-		var sy := map_t + ((lz * 2 + 1) * mh) / (GRID_H * 2)
+		var sx := map_l + (((lx - wx) * 2 + 1) * mw) / (ww * 2)
+		var sy := map_t + (((lz - wz) * 2 + 1) * mh) / (wh * 2)
 		if fstate == FOG_RUMORED:
 			_draw_ring(px, w, h, sx, sy, 3, 108, 82, 56, 145)
 		elif sketches.has(lid):
@@ -2087,10 +2093,10 @@ func render_fog_map_image(
 		var gx := int(st_d["gx"])
 		var gz := int(st_d["gz"])
 		var fstate := FOG_CHARTED if show_all_override else int(fog[cell_index(gx, gz)])
-		if fstate == FOG_UNEXPLORED:
+		if fstate == FOG_UNEXPLORED or gx < wx or gz < wz or gx >= wx + ww or gz >= wz + wh:
 			continue
-		var sx := map_l + ((gx * 2 + 1) * mw) / (GRID_W * 2)
-		var sy := map_t + ((gz * 2 + 1) * mh) / (GRID_H * 2)
+		var sx := map_l + (((gx - wx) * 2 + 1) * mw) / (ww * 2)
+		var sy := map_t + (((gz - wz) * 2 + 1) * mh) / (wh * 2)
 		if fstate == FOG_RUMORED:
 			_draw_disc(px, w, h, sx, sy, 2, 114, 88, 60)
 		elif bool(st_d.get("is_capital", false)):
@@ -2107,11 +2113,11 @@ func render_fog_map_image(
 	if draw_sight_ring and not sl.is_empty():
 		var px_g := int(sl["pos_x"])
 		var pz_g := int(sl["pos_z"])
-		var scx := map_l + ((px_g * 2 + 1) * mw) / (GRID_W * 2)
-		var scy := map_t + ((pz_g * 2 + 1) * mh) / (GRID_H * 2)
+		var scx := map_l + (((px_g - wx) * 2 + 1) * mw) / (ww * 2)
+		var scy := map_t + (((pz_g - wz) * 2 + 1) * mh) / (wh * 2)
 		var r_t := int(sl.get("last_sight_radius_tenths", BASE_SIGHT_RADIUS_TENTHS))
-		var rx_px := maxi(10, (r_t * mw) / (GRID_W * 10))
-		var ry_px := maxi(8, (r_t * mh) / (GRID_H * 10))
+		var rx_px := maxi(10, (r_t * mw) / (ww * 10))
+		var ry_px := maxi(8, (r_t * mh) / (wh * 10))
 		_draw_dashed_ellipse(px, w, h, scx, scy, rx_px + 1, ry_px + 1, 48, 30, 16, 210)
 		_draw_dashed_ellipse(px, w, h, scx, scy, rx_px, ry_px, 248, 206, 78, 250)
 		_draw_dashed_ellipse(px, w, h, scx, scy, rx_px - 1, ry_px - 1, 248, 206, 78, 210)
@@ -2125,8 +2131,10 @@ func render_fog_map_image(
 		var pins: Dictionary = sl["pins"]
 		for pid: int in _sorted_int_keys(pins):
 			var p: Dictionary = pins[pid]
-			var px_p := map_l + ((int(p["x"]) * 2 + 1) * mw) / (GRID_W * 2)
-			var py_p := map_t + ((int(p["z"]) * 2 + 1) * mh) / (GRID_H * 2)
+			if int(p["x"]) < wx or int(p["z"]) < wz or int(p["x"]) >= wx + ww or int(p["z"]) >= wz + wh:
+				continue
+			var px_p := map_l + (((int(p["x"]) - wx) * 2 + 1) * mw) / (ww * 2)
+			var py_p := map_t + (((int(p["z"]) - wz) * 2 + 1) * mh) / (wh * 2)
 			_draw_custom_pin_glyph(px, w, h, px_p, py_p, String(p["pin_type"]))
 
 	# Pass 9: Ornate 8-Point Illuminated Compass Rose (bottom-left corner)
@@ -2248,7 +2256,7 @@ static func _draw_fogged_dashed_line(
 	px: PackedByteArray, w: int, h: int, fog: PackedByteArray,
 	map_l: int, map_t: int, mw: int, mh: int,
 	x0: int, y0: int, x1: int, y1: int,
-	r: int, g: int, b: int, reveal_all: bool
+	r: int, g: int, b: int, reveal_all: bool, win: Array = [0, 0, GRID_W, GRID_H]
 ) -> void:
 	var steps := maxi(absi(x1 - x0), absi(y1 - y0))
 	if steps <= 0:
@@ -2258,8 +2266,10 @@ static func _draw_fogged_dashed_line(
 			continue
 		var x := x0 + ((x1 - x0) * i) / steps
 		var y := y0 + ((y1 - y0) * i) / steps
-		var gx := clampi(((x - map_l) * GRID_W) / mw, 0, GRID_W - 1)
-		var gz := clampi(((y - map_t) * GRID_H) / mh, 0, GRID_H - 1)
+		if x < map_l or y < map_t or x >= map_l + mw or y >= map_t + mh:
+			continue
+		var gx := clampi(int(win[0]) + ((x - map_l) * int(win[2])) / mw, 0, GRID_W - 1)
+		var gz := clampi(int(win[1]) + ((y - map_t) * int(win[3])) / mh, 0, GRID_H - 1)
 		var fv := FOG_CHARTED if reveal_all else int(fog[cell_index(gx, gz)])
 		if fv == FOG_UNEXPLORED:
 			continue
