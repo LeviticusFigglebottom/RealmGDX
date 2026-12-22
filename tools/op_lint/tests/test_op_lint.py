@@ -100,7 +100,7 @@ def test_the_baseline_may_only_shrink(tmp_path):
     base = tmp_path / "base.json"
     g = tmp_path / "g"
     g.mkdir()
-    one = "extends Node\nfunc f(d: Dictionary) -> void:\n\td.n += 1\n%sfunc go() -> void:\n\tWorkerThreadPool.add_task(f.bind({}))\n"
+    one = "extends Node\nfunc f(d: Dictionary) -> void:\n\td.n += 1\n%sfunc go() -> void:\n\tvar id := WorkerThreadPool.add_task(f.bind({}))\n"
 
     def run(*args):
         return subprocess.run([sys.executable, TOOL, "--root", str(g), "--baseline", str(base), *args], capture_output=True, text=True)
@@ -135,7 +135,7 @@ def test_match_on_a_name_is_open_whatever_its_type(tmp_path):
     """PT_EXPRESSION in gdscript_compiler.cpp: the pattern's type sits in a temporary of no type. Found by a crash, not by reading."""
     g = tmp_path / "g"
     g.mkdir()
-    src = "extends Node\nconst A := 1\nfunc f(i: int) -> void:\n\tmatch i:\n\t\t%s:\n\t\t\tpass\n\t\t_:\n\t\t\tpass\nfunc go() -> void:\n\tWorkerThreadPool.add_task(f.bind(1))\n"
+    src = "extends Node\nconst A := 1\nfunc f(i: int) -> void:\n\tmatch i:\n\t\t%s:\n\t\t\tpass\n\t\t_:\n\t\t\tpass\nfunc go() -> void:\n\tvar id := WorkerThreadPool.add_task(f.bind(1))\n"
 
     def run():
         return subprocess.run([sys.executable, TOOL, "--root", str(g), "--baseline", str(tmp_path / "none.json")], capture_output=True, text=True)
