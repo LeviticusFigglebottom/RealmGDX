@@ -45,27 +45,33 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 	var bs: Array = town.get("buildings", []) as Array
 	if allowed.size() > cap - out.size():
 		allowed = _by_lot(seed, town, allowed)
-	for kid: String in allowed:
-		if out.size() >= cap:
-			break
-		if have.has(kid):
-			continue
-		var types: Array = TownCatalog.kind(kid).get("types", []) as Array
-		var pick: Dictionary = {}
-		for b_v: Variant in bs:
-			var b: Dictionary = b_v
-			if used_b.has(String(b.get("id", ""))):
-				continue
-			if String(b.get("type", "")) in types:
-				pick = b
+	# Three passes, so a building goes to the kind it was built for: first each kind at a building of its first-named
+	# type (a gaming house's own hall, before a tavern that could also use it), then at any of its types, then at a
+	# free frontage (a shop front in its districts).
+	for pass_i in 3:
+		for kid: String in allowed:
+			if out.size() >= cap:
 				break
-		if pick.is_empty() and bool(TownCatalog.kind(kid).get("frontage", true)):
-			pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
-		if pick.is_empty():
-			continue
-		used_b[String(pick.get("id", ""))] = true
-		out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
-		have[kid] = true
+			if have.has(kid):
+				continue
+			var types: Array = TownCatalog.kind(kid).get("types", []) as Array
+			var pick: Dictionary = {}
+			if pass_i < 2:
+				for b_v: Variant in bs:
+					var b: Dictionary = b_v
+					if used_b.has(String(b.get("id", ""))):
+						continue
+					var bt := String(b.get("type", ""))
+					if (pass_i == 0 and not types.is_empty() and bt == String(types[0])) or (pass_i == 1 and bt in types):
+						pick = b
+						break
+			elif bool(TownCatalog.kind(kid).get("frontage", true)):
+				pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
+			if pick.is_empty():
+				continue
+			used_b[String(pick.get("id", ""))] = true
+			out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
+			have[kid] = true
 	return out
 
 
@@ -82,7 +88,7 @@ static func _by_lot(seed: int, town: Dictionary, ids: Array[String]) -> Array[St
 			head.append(id)
 		else:
 			var i := order.find(id)
-			rest.append([float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x53, 0), id])
+			rest.append([0.5 * float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x53, 0), id])
 	rest.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for r: Array in rest:
 		head.append(String(r[1]))
