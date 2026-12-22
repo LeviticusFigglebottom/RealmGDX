@@ -1,0 +1,238 @@
+extends "res://tests/war/test_war_campaign_journey.gd"
+## Cloud U (INBOX_U 2026-12-22 17:00 ET, 3): a siege somebody can stand in, from New Journey, by buttons, walking, the
+## interact key and card clicks (the driver and its means are the war campaign's own).
+##   HOST  "Rule a Realm", the great crown: declare war on the weakest neighbour, the battle at home by news, "Fight on";
+##         the host pitches its camp before their town and a card asks; ride there by the road; the siege lines' card; each
+##         day one order (storm, the climb by the interact key, engines, the gates asked for) until the town is taken; it
+##         shows it: burnt houses, thin stalls, dear food, the works in ruins; ride home.
+##   TOWN  the beset crown: the battle lost, "Fight on" until their host rings the player's own town; man the walls, lead a
+##         sally, mend; the Chronicle's siege answers each; F5/F9 in the siege; the siege raised, or its terms on the card.
+## Run: godot --headless --path game --script res://tests/war/test_siege_journey.gd   (U_WAR_ONLY=host | town for one)
+## Planted faults: docs/cloud/u/SIEGE.md.
+
+var _taken := false
+
+
+func _run() -> void:
+	print("== a siege somebody can stand in ==")
+	var only := OS.get_environment("U_WAR_ONLY")
+	if only == "" or only == "host":
+		await _journey_host()
+	if only == "" or only == "town":
+		await _journey_town()
+	print("siege_journey: %d/%d checks pass" % [_checks - _fails, _checks])
+	quit(1 if _fails > 0 else 0)
+
+
+func _vs() -> ValleySiege:
+	return ValleySiege.of(v)
+
+
+func _done() -> float:
+	return _vs().command.progress()
+
+
+func _row(sid: int) -> Dictionary:
+	return ValleySiege.town_row(v.session, sid)
+
+
+## Walks to the siege lines and opens their card with the interact key.
+func _lines() -> bool:
+	await _close_cards()
+	await _walk(_vs().lines_pos() + _vs().dir() * 0.8, 0.0)
+	for _i in 90:
+		await _frames(1)
+		if _vs().last_prompt != "":
+			break
+	await _press(&"interact")
+	await _frames(4)
+	if not _vs()._card_open():
+		print("  the lines' card did not open: prompt '%s', player %s, lines %s" % [_vs().last_prompt, str(v.player_actor.global_position), str(_vs().lines_pos())])
+	return _vs()._card_open()
+
+
+func _enabled(id: String) -> bool:
+	return _vs().choices(v.local_slot).any(func(c: Dictionary) -> bool: return String(c.id) == id and bool(c.enabled))
+
+
+## Waits until the fight on the field is over; where a ladder stands free afterwards, walks to it and goes up.
+func _fight_out(max_ms := 300000) -> Dictionary:
+	var vb := ValleyBattle.of(v)
+	var t_end := Time.get_ticks_msec() + max_ms
+	await _press(&"warband_charge")
+	while vb.is_active() and Time.get_ticks_msec() < t_end:
+		await _frames(10)
+	var climbed := false
+	if not _vs().command.climb.is_empty():
+		await _walk(_vs().command.climb_pos() + _vs().dir() * 0.6, 0.0)
+		for _i in 60:
+			await _frames(1)
+			if _vs().last_prompt.contains("ladder") or _vs().last_prompt.contains("breach"):
+				break
+		var said := _vs().last_prompt
+		await _press(&"interact")
+		await _frames(4)
+		climbed = vb.is_active()
+		if not climbed:
+			print("  no climb: prompt '%s', player %s, ladder %s" % [said, str(v.player_actor.global_position), str(_vs().command.climb_pos())])
+		while vb.is_active() and Time.get_ticks_msec() < t_end:
+			await _frames(10)
+	return {"over": not vb.is_active(), "climbed": climbed, "last": vb.history.back() if not vb.history.is_empty() else {}}
+
+
+func _journey_host() -> void:
+	print("-- HOST")
+	if not await _boot("siege_host"):
+		_ok("HOST", "New Journey boots the valley", false)
+		return
+	var home := int(v.session.active_settlement_id)
+	if (await _declare("HOST")).is_empty():
+		await _quit_journey()
+		return
+	await _flagon("sleep")
+	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
+	_ok("HOST", "the battle is fought and won without the player", not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beat "), str(_told("battle")))
+	for _i in 300:
+		await _frames(1)
+		if _wc().card_kind() == "terms":
+			break
+	await _click("fight_on")
+	await _hours_until(func() -> bool: return _wc().card_kind() == "siege", 60)
+	_ok("HOST", "the host stands before their town, and a card asks the ruler to come", _wc().card_kind() == "siege" and not _told("siege").is_empty(), _card_text().left(300))
+	var ride := await _click("ride:")
+	var town := int(ride.get_slice(":", 1))
+	await _frames(30)
+	_ok("HOST", "the ride takes the player to the besieged town", town != 0 and int(v.session.active_settlement_id) == town, "%s; at %d" % [ride, int(v.session.active_settlement_id)])
+	if town == 0:
+		await _quit_journey()
+		return
+	for _i in 60:
+		await _frames(1)
+		if _vs().is_besieged() and _vs().props != null:
+			break
+	_ok("HOST", "the camp, the works and the engines stand", _vs().props != null and _vs().props.get_node_or_null(^"Works") != null and _vs().props.get_node(^"Works").get_child_count() >= 2)
+	_ok("HOST", "he is the besieger here", _vs().command.side(v.local_slot) == "host")
+	var acts := {}
+	var days := 0
+	var climbs := 0
+	var moved := false
+	while days < 14 and _vs().is_besieged():
+		if not await _lines():
+			break
+		if days == 0:
+			var t := _card_text()
+			_ok("HOST", "the lines' card is a commander's: storm, engines, the gates, each with its price in numbers",
+				_enabled("storm") and _enabled("press") and not _enabled("parley") and t.contains("of ours against") and t.contains("a breach after"), t.left(500))
+		var before := _done()
+		var act := "parley" if _enabled("parley") else ("meet" if _enabled("meet") else ("storm" if _enabled("storm") and days % 2 == 1 else ("press" if _enabled("press") else "rest")))
+		await _click(act)
+		acts[act] = int(acts.get(act, 0)) + 1
+		if act in ["storm", "meet"]:
+			var f := await _fight_out()
+			climbs += 1 if bool(f.climbed) else 0
+			print("  day %d %s: %s" % [days, act, str((f.last as Dictionary).get("text", ""))])
+		await _frames(20)
+		if _vs().is_besieged():
+			moved = moved or absf(_done() - before) > 0.05
+			print("  day %d %s: %.2f -> %.2f, breaches %d, %s" % [days, act, before, _done(), int(_vs().state().siege.get("breaches", 0)), str(_vs().caption_log.back())])
+			if act == "parley":
+				await _hours_on(2)
+			elif act != "meet":
+				await _lines()
+				await _click("rest")
+				await _frames(10)
+		days += 1
+	_ok("HOST", "what the player does at the walls moves the Chronicle's own siege", moved, str(acts))
+	_ok("HOST", "the climb: up the ladder or through the breach by the interact key, and the fight goes on inside", climbs > 0, "%d climbs in %d storms" % [climbs, int(acts.get("storm", 0))])
+	_ok("HOST", "the town is taken", int(_row(town).get("owner", 0)) != 0 and not _vs().is_besieged() and String(ValleySiege.aftermath(v.session, town).get("outcome", "")) == "taken",
+		"after %d days: %s" % [days, str(ValleySiege.aftermath(v.session, town))])
+	await _after("HOST", town, true)
+	await _close_cards()
+	await _quit_journey()
+
+
+func _hours_on(n: int) -> void:
+	for _i in n:
+		(v.living_clock as LivingClock).advance_minutes(60)
+		(v.living_clock as LivingClock).flush_jobs()
+		await _frames(4)
+
+
+## The town shows it: prices, stalls, the works in ruins, the houses, the people's talk.
+func _after(gate: String, town: int, taken: bool) -> void:
+	v.session.sync_all()
+	await _frames(30)
+	var board: Dictionary = v.session.price_board(town)
+	var chron := 0
+	for r: Dictionary in board.get("goods", []):
+		if String(r.get("theme_id", "")) == "grain":
+			chron = int(r.get("shop_buy_cp", 0))
+	var now := int(v.session.surfaces.buy_price(&"grain"))
+	_ok(gate, "AFTER: bread is dearer than the Chronicle's own price for days", now > chron and ValleySiege.after_severity(v.session, town) > 0.1, "grain %d, Chronicle %d, shortage %.2f" % [now, chron, ValleySiege.after_severity(v.session, town)])
+	_ok(gate, "AFTER: the works lie in ruins, the camp is gone", _vs().props == null and _vs()._ruins != null)
+	var burnt := ValleySiege.burnt_sites(v.session, town)
+	_ok(gate, "AFTER: houses stand burnt when the town is next built", burnt.size() >= (3 if taken else 0), str(burnt))
+
+
+func _journey_town() -> void:
+	print("-- TOWN")
+	if not await _boot("siege_town", "beset"):
+		_ok("TOWN", "New Journey boots the valley", false)
+		return
+	if not await _lose_a_battle("TOWN"):
+		await _quit_journey()
+		return
+	var home := int(v.session.active_settlement_id)
+	var nights := 0
+	while nights < 12 and not _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
+		await _close_cards()
+		await _day_and_night()
+		nights += 1
+		await _frames(10)
+	_ok("TOWN", "their host rings the player's own town", _vs().is_besieged() and _vs().command.side(v.local_slot) == "town", "after %d nights: %s" % [nights, str(_vs().state().siege)])
+	if not _vs().is_besieged():
+		await _quit_journey()
+		return
+	var days := 0
+	var moved := false
+	var acts := {}
+	var saved := false
+	while days < 8 and _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
+		if not await _lines():
+			break
+		if days == 0:
+			var t := _card_text()
+			_ok("TOWN", "the lines' card is a defender's: the walls, a sally, mending, and what they will take to go",
+				_enabled("wall") and _enabled("sally") and Array(_card_ids()).any(func(id: String) -> bool: return id.begins_with("terms_")), t.left(500))
+		var before := _done()
+		var act := "sally" if _enabled("sally") and days % 2 == 0 else ("wall" if _enabled("wall") else "rest")
+		await _click(act)
+		acts[act] = int(acts.get(act, 0)) + 1
+		if act != "rest":
+			await _fight_out()
+		await _frames(20)
+		if _vs().is_besieged():
+			moved = moved or absf(_done() - before) > 0.05
+			print("  day %d %s: %.2f -> %.2f, %s" % [days, act, before, _done(), str(_vs().caption_log.back())])
+			if not saved:
+				saved = true
+				await _close_cards()
+				var was := JSON.stringify(_vs().state().siege)
+				await _press(&"quick_save")
+				await _frames(4)
+				await _press(&"quick_load")
+				await _frames(20)
+				_ok("SAVE", "F5/F9 in the siege: the day's order, the breaches and the Chronicle's siege are there", JSON.stringify(_vs().state().siege) == was and _vs().is_besieged(), "%s vs %s" % [JSON.stringify(_vs().state().siege), was])
+			await _lines()
+			await _click("rest")
+			await _frames(10)
+		else:
+			moved = true
+			print("  day %d %s: the siege is over: %s" % [days, act, str(_vs().caption_log.slice(-2))])
+		days += 1
+	_ok("TOWN", "what the player does on the walls moves the Chronicle's own siege", moved, str(acts))
+	var a := ValleySiege.aftermath(v.session, home)
+	_ok("TOWN", "the siege comes to its end within the week: raised by the defenders, or a peace under the walls", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
+	if not a.is_empty():
+		await _after("TOWN", home, false)
+	await _quit_journey()
