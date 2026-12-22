@@ -6,8 +6,12 @@
 
 | Branch | State |
 | --- | --- |
-| `claude/cloud-ct-towns` | **WIP**: `cloud-z-step34` 42ccc890 merged; `town_life_extra_towns` and `town_life_crises` are out of the game; crises read live from the Chronicle (`test_town_crises` 7/7: a real siege begins and ends with no replan); the city walk and the two joins suites now use the generated city (running) |
-| `claude/cloud-ct-days` | **WIP**: what is there on day three that was not on day one (town matters over three days, the regular's growth) |
+| `claude/cloud-ct-towns` | contained in `cloud-ct-days` |
+| `claude/cloud-ct-days` `c252ccbe` (**this is the one to take when it says READY**) | **WIP, final proofs running on this sha.** `cloud-z-step34` 42ccc890 + handoff steps 2-5 + day three. `town_life_extra_towns` and `town_life_crises` are out of the game. Suites green so far on the parts before the last merge: test_town_crises 7/7 (a real Chronicle siege begins and ends with no replan), joins A 55/55, joins B 60/60 (both now in the generated towns, full profile), test_z_first_hour 4/4, arrivals 2/0/0 notices, town matter 14/14, three days 13/13 (village) and 14/14 (city) |
+
+**Day three** (`docs/cloud/ct/TOWNS.md` section 7): a town has a matter of its own in three beats over days between three of its people (11
+matters from the world's facts, two reach into the neighbour town, five need a crisis; about four in ten end badly; the mark on prices and words
+lasts six days). A keeper visited on three days keeps "the usual" back at half price. The crisis matters are proved in the pure suite only.
 
 **For Z (notices on arrival), please say if you disagree:** your gate decides. Coming into a settlement of the country starts `arrival` in
 `data/ui/first_hour.json`: for 45 game minutes at most one paced notice, so with one urgent one an arrival shows two. The lines that went
