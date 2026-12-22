@@ -354,7 +354,8 @@ func _run() -> void:
 				await _stand(v, (lp.placed["tax_notice"]["use"] as Vector3) + Vector3(0.0, 0.0, 0.4), lp.placed["tax_notice"]["pos"])
 				await _press_action(&"interact")
 				var t := _card_text(v)
-				_gate("L2", t.contains("By order of") and t.contains("tax") and t.contains("cp (was"), "its card names the decree, the tax and the stall prices", t.replace("\n", " | ").left(300))
+				# Cloud Z: T's B5 words the money "coin" where it was "cp".
+				_gate("L2", t.contains("By order of") and t.contains("tax") and (t.contains("cp (was") or t.contains("coin (was")), "its card names the decree, the tax and the stall prices", t.replace("\n", " | ").left(300))
 				lw.close_card()
 				await _frames(2)
 			var after := lw.stall_prices(8)
@@ -432,7 +433,9 @@ func _run() -> void:
 				lw3.close_card()
 				await _frames(2)
 			var nights := 0
-			while nights < 8 and lp6.shown("works_rampart") != "works_rampart":
+			# Cloud Z: on the merged tree a rest by day is eight hours (ValleyOrientation.after_rest), so the works take
+			# more rests than nights: up to 16.
+			while nights < 16 and lp6.shown("works_rampart") != "works_rampart":
 				await _rest_at_inn(v)
 				lw3.refresh()
 				nights += 1
