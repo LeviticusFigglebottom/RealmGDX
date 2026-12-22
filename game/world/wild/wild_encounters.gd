@@ -251,7 +251,7 @@ func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Di
 	var d := WildEncounterDirector.doc()
 	var spec: Dictionary = (d.get("kinds", {}) as Dictionary).get(kind, {})
 	var ctx: Dictionary = read["ctx"]
-	var c := WildEncounterDirector.cast(d, kind, ctx, _seed(s), slot, n)
+	var c := WildEncounterDirector.cast_hook(WildEncounterDirector.cast(d, kind, ctx, _seed(s), slot, n), hook)
 	var cs: Dictionary = spec.get("cast", {})
 	if (cs.has("monster") and String(c.get("monster", "")) == "") or (cs.has("quarry") and String(c.get("quarry", "")) == ""):
 		return {}
@@ -303,6 +303,8 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	v["wanted"] = String(tx.get("wanted", "")) if float(facts.get("infamy", 0.0)) > 0.0 else String(tx.get("not_wanted", ""))
 	v["news"] = _news(w, facts, v)
 	for k: Variant in (hook.get("facts", {}) as Dictionary).keys():
+		if String(k) == "species":                     # an id, not a word: cast_hook has cast it, its name is set above
+			continue
 		v[String(k)] = (hook["facts"] as Dictionary)[k]
 	return v
 

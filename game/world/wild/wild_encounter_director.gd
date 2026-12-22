@@ -307,6 +307,16 @@ static func cast(d: Dictionary, kind: String, ctx: Dictionary, world_seed: int, 
 	return out
 
 
+## The cast a hook asks for: a den near the road sends its own beasts, not any beast of the land. Only for kinds that
+## cast a monster, and only a species that exists.
+static func cast_hook(c: Dictionary, hook: Dictionary) -> Dictionary:
+	var sid := String((hook.get("facts", {}) as Dictionary).get("species", ""))
+	if c.has("monster") and species_doc().has(sid):
+		c["monster"] = sid
+		c["species"] = sid
+	return c
+
+
 # ------------------------------------------------------------------ outcomes (pure parts)
 
 ## Resolves an amount spec ({pct, min, max}) against the money the player carries.

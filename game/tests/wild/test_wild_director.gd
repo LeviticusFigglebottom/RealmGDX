@@ -13,6 +13,11 @@ var checks := 0
 var fails := 0
 
 
+class BareValley extends Node:
+	var local_slot := 0
+	var session: Object = null
+
+
 func _initialize() -> void:
 	_run()
 	print("WILD DIRECTOR: %d/%d passed" % [checks - fails, checks])
@@ -515,6 +520,16 @@ func _quiet_play(d: Dictionary) -> void:
 	_fault("WD16", _min_gap(encs0) < float(q["play_s"]), "with no play-time stretch meetings come closer than that",
 		"closest %.0f s, %d meetings" % [_min_gap(encs0), encs0.size()])
 
+	# WD18: a den near the road sends its own beasts, by their name.
+	var enc := WildEncounters.new()
+	var hk := {"kind": "beast_on_kill", "weight": 2.0, "ref": "x", "facts": {"species": "dire_boar", "beasts": "great boars", "den": "the wallow"}}
+	var c18 := D.cast_hook({"count": 2, "species": "wolf", "monster": "wolf", "tribe": ""}, hk)
+	var nobody := BareValley.new()                   # a valley without a session: the words need none
+	var v18: Dictionary = enc._vars(nobody, "beast_on_kill", (d["kinds"] as Dictionary)["beast_on_kill"], c18, {"world": {}, "facts": {}, "ctx": {}}, hk)
+	nobody.free()
+	_gate("WD18", String(c18["species"]) == "dire_boar" and String(v18["species"]) == String(D.species_words("dire_boar")["name"]) and not String(v18["species"]).contains("_")
+		and String(D.cast_hook({"species": "bandit"}, hk)["species"]) == "bandit", "a den's hook casts the den's own species, told by its name", str(v18["species"]))
+	_fault("WD18", String(D.cast_hook({"species": "wolf", "monster": "wolf"}, {"facts": {"species": "no_such"}})["species"]) == "wolf", "an unknown species in a hook is ignored")
 	# WD17: a find or a town just left holds the road quiet for a while, then lets go; rate 3 shortens it.
 	var st17 := {"walked_m": 5000.0, "last_m": 0.0, "now_min": 5000.0, "last_min": 0.0, "play_s": 1000.0, "last_play_s": 0.0, "checks": 0}
 	var hold := D.hold_s(d, "place", 1.0)
