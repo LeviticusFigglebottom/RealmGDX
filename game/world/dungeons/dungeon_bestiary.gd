@@ -1936,8 +1936,8 @@ func _visual_pos(rec: Dictionary) -> Vector3:
 
 # ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
 
-const SAVE_SCHEMA := 3                # 3: the barrow has halls (BarrowHalls); an older save's bodies go to their new places
-const SAVE_SCHEMA_HALLS := 3          # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
+const SAVE_SCHEMA := 4                # 3: the barrow has halls (BarrowHalls); an older save's bodies go to their new places
+const SAVE_SCHEMA_HALLS := 4          # 4: the halls and passages widened (DungeonSpace), 3: the first halls; 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
 const SAVE_SCHEMA_MIN := 1            # a WS8b save (no fire, no awareness) still loads: calm and cold
 ## Lair matter kept in a save (cells by material).
 const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]

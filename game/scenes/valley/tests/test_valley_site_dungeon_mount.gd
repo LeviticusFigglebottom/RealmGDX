@@ -350,6 +350,29 @@ func _region_on() -> void:
 		_ok(sd.state(wet_slot).get("water_field", null) != null and is_finite(got_y) and absf(got_y - want_y) < 0.01 and not is_finite(dry_y),
 			"SM11 slot %d's pool in %s holds water at its centre (y %.3f, want %.3f); a stride past its rim reads dry" % [wet_slot, String(pool.get("room", "")), got_y, want_y])
 
+	# SM12: nobody waits at a door: the levels behind the ways out of this one are built on workers while he is in it
+	if lslot > 0:
+		var sts: Dictionary = sd.state(lslot)
+		var here := int(sts.level)
+		sd.look_ahead(lslot, vw.dungeon_entry(lslot).origin)
+		var next := -1
+		var by := ""
+		for id: String in (sts.built as Dictionary).get("link_points", {}):
+			var t := sd.link_target(lslot, id)
+			if not t.is_empty():
+				next = int(t.level)
+				by = id
+		for _i in 1800:
+			if sd.is_ready(lslot, next):
+				break
+			await process_frame
+		var ready := next >= 0 and sd.is_ready(lslot, next) and int(sd.state(lslot).level) == here
+		var t0 := Time.get_ticks_msec()
+		var r := sd.take_link(lslot, by)
+		var took := Time.get_ticks_msec() - t0
+		_ok(ready and bool(r.ok) and int(r.level) == next, "SM12 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
+		sd.take_link(lslot, by)
+
 	# SM7: the barrow
 	_ok(vw.ensure_dungeon(0) == barrow_root and vw.dungeon_built == barrow_built and not barrow_root.has_meta(&"site_id")
 			and barrow_root.get_child_count() - _site_kids(barrow_root) == barrow_kids,
