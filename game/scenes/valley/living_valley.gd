@@ -2670,7 +2670,7 @@ func action_rest_tavern() -> Dictionary:
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
-			hud.show_toast("The innkeeper shakes their head: a room is %d copper and your purse cannot pay it." % session.surfaces.room_rate(&"sunken_flagon"))
+			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
 		return {"ok": false, "error": "no_room"}
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:

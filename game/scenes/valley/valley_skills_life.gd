@@ -221,7 +221,7 @@ func _watch_levels(lv: Node) -> void:
 					var pname := String((ws.perks_by_id.get(String(pid_v), {}) as Dictionary).get("display_name", String(pid_v)))
 					_queue_toast(fam, "perk", "Your %s is sharper: %s." % [String(FAMILY_WORK.get(fam, fam)), pname])
 			if not got_perk and lvl > int(_levels[fam]):
-				_queue_toast(fam, "level", "Your %s improves: level %d." % [String(FAMILY_WORK.get(fam, fam)), lvl])
+				_queue_toast(fam, "level", "Your %s improves (%d)." % [String(FAMILY_WORK.get(fam, fam)), lvl])
 		_levels[fam] = lvl
 		_perks[fam] = perks
 
@@ -326,10 +326,10 @@ func _on_command_applied(rec: Dictionary) -> void:
 			s.purse.reconcile(slot)
 	var after := float(res["after"])
 	last_shift = {"skill": skill, "before": before, "after": after, "bonus_cp": bonus, "workplace": wp}
-	var line := "Smithing %d. The smith adds %d copper for a skilled hand." % [int(floor(after)), bonus] if bonus > 0 \
+	var line := "Smithing %d. The smith adds %s for a skilled hand." % [int(floor(after)), VoiceWords.money(bonus)] if bonus > 0 \
 		else "Smithing %d. The smith watches your hammer and says nothing." % int(floor(after))
 	if int(floor(after)) > int(floor(before)):
-		line = "Your smithing improves: level %d. The smith adds %d copper for a skilled hand." % [int(floor(after)), bonus]
+		line = "Your smithing improves (%d). The smith adds %s for a skilled hand." % [int(floor(after)), VoiceWords.money(bonus)]
 	elif after <= before:
 		line = "Smithing %d. Plain shifts have taught you all they can; the rest is in the crafting." % int(floor(after))
 	_queue_toast("trade:" + skill, "trade", line)
@@ -366,9 +366,9 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 		var at_cap := String(chk["reason"]) == "cap"
 		choices.append({
 			"id": "lesson_" + fam,
-			"text": "%s, level %d: %d copper" % [String(FAMILY_NAME.get(fam, fam)), lvl, int(chk["price_cp"])] if not at_cap
-				else "%s, level %d: he has no more to teach" % [String(FAMILY_NAME.get(fam, fam)), lvl],
-			"hint": "About one level of drill. Past level %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
+			"text": "%s (%d): a lesson for %s" % [String(FAMILY_NAME.get(fam, fam)), lvl, VoiceWords.money(int(chk["price_cp"]))] if not at_cap
+				else "%s (%d): he has no more to teach" % [String(FAMILY_NAME.get(fam, fam)), lvl],
+			"hint": "An hour of drill, about one step better. Past %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
 			"enabled": not at_cap,
 		})
 	choices.append({"id": "leave", "text": "Thank him and go", "hint": "", "enabled": true})
@@ -377,7 +377,7 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 		"subtitle": "Lessons at the drill ring",
 		"body": "A grey veteran leans on the rail. \"I can show you the forms. What you keep, you learn with steel that bites back.\"",
 		"facts": [
-			{"k": "Your purse", "v": "%d copper" % int(s.surfaces.coin_of(slot))},
+			{"k": "Your purse", "v": VoiceWords.money(int(s.surfaces.coin_of(slot)))},
 			{"k": "Lessons left today", "v": str(maxi(0, lessons.left_today(slot)))},
 			{"k": "He teaches to", "v": "level %d" % ValleySkillLessons.LESSON_MAX_LEVEL},
 		],
@@ -401,11 +401,11 @@ func _on_card_choice(choice_id: String) -> void:
 	var work := String(FAMILY_WORK.get(fam, fam))
 	var notice := {}
 	if bool(res.get("ok", false)):
-		notice = {"title": "A Hard Hour", "text": "You paid %d copper. Sweat and bruises, and your %s is level %d now." % [int(res["price_cp"]), work, int(res["level"])]}
+		notice = {"title": "A Hard Hour", "text": "You paid %s. Sweat and bruises, and your %s improves (%d)." % [VoiceWords.money(int(res["price_cp"])), work, int(res["level"])]}
 	else:
 		match String(res.get("reason", "")):
 			"broke":
-				notice = {"title": "No Pay, No Lesson", "text": "The lesson is %d copper and your purse will not cover it." % int(res.get("price_cp", 0))}
+				notice = {"title": "No Pay, No Lesson", "text": "The lesson is %s and your purse will not cover it." % VoiceWords.money(int(res.get("price_cp", 0)))}
 			"today":
 				notice = {"title": "Enough for Today", "text": "\"Your arms are lead. Come back tomorrow.\""}
 			"cap":

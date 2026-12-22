@@ -377,7 +377,7 @@ func _terms_text(cid: String) -> String:
 	var t: Dictionary = _cand_def(cid).get("terms", {})
 	var parts: PackedStringArray = []
 	if int(t.get("price_cp", 0)) > 0:
-		parts.append("%d copper up front" % int(t["price_cp"]))
+		parts.append("%s up front" % VoiceWords.money(int(t["price_cp"])))
 	if bool(t.get("clean_hands", false)):
 		parts.append("clean hands")
 	if int(t.get("min_standing", 0)) > 0:
@@ -536,7 +536,7 @@ func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 		"title": nm, "subtitle": String(tpl.get("quirk", "")).capitalize(),
 		"body": _line("candidates.%s.ask" % cid, ""),
 		"facts": [{"k": "Your party", "v": "%d of %d" % [cp.get_party(slot).size(), cp.companion_cap]},
-			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": "%d copper" % _purse(lv, slot)}],
+			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": VoiceWords.money(_purse(lv, slot))}],
 		"notice": notice,
 		"choices": [{"id": "join", "text": join_txt, "hint": "", "enabled": true},
 			{"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true}],

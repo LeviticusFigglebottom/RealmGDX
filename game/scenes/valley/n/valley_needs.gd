@@ -60,7 +60,7 @@ const L := {
 	"hatch_title": "The Sunken Flagon",
 	"hatch_sub": "The serving hatch",
 	"hatch_body": "Marta's girl leans out of the hatch: \"Stew's hot, ale's cold. Or a bed, if you're done in.\"",
-	"meal": "A hot meal and a mug of ale (%d copper)",
+	"meal": "A hot meal and a mug of ale (%s)",
 	"meal_hint": "Fills you and warms you for hours",
 	"room": "Take a room and sleep till morning",
 	"room_hint": "Rest, warmth, and the night passes",
@@ -73,8 +73,8 @@ const L := {
 	"healer_sick": "\"Let me look at you. Aye, I know this one. I have something for it.\"",
 	"healer_outbreak": " There's a fever going round the village; keep clear of the coughers.",
 	"cured": "You take the remedy. Before long the fever loosens its grip.",
-	"buy_remedy": "%s (%d copper)",
-	"broad_remedy": "%s, for anything that ails you (%d copper)",
+	"buy_remedy": "%s (%s)",
+	"broad_remedy": "%s, for anything that ails you (%s)",
 	"outbreak_start": "A spotted fever is going round Belorgard. Matron Edyth has draughts for it.",
 	"outbreak_end": "Belorgard's fever has passed. Those who had it are up and about again.",
 	"recovered": "%s is up and about again after the fever.",
@@ -753,7 +753,7 @@ func card_choices(slot: int) -> Array:
 	var s := _session()
 	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
 	if _card_kind == "hatch":
-		out.append({"id": "meal", "text": L["meal"] % MEAL_PRICE, "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
+		out.append({"id": "meal", "text": L["meal"] % VoiceWords.money(MEAL_PRICE), "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
 		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"], "enabled": true})
 	elif _card_kind == "healer":
 		var st := _state(slot)
@@ -763,11 +763,11 @@ func card_choices(slot: int) -> Array:
 				var rem := String(rid)
 				if REMEDY_PRICES.has(rem) and rem != "apothecary_purge":
 					var p := remedy_price(rem)
-					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), p],
+					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), VoiceWords.money(p)],
 						"hint": String(FullNeedsDiseaseSim.DISEASES[did]["name"]), "enabled": have >= p})
 		if not shown.is_empty():
 			var pp := remedy_price("apothecary_purge")
-			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), pp],
+			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), VoiceWords.money(pp)],
 				"hint": "", "enabled": have >= pp})
 	out.append({"id": "leave", "text": L["leave"], "hint": "", "enabled": true})
 	return out

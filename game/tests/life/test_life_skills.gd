@@ -7,7 +7,7 @@ extends SceneTree
 ##        (the anti-cheese rule stays)
 ##   SK3  the dagger in slot 2 (short blades, untrained) costs the full table stamina: the perk is what differs
 ##   SK4  dagger blows on the post raise short-blade XP and its level
-##   SK5  the world answers: a toast "Your short-blade work improves: level 1." on the HUD
+##   SK5  the world answers: a toast "Your short-blade work improves (1)." on the HUD
 ##   SK6  the drill-master at the drill ring: E opens his card; a blade lesson costs its price and raises the level,
 ##        with its toast
 ##   SK2b the post that teaches the blade nothing says so (AUDIT_1 round 2, R8)
@@ -158,7 +158,7 @@ func _run() -> void:
 			int(short0.get("level", 0)), int(short1.get("level", 0))])
 
 	# ---- SK5: the world answers
-	var toasted := await _wait_toast(sl, "short-blade work improves: level 1")
+	var toasted := await _wait_toast(sl, "short-blade work improves (1)")
 	var hud_txt := String(v.hud._status_toast_lbl.text) if v.hud != null and v.hud._status_toast_lbl != null else ""
 	_gate("SK5", toasted and hud_txt.contains("short-blade work improves"), "a toast tells the player the short blade rose",
 		"log=%s hud=%s" % [str(sl.toast_log), hud_txt])
@@ -178,7 +178,7 @@ func _run() -> void:
 	var coin1 := v.session.surfaces.coin_of(slot)
 	var blade_b := ws.get_skill(slot, "blade")
 	var lessons := ValleySkillLessons.of(v.session)
-	var lesson_toast := await _wait_toast(sl, "blade work improves: level %d" % int(blade_b.get("level", 0)))
+	var lesson_toast := await _wait_toast(sl, "blade work improves (%d)" % int(blade_b.get("level", 0)))
 	_gate("SK6", prompt.contains("drill-master") and ids.has("lesson_blade") and pressed and coin1 == coin0 - price
 		and int(blade_b.get("level", 0)) == int(blade_a.get("level", 0)) + 1 and lessons.taken(slot) == 1 and lesson_toast,
 		"the drill-master's lesson costs its price and raises the blade a level, with a toast",
