@@ -254,7 +254,7 @@ func words_for(wb: ValleyWarBand, slot: int) -> String:
 	if hurt.size() == 1:
 		extra.append(word("hurt", {"name": hurt[0]}))
 	if int(s.get("owed", 0)) > 0:
-		extra.append(word("owed", {"cp": int(s["owed"])}))
+		extra.append(word("owed", {"due": int(s["owed"])}))
 	var ct := SellswordContract.contract(b, slot)
 	if not ct.is_empty():
 		extra.append(word("contract", {"company": String(SellswordContract.company(String(ct.company)).get("name", "")), "day": int(ct.end_day)}))

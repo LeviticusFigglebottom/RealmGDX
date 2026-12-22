@@ -3362,6 +3362,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.war_words",
+   "match": "themes/*/realm/war_words.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_life",
    "match": "surfacing/road_life.json",
    "collections": [

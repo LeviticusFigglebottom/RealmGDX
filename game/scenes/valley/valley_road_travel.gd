@@ -26,6 +26,7 @@ extends Node
 ## Per player slot (the host's local slot drives the cards; every state is keyed by slot); no singletons; RealmRng
 ## counter draws only; words from data/travel/road_travel_live.json.
 
+const _PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleyRoadTravel"
 const DATA_PATH := "travel/road_travel_live.json"
 const TRIP_PREFIX := "trip_"
@@ -532,7 +533,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var out := {"ok": true, "mode": mode, "from_id": from_id, "to_id": sid, "to_idx": idx,
 		"from_name": String(plan["from_name"]), "to_name": String(plan["to_name"]), "hours": snappedf(hours, 0.5), "minutes": minutes,
 		"tick_from": int(clk["from"]), "tick_to": int(clk["to"]), "encounter": enc, "fare_cp": fare,
-		"date": preload("res://ui/kit/player_words.gd").date_words(String(res.get("date", ""))), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
+		"date": date_said(int(clk["to"])), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
@@ -600,6 +601,12 @@ func _arrival_point() -> Dictionary:
 	return {"at": at, "out": away}
 
 
+## The day a trip ends as people say it ("17 Ciderfall, Year 5"): the pause menu's words and the calendar's own months,
+## with the day (the Chronicle's own date string has only its year and month).
+static func date_said(tick: int) -> String:
+	return _PlayerWords.date_words(ChronicleFormat.format_tick_short(tick))
+
+
 func _note_trip(slot: int, extra: Dictionary) -> void:
 	var s := _session()
 	var hist: Array = s.travel_history_by_slot.get(slot, [])
@@ -620,7 +627,7 @@ func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
 			var it: Dictionary = it_v
 			var line := String(it.get("text", it.get("title", it.get("headline", ""))))
 			if line != "":
-				heard.append(line)
+				heard.append(_PlayerWords.dated(line))
 		if heard.size() >= 4:
 			break
 	if heard.is_empty():

@@ -889,6 +889,18 @@ bool Chronicle::debug_ignite(int64_t settlement_id, int64_t intensity, int64_t d
     return true;
 }
 
+// Cloud U, test setup only: a host's troops set through the journal (host/system slot), so a save replays it.
+bool Chronicle::debug_set_host_troops(int64_t army_id, int64_t troops) {
+    const chr::EntityId aid = (chr::EntityId)army_id;
+    if (!ok() || chr::id_type(aid) != chr::T_PARTY || chr::id_serial(aid) == 0 || chr::id_index(aid) >= ch_->world().parties.size())
+        return false;
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_DEBUG_HOST; e.payload[1] = army_id; e.payload[2] = troops;
+    ch_->submit(e);
+    return true;
+}
+
 // ---- M3 SiteDescriptor (chronicle/src/sites.h) ----
 namespace {
 PackedInt32Array ints(const chr::i32* v, int n) { PackedInt32Array a; for (int i = 0; i < n; ++i) a.push_back(v[i]); return a; }
@@ -1183,6 +1195,84 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
         chr::i64 host = 0;
         d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, chr::DIR_DECLARE_WAR, &host)); d["host"] = (int64_t)host;
+        // cloud U: the price in numbers, before the click (the host raised now at 2 coin a man; its upkeep a week;
+        // the treasury a second war needs; the enemy's own levy, which answers in arms).
+        const int64_t levy = chr::war_levy_estimate(w, fid);
+        const int64_t men = levy + (f.army && chr::id_index(f.army) < w.parties.size() && (w.party(f.army).flags & chr::PTF_ALIVE) ? (int64_t)w.party(f.army).troops : 0);
+        d["levy"] = levy; d["cost_now"] = levy * 2; d["upkeep_week"] = (int64_t)(chr::fxl_floor(chr::fxl_mul(chr::fxl_from_int(men * 7), w.P.war_upkeep))); d["feed_need"] = chr::war_feed_need(w, fid);
+        d["treasury"] = (int64_t)(f.treasury >> 16); d["wars"] = (int64_t)f.wars.size();
+        d["enemy_levy"] = chr::war_levy_estimate(w, kv.first, true);
+        // The neighbours who would answer beside it: [{realm, realm_name, men}] (the same rule the march applies).
+        Array answer;
+        for (chr::EntityId x : chr::war_answerers(w, fid, kv.first)) {
+            Dictionary a;
+            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+            answer.push_back(a);
+        }
+        d["answer"] = answer; d["own_men"] = men;
+        out.push_back(d);
+    }
+    return out;
+}
+// cloud U: one row per war of the actor's realm: {realm, realm_name, town, town_name, score, won, lost, took, gave,
+// days, decree (a decree began it), upkeep_day, enemy_army, terms: [{kind, token, ok, reason, amount, town, town_name}]}.
+Array Chronicle::war_terms(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size()) return out;
+    const chr::Faction& f = w.faction(fid);
+    if (!(f.flags & chr::FF_ALIVE)) return out;
+    for (const chr::War& war : f.wars) {
+        const chr::EntityId e = war.other;
+        if (!e || chr::id_index(e) >= w.factions.size() || !(w.faction(e).flags & chr::FF_ALIVE)) continue;
+        chr::EntityId town = 0;                                 // the enemy town the terms name: its nearest to our capital
+        int64_t bd = -1;
+        const chr::Settlement* cap = chr::id_index(f.capital) < w.settlements.size() ? &w.settlement(f.capital) : nullptr;
+        for (chr::EntityId s : w.faction(e).settlements) {
+            if (s == w.faction(e).capital && w.faction(e).settlements.size() > 1) continue;
+            const chr::Settlement& st = w.settlement(s);
+            const int64_t dx = cap ? (int64_t)st.x - cap->x : 0, dz = cap ? (int64_t)st.z - cap->z : 0, d2 = dx * dx + dz * dz;
+            if (bd < 0 || d2 < bd) { bd = d2; town = s; }
+        }
+        if (!town) continue;
+        Dictionary d;
+        chr::i32 won = 0, lost = 0, took = 0, gave = 0;
+        d["score"] = (int64_t)chr::war_score(w, fid, e, &won, &lost, &took, &gave);
+        d["won"] = (int64_t)won; d["lost"] = (int64_t)lost; d["took"] = (int64_t)took; d["gave"] = (int64_t)gave;
+        d["realm"] = (int64_t)e; d["realm_name"] = S(theme::realm_name(w, e));
+        d["town"] = (int64_t)town; d["town_name"] = S(theme::town(w, town));
+        d["days"] = (int64_t)((w.tick - war.since) / chr::TICKS_PER_DAY); d["since"] = (int64_t)war.since;
+        d["decree"] = chr::directive_war(w, fid, e); d["upkeep_day"] = chr::war_upkeep_day(w, fid);
+        d["enemy_army"] = (int64_t)w.faction(e).army;
+        d["levy_cost"] = (int64_t)chr::war_levy_cost(w, fid, war.since);
+        // Until the march of a decree war: when it is, and who would answer beside the enemy.
+        Array answer;
+        for (const chr::Directive& dv : w.directives)
+            if (dv.faction == fid && dv.kind == chr::DIR_DECLARE_WAR && chr::directive_war(w, fid, e) && w.settlement(dv.target).owner == e) {
+                d["march_tick"] = (int64_t)chr::war_march_tick(w, dv.since);
+                if (w.tick < chr::war_march_tick(w, dv.since))
+                    for (chr::EntityId x : chr::war_answerers(w, fid, e)) {
+                        Dictionary a;
+                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+                        answer.push_back(a);
+                    }
+            }
+        d["answer"] = answer;
+        Array terms;
+        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_COUNT; ++k) {
+            const chr::WarTerms t = chr::terms_check(w, fid, (chr::u8)k, town);
+            chr::DirectiveReject r = t.why;
+            if (r == chr::DR_OK && f.leader != (chr::EntityId)actor_id) r = chr::DR_NOT_RULER;
+            Dictionary row;
+            row["kind"] = (int64_t)k; row["token"] = String(chr::directive_kind_token((chr::u8)k));
+            row["ok"] = r == chr::DR_OK; row["reason"] = String(chr::directive_reject_token(r));
+            row["amount"] = t.amount; row["town"] = (int64_t)t.town; row["town_name"] = t.town ? S(theme::town(w, t.town)) : String();
+            terms.push_back(row);
+        }
+        d["terms"] = terms;
         out.push_back(d);
     }
     return out;
@@ -1483,6 +1573,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("cell_at", "x_vox", "z_vox"), &Chronicle::cell_at);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
+    ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);
     ClassDB::bind_method(D_METHOD("get_site_plan_json", "settlement_id"), &Chronicle::get_site_plan_json);
@@ -1509,6 +1600,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_poi_events"), &Chronicle::get_poi_events);
     // A ruler's war (DIR_DECLARE_WAR, Stage 3 cloud): the realms a declare-war directive can name.
     ClassDB::bind_method(D_METHOD("war_targets", "actor_id"), &Chronicle::war_targets);
+    ClassDB::bind_method(D_METHOD("war_terms", "actor_id"), &Chronicle::war_terms);
     // Tax at the collector (OP_P_TAX; cloud-m-treasury).
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);

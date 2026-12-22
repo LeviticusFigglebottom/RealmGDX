@@ -384,6 +384,7 @@ func frame(dt: float) -> void:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 
 
 func tick(dt: float) -> void:
