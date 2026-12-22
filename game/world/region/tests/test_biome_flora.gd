@@ -18,6 +18,8 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # Belorgard's flora scatter + shared variant meshes, before biome flora. It was e06d99166c033a12/11645 until the river of 12-22,
 # which took eleven trees and nothing else (the lists compared plant by plant, the meshes' own hash unchanged): two oaks where the
 # barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
+## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes.
+const LIVE_DIGEST := ""
 const BEL_DIGEST := "11cfc645d5d7a879/11634"
 
 var fails := 0
@@ -42,7 +44,7 @@ static func hash_arrays(ctx: HashingContext, arr: Array) -> void:
 
 
 ## Belorgard's flora: the scatter over its whole square (with the keep-outs the build set) and the shared variants.
-static func bel_digest(ow: VoxelOverworld) -> String:
+static func bel_digest(ow: VoxelOverworld, meshes := true) -> String:
 	var buckets := {}
 	ow._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 	var ctx := HashingContext.new()
@@ -55,7 +57,7 @@ static func bel_digest(ow: VoxelOverworld) -> String:
 		for xf: Transform3D in buckets[k]:
 			ctx.update(var_to_bytes(xf))
 			n += 1
-	for v: String in VoxelOverworld.Bank.SOLID:
+	for v: String in (VoxelOverworld.Bank.SOLID if meshes else []):
 		hash_arrays(ctx, ow.bank.arrays[v] as Array)
 		hash_arrays(ctx, ow.bank.arrays[v + VoxelOverworld.Bank.FAR_SUFFIX] as Array if ow.bank.arrays.has(v + VoxelOverworld.Bank.FAR_SUFFIX) else [])
 	return "%s/%d" % [ctx.finish().hex_encode().substr(0, 16), n]
@@ -80,6 +82,12 @@ func _run() -> void:
 		quit(0)
 		return
 	_ok(BEL_DIGEST == "" or dg == BEL_DIGEST, "A Belorgard's flora scatter and shared variants unchanged (%s, expected %s)" % [dg, BEL_DIGEST])
+	var live := ValleyWorld.new()
+	root.add_child(live)
+	live.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
+	var ld := bel_digest(live.overworld, false)
+	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
+	live.free()
 	if not OS.get_cmdline_user_args().has("skip_b=1"):
 		_variants()
 	_sets()
