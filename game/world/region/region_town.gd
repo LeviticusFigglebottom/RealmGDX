@@ -80,6 +80,20 @@ func add_site(id: String, town: Dictionary) -> void:
 	_smoke_due = true
 
 
+## True while one of these houses, near enough to be drawn whole, has no whole mesh on the card yet: it is loaded (one at a time;
+## call it again next frame).
+func fetching(items: Array) -> bool:
+	for it: Array in items:
+		var o := (it[1] as Transform3D).origin
+		if _near(Vector2(o.x, o.z), _at) <= WHOLE_M:
+			if not _whole.has(it[0]):
+				if _load_task < 0:
+					_fetch([it[0]], false)
+				return true
+			(_whole[it[0]] as Dictionary)["used"] = Time.get_ticks_msec()
+	return false
+
+
 ## Its block was let go: from here on it is a site expected.
 func drop_site(id: String) -> void:
 	if sites.has(id):
