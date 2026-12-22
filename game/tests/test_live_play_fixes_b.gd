@@ -429,7 +429,7 @@ func _test_valley_architecture_and_draw_calls() -> void:
 	vw.name = "LiveFixesBValleyWorld"
 	root.add_child(vw)
 	vw.build_valley(sess, 0, {
-		build_visuals = true,
+		region = false, build_visuals = true,
 		enable_streamer = false,
 		build_dungeon = true,
 		build_collision = true,

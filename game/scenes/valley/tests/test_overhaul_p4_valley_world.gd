@@ -102,7 +102,7 @@ func _build_full_valley_world(seed_val: int) -> Dictionary:
 	root.add_child(vw)
 	var t0 := Time.get_ticks_msec()
 	var build_res := vw.build_valley(sess, 0, {
-		build_visuals = true,
+		region = false, build_visuals = true,
 		enable_streamer = false,
 		build_dungeon = true,
 		build_collision = true,

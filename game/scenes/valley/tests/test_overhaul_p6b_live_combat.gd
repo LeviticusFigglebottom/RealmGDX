@@ -147,7 +147,7 @@ func _run() -> void:
 
 	# Build full visual geometry + combat visuals so we audit real live draw calls & lights!
 	lv.world.build_valley(lv.session, 0, {
-		build_visuals = true,
+		region = false, build_visuals = true,
 		enable_streamer = false,
 		build_dungeon = true,
 		build_collision = true,

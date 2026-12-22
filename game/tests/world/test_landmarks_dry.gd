@@ -87,7 +87,7 @@ func _run() -> void:
 	var vw := ValleyWorld.new()
 	vw.name = "LandmarksDryWorld"
 	root.add_child(vw)
-	vw.build_valley(sess, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = true, build_nav = false})
+	vw.build_valley(sess, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = true, build_nav = false})
 	for _i in 4:
 		await physics_frame
 	var lm := vw.get_landmarks()

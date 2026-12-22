@@ -29,6 +29,7 @@ var _failed := 0
 
 
 func _initialize() -> void:
+	OS.set_environment("REALM_REGION", "0")      # the words without the country; PW8 turns it on for its own part
 	AudioServer.set_bus_mute(0, true)
 	call_deferred(&"_run")
 

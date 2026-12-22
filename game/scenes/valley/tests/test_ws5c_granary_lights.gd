@@ -95,7 +95,7 @@ func _run() -> void:
 	dl.advance_to_hour(22)
 	var w := ValleyWorld.new()
 	root.add_child(w)
-	w.build_valley(sess, 0, {build_visuals = true, enable_streamer = false, build_dungeon = false})
+	w.build_valley(sess, 0, {region = false, build_visuals = true, enable_streamer = false, build_dungeon = false})
 	var ow := w.overworld
 	var gl := CraftCellPatch.site_lights(ow, SITE)
 	var e0: Array = gl.map(func(l: Light3D) -> float: return l.light_energy)
@@ -172,7 +172,7 @@ func _run() -> void:
 	# LOAD: a new world on the scorched session.
 	var w2 := ValleyWorld.new()
 	root.add_child(w2)
-	w2.build_valley(sess, 0, {build_visuals = true, enable_streamer = false, build_dungeon = false})
+	w2.build_valley(sess, 0, {region = false, build_visuals = true, enable_streamer = false, build_dungeon = false})
 	var gl2 := CraftCellPatch.site_lights(w2.overworld, SITE)
 	var dim2 := gl2.size() == gl.size()
 	for i in gl2.size():

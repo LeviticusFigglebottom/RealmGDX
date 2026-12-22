@@ -31,7 +31,7 @@ func _run() -> void:
 	_ok(has, "ValleyWorld.region_on is a static method")
 	for v: String in ["1", "0", ""]:
 		OS.set_environment("REALM_REGION", v)
-		var want := v == "1"
+		var want := v != "0"                      # on by default; 0 is the off switch
 		_ok(bool(vw.call(&"region_on")) == want, "REALM_REGION=%s: ValleyWorld.region_on() is %s" % [v, want])
 		_ok(bool(jp.call(&"region_on")) == want, "REALM_REGION=%s: JourneyPlaces.region_on() agrees" % v)
 	OS.set_environment("REALM_REGION", was)

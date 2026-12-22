@@ -218,10 +218,10 @@ func _init_materials() -> void:
 	_style = load("res://rig/styles/default.tres")
 
 
-## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
-## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
+## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: yes, unless
+## REALM_REGION=0 (the off switch build_valley reads). Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
-	return OS.get_environment("REALM_REGION") == "1"
+	return OS.get_environment("REALM_REGION") != "0"
 
 
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
@@ -288,7 +288,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
-	# B1 S0: the country beyond Belorgard, off unless asked for (opts.region or REALM_REGION=1).
+	# B1 S0: the country beyond Belorgard, on unless turned off (opts.region or REALM_REGION=0).
 	region = null
 	if landscape.voxel_field != null and want_region:
 		region = _RegionPagerT.new()

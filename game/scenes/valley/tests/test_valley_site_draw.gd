@@ -87,7 +87,7 @@ func _real_town() -> void:
 	var w := ValleyWorld.new()
 	root.add_child(w)
 	var t0 := Time.get_ticks_msec()
-	w.build_valley(sess, 0, {build_visuals = true, enable_streamer = false, build_dungeon = false})
+	w.build_valley(sess, 0, {region = false, build_visuals = true, enable_streamer = false, build_dungeon = false})
 	print("built the valley with visuals in %d ms" % (Time.get_ticks_msec() - t0))
 	var town := ValleyWorld._VoxelOverworldT.TOWN_KEY
 	var caster := ValleySpellCaster.new().setup({visuals = true, async_step = true})

@@ -96,7 +96,7 @@ func _run() -> void:
 	var w := ValleyWorld.new()
 	root.add_child(w)
 	var t0 := Time.get_ticks_msec()
-	w.build_valley(sess, 0, {build_visuals = true, enable_streamer = false, build_dungeon = false})
+	w.build_valley(sess, 0, {region = false, build_visuals = true, enable_streamer = false, build_dungeon = false})
 	print("  built the valley with visuals in %d ms" % (Time.get_ticks_msec() - t0))
 	_ok("the town chunk keeps its dressing index and the granary site", CraftCellPatch.site_index(w.overworld, "granary") >= 0,
 		"cells=%s" % str((w.overworld.dress.get("cells", {}) as Dictionary).keys()))
@@ -184,7 +184,7 @@ func _run() -> void:
 	var w2 := ValleyWorld.new()
 	root.add_child(w2)
 	# Collision-only build (as headless sessions build it; the visual chunk was checked above): the same patch path.
-	w2.build_valley(sess, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false})
+	w2.build_valley(sess, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = false})
 	var loaded := CraftCellPatch.cell_collision(w2.overworld, ValleyWorld._VoxelOverworldT.TOWN_KEY)
 	var lres: Dictionary = (w2.granary_mesh.last if w2.granary_mesh != null else {}).get("result", {})
 	_ok("LOAD: a valley built on a session whose granary was scorched has it scorched at once (voxels and collision)",

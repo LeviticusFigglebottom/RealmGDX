@@ -19,6 +19,7 @@ const JK := preload("res://core/journey_knobs.gd")
 
 
 func _initialize() -> void:
+	OS.set_environment("REALM_REGION", "0")      # the offer without the country; test_config_region_reach R4 holds the offer with it
 	_go.call_deferred()
 
 

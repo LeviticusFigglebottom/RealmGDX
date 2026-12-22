@@ -27,6 +27,7 @@ func _check(gate: String, check_name: String, ok: bool, detail: String = "", dig
 
 
 func _initialize() -> void:
+	OS.set_environment("REALM_REGION", "0")      # the realm-travel journey: with the country on, every hamlet is in one world
 	_run.call_deferred()
 
 
@@ -149,10 +150,10 @@ func _run_paired_deed(jump_year: int, auto_target: String, deed_kind: String, da
 
 	var w_ctl := ValleyWorld.new()
 	root.add_child(w_ctl)
-	w_ctl.build_valley(s_ctl, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
+	w_ctl.build_valley(s_ctl, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
 	var w_plr := ValleyWorld.new()
 	root.add_child(w_plr)
-	w_plr.build_valley(s_plr, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
+	w_plr.build_valley(s_plr, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
 
 	var res_ctl := s_ctl.perform_deed(0, "none", {advance_days = days})
 	var res_plr := s_plr.perform_deed(0, deed_kind, {advance_days = days})
@@ -284,7 +285,7 @@ func _gate_3_playable_loop_swim_dungeon_moot() -> void:
 	sess.boot({preset = "old_empire", seed = 1, jump_in_year = 2, player_slots = [0, 1], starting_coin = 180})
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
-	vw.build_valley(sess, 0, {build_visuals = false, enable_streamer = false, build_dungeon = true})
+	vw.build_valley(sess, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = true})
 	await physics_frame
 
 	# 1. Canonical CommandOps gameplay loop: rent_room -> rest (Rule 8 consensus) -> buy -> sell -> day_labour -> issue_fine -> pay -> accept_quest!
@@ -570,7 +571,7 @@ func _gate_4_single_file_rlmsav_isolation_neg_controls() -> void:
 
 	var w_orig := ValleyWorld.new()
 	root.add_child(w_orig)
-	w_orig.build_valley(s_orig, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
+	w_orig.build_valley(s_orig, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
 	var snap_orig := s_orig.capture_four_surfaces(0, s_orig.active_settlement_id, w_orig.hamlet_voxel_hash)
 
 	# 1. Verify Slot 1 is 100% isolated across ALL 5 per-slot subsystems!
@@ -619,7 +620,7 @@ func _gate_4_single_file_rlmsav_isolation_neg_controls() -> void:
 	var ld := s_re.load_valley(tmp_sav)
 	var w_re := ValleyWorld.new()
 	root.add_child(w_re)
-	w_re.build_valley(s_re, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
+	w_re.build_valley(s_re, 0, {region = false, build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
 	var snap_re := s_re.capture_four_surfaces(0, s_re.active_settlement_id, w_re.hamlet_voxel_hash)
 
 	var roundtrip_ok := bool(ld.get("ok", false)) \
@@ -767,7 +768,7 @@ func _run_walk_tour(legacy_no_col: bool) -> Dictionary:
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(sess, 0, {
-		build_visuals = false, enable_streamer = false,
+		region = false, build_visuals = false, enable_streamer = false,
 		legacy_no_collision = legacy_no_col, build_dungeon = false,
 	})
 	var sp: Vector3i = vw.anchors.spawn_road
