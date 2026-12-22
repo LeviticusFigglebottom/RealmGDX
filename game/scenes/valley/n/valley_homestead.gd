@@ -1005,7 +1005,15 @@ func _tell(slot: int, line: String) -> void:
 # ------------------------------------------------------------------ interact, input, prompts
 
 ## What the interact key reaches from where `slot` stands: {"kind": "table" | "door", "distance_m"}, {} for nothing.
+## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var t := _own_interact_target(slot)
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+		return {}
+	return t
+
+
+func _own_interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	if a == null or world == null:
 		return {}

@@ -290,7 +290,8 @@ func near_banner() -> bool:
 	if a == null or field == null or _host_row.is_empty() or bool(host.get(&"_in_dungeon")):
 		return false
 	var p := field_pos()
-	return Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() <= float(doc().get("reach_m", 2.6))
+	var d := Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
+	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
 
 
 func _card_open() -> bool:

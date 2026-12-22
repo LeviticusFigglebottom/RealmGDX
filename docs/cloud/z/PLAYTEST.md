@@ -1,0 +1,61 @@
+# What's new to play (22 December)
+
+Start a New Journey; you arrive in Belorgard at dusk. Living politics and the living economy are on by default.
+
+## Living in town
+- **Hard times show.** In a famine people queue at the granary and argue on the square; after a fire a crowd
+  gathers at the ruin. Talk, prices and the notice board mention it.
+- **A house.** Eastgate Cottage (east side), 200 coppers: sleep, store, furnish or let it.
+- **Needs.** Drink at the well, eat at the Flagon's hatch, and see Matron Edyth if fever goes round.
+
+## Earning a living
+- **Skills.** Train at the yard's post, take drill-master lessons, work forge shifts. See the sheet (K).
+- **Crafting** at the forge, the Flagon's yard kitchen and the wise-woman's bench; flooding the market lowers prices.
+- **The land.** Fish the mill race, farm a strip, keep goats, dig at the quarry, hunt; sell at the market cross.
+- **Banking.** A counting house in the market: deposits and loans (default means a bounty).
+
+## Family and home
+- **Build a home.** The land agent sits on the south road past the stable. Buy a plot, pick a plan and pay the
+  builders; it rises over days and can hold a shop.
+- **Courtship.** "Court" a resident, marry on the green, raise up to three children; an heir carries on.
+- **Pets and fun.** A stray hound and a cat wait at the Flagon. Evenings bring dice and a performer's barrel.
+- **Companions.** Six wait in town (Hilda and Alden at the Flagon door, Bram at the yard); they follow, talk, camp.
+
+## Law and crime
+- **Factions.** The hall north of the notice board: join, rise, vote on motions that change prices.
+- **Crime.** Caught thieves sit in the lock-up east of town; a hooded fence works behind the Flagon at night;
+  the wanted can face the assize.
+- **Losing a fight costs you.** You may be robbed, captured, left in debt or wounded.
+
+## War and the realm
+- **Wages.** Soldiers want daily pay or desert. Hire sellswords at the yard.
+- **Sieges.** Travel to a besieged town for its siege camp and four ways to take part.
+- **Ruling.** Decrees show in town (tax notice, levy, walls); rulers hold court and use the stocks.
+- **Plots.** A lord can plot against the ruler from the war-council table. Small realms can rise over time.
+
+## Travel and the wild
+- **Roads.** Highwaymen, pilgrims, refugees, a broken cart, wolves, a ghost at night: talk, help, rob or fight.
+  Fast travel from the waystone meets them too, with news on arrival.
+- **Places to find:** shrines, standing stones, a wolf den, hunting grounds, a bandit camp (marked on your map).
+- **Villains.** Bandit chiefs, cult leaders and tyrants are real people. A wanted post stands by the notice board.
+- **Water and horses.** Boats and a ferry at the millpond; swimming tires you; fight from a war saddle.
+
+## Settings and modding
+- A Prehistoric world style, and a Mods screen with an example heath kit.
+- Controllers work in every menu, UI scale works, and old saves from 18 December load again.
+- New "v2" maps have more natural land, and their roads follow trade.
+
+## Rules to turn on in New Journey
+- **Needs: Full** (World rules, Advanced). The default only tracks wet and cold.
+- **Crafting complexity** (simple is the default; deep is hands-on).
+- **Road encounters** at 3, to meet things quickly.
+- **Permadeath**, if you want to play on as your heir.
+
+## Known gaps
+- Many figures are stand-ins and beasts are fought by odds. Nothing has been checked on a real graphics card yet.
+- The drill-master has no body, homes can't be entered, and children aren't shown.
+- If you save during a road encounter, it is gone when you reload.
+- A siege's end ignores what you did there; court cases come only from the watch.
+- In tests no plot ever toppled a ruler. How fast realms rise is the owner's call.
+- Belorgard's market barely moves, and nobody in town is born or dies.
+- There's no sea to sail. The Prehistoric style still uses fantasy town buildings.

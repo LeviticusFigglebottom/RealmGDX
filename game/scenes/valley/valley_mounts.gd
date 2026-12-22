@@ -789,7 +789,15 @@ func try_interact(slot: int) -> bool:
 ## rail) or "maud", "distance_m"}, {} for nothing. The nearest wins, so a horse tied at the rail no longer hides the
 ## card from someone standing at the rail; Maud is talked to only when she is clearly nearer than the rail (the rail
 ## is where business is done), awake and in the yard.
+## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var t := _own_interact_target(slot)
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+		return {}
+	return t
+
+
+func _own_interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	if a == null or terrain == null:
 		return {}

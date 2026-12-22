@@ -1224,6 +1224,8 @@ func near_muster(slot: int) -> bool:
 	var lead := leader(slot)
 	if lead == null or _flat(lead.global_position, _yard_pos()) > float(WarBandData.muster().get("reach_m", 2.2)):
 		return false
+	if ValleyKeyGate.yields(host, _flat(lead.global_position, _yard_pos())):   # cloud Z: one press, one owner
+		return false
 	var enc := _enc()
 	var fwd := Vector3(sin(lead.rotation.y), 0.0, cos(lead.rotation.y))
 	return enc == null or enc.get_nearest_interactable(lead.global_position, fwd).is_empty()
