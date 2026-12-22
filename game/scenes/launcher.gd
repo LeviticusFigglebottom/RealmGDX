@@ -819,8 +819,8 @@ func _process(_delta: float) -> void:
 
 ## The parked inn's walls are off the card while the player is away from its door; they come back on the workers as he comes near
 ## (MeshShelf), and what is not back when the door opens is waited for behind its card.
-const INN_NEAR_M := 32.0
-const INN_FAR_M := 45.0
+const INN_NEAR_M := 48.0          # the fastest horse (15.4 m/s) needs 3 s for it, the walls about 2
+const INN_FAR_M := 64.0
 var _inn_shelf_wait := 0.0
 
 func _inn_shelf() -> MeshShelf:

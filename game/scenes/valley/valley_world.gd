@@ -1682,8 +1682,8 @@ func sync_caravans_from_session() -> void:
 
 
 ## The barrow's walls are off the card while nobody is under the ground or near its mouth (MeshShelf).
-const DUNGEON_NEAR_M := 45.0
-const DUNGEON_FAR_M := 60.0
+const DUNGEON_NEAR_M := 48.0
+const DUNGEON_FAR_M := 64.0
 var dungeon_shelf := MeshShelf.new()
 var _shelf_wait := 0.0
 
