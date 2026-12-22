@@ -1,6 +1,6 @@
-# Result 1222_232220_weapons-barewall2 (part, 23:32 UTC)
+# Result 1222_232220_weapons-barewall2 (final)
 - branch: A = claude/fix-bare-foes @ 47e62627, B = claude/wip-bare-foes-planted @ 33917ec9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 6 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 7 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A is green with the foes held: test_bare_foes_aim 33 of 33, test_every_foe_hurts 6 of 6.**
 - **A3 (foes not held) is red in EF4 and EF5, but shows no foe who cannot be hurt.** goblin_tribe_8, bolt: in all five tries `left false`, "met nothing", and the hero is in HITSTUN before and after: the pack staggers him and no bolt ever leaves the staff. goblin_tribe_7, cut: five tries with 1.4 to 2.5 m between them at the end; the trace has no hero line for the cut, so a miss or a stagger, not told apart. goblin_tribe_6 is hurt by both. What it does show: a caster in the middle of the pack does not get a spell off.
@@ -157,6 +157,7 @@ SUMMARY: 4/6 PASS, 2 FAIL
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_throwing | PASS | 74 | 2.4 |  |
 | test_valley_s10_spell_wiring | PASS | 68 | 2.3 |  |
+| test_yard_lessons_near | PASS | 274 | 2.4 |  |
 
 ```
 A3_test_every_foe_hurts_loose
@@ -166,5 +167,3 @@ B_test_bare_foes_aim
   [FAIL] BF1 tp, spell, assist on: one step before a wall he is hurt: { "1 m": false, "2 m": true, "4 m": true }
   [FAIL] BF1 tp, spell, assist off: one step before a wall he is hurt: { "1 m": false, "2 m": true, "4 m": true }
 ```
-
-To come: test_yard_lessons_near
