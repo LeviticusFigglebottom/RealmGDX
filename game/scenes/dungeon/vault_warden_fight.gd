@@ -266,7 +266,7 @@ func _show(dt: float) -> void:
 func visor_light(m: Array) -> float:
 	var t := float(m[1])
 	if VaultWardenBody.STROKES.has(String(m[0])):
-		return lerpf(1.0, 3.2, smoothstep(0.0, VaultWardenBody.HELD, t)) if t < VaultWardenBody.LANDS else lerpf(3.2, 1.0, clampf((t - VaultWardenBody.LANDS) * 4.0, 0.0, 1.0))
+		return lerpf(1.0, 2.2, smoothstep(0.0, VaultWardenBody.HELD, t)) if t < VaultWardenBody.LANDS else lerpf(2.2, 1.0, clampf((t - VaultWardenBody.LANDS) * 4.0, 0.0, 1.0))
 	if String(m[0]) == "kneel":
 		return 1.0 - t
 	return 1.0
@@ -279,7 +279,7 @@ func _light(m: Array, dt: float) -> void:
 	if l.get_parent() != hz._warden_root:             # it hung from the plates, which are hidden
 		l.reparent(hz._warden_root)
 		_glow = l.light_energy
-	l.global_position = _body.point("visor") + _body.global_basis.z * 0.22
+	l.global_position = _body.point("visor") + _body.global_basis.z * 0.5
 	_glow = lerpf(_glow, VISOR_ENERGY * visor_light(m), 1.0 - exp(-14.0 * dt))
 	l.light_energy = _glow
 
