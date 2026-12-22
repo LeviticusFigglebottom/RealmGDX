@@ -191,6 +191,29 @@ func can_return_to_menu() -> bool:
 	return return_to_menu_callback.is_valid() or not get_signal_connection_list(&"return_to_menu_requested").is_empty()
 
 
+# ---- leaving asks (LeaveQuestion): play since the journey was last written or opened, paused time not counted
+var _unsaved_s := 0.0
+var _unsaved_when_taken := 0.0       # `_unsaved_s` when the autosave now being written was read off
+
+func unsaved_play_s() -> float:
+	return _unsaved_s
+
+
+## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
+func save_before_leaving() -> Dictionary:
+	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
+		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, "%s (Exit)" % session.settlement_name(), true, {"force": true, "background": false})
+	return action_quick_save(true)
+
+
+## A foe is on him, above ground or below, or he strikes.
+func is_in_fight() -> bool:
+	if _dungeon_foes() != null and _in_dungeon:
+		return _dungeon_foes().is_player_in_combat(local_slot)
+	return (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot)) \
+		or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
+
+
 func request_return_to_menu() -> void:
 	if return_to_menu_callback.is_valid():
 		return_to_menu_callback.call()
@@ -1706,6 +1729,7 @@ func _bind_lock_on_and_aim_hud() -> void:
 func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
+	_unsaved_s += dt
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
@@ -1770,6 +1794,7 @@ func _process(dt: float) -> void:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now() and not _save_may_wait():
+			_unsaved_when_taken = _unsaved_s
 			autosave_manager.flush_pending(session.game_session, {
 				"label": "%s (Autosave)" % session.settlement_name(),
 				"background": autosave_behind_play,
@@ -2240,6 +2265,8 @@ func action_toggle_map() -> void:
 
 func _on_autosave_completed(result: Dictionary) -> void:
 	last_autosave_result = result.duplicate(false)
+	_unsaved_s = maxf(0.0, _unsaved_s - _unsaved_when_taken)
+	_unsaved_when_taken = 0.0
 
 
 ## A save asked for by the clock or a deed waits for him to stand still (reading the session takes about a tenth of a second,
@@ -2287,6 +2314,8 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
+	if autosave_manager.has_pending() and autosave_manager.poll():
+		_unsaved_when_taken = _unsaved_s
 	return autosave_manager.flush_pending(session.game_session, fl_opts)
 
 
@@ -3221,6 +3250,9 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if wilderness_sites != null and is_instance_valid(wilderness_sites):
 		save_summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
 	var res := session.save_valley(quick_save_path(), save_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
+	if bool(res.get("ok", false)):
+		_unsaved_s = 0.0
+		_unsaved_when_taken = 0.0
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
 	if hud != null:
@@ -3232,6 +3264,8 @@ func action_quick_load(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
+		_unsaved_s = 0.0
+		_unsaved_when_taken = 0.0
 		var idx := hamlet_index_for(session.active_settlement_id)
 		if idx < 0:
 			idx = clampi(_hamlet_idx, 0, session.valley_map.hamlets.size() - 1)
@@ -3264,6 +3298,36 @@ func action_quick_load(quiet := false) -> Dictionary:
 	return res
 
 
+## The save and load keys while a talk, a card or a page is open: they used to do nothing and say nothing. The save is made
+## (what is open changes nothing in it); going back to a save waits until it is closed. Both are said over the page.
+func _quick_key_over_a_page(event: InputEvent) -> bool:
+	var saves := _action_pressed(event, &"quick_save")
+	if not saves and not _action_pressed(event, &"quick_load"):
+		return false
+	if not (_is_any_modal_open() or back_is_taken()):
+		return false                 # nothing open: the keys work as they do in play, below
+	if hud_orchestrator != null and hud_orchestrator.is_dev_console_open():
+		return false
+	var caps := preload("res://ui/kit/ui_keycap.gd")
+	if saves:
+		var r := action_quick_save()
+		say_over_page("Journey saved." if bool(r.get("ok", false)) else ("This journey keeps itself: there is no quick save in Ironman." \
+			if String(r.get("code", "")) == "ironman" else "The journey could not be saved."))
+	else:
+		say_over_page("Close this first. Then %s takes you back to your last quick save." % caps.action_text(&"quick_load", caps.pad_connected()))
+	get_viewport().set_input_as_handled()
+	return true
+
+
+var _over_page: OverPageLine = null
+
+func say_over_page(text: String) -> void:
+	if _over_page == null or not is_instance_valid(_over_page):
+		_over_page = OverPageLine.new()
+		add_child(_over_page)
+	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0)
+
+
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
 	return InputMap.has_action(action_id) and event.is_action_pressed(action_id, false, exact_match)
 
@@ -3271,7 +3335,9 @@ static func _action_pressed(event: InputEvent, action_id: StringName, exact_matc
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_done or is_automated_mode():
 		return
-	if pause_menu != null and pause_menu.visible or _exchange_open():
+	if pause_menu != null and pause_menu.visible:
+		return
+	if _quick_key_over_a_page(event) or _exchange_open():
 		return
 	# A station, road encounter, wilderness site or waystone is on the interaction card: the back keys leave it.
 	# (These come before the orchestrator check below because the card counts as one of its modals.)

@@ -2452,6 +2452,8 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	var keeper: Node = FlagonDoor.launcher_of(self) if is_interior() else null
 	if keeper != null and keeper.has_method(&"save_journey_from_interior"):
 		last_quicksave_result = keeper.call(&"save_journey_from_interior")
+		if bool(last_quicksave_result.get("ok", false)):
+			_unsaved_s = 0.0
 		_save_room()
 		if hud != null:
 			if bool(last_quicksave_result.get("ok", false)):
@@ -2467,6 +2469,7 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	var res := autosave_manager.save_quicksave(game_session, label, {"force": force})
 	last_quicksave_result = res
 	if bool(res.get("ok", false)) and bool(res.get("saved", false)):
+		_unsaved_s = 0.0
 		if hud != null:
 			hud.add_caption("Evening saved.", "ui")
 		if sound_bank != null:
@@ -2656,9 +2659,23 @@ func _apply_prefs() -> void:
 
 # ------------------------------------------------------------------ input (presentation -> commands)
 
+## Leaving asks (LeaveQuestion): play in this room since the last save, and in the valley waiting at the door.
+var _unsaved_s := 0.0
+
+func unsaved_play_s() -> float:
+	var keeper: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	var v: Variant = keeper.get(&"_parked_valley") if keeper != null else null
+	return _unsaved_s + (float((v as Object).call(&"unsaved_play_s")) if v is LivingValley and is_instance_valid(v) else 0.0)
+
+
+func save_before_leaving() -> Dictionary:
+	return quicksave()
+
+
 func _process(delta: float) -> void:
 	if pc == null:
 		return
+	_unsaved_s += delta
 	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
@@ -3224,8 +3241,35 @@ func action_leave_interior() -> Dictionary:
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 
+## The save and load keys while a talk, a page or a game of the room is open (LivingValley has the same).
+func _quick_key_over_a_page(event: InputEvent) -> bool:
+	var saves := InputMap.has_action(&"quick_save") and event.is_action_pressed(&"quick_save")
+	var loads := InputMap.has_action(&"quick_load") and event.is_action_pressed(&"quick_load")
+	if not (saves or loads) or (menu != null and menu.visible) or (world_hud != null and world_hud.is_dev_console_open()):
+		return false
+	if not ((panel != null and panel.visible) or is_inn_activity_open() or is_inn_tales_gear_open() or (world_hud != null and world_hud.is_screens_open())):
+		return false
+	var said := ""
+	if saves:
+		said = "Journey saved." if bool(quicksave().get("ok", false)) else "The journey could not be saved here. Step outside and try again."
+	else:
+		var caps := preload("res://ui/kit/ui_keycap.gd")
+		said = "Close this first. Then %s takes you back to your last quick save." % caps.action_text(&"quick_load", caps.pad_connected())
+	if _over_page == null:
+		_over_page = OverPageLine.new()
+		add_child(_over_page)
+	_over_page.say(said, world_hud.text_scale if world_hud != null else 1.0)
+	get_viewport().set_input_as_handled()
+	return true
+
+
+var _over_page: OverPageLine = null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
+		return
+	if _quick_key_over_a_page(event):
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \
