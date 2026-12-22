@@ -412,9 +412,11 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var left := mps / AI_HZ / S
 	var me := Vector3(rec.cell)
 	var at := me
+	if not pts.is_empty():
+		w.i = paths.ahead(at, pts, int(w.i))
 	while left > 0.01 and not pts.is_empty():
-		while int(w.i) < pts.size() - 1 and (at.distance_to(pts[int(w.i)]) < 1.5 or paths.walk_clear(at, pts[int(w.i) + 1])):
-			w.i = int(w.i) + 1
+		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
+			w.i = paths.ahead(at, pts, int(w.i) + 1)
 		var to := pts[int(w.i)] - at
 		to.y = 0.0
 		if to.length() < 0.5:

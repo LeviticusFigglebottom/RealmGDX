@@ -197,6 +197,22 @@ func way(a: Vector3, b: Vector3) -> PackedVector3Array:
 	return graph.get_point_path(ia, ib, true)
 
 
+## The place of the way `pts` a body at `at`, bound for its place `i`, can walk straight to: one no farther than AHEAD,
+## found by halves. (Trying one after the other from here made a walk of every place on it: up to 18 ms in a long hall.)
+const AHEAD := 72.0              # cells: 4.5 m
+
+func ahead(at: Vector3, pts: PackedVector3Array, i: int) -> int:
+	var far := i
+	while far < pts.size() - 1 and at.distance_squared_to(pts[far + 1]) < AHEAD * AHEAD:
+		far += 1
+	var by := far - i
+	while by > 0:
+		if walk_clear(at, pts[i + by]):
+			return i + by
+		by = by >> 1
+	return i
+
+
 static func length_of(w: PackedVector3Array) -> float:
 	var l := 0.0
 	for i in range(1, w.size()):
