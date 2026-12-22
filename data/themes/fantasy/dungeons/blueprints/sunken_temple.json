@@ -1,0 +1,5820 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "sunken_temple",
+ "programme": {
+  "built_for": "a priesthood of the waters, to keep the god's sacred pool and wash the faithful",
+  "rooms": [
+   {
+    "purpose": "flooded_portico",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "ablution_pool",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "cloister_walk",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "colonnade",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "priests_cell",
+    "count": [
+     1,
+     4
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "novice_dormitory",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "refectory",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "scriptorium",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "offering_room",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "vestry",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "idol_chamber",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "drowned_cell",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "penitent_cell",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "high_priest_cell",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "sluice_wheel",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "temple_treasury",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "idol_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "upper_cloister",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "lower_cloister",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "mirror_pool",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "inner_sanctum",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "drowned_altar",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "ablution_pool",
+    "flooded_portico"
+   ],
+   [
+    "colonnade",
+    "flooded_portico"
+   ],
+   [
+    "refectory",
+    "priests_cell"
+   ],
+   [
+    "scriptorium",
+    "priests_cell"
+   ],
+   [
+    "vestry",
+    "offering_room"
+   ],
+   [
+    "high_priest_cell",
+    "inner_sanctum"
+   ],
+   [
+    "temple_treasury",
+    "high_priest_cell"
+   ],
+   [
+    "sluice_wheel",
+    "inner_sanctum"
+   ],
+   [
+    "idol_chamber",
+    "offering_room"
+   ],
+   [
+    "drowned_altar",
+    "inner_sanctum"
+   ]
+  ],
+  "far": [
+   [
+    "scriptorium",
+    "ablution_pool"
+   ],
+   [
+    "penitent_cell",
+    "flooded_portico"
+   ],
+   [
+    "temple_treasury",
+    "flooded_portico"
+   ],
+   [
+    "refectory",
+    "drowned_altar"
+   ],
+   [
+    "scriptorium",
+    "sluice_wheel"
+   ]
+  ],
+  "reuse": {
+   "cult": {
+    "inner_sanctum": "rite_pool",
+    "idol_chamber": "new_idol",
+    "scriptorium": "heresy_library",
+    "drowned_altar": "altar_of_the_deep"
+   },
+   "drowned": {
+    "ablution_pool": "spawning_pool",
+    "priests_cell": "drowned_roost",
+    "mirror_pool": "drowned_court",
+    "drowned_cell": "drowned_roost"
+   },
+   "beasts": {
+    "refectory": "den",
+    "drowned_cell": "nest",
+    "idol_cache": "web_nest"
+   }
+  }
+ },
+ "props": {
+  "stepped_pool": {
+   "size": [
+    6.0,
+    6.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a sacred pool sunk in the floor, three shallow steps down to waist-deep water"
+  },
+  "font": {
+   "size": [
+    1.4,
+    1.4,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false,
+   "doc": "a carved stone font on a foot, a shell-shaped bowl"
+  },
+  "kelp_mass": {
+   "size": [
+    1.6,
+    1.0,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false,
+   "doc": "a slick heap of weed and drowned growth left where the water stood"
+  },
+  "silt_drift": {
+   "size": [
+    3.0,
+    2.0,
+    0.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a bank of grey silt over the floor, footprints show in it"
+  },
+  "water_spout": {
+   "size": [
+    0.8,
+    0.4,
+    1.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a carved mouth in the wall that spills a thin fall of water"
+  }
+ },
+ "blueprints": [
+  {
+   "id": "temple_portico",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "flooded_portico"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     16,
+     20
+    ],
+    "d": [
+     13,
+     17
+    ],
+    "h": [
+     7,
+     10
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "id": "pillar",
+     "at": [
+      0.1,
+      0.8
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.3,
+      0.8
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.7,
+      0.8
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.9,
+      0.8
+     ]
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "font",
+     "at": [
+      0.0,
+      0.4
+     ],
+     "anchor": "wall:w"
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.35,
+      0.06
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.65,
+      0.06
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.35,
+      0.06
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.65,
+      0.06
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "daylight",
+     "h": 6.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.8
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.7,
+      0.8
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.25,
+      0.12
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "font"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "dedication"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "kind": "water_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "fire_bowl"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "four_columns",
+     "weight": 3
+    },
+    {
+     "id": "fallen_column",
+     "weight": 1,
+     "remove": [
+      "pillar"
+     ],
+     "add": [
+      {
+       "id": "pillar",
+       "at": [
+        0.1,
+        0.8
+       ]
+      },
+      {
+       "id": "pillar",
+       "at": [
+        0.9,
+        0.8
+       ]
+      },
+      {
+       "id": "collapsed_beam",
+       "at": [
+        0.3,
+        0.68
+       ],
+       "facing": "e"
+      }
+     ]
+    },
+    {
+     "id": "two_fonts",
+     "weight": 1,
+     "add": [
+      {
+       "id": "font",
+       "at": [
+        1.0,
+        0.2
+       ],
+       "anchor": "wall:e"
+      }
+     ]
+    }
+   ],
+   "doc": "The portico at the head of the temple steps: a row of columns behind the doors, the god's two guardians at the far wall, a font for the first washing."
+  },
+  {
+   "id": "temple_ablutions",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "ablution_pool"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     5,
+     8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "stepped_pool",
+     "at": [
+      0.5,
+      0.42
+     ]
+    },
+    {
+     "id": "basin",
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w"
+    },
+    {
+     "id": "basin",
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w"
+    },
+    {
+     "id": "basin",
+     "at": [
+      0.0,
+      0.7
+     ],
+     "anchor": "wall:w"
+    },
+    {
+     "id": "bath",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "bench",
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.85,
+      0.1
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.1
+     ],
+     "kind": "candles",
+     "h": 0.6
+    },
+    {
+     "at": [
+      0.5,
+      0.42
+     ],
+     "kind": "water_shimmer",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.25,
+     0.42
+    ],
+    [
+     0.75,
+     0.42
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.42
+     ],
+     "kind": "pool_floor"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "kind": "spout_carving"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "egg_clutch",
+        "at": [
+         0.85,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_pool",
+     "weight": 3
+    },
+    {
+     "id": "two_baths",
+     "weight": 1,
+     "add": [
+      {
+       "id": "bath",
+       "at": [
+        1.0,
+        0.35
+       ],
+       "facing": "w",
+       "anchor": "wall:e"
+      }
+     ]
+    }
+   ],
+   "doc": "The ablutions: a stepped pool in the floor, washing basins down one wall, a bath under the spout; every priest washed here before the rites."
+  },
+  {
+   "id": "temple_priests_cells",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "priests_cell",
+    "novice_dormitory"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     12,
+     15
+    ],
+    "d": [
+     12,
+     15
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "cot",
+     "at": [
+      1.0,
+      0.15
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "cot",
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "cot",
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "cot",
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "desk",
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "shrine_niche",
+     "at": [
+      0.6,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.6,
+      0.06
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.6,
+      0.06
+     ],
+     "kind": "candles",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.2,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.06
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.08,
+      0.2
+     ],
+     "kind": "desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.08,
+      0.2
+     ],
+     "kind": "rule_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "four_cots",
+     "weight": 3
+    },
+    {
+     "id": "screened",
+     "weight": 1,
+     "add": [
+      {
+       "id": "tapestry",
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w"
+      }
+     ]
+    }
+   ],
+   "doc": "Priests' cells under one vault: cots in a row down one wall, a chest and a shrine on the far wall, the rule book on the desk."
+  },
+  {
+   "id": "temple_offering_room",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "offering_room",
+    "vestry"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     12,
+     15
+    ],
+    "d": [
+     12,
+     15
+    ],
+    "h": [
+     5,
+     7
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "altar",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "offering_bowl",
+     "at": [
+      0.3,
+      0.06
+     ]
+    },
+    {
+     "id": "offering_bowl",
+     "at": [
+      0.7,
+      0.06
+     ]
+    },
+    {
+     "id": "shelf",
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "tapestry",
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.4,
+      0.12
+     ]
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.6,
+      0.12
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.4,
+      0.12
+     ],
+     "kind": "candles",
+     "h": 0.8
+    },
+    {
+     "at": [
+      0.6,
+      0.12
+     ],
+     "kind": "candles",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.8,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "offerings"
+    },
+    {
+     "at": [
+      0.07,
+      0.6
+     ],
+     "kind": "vestment_chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "offering_list"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "heaped",
+     "weight": 1,
+     "add": [
+      {
+       "id": "loot_pile",
+       "at": [
+        0.88,
+        0.85
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "Where the faithful left gifts: a low altar on the far wall heaped with bowls, the vestments chest and shelves to one side."
+  },
+  {
+   "id": "temple_idol_chamber",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "idol_chamber"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     14,
+     18
+    ],
+    "h": [
+     7,
+     10
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "plinth",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "idol",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "blocks": false
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.0,
+      0.1
+     ],
+     "anchor": "wall:w"
+    },
+    {
+     "id": "statue",
+     "at": [
+      1.0,
+      0.1
+     ],
+     "anchor": "wall:e"
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.3,
+      0.08
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.7,
+      0.08
+     ]
+    },
+    {
+     "id": "carved_relief",
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "carved_relief",
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "offering_bowl",
+     "at": [
+      0.5,
+      0.12
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.3,
+      0.08
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.7,
+      0.08
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.2
+     ],
+     "kind": "behind_statue"
+    },
+    {
+     "at": [
+      0.9,
+      0.2
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "kind": "relief"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "idol_base"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.55
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.35
+        ]
+       },
+       {
+        "id": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_idol",
+     "weight": 3
+    },
+    {
+     "id": "defaced",
+     "weight": 1,
+     "remove": [
+      "idol"
+     ],
+     "add": [
+      {
+       "id": "rubble",
+       "at": [
+        0.5,
+        0.2
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The idol chamber: the god's image on a plinth at the far wall between two guardians, fire bowls before it, the tales of the god cut down both walls."
+  },
+  {
+   "id": "temple_scriptorium",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "scriptorium"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     5,
+     7
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "desk",
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "desk",
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "scroll_rack",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "scroll_rack",
+     "at": [
+      0.55,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "lectern",
+     "at": [
+      0.85,
+      0.06
+     ]
+    },
+    {
+     "id": "bookcase",
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.9,
+      0.3
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.9,
+      0.3
+     ],
+     "kind": "candles",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "light_slot",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.94,
+      0.4
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.75,
+     0.75
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "behind_bookcase"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.1
+     ],
+     "kind": "lectern_book"
+    },
+    {
+     "at": [
+      0.25,
+      0.05
+     ],
+     "kind": "scrolls"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.85,
+      0.06
+     ],
+     "kind": "tide_tables"
+    },
+    {
+     "at": [
+      0.05,
+      0.25
+     ],
+     "kind": "misshelved_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles",
+      "scroll_rack"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.5
+       ]
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "copying_table",
+     "weight": 1,
+     "add": [
+      {
+       "id": "table",
+       "at": [
+        0.0,
+        0.7
+       ],
+       "facing": "e",
+       "anchor": "wall:w"
+      }
+     ]
+    }
+   ],
+   "doc": "The scriptorium: copyists' desks down one wall under the light slot, scroll racks on the far wall, the tide tables open on the lectern."
+  },
+  {
+   "id": "temple_refectory",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "refectory"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     14,
+     18
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "long_table",
+     "at": [
+      0.0,
+      0.45
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "bench",
+     "at": [
+      0.15,
+      0.45
+     ],
+     "facing": "w"
+    },
+    {
+     "id": "hearth",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "cauldron",
+     "at": [
+      0.8,
+      0.06
+     ]
+    },
+    {
+     "id": "shelf",
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.94,
+      0.85
+     ]
+    },
+    {
+     "id": "lectern",
+     "at": [
+      0.9,
+      0.75
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "hearth",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.45
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.6,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.94,
+      0.25
+     ],
+     "kind": "shelf"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.9,
+      0.75
+     ],
+     "kind": "reading"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       },
+       {
+        "id": "bone_midden",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_tables",
+     "weight": 1,
+     "remove": [
+      "lectern",
+      "shelf"
+     ],
+     "add": [
+      {
+       "id": "long_table",
+       "at": [
+        1.0,
+        0.25
+       ],
+       "facing": "w",
+       "anchor": "wall:e"
+      }
+     ]
+    }
+   ],
+   "doc": "The refectory: one long table and its bench down a wall, the hearth and pot at the end, a lectern for the reading at meals."
+  },
+  {
+   "id": "temple_drowned_cell",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "drowned_cell",
+    "penitent_cell"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     7
+    ],
+    "d": [
+     6,
+     8
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "cot",
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "chains",
+     "at": [
+      0.9,
+      0.2
+     ]
+    },
+    {
+     "id": "shrine_niche",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "drain_grate",
+     "at": [
+      0.6,
+      0.55
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "votive",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.97
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.6,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.3
+     ],
+     "kind": "under_cot"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "scratched_prayer"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.9,
+     "remove": [
+      "cot"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.3
+        ]
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "egg_clutch",
+        "at": [
+         0.85,
+         0.75
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "flooded",
+     "weight": 1,
+     "remove": [
+      "cot"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": [
+        0.0,
+        0.3
+       ],
+       "anchor": "wall:w"
+      }
+     ]
+    }
+   ],
+   "doc": "A penitent's cell off the cloister, below the waterline now: a cot, a chain on the wall, a niche for the votive."
+  },
+  {
+   "id": "temple_treasury",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "temple_treasury"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     11
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "strongbox",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "strongbox",
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "plinth",
+     "at": [
+      0.5,
+      0.35
+     ]
+    },
+    {
+     "id": "shelf",
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.5,
+      0.05
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 0.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "reliquary"
+    },
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.75,
+      0.08
+     ],
+     "kind": "strongbox"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "inventory_tablet"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "web_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "gilded",
+     "weight": 1,
+     "add": [
+      {
+       "id": "loot_pile",
+       "at": [
+        0.9,
+        0.85
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The temple treasury: strongboxes of the god's gold, the reliquary on its plinth, an inventory cut in stone over the door."
+  },
+  {
+   "id": "temple_idol_cache",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "idol_cache"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     7
+    ],
+    "d": [
+     5,
+     7
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "idol",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.85,
+      0.15
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.6,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.85
+     ],
+     "kind": "behind_door"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "kind": "idol_eyes"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "older_god"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "silt_drift",
+        "at": [
+         0.5,
+         0.6
+        ]
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "web_mass",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_idols",
+     "weight": 1,
+     "add": [
+      {
+       "id": "statue",
+       "at": [
+        1.0,
+        0.5
+       ],
+       "anchor": "wall:e"
+      }
+     ]
+    }
+   ],
+   "doc": "A walled-up niche where the priests hid an older god's idol and its jewelled eyes."
+  },
+  {
+   "id": "temple_high_priest",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "high_priest_cell"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     12,
+     15
+    ],
+    "d": [
+     12,
+     15
+    ],
+    "h": [
+     5,
+     7
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "desk",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "chair",
+     "at": [
+      0.5,
+      0.12
+     ]
+    },
+    {
+     "id": "bookcase",
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "strongbox",
+     "at": [
+      0.0,
+      0.45
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "tapestry",
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "basin",
+     "at": [
+      1.0,
+      0.85
+     ],
+     "anchor": "wall:e"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.35,
+      0.05
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.35,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 0.9
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.75,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "behind_bookcase"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.45
+     ],
+     "kind": "key_box"
+    },
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "diary"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "kind": "tapestry"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "private_shrine",
+     "weight": 1,
+     "add": [
+      {
+       "id": "shrine_niche",
+       "at": [
+        1.0,
+        0.35
+       ],
+       "facing": "w",
+       "anchor": "wall:e"
+      },
+      {
+       "id": "candles",
+       "at": [
+        0.94,
+        0.35
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The high priest's lodging: bed, desk and books, a strongbox where the sanctum key was kept, the diary that tells of the flood."
+  },
+  {
+   "id": "temple_sluice_room",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "sluice_wheel"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     12,
+     15
+    ],
+    "d": [
+     12,
+     15
+    ],
+    "h": [
+     5,
+     8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.3,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "sluice",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "valve_wheel",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "valve_wheel",
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "drain_grate",
+     "at": [
+      0.5,
+      0.2
+     ]
+    },
+    {
+     "id": "drain_grate",
+     "at": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "id": "counterweight",
+     "at": [
+      1.0,
+      0.3
+     ],
+     "anchor": "wall:e"
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "lantern_post",
+     "at": [
+      0.08,
+      0.85
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.08,
+      0.85
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.94,
+      0.3
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "behind_counterweight"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.06
+     ],
+     "kind": "wheel_key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "water_marks"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "kind": "wheel_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_wheels",
+     "weight": 3
+    },
+    {
+     "id": "seized",
+     "weight": 1,
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": [
+        1.0,
+        0.85
+       ],
+       "anchor": "wall:e"
+      }
+     ]
+    }
+   ],
+   "doc": "The sluice room: the wheels that let the sacred water in and out of the sanctum, a grated channel down the floor, the counterweight on the wall."
+  },
+  {
+   "id": "temple_inner_sanctum",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "inner_sanctum"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     18,
+     22
+    ],
+    "d": [
+     24,
+     30
+    ],
+    "h": [
+     9,
+     14
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 2.2
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "id": "stepped_pool",
+     "at": [
+      0.5,
+      0.45
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.12,
+      0.15
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.88,
+      0.15
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.12,
+      0.4
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.88,
+      0.4
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.12,
+      0.6
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.88,
+      0.6
+     ]
+    },
+    {
+     "id": "altar",
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.3,
+      0.9
+     ]
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.7,
+      0.9
+     ]
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.7,
+      0.9
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "kind": "oculus",
+     "h": 12.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.75
+     ],
+     [
+      1.0,
+      0.75
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.4
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.88,
+      0.6
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.25,
+     0.45
+    ],
+    [
+     0.5,
+     0.15
+    ],
+    [
+     0.75,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.25
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.06
+     ],
+     "kind": "altar"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "kind": "pool_floor"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "tide_carving"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "spout"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.0,
+     "remove": [
+      "fire_bowl"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "six_pillars",
+     "weight": 3
+    },
+    {
+     "id": "dry_pool",
+     "weight": 1,
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.45
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": [
+        0.12,
+        0.85
+       ]
+      }
+     ]
+    },
+    {
+     "id": "two_altars",
+     "weight": 1,
+     "remove": [
+      "statue"
+     ],
+     "add": [
+      {
+       "id": "altar",
+       "at": [
+        0.7,
+        0.0
+       ],
+       "anchor": "wall:n"
+      }
+     ]
+    }
+   ],
+   "doc": "The inner sanctum sunk in the cloister's heart: the sacred pool under an oculus, pillars round it, the altar at the far end."
+  },
+  {
+   "id": "temple_drowned_altar",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "drowned_altar"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     22,
+     26
+    ],
+    "d": [
+     24,
+     30
+    ],
+    "h": [
+     9,
+     14
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "dais",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "altar",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "stepped_pool",
+     "at": [
+      0.5,
+      0.55
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.06,
+      0.2
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.94,
+      0.2
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.06,
+      0.5
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.94,
+      0.5
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.06,
+      0.8
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.94,
+      0.8
+     ]
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "pool_glow",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "altar_lamp",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.5
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.25,
+     0.55
+    ],
+    [
+     0.75,
+     0.55
+    ],
+    [
+     0.5,
+     0.8
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.03,
+      0.1
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "altar"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "flood_prophecy"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.2,
+     "remove": [],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "six_pillars",
+     "weight": 3
+    },
+    {
+     "id": "broken_roof",
+     "weight": 1,
+     "add": [
+      {
+       "id": "rubble_heap",
+       "at": "wall"
+      },
+      {
+       "id": "collapsed_beam",
+       "at": [
+        0.2,
+        0.3
+       ],
+       "facing": "e"
+      }
+     ]
+    }
+   ],
+   "doc": "The drowned altar: the god's altar on a dais at the far end, a great pool before it, water spilling from the walls; a wide floor round the pool to fight on."
+  },
+  {
+   "id": "temple_cloister_stair",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "upper_cloister",
+    "lower_cloister"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     6,
+     9
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.7,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "stair_flight",
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "n",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.3,
+      0.15
+     ]
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.3,
+      0.45
+     ]
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "font",
+     "at": [
+      1.0,
+      0.25
+     ],
+     "anchor": "wall:e"
+    },
+    {
+     "id": "candles",
+     "at": [
+      0.6,
+      0.05
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.6,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 0.6
+    },
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "light_shaft",
+     "h": 6.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.8
+     ],
+     [
+      0.1,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.45
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.6,
+     0.35
+    ],
+    [
+     0.15,
+     0.7
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.35,
+      0.3
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.94,
+      0.25
+     ],
+     "kind": "font"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "kind": "statue_base"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "arcaded",
+     "weight": 1,
+     "add": [
+      {
+       "id": "pillar",
+       "at": [
+        0.3,
+        0.75
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "A stair between the cloister and the sanctum level: the flight against one wall behind an arcade, a font at the landing."
+  },
+  {
+   "id": "temple_mirror_pool",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "mirror_pool"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     20,
+     24
+    ],
+    "d": [
+     20,
+     26
+    ],
+    "h": [
+     10,
+     16
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "pool",
+     "at": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "id": "stepped_pool",
+     "at": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "id": "mirror_stand",
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "mirror_stand",
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "mirror_stand",
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    },
+    {
+     "id": "mirror_stand",
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "mirror_stand",
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "mirror_stand",
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e"
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n"
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "light_shaft",
+     "h": 14.0
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "pool_reflection",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.8,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     0.5,
+     0.15
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.06
+     ],
+     "kind": "behind_statue"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "reflection"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "pool_floor"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "mirror_angle"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "mirror_stand"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       }
+      ],
+      "remove": []
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "nest",
+        "at": "wall"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "six_mirrors",
+     "weight": 3
+    },
+    {
+     "id": "shattered",
+     "weight": 1,
+     "remove": [
+      "mirror_stand"
+     ],
+     "add": [
+      {
+       "id": "rubble",
+       "at": "wall"
+      },
+      {
+       "id": "mirror_stand",
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w"
+      }
+     ]
+    }
+   ],
+   "doc": "The mirror pool: a great still pool under a light shaft, mirrors on both walls turning the light down onto the water; you see the room twice."
+  },
+  {
+   "id": "temple_colonnade",
+   "kinds": [
+    "sunken_temple"
+   ],
+   "purposes": [
+    "colonnade",
+    "cloister_walk"
+   ],
+   "roles": [
+    "set_piece",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     14,
+     17
+    ],
+    "d": [
+     26,
+     34
+    ],
+    "h": [
+     7,
+     11
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.5
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "id": "pillar",
+     "at": [
+      0.16,
+      0.5
+     ],
+     "repeat": {
+      "along": "v",
+      "n": [
+       5,
+       6
+      ],
+      "span": 0.76
+     }
+    },
+    {
+     "id": "pillar",
+     "at": [
+      0.84,
+      0.5
+     ],
+     "repeat": {
+      "along": "v",
+      "n": [
+       5,
+       6
+      ],
+      "span": 0.76
+     }
+    },
+    {
+     "id": "statue",
+     "at": [
+      0.0,
+      0.25
+     ],
+     "anchor": "wall:w"
+    },
+    {
+     "id": "statue",
+     "at": [
+      1.0,
+      0.75
+     ],
+     "anchor": "wall:e"
+    },
+    {
+     "id": "fire_bowl",
+     "at": [
+      0.5,
+      0.06
+     ]
+    },
+    {
+     "id": "water_spout",
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "clerestory",
+     "h": 9.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.16,
+      0.3
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.84,
+      0.7
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.08,
+      0.12
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.92,
+      0.88
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.25
+     ],
+     "kind": "statue_base"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "kind": "spout"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.75
+       ]
+      },
+      {
+       "id": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "candles",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "kelp_mass",
+       "at": "wall"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "scroll_rack"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "id": "ritual_circle",
+        "at": [
+         0.5,
+         0.5
+        ]
+       },
+       {
+        "id": "candles",
+        "at": [
+         0.5,
+         0.25
+        ]
+       },
+       {
+        "id": "idol",
+        "at": "wall"
+       }
+      ]
+     },
+     "drowned": {
+      "add": [
+       {
+        "id": "kelp_mass",
+        "at": "wall"
+       },
+       {
+        "id": "silt_drift",
+        "at": [
+         0.45,
+         0.6
+        ]
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier",
+       "fire_bowl"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "id": "web_mass",
+        "at": "wall"
+       },
+       {
+        "id": "egg_clutch",
+        "at": [
+         0.3,
+         0.15
+        ]
+       }
+      ],
+      "remove": [
+       "fire_bowl"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "double_row",
+     "weight": 3
+    },
+    {
+     "id": "roofless",
+     "weight": 1,
+     "add": [
+      {
+       "id": "rubble_heap",
+       "at": "wall"
+      },
+      {
+       "id": "silt_drift",
+       "at": [
+        0.5,
+        0.6
+       ]
+      }
+     ]
+    }
+   ],
+   "doc": "The colonnade: a long processional walk between two rows of columns, aisles behind them, statues of the god's saints in the aisles."
+  }
+ ]
+}
