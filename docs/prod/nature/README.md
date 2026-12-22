@@ -33,7 +33,8 @@ Data (`data/themes/fantasy/lands/`): `ground_plants.json` (sward, drifts of plan
 - Autumn is by kind and by calendar: `turns` in the data gives each kind its colour and its week; spring and summer are green, only the red maple and copper beech are red all year.
 - A wood is shut stands beside open groves (`NatureDesign.stand`, some 60 m across), full to their edges, saplings and shrubs under them; along roads a window opens now and then (`vista`).
 - Trees keep a rider's head clear (1.75 m at the smallest size), no two stems nearer than 2.2 m, and stay off deer paths (3.1 m wide) and glades.
-- Belorgard's woods are grown by the same rule (`home` in `biome_flora.json`) wherever the country stands round it. Its old scatter lives on under `REALM_FINE_FLORA=0`.
+- Belorgard's woods are grown by the same rule (`home` in `biome_flora.json`), with the country round it or without.
+- Leaves stop the lens, never a body: crowns collide from over a rider's head, a bole as wide as it is drawn (gate N9). Its old scatter lives on under `REALM_FINE_FLORA=0`.
 - A body carried a long way waits, held or behind the card, until the plants within 36 m stand, 6 s at most.
 - Presets change how many plants, how far each reaches and where a tree changes level, never which kinds or their art:
 
