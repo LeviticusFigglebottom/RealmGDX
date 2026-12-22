@@ -4,11 +4,13 @@ extends SceneTree
 ## nothing bars the way. The country is built as the game builds it, without pictures; rays go down on three tracks every ten
 ## centimetres and feel what a hoof would meet.
 ##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..3] [only=gates]
-## A set is a seed and three towns of three peoples; the four hold all ten. Planted: a sill laid across a way, and a step in it.
+## A horse's own bulk goes along the middle too (a rail or a leaf that stands too near). A set is a seed and three places; the first four
+## hold all ten peoples. Planted: a sill laid across a way, and a step in it.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const SETS := [[1, "town:hearthfolk", "town:fjordfolk", "village:clanfolk"], [2, "town:fenfolk", "city:imperial", "village:hedgefolk"],
-	[3, "town:wellfolk", "town:steppe_riders", "village:hearthfolk"], [4, "town:forgefolk", "town:canopy_kin", "village:imperial"]]
+	[3, "town:wellfolk", "town:steppe_riders", "village:hearthfolk"], [4, "town:forgefolk", "town:canopy_kin", "village:imperial"],
+	[1, "village:clanfolk", "village:clanfolk", "village:clanfolk"]]            # the lead's ride of 2026-12-22
 const LIP_M := 0.10
 const GRADE := 0.32                  # over a metre: the lanes are laid at 1 in 4 at most, and a little for the cells
 const STEP_M := 0.1
@@ -17,6 +19,7 @@ const HEAD_M := 2.4                  # a rider's head and shoulders above the wa
 
 var fails := 0
 var judged := 0
+var horse := PhysicsShapeQueryParameters3D.new()
 
 
 func _ok(c: bool, what: String) -> void:
@@ -35,6 +38,31 @@ static func ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> fl
 		if not r.is_empty():
 			return (r["position"] as Vector3).y
 	return INF
+
+
+## What a horse's trunk and her rider's knees would strike, standing at `p` on ground `y` and facing along the way: its name, or "".
+func bulk(space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y: float) -> String:
+	if is_inf(y):
+		return ""
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(1.6, 1.5, 1.1)
+	horse.shape = bx
+	horse.collision_mask = 1
+	horse.transform = Transform3D(Basis(Vector3(along.x, 0, along.y), Vector3.UP, Vector3(-along.y, 0, along.x)), Vector3(p.x, y + 0.6 + 0.75, p.y))
+	var hit := space.intersect_shape(horse, 1)
+	if hit.is_empty():
+		return ""
+	var co: CollisionObject3D = hit[0]["collider"]
+	var o := co.shape_find_owner(int(hit[0]["shape"]))
+	var sh: Shape3D = null
+	var n := 0
+	for ow in co.get_shape_owners():
+		for q in co.shape_owner_get_shape_count(ow):
+			if n == int(hit[0]["shape"]):
+				sh = co.shape_owner_get_shape(ow, q)
+			n += 1
+	var c := co.global_transform * co.shape_owner_get_transform(o)
+	return "%s %s %s, %.1f m off" % [String(co.name).left(34), sh.get_class(), str((sh as BoxShape3D).size.snappedf(0.1)) if sh is BoxShape3D else "", Vector2(c.origin.x, c.origin.z).distance_to(p)]
 
 
 ## Faults along a stretch of heights taken STEP_M apart: [[metres along, what]].
@@ -111,6 +139,8 @@ func _ride(set_i: int, only: String) -> void:
 	var faults := {}
 	var looked := 0.0
 	var plant_at := Vector2.INF
+	var barred := Vector2.INF
+	var late := 0
 	for way: Array in ways:
 		var pts: PackedVector2Array = way[1]
 		var L := SettlementPlanner.poly_len(pts)
@@ -137,8 +167,12 @@ func _ride(set_i: int, only: String) -> void:
 			if not live.call() or at[0].distance_to(Vector3(p.x, 5, p.y)) > 40.0:
 				at[0] = Vector3(p.x, 5, p.y)
 				var t0 := Time.get_ticks_msec()
-				while not (live.call() and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0)) and Time.get_ticks_msec() - t0 < 240000:
+				while not (live.call() and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0)) and Time.get_ticks_msec() - t0 < (60000 if late < 4 else 500):
 					await process_frame
+				if Time.get_ticks_msec() - t0 >= 500 and not live.call():
+					late += 1
+					if late <= 4:
+						print("       not live after its wait: (%.1f, %.1f), %s" % [p.x, p.y, way[0]])
 				await physics_frame
 				await physics_frame
 			var n := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x)
@@ -147,6 +181,15 @@ func _ride(set_i: int, only: String) -> void:
 			for t in TRACKS.size():
 				(hs[t] as Array).append(ground(space, p + n * float(TRACKS[t]), y))
 			looked += STEP_M
+			if int(round(k / STEP_M)) % 4 == 0:
+				var bar := bulk(space, p, pa[1], float((hs[0] as Array)[-1]))
+				var t1 := Time.get_ticks_msec()
+				while bar.contains(", 90.0, ") and Time.get_ticks_msec() - t1 < 30000:      # the pager's own barrier, till a site's walls are in
+					await physics_frame
+					bar = bulk(space, p, pa[1], float((hs[0] as Array)[-1]))
+				if bar != "" and p.distance_to(barred) > 2.0:
+					barred = p
+					_note(faults, p, "%s in the way" % bar, way, d, gates)
 			if not is_finite(plant_at.x) and looked > 30.0:
 				plant_at = p
 				await _planted(vw, space, p, pa[1], y)
@@ -159,6 +202,7 @@ func _ride(set_i: int, only: String) -> void:
 			print("         %s: %s" % [kind, faults[kind][q]])
 	print("       %.0f m of way felt, three tracks" % looked)
 	_ok(looked > 500.0 and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
+	_ok(late == 0, "the ground was there under every step (%d places it was not)" % late)
 	for kind2: String in ["gate", "bridge", "town", "road"]:
 		_ok((faults.get(kind2, []) as Array).is_empty(), "%s: %d places a cart would stop at" % [kind2, (faults.get(kind2, []) as Array).size()])
 	print("       set %d: %d places in all" % [set_i, n_bad])
@@ -182,21 +226,36 @@ func _close(hs: Array, faults: Dictionary, way: Array, k: float, d: RegionDesign
 				if said.any(func(o: Vector2) -> bool: return o.distance_to(p) < 1.5):
 					continue
 				said.append(p)
-				var kind := "road"
-				var where := String(way[0])
-				for rec: Dictionary in d.settlement_recs:
-					if (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2 and Geometry2D.is_point_in_polygon(p, rec["own_ground"]):
-						kind = "town"
-						where = "%s %s, %s" % [rec["culture"], rec["tier"], way[0]]
-				for b: Dictionary in d.bridges:
-					if (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 3.0:
-						kind = "bridge"
-				for g: Array in gates:
-					if (g[0] as Vector2).distance_to(p) < 6.0:
-						kind = "gate"
-						where = g[1]
-				(faults.get_or_add(kind, []) as Array).append("%s at (%.1f, %.1f), %s" % [f[1], p.x, p.y, where])
+				_note(faults, p, f[1], way, d, gates)
 		h.clear()
+
+
+func _note(faults: Dictionary, p: Vector2, what: String, way: Array, d: RegionDesign, gates: Array) -> void:
+	var kind := "road"
+	var where := String(way[0])
+	for rec: Dictionary in d.settlement_recs:
+		if (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2 and Geometry2D.is_point_in_polygon(p, rec["own_ground"]):
+			kind = "town"
+			where = "%s %s, %s" % [rec["culture"], rec["tier"], way[0]]
+	for b: Dictionary in d.bridges:
+		if (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 3.0:
+			kind = "bridge"
+	for g: Array in gates:
+		if (g[0] as Vector2).distance_to(p) < 6.0:
+			kind = "gate"
+			where = g[1]
+	if what.contains("in the way") or kind == "gate":                                 # whose it may be
+		var best := 9.0
+		var of := ""
+		for site: Dictionary in d.sites:
+			for part: Dictionary in site.get("parts", []):
+				var pp: Variant = part.get("pos")
+				var q: Vector2 = Vector2((pp as Vector3).x, (pp as Vector3).z) if pp is Vector3 else pp if pp is Vector2 else Vector2.INF
+				if q.distance_to(p) < best and String(part.get("of", "")) != "wall":
+					best = q.distance_to(p)
+					of = "%s %.1f m off" % [part.get("type", part.get("id", "?")), best]
+		where += " [near: %s]" % of
+	(faults.get_or_add(kind, []) as Array).append("%s at (%.1f, %.1f), %s" % [what, p.x, p.y, where])
 
 
 ## A sill 0.14 m high laid across the way, and a block a rider's height up: both must be felt.
@@ -217,5 +276,6 @@ func _planted(vw: ValleyWorld, space: PhysicsDirectSpaceState3D, p: Vector2, alo
 		for i in 40:
 			hs.append(ground(space, p + along * (float(i) - 20.0) * STEP_M, y))
 		_ok(not judge(hs).is_empty(), "a sill %.2f m high across the way is felt" % hi)
+		_ok((bulk(space, p, along, g) != "") == (hi > 0.6), "%s a horse's bulk" % ("and stands in the way of" if hi > 0.6 else "and is under"))
 		body.free()
 		await physics_frame
