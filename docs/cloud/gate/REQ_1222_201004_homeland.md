@@ -1,0 +1,5 @@
+# Request 1222_201004_homeland
+- lane: homeland
+- branch: claude/prod-home-land
+- commit: bf8dbfa415510f854a046c85cbfc7ddd41e4d4ce
+- suites: core test_home_land test_save_released_formats test_save_scale_recovery_and_migration test_valley_save_behind_play test_journey_continuity test_journey_experiences test_your_place test_launcher test_living_valley_integrated test_overhaul_p4_valley_world test_config_seed_worlds test_config_region_reach test_region_valley_build test_landmarks_dry test_tavern_interior test_shipped_cache data_tools
