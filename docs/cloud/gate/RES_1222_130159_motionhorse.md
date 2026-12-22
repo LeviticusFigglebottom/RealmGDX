@@ -41,3 +41,6 @@ STOP road road_13 back: at (-258.6, 837.4, y 11.50)
 STOP road road_12 to Draomere street 2 out: at (-100.8, 638.9, y -0.25)
 ```
 Bodies named in the stand lines: CraftCollision_37 (VoxelDressing) 18 times, SiteCollision_entrance_site_1/2/3 12 times, SiteCollision_settlement_hamlet_2_c once (seed 3, road_12 into Draomere street 2 at (-100.8, 638.9)). Seed 1's (-483, 41)/(-475, 43) stops on road_10 stand beside unnamed `RegionPager/@StaticBody3D@24806/24807` (normal (0,0,-1)); the (-760, -2) stops where road_2 and road_6 meet road_7 are slope and drop refusals (ground rising 1-3 m, or falling 2-4 m, within 3 m), no body.
+
+## Note (14:52 UTC)
+test_ride_roads on 278a9b1f is not rerun: REQ_1222_145031_motionhorse (0dc508d2) includes it and is queued.

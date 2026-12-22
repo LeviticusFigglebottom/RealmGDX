@@ -71,3 +71,6 @@ SUMMARY {"arm":"wpn.blade.great","enc":"bandits","enemy_swings_per_fight":8.5,"g
 SUMMARY {"arm":"bastard_longsword","enc":"bandits","enemy_swings_per_fight":11.2,"guard_breaks_per_fight":0.0,"hits_per_fight":9.6,"hits_taken_per_fight":4.2,"mean_hp_left":0.36,"mean_time_s":28.4,"mean_win_s":30.1,"parries_per_fight":0.8,"policy":"skilled","ripostes_per_fight":1.8,"runs":30,"staggers_per_fight":3.7,"win_rate":0.83}
 ```
 Still to come: job 5 and 7 (runner A, after the weapons-point aldric job), job 8 (runner B), then the weapons-point bandits job and one more try of job 2.
+
+## Part 6 (14:52 UTC): job 5 (aldric; arming_sword+heater_shield, ...) CRASHED after 93 s (1 fight)
+Same as job 2: `The caller thread can't call the function propagate_notification() on this node`, then signal 11. That is 3 crashes in 7 aldric jobs (jobs 4, 6 and the weapons-point aldric job ran through). GT retries job 5 after job 7.
