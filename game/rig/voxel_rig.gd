@@ -441,6 +441,10 @@ func _hands_step() -> void:
 	var off := held(&"weapon_l")
 	if off != null and off.get_parent() != null and off.get_parent().name in ["shield_back", "buckler_belt"]:
 		off = null                       # slung: the hand is free
+	if main != null and main.has_meta(&"in_hand"):
+		main = null                      # put away (_stow_step)
+	if off != null and off.has_meta(&"in_hand"):
+		off = null
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null
@@ -728,10 +732,55 @@ func _make_strap(m: Mesh) -> MeshInstance3D:
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
 ## and back where it is carried otherwise. Reads the stance from the RigActor this is the body of.
 func _sling_step() -> void:
+	_stow_step()
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
 	sling(st if st in SLING_STANCES else &"")
+
+
+## Put away (lane prod-motion: a rider has his hands for the reins): what is in the hands hangs where ArmsWorn hangs what is
+## put away, a sword in the empty scabbard it left at the hip, the shield on the back. `stowed` is set by whoever's body this
+## is (RigActor._put_away); the next pose puts the things there. What is held stays held (`held`): only where it hangs
+## changes. The sockets are this rig's own, beside arms_hip and arms_back, which ArmsWorn.hang empties.
+var stowed := false
+
+
+func _stow_step() -> void:
+	for slot: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := held(slot)
+		if it == null or it.get_meta(&"family", &"") == &"shield" or not it.has_meta(&"gear_voxel"):
+			continue
+		var away := it.has_meta(&"in_hand")
+		if stowed == away:
+			continue
+		if stowed:
+			var rest := ArmsWorn.rest(self, it)
+			if rest.is_empty():
+				continue
+			var at := _stow_socket(rest[0], &"stow_back" if ArmsWorn.on_back(it) else &"stow_hip")
+			it.set_meta(&"in_hand", it.transform)
+			it.set_meta(&"in_hand_at", it.get_parent().name)
+			it.get_parent().remove_child(it)
+			at.add_child(it)
+			it.transform = rest[1]
+		else:
+			it.get_parent().remove_child(it)
+			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
+			it.transform = it.get_meta(&"in_hand")
+			it.remove_meta(&"in_hand")
+			it.remove_meta(&"in_hand_at")
+
+
+func _stow_socket(beside: Node3D, name: StringName) -> Node3D:
+	var n := sockets.get(name) as Node3D
+	if n == null or not is_instance_valid(n):
+		n = Node3D.new()
+		n.name = String(name)
+		beside.get_parent().add_child(n)
+		sockets[name] = n
+	n.transform = beside.transform
+	return n
 
 
 ## The held shield's place for a stance: &"" carries it as built (forearm or fist), &"bow_draw" slings any shield,
@@ -743,7 +792,9 @@ func sling(stance: StringName) -> void:
 		return
 	var home: StringName = sh.get_meta(&"gear_mount", &"weapon_l")
 	var to := home
-	if stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	if stowed:
+		to = &"shield_back"
+	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home
@@ -1025,6 +1076,8 @@ func _gear_ik(g: Vector3) -> void:
 		carried.position = Vector3(0.0, slide + haft_out, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
+		if main != null and main.has_meta(&"in_hand"):
+			main = null
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
 		if grip != null:
 			# The forward hand slides along the haft toward the rear hand until it can reach (never closer
