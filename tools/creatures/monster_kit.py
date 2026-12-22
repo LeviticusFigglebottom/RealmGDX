@@ -1114,6 +1114,8 @@ def describe(k, spec, impact="flesh", voice=None):
 
 def dump(d):
     """One line to a bone, leg, part, paint row and clip: readable, and a small diff when one thing changes."""
+    from tidy import tidy
+    d = tidy(d)
     out = ["{"]
     keys = list(d.keys())
     for ki, key in enumerate(keys):

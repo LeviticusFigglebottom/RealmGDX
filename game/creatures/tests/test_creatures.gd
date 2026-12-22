@@ -321,7 +321,23 @@ func _baked() -> void:
 				stale.append(key)
 			else:
 				n += 1
+	_ok("BAKED", "no number too long to be read back alike by every build", _long_numbers().is_empty(), "%s (tools/creatures/tidy.py rounds them)" % str(_long_numbers()))
 	_ok("BAKED", "every creature is baked from its present data", stale.is_empty(), "%d baked, stale %s (run tools/creatures/bake_creatures.gd)" % [n, stale])
+
+
+## Files of data/creatures with a number of more than five decimals: read a last digit apart on another system, such a one
+## calls a good bake stale there (shard_wraith, 2026-12-22).
+func _long_numbers() -> Array:
+	var rx := RegEx.create_from_string("(?<![\\w#\".])-?\\d+\\.\\d{6,}")
+	var bad: Array = []
+	for sub: String in ["creatures", "creatures/outfits"]:
+		var dir := DataRoot.dir().path_join(sub)
+		for f: String in DirAccess.get_files_at(dir):
+			if f.ends_with(".json"):
+				var m := rx.search(FileAccess.get_file_as_string(dir.path_join(f)))
+				if m != null:
+					bad.append("%s %s" % [f, m.get_string()])
+	return bad
 
 
 func _pack() -> void:
