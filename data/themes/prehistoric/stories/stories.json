@@ -16,6 +16,7 @@
   "act": "{title} - part {act}",
   "since": "Since you last spoke: {text}",
   "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your memory-cord and scratched on your map-hide.",
+  "next_meeting_told": "Next is {who}. {where}{when}. It is in your memory-cord and scratched on your map-hide.",
   "next_meeting_self": "{speaker}: \"Look for me. {where}{when}.\" It is in your memory-cord and scratched on your map-hide.",
   "when": {
     "one": ", after the next sleep",

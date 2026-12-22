@@ -63,8 +63,30 @@ days, the war's lead never found; exit 5).
 | G14 | past, seed 11 | the old acquaintance who catches your sleeve outside a tavern is the reigning king (the opening's partner), who an hour later receives you in his hall for the crown line and does not know you | who rules a realm is never cast as the tie; the life's own figure is |
 | G15 | after every ending | nothing. The world changed in numbers; the written "a year later" was shown nowhere | a week later one of the cast has a word for you, a year later it is talk (STORIES.md) |
 
+| G16 | every line, the guided road still on | the day and hour of a meeting come and nothing says so: the goal line keeps the road's errand through the whole line, only the pin on the map changes | told once when it falls due: "The Wild: Goodman Tull is waiting for you now: the wheat terraces." (`_tell_when_due`). The goal line itself is Z's rule: see Open |
+| G17 | war, camp | "They say the the Empire of Caeliabrook lot eat worse": a realm's name brings its own article | six sentences reworded, both themes; the validator refuses an article before a realm (SL4l) |
+| G19 | the wild, after the den | the den in the hills: "Look for Hab Stonecutter." A place spoke | a place says nothing: "Next is Hab Stonecutter. The quarry road." (`next_words`) |
+| G18 | guilds, the lock-up | Maud of Elaemere: "I'm not a bad man." | "I'm not wicked. I'm tired." |
+
 The rest at the Flagon is offered 2.4 m out of the door since N's part (the old spot at 5 m offers nothing): the
 question of the last two "Open" items below is answered, and the nights of the plays are nights in a bed again.
+
+## Each line as a player finds it (keys and clicks from New Journey, seed 11, autosaves on)
+
+One way through each, so one set of choices each; the bots walk the rest by the engine. "Hurts" and "remembered" are my reading.
+
+| Line, ending played | Clear what to do? | A choice that hurts? | A week later |
+| --- | --- | --- | --- |
+| The Crown, `crowned` (6 meetings, 6 nights) | yes: who, where and when are on the pin; the long nights between meetings are empty (slept through, one after another) | yes: you carry a kind king's pardon to the woman who will replace him, and hold the door | she rules, he is dead, the hall floor is scrubbed twice; she says so herself |
+| The Thing Below, `sealed` (8 meetings, 3 nights) | yes; the best led of the seven: each speaker names the next | yes: sealing it costs Edda of Draiwick, who told you the promise, her life | the gravedigger eats lunch on the mound: "I keep listening for the singing" |
+| The Faith, `absorbed` (13 meetings, the leads turned down on the way included, 6 nights) | yes, though `watch` then `trick` can read as doing nothing twice | middling: the count at the granary is the turn; what she loses by being taken in is told only a week later | she sweeps the shrine steps and sleeps through the night |
+| The Guilds and the Knife, `commune` (13 meetings, the same way counted, 4 nights) | yes | yes: running from the lane gets you named for the shutter, and the lock-up costs a bribe | the common box: "They voted me to hold it" |
+| The War, `turncoat` (8 meetings, 10 nights; "A Land at War") | yes: here the war line owns the goal line, and it is the clearest to follow | yes: stripping the farm, and selling the gate | not played: the war test ends at the ending |
+| What You Left Behind, `named` | yes (played in the second pass) | yes: the collector's 60 or the hunter | not played by keys |
+| The Wild, `covenant` (14 meetings, five leads turned down first included, 10 nights) | yes; the one meeting with nobody in it (the den at dusk) is clear on the pin and by its prompt, "Stand still among the stones" | yes: each side costs another, and the rules leave everybody with less | the farmer and the woodcutter argue whether it is a tree or a bush, over the very rule you wrote |
+
+**What is still dull.** To hear of a line he wants, a player asks Marta again and again and says no to the others in the same order; four refusals before The Faith, five before The Wild.
+The meetings are talk: only the war puts a fight in the way. The nights between are slept through, with a shift at the smithy for the room.
 
 ## What changed, by file (lines)
 
@@ -86,9 +108,9 @@ No edit in game/rig, game/ui, menu scenes, game/world/settlement, game/world/reg
 - **The guided road wins the goal line while its step is active** (Z's rule: road first, `ValleyOrientation.goal_line`).
   It did not hide a meeting in the past play, but a story taken up in the middle of the road would wait behind it;
   whether a pinned story should win is Z's call.
-- **Asking the innkeeper from the test.** `ask_innkeeper()` in the lib walks to Marta by keys, but her valley agent
-  stands at the Flagon's door: walking to her takes him through the door into the inn (InnEvening), where the talk
-  row was not reached in this pass. The war test passes the first hour and the gaps between leads by sleeping.
+- **For Z: a story meeting that is due should win the goal line over the guided road** (`valley_first_hour.gd` `goal()`), at least after the first
+  morning. In all five plays of the third pass the goal line said "Buy at the market..." from the first meeting to the last.
+- **Asking the innkeeper** is played by keys inside the Flagon since the third pass (G13).
 - **Each autosave after a rest holds about a gigabyte (not MQ's lane: saves / perf).** Measured in the war's world
   (`shattered_provinces`, seed 11): static memory 1325 MB at the Flagon, 1829 MB after the first night's sleep, 2846 MB
   after 60 s more standing still; with `enable_autosave` off the same nights stay at 1328-1330 MB. A quick save and

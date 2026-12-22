@@ -16,6 +16,7 @@
   "act": "{title} - act {act}",
   "since": "Since you last spoke: {text}",
   "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your journal and marked on your map.",
+  "next_meeting_told": "Next is {who}. {where}{when}. It is in your journal and marked on your map.",
   "next_meeting_self": "{speaker}: \"Look for me. {where}{when}.\" It is in your journal and marked on your map.",
   "when": {
     "one": ", tomorrow",

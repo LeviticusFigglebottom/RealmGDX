@@ -246,6 +246,12 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		(hud as Object).set(&"goal_point", point)
 
 
+## Where to go next, said by the one he spoke to. A place says nothing (the den in the hills): then it is only told.
+static func next_words(spoke: Dictionary, next: Dictionary, where: String, when: String) -> String:
+	var id := "next_meeting_told" if String(spoke.get("kind", "")) == "site" else ("next_meeting_self" if spoke.get("name", "") == next.get("name", "") else "next_meeting")
+	return StoryEngine.word(id, {"speaker": String(spoke.get("name", "")), "who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
+
+
 ## A meeting he has waited for is told once when its day and hour come: while the guided road holds the goal line nothing
 ## else on the screen says so (docs/cloud/mq/PLAY.md G16). One that is due the moment it is agreed was told by the card.
 func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) -> void:
@@ -506,13 +512,12 @@ func choose(lv: Node, id: String) -> Dictionary:
 			var note := String(res.get("text", ""))
 			# play: the one who spoke says where to go next, and when (the next meeting may wait days)
 			var nst := e.stage_of(nrun)
-			var nwho := String(((nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {}) as Dictionary).get("name", ""))
+			var ncast: Dictionary = (nrun["cast"] as Dictionary).get(String(nst.get("who", "")), {})
 			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
-			var spk := String(((nrun["cast"] as Dictionary).get(String(was.get("who", "")), {}) as Dictionary).get("name", ""))
+			var spk: Dictionary = (nrun["cast"] as Dictionary).get(String(was.get("who", "")), {})
 			var where := StoryEngine.where_of(nst)
 			var wait_left := maxi(0, int(nrun.get("stage_day", 0)) + int(nst.get("wait_days", 0)) - e.day)
-			var j := StoryEngine.word("next_meeting_self" if spk == nwho else "next_meeting", {"speaker": spk, "who": nwho,
-				"where": where.left(1).to_upper() + where.substr(1), "when": when_words(wait_left)})
+			var j := next_words(spk, ncast, where, when_words(wait_left))
 			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
 				"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
 	sync(lv)

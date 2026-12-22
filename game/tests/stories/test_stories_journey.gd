@@ -188,7 +188,7 @@ func _run() -> void:
 	for k: String in stages:
 		if String((stages[k] as Dictionary).get("hours", "")) == "" and stage == "":
 			stage = k
-	var run := {"line": "wild", "stage": stage, "state": "active", "stage_day": e.day - 9, "cast": {}}
+	var wrun := {"line": "wild", "stage": stage, "state": "active", "stage_day": e.day - 9, "cast": {}}
 	var row := {"who": "Goodman Tull", "where": "the terraces", "title": "The Wild"}
 	var fh := ValleyFirstHour.of(v)
 	var told := func() -> int:
@@ -196,15 +196,18 @@ func _run() -> void:
 		for q0: Dictionary in fh.queue:
 			n += int(String(q0["text"]).contains("Goodman Tull is waiting for you now"))
 		return n + int(String(v.hud._status_toast_lbl.text).contains("Goodman Tull is waiting for you now"))
-	vs._tell_when_due(v, e, run, row)
+	vs._tell_when_due(v, e, wrun, row)
 	var at_once: int = told.call()
-	run["stage_day"] = e.day + 2
-	vs._tell_when_due(v, e, run, row)
+	wrun["stage_day"] = e.day + 2
+	vs._tell_when_due(v, e, wrun, row)
 	var early: int = told.call()
-	run["stage_day"] = e.day - 9
-	vs._tell_when_due(v, e, run, row)
-	vs._tell_when_due(v, e, run, row)
+	wrun["stage_day"] = e.day - 9
+	vs._tell_when_due(v, e, wrun, row)
+	vs._tell_when_due(v, e, wrun, row)
 	_gate("SJ9", stage != "" and at_once == 0 and early == 0 and int(told.call()) == 1, "a meeting he waited for is told when its day comes, once", [stage, at_once, early, told.call()])
+	var den := ValleyStories.next_words({"kind": "site", "name": "the den in the hills"}, {"kind": "person", "name": "Hab Stonecutter"}, "the quarry road", ", tomorrow")
+	var man := ValleyStories.next_words({"kind": "person", "name": "Hab Stonecutter"}, {"kind": "person", "name": "Hab Stonecutter"}, "the mill", "")
+	_gate("SJ10", den.begins_with("Next is Hab Stonecutter. The quarry road, tomorrow.") and man.contains("Look for me"), "a place does not talk: the next meeting is told, not said by the den", [den, man])
 	_end(j)
 
 
