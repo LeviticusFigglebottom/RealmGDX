@@ -83,7 +83,7 @@ Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge rul
 | `daggerfall_classic` | 200 | 9 | 3.45 / 4.62 | 0.29 / 0.48 | 0.96 | 956 | 376.0 | 1.00 | 0.99 / 1.00 | 0.08 / 2.96 / 0.17 | 0.13 / 0.18 | 0.00 | 1.00 / 0.94 / 0.04 | 1.00 / 0.97 / 0.04 | 1.00 / 0.93 / 0.03 |
 | `daggerfall_classic` | 300 | 9.5 | 2.90 / 5.63 | 0.27 / 0.39 | 0.87 | 892 | 490.0 | 1.00 | 1.00 / 1.00 | 0.08 / 2.50 / 0.15 | 0.18 / 0.20 | 0.00 | 1.00 / 0.99 / 0.07 | 1.00 / 1.00 / 0.05 | 1.00 / 1.00 / 0.03 |
 
-## Rise and fall
+#### Rise and fall
 
 Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year 300, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt.
 
@@ -98,7 +98,7 @@ One rose (realm) follows each realm by name through every decade: it held settle
 | `shattered_provinces` | 1 of 10 | 0 of 10 | 2 of 10 | 10 of 10 | yes | 4 | 1.29 | 616.5 | 162.5 | 442 | 57.5 | 101.5 | 28.5 | 740.5 | 479 (97%) |
 | `daggerfall_classic` | 3 of 10 | 2 of 10 | 3 of 10 | 10 of 10 | yes | 4.5 | 1.27 | 1263.5 | 216 | 1535.5 | 85 | 144.5 | 60.5 | 1496.5 | 1068 (97%) |
 
-## Verdict
+#### Verdict
 
 - `old_empire`: within every band
 - `dark_age`: within every band
@@ -155,7 +155,7 @@ Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge rul
 | `daggerfall_classic` | 200 | 8 | 3.43 / 4.57 | 0.33 / 0.43 | 1.16 | 815 | 293.0 | 1.00 | 1.00 / 1.00 | 0.04 / 2.15 / 0.14 | 0.13 / 0.17 | 0.00 | 1.00 / 0.96 / 0.02 | 1.00 / 0.89 / 0.03 | 1.00 / 0.95 / 0.02 |
 | `daggerfall_classic` | 300 | 9 | 2.96 / 4.73 | 0.33 / 0.48 | 1.18 | 802 | 369.0 | 1.00 | 1.00 / 1.00 | 0.05 / 2.16 / 0.14 | 0.16 / 0.18 | 0.00 | 1.00 / 1.00 / 0.04 | 1.00 / 0.92 / 0.03 | 1.00 / 0.99 / 0.02 |
 
-## Rise and fall
+#### Rise and fall
 
 Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year 300, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt.
 
@@ -170,7 +170,7 @@ One rose (realm) follows each realm by name through every decade: it held settle
 | `shattered_provinces` | 1 of 10 | 0 of 10 | 4 of 10 | 10 of 10 | yes | 4.5 | 1.36 | 487.5 | 134.5 | 349 | 47.5 | 96.5 | 19.5 | 584 | 420.5 (96%) |
 | `daggerfall_classic` | 1 of 10 | 1 of 10 | 2 of 10 | 10 of 10 | yes | 5 | 1.37 | 957.5 | 173.5 | 1128.5 | 63.5 | 155 | 52 | 1118.5 | 939 (97%) |
 
-## Verdict
+#### Verdict
 
 - `old_empire`: within every band
 - `dark_age`: **MISSES** butterfly_blowup_fire_eff_realms (seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); butterfly_blowup_player_top_share (seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
