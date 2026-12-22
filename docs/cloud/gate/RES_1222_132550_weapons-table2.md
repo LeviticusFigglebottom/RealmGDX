@@ -37,3 +37,11 @@ RESULT wpn.short.knife skilled run 18: loss in 35.7 s, hero hp 0, hits 20 (ripos
 Note: every knife fight is lost with `taken 1` and `hero hp 0`: one blow from Aldric kills the hero outright in every run.
 
 GT goes on with jobs 3-8 (runner B now on job 4) and will try job 2 once more at the end; split runs (runs=10 three times) would lose less to the crash, say if you want that.
+
+## Part 2 (14:14 UTC): job 4 (aldric; great, bastard_longsword, thin, stiletto) — exit 0, 1538 s, all four arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"wpn.blade.great","enc":"aldric","enemy_swings_per_fight":1.5,"guard_breaks_per_fight":0.0,"hits_per_fight":5.4,"hits_taken_per_fight":0.3,"mean_hp_left":1.0,"mean_time_s":6.9,"mean_win_s":6.9,"parries_per_fight":0.4,"policy":"skilled","ripostes_per_fight":2.0,"runs":30,"staggers_per_fight":2.6,"win_rate":1.0}
+SUMMARY {"arm":"bastard_longsword","enc":"aldric","enemy_swings_per_fight":4.1,"guard_breaks_per_fight":0.0,"hits_per_fight":9.5,"hits_taken_per_fight":1.0,"mean_hp_left":0.87,"mean_time_s":12.6,"mean_win_s":12.5,"parries_per_fight":0.9,"policy":"skilled","ripostes_per_fight":1.9,"runs":30,"staggers_per_fight":2.5,"win_rate":0.87}
+SUMMARY {"arm":"wpn.blade.thin","enc":"aldric","enemy_swings_per_fight":8.0,"guard_breaks_per_fight":0.0,"hits_per_fight":17.0,"hits_taken_per_fight":1.2,"mean_hp_left":0.47,"mean_time_s":19.9,"mean_win_s":26.7,"parries_per_fight":2.8,"policy":"skilled","ripostes_per_fight":2.7,"runs":30,"staggers_per_fight":0.3,"win_rate":0.47}
+SUMMARY {"arm":"wpn.short.stiletto","enc":"aldric","enemy_swings_per_fight":7.5,"guard_breaks_per_fight":0.0,"hits_per_fight":11.2,"hits_taken_per_fight":0.9,"mean_hp_left":0.57,"mean_time_s":19.5,"mean_win_s":20.3,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.0,"runs":30,"staggers_per_fight":0.0,"win_rate":0.57}
+```
