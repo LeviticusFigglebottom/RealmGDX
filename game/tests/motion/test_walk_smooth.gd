@@ -144,10 +144,6 @@ func _spawn(sec: String, rate: String) -> void:
 		_gate("%s@%s rows" % [sec, rate], false, "no measurement came back: %s" % text.right(600))
 
 
-## Past this the pose is stepped too seldom for planted feet (ValleyResidents.pose_step): the feet are not gated.
-const FAR_BAND := "60-125 m"
-
-
 ## What passes: no forward blip and no pop at all; a path that doubles back on itself may cost a step of a centimetre or
 ## two (2 frames in 100 s); a foot may be quick in 1 frame of 100 (setting off, sidestepping). The planted stutter has
 ## 3 % blips, the hamlet before this lane 1,220 pops and 2.7 % quick feet at 144 fps.
@@ -164,7 +160,7 @@ func _judge(sec: String, rate: String, r: Dictionary) -> void:
 		"forward blips %d, backward steps %d, pops %d, worst jump %.3f m" % [int(r["lurch"]), int(r["back"]), int(r["pop"]), float(r["worst_jump_m"])])
 	_gate(id + " pauses", float(r["longest_stall_s"]) <= 0.1, "longest pause in mid walk %.2f s, %d frames" % [float(r["longest_stall_s"]), int(r["stall"])])
 	_gate(id + " stride", absf(float(r["match"]) - 1.0) <= 0.08, "covers %.2f m for each metre the legs walk" % float(r["match"]))
-	if bool(r.get("feet", true)) and not String(r["name"]).ends_with(FAR_BAND):
+	if bool(r.get("feet", true)):
 		_gate(id + " feet", float(r["slide"]) <= 0.25 and float(r["foot_pop"]) <= maxf(3.0, float(r["walk_frames"]) * 0.01),
 			"the standing foot moves at %.2f of the body's speed, %d frames a foot jumps" % [float(r["slide"]), int(r["foot_pop"])])
 
