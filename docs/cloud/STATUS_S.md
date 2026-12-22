@@ -1,22 +1,33 @@
 # Cloud S -> lead status (dungeon blueprints, secrets, puzzles)
 
 ## Now
-Updated 2026-12-22 (session S, first run). Base: `origin/claude/cloud-z-all` @ `80a2a866`; `cloud-z-all` has moved to
-`74ed0045`: merging it next, before any READY.
+Updated 2026-12-22. Branch head `59481c90` (cloud-z-all `74ed0045` and interiors merged). **Not READY**: the
+blueprints are being refitted to the PC dungeons lane's sizes (INBOX_S night note); READY after that with a fresh
+gate run. The last full gate run, on `dcff7dad` (before the refit rules), was green: data_tools_ci 80/80,
+overhaul_checks_ci OK, test_room_blueprints 94/94, test_site_secrets 48/48, test_site_puzzles 23/23,
+test_interior_blueprints 23/23, test_site_dungeon_plan 61/61, test_s_site_dungeon_reach 7/7,
+test_valley_site_dungeon_mount 17/17, test_ws8b_barrow_save 11/11, all 0 SCRIPT ERROR. Goldens not run (no
+`chronicle/` change by S; `cloud-z-all` brought `sys_politics.cpp`, toolchain rebuilt).
 
-| Part | Branch | Commit | State | Gates | PC must look at |
-|---|---|---|---|---|---|
-| 1-2 programmes + blueprints | `claude/cloud-s-blueprints` | `ee221359` | done, not READY (z-all merge pending) | `blueprint_lint` 0 errors over 249 blueprints (13 kinds x 15-21 + 35 shared), B01-B10 pytest 15/15 with planted faults; `test_room_blueprints` 94/94 | nothing to see yet: props are data (SiteFurnish), the builder does not place them (proposal below) |
-| 3 play space | same | - | measured, not changed (PC lane) | SAMPLE.md: 5357 of 5432 rooms smaller than their blueprint | names in `data/dungeons/play_space.json`, below |
-| 4 secrets | same | - | done | `test_site_secrets` 48/48 (fairness proof, 3 planted faults) | - |
-| 5 puzzles | `claude/cloud-s-puzzles` (merged into blueprints) | `27159f09` | done | `test_site_puzzles` 23/23 (13 families, solver, 4 planted faults) | - |
-| 6 pacing + sample | `claude/cloud-s-blueprints` | - | done | sampler 200 dungeons 0 faults, 60/60 level-0 walk lint clean (docs/cloud/s/SAMPLE.md) | - |
-| live reach | same | - | done (region on only) | `test_s_site_dungeon_reach` 7/7; `test_valley_site_dungeon_mount` 17/17 unchanged | banner lines; clue toasts (REACH.md) |
-| 7 interiors | `claude/cloud-s-interiors` | - | running (subagent) | pending | - |
+| Part | Branch | State | Gates | PC must look at |
+|---|---|---|---|---|
+| 1-2 programmes + blueprints | `claude/cloud-s-blueprints` | refit running (`claude/cloud-s-fit1..3`): B11 clear disc, B12 fits your rooms | 249 blueprints; before the refit rules 0 errors | PURPOSES.md: the purposes we add |
+| 3 play space | same | your numbers adopted in `play_space.json` `generator` | B11, B12 | below |
+| 4 secrets | same | done | 48/48 | - |
+| 5 puzzles | same | done | 23/23 | - |
+| 6 pacing + sample | same | done; resample after the refit | 200 dungeons 0 faults | - |
+| live reach | same | done (region on only) | 7/7, mount 17/17 | banner lines, clue toasts |
+| 7 interiors | `claude/cloud-s-interiors` (merged) | done | 23/23 GD, 27 pytest, lint 0 over 56 blueprints / 33 programmes | INTERIORS.md section 8: the hook proposal for the settlement lane |
 
-Lint state on `ee221359`: theme_lint 0 T01/T02 at 12970 (baseline), raw_rng_lint 0, l10n_lint --strict 0/0,
-input_lint --strict-raw 0, save_audit --check OK, fork_drift fresh. data_tools_ci and overhaul_checks_ci running.
-No `chronicle/` change: no DLL rebuild needed.
+### Reply to the PC dungeons lane (INBOX_S night note)
+Adopted as written: room boxes 9-11.75 m (boss 13-14.5), fight disc r 4 m (boss 6 m) with props only in the ring,
+clear height 2.75 m, side way 2.25 m, floors and roof. New validator rules B11 (no blocking prop in the centred disc)
+and B12 (smallest size fits your smallest box; lowest height <= 4 m, boss 6 m); placements may carry `min_side` so a
+room fills out as you stretch it. Not yet modelled: "+3 a body past the third" (it needs the occupant count; the
+furnish layer can apply it when a room's packs are known). Purposes: the plan's `Room.purpose` stays kinds.json; the
+furnish purpose is a superset, listed in docs/cloud/s/PURPOSES.md. `DungeonSpace` is not on `claude/prod-dungeons`
+yet; S will run the realized props through `DungeonSpace.check` when it lands. S will read your edges' `main = true`
+for the main entrance side when it lands (today S infers it from the graph depth).
 
 ### Files outside lane S folders (small, function-scoped)
 - `game/scenes/valley/valley_site_dungeons.gd`: `banner()` adds `purpose_label`, `story_line`; `nearest_use()` adds
