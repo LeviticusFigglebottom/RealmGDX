@@ -2,9 +2,14 @@ extends "res://world/region/tools/region_journey.gd"
 ## The horse looked at from beside her where the ground is not smooth (lane prod-motion): through a gate, on and off a
 ## bridge, and up a bank with a jump. A camera at the roadside goes along with her; every `every`th frame is a picture.
 ##   REALM_REGION=1 godot --path game --fixed-fps 60 --script res://tools/motion/horse_film.gd -- out=<dir>
-##     --saves-root=<dir> --prefs-dir=<dir> [every=4] [seed 1's places: at=<name>:x,z>x,z ...]
+##     --saves-root=<dir> --prefs-dir=<dir> [every=4] [only=gate] [to=<settlement>: a real ride there, see _real_ride] [seed 1's places: at=<name>:x,z>x,z ...]
 
 var _step_n := 4
+var _gate_only := false
+var _to := ""
+var _stood := 0.0
+var _mark := Vector2.INF
+var _stands_n := 0
 var _cam: Camera3D = null
 
 
@@ -13,10 +18,15 @@ func _run() -> void:
 	var over := [Vector2(-50.0, 5.0), Vector2(-66.0, 5.5), Vector2(-82.0, 7.0), Vector2(-90.0, 11.0), Vector2(-104.0, 20.0)]
 	var backwards := over.duplicate()
 	backwards.reverse()
-	var places: Array = [["gate", [Vector2(-446.0, 45.0), Vector2(-459.2, 43.8), Vector2(-470.5, 42.7), Vector2(-488.5, 41.1)], true], ["bridge_on", over, false], ["bridge_off", backwards, false]]
+	var places: Array = [["gate", [Vector2(-446.0, 45.0), Vector2(-459.2, 43.8), Vector2(-470.5, 42.7), Vector2(-478.5, 41.6)], true], ["bridge_on", over, false], ["bridge_off", backwards, false]]
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("every="):
 			_step_n = int(a.get_slice("=", 1))
+		elif a.begins_with("to="):
+			_to = a.substr(3)
+		elif a == "only=gate":
+			places = places.slice(0, 1)
+			_gate_only = true
 		elif a.begins_with("at="):
 			var v := a.substr(3).split(":")
 			var e := v[1].split(">")
@@ -62,13 +72,19 @@ func _run() -> void:
 	var vm := ValleyMounts.of(_lv)
 	vm.grant_horse(0)
 	_horse = vm.body(0)
+	if _to != "":
+		await _real_ride(vm)
+		quit()
+		return
 	_cam = Camera3D.new()
 	_cam.fov = 40.0
 	root.add_child(_cam)
 	for pl: Array in places:
 		await _pass(vm, pl[0], pl[1], pl[2], false)
-	var bank := await _find_bank()
-	if bank.is_empty():
+	var bank := await _find_bank() if not _gate_only else []
+	if _gate_only:
+		pass
+	elif bank.is_empty():
 		print("HORSE_FILM: no bank of 0.75 to 1.0 m found")
 	else:
 		await _pass(vm, "bank", bank, false, true)
@@ -92,7 +108,9 @@ func _pass(vm: ValleyMounts, name: String, way_pts: Array, behind: bool, sprint:
 	_world.teleport_player(_rider, Vector3(a.x, _world.ground_y_at(a.x, a.y) + 0.3, a.y))
 	await _come(a)
 	await _come(b)
-	await _seconds(1.0)
+	for q: Vector2 in way_pts:
+		await _come(q)
+	await _seconds(6.0)                       # a settlement still being set down has a fence round it (RegionPager._site_fence)
 	var d := ((way_pts[1] as Vector2) - a).normalized()
 	_horse.mode = &"idle"
 	_horse.place(Vector3(a.x, _world.ground_y_at(a.x, a.y), a.y), atan2(d.x, d.y))
@@ -121,6 +139,13 @@ func _pass(vm: ValleyMounts, name: String, way_pts: Array, behind: bool, sprint:
 		t += 1.0 / 60.0
 		f += 1
 		worst = maxf(worst, absf(_horse.global_position.y - y))
+		if _horse.refusal == &"wall":
+			for k: float in [0.0, -0.42, 0.42]:
+				var h := Vector3(d.x, 0.0, d.y)
+				var from := _horse.global_position + Vector3(d.y, 0.0, -d.x) * k + Vector3(0.0, HorseBody.WALL_RAY_Y, 0.0)
+				var hit := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + h * 2.0 + Vector3(0.0, _world.ground_y_at(from.x + h.x * 2.0, from.z + h.z * 2.0) + HorseBody.WALL_RAY_Y - from.y, 0.0), 1, _horse.exclude))
+				if not hit.is_empty():
+					print("HORSE_FILM: stands before %s, %.2f m on, normal %s" % [(hit["collider"] as Node).get_path(), from.distance_to(hit["position"]), (hit["normal"] as Vector3).snappedf(0.01)])
 		if f % _step_n == 0:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [_out, name, n], 0.9)
@@ -156,3 +181,71 @@ func _find_bank() -> Array:
 						print("HORSE_FILM: a bank of %.2f m at %s" % [y1 - y0, p])
 						return [p - d * 11.0, p, p + d * 6.0]
 	return []
+
+
+## to=<settlement>: from Belorgard along the roads to it at the gallop, as a player rides, nothing waited for: every stand of
+## more than 0.3 s is printed with what stands before her. In real time (no --fixed-fps), with a user folder of its own
+## (APPDATA) for a cold cache.
+func _real_ride(vm: ValleyMounts) -> void:
+	var pts := PackedVector2Array()
+	var adj: Array = []
+	for id: Variant in _rg.design.road_splines:
+		_add_poly(pts, adj, _rg.design.road_splines[id] as PackedVector2Array)
+	for rec0: Dictionary in _rg.design.settlement_recs:
+		for st: Dictionary in rec0["streets"]:
+			_add_poly(pts, adj, st["points"] as PackedVector2Array)
+	for i in pts.size():
+		for j in range(i + 1, pts.size()):
+			if not (adj[i] as Array).has(j) and pts[i].distance_to(pts[j]) < 14.0:
+				(adj[i] as Array).append(j)
+				(adj[j] as Array).append(i)
+	var goal := Vector2.INF
+	for rec: Dictionary in _rg.design.settlement_recs:
+		if String(rec.get("name", "")) == _to:
+			goal = rec["pos"]
+	if goal == Vector2.INF:
+		print("HORSE_RIDE: no such place: ", _to)
+		return
+	var tree := _dijkstra(pts, adj, _nearest(pts, _p2()))
+	var prev: PackedInt32Array = tree[1]
+	var k := _nearest(pts, goal)
+	var path := PackedVector2Array()
+	while k >= 0:
+		path.append(pts[k])
+		k = prev[k]
+	path.reverse()
+	var d := (path[2] - path[0]).normalized()
+	_horse.mode = &"idle"
+	_horse.place(Vector3(path[0].x, _world.ground_y_at(path[0].x, path[0].y), path[0].y), atan2(d.x, d.y))
+	await _seconds(0.4)
+	vm.mount(0)
+	await _seconds(1.5)
+	physics_frame.connect(_drive)
+	physics_frame.connect(_watch_stand)
+	var t0 := Time.get_ticks_msec()
+	var ok := await _go(path, true, "", 9.0)
+	print("HORSE_RIDE: %s to %s in %.0f s, %d points, %d stands of more than 0.3 s, stuck %d" % ["reached" if ok else "NOT reached", _to, (Time.get_ticks_msec() - t0) / 1000.0, path.size(), _stands_n, _stuck_n])
+
+
+func _watch_stand() -> void:
+	var p := _p2()
+	if _mark == Vector2.INF or p.distance_to(_mark) > 0.4:
+		if _stood > 0.3:
+			print("HORSE_RIDE: went on after %.1f s" % _stood)
+		_mark = p
+		_stood = 0.0
+		return
+	var was := _stood
+	_stood += 1.0 / Engine.physics_ticks_per_second
+	if was <= 0.3 and _stood > 0.3:
+		_stands_n += 1
+		var h := _horse.forward()
+		var from := _horse.global_position + Vector3(0.0, HorseBody.WALL_RAY_Y, 0.0)
+		var hit := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + h * 2.4, 1, _horse.exclude))
+		var fence := false
+		for run: Variant in _rg.site_runs:
+			fence = fence or (run.fence != null and not hit.is_empty() and run.fence == hit["collider"])
+		var bl: Variant = _rg.block_at(from.x + h.x * 2.4, from.z + h.z * 2.4)
+		if bl != null and bl.fence != null and not hit.is_empty() and bl.fence == hit["collider"]:
+			fence = true                       # a whole block of ground that is not live yet
+		print("HORSE_RIDE: stands at (%.1f, %.1f), %s, before %s%s" % [p.x, p.y, _horse.refusal_was, (hit["collider"] as Node).get_path() if not hit.is_empty() else "nothing", " (a fence of the pager's)" if fence else ""])
