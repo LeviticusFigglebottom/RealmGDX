@@ -1,12 +1,13 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 14:40 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
+Updated 2026-12-22 15:30 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
 `claude/cloud-z-all` `8ad22a4b` with `claude/cloud-w-fix-forge` merged (not yet in z-all; conflict in `qa_play_common.gd` kept z-all's side).
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| ledger core: ItemLedger goods (stolen mark, chest goods, fresh_tick; saved only when used) | `claude/cloud-w-ledger` | `b827040f` | WIP | `test_w_ledger_goods` written, not yet run (toolchain building) | - |
+| ledger core: ItemLedger goods (stolen mark, chest goods, fresh_tick; saved only when used) | `claude/cloud-w-ledger` | `3d3402d7` | WIP | `test_w_ledger_goods` 21/21 (registered; planted: a chest with a negative stack refused) | - |
+| travel test on z-all (T4/T5 question) | `claude/cloud-w-ledger` | `ea8e92d7` | fixed, for Z | `test_w_travel_live` 22/22 (was 12/18). Not Y's: the director chose refugees and highwaymen (legs 4, 7); `last_trip` was copied before its stage was set (same fix as `cloud-w-looks` `fb9c58bb`, not in z-all); T5: Esc out of the open card, letter cashed where a branch stands | - |
 | X law pack goods / fence (stolen mark) | `claude/cloud-w-ledger-law` | - | WIP (subagent) | - | - |
 | X house chest -> AWAY container | `claude/cloud-w-ledger-chest` | - | WIP (subagent) | - | - |
 | T theme barter goods | `claude/cloud-w-ledger-barter` | - | WIP (subagent) | - | - |
@@ -33,6 +34,14 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 15:30 UTC
+- `test_w_travel_live` 22/22 on `claude/cloud-w-ledger` (`ea8e92d7`). The `encounters` question is settled without Y: with
+  the wizard's rate 3.0 the chance is 0.27 a leg and the director did choose (refugees on leg 4, highwaymen on leg 7); the
+  road staged them, but `ValleyRoadTravel.last_trip` was copied before `stage` was set, so the test read none. The fix is
+  `fb9c58bb` of `cloud-w-looks` (not in `cloud-z-all`): Z, either take `cloud-w-looks` or these two commits. T5 was the
+  open waystone card; the test now leaves it with Esc as a player does.
+- Memory: the container (15 GB) killed a Godot run with six at once; Godot runs now take turns through a lock.
 
 ### 2026-12-22 14:40 UTC
 INBOX_W read (09:15 ET order: the ledger). `claude/cloud-w-ledger` started; ItemLedger gains a goods API every lane can use
