@@ -252,6 +252,7 @@ func _brim(g: int, straw: bool) -> void:
 # ---------- on the face ----------
 
 func face_items() -> void:
+	var my := h + float((s.face.num as Dictionary).mouth_y)      # what is held in the teeth starts behind the lips, wherever this face has them
 	for it: String in s.face_items:
 		if it in ["pipe", "straw"] and s.face.get("beard", "") in ["short", "full", "long", "forked"]:
 			continue                   # lost in a beard it is only a brown scrap
@@ -269,11 +270,11 @@ func face_items() -> void:
 					o.tube(HEAD, br, [[sd * 2.15, h + 3.95, 2.95, 0.17], [sd * 2.45, h + 3.95, 2.2, 0.17], [sd * 2.5, h + 3.9, 0.2, 0.17]])
 				o.tube(HEAD, br, [[-0.4, h + 3.95, 3.1, 0.17], [0.4, h + 3.95, 3.1, 0.17]])
 			"pipe":
-				o.tube(HEAD, wood(), [[0.6, h + 1.9, 2.5, 0.15], [1.0, h + 1.65, 3.2, 0.15], [1.35, h + 1.35, 3.9, 0.17]])
+				o.tube(HEAD, wood(), [[0.5, my, 1.9, 0.15], [1.0, h + 1.65, 3.2, 0.15], [1.35, h + 1.35, 3.9, 0.17]])
 				o.cone(HEAD, wood(), v(1.4, 1.3, 4.05), 0.26, v(1.4, 1.8, 4.1), 0.33)
 				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.4, 2.06, 4.1), Vector3(0.2, 0.12, 0.2))
 			"straw":
-				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.7, h + 1.95, 2.7, 0.12], [1.5, h + 1.7, 4.2, 0.12], [2.0, h + 1.9, 5.0, 0.12]])
+				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.5, my, 1.9, 0.12], [1.3, my - 0.2, 3.6, 0.12], [1.9, my, 4.6, 0.12]])
 			"flower":
 				var pk := _ramp(&"g_petal", ["#f0808a", "#d05462", "#a03844"])
 				for k in 5:

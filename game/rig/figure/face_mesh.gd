@@ -323,6 +323,8 @@ func _brows() -> void:
 		var on := [[_bone(&"brow_r" if s < 0 else &"brow_l"), 1.0]]
 		var x0 := 0.12 if joined else float(n.brow_x)
 		var x1 := float(n.brow_x) + float(n.brow_l)
+		if f.get("hat", "") in FigureGarb.CLOSE or f.get("hat", "") in ["hood", "pointed_hood", "cowl", "coif", "kerchief", "bascinet"]:
+			x1 = minf(x1, 1.9)              # its end is under the cloth, not on it
 		var pts := PackedVector2Array()
 		for i in SEG + 1:
 			var t := float(i) / SEG
@@ -347,6 +349,10 @@ func _brows() -> void:
 			for e in 3:
 				var q := pts[i * 3 + e]
 				var z := zs[i * 3 + e] if zs[i * 3 + e] != 0.0 else zs[i * 3 + 1]
+				# toward the temple the head falls away in a curve and the strip is straight between its corners: higher there
+				for j: int in [i - 1, i + 1]:
+					if j >= 0 and j <= SEG and zs[j * 3 + e] != 0.0:
+						z += minf(absf(zs[j * 3 + e] - zs[i * 3 + e]) * 0.2, 0.07)
 				# drawn in tufts: each length of it a little lighter or darker than the next, its lower edge in shade
 				var tn: float = [0.0, 0.5, 1.4][e] + (0.35 if i % 2 == 0 else -0.1)
 				var fade := 0.45 if (i == 0 and not joined) or i == SEG else 0.0

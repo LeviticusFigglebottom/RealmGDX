@@ -38,6 +38,18 @@ Measured with `rig/figure/tools/bench_figures.gd` (50 villagers through `CrowdRi
 | 50 people ready after | 4.75 s | 0.50 s |
 | vertices per person | 31 515 | 7 189 |
 
+**Round five** against its starting point (0977ea4b), same PC, runs taken in turn while other lanes were working (so read the
+means, not one run):
+
+| | before | after |
+|---|---|---|
+| worker thread, per person | 125 to 184 ms, mean 148 | 148 to 268 ms, mean 184 |
+| main thread, per person | 4.4 to 9.8 ms | 4.6 to 8.1 ms |
+| vertices per person (everybody) | 31 935 | 34 899 |
+| near level, 1/64 m, 8 callings | 102 528 | 101 073 |
+| living, per person per frame, far | not measured | skin 49 to 54 us |
+| living, near: face, hair, skirt, skin | not measured | 79 to 183 us |
+
 One mesh, one material and one draw per person; 15 body bones plus 16 for the face and hands. Residents more than 25 m
 away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); what that saves in physics is not measured.
 
@@ -129,7 +141,19 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Gates
 
-@@GATES@@
+Round five, on the code of b046fd5f. Every run ended with no script errors.
+
+| gate | result |
+|---|---|
+| `test_cover.gd -- all` (245 people, every pose, half-way poses, work loops) | 1165 / 0 |
+| `test_skirts.gd` (new) | 27 / 0 |
+| test_headgear, test_body_rules | 557 / 0, 3368 / 0 |
+| test_figure_sculpt, test_figures | 21 / 0, 95 / 0 |
+| test_shoulder_attach, test_arm_clear, test_soles, test_npc_kits | 302 / 0, 604 / 0, 136 / 0, 8 / 0 |
+| test_hero_look, test_character_creator, test_creator_pregens | 301 / 301, 31 / 31, 11 / 11 |
+| test_valley_life, test_resident_schedules | 17 / 0, 13 / 0 |
+| talk_face valley, hamlet | 15 / 0, 14 / 0 |
+| census hamlet, inn, valley | 18 / 0, 11 / 0, 17 / 0 |
 
 ## Frames
 

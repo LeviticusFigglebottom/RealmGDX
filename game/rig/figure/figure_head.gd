@@ -118,7 +118,7 @@ func _materials() -> void:
 	# MATTE, not CLOTH: the rig's shader warms grey hair in the sky's shade (rig_voxel.gdshader), not grey cloth
 	hair = o.mat(&"hair", hr, VoxelPalette.Surface.MATTE)
 	beard = o.mat(&"beard", br, VoxelPalette.Surface.MATTE)
-	stub = o.mat(&"stubble", [base.lerp(br[1], 0.30), base.lerp(br[1], 0.42), (sk[2] as Color).lerp(br[2], 0.45), (sk[3] as Color).lerp(br[2], 0.4)], SKIN)
+	stub = o.mat(&"stubble", [base.lerp(br[1], 0.22), base.lerp(br[1], 0.32), (sk[2] as Color).lerp(br[2], 0.36), (sk[3] as Color).lerp(br[2], 0.32)], SKIN)
 	# The white of the eye is toned down where the face is dark, so it reads without glaring.
 	var wh := Color("#f3ede0").lerp(base, 0.22 if dark else 0.10)
 	white = o.mat(&"eye_white", [wh, wh.darkened(0.14).lerp(Color("#8a7a72"), 0.12)], SKIN)
@@ -562,7 +562,13 @@ func _beard() -> void:
 	if b in ["", "none"]:
 		return
 	if b == "stubble":
-		o.loft(HEAD, stub, 0, 3, [[h + 0.2, 0, 1.6, 2.6, 1.7], [h + 1.8, 0, 1.7, 2.7, 1.6], [h + 2.35, 0, 1.8, 2.3, 1.5]], {mode = FigureOps.PAINT, only = skin, pat = FigureOps.STUBBLE, ps = 0.25})
+		# where a beard would grow: the jaw, round the mouth, up the cheek to the ear. (One loft of it was a band across the face.)
+		var sp := {mode = FigureOps.PAINT, only = skin, pat = FigureOps.STUBBLE, ps = 0.25}
+		o.loft(HEAD, stub, 0, 3, [[h + 0.75, 0, 1.6, 2.7, 1.7], [h + 1.25, 0, 1.7, 2.8, 1.7], [h + 1.6, 0, 1.8, 2.0, 1.6]], sp)
+		o.ell(HEAD, stub, v(0, 1.85, 2.7), Vector3(1.25, 0.72, 1.1), sp)
+		for s: int in [-1, 1]:
+			o.box(HEAD, stub, v(s * 2.2, 1.6, 1.1), Vector3(1.1, 0.55, 1.5), 0.0, sp.merged({rot = Vector3(0, 0, s * 0.65)}))
+			o.box(HEAD, stub, v(s * 2.5, 2.9, 0.85), Vector3(0.5, 1.1, 0.4), 0.0, sp)
 		return
 	if b == "moustache":
 		_moustache(1.0)
