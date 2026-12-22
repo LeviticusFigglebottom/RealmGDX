@@ -112,27 +112,28 @@ static func poise_damage(family: StringName, dir: StringName, heavy: bool, stanc
 	return p
 
 
-## Guard (COMBAT §6): a block costs blocked x 0.9 x stance.block_stamina x mode.stamina_mult; (1 - block_eff)
+## Guard (COMBAT §6): a block costs blocked x 0.9 x stability x stance.block_stamina x mode.stamina_mult; (1 - block_eff)
 ## + chip passes. Returns {cost, pass_frac}. mode = &"simple" | &"directional" | &"assist".
-## `shield` (a row of shields.json): the shield on the arm takes the blow, not the weapon beside it. It lets through only what
-## its own block_eff does (no chip), and its stability is on the stamina it costs.
-static func block_cost(blocked: float, family: StringName, stance: StringName, mode: StringName, shield: Dictionary = {}) -> Dictionary:
+## `held`: the row of what the blow is caught on, the shield on the arm (shields.json) or the weapon in the hand
+## (weapons.json); {} is the family's usual weapon. A weapon holds a blow with more strain than any shield
+## (vitals.json guard.weapon_stability).
+static func block_cost(blocked: float, family: StringName, stance: StringName, mode: StringName, held: Dictionary = {}) -> Dictionary:
 	var mm := 1.0
 	var chip := 0.0
 	match mode:
 		&"simple":
 			var b: Dictionary = CombatData.input_mode(&"simple").get("block", {})
 			mm = float(b.get("stamina_mult", 1.25))
-			chip = float(b.get("chip_through", 0.1))
+			chip = float(b.get("chip_through", 0.0))
 		&"assist":
 			mm = 1.15
-	if not shield.is_empty():
-		return {cost = blocked * 0.9 * float(shield.get("stability", 1.0)) * float(stance_mods(stance).block_stamina) * mm,
-			pass_frac = clampf(1.0 - float(shield.get("block_eff", 0.95)), 0.0, 1.0)}
-	var eff := float(CombatData.weapon_for(family).get("block_eff", 0.5))
-	if int(CombatData.weapon_for(family).get("hands", 1)) >= 2:
+	var row := held if not held.is_empty() else CombatData.weapon_for(family)
+	var eff := float(row.get("block_eff", 0.5))
+	var hands: Variant = row.get("hands", 1)            # (a weapon for one hand or two counts as held in one)
+	if int((hands as Array)[0] if hands is Array else hands) >= 2:
 		eff += 0.05
-	return {cost = blocked * 0.9 * float(stance_mods(stance).block_stamina) * mm, pass_frac = clampf(1.0 - eff + chip, 0.0, 1.0)}
+	var hold := float(row.get("stability", (CombatData.vitals().get("guard", {}) as Dictionary).get("weapon_stability", 1.35)))
+	return {cost = blocked * 0.9 * hold * float(stance_mods(stance).block_stamina) * mm, pass_frac = clampf(1.0 - eff + chip, 0.0, 1.0)}
 
 
 ## Directional style: the side a player guards to stop a swing. Swings are named by the hand that makes them (a cut from HIS
