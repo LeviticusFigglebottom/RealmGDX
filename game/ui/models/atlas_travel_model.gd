@@ -122,7 +122,7 @@ func recent_trips() -> Array:
 		]
 		if n_news > 0:
 			lines.append(tp("atlas.arrival_news", n_news))
-		var tone := "info" if enc == "none" else ("warning" if enc == "road_bandits" else "active")
+		var tone := "info" if enc == "none" else ("warning" if enc in ["road_bandits", "highwaymen", "deserters", "beast_on_kill", "ghost"] else "active")
 		var c := card("atlas.trip.%d" % i, String(tr.get("to_name", "")), lines, status(tone), true)
 		c["trip"] = tr.duplicate(true)
 		out.append(c)

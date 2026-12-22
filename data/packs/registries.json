@@ -3149,6 +3149,32 @@
    "collections": []
   },
   {
+   "id": "surfacing.villains",
+   "match": "surfacing/villains.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.wild_encounters",
+   "match": "surfacing/wild_encounters.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.wild_nests",
+   "match": "surfacing/wild_nests.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.wild_places",
+   "match": "surfacing/wild_places.json",
+   "collections": []
+  },
+  {
    "id": "themes.chronicle.calendar",
    "match": "themes/*/chronicle/calendar.json",
    "collections": []

@@ -674,8 +674,11 @@ func _register_session_subsystems() -> void:
 	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
+	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
+	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
+	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
 
 
 func _current_chronicle_tick() -> int:
@@ -1253,10 +1256,14 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 	var ent_id := to_settlement_id ^ (player_slot * 4099)
 	var roll := RealmRng.draw_f01(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 1)
 	var encounter_kind := "none"
+	var encounter_text := ""
 	if float(plan["encounter_chance"]) > 0.0 and roll < float(plan["encounter_chance"]):
-		var kinds := ["caravan_merchant", "patrol_watch", "road_bandits", "pilgrim_news", "broken_wagon"]
-		var idx := RealmRng.draw_int_range(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 2, 0, kinds.size() - 1)
-		encounter_kind = String(kinds[idx])
+		# Cloud Y: who is met is the wild director's draw from the live world (war, famine, lairs, season, the
+		# slot's deeds), on the same roll stream and key; "none" when nothing in this world fits the road.
+		var wild := WildEncounters.travel_encounter(self, player_slot, ent_id, now_tick)
+		if String(wild.get("kind", "")) != "":
+			encounter_kind = String(wild["kind"])
+			encounter_text = String(wild.get("text", ""))
 	slot_locations[player_slot] = to_settlement_id
 	if player_slot == 0:
 		active_settlement_id = to_settlement_id
@@ -1272,12 +1279,13 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 		var j_err := surfaces.submit(player_slot, &"add_journal", {
 			"kind": "travel",
 			"title": String(plan["to_name"]),
-			"body": "%s -> %s (%d d, %s)" % [String(plan["from_name"]), String(plan["to_name"]), days, encounter_kind],
+			"body": "%s -> %s (%d d, %s)%s" % [String(plan["from_name"]), String(plan["to_name"]), days, encounter_kind,
+				(" " + encounter_text) if encounter_text != "" else ""],
 		})
 		if j_err == "":
 			surfaces.flush()
 	if encounter_kind != "none" and notice_feed != null and notice_feed.has_slot(player_slot):
-		var enc_ev := "CaravanLost" if encounter_kind == "road_bandits" else "CaravanRecovered"
+		var enc_ev := "CaravanLost" if encounter_kind in ["highwaymen", "deserters", "beast_on_kill"] else "CaravanRecovered"
 		notice_feed.push_event(player_slot, enc_ev, {
 			"settlement_id": to_settlement_id,
 			"player_settlement_id": to_settlement_id,
@@ -1287,7 +1295,7 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 			"event_id": int((to_settlement_id ^ now_tick ^ (player_slot * 97)) & 0x7FFFFFFF),
 			"importance": 0.55,
 			"player_caused": false,
-			"text": "%s (%s)" % [String(plan["to_name"]), encounter_kind],
+			"text": "%s (%s)" % [String(plan["to_name"]), encounter_text if encounter_text != "" else encounter_kind],
 		})
 	var trip := {
 		"from_id": int(plan["from_id"]),
@@ -1300,6 +1308,7 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 		"mounted": bool(plan["mounted"]),
 		"gait": String(plan["gait"]),
 		"encounter_kind": encounter_kind,
+		"encounter_text": encounter_text,
 		"arrival_notice_count": arrival_notices.size(),
 		"tick": now_tick,
 	}

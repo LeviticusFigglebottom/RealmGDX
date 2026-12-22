@@ -264,6 +264,20 @@ $godotSuites = @(
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
+    # Cloud Y part 1: the wild encounter director, pure and headless (world facts -> kinds, pacing mean and bounds).
+    @{ Name = "test_wild_director"; Script = "res://tests/wild/test_wild_director.gd" },
+    # Cloud Y part 1: an encounter on the road from New Journey by player commands (walk, prompt, card, trace, save).
+    @{ Name = "test_wild_encounters_journey"; Script = "res://tests/wild/test_wild_encounters_journey.gd" },
+    # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
+    @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
+    # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
+    @{ Name = "test_wild_nests"; Script = "res://tests/wild/test_wild_nests.gd" },
+    # Cloud Y parts 3/4: from New Journey, a shrine's ritual, a hunt at Stag Hollow, save/load (about 2 min).
+    @{ Name = "test_wild_places_journey"; Script = "res://tests/wild/test_wild_places_journey.gd" },
+    # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
+    @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
+    # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
+    @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
