@@ -507,6 +507,23 @@ func _quiet_play(d: Dictionary) -> void:
 	_fault("WD16", _min_gap(encs0) < float(q["play_s"]), "with no play-time stretch meetings come closer than that",
 		"closest %.0f s, %d meetings" % [_min_gap(encs0), encs0.size()])
 
+	# WD17: a find or a town just left holds the road quiet for a while, then lets go; rate 3 shortens it.
+	var st17 := {"walked_m": 5000.0, "last_m": 0.0, "now_min": 5000.0, "last_min": 0.0, "play_s": 1000.0, "last_play_s": 0.0, "checks": 0}
+	var hold := D.hold_s(d, "place", 1.0)
+	var lg17 := WildEncounterLog.new()
+	lg17.add_play(0, 1.0)
+	lg17.hold(0, hold)
+	var held := st17.duplicate()
+	held["hold_until_s"] = 1000.0 + hold - 1.0
+	var over := st17.duplicate()
+	over["hold_until_s"] = 999.0
+	_gate("WD17", hold >= 45.0 and D.hold_s(d, "town", 1.0) >= 30.0 and is_equal_approx(D.hold_s(d, "place", 3.0), hold / 3.0)
+		and String(D.due(d, held, 1.0, 11, 0)["reason"]) == "quiet" and String(D.due(d, over, 1.0, 11, 0)["reason"]) != "quiet"
+		and is_equal_approx(float(lg17.slot(0)["hold_until_s"]), 1.0 + hold),
+		"after a find nobody is met for %.0f s of play, then the road is open again" % hold)
+	held.erase("hold_until_s")
+	_fault("WD17", String(D.due(d, held, 1.0, 11, 0)["reason"]) != "quiet", "without the hold the next check may bring someone at once")
+
 
 static func _min_gap(encs: Array) -> float:
 	var g := INF

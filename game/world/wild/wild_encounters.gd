@@ -94,7 +94,10 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
 	log.add_play(slot, _dt)                          # the slot's play clock (the no-repeat window runs on it)
-	var in_town := bool(town_at(lv, pos)["in_town"])
+	var town := town_at(lv, pos)
+	var in_town := bool(town["in_town"])
+	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
+		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
@@ -151,7 +154,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var seed := _seed(s)
 	var rate := rate_of(s)
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
-		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0))}
+		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
+		"hold_until_s": float(st.get("hold_until_s", 0.0))}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var du := WildEncounterDirector.due(d, view, rate, seed, slot)

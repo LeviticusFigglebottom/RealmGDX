@@ -76,6 +76,13 @@ func add_play(s: int, dt: float) -> void:
 		st["play_s"] = float(st.get("play_s", 0.0)) + minf(dt, 1.0)      # a hitch or a load counts as one second at most
 
 
+## Nobody is met on the road before `secs` more seconds of play (a place just found, a town just left). Not saved: it
+## lasts a minute at most.
+func hold(s: int, secs: float) -> void:
+	var st := slot(s)
+	st["hold_until_s"] = maxf(float(st.get("hold_until_s", 0.0)), float(st.get("play_s", 0.0)) + secs)
+
+
 func play_s(s: int) -> float:
 	return float(slot(s).get("play_s", 0.0))
 

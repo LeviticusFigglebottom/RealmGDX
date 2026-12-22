@@ -202,7 +202,7 @@ func _run() -> void:
 			on_road += 1
 		if String(r["poi"]) == "site:farmstead":
 			farm = true
-	var step := float(wc.rules.get("road_step_m", 320.0))
+	var step := wc.mean_gap_m()
 	var want_road := maxi(2, int(floor(float(stats_a["roads_m"]) / step)) - 2)   # the hamlet and the mouth take a step each
 	var faulty := WildCountry.new(merged)
 	faulty.rules = faulty.rules.duplicate()
@@ -217,6 +217,18 @@ func _run() -> void:
 		"the country planner: bounded, deterministic, clear of towns, mouths, the basin and the edge, a place every road step, the farmstead (planted fault caught)",
 		"n %d (%s) road places %d >= %d over %.0f m, %.1f ms, faults %s, planted %s" % [a.size(), str(stats_a["by_source"]), on_road, want_road,
 			float(stats_a["roads_m"]), float(stats_a["ms"]), str(bad.slice(0, 3)), str(fbad.slice(0, 2))])
+	# CD6b: the gaps between road places are uneven on purpose
+	var gaps := {}
+	for k in 24:
+		gaps[wc._gap(11, k)] = true
+	var even := WildCountry.new(merged)
+	even.rules = even.rules.duplicate()
+	even.rules["road_gaps_m"] = [[320.0, 1.0]]
+	var gaps_even := {}
+	for k in 24:
+		gaps_even[even._gap(11, k)] = true
+	_gate("CD6b", gaps.size() >= 3 and float(gaps.keys().max()) >= 3.0 * float(gaps.keys().min()) and wc.mean_gap_m() >= 500.0 and gaps_even.size() == 1,
+		"road places come at uneven gaps, some long and empty (planted fault: one fixed step has one gap)", "%s mean %.0f m" % [str(gaps.keys()), wc.mean_gap_m()])
 	# CD7
 	var ctx := {"day": 3, "hour": 12.0, "money": 50, "st": {}, "slot_st": {"used": {}}, "facts": {}}
 	var hv := merged.resolve("n:hives", "honey", ctx)

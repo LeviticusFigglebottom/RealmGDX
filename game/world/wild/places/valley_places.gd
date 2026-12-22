@@ -309,9 +309,12 @@ func vantage_pos(lv: Node, id: String) -> Vector3:
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
 	var out: Array = []
+	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
 	for p: Dictionary in plan_list:
 		var at: Vector3 = p["pos"]
 		var reach := reach_of(String(p["id"]))
+		if run_m > 0.0:                             # running past is not asking: the words come when he slows or stops
+			reach = minf(reach, run_m)
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
 			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
 	for n: Dictionary in nest_list:
@@ -362,11 +365,30 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	return false
 
 
+const RUN_MPS := 3.6            # faster than a walk: he is passing, not looking
+
+var _speed := 0.0               # the player's flat speed, eased over about a quarter of a second
+var _speed_at := Vector3.INF
+
+
+func _track_speed(lv: Node, dt: float) -> void:
+	var a := lv.get(&"player_actor") as Node3D
+	if a == null or not is_instance_valid(a) or dt <= 0.0:
+		return
+	var at := a.global_position
+	if _speed_at.is_finite():
+		var v := Vector2(at.x - _speed_at.x, at.z - _speed_at.z).length() / dt
+		if v < 40.0:                                # not a trip
+			_speed = lerpf(_speed, v, clampf(dt * 6.0, 0.0, 1.0))
+	_speed_at = at
+
+
 var _day_people: Array[String] = []     # StandIns ids of those who work or live at a place, there by day
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv = lv
+	_track_speed(lv, dt)
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -468,6 +490,7 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 	if found.has(id):
 		return false
 	found[id] = today(lv)
+	var s_enc := WildEncounterLog.of(_session(lv)) if _session(lv) != null else null
 	var w: Dictionary = wp.data.get("words", {})
 	var vars: Dictionary
 	var at: Vector3
@@ -478,6 +501,8 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 		var nw: Dictionary = _nwords(id)["vars"]
 		vars = {"title": String(nw["name"]), "Title": String(nw["Name"]), "line": String(nw["sign"])}
 		at = n["pos"]
+	if not quiet and s_enc != null:                     # one thing at a time: after a find the road is quiet for a while
+		s_enc.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "place", WildEncounters.rate_of(_session(lv))))
 	if not quiet:
 		var warn := String(wn.words().get("found_warn", "")) if not n.is_empty() and String(n["kind"]) == "nest" else ""
 		_toast(lv, WildPlaces.fill(warn, _nwords(id)["vars"]) if warn != "" else WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))

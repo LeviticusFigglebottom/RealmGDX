@@ -5,7 +5,7 @@ extends RefCounted
 ## them exactly as it offers the valley's (prompt, card, choices, found, pin, the road director's hooks).
 ##
 ## Where (wild_places.json `country`):
-##   roads     along every region road (not the basin's), one place every road_step_m of its length (the first at
+##   roads     along every region road (not the basin's), places at uneven gaps (road_gaps_m) of its length (the first at
 ##             road_first_m plus a seeded shift), beside the road (a roadside kind) or a little off it;
 ##   hamlets   one place on a ring round each outlying hamlet (hamlet_ring_m past its pad);
 ##   pages     a page of the country with nothing within page_empty_m of its middle gets one place of its own;
@@ -219,6 +219,24 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 	return Vector3.INF
 
 
+## The metres to the next place on a road: one of road_gaps_m by weight.
+func _gap(world_seed: int, key: int) -> float:
+	var gaps: Array = _r("road_gaps_m", [[600.0, 1.0]])
+	var ws: Array = []
+	for g_v: Variant in gaps:
+		ws.append(float((g_v as Array)[1]))
+	return maxf(40.0, float((gaps[RealmRng.pick_weighted_index(ws, world_seed, ENTITY, STREAM_PLACE, key, 11)] as Array)[0]))
+
+
+func mean_gap_m() -> float:
+	var sum := 0.0
+	var w := 0.0
+	for g_v: Variant in _r("road_gaps_m", [[600.0, 1.0]]):
+		sum += float((g_v as Array)[0]) * float((g_v as Array)[1])
+		w += float((g_v as Array)[1])
+	return sum / maxf(0.001, w)
+
+
 static func _row(poi: String, at: Vector3, how: String, extra := {}) -> Dictionary:
 	var r := {"id": "wc:%s:%d_%d" % [poi.replace("site:", ""), roundi(at.x), roundi(at.z)], "poi": poi, "pos": at, "anchor": false,
 		"source": SOURCE, "how": how, "site": {}}
@@ -239,7 +257,7 @@ func plan(world_seed: int, t: CountryTerrain) -> Array:
 			var p := g if g.distance_to(c) > 0.5 else c
 			out.append(_row(FARM_POI, Vector3(p.x, t.height(p.x, p.y), p.y), "site", {"site_id": String(k["id"])}))
 	# along the roads
-	var step := float(_r("road_step_m", 320.0))
+	var step := mean_gap_m()
 	var key := 0
 	for rd: Dictionary in t.roads():
 		var pts: PackedVector2Array = rd["points"]
@@ -252,8 +270,8 @@ func plan(world_seed: int, t: CountryTerrain) -> Array:
 			stats["roads_m"] = float(stats["roads_m"]) + seg
 			while seg > 0.01 and along + seg >= next and out.size() < max_n:
 				var at := a.lerp(b, (next - along) / seg)
-				next += step
 				key += 1
+				next += _gap(world_seed, key)
 				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
 					continue
 				var poi := _pick(world_seed, t, at, out, key)
