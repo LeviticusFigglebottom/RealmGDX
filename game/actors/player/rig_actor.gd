@@ -900,6 +900,7 @@ func _animate(dt: float) -> void:
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
+	_put_away(dt)
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -911,6 +912,29 @@ func _animate(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
 	_pose(pose)
+
+
+## A rider has his weapon put away: he sheathes it before his foot goes to the stirrup, it comes out the moment he fights
+## or guards from the saddle and goes back when that is over, and once he is down again he draws it. The hand goes to the
+## belt (or over the shoulder) for it; in a fight there is no time for that and it is simply out.
+const PUT_AWAY_AFTER_S := 6.0
+var _fought_t := INF
+
+func _put_away(dt: float) -> void:
+	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK)
+	_fought_t = 0.0 if fighting else _fought_t + dt
+	var armed := weapon != null and is_instance_valid(weapon) and weapon.has_meta(&"gear_voxel")
+	var want := armed and not dead and not is_down() and (is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active() and not fighting)
+	if want != rig.stowed:
+		if fighting or dt <= 0.0 or not armed:
+			rig.stowed = want
+			anim.reach_t = -1.0
+		elif anim.reach_t < 0.0:
+			anim.reach_t = 0.0
+			anim.reach_back = rig.stows_on_back()
+		elif anim.reach_t >= RigAnimator.REACH_S * 0.5:
+			rig.stowed = want
+	anim.stowed = rig.stowed
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,
@@ -947,10 +971,11 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
-	anim.begin_mount(kind, from)
+	anim.begin_mount(kind, from, kind == &"mount" and weapon != null and weapon.has_meta(&"gear_voxel") and not rig.stowed)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
-	reset_physics_interpolation()
+	rig._tick_posed = -1
+	TickSmooth.reset(self)
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.
@@ -985,7 +1010,7 @@ func _face_turn() -> void:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.t * TAU * RigAnimator.SLING_TURNS)
 		return
-	if weapon == null or not GearHolds.rolls(weapon):
+	if weapon == null or weapon.has_meta(&"in_hand") or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
 		weapon.set_meta(&"face_base", weapon.basis)

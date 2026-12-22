@@ -392,6 +392,8 @@ func evaluate(dt: float) -> Dictionary:
 	_clip_layer(p, dt)
 	if _mclip != &"":
 		_mount_layer(p, dt)
+	if reach_t >= 0.0:
+		_reach_layer(p, dt)
 	if _gesture != &"":
 		_gesture_layer(p, dt)
 	if not dead:
@@ -1439,7 +1441,7 @@ func _ride_pose(dt: float) -> Dictionary:
 	# trot keeps them still (a steady contact as the rider rises); the forward seat carries them up her neck.
 	var nod := cos(ph * 2.0) * 0.5 * ww + cos(ph) * 1.0 * wc + cos(ph) * 1.4 * wg
 	var hand := Vector3(0.0, -1.4 * post - 0.6 * wg, nod + 1.0 * wg - 0.9 * post)
-	var ws := get_effective_weapon_stance()
+	var ws := get_effective_weapon_stance() if not stowed else &""
 	var rk := &"staff_r" if ws == &"staff_channel" else (&"blade_r" if ws in [&"blade_1h", &"shield_guard", &"dagger"] else &"r")
 	var rr: Dictionary = (RigStances.RIDE[rk] as Dictionary).duplicate()
 	var rl: Dictionary = (RigStances.RIDE[&"bow_l"] if ws == &"bow_draw" else RigStances.RIDE[&"l"]).duplicate()
@@ -1455,9 +1457,11 @@ func _ride_pose(dt: float) -> Dictionary:
 ## Getting on (`mount`) or off (`dismount`): `from` is where the hips were (mount: standing beside her) or will
 ## be measured from (dismount: in the saddle), rig-local metres from their rest place. The hips travel from
 ## there to rest on an arc while the limbs play the style's clip; from her right side the clip is mirrored.
-func begin_mount(kind: StringName, from: Vector3) -> void:
+## `armed`: what is in the hand is put away first, standing beside her (REACH_S).
+func begin_mount(kind: StringName, from: Vector3, armed := false) -> void:
 	_mclip = kind
-	_mclip_t = 0.0
+	_mclip_t = -REACH_S * 0.8 if armed else 0.0
+	_mclip_waits = armed
 	_mclip_from = from
 	# Authored from her left: mounting, the saddle is to the rider's right (he stood at +x); dismounting he
 	# lands at her left, so the saddle he left is at -x from where he stands.
@@ -1469,6 +1473,29 @@ func begin_mount(kind: StringName, from: Vector3) -> void:
 		sit_w = 0.0
 		ride_w = 0.0
 	event.emit(&"mount_start" if kind == &"mount" else &"dismount_start", {from = from})
+
+
+## The hand goes for the weapon at the belt, or over the right shoulder, and comes back (RigActor._put_away): `reach_t`
+## seconds into it, below 0 when it is not. Half way the weapon changes places.
+const REACH_S := 0.42
+var reach_t := -1.0
+var reach_back := false
+var stowed := false                # nothing in the hands: they have the reins
+var _mclip_waits := false
+
+
+func _reach_layer(p: Dictionary, dt: float) -> void:
+	reach_t += dt
+	var w := smoothstep(0.0, 0.42, reach_t / REACH_S) * (1.0 - smoothstep(0.58, 1.0, reach_t / REACH_S))
+	var arm := RigPoseKit.pose({r = RigStances.REACH_BACK if reach_back else RigStances.REACH_BELT})
+	var ap := {}
+	for b in arm:
+		if b in ARMS:
+			ap[b] = arm[b]
+	_blend_into(p, ap, w, false)
+	_add(p, &"torso", Vector3(0.0, (-8.0 if reach_back else 10.0) * w, 0.0))
+	if reach_t >= REACH_S:
+		reach_t = -1.0
 
 
 func mount_active() -> bool:
@@ -1504,7 +1531,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		kp = _mirror(kp)
 	# The limbs: the clip over everything (its first key fades in from what the body was doing, its last hands over
 	# to the seat or to standing, which the layers beneath already hold).
-	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
+	var w := (1.0 if _mclip_waits else smoothstep(0.0, 0.08, _mclip_t)) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
 	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
 	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
