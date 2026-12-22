@@ -103,6 +103,9 @@ func tick(dt: float, points: Array) -> void:
 					built += 1
 
 
+const OPEN_WOODS := 0.12               # of RegionDesign.woods, 0..1
+
+
 func is_night() -> bool:
 	return hour >= 20.0 or hour < 5.0
 
@@ -202,6 +205,8 @@ func _fits(ds: RegionDesign, p: Vector2, kind: String, room := 5.0) -> bool:
 	for o: Vector2 in [Vector2.ZERO, Vector2(room, 0), Vector2(-room, 0), Vector2(0, room), Vector2(0, -room)]:
 		var h := ds.sample_height(p.x + o.x, p.y + o.y)
 		lo = minf(lo, h)
+		if room > 5.0 and ds.woods(p.x + o.x, p.y + o.y) > OPEN_WOODS:
+			return false                  # one as long as a house lies in the open: no tree stands through it
 		hi = maxf(hi, h)
 	return hi - lo < (4.0 if room <= 5.0 else 5.5)
 
