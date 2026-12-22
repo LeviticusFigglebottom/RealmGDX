@@ -1,8 +1,116 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## Handoff
+
+(2026-12-22 ~16:30 UTC, written on INBOX_U 10:40 ET. Results of the final journey run are in the log at the bottom.)
+
+**Branches**
+
+| Branch | Full sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-u-war` | 4fa5378a692d190b8b4fdd93504ebd2cf49e8b1f | `claude/cloud-z-all` 6874f0c5b775c78d5b3a2b8c5e33ec9e556f2067 with `claude/cloud-u-all` f97d0ee9c4da01be0f99d11b5f51b18b95f02613 merged (8462817f) | **WIP, nearly READY** (journey 44/44, Chronicle CI green). INBOX_U 09:55 ET items 1-7 built. Not READY yet: the newer `cloud-z-all` is not merged, and W's journeys, the save rule and overhaul_checks were not re-run |
+| `claude/cloud-u-all` | f97d0ee9c4da01be0f99d11b5f51b18b95f02613 | `cloud-z-all` c2c1212d | READY (the roads, wayside, rumours, map, measured ride; the table below). **Not yet merged** into `cloud-z-all` or `overhaul-integration` (checked 15:00 UTC: not an ancestor of either); `cloud-u-war` contains it |
+| `claude/cloud-u-traffic`, `-wayside`, `-rumours`, `-ride` | in the table below | | done, in `cloud-u-all` |
+
+**What is proved, on which sha, with which command** (Linux headless, Godot 4.8-beta5, llvmpipe / NOT GPU-verified)
+- `bash tools/ci/chronicle_ci.sh` on 5055036 (the Chronicle is unchanged after it): ALL PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged. It
+  runs `chronicle/tests/war_terms.sh` (34/34). Six planted faults were caught by hand and reverted (listed in `docs/cloud/u/WAR.md`).
+- `XDG_DATA_HOME=$(mktemp -d) $GODOT --headless --path game --script res://tests/war/test_war_campaign_journey.gd`:
+  - on 5055036: 42/44. All of STAY and LOSE passed (scouts, news, the terms card waiting for the inn's card, Fight
+    on, a lost battle, the herald's demand, the tribute paid, the crown's legitimacy 0.273 -> 0.223). MARCH passed
+    from the price to the peace: pledge, F5/F9 in mid-war, the night, the 08:00 march card, the march into the
+    battle, WarTip, the envoy's card, the tribute (+98), the cost told, the board.
+  - The two misses were test-side or timing, and both are fixed in 8f9122f1: the pledge's words waited for the
+    Chronicle's next hour, and the decrees page has more than the 12 buttons `LJ.press_card` looks at.
+  - **Final run on 8f9122f1: 44/44, 0 SCRIPT ERROR, exit 0** (MARCH, STAY and LOSE). The commits after it
+    (7b1f5c5c, 4fa5378a) touch only `data/packs/registries.json`.
+- Lints on the working tree of 8f9122f1: datalint 0/0/0, input strict 0, save_audit OK, theme_lint 0 T01 (12978 =
+  baseline), l10n strict 0/0, raw_rng 0, config_reach 0 errors, fork_drift fresh.
+- `bash tools/ci/data_tools_ci.sh` on 8f9122f1: 75/76. The one miss was mod_lint's "spec covers every open data
+  file": the new `data/themes/fantasy/realm/war_words.json` had no pack registry entry. Fixed in 4fa5378a: the mod_lint
+  tests are 159/159 there; the whole `data_tools_ci.sh` was not re-run after it.
+
+**NOT proved**
+- `overhaul_checks_ci.sh`, the core headless profile and `test_save_released_formats.gd` were not run on `cloud-u-war`.
+  The save rule should hold: a new PLYR subsystem `war_campaign` (SAVES.md row); Chronicle saves add no new chunk;
+  terms are never stored; `OP_DEBUG_HOST` is journal-only. But it is unproved.
+- `test_war_band_journey`, `test_sellsword_muster_journey`, `test_walked_siege_journey` (W's) and `test_z_long_play`
+  were not re-run after the 3-line change in `valley_battle.gd`. Without the campaign node,
+  `ValleyWarCampaign.on_march` answers true, so W's tests (which do not use the campaign) should be unchanged. Unproved.
+- The planted faults of the journey test (named in its header) were not run.
+- The look: no frames (llvmpipe). The photo list is in `docs/cloud/u/WAR.md`.
+
+**Known faults and suspicions**
+- **Losing is not reachable by play from New Journey.** "Rule a Realm" always crowns the empire (seeds 1/2/3/5/11:
+  183-446 men against 40-63). The LOSE journey uses a journaled test setup (`Chronicle.debug_set_host_troops`).
+  A smaller-realm start, or a stronger defender (allies answering), would make it a player's road. That is a design
+  decision for the lead.
+- The peace line's "from X to Y coin" starts after the declaration's levy is paid (the first poll), so it leaves out
+  the 366 of the levy itself.
+- A save taken with a campaign card open loses that card after the load. The terms stay on the decrees page, and
+  the march is asked again after 30 min.
+- The intermittent signal-11 crash seen once in `test_rumours_journey` (log below, 08:00 UTC) was not seen again.
+
+**Next steps, in order**
+1. Merge the newest `cloud-z-all` into `cloud-u-war` and rebuild the toolchain (`chronicle/` changed). Run
+   `test_war_campaign_journey` (done when 44/44), W's three war journeys and `test_save_released_formats` (done when
+   green), `overhaul_checks_ci.sh` and `data_tools_ci.sh` (done when green). Then mark READY here.
+2. Run the journey test's planted faults by hand (done when each named fault makes its gate fail; write it in
+   WAR.md).
+3. The PC: rebuild the DLLs.
+   - Changed: core_tokens, players, sys_politics, apply, chronicle.cpp, theme, the gdx binding.
+   - New binding methods: `war_terms`, `debug_set_host_troops`. Changed: `war_targets` (new fields).
+   - Then photograph per WAR.md.
+4. Decide on the lead's side: a losing road for players (see above). Also whether the constants (1 coin a man a day,
+   90 days of feed, 7 days to a plain peace, 10% tribute a point, the 08:00 march) become `politics.*` knobs
+   (appended at the end: knob ids, docs and count pins).
+5. From the earlier roads READY: region roads end to end; the map sold at market stalls; owls and bats (see
+   "Not done" below the table).
+
+**Decisions and why**
+- The war is the Chronicle's; the walked valley shows it.
+  - Every rule touches only realms in a war a decree began, so the goldens and every AI-only world are unchanged
+    without a knob.
+  - No draw: determinism and save/load stay exact (proved bit-identical in `war_terms.sh`).
+- Terms are directive kinds 7-11, applied at once, not a new op. They reuse the binding, the journal, the
+  rejections and the PolicyEnacted event. The enemy "accepts" by the war's score, so there is no AI negotiation
+  to invent.
+- The hosts march at 08:00, after the inn's 07:00 waking. At dawn (06:00) every sleeper missed the march, and
+  W's march rule opened the battle around a sleeper at the inn.
+  - Hence `ValleyWarCampaign.on_march`: W's "March with the levy" opens the battle only while the slot is on
+    the road.
+- An attacked realm calls out every hand (at least 40, paid or not; its treasury may go into debt), so a war has an
+  enemy in the field within a day. An unpaid host melts away by a twentieth a day.
+- The march is time passing at the muster field's edge, not a walk elsewhere. The walked world is the valley, and
+  the other towns are still Belorgard renamed (AUDIT_2 #2, Z/lead).
+
+**Agreements with other sessions**
+- W keeps the ledger and the prices (INBOX_U 09:55 ET). U touched W's files by a few lines only:
+  - `valley_battle.gd`: 3 lines (the march rule asks `ValleyWarCampaign.on_march`);
+  - `valley_war_band.gd`: 1 line (the campaign is ticked from its frame).
+- Nobody else is in `sys_politics.cpp` (INBOX_U).
+
+**Traps of the toolchain**
+- After any `chronicle/` edit, re-run `bash tools/ci/cloud_linux_toolchain.sh` (about 20 s when only chronicle
+  changed). After new `class_name` files, run `$GODOT --headless --path game --import`.
+- In the walked valley the Chronicle steps **an hour at a time**. Anything that polls on a tick change answers
+  hourly.
+- Keys:
+  - `LifeJourney.press` calls only `LivingValley._unhandled_input`. Systems that read the key themselves (the
+    war band's rail, the muster field, the sellswords) need `Input.parse_input_event` (QA's `p.press`).
+  - `LJ.press_card` looks at 12 buttons only.
+- A loaded Chronicle (C++) steps to the next hour before it applies a command (`war_terms_test.cpp` `directive`).
+- QA's newer driver (`claude/cloud-qa-play2`) differs from the one in `cloud-z-all`. Do not copy it over the
+  in-branch `game/tests/qa/qa_play_common.gd`.
+
+**Open INBOX_U items:** 09:55 ET items 1-7 are begun and built (above); none is unbegun. AUDIT_1's two items for
+this lane are not begun: the destrier bond (55 -> 67% in two clicks) and the arrival card's text ("It is y  5 m07.",
+the place name after the trip). AUDIT_2 #2 names U for the trip card.
+
+
 ## Now
 
-**2026-12-22 14:50 UTC: new session on INBOX_U 09:55 ET (a war that happens), branch `claude/cloud-u-war` from `cloud-z-all` `6874f0c5`. In progress; the table below is the earlier roads work.**
+**The table below is the earlier roads work; the war is in the Handoff above.**
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
@@ -113,3 +221,11 @@
   always crowns the empire (seeds 1/2/3/5/11: 183-446 men against 40-63). The losing journey uses a journaled test
   setup (`Chronicle.debug_set_host_troops`), and the Chronicle test covers losing. `war_terms.sh` 34/34. Journey test
   running. Write-up: `docs/cloud/u/WAR.md`.
+- **2026-12-22 ~16:55 UTC: HANDOFF (INBOX_U 10:40 ET).**
+  - `claude/cloud-u-war` 4fa5378a; base: `cloud-z-all` 6874f0c5 + `cloud-u-all`.
+    - Journey test `test_war_campaign_journey` 44/44 on 8f9122f1: march-win, stay-win, stay-lose (with labelled
+      setup), F5/F9 in mid-war.
+    - Chronicle CI all portable gates pass; goldens unchanged; `war_terms.sh` 34/34.
+    - Lints clean; data_tools 75/76, with the miss fixed in 4fa5378a.
+  - **`chronicle/` changed: the PC rebuilds the DLLs.** See the Handoff at the top: what is not proved, and the
+    next steps.
