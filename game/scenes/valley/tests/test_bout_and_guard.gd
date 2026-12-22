@@ -7,6 +7,7 @@ extends SceneTree
 ##   GD1  a whole bout's ten blows on a heater held to them cost at most 15 health, and stamina; the same on each shield
 ##   GD2  the sword alone lets more through than any shield; no guard takes them all
 ##   GD3  a guard with no stamina left breaks; a shield slung on the back stops nothing
+##   NM1  what a fallen foe leaves is told by the name of what the hero gets, and no name reads like code
 ## godot --headless --path game --script res://scenes/valley/tests/test_bout_and_guard.gd
 
 const BLOWS := 10
@@ -57,6 +58,7 @@ func _run() -> void:
 	ce.set_duelist_present(true)
 	await _guards()
 	await _bouts()
+	_names()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -166,3 +168,29 @@ func _guards() -> void:
 	_ok("GD3", not on_arm.is_empty() and a.arm_shield().is_empty(), "slung on the back it is no guard")
 	a.rig.sling(&"")
 	lv.action_select_weapon_slot(1)
+
+
+func _names() -> void:
+	var eb := ValleyEconomyBinding.of(lv)
+	var data := CraftingData.new()
+	var coded: Array = []
+	for id: String in data.loot_items:
+		var row: Dictionary = data.loot_items[id]
+		if bool(row.get("unique", false)) and id in ["victim_belongings", "shiny_hoard", "stolen_tools"] and String(row.get("display_name", "")) == "":
+			coded.append(id)
+	_ok("NM1", coded.is_empty(), "every find that reads like code has a name of its own %s" % [coded])
+	var told := 0
+	var wrong: Array = []
+	for lair in 60:
+		var r := LootRoller.roll_hoard(data, "victims_pile", 7, 0x7000 + lair, "underdeep", "the barrow", 300, 1000, {"looter_id": 1001})
+		r["slot"] = lv.local_slot
+		var got := eb.award_hoard_result(lv.local_slot, r)
+		var text := DungeonBestiary._loot_text({"display_name": "Bone Guard"}, r)
+		for iid: int in got.get("item_ids", []):
+			var it := eb.ledger().get_item(lv.local_slot, iid)
+			told += 1
+			if it == null or not text.contains(it.display_name):
+				wrong.append([it.display_name if it != null else "?", text])
+			if text.contains("Victim Belongings"):
+				wrong.append(text)
+	_ok("NM1", told >= 5 and wrong.is_empty(), "%d finds told by the name of what he got %s" % [told, wrong.slice(0, 3)])
