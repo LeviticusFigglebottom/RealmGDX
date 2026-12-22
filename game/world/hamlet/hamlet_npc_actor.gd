@@ -47,7 +47,8 @@ var _from_at := Vector3.ZERO
 var _from_yaw := 0.0
 var _between_t := 0.0
 var _between_s := 0.0
-const DRAW_MPS := 2.6
+var _drawn_s := 0.0               # seconds drawn since the last pose
+const DRAW_MPS := 2.2
 const DRAW_TURN := 8.0            # rad/s
 const LEGS_M := 60.0              # to here a walker's legs go on between poses (RigAnimator.legs_on)
 const DRAW_JUMP_M := 1.5          # a step longer than this is a jump of the schedule, not a walk
@@ -77,6 +78,7 @@ func draw_between(dt: float) -> void:
 	if rig == null or _seen_at == Vector3.INF:
 		return
 	_between_t += dt
+	_drawn_s += dt
 	if (pose_every > 0.0 or dt < 0.015) and lod_dist < LEGS_M and anim.speed > 0.0:
 		anim.legs_on(rig, dt)
 	var k := clampf(_between_t / maxf(_between_s, 0.001), 0.0, 1.0)
@@ -297,7 +299,10 @@ func _step_kinematic(dt: float) -> void:
 	anim.torso_lead_rad = 0.0
 	anim.sprint_blend = 0.0
 	anim.landing_impact = 0.0
-	_pose(anim.evaluate(dt))
+	# The limbs go on by the time they were drawn for, not by the time the body made up (unseen until now, or put on
+	# another step length).
+	_pose(anim.evaluate(dt if _seen_at == Vector3.INF or pose_every > 0.5 else clampf(_drawn_s, 0.001, 0.12)))
+	_drawn_s = 0.0
 
 
 ## SCALE.md §10 N1 make-way: step laterally clear of any approaching player RigActor (never blocks doors/stairs!).

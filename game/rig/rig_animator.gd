@@ -293,6 +293,7 @@ const WALK_STRIDE := 1.12          # metres a full stride (two steps) = this x s
 const LEG_OF_HIPS := 0.86          # the leg, hip joint to ankle, against the hips' height at rest
 const WALK_DUTY := 0.6             # share of the stride a foot stands, walking ...
 const RUN_DUTY := 0.36             # ... and running
+var _way := Vector2(0.0, 1.0)      # the way of travel in the body's frame; it swings round, it does not flip
 var _phase_rate := 0.0             # rad/s of the phase at the last evaluate()
 var _legs_ahead := 0.0             # rad legs_on() has put on the phase since then
 var _stride_m := 0.0               # metres the body travels in one full stride of the phase, now
@@ -316,12 +317,10 @@ func _step_legs(p: Dictionary, dead: bool) -> void:
 		w = 0.0
 	if w < 0.002:
 		return
-	var way := Vector2(local_vel.x, local_vel.z)
-	way = way.normalized() if way.length() > 0.05 else Vector2(0.0, 1.0)
 	var u := fposmod((phase - PI * 0.5) / TAU, 1.0)       # the right foot is set down at phase PI / 2
 	p[&"step_r"] = _foot_at(u)
 	p[&"step_l"] = _foot_at(fposmod(u + 0.5, 1.0))
-	p[&"step_w"] = Vector3(w, way.x, way.y)
+	p[&"step_w"] = Vector3(w, _way.x, _way.y)
 
 
 ## A walker posed only a few times a second (far off): their legs alone, walked on by `dt` in the frames between two
@@ -473,6 +472,9 @@ func _base(dt: float) -> Dictionary:
 		stride = minf(stride, g.g(&"crouch_stride", 0.6))
 	_stride_m = stride * (clampf(speed / eff, 0.0, 1.0) if eff > 0.01 else 0.0)
 	leg_w = move_toward(leg_w, smoothstep(0.04, 0.3, eff), minf(dt, 0.034) * 6.0)
+	var go := Vector2(local_vel.x, local_vel.z)
+	if go.length() > 0.15:
+		_way = go.normalized() if leg_w < 0.05 else _way.lerp(go.normalized(), 1.0 - exp(-14.0 * dt))
 	var dphase := eff * dt / maxf(stride, 0.1) * TAU
 	if dt > 0.0:
 		foot_plant_pulse = foot_plant_pulse * exp(-14.0 * dt)

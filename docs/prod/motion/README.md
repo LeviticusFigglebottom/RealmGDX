@@ -56,15 +56,15 @@ as its legs walk; a pause is a frame that moves it less than a third as far.
 |---|---|---|
 | real game, 1080p Vulkan, riding through hamlet_3 (208 / 221 s of walking) | 418 blips, 12,087 pause frames, worst jump 0.76 m, foot slide 1.84 | 0 blips, 0 pauses, slide 0.24 |
 | the same street from a standing camera | 48 blips, 1,824 pause frames | 0, 0 |
-| hamlet scene, 6-18 m, 60 fps (191 s) | 2,198 blips, 4,427 pause frames | 0 blips, 17 pause frames |
+| hamlet scene, 6-18 m, 60 fps (about 185 s) | 2,198 blips, 4,427 pause frames | 0 blips, 17 pause frames |
 | hamlet scene, 18-33 m, 60 fps (142 s) | 2,490 blips, 6,009 pause frames, 925 pops | 0 blips, 7 pause frames, 0 pops |
 | hamlet scene, 6-18 m, 144 fps | 2,353 blips, 20,953 pause frames | 0 blips, 504 pause frames (longest 0.03 s) |
 | a body on the physics tick, 144 fps | 551 pause frames, jitter 1.18 | 0, 0.01 |
 | standing foot against the body's speed, near | 0.9 to 1.1 (it skated) | 0.00 to 0.17 |
 
-Cost (headless, shared PC, both versions in one slot): the AI director's residents 1.27 to 1.53 ms a tick and traffic
-0.83 to 1.01 ms, on a run whose untouched wildlife part also rose from 0.85 to 0.93: about a tenth more. The far tiers now
-pay for legs between poses with seldomer whole poses. R3-PERF-02's millisecond budget and test_valley_mounts' PERF row fail
+Cost (`test_ai_round_three`, headless, shared PC, both versions one after the other in one slot): the AI director's tick
+2.80 to 3.32 ms on the mean, 5.05 to 5.48 at p95; its worst tick 86 to 27 ms (the first routes no longer ask every pair of
+street corners in one frame, `TownNav.warm`). R3-PERF-02's budget (p95 4 ms) and test_valley_mounts' PERF row (100 us) fail
 on this loaded PC before this lane as well.
 
 Pictures: `frames/before_street.jpg` and `frames/after_street.jpg` (12 frames a second, a standing camera: before, she
