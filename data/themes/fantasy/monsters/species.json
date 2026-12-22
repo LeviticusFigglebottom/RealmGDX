@@ -974,6 +974,16 @@
     "{person} joined them after the harvest failed."
    ]
   },
+  "tyrant_guard": {
+    "name": "Tyrant's Guard",
+    "plural": "The Tyrant's Guard",
+    "collective": "household",
+    "blurb": "Black mail, his red, and no faces. Where they camp, he is with them.",
+    "rumours": [
+      "The tyrant's red banner was seen on the {route} road.",
+      "{person} would not say his name, only looked at the gibbet."
+    ]
+  },
   "deserters": {
    "name": "Deserter",
    "plural": "Deserters",

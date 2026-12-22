@@ -11,16 +11,22 @@
     "begin": "Show me the valley",
     "begin_hint": "A guided first day: the Flagon, the market, Ser Aldric's yard, the crag, a horse of your own and the barrow mouth.",
     "skip": "I know these roads",
-    "skip_hint": "Set the guided day aside. You keep what it would have given you, and Bramble waits for you at Harrow's Stable.",
+    "skip_hint": "Set the guided day aside. You keep the small things it would have given you. {horse}",
     "choose_hint": "Walk to the Sunken Flagon to begin. The same choice waits in your journal ({open_journal})."
   },
   "offer_ways": {
     "doc": "VISION P2: the card a journey opens with when New Journey already chose how to begin (data/config/experiences.json id): who you are, why you are here, and where to go first, with one plaque to begin. {name} is the hero, {hook} the opening tie. A take-over uses its own summary as the body and offer_takeover's hint for its standing.",
     "guided": {"title": "The Road In", "body": "You are {name}, and you come to Belorgard as the light goes amber, a stranger with the road still on your boots. {hook}", "act": "Walk in", "hint": "Make for the lamp over the door of the Sunken Flagon. Every step after that is in your journal ({open_journal})."},
-    "sandbox": {"title": "The Open World", "body": "You are {name}, and you come to Belorgard as the light goes amber, with nobody waiting for you and nobody to tell you no. {hook}", "act": "Go my own way", "hint": "The notice board by the market cross pays for work, and the Sunken Flagon has beds and news. Your horse Bramble waits at Harrow's Stable."},
-    "war": {"title": "A Land at War", "body": "You are {name}. You passed the toll-gates of more than one lord to reach Belorgard, and no two flew the same banner. {hook}", "act": "Walk in", "hint": "The notice board hires any sword, and word of the fighting reaches the Sunken Flagon first. Your horse Bramble waits at Harrow's Stable."},
+    "sandbox": {"title": "The Open World", "body": "You are {name}, and you come to Belorgard as the light goes amber, with nobody waiting for you and nobody to tell you no. {hook}", "act": "Go my own way", "hint": "The notice board by the market cross pays for work, and the Sunken Flagon has beds and news. {horse}"},
+    "war": {"title": "A Land at War", "body": "You are {name}. You passed the toll-gates of more than one lord to reach Belorgard, and no two flew the same banner. {hook}", "act": "Walk in", "hint": "The notice board hires any sword, and word of the fighting reaches the Sunken Flagon first. {horse}"},
     "takeover": {"title": "Your Place", "body": "{summary} {hook}", "act": "Take up my life", "hint": "{duty}"},
     "takeover_guided": {"title": "Your Place", "body": "{summary} {hook}", "act": "Take up my life", "hint": "{duty} Your first day is set out in your journal ({open_journal})."}
+  },
+  "horse": {
+    "doc": "Who has a horse from the first day: a person of these roles, or a newcomer whose life taught them to ride (creator skill at least `riding`). Anyone else earns or buys the mare at Harrow's Stable. `{horse}` in the opening cards is one of these two lines.",
+    "roles": ["ruler", "heir", "noble", "merchant"], "riding": 10,
+    "theirs": "Your mare Bramble is stabled with Maud Harrow, at the edge of town.",
+    "not_theirs": "You go on foot: Maud Harrow at the edge of town has a mare to sell."
   },
   "offer_takeover": {
     "doc": "VISION P4(d): the start choice when the journey takes over someone who already lives here. The body is the journey background's own summary (who you are, your place, whom you answer to) then 'question'. The skip plaque's hint is picked by the person's standing group (data/config/experiences.json takeover_groups: rule | serve | trade), else 'default'.",
@@ -30,10 +36,10 @@
     "begin_hint": "A guided first day: the Flagon, the market, Ser Aldric's yard, the crag, a horse of your own and the barrow mouth.",
     "skip": "Take up my life",
     "skip_hint": {
-      "rule": "Your word carries at the War Council Table: taxes, peace, the levies and the town walls. The Realm Ledger ({open_ledger}) shows your realm. Bramble waits at Harrow's Stable.",
-      "serve": "You keep your standing and your household. The notice board pays for work and the market buys what you make or gather. Bramble waits at Harrow's Stable.",
-      "trade": "Your trade is your own: the market ({open_market}) buys and sells, and its prices move with the whole realm. Bramble waits at Harrow's Stable.",
-      "default": "Your household and your standing are your own. Bramble waits at Harrow's Stable."
+      "rule": "Your word carries at the War Council Table: taxes, peace, the levies and the town walls. The Realm Ledger ({open_ledger}) shows your realm. {horse}",
+      "serve": "You keep your standing and your household. The notice board pays for work and the market buys what you make or gather. {horse}",
+      "trade": "Your trade is your own: the market ({open_market}) buys and sells, and its prices move with the whole realm. {horse}",
+      "default": "Your household and your standing are your own. {horse}"
     },
     "toast": "You take up your life as {name}. {duty}"
   },
@@ -41,7 +47,7 @@
   "skip_outcome": "Set aside: you already knew this road.",
   "finished_toast": {
     "complete": "The Road In is behind you. The valley is yours now, with all its roads and all its troubles.",
-    "skipped": "You set the guided road aside. Your things are in your pack, and Bramble waits at Harrow's Stable."
+    "skipped": "You set the guided road aside. Your things are in your pack, and {horse}"
   },
   "places": {
     "flagon": {

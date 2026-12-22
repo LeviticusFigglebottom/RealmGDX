@@ -1,10 +1,15 @@
 class_name WeaponLoadoutController
 extends RefCounted
-## 4-Slot Weapon Loadout, Off-Hand Shield & Per-Archetype Moveset Registry for RealmGDX (Phase 6A).
+## What is in the hero's hands, and the weapons waiting on the quick bar, with each archetype's moveset (Phase 6A).
+##
+## This is a VIEW, not a store: what a player owns, wears and has put on the quick bar lives in the ItemLedger
+## (PlayerGear), and PlayerGear.sync_loadout writes it here whenever it changes. A new controller is empty-handed:
+## there is no default weapon. Slots 1..SLOT_COUNT are the quick bar's cells (a cell that holds bread or a spell reads
+## as empty here); slot 0 is a weapon in hand that is on no cell. An empty slot fights with fists ("unarmed").
 ##
 ## Loads real weapon & shield stats directly from `data/combat/weapons.json`,
 ## `data/combat/shields.json`, and `data/combat/movesets.json` (with deterministic caching and
-## clean isolated fallback), manages 4 quick-swap slots (`1..4`), and exposes rich per-archetype
+## clean isolated fallback), holds the quick-swap slots, and exposes rich per-archetype
 ## combat moveset profiles for all 12 handcrafted weapon archetypes & 3 off-hand shields.
 ##
 ## Strictly per-actor / per-slot instanced (MULTIPLAYER_READY: zero player singletons).
@@ -12,7 +17,9 @@ extends RefCounted
 signal slot_changed(slot_num: int, slot_state: Dictionary)
 signal loadout_updated(slot_num: int, slot_state: Dictionary)
 
-const SLOT_COUNT := 4
+const SLOT_COUNT := 7
+const UNARMED := "unarmed"
+const UNARMED_ID := "wpn.unarmed.fists"
 
 const ARCHETYPE_DEFAULT_WEAPON_ID := {
 	"arming_sword": "wpn.blade.arming",
@@ -56,6 +63,7 @@ const FALLBACK_WEAPONS := {
 	"wpn.polearm.halberd": {"id": "wpn.polearm.halberd", "family": "polearm", "hands": 2, "reach_m": 2.20, "speed": 0.85, "swing": {"cut": 26, "crush": 4}, "thrust": {"pierce": 20}, "ap": 0.30, "poise": 1.70, "stamina": 1.35, "block_eff": 0.55, "parry": 0.70},
 	"wpn.short.dagger": {"id": "wpn.short.dagger", "family": "short", "hands": 1, "reach_m": 0.50, "speed": 1.15, "swing": {"cut": 11}, "thrust": {"pierce": 15}, "ap": 0.15, "poise": 0.50, "stamina": 0.75, "block_eff": 0.35, "parry": 0.90},
 	"wpn.ranged.longbow": {"id": "wpn.ranged.longbow", "family": "ranged", "hands": 2, "draw_time": 0.85, "hold_time": 1.4, "speed_mps": 58.0, "dmg_mult": 1.45, "range_eff_m": 70.0},
+	"wpn.unarmed.fists": {"id": "wpn.unarmed.fists", "family": "unarmed", "hands": 1, "reach_m": 0.6, "speed": 1.0, "swing": {"crush": 8}, "ap": 0.0, "poise": 0.8, "stamina": 0.8, "block_eff": 0.15, "parry": 0.5},
 	"wpn.blunt.staff": {"id": "wpn.blunt.staff", "family": "blunt", "hands": 2, "reach_m": 1.60, "speed": 1.15, "swing": {"crush": 12}, "thrust": {"crush": 10}, "ap": 0.15, "poise": 1.10, "stamina": 0.85, "block_eff": 0.75, "parry": 1.20, "tags": ["two_handed", "focus"]},
 }
 
@@ -76,13 +84,15 @@ static var _movesets_by_family: Dictionary = {}
 var owner_slot_id: int = 0
 var active_slot: int = 1
 var combo_index: int = 0
+## The shield on the arm whatever is in hand: {shield_id, shield_kind, material_tier}, {} for none (PlayerGear.sync_loadout).
+var off_hand: Dictionary = {}
 var _slots: Dictionary = {}   # 1..4 -> Dictionary
 
 
 func _init(p_owner_slot_id: int = 0) -> void:
 	owner_slot_id = p_owner_slot_id
 	_ensure_data_loaded()
-	reset_default_loadout()
+	clear_loadout()
 
 
 # ==============================================================================
@@ -191,19 +201,61 @@ static func get_all_shield_entries() -> Array[Dictionary]:
 # 4-Slot Quick-Swap Loadout Management
 # ==============================================================================
 
-## Resets to the canonical 4-slot adventurer loadout:
-##   Slot 1: Arming Sword + Heater Shield (1H Melee + Shield)
-##   Slot 2: Great Dane Axe (2H Heavy)
-##   Slot 3: Recurve Bow (2H Ranged)
-##   Slot 4: Spell Staff (2H Arcane Focus)
-func reset_default_loadout() -> void:
+## Empty hands and an empty quick bar.
+func clear_loadout() -> void:
 	_slots.clear()
+	for n in range(0, SLOT_COUNT + 1):
+		_slots[n] = _empty_state(n)
+	active_slot = 0
+	combo_index = 0
+	off_hand = {}
+
+
+## A rack of four known arms for tests, films and measuring tools: arming sword and heater shield, great Dane axe,
+## recurve bow, spell staff. Nothing the player can reach calls this.
+func fill_test_arms() -> void:
+	clear_loadout()
 	_set_slot_internal(1, "arming_sword", "wpn.blade.arming", "steel", "heater_shield", "shd.heater")
 	_set_slot_internal(2, "great_dane_axe", "wpn.heavy.great_axe", "steel", "", "")
 	_set_slot_internal(3, "recurve_bow", "wpn.ranged.longbow", "steel", "", "")
 	_set_slot_internal(4, "spell_staff", "wpn.blunt.staff", "masterwork_gilt", "", "")
 	active_slot = 1
-	combo_index = 0
+
+
+## Puts one ledger weapon on cell `n` (0 = in hand, on no cell). `gear` is GearCatalog.weapon_view: {archetype, weapon_id,
+## model, material_tier, quality_mult, item_id, title, shield_kind, shield_id}; {} empties the cell.
+func set_slot_gear(n: int, gear: Dictionary) -> Dictionary:
+	var s := clampi(n, 0, SLOT_COUNT)
+	if gear.is_empty():
+		_slots[s] = _empty_state(s)
+		if s == 0 and not off_hand.is_empty():
+			# Bare fist and a shield: he still stands behind it.
+			var bare: Dictionary = _slots[0]
+			bare["shield_kind"] = String(off_hand["shield_kind"])
+			bare["shield_id"] = String(off_hand["shield_id"])
+			bare["has_shield"] = true
+			bare["moveset"] = get_moveset_profile(UNARMED, UNARMED_ID, true, "", String(off_hand["shield_id"]))
+		return _slots[s]
+	var st := _set_slot_internal(s, String(gear["archetype"]), String(gear["weapon_id"]), String(gear.get("material_tier", "steel")),
+		String(gear.get("shield_kind", "")), String(gear.get("shield_id", "")))
+	st["item_id"] = int(gear.get("item_id", 0))
+	st["model"] = String(gear.get("model", ""))
+	st["title"] = String(gear.get("title", ""))
+	var q := float(gear.get("quality_mult", 1.0))
+	st["quality_mult"] = q
+	(st["moveset"] as Dictionary)["base_damage"] = snappedf(float((st["moveset"] as Dictionary)["base_damage"]) * q, 0.1)
+	return st
+
+
+func _empty_state(n: int) -> Dictionary:
+	return {
+		"slot": n, "archetype": UNARMED, "weapon_id": UNARMED_ID, "material_tier": "", "shield_kind": "", "shield_id": "",
+		"has_shield": false, "moveset": get_moveset_profile(UNARMED, UNARMED_ID), "empty": true, "item_id": 0, "model": "", "title": "",
+	}
+
+
+func is_slot_empty(n: int) -> bool:
+	return bool((_slots.get(clampi(n, 0, SLOT_COUNT), {}) as Dictionary).get("empty", true))
 
 
 ## Equips any of the 12 archetypes OR any of the 42 weapons.json IDs into slot `1..4`,
@@ -219,6 +271,10 @@ func equip_slot(
 	var archetype: String
 	var weapon_id: String
 
+	if token == "" or token == UNARMED or token == UNARMED_ID:
+		_slots[s] = _empty_state(s)
+		loadout_updated.emit(s, get_slot(s))
+		return get_slot(s)
 	if WeaponMeshFactory.is_valid_archetype(token):
 		archetype = token
 		weapon_id = String(ARCHETYPE_DEFAULT_WEAPON_ID.get(archetype, "wpn.blade.arming"))
@@ -256,9 +312,9 @@ func equip_slot(
 func equip_shield(slot_num: int, shield_kind_or_id: String) -> bool:
 	var s := clampi(slot_num, 1, SLOT_COUNT)
 	var cur: Dictionary = _slots.get(s, {})
-	if cur.is_empty():
+	if cur.is_empty() or bool(cur.get("empty", false)):
 		return false
-	var arch := String(cur.get("archetype", "arming_sword"))
+	var arch := String(cur.get("archetype", UNARMED))
 	var hands := int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1))
 	if shield_kind_or_id.strip_edges().is_empty():
 		cur["shield_kind"] = ""
@@ -278,9 +334,9 @@ func equip_shield(slot_num: int, shield_kind_or_id: String) -> bool:
 	return true
 
 
-## Switches active quick-swap slot (`1..4`), resets combo counter, and emits `slot_changed`.
+## Switches active quick-swap slot (0 = the weapon in hand that is on no cell), resets combo counter, and emits `slot_changed`.
 func select_slot(slot_num: int) -> Dictionary:
-	var target := clampi(slot_num, 1, SLOT_COUNT)
+	var target := clampi(slot_num, 0, SLOT_COUNT)
 	active_slot = target
 	combo_index = 0
 	var st := get_active_loadout()
@@ -288,12 +344,24 @@ func select_slot(slot_num: int) -> Dictionary:
 	return st
 
 
-## Cycles active slot forward/backward with wrap-around across `1..4`.
+## The next cell that holds a weapon, wrapping round; the active one when there is no other.
 func cycle_slot(delta: int = 1) -> Dictionary:
-	var zero_idx := (active_slot - 1 + delta) % SLOT_COUNT
-	if zero_idx < 0:
-		zero_idx += SLOT_COUNT
-	return select_slot(zero_idx + 1)
+	return select_slot(next_armed_slot(delta))
+
+
+func next_armed_slot(delta: int = 1) -> int:
+	var step := 1 if delta >= 0 else -1
+	var n := active_slot
+	for _i in SLOT_COUNT:
+		n = wrapi(n + step, 1, SLOT_COUNT + 1)
+		if not is_slot_empty(n):
+			return n
+	return active_slot
+
+
+## Is there a weapon in the hands (not bare fists)?
+func is_armed() -> bool:
+	return not bool((_slots.get(active_slot, {}) as Dictionary).get("empty", true)) and String((_slots[active_slot] as Dictionary)["archetype"]) != UNARMED
 
 
 func get_active_slot() -> int:
@@ -301,7 +369,7 @@ func get_active_slot() -> int:
 
 
 func get_slot(slot_num: int) -> Dictionary:
-	var s := clampi(slot_num, 1, SLOT_COUNT)
+	var s := clampi(slot_num, 0, SLOT_COUNT)
 	return (_slots.get(s, {}) as Dictionary).duplicate(true)
 
 
@@ -334,26 +402,29 @@ func reset_combo() -> void:
 ## Convenience mesh builders for Phase 6B viewmodel / 3rd-person rig swapping.
 func build_active_weapon_node() -> Node3D:
 	var st := get_active_loadout()
-	return WeaponMeshFactory.build_weapon(String(st.get("archetype", "arming_sword")), String(st.get("material_tier", "steel")))
+	if bool(st.get("empty", true)) or (String(st["archetype"]) == UNARMED and not VoxelGear.has_item(String(st.get("model", "")))):
+		return null
+	return WeaponMeshFactory.build_item(String(st.get("model", "")), String(st["archetype"]), String(st.get("material_tier", "steel")))
 
 
 func build_active_shield_node() -> Node3D:
 	var st := get_active_loadout()
 	var sh_kind := String(st.get("shield_kind", ""))
+	if not off_hand.is_empty() and (not sh_kind.is_empty() or bool(st.get("empty", true)) or _slung_stance()):
+		return WeaponMeshFactory.build_shield_item(String(off_hand["shield_id"]), String(off_hand["shield_kind"]), String(off_hand["material_tier"]))
 	if sh_kind.is_empty():
 		st = carried_shield_slot()
 		sh_kind = String(st.get("shield_kind", ""))
 	if sh_kind.is_empty():
 		return null
-	return WeaponMeshFactory.build_shield(sh_kind, String(st.get("material_tier", "steel")))
+	return WeaponMeshFactory.build_shield_item(String(st.get("shield_id", "")), sh_kind, String(st.get("material_tier", "steel")))
 
 
 ## With the bow or the staff out, a shield from another slot is not left behind: it is carried, slung on the back
 ## (VoxelRig.sling, lead's ruling 12-18), and comes back to the arm with that slot's weapon. Only its look: the
 ## active slot's stats (no shield) do not change. The lowest other slot that has one; {} for none.
 func carried_shield_slot() -> Dictionary:
-	var stance := String(get_active_moveset().get("stance_id", ""))
-	if stance not in ["bow_draw", "staff_channel"]:
+	if not _slung_stance():
 		return {}
 	for s in range(1, SLOT_COUNT + 1):
 		var cur: Dictionary = _slots.get(s, {})
@@ -362,14 +433,18 @@ func carried_shield_slot() -> Dictionary:
 	return {}
 
 
+func _slung_stance() -> bool:
+	return String(get_active_moveset().get("stance_id", "")) in ["bow_draw", "staff_channel"]
+
+
 func export_state_dict() -> Dictionary:
 	var slots_out := {}
 	for s in range(1, SLOT_COUNT + 1):
 		var cur: Dictionary = _slots.get(s, {})
 		slots_out[str(s)] = {
-			"archetype": String(cur.get("archetype", "arming_sword")),
-			"weapon_id": String(cur.get("weapon_id", "wpn.blade.arming")),
-			"material_tier": String(cur.get("material_tier", "steel")),
+			"archetype": String(cur.get("archetype", UNARMED)),
+			"weapon_id": String(cur.get("weapon_id", UNARMED_ID)),
+			"material_tier": String(cur.get("material_tier", "")),
 			"shield_kind": String(cur.get("shield_kind", "")),
 			"shield_id": String(cur.get("shield_id", "")),
 		}
@@ -391,11 +466,11 @@ func import_state_dict(d: Dictionary) -> void:
 				var entry: Dictionary = (slots_in as Dictionary)[key]
 				equip_slot(
 					s,
-					String(entry.get("weapon_id", entry.get("archetype", "arming_sword"))),
+					String(entry.get("weapon_id", entry.get("archetype", ""))),
 					String(entry.get("material_tier", "steel")),
 					String(entry.get("shield_id", entry.get("shield_kind", "")))
 				)
-	active_slot = clampi(int(d.get("active_slot", 1)), 1, SLOT_COUNT)
+	active_slot = clampi(int(d.get("active_slot", 0)), 0, SLOT_COUNT)
 	combo_index = maxi(int(d.get("combo_index", 0)), 0)
 
 
@@ -418,6 +493,10 @@ func _set_slot_internal(
 		"shield_id": shield_id,
 		"has_shield": has_shield,
 		"moveset": moveset,
+		"empty": false,
+		"item_id": 0,
+		"model": WeaponMeshFactory.model_of(weapon_id, archetype),
+		"title": "",
 	}
 	_slots[slot_num] = st
 	return st
@@ -438,7 +517,7 @@ static func get_moveset_profile(
 ) -> Dictionary:
 	_ensure_data_loaded()
 	var arch := archetype.strip_edges().to_lower()
-	if not WeaponMeshFactory.is_valid_archetype(arch):
+	if arch != UNARMED and not WeaponMeshFactory.is_valid_archetype(arch):
 		arch = WeaponMeshFactory.map_weapon_id_to_archetype(arch)
 	var wid := weapon_id if not weapon_id.is_empty() else String(ARCHETYPE_DEFAULT_WEAPON_ID.get(arch, "wpn.blade.arming"))
 	var wrow := get_weapon_entry(wid)
@@ -523,6 +602,7 @@ static func get_moveset_profile(
 	var combo_steps: Array[Dictionary] = []
 	for raw_step: Dictionary in (spec["combo_steps"] as Array):
 		var stp := raw_step.duplicate(true)
+		stp["kind"] = _step_kind(wrow, stp)
 		stp["windup_sec"] = snappedf(windup_sec * float(stp.get("windup_mult", 1.0)), 0.001)
 		stp["active_sec"] = snappedf(active_sec * float(stp.get("active_mult", 1.0)), 0.001)
 		stp["recovery_sec"] = snappedf(recovery_sec * float(stp.get("recovery_mult", 1.0)), 0.001)
@@ -534,7 +614,7 @@ static func get_moveset_profile(
 		"weapon_id": wid,
 		"family": fam,
 		"hands": hands,
-		"material_tier": tier,
+		"material_tier": tier if arch != UNARMED else "",
 		"stance_id": stance_id,
 		"combo_steps": combo_steps,
 		"reach_m": reach_m,
@@ -555,6 +635,24 @@ static func get_moveset_profile(
 		"projectile_speed_mps": float(wrow.get("speed_mps", 58.0)) if arch == "recurve_bow" else (34.0 if arch == "spell_staff" else 0.0),
 		"shield_profile": shield_profile,
 	}
+
+
+## What a melee step does to flesh, by the weapon in hand and not only its family: a pick's swing pierces, a plain staff's
+## thrust bruises.
+static func _step_kind(wrow: Dictionary, step: Dictionary) -> String:
+	var k := String(step.get("kind", "cut"))
+	if not k in ["cut", "pierce", "crush"]:
+		return k
+	var prof: Dictionary = wrow.get("thrust" if String(step.get("direction", "")) == "thrust" else "swing", {})
+	if prof.is_empty() or (prof.has(k) and k != "crush"):
+		return k                       # a hook or a beak the family has beside its edge keeps its own way of biting
+	var best := k
+	var most := 0.0
+	for t: String in prof:
+		if float(prof[t]) > most:
+			most = float(prof[t])
+			best = t
+	return best
 
 
 static func _primary_weapon_damage(wrow: Dictionary, mode: String) -> float:
@@ -794,6 +892,25 @@ static func _archetype_spec(arch: String) -> Dictionary:
 					{"name": "Arcane Bolt", "direction": "thrust", "kind": "arcane_bolt", "element": "arcane", "dmg_mult": 1.0, "stamina_mult": 1.0, "reach_mult": 1.0, "poise_mult": 1.0},
 					{"name": "Fire Arc", "direction": "right", "kind": "fire_arc", "element": "fire", "dmg_mult": 1.22, "stamina_mult": 1.25, "reach_mult": 1.15, "poise_mult": 1.15},
 					{"name": "Frost Ward", "direction": "left", "kind": "frost_ward", "element": "frost", "dmg_mult": 0.95, "stamina_mult": 1.15, "reach_mult": 1.05, "poise_mult": 1.35},
+				],
+			}
+		UNARMED:
+			return {
+				"family": "unarmed",
+				"stance_id": "",
+				"primary_dir": "right",
+				"dmg_mode": "swing",
+				"fallback_windup": 0.12, "fallback_active": 0.08, "fallback_recover": 0.18,
+				"fallback_reach": 0.60, "fallback_ap": 0.0,
+				"hit_stop_ms": 42,
+				"trail_color": Color(0.86, 0.84, 0.80, 0.0),
+				"audio_family": "unarmed",
+				"swing_sfx": "wpn_swing_unarmed",
+				"guard_break": false,
+				"combo_steps": [
+					{"name": "Jab", "direction": "right", "kind": "crush", "dmg_mult": 1.0, "stamina_mult": 1.0, "reach_mult": 1.0, "poise_mult": 0.8},
+					{"name": "Hook", "direction": "left", "kind": "crush", "dmg_mult": 1.1, "stamina_mult": 1.05, "reach_mult": 1.0, "poise_mult": 1.0},
+					{"name": "Uppercut", "direction": "overhead", "kind": "crush", "dmg_mult": 1.5, "stamina_mult": 1.3, "reach_mult": 0.95, "poise_mult": 1.8},
 				],
 			}
 		_:

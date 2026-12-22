@@ -64,6 +64,8 @@ var vitals: Vitals
 var sweeper := HitSweeper.new()
 var family := &"blade"        # weapon family in hand (&"" unarmed)
 var weapon: Node3D
+## What this body wears turns part of a blow: func(zone: StringName, dtype: String) -> share 0..1 (items lane, PlayerGear.turned).
+var armour_turn := Callable()
 var stance := &"guard"        # guard / flow / press (data/combat/stances.json)
 var input_style := &"simple"  # the issuing player's combat.style (prefs op); NPCs: simple
 var victor_kind := &"brawl"   # what this actor counts as when it defeats someone (defeat.json victor_kinds)
@@ -71,6 +73,7 @@ var traits := {}              # personality (lower-case trait -> -1..1), for def
 var config := {}              # knob values (CombatData.knob_defaults() merged with overrides)
 var deeds: CombatDeeds        # shared per Bubble (the host sets it); a private one otherwise
 var standalone := true        # ticks itself in _physics_process; a host sets false and ticks in order
+var between_ticks := true     # moved on the physics tick: drawn between two ticks (TickSmooth); false: its owner moves it every frame
 var handlers := {}            # op -> Callable(actor, cmd): ops other systems add (cast, dig, build_piece...)
 var dead := false
 var downed_t := -1.0          # seconds downed (-1 = not downed)
@@ -210,8 +213,7 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
-	anim.leg_k = rig.leg_k
-	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
+	anim.fit(rig)
 	fsm.state_changed.connect(_on_fsm_state)
 	anim.event.connect(_on_anim_beat)
 	hit_dealt.connect(func(i: Dictionary) -> void: emit_anim_event(&"contact", {result = i.get("result", &"hit"),
@@ -286,6 +288,11 @@ func _build_hurtboxes() -> void:
 		hb.set_meta(&"bone", b)
 		(rig.bones[b] as Node3D).add_child(hb)
 		_hurt_rids.append(hb.get_rid())
+
+
+func _enter_tree() -> void:
+	if between_ticks:
+		TickSmooth.ask(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -934,6 +941,9 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
 	anim.begin_mount(kind, from)
+	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
+	_animate(0.0)
+	reset_physics_interpolation()
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.
@@ -1581,6 +1591,9 @@ func receive_hit(info: Dictionary) -> StringName:
 	var front := global_transform.basis.z.dot(to_attacker) > FRONT_ARC_COS
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
+	if armour_turn.is_valid():
+		info.turned = clampf(float(armour_turn.call(info.get("zone", &"torso"), String(info.get("dtype", "cut")))), 0.0, 0.9)
+		info.damage = float(info.damage) * (1.0 - float(info.turned))
 	if fsm.state == ActionFSM.State.BLOCK and front and info.kind != &"shove":
 		# Directional rules apply when the defending player chose them, or an NPC faces a directional player.
 		var needs_match: bool = (input_style == &"directional") if is_player() else (info.get("style", &"simple") == &"directional")

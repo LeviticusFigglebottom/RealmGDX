@@ -145,6 +145,46 @@ it (a rustic yard keeps a haycock), with straw spilled before it; the seed's low
   `game/tools/creatures/settlement_kit_photos.gd` (REALM_REGION=1, the real game: each settlement's rail from 3 m and 10 m,
   its square and a yard, and the wild animals counted in its ring and edge).
 
+## Monsters
+
+A hundred and three monsters (stage four, 2026-12-21), written by `tools/creatures/make_monsters.py` from body plans. `ROSTER.md` lists
+each: its size, looks, where it is met, and what was there before.
+
+| File | What it does |
+| --- | --- |
+| `tools/creatures/monster_kit.py` | The kit; the two-legged plan, faces, twelve clips, eight kinds of attack, weapons; `settle` holds every pose to the ground |
+| `tools/creatures/beast_kit.py` | Four legs (over `make_species.quad`), two legs with the body level, wings that fold (skin or feather) |
+| `tools/creatures/odd_kit.py` | Serpents, many arms, fliers and hoverers, crawlers, men of stone, and the fair face |
+| `tools/creatures/monsters_*.py` | The monsters themselves: goblins, dead, beasts, wild, made, folk |
+| `tools/creatures/pymodel.py`, `lineup.py` | The same meshes, paint and poses in numpy: a sheet in seconds, no engine, no slot. For shaping only |
+| `game/tools/creatures/monster_sheet.gd` | The sheets that count: a line beside a man, the same in silhouette, every act, faces |
+| `game/creatures/monster_look.gd` | What the game asks of a figure: stature, which coat, impact |
+| `game/ai/wild_monsters.gd`, `game/world/wilds/wild_bestiary.gd` | Lairs in the open country (region on) |
+| `data/monsters/wilds.json` | Where they lie, how many, how far off towns and roads |
+
+- **Clips** every monster has: `stand walk run notice rear strike rear2 strike2 hurt dead rest feed` (fliers also `fly`). `rear` and `rear2` are
+  wind-ups played by phase on the fight's clock; the blow lands at 0.58 of `strike`.
+- **Looks are coats.** Every look's own pieces (a hood, an axe, a crown) are in the one mesh, and each coat cuts the others' away
+  (`Kit.looks`). A mixed band with its leader is one draw call. `leader` names the leader's coat.
+- **`stature`** (height, radius, length, metres), **`impact`** and **`voice`** are written into each file; the game reads them and names no species.
+- **To add one:** a function in a `monsters_*.py`, `make_monsters.py <id>`, look with `lineup.py`, bake, look with `monster_sheet.gd`.
+  `make_monsters.py --check` fails when a file and its maker differ. A mod pack's own file needs none of this (see "Adding an animal").
+- **Strength** of a species with no row of its own in `data/combat/encounter_tuning.json` comes from its archetype's row in `barrow.kinds`.
+- **Voices**: `data/ai/animal_voices.json` `kin`, pitched by the creature's own `voice`.
+
+- **Human foes are people.** Near a player (38 m) a bandit, raider, pirate, cultist or tyrant's man is drawn on the people's own sculpted
+  figure (`PersonFoe`, `game/world/dungeons/person_foe.gd`): one draw call and one for what he holds, cut on a worker, moved by `RigAnimator` on
+  the fight's own clock. Who he is and what he wears: `data/monsters/people.json` (41 looks, named as the coats are). His masks and helms:
+  `game/rig/figure/figure_foe_gear.gd`. Further off, and where there is no sculptor, the band's kit crowd stands in: one call for all.
+- **Ages.** A kind whose maker sets `extra["ages"]` (the drakes, the wyvern) is met young (0.34), grown and ancient (1.3), named so, with
+  health and blows to match; never older than its roof is high. A grown drake is 19 to 20 m from nose to tail.
+- **Long bodies** (over 3 m) bite from the jaws and are struck at the flank (`DungeonBestiary._girth`).
+- **Falls are checked** at thirteen moments: nothing in the floor, nothing hanging over it (`tools/creatures/floor_check.py` in seconds; `test_creatures` FLOOR).
+- **One set of bodies**: the dungeon lane's stand-ins are gone; `test_monster_forms` MF3 fails if a second set comes back.
+
+Decisions (one line each): the djinn is a horned storm, not a lamp genie;
+deep-water species (`never_ashore`) have bodies but are not placed yet; a body too tall for a dungeon's roof is drawn as a young one.
+
 ## The risen skeleton
 
 `skeleton_risen` is the first undead made with the creature kit: a jointed bone figure 1.72 m high with a villager's shoulder

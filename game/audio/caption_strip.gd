@@ -33,6 +33,9 @@ const PRIORITY_AMBIENT := 1
 const PRIORITY_DIRECTED := 2
 const PRIORITY_DIALOGUE := 3
 
+## Every scene system may own a strip (the vault has three); they all draw at the same place, so one speaks at a time.
+const GROUP := &"caption_strips"
+
 signal caption_displayed(record: Dictionary)
 signal caption_expired(record: Dictionary)
 
@@ -69,6 +72,7 @@ func _ready() -> void:
 	if name == "":
 		name = "CaptionStrip"
 	_ensure_built()
+	add_to_group(GROUP)
 	# Captions belong under windows and pause (layer table, UI spec 3.4): a bark must not draw over the inventory.
 	var parent_layer := get_parent() as CanvasLayer
 	if parent_layer != null and parent_layer.layer > Metrics.LAYER_CAPTION and parent_layer.layer < Metrics.LAYER_PAUSE:
@@ -497,7 +501,23 @@ func push_caption(
 	return true
 
 
+## Quiets the other strips of this player's screen, or false when one of them holds a line that matters more.
+func _take_the_floor(priority: int) -> bool:
+	if not is_inside_tree():
+		return true
+	for n: Node in get_tree().get_nodes_in_group(GROUP):
+		var o := n as CaptionStrip
+		if o == null or o == self or o.player_slot != player_slot or o.get_viewport() != get_viewport() or o._active_captions.is_empty():
+			continue
+		if int(o._active_captions[0]["priority"]) > priority:
+			return false
+		o.clear_captions()
+	return true
+
+
 func _activate(rec: Dictionary) -> void:
+	if not _take_the_floor(int(rec["priority"])):
+		return
 	_active_captions.append(rec)
 	_show_active()
 	_layout()

@@ -1069,7 +1069,7 @@
       "reach_m": 0.6,
       "speed": 1.0,
       "swing": {
-        "crush": 6
+        "crush": 8
       },
       "ap": 0.0,
       "poise": 0.8,
@@ -1097,7 +1097,7 @@
       "reach_m": 0.6,
       "speed": 1.0,
       "swing": {
-        "crush": 9
+        "crush": 12
       },
       "ap": 0.05,
       "poise": 1.0,
@@ -1129,7 +1129,7 @@
       "reach_m": 0.6,
       "speed": 0.95,
       "swing": {
-        "crush": 10
+        "crush": 13
       },
       "ap": 0.1,
       "poise": 1.1,

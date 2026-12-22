@@ -51,8 +51,7 @@ const DERIVED_A := {
 	"skills": {"blade": 25, "unarmed": 5, "athletics": 20, "speech": 5, "craft": 5, "riding": 10},
 	"kit": ["bread", "waterskin", "bedroll", "debt_note", "gambeson"],
 	"coin_cp": 130,
-	"loadout": [["arming_sword", "steel", "heater_shield"], ["rondel_dagger", "iron", ""],
-		["great_dane_axe", "iron", ""], ["recurve_bow", "iron", ""]],
+	"loadout": [["arming_sword", "steel", "heater_shield"], ["rondel_dagger", "iron", ""]],
 	"spells": [],
 	"opening_preset": "sellsword", "tie_kind": "debt_owed", "background_archetype": "market_craft",
 	"look_phrase": "a farm-broad stranger with a notched sword", "pronoun": "he", "dress": "man_at_arms",
@@ -65,8 +64,7 @@ const DERIVED_B := {
 	"skills": {"skill.magic.heat": 10, "skill.magic.water": 20, "skill.magic.earth": 5, "skill.magic.sanctity": 5, "trade": 5, "lore": 30},
 	"kit": ["prayer_beads", "quill_and_ink", "herb_satchel", "compass_case", "chalk_and_salt"],
 	"coin_cp": 120,
-	"loadout": [["spell_staff", "steel", ""], ["rondel_dagger", "iron", ""], ["arming_sword", "iron", "heater_shield"],
-		["great_dane_axe", "iron", ""]],
+	"loadout": [["spell_staff", "steel", ""], ["rondel_dagger", "iron", ""]],
 	"spells": ["Flame", "Tide"],
 	"opening_preset": "nobody", "tie_kind": "heirloom", "background_archetype": "adopt_notable",
 	"look_phrase": "a lean cloister-pale stranger leaning on a scorched staff", "pronoun": "she", "dress": "hedge_mage",
@@ -182,7 +180,7 @@ func _cr03(u) -> void:
 							ok = ok and int(der["attributes"][at]) >= 20 and int(der["attributes"][at]) <= 80
 						for sk: Variant in (der["skills"] as Dictionary):
 							ok = ok and int(der["skills"][sk]) > 0 and int(der["skills"][sk]) <= 40
-						ok = ok and (der["loadout"] as Array).size() == 4 and (der["kit"] as Array).size() == 5
+						ok = ok and (der["loadout"] as Array).size() == 2 and (der["kit"] as Array).size() == 5
 						if not ok:
 							bad += 1
 						digests[String(c["digest"])] = true
