@@ -92,8 +92,6 @@ func boot(seed_val := 11, experience := "", road_key: Key = KEY_1) -> bool:
 	if v == null or v.session == null:
 		step("boot", "Begin Journey did not reach the valley")
 		return false
-	if v.atmosphere_rig != null:                       # the sky clock held: frame time is wall time
-		v.atmosphere_rig.set_hour(v.atmosphere_rig.get_hour(), true)
 	t0_tick = chron()
 	t0 = Time.get_ticks_msec()
 	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t0 < 60000:
