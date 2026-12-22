@@ -1,6 +1,6 @@
-# Result 1222_183954_worldgen (part, 20:10 UTC)
+# Result 1222_183954_worldgen (part, 20:16 UTC)
 - branch: claude/prod-worldgen2 @ 531507db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 10 pass, 2 red; SCRIPT ERROR 0; leaks at exit: none
+- 14 pass, 3 red; SCRIPT ERROR 0; leaks at exit: none
 
 - `test_m8_city_structures` does not exist; its nearest name, `test_m8_city_structures_integrated`, was run.
 - test_house_room is new on this branch (trial-s4b b10a31ee has no such file), so there is no base to compare with.
@@ -26,8 +26,13 @@ SUMMARY PASS
 | test_region_lay | PASS | 55 | 0.6 |  |
 | test_region_pages | **FAIL** (exit 1) | 339 | 2.6 |  |
 | test_region_sites | PASS | 157 | 2.2 |  |
+| test_region_sweep | PASS | 351 | 2.2 |  |
 | test_settlement_build | PASS | 245 | 4.5 |  |
+| test_settlement_doors | PASS | 411 | 4.0 |  |
 | test_settlement_dress | PASS | 62 | 0.6 |  |
+| test_settlement_looks | **FAIL** (exit 1) | 42 | 0.6 |  |
+| test_settlement_people | PASS | 40 | 0.6 |  |
+| test_settlement_placement | PASS | 100 | 0.7 |  |
 | test_ways_ridden:set=5 | PASS | 383 | 2.2 |  |
 
 ```
@@ -35,6 +40,8 @@ test_house_room
   FAIL cottage: 2 of 20 without the room (least open floor 3.0 m) imperial w3: way to the bed_double under 0.9 m
 test_region_pages
   FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (4243cc4979a35d1e; shipped -; read this run: on false, off false, user:voxel_field_10350584c39614bd69d67227.bin and user:voxel_field_10350584c39614bd69d67227.bin)
+test_settlement_looks
+  FAIL no two settlements of a valley share their set of looks
 ```
 
-To come: test_region_sweep, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_planner, test_settlement_services, test_settlement_tiers, test_town_variants, test_ways_ridden:set=0, test_ways_ridden:set=1, test_ways_ridden:set=2, test_ways_ridden:set=3, test_ways_ridden:set=4, test_ways_ridden:set=6
+To come: test_settlement_planner, test_settlement_services, test_settlement_tiers, test_town_variants, test_ways_ridden:set=0, test_ways_ridden:set=1, test_ways_ridden:set=2, test_ways_ridden:set=3, test_ways_ridden:set=4, test_ways_ridden:set=6
