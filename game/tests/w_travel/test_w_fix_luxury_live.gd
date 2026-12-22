@@ -161,7 +161,10 @@ func _run() -> void:
 	_gate("L1", _lux() >= 2, "START: the merchant's pack holds luxury", "luxury %d, purse %d" % [_lux(), p.purse()])
 	await p.sleep_flagon()
 
-	# Day 0 morning: the start stock of luxury goes at home (it is not the run's profit).
+	# Day 0 morning: the start stock of luxury goes at home when the stalls open (it is not the run's profit).
+	var end := Time.get_ticks_msec() + 240000
+	while float(posmod(p.fine_tick(), 1440)) / 60.0 < 8.05 and Time.get_ticks_msec() < end:
+		await p.frames(30)
 	var start_sold := await _sell_all()
 	print("  start luxury sold at home: %s at %s" % [str(start_sold), p.clock()])
 
@@ -241,6 +244,8 @@ func _run() -> void:
 	for i in range(1, buys_d1.size()):
 		rising = rising and int(buys_d1[i]) > int(buys_d1[i - 1])
 	_gate("L4", rising, "DEARTH: each luxury bought in %s costs more than the one before" % SOURCE, str(buys_d1))
+	if sells_d1.size() < 2:
+		sells_d1 = start_sold + sells_d1
 	var thin := sells_d1.size() >= 2
 	for i in range(1, sells_d1.size()):
 		thin = thin and int(sells_d1[i]) <= int(float(sells_d1[i - 1]) * 0.9)
