@@ -6,6 +6,7 @@ extends SceneTree
 ##   GOSSIP  (17) "Tell me about someone": the intro is followed by the gossip itself, a line naming a real person of
 ##           the town; the menu names others to ask about, a way back to the topics and Farewell (not only Court and
 ##           Farewell); asking about one of them answers, and the topics come back
+##   NIGHT   a night at the Flagon really passes (without it the thefts were tried at dusk, as the stalls shut)
 ##   THEFT   (18) a theft at a manned stall by the card's button says where the player stands: "Nobody saw you" /
 ##           "Nobody else saw you, but <keeper> knows your face" / "<Name> saw you" with what the watch does, and
 ##           each claim is the deed's own record (witnesses, the keeper's memory of it, the hue and cry); twice
@@ -233,6 +234,7 @@ func _run() -> void:
 	await close_all()
 	var slept := await _rest()
 	print("  a night at the Flagon: %d min, now %s" % [slept, _clock()])
+	_ok("NIGHT", "a night at the Flagon brings the morning, when the stalls are kept", slept >= 6 * 60, "%d min, %s" % [slept, _clock()])
 	var recs := await _gate_theft()
 	await close_all()
 	await _gate_assize(recs)
@@ -331,9 +333,13 @@ func _rest() -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
-	await go(door + od * 5.0, 0.6)
-	look_at(door)
-	await frames(2)
+	await go(door + od * 2.2, 0.5)               # under the rest's words (3 m): from 5 m E did nothing and no night passed
+	for dist: float in [2.0, 1.5, 2.6]:
+		look_at(door + od * 10.0)
+		await frames(3)
+		if v.hud.prompt_text().contains("Rest at the Tavern"):
+			break
+		await LJ.walk_to(self, v, door + od * dist, 0.0)
 	await key(KEY_E)
 	await LJ.answer_inn(self, v)                 # the Flagon asks first (lane N time): "Take a room for the night"
 	await frames(6)
