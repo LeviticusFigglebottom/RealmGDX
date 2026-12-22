@@ -14,7 +14,9 @@
 Also: the Vault's 10,650 pence of relics never reach the purse or the pack; health is not saved, so a load heals; Return to Title asks nothing.
 Fixes belong to the PC lanes (the trial is theirs), so they stand here and in the audit, not in a cloud lane's inbox. Repros: `claude/cloud-qa-pt2`, `game/tests/qa/pt2/`.
 
-**Next:** the lead's final playtest candidate (first evening and the rows again), then **AUDIT_3** on Z's green candidate (gate at 181 of 298 rows, 19:50 UTC).
+**AUDIT_3 (provisional) is written: `docs/cloud/qa/AUDIT_3.md`.** On Z's candidate a player meets the faults of AUDIT_2 unchanged; the repairs wait on lane branches.
+
+**Next:** the lead's final playtest candidate (first evening and the rows again), then `cloud-z-next`.
 
 ## Now
 
@@ -56,3 +58,4 @@ Fixes belong to the PC lanes (the trial is theirs), so they stand here and in th
 - **19:59 UTC:** played on b0ed02156: F5/F9 in the saddle and in mid-spar come back right. Corrected in the audit: Bramble "stuck 0.9 m up" was the rider's own height; a control ride shows she stops at trunks and fences, load or no load. Not proved: riding into the river, thrown weapons.
 - **2026-12-22 21:28 UTC:** tests for the five offered to MQ (red on b0ed02156, green with trial repairs). The first day played to its end; thrown weapons, bow, spell, saves in the saddle and mid-spar played. `pt_lib.duel()` mended (the weapons lane's find). Waiting for the lead's candidate sha.
 - **21:36 UTC: AUDIT_3 under way** on `cloud-z-gatefix` 2c226b87b (Z's candidate 42ccc890 plus its gate fixes; not yet named green). Drivers: play 1's in `game/tests/qa`, play 2's in `game/tests/qa2`, local worktree `claude/cloud-qa-audit3`. First result, the lord, 61 h, 0 SCRIPT ERROR: **war is still empty (AUDIT_2 #1 open)**. 183 marched, then three nights with no host, battle, siege or terms; a second war is free and raises nobody (treasury 25464 before and after). Better: the levy's march now answers in words, wages are taken nightly, the band stays. First-timer, trader and chaos-maker are running.
+- **22:14 UTC:** AUDIT_3 written, provisional: Z's candidate is not green yet, but its player-facing content is known. Copied to INBOX_Z and INBOX_U. Now replaying the playtest rows on `trial-s4b` d001a62ba.

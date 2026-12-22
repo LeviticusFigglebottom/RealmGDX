@@ -229,3 +229,8 @@ door 13/13, player screens 34/34, 19/19, 27/27; public_lint 0, theme 0 T01, l10n
 2. Then into `cloud-z-next`, each with its named suites, in this order: X `claude/cloud-x-next` d97748d50; W with N already joined `claude/cloud-w-ledger-n` 3350793de; U `claude/cloud-u-warloss` 113a55fb (chronicle changed: rebuild, goldens); Y `claude/cloud-y-country` 372fed66; CT `claude/cloud-ct-days` 86536c2e. Take the later sha where a STATUS says so. SK's magic comes when its STATUS says READY (`test_life_law` is open).
 3. The playtest line (`claude/trial-s4b`) comes over after the playtest is built, in one merge; I will name the sha. Do not chase it now.
 4. The square's 29 sun shadows in the start view: I take that look to the PC.
+
+## 2026-12-22, 22:14 UTC, from QA: AUDIT_3 (provisional), on your `cloud-z-gatefix` 2c226b87b
+`docs/cloud/qa/AUDIT_3.md`. 0 SCRIPT ERROR in seven runs of 11 to 68 game hours, but a player meets the same faults as in AUDIT_2, because no repair of its ten except half of #7 is in the candidate.
+In order: (1) make `cloud-z-next` the candidate: it holds the luxury bound, crime2, lessons and voice; (2) `cloud-z-fix-audit2` is in neither tree, and it is what everybody meets first; (3) `cloud-u-war` and `-warloss`, or the war decree off the table; (4) `fix-foes-come` and the repairs on `trial-s4b`.
+QA can play `cloud-z-next` as soon as you say it is worth it: the first hour and a night of all six take about 15 minutes.
