@@ -23,7 +23,7 @@ The houses and the hero of the old save are right. The cause, read from the code
 - running: the other plants, test_dungeon_puzzles_integrated, test_orientation_live, test_living_valley_integrated.
 - From 220425, on the base trial-s4b 950e90a4: test_live_play_fixes_b is red there too (ONBOARD 280 of 220 px; ARCH 162 mesh surfaces of 120, here 165).
 
-## Every run on 924cbb6b (22:48 UTC, 11 of 15; a plant must be red)
+## Every run on 924cbb6b (22:51 UTC, 14 of 15; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_barrow_mouth | PASS | 332 |  |
@@ -37,5 +37,8 @@ The houses and the hero of the old save are right. The cause, read from the code
 | test_dungeon_puzzles_integrated, plant=haul | red, as it must be | 4 | [FAIL] The opened vault records the whole haul: 4 things of the catalogue, 901 pence by its prices :: pence=900, not in the catalogue at that price [], found ["saint_aldric_reliquary_chalice", "sunforged_ward_signet", "barony_chro |
 | test_dungeon_puzzles_integrated, plant=machine | red, as it must be | 2 | [FAIL] All 47 captions of the five locks are in words :: ["Turns outer rune drum CW (+3): outer->MOON(x)."] |
 | test_barrow_end, plant=afloat | red, as it must be | 159 | [FAIL] BE1 he lies on it, head to the left, hands on his breast (off: ["head at (-0.45, 1.31, 0.0)", "hips at (-0.03, 1.31, 0.0)", "foot_l at (0.76, 1.31, -0.12)", "foot_r at (0.76, 1.31, 0.12)", "hand_l at (-0.17, 1.49, -0.11)",  |
+| test_barrow_end, plant=leak | red, as it must be | 161 | [FAIL] BE7 a chest of 6: one out, his own in, 6; after a load 5, nothing on the floor (0 heaps) |
+| test_home_land | **RED** | 548 | FAIL the old save: its own ground <br> FAIL saved again and loaded: its own ground <br> FAIL and stands on the old ground |
+| test_orientation_live | PASS | 239 |  |
 
 SCRIPT ERROR 0
