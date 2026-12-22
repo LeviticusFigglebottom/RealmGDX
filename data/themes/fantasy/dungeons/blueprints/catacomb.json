@@ -724,16 +724,16 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     15
+     9,
+     12
     ],
     "d": [
-     11,
-     16
+     9,
+     13
     ],
     "h": [
-     4,
-     5.5
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -756,35 +756,39 @@
     {
      "at": [
       0.0,
-      0.5
+      0.2
      ],
      "facing": "e",
      "anchor": "wall:w",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.6
-     },
+     "prop": "bone_shelf"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "bone_shelf"
     },
     {
      "at": [
       1.0,
-      0.5
+      0.2
      ],
      "facing": "w",
      "anchor": "wall:e",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.6
-     },
+     "min_side": 11.0,
+     "prop": "bone_shelf"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "bone_shelf"
     },
     {
@@ -870,8 +874,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "min_side": 11.0,
+       "anchor": "wall:e",
        "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -891,8 +905,18 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "min_side": 11.0,
+        "anchor": "wall:e",
         "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -920,15 +944,32 @@
      "grave_robbers": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "min_side": 11.0,
+        "anchor": "wall:e",
         "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
-      ]
+      ],
+      "remove": []
      },
      "vermin": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "min_side": 11.0,
+        "anchor": "wall:e",
         "prop": "egg_clutch"
        }
       ]
@@ -946,16 +987,18 @@
      "add": [
       {
        "at": [
-        0.3,
-        0.08
+        0.25,
+        0.0
        ],
+       "anchor": "wall:n",
        "prop": "pillar"
       },
       {
        "at": [
-        0.7,
-        0.08
+        0.75,
+        0.0
        ],
+       "anchor": "wall:n",
        "prop": "pillar"
       }
      ]
@@ -965,13 +1008,25 @@
      "weight": 1,
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.85,
+        0.12
+       ],
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "bone_pile"
       }
      ]
     }
    ],
-   "doc": "Shelves of skulls along both long walls; the floor kept open between them."
+   "doc": "Shelves of skulls along the long walls (the second wall's once the room is stretched); the floor kept open between them."
   },
   {
    "id": "catacomb_chapel_nave",
@@ -989,16 +1044,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     18,
-     24
+     9,
+     14
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1021,48 +1076,37 @@
     {
      "at": [
       0.5,
-      0.08
+      0.0
      ],
      "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "altar"
     },
     {
      "at": [
       0.5,
-      0.1
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "dais"
     },
     {
      "at": [
-      0.14,
-      0.75
+      0.0,
+      0.2
      ],
-     "facing": "n",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.2
-     },
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "pew"
     },
     {
      "at": [
-      0.86,
-      0.75
+      0.0,
+      0.8
      ],
-     "facing": "n",
-     "repeat": {
-      "along": "v",
-      "n": [
-       2,
-       3
-      ],
-      "span": 0.2
-     },
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "pew"
     },
     {
@@ -1121,15 +1165,15 @@
    "cover": [
     {
      "at": [
-      0.14,
-      0.75
+      0.05,
+      0.2
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.86,
-      0.75
+      0.05,
+      0.8
      ],
      "kind": "low"
     }
@@ -1148,9 +1192,9 @@
     {
      "at": [
       0.08,
-      0.15
+      0.5
      ],
-     "kind": "behind_pillar"
+     "kind": "behind_pew"
     }
    ],
    "loot": [
@@ -1178,8 +1222,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.92,
+        0.0
+       ],
+       "facing": "n",
+       "min_side": 11.0,
+       "anchor": "wall:n",
        "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -1196,33 +1250,67 @@
      ]
     },
     "occupant": {
-     "cult": {
+     "restless_dead": {
       "add": [
        {
+        "at": [
+         0.92,
+         0.0
+        ],
+        "facing": "n",
+        "min_side": 11.0,
+        "anchor": "wall:n",
+        "prop": "bone_pile"
+       },
+       {
         "at": "wall",
-        "prop": "idol"
+        "prop": "bones_named"
        }
       ],
       "remove": [
        "candles"
       ]
      },
-     "restless_dead": {
+     "cult": {
       "add": [
        {
-        "at": "wall",
-        "prop": "bone_pile"
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 10.5,
+        "prop": "idol"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
        }
       ],
       "remove": [
-       "candles"
+       "candles",
+       "altar"
       ]
      },
      "grave_robbers": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.92,
+         0.0
+        ],
+        "facing": "n",
+        "min_side": 11.0,
+        "anchor": "wall:n",
         "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1242,30 +1330,36 @@
      "add": [
       {
        "at": [
-        0.05,
-        0.4
+        0.2,
+        0.0
        ],
+       "anchor": "wall:n",
        "prop": "pillar"
       },
       {
        "at": [
-        0.95,
-        0.4
+        0.8,
+        0.0
        ],
+       "anchor": "wall:n",
        "prop": "pillar"
       },
       {
        "at": [
-        0.05,
-        0.55
+        0.2,
+        1.0
        ],
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "pillar"
       },
       {
        "at": [
-        0.95,
-        0.55
+        0.8,
+        1.0
        ],
+       "anchor": "wall:s",
+       "min_side": 11.0,
        "prop": "pillar"
       }
      ]
@@ -1273,11 +1367,14 @@
     {
      "id": "bone_vault",
      "weight": 1,
+     "remove": [
+      "pew"
+     ],
      "add": [
       {
        "at": [
         0.0,
-        0.5
+        0.2
        ],
        "facing": "e",
        "anchor": "wall:w",
@@ -1285,17 +1382,17 @@
       },
       {
        "at": [
-        1.0,
-        0.5
+        0.0,
+        0.8
        ],
-       "facing": "w",
-       "anchor": "wall:e",
+       "facing": "e",
+       "anchor": "wall:w",
        "prop": "bone_shelf"
       }
      ]
     }
    ],
-   "doc": "An underground chapel: altar on a dais at the far end, pews in two blocks with the aisle down the middle."
+   "doc": "An underground chapel: the relief and dais at the far end (the altar on it once the nave is long enough), pews as stalls along one wall, the aisle the whole floor."
   },
   {
    "id": "catacomb_embalmers",
@@ -1313,12 +1410,12 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
      3.5,
@@ -1339,8 +1436,8 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.1
+      0.15,
+      0.0
      ],
      "facing": "e",
      "anchor": "wall:n",
@@ -1357,25 +1454,28 @@
     },
     {
      "at": [
-      0.92,
-      0.12
+      1.0,
+      0.4
      ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "basin"
     },
     {
      "at": [
-      0.88,
-      0.6
+      0.0,
+      0.75
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "desk"
     },
     {
      "at": [
       0.3,
-      0.1
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     }
    ],
@@ -1383,7 +1483,7 @@
     {
      "at": [
       0.3,
-      0.1
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -1404,8 +1504,8 @@
    "cover": [
     {
      "at": [
-      0.5,
-      0.1
+      0.15,
+      0.05
      ],
      "kind": "low"
     }
@@ -1427,7 +1527,7 @@
    "ambush": [
     {
      "at": [
-      0.1,
+      0.9,
       0.9
      ],
      "kind": "corner"
@@ -1436,14 +1536,14 @@
    "loot": [
     {
      "at": [
-      0.88,
-      0.6
+      0.1,
+      0.75
      ],
      "kind": "desk"
     },
     {
      "at": [
-      0.05,
+      0.07,
       0.3
      ],
      "kind": "jar"
@@ -1452,8 +1552,8 @@
    "clue_spots": [
     {
      "at": [
-      0.88,
-      0.6
+      0.05,
+      0.75
      ],
      "kind": "ledger"
     }
@@ -1465,8 +1565,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        1.0,
+        0.7
+       ],
+       "facing": "n",
+       "min_side": 11.0,
+       "anchor": "wall:e",
        "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -1486,10 +1596,21 @@
      "grave_robbers": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.7
+        ],
+        "facing": "n",
+        "min_side": 11.0,
+        "anchor": "wall:e",
         "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
-      ]
+      ],
+      "remove": []
      },
      "cult": {
       "add": [
@@ -1512,8 +1633,18 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         1.0,
+         0.7
+        ],
+        "facing": "n",
+        "min_side": 11.0,
+        "anchor": "wall:e",
         "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1533,8 +1664,8 @@
      "add": [
       {
        "at": [
-        0.25,
-        0.1
+        0.85,
+        0.0
        ],
        "facing": "e",
        "anchor": "wall:n",
@@ -1543,7 +1674,7 @@
      ]
     }
    ],
-   "doc": "The embalmers' room and the sexton's key: slab, jars, a basin, the sexton's desk with its ledger."
+   "doc": "The embalmers' room and the sexton's key: slab, jars, the sexton's desk with its ledger; a basin once the room is wide enough."
   },
   {
    "id": "catacomb_family_vault",
@@ -1805,16 +1936,16 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     13
+     9,
+     12
     ],
     "d": [
-     11,
-     13
+     9,
+     12
     ],
     "h": [
-     8,
-     12
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1836,9 +1967,11 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.12
+      0.85,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "bell"
     },
     {
@@ -1850,8 +1983,8 @@
     },
     {
      "at": [
-      0.5,
-      0.25
+      0.75,
+      0.05
      ],
      "prop": "chains"
     }
@@ -1859,11 +1992,11 @@
    "lights": [
     {
      "at": [
-      0.5,
+      0.8,
       0.05
      ],
      "kind": "bell_shaft_daylight",
-     "h": 8.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -1923,8 +2056,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.12,
+        0.0
+       ],
+       "facing": "n",
+       "min_side": 11.0,
+       "anchor": "wall:n",
        "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -1962,8 +2105,18 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.12,
+         0.0
+        ],
+        "facing": "n",
+        "min_side": 11.0,
+        "anchor": "wall:n",
         "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1985,13 +2138,18 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble_heap"
+       "at": [
+        1.0,
+        0.1
+       ],
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The bell that called the town to a burial; its rope works the lower gates."
+   "doc": "The bell that called the town to a burial, hung in the corner under its shaft once the room is big enough; its rope works the lower gates."
   },
   {
    "id": "catacomb_saint_crypt",
@@ -2009,16 +2167,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     26
+     13,
+     16
     ],
     "d": [
-     20,
-     28
+     13,
+     16
     ],
     "h": [
-     6,
-     9
+     5,
+     6
     ]
    },
    "mirror": true,
@@ -2035,75 +2193,93 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.08
+      0.22,
+      0.0
      ],
-     "facing": "s",
+     "facing": "e",
+     "anchor": "wall:n",
      "prop": "sarcophagus"
     },
     {
      "at": [
-      0.5,
-      0.1
+      0.22,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "dais"
     },
     {
      "at": [
-      0.1,
-      0.2
+      0.06,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.9,
-      0.2
+      0.94,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "pillar"
     },
     {
      "at": [
-      0.1,
-      0.8
+      0.06,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 14.5,
      "prop": "pillar"
     },
     {
      "at": [
-      0.9,
-      0.8
+      0.94,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 14.5,
      "prop": "pillar"
     },
     {
      "at": [
-      0.3,
-      0.12
+      0.34,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.7,
-      0.12
+      0.66,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "carved_relief"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
-      0.12
+      0.34,
+      0.03
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.7,
-      0.12
+      0.66,
+      0.03
      ],
      "kind": "brazier",
      "h": 1.0
@@ -2116,23 +2292,23 @@
       1.0
      ],
      [
-      0.5,
-      0.08
+      0.22,
+      0.05
      ]
     ]
    ],
    "cover": [
     {
      "at": [
-      0.12,
-      0.2
+      0.06,
+      0.05
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.88,
-      0.8
+      0.94,
+      0.05
      ],
      "kind": "high"
     }
@@ -2163,8 +2339,8 @@
    "loot": [
     {
      "at": [
-      0.5,
-      0.06
+      0.22,
+      0.08
      ],
      "kind": "tomb"
     }
@@ -2185,8 +2361,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.35
+       ],
+       "facing": "e",
+       "min_side": 14.5,
+       "anchor": "wall:w",
        "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -2217,8 +2403,18 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.35
+        ],
+        "facing": "e",
+        "min_side": 14.5,
+        "anchor": "wall:w",
         "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2228,8 +2424,18 @@
      "grave_robbers": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.0,
+         0.35
+        ],
+        "facing": "e",
+        "min_side": 14.5,
+        "anchor": "wall:w",
         "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2251,13 +2457,18 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.94,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.0,
        "prop": "statue"
       }
      ]
     }
    ],
-   "doc": "The saint's crypt: the tomb on a dais, four pillars at the corners, a wide floor to fight on."
+   "doc": "The saint's crypt: the tomb on its dais against the far wall between braziers, pillars at the corners (the near pair once the crypt is long), a wide floor to fight on."
   },
   {
    "id": "catacomb_priest_cell",
