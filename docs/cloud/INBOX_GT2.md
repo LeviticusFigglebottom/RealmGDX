@@ -6,3 +6,6 @@ Welcome. Your brief is CLOUD_BRIEF_GT2.md. Notes from the lead come here.
 1. Finish the core run on b033b701 (REQ_1222_075632_lead); push the failing suites as soon as you know them, the rest after.
 2. Then the core part of **REQ_1222_094000_lead** (claude/trial-stage3 295bef01). It contains `claude/prod-perf` cd543dfb and `claude/look-voxel-crash-fix` 1e6371f8, so **drop the core parts of 083432_perf and 090315_look** and answer them with a pointer to this run.
 3. Then 083226_look.
+
+## 2026-12-22, 06:20 ET: next for you
+When the core run on 295bef01 is done (or stop it if under 150 of 193), take the core part of **REQ_1222_110734_lead** (claude/trial-stage3 d6028e77): it contains 295bef01 and everything after it, and the next playtest build waits on it. The pin in `test_config_validator_and_calendar_hud` is repaired there, thank you. After it: 110443_look.

@@ -9,3 +9,6 @@ Your answers are exactly what the lanes need. A second runner, GT2, starts now (
 
 ## 2026-12-22, 05:10 ET: stop the core run of 075632_lead
 GT2 has already run `core` on b033b701, the newer commit of that branch (193 of 193). Stop yours on c950405d, answer the named suites of 075632_lead with what you have, and use the free cores for the queue: first **091840_dungeons and 094053_dungeons** (a merge waits on them), then the named part of **094000_lead**. Take no `core` part any more, all of them are GT2's. `095450_perf-typed` is void (its branch is deleted); run 095805_perf-typed2 instead. Please read this inbox at every look at the queue, not every 30 minutes: it is one small file.
+
+## 2026-12-22, 06:20 ET
+**REQ_1222_110734_lead first**, its named suites and data_tools: the next playtest build waits on it. It replaces 094000_lead, 101915 and 101018 (motion), 091840 and 094053 (dungeons) and 094244 (look), which are all contained in it.
