@@ -33,6 +33,8 @@ const TIER_A_CAP := 12
 const TIER_B_CAP := 16
 const SHADOW_CASTERS := 3
 const SCAN_PER_FRAME := 16
+## Main-thread microseconds a frame for the residents of a town that is waking (_wake_some).
+const WAKE_US := 800
 ## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
 const ROUTES_PER_FRAME := 4
 ## A resident leaves for the hour's place up to this many clock minutes after the hour (their own draw).
@@ -56,6 +58,9 @@ class Town extends RefCounted:
 	var rec: Dictionary = {}
 	var cast: Dictionary = {}
 	var live := false
+	var waking := false            # between _wake_begin and its last resident (_wake_some)
+	var wake_task := -1            # its street graph and doorways, on a worker
+	var wake_pieces := {}          # building id -> its record, while waking
 	var agents: Array = []
 	var by_key: Dictionary = {}
 	var nodes := PackedVector2Array()
@@ -208,12 +213,17 @@ func tick(dt: float, viewers: Array) -> void:
 	var changed := false
 	for tw: Town in towns:
 		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live"
-		if want != tw.live:
-			changed = true
-			if want:
-				_wake(tw)
-			else:
-				_sleep(tw)
+		if want and not tw.live:
+			# P1 perf: a city's street graph is laid on a worker and its residents come a few a frame: some 60 people
+			# and 30 streets in one frame was a hitch as a rider neared the walls. With nothing drawn, or a caller that asked
+			# for no threads (threaded_rigs false: the checks), all at once.
+			if not tw.waking:
+				_wake_begin(tw)
+			if _wake_some(tw, WAKE_US if visuals and _rigs != null and _rigs.threaded else -1):
+				changed = true
+		elif not want and (tw.live or tw.waking):
+			changed = changed or tw.live
+			_sleep(tw)
 	if _own_rigs and _rigs != null:
 		_rigs.begin_frame()
 	if changed:
@@ -525,23 +535,49 @@ func ground_y(x: float, z: float, fallback: float) -> float:
 # ------------------------------------------------------------------ live and asleep
 
 func _wake(tw: Town) -> void:
-	tw.live = true
-	_build_graph(tw)
+	_wake_begin(tw)
+	_wake_some(tw, -1)
+
+
+## The town's root now, its street graph and doorways on a worker (they read the plan and the grown prefabs only).
+func _wake_begin(tw: Town) -> void:
+	tw.waking = true
 	tw.root = Node3D.new()
 	tw.root.name = "Settlement_%s" % String(tw.rec["id"])
 	add_child(tw.root)
-	var rec := tw.rec
-	var bmap := {}
-	for b: Dictionary in rec["buildings"]:
-		bmap[String(b["id"])] = b
+	tw.wake_pieces = {}
+	for b: Dictionary in tw.rec["buildings"]:
+		tw.wake_pieces[String(b["id"])] = b
+	tw.doors.clear()
+	var kit := _kit()
+	tw.wake_task = WorkerThreadPool.add_task(_wake_lay.bind(tw, kit), true, "settlement wake")
+
+
+## Worker: nothing else reads the town's graph or doorways until the task is waited for.
+func _wake_lay(tw: Town, kit: Object) -> void:
+	_build_graph(tw)
 	# SETTLEMENTS.md 16: the doorways of the grown buildings (the region's kit has grown them by the time a viewer
 	# is this near); a building whose prefab is not known yet keeps the planner's door.
-	tw.doors.clear()
-	for dr: Dictionary in SettlementDoors.doors_of(_design, rec, _kit()):
+	for dr: Dictionary in SettlementDoors.doors_of(_design, tw.rec, kit):
 		tw.doors[String(dr["id"])] = dr
+
+
+## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
+## True once the town is live.
+func _wake_some(tw: Town, budget_us: int) -> bool:
+	if tw.wake_task >= 0:
+		if budget_us >= 0 and not WorkerThreadPool.is_task_completed(tw.wake_task):
+			return false
+		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
+		tw.wake_task = -1
+	var t0 := Time.get_ticks_usec()
+	var rec := tw.rec
+	var bmap := tw.wake_pieces
 	var pieces: Array = rec.get("centre_pieces", [])
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
-	for ri in (tw.cast["residents"] as Array).size():
+	for ri in range(tw.agents.size(), (tw.cast["residents"] as Array).size()):
+		if budget_us >= 0 and Time.get_ticks_usec() - t0 >= budget_us:
+			return false
 		var r: Dictionary = tw.cast["residents"][ri]
 		var a := Agent.new()
 		a.town = tw
@@ -567,11 +603,20 @@ func _wake(tw: Town) -> void:
 		tw.by_key[a.key] = a
 		if visuals:
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
+	tw.waking = false
+	tw.wake_pieces = {}
+	tw.live = true
+	return true
 
 
 func _sleep(tw: Town) -> void:
-	if not tw.live:
+	if not tw.live and not tw.waking:
 		return
+	if tw.wake_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
+		tw.wake_task = -1
+	tw.waking = false
+	tw.wake_pieces = {}
 	tw.live = false
 	for a: Agent in tw.agents:
 		if _rigs != null:

@@ -484,6 +484,9 @@ func _live(sd: int) -> void:
 			print("     pager: " + l)
 	_ok(Vector2(here.x, here.z).distance_to(mouth) < SettlementEntrances.REACH_M, "L1 the player stands at %s's mouth (%.2f m off, held %d ms)" % [e["id"], Vector2(here.x, here.z).distance_to(mouth), ms])
 	lv.action_context_interact()
+	var td := Time.get_ticks_msec()
+	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - td < 60000:      # its level still building: the door holds
+		await physics_frame
 	for _i in 10:
 		await physics_frame
 	var inside := lv.player_actor.global_position

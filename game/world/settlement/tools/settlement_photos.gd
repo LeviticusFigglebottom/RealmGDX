@@ -46,6 +46,8 @@ func _run() -> void:
 		elif a.begins_with("views="):
 			for vn: String in a.get_slice("=", 1).split(",", false):
 				_views.append(vn)
+		elif a.begins_with("tiers="):            # towns: hamlet_1, hamlet_2 ... raised to these tiers (SETTLEMENTS.md 20)
+			SettlementPlanner.tool_tiers = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
 		elif a == "breakdown=1":
 			_breakdown = true
 		elif a.begins_with("spot="):
@@ -182,6 +184,7 @@ func _run() -> void:
 				pc.set("cam_yaw", atan2(-d.x, -d.y))
 				if rg != null:
 					await _until(func() -> bool: return rg.collision_live(at.x, at.y) and rg.collision_live(tgt.x, tgt.y), 60.0)
+					await _until(func() -> bool: return sites_live(rg, tgt, 160.0), 240.0)   # a town's houses grow on a worker first
 				await _seconds(2.0)
 				lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
 					"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
@@ -194,8 +197,15 @@ func _run() -> void:
 				await _seconds(1.5)
 				var name := "%s_%02d_%s" % [hid, hour, v[0]]
 				var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-				print("settlement_photos: %s at (%.1f, %.1f) looking at (%.1f, %.1f), live %d, calls %d" % [name, at.x, at.y, tgt.x,
-					tgt.y, int(rg.stats["blocks_live"]) if rg != null else 0, calls])
+				var vr := root.get_viewport_rid()
+				var vi := func(pass_type: int, what: int) -> int: return RenderingServer.viewport_get_render_info(vr, pass_type, what)
+				print("settlement_photos: %s at (%.1f, %.1f) looking at (%.1f, %.1f), live %d, calls %d (visible %d, shadow %d), triangles %.1f M (shadow %.1f M), video %d MB" % [name, at.x, at.y, tgt.x,
+					tgt.y, int(rg.stats["blocks_live"]) if rg != null else 0, calls,
+					vi.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+					vi.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+					vi.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1.0e6,
+					vi.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1.0e6,
+					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576])
 				rows.append({"name": name, "at": [at.x, at.y], "look": [tgt.x, tgt.y], "hour": hour, "calls": calls,
 					"trade": rec["trade"], "centre": rec["centre"], "pattern": rec["pattern"]})
 				await _save(name)
@@ -204,6 +214,14 @@ func _run() -> void:
 					print("settlement_photos: BREAKDOWN %s %s" % [name, bd["text"]])
 	_write("photos.json", {"gpu": RenderingServer.get_video_adapter_name(), "rows": rows})
 	quit()
+
+
+## True when every site whose block is live within `m` metres of `at` stands.
+static func sites_live(rg: RegionPager, at: Vector2, m: float) -> bool:
+	for run in rg.site_runs:
+		if (run.st["pos"] as Vector2).distance_to(at) <= m and run.state != RegionPager.LIVE:
+			return false
+	return true
 
 
 func _until(done: Callable, seconds: float) -> void:
