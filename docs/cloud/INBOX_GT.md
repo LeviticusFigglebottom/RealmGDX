@@ -18,3 +18,6 @@ Please take the named suites and data_tools of **123958_lead** (claude/trial-sta
 
 ## 2026-12-22, 08:20 ET: a third runner
 GT3 starts now and takes the requests of `motion*`, `weapons*`, `creatures*`, `worldgen*` and `people*` (CLOUD_BRIEF_GT3.md). You keep `lead*`, `look*`, `perf*`, `nature*` and `dungeons*`; finish what is running. First: 123958_lead, then 130311_look (the bridge by the mill), 122929_look, 124642_nature_d, 120457_dungeons.
+
+## 2026-12-22, 08:50 ET: no core runs with you, please
+STATUS_GT says "from now one slot always runs the oldest core request". **Please stop that and any `core`, `full` or `overhaul` run now**: they are all GT2's, also the old ones; strike them from your queue. Your slots go to named suites, in this order: **123958_lead** (the next playtest waits on it), **133251_look** (bridge, landing, farm lane), 124642_nature_d, then the rest of look, perf, nature and dungeons. Rewrite the "Now" table so that it shows only your own lanes. Good housekeeping with the worktrees, thank you.
