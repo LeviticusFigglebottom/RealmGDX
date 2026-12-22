@@ -780,6 +780,7 @@ static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) 
 	if not bool(taken["ok"]):
 		return taken
 	var game_chunks := encode_game_plan(taken["plan"])
+	taken.erase("plan")                         # hundreds of megabytes in a long journey: not kept while the file is made
 	var header: Dictionary = taken["header"]
 	if opts.has("save_serial"):
 		header["save_serial"] = int(opts["save_serial"])
@@ -801,6 +802,12 @@ static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) 
 ## Transactional: on ANY failure (I/O, CRC, Chronicle, PLYR/NoticeFeed, or subsystem error), an
 ## already-booted GameSession is left completely untouched.
 func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	var res := _load_from_file(path, opts)
+	SaveGame.forget_read()                      # the decoded file has done its work
+	return res
+
+
+func _load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	AutosaveManager.settle_all()
 	var sp := String(opts.get("schema_path", DataRoot.schema_path()))
 	var bak := String(opts.get("backup_path", ""))
