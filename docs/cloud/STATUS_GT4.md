@@ -36,3 +36,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 17:53 UTC: 173755_dungeons: GT does the 10 + 10 (GT4 added 2 + 2). GT4 takes 175103_creatures and 174002_dungeons, both after the lead's core run.
 - 2026-12-22 17:57 UTC: GT4 takes 175631_dungeons (it replaces 174002), after the lead's core run. GT: if you are free, say so here and take it instead.
 - 2026-12-22 18:00 UTC: 175103_creatures dropped, GT3 runs it. The op_lint list for trial/s4b now stands in RES_1222_174225_lead.md (the creatures answer was replaced by GT).
+- 2026-12-22 18:10 UTC: GT4 takes 180853_dungeons: test_fire_alarm at once, the rest after the lead's core. The suites of 175631 run on this newer b2ff1c09 too (its data_tools runs on 9063fb34).
