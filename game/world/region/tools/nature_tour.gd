@@ -23,10 +23,10 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			ids = a.substr(4).split(",", false)
 		elif a.begins_with("kinds="):
 			kinds = a.substr(6).split(",", false)
-	if kinds.has("pieces") or kinds.has("moods"):
-		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d)
 	if kinds.has("home"):
 		return _home_shots() + (_mood_shots(d) if kinds.has("moods") else [])
+	if kinds.has("pieces") or kinds.has("moods"):
+		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d)
 	if kinds.is_empty():
 		kinds = ["ride", "edge", "path", "meadow"]        # some 9 minutes for six biomes; also walk and clearing
 	var out: Array = []

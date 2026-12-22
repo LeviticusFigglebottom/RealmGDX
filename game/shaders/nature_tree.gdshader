@@ -97,7 +97,7 @@ void vertex() {
 			vec4 au = autumn.a < -1.5 ? INSTANCE_CUSTOM : autumn;
 			float turning = au.a < 0.0 ? 0.0 : smoothstep(au.a, au.a + 0.30, year.x + (h1 - 0.5) * 0.22);
 			float l = dot(cc, vec3(0.3, 0.6, 0.1));
-			cc = mix(cc, au.rgb * (0.45 + 4.2 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
+			cc = mix(cc, au.rgb * (0.45 + 3.3 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
 		}
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;

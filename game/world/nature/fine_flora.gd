@@ -731,8 +731,10 @@ func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, 
 			if nm.dot(mid - tip + Vector3(0, rad * 0.1, 0)) < 0.0:
 				nm = -nm
 			var h2 := VoxelVolume.hash3(s, q + salt * 7, sd + 3)
-			var lo := col("cap", h2, lerpf(0.66, 1.10, t))
-			var hi := col("cap", h2, lerpf(0.80, 1.28, t))
+			var own := 0.93 + 0.14 * h2                          # one colour a cap; its facets differ by a breath
+			var shade := VoxelVolume.hash3(salt, 5, sd + 21)
+			var lo := col("cap", shade, lerpf(0.66, 1.10, t) * own)
+			var hi := col("cap", shade, lerpf(0.80, 1.28, t) * own)
 			tri(p0, p1, p2, nm, lo, lo, hi, Vector3.ZERO, STONE, Vector2.ZERO)
 			if q < rows - 2:
 				tri(p1, p3, p2, nm, lo, hi, hi, Vector3.ZERO, STONE, Vector2.ZERO)
