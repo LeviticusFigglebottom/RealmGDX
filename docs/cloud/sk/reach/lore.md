@@ -6,7 +6,9 @@ words: `data/themes/{fantasy,prehistoric}/progression/skill_trees/<skill>.json`.
 (`game/scenes/valley/sk/lore_sk.gd`), which never makes a book (SkillBook.of would register one in any GameSession);
 with no book every key reads as its identity, so every default path is unchanged.
 
-Tests: `game/tests/sk/test_sk_lore.gd` (live, New Journey, player commands; LORE0-LORE12) and
+Tests: `game/tests/sk/test_sk_lore.gd` (live; audit 1 rule 1: New Journey by its buttons, "The Open World", the
+creator's "hybrid" discipline card; every key through `Input.parse_input_event`; card buttons by their pressed;
+LORE0-LORE12) and
 `game/tests/sk/test_sk_lore_keys.gd` (every key at its consumer function with and without the perk; LORE20-LORE35).
 
 ## Path from the title
@@ -20,11 +22,13 @@ Title -> New Journey (the wizard's defaults) -> the walked valley, Belorgard. Ev
 | medicine | foraging herbs (`gather_forage`, the camp gather panel; a panel, not a walked verb) | `medicine_forage` (8 a game day) |
 | stewardship | a cottage's door (Eastgate Cottage, `cottage_e`, about x 32.8, z -11.8): E, card: buy (200 coppers, earned at the forge), furnish, let the room, pay arrears; the week reckoned on the living clock | `steward_buy`, `steward_furnish`, `steward_let`, `steward_week`, `steward_arrears` |
 | stewardship | the war council table (activity station), "decree_<id>" | `steward_decree` (3 a game day). Only for a player who holds an office; not reachable from a fresh New Journey |
-| elements | the staff (its weapon slot: 2 for the creator's "hybrid" discipline, 1 for "staff"; the default "blade" start has none), Flame (spell slot 1) or Storm (spell slot 3), the cast key (G): any spell of heat, cold, charge, air | `elements_cast` (4), `elements_cast_matter` (10, it landed on a matter site); 60 casts a game day |
-| mysteries | the staff, Tide (spell slot 2), the cast key: any spell of water, earth, rot, sanctity, mind | `mysteries_cast`, `mysteries_cast_matter`; 60 a game day |
+| elements | the staff by its quick-bar cell (cell 2 for the creator's "hybrid" discipline; the default "blade" start carries none), Flame (a hybrid starts with it on cell 5) or Storm (spell_radial, the spell key, readies the next spell the staff answers to; or the inventory puts it on cell 7), the cast key (G): any spell of heat, cold, charge, air | `elements_cast` (4), `elements_cast_matter` (10, it landed on a matter site); 60 casts a game day |
+| mysteries | the staff, Tide (spell_radial, or on cell 6 from the inventory), the cast key: any spell of water, earth, rot, sanctity, mind | `mysteries_cast`, `mysteries_cast_matter`; 60 a game day |
 
 Choosing: any rest the player takes (the Flagon's room, a home's bed, a camp) raises the surfaces' rest count; the
-bridge then opens the "Thinking Over the Days" card with the lowest waiting tier.
+bridge then opens the "Thinking Over the Days" card with the lowest waiting tier at the next quiet moment (no other
+card open: the test leaves the home card first). Another skill's tier may come first (a hybrid's smithing): the test
+clicks that one's side a and goes on to the lore tiers.
 
 ## Magic: how the tree relates to the per-substance skill
 
@@ -103,7 +107,7 @@ school group, each bounded); 20 keys read where they act, each identity without 
 
 1. The wise-woman's bench (x -22, z 15), mid-morning of day 1: walk up, E; the crafting card with "Buy a bunch of
    herbs" and "Brew a healing draught" (with Steady Hand at the Still the same draught's quality reads higher); after a brew, the toast "Your healing craft improves: level 1." (skill toast).
-2. The training yard by the timber post (a "hybrid" start), staff in hand (2), Flame (1), look down, G: the touch kindles the ground; the
+2. The training yard by the timber post (a "hybrid" start), staff in hand (quick key 2), Flame (quick key 5), look down, G: the touch kindles the ground; the
    toast "Your elemental casting improves" a few casts later.
 3. Eastgate Cottage's door (x 32.8, z -11.8), evening: the home card after buying, furnishing and letting; rest; the
    "Thinking Over the Days" card offering "Steady Hand at the Still" / "Keep Your Distance" (or another lore tier).

@@ -1,21 +1,23 @@
 extends SceneTree
 ## Cloud SK, part lore: medicine, stewardship, elements and mysteries lived in the walked valley, from New Journey, by
-## player commands only (walk, face and look, the interact key, the weapon and spell slot keys, the cast key, card
-## buttons, quick save / quick load). To save time the four skills are seeded to level 25 with book.seed_slot (one
+## player commands only (New Journey by its buttons; walk, face and look; every key through Input.parse_input_event:
+## interact, the quick bar's cells for the staff and the spells as the bar holds them, the cast key, quick save / quick
+## load; card buttons by their pressed). To save time the four skills are seeded to level 25 with book.seed_slot (one
 ## call, said in LORE5) after each has been seen to rise by doing; the choice itself is made on the card a rest opens.
-##   LORE0  New Journey (the creator's "hybrid" discipline picked on the wizard's creator step: a sword and a staff)
+##   LORE0  New Journey by its buttons, "The Open World", the creator's "hybrid" discipline (a sword and a staff)
 ##          boots the valley; the four lore skills are in the book
 ##   LORE1  medicine: herbs bought at the wise-woman's bench and a draught brewed there (its card's buttons) raise
 ##          medicine's XP
-##   LORE2  elements: with the staff (its weapon slot key) and Flame (spell slot 1), the cast key casts and elements' XP rises;
+##   LORE2  elements: the staff and Flame by their quick-bar keys, the cast key casts and elements' XP rises;
 ##          the Will the cast cost is the spell's own (no perk)
-##   LORE3  mysteries: Tide (spell slot 2) cast the same way raises mysteries' XP; its Will cost; Will's comeback rate
+##   LORE3  mysteries: Tide (not on a hybrid's bar: readied by the spell key) cast the same way raises mysteries'
+##          XP; its Will cost; Will's comeback rate
 ##          after a run of casts (no perk)
 ##   LORE4  stewardship: forge shifts earn the price; Eastgate Cottage bought at its door, a furnishing set and a lodger
 ##          (the home card's buttons) raise stewardship's XP; the lodger's rent (no perk)
 ##   LORE5  (levels seeded to 25 to save time) sleeping at home (the card's rest) opens the choice card, which offers a
 ##          waiting lore tier
-##   LORE6  choose_on_card picks Steady Hand at the Still (medicine_1a), Good Landlord (stewardship_1a), Economy of
+##   LORE6  the card's buttons pick Steady Hand at the Still (medicine_1a), Good Landlord (stewardship_1a), Economy of
 ##          Flame (elements_1a) and Deep Well (mysteries_1b): the book keeps them
 ##   LORE7  medicine live: the same draught brewed at the bench the same way comes out 15% stronger (its potency and
 ##          so its quality and worth: StationCraft._make); the first brew before the perk is the planted fault
@@ -69,47 +71,117 @@ func _xp(v: LivingValley) -> Dictionary:
 
 # ------------------------------------------------------------------ New Journey with the creator
 
-## Title -> New Journey as LJ.begin, but on the wizard's third step the player opens the character creator and picks
-## the "hybrid" discipline (a sword and a staff): the default (blade) carries no staff, so no spell could be cast.
+## Title -> New Journey by the buttons (audit 1 rule 1): New Journey, seed 11, "The Open World", the wizard's Next
+## until the creator opens ("Who You Are"), its Next to the discipline page, the "hybrid" discipline's card (a sword
+## and a staff: the default blade start carries no staff), Next to the end, which begins the journey.
 func _begin(tag: String) -> Dictionary:
 	var tmp := OS.get_user_data_dir().path_join("life_tmp_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var launcher: RealmLauncher = FD.make_launcher(self, tmp, tag)
-	await _frames(3)
-	var menu := launcher.menu_node
-	menu.select_preset("old_empire")
-	menu.set_world_seed(11)
-	var booted := menu.start_watch_world(5)
-	if not bool(booted.get("ok", false)):
-		return {"ok": false, "launcher": launcher, "error": "watch world"}
-	var roster := menu.spawn_picker.inspect_settlements(menu.watch_mode.ch)
-	var sid := int((roster[0] as Dictionary)["id"]) if not roster.is_empty() else 0
-	var gen := menu.spawn_picker.generate_backgrounds(menu.watch_mode.ch, sid, 0)
-	var bg_id := ""
-	for bg: Dictionary in (gen.get("backgrounds", []) as Array):
-		if bg_id == "" or String(bg.get("archetype", "")) == "market_craft":
-			bg_id = String(bg["id"])
-	menu.spawn_picker.select_background(0, bg_id)
-	menu.start_character_creator()
-	await _frames(2)
-	menu._creator_view.choose_discipline("hybrid")
-	await _frames(2)
-	var cfg := menu.launch_new_world()
 	await _frames(4)
+	var menu := launcher.menu_node
+	var fail := func(why: String) -> Dictionary: return {"ok": false, "launcher": launcher, "error": why}
+	var ng := menu.find_child("NewGameButton", true, false) as Button
+	if ng == null:
+		return fail.call("no New Journey button")
+	ng.pressed.emit()
+	await _frames(3)
+	var spin := menu.find_child("SeedSpin", true, false)
+	if spin is SpinBox:
+		(spin as SpinBox).value = 11
+	await _frames(2)
+	var eb := menu.find_child("Experience_sandbox", true, false) as Button
+	if eb == null:
+		return fail.call("no experience button")
+	eb.pressed.emit()
+	await _frames(2)
+	var cv: CharacterCreator = null
+	for _i in 6:
+		cv = menu.find_child("CharacterCreatorView", true, false) as CharacterCreator
+		if cv != null and cv.visible:
+			break
+		var nx := menu.find_child("WizardNextButton", true, false) as Button
+		if nx == null:
+			return fail.call("no wizard Next")
+		nx.pressed.emit()
+		await _frames(6)
+	if cv == null or not cv.visible:
+		return fail.call("the creator did not open")
+	var cnext := cv.find_child("CreatorNextButton", true, false) as Button
+	for _i in 12:
+		if cv.page == "discipline":
+			break
+		cnext.pressed.emit()
+		await _frames(3)
+	var card := cv.find_child("Discipline_hybrid", true, false)
+	var pick := card.find_child("Choose", true, false) as Button if card != null else null
+	if pick == null:
+		return fail.call("no hybrid card on page %s" % cv.page)
+	pick.pressed.emit()
+	await _frames(3)
+	for _i in 4:
+		if launcher.active_world != null:
+			break
+		cnext = cv.find_child("CreatorNextButton", true, false) as Button
+		cnext.pressed.emit()
+		await _frames(6)
+	for _i in 30:
+		await physics_frame
 	var v := launcher.active_world as LivingValley
-	if not bool(cfg.get("ok", false)) or v == null or v.session == null:
-		return {"ok": false, "launcher": launcher, "v": v, "error": String(cfg.get("error", "no valley"))}
+	if v == null or v.session == null:
+		return {"ok": false, "launcher": launcher, "v": v, "error": "no valley (page %s)" % cv.page}
 	return {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
 
 
-## Presses the weapon slot keys until the staff is in hand; the slot's action, or &"" when none holds it.
-func _staff_key(v: LivingValley) -> StringName:
-	for k: StringName in [&"weapon_slot_1", &"weapon_slot_2", &"weapon_slot_3", &"weapon_slot_4"]:
-		await LJ.press(self, v, k)
+## A key, as the player presses it (Input.parse_input_event: the viewport routes it to every handler).
+func _press(action: StringName, hold_frames := 2) -> void:
+	Input.parse_input_event(LJ.action_event(action, true))
+	await _frames(hold_frames)
+	Input.parse_input_event(LJ.action_event(action, false))
+	await _frames(2)
+
+
+## The quick bar as the HUD shows it: the cell holding the staff, and the cell of each readied spell by name.
+func _bar(v: LivingValley) -> Dictionary:
+	var out := {"staff": 0, "spells": {}}
+	var g: PlayerGear = v.valley_gear.gear if v.valley_gear != null else null
+	if g == null:
+		return out
+	for c in range(1, 8):
+		var e := g.quick(c)
+		if String(e.get("kind", "")) == "spell":
+			(out["spells"] as Dictionary)[String(e["name"])] = c
+		else:
+			var it := g.item(int(e.get("item_id", 0)))
+			if it != null and GearCatalog.is_focus(it):
+				out["staff"] = c
+	return out
+
+
+## The staff to hand by its quick key (not pressed when it is already in hand: pressed again it is put away).
+func _staff_in_hand(v: LivingValley) -> StringName:
+	var c := int(_bar(v)["staff"])
+	if c == 0:
+		return &""
+	if v._active_archetype() != "spell_staff":
+		await _press(QuickBar.action_of(c))
 		await _frames(10)
-		if v._active_archetype() == "spell_staff":
-			return k
-	return &""
+	return QuickBar.action_of(c) if v._active_archetype() == "spell_staff" else &""
+
+
+## Readies a spell ("Flame", "Tide", "Storm") by its quick key when the bar holds it (a hybrid starts with Flame on
+## cell 5), else by the spell key (spell_radial: the next spell the staff answers to), as a player without it on the bar.
+func _ready_spell(v: LivingValley, spell_name: String) -> bool:
+	var c := int((_bar(v)["spells"] as Dictionary).get(spell_name, 0))
+	if c != 0:
+		await _press(QuickBar.action_of(c))
+		await _frames(4)
+	for _i in 4:
+		if String(v._valley_spells().spell_of(v.local_slot).name) == spell_name:
+			return true
+		await _press(&"spell_radial")
+		await _frames(4)
+	return String(v._valley_spells().spell_of(v.local_slot).name) == spell_name
 
 
 # ------------------------------------------------------------------ the bench
@@ -145,8 +217,7 @@ func _go_bench(v: LivingValley) -> bool:
 	await LJ.walk_to(self, v, (at as Vector3) + Vector3(0.0, 0.0, 1.2), 0.0)
 	LJ.face(v, at as Vector3)
 	await physics_frame
-	await LJ.press(self, v, &"interact")
-	await _frames(2)
+	await _press(&"interact")
 	return cs.is_open() and cs.open_station == "bench"
 
 
@@ -172,10 +243,7 @@ func _cast(v: LivingValley) -> Dictionary:
 	v.player_ctrl.cam_pitch = -1.0
 	await _frames(3)
 	var n0 := _casts.size()
-	var ev := LJ.action_event(&"cast_bolt", true)
-	v._unhandled_input(ev)
-	await process_frame
-	v._unhandled_input(LJ.action_event(&"cast_bolt", false))
+	await _press(&"cast_bolt")
 	var t_end := Time.get_ticks_msec() + 20000
 	while _casts.size() == n0 and Time.get_ticks_msec() < t_end:
 		await process_frame
@@ -222,9 +290,8 @@ func _go_door(v: LivingValley, hs: Dictionary) -> void:
 	await physics_frame
 
 
-func _use(v: LivingValley) -> void:
-	await LJ.press(self, v, &"interact")
-	await _frames(2)
+func _use(_v: LivingValley) -> void:
+	await _press(&"interact")
 
 
 func _card(v: LivingValley, id: String) -> bool:
@@ -273,28 +340,26 @@ func _run() -> void:
 	sp.cast_submitted.connect(_on_cast)
 	var post: Vector3 = v.combat_encounters.get_target_status("dummy_timber").get("pos")
 	await LJ.walk_to(self, v, post + Vector3(4.0, 0.0, 4.0), 0.0)
-	var staff := await _staff_key(v)
-	await LJ.press(self, v, &"spell_slot_1")
-	await _frames(4)
+	var staff := await _staff_in_hand(v)
+	var rf := await _ready_spell(v, "Flame")
 	var xa := _xp(v)
 	var flame0 := await _cast_cost(v)
 	var xb := _xp(v)
 	var fres: Dictionary = flame0["res"]
-	_gate("LORE2", staff != &"" and bool(fres.get("ok", false)) and String(fres.get("school", "")) == "heat" and float(xb["elements"]) > float(xa["elements"])
+	_gate("LORE2", staff != &"" and rf and bool(fres.get("ok", false)) and String(fres.get("school", "")) == "heat" and float(xb["elements"]) > float(xa["elements"])
 		and float(flame0["cost"]) > 0.0, "the cast key with the staff and Flame casts; elements rises",
 		"staff %s cast %s cost %.2f xp %.2f -> %.2f" % [staff, str(fres), float(flame0["cost"]), float(xa["elements"]), float(xb["elements"])])
-	await LJ.press(self, v, &"spell_slot_2")
-	await _frames(4)
+	var rt := await _ready_spell(v, "Tide")
 	var tide0 := await _cast_cost(v)
 	var xc := _xp(v)
 	var regen0 := await _regen_rate(v, 4)
 	var tres: Dictionary = tide0["res"]
-	_gate("LORE3", bool(tres.get("ok", false)) and String(tres.get("school", "")) == "water" and float(xc["mysteries"]) > float(xb["mysteries"])
+	_gate("LORE3", rt and bool(tres.get("ok", false)) and String(tres.get("school", "")) == "water" and float(xc["mysteries"]) > float(xb["mysteries"])
 		and float(tide0["cost"]) > 0.0 and regen0 > 0.0, "Tide cast the same way raises mysteries; its cost and Will's comeback without a perk",
 		"cast %s cost %.2f xp %.2f -> %.2f regen %.3f/s" % [str(tres.get("spell", "")), float(tide0["cost"]), float(xb["mysteries"]), float(xc["mysteries"]), regen0])
 
 	# ---- LORE4: a house in town.
-	await LJ.press(self, v, &"weapon_slot_1")
+	await _press(staff)                       # the staff put away (empty hands at the forge and the door)
 	await _frames(10)
 	var homes := ValleyHomes.of(v.session)
 	var east := homes.house("cottage_e")
@@ -329,23 +394,42 @@ func _run() -> void:
 			waiting.append(String(p["skill"]))
 	var rest0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
 	await _card(v, "home_rest")
-	var t_end := Time.get_ticks_msec() + 20000
-	while not sbl.card_open() and Time.get_ticks_msec() < t_end:
+	if LJ.card_ids(v).has("home_leave"):
+		await _card(v, "home_leave")          # the home card closed: the choice waits for a quiet moment
+	var perk_ids := func() -> Array:
+		return Array(LJ.card_ids(v)).filter(func(id: String) -> bool: return id.begins_with("perk:"))
+	var t_end := Time.get_ticks_msec() + 60000
+	var fr := 0
+	while (perk_ids.call() as Array).is_empty() and Time.get_ticks_msec() < t_end and fr < 900:
 		await process_frame
+		fr += 1
 	var rest1 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
-	_gate("LORE5", waiting.size() == 4 and rest1 > rest0 and sbl.card_open(), "(levels seeded to 25) sleeping at home opens the choice card",
-		"waiting %s rest %d -> %d card %s" % [str(waiting), rest0, rest1, str(sbl.last_card)])
+	var shown: Array = perk_ids.call()
+	_gate("LORE5", waiting.size() == 4 and rest1 > rest0 and not shown.is_empty(), "(levels seeded to 25) sleeping at home opens the choice card",
+		"waiting %s rest %d -> %d after %d frames, card %s" % [str(waiting), rest0, rest1, fr, str(LJ.card_ids(v))])
 
-	# ---- LORE6: the choices.
-	for pid: String in ["medicine_1a", "stewardship_1a", "elements_1a", "mysteries_1b"]:
-		sbl.choose_on_card("perk:" + pid)
-		await _frames(2)
+	# ---- LORE6: the choices, by the card's buttons (a tier of another skill shown first gets its side a).
+	var want: Array[String] = ["perk:medicine_1a", "perk:stewardship_1a", "perk:elements_1a", "perk:mysteries_1b"]
+	var clicked: Array[String] = []
+	for _n in 24:
+		var ids: Array = perk_ids.call()
+		if ids.is_empty():
+			break
+		var pick := ""
+		for id: Variant in ids:
+			if want.has(String(id)):
+				pick = String(id)
+		if pick == "":
+			pick = String(ids[0])
+		if not LJ.press_card(v, pick):
+			break
+		clicked.append(pick)
+		await _frames(4)
+	if LJ.card_ids(v).has("later"):
+		await _card(v, "later")
 	_gate("LORE6", b.chosen(slot, "medicine", 1) == "medicine_1a" and b.chosen(slot, "stewardship", 1) == "stewardship_1a"
 		and b.chosen(slot, "elements", 1) == "elements_1a" and b.chosen(slot, "mysteries", 1) == "mysteries_1b",
-		"the card's choices are kept", str(b.chosen_perks(slot)))
-	sbl.choose_on_card("later")
-	await _frames(4)
-	LJ.press_card(v, "home_leave")
+		"the card's buttons choose; the choices are kept", "clicked %s chosen %s" % [str(clicked), str(b.chosen_perks(slot))])
 	await _frames(4)
 
 	# ---- LORE7: medicine at the bench.
@@ -371,13 +455,10 @@ func _run() -> void:
 
 	# ---- LORE9 / LORE10: the staff again.
 	await LJ.walk_to(self, v, post + Vector3(4.0, 0.0, 4.0), 0.0)
-	await LJ.press(self, v, staff)
-	await _frames(20)
-	await LJ.press(self, v, &"spell_slot_1")
-	await _frames(4)
+	await _staff_in_hand(v)
+	await _ready_spell(v, "Flame")
 	var flame1 := await _cast_cost(v)
-	await LJ.press(self, v, &"spell_slot_2")
-	await _frames(4)
+	await _ready_spell(v, "Tide")
 	var tide1 := await _cast_cost(v)
 	var regen1 := await _regen_rate(v, 4)
 	_gate("LORE9", float(flame0["cost"]) > 0.0 and float(tide0["cost"]) > 0.0 and is_equal_approx(float(flame1["cost"]), float(flame0["cost"]) * 0.8) and is_equal_approx(float(tide1["cost"]), float(tide0["cost"])),
@@ -387,16 +468,14 @@ func _run() -> void:
 		"%.3f -> %.3f /s" % [regen0, regen1])
 
 	# ---- LORE11: save and load.
-	await LJ.press(self, v, &"quick_save")
+	await _press(&"quick_save")
 	await _frames(3)
-	await LJ.press(self, v, &"quick_load")
+	await _press(&"quick_load")
 	await _frames(40)
 	var b2 := _book(v)
 	homes = ValleyHomes.of(v.session)
-	await LJ.press(self, v, staff)
-	await _frames(20)
-	await LJ.press(self, v, &"spell_slot_1")
-	await _frames(4)
+	await _staff_in_hand(v)
+	await _ready_spell(v, "Flame")
 	_casts.clear()
 	var sp2 := v._valley_spells()
 	if not sp2.cast_submitted.is_connected(_on_cast):
