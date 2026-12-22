@@ -117,7 +117,7 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| **war** (INBOX 11:50 ET, order 1) | `claude/cloud-u-war` | `1733695b12b7c59e05084fc931a96f34968f4cb2` (on `cloud-z-step34` 42ccc890) | **READY withdrawn, re-running** | campaign journey 44/44; W's war band, walked siege, sellsword-muster journeys green; released saves, ruler_war, ruler_save green; data_tools 86/86 and overhaul OK on the merge before two small GDScript fixes; Chronicle CI unchanged from the Handoff | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md |
+| **war** (INBOX 11:50 ET, order 1) | `claude/cloud-u-war` | `5ff7fd9336645fec53f8d26ea89ebc539bd3d9f9` (on `cloud-z-step34` 42ccc890) | **READY** | on this commit: campaign journey 44/44, war band, sellsword-muster, ruler_war, ruler_save, sink_chain green; walked siege and released saves green on 82a0ae2f (files untouched since); data_tools 86/86 and overhaul OK before the last GDScript fixes | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md |
 | losing a war, three crowns, knobs, audit items (orders 2-6) | `claude/cloud-u-warloss` (holds `cloud-u-war`, `cloud-u-crowns`, `cloud-u-audit`) | see log | WIP | Chronicle CI green, goldens unchanged; lost by play from New Journey 9/9 | `chronicle/` changed again |
 | all (merge of 1-6) | `claude/cloud-u-all` | `f97d0ee9` (on `cloud-z-all` `c2c1212d`) | **READY** (gates run on `a0ee959f` = z-all `7f185fd3`; the last z-all commits after it change docs and two W tests only) | Results on the fresh merge, below this table | Merge this one branch. See "For the PC" below the table |
 | 1 traffic | `claude/cloud-u-traffic` | `baa42fba` | done, in `all` | model 37/37, journey 23/23 | `docs/cloud/u/TRAFFIC.md` |
@@ -256,3 +256,8 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
   withdrawn for now.** `test_war_band_journey` on the merged tree went 28/29: my fix for wars others brought let the
   campaign's march card open over the battle, and it swallowed the CHARGE key. Fixed in `1733695b`; W's journeys run again. Do
   not merge an earlier commit.
+- **2026-12-22 ~19:30 UTC: `claude/cloud-u-war` 5ff7fd93 is READY again.** A second fault was found by playing on, and fixed there: a
+  decree given after a battle made `DirectiveDesk` and `RealmBattle` call each other until the stack ran out, and every later
+  command of the journey was lost (`CommandBus.sink_has`; `test_sink_chain` with a planted fault).
+  - `claude/cloud-u-warloss` holds all of it plus orders 2-6; its full gate is running. If Z has not merged `cloud-u-war` yet, wait for
+    `cloud-u-warloss`: one merge instead of two.
