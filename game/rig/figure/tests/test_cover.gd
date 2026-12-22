@@ -992,6 +992,10 @@ static func _no_collar(f: FigureSculpt) -> String:
 		return "plate"
 	if f.spec.pieces.get("mantle", -1) is int and int(f.spec.pieces.get("mantle", -1)) >= 0:
 		return "mantle"
+	# what the peoples lay over a collar and is broad on purpose (FigureGarb); the collar under it is still measured
+	for wide: String in ["ruff", "fall_collar", "shawl", "ermine_cape", "fur_shoulders", "leaf_collar", "leaf_cape", "toga", "palla", "fur_edge", "bib"]:
+		if (f.spec.get("extras", {}) as Dictionary).has(wide):
+			return wide
 	return String(f.spec.hat) if f.spec.get("hat", "") in ["hood", "cowl"] else ""
 
 
@@ -1007,6 +1011,9 @@ func _collar(f: FigureSculpt) -> Array:
 	var hooded: bool = String(f.spec.get("hat", "")) in ["hood", "cowl"]
 	# a leather tunic's own collar is leather all round the neck
 	var leather: bool = f.spec.mats.has(&"tunic") and int(f.ops._surfaces[int(f.spec.mats[&"tunic"])]) % 256 == VoxelPalette.Surface.WOOD
+	# the straps of an apron or of a gown worn over the shift lie on the shoulder a hand's breadth beside the neck, whatever
+	# they are cut from: they are no collar either. Cloth nearer than that is held to the rule as ever.
+	var strapped: bool = f.spec.over in ["apron", "leather_apron"] or (f.spec.get("extras", {}) as Dictionary).has("apron_dress")
 	var head := FigureOps.bone_index(&"head")
 	var torso := FigureOps.bone_index(&"torso")
 	var up: Vector3 = f.joints[head] - f.joints[torso]
@@ -1045,6 +1052,8 @@ func _collar(f: FigureSculpt) -> Array:
 			for i in range(int(neck), mini(int(neck) + 32, 60)):
 				# leather (an apron's strap, a baldric) lies over the shoulder beside the neck without being a collar; above
 				# the joint, where nothing but a collar stands, it counts like any cloth (a jerkin's collar)
+				if strapped and y < 0.5 and i > int(neck) + 10:
+					break
 				if tr[i] != 0 and tr[i] != SKIN and (above or leather or tr[i] != VoxelPalette.Surface.WOOD + 1):
 					cloth = i + 1
 			var gap := 0

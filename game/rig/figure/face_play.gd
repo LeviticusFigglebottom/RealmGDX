@@ -35,7 +35,6 @@ const MOODS := {
 	&"dead": {lid = -0.7, open = 0.22, smile = -0.1},
 }
 const CHANNELS: Array[StringName] = [&"brow", &"brow_in", &"brow_x", &"lid", &"low", &"open", &"smile", &"wide", &"skew", &"press", &"sway"]
-const LOOK_FAR := 7.0              # metres: past this nobody is looked at
 ## Mouths of speech: [open, wide]; a syllable goes to one of them and back toward shut.
 const SAID := [[0.62, 0.1], [0.4, 0.5], [0.5, -0.5], [0.28, 0.25], [0.75, 0.0], [0.34, -0.35]]
 
@@ -138,6 +137,34 @@ func _look(now: int, dt: float, head: Transform3D, mood: StringName) -> float:
 	var d := (_aim - gaze) * (1.0 - exp(-dt * 24.0))
 	gaze += d
 	return d.length()
+
+
+## The face that goes with a line somebody says, by what it is about and how the speaker feels (-100 .. 100).
+const _CUES := [
+	[&"grief", ["buried", "my son", "my daughter", "died in", "is dead", "are dead", "we lost", "mourn", "her grave", "his grave"]],
+	[&"afraid", ["bandit", "wolves", "monster", "haunted", "ghost", "curse", "run while", "they come at night", "not safe", "dragon"]],
+	[&"angry", ["thief", "murderer", "get out", "liar", "how dare", "cheat", "swindle"]],
+	[&"sly", ["between you and me", "a little coin", "don't tell", "do not tell", "they say", "i hear that", "for the right price", "secret"]],
+	[&"joy", ["wedding", "feast", "bless you", "thank you", "good news", "harvest was good", "well met", "ha!"]],
+	[&"weary", ["tired", "my back", "long day", "no rest", "these old bones"]],
+]
+
+
+static func mood_of(text: String, feeling := 0) -> StringName:
+	var t := text.to_lower()
+	for c: Array in _CUES:
+		for w: String in c[1]:
+			if t.contains(w):
+				return c[0]
+	if feeling <= -45:
+		return &"angry"
+	if feeling <= -15:
+		return &"stern"
+	if feeling >= 45:
+		return &"joy"
+	if feeling >= 15:
+		return &"pleased"
+	return &"curious" if t.ends_with("?") else &"rest"
 
 
 func now_of(c: StringName) -> float:

@@ -41,6 +41,35 @@ Measured with `rig/figure/tools/bench_figures.gd` (50 villagers through `CrowdRi
 One mesh, one material and one draw per person; 15 body bones plus 16 for the face and hands. Residents more than 25 m
 away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); what that saves in physics is not measured.
 
+## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
+
+Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
+(`rig/figure/tools/people_sheet.gd`; for finding a shape without a window: `face_dump.gd`).
+
+- **A face is a rig, not plates** (`face_mesh.gd`, `face_play.gd`). Eyeballs with irises that turn, upper and lower lids, brows,
+  two lips with teeth and tongue between them, on the first twelve extra bones. The jaw, chin and beard go down with the lower
+  lip. Twenty moods as sets of channels that flow into one another; speech, blinks, glances at whoever speaks, at the player
+  who stands before them, and small wandering looks. `FacePlay.mood_of(text, feeling)` picks the mood of a line.
+- **31 whole faces** (`figure_faces.gd`: 14 men, 12 women, 5 children) in some 45 numbers, bent by the look's own words, age, sex
+  and weight, plus a little of everything by seed; kin mostly share a face. On top: moles, freckles, pocks, a broken nose,
+  gaps in the teeth, age spots, weather, beard shadow. Nobody frowns at rest; each has one of eight resting tempers.
+- **Round heads.** The sculptor cuts the head bone as true curves with melted joins and light eased across a cell
+  (`FigureSculptor.set_round`); metal keeps its planes. Hair is full tapering strands instead of slabs.
+- **What hangs moves** (`VoxelRig._sway_step`): long hair, tails, plaits, veils, beards and cloaks hang from a swaying bone; a
+  skirt is one cloth over two legs (`_skirt_step`), so a stride no longer tears it open. Near bodies only.
+- **Bodies** (`RigPhysique.own`): height, shoulders, girth, weight and bearing by seed, people, calling and age.
+- **Idle manners** (`game/ai/idle_manners.gd`): 21 habits (folded arms, hands on hips, a purse weighed, a sore back, begging,
+  prayer, a hand over the eyes), by calling and person.
+- **Dress** (`figure_garb.gd`, `people/data/garb.json`): cut, weave, trims, jewellery and about 60 hats for the ten peoples, by
+  poor / common / wealthy / noble and by ruler / priest / guard / merchant; beggars in rags with their people's hat.
+- **Human foes** are the monsters lane's (`person_foe.gd`); the split and what this round gives them are in the creatures notes.
+- **Left from round four, done:** notches on a level forearm (`rig_voxel.gdshader`), canary hair at noon, a Linux build of
+  `gdx_figure` (`build.sh linux template_debug` works; the .so is not committed, as before).
+
+Decisions: a guard of another people wears that people's arms, the valley's own watch keeps its livery. A coat's pattern stops at
+the sleeves. A named person's clothes follow the people's cut, the face stays as written. `test_cover`: straps of an apron or an
+apron dress, and collars broad on purpose (ruff, toga, fur), are not held to the collar rule; the collar under them is.
+
 ## Round two (2026-12-18), what changed
 
 - **Hair masses** (`figure_head.gd`, `_masses` and `_band`):

@@ -46,7 +46,39 @@ func _run() -> void:
 		(Time.get_ticks_usec() - t0) / 1e6, fac.worker_us / 1000.0 / n, total / 1000.0 / n, worst / 1000.0, verts / n])
 	fac.close()
 	_levels(roles)
+	await _living()
 	quit()
+
+
+## What a near person costs the main thread each frame: the pose alone, and what lives on top of it (face, hair, skirts).
+func _living() -> void:
+	var rigs: Array[CrowdRig] = []
+	for i in 12:
+		var rd := NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 31 + i * 77, role = &"commoner", sex = &"m" if i % 2 == 0 else &"f"}))
+		rd["figure_model"] = FigureModel.make(rd, true)
+		var rig := CrowdRig.from_desc(rd, null, null)
+		root.add_child(rig)
+		rig.set_process(false)
+		rigs.append(rig)
+	await process_frame
+	for full: bool in [false, true]:
+		for r in rigs:
+			r._use_full(full)
+			r.set_mood(&"pleased")
+			r.talk(60.0)
+		var us := {"pose": 0, "live": 0}
+		for f in 200:
+			for r in rigs:
+				var t := Time.get_ticks_usec()
+				r.set_pose({&"torso": Vector3(sin(f * 0.1) * 0.1, 0, 0), &"head": Vector3(0, sin(f * 0.07) * 0.3, 0), &"upper_leg_r": Vector3(sin(f * 0.2) * 0.4, 0, 0), &"upper_leg_l": Vector3(-sin(f * 0.2) * 0.4, 0, 0)})
+				us.pose += Time.get_ticks_usec() - t
+				t = Time.get_ticks_usec()
+				if full:
+					r._face_step()
+				r.sync_skin(1.0 / 60.0)
+				us.live += Time.get_ticks_usec() - t
+			await process_frame
+		print("LIVING %s: pose %.1f us, skin%s %.1f us a person a frame" % ["near" if full else "far", us.pose / 2400.0, " with face, hair and skirts" if full else "", us.live / 2400.0])
 
 
 ## What one body costs at each distance: triangles and vertices at 1/64, 1/32 and 1/16 m, and its bones.

@@ -94,6 +94,9 @@ static func _warm(ramp: Array) -> Array:
 		var grey := clampf(1.0 - c.s / 0.18, 0.0, 1.0)
 		if c.h > 0.45 and c.h < 0.75 and c.s < 0.4:
 			grey = 1.0
+		# bright yellow is straw, not a canary: at noon a fair head of hair glowed (creator sheet 27, the scholar)
+		if c.h > 0.09 and c.h < 0.17 and c.s > 0.38 and c.v > 0.5:
+			c = Color.from_hsv(lerpf(c.h, 0.105, 0.35), 0.38 + (c.s - 0.38) * 0.55, c.v * 0.92)
 		# the shade tones too: in the sky's light a neutral shadow turns slate, and a slate head of hair is a mail coif
 		out.append(c.lerp(Color(c.v * 1.04, c.v * 0.92, c.v * 0.7), 0.9 * grey * clampf((c.v - 0.08) / 0.2, 0.0, 1.0)))
 	return out

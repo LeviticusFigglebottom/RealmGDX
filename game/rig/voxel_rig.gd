@@ -398,7 +398,11 @@ static func speech_secs(txt: String) -> float:
 ## A bark hung over this figure's head is this figure speaking ("*...*" is something they do, not say).
 func _on_child(n: Node) -> void:
 	if n is BarkLabel and not (n as BarkLabel).text.begins_with("*"):
-		talk(speech_secs((n as BarkLabel).text))
+		var line := (n as BarkLabel).text
+		talk(speech_secs(line))
+		var m := FacePlay.mood_of(line)
+		if m != &"rest":
+			set_mood(m, speech_secs(line) + 1.2)
 		_heard()
 
 

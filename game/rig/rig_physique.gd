@@ -39,7 +39,7 @@ static func own(look: NpcLook) -> Dictionary:
 	var r := func(salt: int) -> float: return FigureFaces.roll(sd, salt) + FigureFaces.roll(sd, salt + 50) - 1.0
 	var folk: Array = PEOPLES.get(String(look.recipe.get(&"culture", "")), [1.0, 1.0])
 	var grown := age != "child"
-	var o := {tall = lerpf(1.0, float(folk[0]), 1.0 if grown else 0.4) * (1.0 + r.call(700) * (0.065 if grown else 0.03)), broad = float(folk[1]) * (1.0 + r.call(701) * 0.08), limb = 1.0 + r.call(702) * 0.08, stout = 0.0, stoop = 0.0}
+	var o := {tall = lerpf(1.0, float(folk[0]), 1.0 if grown else 0.4) * (1.0 + r.call(700) * (0.065 if grown else 0.03)), broad = float(folk[1]) * (1.0 + r.call(701) * 0.08), limb = 1.0 + r.call(702) * 0.06, stout = 0.0, stoop = 0.0}
 	var tw := int(look.dim(&"tw", 11))
 	o.stout = 0.7 if bool(look.dim(&"belly", false)) else (0.25 if tw >= 13 else (-0.4 if tw <= 9 and grown else 0.0))
 	o.stout += r.call(703) * 0.45
@@ -49,7 +49,7 @@ static func own(look: NpcLook) -> Dictionary:
 		o.stout = minf(o.stout, -0.55)
 	if role in ["smith", "guard", "miner", "woodcutter"]:
 		o.broad *= 1.05
-		o.limb *= 1.05
+		o.limb *= 1.02
 		o.stout = clampf(o.stout, -0.2, 0.8)
 	if age == "elder":
 		o.tall *= 0.975
@@ -84,9 +84,9 @@ static func apply(rd: Dictionary, sex := "m", age := "adult", mine := {}) -> Dic
 	# longer or shorter legs than usual in the look stay so, gently
 	var lk := _long(ty, tt)
 	# a tall person's head is larger, but not by as much as the person
-	var big := lerpf(1.0, k, 0.5 if mine.is_empty() else 0.72) if not child else 1.0
+	var big := lerpf(1.0, k, 0.5 if mine.is_empty() else 0.72) if not child else float(mine.get("tall", 1.0))
 	var neck := h - (4.6 if child else 4.7 * big)
-	var hip := h * _hip(age) * lk
+	var hip := h * _hip(age) * lk * (1.012 if age == "elder" and not mine.is_empty() else 1.0)
 	var knee := h * (0.265 if child else 0.27) * lk
 	var ankle := h * _ankle(age)
 	var hips := hip + 0.9 * k
@@ -94,7 +94,7 @@ static func apply(rd: Dictionary, sex := "m", age := "adult", mine := {}) -> Dic
 	var sh := neck - 0.95 * k
 	var el := sh - h * 4.4 / REF_H
 	var wr := el - h * 3.9 / REF_H
-	var gx := (0.78 if child else (0.72 if fem else 0.74)) * wide * float(mine.get("broad", 1.0))
+	var gx := (0.78 if child else (0.72 if fem else 0.74)) * wide
 	var gz := (0.85 if child else 0.8) * wide
 	var half := ((d[&"upper_arm_l"] as Vector3).x - (d[&"upper_arm_r"] as Vector3).x) * 0.5
 	var half_n := half * (0.68 if child else (0.65 if fem else 0.70)) * wide * float(mine.get("broad", 1.0))
@@ -143,6 +143,7 @@ static func apply(rd: Dictionary, sex := "m", age := "adult", mine := {}) -> Dic
 	# how far the hips drop for a bend authored on the board's legs
 	rd.leg_k = legs(ty, tt, h, age, (d[&"upper_leg_l"] as Vector3).y - (d[&"foot_l"] as Vector3).y).y
 	rd.physique = {
+		broad = float(mine.get("broad", 1.0)),
 		h = h, gx = gx, gz = gz, arm = arm, hand = hand, head = (sc[&"head"] as Vector3).x, foot = sc[&"foot_l"],
 		half = half, half_n = half_n, arm_z = [(d[&"hand_l"] as Vector3).z, 0.3], neck = [tt, neck], wrist = [(d[&"hand_l"] as Vector3).y, wr],
 		# heights on the board -> heights on the body: along the trunk and legs, and along the arms

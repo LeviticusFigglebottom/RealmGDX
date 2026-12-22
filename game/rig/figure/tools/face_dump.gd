@@ -1,6 +1,6 @@
 extends SceneTree
 ## Heads with their moving faces, posed, written out as triangles for an offline look (headless, seconds):
-## godot --headless --path game --script res://rig/figure/tools/face_dump.gd -- dump=<file> [set=types|presets|named|crowd] [who=fox,owl]
+## godot --headless --path game --script res://rig/figure/tools/face_dump.gd -- dump=<file> [set=types|presets|named|people|crowd] [who=fox,owl]
 ##   [mood=rest,joy,...] [open=0.6] [gaze=0.3,0.1] [seed=1] [n=24] [culture=hearthfolk] [whole=1]
 ## One item a head and mood: count of floats, then position, normal, linear colour of every corner (9 floats).
 ## whole=1: the whole person, standing as built.
@@ -62,6 +62,10 @@ func _run() -> void:
 			for p: Dictionary in HeroLook.presets():
 				if o.who == "" or String(p.id) in String(o.who).split(","):
 					ds.append([p.id, HeroLook.rig_desc(p.appearance, HeroLook.DRESSES[0])])
+		"people":                          # anybody of test_body_rules' cast, by the name it prints
+			for e: Array in (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).call(&"people"):
+				if String(e[0]).replace(" ", "_") in String(o.who).split(","):
+					ds.append(e)
 		"named":
 			for t: String in (String(o.who).split(",") if o.who != "" else NamedFaces.keys()):
 				ds.append([t, NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 7 + t.length(), named = StringName(t), role = &"commoner"}))])

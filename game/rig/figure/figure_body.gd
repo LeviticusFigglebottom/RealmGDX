@@ -46,7 +46,7 @@ func _init(ops: FigureOps, spec: Dictionary) -> void:
 	child = s.age == "child"
 	old = s.age == "elder"
 	st = float(s.stout)
-	kw = 1.0 + (half - 5.5) * 0.15
+	kw = (1.0 + (half - 5.5) * 0.15) * float(o.physique.get("broad", 1.0))      # (broad shoulders are the trunk's; the neck on them is the head's)
 	garb = FigureGarb.new(self)
 	limb = clampf(1.0 + st * 0.09 + (half - 5.5) * 0.07, 0.8, 1.2) * (0.94 if fem else 1.0) * (0.84 if child else 1.0)
 
@@ -91,7 +91,7 @@ func _legs() -> void:
 	var kind: String = s.garb
 	var bare := not has(&"boot")
 	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
-	var r := limb
+	var r := minf(limb, 1.02) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var up := StringName("upper_leg" + b)

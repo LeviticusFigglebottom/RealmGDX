@@ -296,7 +296,7 @@ func cloth() -> void:
 				_shell(StringName("lower_arm" + ("_r" if side < 0 else "_l")), gold(), Vector3(side * b.half, b.wrist + 0.6 + i * 0.5, b.az), Vector3(3, 0.13, 3), 0.15)
 	if has("armrings"):
 		for side: int in [-1, 1]:
-			_shell(StringName("upper_arm" + ("_r" if side < 0 else "_l")), gold(), Vector3(side * b.half, b.elbow + 1.35, b.az), Vector3(3, 0.24, 3), 0.17)
+			_shell(StringName("upper_arm" + ("_r" if side < 0 else "_l")), gold(), Vector3(side * b.half, b.elbow + 0.55, b.az), Vector3(3, 0.13, 3), 0.17)
 
 
 func _weave(role: StringName, e: Array) -> void:
@@ -304,7 +304,7 @@ func _weave(role: StringName, e: Array) -> void:
 		return
 	var m := b.m(role)
 	var opt := _pat(e, 0).merged({only = m})
-	for bone: StringName in [TORSO, HIPS] + LEGS + SLEEVES:
+	for bone: StringName in [TORSO, HIPS] + LEGS + ([] if role == &"over" else SLEEVES):       # (a coat's sleeves are plain: the whole patterned is noise)
 		if role == &"over" and String(bone).contains("leg") and not s.over in ["coat", "wrap_coat"]:
 			continue
 		o.box(bone, m, Vector3(0, 9, 0), Vector3(14, 12, 14), 0.0, ({mode = FigureOps.PAINT} as Dictionary).merged(opt))
@@ -549,9 +549,8 @@ func _toga(g: int, whole: bool) -> void:
 	var turn := Vector3(0, 0, -0.62)
 	for bone: StringName in [TORSO, HIPS]:
 		o.box(bone, trim(), Vector3(0.5, (b.tt + b.ty) * 0.5 + 1.2, 0) + Basis.from_euler(turn) * Vector3(0.22 - wide, 0, 0), Vector3(0.24, 9, 9), 0.0, {mode = FigureOps.PAINT, only = g, rot = turn})
-	o.ell(TORSO, g, Vector3(b.half - 2.0, b.tt - 0.9, -0.1), Vector3(2.1, 1.1, 2.4), {mode = FigureOps.SHELL, thick = 0.45})
+	o.ell(TORSO, g, Vector3(b.half - 1.6, b.tt - 1.75, -0.1), Vector3(1.9, 1.3, 2.4), {mode = FigureOps.SHELL, thick = 0.45})
 	_shell(&"upper_arm_l", g, Vector3(b.half, b.tt - 1.6, b.az), Vector3(3, 2.4, 3), 0.34, fold)
-	o.box(TORSO, g, Vector3(0, b.tt + 2.75, 0), Vector3(12, 3.0, 12), 0.0, {mode = FigureOps.CUT, only = g})      # on the shoulder, not up beside the neck
 	var low := b.knee - (2.4 if whole else 0.4)
 	for back: bool in [false, true]:
 		b._panel(g, -3.6 if whole else 0.4, 9.0, low, b.ty + 2.4, back, 0.3, fold)
