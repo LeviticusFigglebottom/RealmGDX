@@ -46,11 +46,11 @@ static func read_json(path: String) -> Variant:
 		# A path under data/ that a theme override or a data pack touches: take the layered document
 		# (docs/prod/packs/DESIGN.md). Everything else is read below exactly as before.
 		var merged: Variant = DataPacks.load_json(path)
-		if merged == null:
+		if typeof(merged) == TYPE_NIL:
 			push_error("MatterRegistry: cannot open %s" % p)
 		return merged
 	var f := FileAccess.open(p, FileAccess.READ)
-	if f == null:
+	if not is_instance_valid(f):
 		push_error("MatterRegistry: cannot open %s" % p)
 		return null
 	var j := JSON.new()
@@ -108,7 +108,7 @@ func load_all() -> MatterRegistry:
 			_put(_with_name(mons[key], key), "monsters")
 	for r: Dictionary in magic.materials:
 		if rows.has(r.name):
-			warnings.append("magic material %s shadows an existing row; skipped" % r.name)
+			warnings.append("magic material %s shadows an existing row; skipped" % str(r.name))
 			continue
 		_put(r, "magic")
 	if not _core_only and _packs_touch_materials():
@@ -203,7 +203,7 @@ func _finish() -> void:
 					warnings.append("%s.%s = %s is not defined; dropped" % [n, k, v])
 					r.erase(k)
 		var cs: Dictionary = base.get("custom_shade_for", {})
-		if cs.has(n) and meta[n].shade_custom == "":
+		if cs.has(n) and str(meta[n].shade_custom) == "":
 			meta[n].shade_custom = cs[n]
 		if r.has("color") and typeof(r.color) == TYPE_STRING:
 			r.color = Color.html(String(r.color))
@@ -266,7 +266,7 @@ func add_custom_shades(pal: VoxelPalette, vol: VoxelVolume) -> Dictionary:
 			if next > 255:
 				warnings.append("palette full: custom shade %s truncated" % key)
 				break
-			if vol != null:
+			if is_instance_valid(vol):
 				vol.set_palette_entry(next, Color.html(h).srgb_to_linear(), 0.0, bool(e.get("glow", false)))
 				vol.set_palette_surface(next, int(e.get("surface", 0)))
 			ids.append(next)
@@ -278,7 +278,7 @@ func add_custom_shades(pal: VoxelPalette, vol: VoxelVolume) -> Dictionary:
 func _shade_ids(n: String, pal: VoxelPalette, custom: Dictionary) -> PackedInt32Array:
 	var m: Dictionary = meta[n]
 	var ids := PackedInt32Array()
-	if m.shade_custom != "" and custom.has(m.shade_custom) and not (custom[m.shade_custom] as PackedInt32Array).is_empty():
+	if str(m.shade_custom) != "" and custom.has(m.shade_custom) and not (custom[m.shade_custom] as PackedInt32Array).is_empty():
 		return custom[m.shade_custom]
 	for g: String in m.shade_groups:
 		if pal.groups.has(StringName(g)):

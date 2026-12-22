@@ -387,13 +387,13 @@ func build_dungeon_plan() -> DungeonPlan:
 			var lo: Vector3i = box.lo
 			var hi: Vector3i = box.hi
 			box.lo = Vector3i(lo.x, clampi(lo.y + dy, 4, volume_size.y - 24), lo.z)
-			box.hi = Vector3i(hi.x, clampi(hi.y + dy, box.lo.y + 12, volume_size.y - 6), hi.z)
+			box.hi = Vector3i(hi.x, clampi(hi.y + dy, (box.lo as Vector3i).y + 12, volume_size.y - 6), hi.z)
 		hall_lo = p.rooms[&"HALL"].lo
 		hall_hi = p.rooms[&"HALL"].hi
 		var filtered_ops: Array = []
 		for raw_o: Dictionary in p.ops:
 			var o: Dictionary = raw_o.duplicate(true)
-			if not use_sets and (o.op == &"set_piece" or o.op == &"prison_grates" or o.op == &"life"):
+			if not use_sets and (str(o.op) == "set_piece" or str(o.op) == "prison_grates" or str(o.op) == "life"):
 				continue
 			if dy != 0:
 				_shift_op_y(o, dy)
@@ -403,7 +403,7 @@ func build_dungeon_plan() -> DungeonPlan:
 
 
 static func _shift_op_y(o: Dictionary, dy: int) -> void:
-	if o.op == &"hall_dressing":
+	if str(o.op) == "hall_dressing":
 		var new_t: Array = []
 		for t: Array in o.get("torches", []):
 			var tp: Vector3i = t[0]
@@ -418,7 +418,7 @@ static func _shift_op_y(o: Dictionary, dy: int) -> void:
 		for f: Array in o.get("fungus", []):
 			new_f.append([f[0], f[1], int(f[2]) + dy, f[3]])
 		o["fungus"] = new_f
-	elif o.op == &"feature":
+	elif str(o.op) == "feature":
 		var fname: StringName = o.get("name", &"")
 		if fname == &"cave_in":
 			var new_h: Array = []

@@ -32,7 +32,11 @@ class FigureSculptor : public RefCounted {
 		std::vector<uint8_t> mat; // 0 = air, else material + 1
 		std::vector<int8_t> lvl;  // shade offset, sixteenths of a ramp step
 		std::vector<int8_t> nr;   // three per cell: the way the plane this cell was cut by faces, x127; 0 = not known
+		std::vector<int16_t> by;  // whose plane faces out of this cell, not worked out yet: operation + 1, minus for a cut (norm())
 		inline void set_n(size_t i, const Vector3 &v) {
+			if (!by.empty()) {
+				by[i] = 0;
+			}
 			nr[i * 3] = (int8_t)std::lround(v.x * 127.0f);
 			nr[i * 3 + 1] = (int8_t)std::lround(v.y * 127.0f);
 			nr[i * 3 + 2] = (int8_t)std::lround(v.z * 127.0f);
@@ -81,7 +85,11 @@ class FigureSculptor : public RefCounted {
 	float prim(const Op &o, const Vector3 &p, float &along, float &cap) const;
 	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
 	float pattern(const Op &o, const Vector3 &p, float along) const;
-	void run(const Op &o);
+	void run(const Op &o, int number);
+	const std::vector<Op> *live = nullptr; // the list being run
+	Vector3 facing(const Op &o, const Vector3 &p) const;
+	Vector3 norm(Grid &g, size_t i) const;
+	float slope(const Op &o) const;
 	void stamp(const Op &o);
 	void region(const Op &o);
 	void plate(const Op &o);

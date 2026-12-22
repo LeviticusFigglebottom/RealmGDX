@@ -7,29 +7,29 @@ extends RefCounted
 
 const D := PI / 180.0
 ## Wrists in body voxels in the trunk's frame, for the left arm; the right one is mirrored. `l` / `r` name the arms used.
-## [wrist, elbow's way]. trunk and head in degrees.
+## [wrist, elbow's way]. trunk and head in degrees. soft: the fingers are bent, not laid out flat.
 const HABITS := {
 	&"hips": {both = [Vector3(3.5, -0.3, 0.4), Vector3(1.0, -0.1, -0.5)]},
 	&"hip_one": {l = [Vector3(3.5, -0.3, 0.4), Vector3(1.0, -0.1, -0.5)], trunk = Vector3(0, 0, 3.0)},
-	&"folded": {r = [Vector3(1.9, 2.0, 3.0), Vector3(-1.0, -0.7, 0.2)], l = [Vector3(-1.6, 1.5, 3.5), Vector3(1.0, -0.8, 0.2)]},
-	&"behind": {both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], trunk = Vector3(-2.5, 0, 0)},
-	&"clasped": {both = [Vector3(1.0, -1.5, 3.1), Vector3(1.0, -0.6, -0.2)]},
+	&"folded": {r = [Vector3(1.1, 2.2, 3.1), Vector3(-1.0, -0.7, 0.2)], l = [Vector3(-0.8, 1.6, 3.7), Vector3(1.0, -0.8, 0.2)], soft = true},
+	&"behind": {both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], trunk = Vector3(-2.5, 0, 0), soft = true},
+	&"clasped": {both = [Vector3(1.0, -1.5, 3.1), Vector3(1.0, -0.6, -0.2)], soft = true},
 	&"prayer": {both = [Vector3(0.75, 2.4, 3.6), Vector3(1.0, -0.8, 0.1)], head = Vector3(14, 0, 0)},
-	&"chin": {r = [Vector3(-0.7, 4.1, 3.6), Vector3(-0.6, -1.0, 0.2)], l = [Vector3(-1.4, 1.0, 3.2), Vector3(1.0, -0.8, 0.1)], head = Vector3(6, 6, 3)},
+	&"chin": {r = [Vector3(-0.7, 4.1, 3.6), Vector3(-0.6, -1.0, 0.2)], l = [Vector3(-1.4, 1.0, 3.2), Vector3(1.0, -0.8, 0.1)], head = Vector3(6, 6, 3), soft = true},
 	&"brow": {r = [Vector3(-1.9, 8.7, 3.6), Vector3(-1.0, 0.1, 0.4)], head = Vector3(-4, 0, 0)},
 	&"head": {r = [Vector3(-2.9, 8.4, 0.9), Vector3(-1.0, 0.6, 0.1)], head = Vector3(8, 0, -5)},
-	&"belt": {r = [Vector3(-2.1, -0.5, 2.9), Vector3(-1.0, -0.3, -0.5)], l = [Vector3(2.1, -0.5, 2.9), Vector3(1.0, -0.3, -0.5)], trunk = Vector3(-3, 0, 0)},
+	&"belt": {r = [Vector3(-2.1, -0.5, 2.9), Vector3(-1.0, -0.3, -0.5)], l = [Vector3(2.1, -0.5, 2.9), Vector3(1.0, -0.3, -0.5)], trunk = Vector3(-3, 0, 0), soft = true},
 	&"back": {both = [Vector3(2.0, -0.4, -2.6), Vector3(1.0, 0.0, -0.9)], trunk = Vector3(-9, 0, 0), head = Vector3(-8, 0, 0)},
-	&"purse": {r = [Vector3(-1.5, 1.2, 4.3), Vector3(-0.8, -1.0, -0.2)], head = Vector3(13, -9, 0), beat = 0.35},
+	&"purse": {r = [Vector3(-1.5, 1.2, 4.3), Vector3(-0.8, -1.0, -0.2)], head = Vector3(13, -9, 0), beat = 0.35, soft = true},
 	&"breast": {r = [Vector3(0.7, 2.7, 3.2), Vector3(-1.0, -0.6, 0.1)], trunk = Vector3(-2.5, 0, 0), head = Vector3(-4, 0, 0)},
 	&"beg": {r = [Vector3(-1.4, 1.7, 5.6), Vector3(-0.8, -1.0, 0.0)], l = [Vector3(1.0, 0.6, 4.4), Vector3(1.0, -0.8, 0.0)], trunk = Vector3(13, 0, 0), head = Vector3(-4, 0, 6)},
-	&"rub": {both = [Vector3(0.75, 0.9, 4.0), Vector3(1.0, -0.7, 0.0)], beat = 0.3},
+	&"rub": {both = [Vector3(0.75, 0.9, 4.0), Vector3(1.0, -0.7, 0.0)], beat = 0.3, soft = true},
 	&"look": {head = Vector3(0, 34, 0), trunk = Vector3(0, 9, 0)},
 	&"look_far": {r = [Vector3(-1.8, 8.8, 3.8), Vector3(-1.0, 0.1, 0.5)], head = Vector3(-3, 22, 0), trunk = Vector3(4, 8, 0)},
 	&"rock": {trunk = Vector3(-4, 0, 0), both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], sway = 5.0},
 	&"stretch": {both = [Vector3(3.9, 9.0, 0.2), Vector3(1.0, 0.4, -0.4)], trunk = Vector3(-8, 0, 0), head = Vector3(-14, 0, 0)},
 	&"droop": {trunk = Vector3(5, 0, 2), head = Vector3(12, 0, 4)},
-	&"regal": {trunk = Vector3(-4, 0, 0), head = Vector3(-5, 0, 0), l = [Vector3(1.0, 0.2, 3.3), Vector3(1.0, -0.6, 0.0)]},
+	&"regal": {trunk = Vector3(-4, 0, 0), head = Vector3(-5, 0, 0), l = [Vector3(1.0, 0.2, 3.3), Vector3(1.0, -0.6, 0.0)], soft = true},
 }
 const BY_ROLE := {
 	"guard": [&"belt", &"look", &"behind", &"look_far", &"folded"],
@@ -75,6 +75,8 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 	var w := smoothstep(0.0, EASE_S, u) * (1.0 - smoothstep(beat - EASE_S, beat, u))
 	_plus(p, &"torso", (h.get("trunk", Vector3.ZERO) as Vector3) * w)
 	_plus(p, &"head", (h.get("head", Vector3.ZERO) as Vector3) * w * (1.0 if turn % 2 == 0 or not h.has("l") else 0.8))
+	if h.get("soft", false) and w > 0.5:
+		p[&"soft_hands"] = Vector3.ONE            # fingers bent round the other arm, a belt, a chin (VoxelRig._hands_step)
 	if h.has("sway"):
 		_plus(p, &"torso", Vector3(0, float(h.sway) * sin(u * 2.4), 0) * w)
 	var belly := 0.9 if bool(look.dim(&"belly", false)) else 0.0
@@ -102,8 +104,19 @@ static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:
 
 
 ## One arm part of the way from where the pose has it to a wrist's place.
+## The solved arms are kept: a crowd asks for the same few dozen again and again.
+static var _solved := {}
+
+
 static func _arm(p: Dictionary, side: int, wrist: Vector3, pole: Vector3, w: float) -> void:
-	var a := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(side, 0.0, 0.2), pole = pole}, 0.5)
+	var at := wrist.snapped(Vector3.ONE * 0.02)              # a millimetre and a quarter
+	var key := [side, at, pole]
+	var a: Dictionary = _solved.get(key, {})
+	if a.is_empty():
+		a = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(at), out = Vector3(side, 0.0, 0.2), pole = pole}, 0.5)
+		if _solved.size() > 4000:
+			_solved.clear()
+		_solved[key] = a
 	for b: StringName in a:
 		var n := String(b)
 		if n.begins_with("upper_arm") or n.begins_with("lower_arm") or n.begins_with("hand"):

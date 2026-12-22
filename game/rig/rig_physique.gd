@@ -39,21 +39,21 @@ static func own(look: NpcLook) -> Dictionary:
 	var r := func(salt: int) -> float: return FigureFaces.roll(sd, salt) + FigureFaces.roll(sd, salt + 50) - 1.0
 	var folk: Array = PEOPLES.get(String(look.recipe.get(&"culture", "")), [1.0, 1.0])
 	var grown := age != "child"
-	var o := {tall = lerpf(1.0, float(folk[0]), 1.0 if grown else 0.4) * (1.0 + r.call(700) * (0.065 if grown else 0.03)), broad = float(folk[1]) * (1.0 + r.call(701) * 0.08), limb = 1.0 + r.call(702) * 0.06, stout = 0.0, stoop = 0.0}
+	var o := {tall = lerpf(1.0, float(folk[0]), 1.0 if grown else 0.4) * (1.0 + float(r.call(700)) * (0.065 if grown else 0.03)), broad = float(folk[1]) * (1.0 + float(r.call(701)) * 0.08), limb = 1.0 + float(r.call(702)) * 0.06, stout = 0.0, stoop = 0.0}
 	var tw := int(look.dim(&"tw", 11))
 	o.stout = 0.7 if bool(look.dim(&"belly", false)) else (0.25 if tw >= 13 else (-0.4 if tw <= 9 and grown else 0.0))
-	o.stout += r.call(703) * 0.45
-	if grown and o.stout > -0.2 and not role in ["beggar", "guard"] and FigureFaces.roll(sd, 704) < (0.16 if role in ["innkeeper", "baker", "merchant", "noble", "ruler"] else 0.05):
+	o.stout = float(o.stout) + float(r.call(703)) * 0.45
+	if grown and float(o.stout) > -0.2 and not role in ["beggar", "guard"] and FigureFaces.roll(sd, 704) < (0.16 if role in ["innkeeper", "baker", "merchant", "noble", "ruler"] else 0.05):
 		o.stout = 1.15                       # the fat ones, and there are not many
 	if role == "beggar" or (String(look.recipe.get(&"wealth", "")) == "poor" and FigureFaces.roll(sd, 705) < 0.3):
 		o.stout = minf(o.stout, -0.55)
 	if role in ["smith", "guard", "miner", "woodcutter"]:
-		o.broad *= 1.05
-		o.limb *= 1.02
+		o.broad = float(o.broad) * 1.05
+		o.limb = float(o.limb) * 1.02
 		o.stout = clampf(o.stout, -0.2, 0.8)
 	if age == "elder":
-		o.tall *= 0.975
-		o.limb *= 0.93
+		o.tall = float(o.tall) * 0.975
+		o.limb = float(o.limb) * 0.93
 		o.stoop = 4.0 + 9.0 * FigureFaces.roll(sd, 706)
 	elif grown:
 		o.stoop = [0.0, 0.0, -3.0, 5.0, 8.0, -1.0, 2.0][int(FigureFaces.roll(sd, 707) * 7.0) % 7]
@@ -61,8 +61,8 @@ static func own(look: NpcLook) -> Dictionary:
 			o.stoop = 11.0
 		elif role in ["guard", "noble", "ruler"]:
 			o.stoop = -3.0
-	o.limb *= minf(float(o.tall), 1.0)          # short arms as thick as long ones could not fold
-	o.limb *= 1.0 + maxf(o.stout, -0.6) * 0.06
+	o.limb = float(o.limb) * (minf(float(o.tall), 1.0))          # short arms as thick as long ones could not fold
+	o.limb = float(o.limb) * (1.0 + maxf(o.stout, -0.6) * 0.06)
 	o.stout = clampf(o.stout, -0.9, 1.2)
 	return o
 
@@ -191,7 +191,7 @@ static func part_mesh(part: Dictionary, cell := S) -> ArrayMesh:
 	var sz := v.get_size()
 	var m: ArrayMesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), cell, part.offset)
 	var sc: Vector3 = part.get("scale", Vector3.ONE)
-	if sc == Vector3.ONE or m == null:
+	if sc == Vector3.ONE or not is_instance_valid(m):
 		return m
 	var out := ArrayMesh.new()
 	for i in m.get_surface_count():

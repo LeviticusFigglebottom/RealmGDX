@@ -593,6 +593,8 @@ func _set_menu_active(active: bool) -> void:
 				menu_node.call(&"teardown_coop_lobby_session")
 			if menu_node.has_method(&"teardown_codex_view"):
 				menu_node.call(&"teardown_codex_view")
+		if menu_node.has_method(&"rest_backdrop"):
+			menu_node.call(&"rest_backdrop", not active)
 		menu_node.visible = active
 		menu_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 		menu_node.set_process(active)
@@ -1076,11 +1078,29 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	LoadTrace.pump = Callable(v, &"pump_frame")   # P1 perf: the card keeps moving while the load blocks
 	await job.call()
 	LoadTrace.pump = Callable()
+	var tg := Time.get_ticks_usec()
+	await _ground_grown()
+	var grown_ms := (Time.get_ticks_usec() - tg) / 1000
 	var t2 := Time.get_ticks_usec()
 	_veiled_busy = false
 	await v.call(&"lower")
 	last_veiled_timings = {"raised_at_us": t0, "card_drawn_ms": (t1 - t0) / 1000, "job_ms": (t2 - t1) / 1000,
-		"lower_ms": (Time.get_ticks_usec() - t2) / 1000}
+		"lower_ms": (Time.get_ticks_usec() - t2) / 1000, "grown_ms": grown_ms}
+	print("LOADING_CARD ", last_veiled_timings)
+
+
+## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
+## never lifts off bare ground.
+func _ground_grown() -> void:
+	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
+	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
+	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
+		return
+	var until := Time.get_ticks_msec() + int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+	while Time.get_ticks_msec() < until and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
+		if (w as ValleyWorld).plants_stand((who as Node3D).global_position):
+			return
+		await get_tree().process_frame
 
 
 ## FlagonDoor's hand-off (deferred): through the door behind the card.

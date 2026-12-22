@@ -651,7 +651,7 @@ func sample_vista_height(x: float, z: float) -> float:
 
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
-	if voxel_field != null:
+	if is_instance_valid(voxel_field):
 		return voxel_field.height_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
@@ -691,7 +691,7 @@ func ground_y_at(x: float, z: float) -> float:
 	var terr_y := sample_grid_height(x, z)
 	if is_finite(br_y):
 		return maxf(br_y, terr_y)
-	if site_plan != null:
+	if is_instance_valid(site_plan):
 		for d: Dictionary in site_plan.decks:
 			if (d["rect"] as Rect2).has_point(Vector2(x, z)):
 				return maxf(float(d["y"]), terr_y)

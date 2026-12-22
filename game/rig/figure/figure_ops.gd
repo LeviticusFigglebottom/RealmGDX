@@ -141,17 +141,17 @@ func _at(bone: StringName, p: Vector3) -> Vector3:
 	if physique.is_empty():
 		return p
 	var q := physique
-	match _kind(bone):
-		FACE:
-			return Vector3(p.x, p.y - float(q.neck[0]) + float(q.neck[1]), p.z)
-		HANDS:
-			var side := signf(p.x)
-			return Vector3(p.x - side * float(q.half) + side * float(q.half_n), p.y - float(q.wrist[0]) + float(q.wrist[1]), p.z - float(q.arm_z[0]) + float(q.arm_z[1]))
-		ARM:
-			var side := signf(p.x)
-			return Vector3(side * float(q.half_n) + (p.x - side * float(q.half)) * float(q.arm), RigPhysique.along(q.arms, p.y), float(q.arm_z[1]) + (p.z - float(q.arm_z[0])) * float(q.arm))
-		FOOT:
-			return Vector3(p.x * float(q.gx), RigPhysique.along(q.ys, p.y), p.z * (q.foot as Vector3).z)
+	var which: int = _kind(bone)
+	if which == FACE:
+		return Vector3(p.x, p.y - float(q.neck[0]) + float(q.neck[1]), p.z)
+	elif which == HANDS:
+		var side := signf(p.x)
+		return Vector3(p.x - side * float(q.half) + side * float(q.half_n), p.y - float(q.wrist[0]) + float(q.wrist[1]), p.z - float(q.arm_z[0]) + float(q.arm_z[1]))
+	elif which == ARM:
+		var side := signf(p.x)
+		return Vector3(side * float(q.half_n) + (p.x - side * float(q.half)) * float(q.arm), RigPhysique.along(q.arms, p.y), float(q.arm_z[1]) + (p.z - float(q.arm_z[0])) * float(q.arm))
+	elif which == FOOT:
+		return Vector3(p.x * float(q.gx), RigPhysique.along(q.ys, p.y), p.z * (q.foot as Vector3).z)
 	return Vector3(p.x * float(q.gx), RigPhysique.along(q.ys, p.y), p.z * float(q.gz))
 
 

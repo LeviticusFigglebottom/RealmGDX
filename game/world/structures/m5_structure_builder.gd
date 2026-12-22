@@ -300,24 +300,24 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var raw_cmap: Variant = ctx.get("culture_map", {})
 	var cmap: Dictionary = raw_cmap if raw_cmap is Dictionary else {}
 	var culture_ovr := M4BiomeData.resolve_culture_id(raw_culture, biome, cmap)
-	var data_dir := str(ctx.get("data_dir", "")) if ctx.get("data_dir", null) != null else ""
+	var data_dir := str(ctx.get("data_dir", "")) if typeof(ctx.get("data_dir", null)) != TYPE_NIL else ""
 	var prof := m5_profile(biome, culture_ovr, data_dir)
 
 	var base_seed: int = _safe_int(ctx.get("seed", ctx.get("plan_seed", 101)), 101)
 	var b_id: int = _safe_int(b.get("id", 0), 0)
 	var b_seed: int = base_seed + b_id * 7919
-	if b.has("seed") and b["seed"] != null:
+	if b.has("seed") and typeof(b["seed"]) != TYPE_NIL:
 		b_seed = _safe_int(b["seed"], b_seed)
-	elif b.has("plan_seed") and b["plan_seed"] != null:
+	elif b.has("plan_seed") and typeof(b["plan_seed"]) != TYPE_NIL:
 		b_seed = _safe_int(b["plan_seed"], b_seed)
 
 	var raw_var: Variant = b.get("variant", ctx.get("variant", &""))
-	var variant := StringName(str(raw_var).strip_edges().to_lower()) if raw_var != null else &""
+	var variant := StringName(str(raw_var).strip_edges().to_lower()) if typeof(raw_var) != TYPE_NIL else &""
 	if variant == &"":
 		variant = _default_variant(stype, biome)
 
 	var raw_wealth: Variant = b.get("wealth", ctx.get("wealth", &"common"))
-	var wealth := StringName(str(raw_wealth).strip_edges().to_lower()) if raw_wealth != null else &""
+	var wealth := StringName(str(raw_wealth).strip_edges().to_lower()) if typeof(raw_wealth) != TYPE_NIL else &""
 	if wealth == &"" or not (wealth in [&"poor", &"common", &"wealthy"]):
 		var wtier: int = _safe_int(ctx.get("wealth_tier", 1), 1)
 		wealth = &"poor" if wtier <= 0 else (&"wealthy" if wtier >= 2 else &"common")
@@ -331,7 +331,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var custom_lot: Variant = b.get("lot_size", ctx.get("lot_size", null))
 	var lot_sz: Vector3i = _resolve_lot_size(custom_lot, rotated_default)
 	var raw_role: Variant = b.get("role", _role_for(stype))
-	var role_sn := StringName(str(raw_role).strip_edges().to_lower()) if raw_role != null else _role_for(stype)
+	var role_sn := StringName(str(raw_role).strip_edges().to_lower()) if typeof(raw_role) != TYPE_NIL else _role_for(stype)
 	if role_sn == &"":
 		role_sn = _role_for(stype)
 
@@ -365,7 +365,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 
 ## Builds the planned M5 structure into `world` anchored at `origin` (lot NW corner, origin.y = ground air level).
 static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dictionary:
-	if world == null:
+	if not is_instance_valid(world):
 		return {}
 	var vsz := world.get_size()
 	if vsz.x <= 0 or vsz.y <= 0 or vsz.z <= 0:
@@ -375,11 +375,11 @@ static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dic
 		norm_plan = plan_for(plan, {})
 	var stype := canonical_type(norm_plan.get("type", &"watchtower"))
 	var raw_biome: Variant = norm_plan.get("biome", &"temperate_meadow")
-	var biome := StringName(str(raw_biome).strip_edges().to_lower()) if raw_biome != null else &"temperate_meadow"
+	var biome := StringName(str(raw_biome).strip_edges().to_lower()) if typeof(raw_biome) != TYPE_NIL else &"temperate_meadow"
 	if not biome in M4BiomeData.M4_BIOMES:
 		biome = &"temperate_meadow"
 	var culture: Variant = norm_plan.get("culture", &"")
-	var data_dir: String = str(norm_plan.get("data_dir", "")) if norm_plan.get("data_dir", null) != null else ""
+	var data_dir: String = str(norm_plan.get("data_dir", "")) if typeof(norm_plan.get("data_dir", null)) != TYPE_NIL else ""
 	var prof := m5_profile(biome, culture, data_dir)
 
 	var bound := M4BiomeData.bind_palette_to_volume(world, prof)
@@ -454,24 +454,24 @@ static func _apply_wealth_adaptation(prof: Dictionary, plan: Dictionary) -> void
 	var pal: VoxelPalette = prof.palette
 	var mats: Dictionary = prof.materials
 	if wealth == &"wealthy":
-		if not prof.is_underground:
-			if mats.plaster == &"plast" and pal.groups.has(&"whitewash"):
+		if not bool(prof.is_underground):
+			if str(mats.plaster) == "plast" and pal.groups.has(&"whitewash"):
 				mats.plaster = &"whitewash"
-			if mats.door == &"plank" and pal.groups.has(&"rpaint"):
+			if str(mats.door) == "plank" and pal.groups.has(&"rpaint"):
 				mats.door = &"rpaint"
-			if mats.thatch == &"straw" and pal.groups.has(&"slate"):
+			if str(mats.thatch) == "straw" and pal.groups.has(&"slate"):
 				mats.thatch = &"slate"
 				mats.roof = &"slate"
 				mats.ridge = &"sridge"
 				prof.roof_style = &"slate"
 	elif wealth == &"poor":
-		if not prof.is_underground:
-			if mats.plinth == &"ashlar" and pal.groups.has(&"cobble"):
+		if not bool(prof.is_underground):
+			if str(mats.plinth) == "ashlar" and pal.groups.has(&"cobble"):
 				mats.plinth = &"cobble"
 				mats.stone = &"cobble"
-			if mats.door in [&"rpaint", &"dpaint"]:
+			if str(mats.door) in ["rpaint", "dpaint"]:
 				mats.door = &"wood"
-			if mats.plaster == &"whitewash":
+			if str(mats.plaster) == "whitewash":
 				mats.plaster = &"plast"
 
 
@@ -553,7 +553,7 @@ static func _dress_floor_stain(st: _BuildState, da: Dictionary, gore: StringName
 			else: # full
 				if n > 0.52:
 					var sh := int(VoxelVolume.hash3(x, z, 9) * 2.99)
-					st.put_dark(da, p, st.pal.groups[&"gore"][clampi(sh, 0, st.pal.groups[&"gore"].size() - 1)])
+					st.put_dark(da, p, st.pal.groups[&"gore"][clampi(sh, 0, int(st.pal.groups[&"gore"].size()) - 1)])
 				elif n > 0.42:
 					st.put_dark(da, p, st.pal.groups[&"stain"][0])
 
@@ -585,7 +585,7 @@ static func _dress_gallows_drop(st: _BuildState, da: Dictionary, gore: StringNam
 	for y in range(fig_bot + 7, fig_top - 4):
 		for dz in range(-1, 2):
 			for dx in range(-2, 3):
-				var id: int = st.pal.groups[body_g][0 if (y + dx) % 2 == 0 else mini(1, st.pal.groups[body_g].size() - 1)]
+				var id: int = st.pal.groups[body_g][0 if (y + dx) % 2 == 0 else mini(1, int(st.pal.groups[body_g].size()) - 1)]
 				st.put_dark(da, Vector3i(ctr.x + dx, y, ctr.z + dz), id)
 	# Legs (fig_bot .. fig_bot + 6)
 	for y in range(fig_bot, fig_bot + 7):
@@ -635,7 +635,7 @@ static func _dress_ritual_altar(st: _BuildState, da: Dictionary, gore: StringNam
 	# Floor stain inside da.min_p.y PLUS optional altar-basin / chalice accent at da.center!
 	_dress_floor_stain(st, da, gore, seed_v)
 	var c: Vector3i = da.center
-	if c.y > da.min_p.y and c.y <= da.max_p.y:
+	if c.y > (da.min_p as Vector3i).y and c.y <= (da.max_p as Vector3i).y:
 		if gore == &"off":
 			st.put_dark(da, c, st.pal.groups[&"chalk"][0])
 		elif gore == &"low":
@@ -654,15 +654,15 @@ static func _dress_trophy_stake(st: _BuildState, da: Dictionary, gore: StringNam
 	# Stake base grounded at fy - 1
 	if gore == &"off":
 		# Clean wooden warning post with rag pennant only
-		for y in range(fy, mini(fy + 16, da.max_p.y + 1)):
+		for y in range(fy, mini(fy + 16, (da.max_p as Vector3i).y + 1)):
 			st.put_dark(da, Vector3i(c.x, y, c.z), st.pal.groups[&"oak"][0])
 		st.put_dark(da, Vector3i(c.x + 1, mini(fy + 13, da.max_p.y), c.z), st.pal.groups[&"canvas"][0])
 		st.put_dark(da, Vector3i(c.x + 1, mini(fy + 12, da.max_p.y), c.z), st.pal.groups[&"canvas"][1])
 		return
-	for y in range(fy, mini(fy + 16, da.max_p.y + 1)):
+	for y in range(fy, mini(fy + 16, (da.max_p as Vector3i).y + 1)):
 		st.put_dark(da, Vector3i(c.x, y, c.z), st.pal.groups[&"doak"][0])
 	# Trophy skull on stake (low & full)
-	var sy := mini(fy + 16, da.max_p.y - 2)
+	var sy := mini(fy + 16, (da.max_p as Vector3i).y - 2)
 	for dy in 3:
 		for dx in range(-1, 2):
 			for dz in range(-1, 2):
@@ -987,9 +987,9 @@ class _BuildState:
 				for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
 					var p := wp(x, y, z)
 					var id: int
-					if prof.masonry == &"rubble":
+					if str(prof.masonry) == "rubble":
 						id = Masonry.rubble(pal, p.x, p.y, p.z, g)
-					elif prof.masonry == &"brick" and g == &"brick":
+					elif str(prof.masonry) == "brick" and str(g) == "brick":
 						id = Masonry.brick(pal, p.x, p.y, p.z, g)
 					elif pal.groups.has(&"mortar"):
 						id = Masonry.ashlar(pal, p.x, p.y, p.z, g)
@@ -1130,7 +1130,7 @@ class _BuildState:
 		var cb := M4StructureBuilder._M4CottageShell.new(vol, pal, bp, wp(local_origin.x, local_origin.y, local_origin.z))
 		cb.auto_interior = false
 		cb.wall_infill_mode = wall_mode_ovr if wall_mode_ovr != &"" else prof.wall_mode
-		cb.window_slit_mode = slit_ovr or prof.window_style == &"slit"
+		cb.window_slit_mode = slit_ovr or str(prof.window_style) == "slit"
 		cb.build()
 		if cb.anchors.has(&"lamp") and cb.anchors[&"lamp"] is Vector3i:
 			add_light(Vector3(cb.anchors[&"lamp"]), &"COLD" if (prof.is_underground or plan.dark) else &"LAMP", 1.1, 4.5)
@@ -1398,7 +1398,7 @@ static func weapon_rack(st: _BuildState, lx: int, fy: int, lz: int, along_x := t
 
 static func _build_watchtower(st: _BuildState) -> void:
 	st.fill_ground_pad()
-	var is_timber: bool = st.plan.variant == &"timber"
+	var is_timber: bool = str(st.plan.variant) == "timber"
 	var st_g: StringName = st.mats.stone
 	var tim_g: StringName = st.mats.timber
 	var plk_g: StringName = st.mats.plank
@@ -1498,7 +1498,7 @@ static func _build_watchtower(st: _BuildState) -> void:
 		for pz: int in [can_z0, can_z1 - 1]:
 			st.fill_timber_box(Vector3i(px, u_y, pz), Vector3i(px + 1, u_y + 38, pz + 1), true, tim_g)
 	# Sloped pitched turret roof (u_y + 38 .. u_y + 52)
-	var roof_g: StringName = st.mats.roof if not st.prof.is_underground else &"slate"
+	var roof_g: StringName = st.mats.roof if not bool(st.prof.is_underground) else &"slate"
 	for step in 13:
 		var ry := u_y + 38 + step
 		var rx0 := can_x0 - 2 + step
@@ -1565,7 +1565,7 @@ static func _build_lockup(st: _BuildState) -> void:
 
 	# Pitched stone/slate roof over lock-up (flat stone ceiling slab at ceil_y, pitched eaves above!)
 	st.fill_stone_box(Vector3i(x0, ceil_y, z0), Vector3i(x1, ceil_y + 1, z1), st_g)
-	var roof_g: StringName = &"slate" if not st.prof.is_underground else &"drock"
+	var roof_g: StringName = &"slate" if not bool(st.prof.is_underground) else &"drock"
 	var mid_z := (z0 + z1) / 2
 	for step in 28:
 		var ry := ceil_y + 2 + step
@@ -1650,9 +1650,9 @@ static func _build_palisade(st: _BuildState) -> void:
 	var plk_g: StringName = st.mats.plank
 	var bark_g: StringName = st.mats.bark
 	var sub_g: StringName = st.mats.sub
-	var hedge_mode: bool = st.plan.variant == &"hedge_bank"
+	var hedge_mode: bool = str(st.plan.variant) == "hedge_bank"
 	var u_y := 40  # wall_walk stand height (deck top at 39, underside 38 -> 38 vox gate headroom!)
-	if st.plan.variant == &"plain":
+	if str(st.plan.variant) == "plain":
 		# A plain run of a town's stockade between its gates (SettlementTown's rings): the stake wall end to end, 8 m.
 		st.place_op(&"palisade_wall", Vector3i(64, 0, 54), {facing = Vector3i(0, 0, 1), half_w = 63, height = 42, stake_mode = false})
 		st.door_world_pos = st.wp(64, 0, 56)
@@ -1660,7 +1660,7 @@ static func _build_palisade(st: _BuildState) -> void:
 		st.cutaway_y = 48
 		return
 
-	if st.plan.variant == &"road":
+	if str(st.plan.variant) == "road":
 		# A town's gate on a high road (SettlementTown's rings): 3.5 m between the posts and 3.6 m under the beam, so a
 		# rider and a loaded wain pass; the leaves stand open against the stockade, a watch brattice sits on the beam.
 		const LO := 36
@@ -1703,7 +1703,7 @@ static func _build_palisade(st: _BuildState) -> void:
 		st.add_slot(&"work", &"palisade_gate_guard", st.wp(LO + 8, 0, 34), &"ground", &"gate_passage", Vector3i(0, 0, 1))
 		st.cutaway_y = 48
 		return
-	if st.plan.variant == &"town":
+	if str(st.plan.variant) == "town":
 		# The gate a road runs through (SettlementCity): two log towers, a way a rider and a laden cart pass, a walk over it.
 		st.paint_path(41, 4, 87, st.lot.z - 2)
 		for wx: int in [17, 111]:
@@ -1872,7 +1872,7 @@ static func _build_churchyard(st: _BuildState) -> void:
 	st.fill_ground_pad()
 	var st_g: StringName = st.mats.stone
 	var tim_g: StringName = st.mats.timber
-	var roof_g: StringName = st.mats.roof if not st.prof.is_underground else &"slate"
+	var roof_g: StringName = st.mats.roof if not bool(st.prof.is_underground) else &"slate"
 	var wx0 := 10
 	var wx1 := 110
 	var wz0 := 12
@@ -2055,7 +2055,7 @@ static func _build_barrow(st: _BuildState) -> void:
 	var moss_g: StringName = st.mats.moss
 	var cx := 60
 	var cz := 48
-	var is_ship: bool = st.plan.variant == &"ship_barrow"
+	var is_ship: bool = str(st.plan.variant) == "ship_barrow"
 
 	st.paint_path(50, 76, 70, st.lot.z - 2)
 

@@ -97,6 +97,14 @@ var figure: FigureModel  # the sculpted body (null: the coarse meshes are drawn)
 var _job: FigureModel.Job
 var _full := false       # the 1/64 m meshes are the ones on the skins
 var _look_tick := 0
+static var use_bones := true     # false: the script's own way of setting the skin's bones (test_figure_bones holds the two together)
+var _fb: RefCounted      # FigureBones: sets the skin's bones once a frame (null without the library)
+var _hands_due := true   # posed, or something taken in hand, since the hands' shapes were looked at
+const FACE_EACH_M := 7.0
+const FACE_FAR_MS := 45
+var _eye_m := 0.0        # metres to the nearest eye, looked at every sixteenth frame
+var _face_ms := 0
+var _parts_new := true   # what shows of the hands changed since FigureBones was told
 var _shown_last := {}    # set -> the skeleton bone last placed for it
 var _shown := {}         # set (FigureSculpt.SETS) -> the bone showing
 var _hide: Array[int] = []              # skeleton bones to fold away at the next sync
@@ -104,12 +112,14 @@ var _mood := &"rest"
 var _flash := &""        # a mood that passes (a blow taken), until _flash_ms
 var _flash_ms := 0
 var _talk_ms := 0
+var _saying: Array = []  # [when (ms), mood]: the faces of the lines being said (say)
 var face := FacePlay.new()        # what the face is doing
 var _face_of: FigureModel         # whose face it was set up for
 var _face_new := false            # its bones are to be set at the next sync
 var _sway := {}                   # swaying bone -> {on, at, tip, free, max, p (where its end is, world), v, x (its transform on its parent)}
 var _actor: Node         # the RigActor this is the body of, once found
 var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
+var _soft := false       # an idle hand with bent fingers (IdleManners)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
 var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
@@ -128,6 +138,9 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
+	# A sculpted person of the crowd brings the two coarse parts anybody still measures (the trunk, for what is slung on
+	# it), made on the worker; the other thirteen were made here, on the main thread, and never drawn.
+	var made: Dictionary = d.get("coarse", {}) if d.get("figure_model") != null else {}
 	for b: StringName in RigParts.BONES:
 		var n := Node3D.new()
 		n.name = String(b)
@@ -137,10 +150,10 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		rest[b] = n.position
 		(_body if parent == &"" else bones[parent] as Node3D).add_child(n)
 		bones[b] = n
-		if (d.parts as Dictionary).has(b):
+		if (d.parts as Dictionary).has(b) and (made.is_empty() or made.has(b)):
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
-			mi.mesh = RigPhysique.part_mesh(d.parts[b])
+			mi.mesh = made[b] if made.has(b) else RigPhysique.part_mesh(d.parts[b])
 			mi.visible = false               # a source for the bake and a box for tools; never drawn
 			n.add_child(mi)
 			meshes[b] = mi
@@ -170,6 +183,13 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		_bone_list.append(bones[b] as Node3D)
 		_parent_idx.append(RigParts.BONES.find(RigParts.PARENT[b]))
 	process_priority = 1000          # after everything that poses this frame
+	if use_bones and ClassDB.class_exists(&"FigureBones"):
+		_fb = ClassDB.instantiate(&"FigureBones")
+		_fb.call(&"setup", _bone_list, _parent_idx, _body, 2)
+		var at := PackedVector3Array()
+		for b: StringName in RigParts.BONES:
+			at.append(rest[b])
+		_fb.call(&"set_figure", RigParts.BONES, at, bind, leg_k)
 	add_to_group(GROUP)
 	_look_tick = int(get_instance_id() % 16)
 	if FigureModel.usable():
@@ -198,6 +218,8 @@ func _rebake() -> void:
 	if not _skeleton.is_valid():
 		_skeleton = RenderingServer.skeleton_create()
 		RenderingServer.skeleton_allocate_data(_skeleton, FigureOps.bone_count())
+		if _fb != null:
+			_fb.call(&"set_skeleton", _skeleton)
 	_full = false
 	if figure != null and _figure_skins():
 		_show_all()
@@ -259,6 +281,8 @@ func _figure_skins() -> bool:
 		_cloth = ClassDB.instantiate(&"FigureCloth")
 		_cloth.call(&"set_shape", c.measures, c.legs)
 		_cloth_on = true
+	if _fb != null:
+		_fb.call(&"set_cloth", _cloth, FigureOps.bone_index(&"panel_0a"))
 	var groups := _layer_groups()
 	for l: int in groups:
 		if not figure.base.has(FigureModel.key(groups[l])):
@@ -278,6 +302,7 @@ func _figure_skins() -> bool:
 
 ## Puts the full (or the base) meshes on the skins when they exist.
 func _use_full(on: bool) -> void:
+	_hands_due = true
 	if figure == null or on == _full:
 		return
 	var from: Dictionary = figure.full if on else figure.base
@@ -294,6 +319,8 @@ func _use_full(on: bool) -> void:
 		var h := figure.sculpt.hangs()
 		for b: int in h:
 			_sway[b] = (h[b] as Dictionary).merged({p = Vector3.INF, v = Vector3.ZERO, x = Transform3D.IDENTITY})
+	if _fb != null:
+		_fb.call(&"set_sways", _sway)
 
 
 ## Called from _process: gets the figure made, and its full meshes when a camera is near.
@@ -328,6 +355,7 @@ func _figure_step() -> void:
 	if _look_tick % 16 != 0:
 		return
 	var d := _eye_distance()
+	_eye_m = d
 	if d < FigureModel.NEAR_M and not _full:
 		_use_full(true)
 		if not _full:
@@ -376,7 +404,21 @@ func talk(secs: float) -> void:
 	_talk_ms = maxi(_talk_ms, Time.get_ticks_msec() + int(secs * 1000.0))
 
 
+## Says some lines one after another: [[the text, the mood it is said in], ...]. The mouth moves as long as they take, the
+## face goes from one to the next with them and stays with the last for a while.
+func say(lines: Array) -> void:
+	_saying.clear()
+	var at := Time.get_ticks_msec()
+	for l: Array in lines:
+		_saying.append([at, StringName(l[1])])
+		at += int(speech_secs(String(l[0])) * 1000.0)
+	_talk_ms = mini(at, Time.get_ticks_msec() + 12000)
+	_saying.append([at + 2600, &"rest"])
+
+
 func stop_talking() -> void:
+	_saying.clear()
+	_mood = &"rest"
 	_talk_ms = 0
 
 
@@ -446,6 +488,8 @@ func _face_step() -> void:
 	if _flash != &"" and now > _flash_ms:
 		_flash = &""
 	_watch_actor()
+	while not _saying.is_empty() and now >= int(_saying[0][0]):
+		_mood = (_saying.pop_front() as Array)[1]
 	var mood := _flash if _flash != &"" else _mood
 	if _actor != null and is_instance_valid(_actor) and _actor.has_method(&"is_down") and _actor.call(&"is_down"):
 		mood = &"dead"
@@ -483,6 +527,9 @@ func _hands_step() -> void:
 			left = &"cast"
 	if main != null and off == null and GearHolds.model(main) == "crossbow":
 		left = &"haft"                   # under the tiller
+	if _soft and _full:
+		right = &"bow" if right == &"open" else right       # the loosest of the closed hands
+		left = &"bow" if left == &"open" else left
 	if fists:
 		right = &"thin" if main == null else right
 		left = &"thin" if off == null else left
@@ -503,6 +550,7 @@ var thrust_grip := 0.0
 
 
 func set_thrust_grip(w: float) -> void:
+	_hands_due = true
 	w = clampf(w, 0.0, 1.0)
 	if is_equal_approx(w, thrust_grip):
 		return
@@ -519,6 +567,7 @@ func _show(part: StringName, bone: StringName) -> void:
 	if was != &"":
 		_hide.append(FigureOps.bone_index(was))
 	_shown[part] = bone
+	_parts_new = true
 
 
 func _show_all() -> void:
@@ -527,6 +576,7 @@ func _show_all() -> void:
 	for part: StringName in FigureSculpt.SETS:
 		for b: StringName in FigureSculpt.SETS[part]:
 			_hide.append(FigureOps.bone_index(b))
+	_parts_new = true
 	_hands_step()
 	_face_new = true
 
@@ -535,6 +585,8 @@ func _attach_skeleton(sk: MeshInstance3D) -> void:
 	if _skeleton.is_valid() and is_instance_valid(sk):
 		RenderingServer.instance_attach_skeleton(sk.get_instance(), _skeleton)
 		_skin_dirty = true
+		if _fb != null:
+			_fb.call(&"mark")
 
 
 func _process(dt: float) -> void:
@@ -543,12 +595,33 @@ func _process(dt: float) -> void:
 	if FigureModel.enabled and FigureModel.usable():
 		_figure_step()
 		if figure != null:
-			_hands_step()
-			if _full:
+			overlooked = _nobody_sees()
+			if overlooked:
+				return                       # as they were, until somebody looks round
+			if _hands_due:
+				_hands_due = false
+				_hands_step()
+			# across a square a face is some pixels: its moods and blinks are seen there at twenty steps a second as at sixty
+			if _full and (_eye_m < FACE_EACH_M or Time.get_ticks_msec() - _face_ms >= FACE_FAR_MS):
+				_face_ms = Time.get_ticks_msec()
 				_face_step()
-	sync_skin(minf(dt, 0.05))
+	# past forty metres every other frame does: a step there is a pixel or two
+	_slept += dt
+	if _eye_m > HALF_RATE_M and (Engine.get_process_frames() + get_instance_id()) % 2 != 0:
+		return
+	sync_skin(minf(_slept, 0.05))
+	_slept = 0.0
 
 
+## Whether this one need not be kept up for the picture now. Only people of the crowd say so (CrowdRig).
+func _nobody_sees() -> bool:
+	return false
+
+
+var overlooked := false
+const HALF_RATE_M := 40.0
+var _slept := 0.0
+var now_s := -1.0                 # the wind's clock (a test holds it)
 static var by_hand := false       # tests without a renderer: work out where the skin's bones go although nobody draws them
 
 
@@ -557,6 +630,43 @@ static var by_hand := false       # tests without a renderer: work out where the
 func sync_skin(dt := 0.0) -> void:
 	if _body == null or not (_skeleton.is_valid() or by_hand):
 		return
+	if _fb != null:
+		if figure != null:
+			if _parts_new:
+				_parts_new = false
+				var pairs := PackedInt32Array()
+				for part: StringName in _shown:
+					pairs.append(FigureOps.bone_index(_shown[part]))
+					pairs.append(FigureOps.bone_index(FigureSculpt.parent_of(_shown[part])))
+				_fb.call(&"set_parts", pairs, PackedInt32Array(_hide))
+				_hide.clear()
+			if _face_new and _full and _face_of == figure:
+				_face_new = false
+				_fb.call(&"set_face", face.bones(), _bone_list.size())
+		var away := TickSmooth.fraction(self, _tick_posed) if _fb.call(&"kept") else 1.0
+		var inside := is_inside_tree()
+		_fb.call(&"sync", global_transform if inside else Transform3D.IDENTITY, inside, dt, away, _full, now_s if now_s >= 0.0 else Time.get_ticks_msec() * 0.001)
+		return
+	_sync_script(dt)
+
+
+## A body bone as the skin draws it, in the rig's space (what is held in a hand is drawn with it: TickSmooth).
+func drawn_bone(i: int) -> Transform3D:
+	if _fb != null:
+		return _fb.call(&"drawn", i)
+	return _skin_last[i] if i < _skin_last.size() else Transform3D.IDENTITY
+
+
+var _put := {}                    # by_hand: what each bone of the skin was last set to
+
+
+func _put_bone(i: int, x: Transform3D) -> void:
+	if by_hand:
+		_put[i] = x
+	RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
+
+
+func _sync_script(dt: float) -> void:
 	var g: Array[Transform3D] = []
 	g.resize(_bone_list.size())
 	var body := _body.transform
@@ -576,10 +686,10 @@ func sync_skin(dt := 0.0) -> void:
 		if full or x != _skin_last[i]:
 			_skin_last[i] = x
 			moved |= 1 << i
-			RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
+			_put_bone(i, x)
 	if figure != null:
 		for i in _hide:
-			RenderingServer.skeleton_bone_set_transform(_skeleton, i, GONE)
+			_put_bone(i, GONE)
 		_hide.clear()
 		# a face or a hand rides on its bone: it is set when that bone moved, or when another one took its place
 		for part: StringName in _shown:
@@ -587,7 +697,7 @@ func sync_skin(dt := 0.0) -> void:
 			var on := FigureOps.bone_index(FigureSculpt.parent_of(_shown[part]))
 			if moved & (1 << on) or _shown_last.get(part, -1) != b:
 				_shown_last[part] = b
-				RenderingServer.skeleton_bone_set_transform(_skeleton, b, g[on])
+				_put_bone(b, g[on])
 		_skirt_step(g, moved, dt)
 		if _full:
 			const HEAD_I := 2
@@ -595,7 +705,7 @@ func sync_skin(dt := 0.0) -> void:
 				_face_new = false
 				var fb := face.bones()
 				for i in fb.size():
-					RenderingServer.skeleton_bone_set_transform(_skeleton, _bone_list.size() + i, g[HEAD_I] * fb[i])
+					_put_bone(_bone_list.size() + i, g[HEAD_I] * fb[i])
 			_sway_step(g, moved, dt)
 	_skin_dirty = false
 
@@ -644,7 +754,7 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 			p = home
 			s.v = Vector3.ZERO
 		else:
-			var t := Time.get_ticks_msec() * 0.001 + float(b)
+			var t := (now_s if now_s >= 0.0 else Time.get_ticks_msec() * 0.001) + float(b)
 			var wind := x.basis.x * sin(t * 1.7) * 0.18 + x.basis.z * sin(t * 1.1 + 1.0) * 0.14
 			var v: Vector3 = s.v
 			v += ((home - p) * 95.0 + Vector3(0, -3.2, 0) + wind - v * 9.0) * dt
@@ -669,12 +779,32 @@ func _sway_step(g: Array[Transform3D], moved: int, dt: float) -> void:
 		s.p = p if ang < float(s.max) else x * ((s.at as Vector3) + now.basis * rest)
 		if moved & (1 << on) or not now.is_equal_approx(s.x) or dt <= 0.0:
 			s.x = now
-			RenderingServer.skeleton_bone_set_transform(_skeleton, b, g[on] * now)
+			_put_bone(b, g[on] * now)
 
 
 ## A pose's hips_offset (metres, written for the builders' short legs) on legs `k` times as long whose hips rest at `at`.
 static func real_hips(ho: Vector3, k: float, at: float) -> Vector3:
 	return Vector3(ho.x, maxf(ho.y * k, minf(1.4 * S - at, ho.y)) if ho.y < 0.0 else ho.y, ho.z * k)
+
+
+var glides := false       # the library is here and nothing hangs on the bones: glide() was of use the last time
+
+
+## Call before set_pose() for somebody posed only now and then: the new pose is reached over `secs` from where they are drawn
+## now, so a figure posed twenty times a second moves in every frame. Not for one that carries things: those hang on the
+## bones themselves, which are where the pose put them.
+func glide(secs: float) -> void:
+	if _fb != null:
+		glides = not carries()
+		_fb.call(&"glide", secs if glides else 0.0)
+
+
+## Whether anything is held, slung or worn on the bones as a thing of its own.
+func carries() -> bool:
+	for s: StringName in sockets:
+		if (sockets[s] as Node3D).get_child_count() > 0:
+			return true
+	return false
 
 
 ## Applies a pose; bones missing from it go back to rest.
@@ -692,11 +822,36 @@ func set_pose_at(pose: Dictionary, dist_m: float) -> void:
 
 func set_pose(pose: Dictionary, far := false) -> void:
 	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and TickSmooth.smooths(get_parent()):
-		_tick_was.resize(_bone_list.size() + 1)
-		for i in _bone_list.size():
-			_tick_was[i] = _bone_list[i].transform
-		_tick_was[_bone_list.size()] = _body.transform
+		if _fb != null:
+			_fb.call(&"keep")
+		else:
+			_tick_was.resize(_bone_list.size() + 1)
+			for i in _bone_list.size():
+				_tick_was[i] = _bone_list[i].transform
+			_tick_was[_bone_list.size()] = _body.transform
 		_tick_posed = Engine.get_physics_frames()
+	if _fb != null:
+		_fb.call(&"pose", pose, far, step_room)
+	else:
+		_pose_script(pose, far)
+	if far:
+		return
+	_hands_due = true
+	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
+	reins = pose.has(&"reins")
+	_soft = pose.has(&"soft_hands")
+	_hands_posed = pose.has(&"gear_ik")
+	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
+	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
+	if _hands_posed:
+		_in_gear_ik = true
+		_gear_ik(pose[&"gear_ik"])
+		_in_gear_ik = false
+	_sling_step()
+
+
+## The same sums in script (the library's are FigureBones.pose).
+func _pose_script(pose: Dictionary, far: bool) -> void:
 	for b: StringName in (TRUNK_AND_LEGS if far else RigParts.BONES):
 		var n: Node3D = bones[b]
 		var r: Vector3 = pose.get(b, Vector3.ZERO)
@@ -733,18 +888,6 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		# A blow's step goes no further than the room before the body (step_room), and a hand's width past it.
 		step.x = minf(step.x, maxf(step_room, 0.0) + 0.12)
 		plant_feet(plant, pose.get(&"feet", Vector3.ZERO), pl.y if pl.y > 0.0 else 0.08, step)
-	if far:
-		return
-	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
-	reins = pose.has(&"reins")
-	_hands_posed = pose.has(&"gear_ik")
-	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
-	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
-	if _hands_posed:
-		_in_gear_ik = true
-		_gear_ik(pose[&"gear_ik"])
-		_in_gear_ik = false
-	_sling_step()
 
 
 ## The two sling places, from the drawn parts' boxes: "shield_back", the top of the back's middle, item +Z (the
@@ -923,6 +1066,9 @@ var _leg_geo := {}
 
 
 func walk_legs(how: Vector3, right: Vector3, left: Vector3) -> void:
+	if _fb != null:
+		_fb.call(&"walk_legs", how, right, left)
+		return
 	if _leg_geo.is_empty():
 		for sd: String in ["_r", "_l"]:
 			_leg_geo[sd] = [_rest_in_body(StringName("foot" + sd)).origin, (rest[StringName("lower_leg" + sd)] as Vector3).length(),
@@ -981,6 +1127,9 @@ func walk_legs(how: Vector3, right: Vector3, left: Vector3) -> void:
 ## `step` (metres, the body's frame): a blow's step: x the front (left) foot forward of its place, y that foot off the
 ## ground on the way, z the back foot drawn up after it.
 func plant_feet(w: float, feet := Vector3.ZERO, max_sink := 0.08, step := Vector3.ZERO) -> void:
+	if _fb != null:
+		_fb.call(&"plant_feet", w, feet, max_sink, step)
+		return
 	var g := _body.global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
 	# Where each sole goes: under where the pose put the ankle, or, when the pose gives a stance (`feet`, voxels: x half
 	# the spread added outward on each side, y the split, the left (front) foot forward and the right back by half each,
@@ -1254,6 +1403,7 @@ static func _fade_tree(n: Node, amount: float) -> void:
 ## socket's frame turns into the hand (VoxelGear.GRIP_FRAME). Anything else (a tool, a book, a lantern) is modelled
 ## in the hand bone's axes and is stood back into them here.
 func hold(socket: StringName, item: Node3D) -> void:
+	_hands_due = true
 	for c in _slot_items(socket):
 		c.get_parent().remove_child(c)
 		c.queue_free()

@@ -50,6 +50,8 @@ const MILL_WALL_R := 0.5            # half its thickness: two half-metre blocks,
 ## The road above the race stood on a sheer wall 3 m high. Its shoulder is a bank now, down to the water: points along the road's
 ## edge, the bank falling away from each.
 const ROAD_BANK: PackedVector2Array = [Vector2(-78.4, 11.0), Vector2(-81.2, 11.0), Vector2(-84.0, 11.2), Vector2(-86.4, 8.4), Vector2(-86.8, 11.2), Vector2(-88.0, 10.0), Vector2(-89.0, 11.4), Vector2(-90.0, 12.6), Vector2(-91.0, 13.8), Vector2(-91.9, 15.0), Vector2(-92.7, 16.2)]
+## The trough beside the road west of the stone bridge, from the parapet along the hedge.
+const BRIDGE_VERGE: PackedVector2Array = [Vector2(-85.5, -0.4), Vector2(-89.0, 0.7), Vector2(-92.0, 2.2), Vector2(-95.5, 4.0), Vector2(-98.0, 6.6), Vector2(-99.2, 8.6)]
 ## Where the road stands straight over the race and the mill's yard: a dressed wall (VoxelCraft.mill_quay), its face toward the
 ## water on the left hand going along these points.
 const MILL_QUAY: PackedVector2Array = [Vector2(-96.6, 21.2), Vector2(-94.6, 19.4), Vector2(-92.6, 18.0), Vector2(-90.6, 17.4)]
@@ -170,7 +172,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_structure("farmstead_barn", "farmstead", Vector2(118.0, 12.0), 2, 26, Vector2(4.5, 4.5))
 	_structure("watchtower", "watchtower", Vector2(-42.0, 172.0), 0, 31, Vector2(4.0, 4.0), F.Mat.ROCK)
 	_prop("hay_a", "hay_rick_and_wain", Vector2(97.0, 29.0), 0, 51, 4.0)
-	_prop("hay_b", "hay_rick_and_wain", Vector2(128.0, 12.0), 1, 52, 4.0)
+	_prop("hay_b", "hay_rick_and_wain", Vector2(134.0, 27.5), 1, 52, 4.0)      # in the stubble; the pens have the yard
 	_prop("wayside_shrine", "wayside_shrine", SHRINE_POS, 0, 53, 2.0, -1, true)
 	_prop("standing_stones", "standing_stones_or_fairy_ring", Vector2(136.0, 152.0), 0, 54, 6.0, -1, true)
 	_prop("waygate", "waygate", Vector2(14.0, 22.0), 0, 57, 2.0)
@@ -179,7 +181,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, BARROW_FLOOR_Y, Vector2(5.5, 6.5), 1.0])      # its apron ends short of the trail
 	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
 	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
-	sites[-1]["y"] = 0.0
+	sites[-1]["y"] = 0.02                     # a finger over the paving that reaches under its ends
 	sites[-1]["over_road"] = true
 	_prop("fishing_jetty", "jetty", JETTY_POS, 0, 64, 0.0)
 	sites[-1]["y"] = wl + 0.6
@@ -193,9 +195,15 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	extra_pads.append([MILL_POS + Vector2(-1.15, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(4.6, 4.25), 2.0])
 	for bp: Vector2 in ROAD_BANK:
 		var west := bp.x < -86.0
-		extra_pads.append([bp, 1.2, F.Mat.LUSH, wl + (3.35 if west else 2.75), Vector2.ZERO, 4.6])
+		extra_pads.append([bp, 1.2, F.Mat.LUSH, wl + (3.25 if west else 2.75), Vector2.ZERO, 4.6])      # the road's own level: 0.1 more left a slab of earth on it
 	# The last metres before the stone bridge's west end, where the river's own bank takes the road's bed away: level with the deck.
-	extra_pads.append([Vector2(ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN - 2.0, 7.0), 0.0, F.Mat.DIRT, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2(2.0, 3.5), 0.75])      # not under the deck: turf shone through its setts
+	extra_pads.append([Vector2(ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN - 1.75, 7.0), 0.0, F.Mat.DIRT, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2(2.25, 3.5), 0.75])      # half a metre under the deck, no more: turf shone through its setts
+	extra_pads.append([Vector2(-85.5, 6.75), 0.0, F.Mat.DIRT, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2(1.0, 2.125), 0.001])      # on to the road's own bed: the apron stood up between them as a slab
+	extra_pads.append([Vector2(-81.75, 10.75), 0.0, F.Mat.LUSH, ValleyLandscapeBuilder.BRIDGE_END_Y - 0.25, Vector2(2.25, 0.5), 0.5])      # and its verge down to the bank
+	# Beside the road there the ground lay in a trough half a metre deep between two level shoulders: filled, turf from side to side.
+	for k in BRIDGE_VERGE.size() - 1:
+		for q in 3:
+			extra_pads.append([BRIDGE_VERGE[k].lerp(BRIDGE_VERGE[k + 1], float(q) / 3.0), 1.4, -1, ValleyLandscapeBuilder.BRIDGE_END_Y - 0.25, Vector2.ZERO, 0.5])
 	for bp: Vector2 in ROAD_BANK:                         # halfway down, turf too
 		var down := Vector2(0.75, 0.75) if bp.x < -86.0 else Vector2(0.0, 1.0)
 		extra_pads.append([bp + down * 2.5, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
@@ -225,6 +233,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			extra_pads.append([wa.lerp(wb, wt), 0.0, F.Mat.FLAG, wl + float(MILL_WALL[k][1]), Vector2(MILL_WALL_R, MILL_WALL_R), 0.001])      # no apron: a rim cell between wall and bed kept the bed's sand, a bite with a yellow block in it
 	# The landing on the weir, level with its crest: where a traveller stands to look at the mill (test_landmarks_dry: 14 m before it).
 	extra_pads.append([MILL_LANDING, 0.0, F.Mat.FLAG, wl + 0.5, Vector2(1.5, 1.25), 0.001])
+	# Its steps down into the pond, a quarter metre each: a swimmer's feet hang 1.07 m under the water (test_dry_after_water).
+	for k in 7:
+		extra_pads.append([MILL_LANDING + Vector2(0.5, 1.5 + 0.5 * k), 0.0, F.Mat.FLAG, wl + 0.25 * float(1 - k), Vector2(0.75, 0.25), 0.001])
 	extra_pads.append([MILL_POS + Vector2(3.5, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(0.625, 2.0), 0.05])      # the wheel's outer bearing
 	extra_pads.append([MILL_POS + Vector2(2.125, 0.75), 0.0, F.Mat.GRAVEL, wl - 1.25, Vector2(0.75, 4.35), 0.05])
 	_prop("mill_sacks", "crates", MILL_POS + Vector2(-2.5, 4.75), 2, 52, 0.0)
@@ -240,6 +251,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			"rot": quarter(Vector2(sin(yaw), cos(yaw))), "seed": int(pl.get("number", 1)) + 100, "radius": float(pad[0]),
 			"pad_mat": int(pad[1]), "vignette": true, "placement": pl, "half": Vector2.ZERO})
 	_boundaries()
+	_bridge_verge(landscape)
 	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
 
 
@@ -388,6 +400,22 @@ func _lamps() -> void:
 				_prop("lamp_%d" % k, "lamp_post", lp, quarter(-nrm), 70 + k, 0.0)
 			k += 1
 			s += 17.0
+
+
+## West of the stone bridge the turf lay a step under the road, with the hedge far behind the step: raised to the road's level as far
+## as the hedge, which hides what is left of it.
+func _bridge_verge(landscape: ValleyLandscapeBuilder) -> void:
+	var foot := ValleyLandscapeBuilder.BRIDGE_CENTER - Vector2(ValleyLandscapeBuilder.BRIDGE_HALF_LEN, 6.0)
+	for r: Dictionary in runs:
+		var pts: PackedVector2Array = r["pts"]
+		if String(r["type"]) != "hedge" or pts[0].distance_to(foot) > 6.0:
+			continue
+		for k in pts.size() - 1:
+			var n := (pts[k + 1] - pts[k]).normalized().orthogonal()
+			if landscape._query_road_info(pts[k].x + n.x, pts[k].y + n.y).x > landscape._query_road_info(pts[k].x - n.x, pts[k].y - n.y).x:
+				n = -n                                    # toward the road
+			for d: float in [1.3, 2.9]:
+				extra_pads.append([pts[k] + n * d, 1.1, -1, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2.ZERO, 0.25])
 
 
 ## Field boundaries along the roads outside the town: drystone walls in farmland, hedges on the lanes, post-and-rail

@@ -54,25 +54,25 @@ func v(x: float, y: float, z: float) -> Vector3:
 
 
 func build() -> void:
-	fem = f.get("sex", "m") == "f"
-	old = f.get("age", "adult") == "elder"
-	child = f.get("age", "adult") == "child"
+	fem = str(f.get("sex", "m")) == "f"
+	old = str(f.get("age", "adult")) == "elder"
+	child = str(f.get("age", "adult")) == "child"
 	w = float(n.wide) * (0.97 if child else 1.0)
 	_materials()
 	_skull()
-	if f.hat != "bascinet":
+	if str(f.hat) != "bascinet":
 		_nose()
-	var loose: bool = f.get("hair_style", "") in ["long", "wild", "curls"]      # falls over the ears
-	if not f.get("masked", false):
+	var loose: bool = ["long", "wild", "curls"].has(f.get("hair_style", ""))      # falls over the ears
+	if not bool(f.get("masked", false)):
 		_hair()
 		if FigureGarb.RIM.has(f.hat):
 			# what the hat presses flat: hair over its rim is gone, so none of it can come through the crown
 			o.box(HEAD, hair, v(0, float(FigureGarb.RIM[f.hat]) + 5.0, 0), Vector3(9, 5.0, 9), 0.0, {mode = FigureOps.CUT, only = hair})
 		_beard()
-	if not f.get("masked", false):
+	if not bool(f.get("masked", false)):
 		# the jaw goes down with the lower lip: chin, stubble and beard under the mouth
 		o.sway(HEAD, &"lip_low", -1, 1, h + float(n.mouth_y) - 0.1, h + float(n.chin_y) - 0.2, 0.55, v(-2.3, -0.2, 1.0), v(2.3, 2.2, 9), 0.7)
-	if not loose and not f.hat in CLOSE_HATS:
+	if not loose and not CLOSE_HATS.has(str(f.hat)):
 		_ears()                        # over the hair beside them, so an ear is whole and not eaten at its edge
 	_skin_marks()
 
@@ -160,7 +160,7 @@ func _skull() -> void:
 	var nr := neck_r(fem, child, stout) * 0.98 * float(o.physique.get("neck_k", 1.0))      # (a round neck in an eight-sided collar)
 	o.ell(HEAD, skin, v(0, 0.0, 0.18), Vector3(nr * 0.66, nr * 0.19, nr * 0.5), {shade = 0.35})
 	o.loft(HEAD, skin, 0, 2, [[h + 0.12, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
-	if f.hat == "bascinet" or f.get("sealed", false):
+	if str(f.hat) == "bascinet" or f.get("sealed", false):
 		return                         # a closed helm holds no head: nothing of one can show
 	var cy := float(n.chin_y)
 	var cw := float(n.chin_w)
@@ -188,7 +188,7 @@ func _skull() -> void:
 	o.ell(HEAD, skin, v(0, float(n.mouth_y) + 0.2, 2.16 - maxf(-jut, 0.0) * 0.2), Vector3(1.05 * w, 0.66, 0.52 if not child else 0.46), {k = 0.7})       # the mouth's own forward curve
 	if not child:
 		o.ell(HEAD, skin, v(0, lerpf(cy + 0.32, float(n.mouth_y), 0.52), 2.98 + jut * 0.6), Vector3(0.75, 0.15, 0.3), {mode = FigureOps.CUT, k = 0.4})       # the dip under the lip, which makes the chin a chin
-	if n.cleft and f.get("beard", "") in ["", "none", "stubble", "moustache"]:
+	if n.cleft and ["", "none", "stubble", "moustache"].has(str(f.get("beard", ""))):
 		o.ell(HEAD, skin, v(0, cy + 0.25, cz + 0.68), Vector3(0.1, 0.34, 0.22), {mode = FigureOps.CUT, k = 0.12})
 	for s: int in [-1, 1]:
 		var b := float(n.bone)
@@ -197,8 +197,8 @@ func _skull() -> void:
 		if full > 0.05:
 			o.ell(HEAD, skin, v(s * 1.5 * w, 2.42, 1.62), Vector3(0.62 + full * 0.42, 0.6 + full * 0.3, 0.72 + full * 0.36), {k = 0.8})
 		if float(n.jowl) > 0.05:
-			o.ell(HEAD, skin, v(s * 1.5 * w, cy + 0.55, 1.3), Vector3(0.5 + n.jowl * 0.4, 0.4 + n.jowl * 0.18, 0.7 + n.jowl * 0.25), {k = 0.7, shade = 0.05})
-		if hollow > 0.08 and f.get("beard", "") in ["", "none", "stubble", "moustache", "goatee"]:
+			o.ell(HEAD, skin, v(s * 1.5 * w, cy + 0.55, 1.3), Vector3(0.5 + float(n.jowl) * 0.4, 0.4 + float(n.jowl) * 0.18, 0.7 + float(n.jowl) * 0.25), {k = 0.7, shade = 0.05})
+		if hollow > 0.08 and ["", "none", "stubble", "moustache", "goatee"].has(str(f.get("beard", ""))):
 			o.ell(HEAD, skin, v(s * 2.14 * w, 2.1, 2.05), Vector3(0.34 + hollow * 0.14, 0.62, 0.5), {mode = FigureOps.CUT, k = 0.6 + hollow * 0.5})
 	if stout > 0.6 or float(n.jowl) > 0.75:
 		o.ell(HEAD, skin, v(0, cy + 0.12, 1.0), Vector3(1.6, 0.4, 1.1), {k = 0.6, shade = 0.1})
@@ -305,7 +305,7 @@ func _hair() -> void:
 	if hat in ["kerchief", "coif"]:
 		_cap(5.6, 2.3, 0.26, {pd = 0.0})       # pinned flat, so the cloth over it lies smooth
 		return
-	match f.get("hair_style", "short"):
+	match str(f.get("hair_style", "short")):
 		"shaved":
 			_cap(5.6, 2.6, 0.02)
 			o.loft(HEAD, stub, 0, 3, [[h + 2.6, 0, -2.2, 3.4, 2.2], [h + 5.4, 0, -1.2, 3.6, 2.9], [h + 9.0, 0, 0, 4, 4]], {mode = FigureOps.PAINT, only = hair})
@@ -316,7 +316,7 @@ func _hair() -> void:
 			# A horseshoe of hair round the back and forward over the ears to the temples, one piece with one clean edge. With
 			# a beard it runs on down before the ear into it, in the beard's own stuff: one frame of hair round the face from
 			# every side, and no skin showing between two whites (the owner's elder: loose patches on a brown head).
-			var frame: bool = f.get("beard", "") in ["short", "full", "long", "forked"]
+			var frame: bool = ["short", "full", "long", "forked"].has(f.get("beard", ""))
 			var stuff := beard if frame else hair
 			var fore := 1.45 if frame else 0.75
 			o.loft(HEAD, stuff, 0, 3, [[h + 1.5, 0, fore - 3.0, 3.3, 3.0], [h + 3.6, 0, fore - 3.0, 3.4, 3.0], [h + 4.6, 0, fore - 3.3, 3.4, 3.0]],
@@ -426,7 +426,7 @@ func _comb() -> void:
 						o.box(HEAD, -1, v(side * 1.15, 7.2, 0.3), Vector3(0.13, 0.7, 1.5), 0.0, part)
 			if not style in ["braid", "braids"]:
 				o.ell(HEAD, -1, v(0, -1.0, -3.4), Vector3(4.2, 4.2, 3.6), by.merged({shade = 0.35}))
-	if not f.get("beard", "") in ["", "none", "stubble"]:
+	if not ["", "none", "stubble"].has(f.get("beard", "")):
 		o.ell(HEAD, beard, v(0, 3.2, -0.2), Vector3(12, 14, 12), {mode = FigureOps.PAINT, only = beard, pat = FigureOps.HAIR, pf = STRANDS_ROUND, ps = 0.55})
 		o.ell(HEAD, -1, v(0, -0.6, 1.2), Vector3(3.0, 1.7, 3.6), {mode = FigureOps.PAINT, only = beard, shade = 0.25, pat = FigureOps.HAIR, pf = STRANDS_ROUND, pd = 0.5})
 
@@ -557,18 +557,23 @@ func _plait(path: Array, r: float, beads: int) -> void:
 
 # ---------- beards ----------
 
+## Where a beard would grow, painted: the jaw, round the mouth, up the cheek to the ear. (One loft of it, as it was, ended in
+## a straight line across the face.)
+func _beard_ground(op: Dictionary) -> void:
+	var sp := op.merged({mode = FigureOps.PAINT, only = skin})
+	o.loft(HEAD, stub, 0, 3, [[h + 0.75, 0, 1.6, 2.7, 1.7], [h + 1.25, 0, 1.7, 2.8, 1.7], [h + 1.6, 0, 1.8, 2.0, 1.6]], sp)
+	o.ell(HEAD, stub, v(0, 1.85, 2.7), Vector3(1.25, 0.72, 1.1), sp)
+	for s: int in [-1, 1]:
+		o.box(HEAD, stub, v(s * 2.2, 1.6, 1.1), Vector3(1.1, 0.55, 1.5), 0.0, sp.merged({rot = Vector3(0, 0, s * 0.65)}))
+		o.box(HEAD, stub, v(s * 2.5, 2.9, 0.85), Vector3(0.5, 1.1, 0.4), 0.0, sp)
+
+
 func _beard() -> void:
 	var b: String = f.get("beard", "")
 	if b in ["", "none"]:
 		return
 	if b == "stubble":
-		# where a beard would grow: the jaw, round the mouth, up the cheek to the ear. (One loft of it was a band across the face.)
-		var sp := {mode = FigureOps.PAINT, only = skin, pat = FigureOps.STUBBLE, ps = 0.25}
-		o.loft(HEAD, stub, 0, 3, [[h + 0.75, 0, 1.6, 2.7, 1.7], [h + 1.25, 0, 1.7, 2.8, 1.7], [h + 1.6, 0, 1.8, 2.0, 1.6]], sp)
-		o.ell(HEAD, stub, v(0, 1.85, 2.7), Vector3(1.25, 0.72, 1.1), sp)
-		for s: int in [-1, 1]:
-			o.box(HEAD, stub, v(s * 2.2, 1.6, 1.1), Vector3(1.1, 0.55, 1.5), 0.0, sp.merged({rot = Vector3(0, 0, s * 0.65)}))
-			o.box(HEAD, stub, v(s * 2.5, 2.9, 0.85), Vector3(0.5, 1.1, 0.4), 0.0, sp)
+		_beard_ground({pat = FigureOps.STUBBLE, ps = 0.25})
 		return
 	if b == "moustache":
 		_moustache(1.0)
@@ -660,13 +665,13 @@ func _skin_marks() -> void:
 		var sp := o.mat(&"age_spot", [base.lerp(Color("#7a4a2a"), 0.3), base.lerp(Color("#7a4a2a"), 0.4)], SKIN)
 		o.ell(HEAD, skin, v(0, 6.2, 0.6), Vector3(2.6 * w, 1.2, 2.4), {mode = FigureOps.PAINT, only = skin, pat = FigureOps.SPECKS, mat2 = sp})
 	if f.get("shadow", false):
-		o.loft(HEAD, stub, 0, 3, [[h + 0.2, 0, 1.6, 2.6, 1.7], [h + 1.8, 0, 1.7, 2.7, 1.6], [h + 2.25, 0, 1.8, 2.3, 1.5]], {mode = FigureOps.PAINT, only = skin, shade = -0.7})
+		_beard_ground({shade = -0.7})
 	var sc: Color = f.get("scar_colour", Color("#d69a8c"))
 	var scar := o.mat(&"scar", [sc, sc.darkened(0.18)], SKIN)
 	var sk := {"s": FigureOps.code(scar, 0.0), "d": FigureOps.code(scar, 1.0)}
 	if "scar_cheek" in marks or f.get("scar", false):
 		# over a beard only its upper end shows; the rest lies under the hair
-		var bearded: bool = f.get("beard", "") in ["short", "full", "long", "forked"]
+		var bearded: bool = ["short", "full", "long", "forked"].has(f.get("beard", ""))
 		o.stamp(HEAD, 0, 1.75 if bearded else 1.0, h + (3.75 if bearded else 3.25), 3 if bearded else 6, 4 if bearded else 6, FigureOps.codes(["..s", ".ss", "ss.", "s.."], sk) if bearded else FigureOps.codes([".....s", "....ss", "...ss.", "..ss..", ".ss...", ".s...."], sk), 0.5)
 	if "scar_brow" in marks:
 		o.stamp(HEAD, 0, 1.0, h + 5.75, 3, 5, FigureOps.codes(["..s", "..s", ".sd", ".s.", "..."], sk), 1.0)
@@ -701,9 +706,9 @@ func _skin_marks() -> void:
 ## cell is as big as an iris.
 func features() -> void:
 	_comb()
-	if f.get("eyepatch", false) and not f.get("sealed", false):
+	if f.get("eyepatch", false) and not bool(f.get("sealed", false)):
 		_patch()
-	if f.hat == "bascinet" or f.get("sealed", false):
+	if str(f.hat) == "bascinet" or f.get("sealed", false):
 		return
 	var near := o.list
 	o.list = PackedFloat32Array()
@@ -716,7 +721,7 @@ func features() -> void:
 		o.box(HEAD, skin, Vector3(x, ey + float(n.eye_up) * 0.9 + 0.5, 2.6), Vector3(1.0, 0.5, 1.2), 0.0, {mode = FigureOps.PAINT, only = white})
 		o.box(HEAD, lash, Vector3(x, ey + float(n.eye_up) * 0.9, 2.6), Vector3(float(n.eye_w), 0.13, 1.2), 0.0, {mode = FigureOps.PAINT, only = white})
 		o.box(HEAD, skin, Vector3(x, ey - float(n.eye_lo) - 0.45, 2.6), Vector3(1.0, 0.45, 1.2), 0.0, {mode = FigureOps.PAINT, only = white})
-	if not f.get("masked", false):
+	if not bool(f.get("masked", false)):
 		for s: int in [-1, 1]:
 			var x0 := 0.0 if n.one_brow else float(n.brow_x)
 			o.box(HEAD, browm, Vector3(s * (x0 + float(n.brow_x) + float(n.brow_l)) * 0.5, ey + float(n.brow_y) + 0.05, 2.6), Vector3((float(n.brow_x) + float(n.brow_l) - x0) * 0.5, maxf(float(n.brow_h), 0.13), 1.4), 0.0, {mode = FigureOps.PAINT, only = skin})

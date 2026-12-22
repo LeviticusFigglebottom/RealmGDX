@@ -147,7 +147,7 @@ func _origin(actor_id: int, args: Dictionary) -> Vector3:
 	if args.has("origin"):
 		return args.origin
 	if locator.is_valid():
-		return (locator.call(actor_id) as Dictionary).pos + Vector3(0, HAND_Y, 0)
+		return ((locator.call(actor_id) as Dictionary).pos as Vector3) + Vector3(0, HAND_Y, 0)
 	return actors.position_of(actor_id) + Vector3(0, HAND_Y, 0)
 
 
@@ -168,8 +168,8 @@ func _aim(actor_id: int, args: Dictionary, origin: Vector3) -> Vector3:
 
 func tick(dt: float) -> void:
 	_time += dt
-	_window.t += dt
-	if _window.t >= 1.0:
+	_window.t = float(_window.t) + dt
+	if float(_window.t) >= 1.0:
 		_window = {t = 0.0, cells = 0, discharges = 0, ignitions = 0}
 	for id: int in will:
 		var w: Dictionary = will[id]
@@ -177,8 +177,8 @@ func tick(dt: float) -> void:
 			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * dt)
 	var still: Array[Dictionary] = []
 	for c in casts:
-		c.t -= dt
-		if c.t <= 0.0:
+		c.t = float(c.t) - dt
+		if float(c.t) <= 0.0:
 			_release(c)
 		else:
 			still.append(c)
@@ -200,7 +200,7 @@ func _release(c: Dictionary) -> void:
 	if c.backlash:
 		_backlash(c)
 	var f: Dictionary = c.form
-	if f.id == "touch":
+	if str(f.id) == "touch":
 		var reach := float(f.get("range_m", 1.5))
 		var hit := _trace(origin, origin + dir * reach, c.actor)
 		_impact(c, hit.point if not hit.is_empty() else origin + dir * reach, dir, int(hit.get("actor", 0)), [origin])
@@ -267,7 +267,7 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 	var hard_cap := burning_est > float(knobs["magic.burning_cells_cap"])
 	for op: Dictionary in s.ops:
 		var count := maxi(1, int(op.get("count", 1)))
-		match op.op:
+		match str(op.op):
 			"paint":
 				var r := float(op.radius_cells) * radius_scale
 				var mat := String(op.material)
@@ -283,12 +283,12 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 				var r := float(op.radius_cells) * heat_scale * radius_scale
 				for k in count:
 					cells += region.add_heat(slot, point + dir * region.voxel_m, r, float(op.degrees))
-				_window.ignitions += 1
+				_window.ignitions = int(_window.ignitions) + 1
 				if hit_actor != 0:
 					actors.inject_heat(hit_actor, float(op.degrees), cause)
 			"discharge":
 				cells += region.discharge(slot, point, float(op.power), float(op.seconds))
-				_window.discharges += 1
+				_window.discharges = int(_window.discharges) + 1
 				if hit_actor != 0:
 					actors.inject_charge(hit_actor, clampi(int(op.power), 1, 255), float(op.seconds), cause)
 			"add_wetness":
@@ -299,9 +299,9 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 			"impulse":
 				if hit_actor != 0:
 					impulse_requested.emit(hit_actor, dir * float(op.mps))
-	if hit_actor != 0 and s.substance == "water":
+	if float(hit_actor) != 0 and str(s.substance) == "water":
 		actors.inject_soak(hit_actor, 0.8, _liquid_electric(s), cause)
-	_window.cells += cells
+	_window.cells = int(_window.cells) + cells
 	var rec := {actor = c.actor, spell = c.spell, point = point, hit = hit_actor, slot = slot, cells = cells, tick = region.tick}
 	log.append(rec)
 	impact.emit(c.actor, c.spell, point, hit_actor, s.substance)
@@ -313,7 +313,7 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 
 func _liquid_electric(s: Dictionary) -> float:
 	for op: Dictionary in s.ops:
-		if op.op == "paint" and region.ids.has(op.material):
+		if str(op.op) == "paint" and region.ids.has(op.material):
 			return region.electric_of[int(region.ids[op.material])]
 	return 0.3
 

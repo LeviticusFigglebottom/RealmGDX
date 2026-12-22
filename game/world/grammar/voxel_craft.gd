@@ -11,6 +11,7 @@ const S := 1.0 / 16.0
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const Fine := preload("res://world/nature/fine_flora.gd")
 
 var pal: VoxelPalette
 var _cache := {}
@@ -413,7 +414,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	# The front door (CottageBuilder anchors.doors, sill centre on the front wall plane, local +Z out) for the region's
 	# door contract (SettlementDoors, SETTLEMENTS.md 16). Its own key: Belorgard reads none of it.
 	for d: Dictionary in (pf.c as CottageBuilder).anchors.get(&"doors", []):
-		if d.get("kind", &"") == &"front":
+		if str(d.get("kind", &"")) == "front":
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
@@ -477,7 +478,7 @@ func finish_structure(g: Dictionary) -> Dictionary:
 ## (VoxelCraftJob.halved): a quarter of the faces. [solid arrays, lit arrays], either null; [] when `half` is null. In
 ## the prefab's own space, as finish_structure places it.
 func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
-	if half == null:
+	if not is_instance_valid(half):
 		return []
 	var meta: Dictionary = g["meta"]
 	var off := Vector3.ZERO
@@ -491,7 +492,7 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 	var hs := half.get_size()
 	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
 	var bt := Kit.Batch.new()
-	if m != null:
+	if is_instance_valid(m):
 		bt.add_mesh(m, Transform3D.IDENTITY)
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
@@ -583,6 +584,15 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
+		return _cache[key]
+	if kind == "hedge" and Fine.on():
+		var cols := {}
+		for role: String in ["bush", "fern", "bark", "flower"]:
+			var cs: Array = []
+			for id: int in pal.groups[StringName(role)]:
+				cs.append(pal._entries[id][0])
+			cols[role] = cs
+		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
 	p.cx = 0
@@ -2666,7 +2676,7 @@ func _washing_line(sd: int) -> Dictionary:
 		var dr := int(t[2])
 		var c := p.one(t[3], int(t[4]))
 		for x in range(x0, x0 + w):
-			var top: int = sag.call(x) - 1
+			var top: int = int(sag.call(x)) - 1
 			match int(t[5]):
 				0:
 					p.fill(c, x, top - dr + ((x * 7 + sd) % 2), 0, x, top, 0)

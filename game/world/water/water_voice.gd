@@ -12,6 +12,7 @@ const LOOP_S := 7
 var flows: Array[WaterFlow] = []       # Belorgard's and the country's
 var focus_fn := Callable()
 var spots: Array = []                  # [Vector3, dB, pitch, metres heard]
+var places: NaturePlaces = null        # the country's set pieces: its brooks run too
 var _near: AudioStreamPlayer3D = null
 var _at := Vector3.INF
 var _wait := 0.0
@@ -113,6 +114,13 @@ func _seek() -> void:
 		if not hit.is_empty():
 			best = hit
 			bd = (hit[0] as Vector2).distance_to(Vector2(ear.x, ear.z))
+	if places != null:
+		for it: Dictionary in places.items_in(Rect2(ear.x - 30.0, ear.z - 30.0, 60.0, 60.0)):
+			var bp: Vector2 = it["pos"]
+			var db := maxf(bp.distance_to(Vector2(ear.x, ear.z)) - 5.0, 0.0)
+			if it["kind"] == "brook" and db < bd:
+				bd = db
+				best = [bp, 0.95]
 	if best.is_empty():
 		if _near.playing:
 			_near.stop()

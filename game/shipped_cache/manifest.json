@@ -1,5 +1,5 @@
 {
-	"bytes": 30844595,
+	"bytes": 30807280,
 	"content_version": 2,
 	"files": {
 		"craft_04f76a27003f339eb5911d3d.bin": {
@@ -54,13 +54,13 @@
 			"bytes": 1661513,
 			"sha256": "ec475422d440e9b011b2bc3987d4f4896a541fdd49049673d532d9bf61e877ca"
 		},
-		"field_c8274eed28224384e76e8635.bin": {
-			"bytes": 3424351,
-			"sha256": "b4231c4aa6c20ee6b38af944e517ef65da0d09e987c6478bb91b914386040f69"
+		"field_198024c2ff15b5c4afaffaa8.bin": {
+			"bytes": 3423907,
+			"sha256": "d149af9176e350eb45eb507e1a701efcdc5beecf5d1267caadc47765867cd25a"
 		},
-		"terrain_8ebdab5a33faf49fb3f4b562.bin": {
-			"bytes": 24975066,
-			"sha256": "5f2de9ed17104777d4eb11b21a8ff7162a6369362a7f77e32ffbc10ec6f0318f"
+		"terrain_55d3f1241f7f9f7a48fef638.bin": {
+			"bytes": 24938195,
+			"sha256": "2a5d6545aec202cd58859e3787ba7555bc51863861c0033ce1bd2a249492d586"
 		}
 	},
 	"seed": 1
