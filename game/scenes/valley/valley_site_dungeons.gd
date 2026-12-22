@@ -116,6 +116,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
 	var meshes: Array = []
 	if want_vis:
+		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
 				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))

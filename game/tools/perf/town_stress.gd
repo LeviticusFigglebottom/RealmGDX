@@ -97,11 +97,28 @@ func _run() -> void:
 	await _seconds(3.0)
 	lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(c.x, world.ground_y_at(c.x, c.y), c.y),
 		"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+	# Whose buffers they are: every branch the launcher holds, the inn it keeps built behind the Flagon's door too.
+	var VC: GDScript = load("res://tools/perf/vram_count.gd")
+	var held: Array = [["the valley", world], ["the rest of the valley scene", lv], ["everything in the tree", root]]
+	for pn: StringName in [&"_parked_inn", &"_parked_valley"]:
+		var pk: Variant = _launcher.get(pn)
+		if pk is Node and is_instance_valid(pk):
+			held.append(["%s%s" % [pn, "" if (pk as Node).is_inside_tree() else " (out of the tree)"], pk])
+	for h: Array in held:
+		var r0: Dictionary = VC.call("measure", h[1], rg)
+		var cats := {}
+		for ck: String in r0["by_cat"]:
+			if int(r0["by_cat"][ck]) > 10485760:
+				cats[ck] = VC.call("mb", int(r0["by_cat"][ck]))
+		print("TOWN_STRESS mesh buffers, %s: %s in %d meshes and %d multimeshes %s" % [h[0], VC.call("mb", int(r0["total"])), int(r0["meshes"]), int(r0["multimeshes"]), str(cats)])
 	var orig := {}
 	for n: Node in world.find_children("Site_*", "Node3D", true, false):
 		if site_ids.has(String(n.name).trim_prefix("Site_")):
 			_tally(n, orig)
 	print("TOWN_STRESS one town's sites: %s" % str(orig))
+	var mbs := func(what: int) -> int: return int(RenderingServer.get_rendering_info(what) / 1048576)
+	print("TOWN_STRESS video memory standing in it: %d MB, of it buffers %d, textures %d (render targets and shadow maps are textures)" % [mbs.call(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),
+		mbs.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), mbs.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)])
 	var spacing := radius * 2.0 + 24.0
 	var offsets: Array[Vector2] = []
 	for gz in range(-2, 3):
@@ -115,7 +132,7 @@ func _run() -> void:
 		c + Vector2(-reach, spacing * 0.25)])
 	if OS.get_cmdline_user_args().has("shots=1"):          # before the copies: these want the town alone
 		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
-		await _coarse_ab(lv, world, rider, cam, c, radius, rec["arrival"], snap)
+		await _coarse_ab(lv, world, rider, cam, c, radius, snap)
 		snap["hour"] = _hour
 		if OS.get_cmdline_user_args().has("rides=0"):         # the pictures only
 			quit()
@@ -212,21 +229,19 @@ func _run() -> void:
 
 
 ## The same eye with the far houses in coarse voxels and with every house whole: two pictures and the GPU time of each,
-## from the edge of the town at eye height, from above, and from the road 120 and 160 m short of its arrival point at a
-## rider's height, at noon and at dusk (most of the houses are then past RegionSites.COARSE_M).
-func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, arr: Vector2, snap: Dictionary) -> void:
+## from the edge of the town at eye height, from above, and from 30 m up and 170 m off, over the woods, at noon, dusk and
+## night (every house is then past RegionSites.COARSE_M; from the road itself the woods hide the town).
+func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, snap: Dictionary) -> void:
 	var vr := root.get_viewport_rid()
-	var out_d := (arr - c).normalized()
 	for v: Array in [["street_12", Vector2(-radius * 1.1, 6.0), 1.7, 12], ["above_12", Vector2(-radius * 1.4, -radius), 40.0, 12],
-			["road120_12", arr + out_d * 120.0 - c, 2.6, 12], ["road160_12", arr + out_d * 160.0 - c, 2.6, 12],
-			["road160_19", arr + out_d * 160.0 - c, 2.6, 19], ["road120_19", arr + out_d * 120.0 - c, 2.6, 19]]:
+			["hill_12", Vector2(-150.0, -80.0), 30.0, 12], ["hill_19", Vector2(-150.0, -80.0), 30.0, 19], ["hill_22", Vector2(-150.0, -80.0), 30.0, 22]]:
 		var e: Vector2 = c + (v[1] as Vector2)
 		snap["hour"] = int(v[3])
 		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(e.x, world.ground_y_at(e.x, e.y), e.y),
 			"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
 		world.teleport_player(rider, Vector3(e.x - 3.0, world.ground_y_at(e.x - 3.0, e.y) + 0.3, e.y))
 		cam.global_position = Vector3(e.x, world.ground_y_at(e.x, e.y) + float(v[2]), e.y)
-		var tgt := c if String(v[0]).begins_with("road") else Vector2(c.x + radius, c.y)
+		var tgt := c if String(v[0]).begins_with("hill") else Vector2(c.x + radius, c.y)
 		cam.look_at(Vector3(tgt.x, world.ground_y_at(c.x, c.y) + 3.0, tgt.y))
 		cam.make_current()
 		await _seconds(4.0)
