@@ -278,3 +278,79 @@ New Journey old_empire seed 11 with `REALM_REGION=1` (and, for 5-6, the nature l
    the dolmen`, the card, and the ill-omen notice when the coin slides off.
 6. (nature lane merged) A cold camp (`camp_ashes`): the card's "Read the ashes" line, then the road ahead for the kind it
    names (the road director's weight for it is up for two days).
+
+## Country nests (REALM_REGION=1): the wide country's own dens and hunting grounds
+
+Branch `claude/cloud-y-nests`. The basin's two nests and three grounds are fixed; the country beyond Belorgard's page had
+none. Now each world has 4 to 7 of its own, on the same rules (`WildNests`), cards and consequences. Region off: the
+basin is as it was, but for the sight past a trunk (below).
+
+| What | How |
+| --- | --- |
+| How many | `country.count` [4, 7], drawn by the seed; at most 4 nests and 4 grounds, 2 to a biome; each kind and each beast at most once a country (`like`: great and wild boar count as one), so no two cards in a world read alike |
+| Where | `WildCountryNests` (`game/world/wild/places/wild_country_nests.gd`, pure of a `CountryTerrain`): 25-45 m from a region road's edge (bends may bring it to 51 m), with no rise between it and the road (`seen_from_road`), at least 380 m apart, 80 m from any country place, 60 m from a live lair of the open country (`WildMonsters.plan`), 130 m past a town's edge, and only where a country place could stand (not on the basin's page, by a dungeon mouth, the farmstead, water, a pad, a steep slope, the edge). Those the roads have no room for stand out in the pages, away from every road, for whoever leaves it |
+| What | 27 nests and 22 grounds in `data/surfacing/wild_nests.json` `country`. A nest stands only in a biome its species lives in (`data/monsters/species.json` `habitat` / `suggest_biomes`), a ground where the biome's `fauna` has its animal: read, not written twice. `biomes` narrows a kind to where its words are true; `fit: waterside` asks for a bank within 34 m |
+| Words | each kind has its own name, prompt, sign and (`words.say`) its own way of telling a stalk, a fight, a clearing, a drive, a find and what is left behind; test NN11 refuses a line used twice |
+| Found | in sight only, from up to 48 m (`country.sight_m`): a toast (a nest warns), a journal line, a pin |
+| On the road | `encounter_hooks` within 140 m offers `beast_on_kill` with the den's species and name by its pressure; driven off or cleared: none; a beast killed on the road is one fewer in the den. It turns the director's choice of kind, never how often it speaks |
+| Fight | on the card (`"fight": "card"`); only the basin's wolves are a live pack |
+
+**Sight past a trunk** (`wild_places.json` `valley.sight` `thin_m` 1.25, `trunks` 3; all places): the first walk to a
+country ground stood 29, 21 and 19 m from it, faced, on open ground, and did not find it: one old tree (a box 1.7 m
+across) stopped the ray to all three of the post's heights, though `WildSight` says trees are thin.
+`ValleyPlaces._wall_ray` now looks past up to three things no more than 2.5 m across; a wall, a house, a rise or a thick
+wood hides a place as before (WN7).
+
+### Mean, loop, bounds (VISION 2.1)
+
+The same as the basin's table above: mean K_eff; loop `RECOVERY_LOGISTIC`; disruptions season, famine, war, the player's
+hunting and clearing; bounds `K_BAND`, `FLOOR_PAIRS`, N <= K_eff, one resettling a clearing (never in winter), two stalks
+a ground a day. A find comes back after its own `days` (5-14), so watching a den is not a purse. The number of dens is a
+fixed rule (`country.count`): a cleared den is resettled where it was, never replaced elsewhere.
+
+### Biomes with none of a kind
+
+No nest: archipelago, desert_dunes, lakeland, oasis, salt_marsh (their species are people, spirits or sea beasts). No
+ground: blighted_land, necropolis_plain, warscar (no game lives there). Neither: crystal_barrens, obsidian_fields,
+skyshard_reach.
+
+### Saves
+
+`WildPlacesStore` is unchanged in shape: the country's dens are new keys `country_<kind>` in `nests` (and in the slot's
+`discovered`, `tracked`, `hunts`, `snares`). The id is the kind, not the position. An old save loads without them and they
+begin that day; a state whose den is not in this world stays in the store and does nothing.
+
+### Measured
+
+Ten real regions (seeds 1, 2, 3, 5, 7, 11, 13, 17, 23, 42): 5, 7, 6, 4, 6, 7, 5, 6, 5, 5 dens and grounds, every rule kept,
+planned in at most 107 ms on a loaded 4-core box, once a world (there without the live lairs). In New Journey, seed 11, with
+the lairs: 7 (4 nests, 3 grounds) in 100-240 ms. Beasts by the road stand 26-44 m from its edge; the ones out in the pages
+250-750 m from it.
+
+### Tests
+
+| Test | Checks | Planted faults |
+| --- | --- | --- |
+| `test_wild_nests` NN10, NN11 | all 49 kinds recover, keep their floor, clear, resettle once, stay under K; the data: habitat, goods named, models exist, every line there and none twice | two that do not breed; a stolen line; a lion on the moor |
+| `test_wild_country_data` CD8-CD10 | a made-up country over 20 seeds and the real regions of three (`Y_NEST_SEEDS=1,2,...` for others; about half a minute each): count, determinism, spacing, towns, places, lairs, habitat, sight from the road; the store and an old save | each rule switched off in turn; a den on the road; a save that forgot them |
+| `test_wild_country_nests` WN0-WN7 (5-7 min) | New Journey with the country on, by keys to the nearest den or ground: found in sight, prompt, card, the pack changed, its beasts on the road and gone when driven off, quick save and load | no press, no change; nothing thin, a trunk hides |
+
+`Y_NEST_KIND=nest` walks to the nearest den instead (seed 11: the bear's hole, 672 m by road): run by hand, not in CI,
+where the nearest is the roe coppice.
+
+### Not proved
+
+- Nothing was looked at: headless only. What stands at each is a stand-in model (`prop`: den, wallow, warren, reed_hide,
+  waycairn, mine_mouth).
+- A winter, a famine and a resettling in the country were not lived through in a journey, only in the pure tests.
+- The dens and the live lairs of `WildMonsters` do not know of each other beyond keeping 60 m apart: killing a live pack
+  does not thin a den.
+
+### Species without a scene of their own (for the monsters lane)
+
+Every nest names a species of `species.json`: basilisk, bat_swarm, blight_hound, canyon_wyvern, carrion_hound, cave_bear,
+crocodile, crow_murder, dire_boar, ettercap, giant_leech, giant_rat, giant_serpent, giant_spider, giant_termite,
+gloom_moth, griffin, harpy, hedge_goblin, lion, moor_hound, salamander_drake, swamp_croc, wasp_queen, wolf, yeti. Most often
+met on the ten seeds: wolf, dire_boar, hedge_goblin, gloom_moth, moor_hound, giant_spider. Grounds: red deer, roe deer,
+hare, rabbit, elk, reindeer, grouse, capercaillie, snipe, otter, wild boar, ibex, goat, bighorn, antelope, oryx, saiga,
+water buffalo, tapir, arctic fox, cave deer, ibis.
