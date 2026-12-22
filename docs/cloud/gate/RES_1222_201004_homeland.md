@@ -1,4 +1,4 @@
-# Result 1222_201004_homeland (part, 20:40 UTC, by GT3)
+# Result 1222_201004_homeland (part, 20:49 UTC, by GT3)
 - branch: claude/prod-home-land @ bf8dbfa4 (on trial-s4b b0ed0215); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, 3 other jobs beside; SCRIPT ERROR 0
 - core: the 5 Python checks are green; the 184 Godot rows not named below come after the named suites, about 70 minutes
 
@@ -7,6 +7,18 @@
 | test_journey_continuity | PASS | 216 |
 | test_save_released_formats | PASS | 52 |
 | test_save_scale_recovery_and_migration | PASS | 6 |
+| data_tools | PASS 76/76 | 690 |
+| test_home_land | PASS | 549 |
+| test_valley_save_behind_play | PASS | 196 |
+| test_journey_experiences | PASS | 169 |
+| test_your_place | PASS | 270 |
+| test_launcher | PASS | 296 |
+| test_config_seed_worlds | PASS | 36 |
+| test_landmarks_dry | PASS | 56 |
+| test_tavern_interior | PASS | 56 |
+| test_shipped_cache | PASS | 40 |
+| test_living_valley_integrated, test_config_region_reach | running | - |
+| test_region_valley_build | alone, after the core | - |
 | test_overhaul_p4_valley_world | **FAIL 9/11: P4-06, P4-09** | 141 |
 
 ```
