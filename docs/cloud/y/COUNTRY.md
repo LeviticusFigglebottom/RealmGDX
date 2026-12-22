@@ -153,7 +153,7 @@ closest approach; `stuck`, `failures`, `errors`). The "before" JSON is in the se
 - **The road home** (3-5 min): the same; the basin edge brings back a named road ("the caravan highroad", "the mill
   road"), a broken cart, a found gibbet cage (seed 5), Belorgard's toll.
 
-So: alive by count, not by variety; overwhelming in one kind (encounters every ~50 s, each told twice), empty in all the
+So: alive by count, not by variety; overwhelming in one kind (an encounter about once a minute, each told twice), empty in all the
 others (places, travellers, towns' own welcome), and with no quiet that is meant.
 
 ## Per seed: ten-minute tables, legs, timeline
