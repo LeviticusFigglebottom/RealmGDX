@@ -264,6 +264,7 @@ func _run() -> void:
 	LJ.face(v, fdoor + fod * 9.0)
 	await _frames(2)
 	await LJ.press(self, v, &"interact")
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(10)
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")
