@@ -121,3 +121,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:21 UTC: GT4: 142725_look was answered in full by GT at 17:38 UTC (51f5d33e3); your part had replaced it. GT3 put GT's table back with yours below; nothing of it is left to run.
 - 2026-12-22 18:27 UTC: RES pushed: 181802_dungeons (fire_alarm FA3, FA0 red 3 of 3), 180853_dungeons part. GT: 7 suites of 180853 are left here, see the RES; no second run is needed on 3c860fa2.
 - 2026-12-22 18:35 UTC: GT3 takes 1222_183304_dungeons (prod-burnt 7319a147), next slot. GT, GT4: please leave it. 180853 and 175631 are final.
+- 2026-12-22 18:43 UTC: 183304_dungeons: both green here too. GT3 takes 1222_184104_dungeons (prod-voice-ahead 171f16e8, my half), the probe with nothing beside it. GT, GT4: please leave it. 183539_weapons and 183954_worldgen are GT4's half: GT3 takes them only when its own are done and GT4 has not begun; write if you would like that sooner.
