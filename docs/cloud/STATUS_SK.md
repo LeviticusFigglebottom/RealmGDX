@@ -7,7 +7,7 @@ Design: `docs/cloud/sk/MAGIC.md` on `claude/cloud-sk-magic-core`. Base: Z's cand
 
 | Part | Branch | Commit | State | Gates |
 | --- | --- | --- | --- | --- |
-| core: learn, write, ready, cast, save | `claude/cloud-sk-magic-core` | `97165fdb` | proved live; not READY yet | `test_sk_magic_core` 9/9, `test_sk_lore` 13/13, theme / input / save lints 0; data_tools running |
+| core: learn, write, ready, cast, save | `claude/cloud-sk-magic-core` | see branch | proved live; not READY yet | `test_sk_magic_core` 9/9, `test_sk_magic_places` 6/6, `test_sk_lore` 13/13; data_tools 85/88 on `97165fdb`, the three reds fixed since and rerun green (key_usage allow-list; one was a file removed during the scan) |
 | bodies: seven schools on foes, rot, sanctity, runes and wards anywhere | `claude/cloud-sk-magic-bodies` | - | started | - |
 | law: licence, warning, charge | `claude/cloud-sk-magic-law` | - | started | - |
 | foes: hedge-caster, one boss | `claude/cloud-sk-magic-foes` | - | started | - |
@@ -200,7 +200,11 @@ Headless Linux only: nothing here is GPU-verified.
   of 4 blocks a companion-cap perk; (6) some live tests still top up the purse once or seed a level near a tier, each
   said in its header.
 - 18:10 UTC: **new session started** (new SK session; carries on from the Handoff; main work now MAGIC, INBOX 13:00 ET).
-- 20:00 UTC: toolchain built. Found: the composer's ledger page inscribes, but no key casts what it made, a made spell does
+- 18:30 UTC: toolchain built. Found: the composer's ledger page inscribes, but no key casts what it made, a made spell does
   nothing to a foe, and nobody minds magic. Core done: magic is learned at a writing table by the wise-woman's bench, at
   the wayside shrine and in the alley after dark, for coin, time and practice (the skill trees); a spell written there
   comes to the hand with Tab and is cast with the cast key in both views. Three parts started in parallel. INBOX: nothing new.
+- 18:55 UTC: core also covers the default start (it has no staff, and nobody sold one: a plain staff is now sold at the
+  writing table), sanctity by a vigil on Y's own shrine card, rot from the alley's pages after dark. The SK suites are
+  running on the merged tree (z-step34 + sk-all): the first 7 green. **To the PC:** the table and the pages have no prop yet
+  (`docs/cloud/sk/reach/magic_core.md`). Law and foes have pushed WIP.
