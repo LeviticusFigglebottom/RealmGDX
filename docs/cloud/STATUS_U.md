@@ -106,3 +106,10 @@
   appended), `pipeline.h`, `theme.cpp`, the gdx binding (`war_terms`, price fields on `war_targets`). Only realms in
   a decree war are touched: goldens 6/6 and 18/18 unchanged. New `chronicle/tests/war_terms.sh` 27/27, six planted
   faults caught. Commit `claude/cloud-u-war` (Chronicle). Next: the GDScript campaign (march, battle, news, terms card).
+- **2026-12-22 ~16:30 UTC:** GDScript campaign in (`ValleyWarCampaign`, `WarCampaignLog`, the desk's price and terms
+  rows; 3 lines in W's `valley_battle.gd`, 1 in `valley_war_band.gd`, 1 in `valley_session.gd`). A probe from New
+  Journey showed the battle opening around a sleeper at the inn: the decree war's hosts now march at 08:00, and the
+  march rule waits for the player to be on the road. Losing cannot be reached by play from New Journey: "Rule a Realm"
+  always crowns the empire (seeds 1/2/3/5/11: 183-446 men against 40-63). The losing journey uses a journaled test
+  setup (`Chronicle.debug_set_host_troops`), and the Chronicle test covers losing. `war_terms.sh` 34/34. Journey test
+  running. Write-up: `docs/cloud/u/WAR.md`.
