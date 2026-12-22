@@ -73,3 +73,33 @@ the design and the crowd); a siege that begins while the player is in the countr
 - Regions have three settlements; of 16 seeds scanned (v2), two towns and a village of different cultures came only with
   `settlement.size_distribution = few_large` (seed 5: Quenarbrook city forgefolk, Corathas town forgefolk, Morowyn
   village clanfolk).
+
+## 7. Day three: what is going on in the town (`matter`) and the regular's usual
+
+The question was: what is there to do on day three that was not there on day one? Before this part, little: a kind's
+acts are the same every day; market days, feasts and crises change the hours and the prices. Now, per town and per
+player slot (`data/themes/fantasy/towns/matters.json`, `game/world/townlife/parts/town_matter.gd`):
+
+- **One matter at a time**, from the world's facts: the town's live crisis first (famine or siege, plague, war, fire,
+  unrest each have their own), else a rival neighbour, a lost cart, a trade the town lacks, or one of three that any town
+  can have. A lot decides between those that fit about equally well. Never the last one again, and not one the slot has
+  met last in another town while there is a choice.
+- **Three beats between three people.** Day 1: "Ask about <town>" names a keeper with something on the mind; asked, that
+  keeper tells it, and the player takes one of two sides or leaves it be. From the next day a second keeper (in two matters
+  one in the nearest neighbour town) has two or three choices that cost coin, goods or hours. From the day after, a third
+  tells how it came out: a chance moved by the side taken, between a third and a half ending badly.
+- **A mark for six days**: prices of a kind or of the whole town (at most 20 % either way, inside the price band),
+  emptied shelves (which refill by the usual loop), other keepers' friendship, a line in what keepers say, a journal line.
+  Then three days' rest.
+- **Left alone** for seven days it is settled without the player: a line about it if he had only taken a side, the
+  outcome's mark without his share if he had done the second beat.
+- **The regular**: a keeper visited on three different days says so once, and from then on keeps the usual back (the first
+  thing on the shelf at half price, once a day). Fourteen days away and it begins again.
+
+Bounds and quiet: at most one row for a matter and one for the usual on a card; no toast, no ticking (a town's record is
+brought up to today when the player is there); at most 24 towns and 80 keepers remembered per slot. A town with fewer
+than three keepers of the kinds a matter asks for has none. Lint rules M01-M09 (`tools/town_life/town_lint.py`).
+A part may now also have `extra_body`, `price_bp` and `about_lines` (see `town_parts.gd`).
+
+Proof: `test_town_matter` (pure, core profile) and `test_town_three_days` (full profile: three days lived in a country
+town by player commands, the offers of each day listed).
