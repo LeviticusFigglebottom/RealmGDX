@@ -133,8 +133,8 @@ func _rules() -> void:
 			continue
 		var at10 := FoeCaster.aside_m(sp, 10.0, RigActor.WALK, RigActor.GROUND_ACCEL)
 		var late := FoeCaster.aside_m(sp, 10.0, RigActor.WALK, RigActor.GROUND_ACCEL, 0.3)
-		var near := FoeCaster.aside_m(sp, 5.0, RigActor.WALK, RigActor.GROUND_ACCEL)
-		tight[id] = "10 m: %.2f, 0.3 s late: %.2f, 5 m: %.2f" % [at10, late, near]
+		var near := FoeCaster.aside_m(sp, float(sp.near_m), RigActor.WALK, RigActor.GROUND_ACCEL, -float(sp.get("commit_s", 0.0)))
+		tight[id] = "10 m: %.2f, 0.3 s late: %.2f, %.0f m: %.2f" % [at10, late, float(sp.near_m), near]
 		if at10 < hit_m * 2.0 or late <= hit_m or near <= hit_m:
 			bad += 1
 	var fast := FoeCaster.aside_m({"speed_mps": 34.0}, 10.0, RigActor.WALK, RigActor.GROUND_ACCEL)
@@ -408,10 +408,11 @@ func _boss() -> void:
 	(rec.ai as MonsterAI).hp = 1500.0
 	var home := Vector3(rec.cell)
 	var stand := best.cell_to_world(Vector3(spot))
+	var near_at := best.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(rec.cell), 2.1, 3.0, 2.4)))
 	var evs: Array = []
 	best.enemy_attack_resolved.connect(func(e: Dictionary) -> void: evs.append(e))
 	# One cast from its first moment: he is put back to 7 m and made ready. `mid`: called once half-way through the tell.
-	var cast := func(mid: Callable, walk: float) -> Dictionary:
+	var cast := func(mid: Callable, walk: float, near := false) -> Dictionary:
 		best.tick_combat(DT, Rig.rows(who))
 		rec.cell = home
 		rec.hold_t = 0.0
@@ -422,7 +423,7 @@ func _boss() -> void:
 		who.vitals.reset()
 		who.fsm.revive()
 		who.fsm.hitstop = 0.0
-		who.global_position = stand
+		who.global_position = near_at if near else stand
 		b.next_at = 0.0
 		b.caster.will = b.caster.will_max
 		b.caster.dry = false
@@ -445,7 +446,7 @@ func _boss() -> void:
 				if out.shown > 1.0 and not done and mid.is_valid():
 					done = true
 					mid.call()
-			elif b.last == "flying" and walk > 0.0:
+			if walk > 0.0 and (b.last == "flying" or (b.ends_at >= 0.0 and b.ends_at - best.sim_time < 0.45)):
 				var to := best.cell_to_world(rec.cell) - who.global_position
 				side = Vector3(to.z, 0.0, -to.x).normalized()
 				s = minf(walk, s + RigActor.GROUND_ACCEL * DT)
@@ -460,7 +461,10 @@ func _boss() -> void:
 	_gate("FK11a", none and stood.last == "hit" and is_equal_approx(float(stood.hp_lost), 26.0) and stood.shown >= 1.85 and stood.top > 0.9 and n_ev == 1,
 		"the lich shows his spell and it hits one who stands; the barrow king casts nothing", str(stood))
 	var walked: Dictionary = cast.call(Callable(), RigActor.WALK)
-	_gate("FK11b", walked.last == "missed" and float(walked.hp_lost) == 0.0, "one who steps out of its line is clear", str(walked))
+	var close: Dictionary = cast.call(Callable(), 0.0, true)
+	var stepped: Dictionary = cast.call(Callable(), RigActor.WALK, true)
+	_gate("FK11b", walked.last == "missed" and float(walked.hp_lost) == 0.0 and close.last == "hit" and stepped.last == "missed" and float(stepped.hp_lost) == 0.0,
+		"one who steps out of its line as he commits is clear, 7 m off and 2.4 m off (planted: standing there he is not)", "%s / %s / %s" % [str(walked), str(close), str(stepped)])
 	var light: Dictionary = cast.call(func() -> void: best._damage_occupant(rec, 12.0, "cut", 0, Vector3.FORWARD, 60, "melee", 4.0), 0.0)
 	var heavy: Dictionary = cast.call(func() -> void: best._damage_occupant(rec, 40.0, "crush", 0, Vector3.FORWARD, 60, "melee", 4.0), 0.0)
 	_gate("FK11c", light.last == "hit" and heavy.last == "broken" and float(heavy.hp_lost) == 0.0 and heavy.kind == "staggered" and heavy.reel > 1.5 and b.bolts.is_empty(),

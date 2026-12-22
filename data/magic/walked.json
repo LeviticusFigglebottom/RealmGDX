@@ -4,7 +4,7 @@
  "theme_boundary": "core: ids and numbers only; words in data/themes/<theme>/magic/walked.json",
  "doc": "Magic as the walked valley teaches it (docs/cloud/sk/MAGIC.md): what a staff-bearer knows at the start, what is learned where, for how much coin and time, and at what level of the skill trees. Read by game/magic/spell_craft.gd.",
  "foes": {
-  "doc": "Foes that cast by the player's rules (game/magic/foe_caster.gd, boss_caster.gd). A spell is shown windup_s (never under wind_floor_s, never under the telegraph floor), costs its Will as the wind-up begins, and is lost to a stagger or to one blow of break_damage health. A bolt keeps speed_mps on a straight line to where its mark stood when it left the hand and strikes within hit_m of his body: a walker who starts then, from near_m out, is clear of it. A fan strikes everyone within reach_m and cone_deg when it ends. `touch` is what a school leaves on the one it hits.",
+  "doc": "Foes that cast by the player's rules (game/magic/foe_caster.gd, boss_caster.gd). A spell is shown windup_s (never under wind_floor_s, never under the telegraph floor), costs its Will as the wind-up begins, and is lost to a stagger or to one blow of break_damage health. A bolt keeps speed_mps on a straight line to where its mark stood when it left the hand and strikes within hit_m of his body: a walker who starts then, from near_m out, is clear of it; one with commit_s holds the line it had that long before it leaves the hand, so it can be stepped out of from close by too. A fan strikes everyone within reach_m and cone_deg when it ends. `touch` is what a school leaves on the one it hits.",
   "wind_floor_s": 1.0,
   "break_damage": 9.0,
   "open_s": 1.4,
@@ -23,7 +23,7 @@
    "charge_bolt": {"school": "charge", "form": "bolt", "cost": 12, "windup_s": 1.5, "recover_s": 1.2, "near_m": 5.0, "far_m": 16.0, "speed_mps": 11.0, "damage": 16.0, "poise": 14.0},
    "heat_fan": {"school": "heat", "form": "cone", "cost": 8, "windup_s": 1.1, "recover_s": 1.2, "near_m": 0.0, "far_m": 2.8, "reach_m": 3.4, "cone_deg": 80.0, "damage": 13.0, "poise": 14.0},
    "cold_fan": {"school": "cold", "form": "cone", "cost": 8, "windup_s": 1.1, "recover_s": 1.2, "near_m": 0.0, "far_m": 2.8, "reach_m": 3.4, "cone_deg": 80.0, "damage": 11.0, "poise": 14.0},
-   "cold_lance": {"school": "cold", "form": "bolt", "cost": 20, "windup_s": 1.9, "recover_s": 1.3, "near_m": 3.5, "far_m": 14.0, "speed_mps": 8.0, "damage": 26.0, "poise": 20.0}
+   "cold_lance": {"school": "cold", "form": "bolt", "cost": 20, "windup_s": 1.9, "commit_s": 0.5, "recover_s": 1.3, "near_m": 2.0, "far_m": 14.0, "speed_mps": 8.0, "damage": 26.0, "poise": 20.0}
   },
   "casters": {
    "outlaw_caster": {

@@ -6,8 +6,8 @@ extends RefCounted
 ##
 ## He casts between his blows, never over one, and never while another of the room winds up: the bestiary's own hold
 ## (hold_t, windup_s) is the wind-up, so the lock-on row, the telegraph ring and the raised body are the ones every blow
-## has. The spell is shown long (foes.spells windup_s), flies slowly on a straight line to where the hero stood when it
-## left the hand, and is answered as a hedge-caster's is: stepped out of, dodged through, taken on the guard, turned by a
+## has. The spell is shown long (foes.spells windup_s), flies slowly on a straight line to where the hero stood when he
+## committed to it (commit_s before it leaves the hand), and is answered as a hedge-caster's is: stepped out of, dodged through, taken on the guard, turned by a
 ## ward, stopped by a wall, or broken in the hand by a heavy blow or by breaking his poise (then he reels open_s).
 
 const META := &"boss_caster"
@@ -22,6 +22,7 @@ var ends_at := -1.0                   # sim_time the wind-up runs out; -1: none
 var last := ""                        # what came of the last one (tests, a fight log)
 var _windup0 := 0.6
 var _was := -1.0
+var _aim := Vector3.INF               # where his mark stood when he committed
 var _live: WeakRef = null
 
 static var _casts: Dictionary = {}
@@ -83,6 +84,7 @@ func step(live: DbBossLive, rec: Dictionary, who: Dictionary, now: float) -> voi
 	rec.windup_s = s + HOLD_ON_S                        # (held a breath past it, so no blow of his begins on the tick it flies)
 	rec.hold_t = rec.windup_s
 	ends_at = now + s
+	_aim = Vector3.INF
 	rec["guard_break_blow"] = false                     # (his last stroke may have been one no guard holds: this one a guard does)
 	live._say(FoeCaster.word("tell", String(sp.school), {"name": String(rec.display_name)}))
 	live._cue(live.fight.phase if live.fight != null else 0, "cast_" + String(sp.school))
@@ -103,8 +105,9 @@ func _winding(live: DbBossLive, rec: Dictionary, who: Dictionary, now: float, dt
 		last = "broken"
 		return
 	var hero := who.get("actor") as RigActor if not who.is_empty() else null
-	if hero != null:
-		live.best._face(rec, hero.global_position)
+	if hero != null and (now < ends_at - float(sp.get("commit_s", 0.0)) or _aim == Vector3.INF):
+		_aim = hero.global_position                        # he turns after his mark until he commits, then the line stands
+		live.best._face(rec, _aim)
 	var hand := _hand(live, rec)
 	if now < ends_at:
 		caster.gather(live.best, _valley(live), hand, 1.0 - (ends_at - now) / maxf(float(rec.windup_s), 0.01), dt)
@@ -115,10 +118,10 @@ func _winding(live: DbBossLive, rec: Dictionary, who: Dictionary, now: float, dt
 	rec.reel_t = maxf(float(rec.reel_t), float(sp.recover_s))      # the opening after it: he stands with an empty hand
 	rec.reel_kind = "recover"
 	rec.attack_t = 0.0
-	if hero == null or hero.is_down():
+	if hero == null or hero.is_down() or _aim == Vector3.INF:
 		return
 	FoeCaster.sound(_valley(live), String(sp.school), "cast", hand)
-	var node := FoeCaster.bolt(sp, hand, hero.global_position + Vector3(0.0, FoeCaster.CHEST_M, 0.0), 9800)
+	var node := FoeCaster.bolt(sp, hand, _aim + Vector3(0.0, FoeCaster.CHEST_M, 0.0), 9800)
 	live.add_child(node)
 	node.global_position = hand
 	live.get_tree().create_timer(5.0).timeout.connect(node.queue_free)      # (a fight that ends another way leaves none hanging)
