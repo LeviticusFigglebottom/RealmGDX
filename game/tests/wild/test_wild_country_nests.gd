@@ -279,7 +279,14 @@ func _run() -> void:
 				continue
 			var to := at + Vector3(gap.normalized().x, 0.0, gap.normalized().y) * left
 			await ground_ready(p, me, to)
-			await p.walk_keys(to, 1.5, 40.0, true)
+			var short: float = await p.walk_keys(to, 1.5, 40.0, true)
+			for side: float in [6.0, -12.0, 18.0]:           # nose against a tree: step round it, one side then the other
+				if short <= 3.0 or found.has(id):
+					break
+				var here: Vector3 = v.player_actor.global_position
+				var ahead := Vector3(at.x - here.x, 0.0, at.z - here.z).normalized()
+				await p.walk_keys(here + Vector3(-ahead.z, 0.0, ahead.x) * side - ahead * 1.5, 1.5, 12.0, true)
+				short = await p.walk_keys(to, 1.5, 40.0, true)
 			p.look_at(at)
 			await p.frames(45)
 			print("  looked from %.0f m: %s" % [Vector2(v.player_actor.global_position.x - at.x, v.player_actor.global_position.z - at.z).length(), str(pl.sees(v, at, sight)) + _between(pl, v, at, sight)])
