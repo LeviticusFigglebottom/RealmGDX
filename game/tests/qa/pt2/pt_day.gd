@@ -234,6 +234,39 @@ func mouth_probe() -> void:
 			await p.close_all()
 
 
+## Every cast from the spots where some counted and some did not: what it was (bolt, touch), what it was aimed at.
+func cast_probe() -> void:
+	var hits: Array = []
+	p.v.combat_encounters.combat_hit.connect(func(h: Dictionary) -> void: hits.append("%s->%s" % [h.get("source", "?"), h.get("target_id", "?")]))
+	p.v.valley_gear.lend_practice_arms("Ser Aldric")
+	var chest := Vector3(34.0, 3.85, 13.3)
+	var t := Vector3(31.4, 3.85, 13.3)
+	var spots: Array = []
+	for d: float in [2.0, 2.4, 2.7, 3.0, 3.3, 3.6, 4.0, 5.0]:
+		spots.append(["%.1f m west" % d, Vector3(t.x - d, 0, 13.4), t])
+	spots.append(["the day's spot", Vector3(34.5, 0, 14.71), t])
+	for spot: Array in spots:
+		await p.teleport(spot[1])
+		for _q in 9:
+			if p.v._active_archetype() == "spell_staff":
+				break
+			await p.key("Q")
+			await p.idle(0.9)
+		for k in 3:
+			await aim(spot[2])
+			hits.clear()
+			var before := str(p.v.last_projectile_fired.get("projectile", ""))
+			var shot: Dictionary = p.v._solve_shot(34.0, 0.0, 0.4)
+			var q := PhysicsRayQueryParameters3D.create(shot["muzzle"], (shot["muzzle"] as Vector3) + ((shot["aim_point"] as Vector3) - (shot["muzzle"] as Vector3)).normalized() * 12.0)
+			q.exclude = p.v._player_shot_exclude()
+			var h := p.v.get_world_3d().direct_space_state.intersect_ray(q)
+			var on := "%s/%s" % [(h.get("collider") as Node).get_parent().name, (h.get("collider") as Node).name] if not h.is_empty() else "nothing"
+			await p.key("G")
+			await p.idle(1.6)
+			print("   %s, view %s, cast %d: aim point %.2f m from the staff, on %s; touch wanted %s -> %s; hits %s" % [spot[0], str(p.v.player_ctrl.view), k + 1, (shot["muzzle"] as Vector3).distance_to(shot["aim_point"]), on, str(p.v.spell_touch_wanted()),
+				"a bolt" if str(p.v.last_projectile_fired.get("projectile", "")) != before else "no bolt", str(hits)])
+
+
 func thrown() -> void:
 	var g: ValleyGear = p.v.valley_gear
 	for o: Dictionary in p.v._deeds_presenter().observers():
@@ -305,6 +338,10 @@ func _run() -> void:
 		await spell_probe()
 		quit(0)
 		return
+	if OS.get_cmdline_user_args().has("part=cast"):
+		await cast_probe()
+		quit(0)
+		return
 	if OS.get_cmdline_user_args().has("part=mouth"):
 		await mouth_probe()
 		quit(0)
@@ -335,8 +372,17 @@ func _run() -> void:
 	await after("out of the Flagon")
 	await p.go(dr + od * 2.0, 0.5)
 	p.look_at(dr)
+	var asked := p.hud_prompt()
 	await p.key("E")
+	await p.idle(1.0)
+	note("E at the door under '%s'" % asked, "asks: %s %s | on the screen %s" % [p.card_text(), str(p.card_ids()), on_screen(300)])
+	for b: Button in root.find_children("*", "Button", true, false):      # the room's card: its own words, clicked
+		if b.is_visible_in_tree() and not b.disabled and (b.text.containsn("sleep") or b.text.containsn("take a room") or b.text.containsn("for the night")):
+			print("    click '%s'" % b.text)
+			b.pressed.emit()
+			break
 	await p.idle(3.0)
+	await p.close_all()
 	await after("the night")
 	while p.v.atmosphere_rig.get_hour() < 8.5:
 		await p.idle(2.0)

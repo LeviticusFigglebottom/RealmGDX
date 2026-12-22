@@ -80,7 +80,14 @@ func _run() -> void:
 	if not await p.boot_clicks("", 11):
 		quit(1)
 		return
-	if OS.get_cmdline_user_args().has("what=afterload"):
+	if OS.get_cmdline_user_args().has("what=health"):
+		await p.idle(50.0)
+		p.v.player_actor.vitals.hp = 23.0        # HARNESS: hurt
+		hours("hurt, hp %.0f, before F5" % p.v.player_actor.hp)
+		await p.save_key()
+		await p.load_key()
+		hours("after F9, hp %.0f" % p.v.player_actor.hp)
+	elif OS.get_cmdline_user_args().has("what=afterload"):
 		for phase: String in ["before any load", "after F9", "after title and Continue"]:
 			if phase == "after F9":
 				var sv: String = await p.save_key()
