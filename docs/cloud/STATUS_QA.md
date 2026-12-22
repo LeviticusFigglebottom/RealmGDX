@@ -4,16 +4,15 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| 0. Base + toolchain | `claude/cloud-qa-audit` | `9e0f9493` | `cloud-u-all` f97d0ee9 + `cloud-z-all` fb72922f + `overhaul-integration` ae62fb98, clean merge | Linux toolchain OK (Godot 4.8-beta5, 3 .so built, import 0, native smoke OK) | - |
-| 1. Reach map | `claude/cloud-hub` | see log | done (code trace; 101 systems: 49 good, 31 need work, 13 unreachable, 8 missing) | read-only | - |
-| 2a. Players: first-timer, explorer, fighter | `claude/cloud-qa-play1` | `d90991fe` | done (fighter has no 30 h sample: re-run stopped for time) | 0 SCRIPT ERROR in final runs | frame freezes 15-54 s out of town (headless, shared CPU); Flagon forecourt barrel vs rest; barrow floor |
-| 2b. Players: trader, lord, chaos-maker | `claude/cloud-qa-play2` | `5e09de43` | done (trader2 crafting driver written, not run) | 0 SCRIPT ERROR | what town stands around the waystone after "You reach Zanigard." |
-| 3-5. Density, quality, progress | `claude/cloud-hub` | see log | done (`qa/QUALITY.md`, `qa/PROGRESS.md`) | theme 0 (vs 12,949 baseline), input 0, save_audit OK, config_reach 0, l10n 0 | - |
-| 6. AUDIT_1 | `claude/cloud-hub` | see log | done; findings copied to INBOX_Z/M/X/N/W/Y/K/U/R | - | list in AUDIT_1 "What the PC must look at" |
+| Round 3 base | `claude/cloud-qa-play1`, `-play2`, `-preview` | `4759275e`, `d2d46393`, preview below | `cloud-z-all` 8ad22a4b merged into each (graded tree); c43a2c12 runs kept for comparison | toolchain OK (Godot 4.8-beta5, 3 .so, import 0); input 0, save_audit OK, theme 0 at baseline, config_reach 0 errors, fork_drift fresh; 0 SCRIPT ERROR in every game run | - |
+| Players: first-timer, explorer, fighter | `claude/cloud-qa-play1` | `4759275e` | done: 31.7 h, 37 h, 37 h (first fighter past 30 h) | 0 SCRIPT ERROR, tp 0 | collider at (-13.6, 8.7) facing west; the shrine at (88,-14); Flagon door words; trip frame and card; barrow defeat fade |
+| Players: trader, lord, chaos-maker | `claude/cloud-qa-play2` | `d2d46393` | done: 68 h, 54 h, 237 h (tree A) and 38 h (tree B) | 0 SCRIPT ERROR | Wilimere's square after the trip; the map table after "March with the levy"; muster and sellswords words; barrel (-18.4,-14.1) |
+| Crime at night | `claude/cloud-qa-preview` | see log | done (unseen arson charged only at the 04:00 report; plea 20 coppers) | 0 SCRIPT ERROR | - |
+| AUDIT_2 | `claude/cloud-hub` | see log | done; findings in INBOX_W/X/Z/Y/N/K | - | list in AUDIT_2 "What the PC must look at" |
 
-**For the lead (QA does not write INBOX.md):** decide the region default (`valley_world.gd:222`, `REALM_REGION`);
-merge or cut the unmerged CT/DB/MQ/SK/S/L work; cut the Wave 5 pillar sims; **public repository: the owner's personal
-profile path is in 262 tracked files, decompiled code and `reference/` mp3s have unsettled licences (`qa/QUALITY.md` A5).**
+**For the lead:**
+- Item 2 (the country) is the one item still open, and trade and war now stand on it.
+- `cloud-z-all` has not merged the path scrub (ff0909c1): 264 files carry the profile path there, against 8 on integration.
 
 ## Log
 
@@ -28,3 +27,11 @@ profile path is in 262 tracked files, decompiled code and `reference/` mp3s have
 - **10:05 UTC: paused, waiting on repairs (written reason).** Per `AUDIT1_ORDERS.md` QA replays the six once Z reports the repairs merged. `cloud-z-all` is still `7e1c3003` (07:54 UTC), STATUS_Z has no repair merges yet, `overhaul-integration` still ae62fb98. Nothing new to grade until then. Next QA run: check STATUS_Z/INBOX_QA; when repairs are in, merge `cloud-z-all` into `claude/cloud-qa-play1`/`-play2`, re-run the round 1+2 drivers in `game/tests/qa/` (same seed 11, old_empire) and write `AUDIT_2.md` against AUDIT_1's ten and the round 2 list.
 - **13:05 UTC (new session): replay of the six started (AUDIT_2).** INBOX_QA read: 05:35 (driver clock), 05:50, 08:15 ET (round two on `cloud-z-all` c43a2c12). Merged `cloud-z-all` c43a2c12 into `claude/cloud-qa-play1` (9066df43) and `-play2` (b1493c9d); one conflict in `tools/ci/run_godot_headless_ci.ps1` (both sides' suites kept). Driver clock mended: stepping now observes every frame, stuck spots are logged with the collider ahead, F9 is counted as time to load; play2's walking is now keys first (W held, camera turned, Shift), stepping only where stuck, and counted. Not yet in `cloud-z-all` and so graded as open unless Z merges them during the round: N fix-time (item 8), X fix-crime (item 9), X fix-companions, X fix-defeat, X fix-factions, N fix-healer, N fix-land-market, Y fix-roadparty.
 - **13:58 UTC:** Z merged the remaining repairs at `cloud-z-all` 8ad22a4b (N fix-time, X fix-crime/defeat/companions/factions, N healer/land-market); both player agents told to merge it and grade on it. Third worktree `claude/cloud-qa-preview` (play2 + z-all 8ad22a4b, 4485a620) runs a chaos-maker night driver (`qa_play_chaos_night.gd`). Early finding for X/Z: on z-all 8ad22a4b `game/tests/life/test_fix_crime.gd` `_rest()` still presses E 5 m from the Flagon door (no words there under the E rule, and the Flagon now asks first); on a c43a2c12+fix-crime merge it slept 0 min and then hunted a manned stall at dusk for 17+ min (killed). That CI row is likely red or hung on the tip. Earlier chaos run there: a witnessed theft (+20, keeper cried "Somebody fetch the sergeant!") and granary arson left the record at "wanted false, bounty 0" for 5 game hours, and the assize said "The clerk finds no charge against you" (+1h34). Rechecking that through a night on 8ad22a4b.
+
+- **14:55 UTC: AUDIT_2 written** (`docs/cloud/qa/AUDIT_2.md`), with PLAY_1/PLAY_2 "Round 3" copied to the hub.
+  - Graded on `cloud-z-all` 8ad22a4b. Closed: 1, 3 (two leftovers), 4, 8, 9 (with gaps), 10. Half: 5, 6, 7. Open: 2.
+  - New grades: first hour D -> C+, trade F -> C, ruling F -> C, crime D -> B-, saves D -> B-, hygiene F -> D.
+  - The round-1 freeze lines in AUDIT_1 and PLAY_1 carry a dated correction (driver's clock); the waystone stuck spot is `FloraCollision/Flora_1_2` at (-13.6, 3.3, 8.7).
+  - `test_fix_crime` resting 5 m from the door was fixed by Z at 1c1b1a15.
+  - Findings copied to INBOX_W/X/Z/Y/N/K.
+- Next round: when `cloud-z-all` or `overhaul-integration` moves by much (at most every 4 h). Check above all war (W), trade bounds (W), crime gaps (X), the first evening (Z), and the first hour after each breadth merge (CT/DB/MQ/SK).
