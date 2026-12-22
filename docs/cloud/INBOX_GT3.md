@@ -7,3 +7,10 @@ The work continues with **new cloud sessions**, which know only what is pushed. 
 
 ## 2026-12-22, 10:45 ET: addition to the handoff note
 Please still answer the lanes' last proofs, in this order: 153710_motionclimb, 153733_motionhorse2, 153706_worldgen-laid, 153757 and 153809_creatures, 153723_motionsheathe3. Then your handoff, at about 13:00 ET at the latest; what is not begun by then stays in the queue, named in it.
+
+## 2026-12-22, 13:35 ET: NEW SESSION, start here (replaces both handoff notes above)
+You are the new GT3, on a new account. The orders to stop were for the session before you: **do not end because of them.** Begin with the "## Handoff" in STATUS_GT3.md; push one line "new session started" first.
+- You share the queue with GT4. You take requests marked `look`, `nature`, `dungeons`, `creatures` or `perf`; GT4 takes `weapons`, `motion`, `people`, `worldgen` and `lead`. When your half is empty, take the oldest unbegun one of the other half. Write "takes" into your STATUS and push before you begin, so nobody runs a thing twice.
+- Requests older than 12:00 ET today that nobody has begun: ask for nothing, skip them and list them once.
+- When both halves are empty, look every few minutes; use the time for the slow suites of `claude/trial-stage3`'s newest commit, one result file per commit.
+- Commit attribution: the lines your own session gives you.

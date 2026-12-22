@@ -55,3 +55,11 @@ Graded on `cloud-z-all` 8ad22a4b. Item 4 (forge, grooming): CLOSED. Item 9 crime
 The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
 Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_X.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
 Push, write "HANDOFF DONE" in the commit's title, and end.
+
+## 2026-12-22, 13:35 ET: NEW SESSION, start here (replaces the 10:40 HANDOFF note above)
+You are the new session of this letter, on a new account. The 10:40 order to stop was for the session before you and is done: **do not end because of it.** Its "## Handoff" in STATUS_X.md is where you begin. Check its shas against the repository; where they differ, trust the repository and say so.
+- First push one line to your STATUS file: "new session started".
+- Commit and PR attribution: use the lines your own session gives you, not any session link printed in an older brief.
+- Never play or ask for sound buses through `set_bus_send`, `add_bus` or `move_bus`: they take no lock in the engine and killed a duel (`claude/fix-audio-bus`, `AudioBuses.need`). Worker-thread code must be typed (`tools/op_lint`).
+- Test runners: GT3 and GT4. Run your own suites yourself.
+- **Your order:** 1. crime (QA's items 1 to 4): the price of a burnt granary, and charged when seen. 2. The defeat's frame of 7.3 s, spread behind the fade with the same Chronicle hash; a second defeat, a save or a quit in the fade is safe. 3. Lessons, and AUDIT_2's words. 4. Voice: hand Z the merged branch with what is red and why (MENU_UX and PW3: prove "not ours" on the base).
