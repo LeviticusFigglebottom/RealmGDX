@@ -1,17 +1,17 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
 ## Now
-Updated 2026-12-22 07:50 UTC. Session started; base merged and pushed.
+Updated 2026-12-22 10:30 UTC. Session started; base merged and pushed.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
 | base | `claude/cloud-db-all` | `18a1dfb3` | base: `cloud-u-all` + `cloud-z-all` + `overhaul-integration` + `prod-dungeons-wide` + `cloud-s-blueprints`, all merged clean | Linux toolchain OK; data_tools_ci 80/80; site suites 7/8 (below) | SM8 orphan, below |
 | 1 kinds and sizes | `claude/cloud-db-kinds` | - | WIP | - | - |
 | 2 bosses | `claude/cloud-db-bosses` | - | WIP | - | - |
-| 3 loot | `claude/cloud-db-loot` | - | WIP | - | - |
-| 4 difficulty | `claude/cloud-db-difficulty` | - | WIP | - | - |
+| 3 loot | `claude/cloud-db-loot` (merged into `claude/cloud-db-all` @ `4f9390e0`) | `f2e6d2d3` | done, not READY until fresh-merge gates | test_db_loot_rules 15/15, test_db_loot_roller 15/15, test_db_loot_reach 8/8, loot_lint pytest 22/22, lints clean | LOOT.md photo list: reward toast L0R05 slot 1, boss toast L0R03, keepsake returned to Orin Forge, set ward line |
+| 4 difficulty | `claude/cloud-db-difficulty` (merged into `claude/cloud-db-all`) | `5da9e4c8` | done, not READY until fresh-merge gates | test_delve_settings 65/65, test_delve_e2e 22/22 (also green on the merge with part 5), config_reach 0 errors, lints clean | **`chronicle/src/knob_ids.h` changed (new knob `dungeon.delve_setting`, id 324): the PC rebuilds the DLLs.** New Journey row "The places below"; two-line mouth prompt |
 | 5 life after | `claude/cloud-db-after` (merged into `claude/cloud-db-all`) | `2bbac420` | done, not READY until the fresh-merge gates | test_db_site_after 36/36, test_db_after_reach 21/21, live_backend 8/8; datalint, save_audit, theme_lint, raw_rng, l10n strict, input strict, config_reach, fork_drift all clean | `docs/cloud/db/AFTER.md` photo list: a guarded mouth (brazier, guard), a resettled mine (lamps, cart), spoil heaps at a looted barrow, cold mist at a haunted crypt |
-| 6 proof bots | - | - | not started | - | - |
+| 6 proof bots | `claude/cloud-db-bots` | - | WIP | - | - |
 
 ### Decision asked of the lead now
 - **The region is still off by default** (`ValleyWorld.region_on()` reads `REALM_REGION=1`; nothing in the menu sets
@@ -25,6 +25,15 @@ Updated 2026-12-22 07:50 UTC. Session started; base merged and pushed.
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 10:30 UTC: parts 3 (loot) and 4 (difficulty) done and merged into `claude/cloud-db-all` with part 5.
+  Difficulty: knob `dungeon.delve_setting` (Lantern lit, Wayfarer = as before, Old blood, No quarter) changes foes'
+  wits, numbers, damage, tells and supplies, never health; reading at the mouth; party scaling; a fall below becomes
+  a told and saved story (extends `ValleyDefeat`). Loot: reward rooms and bosses give few meant things (22 uniques,
+  5 sets, tools, books, charts, 8 keepsakes wanted back in Belorgard) and coin/goods by who lived there, all through
+  two new ItemLedger commands and the one purse; replaces the ripple's random weapon and the old random chest where
+  a site has a plan. Found by part 4, not DB's to fix: **a loaded journey has empty `GameSession.config_overrides`**,
+  so every journey knob (`combat.difficulty`, `combat.defeat_outcomes`, ...) falls back to default after Continue;
+  the delve setting keeps its own copy in the journey record. Owner of config and saves, please look.
 - 2026-12-22 08:55 UTC: part 5 (life after) done: `SiteAfter` state machine (re-settled, guarded, looted, haunted,
   retaken, reinforced; at most 2 changes a day, 3 hostile, 4 per site, cool-downs), new occupant plans, mouth prompt,
   banner and bounded town talk (`resident_talk.gd _show` hook). Edits outside DB folders: `site_dungeon_save.gd`
