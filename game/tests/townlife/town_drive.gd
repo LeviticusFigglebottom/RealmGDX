@@ -6,7 +6,8 @@ extends RefCounted
 ##   - Title -> New Journey -> a way to begin -> Begin Journey are Button.pressed emits (clicks on those buttons).
 ##   - E and Esc are key presses through Input.parse_input_event (the viewport routes them as a real key).
 ##   - Walking stands the body on the ground one physics frame at a time along a straight line at a run (7 m/s) and
-##     sets its facing (QA's run_to); the move keys are not used; walls are not checked.
+##     sets its facing (QA's run_to); the move keys are not used; walls are not checked. It waits for ground still
+##     coming in, as a walking player must.
 ##   - A card's choice is a Button.pressed emit (a click).
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -21,6 +22,7 @@ var tag := ""
 var launcher: RealmLauncher = null
 var v: LivingValley = null
 var tmp := ""
+var held_frames := 0   # frames spent waiting for ground (wait_ground)
 
 
 func _init(p_tree: SceneTree, p_tag: String) -> void:
@@ -100,6 +102,16 @@ func press(action: StringName) -> void:
 	await frames(2)
 
 
+## Waits while the world holds the body because the ground under it is still coming in (ValleyWorld.arrive: out of
+## the player's hands until then), thirty seconds of frames at most: a player cannot walk where there is no ground yet.
+func wait_ground() -> void:
+	for _i in 1800:
+		if v.world == null or not v.world.has_method(&"is_held") or not bool(v.world.call(&"is_held", v.player_actor)):
+			return
+		held_frames += 1
+		await tree.physics_frame
+
+
 ## Runs along a straight line to `to` (stopping `stop_short` before it) and faces `face_to`.
 func run_to(to: Vector3, face_to: Vector3 = Vector3.INF, stop_short := 0.0) -> void:
 	var from := v.player_actor.global_position
@@ -111,6 +123,7 @@ func run_to(to: Vector3, face_to: Vector3 = Vector3.INF, stop_short := 0.0) -> v
 		var f := d * float(i) / n
 		LJ.stand(v, Vector3(from.x + dir.x * f, 0.0, from.z + dir.y * f), face_to if face_to != Vector3.INF else to)
 		await tree.physics_frame
+		await wait_ground()
 	if face_to != Vector3.INF:
 		LJ.face(v, face_to)
 	await frames(2)

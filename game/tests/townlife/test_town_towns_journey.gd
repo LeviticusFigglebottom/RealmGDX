@@ -93,6 +93,7 @@ func _run_watching(to: Vector3) -> void:
 		var f := float(i) / n
 		LJ.stand(v, Vector3(from.x + flat.x * f, 0.0, from.z + flat.y * f), to)
 		await physics_frame
+		await D.wait_ground()
 		if i % 6 == 0:
 			_observe()
 	await D.frames(2)

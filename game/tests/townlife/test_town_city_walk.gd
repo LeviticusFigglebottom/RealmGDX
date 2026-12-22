@@ -128,7 +128,7 @@ func _run() -> void:
 		LJ.press_card(v, "leave")
 		await process_frame
 	var h1 := TownLife.hour_of(v)
-	_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 600.0 and h1 >= 6.5 and h1 < 9.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, h1])
+	_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 600.0 and h1 >= 6.5 and h1 < 9.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, h1], String(tl.last_outcome.get("text", "")) + " / " + v.interact_prompt())
 	var used: Dictionary = {}
 	var shut_seen: Array = []
 	for round_i in 3:
