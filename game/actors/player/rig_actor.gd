@@ -532,6 +532,8 @@ func _move(dt: float) -> void:
 		busy_slow *= lerpf(1.0, 1.0 - 0.28 * _landing_absorb_k, absorb_w)
 		_landing_absorb_t = maxf(0.0, _landing_absorb_t - dt)
 	var want := move_dir * move_speed * busy_slow
+	if is_swimming:
+		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
@@ -564,8 +566,7 @@ func _move(dt: float) -> void:
 	var swim_info := {}
 	if swim_controller != null:
 		var slot_key := SwimController.actor_key(slot, actor_id)
-		var stroke := want * float(athletic_mods.get("swim_mult", 1.0)) if is_swimming else want  # cloud SK: the stroke
-		swim_info = swim_controller.step_actor(slot_key, self, stroke, swim_vertical, want_jump, dt)
+		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
 	in_water = bool(swim_info.get("in_water", false))
 	is_swimming = bool(swim_info.get("swimming", false))
 	if is_swimming:
