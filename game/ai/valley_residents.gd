@@ -937,6 +937,8 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 			kind = &"carry"
 		elif a.act.has("rows") and not a.cycle_main:
 			kind = &"hoe"
+		elif a.held_r in [&"hoe", &"scythe"]:
+			kind = &"shoulder"            # to and from the field the tool goes over the shoulder (people lane)
 		elif String(a.act.get("pose", "")) == "run_play":
 			kind = &"run_play"
 	elif not is_nan(a.talk_look):

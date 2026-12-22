@@ -16,7 +16,7 @@ static const float TONES = 6.0f; // shade steps between two colours of a ramp
 enum { H_PRIM, H_BONE, H_MAT, H_MODE, H_BLEND, H_SHADE, H_PAT, H_PFREQ, H_PSHADE, H_PDEPTH, H_ONLY, H_THICK, H_MAT2, H_COUNT, HEADER };
 enum { P_ELL, P_BOX, P_CONE, P_LOFT, P_TUBE, P_STAMP, P_REGION, P_PLATE };
 enum { M_ADD, M_CUT, M_PAINT, M_SHELL, M_FILL };
-enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS };
+enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS, T_HAIR };
 
 struct FigureSculptor::Op {
 	const float *p = nullptr;
@@ -310,6 +310,29 @@ float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const 
 		}
 		case T_WOOD:
 			return noise3(p.x * f * 3.0f, p.y * 0.5f, p.z * f * 3.0f) * 2.0f - 1.0f;
+		case T_HAIR: {
+			// Combed hair: strands that leave the whorl, the knot or the parting (the shape's own up axis) and run down the
+			// head from there. Each strand is one tone for a hand's length and ends in a point over the next: the marks on a
+			// head of hair all run the way it was combed. + is darker.
+			Vector3 q(p.x - o.p[0], p.y - o.p[1], p.z - o.p[2]);
+			if (o.rot) {
+				q = Vector3(o.m[0] * q.x + o.m[1] * q.y + o.m[2] * q.z, o.m[3] * q.x + o.m[4] * q.y + o.m[5] * q.z, o.m[6] * q.x + o.m[7] * q.y + o.m[8] * q.z);
+			}
+			const float r = std::max(q.length(), 0.01f), rho = std::sqrt(q.x * q.x + q.z * q.z);
+			// how far down the strand: along the skull, then straight down
+			const float run = q.y > 0.0f ? std::acos(std::min(1.0f, q.y / r)) * 2.9f : 4.555f - q.y;
+			const float a = std::atan2(q.x, q.z) * f + std::sin(run * 0.7f) * 0.12f;
+			const int c = (int)std::floor(a);
+			const float u = std::fabs(a - (float)c - 0.5f), own = h3(c, 11, 3);
+			const float e = run * 0.2f + own * 1.7f;
+			const int part = (int)std::floor(e);
+			const float t = e - (float)part;
+			const float wide = t < 0.5f ? 0.5f : 0.5f - (t - 0.5f) * 0.8f;
+			// most strands have a shadow line down one side, which is what the eye follows
+			const bool line = a - (float)c < 0.3f && own > 0.3f;
+			const float tone = u > wide ? 0.95f : (line ? 0.7f : (own * 2.0f - 1.0f) * 0.4f + (h3(c, part, 5) * 2.0f - 1.0f) * 0.3f - 0.2f);
+			return tone * clampf((rho / r - 0.2f) / 0.3f, 0.0f, 1.0f);      // where they all meet there is one tone
+		}
 		case T_STUBBLE:
 			return h3((int)std::floor(p.x * 4.0f + 0.01f), (int)std::floor(p.y * 4.0f + 0.01f), (int)std::floor(p.z * 4.0f + 0.01f)) > 0.45f ? 1.0f : 0.0f;
 	}
@@ -352,6 +375,27 @@ void FigureSculptor::run(const Op &o) {
 	int x0 = std::max((int)std::floor((lo.x - margin) * res) - g.ox, 0), x1 = std::min((int)std::ceil((hi.x + margin) * res) - g.ox, g.sx);
 	int y0 = std::max((int)std::floor((lo.y - margin) * res) - g.oy, 0), y1 = std::min((int)std::ceil((hi.y + margin) * res) - g.oy, g.sy);
 	int z0 = std::max((int)std::floor((lo.z - margin) * res) - g.oz, 0), z1 = std::min((int)std::ceil((hi.z + margin) * res) - g.oz, g.sz);
+	if (o.mode == M_FILL && o.only >= 0) {
+		// under a step in one stuff (a lock that stands over the hair below it) the same stuff comes down flush: no shadowed slit
+		const uint8_t of = (uint8_t)(o.only + 1);
+		for (int y = std::min(y1, g.sy - 1) - 1; y >= y0; y--) {
+			for (int z = std::max(z0, 1); z < std::min(z1, g.sz - 1); z++) {
+				for (int x = std::max(x0, 1); x < std::min(x1, g.sx - 1); x++) {
+					const size_t i = g.at(x, y, z), up = g.at(x, y + 1, z);
+					const float wx = ((float)(x + g.ox) + 0.5f) * cell, wz = ((float)(z + g.oz) + 0.5f) * cell;
+					if (g.mat[i] || g.mat[up] != of || (g.mat[g.at(x, y, z + (wz > 0.0f ? -1 : 1))] != of && g.mat[g.at(x + (wx > 0.0f ? -1 : 1), y, z)] != of)) {
+						continue;
+					}
+					g.mat[i] = of;
+					g.lvl[i] = g.lvl[up];
+					g.rim[i] = 0;
+					g.d[i] = std::min(g.d[up], -0.3f * cell);
+					g.set_n(i, g.get_n(up));
+				}
+			}
+		}
+		return;
+	}
 	for (int y = y0; y < y1; y++) {
 		for (int z = z0; z < z1; z++) {
 			for (int x = x0; x < x1; x++) {
@@ -1098,6 +1142,13 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	// Where several shapes run into each other their planes splinter. Each cell takes the direction most of its neighbours
 	// of the same stuff agree on, so a cheek is one plane, and a border between two planes runs straight.
 	std::vector<Vector3> way(g.mat.size());
+	const bool visage = bone == 2 || (bone >= BODY && bone < BODY + 12); // the head and the plates of its face: one surface, one rule
+	// skin, blush, stubble, a scar: colours of one face, so they share its planes and no patch of them faces its own way
+	std::vector<uint8_t> flesh(257, 0);
+	for (size_t i = 0; visage && i < 257; i++) {
+		flesh[i] = i > 0 && mats[std::min(i - 1, mats.size() - 1)].surface == 8.0f;
+	}
+	auto one = [&](size_t a, size_t b) { return g.mat[a] == g.mat[b] || (flesh[g.mat[a]] && flesh[g.mat[b]]); };
 	const bool hand = bone == HAND_R || bone == HAND_L || bone >= BODY + 12;
 	for (size_t i : face) {
 		Vector3 n = g.get_n(i);
@@ -1107,11 +1158,17 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			const bool flesh = mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 8.0f;
 			if (flesh) {
 				n.y = n.y < 0.0f ? n.y * 0.25f : n.y * 0.6f;
-				if (bone == 2) {
+				if (visage) {
 					n.z += 0.45f;
 				}
-			} else if ((std::fabs(n.y) < 0.75f || (bone == 2 && n.y < 0.0f)) && mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface != 4.0f) {
-				n.y *= bone == 2 ? (n.y < 0.0f ? 0.2f : 0.7f) : 0.4f;
+			} else if ((std::fabs(n.y) < 0.75f || (visage && n.y < 0.0f)) && mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface != 4.0f) {
+				const float up = ((float)((int)(i / ((size_t)g.sx * g.sz)) + g.oy) + 0.5f) / (float)cell_res - joints[2].y;
+				if (visage && n.y < 0.0f && up < 3.2f) {
+					n.z += 0.4f * -n.y; // a moustache over the mouth looks forward too: straight down it would be a black gap
+				}
+				n.y *= visage ? (n.y < 0.0f ? 0.2f : 0.7f) : 0.4f;
+			} else if (visage && n.y < 0.0f && n.y > -0.85f) {
+				n.y *= 0.3f; // mail on a neck; the flat underside of a brim stays dark
 			}
 			if (hand) {
 				// a hand is small: back, palm and the two edges, or every knuckle would flicker in a low sun
@@ -1125,7 +1182,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		const ptrdiff_t gy = (ptrdiff_t)g.sx * g.sz;
 		std::vector<std::pair<size_t, Vector3>> to;
 		to.reserve(face.size());
-		for (int it = 0; it < (bone == 2 || hand ? 6 : 3); it++) {
+		for (int it = 0; it < (visage || hand ? 6 : 3); it++) {
 			to.clear();
 			for (size_t i : face) {
 				Vector3 near_n[27];
@@ -1140,7 +1197,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							continue;
 						}
 						size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
-						if (g.mat[j] == g.mat[i] && way[j] != Vector3()) {
+						if (one(i, j) && way[j] != Vector3()) {
 							near_n[cnt++] = way[j];
 						}
 					}
@@ -1174,7 +1231,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 		// What is left in small scraps joins the larger plane beside it that faces most nearly the same way.
-		const int least = std::max(2, (hand ? 70 : (bone == 2 ? 26 : 40)) * cell_res * cell_res / 16);
+		const int least = std::max(2, (hand ? 70 : (visage ? 26 : 40)) * cell_res * cell_res / 16);
 		std::vector<int32_t> part(g.mat.size(), -1);
 		std::vector<size_t> run_, edge;
 		for (int round = 0; round < 3; round++) {
@@ -1194,7 +1251,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					sum += way[i];
 					for (int k = 0; k < 26; k++) {
 						size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
-						if (g.mat[j] != g.mat[i] || way[j] == Vector3() || part[j] == id) {
+						if (!one(i, j) || way[j] == Vector3() || part[j] == id) {
 							continue;
 						}
 						float dot = own.dot(way[j]);
@@ -1208,12 +1265,31 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					}
 				}
 				id++;
-				const bool small = (int)run_.size() < least && best > (hand ? -2.0f : 0.2f);
-				const Vector3 n = small ? best_n : sum.normalized();
+				const float stuff = mats[std::min((size_t)(g.mat[first] - 1), mats.size() - 1)].surface;
+				const bool soft = visage && stuff != 4.0f && stuff != 3.0f; // skin, hair and cloth; a leather band or a helmet keeps its edges
+				const bool small = (int)run_.size() < (soft ? least * 3 / 2 : least) && best > (hand ? -2.0f : (soft ? -0.5f : 0.2f));
+				Vector3 n = small ? best_n : sum.normalized();
+				if (round == 2 && flesh[g.mat[first]] && n.z > 0.8f) {
+					n = Vector3(0, n.y, n.z).normalized(); // the front of a face is one plane, not two halves that meet at the nose
+				}
 				for (size_t i : run_) {
 					way[i] = n;
 				}
 			}
+		}
+	}
+	// Hair takes the light of the head it lies on more than of the lock it is cut from: a lock's own planes, each with
+	// its light, are patches that cross the strands, and a head of hair reads as camouflage. The strands are painted (T_HAIR).
+	for (size_t i : face) {
+		const Mat &M = mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)];
+		if (bone != 2 || relax <= 0 || M.surface != 0.0f || M.glow || way[i] == Vector3()) {
+			continue;
+		}
+		const float c = 1.0f / (float)cell_res;
+		const Vector3 at = Vector3((float)((int)(i % g.sx) + g.ox) + 0.5f, (float)((int)(i / ((size_t)g.sx * g.sz)) + g.oy) + 0.5f, (float)((int)((i / g.sx) % g.sz) + g.oz) + 0.5f) * c - joints[2];
+		Vector3 out_n(at.x, std::max(0.0f, at.y - 2.6f) * 0.55f, at.z + 0.35f);
+		if (out_n.length_squared() > 0.01f) {
+			way[i] = (out_n.normalized() * 0.85f + way[i] * 0.15f).normalized();
 		}
 	}
 	for (size_t i : face) {
@@ -1226,7 +1302,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					// one tone for one plane: lit from above and a little from the front, with the shelter laid on in whole steps
 					const Vector3 n = way[i];
 					const float form = M.surface == 8.0f ? 0.45f : 1.0f; // a face keeps to two or three clean tones
-					s += 1.0f - (n.y * 0.34f + n.z * 0.10f) * form + std::min(bone == 2 || hand ? 0.0f : 1.0f, std::floor(ao[i] * 2.0f + 0.5f) * 0.5f);
+					s += 1.0f - (n.y * 0.34f + n.z * 0.10f) * form + std::min(visage || hand ? 0.0f : 1.0f, std::floor(ao[i] * 2.0f + 0.5f) * 0.5f);
 					if (M.surface == 7.0f && relax > 0) {
 						// the weave: here and there a thread a shade lighter or darker, two cells to the stitch
 						int f = std::max(1, cell_res / 2);
@@ -1538,7 +1614,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 								}
 								flat = flat.normalized();
 								// every painted cell takes the light of the plane it was cut from, so a plane is one tone and an edge is an edge
-								const Vector3 lit = face_n != Vector3() && face_n.dot(flat) > 0.2f ? face_n.normalized() : flat;
+								// (on a head nearly always: under a nose, a chin or a lock the cell itself looks at the ground and would go black)
+								// a slope is cut in steps, and the sides of the steps look every way: they take its light too, or a hat's band shows ticks
+								const bool own_light = visage && (M.surface == 8.0f || M.surface == 0.0f || M.surface == 3.0f || std::fabs(flat.y) < 0.5f);
+								const Vector3 lit = face_n != Vector3() && face_n.dot(flat) > (own_light ? (M.surface == 8.0f ? -0.8f : -0.5f) : 0.2f) ? face_n.normalized() : flat;
 								for (int k = 0; k < 4; k++) {
 									Vector3 p = ps[k], n = lit;
 									out.v.push_back((p * cell - joint) * size);

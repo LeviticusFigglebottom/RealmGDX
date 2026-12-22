@@ -557,8 +557,19 @@ static func real_hips(ho: Vector3, k: float, at: float) -> Vector3:
 
 
 ## Applies a pose; bones missing from it go back to rest.
-func set_pose(pose: Dictionary) -> void:
-	for b: StringName in RigParts.BONES:
+## Far residents (scenes, the hamlet's LOD pass): past FAR_M only the trunk and legs are posed; arms, hands and head
+## keep the last pose they had and ride along with the torso. That is 8 bones of 15, and none of the arm's sockets,
+## hidden part meshes or held props is moved. Nearer than FAR_M it is set_pose() exactly.
+const FAR_M := 25.0
+const TRUNK_AND_LEGS: Array[StringName] = [&"hips", &"torso", &"upper_leg_r", &"lower_leg_r", &"foot_r", &"upper_leg_l", &"lower_leg_l", &"foot_l"]
+
+
+func set_pose_at(pose: Dictionary, dist_m: float) -> void:
+	set_pose(pose, dist_m > FAR_M)
+
+
+func set_pose(pose: Dictionary, far := false) -> void:
+	for b: StringName in (TRUNK_AND_LEGS if far else RigParts.BONES):
 		var n: Node3D = bones[b]
 		var r: Vector3 = pose.get(b, Vector3.ZERO)
 		if bind.is_empty():
@@ -577,9 +588,9 @@ func set_pose(pose: Dictionary) -> void:
 	if ho.z > step_room:
 		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
-	if pose.has(&"shoulder_r"):
+	if pose.has(&"shoulder_r") and not far:
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
-	if pose.has(&"shoulder_l"):
+	if pose.has(&"shoulder_l") and not far:
 		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3)
 	var rr: Vector3 = pose.get(&"root_rot", Vector3.ZERO)
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
@@ -592,6 +603,8 @@ func set_pose(pose: Dictionary) -> void:
 		# A blow's step goes no further than the room before the body (step_room), and a hand's width past it.
 		step.x = minf(step.x, maxf(step_room, 0.0) + 0.12)
 		plant_feet(plant, pose.get(&"feet", Vector3.ZERO), pl.y if pl.y > 0.0 else 0.08, step)
+	if far:
+		return
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
 	_hands_posed = pose.has(&"gear_ik")
