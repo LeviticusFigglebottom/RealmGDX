@@ -375,6 +375,7 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 			"title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
 			"body": WildPlaces.fill(String(w.get("discovered_journal_body", "{line}")), vars)})
 		last_found["pin"] = s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String(vars.get("title", id)))})
+		s.surfaces.flush()            # QA audit 1: found places reached the map only when something else flushed (a sleep)
 	return true
 
 
@@ -735,6 +736,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	if bool(r.get("mark", false)) and s.surfaces != null:
 		var at: Vector3 = p["pos"]
 		s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String((wp.places[poi] as Dictionary).get("title", poi)))})
+		s.surfaces.flush()
 	# What you learn here points you on (QA audit 1 #10: pray, look and listen gave words and nothing else): once a
 	# day a place tells of the nearest place you have not found, and it goes on your map.
 	var used: Dictionary = st.slot(slot)["used"]

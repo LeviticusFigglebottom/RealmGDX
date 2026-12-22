@@ -107,6 +107,41 @@ static func check(p_data: Dictionary, ids: Array[String]) -> Array[String]:
 	return errs
 
 
+## QA audit 1 #10: every place has, at every hour, at least one act that costs nothing and changes something
+## (heals, pays, gives, blesses, marks the map, points you to another place, or changes the place). Lore alone is
+## not one. Returns "poi@hour" for each place and hour with none; [] is good.
+const CONSEQUENCE_KEYS: Array[String] = ["heal", "pay_cp", "item", "boon", "mark", "reveal", "tend_days", "lay_days", "loot_days", "clear_days"]
+const CHECK_HOURS: Array[float] = [2.0, 6.5, 12.0, 19.0]
+
+
+func consequence_gaps(ids: Array[String]) -> Array[String]:
+	var gaps: Array[String] = []
+	for poi: String in ids:
+		var e: Dictionary = places.get(poi, {})
+		if e.is_empty() or String(e.get("template", "")) == KIND_NEST:
+			continue
+		for h: float in CHECK_HOURS:
+			var states := states_of(poi, {}, 10, h, {"prosperity": 0.5, "occupied": true})
+			var ok := false
+			for c: Dictionary in choices_of(poi, states):
+				var eff: Dictionary = c.get("effect", {})
+				if eff.is_empty() or _as_int(eff.get("cost_cp", 0)) > 0:
+					continue
+				if String(eff.get("hours", "")) != "" and not in_hours(String(eff["hours"]), h):
+					continue
+				if String(eff.get("needs_state", "")) != "" and not (String(eff["needs_state"]) in states):
+					continue
+				if String(eff.get("needs_not_state", "")) != "" and (String(eff["needs_not_state"]) in states):
+					continue
+				for k: String in CONSEQUENCE_KEYS:
+					var v: Variant = eff.get(k, null)
+					if v != null and not (v is String and String(v) == "") and not (v is bool and not v) and not ((v is int or v is float) and is_zero_approx(float(v))):
+						ok = true
+			if not ok:
+				gaps.append("%s@%d" % [poi, int(h)])
+	return gaps
+
+
 # ------------------------------------------------------------------ the ground the planner reads
 
 ## What the planner needs to know of the ground. The valley's own is ValleyTerrain; tests may give their own.
