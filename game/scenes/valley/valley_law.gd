@@ -572,6 +572,37 @@ func settle(slot: int) -> int:
 	return due
 
 
+## The sum of ValleySurfaces' unpaid fines on the slot's name (a bailiff's fine, a loan in default).
+func posted_fines(slot: int) -> int:
+	var s := session
+	var surf: Variant = s.get(&"surfaces") if s != null else null
+	if not (surf is ValleySurfaces) or not (surf as ValleySurfaces).has_player(slot):
+		return 0
+	var sum := 0
+	for f: Variant in ((surf as ValleySurfaces).player_state(slot).get("fines", []) as Array):
+		if f is Dictionary and not bool((f as Dictionary).get("paid", false)):
+			sum += int((f as Dictionary).get("amount", 0))
+	return sum
+
+
+## Pays every fine posted on the slot's name through the bus (each mirrored charge in the one record is answered).
+func pay_posted(slot: int) -> Dictionary:
+	var due := posted_fines(slot)
+	if due <= 0:
+		return {"ok": false, "line": "Nothing is posted on your name."}
+	if purse(slot) < due:
+		return {"ok": false, "line": "The clerk wants %d %s. You have %d." % [due, COIN_WORD, purse(slot)]}
+	var surf: ValleySurfaces = session.get(&"surfaces")
+	for f: Variant in (surf.player_state(slot).get("fines", []) as Array):
+		if f is Dictionary and not bool((f as Dictionary).get("paid", false)):
+			surf.submit(slot, &"pay", {"kind": &"fine", "fine_id": int((f as Dictionary)["id"])})
+	surf.flush()
+	reconcile(slot)
+	var line := "You count %d %s onto the clerk's table and he strikes your name from the roll." % [due, COIN_WORD]
+	_journal(slot, "Paid what was posted", line)
+	return {"ok": true, "paid": due, "line": line}
+
+
 ## ValleySurfaces' fines (the bailiff's and the road watch's list) are mirrored into the one record: a fine issued is
 ## a charge in its court with its amount as bounty, a fine paid answers it, a fine resisted raises it.
 func on_fine(slot: int, op: StringName, fine: Dictionary, extra: int = 0) -> void:

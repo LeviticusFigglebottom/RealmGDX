@@ -24,8 +24,8 @@ extends SceneTree
 ##   CR10 the next night sleeps, and the morning after no arrest card comes and nobody pursues (QA: "next morning
 ##        'You're wanted for theft'": the keeper's word reached the watch in the night after the assize)
 ##   CR11 PLANTED FAULT: a stray bounty written into ValleySurfaces' old fields does not reach player_state (one
-##        record); a bailiff's fine issued on the bus shows in the record and on the Crime screen, and paying it
-##        clears it
+##        record); a debt posted on the name the way a loan default is (a fine on the bus) shows in the record and on
+##        the Crime screen, and the assize card collects it (QA round 2, AUDIT_1 round 2 item 8)
 ##   CR12 zero script errors and zero orphan nodes (checked last)
 ##   godot --headless --path game --script res://tests/life/test_fix_crime.gd
 
@@ -409,21 +409,27 @@ func _run() -> void:
 	var stray_ignored := not bool(ps_a.get("wanted", true)) and int(ps_a.get("bounty", -1)) == 0
 	raw["bounty"] = 0
 	raw["wanted"] = false
-	v.session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "harrow_ford", "amount": 15, "reason": "planted fault"})
+	# A debt posted on the name, as ValleyRoadTravel.check_defaults posts a loan in default (a fine on the bus at the
+	# counting house; QA round 2: "243 cp posted on your name", the Crime screen said "Bounty 0", nobody collected).
+	var posted := mini(40, maxi(1, purse() - 1))
+	v.session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "counting_house", "amount": posted, "reason": "loan #1 in default (planted)"})
 	v.session.surfaces.flush()
 	var rd_b := _readers()
 	var cs_b := await _crime_screen()
-	var fid := -1
-	for f: Dictionary in (v.session.surfaces.player_state(slot).get("fines", []) as Array):
-		if not bool(f.get("paid", false)):
-			fid = int(f.id)
-	v.session.surfaces.submit(slot, &"pay", {"kind": &"fine", "fine_id": fid})
-	v.session.surfaces.flush()
+	# The assize collects it: walk there, E, "Pay what is posted on your name".
+	await LJ.walk_to(self, v, court, 1.0)
+	await _frames(2)
+	await _key(&"interact")
+	await _frames(2)
+	var ids_c := LJ.card_ids(v)
+	var c_c := purse()
+	await _press_card("pay_posted")
+	await _frames(3)
 	var rd_c := _readers()
-	_gate("CR11", stray_ignored and int(rd_b.ps_bounty) == 15 and bool(rd_b.ps_wanted) and _agree(rd_b) and int(cs_b.bounty) == 15 and bool(cs_b.wanted)
-		and int(rd_c.ps_bounty) == 0 and not bool(rd_c.ps_wanted) and _agree(rd_c),
-		"PLANTED FAULT: a stray second record is not read; a bailiff's fine shows in the one record and on the Crime screen, and paying clears it",
-		"stray=%s issued %s screen %s paid %s" % [str(ps_a.get("bounty", -1)), str(rd_b), str(cs_b), str(rd_c)])
+	_gate("CR11", stray_ignored and int(rd_b.ps_bounty) == posted and bool(rd_b.ps_wanted) and _agree(rd_b) and int(cs_b.bounty) == posted and bool(cs_b.wanted)
+		and "pay_posted" in ids_c and c_c - purse() == posted and int(rd_c.ps_bounty) == 0 and not bool(rd_c.ps_wanted) and _agree(rd_c),
+		"PLANTED FAULT: a stray second record is not read; a debt posted on the name shows in the one record and on the Crime screen, and the assize collects it",
+		"stray=%s posted %d: %s screen %s; assize card %s paid %d: %s" % [str(ps_a.get("bounty", -1)), posted, str(rd_b), str(cs_b), str(ids_c), c_c - purse(), str(rd_c)])
 	await _end(j, base_orphans)
 
 
