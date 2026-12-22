@@ -27,9 +27,11 @@ signal activity_opened(slot_id: int, station_id: String)
 signal activity_closed(slot_id: int, station_id: String)
 signal activity_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const DeterministicRng := preload("res://core/rng.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
+const PlainWords := preload("res://ui/kit/plain_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const CampcraftSimT := preload("res://travel/campcraft/campcraft_hearth_sim.gd")
 const RumourEngineT := preload("res://quests/emergent/rumour_contract_engine.gd")
@@ -64,7 +66,7 @@ const STATION_ORDER: Array[String] = [
 const STATION_SPECS: Array[Dictionary] = [
 	{
 		"id": "taproom_hearth",
-		"title": "Taproom Kettle & Mead Cask",
+		"title": "The Taproom Kettle",
 		"short_label": "Taproom Kettle",
 		"prompt_label": "Use Taproom Kettle & Mead Cask",
 		"verb": "Warm your hands at the kettle",
@@ -72,31 +74,31 @@ const STATION_SPECS: Array[Dictionary] = [
 		"voxel": Vector3(282.0, 48.0, 402.0),
 		"yaw_deg": 0.0,
 		"accent_hex": "#9b3d1e",
-		"motto": "Warm oak hearth-kettle simmering spiced ale and roasted mutton stew beside Marta's casks.",
+		"motto": "Spiced ale, mutton stew, and Marta watching that nobody burns the pot.",
 		"actions": [
 			{
 				"id": "order_spiced_ale",
 				"label": "1. Order Spiced Hearth Ale (3 coppers)",
-				"hint": "Warm spiced cup (+warmth, +stamina, +morale)",
+				"hint": "Warms you to the boots",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "eat_mutton_stew",
 				"label": "2. Eat Roasted Mutton Stew (6 coppers)",
-				"hint": "Ladle hot cauldron stew (+hearty buffs & vitals restore)",
+				"hint": "Hot, thick, and it mends you",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_round_regulars",
-				"label": "3. Buy a Round for the Flagon Regulars (12 coppers)",
-				"hint": "Boost regulars' goodwill, post NoticeFeed toast & Chronicle rumour ripple",
+				"label": "3. Buy the regulars a round (12 coppers)",
+				"hint": "They will remember it, and they will talk",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "knucklebones_table",
-		"title": "Tavern Knucklebones & Hazard Dice Table",
+		"title": "The Dice Table",
 		"short_label": "Knucklebones",
 		"prompt_label": "Play Knucklebones & Hazard Dice",
 		"verb": "Sit in on the knucklebones",
@@ -104,37 +106,37 @@ const STATION_SPECS: Array[Dictionary] = [
 		"voxel": Vector3(264.0, 48.0, 530.0),
 		"yaw_deg": 180.0,
 		"accent_hex": "#8a5a18",
-		"motto": "Heavy oak dice table with hammered brass cup, carved bone pips, and tallow candlelight.",
+		"motto": "A brass cup, bone dice, and a candle set where the house likes it.",
 		"actions": [
 			{
 				"id": "cycle_stake",
 				"label": "1. Set Stake (5 / 10 / 20 coppers)",
-				"hint": "Choose your wager before casting the bone dice",
+				"hint": "Say what you will risk",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "roll_bones",
-				"label": "2. Roll 2d6 Bones",
-				"hint": "Escrow stake & cast two deterministic bone dice against the House",
+				"label": "2. Roll the bones",
+				"hint": "Two dice against the house",
 				"cue": "dice_throw",
 			},
 			{
 				"id": "press_double",
-				"label": "3. Press / Double Stakes",
-				"hint": "Double active pot & re-cast (beware Hazard 2-3 bust!)",
+				"label": "3. Double the stake",
+				"hint": "Roll again for twice as much; a two or a three loses it all",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "stand_settle",
-				"label": "4. Stand & Settle Hand",
-				"hint": "Face the House Challenger's 2d6 roll and settle coppers & streak",
+				"label": "4. Stand",
+				"hint": "Let the house roll, and settle up",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "inn_bounty_post",
-		"title": "The Flagon Hearthside Bounty & Rumour Post",
+		"title": "The Rumour Post",
 		"short_label": "Bounty Post",
 		"prompt_label": "Read Flagon Bounty & Rumour Post",
 		"verb": "Read the bounty notices",
@@ -142,30 +144,30 @@ const STATION_SPECS: Array[Dictionary] = [
 		"voxel": Vector3(242.0, 48.0, 401.0),
 		"yaw_deg": 0.0,
 		"accent_hex": "#7a2a22",
-		"motto": "Timber notice post by the Flagon door pinned with Belongard Valley bills & road rumours.",
+		"motto": "A post by the door, thick with nails, bills and other people's business.",
 		"actions": [
 			{
 				"id": "inspect_valley_contracts",
-				"label": "1. Inspect Belongard Valley Contracts",
-				"hint": "Review posted salt-road escorts, caravan relief & valley writs",
+				"label": "1. Read the bills",
+				"hint": "Who wants what done, and for how much",
 				"cue": "page_turn",
 			},
 			{
 				"id": "accept_road_salt_contract",
-				"label": "2. Accept Road-Salt Escort Notice",
-				"hint": "Sign the Belongard Valley escort bill into your live Quest Log",
+				"label": "2. Take the salt-road escort",
+				"hint": "Put your name to it; it goes in your journal",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "pin_local_rumour",
-				"label": "3. Pin Local Rumour Note",
-				"hint": "Tack a fresh Sunken Flagon rumour to the post & NoticeFeed",
+				"label": "3. Pin up a rumour",
+				"hint": "Say something and see who believes it",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "collect_warmth_provision",
-				"label": "4. Collect Innkeeper's Warmth Provision",
-				"hint": "Claim Marta's evening road stipend (+10 coppers & hearth warmth)",
+				"label": "4. Take Marta's road-money",
+				"hint": "Ten coppers, for anyone the road has used badly",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -175,10 +177,10 @@ const STATION_SPECS: Array[Dictionary] = [
 const BELONGARD_CONTRACTS: Array[Dictionary] = [
 	{
 		"contract_code": "belongard_road_salt_escort",
-		"title": "Belongard Valley Road-Salt Escort",
+		"title": "Salt-Road Escort",
 		"patron": "Marta Quillfeather & Salt Factor",
 		"reward_silver": 18,
-		"route": "Sunken Flagon -> East Milestone -> Belongard Causeway",
+		"route": "Sunken Flagon -> East Milestone -> Belorgard Causeway",
 		"summary": "Escort two winter salt-wains past frost-rutted bends before dusk bell.",
 	},
 	{
@@ -200,7 +202,7 @@ const BELONGARD_CONTRACTS: Array[Dictionary] = [
 ]
 
 const LOCAL_RUMOUR_POOL: Array[String] = [
-	"Salt-carters swear lantern lights danced above the Belongard causeway long past midnight.",
+	"Salt-carters swear lantern lights danced above the Belorgard causeway long past midnight.",
 	"Brannoc Ashby insists someone loaded the house knucklebones with beeswax before harvest fair.",
 	"Marta's cellar kegs run two casks short since the East Road wain went overdue.",
 	"Old Wendel heard iron hooves on the Gallows Hill switchback while the fog lay thick.",
@@ -1344,7 +1346,7 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			var engine_count := rumour_engine.list_contracts().size() if rumour_engine != null else 0
 			var total_bills := BELONGARD_CONTRACTS.size() + engine_count
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Inspected %d Belongard Valley notices: Road-Salt Escort (18s), Caravan Watch (24s), Hearthwood Levy (14s)." % total_bills
+			var line := "Inspected %d Belorgard Valley notices: Road-Salt Escort (18s), Caravan Watch (24s), Hearthwood Levy (14s)." % total_bills
 			return {
 				"ok": true,
 				"badge": "%d BELONGARD VALLEY BILLS POSTED" % total_bills,
@@ -1367,7 +1369,7 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"already_accepted": true,
 					"quest_id": ROAD_SALT_QUEST_ID,
 					"badge": "CONTRACT ALREADY IN QUEST LOG",
-					"detail": "Belongard Valley Road-Salt Escort is already active in your Quest Log.",
+					"detail": "Salt-Road Escort is already in your journal.",
 					"cues": cues_a,
 				}
 			var q_ok := false
@@ -1391,14 +1393,14 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 						"urgency": 0.45,
 					},
 					"surfaces": {
-						"title": "Belongard Valley Road-Salt Escort",
-						"objective": "Escort the winter road-salt wain past the Belongard milestones before frost.",
-						"journal_full": "Pinned at The Sunken Flagon Bounty Post: salt-carters offer 18 coppers for an armed escort along the Belongard highway.",
+						"title": "Salt-Road Escort",
+						"objective": "Escort the winter road-salt wain past the Belorgard milestones before frost.",
+						"journal_full": "Pinned at The Sunken Flagon Bounty Post: salt-carters offer 18 coppers for an armed escort along the Belorgard highway.",
 					},
 				}, cur_tick)
 			accepted_list.append(ROAD_SALT_QUEST_ID)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Accepted 'Belongard Valley Road-Salt Escort' (18 coppers). It is in your journal."
+			var line := "Accepted 'Salt-Road Escort' (18 coppers). It is in your journal."
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
 			return {
 				"ok": true,
@@ -1726,7 +1728,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_title = Label.new()
 	_modal_title.name = "HearthTitle"
-	_modal_title.text = "Taproom Kettle & Mead Cask"
+	_modal_title.text = "The Taproom Kettle"
 	_modal_title.theme_type_variation = &"TitleLabel"
 	_modal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_modal_title.custom_minimum_size = Vector2(360.0, 0.0)
@@ -1832,7 +1834,7 @@ func _ensure_modal_built() -> void:
 
 	# Up to 4 Interactive Tavern Action Buttons
 	var act_hdr := Label.new()
-	act_hdr.text = "HEARTHSIDE TAVERN ACTIONS"
+	act_hdr.text = "What will you do?"
 	act_hdr.add_theme_font_override(&"font", label_font)
 	act_hdr.add_theme_font_size_override(&"font_size", 11)
 	act_hdr.add_theme_color_override(&"font_color", accent_col)
@@ -1906,7 +1908,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_detail_lbl = Label.new()
 	_feed_detail_lbl.name = "HearthOutcomeDetail"
-	_feed_detail_lbl.text = "Select an action above to order hearth fare, cast knucklebones, or sign a Belongard notice."
+	_feed_detail_lbl.text = "Select an action above to order hearth fare, cast knucklebones, or sign a Belorgard notice."
 	if body_reg != null:
 		_feed_detail_lbl.add_theme_font_override(&"font", body_reg)
 	_feed_detail_lbl.add_theme_font_size_override(&"font_size", 13)
@@ -2033,10 +2035,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var buffs: Dictionary = cst.get("buffs", {}) as Dictionary
 			var temp_c := float(int(th.get("net_camp_temp_milli_c", 22000))) / 1000.0
 			return [
-				{"k": "PURSE & BAR TAB", "v": "%d Coppers · %d Ales · %d Stews" % [silver, int(st["ales_ordered"]), int(st["stews_eaten"])]},
-				{"k": "HEARTH WARMTH", "v": "%.1f°C · %s · +%.1f°C Meal" % [temp_c, String(th.get("exposure_status", "cozy")).to_upper(), float(int(buffs.get("warmth_milli_c", 0))) / 1000.0]},
+				{"k": "PURSE", "v": "%d Coppers · %d Ales · %d Stews" % [silver, int(st["ales_ordered"]), int(st["stews_eaten"])]},
+				{"k": "THE FIRE", "v": "%.1f°C · %s · +%.1f°C Meal" % [temp_c, String(th.get("exposure_status", "cozy")).to_upper(), float(int(buffs.get("warmth_milli_c", 0))) / 1000.0]},
 				{"k": "REGULARS' GOODWILL", "v": "+%d Goodwill · %d Rounds Bought" % [int(st["regulars_goodwill"]), int(st["rounds_bought"])]},
-				{"k": "HEARTH BUFFS", "v": "+%d Stam · +%d Morale" % [int(st["stamina_bonus"]), int(st["morale_bonus"])]},
+				{"k": "IT GIVES YOU", "v": "%d stamina · %d spirits" % [int(st["stamina_bonus"]), int(st["morale_bonus"])]},
 			]
 
 		"knucklebones_table":
@@ -2051,8 +2053,8 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			return [
 				{"k": "PURSE & STAKE", "v": "%d Coppers · Stake %d coppers" % [silver, int(d["stake"])]},
 				{"k": "CURRENT HAND", "v": hand_txt},
-				{"k": "RECORD & STREAK", "v": "%dW - %dL - %dP · Streak %d (Best %d)" % [int(d["wins"]), int(d["losses"]), int(d["pushes"]), int(d["hot_streak"]), int(d["best_streak"])]},
-				{"k": "TABLE LEDGER", "v": "Won +%ds · Lost -%ds · Net %+ds" % [int(d["silver_won"]), int(d["silver_lost"]), int(d["net_silver"])]},
+				{"k": "RECORD & STREAK", "v": "%d won, %d lost, %d drawn · streak of %d, best %d" % [int(d["wins"]), int(d["losses"]), int(d["pushes"]), int(d["hot_streak"]), int(d["best_streak"])]},
+				{"k": "TABLE LEDGER", "v": "%d won, %d lost, %+d coppers in all" % [int(d["silver_won"]), int(d["silver_lost"]), int(d["net_silver"])]},
 			]
 
 		_: # inn_bounty_post
@@ -2061,10 +2063,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var pinned: Array = b["pinned_rumours"] as Array
 			var active_quests := _quest_log.get_entries(slot_id, "active").size() if _quest_log != null else accepted.size()
 			return [
-				{"k": "PURSE & PROVISION", "v": "%d Coppers · Provision %s" % [silver, "CLAIMED" if bool(b["provision_claimed"]) else "AVAILABLE (+10 cp)"]},
-				{"k": "QUEST LOG CONTRACTS", "v": "%d Active Quests · Escort: %s" % [active_quests, "SIGNED" if (ROAD_SALT_QUEST_ID in accepted) else "OPEN"]},
+				{"k": "PURSE", "v": "%d Coppers · Provision %s" % [silver, "CLAIMED" if bool(b["provision_claimed"]) else "AVAILABLE (+10 cp)"]},
+				{"k": "YOUR WORK", "v": "%d jobs in hand · escort %s" % [active_quests, "SIGNED" if (ROAD_SALT_QUEST_ID in accepted) else "OPEN"]},
 				{"k": "PINNED RUMOURS", "v": "%d Notes Pinned · %d Inspections" % [pinned.size(), int(b["inspections"])]},
-				{"k": "VALLEY BOARD", "v": "%d Belongard Bills · The Sunken Flagon" % BELONGARD_CONTRACTS.size()},
+				{"k": "VALLEY BOARD", "v": "%d bills posted" % BELONGARD_CONTRACTS.size()},
 			]
 
 
@@ -2094,8 +2096,9 @@ func _refresh_modal() -> void:
 	for i in mini(_telemetry_tiles.size(), tiles.size()):
 		var row: Dictionary = _telemetry_tiles[i] as Dictionary
 		var td: Dictionary = tiles[i] as Dictionary
-		(row["k"] as Label).text = String(td["k"])
-		(row["v"] as Label).text = String(td["v"])
+		(row["k"] as Label).text = PlainWords.line(String(td["k"]))
+		var said := PlainWords.fact(String(td["v"]))
+		(row["v"] as Label).text = said if said != "" else "none yet"
 		(row["sb"] as StyleBoxFlat).border_color = accent
 
 	var acts: Array = spec.get("actions", []) as Array
@@ -2106,7 +2109,7 @@ func _refresh_modal() -> void:
 			var lbl_txt := String(ad["label"])
 			if _active_station_id == "knucklebones_table" and String(ad["id"]) == "cycle_stake":
 				var cur_stake := int((st["dice"] as Dictionary)["stake"])
-				lbl_txt = "1. Set Stake [Now %d coppers · 5 / 10 / 20]" % cur_stake
+				lbl_txt = "1. Set the stake (now %d coppers)" % cur_stake
 			_action_buttons[i].text = lbl_txt
 			_action_hints[i].visible = true
 			_action_hints[i].text = "  %s" % String(ad["hint"])
@@ -2125,6 +2128,18 @@ func _refresh_modal() -> void:
 		_feed_detail_lbl.text = String(spec["motto"])
 		_feed_meta_lbl.text = "Purse: %d coppers" % int(st["silver"])
 
+	if ModalCard.active():
+		var facts: Array = []
+		for td: Dictionary in tiles:
+			facts.append({"k": td["k"], "v": td["v"]})
+		var choices: Array = []
+		for i in mini(_action_buttons.size(), acts.size()):
+			choices.append({"id": str(i), "text": ModalCard.unnumbered(_action_buttons[i].text), "hint": String((acts[i] as Dictionary)["hint"]),
+				"enabled": not _action_buttons[i].disabled})
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": "The Sunken Flagon", "body": String(spec["motto"]),
+			"facts": facts, "notice": {"title": last_b, "text": last_d} if last_b != "" else {}, "choices": choices},
+			func(id: String) -> void: _on_action_btn_pressed(int(id)), func() -> void: close_activity(true))
+		return
 	_apply_modal_layout()
 
 

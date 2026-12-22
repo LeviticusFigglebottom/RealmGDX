@@ -202,7 +202,8 @@ func preview() -> Dictionary:
 	var lines: Array = []
 	if ok:
 		lines.append(t("spell.card.cost", {"cost": cost, "will": int(floor(float(w["will"]))), "max": int(floor(float(w["max"])))}))
-		lines.append(t("spell.card.size", {"cells": int(rec.get("cells_touched", 0))}))
+		var cells := int(rec.get("cells_touched", 0))      # sixteenth-metre cubes; a player thinks in fists, carts and rooms
+		lines.append(t("spell.card.size_small" if cells < 200 else ("spell.card.size_middling" if cells < 4000 else "spell.card.size_large")))
 		lines.append(String(law["text"]))
 		if reagent != "":
 			lines.append(t("spell.card.reagent", {"reagent": reagent_name(reagent)}))

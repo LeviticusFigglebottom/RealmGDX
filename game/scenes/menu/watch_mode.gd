@@ -353,6 +353,12 @@ static func render_voxel_postcard(biome_name: String, realm_color: Color, tag: S
 			var tex_bump := ((x / 4 + y / 4) % 3 == 0)
 			img.set_pixel(x, y, shade.lightened(0.05) if tex_bump else shade)
 
+	# 4a. Realm banner on its pole, behind the roofs (drawn first: in front, the pole cut the middle house in two)
+	var flag_x := 58
+	_fill_rect(img, flag_x, 10, 2, 36, Color("#3a2c20"))
+	_fill_rect(img, flag_x + 2, 10, 13, 8, realm_color.lightened(0.15))
+	_fill_rect(img, flag_x + 4, 12, 9, 4, Color("#f7ebd0"))
+
 	# 4. Voxel cottages / keep scaled by settlement tier
 	var n_blds := clampi(2 + tier, 2, 5)
 	for bi in range(n_blds):
@@ -378,12 +384,6 @@ static func render_voxel_postcard(biome_name: String, realm_color: Color, tag: S
 		if on_fire and (bi % 2 == 0):
 			_fill_rect(img, bx + 2, by - 4, 4, 5, Color("#ff6d24"))
 			_fill_rect(img, bx + 3, by - 7, 2, 4, Color("#ffe066"))
-
-	# 5. Realm banner pole
-	var flag_x := 48
-	_fill_rect(img, flag_x, 16, 2, 26, Color("#3a2c20"))
-	_fill_rect(img, flag_x + 2, 16, 11, 7, realm_color.lightened(0.15))
-	_fill_rect(img, flag_x + 4, 18, 7, 3, Color("#f7ebd0"))
 
 	# 6. Top-left heraldic shield badge
 	_fill_rect(img, 4, 4, 14, 15, Color("#15120e"))
@@ -1041,7 +1041,7 @@ static func _draw_map_overlay(overlay: Control, cache: Dictionary) -> void:
 	var map_px: float = float(cache.get("map_px", 340))
 	var world_vox: float = float(maxi(1, int(cache.get("world_vox", 1))))
 	var realm_color: Dictionary = cache.get("realm_color", {})
-	var font := ThemeDB.fallback_font
+	var font := overlay.get_theme_font(&"font", &"Label")
 
 	for p in cache.get("parties", []):
 		var pd: Dictionary = p
@@ -1089,8 +1089,8 @@ static func _draw_map_overlay(overlay: Control, cache: Dictionary) -> void:
 					break
 			if not overlaps:
 				placed_labels.append(rect)
-				overlay.draw_string(font, at + Vector2(1, 1), sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.90))
-				overlay.draw_string(font, at, sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.96))
+				overlay.draw_string(font, at + Vector2(1, 1), sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0, 0, 0, 0.90))
+				overlay.draw_string(font, at, sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.96))
 
 
 static func _tag_accent(tag: String) -> Color:

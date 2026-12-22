@@ -33,6 +33,7 @@ extends Node3D
 ##   - ZERO raw RNG — deterministic `DeterministicRng` (`RealmRng`) only.
 ##   - Lossless JSON-safe `$i64` `export_state_dict()` / `import_state_dict()` & 0-orphan teardown.
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DeterministicRng := preload("res://core/rng.gd")
@@ -1467,30 +1468,17 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	if kind == "brazier":
 		var bid := String(hit["id"])
 		var b: Dictionary = _braziers[bid]
-		var st_s := "LIT (%d/4)" % get_lit_brazier_count() if bool(b["lit"]) else "UNLIT (%d/4)" % get_lit_brazier_count()
-		_prompt_label.text = "[%s] %s %s  ·  %s" % [
-			key_hint,
-			"INSPECT" if bool(b["lit"]) else "IGNITE",
-			String(b["label"]).to_upper(),
-			st_s,
-		]
 		prompt_words = ("Look at the %s · %d of 4 lit" if bool(b["lit"]) else "Light the %s · %d of 4 lit") % [
 			String(b["label"]).to_lower(), get_lit_brazier_count()]
 	elif kind == "trap":
 		var tid := String(hit["id"])
 		var tr: Dictionary = _traps[tid]
-		_prompt_label.text = "[%s] INSPECT / DISARM %s  ·  %s" % [
-			key_hint,
-			String(tr["label"]).to_upper(),
-			String(tr["state"]).to_upper(),
-		]
 		var tst := String(tr["state"])
 		prompt_words = ("Look at the %s · made safe" if tst == "disarmed" else "Disarm the %s") % String(tr["label"]).to_lower()
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
-		var tag := "IRON SEAL EARNED" if bool(duel.get("iron_seal_awarded", false)) else "CRYPT SENTINEL DUEL"
-		_prompt_label.text = "[%s] CHALLENGE VAULT WARDEN  ·  %s" % [key_hint, tag]
 		prompt_words = "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
+	_prompt_label.text = "[%s] %s" % [key_hint, prompt_words]
 	_prompt_panel.visible = not host_prompt
 	return true
 
@@ -2954,6 +2942,61 @@ func _refresh_overlay_ui() -> void:
 		_lbl_footer_meta.text = ScreenWords.w("screen.warden.footer")
 	if is_instance_valid(_lbl_footer_receipt):
 		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", "Ready in the Sunken Vault."))
+	if ModalCard.active():
+		_present_card(prof)
+
+
+## A trap, or the Warden's duel, as the vault's interaction card (iron).
+func _present_card(prof: Dictionary) -> void:
+	var spec := {"subtitle": "The Sunken Vault", "realm_material": "forge_iron"}  # theme-lint: ok (UI realm material id, ui_art.gd)
+	var last := String(prof.get("last_receipt_text", ""))
+	if last.begins_with("Ready") or last.contains(" ready"):
+		last = ""            # the system's own opening line, nothing that happened
+	if active_panel_mode == "trap":
+		var tr := get_trap_state(active_trap_id)
+		var safe := String(tr.get("state", "armed")) == "disarmed"
+		var taken := bool(tr.get("parts_salvaged", false))
+		spec["title"] = String(tr.get("label", "A trap")).replace(" Plate", "")
+		spec["body"] = "The plate lies still. Whatever it fed is spent." if safe else "One stone sits a finger lower than its neighbours, and there is a line of dark in the seam."
+		spec["facts"] = [{"k": "The trap", "v": "made safe" if safe else "%d of %d steps undone" % [int((tr.get("steps_done_by_slot", {}) as Dictionary).get(active_slot_id, 0)), int(tr.get("steps_required", 2))]},
+			{"k": "It has fired", "v": "%d times" % int(tr.get("times_triggered", 0))}]
+		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
+			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
+	else:
+		var duel := get_warden_duel_state(active_slot_id)
+		var status := String(duel.get("status", "active"))
+		var tel: Dictionary = duel.get("telegraph", {}) as Dictionary
+		var heavy := bool(tel.get("is_unblockable", false))
+		spec["title"] = "The Vault Warden"
+		if status == "victory":
+			spec["body"] = "The Warden grounds his halberd and bows. The way is yours."
+		elif status == "defeat":
+			spec["body"] = "You are on one knee. The Warden waits; he has all the time there is."
+		elif bool(duel.get("warden_staggered", false)):
+			spec["body"] = "He is off his feet. Strike now, and strike hard."
+		elif heavy:
+			spec["body"] = "He draws the halberd back for a great sweep. No guard will hold it: get out of its way."
+		else:
+			spec["body"] = "He readies a %s. It can be parried." % String(tel.get("label", "high blow")).to_lower()
+		spec["facts"] = [{"k": "You", "v": "health %d of %d · breath %d" % [int(duel.get("player_hp_milli", 0)) / 1000, int(duel.get("player_max_hp_milli", 0)) / 1000, int(duel.get("player_stamina_milli", 0)) / 1000]},
+			{"k": "The Warden", "v": "health %d of %d · balance %d" % [int(duel.get("warden_hp_milli", 0)) / 1000, int(duel.get("warden_max_hp_milli", 0)) / 1000, int(duel.get("warden_poise_milli", 0)) / 1000]}]
+		if status == "active":
+			spec["choices"] = [{"id": "timed_parry", "text": "Parry", "hint": "Turn the blow, and he loses his balance"}, {"id": "sidestep_dodge", "text": "Step aside", "hint": "The answer to the great sweep"},
+				{"id": "quick_slash", "text": "A quick cut", "hint": "Little risk, little harm"}, {"id": "heavy_overhead", "text": "A heavy blow", "hint": "Slow; best when he is reeling"},
+				{"id": "yield_retreat", "text": "Yield", "hint": "There is no shame in it down here"}]
+		else:
+			spec["choices"] = [{"id": "again", "text": "Face him again", "hint": "He never refuses"}]
+	spec["notice"] = {"title": "", "text": last} if last != "" else {}
+	ModalCard.present(_panel_root, _main_panel, spec, _on_card_choice, func() -> void: close_panel())
+
+
+func _on_card_choice(id: String) -> void:
+	match id:
+		"look": action_trap_inspect(active_trap_id, active_slot_id)
+		"undo": action_trap_disarm_step(active_trap_id, active_slot_id)
+		"salvage": action_trap_salvage(active_trap_id, active_slot_id)
+		"again": action_warden_reset_sparring(active_slot_id)
+		_: action_warden_duel_move(id, active_slot_id)
 
 
 # ==============================================================================

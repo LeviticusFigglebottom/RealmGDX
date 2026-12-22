@@ -16,7 +16,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Layout := preload("res://ui/kit/hud_layout.gd")
 const MAX_ARRIVAL_LINES := 5
 const TOAST_PAD_H := 26.0
-const TOAST_PAD_V := 10.0
+const TOAST_PAD_V := 8.0
 const TOAST_MAX_CARD_H := 136.0
 const SAFE_EDGE_PX := 32.0   # Metrics.SAFE: nothing sits closer to the canvas edge
 

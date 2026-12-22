@@ -102,6 +102,10 @@ func recruit_cards() -> Array:
 		if active_ids.has(cid):
 			continue
 		var tmpl: Dictionary = cp.catalog[cid]
+		# Every notable the Chronicle knows is in the catalogue; a ruler, an heir or a child does not take to the road
+		# with a stranger, so the page does not offer them.
+		if String(tmpl.get("archetype", "")) in ["ruler", "heir", "child"]:
+			continue
 		var left := departed.has(cid)
 		var lines: Array = []
 		var tw := _trait_summary(tmpl.get("traits", {}))
