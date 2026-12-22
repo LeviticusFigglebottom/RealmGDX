@@ -56,6 +56,7 @@ func _run() -> void:
 		_planted(func(x: Dictionary) -> void: x["threads"][a]["node"]["choices"].resize(1), "no choice to make"),
 		_planted(func(x: Dictionary) -> void: x["threads"][a]["start"]["choices"][0]["eff"] = {"gold": 5}, "unknown effect"),
 		_planted(func(x: Dictionary) -> void: x["threads"][a]["node"]["choices"][0]["needs"] = {"var": "luck"}, "which nothing sets"),
+		_planted(func(x: Dictionary) -> void: x["threads"][a]["node"]["body"] = "It is far. {dir} of here.", "in lower case"),
 	]
 	_gate("OD2", not caught.has(false), "each planted fault is caught", str(caught))
 
@@ -106,7 +107,7 @@ func _run() -> void:
 	var log := OnwardLog.new()
 	var sl := log.slot(0)
 	sl["first_day"] = 700001
-	sl["home"] = 12
+	sl["home"] = str(0x0300000000000009)
 	sl["runs"][a] = {"state": "open", "day": 700002, "open_day": 700002, "end": "", "end_day": -1, "vars": {"read": 1}, "start": [-5123, 881], "spot": [900, -7], "place": {"id": "p", "title": "the stones", "dist": 120, "dir": "north"}}
 	var before := log.state_hash()
 	var js: Dictionary = JSON.parse_string(JSON.stringify(log.to_dict(0)))

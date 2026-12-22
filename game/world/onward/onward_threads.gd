@@ -237,6 +237,8 @@ static func _word_faults(out: Array[String], id: String, v: Variant, names: Dict
 		for w: String in slots_in(v):
 			if not names.has(w) and not (w in RESERVED):
 				out.append("%s: {%s} is never filled" % [id, w])
+		if RegEx.create_from_string("(^|[.?!] )\\{(dir|place|road)\\}").search(v) != null:
+			out.append("%s: a sentence begins in lower case: %s" % [id, String(v).left(40)])
 		if key in ["body", "talk", "outcome", "note"]:
 			if said.has(v):
 				out.append("%s: a line told twice: %s" % [id, String(v).left(40)])

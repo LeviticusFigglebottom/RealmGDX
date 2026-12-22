@@ -35,8 +35,24 @@ func say(t: String) -> void:
 
 ## Answers whatever a stranger's card on the way holds by leaving it, and stands clear.
 func _clear_screen() -> void:
+	if ValleyTalk.of(p.v).is_open():
+		await _leave_talk()
 	if p.panel() != "" or p.v._is_any_modal_open():
 		await p.close_all()
+
+
+## Out of a conversation by its last row, the farewell.
+func _leave_talk() -> void:
+	for _i in 4:
+		var talk := ValleyTalk.of(p.v)
+		if not talk.is_open():
+			return
+		var bs: Array = talk.panel.choice_buttons()
+		if bs.is_empty():
+			await p.key("ESC")
+		else:
+			(bs.back() as Button).pressed.emit()
+		await p.frames(6)
 
 
 ## Walks by keys to `at` and turns to it until the HUD's words are the thread's own (id "onward:..."). True when they are.
@@ -160,9 +176,8 @@ func town_talk(tries := 4) -> String:
 			continue
 		await p.key("E")
 		await p.frames(10)
-		var txt := String(p.screen_text(6000))
-		var line := said(txt)
-		await p.close_all()
+		var line := said(talk.panel.speech_text())
+		await _leave_talk()
 		if line != "":
 			say("TOWN: " + line)
 			return line

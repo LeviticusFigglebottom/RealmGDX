@@ -87,12 +87,12 @@ func state(lv: Node) -> Dictionary:
 	var st := log.slot(_slot(lv))
 	if int(st["first_day"]) < 0:
 		st["first_day"] = ValleyPlaces.today(lv)
-		st["home"] = int(s.active_settlement_id)
+		st["home"] = str(int(s.active_settlement_id))
 	return st
 
 
 func at_home(lv: Node, st: Dictionary) -> bool:
-	return not st.is_empty() and int(_session(lv).active_settlement_id) == int(st["home"])
+	return not st.is_empty() and str(int(_session(lv).active_settlement_id)) == String(st["home"])
 
 
 func live(lv: Node) -> Dictionary:
@@ -130,7 +130,7 @@ func vars_of(lv: Node, id: String, run: Dictionary) -> Dictionary:
 	var s := _session(lv)
 	var pl: Dictionary = run.get("place", {})
 	var title := String(pl.get("title", ""))
-	v.merge({"home": String(s.settlement_name(int(state(lv)["home"]))), "place": title, "Place": WildPlaces.cap(title), "dist": str(pl.get("dist", "")),
+	v.merge({"home": String(s.settlement_name(String(state(lv)["home"]).to_int())), "place": title, "Place": WildPlaces.cap(title), "dist": str(pl.get("dist", "")),
 		"dir": String(pl.get("dir", "")), "road": _road_name(String(run.get("road", ""))), "title": String(OnwardThreads.thread(id).get("title", ""))})
 	v["next"] = ""
 	return v

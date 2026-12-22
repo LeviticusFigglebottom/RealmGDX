@@ -291,7 +291,7 @@
         "title": "Somebody carries oil",
         "body": "Drops of lamp oil on the stones, and more further up, {dir}, away from every house. Old drops under new ones. Somebody carries oil that way every evening, and spills because their hands shake.",
         "night": {"sign": "There is a light on the high ground, {dir}, where there is no house.", "prompt": "Watch the light on the hill", "title": "A light where there is no house",
-          "body": "It burns, goes dark while you count to ten, and comes back. {dir} of here, on the high ground, where there is no house. There is fresh lamp oil on the stones at your feet."},
+          "body": "It burns, goes dark while you count to ten, and comes back. It is {dir} of here, on the high ground, where there is no house. There is fresh lamp oil on the stones at your feet."},
         "stand": {"prop": "lantern"},
         "choices": [
           {"id": "go", "label": "Go up to it", "hint": "Toward {place}, about {dist} m {dir}. By day or by night.",
