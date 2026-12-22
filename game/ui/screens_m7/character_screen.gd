@@ -658,9 +658,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_title_lbl)
 
 	# Dedicated tab row (identical skeleton across all 13 cultures, zero horizontal overflow)
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "CharacterTabRow"
-	tab_row.add_theme_constant_override("separation", 5)
+	tab_row.separation = 5
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
 

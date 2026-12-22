@@ -63,20 +63,62 @@ are developer documentation and skipped; `print`/`push_warning` lines are logs.
   gate measures it on 2560x1440. Capping UI scale by window size is a settings decision (settings part).
   *Done 2026-12-22, and corrected: the canvas is 800x450 at 2.0 in a window of any size, so the scale is limited by the
   canvas, `UI_SCALE.md`.*
-- **In-world pages at the largest text** (`test_text_fit_in_world`, 66 cut words left, a ratchet): the pause menu is
-  clean; window subtitles now wrap instead of "..." (all windows). Left, per page, in files of the hub lanes: each
-  hub page has one row wider than the window at 1.75 (journal: the tab row "Rumours & Notices (9)" and the hint
-  level buttons; character, companions, council, crime: their own tab rows; chronicle: the chapter tabs and the
-  search bar; crafting: the category row and the preview's "Keep pattern"; the map: "Whole valley" and the inspector
-  names; inventory: the filter row and "Load 4.8 / 40 kg"; market: its subtitle line), which also pushes the
-  window's Close past the right edge. The Chronicle Book's leaf runs 66 px past the window on the right and its
-  page-turn row 95 px below. The fix for each is the one used here: `autowrap_mode = AUTOWRAP_WORD_SMART` plus
-  `WholeWords.keep` (game/ui/kit/whole_words.gd) on the row's buttons, or an `HFlowContainer` for the row.
-  Dialogue and interaction cards are not walked at 1.75 yet. The World Codex keeps its own text cap of 1.30.
+- **In-world pages at the largest text**: done, 0 cut words, any cut now fails (no baseline). See "In-world pages" below.
+  The World Codex keeps its own text cap of 1.30, the hub's tab names and header buttons one of 1.10, the arrival card's
+  sentence one of 1.35, the HUD clusters one of 1.35. Names drawn on the valley map's sketch (`_draw_valley_map`) are
+  drawn at a fixed size and are not measured (the audit reads controls, not `draw_string`).
 - `HOW_TO_PLAY.txt` (a printed guide, not drawn by the game) names the default keys and pad buttons and says how to
   change them; `tools/release_pkg/tests` checks every one of them against `data/input/actions.json`.
 - `UiKeyCap.marker_cap` returns the raw marker for an unbound action; the HUD now asks `InputPrompt.key_for` in that
   case. Suggested for the keycap's owner: return `""` there so every caller falls back the same way.
+
+### In-world pages (`test_text_fit_in_world`, `test_text_fit_world_cards`)
+
+**The canvas.** Until 2026-12-22 `test_text_fit_in_world` put the valley in the headless root window. Headless ignores
+`root.size` and its visible rect is 2x2, so the UI kit fell back to its 1600x900 design canvas and the test compared that
+layout with 1280x720: the "64 cut words" were not real numbers. `game/tests/ui/text_fit_host.gd` now holds the valley in
+a 1280x720 `SubViewport` (a 2560x1440 window at UI scale 2.0), pad events enter at the root and are handed on, and
+the canvas is checked at the start and with every page open; the old host is the planted fault (TC2).
+`test_text_fit_largest` already used a `SubViewport` of the right size; it now checks that too.
+
+Cut words at text 1.75, 1280x720, seed 42 (base `8d9c498f` measured with the old audit on the real canvas):
+
+| Page | old test (2x2) | base, real canvas | now |
+|---|---|---|---|
+| pause menu | 0 | 0 | 0 |
+| inventory / map / market / crafting | 5 / 4 / 2 / 5 | 4 / 3 / 1 / 4 | 0 |
+| chronicle / character / companions / council / crime / journal | 11 / 2 / 2 / 2 / 2 / 7 | 10 / 0 / 0 / 0 / 1 / 6 | 0 |
+| the same pages' own tabs and filters (each opened) | not walked | up to 16 a tab (journal, rumours); factions 1, banking 1 | 0 |
+| Chronicle Book, chapters I-IV / Worldline | 21 / 1 | 5, 3, 4, 0 / 0, both set at text 1.0 whatever the player chose | 0, at 1.75 |
+
+The audit is stricter than it was and still finds none: it now follows a `ScrollContainer` up to the window (`box_*`: the
+box itself is past the edge, so no scrolling shows the words), a box squeezed below one line (`squeezed`: the Codex contents had no height at all), speeches
+(`RichTextLabel`), a field's hint, and the arrow in an option list. Planted faults: TF4. On the same base the stricter audit
+counts inventory 11, map 3, market 1, crafting 5, chronicle 25 and the road question 5; and all 52 card states, the talk and the
+arrival card stood at text 1.0. On that base the market's "+" was out of the d-pad's reach at 1.75; it is reached now.
+
+What was changed, and why it looks the same at text 1.0:
+- `game/ui/kit/word_row.gd` (WordRow): a row that stands as an `HBoxContainer` while its words fit (TF6 compares the two)
+  and goes on on a second line when they do not. Used for every page's tab, filter, search, page-turn and act row.
+- `Page.wrap_lines`: when a page is wider than its window, its one-line labels and buttons wrap. A page that fits is never
+  touched.
+- `game/ui/kit/outer_scroll.gd` (OuterScroll): a page taller than its window scrolls as a whole; its own lists keep five lines.
+  It follows the pad's focus past the inner lists (the engine's `follow_focus` refuses there). The right stick moves the
+  list first, then the page.
+- `UiWindow` goes back to its size when its content needs less: a wrapping line asks for one word a line before it knows
+  its width, and the valley map stood 1600 px past the screen for it.
+- **The player's text size did not reach** the talk panel, any interaction card a world system opened (each sent its own 1.0),
+  the Chronicle Book, the Worldline, the valley map and the arrival card. It does now, per slot.
+- The interaction card grows to 1.3 times its width with the text; its title takes the lines it needs (was two, the rest cut).
+- The road question scrolls between its title and its keys when it is taller than the screen; the d-pad shows the lit
+  plaque before it moves on, so none is passed over unseen.
+
+`test_text_fit_world_cards` opens, in the valley: a talk (pad X, every kind of thing said, the longest real words with nine
+choices), a stall (pad X), stations, road meetings, wild places, granary, board, rest, stable, sellswords, muster, needs, water, craft
+benches and what each says after a choice, one card with the longest real words, every Realm Ledger page in play, the smith's and
+the market's trade window, a chest, the road question, the arrival card, the valley map, the Codex and the notice
+board. Systems that share the one card (realm arrivals, villains, stories, wayside, town life, wild encounters, homes)
+are held by the longest-words card, not opened one by one. TW4 walks every hub page with the d-pad at text 1.75.
 
 ## 4. Colour is never the only sign
 
@@ -101,4 +143,7 @@ are developer documentation and skipped; `print`/`push_warning` lines are logs.
 4. Settings, Accessibility: Text size to 1.75; Display: UI scale 2.0 on a 2560x1440 window. Title, New Journey (both
    pages, Advanced), the creator's four pages, the Realm Ledger (a chapter with many tabs, the Workshop page): no word
    cut, no "...", tabs wrap or scroll. Then the Settings Controls tab: the clipped binding labels of section 3.
+   In the valley at the same size: the hub (every page; inventory with a weapon chosen; journal, Rumours; character,
+   Factions; council, Banking; chronicle), the Chronicle Book, a talk with Marta, the Quarry Outcrop's card (the longest
+   title), the smith's trade window, New Journey's road question. Then text 1.0: the same pages as before, no row moved.
 5. The local map window with a famine hamlet: the cross and the word.

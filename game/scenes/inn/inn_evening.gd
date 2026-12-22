@@ -1804,6 +1804,7 @@ func _blp_talk_hud() -> void:
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
+			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
 			panel.show_response(resp))
 	hud = HudT.new()
 	hud.scene = self

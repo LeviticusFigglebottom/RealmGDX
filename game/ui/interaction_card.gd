@@ -18,13 +18,19 @@ extends Control
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 const PlainWords := preload("res://ui/kit/plain_words.gd")
 const FACT_KEY_W := 170.0
+const FACT_VALUE_MIN_W := 150.0            # the value takes what the key leaves, at least this
 
 signal choice_selected(id: String)
 signal dismissed
 
 const MAX_SIZE := Vector2(540.0, 780.0)
+## Larger text: the card grows sideways with it up to this much, so a title's longest word stands on one line; the
+## world stays in view beside it. A long title takes the lines it needs.
+const WIDEN_MAX := 1.3
+const TITLE_LINES := 6
 const SCRIM_ALPHA := 0.25
 const BODY_FONT_DU := 18.0
 const HINT_FONT_DU := 14.0
@@ -77,9 +83,9 @@ func _ensure_built() -> void:
 	window = UiWindow.new()
 	window.name = "CardWindow"
 	window.configure({
-		realm_material = realm_material, max_size = MAX_SIZE, dock = UiWindow.DOCK_RIGHT,
+		realm_material = realm_material, max_size = _max_size(), dock = UiWindow.DOCK_RIGHT,
 		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Leave",
-		title_lines = 2, fit_height = true,
+		title_lines = TITLE_LINES, fit_height = true,
 	})
 	add_child(window)
 	window.close_requested.connect(_on_close_requested)
@@ -163,6 +169,10 @@ func _ensure_built() -> void:
 		_apply_spec()
 
 
+func _max_size() -> Vector2:
+	return Vector2(MAX_SIZE.x * clampf(text_scale, 1.0, WIDEN_MAX), MAX_SIZE.y)
+
+
 ## Width the wrapped text may take: the card's width less the frame's own content margins.
 func _inner_width() -> float:
 	var pad := 72.0
@@ -173,7 +183,7 @@ func _inner_width() -> float:
 	# A material change lands a frame later than this is read; the widest frame (the vellum page with its vine
 	# border) sets the floor so the card never grows past MAX_SIZE. The label still fills the width it is given.
 	pad = maxf(pad, 104.0)
-	return maxf(240.0, MAX_SIZE.x - pad - 16.0)
+	return maxf(240.0, _max_size().x - pad - 16.0)
 
 
 func _apply_fonts() -> void:
@@ -203,7 +213,7 @@ func configure_card(spec: Dictionary) -> void:
 
 func _apply_spec() -> void:
 	var th: Variant = _spec.get("theme_override", null)
-	window.configure({realm_material = realm_material, text_scale = text_scale, theme_override = th as Theme})
+	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme})
 	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
 	body_label.text = PlainWords.line(String(_spec.get("body", "")))
 	body_label.visible = body_label.text.strip_edges() != ""
@@ -243,7 +253,7 @@ func _fit_body() -> void:
 	var base := window.panel.get_combined_minimum_size().y
 	var need := _body_col.get_combined_minimum_size().y
 	var canvas := Metrics.canvas_size(get_viewport())
-	var cap := minf(MAX_SIZE.y, Metrics.safe_rect(canvas).size.y)
+	var cap := minf(_max_size().y, Metrics.safe_rect(canvas).size.y)
 	var left := maxf(0.0, cap - base)
 	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
 	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(0.0, left - minf(need, BODY_KEEP_H)))
@@ -273,13 +283,14 @@ func _rebuild_facts(facts: Array) -> void:
 		k.add_theme_font_size_override(&"font_size", key_px)
 		k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		k.custom_minimum_size = Vector2(FACT_KEY_W, 0.0)
+		WholeWords.keep(k)
 		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(k)
 		var v := Label.new()
 		v.text = said
 		v.add_theme_font_size_override(&"font_size", val_px)
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.custom_minimum_size = Vector2(_inner_width() - FACT_KEY_W - 14.0, 0.0)
+		v.custom_minimum_size = Vector2(FACT_VALUE_MIN_W, 0.0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(v)

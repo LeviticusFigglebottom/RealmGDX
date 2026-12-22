@@ -120,7 +120,8 @@ static func follow_focus_in(root: Control) -> void:
 	if root == null or not is_instance_valid(root):
 		return
 	for sc: Node in root.find_children("*", "ScrollContainer", true, false):
-		(sc as ScrollContainer).follow_focus = true
+		if not sc.has_meta(&"outer_scroll"):       # OuterScroll follows the focus in its own way
+			(sc as ScrollContainer).follow_focus = true
 	if root is ScrollContainer:
 		(root as ScrollContainer).follow_focus = true
 

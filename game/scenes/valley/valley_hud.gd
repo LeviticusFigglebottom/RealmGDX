@@ -220,6 +220,7 @@ func set_text_scale(v: float) -> void:
 	if _root != null:
 		_apply_skins()
 		_layout()
+	_size_windows()
 
 
 func set_hud_frame_mode(mode: String) -> void:
@@ -1611,7 +1612,7 @@ func _ensure_windows() -> void:
 		preferred = _book_ctrl.focus_target,
 		on_close = _close_windows_from_ui,
 		on_tab = func(d: int) -> void: _book_ctrl.step_chapter(d, active_slot),
-		on_scroll = func(d: int) -> void: _book_ctrl.step_page(d, active_slot),
+		on_scroll = func(d: int) -> void: _book_ctrl.read_on(d, active_slot),
 	})
 
 	# The player's Worldline: a parchment page in the book's material, scrolling inside the frame
@@ -1688,6 +1689,17 @@ func _ensure_windows() -> void:
 	_map_journal_lbl = _map_section(rv, "Traveller's journal")
 	_map_modal = mp
 	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
+	_size_windows()
+
+
+## The HUD's own windows (the Chronicle Book, the Worldline, the valley map) follow the player's text size too.
+func _size_windows() -> void:
+	if _book_modal == null:
+		return
+	for w: Control in [_book_modal, _ledger_modal, _wl_modal, _map_modal]:
+		w.call(&"configure", {text_scale = text_scale})
+	_book_ctrl.set_text_scale(text_scale)
+	_ledger_ctrl.set_text_scale(text_scale)
 
 
 func _map_section(parent: Control, title: String) -> Label:

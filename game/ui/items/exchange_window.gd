@@ -26,7 +26,7 @@ var _theirs: GridContainer
 var _mine: GridContainer
 var _card: VBoxContainer
 var _line: Label
-var _acts: HBoxContainer
+var _acts: Page.WordRow
 var _their_hdr: Label
 var _pick: ItemModel
 var _pick_mine := false
@@ -90,17 +90,19 @@ func _build() -> void:
 	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_card.add_theme_constant_override(&"separation", 4)
 	sc.add_child(_card)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override(&"separation", 12)
+	# What was said and what can be done: beside each other while they fit, else the buttons under the words.
+	var foot := Page.WordRow.new()
+	foot.name = "Foot"
+	foot.separation = 12
 	win.content().add_child(foot)
 	_line = Label.new()
 	_line.name = "Says"
 	_line.theme_type_variation = &"SubtitleLabel"
 	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_line.clip_text = true
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.add_child(_line)
-	_acts = HBoxContainer.new()
-	_acts.add_theme_constant_override(&"separation", 10)
+	_acts = Page.WordRow.new()
+	_acts.separation = 10
 	foot.add_child(_acts)
 	PadNav.attach(win, {on_close = close, preferred = _first})
 
