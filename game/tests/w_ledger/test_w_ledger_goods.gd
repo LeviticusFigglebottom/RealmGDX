@@ -69,11 +69,15 @@ func _run() -> void:
 	# G3
 	var d := led.to_slot_save_dict(0)
 	var led2 := _ledger()
-	var r := led2.from_slot_save_dict(0, JSON.parse_string(JSON.stringify(d)) as Dictionary)
+	var r := led2.from_slot_save_dict(0, d.duplicate(true))
 	_ok(bool(r.get("ok", false)), "G3 the slot loads (%s)" % str(r.get("error", "")))
 	_ok(led2.goods_count(0, "silver_cup", "", 1) == 1, "G3 the stolen mark survives a load")
 	_ok(led2.goods_count(0, "iron", "house.chest.b12") == 2 and led2.goods_count(0, "iron") == 2, "G3 the chest's goods survive a load, still in the chest")
 	_ok(led2.slot_hash(0) == led.slot_hash(0), "G3 the reloaded slot hashes the same")
+	var lj := ItemLedger.load_json(CraftingData.new(), led.save_json())
+	var led_j: ItemLedger = lj.get("ledger", null) as ItemLedger
+	_ok(led_j != null and led_j.goods_count(0, "silver_cup", "", 1) == 1 and led_j.goods_count(0, "iron", "house.chest.b12") == 2,
+		"G3 the save file's canonical JSON keeps the mark and the chest's goods (%s)" % str(lj.get("error", "")))
 	var plain := _ledger()
 	plain.add_goods(0, "grain", 2)
 	var pd := plain.to_slot_save_dict(0)
@@ -81,13 +85,13 @@ func _run() -> void:
 	_ok(comm_row.keys().size() == 5 and not ((pd["containers"] as Dictionary)["ct.pack"] as Dictionary).has("goods"),
 		"G3 a ledger without marks or chest goods saves the fields it always did")
 	# G4 planted faults
-	var bad := JSON.parse_string(JSON.stringify(d)) as Dictionary
+	var bad := d.duplicate(true)
 	for k: Variant in bad["commodities"]:
 		(bad["commodities"][k] as Dictionary).erase("stolen")
 	var led3 := _ledger()
 	led3.from_slot_save_dict(0, bad)
 	_ok(led3.goods_count(0, "silver_cup", "", 1) == 0, "G4 planted: a save without the mark is caught (stolen count 0)")
-	var bad2 := JSON.parse_string(JSON.stringify(d)) as Dictionary
+	var bad2 := d.duplicate(true)
 	(((bad2["containers"] as Dictionary)["house.chest.b12"] as Dictionary)["goods"] as Dictionary).values()[0]["count"] = -1
 	var led4 := _ledger()
 	_ok(not bool(led4.from_slot_save_dict(0, bad2).get("ok", true)), "G4 planted: a chest with a negative stack is refused")
