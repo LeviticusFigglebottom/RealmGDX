@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstring>
 #include <thread>
+#include "thread_start.h"
 #include <atomic>
 #include <memory>
 #include <functional>
@@ -543,12 +544,22 @@ static void compact_fans(SurfBuf &S, const MergeOut &mo) {
 	S.idx.swap(idx);
 }
 
+// A thread's merge masks. A raw pointer: a thread_local with a destructor in a MinGW DLL is torn down after the DLL is gone and
+// closes the game with a fault at exit (sm_core.cpp, vw_core.cpp). build_mesh_merged gives them back when a mesh is done,
+// on every thread that meshed it.
+static thread_local std::vector<MergeKey> *s_masks = nullptr;
+static void free_masks() {
+	delete[] s_masks;
+	s_masks = nullptr;
+}
+
 void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb, MergeOut *mo) const {
 	const int W = x1 - x0, D = z1 - z0;
 	if (W <= 0 || D <= 0) return;
 	// The masks are kept per thread and reused: the merge pass clears every entry it sets, so they are empty again
 	// at the end of each layer (a fresh 19 MB fill per call was most of the time on a 512 x 512 tile).
-	thread_local std::vector<MergeKey> mask[6];
+	if (s_masks == nullptr) s_masks = new std::vector<MergeKey>[6];
+	std::vector<MergeKey> *mask = s_masks;
 	if (mask[0].size() != (size_t)W * D)
 		for (int f = 0; f < 6; f++) mask[f].assign((size_t)W * D, MergeKey{ 0, 0, 0.0f, false });
 	std::vector<int> used[6];          // this layer's mask entries in z-then-x order (the merge visits only these)
@@ -743,15 +754,18 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 	auto run = [&](const std::function<void(int)> &job) {
 		if (nt <= 1) {
 			for (int b = 0; b < nb; b++) job(b);
+			free_masks();
 			return;
 		}
 		std::atomic<int> next(0);
-		std::vector<std::thread> th;
-		for (int t = 0; t < nt; t++)
-			th.emplace_back([&]() {
-				for (int b = next++; b < nb; b = next++) job(b);
-			});
-		for (std::thread &t : th) t.join();
+		auto loop = [&]() {
+			for (int b = next++; b < nb; b = next++) job(b);
+			free_masks();
+		};
+		realm::Crew crew;
+		crew.start(nt - 1, loop);
+		loop();                                  // this thread meshes too, alone if there are no others
+		crew.finish();
 	};
 	run([&](int b) {
 		mesh_region_merged(x0, x1, z0, z1, b * BAND, (b + 1) * BAND, scale, offset, &bands[(size_t)b * 3], corners ? &outs[(size_t)b] : nullptr);
@@ -928,10 +942,10 @@ Array VoxelVolume::build_chunks(int chunk, float scale, const Vector3 &offset, b
 		}
 	};
 	int nt = (int)MIN((unsigned)MAX(std::thread::hardware_concurrency(), 1u), (unsigned)n);
-	std::vector<std::thread> th;
-	for (int t = 1; t < nt; t++) th.emplace_back(work);
+	realm::Crew crew;
+	crew.start(nt - 1, work);
 	work();
-	for (auto &t : th) t.join();
+	crew.finish();
 	for (int i = 0; i < n; i++) {
 		Ref<ArrayMesh> m;
 		m.instantiate();
@@ -945,6 +959,8 @@ Array VoxelVolume::build_chunks(int chunk, float scale, const Vector3 &offset, b
 	}
 	return out;
 }
+
+void VoxelVolume::refuse_threads_after(int n) { realm::refuse_threads_after(n); }
 
 void VoxelVolume::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("create", "size"), &VoxelVolume::create);
@@ -965,6 +981,7 @@ void VoxelVolume::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("build_mesh_merged", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh_merged);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("set_merged_all_borders", "all"), &VoxelVolume::set_merged_all_borders);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("get_merged_all_borders"), &VoxelVolume::get_merged_all_borders);
+	ClassDB::bind_static_method("VoxelVolume", D_METHOD("refuse_threads_after", "n"), &VoxelVolume::refuse_threads_after);
 	ClassDB::bind_method(D_METHOD("bake_sky", "from", "to"), &VoxelVolume::bake_sky, DEFVAL(Vector3i()), DEFVAL(Vector3i()));
 	ClassDB::bind_method(D_METHOD("build_collision", "from", "to", "scale", "offset"), &VoxelVolume::build_collision);
 	ClassDB::bind_method(D_METHOD("build_height_image", "from", "size", "water", "water_size"), &VoxelVolume::build_height_image);

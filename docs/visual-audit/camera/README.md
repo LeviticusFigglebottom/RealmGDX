@@ -149,7 +149,7 @@ controller/combat scripts back to `4dcd033` and re-running)
 
 ## Requests to other tracks
 
-`C:\Users\Aaron\AppData\Local\Temp\realm_claude\requests\camera.md`, 21 items: pref rows and two defaults (lead);
+`C:\Users\<user>\AppData\Local\Temp\realm_claude\requests\camera.md`, 21 items: pref rows and two defaults (lead);
 the HUD crosshair and lock calls are already forwarded through `AimHudAdapter` (UI); hit bodies off layer 1,
 lock-on candidates, enemy blows through the hero's defence (AI); hero scale 1.0 and per-family rig poses (Gear);
 colliders for anything the windowed sweep lists, and the title backdrop camera (World).

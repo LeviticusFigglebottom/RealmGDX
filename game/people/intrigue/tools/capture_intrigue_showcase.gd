@@ -13,7 +13,7 @@ extends SceneTree
 ##   4. UiSkin("dark") Spymaster's Network Web — Slot 0 vs Slot 1 rings, turned Double-Agent link, Heraldry wax-sealed dossier & Blackmail vs Exposure Court Scandal Ledger
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://people/intrigue/tools/capture_intrigue_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://people/intrigue/tools/capture_intrigue_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

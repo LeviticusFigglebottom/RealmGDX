@@ -3,7 +3,7 @@ extends SceneTree
 ## Bandit Ambushes & Living Trade-Route Economy Coupling (`game/world/caravans/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://world/caravans/tests/test_caravans_integrated.gd
+##   godot --headless --path game --script res://world/caravans/tests/test_caravans_integrated.gd
 
 const VOX := 1.0 / 16.0
 const LOT_MARGIN := 10
