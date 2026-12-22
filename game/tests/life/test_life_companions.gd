@@ -138,6 +138,7 @@ func _run() -> void:
 	var tp: Vector3 = sk.call(&"trainer_pos", v)
 	await LJ.walk_to(self, v, tp, 1.4)
 	await LJ.press(self, v, &"interact")
+	print("  the drill-master at %s: '%s' -> %s" % [str(tp), LJ.prompt(v), str(LJ.card_ids(v))])
 	for id: String in LJ.card_ids(v):
 		if id.begins_with("lesson_") and LJ.press_card(v, id):
 			break
@@ -217,7 +218,16 @@ func _run() -> void:
 			LJ.press_card(v, "arrest:jail")
 			await _frames(2)
 
-	# LC6: camp at night by a fire the player sets.
+	# LC6: camp at night by a fire the player sets (he waits for dusk with the rest key: a journey begins at 15:00).
+	var rq := ValleyRest.of(v)
+	rq.open_wait()
+	await _frames(2)
+	if rq.card_open() and rq.choice_ids().has("wait_dusk"):
+		rq._card.choice_selected.emit("wait_dusk")
+		await _frames(3)
+	if rq.card_open():
+		rq._card.choice_selected.emit("leave")
+		await _frames(2)
 	var party_now: Array = _party_ids(v)
 	var cid6 := String(party_now[0]) if not party_now.is_empty() else ""
 	var app6 := {}

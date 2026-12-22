@@ -244,8 +244,8 @@ func _rest_at_inn(v: LivingValley) -> int:
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
 	# common room's "until dusk" comes first.
 	var rq := ValleyRest.of(v)
-	if rq.card_open() and not rq.choice_ids().has("sleep") and rq.choice_ids().has("wait_dusk"):
-		rq._card.choice_selected.emit("wait_dusk")
+	if rq.card_open() and not rq.choice_ids().has("sleep") and (rq.choice_ids().has("wait_dusk") or rq.choice_ids().has("wait_hour")):
+		rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")   # in the hour before dusk only the hour is offered
 		await _frames(3)
 		await _press_action(&"interact")
 		await _frames(3)
