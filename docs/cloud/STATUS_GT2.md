@@ -20,3 +20,4 @@
 - heartbeat 2026-12-22 10:25 UTC
 - 2026-12-22 10:42 UTC: 094000_lead core 58/193; new failure test_config_validator_and_calendar_hud G01 (client_prefs 44 vs pinned 43, from prod-weapons gameplay.directional_assist), pushed early in RES_1222_094000_lead_core.md.
 - heartbeat 2026-12-22 10:42 UTC
+- heartbeat 2026-12-22 11:03 UTC (094000_lead core 127/193; so far only the base failures seen on b033b701 plus config_validator G01)
