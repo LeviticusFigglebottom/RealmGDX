@@ -41,6 +41,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
+	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
 	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
