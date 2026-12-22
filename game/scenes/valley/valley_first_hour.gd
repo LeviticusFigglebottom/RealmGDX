@@ -111,8 +111,20 @@ func _line_start() -> int:
 	return -1
 
 
+## The journey's first morning (05:00 of the day after it began): what is held for it waits until then.
+func morning_min() -> int:
+	return (int(start_min / 1440) + 1) * 1440 + 5 * 60
+
+
 func first_morning() -> bool:
-	return now_min() >= (int(start_min / 1440) + 1) * 1440 + 5 * 60
+	return now_min() >= morning_min()
+
+
+## A waiting notice of `kind` that first waited at minute `since` is stale (let go): its age counts from the moment it
+## could first have been shown (the first morning, for the kinds held for it).
+func _stale(kind: String, since: int) -> bool:
+	var ripe := maxi(since, morning_min()) if kind in (_r("hold_until_first_morning", []) as Array) else since
+	return now_min() - ripe > int(_r("drop_after_min", 90))
 
 
 # ------------------------------------------------------------------ names
@@ -152,8 +164,15 @@ static func names_in(text: String) -> Array:
 	return out
 
 
+var _names_cache := {}           # text -> names_in(text): the gate asks about a waiting notice every frame
+
+
 func _new_names(text: String) -> Array:
-	return names_in(text).filter(func(w: String) -> bool: return not names_seen.has(w))
+	if not _names_cache.has(text):
+		if _names_cache.size() > 256:
+			_names_cache.clear()
+		_names_cache[text] = names_in(text)
+	return (_names_cache[text] as Array).filter(func(w: String) -> bool: return not names_seen.has(w))
 
 
 func _learn(text: String) -> void:
@@ -240,23 +259,22 @@ func _on_line_shown(text: String) -> void:
 	note_shown(text, _pending_kind)
 
 
-## NoticeToastBar.gate: urgent feed notices (the player's deeds, what he caused, danger) show; the rest are paced.
+## NoticeToastBar.gate: urgent feed notices (the player's deeds, danger) show; the rest are paced.
 func feed_gate(item: Dictionary) -> int:
 	var key := String(item.get("entry_key", ""))
 	var text := String(item.get("text", ""))
 	var urgent := key.begins_with("deed.") or key in (_r("urgent_feed_keys", []) as Array) \
 			or float(item.get("importance", 0.0)) >= float(_r("urgent_importance", 0.95))
-	var kind := String((_r("feed_kinds", {}) as Dictionary).get(key, "news"))
+	var kind := String((_r("feed_kinds", {}) as Dictionary).get(key.trim_prefix("event."), "news"))
 	var seq := int(item.get("seq", 0))
 	if urgent or may_show(text, kind):
 		waiting.erase(seq)
 		note_shown(text, "" if urgent else kind)
 		return NoticeBarT.GATE_SHOW
-	var now := now_min()
 	if not waiting.has(seq):
-		waiting[seq] = now
+		waiting[seq] = now_min()
 		held += 1
-	if now - int(waiting[seq]) > int(_r("drop_after_min", 90)) or _older_waiting(seq) >= int(_r("queue_max", 6)):
+	if _stale(kind, int(waiting[seq])) or _older_waiting(seq) >= int(_r("queue_max", 6)):
 		waiting.erase(seq)
 		dropped += 1
 		return NoticeBarT.GATE_DROP
@@ -324,10 +342,8 @@ func tick(dt: float) -> void:
 
 ## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
 func _release() -> void:
-	var now := now_min()
-	var stale := int(_r("drop_after_min", 90))
 	for i in range(queue.size() - 1, -1, -1):
-		if now - int((queue[i] as Dictionary)["at"]) > stale:
+		if _stale(String((queue[i] as Dictionary)["kind"]), int((queue[i] as Dictionary)["at"])):
 			queue.remove_at(i)
 			dropped += 1
 	for i in queue.size():
