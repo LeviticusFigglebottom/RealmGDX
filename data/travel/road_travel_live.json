@@ -31,7 +31,9 @@
   "caravan": {
     "escort_fee_cp": 30,
     "raid_bounty_cp": 60,
-    "raid_wound_hp": 12
+    "raid_wound_hp": 12,
+    "escort_minutes": 60,
+    "raid_minutes": 60
   },
   "patrol": {
     "refuse_note": "resist"
@@ -79,6 +81,9 @@
     "news_price_raided": "With the cart stripped, {good} in {dest} is {after} cp (it was {before} cp).",
     "news_price_escorted": "The cart's {good} is in {dest}'s market: {after} cp (it was {before} cp).",
     "news_price_same": "{good} in {dest} holds at {after} cp for now.",
+    "news_stock_fell": "{good} in {dest} stays at {after} cp, as dear as the market allows; its stores fell from {s0} to {s1}.",
+    "news_price_capped": "{good} in {dest} was already as dear as the market allows ({after} cp), with none in store: this loss cannot raise it further.",
+    "news_stock_rose": "{good} in {dest} holds at {after} cp; its stores rose from {s0} to {s1}.",
     "party_still_there": "Those you met on the road still wait there.",
     "news_k_road": "The road",
     "news_k_news": "Heard here",

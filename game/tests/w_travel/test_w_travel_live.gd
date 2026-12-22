@@ -121,6 +121,13 @@ func _stand(v: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	v.player_actor.rotation.y = yaw
 	v.player_actor.face_yaw = yaw
 	await _frames(2)
+	# Region on, the world holds an arrival until the ground there is live (ValleyWorld.arrive): wait for the body.
+	for _i in 120:
+		var at := v.player_actor.global_position
+		if Vector2(at.x - p.x, at.z - p.z).length() < 1.0:
+			break
+		await _frames(1)
+	v.player_actor.face_yaw = yaw
 
 
 func _card_button(v: LivingValley, id: String) -> Button:
@@ -308,12 +315,16 @@ func _run() -> void:
 	var hist: Array = s.travel_history_by_slot.get(slot, [])
 	_gate("T2", bool(r.get("ok", false)) and s.active_settlement_id == town_sid and int(s.slot_locations.get(slot, 0)) == town_sid,
 		"the trip from the card brings the slot to %s" % s.settlement_name(town_sid), r.get("error", ""))
-	_gate("T2", tick1 - tick0 >= int(trip.get("minutes", 0)) and int(trip.get("minutes", 0)) >= 60,
+	# The Chronicle runs whole hours (run_to_tick stops at the hour reached), so a trip of 1.5 h runs the clock 1 h on.
+	_gate("T2", tick1 - tick0 >= (int(trip.get("minutes", 0)) / 60) * 60 and int(trip.get("minutes", 0)) >= 60,
 		"the living clock ran the trip's hours", "%d -> %d (%d min)" % [tick0, tick1, int(trip.get("minutes", 0))])
 	var stone := _wayfarer_use(v)
 	var at := v.player_actor.global_position
-	_gate("T2", not stone.is_empty() and Vector2(at.x - (stone["pos"] as Vector3).x, at.z - (stone["pos"] as Vector3).z).length() < 6.0,
-		"the body stands on the destination's road in, by its wayfarers' stone", "%s vs %s" % [str(at), str(stone.get("pos"))])
+	var stone_at: Variant = stone.get("pos")
+	if v.world.region != null:   # region on: a hamlet is a place of the one world, arrived at on its road (no stone of its own)
+		stone_at = v.world.hamlet_arrival(town_idx)
+	_gate("T2", stone_at is Vector3 and Vector2(at.x - (stone_at as Vector3).x, at.z - (stone_at as Vector3).z).length() < 6.0,
+		"the body stands on the destination's road in, by its wayfarers' stone (region on: its arrival)", "%s vs %s" % [str(at), str(stone_at)])
 	_gate("T2", hist.size() == hist0 + 1 and String((hist.back() as Dictionary).get("mode", "")) == "road" and int((hist.back() as Dictionary).get("to_id", 0)) == town_sid,
 		"the TRVL history keeps the trip (mode road)", hist.back() if not hist.is_empty() else {})
 	var met: Array[Dictionary] = []
@@ -342,7 +353,10 @@ func _run() -> void:
 			var choice := _resolve_choice(kind, card_ids)
 			var purse0 := s.purse.coin(slot)
 			var bounty0 := int(s.surfaces.player_state(slot).get("bounty", 0))
-			_gate("T4", choice != "" and _click(v, choice), "the interact key reopens the party's card; '%s' is chosen" % choice, str(card_ids))
+			var cand_ids: Array = []
+			for c: Dictionary in v.interact_candidates():
+				cand_ids.append(String(c.get("id", "")))
+			_gate("T4", choice != "" and _click(v, choice), "the interact key reopens the party's card; '%s' is chosen" % choice, "%s; in reach: %s" % [str(card_ids), str(cand_ids)])
 			await _frames(4)
 			var oc: Dictionary = rt.last_outcome
 			var purse1 := s.purse.coin(slot)
@@ -480,8 +494,10 @@ func _run() -> void:
 		await _frames(2)
 		# Into the evening: road trips run the hours on until the ferryman has tied up.
 		var legs6 := 0
-		while bool(rt.ferry_status(slot).get("open", true)) and legs6 < 4:
+		while bool(rt.ferry_status(slot).get("open", true)) and legs6 < 10:
 			var tgt6 := town_idx if s.active_settlement_id != town_sid else lake_idx
+			if tgt6 == lake_idx and lake_idx == town_idx:   # region on: the ferry's far side may be the town itself
+				tgt6 = home_idx
 			await _trip_via_waystone(v, tgt6)
 			await _settle_road(v, rt, slot)
 			legs6 += 1

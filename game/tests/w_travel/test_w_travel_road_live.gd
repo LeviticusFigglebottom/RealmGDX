@@ -119,6 +119,13 @@ func _stand(v: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	v.player_actor.rotation.y = yaw
 	v.player_actor.face_yaw = yaw
 	await _frames(2)
+	# Region on, the world holds an arrival until the ground there is live (ValleyWorld.arrive): wait for the body.
+	for _i in 120:
+		var at := v.player_actor.global_position
+		if Vector2(at.x - p.x, at.z - p.z).length() < 1.0:
+			break
+		await _frames(1)
+	v.player_actor.face_yaw = yaw
 
 
 func _card_button(v: LivingValley, id: String) -> Button:
@@ -326,7 +333,7 @@ func _predict(v: LivingValley, sid: int, plan: Dictionary) -> Dictionary:
 
 ## The caravan the road to `sid` would put in the way (ValleyRoadTravel._pick_caravan's rule, read from the
 ## Chronicle's caravans) and whether a raid on it would carry (its roll against the slot's odds). Read only.
-func _raidable(v: LivingValley, sid: int) -> bool:
+func _raidable(v: LivingValley, sid: int, now: int) -> bool:
 	var s := v.session
 	var slot := v.local_slot
 	var best: Dictionary = {}
@@ -340,10 +347,15 @@ func _raidable(v: LivingValley, sid: int) -> bool:
 			best = c
 	if best.is_empty():
 		return false
+	# A cart whose good its destination already sells at the market's ceiling cannot move the price: not that one.
+	var good := ValleyRoadTravel._top_cargo(best)
+	for r: Dictionary in (s.price_board(int(best["destination"])).get("goods", []) as Array):
+		if String(r["theme_id"]) == good and float(r.get("index_ratio", 1.0)) >= 3.5:
+			return false
 	var eco := ValleyEconomyBinding.of(v)
 	var power: float = eco.caravans._raider_power(slot) if eco != null and eco.caravans != null else 1.0
-	var odds := power / (power + float(maxi(1, int(best.get("troops", 1)))))
-	return RealmRng.draw_f01(s.world_seed, int(best["id"]) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2) < odds
+	var odds := power / (power + float(ValleyRoadTravel.road_guards(best)))
+	return RealmRng.draw_f01(s.world_seed, int(best["id"]) ^ now ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2) < odds
 
 
 func _run() -> void:
@@ -380,7 +392,7 @@ func _run() -> void:
 	var legs := 0
 	var nights := 0
 	var predicted_ok := 0
-	while legs < 16 and nights < 30:
+	while legs < 20 and nights < 60:
 		if saved_done and market_done and bodies_seen.has("caravan_merchant") and bodies_seen.has("patrol_watch") and bodies_seen.has("pilgrim_news"):
 			break
 		# The player picks the road (all of them are on the waystone's card); the test reads which one the
@@ -405,7 +417,7 @@ func _run() -> void:
 		var pick_now := 0
 		for d: Dictionary in rt.destinations(slot):
 			var pr := _predict(v, int(d["settlement_id"]), d["plan"] as Dictionary)
-			if String(pr["kind"]) == "caravan_merchant" and escort_done and not market_done and not _raidable(v, int(d["settlement_id"])):
+			if String(pr["kind"]) == "caravan_merchant" and escort_done and not market_done and not _raidable(v, int(d["settlement_id"]), int(pr["now"])):
 				continue   # the guards would drive a raid off: wait for a caravan that can be taken
 			if String(pr["kind"]) in want:
 				pick = int(d["idx"])
@@ -501,9 +513,9 @@ func _run() -> void:
 			var cv: Dictionary = rt.pending[slot]["caravan"]
 			var eco := ValleyEconomyBinding.of(v)
 			var power: float = eco.caravans._raider_power(slot) if eco != null and eco.caravans != null else 1.0
-			var odds := power / (power + float(maxi(1, int(cv.get("troops", 1)))))
+			var odds := power / (power + float(ValleyRoadTravel.road_guards(cv)))
 			var cid := int(cv.get("id", 0))
-			var roll := RealmRng.draw_f01(s.world_seed, (cid if cid != 0 else int(rt.pending[slot]["key"])) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2)
+			var roll := RealmRng.draw_f01(s.world_seed, cid ^ int(rt.pending[slot]["key"]) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2)
 			var dest_name := s.settlement_name(int(cv.get("destination", 0)) if int(cv.get("destination", 0)) != 0 else s.active_settlement_id)
 			if roll >= odds:
 				_click(v, "escort")
@@ -515,7 +527,7 @@ func _run() -> void:
 					var be := int(oe.get("dest_price_before", 0))
 					var ae := int(oe.get("dest_price_after", 0))
 					_gate("R3", String(oe.get("outcome", "")) == "escorted" and te.contains("News on arrival") and te.contains(dest_name)
-						and (te.contains("%d cp (it was %d cp)" % [ae, be]) if ae != be else te.contains("holds at %d cp" % ae)),
+						and (te.contains("%d cp (it was %d cp)" % [ae, be]) if ae != be else te.contains("at %d cp" % ae)),
 						"an escorted cart's good in %s's market is on the News on arrival card (%d cp, was %d cp)" % [dest_name, ae, be], te.replace("\n", " | ").left(500))
 				print("    the raid would be driven off (roll %.3f, odds %.3f): escorted instead" % [roll, odds])
 			else:
@@ -526,9 +538,12 @@ func _run() -> void:
 				var txt := _card_text(v)
 				var b := int(oc.get("dest_price_before", 0))
 				var a := int(oc.get("dest_price_after", 0))
-				_gate("R3", String(oc.get("outcome", "")) == "plundered" and a > b and b > 0 and txt.contains("News on arrival") and txt.contains(dest_name)
-					and txt.contains("%d cp (it was %d cp)" % [a, b]),
-					"the raid shows in the News on arrival card's market: the cart's good in %s %d cp, was %d cp" % [dest_name, a, b], txt.replace("\n", " | ").left(500))
+				# The price rises; where it already sits at the market's ceiling, the stores the cart was bringing fall.
+				var s0 := roundi(float(oc.get("dest_stock_before", 0.0)))
+				var s1 := roundi(float(oc.get("dest_stock_after", 0.0)))
+				var shown: bool = txt.contains("%d cp (it was %d cp)" % [a, b]) if a != b else (s1 < s0 and txt.contains("stores fell from %d to %d" % [s0, s1]))
+				_gate("R3", String(oc.get("outcome", "")) == "plundered" and a >= b and b > 0 and txt.contains("News on arrival") and txt.contains(dest_name) and shown,
+					"the raid shows in the News on arrival card's market: the cart's good in %s %d cp (was %d cp), stores %d (were %d)" % [dest_name, a, b, s1, s0], txt.replace("\n", " | ").left(500))
 			rt.close_card()
 			await _frames(2)
 			_set_purse(v, 800)

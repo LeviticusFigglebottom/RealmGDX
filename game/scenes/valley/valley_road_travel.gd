@@ -609,7 +609,7 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary, saved
 			p["caravan"] = _caravan_from_save(saved.get("caravan", {})) if not saved.is_empty() else _pick_caravan(int(trip["to_id"]), slot)
 			p["node"] = _prop_node("wagon", at + side * 2.5, atan2(-out_dir.x, -out_dir.z))
 			# The carters by their wagon and its guards on the verge (the guards as many as the caravan has, bounded).
-			var guards := clampi(int((p["caravan"] as Dictionary).get("troops", 1)), 1, int(fc.get("caravan_guards_max", 3)))
+			var guards := road_guards(p["caravan"] as Dictionary)
 			var roles: Array = [["merchant", "common", "carter"], ["commoner", "poor", "carter"]]
 			for g in guards:
 				roles.append(["guard", "common", "caravan_guard"])
@@ -626,6 +626,12 @@ func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary, saved
 			p["bodies"] = _folk_line(slot, int(p["key"]), [["commoner", "poor", "carter"]], at + side * 1.0, out_dir, face)
 	pending[slot] = p
 	_persist(slot)
+
+
+## The guards walking with a caravan met on the road: its troops, at most `folk.caravan_guards_max` (the rest ride
+## ahead with the carts). The raid's odds are against these.
+static func road_guards(cv: Dictionary) -> int:
+	return clampi(int(cv.get("troops", 1)), 1, int(cfg("folk").get("caravan_guards_max", 3)))
 
 
 ## The people of a road party standing on the road: a short line across it at `at`, facing back towards the
@@ -895,7 +901,7 @@ func open_road(slot: int) -> Dictionary:
 			var dest := s.settlement_name(int(cv.get("destination", 0)) if int(cv.get("destination", 0)) != 0 else int(p["to_id"]))
 			var cargo := _top_cargo(cv)
 			title = word("caravan_title")
-			body = word("caravan_body", {"dest": dest, "guards": maxi(1, int(cv.get("troops", 1))),
+			body = word("caravan_body", {"dest": dest, "guards": road_guards(cv),
 				"cargo": word("caravan_cargo", {"good": cargo.replace("_", " ")}) if cargo != "" else word("caravan_cargo_none")})
 			choices = [
 				{"id": "escort", "text": word("caravan_escort", {"to": to, "fee": int(cfg("caravan").get("escort_fee_cp", 30))}), "hint": "", "enabled": true},
@@ -1009,8 +1015,12 @@ func road_act(slot: int, choice: String) -> Dictionary:
 				"escort":
 					var good_e := _top_cargo(cv)
 					var before_e := _price_of(dest_id, good_e)
+					var stock_e := _stock_of(dest_id, good_e)
 					var fee := int(cfg("caravan").get("escort_fee_cp", 30))
 					var deed := s.perform_deed(slot, "escort_caravan", {"caravan_id": cid, "advance_days": 0}) if cid != 0 else {}
+					# The last mile in with the cart: the clock runs on, and the Chronicle takes the deed (a deed
+					# lands at its next step), so the destination's market has the cart's goods on the arrival card.
+					_advance_clock(int(cfg("caravan").get("escort_minutes", 60)))
 					_purse_move(slot, fee)
 					out["faction"] = _faction_deed(slot, "escort_caravan")
 					out["chronicle_deed_ok"] = bool(deed.get("ok", false))
@@ -1018,15 +1028,20 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					out["fee_cp"] = fee
 					out["dest_price_before"] = before_e
 					out["dest_price_after"] = _price_of(dest_id, good_e)
-					_market_moved(p, dest_id, good_e, before_e, int(out["dest_price_after"]), "news_price_escorted")
+					out["dest_stock_before"] = stock_e
+					out["dest_stock_after"] = _stock_of(dest_id, good_e)
+					_market_moved(p, dest_id, good_e, out, "news_price_escorted")
 					line = word("caravan_escorted", {"fee": fee})
 				"raid":
 					var before := _price_of(dest_id, _top_cargo(cv))
-					var guards := maxi(1, int(cv.get("troops", 1)))
+					var stock0 := _stock_of(dest_id, _top_cargo(cv))
+					# The odds are against the guards standing with the cart on the road (the bodies drawn, bounded), and
+					# the roll is this meeting's (the caravan and the hour it was met), not the caravan's for ever.
+					var guards := road_guards(cv)
 					var eco := ValleyEconomyBinding.of(host)
 					var power := eco.caravans._raider_power(slot) if eco != null and eco.caravans != null else 1.0
 					var odds := power / (power + float(guards))
-					var roll := RealmRng.draw_f01(s.world_seed, (cid if cid != 0 else int(p["key"])) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, STREAM_KEY_ROAD, 2)
+					var roll := RealmRng.draw_f01(s.world_seed, cid ^ int(p["key"]) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, STREAM_KEY_ROAD, 2)
 					var bounty := int(cfg("caravan").get("raid_bounty_cp", 60))
 					_fine(slot, "valley_road", bounty, "falling on a caravan")
 					out["faction"] = _faction_deed(slot, "raid_caravan")
@@ -1035,6 +1050,9 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					out["roll"] = snappedf(roll, 0.0001)
 					if roll < odds:
 						var deed2 := s.perform_deed(slot, "raid_caravan", {"caravan_id": cid, "advance_days": 0}) if cid != 0 else {}
+						# Stripping the cart takes its time; the Chronicle takes the raid at its next step, and the
+						# destination's market feels it (its price on the arrival card).
+						_advance_clock(int(cfg("caravan").get("raid_minutes", 60)))
 						out["chronicle_deed_ok"] = bool(deed2.get("ok", false))
 						var led: ItemLedger = s.m9_world.item_ledger if s.m9_world != null else null
 						if led != null and led.is_slot_active(slot):
@@ -1046,7 +1064,9 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						out["outcome"] = "plundered"
 						out["dest_price_before"] = before
 						out["dest_price_after"] = _price_of(dest_id, _top_cargo(cv))
-						_market_moved(p, dest_id, _top_cargo(cv), before, int(out["dest_price_after"]), "news_price_raided")
+						out["dest_stock_before"] = stock0
+						out["dest_stock_after"] = _stock_of(dest_id, _top_cargo(cv))
+						_market_moved(p, dest_id, _top_cargo(cv), out, "news_price_raided")
 						line = word("caravan_plundered", {"bounty": bounty, "dest": dest})
 					else:
 						_wound(slot, int(cfg("caravan").get("raid_wound_hp", 12)) * guards)
@@ -1155,13 +1175,24 @@ func _finish(slot: int, outcome: String, line: String) -> void:
 
 ## What the caravan's fate did to its destination's market, for the News on arrival card: the cart's good's price
 ## now against before (first among the market lines), and the dearest/cheapest comparison drawn again.
-func _market_moved(p: Dictionary, dest_id: int, good: String, before: int, after: int, key: String) -> void:
+## Where the price cannot move (it already sits at the market's ceiling or floor) the stores the cart took away or
+## brought in are named instead.
+func _market_moved(p: Dictionary, dest_id: int, good: String, out: Dictionary, key: String) -> void:
 	var trip: Dictionary = p["trip"]
 	var news: Dictionary = trip.get("news", {})
 	var lines: Array = []
+	var before := int(out.get("dest_price_before", 0))
+	var after := int(out.get("dest_price_after", 0))
+	var s0 := roundi(float(out.get("dest_stock_before", 0.0)))
+	var s1 := roundi(float(out.get("dest_stock_after", 0.0)))
 	if good != "" and before > 0:
-		lines.append(word(key if after != before else "news_price_same", {"good": ValleySurfaces.display_name(StringName(good)).to_lower(),
-			"dest": _session().settlement_name(dest_id), "before": before, "after": after}))
+		var k := key
+		if after == before:
+			k = "news_price_same" if s0 == s1 else ("news_stock_fell" if s1 < s0 else "news_stock_rose")
+			if s0 == s1 and key == "news_price_raided" and _ratio_of(dest_id, good) >= 3.95:
+				k = "news_price_capped"
+		lines.append(word(k, {"good": ValleySurfaces.display_name(StringName(good)).to_lower(),
+			"dest": _session().settlement_name(dest_id), "before": before, "after": after, "s0": s0, "s1": s1}))
 	var hb: Dictionary = p.get("home_board", {})
 	if not (hb.get("goods", []) as Array).is_empty():
 		lines.append_array(_price_lines(trip, hb))
@@ -1169,6 +1200,22 @@ func _market_moved(p: Dictionary, dest_id: int, good: String, before: int, after
 		lines.append_array(news.get("prices", []) as Array)
 	news["prices"] = lines
 	trip["news"] = news
+
+
+func _ratio_of(sid: int, good: String) -> float:
+	for r: Dictionary in (_session().price_board(sid).get("goods", []) as Array):
+		if String(r["theme_id"]) == good:
+			return float(r.get("index_ratio", 1.0))
+	return 1.0
+
+
+func _stock_of(sid: int, good: String) -> float:
+	if good == "":
+		return 0.0
+	for r: Dictionary in (_session().price_board(sid).get("goods", []) as Array):
+		if String(r["theme_id"]) == good:
+			return float(r.get("stock", 0.0))
+	return 0.0
 
 
 func _price_of(sid: int, good: String) -> int:
@@ -1286,9 +1333,19 @@ func _m8() -> M8Session:
 	return s.hub_m8
 
 
+## The settlement whose counting house / landing the slot stands at: where the slot is, or, with the region on
+## (one world, the places stand in the built hamlet only), the built hamlet's.
+func place_sid(slot: int) -> int:
+	var w := _world()
+	var s := _session()
+	if w != null and w.region != null and s != null and w.built_hamlet_idx >= 0 and w.built_hamlet_idx < s.valley_map.hamlets.size():
+		return int((s.valley_map.hamlets[w.built_hamlet_idx] as Dictionary)["settlement_id"])
+	return _here(slot)
+
+
 func branch_info(slot: int) -> Dictionary:
 	var m8 := _m8()
-	var sid := _here(slot)
+	var sid := place_sid(slot)
 	if m8 == null or not m8.world.settlements.has(sid):
 		return {"has": false, "sid": sid}
 	return {"has": bool((m8.world.settlements[sid] as Dictionary).get("has_counting_house", false)), "sid": sid}
@@ -1309,7 +1366,7 @@ func bank_state(slot: int) -> Dictionary:
 	for l: Variant in (bs.get("loans", []) as Array):
 		loans.append((l as Dictionary).duplicate())
 	var deps: Dictionary = bs.get("deposits_by_branch", {})
-	return {"deposit_here": float(deps.get(_here(slot), 0.0)), "letters": letters, "loans": loans,
+	return {"deposit_here": float(deps.get(place_sid(slot), 0.0)), "letters": letters, "loans": loans,
 		"bounty": m8.civic.get_slot_total_bounty(slot), "debts": (bs.get("debt_situations", []) as Array).size()}
 
 
@@ -1487,6 +1544,9 @@ func ferry_status(slot: int) -> Dictionary:
 	if ends[0] < 0 or ends[1] < 0:
 		return {"open": false, "why": "no crossing"}
 	var cur := int(host.get(&"_hamlet_idx")) if host != null else 0
+	var w := _world()
+	if w != null and w.region != null:
+		cur = w.built_hamlet_idx   # region on: the landing stands in the built hamlet only
 	var dest_idx := ends[1] if cur != ends[1] else ends[0]
 	var dsid := int((s.valley_map.hamlets[dest_idx] as Dictionary)["settlement_id"])
 	var plan := s.plan_settlement_travel(slot, dsid, "trot")
