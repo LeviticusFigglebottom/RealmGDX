@@ -1,0 +1,19 @@
+# Does the road fight bite? One hero, three toll-takers, no blow struck by the hero
+hour 10
+at 150 -9 190 -14
+stage highwaymen
+walk 155 -10 4
+key interact
+pick fight
+wait 4
+do tool._fight_line()
+wait 4
+do tool._fight_line()
+wait 4
+do tool._fight_line()
+wait 4
+do tool._fight_line()
+wait 4
+do tool._fight_line()
+wait 4
+do tool._fight_line()
