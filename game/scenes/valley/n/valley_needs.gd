@@ -64,6 +64,7 @@ const L := {
 	"meal_hint": "Fills you and warms you for hours",
 	"room": "Take a room and sleep till morning",
 	"room_hint": "Rest, warmth, and the night passes",
+	"room_day": "Rooms are let from dusk (18:00)",
 	"leave": "Leave",
 	"ate": "You eat a bowl of stew by the hatch and wash it down with ale.",
 	"short": "Your purse is too light for that.",
@@ -754,7 +755,8 @@ func card_choices(slot: int) -> Array:
 	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
 	if _card_kind == "hatch":
 		out.append({"id": "meal", "text": L["meal"] % MEAL_PRICE, "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
-		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"], "enabled": true})
+		var night := host == null or ValleyOrientation.may_sleep(host)   # lane N time: rooms by night (QA audit 1 item 8)
+		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"] if night else L["room_day"], "enabled": night})
 	elif _card_kind == "healer":
 		var st := _state(slot)
 		var shown := _shown_diseases(st)
@@ -793,6 +795,8 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	if choice_id == "meal":
 		return buy_meal(slot)
 	if choice_id == "room":
+		if host != null and not ValleyOrientation.may_sleep(host):
+			return {"ok": false, "error": "not_night", "line": L["room_day"]}
 		if host != null and host.has_method(&"action_rest_tavern"):
 			return {"ok": true, "rest": host.call(&"action_rest_tavern")}
 		return {"ok": false}

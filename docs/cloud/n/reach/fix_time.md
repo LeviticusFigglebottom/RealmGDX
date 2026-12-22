@@ -17,7 +17,9 @@ Branch `claude/cloud-n-fix-time`, based on `claude/cloud-z-all` `7e1c3003`. Test
 One way to pass time on purpose: `ValleyOrientation.pass_minutes(valley, minutes)` (sleep, waiting, a defeat's hours,
 the land's work via `ValleyLand.pass_time`). One rule for beds: `ValleyOrientation.may_sleep` (18:00 to 06:00), asked
 by the Flagon's card, lane N's homestead bed and camp on the plot (`ValleyHomestead.sleep_at_home`, card choices
-disabled by day with a hint) and lane X's house bed (`ValleyHomesLife.rest`). The party's camp already had its own
+disabled by day with a hint), the Flagon's serving hatch's "room" (lane N needs, disabled by day) and lane X's house bed
+(`ValleyHomesLife.rest`; `test_life_property` PR13 now waits for dusk with the wait key before each night). Lane X's
+faction hall bunk (`ValleyFactionHall.sleep_until`) still has its own sleep and no night rule: left to lane X. The party's camp already had its own
 night window (`ValleyCompanionLife.camp_check`). `LivingValley.action_rest_tavern` stays the act after the question
 (tests and tools that call it by code are unchanged).
 
