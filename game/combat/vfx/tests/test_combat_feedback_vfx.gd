@@ -108,7 +108,7 @@ func _run() -> void:
 	check(drawn > 0 and too_near == 0, "sparks thrown 0.4 to 2.0 m from the lens: none of %d drawn cubes is inside the near cull" % drawn)
 	check(worst_frac <= 0.065, "and the largest covers %.1f%% of the screen height (limit 6.5%%; it was 19%%)" % (worst_frac * 100.0))
 	# The star of a landed blow is one small thing before the lens, not five squares standing apart (seen at the wood's edge,
-	# 2026-12-22). Planted: the same star without its middle, as it was.
+	# 2026-12-22). Planted: the star as it was, its points half its heart, farther out and held in one by one.
 	var wide := {}
 	for planted: bool in [false, true]:
 		wide[planted] = 0.0
@@ -117,6 +117,10 @@ func _run() -> void:
 			vfx._flash_star(Vector3(0, 0, -dist), CombatFeedbackVfx.IMPACT_STAR_SCREEN)
 			if planted:
 				for c: Dictionary in vfx._cubes:
+					var off := (c["pos"] as Vector3) - (c["mid"] as Vector3)
+					if off.length() > 0.001:
+						c["pos"] = (c["mid"] as Vector3) + off * (0.8 / 0.6)
+						c["size"] = float(c["size"]) * (0.5 / 0.4)
 					c.erase("mid")
 			vfx.step(1.0 / 60.0)
 			var lo := INF
