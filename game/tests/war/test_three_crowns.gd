@@ -160,6 +160,7 @@ func _pick_part() -> Array:
 			_ok("FAULT", "the great realm called beset is caught", _judge(ch, weak, today).any(func(b: String) -> bool: return b.begins_with("beset")))
 		if sd == JOURNEY_SEED:
 			rows11 = picked["rows"]
+	_ok("PICK", "seed %d, whose journeys are played, offers all three" % JOURNEY_SEED, rows11.size() == 3)
 	for line: String in table:
 		print(line)
 	menu.queue_free()
