@@ -99,3 +99,10 @@
 - **2026-12-22 ~14:50 UTC:** New scheduled session. INBOX_U 09:55 ET: a war that happens (AUDIT_2 #1). Branch
   `claude/cloud-u-war` from `cloud-z-all` `6874f0c5`. Toolchain bootstrap running. First step: the chain audit
   (`docs/cloud/u/WAR_REACH.md`): which parts exist and where a declared war stops.
+- **2026-12-22 ~16:40 UTC:** Chain audit written (`docs/cloud/u/WAR_REACH.md`). Where it breaks: the enemy never takes the
+  field (no host in 120 h), so no battle; the host leaves at once in the dark; no war ends with a price; wars cost
+  nothing after day one and are unlimited. **`chronicle/` changed** (PC: rebuild the DLLs): `players.cpp`,
+  `sys_politics.cpp`, `apply.cpp`, `chronicle.cpp`, `core_tokens.h` (directive kinds 7-11 and rejections 15-16
+  appended), `pipeline.h`, `theme.cpp`, the gdx binding (`war_terms`, price fields on `war_targets`). Only realms in
+  a decree war are touched: goldens 6/6 and 18/18 unchanged. New `chronicle/tests/war_terms.sh` 27/27, six planted
+  faults caught. Commit `claude/cloud-u-war` (Chronicle). Next: the GDScript campaign (march, battle, news, terms card).
