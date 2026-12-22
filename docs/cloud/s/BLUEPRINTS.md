@@ -145,6 +145,13 @@ rules, run by `test_room_blueprints.gd`). Each rule has a planted fault in
 | B08 | programme: every purpose of every kind has at least one blueprint for each role it takes; every kind has >= 8 own blueprints; >= 25 shared |
 | B09 | programme: `near` and `far` name purposes of the kind; `reuse` names factions of the kind and blueprint changes exist for it |
 | B10 | boss blueprints: clear square >= `boss_clear` m and height >= `boss_h_min` |
+| B11 | fight and boss rooms: no blocking prop inside the clear disc at the room's middle (`generator.fight_disc_r` 4 m, `boss_disc_r` 6 m), at every checked size, variant and change: props stand in the ring round it (corners of a 9 m room leave 2.3 m) |
+| B12 | the blueprint fits the PC generator's rooms: smallest w and d <= the smallest box (`generator.room_box` 9 m, boss 13 m), lowest height <= `h_fit_max` 4 m (boss 6 m) |
+
+A placement may carry `min_side` (m): it is placed only when the room's smaller side reaches that, so a room fills
+out as the generator stretches it (simple by default, more on a bigger room).
+
+The bands follow the PC dungeons lane (INBOX_S 2026-12-21 night): `play_space.json` `generator`.
 
 ## 6. Code (core, theme-neutral)
 

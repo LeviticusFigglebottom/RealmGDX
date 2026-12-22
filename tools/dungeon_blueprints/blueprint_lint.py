@@ -6,7 +6,7 @@ data/dungeons/play_space.json and the prop vocabulary of data/themes/<theme>/dun
 
   B01 schema        B02 points inside      B03 heights and doors     B04 fight clear square
   B05 walk          B06 doors keep clear   B07 props overlap / walls B08 programme coverage
-  B09 programme refs B10 boss rooms
+  B09 programme refs B10 boss rooms        B11 the clear disc        B12 fits the generator's rooms
 
 Usage:
   python3 -I -B tools/dungeon_blueprints/blueprint_lint.py --root . [--theme fantasy] [--extra pack.json ...]
@@ -134,6 +134,8 @@ def expand_props(plist, props_vocab, w, d, rep_max=True, entrances=None, keep=1.
         pid = pname(pr)
         if pid not in props_vocab:
             continue
+        if min(w, d) < float(pr.get("min_side", 0.0)) - EPS:
+            continue   # furniture that comes only when the room is stretched this far
         at = pr.get("at", [0.5, 0.5])
         if at == "wall":
             free.append(pr)
@@ -436,6 +438,14 @@ def check_space(ctx: Ctx, bp: dict, where: str):
             ctx.err("B03", where, f"entrance {e.get('side')}@{e.get('at')} width {e['w']} m < {need}")
     if boss and sz["h"][0] < PS["boss_h_min"] - 1e-6:
         ctx.err("B10", where, f"boss room height {sz['h'][0]} m < boss_h_min {PS['boss_h_min']}")
+    GE = PS.get("generator", {})
+    if GE:
+        box = GE["boss_box"] if boss else GE["room_box"]
+        if sz["w"][0] > box[0] + EPS or sz["d"][0] > box[0] + EPS:
+            ctx.err("B12", where, f"smallest size {sz['w'][0]}x{sz['d'][0]} m does not fit the generator's smallest {'boss ' if boss else ''}room {box[0]} m")
+        hmax = GE["boss_h_fit_max"] if boss else GE["h_fit_max"]
+        if sz["h"][0] > hmax + EPS:
+            ctx.err("B12", where, f"lowest height {sz['h'][0]} m above {hmax} m: no level floor leaves room for it")
     sizes = {(w, d) for w in sz["w"] for d in sz["d"]}   # all four corners of the size range
     for (w, d) in sorted(sizes):
         for label, plist in layouts(bp):
@@ -465,6 +475,13 @@ def check_space(ctx: Ctx, bp: dict, where: str):
             g = Grid(w, d, cell)
             for (pid, cx, cz, fw, fd, blk, u, v) in bl:
                 g.mark(cx, cz, fw / 2, fd / 2)
+            if GE and (bp.get("fight") or boss):
+                r = GE["boss_disc_r"] if boss else GE["fight_disc_r"]
+                for (pid, cx, cz, fw, fd, blk, u, v) in bl:
+                    dx = max(abs(cx - w / 2) - fw / 2, 0.0)
+                    dz = max(abs(cz - d / 2) - fd / 2, 0.0)
+                    if math.hypot(dx, dz) < r - EPS:
+                        ctx.err("B11", where, f"{tag}: {pid} inside the clear disc (r {r} m) at the room's middle")
             sq = g.largest_square()
             if bp.get("fight") and sq < PS["fight_clear"] - 1e-6:
                 ctx.err("B04", where, f"{tag}: clear square {sq:.2f} m < fight_clear {PS['fight_clear']}")
