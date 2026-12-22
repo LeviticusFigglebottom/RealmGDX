@@ -1,0 +1,5 @@
+# Request 1222_095805_perf-typed2
+- lane: perf-typed2
+- branch: claude/prod-perf-typed-2
+- commit: 1769550088b7998697ca2577aa2913945d98e41a
+- suites: core data_tools test_world_grammar test_m4_structures test_m5_dungeons_integrated test_site_dungeon_build test_barrow_halls test_creatures test_notables_integrated test_valley_polish test_living_valley_integrated test_settlement_tiers test_settlement_doors test_region_sites test_playable_slice_release test_m9_magic_combat_integrated
