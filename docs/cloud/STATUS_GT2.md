@@ -61,3 +61,5 @@
 - heartbeat 2026-12-22 15:26 UTC
 - 2026-12-22 15:30 UTC: RES_1222_100708_perf-town2_core.md pushed (ca4b03e9: new test_ws9_census_valley worst heading 35 vs 28). Started core of 124642_nature_d (prod-nature a215626b).
 - heartbeat 2026-12-22 15:30 UTC
+- 2026-12-22 15:41 UTC: 124642_nature_d core 43/194: the two prod-look failures (data_packs, landmarks_dry), pushed early
+- heartbeat 2026-12-22 15:41 UTC
