@@ -46,6 +46,10 @@ func _run() -> void:
 		await _ground()
 		quit()
 		return
+	if only == "country":
+		await _country()
+		quit()
+		return
 	if only == "site":
 		_sites(true)
 		quit()
@@ -149,3 +153,76 @@ func _ground() -> void:
 		for t in n:
 			ow.call(what, t, out)
 			print("HASH %s %d %s" % [what, t, _md5(var_to_bytes(_plain(out[t])))])
+
+
+## What a node tree draws and stands in, told by value: names, places, mesh arrays, label words, shapes.
+static func _tree(n: Node) -> Array:
+	var out: Array = [String(n.name) if not String(n.name).begins_with("@") else "", n.get_class()]
+	if n is Node3D:
+		out.append((n as Node3D).transform)
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh is ArrayMesh:
+		var m := (n as MeshInstance3D).mesh as ArrayMesh
+		for i in m.get_surface_count():
+			out.append(m.surface_get_arrays(i))
+	if n is Label3D:
+		out.append((n as Label3D).text)
+	if n is CollisionShape3D and (n as CollisionShape3D).shape is ConcavePolygonShape3D:
+		out.append(((n as CollisionShape3D).shape as ConcavePolygonShape3D).get_faces())
+	for k: Node in n.get_children():
+		out.append(_tree(k))
+	return out
+
+
+## The country beyond the valley: blocks (ground, water, flora, roadside, set pieces), far trees and far ground of three
+## pages, the biomes' plants, the set pieces of every kind, the animals' blend, and a week of the valley's people.
+func _country() -> void:
+	var people: Object = load("res://people/valley_people.gd").build(77, 480)
+	for day in 7:
+		people.call(&"advance_ticks", 1440)
+		print("HASH people day %d %s" % [day, _md5(var_to_bytes(_plain([people.get("persons"), people.get("schedule"), people.get("info"), people.get("goals"), people.get("events")])))])
+	for kind: String in PoiSetpieceGrammar.index().map(func(e: Variant) -> String: return String((e as Dictionary).get("id", (e as Dictionary).get("kind", ""))) if e is Dictionary else String(e)):
+		var lays: Array = PoiSetpieceGrammar.layout_ids(kind)
+		for i in lays.size():
+			var g := PoiSetpieceGrammar.grow({"kind": kind, "layout": lays[i], "seed": 700 + i * 31, "culture": ["hearthfolk", "fenfolk", "clanfolk"][i % 3], "biome": ["lakeland", "pine_upland"][i % 2]})
+			print("HASH setpiece %s %s %s %s" % [kind, lays[i], g["sdigest"], g["vdigest"]])
+	var fs: RefCounted = load("res://world/foliage/biome_flora_set.gd").new()
+	var vs: Array = (fs.get("variants") as Dictionary).keys()
+	vs.sort()
+	for v: String in vs:
+		var r: Dictionary = fs.call(&"build_variant", v)
+		print("HASH biome plant %s %s %s" % [v, _md5(var_to_bytes(_plain(r.get("arrays")))), _md5(var_to_bytes(_plain(r.get("glow"))))])
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": true, "build_visuals": true, "build_dungeon": false, "build_nav": false, "seed": 1})
+	var rg := vw.region
+	rg.set_process(false)
+	rg.look.wait()
+	rg.overworld.bank.region.call(&"ensure")
+	var fauna: RefCounted = load("res://world/fauna/region_fauna.gd").new()
+	fauna.call(&"setup", rg.design, rg.look, 1)
+	var cols := PackedColorArray()
+	for hx: String in VoxelOverworld.RING_COLS:
+		cols.append(Color(hx).srgb_to_linear())
+	for id: Vector2i in [Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, -1)]:
+		var pg: RegionPager.Page = rg.pages.get(id)
+		if pg == null:
+			print("HASH page %s is not in this valley" % id)
+			continue
+		rg.call(&"_page_task", pg)
+		pg.ready = true
+		for b: RegionPager.Block in pg.blocks:
+			rg.call(&"_block_task", b)
+			var o := b.out
+			var kids: Array = (o["kids"] as Array).map(_tree)
+			var body: Variant = o.get("roadside_body")
+			print("HASH block %s %s uploads %s kids %s boxes %s heights %s roadside %s relief %s" % [id, b.at, _md5(var_to_bytes(_plain(o["uploads"]))), _md5(var_to_bytes(kids)),
+				_md5(var_to_bytes(_plain(o["boxes"]))), _md5(var_to_bytes(_plain(o["col_q"]))), _md5(var_to_bytes(_tree(body))) if body is Node else "none", _md5(var_to_bytes(_plain([b.relief, b.casters])))])
+		for q: RegionPager.Quad in pg.quads:
+			rg.call(&"_quad_task", q, pg.field)
+			print("HASH quad %s %s %s" % [id, q.rect.position, _md5(var_to_bytes([_plain(q.out.get("far", {})), _plain(q.out["uploads"]), _tree(q.out["root"])]))])
+		print("HASH far ground %s %s" % [id, _md5(var_to_bytes(_plain(RegionPager.far_ground_arrays(rg.design, id, cols, rg.look))))])
+		var mix: Array = []
+		for k in 256:
+			mix.append(fauna.call(&"mix_at", RegionGrid.page_rect(id).position + Vector2(k % 16, k >> 4) * 32.0))
+		print("HASH animals %s %s" % [id, _md5(var_to_bytes(_plain(mix)))])
+	print("COUNTRY done")
