@@ -1,7 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 12:30 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md` items 5 and 6, and QA round 2's forge finding in INBOX_W 10:00), each on its own branch from `claude/cloud-z-all` `7e1c3003`.
+Updated 2026-12-22 12:45 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md` items 5 and 6, and QA round 2's forge finding in INBOX_W 10:00), each on its own branch from `claude/cloud-z-all` `7e1c3003`.
 
 | Repair | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -21,6 +21,20 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 12:45 UTC
+`test_w_travel_live` 12/18 on `cloud-z-all` `4cdf9647` (the same 6 failures with and without W's repairs), traced:
+- T5 (counting house, 5 gates): when the test stands at the counting house the waystone's card is still open
+  (`_is_any_modal_open()` true, the card's ids are the waystone's trips), so E is taken by the open card; pick and prompt are
+  right ("[E] Step up to the counting house"). A player does not meet this: from New Journey by clicks, waystone -> trip ->
+  the road's card ("Men on the road": pay / fight / flee) -> one Esc leaves no card open. So it is the test's flow on the
+  merged tree (it closes the road card by `rt.close_card()`, not by Esc), not a game break.
+- T4 (road met in 11 legs): in the test's journey (watch world, preset old_empire, seed 11, `travel.encounter_rate` 3.0 set on
+  the wizard) every leg's trip has `encounter` "none", while the A Merchant's Life journey meets bandits on its first trip with
+  the default rate. Either the roll or the wild director (cloud Y, `WildEncounters.travel_encounter`) answers none for that
+  world; not traced further. Z's `ec249467` already moved the test onto the director. For Z/Y: the test needs the director's
+  view of that world, or a world where it picks a kind with a road scene.
+Nothing else open in W. Stopping here: the three repairs are READY; nothing new started (AUDIT1_ORDERS: repair before breadth).
 
 ### 2026-12-22 12:30 UTC
 Trade READY at `bec11dfe` (table). All three audit repairs of W are READY for Z: `claude/cloud-w-fix-trade` `bec11dfe`,
