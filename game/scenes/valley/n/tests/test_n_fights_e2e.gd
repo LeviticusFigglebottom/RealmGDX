@@ -379,16 +379,6 @@ func _start_road_fight(e: Dictionary) -> Array:
 	return (live.get("fighters", []) as Array).duplicate() if String(live.get("state", "")) == "fighting" else []
 
 
-## True when no man in reach can begin a blow while the sword is out: each recovers, reels, or has breath to get back.
-func _opening(men: Array, me: Vector3) -> bool:
-	for f: Dictionary in men:
-		if flat(f["pos"], me) > 3.4 or String(f.get("state", "")) in ["recover", "staggered"]:
-			continue
-		if float(f.get("cooldown_t", 0.0)) < 0.35:
-			return false
-	return true
-
-
 func _road_men(fids: Array) -> Array:
 	var out: Array = []
 	for fid: Variant in fids:
@@ -401,8 +391,8 @@ func _road_men(fids: Array) -> Array:
 # ------------------------------------------------------------------ CAREFUL + SKILL
 
 ## A careful player: faces the nearest, raises the guard against a blow he can hold (the skirmisher's), steps back
-## out of one that breaks a guard (the cleaver's great axe) and dodges (Alt) as it falls, and strikes in the opening after
-## a blow (recover, stagger, or a man still getting his breath), never into a wind-up about to come.
+## out of one that breaks a guard (the cleaver's great axe) and dodges (Alt) as it falls, keeps the guard up till the blow
+## has gone by, and strikes when nobody is winding up.
 func _gate_careful(e: Dictionary) -> void:
 	var b0 := blade()
 	var fids := await _start_road_fight(e)
@@ -420,17 +410,22 @@ func _gate_careful(e: Dictionary) -> void:
 	var back_t := 0
 	var dodge_t := 0
 	var dodges := 0
+	var rolled := 0
+	var cleared := false
+	var last_threat := ""
 	var dodged := {}      # the wind-up already dodged, by man (one press a blow)
 	while frame < hz * 150:
 		var men := _road_men(fids)
 		if men.is_empty() or v.player_actor.is_down():
+			cleared = men.is_empty()          # each has fallen or run (a man who ran may stop later, far off)
 			break
 		var me := v.player_actor.global_position
 		men.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return flat(a["pos"], me) < flat(b["pos"], me))
 		var tgt: Dictionary = men[0]
 		var threat: Dictionary = {}
 		for f: Dictionary in men:
-			if String(f.get("state", "")) == "windup" and flat(f["pos"], me) <= 4.2:
+			# Wind-up and the blow itself: the guard stays up till the blade has gone by (it came down as the blow fell).
+			if String(f.get("state", "")) in ["windup", "active"] and flat(f["pos"], me) <= 4.2:
 				threat = f
 				break
 		if not threat.is_empty():
@@ -468,14 +463,14 @@ func _gate_careful(e: Dictionary) -> void:
 				else:
 					Input.action_release(&"move_forward")
 					var fsm := v.player_actor.fsm
-					if fsm != null and fsm.state == ActionFSM.State.IDLE and frame % 6 == 0 and _opening(men, me):
+					if fsm != null and fsm.state == ActionFSM.State.IDLE and frame % 6 == 0:
 						mouse(MOUSE_BUTTON_LEFT, true)
 						await physics_frame
 						frame += 1
 						mouse(MOUSE_BUTTON_LEFT, false)
 						swings += 1
 		for id: Variant in dodged.keys():
-			if String((v.combat_encounters._targets_by_id.get(String(id), {}) as Dictionary).get("state", "")) != "windup":
+			if String((v.combat_encounters._targets_by_id.get(String(id), {}) as Dictionary).get("state", "")) not in ["windup", "active"]:
 				dodged.erase(id)
 		if dodge_t > 0:
 			dodge_t -= 1
@@ -486,13 +481,16 @@ func _gate_careful(e: Dictionary) -> void:
 			if back_t == 0:
 				Input.action_release(&"move_back")
 		var was_hp := hp()
+		rolled += 1 if v.player_actor.fsm.state == ActionFSM.State.DODGE else 0
+		if not threat.is_empty():
+			last_threat = "%s %.2f/%.2f s breaks %s own %d" % [threat["id"], float(threat.get("windup_clock", -1.0)), float(threat.get("windup_sec", 0.0)), str(threat.get("guard_break", false)), int(v.player_actor.fsm.state)]
 		await physics_frame
 		frame += 1
 		if hp() < was_hp - 0.5:
 			var who: Array = []
 			for f: Dictionary in _road_men(fids):
 				who.append("%s %s %.1f m" % [String(f.get("ai", f.get("row", f["id"]))), f["state"], flat(f["pos"], v.player_actor.global_position)])
-			print("      %.2f s: hp %.0f -> %.0f, guard %s, back %d, own state %d; %s" % [float(frame) / hz, was_hp, hp(), str(blocking), back_t, int(v.player_actor.fsm.state), str(who)])
+			print("      %.2f s: hp %.0f -> %.0f, guard %s, back %d, own state %d, rolled %d frames; seen last: %s; %s" % [float(frame) / hz, was_hp, hp(), str(blocking), back_t, int(v.player_actor.fsm.state), rolled, last_threat, str(who)])
 		low = minf(low, hp())
 	Input.action_release(&"move_forward")
 	Input.action_release(&"move_back")
@@ -501,7 +499,7 @@ func _gate_careful(e: Dictionary) -> void:
 		mouse(MOUSE_BUTTON_RIGHT, false)
 	await phys(10)
 	var left := _road_men(fids).size()
-	var won := left == 0 and not v.player_actor.is_down()
+	var won := cleared and not v.player_actor.is_down()
 	var b1 := blade()
 	print("    MEASURE careful fight: %.1f s, %d swings, %d guards raised, %d steps back, %d dodges, hp %.0f -> %.0f (lowest %.0f), %d left standing, last_outcome %s" % [
 		float(frame) / hz, swings, blocks, steps_back, dodges, hp0, hp(), low, left, str(_wild().last_outcome).left(160)])
