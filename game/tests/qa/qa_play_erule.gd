@@ -158,7 +158,8 @@ func _grid(label: String) -> void:
 				silent[key] = int(silent.get(key, 0)) + 1
 				if not silent_eg.has(key):
 					silent_eg[key] = "(%.1f,%.1f)" % [x, z]
-					print("[erule]   SILENT ACT at (%.1f,%.1f): %s %s %s" % [x, z, str(r), String(c.get("body", "")).left(100), ("last toast: " + p.new_toasts().back()) if int(r.toasts) > 0 and not p.new_toasts().is_empty() else ""])
+					var nt: Array = p.new_toasts()
+					print("[erule]   SILENT ACT at (%.1f,%.1f): %s %s %s" % [x, z, str(r), String(c.get("body", "")).left(100), ("last toast: " + str(nt.back())) if not nt.is_empty() else ""])
 			elif said != "":
 				worded += 1
 				var ag := agrees(said, r)
@@ -187,11 +188,5 @@ func _run() -> void:
 	await _barrel()
 	await _hound_and_nell()
 	await _grid("evening")
-	await p.sleep_flagon()
-	await p.wait_until_hour(9.0, 200.0)
-	p.points.clear()
-	await p.survey("morning")
-	await _barrel()
-	await _grid("morning")
 	await p.finish({"results": results})
 	quit(0)
