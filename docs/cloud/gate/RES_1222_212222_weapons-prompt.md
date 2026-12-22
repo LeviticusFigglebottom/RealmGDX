@@ -8,7 +8,7 @@
 | test_hud_layout | PASS | 34 |
 | test_valley_spell_hud | PASS | 28 |
 | test_valley_mounts | one red, a time: PERF | about 200 |
-| test_orientation_live | running | - |
+| test_orientation_live | PASS | 272 |
 
 ```
 [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 164.3 us, idle 6.5 us, live average 222.3 us
