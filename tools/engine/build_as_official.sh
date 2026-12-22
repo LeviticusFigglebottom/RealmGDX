@@ -53,6 +53,8 @@ b073d5d1b966e016a13fc989e6a3066d2c177b18866425226d2992d193c1aa93  mingw64-libstd
 S
   rpm -U --oldpackage --replacepkgs ./*.rpm
 fi
+# The thread library as the official file has it: Fedora 44's first one, still in its repository.
+rpm -q mingw64-winpthreads-static-13.0.0-3.fc44 > /dev/null || dnf -y -q downgrade mingw64-winpthreads-static-13.0.0-3.fc44 mingw64-winpthreads-13.0.0-3.fc44
 command -v scons > /dev/null || pip install -q scons==4.10.1
 x86_64-w64-mingw32-gcc --version | head -1; scons --version | sed -n 2p
 [ -z "${PREPARE:-}" ] || { DRY=1 bash /engine/build_template.sh /work /out 2; exit 0; }
