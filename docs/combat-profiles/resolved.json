@@ -1151,8 +1151,8 @@
         "weapon_id": "wpn.unarmed.fists",
         "family": "unarmed",
         "profile": "tp",
-        "reach_m": 0.95,
-        "thrust_reach_m": 1.05,
+        "reach_m": 0.8,
+        "thrust_reach_m": 0.95,
         "arc_deg": 110,
         "light": {
           "w": 8,
@@ -1209,8 +1209,8 @@
         "weapon_id": "wpn.unarmed.fists",
         "family": "unarmed",
         "profile": "fp",
-        "reach_m": 0.95,
-        "thrust_reach_m": 1.05,
+        "reach_m": 0.8,
+        "thrust_reach_m": 0.95,
         "arc_deg": 110,
         "light": {
           "w": 6,
