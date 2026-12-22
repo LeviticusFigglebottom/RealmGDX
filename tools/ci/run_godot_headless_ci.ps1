@@ -354,6 +354,10 @@ $godotSuites = @(
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
     # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
     @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    # Cloud SK magic, law: the regime table, what counts as harm, one cast one deed (no valley).
+    @{ Name = "test_sk_magic_law_rules"; Script = "res://tests/sk/test_sk_magic_law_rules.gd" },
+    # Cloud SK magic, law: warned, charged, arrested, licensed, and rot, from New Journey by keys and cards (minutes).
+    @{ Name = "test_sk_magic_law"; Script = "res://tests/sk/test_sk_magic_law.gd" },
     # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
     @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
     # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).

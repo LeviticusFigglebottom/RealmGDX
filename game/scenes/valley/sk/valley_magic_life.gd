@@ -12,8 +12,9 @@ const PROVIDER := "magic"
 const SEEN_M := 5.0
 
 var last_line := ""                # tests: the last thing said to the player
+var last_law: Dictionary = {}      # tests: what the law made of the last spell cast here (MagicLaw.on_cast)
 var _card: InteractionCardPresenter = null
-var _step := ""                    # "place" | "school" | "form" | "flourish" | "strike"
+var _step := ""                    # "place" | "school" | "form" | "flourish" | "strike" | "law"
 var _place := ""
 var _school := ""
 var _form := ""
@@ -105,10 +106,14 @@ static func _place_word(c: SpellCraft, place: String, field: String) -> String:
 ## the written spells): what it does to bodies (SpellField), what the law makes of it (MagicLaw), rot's stain.
 ## recipe: {substance, form, modifiers, will_cost, legality_class, plain}; `plain` = one of the known staff spells, whose
 ## hit the projectile or touch path already deals.
-static func left_hand(lv: Node, slot: int, recipe: Dictionary, _from: Vector3, _to: Vector3, _res: Dictionary) -> void:
+static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, _to: Vector3, res: Dictionary) -> void:
 	var c := craft(lv)
 	if c != null and String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
+	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res)
+	var ml := of(lv)
+	if ml != null:
+		ml.last_law = judged
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:
@@ -214,6 +219,7 @@ func open_place(lv: Node) -> void:
 		var w: Dictionary = SpellCraft.rules().get("write", {})
 		choices.append({"id": "write", "text": c.word("write", ""), "enabled": not full,
 			"hint": refusal(c, {"reason": "book_full"}) if full else _cost(c, w)})
+		choices.append({"id": "law", "text": c.word("law", "ask"), "enabled": true, "hint": MagicLaw.summary(c)})
 	for t: Dictionary in c.taught_at(_place):
 		var kind := String(t["kind"])
 		var id := String(t["id"])
@@ -234,6 +240,15 @@ func open_place(lv: Node) -> void:
 
 static func _cost(c: SpellCraft, r: Dictionary) -> String:
 	return c.word("cost", "", {"price": int(r.get("price_cp", 0)), "coin": c.word("coin", ""), "time": _time_words(int(r.get("minutes", 0)))}) + "."
+
+
+## The town's rule on magic, school by school, before anyone breaks it (MagicLaw).
+func _open_law(lv: Node) -> void:
+	var c := craft(lv)
+	var facts := MagicLaw.table_facts(c)
+	facts.append({"k": c.word("law", "licence"), "v": MagicLaw.licence_line(c, int(lv.get(&"local_slot")))})
+	_present(lv, "law", {"title": c.word("law", "title"), "subtitle": c.word("law", "subtitle"), "body": c.word("law", "body"),
+		"facts": facts, "choices": [{"id": "back", "text": c.word("back", ""), "enabled": true, "hint": ""}]})
 
 
 ## The writing steps: a school, a shape, plain or a flourish.
@@ -289,6 +304,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			open_place(lv)
 		"back":
 			open_place(lv)
+		"law":
+			_open_law(lv)
 		"school":
 			_school = part[1]
 			_open_step(lv, "form")

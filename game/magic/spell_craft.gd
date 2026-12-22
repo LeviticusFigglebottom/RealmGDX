@@ -15,7 +15,7 @@ const KINDS: Array[String] = ["schools", "forms"]
 static var _rules: Dictionary = {}
 
 var session: Object = null
-var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until}
+var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until, warned}
 var _table_slot := -1            # the slot writing at a table just now (gate_book)
 var _words: Dictionary = {}
 
@@ -39,6 +39,7 @@ static func register(p_session: Object) -> SpellCraft:
 	var br: Variant = p_session.get(&"m9_spell_bridge")
 	if br is ValleyM9SpellBridge:
 		(br as ValleyM9SpellBridge).book_gate = v.gate_book
+		(br as ValleyM9SpellBridge).law_fn = v.law_of
 	return v
 
 
@@ -63,7 +64,7 @@ func word(section: String, id: String, fill: Dictionary = {}) -> String:
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1}
+		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "warned": false}
 	return _slots[slot]
 
 
@@ -244,10 +245,25 @@ func licensed(slot: int) -> bool:
 
 func grant_licence(slot: int, days: int) -> void:
 	_st(slot)["licence_until"] = now_tick() + days * TICKS_PER_DAY
+	_st(slot)["warned"] = false      # a clean hand again: when it runs out the town says so once more (MagicLaw)
 
 
 func licence_until(slot: int) -> int:
 	return int(_st(slot)["licence_until"])
+
+
+## The town has told this hand once that it wants a licence (MagicLaw): the next one seen is charged.
+func warn(slot: int) -> void:
+	_st(slot)["warned"] = true
+
+
+func warned(slot: int) -> bool:
+	return bool(_st(slot)["warned"])
+
+
+## The bridge's law_fn: what the law here says of a recipe in this slot's hand ({regime, crime}).
+func law_of(slot: int, recipe: Dictionary) -> Dictionary:
+	return MagicLaw.judge(self, slot, recipe)
 
 
 # ------------------------------------------------------------------ GameSession subsystem (PLYR, per slot)
@@ -273,7 +289,7 @@ func to_dict(slot: int = -1) -> Dictionary:
 		return {}
 	var st: Dictionary = _slots[slot]
 	return {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
-		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"])}
+		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"]), "warned": bool(st["warned"])}
 
 
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
@@ -288,7 +304,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": true, "error": ""}
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
-	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1))}
+	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
+		"warned": bool(dd.get("warned", false))}
 	for kind: String in KINDS:
 		var src: Variant = dd.get(kind, [])
 		if not (src is Array):
