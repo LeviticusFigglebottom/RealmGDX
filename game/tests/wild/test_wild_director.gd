@@ -348,6 +348,7 @@ func _hour(d: Dictionary) -> void:
 		lg.add_play(0, 1.0)
 	lg.remember(0, "pilgrims", p)
 	lg.add_play(0, 600.0)                         # one frame counts a second at most
+	lg.slot(0)["last_play_s"] = 120.5
 	var saved := JSON.parse_string(JSON.stringify(lg.to_dict(0))) as Dictionary
 	var lg2 := WildEncounterLog.new()
 	var ok2 := bool(lg2.from_dict(0, saved)["ok"])
@@ -360,6 +361,13 @@ func _hour(d: Dictionary) -> void:
 	_gate("WD13e", ok2 and absf(lg2.play_s(0) - 121.5) < 0.01 and "pilgrims" in lg2.barred(0, p) and ok3 and lg3.play_s(0) == 0.0
 		and lg3.barred(0, p).is_empty(), "the play clock and the stamps survive a save; an old save loads with nothing barred",
 		"play %.2f barred %s old ok %s" % [lg2.play_s(0), str(lg2.barred(0, p)), ok3])
+	_gate("WD13f", absf(float(lg2.slot(0)["last_play_s"]) - 120.5) < 0.01 and float(lg3.slot(0)["last_play_s"]) >= 0.0,
+		"the play-time quiet stretch survives a save (a load is not a way to meet someone sooner)")
+	var no_last := saved.duplicate(true)
+	no_last.erase("last_play_ms")
+	var lg5 := WildEncounterLog.new()
+	lg5.from_dict(0, no_last)
+	_fault("WD13f", float(lg5.slot(0)["last_play_s"]) == 0.0, "a save without it starts the road as if nobody had just been met")
 	var cut := saved.duplicate(true)
 	cut.erase("recent_ms")
 	cut["memory"] = []

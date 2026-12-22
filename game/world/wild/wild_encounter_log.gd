@@ -275,7 +275,8 @@ func to_dict(s: int = -1) -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION, "log": (st["log"] as Array).duplicate(true), "memory": (st["memory"] as Array).duplicate(),
 		"walked_mm": roundi(float(st["walked_m"]) * 1000.0), "last_mm": roundi(float(st["last_m"]) * 1000.0),
 		"last_min": roundi(float(st["last_min"])), "checks": int(st["checks"]), "seq": int(st["seq"]),
-		"play_ms": roundi(float(st.get("play_s", 0.0)) * 1000.0), "recent_ms": _recent_ms(st.get("recent", {}))}
+		"play_ms": roundi(float(st.get("play_s", 0.0)) * 1000.0), "recent_ms": _recent_ms(st.get("recent", {})),
+		"last_play_ms": roundi(float(st.get("last_play_s", 0.0)) * 1000.0)}
 	var live: Dictionary = (_loaded[s] as Dictionary).duplicate(true) if _loaded.has(s) else pack_live(_live.get(s, {}))
 	if not live.is_empty():
 		out["live"] = live
@@ -324,7 +325,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	_slots[si] = {"log": lg, "memory": mem, "walked_m": float(dd.get("walked_mm", 0)) / 1000.0,
 		"last_m": float(dd.get("last_mm", 0)) / 1000.0, "last_min": float(dd.get("last_min", -1)),
 		"checks": int(dd.get("checks", 0)), "seq": maxi(1, int(dd.get("seq", 1))),
-		"play_s": float(dd.get("play_ms", 0)) / 1000.0, "recent": recent}
+		"play_s": float(dd.get("play_ms", 0)) / 1000.0, "recent": recent,
+		"last_play_s": float(dd.get("last_play_ms", 0)) / 1000.0}      # absent in older saves: the stretch counts as run
 	var live: Variant = dd.get("live")                   # absent in older saves and when nobody stands: nobody
 	_loaded[si] = (live as Dictionary).duplicate(true) if live is Dictionary else {}
 	return {"ok": true, "error": ""}
