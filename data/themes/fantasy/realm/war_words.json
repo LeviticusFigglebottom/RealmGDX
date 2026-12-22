@@ -34,7 +34,7 @@
     "dictated": "%s has its peace, on its own terms. %s The crown stays on your head, and it weighs less.",
     "dictated_card.title": "A peace under the walls",
     "dictated_card.go": "Begin again with what is left",
-    "fallen": "The realm of %s is no more: %s holds %s now. Nothing was left to buy a peace with. You keep your life, your house and your name, but no crown.",
+    "fallen": "%s is no more: %s holds %s now. Nothing was left to buy a peace with. You keep your life, your house and your name, but no crown.",
     "fallen_card.title": "The crown is gone",
     "fallen_card.go": "Go on without a crown",
     "fallen_card.sub": "The end of a reign"
