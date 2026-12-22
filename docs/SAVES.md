@@ -240,6 +240,22 @@ Targets (proposed):
 - Total time: under 1 s off-thread.
 - Load: under 3 s.
 
+**What a save leaves in memory** (measured 2026-12-22, Linux headless, `tests/saves/probe_save_memory.gd`):
+
+A decoded save is about ten times its file: 4.7 MB on the disk is 37 MB decoded in the home valley, and 57 MB is
+490 MB in "A Land at War" (its quest director holds 8,243 quests, 47 MB of the file). So nobody keeps one:
+
+- The result of a save (`last_autosave_result`, `save_valley`) has an `envelope` without contents: the header, and per
+  chunk its tag, version, flags, CRC, offset and size.
+- "Is this file whole, and what is its serial?" (the ring, the next serial, the `.bak`, the check after a write) is
+  `SaveGame.check_file`: every length, flag, version and CRC, but the JSON is not decoded. Its answer is remembered
+  by the bytes (size and MD5, 32 of them, some 200 KB). A load still decodes and checks everything.
+- What `validate_file` remembers for the title and the launcher is handed to the load, not copied, and let go once a
+  journey has begun.
+- The copy of the session goes part by part as it becomes words, and is written without a second copy in between.
+
+`tests/saves/test_save_memory.gd` holds this: seven autosaves add at most 8 MB, ten saves with three F5 at most 40.
+
 **Size budget** (proposed; §15.1 already plans LZ4 per chunk above 50 MB):
 
 | Part | Budget | Notes |

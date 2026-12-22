@@ -656,6 +656,9 @@ static func _safe_text(v: Variant, tag: bool, depth: int, err: Array) -> String:
 		TYPE_DICTIONARY:
 			var d: Dictionary = v
 			if d.has(HELD) and d[HELD] is Held:
+				if d.size() == 1:                     # nothing was put into it afterwards: straight to its words, without a second copy
+					var held: Held = d[HELD]
+					return _safe_text(held.value, held.tag, depth, err)
 				var got: Variant = _encode_safe(d, tag, depth, err)
 				return _stringify_canonical(got) if err.is_empty() else ""
 			var keys: Array[String] = []
