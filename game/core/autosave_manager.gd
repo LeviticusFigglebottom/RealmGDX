@@ -665,7 +665,7 @@ func flush_pending(session: GameSession, opts: Dictionary = {}) -> Dictionary:
 	_pending.clear()
 	_in_flight = true
 
-	var job := {"trigger": trigger, "iron": iron, "wid": wid, "wdir": wdir, "req": req, "ring_index": -1}
+	var job := {"trigger": trigger, "iron": iron, "wid": wid, "wdir": wdir, "req": req, "ring_index": -1}  # theme-lint: ok (Ironman mode flag, not a metal)
 	var save_kind := SaveGame.SAVE_KIND_AUTO
 	var fixed: Dictionary = {}
 	if iron:
@@ -791,7 +791,7 @@ func _finish_job(job: Dictionary) -> Dictionary:
 		"serial": int(job["serial"]),
 		"ring_index": int(job["ring_index"]),
 		"save_kind": int(job["save_kind"]),
-		"ironman": bool(job["iron"]),
+		"ironman": bool(job["iron"]),  # theme-lint: ok (Ironman mode flag, not a metal)
 		"trigger": trigger,
 		"triggers": req.get("triggers", [trigger]),
 		"coalesced_count": int(req.get("coalesced_count", 1)),
