@@ -144,6 +144,11 @@ static func _own_boss(plan: Dictionary, r: Dictionary, TH: Dictionary) -> void:
 	var pool: Array = bodies.filter(func(s: Variant) -> bool: return named.has(String(s)))
 	if pool.is_empty():
 		pool = bodies.duplicate()
+	# no boss further above the site than site_rules lets one stand there (tier_rules.species_tier.boss_over); when
+	# every body of this boss is, its weakest stays, and DbBossBook.tier_fit makes it a lesser one of its kind
+	var gate: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("species_tier", {})
+	if gate.has("boss_over"):
+		pool = SiteDungeonPlanner.species_within(pool, int(plan.get("tier", 1)) + int(gate["boss_over"]))
 	pool.sort()
 	# from a seeded start, the first body that DbBossBook.pick reads as this boss (a body two bosses share may not)
 	var at := SiteRng.new(int(plan.get("seed", 0)), KEY).i(0, pool.size() - 1)

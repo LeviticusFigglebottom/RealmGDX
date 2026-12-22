@@ -7,6 +7,12 @@
   "tell_s": [0.45, 2.6],
   "signature_every": 3,
   "phase_reel_s": 1.4,
+  "tier_fit": {
+   "doc": "A boss whose body is of a higher tier than its site is a lesser one of its kind (young, half-starved, long asleep): for every tier the body stands above the site its health is multiplied by hp_k and the weight of its blows by damage_k (never under floor); its phases, tells, room and weakness stay whole.",
+   "hp_k": 0.72,
+   "damage_k": 0.82,
+   "floor": 0.3
+  },
   "hp_k_max": 4.5,
   "adds_max": 4,
   "signatures": {

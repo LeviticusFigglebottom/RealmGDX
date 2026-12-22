@@ -116,6 +116,9 @@ func _take_body() -> void:
 	var def: Dictionary = card.def
 	var ai: MonsterAI = rec.ai
 	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
+	var fit := DbBossBook.tier_fit(String(card.species), int(plan.get("tier", 1)))
+	k *= float(fit.hp_k)
+	fight.fit_damage_k = float(fit.damage_k)
 	if sealed:
 		k *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	body_hp = ai.max_hp

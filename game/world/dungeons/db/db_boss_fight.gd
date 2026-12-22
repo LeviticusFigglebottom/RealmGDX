@@ -12,6 +12,7 @@ var phase := 0
 var warded := false
 var anchors_left := 0
 var dark := false
+var fit_damage_k := 1.0                # a lesser one of its kind hits lighter (DbBossBook.tier_fit)
 var drop: Array = []                   # room actions the arena is too tight for (DbBossBook.arena)
 
 
@@ -76,7 +77,7 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 	var every := maxi(1, int(row.get("every", R.get("signature_every", 3))))
 	var sig := String(row.get("sig", "")) if n > 0 and n % every == 0 else ""
 	var s := base_s * float(row.get("windup_k", 1.0))
-	var deal := float(row.get("damage_k", 1.0))
+	var deal := float(row.get("damage_k", 1.0)) * fit_damage_k
 	var gb := false
 	var gaze := false
 	if sig != "":
