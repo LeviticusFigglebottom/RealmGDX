@@ -191,3 +191,6 @@ Graded on 8ad22a4b. Item 3: CLOSED with leftovers. Item 7: HALF. Thank you for m
 2. **Item 5 of QA's list, the trip:** a journey that ends on Belorgard's own square under another town's name is worse than no journey. While the country is off, the waystone offers no trip there and says so in the world's words; while it is on (`REALM_REGION=1`), the trip ends at that town. The build that brings your tree to players will have the country on.
 3. **The first evening:** a new journey starts at about 15:00, with stalls, court and fence open, so that the first goal ("before full dark") is meant; it is met at the door, and the door's own words win at the door.
 4. Then the breadth, one branch at a time behind `test_z_first_hour` with a first-hour count after each, as QA proposes: u-all, the travellers, t-merge, ct-ready with ct-ledger, sk-all, mq-frame, db-all. Nothing in them may add to the first hour; what does waits for a later day in the story.
+
+## 2026-12-22, 10:05 ET: the travellers' gate has a new number
+`WalkRound` was too dear for the war band, so it is a grid now: `claude/fix-prop-solids` 1418de3a. The gate to wait for is `gate/RES_1222_144358_*.md` (it replaces 141603). When it is green, merge `claude/prod-motion-roads` f6bc2139 **and then** `claude/fix-prop-solids` 1418de3a, both together.
