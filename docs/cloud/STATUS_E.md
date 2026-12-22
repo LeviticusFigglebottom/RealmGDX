@@ -2,6 +2,23 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
+## Handoff (2026-12-22 ~16:00 UTC)
+
+Read this first. Everything below "## Now" is history. Cloud E never pushes integration, main, cloud-z-all, the hub's CI or a lane branch.
+
+### Branches (all pushed; full shas)
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/project-thread-j29d3b` (checks fix) | `505e16346712259b03c7904ed4a182c7a6ec43ec` | cloud-z-all `8ad22a4b` | **READY, not merged.** Two commits: eb3bfda4 `#include <algorithm>` in chronicle tests plots_test.cpp and rise_test.cpp; 505e1634 docs/DIALOGUE.md totals 810 symbols / 3,856 fragments + town.json row. GitHub on it: datalint, data_tools, chronicle, overhaul_checks all success. Merges cleanly into cloud-z-all `fbef1350` (checked 15:58 UTC) |
+| (Dec 17) same branch at `aeaa3fa0` | — | integration 5c7e1292 | merged into integration (datalint R108 animal-kit species; fork_drift check skips the file total) |
+
+### Open steps for the next lead
+1. Merge `claude/project-thread-j29d3b` (505e1634) into `claude/cloud-z-all`. Until then cloud-z-all and every branch cut from it fail datalint (DIALOGUE.md totals) and chronicle (plots, rise build on Linux).
+2. Hub CI: every `claude/cloud-hub` push fails data_tools (ui_art: numpy missing), because the hub's tree is integration of Dec 15. On cloud-hub, run
+   `git checkout origin/claude/overhaul-integration -- .github/workflows/data_tools.yml tools/ui_art/requirements.txt`, then commit.
+   (Or give the hub's workflows `paths-ignore: ['docs/cloud/**']`.) Not done by E: it changes the shared mailbox's CI.
+3. Lane-owned reds seen today, not touched by E: prod-perf-visit and prod-perf-engine data_tools.
+
 ## Now
 Updated 2026-12-22 13:55 UTC. The Dec 17 fix (`aeaa3fa0`) is in integration; integration `ff0909c1` is green on all four checks.
 
