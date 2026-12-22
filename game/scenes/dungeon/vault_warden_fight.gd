@@ -1,0 +1,294 @@
+class_name VaultWardenFight
+extends DbBossLive
+## The Vault Warden fought with the sword (docs/prod/dungeons/README.md). He is one more boss of cloud DB's layer:
+## `vault_warden` in data/dungeons/db/bosses.json gives his five named strokes, their tells and answers, his two phases
+## and his weakness; DbBossFight and DbBossLive run them on the vault's own bestiary (VaultFight). What is here is only
+## the vault: the statue steps off its plinth and is drawn from the fight's record, its parts posed by the stroke; lit
+## braziers lengthen every tell; at half health the shield falls; and he goes back to his plinth when the hero yields
+## (walks YIELD_M off), falls, or wins. The seal is given by the way the hazards' save already knows.
+
+const PACK := "vault_warden"
+const BODY_ID := "site_vault_warden#0"
+const YIELD_M := 11.0                 # from his plinth: past this the hero has yielded
+const LIT_TELL_S := 0.09              # each lit brazier, on every tell
+const RAISE_S := 0.45                 # the weapon goes up in at most this, then the stretch of the tell is held still
+const SWING_S := 0.24                 # ... and comes down in this, landing as the wind-up ends
+const FOLLOW_S := 0.45
+const PLINTH_Y := 0.26
+const KNEEL_S := 1.2
+const STEP_OFF_M := 1.25              # where he stands when he has stepped down
+
+## His parts by stroke, in degrees and metres: [weapon arm raised, weapon arm struck through, body turn raised, body turn
+## struck through, lean raised, lean struck through, thrust back, thrust out]. The haft stands up in his hand at rest; an
+## arm turned 85 about x lays it level before him, and y carries it round. +y is his left.
+const POSES := {
+	"overhead": [Vector3(-58, 0, 0), Vector3(102, 0, 0), 0.0, 0.0, -9.0, 16.0, 0.0, 0.12],
+	"left_cut": [Vector3(78, 96, 0), Vector3(84, -74, 0), 24.0, -26.0, 0.0, 6.0, 0.0, 0.05],
+	"right_cut": [Vector3(78, -104, 0), Vector3(84, 66, 0), -30.0, 26.0, 0.0, 6.0, 0.0, 0.05],
+	"thrust": [Vector3(86, 6, 0), Vector3(88, 0, 0), -22.0, 10.0, 8.0, 12.0, -0.42, 0.62],
+	"great_sweep": [Vector3(104, -150, 0), Vector3(100, 120, 0), -58.0, 50.0, 12.0, 8.0, 0.0, 0.1],
+}
+
+var vault: VaultFight = null
+var hz: DungeonHazardsWarden = null
+var active := false
+var strokes_shown := 0
+var _pose := {"arm": Vector3.ZERO, "turn": 0.0, "lean": 0.0, "out": 0.0}
+var _since := 9.0                      # seconds since the last blow fell
+var _last := ""
+var _walked := 0.0
+var _was := Vector3.ZERO
+var _shield_home := Transform3D.IDENTITY
+var _shield_parent: Node = null
+var _kneel := -1.0
+var _striker := 0
+var _posed := false
+
+
+static func attach(p_vault: VaultFight, p_hz: DungeonHazardsWarden) -> VaultWardenFight:
+	var n := VaultWardenFight.new()
+	n.name = "VaultWardenFight"
+	n.vault = p_vault
+	n.hz = p_hz
+	p_vault.add_child(n)
+	p_hz.live_duel = n.begin
+	return n
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(hz) and hz.live_duel == Callable(self, &"begin"):
+		hz.live_duel = Callable()
+
+
+## `slot` takes him on: he steps down and the fight is on. {ok, error}.
+func begin(p_slot: int) -> Dictionary:
+	if active:
+		return {"ok": false, "error": "already_fighting"}
+	if vault == null or vault.bestiary == null or not is_instance_valid(hz._warden_body_pivot):
+		return {"ok": false, "error": "no_vault"}
+	best = vault.bestiary
+	var hero := vault.fight_actor(p_slot)
+	if hero == null:
+		return {"ok": false, "error": "no_hero"}
+	var home := hz.get_warden_position()
+	var to := hero.global_position - home
+	to.y = 0.0
+	var at := vault.stand_near(home + (to.normalized() if to.length() > 0.1 else Vector3.BACK) * STEP_OFF_M, home, STEP_OFF_M * 0.8)
+	if at.x < 0:
+		return {"ok": false, "error": "no_ground"}
+	var def := DbBossBook.def_of(PACK)
+	var tx: Dictionary = (DbBossBook.text().get("bosses", {}) as Dictionary).get(PACK, {})
+	var nm := String(tx.get("title", ""))
+	card = {id = PACK, def = def, tx = tx, pack_key = PACK, species = String((def.get("bodies", []) as Array)[0]), level = 0,
+		room = "hall", named = false, region = false, name = nm, given = nm, title = nm, body = nm, place = "", near = "", site_id = ""}
+	_clear_body()
+	best._spawn_one({id = BODY_ID, uid = 9001, species = card.species, display_name = nm, room_id = "hall", hoard = "", cell = at,
+		yaw = atan2(to.x, to.z)}, {})
+	fight = DbBossFight.new(def)
+	_take_body()
+	var rec := boss_rec()
+	var ai: MonsterAI = rec.ai
+	var sd2: Dictionary = ai.species_data.duplicate()        # he is stone and iron, not a grave's dead: no chill, nothing to loot
+	sd2["hooks"] = []
+	sd2["loot"] = []
+	ai.species_data = sd2
+	rec.lurk = false
+	rec.awake = true
+	rec.hurt_by_slot = p_slot
+	rec.hold_t = 0.0
+	rec.reel_t = 1.1                       # the moment it takes him to step down
+	rec.reel_kind = "recover"
+	if not best.combat_hit.is_connected(on_hit):
+		best.combat_hit.connect(on_hit)
+	engaged = true
+	finished = false
+	active = true
+	swing_n = 0
+	strokes_shown = 0
+	_told.clear()
+	_cur = {}
+	_last_windup_at = -1.0
+	_striker = p_slot
+	_kneel = -1.0
+	_since = 9.0
+	_was = best.cell_to_world(rec.cell)
+	_say(DbBossBook.line(card, "intro"))
+	_cue(0)
+	return {"ok": true}
+
+
+func _clear_body() -> void:
+	for i in range(best.occupants.size() - 1, -1, -1):
+		if String(best.occupants[i].id) == BODY_ID:
+			best.occupants.remove_at(i)
+
+
+## He is known when all the light there is to see him by is lit: then his raised arm is seen for the opening it is.
+func known(_player_slot: int) -> bool:
+	return is_instance_valid(hz) and hz.get_lit_brazier_count() >= DungeonHazardsWarden.BRAZIER_ORDER.size()
+
+
+func _process(dt: float) -> void:
+	if active:
+		if vault.frozen_now():
+			return
+		_run(dt)
+	if is_instance_valid(hz) and is_instance_valid(hz._warden_body_pivot):
+		_draw(dt)
+
+
+func _run(dt: float) -> void:
+	fight.tell_add_s = LIT_TELL_S * float(hz.get_lit_brazier_count())
+	var hero := vault.fight_actor(_striker)
+	if hero == null:
+		_home("")
+		return
+	if hero.is_down():
+		_home("He grounds his halberd over you, and goes back to his plinth.", "defeat")
+		return
+	var home := hz.get_warden_position()
+	if Vector2(hero.global_position.x - home.x, hero.global_position.z - home.z).length() > YIELD_M:
+		_home("You give him the hall. He goes back to his plinth, and waits.", "retreated")
+		return
+	var n0 := swing_n
+	step()
+	if swing_n != n0:
+		strokes_shown += 1
+		_last = String(_cur.get("stroke", ""))
+	if fight.phase > 0:                    # (a blow moves the phase, between two frames)
+		_drop_shield()
+	var rec := boss_rec()
+	if active and not rec.is_empty():
+		_since = 0.0 if float(rec.hold_t) > 0.0 else _since + dt
+
+
+## (DbBossLive: the boss is down.)
+func _finish(rec: Dictionary) -> void:
+	if finished:
+		return
+	super._finish(rec)
+	_kneel = 0.0
+	active = false
+	hz.record_live_duel(_striker, "victory", strokes_shown)
+	rec.corpse_t = 1.0e6                    # the statue is his body: no fallen draugr
+	if vault.fight_ctrl(_striker) != null and vault.fight_ctrl(_striker).lock != null and vault.fight_ctrl(_striker).lock.target_id == BODY_ID:
+		vault.fight_ctrl(_striker).lock.clear()
+
+
+func _home(line: String, status := "retreated") -> void:
+	active = false
+	finished = true
+	_say(line)
+	_clear_body()
+	_kneel = -1.0
+	hz.record_live_duel(_striker, status, strokes_shown)
+
+
+func _say(t: String) -> void:
+	super._say(t)
+	if t.strip_edges() != "" and is_instance_valid(hz):
+		var strip := hz.get_slot_caption_strip(_striker)
+		if strip == null:
+			strip = hz.ensure_slot_caption_strip(_striker)
+		if strip != null:
+			strip.push_caption(&"warden_line", t.strip_edges(), SoundBank.BUS_SFX)
+
+
+# ------------------------------------------------------------------ the statue
+
+func _drop_shield() -> void:
+	var sh := _shield()
+	if sh == null or _shield_parent != null:
+		return
+	_shield_parent = sh.get_parent()
+	_shield_home = sh.transform
+	var at := sh.global_position
+	_shield_parent.remove_child(sh)
+	hz._warden_root.add_child(sh)
+	sh.global_position = Vector3(at.x, hz.get_warden_position().y + 0.05, at.z)
+	sh.rotation = Vector3(-PI / 2.0, 0.4, 0.0)      # flat on the flagstones, face up
+
+
+func _shield() -> Node3D:
+	if _shield_parent != null:
+		return hz._warden_root.get_node_or_null("TowerShield") as Node3D
+	return hz._warden_shield_arm.get_node_or_null("TowerShield") as Node3D if is_instance_valid(hz._warden_shield_arm) else null
+
+
+func _take_shield_up() -> void:
+	var sh := _shield()
+	if _shield_parent == null or sh == null:
+		return
+	sh.get_parent().remove_child(sh)
+	_shield_parent.add_child(sh)
+	sh.transform = _shield_home
+	_shield_parent = null
+
+
+## Where his parts should be now: {arm, turn, lean, out}. Pure, from the record (tests read it).
+func wanted_pose(rec: Dictionary) -> Dictionary:
+	var rest := {"arm": Vector3(8, 0, 0), "turn": 0.0, "lean": 0.0, "out": 0.0}
+	if rec.is_empty() or not POSES.has(_last):
+		return rest
+	var p: Array = POSES[_last]
+	var up := {"arm": p[0], "turn": p[2], "lean": p[4], "out": p[6]}
+	var through := {"arm": p[1], "turn": p[3], "lean": p[5], "out": p[7]}
+	if float(rec.hold_t) > 0.0:
+		var total := float(rec.windup_s)
+		var gone := total - float(rec.hold_t)
+		if float(rec.hold_t) <= SWING_S:
+			var s := 1.0 - float(rec.hold_t) / SWING_S
+			return _mix(up, through, s * s)
+		return _mix(rest, up, smoothstep(0.0, 1.0, clampf(gone / minf(RAISE_S, maxf(total - SWING_S, 0.1)), 0.0, 1.0)))
+	if String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
+		return {"arm": Vector3(24, -30, 22), "turn": -14.0, "lean": -14.0, "out": 0.0}
+	if _since < FOLLOW_S + 0.5:
+		return _mix(through, rest, smoothstep(FOLLOW_S, FOLLOW_S + 0.5, _since))
+	return rest
+
+
+static func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
+	return {"arm": (a.arm as Vector3).lerp(b.arm, t), "turn": lerpf(a.turn, b.turn, t), "lean": lerpf(a.lean, b.lean, t), "out": lerpf(a.out, b.out, t)}
+
+
+func _draw(dt: float) -> void:
+	var piv: Node3D = hz._warden_body_pivot
+	var root3: Node3D = hz._warden_root
+	hz.live_posed = active or _kneel >= 0.0 or piv.position.length() > PLINTH_Y + 0.05
+	if not hz.live_posed:
+		if _posed:
+			_posed = false
+			piv.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, PLINTH_Y, 0.0))
+			(hz._warden_weapon_arm as Node3D).position = Vector3(0.46, 1.44, 0.04)
+			_take_shield_up()
+			hz._sync_warden_visual(_striker)
+		return
+	_posed = true
+	var rec := boss_rec() if active else {}
+	var target := Vector3(0.0, PLINTH_Y, 0.0)
+	var yaw := 0.0
+	if active and not rec.is_empty():
+		target = root3.to_local(best.cell_to_world(rec.cell))
+		yaw = angle_difference(root3.global_rotation.y, float(rec.yaw))
+	elif _kneel >= 0.0:
+		_kneel += dt
+		target = piv.position                       # on one knee where he fell; then he walks home
+		yaw = piv.rotation.y - deg_to_rad(float(_pose.turn))
+		if _kneel > KNEEL_S + 3.0:
+			_kneel = -1.0
+	var flat_was := Vector2(piv.position.x, piv.position.z)
+	var k := 1.0 - exp(-12.0 * dt)
+	var next := piv.position.lerp(target, k) if active else piv.position.move_toward(target, 1.6 * dt)
+	_walked += flat_was.distance_to(Vector2(next.x, next.z))
+	piv.position = next
+	var want := wanted_pose(rec) if active else {"arm": Vector3(8, 0, 0), "turn": 0.0, "lean": 0.0, "out": 0.0}
+	var kneel := clampf(minf(_kneel, KNEEL_S + 3.0 - _kneel) / KNEEL_S, 0.0, 1.0) if _kneel >= 0.0 else 0.0
+	_pose = want if active else _mix(_pose, want, k)
+	var stride := sin(_walked * 5.2)
+	piv.rotation = Vector3(deg_to_rad(float(_pose.lean) + 14.0 * kneel), lerp_angle(piv.rotation.y, yaw + deg_to_rad(float(_pose.turn)), minf(1.0, k * 1.6)), 0.03 * stride)
+	var arm: Node3D = hz._warden_weapon_arm
+	arm.rotation_degrees = (_pose.arm as Vector3)
+	arm.position = Vector3(0.46, 1.44, 0.04 + float(_pose.out))
+	piv.scale = Vector3(1.0, 1.0 - 0.16 * kneel, 1.0)
+	if is_instance_valid(hz._warden_shield_arm):
+		hz._warden_shield_arm.rotation_degrees = Vector3(0, 0, 0) if fight == null or fight.phase == 0 else Vector3(-38, 30, 0)

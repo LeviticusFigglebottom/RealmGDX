@@ -48,6 +48,11 @@ signal trap_disarmed(trap_id: String, slot_id: int, receipt: Dictionary)
 signal warden_exchange_resolved(slot_id: int, receipt: Dictionary)
 signal warden_defeated(slot_id: int, reward_record: Dictionary)
 
+## Where there is a hero with a sword (VaultFight), the duel is fought: begin(slot) -> {ok}. The card then holds only the
+## words before it. Unset (a panel shown without a hero), the card's own duel stands in.
+var live_duel := Callable()
+var live_posed := false                # the fight draws the statue now
+
 const SCHEMA_FORMAT := "realm_dungeon_hazards_warden/1"
 const SCHEMA_VERSION := 1
 const DEFAULT_SEED := 8842884288428842
@@ -1047,6 +1052,25 @@ func get_warden_duel_state(slot_id: int = -1) -> Dictionary:
 static func _stroke_words(arc: String) -> String:
 	return String({"HIGH": "the overhead blow", "LEFT": "the cut from the left", "RIGHT": "the cut from the right", "THRUST": "the thrust",
 		"UNBLOCKABLE_HEAVY": "the great sweep"}.get(arc, "the blow"))
+
+
+## The fight with the sword has ended (VaultWardenFight): "victory", "defeat" or "retreated". A victory gives the seal
+## by the same record the card's duel gave it by, so saves read the same.
+func record_live_duel(sid: int, status: String, turns: int) -> void:
+	if not _warden_duels.has(sid):
+		register_slot(sid)
+	var duel: Dictionary = _warden_duels[sid]
+	duel["status"] = status
+	duel["turn_index"] = turns
+	var prof: Dictionary = _slot_profiles[sid]
+	if status == "victory":
+		prof["iron_seal_awarded"] = true
+		prof["warden_victories"] = int(prof["warden_victories"]) + 1
+		prof["last_receipt_text"] = "The warden goes down on one knee and holds out his iron seal. The vault is yours."
+		duel["last_summary"] = prof["last_receipt_text"]
+		warden_defeated.emit(sid, {"seal_id": "wardens_iron_seal", "label": "Warden's Iron Seal", "slot_id": sid,
+			"valor_pence": IRON_SEAL_VALOR_PENCE, "turns": turns, "perfect_parries": int(duel.get("perfect_parries", 0)), "lit_braziers": get_lit_brazier_count()})
+	_sync_warden_visual(sid)
 
 
 func _choose_next_warden_arc(slot_id: int, turn_idx: int) -> String:
@@ -2247,7 +2271,7 @@ func _sync_warden_visual(slot_id: int) -> void:
 			_warden_visor_light.light_color = Color("#66ccff")
 			_warden_visor_light.light_energy = 1.75
 
-	if is_instance_valid(_warden_weapon_arm):
+	if is_instance_valid(_warden_weapon_arm) and not live_posed:
 		if status == "victory":
 			_warden_weapon_arm.rotation_degrees = Vector3(24.0, 0.0, -8.0)
 		elif staggered:
@@ -2263,7 +2287,7 @@ func _sync_warden_visual(slot_id: int) -> void:
 		else:
 			_warden_weapon_arm.rotation_degrees = Vector3(18.0, 0.0, 0.0)
 
-	if is_instance_valid(_warden_shield_arm):
+	if is_instance_valid(_warden_shield_arm) and not live_posed:
 		if status == "victory":
 			_warden_shield_arm.rotation_degrees = Vector3(14.0, 16.0, 10.0)
 		elif staggered:
@@ -2330,7 +2354,7 @@ func step_visuals(delta: float) -> void:
 				fl.light_energy = 0.75 + 2.2 * (float(tr["flash_timer_s"]) / 0.75)
 
 	# 3. Vault Warden subtle breathing sway & floating Iron Seal halo
-	if is_instance_valid(_warden_body_pivot):
+	if is_instance_valid(_warden_body_pivot) and not live_posed:
 		_warden_body_pivot.position.y = 0.26 + 0.012 * sin(t * 2.2)
 	if is_instance_valid(_warden_seal_ring) and _warden_seal_ring.visible:
 		_warden_seal_ring.rotation.y = t * 0.85
@@ -2950,6 +2974,13 @@ func _present_card(prof: Dictionary) -> void:
 			{"k": "It has fired", "v": VoiceWords.count(int(tr.get("times_triggered", 0)), "time")}]
 		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
 			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
+	elif live_duel.is_valid():
+		var won := bool(prof.get("iron_seal_awarded", false))
+		spec["title"] = "The Vault Warden"
+		spec["body"] = "He stands as he has always stood, and looks down at you. \"You have my seal. Will you have the lesson again?\"" if won \
+			else "The stone head turns. \"Nobody passes me who has not stood against me. Draw, or go back up the stair.\""
+		spec["choices"] = [{"id": "live", "text": "Draw, and face him", "hint": "Walk away from him to yield"}, {"id": "leave", "text": "Not yet", "hint": "He will be here"}]
+		last = ""
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
 		var status := String(duel.get("status", "active"))
@@ -2984,6 +3015,11 @@ func _on_card_choice(id: String) -> void:
 		"undo": action_trap_disarm_step(active_trap_id, active_slot_id)
 		"salvage": action_trap_salvage(active_trap_id, active_slot_id)
 		"again": action_warden_reset_sparring(active_slot_id)
+		"leave": close_panel()
+		"live":
+			var sid := active_slot_id
+			close_panel()
+			live_duel.call(sid)
 		_: action_warden_duel_move(id, active_slot_id)
 
 
