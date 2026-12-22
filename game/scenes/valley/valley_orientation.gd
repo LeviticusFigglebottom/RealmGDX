@@ -791,6 +791,8 @@ func _sync_card() -> void:
 	var ov := _overlay()
 	if ov == null or not ov.has_method(&"set_quest_beat"):
 		return
+	if ov.has_method(&"set_in_fight") and host.has_method(&"is_in_fight"):
+		ov.call(&"set_in_fight", bool(host.call(&"is_in_fight")))
 	var b := card_beat()
 	if ValleyArrival.is_arriving(host):
 		b = {}                    # the first sight of the village is the village; the start choice has its own panel
