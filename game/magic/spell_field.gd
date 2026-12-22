@@ -159,7 +159,7 @@ static func _mid(row: Dictionary) -> Vector3:
 
 
 static func _is_dead(row: Dictionary) -> bool:
-	return float(row.dead_k) >= float(school_rule("sanctity").get("dead_from", 1.8))
+	return float(row.dead_k) >= float(school_rule("sanctity").get("dead_from", INF))
 
 
 ## The world between two points: {} when nothing stands there, else the ray's hit.
@@ -203,20 +203,20 @@ func strike(slot: int, recipe: Dictionary, from: Vector3, to: Vector3, in_matter
 		"bolt":
 			if not bool(ctx.plain):              # a known bolt flies as a projectile of its own (bolt_landed)
 				var s := shape("bolt")
-				_launch(ctx, from, dir, minf(way.length() + float(s.get("past_m", 1.5)), float(s.get("reach_m", 34.0))), s)
+				_launch(ctx, from, dir, minf(way.length() + float(s.get("past_m", 0.0)), float(s.get("reach_m", 0.0))), s)
 		"wave":
-			var up := Vector3(0.0, float(shape("wave").get("up_m", 0.9)), 0.0)
+			var up := Vector3(0.0, float(shape("wave").get("up_m", 0.0)), 0.0)
 			_launch(ctx, from + up, dir, way.length(), shape("wave"))
 		"cone":
 			_cone(ctx, from, to, dir)
 		"aura":
-			_auras[slot] = {"ctx": ctx, "left": float(shape("aura").get("lasts_s", 6.0)) * float(recipe.get("lifetime_mult", 1.0)), "wait": 0.0}
+			_auras[slot] = {"ctx": ctx, "left": float(shape("aura").get("lasts_s", 0.0)) * float(recipe.get("lifetime_mult", 1.0)), "wait": 0.0}
 		"rune", "ward":
 			if not in_matter and bridge() != null:
 				var flat := Vector3(dir.x, 0.0, dir.z)
 				flat = flat.normalized() if flat.length_squared() > 1e-6 else Vector3.FORWARD
 				var a := _actor(slot)
-				last["laid"] = bridge().lay_world(slot, a.actor_id if a != null else 0, recipe, to, flat, int(shape(form).get("keep", 2)))
+				last["laid"] = bridge().lay_world(slot, a.actor_id if a != null else 0, recipe, to, flat, int(shape(form).get("keep", 0)))
 			_look_t = 0.0
 	return last
 
@@ -250,8 +250,8 @@ func _touch(ctx: Dictionary, from: Vector3, dir: Vector3) -> void:
 	var start := from
 	if a != null:                                # from the caster's own chest: a foe who stands close is nearer than the staff's head
 		start = Vector3(a.global_position.x, from.y, a.global_position.z)
-	var reach := float(s.get("reach_m", 2.0)) + 0.5
-	var row := _first_on(start, from + dir * reach, float(s.get("width_m", 0.45)) * float(ctx.width), {})
+	var reach := float(s.get("reach_m", 0.0)) + 0.5
+	var row := _first_on(start, from + dir * reach, float(s.get("width_m", 0.0)) * float(ctx.width), {})
 	if not row.is_empty() and _clear(start, row):
 		_hit(ctx, row, dir, _mid(row), 1.0)
 	elif String(ctx.school) == "sanctity":
@@ -263,8 +263,8 @@ func _cone(ctx: Dictionary, from: Vector3, to: Vector3, dir: Vector3) -> void:
 	var s := shape("cone")
 	var a := _actor(int(ctx.slot))
 	var start := Vector3(a.global_position.x, from.y, a.global_position.z) if a != null else from
-	var reach := float(s.get("reach_m", 4.4))
-	var half := cos(deg_to_rad(clampf(float(s.get("half_deg", 34.0)) * float(ctx.width), 5.0, 85.0)))
+	var reach := float(s.get("reach_m", 0.0))
+	var half := cos(deg_to_rad(clampf(float(s.get("half_deg", 0.0)) * float(ctx.width), 5.0, 85.0)))
 	var aim := Vector2(to.x - start.x, to.z - start.z)
 	var aimed := _first_on(start, to, 0.2, {})
 	var rows := _rows(start, reach)
@@ -318,14 +318,14 @@ static func _along(a: Vector3, b: Vector3, row: Dictionary, width: float) -> flo
 # ------------------------------------------------------------------ bolts and waves on their way
 
 func _launch(ctx: Dictionary, from: Vector3, dir: Vector3, far: float, s: Dictionary) -> void:
-	while _flights.size() >= int(rules().get("max_flights", 8)):
+	while _flights.size() >= maxi(1, int(rules().get("max_flights", 0))):
 		_flights.pop_front()
 	var back := Vector3.ZERO                     # the staff's head may already be past a foe who has closed in
 	var a := _actor(int(ctx.slot))
 	if a != null and String(ctx.form) == "bolt":
 		back = Vector3(a.global_position.x, from.y, a.global_position.z) - from
 	_flights.append({"ctx": ctx, "p": from + back, "dir": dir if back == Vector3.ZERO else (from + dir * far - from - back).normalized(),
-		"left": far + back.length(), "v": float(s.get("speed_mps", 24.0)), "w": float(s.get("width_m", 0.25)) * float(ctx.width)})
+		"left": far + back.length(), "v": float(s.get("speed_mps", 0.0)), "w": float(s.get("width_m", 0.0)) * float(ctx.width)})
 
 
 func _fly(dt: float) -> void:
@@ -347,7 +347,7 @@ func _fly_one(f: Dictionary, dt: float) -> bool:
 	var over := not wall.is_empty() or float(f.left) <= 0.001
 	if String(ctx.form) == "wave":
 		var mid := (a + b) * 0.5
-		var low := Vector3(0.0, float(shape("wave").get("up_m", 0.9)), 0.0)
+		var low := Vector3(0.0, float(shape("wave").get("up_m", 0.0)), 0.0)
 		for row: Dictionary in _rows(mid - low, a.distance_to(b) * 0.5 + float(f.w)):
 			if (ctx.hit as Dictionary).has(row.id) or not _in_area(row, {}) or absf((row.pos as Vector3).y - (mid - low).y) > 1.6:
 				continue
@@ -362,7 +362,7 @@ func _fly_one(f: Dictionary, dt: float) -> bool:
 			b = _mid(row)
 			over = true
 		if over:
-			_bones(ctx, b, float(school_rule("sanctity").get("bones_m", 1.2)))
+			_bones(ctx, b, float(school_rule("sanctity").get("bones_m", 0.0)))
 			_matter_below(ctx, b, f.dir)
 	f.p = b
 	return over
@@ -414,8 +414,8 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 	var school := String(ctx.school)
 	var rule := school_rule(school)
 	(ctx.hit as Dictionary)[String(row.id)] = true
-	var raw := float((rules().get("base", {}) as Dictionary).get(String(ctx.form), 10.0)) * float(ctx.k) * share
-	raw *= float(rule.get("hurt_dead", rule.get("hurt", 1.0))) if _is_dead(row) else float(rule.get("hurt", 1.0))
+	var raw := float((rules().get("base", {}) as Dictionary).get(String(ctx.form), 0.0)) * float(ctx.k) * share
+	raw *= float(rule.get("hurt_dead", rule.get("hurt", 0.0))) if _is_dead(row) else float(rule.get("hurt", 0.0))
 	if has_status(String(row.id), "wet"):
 		raw *= float(rule.get("on_wet", 1.0))
 	if String(ctx.form) == "bolt" and _caster() != null:
@@ -427,8 +427,8 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 		raw *= ff
 	var source := SRC_HIT if int(ctx.n) == 0 else SRC_SPREAD
 	ctx["n"] = int(ctx.n) + 1
-	var res := _hurt(row, int(ctx.slot), school, raw, dir, at, source, float(rule.get("poise", 10.0)) * share, bool(rule.get("breaks_guard", false)),
-		float(rule.get("pierce", 0.2)))
+	var res := _hurt(row, int(ctx.slot), school, raw, dir, at, source, float(rule.get("poise", 0.0)) * share, bool(rule.get("breaks_guard", false)),
+		float(rule.get("pierce", 0.0)))
 	(ctx.log.hits as Array).append(String(row.id))
 	if bool((row.rec as Dictionary).get("alive", false)):
 		_lay(ctx, row, dir)
@@ -483,28 +483,28 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 			_drop(id, "burning")
 			if has_status(id, "wet") and float(_entry(row, slot).guard) <= 0.0:
 				_drop(id, "wet")
-				if bool(row.host.call(&"spell_stagger", id, float(status_rule("frozen").get("s", 1.6)) * lasts)) or String(row.side) == "post":
-					_entry(row, slot).guard = float(status_rule("frozen").get("again_s", 9.0))
+				if bool(row.host.call(&"spell_stagger", id, float(status_rule("frozen").get("s", 0.0)) * lasts)) or String(row.side) == "post":
+					_entry(row, slot).guard = float(status_rule("frozen").get("again_s", 0.0))
 					_put(row, slot, "frozen", lasts)
 			_put(row, slot, "chilled", lasts)
 		"water":
 			_drop(id, "burning")
 			_put(row, slot, "wet", lasts)
-			_shove(row, dir, float(school_rule(school).get("shove_m", 1.6)))
+			_shove(row, dir, float(school_rule(school).get("shove_m", 0.0)))
 		"earth":
 			_put(row, slot, "off_balance", lasts)
 		"rot":
 			var e := _put(row, slot, "rotted", 1.0)
 			var st: Dictionary = (e.on as Dictionary).get("rotted", {})
-			st["deep"] = minf(float(st.get("deep", 0.0)) + float(status_rule("rotted").get("bare", 0.2)), float(status_rule("rotted").get("bare_max", 0.6)))
+			st["deep"] = minf(float(st.get("deep", 0.0)) + float(status_rule("rotted").get("bare", 0.0)), float(status_rule("rotted").get("bare_max", 0.0)))
 			_write(e)
 		"sanctity":
 			if _is_dead(row):
 				var aw := status_rule("awed")
 				_put(row, slot, "awed", lasts)
 				if row.host is DungeonBestiary:
-					(row.host as DungeonBestiary).spell_stagger(id, float(aw.get("hold_s", 1.2)), false)
-				_shove(row, dir, float(aw.get("shove_m", 1.1)))
+					(row.host as DungeonBestiary).spell_stagger(id, float(aw.get("hold_s", 0.0)), false)
+				_shove(row, dir, float(aw.get("shove_m", 0.0)))
 
 
 ## A body too broad to be pushed about gives less ground.
@@ -522,7 +522,7 @@ func _leap(ctx: Dictionary, row: Dictionary) -> void:
 	if not rule.has("leap_m") or bool(ctx.get("leapt", false)):
 		return
 	ctx["leapt"] = true
-	var reach := float(rule.get("leap_wet_m" if has_status(String(row.id), "wet") else "leap_m", 4.0))
+	var reach := float(rule.get("leap_wet_m" if has_status(String(row.id), "wet") else "leap_m", 0.0))
 	var from := _mid(row)
 	var best: Dictionary = {}
 	var bd := INF
@@ -537,7 +537,7 @@ func _leap(ctx: Dictionary, row: Dictionary) -> void:
 		return
 	ctx.log["leapt"] = String(best.id)
 	_show("charge", "bolt", from, _mid(best))
-	_hit(ctx, best, _mid(best) - from, _mid(best), float(rule.get("leap_hurt", 0.6)))
+	_hit(ctx, best, _mid(best) - from, _mid(best), float(rule.get("leap_hurt", 0.0)))
 
 
 ## Fallen bones that wait to rise, within `reach` of a sanctity or heat spell: they do not.
@@ -611,7 +611,7 @@ func _entry(row: Dictionary, slot: int) -> Dictionary:
 	for e: Dictionary in _st:
 		if e.host == row.host and String(e.id) == String(row.id):
 			return e
-	while _st.size() >= int(rules().get("max_bodies", 32)):
+	while _st.size() >= maxi(1, int(rules().get("max_bodies", 0))):
 		_clear_fields((_st.pop_front() as Dictionary).rec)
 	var n := {"host": row.host, "id": String(row.id), "rec": row.rec, "slot": slot, "on": {}, "guard": 0.0, "calm": 0.0}
 	_st.append(n)
@@ -622,7 +622,7 @@ func _put(row: Dictionary, slot: int, status: String, lasts: float) -> Dictionar
 	var e := _entry(row, slot)
 	var had: Dictionary = (e.on as Dictionary).get(status, {})
 	var fresh := had.is_empty()
-	had["left"] = float(status_rule(status).get("s", 3.0)) * lasts
+	had["left"] = float(status_rule(status).get("s", 0.0)) * lasts
 	if fresh:
 		had["wait"] = float(status_rule(status).get("every_s", 0.0))
 	(e.on as Dictionary)[status] = had
@@ -678,21 +678,21 @@ func _tick_bodies(dt: float) -> void:
 		for s: String in on.keys():
 			var st: Dictionary = on[s]
 			st["left"] = float(st.left) - dt
-			if float(st.left) <= 0.0 or (s == "rotted" and float(e.calm) > float(status_rule(s).get("calm_s", 10.0))):
+			if float(st.left) <= 0.0 or (s == "rotted" and float(e.calm) > float(status_rule(s).get("calm_s", 0.0))):
 				on.erase(s)
 				gone = true
 				continue
 			if s == "burning":
 				st["wait"] = float(st.wait) - dt
 				if float(st.wait) <= 0.0:
-					st["wait"] = float(st.wait) + float(status_rule(s).get("every_s", 0.5))
+					st["wait"] = float(st.wait) + float(status_rule(s).get("every_s", 0.0))
 					_burn(e)
 					if not bool(rec.get("alive", false)):
 						break
 			elif s == "off_balance":
 				var mx := float(rec.get("max_poise", 0.0))
 				if mx > 0.0:
-					rec["poise"] = minf(float(rec.get("poise", mx)), mx * float(status_rule(s).get("poise_left", 0.5)))
+					rec["poise"] = minf(float(rec.get("poise", mx)), mx * float(status_rule(s).get("poise_left", 1.0)))
 		if gone:
 			_write(e)
 		if on.is_empty() and float(e.guard) <= 0.0:
@@ -708,11 +708,11 @@ static func _fighting(e: Dictionary) -> bool:
 
 func _burn(e: Dictionary) -> void:
 	var row := _row(e.host, e.rec)
-	if row.is_empty():
-		return
 	var r := status_rule("burning")
+	if row.is_empty() or float(r.get("raw", 0.0)) <= 0.0:
+		return
 	_show("heat", "touch", _mid(row), _mid(row))
-	_hurt(row, int(e.slot), "heat", float(r.get("raw", 3.0)), Vector3.FORWARD, _mid(row), SRC_TICK, 0.0, false, float(r.get("pierce", 0.7)))
+	_hurt(row, int(e.slot), "heat", float(r.get("raw", 0.0)), Vector3.FORWARD, _mid(row), SRC_TICK, 0.0, false, float(r.get("pierce", 0.0)))
 
 
 # ------------------------------------------------------------------ the frame
@@ -749,9 +749,9 @@ func _tick_auras(dt: float) -> void:
 		au["wait"] = float(au.wait) - dt
 		if float(au.wait) > 0.0:
 			continue
-		au["wait"] = float(shape("aura").get("pulse_s", 1.0))
+		au["wait"] = float(shape("aura").get("pulse_s", 0.0))
 		var ctx: Dictionary = au.ctx
-		var reach := float(shape("aura").get("reach_m", 2.4)) * float(ctx.width)
+		var reach := float(shape("aura").get("reach_m", 0.0)) * float(ctx.width)
 		_burst(ctx, a.global_position, a.global_position + Vector3(0.0, 1.1, 0.0), reach)
 		if String(ctx.school) == "sanctity":
 			_mend(slot, "aura", a.global_position, reach)
@@ -823,14 +823,14 @@ func _tick_ground(br: ValleyM9SpellBridge, dt: float) -> void:
 	for w: Dictionary in _stood:
 		_hold(br, w)
 		if mend and String(w.substance) == "sanctity":
-			_mend(int(br.get_ward(int(w.id)).get("caster_slot", 0)), "ward", w.pos, float(shape("ward").get("width_m", 1.6)))
+			_mend(int(br.get_ward(int(w.id)).get("caster_slot", 0)), "ward", w.pos, float(shape("ward").get("width_m", 0.0)))
 
 
 ## The first hostile foot on a rune sets it off: never its caster's, a friend's, a townsman's or a deer's.
 func _look_at_rune(br: ValleyM9SpellBridge, r: Dictionary) -> void:
 	var rec := br.get_rune(int(r.id))
 	var foot := false
-	for row: Dictionary in _rows(r.pos, float(rec.get("trigger_radius_m", 0.85))):
+	for row: Dictionary in _rows(r.pos, float(rec.get("trigger_radius_m", 0.0))):
 		if String(row.side) == "foe" and absf((row.pos as Vector3).y - (r.pos as Vector3).y) <= 1.6:
 			foot = true
 			break
@@ -840,7 +840,7 @@ func _look_at_rune(br: ValleyM9SpellBridge, r: Dictionary) -> void:
 	var ctx := _ctx(int(rec.get("caster_slot", 0)), recipe)
 	last = {"slot": int(ctx.slot), "school": String(ctx.school), "form": "rune", "hits": [], "bones": 0, "leapt": "", "rune": int(r.id)}
 	ctx["log"] = last
-	_burst(ctx, r.pos, (r.pos as Vector3) + Vector3(0.0, 0.6, 0.0), float(shape("rune").get("reach_m", 2.0)) * float(ctx.width))
+	_burst(ctx, r.pos, (r.pos as Vector3) + Vector3(0.0, 0.6, 0.0), float(shape("rune").get("reach_m", 0.0)) * float(ctx.width))
 
 
 static func _solid(school: String) -> bool:
@@ -851,7 +851,7 @@ static func _solid(school: String) -> bool:
 ## shake whoever crosses them.
 func _hold(br: ValleyM9SpellBridge, w: Dictionary) -> void:
 	var s := shape("ward")
-	var half := float(s.get("width_m", 1.6))
+	var half := float(s.get("width_m", 0.0))
 	var n: Vector3 = w.dir
 	var side := Vector3(-n.z, 0.0, n.x)
 	var school := String(w.substance)
@@ -865,7 +865,7 @@ func _hold(br: ValleyM9SpellBridge, w: Dictionary) -> void:
 				row.host.call(&"nudge_target", String(row.id), (d.normalized() if d.length() > 0.01 else -n) * gap)
 			continue
 		var off := d.dot(n)
-		var thick := float(s.get("thick_m", 0.18)) + float(row.r)
+		var thick := float(s.get("thick_m", 0.0)) + float(row.r)
 		if absf(off) >= thick or absf(d.dot(side)) >= half + float(row.r) * 0.5:
 			continue
 		if _solid(school):
@@ -873,7 +873,7 @@ func _hold(br: ValleyM9SpellBridge, w: Dictionary) -> void:
 			continue
 		var key := "%d:%s" % [int(w.id), String(row.id)]
 		if String(row.side) == "foe" and not _ward_again.has(key):
-			_ward_again[key] = float(s.get("again_s", 1.2))
+			_ward_again[key] = float(s.get("again_s", 0.0))
 			var ctx := _ctx(int(br.get_ward(int(w.id)).get("caster_slot", 0)), {"substance": school, "form": "ward"})
 			_hit(ctx, row, d if d.length() > 0.05 else -n, _mid(row), 1.0)
 
@@ -899,8 +899,8 @@ func _sync_walls(wards: Array) -> void:
 		body.collision_mask = 0
 		var cs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		var high := float(s.get("high_m", 2.0))
-		box.size = Vector3(float(s.get("width_m", 1.6)) * 2.0, high, float(s.get("thick_m", 0.18)) * 2.0)
+		var high := float(s.get("high_m", 0.0))
+		box.size = Vector3(float(s.get("width_m", 0.0)) * 2.0, high, float(s.get("thick_m", 0.0)) * 2.0)
 		cs.shape = box
 		cs.position = Vector3(0.0, high * 0.5, 0.0)
 		body.add_child(cs)
@@ -945,11 +945,11 @@ func ward_turns(point: Vector3, school: String, damage: float, from := Vector3.I
 	for w: Dictionary in _standing(br, "ward"):
 		if not _covers(w, point, from):
 			continue
-		var f := float(turns.get("else", 0.6))
+		var f := float(turns.get("else", 0.0))
 		if _solid(String(w.substance)):
-			f = float(turns.get("whole", 1.0))
+			f = float(turns.get("whole", 0.0))
 		elif school in (br.get_ward(int(w.id)).get("counters", []) as Array):
-			f = float(turns.get("counter", 0.9))
+			f = float(turns.get("counter", 0.0))
 		if f > best:
 			best = f
 			out.ward = int(w.id)
@@ -966,12 +966,12 @@ func ward_turns(point: Vector3, school: String, damage: float, from := Vector3.I
 
 static func _covers(w: Dictionary, point: Vector3, from: Vector3) -> bool:
 	var s := shape("ward")
-	if absf(point.y - (w.pos as Vector3).y) > float(s.get("high_m", 2.0)) + 0.6:
+	if absf(point.y - (w.pos as Vector3).y) > float(s.get("high_m", 0.0)) + 0.6:
 		return false
 	var d := Vector2(point.x - (w.pos as Vector3).x, point.z - (w.pos as Vector3).z)
 	if not from.is_finite():
-		return d.length() <= float(s.get("cover_m", 2.6))
-	var half := float(s.get("width_m", 1.6))
+		return d.length() <= float(s.get("cover_m", 0.0))
+	var half := float(s.get("width_m", 0.0))
 	var f := Vector2(from.x - (w.pos as Vector3).x, from.z - (w.pos as Vector3).z)
 	if String(w.substance) == "sanctity":        # a ring of hallowed ground: what comes from outside it
 		return d.length() <= half and f.length() > half

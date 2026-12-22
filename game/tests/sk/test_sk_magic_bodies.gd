@@ -17,7 +17,7 @@ extends SceneTree
 ##   MB8  the hand that used rot today: Sanctity is refused, its Will is not paid
 ##   MB9  in the barrow, a hand clean again: Sanctity strikes one of the dead far harder than Flame, and it does not rise
 ## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out:
-## statuses.burning fails MB1, schools.rot.bite_hp MB4, base.rune MB5, turns.solid MB6, schools.sanctity.hurt_dead MB9.
+## statuses.burning fails MB1, schools.rot.bite_hp MB4, shapes.rune MB5, turns.solid MB6, schools.sanctity.hurt_dead MB9.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_bodies.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -96,30 +96,8 @@ func _by(id: String, metres: float) -> void:
 	await J.frames(self, 2)
 
 
-func _run() -> void:
-	var j: Dictionary = await J.begin(self, "sk_magic_bodies")
-	v = j.get("v")
-	if not bool(j.get("ok", false)):
-		_gate("MB0", false, "New Journey boots the valley", String(j.get("error", "")))
-		await _end(j)
-		return
-	await J.frames(self, 10)
-	for path: String in OS.get_environment("SK_MAGIC_FAULT").split(",", false):
-		var d := SpellField.rules()
-		var parts := path.split(".")
-		for i in parts.size() - 1:
-			d = d.get(parts[i], {})
-		print("planted fault: %s taken out (%s)" % [path, d.erase(parts[parts.size() - 1])])
-	var slot := v.local_slot
-	var c := ValleyMagicLife.craft(v)
-	var field := SpellField.of(v)
-	var hero := v.player_actor
-	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": 12, "mysteries": 12}})
-	v.session.surfaces.credit_coin(slot, 400 - c.coin(slot))
-	v.session.purse.reconcile(slot)
-	(c._st(slot)["schools"] as Array).append_array(["cold", "earth", "rot", "sanctity"])
-	(c._st(slot)["forms"] as Array).append_array(["cone", "ward", "rune", "wave", "aura"])
-	for w: Array in BOOK:
+func _write(rows: Array) -> void:
+	for w: Array in rows:
 		if ValleyMagicLife.of(v).card() == null:
 			await J.open_place(self, v, "table")
 		await J.click(self, v, "write")
@@ -127,14 +105,10 @@ func _run() -> void:
 		await J.click(self, v, "form:" + String(w[1]))
 		await J.frames(self, 2)
 	ValleyMagicLife.of(v).close_card()
-	var staffed := await J.staff(self, v)
-	var names: Array = c.bridge().spellbook_of(slot).map(func(r: Dictionary) -> String: return ValleyMagicLife.spell_name(r))
-	_gate("MB0", names.size() == 6 and staffed, "six spells written by the cards, the staff in hand", "book %s, said '%s'" % [names, ValleyMagicLife.of(v).last_line])
-	if names.size() < 6 or not staffed:
-		await _end(j)
-		return
 
-	# ---- the yard
+
+func _yard(field: SpellField) -> void:
+	var hero := v.player_actor
 	var posts := ["dummy_timber", "dummy_mail", "dummy_plate"]
 	var mid: Vector3 = _rec("dummy_mail").pos
 	var yard := {}
@@ -142,7 +116,7 @@ func _run() -> void:
 		if v.player_ctrl.view != view:
 			await J.press(self, &"toggle_view")
 			await J.frames(self, 20)
-		await LJ.walk_to(self, v, mid + Vector3(0.0, 0.0, 3.5), 0.0)
+		await LJ.walk_to(self, v, mid + Vector3(0.0, 0.0, 3.8), 0.0)
 		var lit: Array = [0]
 		var see_lit := func() -> void: lit[0] = maxi(lit[0], posts.filter(func(id: String) -> bool: return field.has_status(id, "burning")).size())
 		process_frame.connect(see_lit)
@@ -168,13 +142,49 @@ func _run() -> void:
 	_gate("MB2", bool(ald.get("present", true)) and bool(r2.get("ok", false)) and off < 4.0 and float(ald.hp) == hp0 and not bool(ald.spar_active)
 		and not (field.last.hits as Array).has("duelist_ser_aldric"), "the drill-master stands untouched at the edge of the fan",
 		"there %s, hp %.0f, %.1f m off, struck %s" % [ald.get("present", true), ald.hp, off, field.last.hits])
+	print("INFO yard: middle post %s, Aldric %s" % [mid, ap])
+
+
+func _run() -> void:
+	var j: Dictionary = await J.begin(self, "sk_magic_bodies")
+	v = j.get("v")
+	if not bool(j.get("ok", false)):
+		_gate("MB0", false, "New Journey boots the valley", String(j.get("error", "")))
+		await _end(j)
+		return
+	await J.frames(self, 10)
+	for path: String in OS.get_environment("SK_MAGIC_FAULT").split(",", false):
+		var d := SpellField.rules()
+		var parts := path.split(".")
+		for i in parts.size() - 1:
+			d = d.get(parts[i], {})
+		print("planted fault: %s taken out (%s)" % [path, d.erase(parts[parts.size() - 1])])
+	var slot := v.local_slot
+	var c := ValleyMagicLife.craft(v)
+	var field := SpellField.of(v)
+	var hero := v.player_actor
+	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": 12, "mysteries": 12}})
+	v.session.surfaces.credit_coin(slot, 400 - c.coin(slot))
+	v.session.purse.reconcile(slot)
+	(c._st(slot)["schools"] as Array).append_array(["cold", "earth", "rot", "sanctity"])
+	(c._st(slot)["forms"] as Array).append_array(["cone", "ward", "rune", "wave", "aura"])
+	await _write(BOOK.slice(0, 1))               # the first alone: the drill-master goes home while the rest is written
+	var staffed := await J.staff(self, v)
+	await _yard(field)
+	await _write(BOOK.slice(1))
+	staffed = await J.staff(self, v) and staffed
+	var names: Array = c.bridge().spellbook_of(slot).map(func(r: Dictionary) -> String: return ValleyMagicLife.spell_name(r))
+	_gate("MB0", names.size() == 6 and staffed, "six spells written by the cards, the staff in hand", "book %s, said '%s'" % [names, ValleyMagicLife.of(v).last_line])
+	if names.size() < 6 or not staffed:
+		await _end(j)
+		return
 
 	# ---- the crag
 	keep_well = true
 	var cleaver := _rec("bandit_cleaver")
 	var skir := _rec("bandit_skirmisher")
 	var bow := _rec("bandit_marksman")
-	print("INFO places: middle post %s, Aldric %s, crag %s %s %s, magic %s" % [mid, ap, cleaver.pos, skir.pos, bow.pos, ValleyMagicLife.of(v).places(v)])
+	print("INFO places: crag %s %s %s, magic %s" % [cleaver.pos, skir.pos, bow.pos, ValleyMagicLife.of(v).places(v)])
 	var froze: Array = [false, false]
 	var see := func() -> void:
 		froze[0] = froze[0] or field.has_status("bandit_cleaver", "frozen")
@@ -185,15 +195,19 @@ func _run() -> void:
 	var dry := froze.duplicate()
 	await _until(func() -> bool: return field.statuses("bandit_cleaver").is_empty(), 20.0)
 	var soaked := false
-	for _try in 3:
+	for _try in 5:                               # he moves, and a jet can miss him
 		await _by("bandit_cleaver", 5.0)
+		await J.ready(self, v, "Tide")
+		froze[0] = false
 		await _cast("Tide", _chest("bandit_cleaver"))
 		soaked = await _until(func() -> bool: return field.has_status("bandit_cleaver", "wet"), 2.0)
-		if soaked:
+		if not soaked:
+			continue
+		await J.ready(self, v, "Frost Fan")
+		await _by("bandit_cleaver", 2.6)
+		await _cast("Frost Fan", _chest("bandit_cleaver"))
+		if bool(froze[0]):
 			break
-	await _by("bandit_cleaver", 2.6)
-	froze[0] = false
-	await _cast("Frost Fan", _chest("bandit_cleaver"))
 	process_frame.disconnect(see)
 	_gate("MB3", dry == [false, true] and soaked and bool(froze[0]), "soaked and then frozen fast; only chilled when dry",
 		"dry [frozen, chilled] %s, soaked %s, then frozen %s" % [dry, soaked, froze[0]])
@@ -244,14 +258,14 @@ func _run() -> void:
 		await J.frames(self, 2)
 	sprung_by[0] = (field.last.get("hits", []) as Array).duplicate()
 	var hp_hit := float(skir.get("last_damage", 0.0))
-	_gate("MB5", spot != Vector3.INF and not minded and sprung and String(field.last.get("form", "")) == "rune" and not (sprung_by[0] as Array).is_empty() and hp_hit > 0.0
-		and not SpellField.rules().base.get("rune") == null, "a sigil on open ground goes off under the bandit who comes",
+	_gate("MB5", spot != Vector3.INF and not minded and sprung and String(field.last.get("form", "")) == "rune" and not (sprung_by[0] as Array).is_empty() and hp_hit > 0.0, "a sigil on open ground goes off under the bandit who comes",
 		"cast %s at %s, sprung %s, struck %s" % [sig.get("ok", sig.get("why")), spot, sprung, sprung_by[0]])
 
 	# ---- the marksman and the wall
 	for id: String in ["bandit_cleaver", "bandit_skirmisher"]:
 		if bool(_rec(id).alive):
 			v.combat_encounters._apply_damage_to_target(_rec(id), {"raw_damage": 2000.0, "source": "spell_tick", "hit_stop_ms": 0})
+	bow["rallied"] = true                         # (his fellows' fall does not send him running)
 	await _by("bandit_marksman", 13.0)
 	var wall := await _cast("Stone Wall", _chest("bandit_marksman"))
 	var up := br.standing("ward")
@@ -280,6 +294,7 @@ func _run() -> void:
 				await J.frames(self, 3)
 		v.combat_encounters.enemy_attack_resolved.disconnect(feel)
 	process_frame.disconnect(count)
+	print("INFO archer: alive %s state %s aggro %s swings %s hp %s, %.1f m from him, %s" % [bow.alive, bow.state, bow.aggro, bow.get("swings"), bow.hp, SpellField._flat(bow.pos, hero.global_position), field.statuses("bandit_marksman")])
 	_gate("MB6", up.size() == 1 and in_wall.size() >= 1 and float(wounds.shut) == 0.0 and float(wounds.open) > 0.0, "the wall stops the marksman's arrows; without it they land",
 		"cast %s, arrows in the wall %d, wounds behind it %.1f, without it %.1f" % [wall.get("ok", wall.get("why")), in_wall.size(), wounds.shut, wounds.open])
 	v.combat_encounters._apply_damage_to_target(bow, {"raw_damage": 2000.0, "source": "spell_tick", "hit_stop_ms": 0})
