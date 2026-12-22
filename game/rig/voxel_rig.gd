@@ -764,12 +764,22 @@ func _stow_step() -> void:
 			it.get_parent().remove_child(it)
 			at.add_child(it)
 			it.transform = rest[1]
+			# Into the empty scabbard that hangs there; where nobody hung one, it brings its own: no bare blade at a leg.
+			if ArmsWorn.sheathed(it) and not it.has_node(^"Scabbard") and (rest[0] as Node3D).find_child("Scabbard*", false, false) == null:
+				var shell := ArmsWorn._scabbard(it)
+				shell.name = "Scabbard"
+				shell.set_meta(&"for_stow", true)
+				it.add_child(shell)
 		else:
 			it.get_parent().remove_child(it)
 			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
 			it.transform = it.get_meta(&"in_hand")
 			it.remove_meta(&"in_hand")
 			it.remove_meta(&"in_hand_at")
+			var shell := it.get_node_or_null(^"Scabbard")
+			if shell != null and shell.has_meta(&"for_stow"):
+				it.remove_child(shell)
+				shell.queue_free()
 
 
 func _stow_socket(beside: Node3D, name: StringName) -> Node3D:

@@ -252,6 +252,7 @@ func _run() -> void:
 	_ok("SHEATHE", "the sword is at the belt before his hips leave the place he stood in", put_at >= 0 and left_at > put_at, "put away at tick %d, off the ground at %d" % [put_at, left_at])
 	_ok("SHEATHE", "at the left hip, where its scabbard hangs; a shield on the back", String(a.weapon.get_parent().name) == "stow_hip" and a.weapon.transform.is_equal_approx(ArmsWorn.rest(a.rig, a.weapon)[1])
 		and (shield == null or String(shield.get_parent().name) == "shield_back"), "%s, %s" % [a.weapon.get_parent().name, shield.get_parent().name if shield != null else &"no shield"])
+	_ok("SHEATHE", "in a scabbard", a.weapon.has_node(^"Scabbard") or (ArmsWorn.rest(a.rig, a.weapon)[0] as Node3D).find_child("Scabbard*", false, false) != null)
 	var belt := 0.0
 	for i in 40:
 		a.tick(DT)
@@ -389,6 +390,7 @@ func _run() -> void:
 	_ok("DISMOUNT", "it ends standing beside her", absf((hs - stand).y - (stand_hips.y - 0.0)) < 0.08 and not a.anim.mount_active() and a.anim.sit_w < 0.05,
 		"hips %.2f m over the feet (standing %.2f)" % [(hs - stand).y, stand_hips.y])
 	a._fought_t = INF
+	_ok("SHEATHE", "the blade is bare in his hand", not a.weapon.has_node(^"Scabbard"))
 	_ok("SHEATHE", "on his feet again he has it in his hand", a.weapon.get_parent() == a.rig.sockets[&"weapon_r"] and not a.rig.stowed)
 	_ok("DISMOUNT", "dismount_start and dismount_land are emitted", _beats.has(&"dismount_start") and _beats.has(&"dismount_land"))
 
