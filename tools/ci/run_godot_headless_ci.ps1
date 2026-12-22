@@ -396,6 +396,8 @@ $godotSuites = @(
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
     @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
+    # Cloud Y: the towns down the road have their own people, trade and trouble (New Journey by keys, two towns, F5/F9).
+    @{ Name = "test_onward_villages"; Script = "res://tests/wild/test_onward_villages.gd" },
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).

@@ -4892,6 +4892,8 @@ func _sync_district_banner(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
 	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
+	if AwayTown.is_away(session):   # cloud Y: the same ground, another town's name on it
+		dist_name = dist_name.replace(ValleyMap.HOME_NAME, session.settlement_name())
 	if not force and dist_name == _last_district_name:
 		return false
 	_last_district_name = dist_name

@@ -894,7 +894,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			if choices.is_empty():
 				body = "You carry nothing the buyer wants."
 	choices.append({"id": "leave", "text": "Leave", "enabled": true, "hint": ""})
-	return {"title": String(p.get("label", "")), "subtitle": "Belorgard", "body": body, "facts": facts, "choices": choices,
+	return {"title": String(p.get("label", "")), "subtitle": String(_session().settlement_name()), "body": body, "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "forge_iron"}
 
 

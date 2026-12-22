@@ -1,0 +1,228 @@
+{
+ "format": "realm-villages",
+ "schema_version": 1,
+ "doc": "Cloud Y (docs/cloud/y/VILLAGES.md): the towns a journey reaches from the wayfarers' waystone while the wide country is off. One entry per place of the roster (ValleyMap.HAMLET_SLOTS key; the first place is the journey's home and has none). Read by game/world/wild/villages/valley_villages.gd. Braces are filled from the live Chronicle: {town} {home} {elder} {first} {lord} {realm} {good} {price} {home_price} {event}. States, worst first: siege, famine, unrest, poor, rich, plain. No two towns share a line (test_onward_villages checks every string under `towns`).",
+ "rules": {
+  "doc": "hours: the elder stands at the post from/to (valley hour). rest_days: a town asks nothing new for this long after a trouble is answered. later_days: when the end of it is told. poor_below / rich_above: the settlement's prosperity. unrest_above: its unrest. grain_unit: Chronicle units in one measure given (ValleyDeeds.UNITS_PER_MEASURE).",
+  "hours": [6, 22],
+  "rest_days": 4,
+  "later_days": 2,
+  "reach_m": 3.0,
+  "poor_below": 0.4,
+  "rich_above": 0.8,
+  "unrest_above": 0.35,
+  "gain_max_cp": 14,
+  "news_max_days": 720,
+  "grain_unit": 400
+ },
+ "person_roles": {"guard": "role.guard", "baker": "role.artisan", "blacksmith": "role.artisan", "merchant": "role.merchant", "tavernkeep": "role.merchant", "priest": "role.priest", "noble": "role.noble", "farmer": "role.farmer"},
+ "ui": {
+  "prompt": "[E] Speak with {elder}",
+  "leave": "Go on your way",
+  "back": "Ask something else",
+  "fact_office": "Office",
+  "fact_lord": "Under",
+  "fact_trade": "Cheap here",
+  "fact_trade_v": "{good}, {price} cp ({home_price} at {home})",
+  "fact_dear": "Wanted here",
+  "short_money": "You have not the coin.",
+  "short_goods": "You carry too little {good_need}.",
+  "cost_money": "Costs {n} cp.",
+  "cost_goods": "Costs {n} {good_need} from your pack.",
+  "gain_money": "Pays {n} cp.",
+  "cost_hours": "Takes {n} hours.",
+  "gift": "You are given {n} {good_need}.",
+  "gone": "The post by the road is empty at this hour.",
+  "journal": "{elder} of {town}"
+ },
+ "towns": {
+  "east_forest": {
+   "post": {"xz": [-33.0, 6.0]},
+   "office": "Woodreeve",
+   "look": {"role": "woodcutter", "sex": "f", "age_band": "adult"},
+   "holds": "staff",
+   "arrive": {
+    "plain": "Woodsmoke lies over {town}. Every yard has a stack of cut logs, and nobody looks up from the axe.",
+    "rich": "New shingles shine on the roofs of {town}. The log carts leave full and come back jingling.",
+    "poor": "Half the saw pits of {town} are boarded over. The smoke comes from three chimneys.",
+    "unrest": "Axes lean by the doors of {town}, heads up. The talk stops when you walk by.",
+    "famine": "The children of {town} are out peeling bark for the pot. Nobody is cutting timber.",
+    "siege": "The trees round {town} have been felled for stakes. There are soldiers' fires past the stumps."
+   },
+   "find": "Ask for {elder}, the woodreeve, just in from the waystone.",
+   "greet": {
+    "plain": "\"Mind the saw dust. I am {elder}, I count the trees here and I count the people. What do you want?\"",
+    "rich": "\"You came in a good year. I am {elder}. I have more orders than oxen.\"",
+    "poor": "\"{elder}, woodreeve. There is little left to be reeve of. Ask, it costs nothing.\"",
+    "unrest": "\"Keep your voice down. I am {elder}. Somebody is going to be hit today and I would like it not to be you.\"",
+    "famine": "\"I am {elder}. If you have food, say so quietly. If not, be quick.\"",
+    "siege": "\"{elder}. How you got past those stumps I will not ask.\""
+   },
+   "warm": "\"There you are. I kept you a dry seat on the log pile.\"",
+   "cold": "\"You. I remember what you did here. Say your piece from over there.\"",
+   "ask_people": "Who are the folk here?",
+   "people": "\"Cutters, sawyers, two charcoal burners who smell of it. We answer to {lord} when {lord} remembers us. You will find {folk} at the stalls.\"",
+   "ask_trade": "What do you sell here?",
+   "trade": "\"{good} goes for {price} here. At {home} they ask {home_price}, I hear, and call it fair. Fill your pack, only leave some for us.\"",
+   "trade_dear": "\"Nothing is cheap this month, stranger. But bring {good} and you will be loved. We pay {price} and grumble.\"",
+   "ask_news": "What has happened here?",
+   "news": "\"They still talk of it over the saw pit. {event}\"",
+   "news_none": "\"A tree fell on Tuesday. It was the right tree. That is the news.\"",
+   "ask_trouble": "What weighs on you?",
+   "trouble_none": "\"Nothing I would hand to a guest. Come again when some days have gone by.\"",
+   "troubles": [
+    {"id": "wolf_tree", "when": "any",
+     "text": "\"There is an old oak on the edge of the cutting. My grandmother hung ribbons on it. The sawyers want it for a mill beam, and they want it today. They will listen to a stranger sooner than to me.\"",
+     "choices": [
+      {"id": "keep", "label": "Speak for the old oak", "hours": 1, "regard": 1, "said": "You talk till the sawyers put their axes down. They walk off to find a beam that nobody has prayed to.", "later": "\"The oak has a new ribbon. It is yours, I tied it. The sawyers found an elm, and it holds.\"", "gift": {"good": "timber", "n": 1}},
+      {"id": "fell", "label": "Take a turn on the saw", "hours": 3, "gain": 12, "regard": -1, "said": "The oak comes down before noon meal is cold. The sawyers pay you for the sweat. {first} stands with her back to you.", "later": "\"The mill turns. The beam is sound. I go round by the other road now, that is all.\""}]},
+    {"id": "short_cord", "when": "any",
+     "text": "\"A buyer from {home} pays by the cord, and his cord is longer than ours. Everybody knows. He is at the stack now with his string.\"",
+     "choices": [
+      {"id": "measure", "label": "Hold the string and count aloud", "hours": 1, "regard": 1, "said": "You count so the whole yard can hear. The buyer turns red and pays for the last armful too.", "later": "\"That buyer brought his own cousin to hold the string this time. It is the right length. Funny.\"", "gift": {"good": "timber", "n": 1}},
+      {"id": "sell", "label": "Take his coin and look at the sky", "gain": 10, "regard": -2, "said": "He slips you ten coppers behind the stack. {first} sees your hand close.", "later": "\"We were four cords short by the end of the week. I know what yours cost, it was ten coppers.\""}]},
+    {"id": "bark_bread", "when": "famine",
+     "text": "\"We are grinding bark into the flour. The small ones cannot keep it down. I will not ask you twice.\"",
+     "choices": [
+      {"id": "give", "label": "Give two measures of grain", "cost_good": "grain", "cost_n": 2, "deed_grain": 2, "regard": 2, "said": "{first} carries the sacks herself, both at once, and does not say a word until the pot is on.", "later": "\"The bark is back on the trees where it belongs. You did that.\""},
+      {"id": "hunt", "label": "Set snares with the children", "hours": 4, "regard": 1, "said": "You show them where the hares run. By dusk there are three in the pot and nine faces round it.", "later": "\"The girl with the short hair has eleven snares now. She eats before I do.\""}]},
+    {"id": "axes_up", "when": "unrest",
+     "text": "\"The cutters say the wood tax is double and they will not pay it. The taxman sleeps in my loft. They know that too.\"",
+     "choices": [
+      {"id": "walk", "label": "Walk the taxman to the road by night", "hours": 2, "regard": 1, "said": "You go out by the back with a sack over his good coat. At the waystone he shakes your hand for too long.", "later": "\"No taxman, no hanging. They sent a letter instead. We are using it to light the fire.\""},
+      {"id": "pay", "label": "Put twelve coppers to the tax", "cost": 12, "regard": 1, "said": "You lay the coins on the stump. One man laughs, then he lays his down beside them.", "later": "\"They paid. Badly, and with bad words, but nobody bled on my floor.\""}]},
+    {"id": "last_stakes", "when": "siege",
+     "text": "\"We need stakes along the brook side before they find it is open. My cutters have been up two nights.\"",
+     "choices": [
+      {"id": "dig", "label": "Sharpen stakes until your hands give out", "hours": 4, "regard": 2, "said": "You lose the skin of one palm. The brook side is shut by the time the moon is up.", "later": "\"They tried the brook side. They did not try it long.\""},
+      {"id": "buy", "label": "Pay for a barrel of beer", "cost": 14, "regard": 1, "said": "The cutters drink standing up, then they go back to the brook without being told.", "later": "\"They named the last stake after you. It leans.\""}]}
+   ]
+  },
+  "north_upland": {
+   "post": {"xz": [-20.0, -14.0]},
+   "office": "Pit-warden",
+   "look": {"role": "smith", "sex": "m", "age_band": "elder"},
+   "holds": "staff",
+   "arrive": {
+    "plain": "You hear {town} before you see it: hammers, and a bell each time a cage comes up.",
+    "rich": "In {town} even the dogs have iron on their collars. The ore stands in heaps, higher than the doors.",
+    "poor": "The bell of {town} does not ring. Men sit on the ore heap with nothing to load.",
+    "unrest": "Someone has chalked a fist on the first wall of {town}, and on the second, and on the third.",
+    "famine": "The miners of {town} have come up to look for roots. They dig those well too.",
+    "siege": "The forges of {town} burn all night. They are not making ploughs."
+   },
+   "find": "{elder}, the pit-warden, stands where the road comes into the square and shouts at everybody.",
+   "greet": {
+    "plain": "\"WHAT? Oh. Sorry. Forty years by the hammers. {elder}, I keep the pit. Talk to my left side.\"",
+    "rich": "\"WE ARE RICH! That is not a secret. {elder}. Watch your feet, that is ore.\"",
+    "poor": "\"{elder}. The vein went thin at midsummer. So did we.\"",
+    "unrest": "\"Did they send you to count us? No? Then I am {elder}, and you may stand here.\"",
+    "famine": "\"{elder}, pit-warden. You cannot eat iron. We looked into it.\"",
+    "siege": "\"Can you lift a hammer? Then you are welcome. {elder}. LEFT side, I said.\""
+   },
+   "warm": "\"HA! This one I can hear coming. Sit. Not there, that is hot.\"",
+   "cold": "\"I hear badly. For you I hear nothing at all.\"",
+   "ask_people": "Who works the pit?",
+   "people": "\"Everybody. Fathers, then sons, then the sons complain. {lord} takes the tenth cart and never once came down to see where it is from. {folk} keeps a stall, for those with clean hands.\"",
+   "ask_trade": "What comes out of the hill?",
+   "trade": "\"{good}! {price} coppers. In {home} you pay {home_price}, and they tell you it came from far away. It came from HERE.\"",
+   "trade_dear": "\"The carts go out and nothing comes in. Bring us {good}. {price} coppers, and I will carry it for you.\"",
+   "ask_news": "Any news up here?",
+   "news": "\"I had it shouted to me twice, so it is true. {event}\"",
+   "news_none": "\"The hill is still on top of us. Good news, if you work under it.\"",
+   "ask_trouble": "Is something wrong below?",
+   "trouble_none": "\"No. Today the roof stays up and I will not tempt it. Ask me in some days.\"",
+   "troubles": [
+    {"id": "bad_prop", "when": "any",
+     "text": "\"The third gallery groans. It wants new props. The masters say wait for the month's end. The men go in at first bell tomorrow.\"",
+     "choices": [
+      {"id": "props", "label": "Bring one load of timber from your pack", "cost_good": "timber", "cost_n": 1, "regard": 2, "said": "You carry it down yourself. In the dark you hear the hill settle on it, and stay up.", "later": "\"It came down on the Friday, all but the piece with your prop. Two men were under that piece. They would like to buy you a drink.\"", "gift": {"good": "iron", "n": 1}},
+      {"id": "warn", "label": "Stand at the shaft and turn the men back", "hours": 3, "regard": 1, "said": "You are sworn at by forty men in the dark. None of them goes in.", "later": "\"It fell with nobody in it. The masters call that luck. I call it you, shouting.\""},
+      {"id": "wait", "label": "Tell the pit-warden the masters know best", "regard": -1, "said": "\"Do they,\" says {first}, on the wrong side of his face.", "later": "\"One broken leg. He was seventeen. He is still seventeen, but he sits.\""}]},
+    {"id": "lamp_boy", "when": "any",
+     "text": "\"A lamp boy sold his lamp oil for a sweet cake. Now the men want him sent off the hill. He is nine. I cannot be soft, they are watching me.\"",
+     "choices": [
+      {"id": "oil", "label": "Pay for the oil", "cost": 6, "regard": 1, "said": "You put six coppers in the boy's hand and he puts them in the warden's. Everyone is very loud about something else.", "later": "\"The lamp boy counts his oil out loud now. All day. I am deaf and I can hear it.\"", "gift": {"good": "iron", "n": 1}},
+      {"id": "road", "label": "Take him down to his aunt on the road", "hours": 2, "gain": 8, "regard": -1, "said": "He does not cry until the bell is out of hearing. The aunt gives you eight coppers and shuts the door.", "later": "\"We have a new boy. He sells nothing. He does not laugh either.\""}]},
+    {"id": "empty_pail", "when": "famine",
+     "text": "\"The men go down with empty pails and swing at each other by noon. I need something in the pails.\"",
+     "choices": [
+      {"id": "fill", "label": "Fill the pails with two measures of grain", "cost_good": "grain", "cost_n": 2, "deed_grain": 2, "regard": 2, "said": "It is porridge, and it is grey. They eat it as if it were a feast day.", "later": "\"We hit good ore on your porridge. I told the masters to write that down.\""},
+      {"id": "share", "label": "Buy bread for the first cage", "cost": 14, "regard": 1, "said": "One loaf to four men. They break it with a chisel, fair to the crumb.", "later": "\"The first cage still leaves a crust on the ledge for the next. That started with you.\""}]},
+    {"id": "fist_wall", "when": "unrest",
+     "text": "\"The men will put down their picks tonight. The masters will bring in guards. Someone must carry a word between them, someone neither side can sack.\"",
+     "choices": [
+      {"id": "carry", "label": "Carry the men's word up the hill", "hours": 3, "regard": 2, "said": "The masters read it standing. They cross out one line of five, and leave the other four.", "later": "\"Four lines of five. My father struck a whole winter for one.\""},
+      {"id": "names", "label": "Sell the masters the names", "gain": 14, "regard": -3, "said": "Fourteen coppers, one for each name. It is easy work. You walk back by the long way.", "later": "\"Fourteen men gone. I read the list. I know who can write, on this hill, and none of us can.\""}]},
+    {"id": "nail_night", "when": "siege",
+     "text": "\"Arrowheads. Four hundred by morning. I have two smiths, and one of them is asleep.\"",
+     "choices": [
+      {"id": "bellows", "label": "Work the bellows until dawn bell", "hours": 5, "regard": 2, "said": "Three hundred and ninety, says the smith. You count ten more out of the sweepings.", "later": "\"They flew straight. Even the ten from the floor.\""},
+      {"id": "iron", "label": "Give the iron from your pack", "cost_good": "iron", "cost_n": 1, "regard": 2, "said": "It goes into the fire without thanks, and comes out as thirty small sharp answers.", "later": "\"Your iron is all over that field. We will not be picking it up.\""}]}
+   ]
+  },
+  "west_lakeland": {
+   "post": {"xz": [-6.0, 14.0]},
+   "office": "Ferry-elder",
+   "look": {"role": "fisher", "sex": "f", "age_band": "elder"},
+   "holds": "pail",
+   "arrive": {
+    "plain": "{town} smells of tar and smoked eel. Nets hang from every wall like washing.",
+    "rich": "They have painted the boats of {town} red this year, all of them. Red paint is dear.",
+    "poor": "The nets of {town} are more knot than net. A boat lies on the bank with grass in it.",
+    "unrest": "Two crews face each other across the landing at {town}. Each holds an oar the wrong way up.",
+    "famine": "The water at {town} gives nothing. They cast, and wait, and pull up water.",
+    "siege": "The boats of {town} are chained in a row across the water. On each sits somebody with a bow."
+   },
+   "find": "The ferry-elder is called {elder}. You will know the pail.",
+   "greet": {
+    "plain": "\"Sit down, you make the gulls nervous. {elder}. I took the ferry over for fifty years. Now I tell others how.\"",
+    "rich": "\"Eel, dear? Have two. {elder}. We are fat this year and I mean to enjoy it.\"",
+    "poor": "\"{elder}. I would offer you eel, dear, if there was eel.\"",
+    "unrest": "\"Good, a stranger. They mind their mouths before strangers. {elder}. Do stay a little, dear.\"",
+    "famine": "\"{elder}, dear. Do not look in the pail. It is only for my hands to hold.\"",
+    "siege": "\"Heads down along the landing, dear. {elder}. They shoot at hats.\""
+   },
+   "warm": "\"Here is my dear one. The gulls told me, they tell me everything.\"",
+   "cold": "\"The ferry does not run for you, dear. No. Not today either.\"",
+   "ask_people": "Tell me about the people here.",
+   "people": "\"Eel folk and reed folk. They marry each other and are sorry. {lord} is our lord, I am told; I never took {lord} over the water. Say my name to {folk} at the stalls, dear.\"",
+   "ask_trade": "What should I buy here?",
+   "trade": "\"{good}, dear, {price} the piece. My niece in {home} pays {home_price}, and she always was a fool with money.\"",
+   "trade_dear": "\"Buy? No, dear, sell. We are out of {good}. {price}, and a blessing with it.\"",
+   "ask_news": "What do the gulls say?",
+   "news": "\"This, dear, and they were all shouting at once. {event}\"",
+   "news_none": "\"Fish, they say. They always say fish.\"",
+   "ask_trouble": "You keep looking at the water.",
+   "trouble_none": "\"Only a habit, dear. The water is quiet. Give it some days.\"",
+   "troubles": [
+    {"id": "two_nets", "when": "any",
+     "text": "\"Two brothers, one net. Their mother left it to 'my good boy' and died before she said which. They want to cut it in half. A net, dear, in half.\"",
+     "choices": [
+      {"id": "days", "label": "Give them a day each, turn about", "hours": 1, "regard": 1, "said": "They hate it at once, both of them, which {first} says is how you know that it is fair.", "later": "\"They fish together now, dear. Each goes along on the other's day, to see that he does not enjoy it.\"", "gift": {"good": "meat_fish", "n": 1}},
+      {"id": "buy", "label": "Buy the net from both", "cost": 14, "regard": 1, "said": "Seven coppers to each brother. You hang the net on the landing for whoever needs it.", "later": "\"The widow Reed uses your net. She has not had one of her own in six years.\"", "gift": {"good": "meat_fish", "n": 1}},
+      {"id": "cut", "label": "Cut it", "regard": -1, "said": "It takes one stroke. They look at the two halves for a long time.", "later": "\"Neither of them fishes now, dear. One went to the pits. I do not know where the other went.\""}]},
+    {"id": "night_ferry", "when": "any",
+     "text": "\"Somebody rings for the ferry every night, dear, from the far side. When the boy rows over there is nobody. He will not go any more.\"",
+     "choices": [
+      {"id": "row", "label": "Row over tonight and wait", "hours": 4, "regard": 1, "said": "Near midnight a goat comes down to the post and pulls the bell rope for the salt on it. You bring the goat back.", "later": "\"The goat is mine now. She rings when she wants her supper. The boy rows again.\"", "gift": {"good": "meat_fish", "n": 1}},
+      {"id": "rope", "label": "Say a prayer and take the bell away", "gain": 5, "regard": -1, "said": "The boy's father gives you five coppers for it. The far side is very quiet after that.", "later": "\"A pedlar stood there all of one wet night, dear, with no bell to ring. He coughs still.\""}]},
+    {"id": "empty_water", "when": "famine",
+     "text": "\"The eels are gone and the reeds make thin soup. The young ones eat first, then they pretend they are full so that I will eat. I cannot bear that part.\"",
+     "choices": [
+      {"id": "pail", "label": "Put two measures of grain in the pail", "cost_good": "grain", "cost_n": 2, "deed_grain": 2, "regard": 2, "said": "{first} looks into the pail for a good while. Then she takes your arm, and does not let go until the soup is thick.", "later": "\"They stopped pretending, dear. Now they fight over the pot, as they should.\""},
+      {"id": "deep", "label": "Go out to the deep water with the old boat", "hours": 5, "regard": 1, "said": "You bail more than you fish. But there are nine perch under the wet sacking when you come in.", "later": "\"They go to the deep water every dawn now. Nobody dared, before you two nearly drowned.\""}]},
+    {"id": "wrong_oars", "when": "unrest",
+     "text": "\"The eel crews say the reed crews cut their lines. The reed crews say it was pike. It was pike, dear. Nobody wants it to be pike.\"",
+     "choices": [
+      {"id": "pike", "label": "Catch the pike and show them", "hours": 3, "regard": 2, "said": "It has two hooks and a yard of line in its jaw. The oars go down, one after the other.", "later": "\"They hung the pike's jaw over the landing. When a fight starts now, somebody points at it.\""},
+      {"id": "side", "label": "Take the eel crews' coin and swear to it", "gain": 9, "regard": -2, "said": "You swear you saw a reed man with a knife. Someone cheers. A reed boat burns that evening.", "later": "\"Three boats now, dear. And the lines are still being cut. By pike.\""}]},
+    {"id": "chain_boats", "when": "siege",
+     "text": "\"There are nine at the far post, dear, with a baby, and the enemy between. The boy would row. I will not let him go alone.\"",
+     "choices": [
+      {"id": "over", "label": "Take the second oar", "hours": 3, "regard": 2, "said": "You go over with rags round the oars. The baby sleeps the whole way, and you think about that for a long time.", "later": "\"They have called the baby Ferry. A stupid name, dear. I cried all day.\""},
+      {"id": "fee", "label": "Pay a smuggler to do it", "cost": 14, "regard": 1, "said": "He takes the fourteen coppers and spits. By morning there are nine more at the landing.", "later": "\"Your smuggler wants to marry the mother. He gave her back the fourteen coppers. Think of that.\""}]}
+   ]
+  }
+ }
+}

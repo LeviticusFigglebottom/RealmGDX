@@ -79,6 +79,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		nav.build_from_body(body as Node)
 	_add_furniture_obstacles()
 	table = ResidentScheduleTable.new(world_seed, true)
+	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
 	# Lane M: residents away with the levy (RealmWatch.absent_keys, the same Dictionary) take the road out.
 	var ses_rw: Variant = valley.get(&"session") if valley != null else null
 	var rw: Variant = (ses_rw as Object).get(&"realm_watch") if ses_rw is Object and is_instance_valid(ses_rw) else null
