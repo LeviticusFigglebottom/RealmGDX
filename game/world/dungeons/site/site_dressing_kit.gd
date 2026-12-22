@@ -427,6 +427,9 @@ static func sky_shaft(b: RefCounted, rm: Dictionary, r: int) -> void:
 		var top := ceiling(b, x, z, fy)
 		if top < 0:
 			return
+		var sky := int(b.size.y)
+		if int(b._sky_over(rm, Rect2i(x - r, z - r, r * 2 + 1, r * 2 + 1))) < sky - 1:
+			return                                            # another room lies above this one: there is no sky to fall in
 		for dz in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				var d := sqrt(float(dx * dx + dz * dz)) + VoxelVolume.value_noise((x + dx) / 3.0, (z + dz) / 3.0, 9) * 3.0

@@ -290,6 +290,57 @@ static func play(p: Dictionary, built: Array) -> Dictionary:
 	return {ok = why.is_empty(), why = why, rounds = rounds, locks = (p.mission.locks as Array).size(), puzzles = solved, save = save}
 
 
+## For the proof bots: a hand-laid level is come back to by more than one stair, so the way on is asked of the rooms. The
+## stair of level `lv` that begins the shortest road (through what stands open in `save`) from room `here` to a room not
+## yet seen (`mem`: level -> {visited}) or with a pack still standing; "" when there is none among `reached`.
+static func link_toward(p: Dictionary, save: SiteDungeonSave, site: String, here: String, lv: int, mem: Dictionary, reached: Array) -> String:
+	var st := save.site_state(site)
+	var standing := {}
+	for pk: Dictionary in p.occupants.packs:
+		if not (st.packs_slain as Array).has(SiteDungeonSave.pack_key(pk)):
+			standing[String(pk.room)] = true
+	var adj := {}
+	for L: Dictionary in p.levels:
+		for e: Dictionary in L.edges:
+			if String(e.lock) != "" and not (st.locks_opened as Array).has(String(e.lock)):
+				continue
+			if String(e.kind) == "oneway" and not (st.oneways_opened as Array).has(String(e.id)):
+				continue
+			var shut := false
+			for s: Dictionary in p.mission.secrets:
+				shut = shut or (String(s.edge) == String(e.id) and not (st.secrets_opened as Array).has(String(s.id)))
+			if not shut:
+				_join(adj, String(e.a), String(e.b), "")
+	for lk: Dictionary in p.links:
+		if int(lk.from_level) >= 0 and not bool(lk.shortcut):
+			_join(adj, String(lk.from_room), String(lk.to_room), String(lk.id))
+	if here == "":
+		here = String(((p.levels as Array)[lv] as Dictionary).entry)
+	var by := {here: ""}                 # room -> the first stair on the road to it
+	var q: Array = [here]
+	while not q.is_empty():
+		var cur := String(q.pop_front())
+		var seen: Dictionary = (mem.get(SiteMission._lvl(cur), {}) as Dictionary).get("visited", {})
+		if String(by[cur]) != "" and (standing.has(cur) or not seen.has(cur)):
+			return String(by[cur])
+		for nb: Array in adj.get(cur, []):
+			if by.has(nb[0]):
+				continue
+			var first := String(by[cur])
+			if first == "" and String(nb[1]) != "":
+				if not reached.has(String(nb[1])):
+					continue
+				first = String(nb[1])
+			by[nb[0]] = first
+			q.append(nb[0])
+	return ""
+
+
+static func _join(adj: Dictionary, a: String, b: String, link: String) -> void:
+	(adj.get_or_add(a, []) as Array).append([b, link])
+	(adj.get_or_add(b, []) as Array).append([a, link])
+
+
 static func _walk(p: Dictionary, b: Dictionary, li: int, save: SiteDungeonSave, from: Array) -> Dictionary:
 	var closed := SiteDungeonPlay.closed_blockers(save, String(p.site_id), b)
 	closed["-"] = true

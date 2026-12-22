@@ -2140,7 +2140,7 @@ class _B extends RefCounted:
 			elif VoxelVolume.hash3(int(rm.c.x), int(rm.c.y), 9) < 0.4:
 				var p := spot(rm, 14, 14, HEAD + 6, true, 12)
 				if p != NONE:
-					carve(Vector3i(p.x + 2, int(rm.fy) + HEAD, p.z + 2), Vector3i(p.x + 12, size.y - 1, p.z + 12))
+					carve(Vector3i(p.x + 2, int(rm.fy) + HEAD, p.z + 2), Vector3i(p.x + 12, _sky_over(rm, Rect2i(p.x + 2, p.z + 2, 10, 10)), p.z + 12))
 					vol.fill_cone(Vector3(p.x + 7, p.y, p.z + 7), 10.0, 7.0, 1.5, ids(wall_g), 0.5, p.x, true)
 					(anchors.sky as Array).append(Vector3(p.x + 7, p.y, p.z + 7))
 			_wall_patches(rm, &"dcobble" if wall_g != &"dcobble" else &"drock", 3)

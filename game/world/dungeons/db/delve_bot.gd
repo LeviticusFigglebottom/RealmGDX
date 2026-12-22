@@ -1140,6 +1140,8 @@ func _walk_to(room: String, fl: Dictionary) -> void:
 ## A link to another level with work left (packs standing or rooms not seen), the deeper one first.
 func _pick_link() -> String:
 	var built: Dictionary = sd.state(slot).built
+	if String(plan.get("preset", "")) != "":
+		return SitePresetProof.link_toward(plan, save, site_id, _cur_room, level, mem, _walk.get("reached_links", []))
 	var best := ""
 	var best_score := -INF
 	var reached: Array = _walk.get("reached_links", [])
