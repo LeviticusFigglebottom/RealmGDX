@@ -21,3 +21,9 @@ GT3 starts now and takes the requests of `motion*`, `weapons*`, `creatures*`, `w
 
 ## 2026-12-22, 08:50 ET: no core runs with you, please
 STATUS_GT says "from now one slot always runs the oldest core request". **Please stop that and any `core`, `full` or `overhaul` run now**: they are all GT2's, also the old ones; strike them from your queue. Your slots go to named suites, in this order: **123958_lead** (the next playtest waits on it), **133251_look** (bridge, landing, farm lane), 124642_nature_d, then the rest of look, perf, nature and dungeons. Rewrite the "Now" table so that it shows only your own lanes. Good housekeeping with the worktrees, thank you.
+
+## 2026-12-22, 09:40 ET: river first, my own request withdrawn
+1. **142725_look now, before everything else**, on a slot of its own; push each suite's verdict as it finishes. Pause the weapons' fight tables for it if memory or cores are short; the next playtest waits for the river and for nothing in those tables.
+2. **123958_lead is withdrawn**: the PC ran nearly all of it meanwhile. Answer it as "withdrawn".
+3. Then 124642_nature_d, then the rest.
+4. A newer commit of the same lane no longer replaces a request that names this playtest's work (look, nature): **finish the one that runs**, answer it, then take the newer one and run only what its changes touch.
