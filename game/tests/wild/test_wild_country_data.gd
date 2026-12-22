@@ -203,7 +203,7 @@ func _run() -> void:
 		if String(r["poi"]) == "site:farmstead":
 			farm = true
 	var step := float(wc.rules.get("road_step_m", 320.0))
-	var want_road := int(floor(float(stats_a["roads_m"]) / step)) - 1
+	var want_road := maxi(2, int(floor(float(stats_a["roads_m"]) / step)) - 2)   # the hamlet and the mouth take a step each
 	var faulty := WildCountry.new(merged)
 	faulty.rules = faulty.rules.duplicate()
 	faulty.rules["town_clear_m"] = -1000.0             # no town clearing: the ring round the hamlet falls inside it

@@ -375,6 +375,7 @@ func _run() -> void:
 				break
 	print("  places near the route with a spot a rise hides them from: %s" % str(hidden_plan))
 	var lost := false
+	var passive := {}                        # places the ground hid from a spot on the road, within range and faced
 	var falls0 := w.respawns
 	for i in range(pts.size()):
 		var wp2 := pts[i]
@@ -393,6 +394,26 @@ func _run() -> void:
 			var rid := String(r["id"])
 			if found.has(rid) and not (rid in seen_found):
 				seen_found.append(rid)
+		# WC3 as it comes: a place within sight range, faced, that the ground hides from here, is not found here
+		for r: Dictionary in pl.plan_list:
+			var rid := String(r["id"])
+			var rp: Vector3 = r["pos"]
+			if found.has(rid) or passive.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > pl.sight_m_of(rid):
+				continue
+			p.look_at(rp)
+			await p.frames(3)
+			var sn := pl.sees(v, rp, pl.sight_m_of(rid))
+			if String(sn["why"]) == "hidden":
+				await p.frames(40)
+				var me: Vector3 = v.player_actor.global_position
+				var eye2 := me + Vector3(0, 1.6, 0)
+				var low := minf(me.y, rp.y) - 5.0
+				var flat2 := func(_x: float, _z: float) -> float: return low
+				var pr2: Dictionary = (pl.wp.valley.get("sight", {}) as Dictionary).duplicate()
+				pr2["sight_m"] = pl.sight_m_of(rid)
+				var fault2 := WildSight.sees(eye2, rp - eye2, Vector3(rp.x, w.ground_y_at(rp.x, rp.z), rp.z), flat2, pr2)
+				passive[rid] = {"from": str(at.round()), "dist": snappedf(Vector2(rp.x - at.x, rp.z - at.z).length(), 0.1), "found_there": found.has(rid),
+					"ground_ignored_would_find": bool(fault2["seen"])}
 		# WC3: a place ahead not yet found, with a spot where a rise hides it
 		if hidden_res.is_empty() or not bool(hidden_res.get("done", false)):
 			for r: Dictionary in pl.plan_list:
@@ -404,6 +425,18 @@ func _run() -> void:
 					continue
 				hidden_res[rid] = true
 				var sp: Vector3 = hidden_plan[rid]
+				# come at it from behind the spot (further from the place, the rise still between), as one who does not
+				# know the place is there: first to a point 15 m beyond the spot, then up to the spot
+				var back := Vector2(sp.x - rp.x, sp.z - rp.z).normalized() * 15.0
+				var pre := Vector3(sp.x + back.x, 0.0, sp.z + back.y)
+				if maxf(absf(pre.x), absf(pre.z)) < 250.0:
+					await p.go(pre, 2.0)
+				else:
+					await ground_ready(p, v.player_actor.global_position, pre)
+					await p.walk_keys(pre, 2.0, 60.0, true)
+				if found.has(rid):
+					print("  WC3 %s found on the way round to its hidden spot; next" % rid)
+					continue
 				await ground_ready(p, v.player_actor.global_position, sp)
 				var gone: float = await p.walk_keys(sp, 1.5, 60.0, true)
 				if gone > 1.5 and maxf(absf(sp.x), absf(sp.z)) < 250.0:   # Belorgard's own ground: stepping where keys stick
@@ -479,20 +512,27 @@ func _run() -> void:
 			pins_walk += 1
 	_gate("WC2", seen_found.size() >= 2 and pins_walk >= 1, "walking out by keys, country places are found as they come into sight (toast, pin)",
 		"found %d (%d before walking up to them), 'Found' toasts %d, pins now %d" % [seen_found.size(), found_walk, pins_walk, p.markers().size()])
-	if hidden_res.get("done", false):
+	var passive_ok := false
+	for k: Variant in passive.keys():
+		if not bool(passive[k]["found_there"]) and bool(passive[k]["ground_ignored_would_find"]):
+			passive_ok = true
+		passive[k]["found_later"] = found.has(String(k))
+	if not passive.is_empty() and not bool(hidden_res.get("done", false)):
+		_gate("WC3", passive_ok, "places within sight range and faced, that a rise hides from the road, are not found from there (planted fault: ground ignored would find them)", str(passive))
+	elif hidden_res.get("done", false):
 		_gate("WC3", bool(hidden_res["ok"]), "a country place behind a rise is not found from there; walked up to, it is (planted fault: ground ignored finds it)", String(hidden_res["detail"]))
 	else:
 		_gate("WC3", false, "a country place behind a rise is not found from there", "no hidden spot used near the route (tried %s; candidates %s)" % [str(hidden_res.keys()), str(hidden_plan.keys())])
 	var good := 0
 	var notes: Array = []
-	for a: Dictionary in acts:
+	for a: Dictionary in acts + ([farm_res] if not farm_res.is_empty() else []):
 		if String(a["prompt"]).begins_with("[E]") and String(a["card"]).contains("card:") and not (a["changed"] as Array).is_empty():
 			good += 1
 		notes.append("%s: '%s' %s %s %s" % [a["id"], a["prompt"], a["card"], a["pressed"], str(a["changed"]).left(120)])
 	var same := snap(p, pl, "")
 	var fault_caught := changed(same, same).is_empty()
 	_gate("WC4", good >= 2 and fault_caught, "country places met: prompt, E opens the card, a button changes something (planted fault: no change is caught)",
-		"%d of %d | %s" % [good, acts.size(), " || ".join(notes)])
+		"%d of %d | %s" % [good, notes.size(), " || ".join(notes)])
 	_gate("WC5", String(farm_res.get("prompt", "")).contains("farmstead") and String(farm_res.get("card", "")).contains("card:") and not (farm_res.get("changed", []) as Array).is_empty(),
 		"the farmstead: its prompt, its card, a button changes something", str(farm_res))
 	if nat_api == null:

@@ -198,12 +198,12 @@ only added when `world.region` exists), and only discovery changed (sight, below
 
 ### Density (seed 11, old_empire, measured by test_wild_country_places WC0)
 
-The real country of seed 11 (2 km across, 4.6 km of region road, three outlying hamlets): with a place every 400 m of road
-it held 28 country places (1 farmstead, 9 by the roads, 2 round hamlets, 16 in otherwise empty pages), one per 513 m of
-road and one per 0.13 km2 of country; the step is now 320 m (expect about 11-12 by the roads, 31 in all, the number is
-printed by WC0). At a run (5 m/s) a road place comes about every 65 s and at a walk (2.8 m/s) about every 2 min; every
-country place has an act (template cards: no country place is words-only, `consequence_gaps` WD9). With the nature lane
-on, a set piece of the ten kinds stands about every 94 m lattice cell that draws one of them.
+The real country of seed 11 (2 km across, 4.6 km of region road, three outlying hamlets) holds 29 country places: the
+farmstead, 9 by the roads, 1 round a hamlet, 18 in otherwise empty pages; one per 513 m of road (the 320 m step loses
+steps to towns, mouths, the basin and spacing) and one per 0.13 km2 of country; planned in 7-40 ms. At a run (5 m/s) a
+road place comes about every 1.7 min, at a walk (2.8 m/s) about every 3 min; every one has an act (template cards; none
+is words-only, `consequence_gaps` WD9). With the nature lane merged (scratch run) the same seed held 27 country places,
+and a set piece stands on about every 94 m glade, a share of them of the ten kinds.
 
 ### Gates
 
@@ -212,5 +212,45 @@ on, a set piece of the ten kinds stands about every 94 m lattice cell that draws
 | `game/tests/wild/test_wild_country_data.gd` (seconds) | CD1-CD7: sight over a rise, through a wall, the cone; the ten kinds act and the fifteen are quiet, each act has a free consequence at every hour; the adapter gives the ten kinds only and nothing without the API; the planner bounded, deterministic, clear of towns, mouths, basin and edge, a place every road step, the farmstead; risk, drink, trace reach the outcome | ground ignored (CD1), no ray (CD2), no cone (CD3), a talking hive (CD4), a quiet kind slipped in (CD5), no town clearing (CD6) | all (no such classes or data) |
 | `game/tests/wild/test_wild_country_places.gd` (about 8-10 min; REALM_REGION=1 set by the test) | WC0-WC7 by New Journey clicks and keys out of Belorgard by its roads, to the farmstead's lane and back, on to the nearest other hamlet (seed 11: Halafell): plan covers the country; plan rules; places found in sight; a place behind a rise not found from there; places met: prompt, card, a change; the farmstead's act; a nature set piece (SKIP without the API, counted as skipped); no errors, no teleport, no fall | a press that changes nothing (WC4); ground ignored (WC3) | WC0-WC5 (no country places, no farmstead act) |
 | `game/tests/wild/test_wild_places_reach.gd` (valley, unchanged) | 9/9 with the sight rule on (QA's explorer route) | - | - |
+| `game/tests/wild/test_wild_places_journey.gd`, `_data`, `test_wild_nests` (unchanged) | 13/13, 11/11, 10/10 | - | - |
+
+Results on this branch (seed 11, shared 4-core box): test_wild_country_data 7/7; test_wild_country_places 6/7 passed,
+1 skipped (WC6: no nature API on this base), **WC3 fails**: on seed 11 no place near the walked roads stands behind a
+rise from them (the country there is gentle: the only place a rise hides within its sight range is the valley's crag
+camp, and the way to that spot passes it in plain sight, so it is found first, as it should be). The rule itself is
+proved by CD1-CD3 with planted faults and by the valley tests above; WC3 also looks, at every waypoint, for any place in
+range and faced that the ground hides (and that ignoring the ground would have found). A seed or route with relief will
+pass it; the gate stays as it is rather than be bent to pass.
+
+**Proved only in a local scratch merge with `claude/prod-nature`** (worktree `/home/user/wt-y-scratch-nature`, local
+branch `scratch-nature-test`, deleted afterwards, never pushed; prod-nature's natives rebuilt; `REALM_FINE_FLORA` unset,
+which is on): `RegionPager.places` is a `NaturePlaces` whose `items_in` answers; ValleyPlaces finds it duck-typed; WC6:
+walking by keys to a dolmen by the east road (`nat:dolmen:440833`), `[E] Stoop at the dolmen`, its card, "Lay a coin"
+took 1 copper and (the 25 % risk struck) laid an ill omen; WC5 (the farmstead) passed there too. In that merge the walk
+fell through the country's floor (FallNet, see below) in one of two runs, and its plan differs (27 places).
+
+**Found on the way (region lane, not Y):** walking by keys in the country headless, the body fell through the floor
+(FallNet sent it back to Belorgard) in about half the runs: at (561, -18) and (550, -16) inside the farmstead's yard, at
+(537, -25) and (519, -80) near it, at (531, 158) off road_8, at (368, -268) and (383, -227) by road_3, at (401, -61) and
+(413, -77) on road_5 (scratch merge), each 5-16 m under `ground_y_at`, sometimes where `ground_live_at` had said the
+floor was in. The farmstead's place is called from its lane, not its yard, for that reason. The test waits for
+`ground_live_at` and a floor ray before each leg and fails WC7 on any fall.
 
 Both are registered in `tools/ci/run_godot_headless_ci.ps1` after `test_wild_places_reach`.
+
+### Photo list for the PC (llvmpipe / NOT GPU-verified; no photo taken here)
+
+New Journey old_empire seed 11 with `REALM_REGION=1` (and, for 5-6, the nature lane merged with `REALM_FINE_FLORA` not
+`0`); New Journey starts at 18:00, the times are those the test reached.
+
+1. The farmstead's lane at (542, -10), about 19:45, from the road at (541, -18) facing north: `[E] Call at the farmstead`,
+   then its card (help by day, buy eggs, news) and the notice after "buy".
+2. The granite tor by road_3 near (366, -277) (seed 11; its exact point is printed by WC0 as `wc:tor:...`), about 20:30,
+   from the road facing west: the marker, `[E] Climb the tor`, the card, the far-sight notice and the new pins.
+3. The country map after the walk: the pins "The farmstead", "The granite tor" and whatever far sight marked.
+4. A country place in an empty page from 30 m on a moor (e.g. `wc:peat_cuttings` in highland_moor; WC0 prints them all)
+   at noon, to judge whether a placeholder marker reads at all in the open country.
+5. (nature lane merged) The dolmen by the east highroad's spur (`nat:dolmen:440833`, scratch run) at dusk: `[E] Stoop at
+   the dolmen`, the card, and the ill-omen notice when the coin slides off.
+6. (nature lane merged) A cold camp (`camp_ashes`): the card's "Read the ashes" line, then the road ahead for the kind it
+   names (the road director's weight for it is up for two days).
