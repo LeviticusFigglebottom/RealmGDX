@@ -40,7 +40,7 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (23:00 UTC, 15 of 28 runs)
+## The other suites (23:04 UTC, 17 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
@@ -58,6 +58,8 @@ BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM
 | test_way_back+ledge | **red** (rc=1) | 58 | 1.7 |
 | test_ws8b_valley_barrow | PASS | 169 | 2.7 |
 | test_valley_site_dungeon_mount | **red** (rc=1) | 298 | 3.0 |
+| test_barrow_halls | PASS | 373 | 1.8 |
+| test_vault_journey | PASS | 354 | 4.4 |
 
 test_live_play_fixes_b:
 ```
