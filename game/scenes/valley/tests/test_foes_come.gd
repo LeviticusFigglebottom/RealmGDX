@@ -15,6 +15,8 @@ const HOLD := "move_forward"
 
 var _p := 0
 var _f := 0
+var _planted := 0
+var _stuck := 0
 var lv: LivingValley
 var a: RigActor
 
@@ -77,6 +79,8 @@ func _run() -> void:
 	for slot: int in want:
 		await _level(slot)
 	Input.action_release(HOLD)
+	# (over the levels together: whether one wall can be slid round is that wall's luck, and a level may offer one case)
+	_ok("FC4", _stuck >= 3, "planted, without the paths %d of %d stood behind their wall" % [_stuck, _planted])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -203,7 +207,9 @@ func _behind_walls(slot: int, b: DungeonBestiary, foes: Array) -> void:
 			_reset(r, home, true)
 	b.paths = keep
 	_ok("FC3", late.is_empty() and came > 0, "slot %d: behind a wall %d came round and struck (the slowest after %.1f s), %d too far round to know of him %s" % [slot, came, worst, deaf, "; ".join(late.slice(0, 5))])
-	_ok("FC4", planted == 0 or stuck > 0, "slot %d: planted, without the paths %d of %d stood behind the wall" % [slot, stuck, planted])
+	_planted += planted
+	_stuck += stuck
+	print("    slot %d: planted, without the paths %d of %d stood behind the wall" % [slot, stuck, planted])
 	for r: Dictionary in foes:
 		_reset(r, Vector3(r.home))
 
