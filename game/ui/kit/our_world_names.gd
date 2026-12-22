@@ -14,9 +14,9 @@ static var _quick: RegEx = null
 
 
 static func ensure() -> void:
-	if _held != null and _held.locale == TranslationServer.get_locale():
+	if is_instance_valid(_held) and _held.locale == TranslationServer.get_locale():
 		return
-	if _held != null:
+	if is_instance_valid(_held):
 		TranslationServer.remove_translation(_held)
 	_held = new()
 	_held.locale = TranslationServer.get_locale()

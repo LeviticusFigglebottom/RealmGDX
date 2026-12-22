@@ -13,6 +13,8 @@ extends RefCounted
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Forms := preload("res://world/foliage/biome_flora_forms.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const Fine := preload("res://world/nature/fine_flora.gd")
+const NEAR_SUFFIX := "@near"         # every leaf: drawn near a lens, and the one that casts shadows (fine flora only)
 const REL := "themes/fantasy/lands/biome_flora.json"
 const FAR_SUFFIX := "@far"
 const GLOW_SUFFIX := "@glow"         # the glowing voxels' mesh arrays of a variant that has any
@@ -123,6 +125,9 @@ func _work() -> void:
 		var mat := _mat
 		var gmat := _glow_mat
 		_mutex.unlock()
+		if Fine.on() and Fine.knows(String((variants[v] as Dictionary).get("form", ""))):
+			_store_fine(v, mat, gmat)
+			continue
 		var res := build_variant(v)
 		var m: ArrayMesh = Kit.to_mesh(res["arrays"], mat)
 		var sm: ArrayMesh = null
@@ -139,10 +144,10 @@ func _work() -> void:
 		_mutex.lock()
 		arrays[v] = res["arrays"]
 		meshes[v] = m
-		if sm != null:
+		if is_instance_valid(sm):
 			meshes[v + SHADOW_SUFFIX] = sm
 			arrays[v + GLOW_SUFFIX] = res["glow"]
-		if fm != null:
+		if is_instance_valid(fm):
 			arrays[v + FAR_SUFFIX] = res["far"]
 			meshes[v + FAR_SUFFIX] = fm
 		if is_solid(v):
@@ -152,6 +157,71 @@ func _work() -> void:
 		info[v] = res["info"]
 		_busy -= 1
 		_mutex.unlock()
+
+
+## A variant as fine shaped meshes (world/nature/fine_flora.gd): near, middle and, for trees, far.
+func _store_fine(v: String, mat: Material, gmat: Material) -> void:
+	var t0 := Time.get_ticks_usec()
+	var lv := fine_levels(v)
+	var ms: Array = []
+	for lev: Dictionary in lv:
+		var m: ArrayMesh = Kit.to_mesh(lev["arrays"], mat)
+		if lev.has("glow"):
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, lev["glow"])
+			m.surface_set_material(m.get_surface_count() - 1, gmat)
+			m.surface_set_name(m.get_surface_count() - 1, "glow")
+		ms.append(m)
+	var bx: Array = Fine.boxes(lv[1]["arrays"], is_tree(v)) if is_solid(v) else []
+	_mutex.lock()
+	arrays[v] = lv[1]["arrays"]
+	meshes[v] = ms[1]
+	arrays[v + NEAR_SUFFIX] = lv[0]["arrays"]
+	meshes[v + NEAR_SUFFIX] = ms[0]
+	if (lv[1] as Dictionary).has("glow"):
+		arrays[v + GLOW_SUFFIX] = lv[1]["glow"]
+	if lv.size() > 2:
+		arrays[v + FAR_SUFFIX] = lv[2]["arrays"]
+		meshes[v + FAR_SUFFIX] = ms[2]
+	if is_solid(v):
+		boxes[v] = bx
+	info[v] = {"ids": 0, "missing": [], "tris": int(float((lv[1]["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3.0), "ms": (Time.get_ticks_usec() - t0) / 1000.0}
+	_busy -= 1
+	_mutex.unlock()
+
+
+## The levels of a variant's fine meshes: [near, mid] and, for a tree, far; [] for a form FineFlora does not shape.
+## `v` may also be one of Belorgard's shared variants (VoxelFloraBank.SPECS).
+func fine_levels(v: String) -> Array:
+	var spec: Dictionary = variants.get(v, {})
+	if spec.is_empty():
+		spec = Bank.fine_spec(v)
+	if not Fine.knows(String(spec.get("form", ""))):
+		return []
+	var pal := palette_for(spec)
+	var groups := {}
+	var glows := {}
+	for role: String in (spec.get("groups", {}) as Dictionary):
+		var gname := StringName(String(spec["groups"][role]))
+		if not pal.groups.has(gname):
+			continue
+		var cs: Array = []
+		for id: int in pal.groups[gname]:
+			cs.append(pal._entries[id][0])
+			if bool(pal._entries[id][2]):
+				glows[role] = true
+		groups[role] = cs
+	if not groups.has("moss"):
+		var mc: Array = []
+		for id2: int in pal.groups[&"moss"]:
+			mc.append(pal._entries[id2][0])
+		groups["moss"] = mc
+	var p: Dictionary = (spec.get("p", {}) as Dictionary).duplicate()
+	p.merge(spec.get("fine", {}), true)
+	p["turns"] = (data.get("turns", {}) as Dictionary).has(v)      # whose leaves turn with the year
+	var out: Array = []
+	for lev in (3 if is_tree_spec(spec) else 2):
+		out.append(Fine.build(String(spec["form"]), int(spec.get("seed", 1)), p, groups, glows, lev))
+	return out
 
 
 ## The palette of one variant: the overworld's plus the groups it names (shared or from the data's `palette`).

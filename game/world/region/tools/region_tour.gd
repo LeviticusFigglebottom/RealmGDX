@@ -3,7 +3,7 @@ extends "res://tools/region/region_ride.gd"
 ## game's own light, air and weather), for judging the biome looks, the points of interest and the borders by eye.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_tour.gd -- out=<dir> --saves-root=<dir>
 ##     --prefs-dir=<dir> [seed=1] [set=<knob>=<json>]... [biomes=1] [pois=1] [borders=<n>] [shots=<json file>]
-##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1] [water=<n>]
+##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1] [water=<n>] [preset=High]
 ##     [live=<dir>] [live_s=230]
 ## biomes=1: per biome of the plan, the place where it is purest: <biome>_eye (2.2 m up, down the most open view) and
 ##   <biome>_high (26 m up). pois=1: per point of interest, from out along its way in, 2.4 m up. borders=n: n places
@@ -15,6 +15,7 @@ extends "res://tools/region/region_ride.gd"
 ## Prints one line a picture (place, biome, draw calls) and writes tour.json.
 
 var _seed := 0
+var _preset := "High"                 # preset=Low|Medium|High|Ultra
 var _sets: Array = []
 var _want := {}
 var _only: PackedStringArray = []
@@ -35,6 +36,7 @@ func _run() -> void:
 		var v := a.substr(k.length() + 1)
 		match k:
 			"seed": _seed = int(v)
+			"preset": _preset = v
 			"set": _sets.append([v.get_slice("=", 0), JSON.parse_string(v.substr(v.get_slice("=", 0).length() + 1))])
 			"biomes", "pois", "borders", "helm", "water": _want[k] = int(v)
 			"only": _only = v.split(",", false)
@@ -51,7 +53,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
-	load("res://polish/graphics_quality.gd").call("apply_preset", "High", null, root)      # before anything is drawn: changing it later makes every pipeline anew (50 s)
+	load("res://polish/graphics_quality.gd").call("apply_preset", _preset, null, root)      # before anything is drawn: changing it later makes every pipeline anew (50 s)
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
 	await _seconds(3.0)
@@ -85,7 +87,9 @@ func _run() -> void:
 			orient.choose("skip")
 		orient.choose("hide")
 		await _seconds(0.5)
-	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	load("res://polish/graphics_quality.gd").call("apply_preset", _preset, lv, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)       # the preset turns it on again, and Low holds 60: a measured frame is the machine's own
+	Engine.max_fps = 0
 	for cl: Node in root.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false        # pictures of the land: no HUD, no tidings
 	var cam := Camera3D.new()

@@ -387,9 +387,13 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.rig.position = a.pos
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
-	var wait := ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
-	if a.pose_accum < wait and not a.anim.setting_off(a.speed_now):
-		if a.speed_now > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
+	var wait := ValleyResidents.pose_step_gliding(a.dist, a.speed_now > 0.0) if a.rig.glides else ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
+	if a.rig.overlooked:
+		wait = ValleyResidents.OVERLOOKED_S
+	if a.pose_accum < wait and (a.rig.overlooked or not a.anim.setting_off(a.speed_now)):
+		if a.rig.overlooked:
+			return
+		if a.speed_now > 0.0 and wait < (ValleyResidents.GLIDE_LEGS_S if a.rig.glides else ValleyResidents.LEGS_BEYOND_S):
 			a.anim.legs_on(a.rig, dt)
 		return
 	var pdt := a.pose_accum
@@ -398,7 +402,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw)
 	a.anim.sit = &""
 	var pose := a.anim.evaluate(pdt)
-	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0)
+	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0, a.rig.bearing_of(a.look))
 	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
 	if a.speed_now < 0.05:
 		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null)
@@ -409,6 +413,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	if absf(a.head_yaw) > 0.001:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
 		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+	a.rig.glide(wait + dt if wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pose(pose)
 	a.draws += 1
 	last_frame["posed"] = int(last_frame["posed"]) + 1
@@ -904,7 +909,7 @@ func _build_graph(tw: Town) -> void:
 		var far_best := -1
 		var far_d := INF
 		for i in tw.nodes.size():
-			if not seen[i]:
+			if not bool(seen[i]):
 				var d := tw.nodes[i].distance_to(c)
 				if d < far_d:
 					far_d = d
@@ -932,7 +937,7 @@ func _reach(tw: Town, from: int) -> Array:
 		var i := stack[stack.size() - 1]
 		stack.remove_at(stack.size() - 1)
 		for j: int in tw.adj[i]:
-			if not seen[j]:
+			if not bool(seen[j]):
 				seen[j] = true
 				stack.append(j)
 	return seen

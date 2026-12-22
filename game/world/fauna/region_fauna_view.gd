@@ -93,7 +93,7 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 	_warm = WorkerThreadPool.add_task(func() -> void:
 		for e: Array in list:
 			var m := CreatureLibrary.get_model(String(e[0]), e[1])
-			if m != null:
+			if is_instance_valid(m):
 				m.crowd_mesh(), true, "region fauna creatures")      # its mesh, coats and clip texture too
 	_motes = MultiMeshInstance3D.new()
 	_motes.name = "Motes"
@@ -430,6 +430,8 @@ func _draw(picked: Array, dt: float) -> void:
 		var kd: Dictionary = fauna.kinds[String(g["kind"])]
 		var cls := String(g["cls"])
 		var mem: Array = g["m"]
+		if cls == "motes" and GroundCarpet.on() and String(g["kind"]) in ["butterflies", "moths", "fireflies", "dragonflies"]:
+			continue                                # these have wings now: the carpet's small life (nature_flier.gdshader)
 		if cls == "motes":
 			mote_n = _draw_motes(g, kd, mote_n, mote_cap, refresh, dt)
 			continue

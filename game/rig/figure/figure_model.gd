@@ -64,7 +64,7 @@ func release() -> void:
 
 
 func _grids(clean := false) -> RefCounted:
-	if sculpt.sculptor == null or (clean and sculpt.painted):
+	if not is_instance_valid(sculpt.sculptor) or (clean and sculpt.painted):
 		sculpt.sculpt()
 	return sculpt.sculptor
 
@@ -72,7 +72,7 @@ func _grids(clean := false) -> RefCounted:
 ## The near face, made on the head as it was carved (before the far one is painted on it).
 func _face() -> FaceMesh:
 	var f: Dictionary = sculpt.spec.get("face", {})
-	if face == null and not f.is_empty() and f.has("num") and f.get("hat", "") != "bascinet" and not f.get("sealed", false):
+	if not is_instance_valid(face) and not f.is_empty() and f.has("num") and str(f.get("hat", "")) != "bascinet" and not bool(f.get("sealed", false)):
 		face = FaceMesh.build(f, sculpt.ops, _grids(true), float(sculpt.ops.physique.get("head", 1.0)))
 	return face
 
@@ -105,14 +105,14 @@ func bake_full(groups: Array) -> void:
 		if full.has(k):
 			continue
 		near[k] = _handed(s.call(&"bake", _dressed(bones), 1, none, true), bones, false)
-		if bones.has(2) and _face() != null:
+		if bones.has(2) and is_instance_valid(_face()):
 			near[k] = _append(near[k], face.arrays())
 	sculpt.paint_far()
 	for bones: PackedInt32Array in groups:
 		var k := key(bones)
 		if near.has(k):
 			full[k] = _mesh([near[k], _handed(s.call(&"bake", _dressed(bones), 2, none, true), bones, true, true), _handed(s.call(&"bake", _dressed(bones), 4, none, true), bones, true, true)], [EDGE_HALF, EDGE_UNIT])
-	if face != null:
+	if is_instance_valid(face):
 		face.forget()
 
 
@@ -132,9 +132,13 @@ static func _append(a: Array, b: Array) -> Array:
 	var idx: PackedInt32Array = (b[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
 	for i in idx.size():
 		idx[i] += first
-	a[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX] + idx
-	for c: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
-		a[c] = a[c] + b[c]
+	a[Mesh.ARRAY_INDEX] = (a[Mesh.ARRAY_INDEX] as PackedInt32Array) + idx
+	a[Mesh.ARRAY_VERTEX] = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array) + (b[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	a[Mesh.ARRAY_NORMAL] = (a[Mesh.ARRAY_NORMAL] as PackedVector3Array) + (b[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	a[Mesh.ARRAY_COLOR] = (a[Mesh.ARRAY_COLOR] as PackedColorArray) + (b[Mesh.ARRAY_COLOR] as PackedColorArray)
+	a[Mesh.ARRAY_TEX_UV] = (a[Mesh.ARRAY_TEX_UV] as PackedVector2Array) + (b[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+	a[Mesh.ARRAY_BONES] = (a[Mesh.ARRAY_BONES] as PackedInt32Array) + (b[Mesh.ARRAY_BONES] as PackedInt32Array)
+	a[Mesh.ARRAY_WEIGHTS] = (a[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array) + (b[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array)
 	return a
 
 
@@ -147,7 +151,7 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 			for shape: StringName in HandMesh.SHAPES:
 				if side == "_l" and bool((HandMesh.SHAPES[shape] as Dictionary).get("right_only", false)):
 					continue
-				if not far or every or HandMesh.FAR[shape] == shape:
+				if not far or every or str(HandMesh.FAR[shape]) == str(shape):
 					a = _join(a, hand_arrays(shape, side == "_r", far), FigureOps.bone_index(StringName("hand%s_%s" % [side, shape])), Vector3.ZERO)
 		var fore := FigureOps.bone_index(StringName("lower_arm" + side))
 		if bones.has(fore):
@@ -159,7 +163,7 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 func hand_arrays(shape: StringName, right: bool, far := false) -> Array:
 	var wear := HandMesh.wear_of(sculpt)
 	var wounds: Dictionary = sculpt.spec.wounds
-	if (right and wounds.get("lost_hand", false)) or (shape == &"cuff" and wear.kind == &"skin"):
+	if (right and wounds.get("lost_hand", false)) or (str(shape) == "cuff" and str(wear.kind) == "skin"):
 		return []
 	var lost := 2 if right and wounds.get("lost_fingers", false) else 0
 	return HandMesh.build(shape, right, HandMesh.size_of(sculpt), wear.kind, far, lost).arrays(wear)
@@ -193,13 +197,26 @@ static func _join(a: Array, b: Array, bone: int, at: Vector3) -> Array:
 	var idx: PackedInt32Array = (b[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
 	for i in idx.size():
 		idx[i] += first
-	a[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX] + v
-	a[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX] + idx
+	a[Mesh.ARRAY_VERTEX] = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array) + v
+	a[Mesh.ARRAY_INDEX] = (a[Mesh.ARRAY_INDEX] as PackedInt32Array) + idx
 	for c: int in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV]:
-		a[c] = a[c] + b[c]
-	a[Mesh.ARRAY_BONES] = a[Mesh.ARRAY_BONES] + on
-	a[Mesh.ARRAY_WEIGHTS] = a[Mesh.ARRAY_WEIGHTS] + w
+		a[c] = _joined(a[c], b[c])
+	a[Mesh.ARRAY_BONES] = (a[Mesh.ARRAY_BONES] as PackedInt32Array) + on
+	a[Mesh.ARRAY_WEIGHTS] = (a[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array) + w
 	return a
+
+
+## Two buffers of one kind end to end, each kind by its own type (tools/op_lint: this runs on workers).
+static func _joined(x: Variant, y: Variant) -> Variant:
+	if x is PackedVector3Array:
+		return (x as PackedVector3Array) + (y as PackedVector3Array)
+	if x is PackedVector2Array:
+		return (x as PackedVector2Array) + (y as PackedVector2Array)
+	if x is PackedColorArray:
+		return (x as PackedColorArray) + (y as PackedColorArray)
+	if x is PackedInt32Array:
+		return (x as PackedInt32Array) + (y as PackedInt32Array)
+	return (x as PackedFloat32Array) + (y as PackedFloat32Array)
 
 
 ## One surface: the first arrays are drawn near, the rest are its LODs (their vertices follow in the same buffers).
@@ -218,7 +235,7 @@ static func _mesh(levels: Array, edges: Array) -> ArrayMesh:
 			idx[n] += at
 		lods[edges[i - 1]] = idx
 		for c: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
-			a[c] = a[c] + l[c]
+			a[c] = _joined(a[c], l[c])
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods)
 	m.surface_set_name(0, "voxel")
@@ -228,15 +245,20 @@ static func _mesh(levels: Array, edges: Array) -> ArrayMesh:
 
 ## Unskinned mesh of one bone in the bone's own space: the first-person sleeves.
 func bone_mesh(bone: StringName) -> ArrayMesh:
+	return _plain(bone_arrays(bone))
+
+
+## The same as arrays: a worker must not read a mesh back from the renderer (it would wait for the main thread).
+func bone_arrays(bone: StringName) -> Array:
 	var a: Array = _grids(true).call(&"bake", PackedInt32Array([FigureOps.bone_index(bone)]), 1, FigureSculpt.folded(), false)
-	if bone == &"head" and _face() != null:
+	if bone == &"head" and is_instance_valid(_face()):
 		a.resize(Mesh.ARRAY_MAX)
 		for c: int in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 			a[c] = PackedInt32Array() if c == Mesh.ARRAY_BONES else PackedFloat32Array()
 		a = _append(a, face.arrays())
 		a[Mesh.ARRAY_BONES] = null
 		a[Mesh.ARRAY_WEIGHTS] = null
-	return _plain(a)
+	return a
 
 
 ## Unskinned mesh of one hand in a shape, or of the cuff (about the wrist joint).
@@ -265,7 +287,7 @@ class Job extends RefCounted:
 	var task := -1
 
 	func run() -> void:
-		if model == null:
+		if not is_instance_valid(model):
 			model = FigureModel.new()
 			if not model.sculpt.plan(rd):
 				return
@@ -290,16 +312,19 @@ class ArmJob extends Job:
 		if model.sculpt.plan(rd):
 			model.ok = true
 			for b: StringName in BONES:
-				var m := model.bone_mesh(b)
-				if m != null:
+				var m := model.bone_arrays(b)
+				if not m.is_empty():
 					var wear := HandMesh.sleeve_of(m)
-					if wear.kind == &"cloth" and HandMesh.wear_of(model.sculpt).kind != &"skin":
-						wear.kind = &"tucked"
-					meshes[b] = FigureModel._plain(HandMesh.build(&"sleeve", b == &"lower_arm_r", HandMesh.size_of(model.sculpt), wear.kind).arrays(wear))
+					var kind: StringName = wear["kind"]
+					var hand: StringName = HandMesh.wear_of(model.sculpt)["kind"]
+					if kind == &"cloth" and hand != &"skin":
+						kind = &"tucked"
+						wear["kind"] = kind
+					meshes[b] = FigureModel._plain(HandMesh.build(&"sleeve", b == &"lower_arm_r", HandMesh.size_of(model.sculpt), kind).arrays(wear))
 			for side: String in ["_r", "_l"]:
 				for shape: StringName in HandMesh.SHAPES.keys() + HandMesh.VIEW_SHAPES:
 					var m := model.hand_mesh(shape, side == "_r")
-					if m != null:
+					if is_instance_valid(m):
 						meshes[StringName("hand%s_%s" % [side, shape])] = m
 			model.release()
 		emit_signal.call_deferred(&"ready")
@@ -315,6 +340,7 @@ static func start(j: Job) -> bool:
 	_reap()
 	if _running.size() >= AT_ONCE:
 		return false
+	settle_at_the_end(settle)
 	RigBake.material()             # made once, on the main thread
 	FigureOps.bone_index(&"hips")
 	j.task = WorkerThreadPool.add_task(j.run, false, "FigureModel")
@@ -338,6 +364,7 @@ static func abandon(j: Job) -> void:
 
 
 static var _eyes: Array[Vector3] = []
+static var _looks: Array[Vector3] = []      # which way each of them looks
 static var _eyes_frame := -1
 
 
@@ -348,13 +375,27 @@ static func eyes(tree: SceneTree) -> Array[Vector3]:
 		return _eyes
 	_eyes_frame = fr
 	_eyes.clear()
+	_looks.clear()
 	var c := tree.root.get_camera_3d()
 	if c != null:
 		_eyes.append(c.global_position)
+		_looks.append(-c.global_basis.z)
 	for n: Node in tree.get_nodes_in_group(&"figure_eyes"):
 		if n is Camera3D and n.is_inside_tree():
 			_eyes.append((n as Camera3D).global_position)
+			_looks.append(-(n as Camera3D).global_basis.z)
 	return _eyes
+
+
+## Whether nobody can see a person who stands at `at`: behind every camera, or far out to the side of what it takes in.
+static func out_of_sight(tree: SceneTree, at: Vector3) -> bool:
+	eyes(tree)
+	for i in _eyes.size():
+		var to := at - _eyes[i]
+		var d := to.length()
+		if d < 3.0 or to.dot(_looks[i]) > d * 0.3:
+			return false
+	return not _eyes.is_empty()
 
 
 static func _reap() -> void:
@@ -363,7 +404,15 @@ static func _reap() -> void:
 			_left.remove_at(i)
 
 
-## Waits for everything in flight (scene teardown, tests).
+## The game ends: whoever still has workers waits for them there (`wait`), once, and nowhere in play. A task nobody waited for
+## runs on while the scripts go. The workers ask the renderer nothing (test_worker_readback), so this wait has an end.
+static func settle_at_the_end(wait: Callable) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and not tree.root.tree_exiting.is_connected(wait):
+		tree.root.tree_exiting.connect(wait)
+
+
+## Waits for everything in flight (the end of the game, tests).
 static func settle() -> void:
 	for j: Job in _running.duplicate():
 		if j.task >= 0:

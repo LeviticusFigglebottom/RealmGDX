@@ -7,6 +7,7 @@ extends "res://rig/figure/tools/trade_sheet.gd"
 ##   bodies    a row of grown people, children and old ones side by side, as tall as they are
 ##   cultures  the ten peoples: poor, common, rich, ruler (man and woman), and priest, soldier, merchant, beggar
 ##   crowd     a market crowd of one people after another (who=hearthfolk,wellfolk), from 10 m and from among them
+##   shawl     a clanfolk miner in a shawl over rolled sleeves (test_cover's stranger 1003), arms down and wound up to strike
 ##   walk      cloaks, hair, skirts and scarves in a walk and a turn, eight moments
 
 const FACE := Vector2i(300, 330)
@@ -37,6 +38,7 @@ func _run() -> void:
 			"cultures": await _cultures(stage, cam)
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
+			"shawl": await _shawl(stage, cam)
 		print("people sheet ", k, " ", Time.get_ticks_msec() - t0, " ms")
 	stage.queue_free()
 	await process_frame
@@ -331,3 +333,29 @@ func _walk(stage: Node3D, cam: Camera3D) -> void:
 			cells.append([im.get_region(Rect2i(720, 90, 480, 900)), "walk, turn" if shot in [3, 4, 5] else "walk"])
 		rig.queue_free()
 	await _grid("walk", cells, 8)
+
+
+func _shawl(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 30.0
+	var cells: Array = []
+	var test := load("res://rig/figure/tests/test_cover.gd") as GDScript
+	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	for e: Array in test.crowd(6, 1):
+		if not String(e[0]).contains("1003"):
+			continue
+		var rd: Dictionary = e[1]
+		rd["figure_model"] = FigureModel.make(rd, true)
+		var rig := CrowdRig.from_desc(rd, null, null)
+		stage.add_child(rig)
+		await _near(rig)
+		for pose: StringName in [&"stand", &"blade_right_wind"]:
+			rig.set_pose({} if pose == &"stand" else test._pose(style.poses[pose]))
+			for yaw: float in [0.0, 40.0, 90.0, 180.0]:
+				var c := rig.position + Vector3(0, 1.1, 0)
+				cam.look_at_from_position(c + Vector3(0, 0.25, 2.2).rotated(Vector3.UP, deg_to_rad(yaw)), c)
+				for k in 6:
+					await process_frame
+				var im: Image = await _shot()
+				cells.append([im.get_region(Rect2i(600, 90, 720, 900)), "%s, %s" % [String(e[0]).get_slice(" ", 2), String(pose)]])
+		rig.queue_free()
+	await _grid("shawl", cells, 4)

@@ -50,7 +50,7 @@ var _light := LIGHT_DIR
 
 
 func _init(dungeon_plan: DungeonPlan = null) -> void:
-	plan = dungeon_plan if dungeon_plan != null else DungeonPlan.from_reference()
+	plan = dungeon_plan if is_instance_valid(dungeon_plan) else DungeonPlan.from_reference()
 	nx = plan.size.x
 	ny = plan.size.y
 	nz = plan.size.z
@@ -68,7 +68,7 @@ func build() -> void:
 	pal.apply_to(volume)
 	var prison: DungeonPrison
 	for o: Dictionary in plan.ops:
-		match o.op:
+		match StringName(str(o.op)):
 			&"fill":
 				volume.fill_box(Vector3i.ZERO, plan.size - Vector3i.ONE, pal.groups[o.group][o.shade])
 			&"carve":
@@ -88,7 +88,7 @@ func build() -> void:
 			&"feature":
 				_feature(o)
 			&"set_piece":
-				match o.kind:
+				match StringName(str(o.kind)):
 					&"chapel": DungeonChapel.new(self).build()
 					&"shop": DungeonShop.new(self).build()
 					&"inn": DungeonInn.new(self, o).build()
@@ -96,21 +96,21 @@ func build() -> void:
 						prison = DungeonPrison.new(self)
 						prison.build()
 					&"undercroft": DungeonUndercroft.new(self).build()
-					_: push_error("DungeonBuilder: unknown set piece %s" % o.kind)
+					_: push_error("DungeonBuilder: unknown set piece %s" % str(o.kind))
 			&"prison_grates":
-				if prison != null:
+				if is_instance_valid(prison):
 					prison.open_grates()
 			&"life":
 				DungeonLife.new(self).build()   # moss, seeps, puddles and drips go on the finished stone
 			_:
-				push_error("DungeonBuilder: unknown op %s" % o.op)
+				push_error("DungeonBuilder: unknown op %s" % str(o.op))
 		LoadTrace.tick()   # P1 perf: a cold build is 7 s; the loading card draws between ops
 
 
 ## The hand-made reference operations, by name. Each reads its placements, sizes and seeds from its
 ## record (DungeonPlan.from_reference() lists them); the shapes it draws from them are still code.
 func _feature(o: Dictionary) -> void:
-	match o.name:
+	match StringName(str(o.name)):
 		&"shaft": _shaft_op(o)
 		&"dress_shaft": _dress_shaft(o)
 		&"stalactites": _stalactites(o)
@@ -121,7 +121,7 @@ func _feature(o: Dictionary) -> void:
 		&"crawl": _crawl(o)
 		&"high_route": _high_route(o)
 		&"floor_hole": _floor_hole(o)
-		_: push_error("DungeonBuilder: unknown feature %s" % o.name)
+		_: push_error("DungeonBuilder: unknown feature %s" % str(o.name))
 
 
 # ---------- primitives ----------
@@ -280,7 +280,7 @@ func _floor_voxel(x: int, y: int, z: int, style: StringName, r: Dictionary) -> v
 			put(x, y + 1, z, &"dflag", shade)
 	else:
 		# Packed tunnel floor: dirt with stones trodden into it, a worn path down the middle.
-		var mid := absf((z - (r.lo.z + r.hi.z) * 0.5) if r.hi.x - r.lo.x > r.hi.z - r.lo.z else (x - (r.lo.x + r.hi.x) * 0.5))
+		var mid := absf((z - ((r.lo as Vector3i).z + (r.hi as Vector3i).z) * 0.5) if (r.hi as Vector3i).x - (r.lo as Vector3i).x > (r.hi as Vector3i).z - (r.lo as Vector3i).z else (x - ((r.lo as Vector3i).x + (r.hi as Vector3i).x) * 0.5))
 		var n := VoxelVolume.hash3(x, y, z)
 		if n < 0.07 and mid > 6.0:
 			put(x, y, z, &"dcobble", 1 + int(n * 40.0))
@@ -293,7 +293,7 @@ func _ceiling_voxel(x: int, y: int, z: int, style: StringName, r: Dictionary) ->
 		return
 	if style == &"plank":
 		# Boards run down the tunnel; seams between them are dark.
-		var along_x: bool = r.hi.x - r.lo.x > r.hi.z - r.lo.z
+		var along_x: bool = (r.hi as Vector3i).x - (r.lo as Vector3i).x > (r.hi as Vector3i).z - (r.lo as Vector3i).z
 		var across := z if along_x else x
 		var board := floori(across / 6.0)
 		if posmod(across, 6) == 0:
@@ -316,14 +316,14 @@ func _ceiling_voxel(x: int, y: int, z: int, style: StringName, r: Dictionary) ->
 ## Record: {room, step, radii: Vector3 (x, y, z at w = 1), noise}; lands at plan.shaft along plan.light_dir.
 func _shaft_op(o: Dictionary) -> void:
 	var hall := plan.room(o.room)
-	var y: int = hall.hi.y - 2
+	var y: int = (hall.hi as Vector3i).y - 2
 	var lean := Vector2(-_light.x, -_light.z) / -_light.y
 	var rad: Vector3 = o.radii
 	while y < ny:
 		var p := Vector2(_shaft) + lean * float(y - _fy)
 		var w := 1.0 + 0.35 * sin(y * 0.15) + 0.2 * sin(y * 0.41 + 1.0)
 		volume.fill_blob(Vector3(p.x, y, p.y), Vector3(rad.x * w, rad.y, rad.z * w), PackedInt32Array([0]), o.noise, y)
-		y += o.step
+		y += int(o.step)
 	anchors.shaft = Vector3i(_shaft.x, _fy, _shaft.y)
 	var top := Vector2(_shaft) + lean * float(ny - _fy)
 	anchors.sky = Vector3(top.x, ny, top.y)
@@ -334,14 +334,14 @@ func _dress_shaft(o: Dictionary) -> void:
 	var hall := plan.room(o.room)
 	var reach: Vector2i = o.reach
 	var lean := Vector2(-_light.x, -_light.z) / -_light.y
-	for y in range(hall.hi.y - 4, ny):
+	for y in range((hall.hi as Vector3i).y - 4, ny):
 		var c := Vector2(_shaft) + lean * float(y - _fy)
 		for z in range(int(c.y) - reach.y, int(c.y) + reach.y):
 			for x in range(int(c.x) - reach.x, int(c.x) + reach.x):
 				if not solid(x, y, z):
 					continue
 				if not (solid(x + 1, y, z) and solid(x - 1, y, z) and solid(x, y, z + 1) and solid(x, y, z - 1) and solid(x, y + 1, z) and solid(x, y - 1, z)):
-					var lit: float = float(y - hall.hi.y) / float(ny - hall.hi.y)
+					var lit: float = float(y - (hall.hi as Vector3i).y) / float(ny - (hall.hi as Vector3i).y)
 					if not solid(x, y + 1, z) and VoxelVolume.hash3(x, y, z) < 0.25 + lit * 0.6:
 						put(x, y, z, &"dmoss")   # ledges that see the sky grow green
 					else:
@@ -354,11 +354,11 @@ func _stalactites(o: Dictionary) -> void:
 	var m: int = o.margin
 	var ids := PackedInt32Array(pal.groups[&"drock"])
 	for i in o.count:
-		var x: int = hall.lo.x + m + int(VoxelVolume.hash3(i, 4, 1) * (hall.hi.x - hall.lo.x - 2 * m))
-		var z: int = hall.lo.z + _gallery_d + m + int(VoxelVolume.hash3(i, 8, 2) * (hall.hi.z - hall.lo.z - _gallery_d - 2 * m))
-		if Vector2(x, z).distance_to(Vector2(_shaft) + Vector2(-_light.x, -_light.z) * float(hall.hi.y - _fy)) < o.clear:
+		var x: int = (hall.lo as Vector3i).x + m + int(VoxelVolume.hash3(i, 4, 1) * ((hall.hi as Vector3i).x - (hall.lo as Vector3i).x - 2 * m))
+		var z: int = (hall.lo as Vector3i).z + _gallery_d + m + int(VoxelVolume.hash3(i, 8, 2) * ((hall.hi as Vector3i).z - (hall.lo as Vector3i).z - _gallery_d - 2 * m))
+		if Vector2(x, z).distance_to(Vector2(_shaft) + Vector2(-_light.x, -_light.z) * float((hall.hi as Vector3i).y - _fy)) < float(o.clear):
 			continue
-		var length: float = o.length.x + VoxelVolume.hash3(i, 2, 9) * o.length.y
+		var length: float = (o.length as Vector2).x + VoxelVolume.hash3(i, 2, 9) * (o.length as Vector2).y
 		var top := Vector3(x, float(hall.hi.y) + 1.0, z)
 		volume.fill_taper(top, top - Vector3(0, length, 0), 3.0 + length * 0.12, 0.3, ids, i, true)
 
@@ -430,8 +430,8 @@ func _gallery(o: Dictionary) -> void:
 			box(Vector3i(x - 2 - k, gy - 21 + k, z1), Vector3i(x - k, gy - 19 + k, z1 + 3), &"dtimber")
 		box(Vector3i(x - 1, gy - 8, z1 + 3), Vector3i(x + 6, gy - 4, z1 + 4), &"iron")
 	# Rail, open where the stair arrives (west end).
-	var open_to: int = x0 + o.rail_open
-	var rail_end: int = x1 - o.rail_broken   # the rail has broken away at the east end: the way onto the ledges
+	var open_to: int = x0 + int(o.rail_open)
+	var rail_end: int = x1 - int(o.rail_broken)   # the rail has broken away at the east end: the way onto the ledges
 	for x in range(open_to, rail_end, 14):
 		box(Vector3i(x, gy, z1 - 1), Vector3i(x + 2, gy + 15, z1 + 1), &"dtimber")
 	box(Vector3i(open_to, gy + 15, z1 - 2), Vector3i(rail_end, gy + 18, z1 + 1), &"dtimber")
@@ -439,7 +439,7 @@ func _gallery(o: Dictionary) -> void:
 		put(rail_end + k / 3, gy + 15 - k, z1 - 1, &"dtimber", 2)
 	# Stair down the west wall: treads on two stringers, a landing at the gallery.
 	var sx0 := x0
-	var sx1: int = x0 + o.stair_w
+	var sx1: int = x0 + int(o.stair_w)
 	var steps: int = o.stair_steps
 	for s in steps:
 		var top := gy - s * 6
@@ -524,8 +524,8 @@ func _hall_dressing(o: Dictionary) -> void:
 	for b: Vector2i in o.braziers:
 		brazier(b.x, b.y)
 	# Torches on the east and south walls.
-	for z in range(hall.lo.z + _gallery_d + o.torch_start, hall.hi.z - o.torch_end, o.torch_step):
-		torch(Vector3i(hall.hi.x - 1, fy + o.torch_y, z), Vector3i(-1, 0, 0))
+	for z in range((hall.lo as Vector3i).z + _gallery_d + int(o.torch_start), (hall.hi as Vector3i).z - int(o.torch_end), int(o.torch_step)):
+		torch(Vector3i((hall.hi as Vector3i).x - 1, fy + int(o.torch_y), z), Vector3i(-1, 0, 0))
 	for t: Array in o.torches:
 		torch(t[0], t[1])
 	# Rubble heaped in the corners, a fallen block, fungus in the damp south-east corner.
@@ -601,7 +601,7 @@ func _frame_box(axis: int, s0: int, s1: int, c0: int, c1: int, y0: int, y1: int,
 func _door(o: Dictionary) -> void:
 	var r := plan.room(o.room)
 	var x: int = r.lo.x
-	var zc: int = (r.lo.z + r.hi.z) / 2
+	var zc: int = ((r.lo as Vector3i).z + (r.hi as Vector3i).z) / 2
 	var w: int = o.half_w
 	var h: int = o.h
 	box(Vector3i(x, _fy, zc - w - 5), Vector3i(x + 6, _fy + h + 6, zc - w), &"dtimber")
@@ -652,7 +652,7 @@ func _crawl(o: Dictionary) -> void:
 ## Noisy blobs from records [centre: Vector3, radii: Vector3, group (&"" = air), noise, seed, keep_solid].
 func _blobs(list: Array) -> void:
 	for b: Array in list:
-		var ids := PackedInt32Array([0]) if b[2] == &"" else PackedInt32Array(pal.groups[b[2]])
+		var ids := PackedInt32Array([0]) if str(b[2]) == "" else PackedInt32Array(pal.groups[b[2]])
 		volume.fill_blob(b[0], b[1], ids, b[3], b[4], b[5])
 
 
@@ -716,9 +716,9 @@ func _gaol_arch(o: Dictionary) -> void:
 	var x0: int = o.x0
 	var x1: int = o.x1
 	var xc := (x0 + x1) * 0.5
-	var spring: int = _fy + o.spring_h
+	var spring: int = _fy + int(o.spring_h)
 	var r := (x1 - x0) * 0.5
-	var face: int = hall.hi.z - 1          # first air in front of the wall
+	var face: int = (hall.hi as Vector3i).z - 1          # first air in front of the wall
 	for x in range(x0 - 4, x1 + 4):
 		var dx := absf(x + 0.5 - xc)
 		for y in range(_fy, spring + int(r) + 5):
@@ -741,10 +741,10 @@ func _gaol_arch(o: Dictionary) -> void:
 	for x in range(x0 + 1, x1 - 1, 3):     # portcullis teeth, raised into the crown
 		var top := spring + int(sqrt(maxf(r * r - pow(x + 0.5 - xc, 2.0), 0.0)))
 		for y in range(top - 5, top):
-			put(x, y, hall.hi.z + 2, &"iron", 0 if y == top - 5 else 1)
+			put(x, y, (hall.hi as Vector3i).z + 2, &"iron", 0 if y == top - 5 else 1)
 	for x in range(x0, x1):
 		var top := spring + int(sqrt(maxf(r * r - pow(x + 0.5 - xc, 2.0), 0.0)))
-		put(x, top - 3, hall.hi.z + 2, &"iron", 1)
+		put(x, top - 3, (hall.hi as Vector3i).z + 2, &"iron", 1)
 	torch(Vector3i(x0 - 7, _fy + 32, face), Vector3i(0, 0, -1))
 	torch(Vector3i(x1 + 6, _fy + 32, face), Vector3i(0, 0, -1))
 	for x in range(x0, x1):                # worn flags out into the hall
@@ -796,7 +796,7 @@ func _floor_hole(o: Dictionary) -> void:
 func _high_route(o: Dictionary) -> void:
 	var high := plan.room(o.room)
 	for hop: Array in o.hops:
-		if hop[0] == &"corbel":
+		if str(hop[0]) == "corbel":
 			_corbel(hop[1], hop[2])
 		else:
 			_hung_platform(hop[1], hop[2])
@@ -816,10 +816,10 @@ func _high_route(o: Dictionary) -> void:
 		var top := _fy + 96 - s * 6
 		var z := 340 + (s - 1) * 7
 		box(Vector3i(436, top - 2, z), Vector3i(460, top, z + 7), &"dplank")
-	for x in range(high.lo.x + 20, high.hi.x, 24):
-		box(Vector3i(x, high.lo.y, high.lo.z), Vector3i(x + 3, high.hi.y - 3, high.lo.z + 3), &"dtimber")
-		box(Vector3i(x, high.lo.y, high.hi.z - 3), Vector3i(x + 3, high.hi.y - 3, high.hi.z), &"dtimber")
-		box(Vector3i(x, high.hi.y - 3, high.lo.z), Vector3i(x + 3, high.hi.y, high.hi.z), &"dtimber")
+	for x in range((high.lo as Vector3i).x + 20, (high.hi as Vector3i).x, 24):
+		box(Vector3i(x, (high.lo as Vector3i).y, (high.lo as Vector3i).z), Vector3i(x + 3, (high.hi as Vector3i).y - 3, (high.lo as Vector3i).z + 3), &"dtimber")
+		box(Vector3i(x, (high.lo as Vector3i).y, (high.hi as Vector3i).z - 3), Vector3i(x + 3, (high.hi as Vector3i).y - 3, (high.hi as Vector3i).z), &"dtimber")
+		box(Vector3i(x, (high.hi as Vector3i).y - 3, (high.lo as Vector3i).z), Vector3i(x + 3, (high.hi as Vector3i).y, (high.hi as Vector3i).z), &"dtimber")
 	torch(Vector3i(447, _fy + 120, 288), Vector3i(0, 0, 1))
 	fungus(446, 300, _fy + 96, 3)
 	# The mouth in the hall wall: not a doorway but a place where the face has broken away, its lip
@@ -881,8 +881,8 @@ func _hung_platform(o: Vector3i, size: int) -> void:
 ## the heap centre), burrow{path, radii, seed}, finish[lo, hi], candle, fungus[] (relative to the heap)}.
 func _cave_in(o: Dictionary) -> void:
 	var r := plan.room(o.room)
-	var zc: int = r.hi.z - o.from_end
-	var xc: int = (r.lo.x + r.hi.x) / 2
+	var zc: int = (r.hi as Vector3i).z - int(o.from_end)
+	var xc: int = ((r.lo as Vector3i).x + (r.hi as Vector3i).x) / 2
 	var c := Vector3(xc, 0, zc)
 	for b: Array in o.heap:
 		volume.fill_blob(c + (b[0] as Vector3), b[1], PackedInt32Array(pal.groups[b[2]]), b[3], b[4], b[5])
@@ -890,7 +890,7 @@ func _cave_in(o: Dictionary) -> void:
 		var p := Vector3(xc - 18 + k * 0.9, _fy + 2 + k * 0.85, zc - 20 + k * 0.2)
 		box(Vector3i(p), Vector3i(p) + Vector3i(4, 4, 4), &"dtimber")
 	for f: Array in o.fungus:
-		fungus(xc + f[0], zc + f[1], _fy, f[2])
+		fungus(xc + int(f[0]), zc + int(f[1]), _fy, f[2])
 	# A burrow under the collapse on its east side, into B2: dug through the spoil, its mouth propped
 	# with a cocked frame salvaged from the fallen shoring.
 	var path: Array[Vector3] = []

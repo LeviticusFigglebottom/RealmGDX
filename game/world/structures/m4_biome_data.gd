@@ -142,7 +142,7 @@ static func aliased_palette(base_pal: VoxelPalette) -> VoxelPalette:
 static func resolve_culture_id(raw_culture: Variant, biome_id: StringName, culture_map: Dictionary = {}) -> StringName:
 	var bid := biome_id if biome_id in M4_BIOMES else &"temperate_meadow"
 	var fallback: StringName = StringName(DEFAULT_CULTURE.get(bid, &"hearthfolk"))
-	if raw_culture == null:
+	if typeof(raw_culture) == TYPE_NIL:
 		return fallback
 	if raw_culture is int:
 		if culture_map.has(raw_culture):
@@ -164,7 +164,7 @@ static func _clone_profile(src: Dictionary) -> Dictionary:
 	var out := {}
 	for k in src:
 		var v: Variant = src[k]
-		if k == "palette" and v is VoxelPalette:
+		if str(k) == "palette" and v is VoxelPalette:
 			out[k] = (v as VoxelPalette).clone_with_same_ids()
 		elif v is Dictionary:
 			out[k] = (v as Dictionary).duplicate(true)
@@ -180,7 +180,7 @@ static func _clone_profile(src: Dictionary) -> Dictionary:
 static func bind_palette_to_volume(world: VoxelVolume, prof: Dictionary) -> Dictionary:
 	var mats: Dictionary = (prof.materials as Dictionary).duplicate(true)
 	var src_pal: VoxelPalette = prof.palette
-	if world == null:
+	if not is_instance_valid(world):
 		return {palette = src_pal.clone_with_same_ids(), materials = mats}
 	if not world.has_meta(&"m4_palette"):
 		var bound := src_pal.clone_with_same_ids()
@@ -196,7 +196,7 @@ static func bind_palette_to_volume(world: VoxelVolume, prof: Dictionary) -> Dict
 	# Append any biome-specific groups that active lacks (never overwriting existing IDs!).
 	for gname: StringName in src_pal.groups:
 		if gname == &"dwater":
-			if first_water_biome != prof.biome:
+			if str(first_water_biome) != str(prof.biome):
 				var wkey := StringName("dwater_" + String(prof.biome))
 				if not active.groups.has(wkey):
 					var wids: Array[int] = []

@@ -4,10 +4,14 @@ extends "res://world/settlement/tools/settlement_walk.gd"
 ## back into Belorgard, nothing teleported. Every frame of each leg is measured (gdrun -m): median, 99th percentile,
 ## the 1 % low, frames over 33 ms and the draw calls; a picture every `every` metres of the way and at each gate.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_journey.gd -- out=<dir>
-##     --saves-root=<dir> --prefs-dir=<dir> [stops=3] [every=140] [shots=1]
+##     --saves-root=<dir> --prefs-dir=<dir> [stops=3] [every=140] [shots=1] [back=0] [preset=High] [inn=0]
 ## Prints one "JOURNEY:" line a leg and writes journey.json. Pictures cost a long frame each: shots=0 for clean numbers.
 
+var _saving: Array[int] = []                # pictures being written: claimed before the end, or the pool frees their lambdas after the scripts (exit 139)
 var _stops := 3
+var _inn := true                             # inn=0 leaves the Flagon unbuilt: what a small card would hold without it
+var _preset := "High"                       # preset=Low|Medium|High|Ultra
+var _back := true                            # back=0 ends at the last settlement
 var _every := 140.0
 var _pics := true
 var _rec := false
@@ -34,14 +38,19 @@ func _run() -> void:
 		var v := a.get_slice("=", 1)
 		match a.get_slice("=", 0):
 			"stops": _stops = int(v)
+			"back": _back = v != "0"
+			"preset": _preset = v
+			"inn": _inn = v != "0"
 			"every": _every = float(v)
 			"shots": _pics = v != "0"
 			"long": _long = float(v)
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
-	load("res://polish/graphics_quality.gd").call("apply_preset", "High", null, root)      # before anything is drawn: changing it later makes every pipeline anew (50 s)
+	load("res://polish/graphics_quality.gd").call("apply_preset", _preset, null, root)      # before anything is drawn: changing it later makes every pipeline anew (50 s)
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	if not _inn:
+		_launcher.set("prewarm_inn_on_start", false)
 	root.add_child(_launcher)
 	await _seconds(3.0)
 	var menu := _menu()
@@ -90,7 +99,9 @@ func _run() -> void:
 		else:
 			orient.choose("skip")
 		orient.choose("hide")
-	load("res://polish/graphics_quality.gd").call("apply_preset", "High", _lv, root)
+	load("res://polish/graphics_quality.gd").call("apply_preset", _preset, _lv, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)       # the preset turns it on again, and Low holds 60: a measured frame is the machine's own
+	Engine.max_fps = 0
 	var snap: Dictionary = (_lv.get("session").call("sync_weather_to_world", String(_world.biome_id), -1, true) as Dictionary)
 	print("JOURNEY: weather %s, seed %d, biomes %s" % [str(snap.get("weather_state")), _rg.design.seed_val, str(_rg.design.biome_ids)])
 	var pts := PackedVector2Array()
@@ -115,6 +126,8 @@ func _run() -> void:
 	var from := "belorgard"
 	for stop in mini(_stops, left.size()) + 1:
 		var back := stop == mini(_stops, _rg.design.settlement_recs.size())
+		if back and not _back:
+			break
 		var tree := _dijkstra(pts, adj, _nearest(pts, _p2()))
 		var dist: PackedFloat32Array = tree[0]
 		var prev: PackedInt32Array = tree[1]
@@ -160,6 +173,8 @@ func _run() -> void:
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 	print("JOURNEY: stuck %d times, pager %s" % [_stuck_n, JSON.stringify(_rg.stats.get("over", {}))])
 	_write("journey.json", {"gpu": RenderingServer.get_video_adapter_name(), "legs": legs, "stuck": _stuck_n})
+	for id: int in _saving:
+		WorkerThreadPool.wait_for_task_completion(id)
 	quit()
 
 
@@ -211,10 +226,34 @@ func _sample_frame() -> void:
 		_shoot("way_%02d_%d_%d" % [_pic_n, int(p.x), int(p.y)])
 
 
+## Which sets of plants and trees are on show: with every picture, what the living country adds to its draw calls.
+func _living() -> Dictionary:
+	var out := {"plants": 0, "plants_lite": 0, "small_life": 0, "near": 0, "mid": 0, "shade": 0, "far": 0}
+	for host: String in ["GroundCarpet", "FloraField"]:
+		var h := root.find_child(host, true, false)
+		if h == null:
+			continue
+		for c: Node in h.get_children():
+			var g := c as GeometryInstance3D
+			if g == null or not g.visible:
+				continue
+			var nm := String(g.name)
+			var k := "plants"
+			if host == "FloraField":
+				k = "far" if nm.begins_with("FarTrees_") else ("shade" if nm.ends_with("_shade") else ("near" if nm.ends_with("_near") else "mid"))
+			elif nm.contains("fly_") or nm.ends_with("shaft"):
+				k = "small_life"
+			elif nm.ends_with("lite"):
+				k = "plants_lite"
+			out[k] = int(out[k]) + 1
+	return out
+
+
 func _shoot(n: String) -> void:
+	print("JOURNEY: picture %s: %d calls, sets on show %s" % [n, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), JSON.stringify(_living())])
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
-	WorkerThreadPool.add_task(func() -> void: img.save_jpg("%s/%s.jpg" % [_out, n], 0.92))
+	_saving.append(WorkerThreadPool.add_task(func() -> void: img.save_jpg("%s/%s.jpg" % [_out, n], 0.92)))
 
 
 func _leg(what: String, secs: float) -> Dictionary:

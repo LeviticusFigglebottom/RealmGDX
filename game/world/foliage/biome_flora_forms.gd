@@ -388,7 +388,7 @@ func _palm() -> void:
 		# Leaflets hang from both edges of the rib.
 		for k in range(2, 6):
 			var at: Vector3 = pts[k]
-			for sgn in [-1.0, 1.0]:
+			for sgn: float in [-1.0, 1.0]:
 				vol.fill_taper(at, at + side * sgn * 4.0 + Vector3(0, -3.5, 0) + fd * 1.5, 1.0, 0.8, g["leaf"], sd + 200 + f * 13 + k, true)
 	if has("fruit"):
 		for k in 4:
@@ -541,7 +541,7 @@ func _tree_fern() -> void:
 		_chain(pts, 1.1, 0.9, g["leaf"], sd + 30 + f * 7)
 		for k in range(1, 5):
 			var at: Vector3 = pts[k]
-			for sgn in [-1.0, 1.0]:
+			for sgn: float in [-1.0, 1.0]:
 				vol.fill_taper(at, at + side * sgn * (4.0 - k * 0.5) + Vector3(0, -1.5, 0), 0.9, 0.7, g["leaf"], sd + 100 + f * 11 + k, true)
 
 
@@ -1058,6 +1058,7 @@ func _one_cap(from: Vector3, top: Vector3, wide: float, stem: float, s: int) -> 
 
 ## Old graves: leaning slabs and a cross or two over low mounds.
 func _graves() -> void:
+	var stone: PackedInt32Array = g["stone"]
 	var n := int(num("stones", 4))
 	for k in n:
 		var a := float(k) * TAU / float(n) + r(3 + k) * 0.8
@@ -1069,8 +1070,8 @@ func _graves() -> void:
 		for y in hh + 3:
 			var off := int(round(float(lean) * float(y) / float(hh)))
 			var w := hw - (1 if y > hh else 0)
-			vol.fill_box(p2 + Vector3i(-w + off, y - 2, -1), p2 + Vector3i(w + off, y - 2, 0), g["stone"][(k + y / 5) % g["stone"].size()])
+			vol.fill_box(p2 + Vector3i(-w + off, y - 2, -1), p2 + Vector3i(w + off, y - 2, 0), stone[posmod(k + int(float(y) / 5.0), stone.size())])
 		if k % 3 == 1:
-			vol.fill_box(p2 + Vector3i(-hw - 2 + lean, hh - 4, -1), p2 + Vector3i(hw + 2 + lean, hh - 2, 0), g["stone"][k % g["stone"].size()])
+			vol.fill_box(p2 + Vector3i(-hw - 2 + lean, hh - 4, -1), p2 + Vector3i(hw + 2 + lean, hh - 2, 0), stone[posmod(k, stone.size())])
 	if has("cap"):
 		_cap(g["cap"], 0.45)

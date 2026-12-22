@@ -133,8 +133,8 @@ func bush(x: int, y: int, z: int, s: int, size := 1.0) -> void:
 			var bx := x + roundi((rnd(s, 10 + i) - 0.5) * r * 1.6)
 			var bz := z + roundi((rnd(s, 20 + i) - 0.5) * r * 1.6)
 			var top := vol.get_column_top(bx, bz)
-			if top > y and vol.get_voxel(bx, top, bz) in pal.groups[&"bush"]:
-				vol.set_voxel(bx, top + 1, bz, red[i % 2])
+			if top > y and vol.get_voxel(bx, top, bz) in (pal.groups[&"bush"] as Array):
+				vol.set_voxel(bx, top + 1, bz, red[posmod(i, 2)])
 
 
 func fern(x: int, y: int, z: int, s: int) -> void:
@@ -145,7 +145,7 @@ func fern(x: int, y: int, z: int, s: int) -> void:
 		var length := 4 + int(rnd(s, 10 + i) * 3.0)
 		for k in range(1, length + 1):
 			var fy := y + 1 + mini(k, length - k + 1)  # arcs up then droops
-			_air(x + roundi(cos(a) * k), fy, z + roundi(sin(a) * k), g[mini(2, k / 2)])
+			_air(x + roundi(cos(a) * k), fy, z + roundi(sin(a) * k), g[mini(2, int(k / 2.0))])
 	_air(x, y + 1, z, g[0])
 
 
@@ -160,13 +160,13 @@ func mushrooms(x: int, y: int, z: int, s: int) -> void:
 			continue          # v2: not perched on a root, a rock or a bank: a cap stays under the step (4)
 		var tall := 1 + int(rnd(s, 30 + i) * 2.0)
 		for k in tall:
-			_air(mx, my + 1 + k, mz, stem[k % 2])
+			_air(mx, my + 1 + k, mz, stem[posmod(k, 2)])
 		var ct := my + 1 + tall
 		_air(mx, ct, mz, cap[1])
 		if rnd(s, 40 + i) > 0.4:
 			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				_air(mx + o.x, ct, mz + o.y, cap[0])
-		if cap == pal.groups[&"capred"]:
+		if (cap as Array) == (pal.groups[&"capred"] as Array):
 			_air(mx, ct + 1, mz, stem[0])  # white spot on top
 
 
@@ -180,7 +180,7 @@ func stump(x: int, y: int, z: int, s: int) -> void:
 		for ox in range(-6, 7):
 			var d := sqrt(ox * ox + oz * oz)
 			if d < r - 0.8 and vol.get_voxel(x + ox, top, z + oz) != 0:
-				vol.set_voxel(x + ox, top, z + oz, rings[2] if int(d) % 2 == 0 else rings[0])
+				vol.set_voxel(x + ox, top, z + oz, rings[2] if posmod(int(d), 2) == 0 else rings[0])
 	if rnd(s, 3) > 0.5:
 		mushrooms(x + int(r) + 1, y, z, s + 5)
 

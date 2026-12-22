@@ -107,7 +107,7 @@ func _pt(p: Vector3, nrm: Vector3, col: Color, surf: float, on := []) -> int:
 		if float(e[1]) > 0.002 and j < 4:
 			bs[j] = int(e[0])
 			ws[j] = minf(float(e[1]), left)
-			left -= ws[j]
+			left -= float(ws[j])
 			j += 1
 	ws[0] = left
 	for q in 4:
@@ -153,7 +153,7 @@ func _front(pts: PackedVector2Array, missing := -1000.0) -> PackedFloat32Array:
 
 
 func _young() -> bool:
-	return f.get("age", "adult") == "child"
+	return str(f.get("age", "adult")) == "child"
 
 
 # ---------- eyes ----------
@@ -199,7 +199,7 @@ func _eye(s: int, c: Vector3) -> void:
 		var w := u + 0.18 * (1.0 - u * u)
 		return -lo * pow(maxf(1.0 - pow(absf(w), 2.1), 0.0), 0.8) + tilt * t * ew
 	var ang := func(h: float) -> float: return asin(clampf(h / R, -0.98, 0.98))
-	var gap0: float = ang.call(edge_up.call(0.0)) - ang.call(edge_lo.call(0.0))
+	var gap0: float = float(ang.call(edge_up.call(0.0))) - float(ang.call(edge_lo.call(0.0)))
 	rig.shut = maxf(float(rig.shut), gap0)
 	# the white
 	var ids: Array = []
@@ -323,7 +323,7 @@ func _brows() -> void:
 		var on := [[_bone(&"brow_r" if s < 0 else &"brow_l"), 1.0]]
 		var x0 := 0.12 if joined else float(n.brow_x)
 		var x1 := float(n.brow_x) + float(n.brow_l)
-		if f.get("hat", "") in FigureGarb.CLOSE or f.get("hat", "") in ["hood", "pointed_hood", "cowl", "coif", "kerchief", "bascinet"]:
+		if FigureGarb.CLOSE.has(str(f.get("hat", ""))) or ["hood", "pointed_hood", "cowl", "coif", "kerchief", "bascinet"].has(str(f.get("hat", ""))):
 			x1 = minf(x1, 1.9)              # its end is under the cloth, not on it
 		var pts := PackedVector2Array()
 		for i in SEG + 1:
@@ -354,7 +354,7 @@ func _brows() -> void:
 					if j >= 0 and j <= SEG and zs[j * 3 + e] != 0.0:
 						z += minf(absf(zs[j * 3 + e] - zs[i * 3 + e]) * 0.2, 0.07)
 				# drawn in tufts: each length of it a little lighter or darker than the next, its lower edge in shade
-				var tn: float = [0.0, 0.5, 1.4][e] + (0.35 if i % 2 == 0 else -0.1)
+				var tn: float = float([0.0, 0.5, 1.4][e]) + (0.35 if i % 2 == 0 else -0.1)
 				var fade := 0.45 if (i == 0 and not joined) or i == SEG else 0.0
 				row.append(_pt(Vector3(q.x, q.y, z + (0.035 if e != 1 else 0.07 + th * 0.45)), Vector3(s * lerpf(0.15, 0.9, t), [0.55, 0.12, -0.25][e], 1.0),
 					_tone(&"brow", tn).lerp(_tone(&"skin", 1.0), fade), 0.0, on))
@@ -385,8 +385,8 @@ func _mouth() -> void:
 	var up := float(n.lip_up)
 	var lo := float(n.lip_lo)
 	var cor := float(n.corner)
-	var bow := float(n.bow) * (0.5 if f.get("sex", "m") == "m" else 1.0)
-	if f.get("beard", "") in ["short", "full", "long", "forked"]:
+	var bow := float(n.bow) * (0.5 if str(f.get("sex", "m")) == "m" else 1.0)
+	if ["short", "full", "long", "forked"].has(str(f.get("beard", ""))):
 		up *= 0.5
 	var lost := {}
 	if f.get("lost_teeth", false):

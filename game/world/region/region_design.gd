@@ -1610,8 +1610,8 @@ func _level_f(s: float) -> float:
 
 func _level(s: float) -> float:
 	if s >= _s_mid:
-		return _up_base + 0.25 * floor((s - _s_in) * 4.0 + 0.5)
-	return _dn_base + 0.25 * floor((s - _s_out) * 4.0 + 0.5)
+		return _up_base + 0.25 * floorf((s - _s_in) * 4.0 + 0.5)
+	return _dn_base + 0.25 * floorf((s - _s_out) * 4.0 + 0.5)
 
 
 ## Nearest river bank: o[O_EDGE] (m, negative in the water, 999 far off), o[O_HW], o[O_S] (the plan's surface).
@@ -2326,7 +2326,7 @@ func sample_height(x: float, z: float) -> float:
 func design_height(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return bel.sample_height(x, z)
-	if native != null:
+	if is_instance_valid(native):
 		return native.call(&"height_at", x, z)
 	var o := PackedFloat64Array()
 	o.resize(O_N)
@@ -2340,7 +2340,7 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 		if maxf(absf(xs[k]), absf(zs[k])) <= HALF_B:
 			inside = true
 			break
-	if native != null and not inside:
+	if is_instance_valid(native) and not inside:
 		return native.call(&"heights", xs, zs)
 	var out := PackedFloat64Array()
 	out.resize(xs.size())
@@ -2514,7 +2514,7 @@ func water_at(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return NO_WATER
 	# A lake or a pool: the design node's own water (the kernel's when it is there: the same bits).
-	if native != null:
+	if is_instance_valid(native):
 		var nv: PackedFloat64Array = native.call(&"node_values", x, z)
 		return nv[O_WATER + 1]
 	_height(x, z, o)

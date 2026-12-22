@@ -37,6 +37,8 @@ const KILL_BELOW := 4.0
 const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
+const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
 const SWIM_WATER_Y_VOX := 33.5
@@ -73,6 +75,8 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var ground_carpet: GroundCarpet = null   # the small plants and small life near every lens (world/nature)
+var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
@@ -348,12 +352,29 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.priority_fn = held_points
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
+		if build_visuals_enabled and GroundCarpet.on():
+			var carpet := GroundCarpet.new()
+			carpet.name = "GroundCarpet"
+			carpet.setup(overworld, region, world_seed_val, String(biome_id), overworld.flora_k)
+			carpet.focus_fn = _overworld_focus_points
+			carpet.heads_fn = player_heads
+			_terrain_root.add_child(carpet)
+			ground_carpet = carpet
 		if build_visuals_enabled and DisplayServer.get_name() != "headless":
 			var voice := WaterVoice.new()
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
 				voice.flows.append(region.water_flow)
 			voice.focus_fn = _overworld_focus_points
+			nature_voice = NatureVoice.new()
+			nature_voice.name = "NatureVoice"
+			nature_voice.region = region
+			nature_voice.seed_val = world_seed_val
+			nature_voice.basin = String(biome_id)
+			nature_voice.focus_fn = _overworld_focus_points
+			nature_voice.night_fn = func() -> float: return overworld.night_t if is_instance_valid(overworld) else 0.0
+			_terrain_root.add_child(nature_voice)
+			voice.places = region.places if region != null else null
 			voice.spots = [[Vector3(-84.0, water_level + 1.0, _LandscapeBuilderT.FALLS_POOL_Z + 1.0), -1.0, 0.72, 110.0],
 				[Vector3(-93.9, water_level + 0.3, 25.5), -11.0, 1.12, 26.0]]
 			_terrain_root.add_child(voice)
@@ -499,6 +520,16 @@ func _overworld_focus_points() -> Array[Vector3]:
 	return out
 
 
+## Where the players' heads are, on foot or in the saddle: leaves give way between them and the lens (GroundCarpet).
+func player_heads() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for a in players:
+		if is_instance_valid(a) and a.is_inside_tree():
+			var bone: Node3D = a.rig.bones.get(&"head") as Node3D if a.rig != null else null
+			out.append(bone.global_position if bone != null else a.global_position + Vector3(0.0, 1.5, 0.0))
+	return out
+
+
 ## What the pager streams round: every player's camera and every player's body (two bodies may share one camera, and
 ## a camera may be far from its body), and every place a held arrival waits at.
 func _region_focus_points() -> Array[Vector3]:
@@ -605,9 +636,9 @@ func _populate_world_anchors_and_structures() -> void:
 
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
 func ground_y_at(x: float, z: float) -> float:
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
-	if landscape != null:
+	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
 
@@ -917,6 +948,7 @@ class ArrivalHold extends RefCounted:
 	var at := Vector3.ZERO               # where it is pinned (never under the design's ground)
 	var t := 0.0
 	var corrected := false
+	var t_ground := 0.0                  # how long its ground has been live
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1128,7 +1160,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or ground_live_at(p.x, p.z):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1145,6 +1177,16 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	_arrival_note("%s held at %s until the ground there is live" % [body.name, _FallNetT.pos_str(h.at)])
 	arrival_held.emit(body, h.at)
 	return {"held": true, "corrected": corrected, "at": h.at}
+
+
+## True when the plants a body at `p` will see stand (nobody is let go onto bare ground: the card stays up for them).
+func plants_stand(p: Vector3) -> bool:
+	if in_dungeon(p):
+		return true
+	if ground_carpet != null and is_instance_valid(ground_carpet) and ground_carpet.is_inside_tree() and not ground_carpet.stands_at(p):
+		return false
+	var ff: FloraField = overworld.field_nodes if overworld != null else null
+	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1260,6 +1302,13 @@ func _tick_holds(dt: float) -> void:
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
+			h.t_ground += dt
+			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+				if h.rider == null:                    # pinned on until the plants in view stand
+					h.body.global_position = h.at
+					if h.body is CharacterBody3D:
+						(h.body as CharacterBody3D).velocity = Vector3.ZERO
+				continue
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)

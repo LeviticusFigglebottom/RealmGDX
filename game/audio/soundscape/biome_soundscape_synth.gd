@@ -1117,7 +1117,7 @@ static func _add_frog_croak(
 		var f0 := lerpf(f0_start, f0_end, u) * (1.0 + 0.08 * sin(TWO_PI * 26.0 * dt))
 		phase += f0 * inv_sr
 		if phase >= 1.0:
-			phase -= floor(phase)
+			phase -= floorf(phase)
 		var pulse := (2.0 * phase - 1.0) * 0.70 + sin(TWO_PI * phase) * 0.30
 		var v3 := pulse - ic2
 		var v1 := a11 * ic1 + a12 * v3

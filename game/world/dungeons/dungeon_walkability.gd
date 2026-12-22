@@ -56,7 +56,7 @@ static func lint(built: Dictionary, opts: Dictionary = {}) -> Dictionary:
 
 	var hero_ok := grid.near(reach, Vector2i(hero_local.x, hero_local.z), hero_local.y, 12)
 	if not hero_ok:
-		violations.append("UNREACHABLE_HERO_ROOM:%s" % built.hero_room_pos)
+		violations.append("UNREACHABLE_HERO_ROOM:%s" % str(built.hero_room_pos))
 
 	# 2. Enforce SCALE.md H1 headroom >= 32 over every reached floor & stair tread.
 	var min_head_seen := 999
@@ -87,9 +87,9 @@ static func lint(built: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		var foot: Vector3i = (st.foot as Vector3i) - origin
 		var top: Vector3i = (st.top as Vector3i) - origin
 		if not grid.near(reach, Vector2i(foot.x, foot.z), foot.y, 10):
-			violations.append("STAIR_FOOT_UNREACHABLE:%s" % st.id)
+			violations.append("STAIR_FOOT_UNREACHABLE:%s" % str(st.id))
 		if not grid.near(reach, Vector2i(top.x, top.z), top.y, 10):
-			violations.append("STAIR_TOP_UNREACHABLE:%s" % st.id)
+			violations.append("STAIR_TOP_UNREACHABLE:%s" % str(st.id))
 
 	# 4. Check all doorways across the FULL 2D rectangle (w x MIN_DOOR_H x depth, SCALE.md D1).
 	for d: Dictionary in built.doors:

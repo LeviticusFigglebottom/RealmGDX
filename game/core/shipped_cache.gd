@@ -86,7 +86,7 @@ static func reset_data_key() -> void:
 
 static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 	var d := DirAccess.open(abs_dir)
-	if d == null:
+	if not is_instance_valid(d):
 		return
 	if DATA_SKIP.has(rel):
 		return
@@ -117,7 +117,7 @@ static func bake_copy(kind: String, identity: String, src: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var bytes := FileAccess.get_file_as_bytes(src)
 	var f := FileAccess.open(dir.path_join(file_name(kind, identity)), FileAccess.WRITE)
-	if f != null:
+	if is_instance_valid(f):
 		f.store_buffer(bytes)
 		f.close()
 

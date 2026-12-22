@@ -110,7 +110,7 @@ func _cottage(plan: BuildingPlan, st: BuildingState) -> Dictionary:
 	c.pal = pal
 	var door := {}
 	for d: Dictionary in c.anchors.get(&"doors", []):
-		if d.kind == &"front":
+		if str(d.kind) == "front":
 			var at: Vector3i = d.at
 			door = {at = at, w = int(d.w), steps = c._steps_depth(), has_door = true}
 	if plan.type == &"barn":
@@ -197,7 +197,7 @@ func _footings(vol: VoxelVolume, plan: BuildingPlan) -> void:
 			if not back and VoxelVolume.hash3(x, 3, z) < 0.65:
 				vol.set_voxel(x, OY, z, pal.pick(&"ash", x, 0, z))
 	# 3. Scattered low fallen rubble mounds near corners (height <= 3, walkable).
-	var rub_ids := PackedInt32Array(pal.groups[rub_g] + pal.groups[&"found"])
+	var rub_ids := PackedInt32Array((pal.groups[rub_g] as Array) + (pal.groups[&"found"] as Array))
 	var mounds := [
 		Vector3(float(OX + 7), float(OY), float(OZ + 7)),
 		Vector3(float(x1 - 7), float(OY), float(z1 - 7)),
@@ -216,7 +216,7 @@ func _rebuilt_band(vol: VoxelVolume, c: CottageBuilder, st: BuildingState) -> vo
 	var sxz := size.x * size.z
 	var soot_g: StringName = &"soot" if pal.groups.has(&"soot") else &"dstone"
 	var dst: Array = pal.groups[soot_g]
-	var band_g: StringName = &"whitewash" if c.plan.materials.plaster != &"whitewash" else &"ochre"
+	var band_g: StringName = &"whitewash" if str(c.plan.materials.plaster) != "whitewash" else &"ochre"
 	if c.plan.type == &"barn":
 		band_g = &"freshoak" if pal.groups.has(&"freshoak") else &"oak"
 	var band_ids: Array = pal.groups.get(band_g, pal.groups[&"whitewash"])
@@ -722,7 +722,7 @@ func stamp(plan: BuildingPlan, r: Dictionary, world: VoxelVolume, origin: Vector
 	var floors: Array = []
 	var stair_links: Array = []
 	var world_anchors := {}
-	if r.has("builder") and r.builder != null:
+	if r.has("builder") and is_instance_valid(r.builder):
 		var c: CottageBuilder = r.builder
 		var G := c.y0 + 7
 		var rooms := _room_rects(plan, c)
@@ -731,7 +731,7 @@ func stamp(plan: BuildingPlan, r: Dictionary, world: VoxelVolume, origin: Vector
 			if k != "up":
 				g_rect = rooms[k] if g_rect.size == Vector2i.ZERO else g_rect.merge(rooms[k])
 		var levels: Array = [[G, g_rect]]
-		if c._up_h > 0 and r.kind != &"ruin":
+		if float(c._up_h) > 0 and str(r.kind) != "ruin":
 			levels.append([c._y_up, rooms.up])
 		for lv: Array in levels:
 			var lr: Rect2i = lv[1]
@@ -740,7 +740,7 @@ func stamp(plan: BuildingPlan, r: Dictionary, world: VoxelVolume, origin: Vector
 			floors.append({y = int(lv[0]) + dy,
 					walkable_cells_bbox = Rect2i(Vector2i(mini(a.x, bq.x), mini(a.z, bq.z)),
 							Vector2i(absi(a.x - bq.x) + 1, absi(a.z - bq.z) + 1))})
-		if r.kind != &"ruin":
+		if str(r.kind) != "ruin":
 			for s: Dictionary in c.anchors.get(&"stairs", []):
 				if s.is_empty():
 					continue
@@ -783,7 +783,7 @@ static func _room_rects(plan: BuildingPlan, c: CottageBuilder) -> Dictionary:
 	if not plan.lean_to.is_empty():
 		var l: Dictionary = plan.lean_to
 		var dep: int = int(l.depth)
-		var xlo := c.x1 if l.side == &"east" else c.x0 - dep
+		var xlo := c.x1 if str(l.side) == "east" else c.x0 - dep
 		var lz0 := c.z0 + int(l.z_lo_bays) * plan.bay
 		rooms.lean = Rect2i(xlo + 1, lz0 + 1, dep - 1, c.z1 - lz0 - 1)
 	if c._up_h > 0:

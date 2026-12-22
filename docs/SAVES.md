@@ -467,7 +467,7 @@ folders) to a chunk.
 | `game/combat/feel/tools/fight_log.gd` | `none:tooling` | - | P3 fight log text and JSON summary under the out folder; temp saves and prefs, never the player's |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
 | `game/rig/figure/tools/figure_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
-| `game/rig/figure/tools/head_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
+| `game/rig/figure/tools/face_dump.gd` | `none:tooling` | - | people lane: the figures' faces as binary, to the dump= path; developer tool |
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
@@ -494,6 +494,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
 | `game/tools/visual_audit/s10_spell_frames.gd` | `none:tooling` | - | dungeons lane: s10_perf.json and frames under its out= folder; scratch saves under user://s10_frames, never the player's |
 | `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
+| `game/world/nature/tools/dump_plants.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/fp_combat_frames.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/mount_b_frames.gd` | `none:tooling` | - | mount-b: mount_b_measures.json and frames under its out= folder; scratch saves under user:// |
 | `game/tools/visual_audit/prod_ui_frames.gd` | `none:tooling` | - | |
@@ -510,6 +511,7 @@ folders) to a chunk.
 | `game/world/fauna/tools/fauna_frames.gd` | `none:tooling` | - | cloud L fauna: numbers beside its frames, under the out folder |
 | `game/world/region/tools/biome_look_frames.gd` | `none:tooling` | - | cloud L looks: numbers beside its frames, under the out folder |
 | `game/world/region/tools/biome_look_sheets.gd` | `none:tooling` | - | cloud L looks: the sheet's numbers beside its pictures, under the out folder |
+| `game/world/region/tools/region_tour.gd` | `none:tooling` | - | look lane: its live mode's ready and done marks beside its frames, under the live= folder |
 | `game/world/region/tools/flora_pictures.gd` | `none:tooling` | - | cloud L flora: numbers beside its pictures, under the out folder |
 | `game/world/roadside/tools/roadside_dump.gd` | `none:tooling` | - | cloud L roadside: the dump of a design's roadside, under the out folder |
 | `game/tools/ui_plates/dump_models.gd` | `none:tooling` | - | ui lane: the models and pages the plate engraver draws from, written as JSON under its out= folder; no player data |
