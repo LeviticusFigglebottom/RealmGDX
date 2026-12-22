@@ -250,7 +250,7 @@ func _water_shots(d: RegionDesign, n: int) -> Array:
 			continue
 		var side := Vector2(-dir.y, dir.x) * (1.0 if k % 2 == 0 else -1.0)
 		var q := c
-		while d.water_at(q.x, q.y) > -900.0 and q.distance_to(c) < 40.0:
+		while d.design_height(q.x, q.y) < d.water_at(q.x, q.y) + 0.2 and q.distance_to(c) < 40.0:
 			q += side * 0.5
 		out.append({"name": "river_%d" % k, "at": q + side * 0.6, "look": c + dir * 16.0 - side * 1.0, "h": 2.4, "lh": 0.0})
 	for f: Dictionary in d.falls:

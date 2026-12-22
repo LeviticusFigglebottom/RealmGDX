@@ -5,7 +5,7 @@ extends CanvasLayer
 ## and only for a helm that shuts over the face (CLOSED); PlayerController makes it the first time it is needed, so a
 ## player who never wears one never has it. Under the HUD, never over it; no motion, so it needs no reduced-motion form.
 
-const CLOSED: Array[StringName] = [&"bascinet", &"great_helm"]
+const CLOSED: Array[StringName] = [&"bascinet", &"great_helm"]      # theme-lint: ok (headgear ids of the figure builder)
 const LAYER_BELOW_HUD := -1
 
 var _rect: ColorRect = null
