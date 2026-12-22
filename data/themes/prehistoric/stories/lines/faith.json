@@ -68,7 +68,7 @@
       "journal": "Watch the spirit stone path all night with {doubter}.",
       "choices": {
         "watch": {"text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the bag helps."},
-        "boy": {"text": "Pay the grinder's boy to watch instead.", "hint": "A warm fur for you and worse odds. Boys fall asleep."}
+        "boy": {"text": "Pay the weir-keeper's boy to watch instead.", "hint": "A warm fur for you and worse odds. Boys fall asleep."}
       }
     },
     "f5": {

@@ -173,7 +173,7 @@
     },
     "feast": {
       "title": "The Night of the Feast",
-      "body": "Moon on the grinding stream. {claimant}'s people at the grinding stones in dark hides, too many to be quiet. The lodge fire glows in the distance; {king} is singing the harvest that {raiders} burned. {claimant} hands you a short flint. \"The back flap. A friend cuts the lacing, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
+      "body": "Moon on the weir. {claimant}'s people at the fish weir in dark hides, too many to be quiet. The lodge fire glows in the distance; {king} is singing the harvest that {raiders} burned. {claimant} hands you a short flint. \"The back flap. A friend cuts the lacing, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "journal": "The rising goes tonight. {claimant} has given you the flint for the lodge's back flap.",
       "choices": {
         "open": {"text": "Cut the lacing. Don't look.",
