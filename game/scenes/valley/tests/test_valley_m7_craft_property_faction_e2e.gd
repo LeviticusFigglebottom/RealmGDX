@@ -105,6 +105,7 @@ func _run() -> void:
 		"slot 0 bought property %d via CommandBus (%d -> %d cp, err=%s) & one purse reconciled across Surfaces/Ledger/Deeds" % [target_prop_id, coin_before_buy, coin_after_buy, String(r_buy_prop.get("error", ""))])
 
 	var r_hearth := vs.submit_sim_command(0, &"set_hearth_home", {"building_id": target_prop_id})
+	vs.m9_world.item_ledger.add_goods(0, "iron_ingot", 4)   # cloud W ledger: the chest takes what the pack carries
 	var r_stash := vs.submit_sim_command(0, &"stash_deposit", {"building_id": target_prop_id, "item_id": "iron_ingot", "qty": 4})
 	var r_stash_intrude := vs.submit_sim_command(1, &"stash_deposit", {"building_id": target_prop_id, "item_id": "iron_ingot", "qty": 1})
 	_ok(bool(r_hearth.get("ok", false)) and bool(r_stash.get("ok", false)) and not bool(r_stash_intrude.get("ok", false)),
