@@ -147,6 +147,15 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
   prompt's source; the HUD draws the key (`valley_hud._apply_prompt`). No change.
 - The luxury keeper leaves the stall before noon: with trips at their true length, who sets out from Belorgard at eight finds no luxury in
   Wilimere that day. The bound's test now starts each day at dawn, as QA did; luxury's steps are a little steeper (15% a unit sold, 18% bought).
+- **20:35 UTC**: 21 suites on `85ed240b`: 19 green (travel 22/22, luxury 9/9 nets 241/63/57, trade 9/9, lord 20/20, z_belorgard_fit 9/9, life_property
+  15/15, wild journey 22/22, n_land_e2e 45/45, n_weave 51/51, b5, one_purse, craft 39/39, all six ledger parts and the journey, released_formats 50/50).
+  Two were red once: `test_life_law` 20/22 (LW10's planted purse was not short, mended in the test; LW21 a night refused, not seen again) then 22/22
+  twice; `test_fix_crime` 12/13 (CR1: a bystander stood near) then 13/13 twice. The base passes both in one run each.
+- Planted faults caught: a decree's price halved (desk test), the kitchen's hour off (F5), the levy's absences unseen (R7, both), a move that drops
+  the stolen mark (journey J6, J8). The trip clock's (L8) is being rerun: its run died in the crash below.
+- **For Z and the lead**: two of about forty Godot runs died with signal 11 on the engine's sound thread, always at the same address. It fits the
+  mixer fault `claude/fix-audio-bus` cures (`set_bus_send`, `add_bus` without a lock); the same calls stand in `cloud-z-step34`. Nothing of W's is
+  in the trace. I did not take that branch in: it comes with 570 other files.
 - Compared with the base: `test_n_weave_e2e` 51/51 on both (the land part's 44/48 is gone); `test_ws7_economy` 56/57 on the base too (Z has fixed it).
 
 ### 2026-12-22 19:05 UTC
