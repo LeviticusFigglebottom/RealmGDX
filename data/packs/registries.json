@@ -3192,6 +3192,17 @@
    "collections": []
   },
   {
+   "id": "surfacing.road_life",
+   "match": "surfacing/road_life.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.villains",
    "match": "surfacing/villains.json",
    "collections": []
