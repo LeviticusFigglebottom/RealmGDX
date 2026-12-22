@@ -10,6 +10,13 @@ var body_mesh: MeshInstance3D:       # the drawn skin (tests count its surfaces)
 	get:
 		return skins[0] if not skins.is_empty() else null
 var _casts := true
+var bearing: Variant = null          # NpcAssembler.posture_pose of who this is, once asked for
+
+
+func bearing_of(look: NpcLook) -> Dictionary:
+	if bearing == null:
+		bearing = NpcAssembler.posture_pose(look)
+	return bearing
 
 
 ## Builds from a RigParts description (NpcAssembler.build_rig_desc). `mat` and `glow` are passed to VoxelRig.build.
@@ -19,6 +26,11 @@ static func from_desc(desc: Dictionary, mat: Material, glow: Material) -> CrowdR
 	# kneeling: the knees, not the ankles, come to the ground
 	out.leg_drop_m = (((desc.joints[&"lower_leg_l"] as Vector3) - (desc.root as Vector3)).y - 1.0) * S / out.leg_k
 	return out
+
+
+## The coarse meshes a sculpted person still needs, for the worker to make (VoxelRig.build, desc "coarse").
+static func coarse_of(desc: Dictionary) -> Dictionary:
+	return {&"torso": RigPhysique.part_mesh(desc.parts[&"torso"]), &"hips": RigPhysique.part_mesh(desc.parts[&"hips"])}
 
 
 ## Comes into the picture and goes out of it (a doorway, the far edge of who is drawn) over COME_S instead of in one

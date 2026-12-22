@@ -159,6 +159,7 @@ static func _describe(person: Dictionary, ctx: Dictionary) -> Dictionary:
 		var m := FigureModel.make(desc)
 		if m != null:
 			desc["figure_model"] = m
+			desc["coarse"] = CrowdRig.coarse_of(desc)
 		else:
 			desc["no_figure"] = true
 	return {"look": look, "desc": desc}

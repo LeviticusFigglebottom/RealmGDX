@@ -176,6 +176,15 @@ static func _hurt_full(a: Node3D, full: bool) -> void:
 
 
 ## The resident's body in or out of the physics world (its own layer and mask kept in metas while out).
+## Somebody takes hold of a resident who walked the day without a body (a talk opens): its body is there from this moment,
+## not from the next look round, or it brakes as one in the air does and slides on for a quarter of a second.
+static func wake(a: Node3D) -> void:
+	a.set("full_sim", true)
+	_collide(a, true)
+	if a is CharacterBody3D:
+		(a as CharacterBody3D).apply_floor_snap()
+
+
 static func _collide(a: Node3D, on: bool) -> void:
 	if not (a is CollisionObject3D) or bool(a.get_meta(&"lod_collides", true)) == on:
 		return
