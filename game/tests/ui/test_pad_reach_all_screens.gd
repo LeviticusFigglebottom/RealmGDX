@@ -10,7 +10,7 @@ extends SceneTree
 ##   P3  the Realm Ledger (the in-game pages: character, journal, codex, market, spells ...) as a HUD overlay: every
 ##       page of every chapter is d-pad reachable, the shoulders turn chapters, B closes
 ##   P5  the World Codex's filter words are walked one by one in every chapter, and a pressed word keeps the focus
-##       (planted: an unjoined row)
+##       (planted: an unjoined row); A on a line of the contents keeps the pad on it (planted: a list rewritten)
 ##   P4  planted fault: a window with a mouse-only button (focus_mode NONE) and one boxed off by focus neighbours
 ##       fails the reach check, naming both
 ## The in-world pages (hub tabs, Chronicle Book, Worldline, cards, notice board, talk) are gated by test_pad_pages.
@@ -206,6 +206,12 @@ func _walks_row(box: Control) -> bool:
 	return true
 
 
+## Whether the pad's focus is on the line of the codex's contents that says `text`.
+func _on_line(scr: WorldCodexScreen, text: String) -> bool:
+	var f := _vp.gui_get_focus_owner() as Button
+	return f != null and f.get_parent() == scr._index_vbox and f.text == text
+
+
 ## P5: in every chapter of the World Codex the filter words are walked one by one, and a pressed word keeps the focus.
 func _codex_words(scr: WorldCodexScreen) -> void:
 	var first := scr.active_chapter
@@ -231,6 +237,18 @@ func _codex_words(scr: WorldCodexScreen) -> void:
 	_ok(rows > scr.model.get_chapter_order().size() and bad.is_empty(),
 		"P5 World Codex: the d-pad walks every filter row word by word and A keeps its place (%d rows)%s" % [rows, (" BAD " + ", ".join(bad)) if not bad.is_empty() else ""])
 	scr.select_chapter(first)
+	await _frames(3)
+	var row := scr._index_vbox.get_child(3) as Button
+	var row_text := row.text
+	row.grab_focus()
+	await _pad(JOY_BUTTON_A)
+	var kept := _on_line(scr, row_text) and _vp.gui_get_focus_owner() != row
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	_ok(kept and _on_line(scr, (scr._index_vbox.get_child(4) as Button).text) and scr.get_selected_entry_id() == String(scr._visible_entries[3]["id"]),
+		"P5 World Codex: A on a line of the contents opens its page, the pad stays on that line and steps on to the next (%s)" % row_text)
+	# Planted fault: the contents written again without giving the line its focus back (as before) loses the place.
+	scr._rebuild_index_list()
+	_ok(not _on_line(scr, (scr._index_vbox.get_child(4) as Button).text), "P5 planted: a contents list rewritten under the focus loses the pad's place")
 	await _frames(3)
 	# Planted fault: without the joined words Godot's own search leaves the row (the fault P1 found: 3 words unreached).
 	for b: Control in scr._sub_pills_box.get_children():

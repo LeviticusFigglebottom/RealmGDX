@@ -766,7 +766,8 @@ func _refresh_sub_pills() -> void:
 	_join_words(_sub_pills_box, at)
 
 
-## Which word of a filter row holds the pad's focus (-1: none), read before the row is written again.
+## Which child of `box` (a filter row's word, a line of the contents) holds the pad's focus (-1: none), read before
+## the box is written again.
 func _focused_word(box: Control) -> int:
 	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	return f.get_index() if f != null and f.get_parent() == box else -1
@@ -903,7 +904,10 @@ func _update_index_selection_deferred() -> void:
 
 func _apply_selection_refresh() -> void:
 	if _ui_built and model != null:
+		var reading_on := _focused_word(_index_vbox) >= 0
 		_rebuild_index_list()
+		if reading_on and _index_row_buttons.has(selected_entry_id):
+			(_index_row_buttons[selected_entry_id] as Control).grab_focus()   # the pad reads on from the page it took
 		_refresh_detail_folio()
 		entry_selected.emit(selected_entry_id)
 

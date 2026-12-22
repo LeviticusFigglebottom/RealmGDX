@@ -673,7 +673,7 @@ func _present_card(notice: Dictionary) -> void:
 			{"id": "meet", "text": "Hail the carters", "hint": "Hear their news, their cargo and the price of things where they are going", "enabled": not raided},
 			{"id": "trade", "text": "Trade for salt and news", "hint": "The salt factor's barter and road rumours", "enabled": not raided},
 			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
-			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided},
+			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided, "harm": true},
 			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
 		],
 		"show_hints": true,
