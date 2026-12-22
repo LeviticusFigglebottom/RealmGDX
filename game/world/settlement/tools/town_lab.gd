@@ -51,7 +51,7 @@ func _run() -> void:
 	print("LAB design %d ms" % (Time.get_ticks_msec() - t0))
 	var recs: Array = d.settlement_recs
 	if String(args.get("warm", "0")) == "1":
-		_warm(d)
+		await _warm(d)
 	var out: Array = []
 	for rec: Dictionary in recs:
 		if not rec.has("tier"):
@@ -92,6 +92,13 @@ func _warm(d: RegionDesign) -> void:
 	var kit := RegionSites.new()
 	var t0 := Time.get_ticks_msec()
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void: kit.prefab(parts[i]), parts.size(), 10, true, "town warm")
+	var told := 0
+	while not WorkerThreadPool.is_group_task_completed(grp):      # frames go on: a growth reads its meshes back through the main thread
+		await process_frame
+		var got := WorkerThreadPool.get_group_processed_element_count(grp)
+		if got >= told + 20:
+			told = got
+			print("LAB warming: %d of %d, %d ms" % [got, parts.size(), Time.get_ticks_msec() - t0])
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	print("LAB warmed %d prefabs in %d ms" % [parts.size(), Time.get_ticks_msec() - t0])
 
