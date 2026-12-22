@@ -103,7 +103,7 @@ nothing carried, no goods rows and "You carry nothing the buyer wants."
 | `test_n_cards_e2e` (new) | 16 passed, 27 failed (every item red: name prompts, no times on till/sow/water, feed/collect without minutes, six goods listed, the buyer's card open at 20:28, the hen and pick sold at night with 15 cp spent, sword and shield at the oars and in the cell, "[E] The lock-up door") | 43 passed, 0 failed |
 | `test_n_land_e2e` | (green on base) | 11 red after the fix (trades at night), 45/45 after `_open_trade` |
 | `test_n_land_unit` | | 17/17 |
-| `test_n_weave_e2e` | | see the final report |
+| `test_n_weave_e2e` | 32 passed, 16 failed (base tree, same test: the strip's card misses the key, the house never finishes, FAMILY/SHOP/SAVE follow) | 44-45 passed / 3-4 failed in two runs, 37/14 in a third: the land part is green; the house build stalls on stone/iron the forge's once-a-day shift cannot pay for (pre-existing, not cards) |
 | `test_n_weave_unit` | | 34/34 |
 | `test_n_water_e2e` | | 53/53 |
 | `test_n_water_rules` | | 35/35 |
