@@ -315,7 +315,7 @@ static func pick_place(road: Dictionary, spec: Dictionary, seed: int, ent: int, 
 static func names_of(seed: int, id: int, count: int) -> Array:
 	var rn: Dictionary = AiData.load_doc("ambient_barks").get("road_names", {}) as Dictionary
 	var given: Array = rn.get("given", ["Aldous"]) as Array
-	var family: Array = rn.get("family", ["Reeve"]) as Array
+	var family: Array = rn.get("family", ["Ashby"]) as Array
 	var out: Array = []
 	var fam := String(RealmRng.pick_from(family, seed, id, NAME_STREAM, 1, 0))
 	for i in maxi(1, count):

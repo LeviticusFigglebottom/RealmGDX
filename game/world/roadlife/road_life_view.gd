@@ -114,6 +114,8 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 	for sid: String in want:
 		if _bodies.has(sid):
 			continue
+		if _bodies.size() >= int(_v.get("max_parties_drawn", 6)):
+			break                                # the hard cap counts ghosts and bodies kept while seen
 		var p: Dictionary = by_sid[sid]
 		var d := Vector2((p["pos"] as Vector3).x - eye.x, (p["pos"] as Vector3).z - eye.z).length()
 		if d > build_ring:

@@ -80,7 +80,7 @@ func _run() -> void:
 	_gate("RJ3", met_kinds.size() >= 3, "walking %.0f m of road out of Belorgard, the player meets %d kinds of party (%d parties)" % [walked, met_kinds.size(), met_sids.size()],
 		str(met_kinds.keys()))
 	var has_view := rl.view != null and is_instance_valid(rl.view)
-	_gate("RJ4", has_view and drawn_max > 0, "near the player they are bodies (crowd rigs and their animals)", "most drawn at once: %d parties" % drawn_max if has_view else "headless: no view")
+	_gate("RJ4", has_view and drawn_max > 0 and drawn_max <= int((RoadLifeMix.doc()["view"] as Dictionary)["max_parties_drawn"]), "near the player they are bodies (crowd rigs and their animals)", "most drawn at once: %d parties" % drawn_max if has_view else "headless: no view")
 	_gate("RJ5", popped == 0, "no body appeared in plain view near the player", "popped %d, deferred %d" % [popped, rl.view.deferred_total if has_view else 0])
 	# ---- face a party: the prompt names it and where it is bound; interact opens the card
 	var p := await _approach(v, rl, func(q: Dictionary) -> bool: return String(q["state"]) != "flee")
@@ -116,7 +116,7 @@ func _run() -> void:
 	await process_frame
 	_gate("RJ10", LJ.card_ids(v).is_empty(), "farewell closes the card")
 	# ---- a pedlar: see the wares, buy through the one purse
-	var ped := await _approach(v, rl, func(q: Dictionary) -> bool: return bool(q.get("trades", false)) and not bool(q.get("chronicle", false)) and String(q["state"]) != "flee", 8)
+	var ped := await _approach(v, rl, func(q: Dictionary) -> bool: return bool(q.get("trades", false)) and not bool(q.get("chronicle", false)) and String(q["state"]) != "flee", 2)
 	if ped.is_empty():
 		ped = await _approach(v, rl, func(q: Dictionary) -> bool: return bool(q.get("trades", false)) and String(q["state"]) != "flee")
 	_gate("RJ11", not ped.is_empty(), "a trader is found on the road", String(ped.get("kind", "")))
