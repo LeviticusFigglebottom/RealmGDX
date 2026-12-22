@@ -529,6 +529,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 func _page(t: TownLife, lv: Node, biz: Dictionary, name: String, body: String, rows: Array) -> void:
 	var ch := rows.duplicate()
 	ch.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
+	ch.append({"id": "leave", "text": TownCatalog.word("leave"), "enabled": true, "hint": ""})
 	t.show_page(lv, PART, {"title": name.left(1).to_upper() + name.substr(1), "subtitle": String(biz.get("keeper", "")), "body": body, "facts": [],
 		"choices": ch, "show_hints": true})
 

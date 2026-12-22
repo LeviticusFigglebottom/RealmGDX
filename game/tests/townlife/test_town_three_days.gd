@@ -106,7 +106,19 @@ func _sleep(inn: Dictionary) -> bool:
 	await D.click("back")
 	await _leave()
 	await D.frames(4)
+	print("  slept from day %d %.1f h to day %d %.1f h; purse %d; %s" % [floori(t0 / 1440.0), fmod(t0 / 60.0, 24.0), TownLife.today(v), TownLife.hour_of(v),
+		TownLife.money_of(v.session, v.local_slot), String(tl.last_outcome.get("text", ""))])
 	return TownLife.now_min(v) > t0 + 240.0
+
+
+## Until the next day's morning: a bed taken in the forenoon is eight hours' sleep and ends the same day, so the player
+## takes the bed again.
+func _night(inn: Dictionary) -> bool:
+	var day := TownLife.today(v)
+	for _i in 3:
+		if TownLife.today(v) == day and not await _sleep(inn):
+			return false
+	return TownLife.today(v) == day + 1
 
 
 func _run() -> void:
@@ -191,7 +203,7 @@ func _run() -> void:
 		"day 1: asked about %s, sent to %s; the matter is told and a side taken" % [town["name"], teller["name"]], told.left(160) + " | " + went)
 	var refused := tm.choose(tl, v, stepper, "matter:step:%s:%s" % [sid, "x"])
 	_gate("TD2", tm.beats_at(tl, v, stepper).is_empty() and not bool(refused.get("ok", true)), "planted: the next beat asked for the same day is refused")
-	_gate("TD2b", await _sleep(inn) and TownLife.today(v) == d1 + 1, "the second night")
+	_gate("TD2b", await _night(inn) and TownLife.today(v) == d1 + 1, "the second night")
 	# ---- day 2
 	await _round(2, doors)
 	await _wait_open(stepper)
@@ -212,7 +224,7 @@ func _run() -> void:
 	await _leave()
 	_gate("TD3", asked2 != "" and not asked2.contains("{") and chose != "" and cost_ok and String(tm.record(tl, v, sid)["stage"]) == "stepped",
 		"day 2: %s asks something of the stranger; he chose '%s'" % [stepper["name"], chose], asked2.left(160))
-	_gate("TD3b", await _sleep(inn) and TownLife.today(v) == d1 + 2, "the third night")
+	_gate("TD3b", await _night(inn) and TownLife.today(v) == d1 + 2, "the third night")
 	# ---- day 3
 	await _wait_open(ender)
 	await _round(3, doors)
@@ -243,7 +255,10 @@ func _run() -> void:
 		for k: String in (offers[di] as Dictionary).keys():
 			if di == 1 or not (offers[di - 1] as Dictionary).has(k):
 				print("     %s%s" % ["" if di == 1 else "new: ", k])
-	var fresh: Array = (offers[3] as Dictionary).keys().filter(func(k: String) -> bool: return not (offers[1] as Dictionary).has(k))
+	var read1: Dictionary = {}   # only at doors read on day 1 too: a shop that was merely shut then is not something new
+	for k1: String in (offers[1] as Dictionary).keys():
+		read1[k1.get_slice(": ", 0)] = true
+	var fresh: Array = (offers[3] as Dictionary).keys().filter(func(k: String) -> bool: return not (offers[1] as Dictionary).has(k) and read1.has(k.get_slice(": ", 0)))
 	_gate("TD5", fresh.size() >= 3, "day 3 has %d things on offer that day 1 had not" % fresh.size(), str(fresh))
 	# ---- the usual
 	var u_ok := false
