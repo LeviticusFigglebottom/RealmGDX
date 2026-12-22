@@ -192,6 +192,15 @@ func shade_of(v: String) -> Array:
 	return [v, 1.0]
 
 
+## Whose middle mesh stands for `v` past the near range, and at what size (data `mid_as`).
+func mid_of(v: String) -> Array:
+	if region != null:
+		var e: Variant = ((region.get(&"data") as Dictionary).get("mid_as", {}) as Dictionary).get(v)
+		if e is Array and mesh_of(String((e as Array)[0])) != null:
+			return e
+	return [v, 1.0]
+
+
 func mesh_of(v: String) -> Mesh:
 	return meshes[v] if meshes.has(v) else ((region.get(&"meshes") as Dictionary).get(v) as Mesh if region != null else null)
 

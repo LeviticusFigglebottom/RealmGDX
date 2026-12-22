@@ -20,7 +20,7 @@ const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
 const REL := "lands/ground_plants.json"
 const CELL := 8.0
 const RINGS := {"near": 40.0, "mid": 68.0, "far": 90.0}   # a cell is made when its middle is this near a lens
-const HEAVY := ["fern", "bracken", "bluebell", "bramble", "yarrow", "heather", "foxglove", "lupin", "orchid", "cowslip"]
+const HEAVY := ["fern", "bracken", "bluebell", "bramble", "yarrow", "heather", "foxglove", "lupin", "orchid"]
 const LITE_FROM := Vector2(19.0, 27.0)       # these kinds are drawn by their light mesh beyond this, the full one within
 const KEEP_M := 14.0
 const JOBS := 3
@@ -32,6 +32,8 @@ const PUSH_RANGE := 34.0
 const HALF_B := 256.0
 ## The small life of the air, in the shader's order of styles; data `air` says how many a cell holds, by biome.
 const FLIERS := ["fly_butterfly", "fly_bee", "fly_dragonfly", "fly_moth", "fly_firefly", "fly_down", "fly_petal", "fly_leaf", "fly_wisp", "fly_spark", "fly_frog", "fly_fish"]
+const NIGHT_FLIERS := [3, 4, 8]
+const DAY_FLIERS := [0, 1, 2]
 const AUTUMN := [0.0, 0.0, 0.52, 0.85]      # how far the broadleaves have turned, by season (spring, summer, autumn, winter)
 const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rain": 0.08, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "sandstorm": 0.0}
 
@@ -43,6 +45,7 @@ var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
 var calm := 1.0
 var _turning := 0.0
+var _dark := false
 var stats := {"cells": 0, "plants": 0, "kinds": 0, "cell_us": 0, "tris": 0}
 
 var _data := {}
@@ -189,6 +192,10 @@ func _process(dt: float) -> void:
 			_air_mat.set_shader_parameter(&"calm", calm)
 	_gather()
 	_t += dt
+	var dark := overworld != null and overworld.night_t > 0.12
+	if dark != _dark:
+		_dark = dark
+		_dirty = true
 	if _t < REFRESH_S and not (_jobs.is_empty() and _dirty):
 		return
 	_t = 0.0
@@ -339,6 +346,9 @@ static func _append(out: Dictionary, kind: String, buf: PackedFloat32Array) -> v
 func _show(kind: String) -> void:
 	var buf: PackedFloat32Array = _pack.get(kind, PackedFloat32Array())
 	var n := buf.size() / STRIDE
+	var fly := FLIERS.find(kind)
+	if fly >= 0 and overworld != null and (fly in NIGHT_FLIERS) != (overworld.night_t > 0.12) and fly in (NIGHT_FLIERS + DAY_FLIERS):
+		n = 0                                       # abroad at the other end of the day: nothing to draw
 	if n == 0:
 		if _nodes.has(kind):
 			(_nodes[kind]["mi"] as Node3D).visible = false

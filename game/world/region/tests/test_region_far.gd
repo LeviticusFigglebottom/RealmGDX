@@ -282,20 +282,27 @@ func _fine_trees(rg: RegionPager, at: Vector3) -> void:
 				hash_n += (b.trees[v2][ck2] as Array).size()
 	_ok(field_n > 0 and field_n == hash_n and missing == 0, "every tree of the live blocks stands in the field (%d, the blocks' own count %d, %d cells missing)" % [field_n, hash_n, missing])
 	var quads := 0
-	var bad := 0
 	var far_n := 0
-	var draws := 0
 	for q: RegionPager.Quad in rg._quads:
 		if q.state != RegionPager.LIVE:
 			continue
 		quads += 1
-		for c in q.root.get_children():
-			var mmi := c as MultiMeshInstance3D
-			draws += 1
-			far_n += mmi.multimesh.instance_count
-			if not String(mmi.name).ends_with("_far") or mmi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
-				bad += 1
-	_ok(quads > 0 and bad == 0 and far_n >= field_n, "round (%.0f, %.0f): %d quads hold %d far trees in %d MultiMeshes, each folding away inside %.0f m (%d do not)" % [at.x, at.z, quads, far_n, draws, FloraField.FAR_HIDE, bad])
+		for sp: String in q.far:
+			far_n += (q.far[sp] as PackedFloat32Array).size() / FloraField.STRIDE
+	var t := Time.get_ticks_msec()
+	while not (ff._far_dirty.is_empty() and ff._far_out.is_empty() and ff._far_task < 0) and Time.get_ticks_msec() - t < 20000:
+		await process_frame
+	var drawn := 0
+	var bad := 0
+	for id: Array in ff._far_nodes:
+		if id[1] == Vector2i.ZERO:
+			continue                                 # Belorgard's own
+		var mi: MultiMeshInstance3D = ff._far_nodes[id]
+		drawn += mi.multimesh.instance_count
+		if mi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
+			bad += 1
+	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (a species a page), each tree folding away inside %.0f m (%d do not)" % [
+		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), FloraField.FAR_HIDE, bad])
 
 
 func _run() -> void:
@@ -449,7 +456,7 @@ func _run() -> void:
 		if done:
 			break
 	if VoxelOverworld.Bank.Fine.on():
-		_fine_trees(rg, at[0])
+		await _fine_trees(rg, at[0])
 	var quads := 0
 	var trees_q := 0
 	var trees_b := 0

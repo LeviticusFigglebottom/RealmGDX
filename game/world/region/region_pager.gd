@@ -119,6 +119,7 @@ class Quad:
 	var task := -1
 	var root: Node3D = null
 	var out := {}
+	var far := {}                    # fine flora: species -> its far trees' buffer, in the FloraField while the quad is live
 
 
 var world: Node = null
@@ -1947,6 +1948,9 @@ func _want_far(focus: Array[Vector3]) -> void:
 			# Out of the tree a few nodes a step, then freed on a worker (_step_unhang).
 			_misc_steps.append(_step_unhang.bind(q2.root, 0))
 			q2.root = null
+			if overworld.field_nodes != null and not q2.far.is_empty():
+				overworld.field_nodes.remove_far(q2.page.id, Vector2i(q2.rect.position), q2.far)
+			q2.far = {}
 			q2.state = IDLE
 	if best != null:
 		best.state = WORKING
@@ -1982,6 +1986,9 @@ func _step_quad_kids(q: Quad, from: int) -> void:
 		return
 	q.page.busy -= 1
 	q.root = root
+	q.far = q.out.get("far", {})
+	if overworld.field_nodes != null and not q.far.is_empty():
+		overworld.field_nodes.add_far(q.page.id, Vector2i(q.rect.position), q.far)
 	q.out = {}
 	q.state = LIVE
 
@@ -2132,10 +2139,16 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		# The quad's MultiMesh first: it is in the tree before its blocks' (a visibility parent must be there when its
 		# children enter, or they never find it), and out of it after them (_step_unhang takes the last child first).
 		if Bank.Fine.on():
-			# Fine far trees fold away tree by tree where the middle mesh stands (FloraField.FAR_HIDE): one MultiMesh a quad.
-			var ff := _mmi(root, "%s_far" % vname2, mesh, all, [], ups)
-			ff.position = qc
-			ff.set_instance_shader_parameter(&"lod_hide", Vector2(FloraField.FAR_HIDE, 0.0))
+			# Fine far trees fold away tree by tree where the middle mesh stands (FloraField.FAR_HIDE); the field draws them
+			# with the other quads' of this page, one MultiMesh a species.
+			var fb := PackedFloat32Array()
+			for bi5 in 4:
+				var pk5 := FloraField.packs(per[vname2][bi5])
+				for ck5: Vector2i in pk5:
+					fb.append_array(pk5[ck5])
+			if not q.out.has("far"):
+				q.out["far"] = {}
+			q.out["far"][vname2] = fb
 			continue
 		if used > 1:
 			var far := _mmi(root, "%s_far" % vname2, mesh, all, [], ups)

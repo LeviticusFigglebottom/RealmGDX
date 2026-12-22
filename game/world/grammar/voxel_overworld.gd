@@ -890,7 +890,7 @@ func _build_flora() -> void:
 		stats["undergrowth"] = under_n
 		return
 	if field_nodes != null:
-		_field_flora(root, buckets)
+		_field_flora(buckets)
 		buckets = {}
 	var under := {}                     # "rx|rz" -> Kit.Batch: a region's thickets, rocks and deadfall as one mesh
 	var tri_near := 0
@@ -1014,15 +1014,15 @@ func _build_flora() -> void:
 	set_process(true)
 
 
-## Belorgard's flora as fine shaped plants: near and middle from the FloraField, far trees a MultiMesh a species for each
-## 256 m (drawn from FloraField.FAR_HIDE on, tree by tree).
-func _field_flora(root: Node3D, buckets: Dictionary) -> void:
+## Belorgard's flora as fine shaped plants, handed to the FloraField: near, middle, and its page's far trees.
+func _field_flora(buckets: Dictionary) -> void:
 	var by := {}
 	for key: String in buckets:
 		var v := key.get_slice("|", 2)
 		if not by.has(v):
 			by[v] = []
 		(by[v] as Array).append_array(buckets[key])
+	var far := {}
 	for v: String in by:
 		var list: Array = by[v]
 		field_nodes.add(v, FloraField.packs(list))
@@ -1031,24 +1031,17 @@ func _field_flora(root: Node3D, buckets: Dictionary) -> void:
 				ground_layer.append([v, tx0])
 			continue
 		_tree_hash[v] = {}
-		var quads := {}
+		var fb := PackedFloat32Array()
 		for tx: Transform3D in list:
 			var hk := Vector2i(int(floor(tx.origin.x / SHADOW_CELL_M)), int(floor(tx.origin.z / SHADOW_CELL_M)))
 			if not (_tree_hash[v] as Dictionary).has(hk):
 				_tree_hash[v][hk] = []
 			(_tree_hash[v][hk] as Array).append(tx)
-			var qk := Vector2i(int(tx.origin.x >= 0.0), int(tx.origin.z >= 0.0))
-			if not quads.has(qk):
-				quads[qk] = []
-			(quads[qk] as Array).append(tx)
-		for qk2: Vector2i in quads:
-			var c := Vector3(float(qk2.x) * 256.0 - 128.0, 0.0, float(qk2.y) * 256.0 - 128.0)
-			var rel: Array = []
-			for tx2: Transform3D in quads[qk2]:
-				rel.append(Transform3D(tx2.basis, tx2.origin - c))
-			var far := RegionPager._mmi(root, "%s_far256_%d_%d" % [v, qk2.x, qk2.y], bank.far_mesh_of(v), rel)
-			far.position = c
-			far.set_instance_shader_parameter(&"lod_hide", Vector2(FloraField.FAR_HIDE, 0.0))
+		var pk := FloraField.packs(list)
+		for ck: Vector2i in pk:
+			fb.append_array(pk[ck])
+		far[v] = fb
+	field_nodes.add_far(Vector2i.ZERO, Vector2i.ZERO, far)
 
 
 ## Far trees per species per 256 m (far_trees_256): the four 128 m regions' far MultiMeshes of a species are joined

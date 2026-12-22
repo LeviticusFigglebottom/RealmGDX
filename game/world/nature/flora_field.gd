@@ -11,6 +11,7 @@ extends Node3D
 const NEAR_M := 50.0
 const NEAR_HIDE := 41.0               # the middle mesh folds away inside this: NEAR_M less the way a lens goes between refills
 const MID_M := 152.0
+const UNDER_M := 96.0                 # shrubs and stones are drawn to here
 const FAR_HIDE := 128.0               # ... and the far mesh inside this
 const REFRESH_M := 6.0
 const CELL_M := 32.0
@@ -26,6 +27,12 @@ var _at: Array[Vector3] = []
 var _dirty := false
 var _task := -1
 var _out := {}
+var _far := {}                         # [species, page] -> {quad: buffer}
+var _far_dirty := {}
+var _far_nodes := {}                   # [species, page] -> MultiMeshInstance3D
+var _far_task := -1
+var _far_out := {}
+var _far_hold := {}
 
 
 ## How a plant stands: turned any way and of its own size, from its place alone, so its collision, its near, middle and
@@ -56,6 +63,74 @@ static func packs(list: Array) -> Dictionary:
 	return out
 
 
+## The far trees of one quad (or of Belorgard), by species: joined to those of the other quads of its page, so a species is
+## one draw call a page. `key` names the quad when it goes (remove_far).
+func add_far(page: Vector2i, key: Vector2i, by_species: Dictionary) -> void:
+	for sp: String in by_species:
+		var id := [sp, page]
+		if not _far.has(id):
+			_far[id] = {}
+		_far[id][key] = by_species[sp]
+		_far_dirty[id] = true
+
+
+func remove_far(page: Vector2i, key: Vector2i, by_species: Dictionary) -> void:
+	for sp: String in by_species:
+		var id := [sp, page]
+		if _far.has(id):
+			(_far[id] as Dictionary).erase(key)
+			_far_dirty[id] = true
+
+
+func _far_step() -> void:
+	if _far_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_far_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_far_task)
+		_far_task = -1
+	if not _far_out.is_empty():
+		# One page's species a frame: a buffer of a few hundred trees.
+		var id: Array = _far_out.keys()[0]
+		var buf: PackedFloat32Array = _far_out[id]
+		_far_out.erase(id)
+		var old: Node = _far_nodes.get(id)
+		if old != null:
+			old.queue_free()
+			_far_nodes.erase(id)
+		if not buf.is_empty():
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = bank.call(&"far_mesh_of", String(id[0]))
+			mm.instance_count = buf.size() / STRIDE
+			mm.buffer = buf
+			var pr := RegionGrid.page_rect(id[1])
+			mm.custom_aabb = AABB(Vector3(pr.position.x, -100.0, pr.position.y), Vector3(pr.size.x, 700.0, pr.size.y)).grow(8.0)
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "FarTrees_%s_%d_%d" % [id[0], (id[1] as Vector2i).x, (id[1] as Vector2i).y]
+			mi.multimesh = mm
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+			mi.set_instance_shader_parameter(&"lod_hide", Vector2(FAR_HIDE, 0.0))
+			_far_nodes[id] = mi
+		return
+	if _far_dirty.is_empty():
+		return
+	var jobs: Array = []
+	for id2: Array in _far_dirty:
+		jobs.append([id2, (_far[id2] as Dictionary).values()])
+	_far_dirty = {}
+	var out := {}
+	_far_out = {}
+	_far_hold = out
+	_far_task = WorkerThreadPool.add_task(func() -> void:
+		for j: Array in jobs:
+			var b := PackedFloat32Array()
+			for p: PackedFloat32Array in j[1]:
+				b.append_array(p)
+			out[j[0]] = b
+		_far_out = out, false, "far trees")
+
+
 func add(variant: String, cells: Dictionary) -> void:
 	if not _cells.has(variant):
 		_cells[variant] = {}
@@ -82,10 +157,13 @@ func remove(variant: String, cells: Dictionary) -> void:
 
 ## Every plant in reach stands in its MultiMesh (tools and tests wait on this).
 func settled() -> bool:
-	return not _dirty and _task < 0
+	return not _dirty and _task < 0 and _far_task < 0 and _far_dirty.is_empty() and _far_out.is_empty()
 
 
 func _exit_tree() -> void:
+	if _far_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_far_task)
+		_far_task = -1
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -93,6 +171,7 @@ func _exit_tree() -> void:
 
 
 func _process(_dt: float) -> void:
+	_far_step()
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -118,16 +197,17 @@ func _process(_dt: float) -> void:
 		var mid: Array = []
 		var near: Array = []
 		var mine: Dictionary = _cells[v]
+		var reach := MID_M if bool(bank.call(&"is_tree", v)) else UNDER_M
 		for k: Vector2i in mine:
 			var c := Vector2((float(k.x) + 0.5) * CELL_M, (float(k.y) + 0.5) * CELL_M)
 			var d := INF
 			for f in focus:
 				d = minf(d, c.distance_to(Vector2(f.x, f.z)))
-			if d < MID_M + half:
+			if d < reach + half:
 				mid.append_array(mine[k])
 				if d < NEAR_M + half:
 					near.append_array(mine[k])
-		jobs.append([v, mid, near, bank.call(&"shade_of", v)])
+		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v)])
 	_out = {}
 	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), _out), true, "flora field")
 
@@ -147,15 +227,16 @@ func _fill(jobs: Array, at: Array[Vector3], out: Dictionary) -> void:
 					if dx * dx + dz * dz < NEAR_M * NEAR_M:
 						near.append_array(b2.slice(o, o + STRIDE))
 						break
-		out[j[0]] = [near, mid]
+		if not out.has(j[0]):
+			out[j[0]] = [PackedFloat32Array(), PackedFloat32Array()]
+		out[j[0]][0] = near
+		var ma: Array = j[4]                       # [variant, size] whose middle mesh stands for this one's
+		if not out.has(ma[0]):
+			out[ma[0]] = [PackedFloat32Array(), PackedFloat32Array()]
+		out[ma[0]][1].append_array(_sized(mid, float(ma[1])))
 		var sh: Array = j[3]                       # [caster, size]; [] casts none
 		if not sh.is_empty() and not near.is_empty():
-			var k := float(sh[1])
-			var cast := near.duplicate()
-			if not is_equal_approx(k, 1.0):
-				for o2 in range(0, cast.size(), STRIDE):
-					for c in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
-						cast[o2 + c] *= k
+			var cast := _sized(near, float(sh[1]))
 			var key: String = String(sh[0]) + SHADE
 			if not out.has(key):
 				out[key] = [PackedFloat32Array()]
@@ -163,11 +244,23 @@ func _fill(jobs: Array, at: Array[Vector3], out: Dictionary) -> void:
 	stats["job_us"] = Time.get_ticks_usec() - t0
 
 
+## Plants made larger or smaller about their feet.
+static func _sized(buf: PackedFloat32Array, k: float) -> PackedFloat32Array:
+	if is_equal_approx(k, 1.0):
+		return buf
+	var out := buf.duplicate()
+	for o in range(0, out.size(), STRIDE):
+		for c in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+			out[o + c] *= k
+	return out
+
+
 func _show() -> void:
 	var sums := [0, 0]
-	for v0: String in _nodes:                  # a caster nobody near needs any more
-		if v0.ends_with(SHADE) and not _out.has(v0):
-			(_nodes[v0][0]["mi"] as Node3D).visible = false
+	for v0: String in _nodes:                  # what nobody near needs any more
+		if not _out.has(v0):
+			for row0: Dictionary in _nodes[v0]:
+				(row0["mi"] as Node3D).visible = false
 	for v: String in _out:
 		if not _nodes.has(v):
 			if bank.call(&"mesh_of", v.trim_suffix(SHADE)) == null:
@@ -219,7 +312,7 @@ func _node(v: String, lev: int) -> Dictionary:
 	add_child(mi)
 	mi.set_instance_shader_parameter(&"tree_like", 1.0 if tree else 0.0)
 	if lev == 1:
-		mi.set_instance_shader_parameter(&"lod_hide", Vector2(NEAR_HIDE, 0.0))
+		mi.set_instance_shader_parameter(&"lod_hide", Vector2(NEAR_HIDE, 0.0 if tree else UNDER_M))
 	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
 
 
