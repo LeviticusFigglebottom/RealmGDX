@@ -429,7 +429,7 @@
    "room": "orrery",
    "family": "star_dials",
    "params": {"positions": 6, "links": [1, 2, -1]},
-   "start": [5, 3, 4],
+   "start": [4, 3, 3],
    "name": "The bridge stars",
    "intro": "Three brass rings as wide as the room, each with one star of silver set in it. The middle ring is dragged by the outer, the inner by the middle. On the floor three small bridges are inlaid, one over the other, and no star stands over any of them.",
    "solved": "The three stars stand over the three bridges, one under the next, and the whole floor sinks a hand's breadth. The stair below is open.",

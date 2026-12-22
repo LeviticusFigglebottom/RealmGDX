@@ -271,6 +271,23 @@ func _heard(ids: Array, plans: Dictionary) -> void:
 				what = "none"
 		hooks.append("%s: %s" % [String(row2.get("name", "?")), what])
 	_ok(not str(hooks).contains(": none"), "P7e", "every relic opens play through a hook that exists", str(hooks))
+	var talk: Array = []
+	for id3: String in ids:
+		var p3: Dictionary = plans[id3]
+		var stairs: Dictionary = {}
+		for lk: Dictionary in p3.links:
+			if int(lk.from_level) >= 0 and not bool(lk.shortcut):
+				stairs[SitePreset.link_prompt(p3, String(lk.id), int(lk.from_level))] = true
+				if not SitePreset.link_prompt(p3, String(lk.id), int(lk.to_level)).begins_with("[E] Climb to the"):
+					talk.append("%s %s" % [id3, String(lk.id)])
+		if stairs.has("") or SiteDungeonStory.name(p3) != SitePreset.word(p3, "name") or not SiteJudge.way_out_prompt(p3).begins_with("[E]") \
+				or SiteJudge.moment_line({plan = p3, level = int(p3.mission.moment.level)}, String(p3.mission.moment.room)) != SitePreset.word(p3, "moment"):
+			talk.append(id3)
+		for L: Dictionary in p3.levels:
+			for rid: String in (L.rooms as Dictionary).keys():
+				if SiteDungeonStory.room_label(p3, rid) == "" or SitePreset.room_word(p3, String((L.rooms[rid] as Dictionary).name)) == "":
+					talk.append("%s %s has no name" % [id3, rid])
+	_ok(talk.is_empty(), "P7g", "its own name, rooms, stairs, moment and way out are said", str(talk))
 	var generated := true
 	for kind: String in (SiteDungeonPlanner.theme_kinds().kinds as Dictionary).keys():
 		for u: Variant in cat.boss_uniques(kind, 6) + cat.candidates("unique", kind, 6, "", ""):

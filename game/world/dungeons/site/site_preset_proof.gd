@@ -351,17 +351,16 @@ static func _walk(p: Dictionary, b: Dictionary, li: int, save: SiteDungeonSave, 
 	if memo.has(key):
 		return memo[key]
 	var out := {rooms = {}, points = {}, links = {}}
-	for at: Vector3i in from:
-		var c := b.duplicate()
-		c["entrance_pos"] = at
-		var w := SiteDungeonWalk.lint(c, p, li, {closed = closed})
-		for id: String in w.reached_rooms.keys():
-			if int(w.reached_rooms[id]) > 0:
-				out.rooms[id] = true
-		for x: String in w.reached_points:
-			out.points[x] = true
-		for x2: String in w.reached_links:
-			out.links[x2] = true
+	var c := b.duplicate()
+	c["entrance_pos"] = from[0]
+	var w := SiteDungeonWalk.lint(c, p, li, {closed = closed, from = from.slice(1)})
+	for id: String in w.reached_rooms.keys():
+		if int(w.reached_rooms[id]) > 0:
+			out.rooms[id] = true
+	for x: String in w.reached_points:
+		out.points[x] = true
+	for x2: String in w.reached_links:
+		out.links[x2] = true
 	memo[key] = out
 	return out
 

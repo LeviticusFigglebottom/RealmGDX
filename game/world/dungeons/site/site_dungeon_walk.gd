@@ -8,6 +8,7 @@ extends RefCounted
 ## boss) reached; headroom >= 32 over every reached floor; doors >= 12 x 32 clear across their depth; stairs >= 16
 ## wide, rise <= 4, going >= 5, headroom >= 32, both ends reached. Locked doors, gates, seals and secret walls
 ## (built.blockers) count as open: this checks geometry, the plan lint already checks keys and order.
+## `opts.from` ([stand points]): other places a body has come in by (a stair it took), flooded as well.
 ## `opts.closed` ({blocker id: true}) keeps those blockers shut (SiteDungeonPlay's voxel playthrough); the result then
 ## also lists `reached_points` and `reached_links` (ids), and a point or link behind a shut blocker is no violation.
 ##
@@ -48,6 +49,10 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 			var es := G.nearest((er.centre as Vector3i) - origin, 12) if not er.is_empty() else -1
 			if es >= 0 and G.st_r[es] == 0:
 				G.flood(es)
+	for at: Vector3i in opts.get("from", []):             # and from where else the caller says a body has come in
+		var fs := G.nearest(at - origin, 12)
+		if fs >= 0 and G.st_r[fs] == 0:
+			G.flood(fs)
 	var t2 := Time.get_ticks_usec()
 	# rooms
 	var reached_rooms := {}

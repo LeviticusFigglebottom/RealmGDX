@@ -65,7 +65,8 @@
      "shape": "round",
      "role": "set_piece",
      "purpose": "midnight_banquet",
-     "label": "the waiting table"
+     "label": "the waiting table",
+     "features": ["war_table"]
     },
     "hall": {
      "at": [350, 330],
@@ -76,7 +77,7 @@
      "role": "boss",
      "purpose": "throne_under_the_hill",
      "label": "the feast hall",
-     "features": ["fungus", "throne"]
+     "features": ["fungus", "throne", "war_table"]
     },
     "bower": {
      "at": [50, 110],

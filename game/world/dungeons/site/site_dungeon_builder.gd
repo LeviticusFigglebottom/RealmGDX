@@ -430,9 +430,10 @@ class _B extends RefCounted:
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for v: Dictionary in L.get("views", []):              # the floor a laid-out level is looked through stays bare
-			if String(v.kind) == "well" and rooms.has(String(v.from)):
-				(rooms[String(v.from)].props as Array).append(Rect2i((v.lo as Vector3i).x, (v.lo as Vector3i).z,
-					(v.hi as Vector3i).x - (v.lo as Vector3i).x, (v.hi as Vector3i).z - (v.lo as Vector3i).z).grow(4))
+			var eye := Rect2i((v.lo as Vector3i).x, (v.lo as Vector3i).z, (v.hi as Vector3i).x - (v.lo as Vector3i).x, (v.hi as Vector3i).z - (v.lo as Vector3i).z)
+			for rid: String in ([String(v.from)] if String(v.kind) == "well" else [String(v.from), String(v.to)]):
+				if rooms.has(rid):
+					(rooms[rid].props as Array).append(eye.grow(4 if String(v.kind) == "well" else 8))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
 		_tick("carve_rooms")
@@ -1749,7 +1750,7 @@ class _B extends RefCounted:
 		return maxi(top, int(rm.fy) + HEAD)
 
 	## An opening one room is seen through from another (a level laid out by hand, `L.views`). kind "well": a walled
-	## shaft in the floor of the room it is looked down from, a kerb round it and an iron grate in it; a way that crosses
+	## shaft in the floor of the room it is looked down from, a kerb round it and a grate in it; a way that crosses
 	## it lower down goes over on a railed plank deck. "window": a hole through the rock, a sill and bars at the wall of
 	## the room it is looked out of (its floor may fall away behind them). Bars keep bodies out (a body is 9 across),
 	## never the eye.
@@ -1773,7 +1774,7 @@ class _B extends RefCounted:
 				for x in range(lo.x - 3, hi.x + 3):
 					if x >= lo.x and x < hi.x and z >= lo.z and z < hi.z:
 						if posmod(x - lo.x, gap) == 0 or posmod(z - lo.z, gap) == 0:
-							put(x, fy - 1, z, &"iron")
+							put(x, fy - 1, z, &"rust")
 						continue
 					for y in range(fy, fy + 9):
 						put(x, y, z, g)
@@ -1799,7 +1800,7 @@ class _B extends RefCounted:
 					continue
 				for d in (4 if sill else 1):
 					var q := Vector3i(m + d - (1 if sill else 0), y, s) if along_x else Vector3i(s, y, m + d - (1 if sill else 0))
-					put(q.x, q.y, q.z, g if sill else &"iron")
+					put(q.x, q.y, q.z, g if sill else &"rust")
 
 	## A plank deck with rope rails where the way [clo, chi) crosses the well [lo, hi).
 	func _deck(lo: Vector3i, hi: Vector3i, clo: Vector3i, chi: Vector3i, ax: int) -> void:
