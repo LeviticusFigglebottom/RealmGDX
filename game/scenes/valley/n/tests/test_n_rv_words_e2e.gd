@@ -438,6 +438,15 @@ func _gate_theft() -> Array:
 		return out
 	for n in 2:
 		var rec := await _steal(st, n == 1)
+		# While he looks about the keeper may leave her stall (her round, noon): the player finds a kept one again.
+		for _again in 2:
+			if not rec.is_empty():
+				break
+			var st2 := await _manned_stall()
+			if st2.is_empty():
+				break
+			st = st2
+			rec = await _steal(st, n == 1)
 		_ok("THEFT", "theft %d by the stall card's button is a deed" % (n + 1), not rec.is_empty() and String(rec.get("kind", "")) == "Theft")
 		if rec.is_empty():
 			continue

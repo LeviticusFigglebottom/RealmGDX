@@ -400,19 +400,20 @@ func _gate_purse() -> void:
 	var have := 40
 	land._give(v.local_slot, &"meat_fish", have)           # code: a cartload
 	have = land._goods(v.local_slot, &"meat_fish")
-	m["merchant_coin"] = 0
 	if hour() >= 19.0 or hour() < 6.0:
 		await sleep()
-		m["merchant_coin"] = 0
+	await open("buyer")                 # the days that passed are counted when the land is next looked at
+	await leave()
+	m["merchant_coin"] = 0
 	var ok_open := await open("buyer")
 	var r0 := await pick("sell:meat_fish")
 	await leave()
 	var kept := land._goods(v.local_slot, &"meat_fish") == have
 	await sleep()
 	await sleep()
-	var coin := int(m["merchant_coin"])
 	var c0 := purse()
 	await open("buyer")
+	var coin := int(m["merchant_coin"])
 	var r1 := await pick("sell:meat_fish")
 	await leave()
 	var sold := have - land._goods(v.local_slot, &"meat_fish")
