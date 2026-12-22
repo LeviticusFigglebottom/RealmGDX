@@ -274,6 +274,7 @@ func _note_terms(text: String) -> void:
 
 ## One frame of the eyes: toasts, prompt, panels.
 var _last_obs_ms := 0
+var _loading := ""                # set while a load key is in flight: its time goes to `loads`, not to hitches
 var slow_ms := 0                  # the slowest frame since the last row (wall ms)
 var hitches: Array = []           # frames over 1 s: {at, ms, doing}
 
@@ -284,6 +285,11 @@ func observe() -> void:
 	var now_ms := Time.get_ticks_msec()
 	if _last_obs_ms > 0:
 		var dt := now_ms - _last_obs_ms
+		if _loading != "":
+			if dt > 200:
+				loads.append({"at": clock_str(), "ms": dt, "what": _loading})
+				print("    LOAD %s took %d ms (time to load, not a frame)" % [_loading, dt])
+			dt = 0
 		slow_ms = maxi(slow_ms, dt)
 		if dt > 1000 and hitches.size() < 200:
 			hitches.append({"at": clock_str(), "ms": dt, "doing": doing, "panel": panel()})
@@ -352,6 +358,7 @@ func key(name: String, hold_frames := 1) -> void:
 	var kc: int = KEYS.get(name, KEY_NONE)
 	keys_used[name] = int(keys_used.get(name, 0)) + 1
 	_bin()["keys"] = int(_bin()["keys"]) + 1
+	_loading = "F9 quick load" if name == "F9" else ""
 	for pressed: bool in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = kc as Key
@@ -359,6 +366,7 @@ func key(name: String, hold_frames := 1) -> void:
 		ev.pressed = pressed
 		Input.parse_input_event(ev)
 		await frames(hold_frames if pressed else 2)
+	_loading = ""
 
 
 func click_left(hold := 2) -> void:
@@ -481,10 +489,63 @@ func go(to: Vector3, stop := 1.5, sprint := true) -> String:
 		return "keys(stopped for prompt)"
 	if v._is_any_modal_open():
 		return "keys(interrupted: %s)" % panel()
-	await LJ.walk_to(tree, v, to, stop)
+	var here := v.player_actor.global_position
+	stuck_spots.append({"at": clock_str(), "pos": "(%.1f, %.1f, %.1f)" % [here.x, here.y, here.z],
+		"to": "(%.1f, %.1f)" % [to.x, to.z], "left_m": snappedf(left, 0.1), "on": _what_blocks(to), "doing": doing})
+	print("    STUCK %.0f m short at %s heading (%.0f,%.0f): %s" % [left, stuck_spots[-1]["pos"], to.x, to.z, stuck_spots[-1]["on"]])
+	await _step_to(to, stop)
 	how["step"] += 1
 	await frames(2)
 	return "keys+step(stuck %.0fm short)" % left
+
+
+## Round 2 (lead's note 05:35): the driver's own stepping, one physics frame at a time, observing every frame, so a
+## stuck walk is not counted as one long frame. LifeJourney.walk_to never called observe().
+var stuck_spots: Array = []   # {at, pos, to, left_m, on, doing}: where the keys could not carry the body
+
+
+func _step_to(to: Vector3, stop_short := 1.2) -> void:
+	var from := v.player_actor.global_position
+	var flat := Vector2(to.x - from.x, to.z - from.z)
+	var d := maxf(0.0, flat.length() - stop_short)
+	var dir := flat.normalized() if flat.length() > 0.001 else Vector2.ZERO
+	var n := maxi(1, ceili(d / (LJ.WALK_MPS / float(Engine.physics_ticks_per_second))))
+	for i in range(1, n + 1):
+		var f := d * float(i) / n
+		LJ.stand(v, Vector3(from.x + dir.x * f, 0.0, from.z + dir.y * f), to)
+		await tree.physics_frame
+		observe()
+	LJ.face(v, to)
+	await tree.physics_frame
+	observe()
+
+
+## What stands between the body and the goal: a ray at knee and chest height toward it (collider name and its parent).
+func _what_blocks(to: Vector3) -> String:
+	var body := v.player_actor
+	var space := body.get_world_3d().direct_space_state
+	var out: PackedStringArray = []
+	for h: float in [0.4, 1.2]:
+		var a := body.global_position + Vector3(0, h, 0)
+		var dir := Vector3(to.x - a.x, 0.0, to.z - a.z)
+		if dir.length() < 0.01:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(a, a + dir.normalized() * 3.0)
+		q.exclude = [body.get_rid()] if body is CollisionObject3D else []
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			out.append("h%.1f: nothing within 3 m" % h)
+		else:
+			var c: Object = hit.get("collider")
+			var nm := "?"
+			if c is Node:
+				nm = "%s/%s" % [String((c as Node).get_parent().name) if (c as Node).get_parent() != null else "", String((c as Node).name)]
+			out.append("h%.1f: %s at %.1f m" % [h, nm, (hit.get("position") as Vector3).distance_to(a)])
+	return "; ".join(out)
+
+
+## Time to load (F9 or a menu load) is its own number, not a frame (see `_loading` in observe()).
+var loads: Array = []   # {at, ms, what}
 
 
 func teleport(to: Vector3) -> void:
@@ -592,7 +653,7 @@ func summary() -> Dictionary:
 	return {"tag": tag, "rows": rows, "toasts": toasts, "toast_repeats": repeats, "prompts": prompts_seen,
 		"keys": keys_used, "panels": panels_seen, "how": how, "errors": trap.count, "warnings": trap.warn,
 		"error_lines": trap.lines, "bins": bins, "terms": terms_seen.size(), "terms_list": terms_seen.keys().slice(0, 300),
-		"hitches": hitches, "toasts_shown_hud": v.hud.toasts_shown if v != null and v.hud != null else -1}
+		"hitches": hitches, "loads": loads, "stuck_spots": stuck_spots, "toasts_shown_hud": v.hud.toasts_shown if v != null and v.hud != null else -1}
 
 
 func write_json() -> void:
