@@ -141,6 +141,12 @@ func bears() -> bool:
 	return off >= a.x - 0.12 and off <= a.y + 0.12
 
 
+## Must what he holds be in his hand now? (For whoever puts weapons away: RigActor.) A shaft always: it is carried upright, and
+## a lance is couched and strikes with no blow of the FSM's at all. Anything else while he strikes, guards or aims.
+func wants_weapon() -> bool:
+	return hafted() or lance_down > 0.0 or brace_t > 0.0 or hands_busy()
+
+
 ## Aiming, guarding or striking: the reins lie on her neck and she keeps her way; the stick leans her, it does not turn her to the view.
 func hands_busy() -> bool:
 	return rider != null and rider.fsm != null and (rider.fsm.is_attack() or rider.fsm.state == ActionFSM.State.BLOCK)

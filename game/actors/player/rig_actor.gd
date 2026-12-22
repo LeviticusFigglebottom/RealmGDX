@@ -425,7 +425,7 @@ func _press_attack(d: StringName) -> void:
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
 ## both views; its timing, cost and reach stay those of the family it is armed as.
 func _chain_family() -> StringName:
-	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) == "javelin"):
+	if weapon != null and is_instance_valid(weapon) and (String(weapon.get_meta(&"archetype", "")) == "ash_spear" or GearHolds.model(weapon) in ["javelin", "rapier", "stiletto"]):
 		return &"polearm"
 	return family
 

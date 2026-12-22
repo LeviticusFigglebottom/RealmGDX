@@ -89,6 +89,12 @@ func _run() -> void:
 	for i in 2:
 		var hung := ArmsWorn.hang(a.rig, [GearHolds.make("great_dane_axe")], sword)
 		_ok("a drawn sword leaves its scabbard at the hip, the axe is on the back (%d)" % i, hung.size() == 2 and (a.rig.sockets[&"arms_hip"] as Node3D).get_child_count() == 1 and (a.rig.sockets[&"arms_back"] as Node3D).get_child_count() == 1)
+	for name: String in ["arming_sword", "falchion", "great_sword"]:
+		var drawn: Node3D = GearHolds.make(name)
+		var shell := ArmsWorn.hang(a.rig, [], drawn)[0]
+		var at := ArmsWorn.rest(a.rig, drawn)
+		_ok("%s put away goes into its empty scabbard" % name, at.size() == 2 and shell.get_parent() == at[0] and shell.transform.is_equal_approx(at[1]))
+		drawn.free()
 	ArmsWorn.hang(a.rig, [])
 	_ok("nothing put away: nothing hangs", (a.rig.sockets[&"arms_hip"] as Node3D).get_child_count() == 0 and (a.rig.sockets[&"arms_back"] as Node3D).get_child_count() == 0)
 	# the fighters' sculpted props

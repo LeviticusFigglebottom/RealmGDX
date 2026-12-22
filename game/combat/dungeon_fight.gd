@@ -216,6 +216,8 @@ func begin_swing(slot: int, heavy: bool, lance := false) -> Dictionary:
 		trail.begin_swing(swing_mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
 	if ctrl != null and ctrl.vm != null and is_instance_valid(ctrl.vm):
 		ctrl.vm.trigger_swing_impulse(swing_dir, heavy)
+	if swing_dir == &"thrust":
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * WeaponLoadoutController.point_mult(String(mv.get("weapon_id", "")))
 	var prof := String(host.call(&"fight_profile", slot))
 	var arch := String(host.call(&"fight_archetype", slot))
 	var feel: CombatFeelHooks = host.call(&"fight_feel", slot)
