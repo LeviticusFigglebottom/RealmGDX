@@ -84,6 +84,7 @@ var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
 var _flee_until := -1.0
 var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
+var _refused: Dictionary = {}      # [level, point id] -> _progress() when it was refused
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -856,6 +857,9 @@ func _next_task() -> Dictionary:
 	var mps := _points()
 	var reached: Array = _walk.get("reached_points", [])
 	for id: String in mps.keys():
+		if _refused.has([level, id]) and int(_refused[[level, id]]) != _progress():
+			_refused.erase([level, id])
+			(m.used as Dictionary).erase(id)
 		if (m.used as Dictionary).has(id):
 			continue
 		var kind := id.split(":", true, 1)[0]
@@ -973,9 +977,11 @@ func _do_task(task: Dictionary) -> void:
 	var m: Dictionary = mem[level]
 	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
 		print("   task %s %s path=%d" % [task.kind, task.id, _path_to(task.fl, task.goal).size()])
+	var trips := int(out.deaths) + int(out.retreats)
+	var lv0 := level
 	_walk_path(_path_to(task.fl, task.goal))
-	if hero.is_down():
-		return
+	if hero.is_down() or level != lv0 or int(out.deaths) + int(out.retreats) != trips:
+		return                                     # beaten back on the way: it is still there to be used
 	var id := String(task.id)
 	if String(task.kind) == "foe":
 		_force_id = id                            # he goes for it: awake or not, it is his foe now
@@ -993,6 +999,9 @@ func _do_task(task: Dictionary) -> void:
 		if String(r.why) == "barred_from_this_side":
 			(m.used as Dictionary).erase(id)        # another side, another time
 			(m.used as Dictionary)["barred:" + id] = true
+		else:
+			(out.notes as Array).append("refused: L%d %s (%s) from %s" % [level, id, String(r.why), from])
+			_refused[[level, id]] = _progress()      # he comes back to it when something has changed
 		return
 	if id.begins_with("secret:"):
 		out.secrets_found = int(out.secrets_found) + 1
@@ -1244,6 +1253,11 @@ func _work_left(lv: int) -> bool:
 	if int(m.get("seen_all_at", -1)) == int(_opened_count()):
 		return false
 	return true
+
+
+## What he has got done here so far: a thing refused once is worth another try when this has moved.
+func _progress() -> int:
+	return _opened_count() + int(out.puzzles_solved) + int(out.puzzles_forced) + int(out.puzzles_skipped)
 
 
 func _opened_count() -> int:
