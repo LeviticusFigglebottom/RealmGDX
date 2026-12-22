@@ -439,18 +439,28 @@ func t_fp_view() -> void:
 	await _click()
 	var centre := 0
 	var swing := 0
+	var was_b := Vector3.INF
+	var was_t := Vector3.INF
 	for i in 40:
 		await _frames(1)
 		if not p.fsm.is_attack():
 			continue
 		swing += 1
-		var b := (pc.vm.weapon.get_node("Base") as Node3D).global_position
-		var t := (pc.vm.weapon.get_node("Tip") as Node3D).global_position
+		# In the lens's own space, and followed from the last frame's place to this one's: at its fastest the blade passes the
+		# middle inside two or three frames, and looking only where it stood at each missed it now and then (0 to 4 seen).
+		var inv := pc.vm.camera.global_transform.affine_inverse()
+		var b := inv * (pc.vm.weapon.get_node("Base") as Node3D).global_position
+		var t := inv * (pc.vm.weapon.get_node("Tip") as Node3D).global_position
 		var hit_centre := false
-		for k in 9:
-			var to := (b.lerp(t, k / 8.0) - pc.vm.camera.global_position).normalized()
-			if (-pc.vm.camera.global_basis.z).dot(to) > cos(deg_to_rad(8.0)):
-				hit_centre = true
+		for sub in range(1, 7):
+			var u := sub / 6.0
+			var bu := was_b.lerp(b, u) if was_b != Vector3.INF else b
+			var tu := was_t.lerp(t, u) if was_t != Vector3.INF else t
+			for k in 9:
+				if Vector3.FORWARD.dot(bu.lerp(tu, k / 8.0).normalized()) > cos(deg_to_rad(8.0)):
+					hit_centre = true
+		was_b = b
+		was_t = t
 		if hit_centre:
 			centre += 1
 	check(centre > 0 and centre <= swing * 0.35, "a cut crosses the view centre briefly (%d of %d swing frames)" % [centre, swing])

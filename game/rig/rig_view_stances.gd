@@ -65,6 +65,14 @@ const HOLDS := {
 		block = {fist = [0.70, 0.84, 0.62], tip = [0.42, 0.20], fore = Vector3(0.45, -0.70, 0.55)},
 		lowered = {fist = [0.86, 1.12, 0.62], tip = [0.92, 0.25], fore = Vector3(0.45, -0.70, 0.55)},
 	},
+	# Bare hands: both fists low in the corners, up before the lens on guard, away when there is no fight.
+	&"fists": {
+		ready = {fist = [0.74, 0.91, 0.50], blade = Vector3(-0.86, 0.50, -0.06), fore = Vector3(0.42, -0.70, 0.58)},
+		sprint = {fist = [0.80, 1.04, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+		relaxed = {fist = [0.86, 1.40, 0.52], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+		block = {fist = [0.65, 0.72, 0.44], blade = Vector3(-0.95, 0.24, 0.18), fore = Vector3(0.22, -0.92, 0.32)},
+		lowered = {fist = [0.80, 1.16, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+	},
 	# the string hand, waiting below the view; drawn, it is on the string (ViewModel)
 	&"bow": {
 		ready = {fist = [0.88, 1.35, 0.60], blade = Vector3(-0.25, 0.25, -0.94), fore = FORE},
@@ -73,6 +81,7 @@ const HOLDS := {
 ## On guard without a shield, a short haft is held across the view as a long one is: the head at the left, the fist closed
 ## round the haft with the back of the hand to the eye (the blade's row looks into the hollow of the fist).
 const GUARDS := {
+	&"chopper": {fist = [0.72, 0.90, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},      # (broad: held as the sword is, it hid the aim point)
 	&"battle_axe": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 	&"flanged_mace": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 }
@@ -91,7 +100,32 @@ const SIDE_GUARDS := {
 		&"overhead": {fist = [0.80, 0.36, 0.58], blade = Vector3(-0.96, 0.18, -0.20), fore = Vector3(0.45, -0.72, 0.50)},
 		&"thrust": {fist = [0.74, 0.66, 0.58], blade = Vector3(-0.84, -0.36, -0.40), fore = Vector3(0.45, -0.72, 0.50)},
 	},
-	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.20, 0.0, 0.0, 0.0, -8.0], &"overhead": [0.04, -0.13, 0.0, 24.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
+	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.10, 0.05, 0.0, 0.0, -8.0], &"overhead": [-0.16, -0.18, 6.0, 6.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
+}
+static func choke(item: Node) -> float:
+	return float(CHOKE.get(StringName(GearHolds.model(item)), CHOKE.get(StringName(String(item.get_meta(&"archetype", ""))), 0.0)))
+
+
+## Models that are not seen as their archetype is: the little things thrown stay in the hand's own low corner.
+const KIT_OF := {"throwing_axe": &"dagger", "sling_stone": &"dagger", "oil_flask": &"dagger", "casting_net": &"dagger", "throwing_knife": &"dagger",
+	"crossbow": &"crossbow", "sling": &"sling"}
+## A crossbow and a sling through his own eyes, by the body's clock (RigAnimator: bow_draw_weight, wind_w).
+const SHOOTERS := {
+	&"crossbow": {
+		ready = {fist = [0.70, 1.04, 0.46], blade = Vector3(-0.10, 0.97, -0.20), edge = Vector3(-0.30, 0.16, -0.94), fore = Vector3(0.34, -0.46, 0.82)},
+		relaxed = {fist = [0.76, 1.16, 0.48], blade = Vector3(-0.30, 0.90, -0.30), edge = Vector3(-0.62, -0.10, -0.78), fore = Vector3(0.40, -0.56, 0.72)},
+		block = {fist = [0.62, 0.96, 0.46], blade = Vector3(-0.30, 0.60, -0.74), edge = Vector3(-0.88, 0.30, 0.36), fore = Vector3(0.45, -0.70, 0.55)},
+		drawn = {fist = [0.555, 0.92, 0.36], blade = Vector3(0.0, 1.0, 0.05), edge = Vector3(-0.05, 0.10, -1.0), fore = Vector3(0.36, -0.40, 0.84)},
+		loosed = {fist = [0.565, 0.88, 0.33], blade = Vector3(0.0, 0.97, 0.22), edge = Vector3(-0.05, 0.26, -0.96), fore = Vector3(0.36, -0.40, 0.84)},
+		wind = {fist = [0.60, 1.10, 0.40], blade = Vector3(-0.05, 0.42, -0.90), edge = Vector3(-0.06, -0.92, -0.38), fore = Vector3(0.40, 0.10, 0.90)},
+	},
+	&"sling": {
+		ready = {fist = [0.80, 0.93, 0.50], blade = Vector3(0.0, 1.0, -0.10), fore = Vector3(0.42, -0.50, 0.75)},
+		relaxed = {fist = [0.86, 1.00, 0.52], blade = Vector3(0.0, 1.0, -0.10), fore = Vector3(0.42, -0.50, 0.75)},
+		block = {fist = [0.72, 0.84, 0.50], blade = Vector3(0.0, 1.0, -0.10), fore = Vector3(0.42, -0.60, 0.68)},
+		drawn = {fist = [0.86, 0.16, 0.50], blade = Vector3(0.0, 0.10, 1.0), fore = Vector3(0.20, -0.95, 0.24)},
+		loosed = {fist = [0.56, 0.54, 0.80], blade = Vector3(0.0, 0.30, 0.95), fore = Vector3(0.36, -0.50, 0.79)},
+	},
 }
 ## Weapons that are carried like another kind: a halberd is an axe on a long haft.
 const HOLD_AS := {&"halberd": &"two_hand"}
@@ -101,13 +135,16 @@ const HOLD_AS := {&"halberd": &"two_hand"}
 ## seen edge on and read as a blade, audit shot 13b). In a cut the edge leads the motion (ViewModel).
 const AWAY := {
 	&"battle_axe": Vector3(-0.38, 0.0, -1.0), &"great_dane_axe": Vector3(-0.50, 0.0, -0.87), &"halberd": Vector3(0.05, 0.0, -1.0),
-	&"lucerne_warhammer": Vector3(0.05, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
+	&"lucerne_warhammer": Vector3(0.05, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80), &"chopper": Vector3(-0.60, 0.0, -0.80),
 }
 
 ## How much further up the haft than the body's upper hand the fist is (m): the head comes near, as a long axe is carried.
 ## The spear and halberd: the body's forward hand (GripL) went up to 0.58 m for the guard (combat-anim round 14); the
 ## first-person fist stays where it was (spear 0.375 m, halberd 0.6175 m up from the item's origin), so these step back.
-const CHOKE := {&"great_dane_axe": 0.20, &"lucerne_warhammer": 0.14, &"halberd": 0.0375, &"battle_axe": 0.12, &"flanged_mace": 0.08,
+## (A model of its own length comes before its archetype.)
+const CHOKE := {&"woodaxe": 0.0, &"maul": 0.06, &"warhammer": 0.11, &"quarterstaff": 0.0, &"pitchfork": -0.205, &"boar_spear": -0.205,
+	&"javelin": 0.0, &"hatchet": 0.06, &"throwing_axe": 0.0, &"sling_stone": 0.0, &"oil_flask": 0.0, &"casting_net": 0.0, &"club": 0.06, &"flail": 0.06,
+	&"great_dane_axe": 0.20, &"lucerne_warhammer": 0.14, &"halberd": 0.0375, &"battle_axe": 0.12, &"flanged_mace": 0.08,
 	&"ash_spear": -0.205}
 
 ## Where a weapon comes from when it is drawn: a blade from the left hip, a long haft from over the right shoulder.
@@ -124,7 +161,9 @@ const SWINGS := {
 		&"right_wind": {fist = [0.98, 0.46, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
 		&"right_mid": {fist = [0.74, 0.78, 0.50], blade = Vector3(-0.64, 0.38, -0.67), fore = Vector3(0.45, -0.70, 0.55)},
 		&"right_end": {fist = [0.05, 0.90, 0.50], blade = Vector3(-0.90, -0.10, -0.42), fore = Vector3(0.50, -0.70, 0.50)},
-		&"left_wind": {fist = [0.03, 0.52, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+		&"left_wind": {fist = [0.11, 0.86, 0.58], blade = Vector3(-0.30, 0.88, 0.36), fore = Vector3(0.74, -0.60, 0.30)},
+		# (^ stage four, round five: at half height the forearm stood in the view's left edge like a post. The fist is cocked low
+		# at the left, the arm comes to it across the bottom from his right shoulder, the blade leans back past the left edge.)
 		&"left_mid": {fist = [0.34, 0.80, 0.50], blade = Vector3(0.62, 0.38, -0.69), fore = Vector3(0.35, -0.75, 0.56)},
 		&"left_end": {fist = [0.95, 0.90, 0.50], blade = Vector3(0.90, -0.10, -0.42), fore = Vector3(0.35, -0.75, 0.56)},
 		# (round 8 film: raised to the top edge the coil showed a fist and a pommel and no blade, the held heavy for half a
@@ -144,10 +183,10 @@ const SWINGS := {
 		&"right_mid": {fist = [0.68, 0.84, 0.46], blade = Vector3(-0.58, 0.46, -0.67), fore = Vector3(0.40, -0.80, 0.45)},
 		# the head carries on out past the side edge, near, instead of coming to rest small at the bottom corner
 		&"right_end": {fist = [0.12, 0.95, 0.46], blade = Vector3(-0.92, -0.05, -0.38), fore = Vector3(0.45, -0.75, 0.48)},
-		&"left_wind": {fist = [0.14, 0.34, 0.50], blade = Vector3(-0.50, 0.80, 0.34), fore = Vector3(0.40, -0.75, 0.52)},
+		&"left_wind": {fist = [0.17, 0.76, 0.56], blade = Vector3(-0.48, 0.84, 0.24), fore = Vector3(0.74, -0.60, 0.30)},
 		&"left_mid": {fist = [0.38, 0.84, 0.46], blade = Vector3(0.56, 0.46, -0.69), fore = Vector3(0.35, -0.82, 0.45)},
 		&"left_end": {fist = [0.90, 0.95, 0.46], blade = Vector3(0.92, -0.05, -0.38), fore = Vector3(0.35, -0.78, 0.52)},
-		&"overhead_wind": {fist = [0.70, 0.18, 0.46], blade = Vector3(0.30, 0.70, 0.64), fore = Vector3(0.26, -0.86, 0.44)},
+		&"overhead_wind": {fist = [0.84, 0.17, 0.48], blade = Vector3(0.12, 0.80, 0.58), fore = Vector3(0.42, -0.78, 0.46)},      # (further right and steeper: the butt hand hung before the foe)
 		&"overhead_mid": {fist = [0.62, 0.62, 0.46], blade = Vector3(-0.32, 0.56, -0.76), fore = Vector3(0.32, -0.82, 0.47)},
 		# the head falls on out through the bottom edge and does not shrink away to the middle of the road; the haft stays
 		# ahead of the eye (a steeper end swept the forward hand across the lens)
@@ -157,6 +196,21 @@ const SWINGS := {
 		&"thrust_end": {fist = [0.56, 0.67, 1.05], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"shove_wind": {fist = [0.74, 0.92, 0.46], blade = Vector3(-0.80, 0.55, -0.20), fore = FORE},
 		&"shove_hit": {fist = [0.66, 0.78, 0.80], blade = Vector3(-0.85, 0.50, -0.20), fore = FORE},
+	},
+	# Bare hands, all written for the right; the left hook is played mirrored by the left (ViewModel).
+	&"fists": {
+		&"right_wind": {fist = [0.86, 0.90, 0.40], blade = Vector3(-0.50, 0.80, -0.30), fore = Vector3(0.40, -0.55, 0.73)},
+		&"right_mid": {fist = [0.60, 0.66, 0.78], blade = Vector3(-0.86, 0.50, 0.00), fore = Vector3(0.34, -0.36, 0.87)},
+		&"right_end": {fist = [0.53, 0.60, 0.92], blade = Vector3(-0.92, 0.38, 0.00), fore = Vector3(0.32, -0.34, 0.88)},
+		&"left_wind": {fist = [0.98, 0.76, 0.42], blade = Vector3(-0.45, 0.84, -0.30), fore = Vector3(0.62, -0.50, 0.60)},
+		&"left_mid": {fist = [0.66, 0.60, 0.66], blade = Vector3(-0.10, 0.97, 0.10), fore = Vector3(0.88, -0.24, 0.40)},
+		&"left_end": {fist = [0.36, 0.60, 0.66], blade = Vector3(-0.05, 0.98, 0.10), fore = Vector3(0.92, -0.26, 0.28)},
+		&"overhead_wind": {fist = [0.80, 1.14, 0.46], blade = Vector3(0.80, 0.50, -0.20), fore = Vector3(0.34, -0.70, 0.62)},
+		&"overhead_mid": {fist = [0.60, 0.72, 0.62], blade = Vector3(0.93, 0.18, 0.20), fore = Vector3(0.22, -0.88, 0.42)},
+		&"overhead_end": {fist = [0.56, 0.30, 0.62], blade = Vector3(0.94, 0.14, 0.20), fore = Vector3(0.20, -0.95, 0.26)},
+		&"thrust_wind": {fist = [0.86, 1.04, 0.40], blade = Vector3(-0.50, 0.80, -0.30), fore = Vector3(0.40, -0.55, 0.73)},
+		&"thrust_mid": {fist = [0.60, 0.80, 0.78], blade = Vector3(-0.86, 0.50, 0.00), fore = Vector3(0.34, -0.36, 0.87)},
+		&"thrust_end": {fist = [0.54, 0.76, 0.92], blade = Vector3(-0.92, 0.38, 0.00), fore = Vector3(0.32, -0.34, 0.88)},
 	},
 	# The staff's held casting coils (combat-anim r2): the charge is held here while the glow fills, in sight.
 	&"staff": {
@@ -172,7 +226,7 @@ const SWINGS := {
 ## Swing keys of single weapons. The overhead of the war hammer and of the halberd comes down from the right and not
 ## straight at the eye: their heads are narrow from in front, and only across the view can hammer, beak and blade be told apart.
 const FROM_THE_RIGHT := {
-		&"overhead_wind": {fist = [0.88, 0.18, 0.46], blade = Vector3(0.52, 0.66, 0.54), fore = Vector3(0.26, -0.86, 0.44)},
+		&"overhead_wind": {fist = [0.88, 0.18, 0.47], blade = Vector3(0.22, 0.80, 0.56), fore = Vector3(0.42, -0.78, 0.46)},
 		&"overhead_mid": {fist = [0.74, 0.62, 0.46], blade = Vector3(-0.46, 0.50, -0.73), fore = Vector3(0.32, -0.82, 0.47)},
 		# the head follows through out past the lower left edge, near and large, instead of settling small on the road ahead
 		&"overhead_end": {fist = [0.40, 1.00, 0.50], blade = Vector3(-0.76, -0.52, -0.39), fore = Vector3(0.40, -0.62, 0.68)},
@@ -180,7 +234,7 @@ const FROM_THE_RIGHT := {
 ## A dagger is too short to reach into the view from a fist beyond its edge, as a sword does: its fist stays in view.
 const SHORT := {
 		&"right_wind": {fist = [0.93, 0.44, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
-		&"left_wind": {fist = [0.09, 0.50, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+		&"left_wind": {fist = [0.14, 0.82, 0.54], blade = Vector3(-0.34, 0.92, 0.18), fore = Vector3(0.74, -0.60, 0.30)},
 		# The ends stay up in the view with the blade across and the forearm running in behind the fist: a dagger's end
 		# pointed away from the eye left only a pommel and a knuckle floating at the bottom edge.
 		&"right_end": {fist = [0.14, 0.80, 0.48], blade = Vector3(-0.85, 0.05, -0.52), fore = Vector3(0.60, -0.55, 0.58)},
@@ -190,7 +244,7 @@ const SHORT := {
 ## The longsword is raised beside the head and no higher: hilt and crossguard stay in the frame, where higher hands
 ## left nothing to see but two sleeves.
 const HILT_IN_VIEW := {
-		&"overhead_wind": {fist = [0.80, 0.44, 0.46], blade = Vector3(0.22, 0.88, 0.42), fore = Vector3(0.58, -0.64, 0.50)},
+		&"overhead_wind": {fist = [0.90, 0.40, 0.48], blade = Vector3(0.06, 0.90, 0.43), fore = Vector3(0.58, -0.64, 0.50)},
 }
 const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
 
@@ -224,27 +278,59 @@ const OFF := {
 }
 
 ## Shields, seen almost flat from behind: the board's right end near the middle of the view, its left and bottom outside.
+## Raised, a strapped board is a wall across the lower left whose rim falls away to the right, so that a foe two metres off is
+## read down to his belt (test_viewmodel_coverage "foe"; it hid everything below his helmet).
 const SHIELDS := {
 	&"heater_shield": {
 		ready = {centre = [0.16, 1.43, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
 		relaxed = {centre = [0.13, 1.53, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
-		block = {centre = [0.36, 1.47, 0.34], roll = 2.0, pitch = -4.0, yaw = 0.0},
+		block = {centre = [0.31, 1.60, 0.34], roll = 7.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.11, 1.52, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.18, 1.68, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"kite_shield": {
 		ready = {centre = [0.12, 1.56, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
 		relaxed = {centre = [0.10, 1.68, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
-		block = {centre = [0.36, 1.75, 0.36], roll = 2.0, pitch = -4.0, yaw = 0.0},
+		block = {centre = [0.28, 1.84, 0.36], roll = 7.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.07, 1.63, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.10, 1.70, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"buckler": {
 		ready = {centre = [0.16, 0.97, 0.50], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		relaxed = {centre = [0.13, 1.10, 0.50], roll = 0.0, pitch = -10.0, yaw = 14.0},
-		block = {centre = [0.33, 0.84, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
+		block = {centre = [0.24, 0.86, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
 		swing = {centre = [0.11, 0.93, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		lowered = {centre = [0.14, 1.16, 0.46], roll = 0.0, pitch = -10.0, yaw = 14.0},
+	},
+	# Boards with a model of their own (WeaponMeshFactory.SHIELD_MODEL_OF): a taller one is held lower, or its rim stands over
+	# the foe's head (the tower shield went by the kite's rows and hid all but his helmet).
+	&"round_shield": {
+		ready = {centre = [0.13, 1.40, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.11, 1.50, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.18, 1.46, 0.36], roll = 14.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.09, 1.50, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.14, 1.64, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
+	},
+	&"tower_shield": {
+		ready = {centre = [0.08, 1.88, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.07, 1.98, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.12, 1.98, 0.36], roll = 12.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.04, 1.96, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.07, 2.02, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
+	},
+	&"barrel_lid": {
+		ready = {centre = [0.15, 1.20, 0.44], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.12, 1.32, 0.44], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.24, 1.22, 0.38], roll = 10.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.10, 1.28, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.14, 1.44, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
+	},
+	&"plank_door": {
+		ready = {centre = [0.07, 2.02, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.06, 2.12, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.10, 2.18, 0.36], roll = 12.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.03, 2.10, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.06, 2.16, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 }
 
@@ -285,13 +371,15 @@ static func lay(row: Dictionary, length: float) -> Dictionary:
 
 
 static func hold(kit: StringName, item: StringName, state: StringName, length: float, side := &"") -> Dictionary:
-	var rows: Dictionary = HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"])
+	var rows: Dictionary = SHOOTERS.get(kit, HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"]))
 	var row: Dictionary = rows.get(state, rows.ready)
 	if state == &"block" and kit == &"one_hand" and GUARDS.has(item):
 		row = GUARDS[item]
 	if state == &"block" and side != &"" and kit in [&"one_hand", &"dagger", &"two_hand", &"polearm"]:
 		row = ((SIDE_GUARDS[&"two" if kit in [&"two_hand", &"polearm"] else &"one"]) as Dictionary).get(side, row)
 	var out := lay(row, length)
+	if SHOOTERS.has(kit):
+		return out
 	out.edge = AWAY.get(item, out.edge)
 	if state == &"sprint" and item == &"falchion":
 		out.edge = row.get("edge", out.edge)     # a blade: tipped as the sword is, its flat to the eye
@@ -306,7 +394,7 @@ static func hold(kit: StringName, item: StringName, state: StringName, length: f
 ## `face`: -1 turns the other working side forward (the war hammer's heavy blows land with the beak, behind its hammer).
 static func key(kit: StringName, tail: StringName, length: float, item := &"", face := 1.0) -> Dictionary:
 	var two := kit in [&"two_hand", &"polearm", &"staff"]
-	var row: Dictionary = (SWINGS.staff as Dictionary).get(tail, {}) if kit == &"staff" else {}
+	var row: Dictionary = (SWINGS[kit] as Dictionary).get(tail, {}) if kit in [&"staff", &"fists"] else {}
 	if row.is_empty():
 		row = (SWINGS.two if two else SWINGS.one).get(tail, {})
 	if row.is_empty():

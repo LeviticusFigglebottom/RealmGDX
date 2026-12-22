@@ -8,9 +8,9 @@ param(
 	[string]$OldDll = "",
 	[string[]]$Variants = @()
 )
-$R = "C:\Users\Aaron\Documents\GitHub\RealmGDX"
+$R = "$env:USERPROFILE\Documents\GitHub\RealmGDX"
 $W = "$R\spikes\world"
-$G = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$G = "$env:USERPROFILE\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 $NEW = "$R\game_bin"
 if ($Variants.Count -eq 0) {
 	$Variants = @()

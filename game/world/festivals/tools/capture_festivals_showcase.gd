@@ -12,7 +12,7 @@ extends SceneTree
 ##   4. UiSkin Grand Tourney Bracket (live HeraldryGenerator competitor shields) + Tavern Dice Ledger + Chronicle Ballad
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://world/festivals/tools/capture_festivals_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://world/festivals/tools/capture_festivals_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

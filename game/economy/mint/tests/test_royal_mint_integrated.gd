@@ -3,7 +3,7 @@ extends SceneTree
 ## Trial of the Pyx, Counterfeiters & Gresham's Law Currency Exchange natively inside `game/economy/mint/`.
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://economy/mint/tests/test_royal_mint_integrated.gd
+##   godot --headless --path game --script res://economy/mint/tests/test_royal_mint_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 8383838383838383  # > 2^52, exercises lossless $i64 JSON encoding

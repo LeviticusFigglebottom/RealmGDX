@@ -10,13 +10,13 @@ extends SceneTree
 ## UiSkin overlay!
 ##
 ## Output PNG (outside git repo):
-##   C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_post2\renders\wave10a_dungeon_alcove_showcase.png
+##   C:\Users\<user>\AppData\Local\Temp\realm_ag\wave_post2\renders\wave10a_dungeon_alcove_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --resolution 1920x1080 --path game --script res://tests/wave10_dungeon_alcove/capture_wave10_dungeon_alcove_showcase.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
-const DEFAULT_OUT_PNG := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave10a_dungeon_alcove_showcase.png"
+const DEFAULT_OUT_PNG := "user://renders/wave10a_dungeon_alcove_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

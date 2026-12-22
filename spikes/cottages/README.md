@@ -24,15 +24,15 @@ Run from PowerShell (from repo root):
 
 ```powershell
 # One-time fresh checkout prerequisite (registers realm_voxel GDExtension)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --import --path spikes/cottages
 
 # Automated verification gates + 16 negative controls (headless, exit code 0 = all pass)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --fixed-fps 60 --path spikes/cottages --script res://tools/gates.gd
 
 # Windowed 24-cottage exterior & interior contact sheets
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --path spikes/cottages --fixed-fps 30 --script res://tools/render_sheets.gd
 ```
 
