@@ -116,3 +116,6 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 4. **Sleep can skip a day** (#8): sleep at 23:54 woke 07:00 two days later (+1866 min); likely `valley_orientation.gd:118` adding the sky minute to a Chronicle day already rolled.
 5. **First hour** (#7): 3 free companions + a dog in 34 min, 143 new names in 140 min, then 65 of 79 minutes idle; no on-screen goal.
 6. Tests that prove reach by calling internals (MainMenu methods, `_unhandled_input` directly, scenes loaded below New Journey) let #1/#3/#6 stay green. QA drivers in `game/tests/qa/` on `claude/cloud-qa-play1`/`-play2` use clicks and input events.
+
+## 2026-12-22, 03:50 ET: merge the stable fix
+`claude/fix-prop-solids` at **53726276** is green (RES_1222_075519_motion: prop_collision 41/41, ride_pose 37/37 with the whistle, valley_mounts 99/100 with only its timing row): merge that commit now. The branch's second commit **b65a252e** gives the lock-up, tents, siege engines, huts, mine and barrow mouths, windmill and wagons their own collision, with the way in open; merge it only when `RES_1222_083719_motion.md` is there and green.
