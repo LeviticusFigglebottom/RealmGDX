@@ -49,8 +49,8 @@
   },
   "lair_great_nest": {
    "size": [
-    8.0,
-    6.0,
+    7.0,
+    5.0,
     1.5
    ],
    "blocks": true,
@@ -71,8 +71,8 @@
   },
   "lair_bone_floor": {
    "size": [
-    10.0,
-    10.0,
+    8.0,
+    8.0,
     0.3
    ],
    "blocks": false,
@@ -386,16 +386,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     26
+     9,
+     14
     ],
     "d": [
-     20,
-     26
+     9,
+     14
     ],
     "h": [
-     8.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -405,13 +405,13 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 5.0,
+     "w": 4.0,
      "main": true
     },
     {
      "side": "n",
      "at": 0.5,
-     "w": 4.0
+     "w": 3.0
     }
    ],
    "props": [
@@ -435,30 +435,52 @@
     },
     {
      "at": [
-      0.08,
+      0.15,
       0.85
      ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.8,
+      0.2
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "bone_pile"
     },
     {
      "at": [
-      0.9,
+      1.0,
       0.15
      ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "bone_pile"
     },
     {
      "at": [
-      0.08,
+      0.0,
       0.1
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "boulder"
     },
     {
      "at": [
-      0.9,
+      1.0,
       0.85
      ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
      "prop": "lair_dung"
     }
    ],
@@ -469,7 +491,7 @@
       1.0
      ],
      "kind": "daylight_mouth",
-     "h": 6.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -542,15 +564,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -564,6 +589,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -585,17 +611,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -604,7 +633,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -620,10 +650,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       },
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -645,16 +677,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     28
+     9,
+     14
     ],
     "d": [
-     22,
-     28
+     9,
+     14
     ],
     "h": [
-     8.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -664,7 +696,7 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 4.0,
+     "w": 3.0,
      "main": true
     },
     {
@@ -682,11 +714,45 @@
    "props": [
     {
      "at": [
+      0.5,
+      0.06
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.25,
+      0.3
+     ],
+     "prop": "horse_bones"
+    },
+    {
+     "at": [
+      1.0,
+      0.88
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.75,
+     "prop": "lair_carcass"
+    },
+    {
+     "at": [
       0.2,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
@@ -696,6 +762,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
@@ -705,28 +772,17 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
      "at": [
-      0.85,
-      0.08
+      0.91,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "boulder"
-    },
-    {
-     "at": [
-      0.5,
-      0.06
-     ],
-     "prop": "lair_carcass"
-    },
-    {
-     "at": [
-      0.92,
-      0.85
-     ],
-     "prop": "bone_pile"
     }
    ],
    "lights": [],
@@ -745,7 +801,7 @@
    "cover": [
     {
      "at": [
-      0.85,
+      0.91,
       0.08
      ],
      "kind": "high"
@@ -788,8 +844,8 @@
     },
     {
      "at": [
-      0.5,
-      0.14
+      0.2,
+      0.85
      ],
      "kind": "carcass"
     }
@@ -807,15 +863,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -829,6 +888,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -850,17 +910,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -869,7 +932,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -882,9 +946,25 @@
     {
      "id": "fresh_kill",
      "weight": 1,
+     "remove": [
+      "bone_pile"
+     ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.7,
+        0.7
+       ],
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.75,
        "prop": "lair_carcass"
       }
      ]
@@ -906,16 +986,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     30
+     9,
+     14
     ],
     "d": [
-     22,
-     30
+     9,
+     14
     ],
     "h": [
-     9.0,
-     14.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -943,27 +1023,9 @@
     {
      "at": [
       0.5,
-      0.45
+      0.5
      ],
      "prop": "lair_bone_floor"
-    },
-    {
-     "at": [
-      0.12,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "bone_midden"
-    },
-    {
-     "at": [
-      0.88,
-      0.0
-     ],
-     "facing": "s",
-     "anchor": "wall:n",
-     "prop": "bone_midden"
     },
     {
      "at": [
@@ -974,9 +1036,31 @@
     },
     {
      "at": [
-      0.06,
-      0.4
+      0.12,
+      0.0
      ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.88,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "boulder"
     }
    ],
@@ -997,7 +1081,7 @@
     {
      "at": [
       0.06,
-      0.4
+      0.35
      ],
      "kind": "high"
     }
@@ -1040,7 +1124,7 @@
     {
      "at": [
       0.5,
-      0.1
+      0.2
      ],
      "kind": "named_bones"
     }
@@ -1058,15 +1142,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -1080,6 +1167,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -1101,17 +1189,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -1120,7 +1211,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -1136,10 +1228,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -1158,19 +1252,19 @@
    "roles": [
     "room"
    ],
-   "fight": true,
+   "fight": false,
    "size": {
     "w": [
-     22,
-     28
+     9,
+     14
     ],
     "d": [
-     22,
-     28
+     9,
+     14
     ],
     "h": [
-     9.0,
-     14.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1202,30 +1296,32 @@
     },
     {
      "at": [
-      0.15,
-      0.08
+      0.2,
+      0.68
      ],
      "prop": "egg_clutch"
     },
     {
      "at": [
-      0.85,
-      0.08
+      0.8,
+      0.68
      ],
      "prop": "egg_clutch"
     },
     {
      "at": [
       0.5,
-      0.45
+      0.3
      ],
      "prop": "lair_bedding_hollow"
     },
     {
      "at": [
-      0.06,
-      0.7
+      0.0,
+      0.9
      ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "bone_pile"
     }
    ],
@@ -1258,18 +1354,18 @@
     ],
     [
      0.3,
-     0.45
+     0.75
     ],
     [
      0.7,
-     0.45
+     0.75
     ]
    ],
    "ambush": [
     {
      "at": [
       0.15,
-      0.08
+      0.7
      ],
      "kind": "behind_nest"
     }
@@ -1277,15 +1373,15 @@
    "loot": [
     {
      "at": [
-      0.15,
-      0.16
+      0.2,
+      0.8
      ],
      "kind": "eggs"
     },
     {
      "at": [
       0.5,
-      0.3
+      0.62
      ],
      "kind": "nest_lining"
     }
@@ -1302,29 +1398,25 @@
    "change": {
     "age": {
      "remove": [
-      "lair_carcass",
-      "campfire"
+      "lair_carcass"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "bone_pile"
       }
      ]
     },
     "flood": {
      "water": 0.4,
      "remove": [
-      "lair_carcass",
       "lair_dung"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -1346,11 +1438,9 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 11.0,
+        "prop": "bone_pile"
        }
-      ],
-      "remove": [
-       "campfire"
       ]
      },
      "beasts": {
@@ -1365,7 +1455,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -1383,13 +1474,16 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "bone_pile"
+       "at": [
+        0.2,
+        0.68
+       ],
+       "prop": "bones_named"
       }
      ]
     }
    ],
-   "doc": "A nest the size of a cottage, woven of branches, fur and the gear of the dead, eggs warm at its edge."
+   "doc": "A nest the size of a cottage filling the back of the chamber, woven of branches, fur and the gear of the dead, eggs warm at its edge. Not a place to fight: the nest is the room."
   },
   {
    "id": "lair_wallow",
@@ -1406,16 +1500,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     30
+     9,
+     14
     ],
     "d": [
-     22,
-     28
+     9,
+     14
     ],
     "h": [
-     8.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1443,22 +1537,24 @@
     {
      "at": [
       0.5,
-      0.35
+      0.4
      ],
      "prop": "lair_wallow"
     },
     {
      "at": [
-      0.85,
-      0.15
+      0.75,
+      0.25
      ],
      "prop": "pool"
     },
     {
      "at": [
-      0.08,
+      0.0,
       0.85
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "lair_rubbing_stone"
     },
     {
@@ -1468,14 +1564,15 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.25,
      "prop": "root_mass"
     }
    ],
    "lights": [
     {
      "at": [
-      0.85,
-      0.15
+      0.75,
+      0.25
      ],
      "kind": "pool_shimmer",
      "h": 0.0
@@ -1520,7 +1617,7 @@
     {
      "at": [
       0.5,
-      0.35
+      0.4
      ],
      "kind": "in_mud"
     }
@@ -1529,7 +1626,7 @@
     {
      "at": [
       0.5,
-      0.35
+      0.4
      ],
      "kind": "in_mud"
     }
@@ -1538,7 +1635,7 @@
     {
      "at": [
       0.5,
-      0.35
+      0.4
      ],
      "kind": "prints"
     }
@@ -1547,15 +1644,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -1583,17 +1683,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -1602,7 +1705,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -1618,8 +1722,8 @@
      "add": [
       {
        "at": [
-        0.2,
-        0.15
+        0.25,
+        0.25
        ],
        "prop": "pool"
       }
@@ -1642,16 +1746,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     26
+     9,
+     14
     ],
     "d": [
-     20,
-     26
+     9,
+     14
     ],
     "h": [
-     8.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1673,11 +1777,26 @@
    "props": [
     {
      "at": [
+      0.3,
+      0.2
+     ],
+     "prop": "horse_bones"
+    },
+    {
+     "at": [
+      0.7,
+      0.1
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
       0.0,
       0.3
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.75,
      "prop": "lair_carcass"
     },
     {
@@ -1687,6 +1806,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.75,
      "prop": "lair_carcass"
     },
     {
@@ -1696,6 +1816,7 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.75,
      "prop": "lair_carcass"
     },
     {
@@ -1705,20 +1826,25 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.75,
      "prop": "lair_carcass"
     },
     {
      "at": [
-      0.92,
-      0.85
+      1.0,
+      0.88
      ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "bone_pile"
     },
     {
      "at": [
-      0.9,
-      0.6
+      1.0,
+      0.62
      ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
      "prop": "lair_dung"
     }
    ],
@@ -1796,15 +1922,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -1818,6 +1947,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -1839,17 +1969,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -1858,7 +1991,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -1874,6 +2008,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "cart"
       }
      ]
@@ -1896,16 +2031,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5.0,
-     7.0
+     4.0,
+     5.0
     ]
    },
    "mirror": true,
@@ -1929,29 +2064,42 @@
     {
      "at": [
       0.5,
-      0.25
+      0.3
      ],
      "prop": "lair_bedding_hollow"
     },
     {
      "at": [
-      0.06,
+      0.12,
+      0.12
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.0,
       0.08
      ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "bone_pile"
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.5
      ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "bone_pile"
     },
     {
      "at": [
-      0.9,
+      1.0,
       0.1
      ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "egg_clutch"
     }
    ],
@@ -1992,7 +2140,7 @@
     {
      "at": [
       0.5,
-      0.25
+      0.3
      ],
      "kind": "whelp_bedding"
     }
@@ -2001,7 +2149,7 @@
     {
      "at": [
       0.5,
-      0.25
+      0.3
      ],
      "kind": "shed_fur"
     }
@@ -2010,15 +2158,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -2032,6 +2183,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -2053,17 +2205,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -2072,7 +2227,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -2091,6 +2247,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2113,16 +2270,16 @@
    "fight": false,
    "size": {
     "w": [
-     10,
-     14
+     8,
+     12
     ],
     "d": [
-     10,
-     14
+     8,
+     12
     ],
     "h": [
      4.0,
-     7.0
+     6.0
     ]
    },
    "mirror": true,
@@ -2149,7 +2306,7 @@
     {
      "at": [
       0.0,
-      0.45
+      0.6
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -2158,7 +2315,7 @@
     {
      "at": [
       0.92,
-      0.45
+      0.6
      ],
      "prop": "armour_stand"
     },
@@ -2191,7 +2348,7 @@
     ],
     [
      0.5,
-     0.45
+     0.6
     ]
    ],
    "ambush": [],
@@ -2199,14 +2356,14 @@
     {
      "at": [
       0.5,
-      0.4
+      0.5
      ],
      "kind": "hoard"
     },
     {
      "at": [
-      0.08,
-      0.45
+      0.1,
+      0.6
      ],
      "kind": "chest"
     }
@@ -2224,7 +2381,8 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
@@ -2267,11 +2425,12 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
@@ -2286,7 +2445,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -2324,16 +2484,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     5.0,
-     8.0
+     4.0,
+     5.0
     ]
    },
    "mirror": true,
@@ -2357,9 +2517,9 @@
     {
      "at": [
       0.5,
-      0.25
+      0.3
      ],
-     "prop": "campfire"
+     "prop": "hearth_fire"
     },
     {
      "at": [
@@ -2386,12 +2546,13 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 11.0,
      "prop": "map_table"
     },
     {
      "at": [
       1.0,
-      0.7
+      0.9
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -2411,7 +2572,7 @@
     {
      "at": [
       0.5,
-      0.25
+      0.3
      ],
      "kind": "cold_embers",
      "h": 0.3
@@ -2468,7 +2629,7 @@
     {
      "at": [
       0.9,
-      0.7
+      0.85
      ],
      "kind": "packs"
     }
@@ -2486,15 +2647,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -2508,6 +2672,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -2525,11 +2690,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 12.0,
         "prop": "bone_midden"
        }
       ],
       "remove": [
-       "campfire",
+       "hearth_fire",
        "map_table"
       ]
      },
@@ -2537,6 +2703,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -2545,7 +2712,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -2564,12 +2732,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
     }
    ],
-   "doc": "The last camp of a hunting party: a stake wall facing the dark, bedrolls, the leader's map. The key to the old tunnel is on her belt."
+   "doc": "The last camp of a hunting party: a stake wall facing the dark, bedrolls round a dead fire, the leader's map. The key to the old tunnel is on her belt."
   },
   {
    "id": "lair_boulder_choke",
@@ -2585,16 +2754,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     22
+     9,
+     13
     ],
     "d": [
-     16,
-     22
+     9,
+     13
     ],
     "h": [
-     9.0,
-     14.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -2616,29 +2785,35 @@
    "props": [
     {
      "at": [
-      0.08,
+      0.0,
       0.1
      ],
+     "anchor": "wall:w",
+     "min_side": 10.75,
      "prop": "boulder"
     },
     {
      "at": [
-      0.08,
+      0.0,
       0.3
      ],
-     "prop": "boulder"
-    },
-    {
-     "at": [
-      0.92,
-      0.1
-     ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "boulder"
     },
     {
      "at": [
       1.0,
-      0.45
+      0.85
+     ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -2647,7 +2822,7 @@
     {
      "at": [
       0.94,
-      0.7
+      0.5
      ],
      "prop": "lever"
     },
@@ -2658,6 +2833,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 11.0,
      "prop": "rubble"
     }
    ],
@@ -2678,7 +2854,7 @@
     {
      "at": [
       0.08,
-      0.3
+      0.1
      ],
      "kind": "high"
     }
@@ -2705,8 +2881,8 @@
    "loot": [
     {
      "at": [
-      0.9,
-      0.7
+      0.8,
+      0.3
      ],
      "kind": "wedge"
     }
@@ -2715,7 +2891,7 @@
     {
      "at": [
       0.94,
-      0.7
+      0.5
      ],
      "kind": "hunter_mark"
     }
@@ -2724,15 +2900,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -2746,6 +2925,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -2767,17 +2947,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -2786,7 +2969,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -2826,16 +3010,16 @@
    "fight": true,
    "size": {
     "w": [
-     30,
-     40
+     13,
+     18
     ],
     "d": [
-     30,
-     40
+     13,
+     18
     ],
     "h": [
-     12.0,
-     20.0
+     5.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -2859,18 +3043,62 @@
     {
      "at": [
       0.5,
+      0.3
+     ],
+     "prop": "lair_bedding_hollow"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lair_claw_marks"
+    },
+    {
+     "at": [
+      0.92,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.08,
+      0.3
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 17.0,
      "prop": "lair_hoard_mound"
     },
     {
      "at": [
-      0.5,
-      0.3
+      0.75,
+      0.0
      ],
-     "prop": "lair_bedding_hollow"
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "anchor": "wall:w",
+     "min_side": 16.0,
+     "prop": "lair_rubbing_stone"
     },
     {
      "at": [
@@ -2879,6 +3107,7 @@
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 16.0,
      "prop": "bone_midden"
     },
     {
@@ -2888,29 +3117,17 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 16.0,
      "prop": "bone_midden"
     },
     {
      "at": [
-      0.06,
-      0.8
-     ],
-     "prop": "lair_rubbing_stone"
-    },
-    {
-     "at": [
-      0.94,
+      1.0,
       0.55
      ],
+     "anchor": "wall:e",
+     "min_side": 16.0,
      "prop": "boulder"
-    },
-    {
-     "at": [
-      0.25,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "lair_claw_marks"
     }
    ],
    "lights": [
@@ -2977,8 +3194,8 @@
    "loot": [
     {
      "at": [
-      0.5,
-      0.14
+      0.15,
+      0.2
      ],
      "kind": "hoard"
     },
@@ -3003,15 +3220,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 15.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 14.5,
        "prop": "bone_pile"
       }
      ]
@@ -3025,6 +3245,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 16.0,
        "prop": "boulder"
       }
      ]
@@ -3046,17 +3267,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 14.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 15.0,
         "prop": "egg_clutch"
        },
        {
@@ -3065,7 +3289,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -3080,17 +3305,27 @@
      "weight": 1,
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.0,
+        0.55
+       ],
+       "anchor": "wall:w",
+       "min_side": 14.5,
        "prop": "bone_pile"
       },
       {
-       "at": "wall",
+       "at": [
+        0.1,
+        1.0
+       ],
+       "anchor": "wall:s",
+       "min_side": 14.5,
        "prop": "bone_pile"
       }
      ]
     }
    ],
-   "doc": "The great den: a hollow vast enough for the beast to turn round in, its bed scraped in the floor, its hoard heaped against the far wall."
+   "doc": "The great den: a hollow vast enough for the beast to turn round in, its bed scraped in the floor, its hoard heaped in the far corner."
   },
   {
    "id": "lair_old_tunnel",
@@ -3110,8 +3345,8 @@
      9
     ],
     "d": [
-     12,
-     18
+     9,
+     14
     ],
     "h": [
      3.0,
@@ -3231,7 +3466,8 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
@@ -3274,11 +3510,12 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
@@ -3293,7 +3530,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -3335,16 +3573,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     22
+     9,
+     14
     ],
     "d": [
-     18,
-     24
+     9,
+     14
     ],
     "h": [
-     9.0,
-     14.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3367,29 +3605,35 @@
     {
      "at": [
       0.7,
-      0.4
+      0.5
      ],
      "prop": "lair_scree_slope"
     },
     {
      "at": [
-      0.08,
+      0.0,
       0.15
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "boulder"
     },
     {
      "at": [
-      0.1,
+      0.0,
       0.6
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "boulder"
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.9
      ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "bone_pile"
     },
     {
@@ -3450,7 +3694,7 @@
    "loot": [
     {
      "at": [
-      0.9,
+      0.85,
       0.85
      ],
      "kind": "bones"
@@ -3469,15 +3713,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -3491,6 +3738,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -3512,17 +3760,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -3531,7 +3782,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -3571,16 +3823,16 @@
    "fight": true,
    "size": {
     "w": [
-     30,
-     40
+     9,
+     15
     ],
     "d": [
-     28,
-     38
+     9,
+     15
     ],
     "h": [
-     12.0,
-     20.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3596,7 +3848,7 @@
     {
      "side": "n",
      "at": 0.5,
-     "w": 4.0
+     "w": 3.0
     },
     {
      "side": "e",
@@ -3612,30 +3864,38 @@
    "props": [
     {
      "at": [
-      0.3,
-      0.3
+      0.5,
+      0.5
      ],
      "prop": "lair_bone_floor"
     },
     {
      "at": [
-      0.7,
-      0.7
+      0.2,
+      0.2
      ],
-     "prop": "lair_bone_floor"
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.8,
+      0.8
+     ],
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.75,
+      0.3
+     ],
+     "prop": "horse_bones"
     },
     {
      "at": [
       0.12,
       0.12
      ],
-     "prop": "bone_midden"
-    },
-    {
-     "at": [
-      0.88,
-      0.88
-     ],
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
@@ -3643,20 +3903,32 @@
       0.88,
       0.15
      ],
+     "min_side": 12.0,
      "prop": "bone_midden"
     },
     {
      "at": [
-      0.12,
-      0.85
+      0.88,
+      0.88
      ],
+     "min_side": 14.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.15,
+      0.88
+     ],
+     "min_side": 13.0,
      "prop": "lair_carcass"
     },
     {
      "at": [
-      0.5,
-      0.06
+      0.28,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
@@ -3708,7 +3980,7 @@
     },
     {
      "at": [
-      0.5,
+      0.28,
       0.06
      ],
      "kind": "high"
@@ -3751,7 +4023,7 @@
     },
     {
      "at": [
-      0.5,
+      0.28,
       0.12
      ],
      "kind": "statue_foot"
@@ -3770,15 +4042,18 @@
     "age": {
      "remove": [
       "lair_carcass",
-      "campfire"
+      "campfire",
+      "hearth_fire"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "bone_pile"
       }
      ]
@@ -3792,6 +4067,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -3813,17 +4089,20 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 10.5,
+        "prop": "bone_pile"
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -3832,7 +4111,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -3851,8 +4131,18 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "lair_carcass"
+       "at": [
+        0.3,
+        0.75
+       ],
+       "prop": "horse_bones"
+      },
+      {
+       "at": [
+        0.6,
+        0.2
+       ],
+       "prop": "horse_bones"
       }
      ]
     }
@@ -3874,16 +4164,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     13
     ],
     "d": [
-     14,
-     18
+     9,
+     13
     ],
     "h": [
-     7.0,
-     10.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3911,9 +4201,11 @@
    "props": [
     {
      "at": [
-      0.1,
+      0.0,
       0.12
      ],
+     "anchor": "wall:w",
+     "min_side": 10.0,
      "prop": "lair_rubbing_stone"
     },
     {
@@ -3928,15 +4220,19 @@
     {
      "at": [
       0.9,
-      0.12
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "lair_dung"
     },
     {
      "at": [
-      0.92,
-      0.85
+      0.2,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
      "prop": "bone_pile"
     }
    ],
@@ -4002,17 +4298,13 @@
    "change": {
     "age": {
      "remove": [
-      "lair_carcass",
-      "campfire"
+      "lair_carcass"
      ],
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "bone_pile"
       }
      ]
     },
@@ -4025,6 +4317,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
@@ -4046,17 +4339,16 @@
        },
        {
         "at": "wall",
-        "prop": "bone_midden"
+        "min_side": 12.0,
+        "prop": "bone_pile"
        }
-      ],
-      "remove": [
-       "campfire"
       ]
      },
      "beasts": {
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        },
        {
@@ -4065,7 +4357,8 @@
        }
       ],
       "remove": [
-       "campfire"
+       "campfire",
+       "hearth_fire"
       ]
      }
     }
@@ -4081,9 +4374,11 @@
      "add": [
       {
        "at": [
-        0.8,
-        0.7
+        1.0,
+        0.85
        ],
+       "anchor": "wall:e",
+       "min_side": 12.0,
        "prop": "lair_rubbing_stone"
       }
      ]
