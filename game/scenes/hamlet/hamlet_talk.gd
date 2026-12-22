@@ -228,3 +228,5 @@ func _hold_end() -> void:
 	if a == null or not is_instance_valid(a):
 		return
 	a.external_hold.erase(_hold_tag())
+	if a.external_hold.is_empty():
+		CastersT.let_go(a)

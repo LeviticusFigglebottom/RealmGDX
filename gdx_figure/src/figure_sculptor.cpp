@@ -1467,11 +1467,17 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		const ptrdiff_t gy = (ptrdiff_t)g.sx * g.sz;
 		std::vector<std::pair<size_t, Vector3>> to;
 		to.reserve(face.size());
+		std::vector<uint8_t> ask(g.mat.size(), 1); // a cell among neighbours that stayed as they were answers as it did
 		for (int it = 0; it < (visage || hand ? 6 : 3); it++) {
 			to.clear();
 			for (size_t i : face) {
+				if (!ask[i]) {
+					continue;
+				}
+				ask[i] = 0;
 				Vector3 near_n[27];
 				int cnt = 0, six = 0;
+				bool same = way[i] != Vector3(); // on a plane all agree: nothing to count
 				if (way[i] != Vector3()) {
 					near_n[cnt++] = way[i];
 					six = 1;
@@ -1483,12 +1489,16 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 						}
 						size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
 						if (one(i, j) && way[j] != Vector3()) {
+							same = same && way[j] == way[i];
 							near_n[cnt++] = way[j];
 						}
 					}
 					if (round == 0) {
 						six = cnt;
 					}
+				}
+				if (same) {
+					continue;
 				}
 				float best = 0.0f;
 				int pick = -1;
@@ -1513,6 +1523,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 			for (const auto &e : to) {
 				way[e.first] = e.second;
+				ask[e.first] = 1;
+				for (int k = 0; k < 26; k++) {
+					ask[(size_t)((ptrdiff_t)e.first + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx)] = 1;
+				}
 			}
 		}
 		// What is left in small scraps joins the larger plane beside it that faces most nearly the same way.

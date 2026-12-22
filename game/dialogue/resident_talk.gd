@@ -244,7 +244,7 @@ func _sun() -> DirectionalLight3D:
 
 ## The speaker's portrait while the panel is open (TalkLens). Presentation only.
 func _tick_lens() -> void:
-	var me := _player_body() if is_open() and talking != 0 else null
+	var me := _player_body() if is_open() and (talking != 0 or talking_key != "") else null      # (their last words too are said to one's face)
 	var sp := _speaker() if me != null else {}
 	if sp.is_empty():
 		if _shot_key != "":

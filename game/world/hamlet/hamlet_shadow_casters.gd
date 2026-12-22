@@ -181,8 +181,21 @@ static func _hurt_full(a: Node3D, full: bool) -> void:
 static func wake(a: Node3D) -> void:
 	a.set("full_sim", true)
 	_collide(a, true)
-	if a is CharacterBody3D:
-		(a as CharacterBody3D).apply_floor_snap()
+	var body := a as CharacterBody3D
+	if body != null:
+		# who walks without a body walks through people: while he is held he makes room for none of them, or the first who
+		# stands in him throws him a foot and more aside
+		if not body.has_meta(&"held_mask"):
+			body.set_meta(&"held_mask", body.collision_mask)
+			body.collision_mask &= ~RigActor.ACTOR_LAYER
+		body.apply_floor_snap()
+
+
+## Let go again (every hold is over).
+static func let_go(a: Node3D) -> void:
+	if a is CollisionObject3D and a.has_meta(&"held_mask"):
+		(a as CollisionObject3D).collision_mask = int(a.get_meta(&"held_mask"))
+		a.remove_meta(&"held_mask")
 
 
 static func _collide(a: Node3D, on: bool) -> void:
