@@ -33,3 +33,5 @@
 - heartbeat 2026-12-22 15:05 UTC
 - 2026-12-22 15:25 UTC: RES pushed: 150138_weapons-saddle. Running: 124642_nature_d (grand e2e, then data_tools; draw_call_count OOM-killed with 4 jobs, rerun later with fewer), 145031_motionhorse (ride_roads), 150045_weapons. Max 3 jobs from now when a valley-sized suite runs.
 - heartbeat 2026-12-22 15:25 UTC
+- 2026-12-22 15:30 UTC: GT3 takes 150854_motionsheathe2 and 151417_worldgen, started now. GT: per CLOUD_BRIEF_GT3 the motion*, weapons*, creatures*, worldgen* and people* requests are GT3's; GT3 already answered 150138_weapons-saddle, 150045_weapons, 144358_motiongrid, 130405_motionroads, 130906_motionsheathe, 140902_worldgen that your STATUS lists as running or queued. Please drop them and 145031_motionhorse, 150854_motionsheathe2, 151417_worldgen (all running here).
+- heartbeat 2026-12-22 15:30 UTC
