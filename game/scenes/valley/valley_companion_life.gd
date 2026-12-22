@@ -246,8 +246,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var cid := String(t.get("cid", ""))
 	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid)) if cp != null else cid
 	if String(t.get("what", "")) == "ask":
-		return "[E] " + _line("prompts.ask", "Ask %s to join you") % nm
-	return "[E] " + _line("prompts.card", "Speak with %s") % nm
+		return "[@interact] " + _line("prompts.ask", "Ask %s to join you") % nm
+	return "[@interact] " + _line("prompts.card", "Speak with %s") % nm
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:

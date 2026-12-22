@@ -298,7 +298,7 @@ func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
 
-## The prompt as it was given, key marker included (for example "[E] Talk to Marta").
+## The prompt as it was given, action marker included (for example "[@interact] Talk to Marta").
 func prompt_text() -> String:
 	return _prompt_text
 
@@ -428,7 +428,9 @@ func clear_prompt() -> void:
 	_apply_prompt("")
 
 
-## Splits "[E] Talk to Marta" into the key cap and the words.
+var _prompt_epoch := 0
+
+## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
@@ -439,9 +441,13 @@ func _apply_prompt(raw: String) -> void:
 			if close > 1:
 				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
 				# the player has bound to it, never the marker's letter.
-				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
+				var mk := words.substr(1, close - 1).strip_edges()
+				key = _KeyCapKit.marker_cap(mk, _KeyCapKit.pad_connected())
+				if key == mk and mk.begins_with("@"):      # unbound: a readable "(unbound: Interact)", never the id
+					key = InputPrompt.key_for(StringName(mk.substr(1)))
 				words = words.substr(close + 1).strip_edges()
-		_prompt_lbl.text = words
+		_prompt_lbl.text = InputPrompt.fill(words)   # a marker later in the words ("press [@jump] to...") too
+		_prompt_epoch = InputPrompt.epoch()
 		_prompt_lbl.tooltip_text = _prompt_text
 		_prompt_key.set_key(key)
 		_prompt_key.visible = key != ""
@@ -850,7 +856,7 @@ var _toast_dur := 0.0
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := msg.strip_edges()
+	var text := InputPrompt.fill(msg.strip_edges())   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
@@ -941,6 +947,9 @@ func tick_hud_effects(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
+	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
+	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
+		_apply_prompt(_prompt_text)
 	_sync_compass_and_prompt_from_parent()
 	_update_lock_marker()
 
@@ -1057,7 +1066,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Use %s" % String(near_st.get("short_label", "Station"))
+					best_txt = "[@interact] Use %s" % String(near_st.get("short_label", "Station"))
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1066,7 +1075,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+					best_txt = "[@interact] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1075,7 +1084,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
+					best_txt = "[@interact] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1084,7 +1093,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+					best_txt = "[@interact] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
 	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):

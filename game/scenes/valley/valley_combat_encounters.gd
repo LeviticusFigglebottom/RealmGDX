@@ -2970,7 +2970,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": String(d["id"]),
 					"kind": "loot_drop",
-					"prompt": "[E] Search %s" % String(d.get("name", "the fallen")),
+					"prompt": "[@interact] Search %s" % String(d.get("name", "the fallen")),
 					"distance_m": snappedf(dist, 0.01),
 					"pos": dp,
 					"archetype": String(d["archetype"]),
@@ -2986,7 +2986,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 			best = {
 				"id": "armory_weapon_rack",
 				"kind": "armory_rack",
-				"prompt": "[E] Look over the smith's rack",
+				"prompt": "[@interact] Look over the smith's rack",
 				"distance_m": snappedf(rack_d, 0.01),
 				"pos": _armory_rack_pos,
 			}
@@ -3004,7 +3004,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": "duelist_ser_aldric",
 					"kind": "sparring_duelist",
-					"prompt": "[E] Spar with Ser Aldric of Belorgard",
+					"prompt": "[@interact] Spar with Ser Aldric of Belorgard",
 					"distance_m": snappedf(dd, 0.01),
 					"pos": dpos,
 				}
