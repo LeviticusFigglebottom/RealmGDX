@@ -342,7 +342,7 @@ func _run() -> void:
 
 	var insp_res := act.perform_action("inn_bounty_post", "inspect_valley_contracts", 0)
 	gate("G18", bool(insp_res.get("ok", false)) and (insp_res.get("contracts", []) as Array).size() == 3 and int(insp_res.get("inspections", 0)) == 1,
-		"Inspect Belongard Valley Contracts lists all 3 posted valley notices",
+		"Read the bills lists all 3 posted valley notices",
 		"count=%d" % (insp_res.get("contracts", []) as Array).size())
 
 	var acc_res := act.perform_action("inn_bounty_post", "accept_road_salt_contract", 0)
@@ -408,7 +408,7 @@ func _run() -> void:
 	sc.action_open_inn_activity("inn_bounty_post", 0)
 	await render_frames(2)
 	var title_bp := String(act._modal_title.text)
-	gate("G24", title_kb.contains("Knucklebones") and title_bp.contains("Bounty"),
+	gate("G24", title_kb.contains("Dice Table") and title_bp.contains("Rumour Post"),
 		"Switching between all 3 stations updates overlay title, telemetry & actions cleanly",
 		"kb='%s' bp='%s'" % [title_kb, title_bp])
 

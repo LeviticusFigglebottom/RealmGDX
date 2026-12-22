@@ -3,7 +3,7 @@ extends "res://tools/region/region_ride.gd"
 ## on: at the hour when most of a settlement's people are on their way, a camera standing by the street films them pass,
 ## then the hero gallops through; MotionProbe watches everybody all the while.
 ##   REALM_REGION=1 godot --path game --fixed-fps 60 --script res://tools/motion/walk_film.gd -- out=<dir> \
-##       --saves-root=<dir> --prefs-dir=<dir> [frames=16] [every=5] [belorgard=1]
+##       --saves-root=<dir> --prefs-dir=<dir> [frames=16] [every=5] [only=mount]
 ## Writes side_<n>.png (the standing camera), ride_<n>.png (from the saddle), town_<n>.png (Belorgard's square) and
 ## probe.json. Without --fixed-fps the frames come as fast as the machine makes them (numbers under real load; no film).
 
@@ -16,6 +16,7 @@ var _probe: Node = null
 var _n := 16
 var _every := 5
 var _film := true
+var _only_mount := false
 var _rows := []
 var _by := {}
 
@@ -28,6 +29,8 @@ func _run() -> void:
 			_every = int(a.get_slice("=", 1))
 		elif a == "film=0":
 			_film = false
+		elif a == "only=mount":
+			_only_mount = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -65,6 +68,10 @@ func _run() -> void:
 	_probe.set("on", false)
 	root.add_child(_probe)
 	var ai: AiDirector = _lv.get("ai_director")
+	if _only_mount:
+		await _mount_film()
+		quit()
+		return
 	if _rg != null and ai.settlements != null:
 		await _settlement(ai)
 	await _belorgard(ai)
@@ -125,6 +132,59 @@ func _tell(label: String) -> void:
 func _shoot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_out, name], 0.92)
+
+
+## Into the saddle and down again from a standing camera, every second frame from the one before he is told to; then a
+## few strides at the walk, the trot and the gallop from beside the road (mount_, down_, go_).
+func _mount_film() -> void:
+	var pts: PackedVector2Array = _world.get_road_splines()["east_caravan_highroad"]
+	var i0 := 0
+	while i0 < pts.size() - 3 and pts[i0].x < 45.0:
+		i0 += 1
+	var p := pts[i0]
+	var d := (pts[i0 + 1] - p).normalized()
+	_put(p, d)
+	await _landed()
+	_hour(11.0)
+	var vm := ValleyMounts.of(_lv)
+	vm.grant_horse(0)
+	_horse = vm.body(0)
+	var hp := p + Vector2(-d.y, d.x) * -1.3
+	_horse.mode = &"idle"
+	_horse.place(Vector3(hp.x, _world.ground_y_at(hp.x, hp.y), hp.y), atan2(d.x, d.y))
+	await _frames(60)
+	var cam := Camera3D.new()
+	cam.fov = 45.0
+	root.add_child(cam)
+	var c3 := _horse.global_position
+	for back: float in [-1.0, 1.0]:
+		var eye := c3 + Vector3(-d.y, 0.0, d.x) * 4.6 * back * -1.0 + Vector3(d.x, 0.0, d.y) * -2.2 + Vector3(0.0, 1.7, 0.0)
+		cam.look_at_from_position(eye, c3 + Vector3(0.0, 1.1, 0.0))
+		if root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c3 + Vector3(0, 1.3, 0), eye, 1)).is_empty():
+			break
+	cam.make_current()
+	await _frames(10)
+	_rider.play_gesture(&"whistle")
+	for k in 6:
+		await _frames(8)
+		await _shoot("whistle_%02d" % k)
+	await _frames(40)
+	await _shoot("mount_00")
+	print("FILM: mount ", str(vm.mount(0)).left(120))
+	for k in range(1, 40):
+		if k > 6:
+			await process_frame
+			await process_frame
+		await _shoot("mount_%02d" % k)
+	await _frames(30)
+	print("FILM: dismount ", str(vm.dismount(0, true)).left(120))
+	for k in 40:
+		if k > 6:
+			await process_frame
+			await process_frame
+		await _shoot("down_%02d" % k)
+	cam.queue_free()
+	_pc.cam.make_current()
 
 
 ## The walker on the longest straight ahead, and a camera a few metres to the side of where they will pass.

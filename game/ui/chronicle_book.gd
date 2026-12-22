@@ -9,6 +9,9 @@ extends Control
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _PlayerSlots = preload("res://core/commands/player_slots.gd")
+const _Art = preload("res://ui/kit/ui_art.gd")
+const _Words = preload("res://ui/kit/player_words.gd")
+const _ScreenWords = preload("res://ui/kit/screen_words.gd")
 
 const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables"]
 const CHAPTER_TITLES: Array[String] = [
@@ -33,10 +36,10 @@ const GOOD_LABELS := {
 }
 
 const ITEMS_PER_PAGE := {
-	"annals": 6,
+	"annals": 5,
 	"ledger": 8,
-	"deeds_rumors": 6,
-	"notables": 9,
+	"deeds_rumors": 5,
+	"notables": 7,
 }
 
 var book_data: Dictionary = {}
@@ -445,6 +448,20 @@ static func realm_line(pol: Dictionary) -> String:
 		float(pol.get("tax_rate", 0.0)) * 100.0, int(pol.get("army_troops", 0)), int(pol.get("wars", 0)), int(pol.get("capital_walls", 0)), dec]
 
 
+## The same line as a clerk would put it to a reader.
+static func realm_words(pol: Dictionary) -> String:
+	var out := PackedStringArray(["The treasury holds %s" % _ChronicleFormat.format_int_commas(int(float(pol.get("treasury", 0.0)))),
+		"taxes at %.0f in the hundred" % (float(pol.get("tax_rate", 0.0)) * 100.0)])
+	var host := int(pol.get("army_troops", 0))
+	var wars := int(pol.get("wars", 0))
+	out.append("no host in the field" if host <= 0 else "%s under arms" % _ChronicleFormat.format_int_commas(host))
+	out.append("at peace" if wars <= 0 else ("at war" if wars == 1 else "at war on %d fronts" % wars))
+	if pol.get("directive") is Dictionary:
+		var d: Dictionary = pol["directive"]
+		out.append("%s has decreed: %s" % [String(d.get("issuer_name", "The ruler")), String(d.get("kind_token", "")).replace("_", " ")])
+	return " · ".join(out)
+
+
 ## Deterministic plain-text export of the full Chronicle Book (for headless verification & Worldline book diffs).
 func export_plain_text() -> String:
 	return export_plain_text_from_data(book_data)
@@ -533,28 +550,13 @@ func _ensure_ui() -> void:
 		return
 	_ui_built = true
 
-	var leather := PanelContainer.new()
-	leather.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills its own control, which sits inside the centred ChronicleBookModal window
-	var sb_leather := StyleBoxFlat.new()
-	sb_leather.bg_color = Color("#3b2314")
-	sb_leather.border_color = Color("#8f6b3a")
-	sb_leather.set_border_width_all(3)
-	sb_leather.set_corner_radius_all(8)
-	sb_leather.set_content_margin_all(12)
-	leather.add_theme_stylebox_override(&"panel", sb_leather)
-	add_child(leather)
-
+	# One vellum leaf, in the window's own manuscript art (the book's cover is the window's frame).
 	var parchment := PanelContainer.new()
-	parchment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parchment.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var sb_paper := StyleBoxFlat.new()
-	sb_paper.bg_color = Color("#f3e6c8")
-	sb_paper.border_color = Color("#bfa475")
-	sb_paper.set_border_width_all(2)
-	sb_paper.set_corner_radius_all(4)
-	sb_paper.set_content_margin_all(16)
-	parchment.add_theme_stylebox_override(&"panel", sb_paper)
-	leather.add_child(parchment)
+	parchment.name = "BookLeaf"
+	parchment.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills its own control, which sits inside the centred ChronicleBookModal window
+	parchment.theme = _Art.theme("manuscript")
+	parchment.add_theme_stylebox_override(&"panel", _Art.slice("manuscript/leaf"))
+	add_child(parchment)
 
 	var vbox := VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -573,13 +575,12 @@ func _ensure_ui() -> void:
 	hdr_row.add_child(title_col)
 
 	_title_label = Label.new()
-	_title_label.add_theme_font_size_override(&"font_size", 22)
-	_title_label.add_theme_color_override(&"font_color", Color("#2a190d"))
+	_title_label.theme_type_variation = &"TitleLabel"
 	title_col.add_child(_title_label)
 
 	_subtitle_label = Label.new()
-	_subtitle_label.add_theme_font_size_override(&"font_size", 13)
-	_subtitle_label.add_theme_color_override(&"font_color", Color("#644a32"))
+	_subtitle_label.theme_type_variation = &"SubtitleLabel"
+	_subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_col.add_child(_subtitle_label)
 
 	_slot_label = Label.new()
@@ -596,7 +597,6 @@ func _ensure_ui() -> void:
 		var btn := Button.new()
 		btn.text = CHAPTER_TITLES[ci]
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override(&"font_size", 13)
 		btn.pressed.connect(set_chapter.bind(ci))
 		tab_row.add_child(btn)
 		_tab_buttons.append(btn)
@@ -625,23 +625,18 @@ func _ensure_ui() -> void:
 	vbox.add_child(foot)
 
 	_prev_btn = Button.new()
-	_prev_btn.text = "< Prev Page"
-	_prev_btn.add_theme_font_size_override(&"font_size", 12)
-	_style_parchment_button(_prev_btn)
+	_prev_btn.text = "‹  Turn back"
 	_prev_btn.pressed.connect(prev_page)
 	foot.add_child(_prev_btn)
 
 	_page_label = Label.new()
 	_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_page_label.add_theme_font_size_override(&"font_size", 13)
-	_page_label.add_theme_color_override(&"font_color", Color("#4e3822"))
+	_page_label.theme_type_variation = &"SubtitleLabel"
 	foot.add_child(_page_label)
 
 	_next_btn = Button.new()
-	_next_btn.text = "Next Page >"
-	_next_btn.add_theme_font_size_override(&"font_size", 12)
-	_style_parchment_button(_next_btn)
+	_next_btn.text = "Turn the leaf  ›"
 	_next_btn.pressed.connect(next_page)
 	foot.add_child(_next_btn)
 
@@ -651,18 +646,21 @@ func _render_ui() -> void:
 		return
 	var sname := String(book_data.get("settlement_name", "Valley"))
 	var rname := String(book_data.get("realm_name", ""))
-	_title_label.text = "CHRONICLE OF %s — INN LEDGER" % sname.to_upper()
-	var famine_flag := "  |  [FAMINE ALERT]" if bool(book_data.get("famine", false)) else ""
-	_subtitle_label.text = "%s  |  %s  |  Pop %d  |  FoodSec %.0f%%  |  Unrest %.0f%%%s" % [
-		rname,
-		String(book_data.get("date", "")),
-		int(book_data.get("population", 0)),
-		float(book_data.get("food_security", 1.0)) * 100.0,
-		float(book_data.get("unrest", 0.0)) * 100.0,
-		famine_flag,
-	]
+	_title_label.text = "The Chronicle of %s" % sname
+	var state := PackedStringArray([rname, _Words.date_words(String(book_data.get("date", ""))),
+		"%s souls" % _ChronicleFormat.format_int_commas(int(book_data.get("population", 0)))])
+	if bool(book_data.get("famine", false)):
+		state.append("famine in the streets")
+	elif float(book_data.get("food_security", 1.0)) < 0.35:
+		state.append("the granary is low")
+	var unrest := float(book_data.get("unrest", 0.0))
+	if unrest >= 0.6:
+		state.append("the people are close to rising")
+	elif unrest >= 0.3:
+		state.append("there is grumbling in the market")
+	_subtitle_label.text = " · ".join(state)
 	if not (book_data.get("realm_policy", {}) as Dictionary).is_empty():
-		_subtitle_label.text += "\n" + realm_line(book_data["realm_policy"])
+		_subtitle_label.text += "\n" + realm_words(book_data["realm_policy"])
 	# Player-facing page: no slot numbers (developer detail stays on the dev console).
 	_slot_label.text = ""
 	_slot_label.visible = false
@@ -670,15 +668,7 @@ func _render_ui() -> void:
 	for ci in _tab_buttons.size():
 		var b: Button = _tab_buttons[ci]
 		var active := (ci == current_chapter)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("#7d271c") if active else Color("#dcc9a2")
-		sb.border_color = Color("#541911") if active else Color("#b69b6c")
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(4)
-		sb.set_content_margin_all(5)
-		b.add_theme_stylebox_override(&"normal", sb)
-		b.add_theme_stylebox_override(&"hover", sb)
-		b.add_theme_color_override(&"font_color", Color("#fdf5e2") if active else Color("#3c2716"))
+		b.theme_type_variation = &"TabButtonActive" if active else &"TabButton"
 
 	for child in _body_box.get_children():
 		child.queue_free()
@@ -696,162 +686,130 @@ func _render_ui() -> void:
 			_render_notables(chapters.get("notables", []))
 
 	var total_pages := get_page_count()
-	_page_label.text = "%s  —  Folio %d of %d" % [CHAPTER_TITLES[current_chapter], current_page + 1, total_pages]
+	_page_label.text = "Leaf %d of %d" % [current_page + 1, total_pages]
 	_prev_btn.disabled = (current_page <= 0)
 	_next_btn.disabled = (current_page >= total_pages - 1)
+
+
+## One entry of the book: a red heading line, the sentence, and quieter lines under it, with a hairline after.
+func _entry(head: String, body: String, under: Array = [], mark := "") -> void:
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 1)
+	_body_box.add_child(vb)
+	if head != "" or mark != "":
+		var h := Label.new()
+		h.theme_type_variation = &"SectionLabel"
+		h.text = " · ".join([mark, head].filter(func(t: String) -> bool: return t != ""))
+		vb.add_child(h)
+	var b := Label.new()
+	b.text = _ChronicleFormat.capitalize_first(body)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(b)
+	for u: Variant in under:
+		if String(u).strip_edges() == "":
+			continue
+		var l := Label.new()
+		l.theme_type_variation = &"SubtitleLabel"
+		l.text = String(u)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb.add_child(l)
+	_body_box.add_child(HSeparator.new())
+
+
+func _quiet(words: String) -> void:
+	var l := Label.new()
+	l.theme_type_variation = &"SubtitleLabel"
+	l.text = words
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body_box.add_child(l)
 
 
 func _render_annals(items: Array) -> void:
 	var per := int(ITEMS_PER_PAGE["annals"])
 	var start := current_page * per
-	var end := mini(items.size(), start + per)
 	if items.is_empty():
-		_body_box.add_child(_ink_label("No recorded annals yet for this settlement.", 14, Color("#6b5239")))
+		_quiet("The chronicler has written nothing of this place yet.")
 		return
-	for i in range(start, end):
+	var here := String(book_data.get("settlement_name", ""))
+	for i in range(start, mini(items.size(), start + per)):
 		var e: Dictionary = items[i]
-		var is_wl := bool(e.get("worldline", false))
-		var card := _parchment_card(Color("#f8edd2") if not is_wl else Color("#fbf0cb"), Color("#b86b1a") if is_wl else Color("#cfb78b"))
-		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override(&"separation", 2)
-		card.add_child(vb)
-
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override(&"separation", 7)
-		vb.add_child(top)
-		top.add_child(_ink_label(String(e.get("date", "")), 12, Color("#735334")))
-		var tlbl := String(e.get("tag_label", ""))
-		if not tlbl.is_empty():
-			var ev_tag := String(e.get("tag", ""))
-			var tbg := Color("#5c3d22") if ev_tag in ["DEED", "CLEARED", "RECONCILE"] else (Color("#7f2a1f") if ev_tag in ["BURNED", "FAMINE", "WAR", "RAID", "FIRE"] else Color("#6e5b43"))
-			top.add_child(_pill_badge(tlbl.to_upper(), tbg, Color("#fff7e8")))
-		if is_wl:
-			top.add_child(_pill_badge("WORLDLINE DEED", Color("#8c2318"), Color("#fff4dc")))
+		var head := _Words.date_words(String(e.get("date", "")))
 		var place_nm := String(e.get("place_name", ""))
-		if not place_nm.is_empty():
-			top.add_child(_ink_label("• " + place_nm, 12, Color("#6e563d")))
-
-		var body_txt := String(e.get("body", e.get("text", "")))
-		vb.add_child(_ink_label(body_txt, 14, Color("#24150a"), true))
+		if place_nm != "" and place_nm != here:
+			head += " · " + place_nm
+		var why: Array = []
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
-			vb.add_child(_ink_label("   Because: " + _ChronicleFormat.format_why_prose(String(why_arr[wi])), 12, Color("#6b4c2e"), true))
-		_body_box.add_child(card)
+			why.append("Because of this: %s" % _Words.dated(_ChronicleFormat.format_why_prose(String(why_arr[wi]))))
+		_entry(head, String(e.get("prose", e.get("body", ""))), why, "Your doing" if bool(e.get("worldline", false)) else "")
 
 
 func _render_ledger(ledger: Dictionary) -> void:
-	var goods: Array = ledger.get("goods", [])
-	var tbl := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#eadab6")
-	sb.border_color = Color("#bda172")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.set_content_margin_all(10)
-	tbl.add_theme_stylebox_override(&"panel", sb)
-	_body_box.add_child(tbl)
-
 	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override(&"h_separation", 12)
-	grid.add_theme_constant_override(&"v_separation", 6)
-	tbl.add_child(grid)
-
-	for h: String in ["Good", "Base", "Live Price", "Ratio", "Band", "Stock / Demand"]:
-		var hl := _ink_label(h, 13, Color("#4c2e16"))
+	grid.name = "PriceTable"
+	grid.columns = 4
+	grid.add_theme_constant_override(&"h_separation", 44)
+	grid.add_theme_constant_override(&"v_separation", 4)
+	_body_box.add_child(grid)
+	for h: String in ["Goods", "Price today", "Against the usual", "In the stores"]:
+		var hl := Label.new()
+		hl.theme_type_variation = &"SectionLabel"
+		hl.text = h
 		grid.add_child(hl)
-
-	for g in goods:
+	for g: Dictionary in ledger.get("goods", []):
 		var band := String(g.get("band", "fair"))
-		var band_col := _band_color(band)
-		grid.add_child(_ink_label(String(g.get("label", g.get("theme_id", ""))), 13, Color("#26170c")))
-		grid.add_child(_ink_label("%.2f" % float(g.get("base", 1.0)), 13, Color("#5c442c")))
-		grid.add_child(_ink_label("%.2f" % float(g.get("price", 1.0)), 13, band_col))
-		grid.add_child(_ink_label("%.2fx" % float(g.get("index_ratio", 1.0)), 13, band_col))
-		grid.add_child(_pill_badge(band.to_upper(), band_col, Color("#fff8ea")))
-		grid.add_child(_ink_label("%s / %s" % [
-			_ChronicleFormat.format_int_commas(int(round(float(g.get("stock", 0.0))))),
-			_ChronicleFormat.format_int_commas(int(round(float(g.get("demand", 0.0))))),
-		], 12, Color("#4b3826")))
-
-	_body_box.add_child(_ink_label("Active Valley Caravans", 15, Color("#3a2210")))
+		for cell: String in [String(g.get("label", g.get("theme_id", ""))), _ScreenWords.w("screen.annals.price", {"n": maxi(1, roundi(float(g.get("price", 1.0))))}),
+				{"scarce": "Scarce, very dear", "dear": "Dear", "fair": "Fair", "cheap": "Cheap", "glut": "A glut, very cheap"}.get(band, band.capitalize()),
+				_ChronicleFormat.format_int_commas(int(round(float(g.get("stock", 0.0)))))]:
+			var l := Label.new()
+			l.text = cell
+			grid.add_child(l)
+	_body_box.add_child(HSeparator.new())
+	var road := Label.new()
+	road.theme_type_variation = &"HeadingLabel"
+	road.text = _ScreenWords.w("screen.annals.on_the_road")
+	_body_box.add_child(road)
 	var caravans: Array = ledger.get("caravans", [])
 	if caravans.is_empty():
-		_body_box.add_child(_ink_label("No caravans currently listed on local roads.", 13, Color("#6b5239")))
-	else:
-		for ci in mini(4, caravans.size()):
-			var c: Dictionary = caravans[ci]
-			var card := _parchment_card(Color("#f7ebd0"), Color("#cbb284"))
-			@warning_ignore("integer_division")
-			var pct_progress := int(c["progress"]) / 10
-			var txt := "Caravan  |  %s → %s  |  Status: %s  |  Progress: %d%%  |  Guards: %d (str %.1f)" % [
-				String(c["origin_name"]),
-				String(c["dest_name"]),
-				String(c["status"]).to_upper(),
-				pct_progress,
-				int(c["troops"]),
-				float(c["guard_strength"]),
-			]
-			if String(c.get("eta", "")) != "":
-				txt += "  |  %s" % _ChronicleFormat.capitalize_first(String(c["eta"]))
-			card.add_child(_ink_label(txt, 13, Color("#2b1b0e"), true))
-			_body_box.add_child(card)
+		_quiet(_ScreenWords.w("screen.annals.road_empty"))
+	for ci in mini(4, caravans.size()):
+		var c: Dictionary = caravans[ci]
+		var eta := String(c.get("eta", ""))
+		_entry("", "From %s to %s, with %s%s." % [String(c["origin_name"]), String(c["dest_name"]),
+			"%d guards" % int(c["troops"]) if int(c["troops"]) > 0 else "no guard", (", " + eta) if eta != "" else ""])
 
 
 func _render_deeds_rumors(items: Array) -> void:
 	var per := int(ITEMS_PER_PAGE["deeds_rumors"])
 	var start := current_page * per
-	var end := mini(items.size(), start + per)
 	if items.is_empty():
-		_body_box.add_child(_ink_label("Quiet times in the valley; no recorded deeds or situations.", 14, Color("#6b5239")))
+		_quiet("Quiet times: no deeds, no troubles, not even a rumour.")
 		return
-	for i in range(start, end):
+	for i in range(start, mini(items.size(), start + per)):
 		var dr: Dictionary = items[i]
-		var is_wl := bool(dr.get("player_linked", false))
 		var st := String(dr.get("state", ""))
-		var bg := Color("#fcf0cb") if is_wl else Color("#f8edd2")
-		var bdr := Color("#9c2d1e") if is_wl else (Color("#7e6d55") if st == "moot" else Color("#cbb284"))
-		var card := _parchment_card(bg, bdr)
-		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override(&"separation", 3)
-		card.add_child(vb)
-
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 6)
-		vb.add_child(row)
-		if is_wl:
-			row.add_child(_pill_badge("WORLDLINE", Color("#8c2318"), Color("#fff4dc")))
-		var st_col := Color("#236636") if st == "resolved" else (Color("#695b49") if st == "moot" else (Color("#9b391a") if st == "open" else Color("#5e4835")))
-		row.add_child(_pill_badge(st.to_upper(), st_col, Color("#fff8ea")))
-		row.add_child(_ink_label("%s — %s" % [String(dr.get("kind", "")).replace("_", " ").capitalize(), String(dr.get("place_name", ""))], 14, Color("#25160a")))
-
+		var place := String(dr.get("place_name", ""))
+		var mark := "Your doing" if bool(dr.get("player_linked", false)) else ""
 		if String(dr.get("entry_kind", "")) == "rumor":
-			vb.add_child(_ink_label("\"%s\"" % String(dr.get("text", "")), 13, Color("#493420"), true))
-		else:
-			var why_arr: Array = dr.get("why", [])
-			if not why_arr.is_empty():
-				vb.add_child(_ink_label(String(why_arr[0]), 13, Color("#362415"), true))
-				if why_arr.size() >= 2:
-					vb.add_child(_ink_label("   ↳ " + String(why_arr[1]), 12, Color("#6a4c30"), true))
-		_body_box.add_child(card)
+			_entry("Heard in %s" % place, "“%s”" % String(dr.get("text", "")), [], mark)
+			continue
+		var state_words: String = {"open": "still going on", "resolved": "put right", "moot": "came to nothing", "failed": "ended badly"}.get(st, st)
+		var why_arr: Array = dr.get("why", [])
+		var kind := String(dr.get("kind", "")).replace("_", " ").capitalize()
+		_entry("%s in %s, %s" % [kind, place, state_words], _Words.dated(String(why_arr[0])) if not why_arr.is_empty() else "%s in %s." % [kind, place],
+			[_Words.dated(String(why_arr[1]))] if why_arr.size() >= 2 else [], mark)
 
 
 func _render_notables(items: Array) -> void:
 	var per := int(ITEMS_PER_PAGE["notables"])
 	var start := current_page * per
-	var end := mini(items.size(), start + per)
-	for i in range(start, end):
+	for i in range(start, mini(items.size(), start + per)):
 		var n: Dictionary = items[i]
-		var card := _parchment_card(Color("#f8edd2"), Color("#cbb284"))
-		var txt := "%s  —  %s of %s (Age %d)  |  Temperament: %s" % [
-			String(n["name"]),
-			String(n["role"]).capitalize(),
-			String(n["residence_name"]),
-			int(n["age"]),
-			String(n["trait_summary"]),
-		]
-		card.add_child(_ink_label(txt, 13, Color("#2a190d"), true))
-		_body_box.add_child(card)
+		var nature := RegEx.create_from_string("\\s*\\([+-]?\\d+\\)").sub(String(n["trait_summary"]), "", true).to_lower()
+		_entry("", "%s, %s of %s, aged %d." % [String(n["name"]), String(n["role"]).replace("_", " "), String(n["residence_name"]), int(n["age"])],
+			["Known as %s." % nature] if nature != "" else [])
 
 
 static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary, is_wl: bool) -> Dictionary:
@@ -877,39 +835,6 @@ static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary
 	}
 
 
-static func _style_parchment_button(btn: Button) -> void:
-	var sb_norm := StyleBoxFlat.new()
-	sb_norm.bg_color = Color("#dcc9a2")
-	sb_norm.border_color = Color("#8f6f42")
-	sb_norm.set_border_width_all(1)
-	sb_norm.set_corner_radius_all(4)
-	sb_norm.content_margin_left = 10
-	sb_norm.content_margin_right = 10
-	sb_norm.content_margin_top = 4
-	sb_norm.content_margin_bottom = 4
-
-	var sb_hover := sb_norm.duplicate() as StyleBoxFlat
-	sb_hover.bg_color = Color("#e8d8b6")
-	sb_hover.border_color = Color("#7d271c")
-
-	var sb_press := sb_norm.duplicate() as StyleBoxFlat
-	sb_press.bg_color = Color("#ccb384")
-	sb_press.border_color = Color("#541911")
-
-	var sb_dis := sb_norm.duplicate() as StyleBoxFlat
-	sb_dis.bg_color = Color("#eadec0")
-	sb_dis.border_color = Color("#bfa882")
-
-	btn.add_theme_stylebox_override(&"normal", sb_norm)
-	btn.add_theme_stylebox_override(&"hover", sb_hover)
-	btn.add_theme_stylebox_override(&"pressed", sb_press)
-	btn.add_theme_stylebox_override(&"disabled", sb_dis)
-	btn.add_theme_color_override(&"font_color", Color("#2a190d"))
-	btn.add_theme_color_override(&"font_hover_color", Color("#2a190d"))
-	btn.add_theme_color_override(&"font_pressed_color", Color("#2a190d"))
-	btn.add_theme_color_override(&"font_disabled_color", Color("#6b553b"))
-
-
 static func _formatted_why_array(arr: Variant) -> Array[String]:
 	var out: Array[String] = []
 	if arr is Array:
@@ -933,16 +858,6 @@ static func _format_top_traits(traits: PackedInt32Array) -> String:
 	return ", ".join(out) if not out.is_empty() else "Balanced"
 
 
-static func _band_color(band: String) -> Color:
-	match band:
-		"scarce": return Color("#9b1c1c")
-		"dear": return Color("#b45309")
-		"fair": return Color("#4b3c25")
-		"cheap": return Color("#1f6b47")
-		"glut": return Color("#24527a")
-		_: return Color("#3a2a1a")
-
-
 static func _parchment_card(bg: Color, bdr: Color) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -952,24 +867,6 @@ static func _parchment_card(bg: Color, bdr: Color) -> PanelContainer:
 	sb.set_corner_radius_all(4)
 	sb.set_content_margin_all(8)
 	p.add_theme_stylebox_override(&"panel", sb)
-	return p
-
-
-static func _pill_badge(txt: String, bg: Color, fg: Color) -> PanelContainer:
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 6
-	sb.content_margin_right = 6
-	sb.content_margin_top = 1
-	sb.content_margin_bottom = 1
-	p.add_theme_stylebox_override(&"panel", sb)
-	var l := Label.new()
-	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 12)
-	l.add_theme_color_override(&"font_color", fg)
-	p.add_child(l)
 	return p
 
 

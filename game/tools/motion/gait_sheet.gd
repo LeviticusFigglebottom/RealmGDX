@@ -1,6 +1,6 @@
 extends SceneTree
 ## Lane prod-motion: people walking past a standing camera, to judge the walk by eye.
-##   godot --path game --fixed-fps 60 --script res://tools/motion/gait_sheet.gd -- out=<dir> [cols=9]
+##   godot --path game --fixed-fps 60 --script res://tools/motion/gait_sheet.gd -- out=<dir> [cols=9] [only=run,man]
 ## Row by row: a man, an old woman, a boy, a watchman, a priest, a man under a sack, a sad and a glad woman, one running.
 ## Each row is one stride in `cols` steps, everybody drawn where they really were, so a foot that slides shows.
 
@@ -17,6 +17,7 @@ const WHO := [
 ]
 var _out := "user://gait"
 var _cols := 9
+var _only := PackedStringArray()
 
 
 func _initialize() -> void:
@@ -25,6 +26,8 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a.begins_with("cols="):
 			_cols = int(a.substr(5))
+		elif a.begins_with("only="):
+			_only = a.substr(5).split(",")
 	_run.call_deferred()
 
 
@@ -66,6 +69,8 @@ func _run() -> void:
 	cam.make_current()
 	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	for w: Array in WHO:
+		if not _only.is_empty() and not String(w[0]) in _only:
+			continue
 		var look := NpcAssembler.look_for({person_seed = hash(w[0]) & 0xFFFF, lineage_seed = 5, culture = &"hearthfolk", role = StringName(w[1]),
 			wealth = &"common", sex = StringName(w[2]), age_band = StringName(w[3])}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
 		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)

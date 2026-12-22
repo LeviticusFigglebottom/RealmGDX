@@ -130,6 +130,24 @@ static func block_cost(blocked: float, family: StringName, stance: StringName, m
 	return {cost = blocked * 0.9 * float(stance_mods(stance).block_stamina) * mm, pass_frac = clampf(1.0 - eff + chip, 0.0, 1.0)}
 
 
+## Directional style: the side a player guards to stop a swing. Swings are named by the hand that makes them (a cut from HIS
+## right comes at your left), guards by where you move the mouse, so the two sides change places.
+static func guard_side(swing: StringName) -> StringName:
+	return &"left" if swing == &"right" else (&"right" if swing == &"left" else swing)
+
+
+## Directional style: does a foe with its guard up stop a swing from `swing`? It reads the side if the wind-up gives it
+## the time (read_delay); else it guesses, half the time the side it was last cut from (input_modes npc_reading).
+## `salt` makes the guess (no random stream is drawn).
+static func npc_guards(swing: StringName, windup_s: float, skill: float, last_seen: StringName, salt: int) -> bool:
+	if windup_s >= read_delay(skill, 0.0, 0.0):
+		return true
+	var h := absi(hash(salt))
+	if last_seen != &"" and h % 2 == 0:
+		return last_seen == swing
+	return [&"right", &"left", &"overhead", &"thrust"][(h / 2) % 4] == swing
+
+
 ## Parry window (seconds after raising the guard): stance.parry_window x weapon.parry.
 static func parry_window(family: StringName, stance: StringName) -> float:
 	return float(stance_mods(stance).parry_window) * float(CombatData.weapon_for(family).get("parry", 1.0))

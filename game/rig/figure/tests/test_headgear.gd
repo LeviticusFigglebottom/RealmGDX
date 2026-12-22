@@ -1,7 +1,8 @@
 extends SceneTree
 ## Nothing of the head comes through what is worn on it: every hat with every head of hair and every beard, for villagers
 ## (both sexes, an elder, a child) and for each dress of the hero, looked at from twenty sides. A texel of hair, brow, beard
-## or ear where the hat should be is a failure; the limit is none.
+## or ear where the hat should be is a failure; the limit is none. Then the gate is tried on faults made on purpose: a tuft
+## of hair 0.5 and 1 cm outside every hat, at its side and at its back; one it misses is a failure.
 ## godot --headless --path game --script res://rig/figure/tests/test_headgear.gd [-- hat=<name>]
 
 const HATS: Array[String] = ["cap", "brim", "straw", "fur_hat", "helmet", "nasal_helm", "bascinet", "hood", "pointed_hood", "exec_hood", "kerchief", "coif", "wrap", "mail_coif", "circlet"]
@@ -53,6 +54,9 @@ func _run() -> void:
 				_hero(dress, "long", bd)
 		for kit: StringName in GearLayers.KITS:
 			_look_at("kit %s" % kit, GearLayers.hero_desc(kit))
+	for hat in HATS:
+		if only == "" or hat == only:
+			_planted(hat)
 	print("%d views in %.1f s" % [looked, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("HEADGEAR: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -80,14 +84,74 @@ func _look_at(who: String, d: Dictionary, want := "") -> void:
 	if hat == "":
 		return
 	f.sculpt()
+	var r := _showing(f, hat)
+	if r[0] == 0:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL %s: %d texels show through, last %s" % [who, r[0], r[1]])
+
+
+## A tuft of hair through the hat, its crown so far outside it; grown until it does stand out when cells round it away.
+func _planted(hat: String) -> void:
+	var look := NpcAssembler.look_for({person_seed = 1201, sex = &"m", age_band = &"adult"})
+	look.face[&"sculpt"] = {"hat": hat, "hair_style": "short", "beard": "", "ears": "large", "bare_face": true}
+	var d := NpcAssembler.build_rig_desc(look)
+	var bone := FigureOps.bone_index(&"head")
+	var y: float = FigureHead.RIMS[hat] + 0.8 if FigureHead.RIMS.has(hat) else (5.62 if hat == "circlet" else 4.0)
+	for at: Array in [["side", Vector3.RIGHT], ["back", Vector3.FORWARD]]:
+		for cm: float in [0.5, 1.0]:
+			var ask := cm * 0.16
+			var out := 0.0
+			var seen := 0
+			for tries in 8:
+				var f := FigureSculpt.new()
+				f.plan(d)
+				f.sculpt()
+				var from := Vector3(0, y, -0.4)
+				var k := f.scales[bone] if f.scales.size() > bone else 1.0
+				var edge := _far(f, bone, from, at[1], k)
+				f.ops.physique = {}
+				f.ops.ell(&"head", int(f.ops.mats[&"hair"]), f.joints[bone] + from + (at[1] as Vector3) * (edge + ask - 0.45), Vector3.ONE * 0.45)
+				f.sculpt()
+				out = _far(f, bone, from, at[1], k) - edge
+				seen = _showing(f, hat)[0]
+				if out > 0.0:
+					break
+				ask += 0.03
+			print("planted hair %.1f cm outside the %s's %s: stands %.1f mm out, %d texels seen" % [cm, hat, at[0], out * 62.5, seen])
+			if seen > 0 and out > 0.0:
+				passed += 1
+			else:
+				failed += 1
+				print("FAIL hair %.1f cm outside the %s's %s is not noticed" % [cm, hat, at[0]])
+
+
+## How far anything reaches from a point of the head, in the units it is sculpted in.
+static func _far(f: FigureSculpt, bone: int, from: Vector3, dir: Vector3, k: float) -> float:
+	var pts := PackedVector3Array()
+	for n in 400:
+		pts.append((from + dir * n * 0.02) * k)
+	var m: PackedInt32Array = f.sculptor.call(&"surface_at", bone, pts)
+	for n in range(399, -1, -1):
+		if m[n] != 0:
+			return n * 0.02
+	return 0.0
+
+
+## What of the head shows where the hat should be: [texels, the last of them].
+func _showing(f: FigureSculpt, hat: String) -> Array:
 	var hair := {}                       # the head's own stuff that a hat hides
 	var flesh := {}
+	var lining := {}                     # the mail or leather worn under a helm
 	for k: StringName in f.ops.mats:
 		var i: int = int(f.ops.mats[k]) + 1
 		if k in [&"hair", &"beard", &"stubble", &"brow", &"brow_soft", &"tie"]:
 			hair[i] = k
 		elif k in [&"skin", &"blush"]:
 			flesh[i] = k
+		elif hat in ["helmet", "nasal_helm"] and k in [&"mail", &"leather"]:
+			lining[i] = k
 	var bone := FigureOps.bone_index(&"head")
 	var k := f.scales[bone] if f.scales.size() > bone else 1.0
 	var bad := 0
@@ -101,17 +165,13 @@ func _look_at(who: String, d: Dictionary, want := "") -> void:
 		looked += 1
 		for i in pic.size():
 			var m := pic[i] & 255
-			if not hair.has(m) and not flesh.has(m):
+			if not hair.has(m) and not flesh.has(m) and not lining.has(m):
 				continue
 			var at := eye.origin / k + (b.x * ((i % COLS) + 0.5 - COLS * 0.5) - b.y * (i / COLS + 0.5 - ROWS * 0.5)) * STEP - b.z * 0.1 * (pic[i] >> 8)
-			if _hidden(hat, at, flesh.has(m)):
+			if (at.y > float(FigureHead.RIMS[hat]) + 0.3) if lining.has(m) else _hidden(hat, at, flesh.has(m)):
 				bad += 1
-				worst = "%s at %s" % [hair.get(m, "skin"), at.snapped(Vector3.ONE * 0.1)]
-	if bad == 0:
-		passed += 1
-	else:
-		failed += 1
-		print("FAIL %s: %d texels show through, last %s" % [who, bad, worst])
+				worst = "%s at %s" % [hair.get(m, lining.get(m, "skin")), at.snapped(Vector3.ONE * 0.1)]
+	return [bad, worst]
 
 
 ## Whether a point of the head (above the neck joint, face to +z) belongs under this hat.

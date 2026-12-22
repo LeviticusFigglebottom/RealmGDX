@@ -1948,7 +1948,9 @@ func advance_world_days(days: int = 1) -> Dictionary:
 					livelihoods.advance_slot_day(sl, w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
-		m13_session.advance_ticks(n_days * 1440, chronicle)
+		# Every caller has already moved the Chronicle by these days: M13 only catches up with it. Handing it the
+		# Chronicle here ran the world on a second time (each midnight, journey and deed took twice its days).
+		m13_session.advance_ticks(maxi(n_days * 1440, _current_chronicle_tick() - m13_session.current_tick))
 	if election_sim != null:
 		election_sim.advance_day(n_days)
 	if hub_m8 != null and hub_m8.civic != null:

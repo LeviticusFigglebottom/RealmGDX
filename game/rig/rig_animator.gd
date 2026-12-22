@@ -67,9 +67,12 @@ var sprint_blend := 0.0       # 0..1 eased sprint ramp from RigActor
 var landing_impact := 0.0     # 0..1 landing impact severity from RigActor
 var weapon_stance := &""      # optional explicit weapon-family stance (WEAPON_STANCES)
 var bow_draw_weight := 0.0    # 0..1 bow draw depth when weapon_stance == &"bow_draw"
+var guard_side := &""         # directional style: the side the raised guard meets (&"" = the stance's own block)
+var _side_w := {}             # side -> weight, smoothed: the guard moves from side to side
 var shield_raised := false    # true when an offhand shield is raised into shield_guard
 var buckler := false          # the off hand's shield is a buckler, held in the fist (RigStances buckler_guard)
 # ---- combat-anim inputs (docs/prod/combat-anim) ----
+var slide_l := 0.0            # 0..1: how far the forward hand has slid down the haft to the rear one (a swing key's `slide_l`)
 var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
 var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills the glow)
 ## An AI fighter's wind-up reads from its body alone (combat-anim r2): the coil is reached early in the wind-up and
@@ -81,7 +84,7 @@ const TELE_REACH_LIGHT := 0.45    # share of the wind-up spent reaching the held
 const TELE_REACH_HEAVY := 0.55
 ## The held coil is this far into the clip's wind-up (the weapon up beside or over the head, in sight from the
 ## front); the last TELE_TRIGGER of the wind-up draws it the rest of the way back, the hitch before the blow.
-const TELE_HELD_LIGHT := 0.78
+const TELE_HELD_LIGHT := 0.75    # (stage four: 0.78; the lone guard stands bladed now, so a light coil is a longer way from it)
 const TELE_HELD_HEAVY := 0.72
 const TELE_TRIGGER := 0.14
 var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by RigActor.dodge)
@@ -620,8 +623,18 @@ func _stance_spec(ws: StringName) -> Dictionary:
 	if ws == &"bow_draw":
 		sp = _bow_spec(sp)
 	if block_w > 0.0:
-		sp = RigPoseKit.mix(sp, RigStances.stance_spec(ws, &"block"), block_w)
+		sp = RigPoseKit.mix(sp, _block_spec(ws), block_w)
 	return sp
+
+
+## The raised guard: the stance's block, or in the directional style the guard turned to the side he meets.
+func _block_spec(ws: StringName) -> Dictionary:
+	var b := RigStances.stance_spec(ws, &"block")
+	for side: StringName in _side_w:
+		var w: float = _side_w[side]
+		if w > 0.001:
+			b = RigPoseKit.mix(b, RigStances.side_guard(ws, side), w)
+	return b
 
 
 ## The same, solved to bone angles (degrees; shoulders and hips_offset in voxels).
@@ -653,6 +666,14 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# Block: the FSM's block state, or a shield held raised (PR3: the shield pose only with a shield stance).
 	var blocking := (fsm != null and fsm.state == ActionFSM.State.BLOCK) or (shield_raised and ws == &"shield_guard")
 	block_w = _settle(lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt) if dt > 0.0 else 1.0), 1.0 if blocking else 0.0)
+	if guard_side != &"" or not _side_w.is_empty():
+		var turn := 1.0 - exp(-20.0 * dt) if dt > 0.0 else 1.0
+		if guard_side != &"" and not _side_w.has(guard_side):
+			_side_w[guard_side] = 0.0
+		for side: StringName in _side_w.keys():
+			_side_w[side] = _settle(lerpf(_side_w[side], 1.0 if side == guard_side else 0.0, turn), 1.0 if side == guard_side else 0.0)
+			if _side_w[side] <= 0.0 and side != guard_side:
+				_side_w.erase(side)
 	if ws == &"":
 		_last_weapon_stance = ws
 		_stance_arms = {}
@@ -674,7 +695,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
 	if ws == &"bow_draw":
 		_bow_update(dt)
-	var key := "%s|%s|%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w]
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w, str(_side_w) if not _side_w.is_empty() else ""]
 	if key != _stance_key:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
@@ -735,6 +756,7 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 	var name := fsm.clip if fsm else &""
 	var stepping := 0.0
 	thrust_grip = 0.0
+	slide_l = 0.0
 	var ws := _last_weapon_stance
 	# The bow is never swung: its wind-up is the nock and draw, its active the loose (the stance layer's bow
 	# sequence, _bow_spec). Its clip only keeps the FSM's clock.
@@ -1019,6 +1041,8 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 					f = (f - BACK_AT) / (1.0 - BACK_AT)
 		sp = RigPoseKit.mix(ka, kb, f)
 		free_l = lerpf(_key_free_l(keys[i][1]), _key_free_l(keys[i + 1][1]), float(seg[1]))
+		# (down before the haft is up, back up as it falls)
+		slide_l = lerpf(float(ka.get("slide_l", 0.0)), float(kb.get("slide_l", 0.0)), minf(f * 2.0, 1.0) if i == 0 else f)
 		thrust_grip = lerpf(_key_thrust_grip(keys[i][1]), _key_thrust_grip(keys[i + 1][1]), float(seg[1]))
 	elif ct <= float(keys[0][0]):
 		sp = _key_spec(keys[0][1])
@@ -1086,7 +1110,7 @@ func _key_thrust_grip(name: StringName) -> float:
 
 ## 1 when a swing key lets go of the haft with the off hand (RigStances.ATTACKS free_l).
 func _key_free_l(name: StringName) -> float:
-	return float((RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0))
+	return float(RigStances.let_go.get(name, (RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0)))
 
 
 ## A one-handed cut follows the eyes down: looking at the feet swings the arc about the shoulder toward
@@ -1113,15 +1137,39 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 ## A swing key's targets. "<family>_ready" is the stance being stood in; a stance may bring its own swing
 ## (RigStances.STANCE_SWINGS: the staff is swung one-handed, whatever its family says).
 func _key_spec(name: StringName) -> Dictionary:
+	var sp := _key_spec_flat(name)
+	if not (_last_weapon_stance in TWO_HAND_STANCES) or not String(name).ends_with("_overhead_wind"):
+		return sp
+	# The heavy overhead is hoisted over the head; the light one is wound up at the shoulder. A blow that is held goes up as it
+	# is held (RigStances *_overhead_high).
+	var w := _high_w()
+	if w <= 0.0:
+		return sp
+	var high := RigStances.attack_spec(StringName(String(RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy")) + "_overhead_high"))
+	return RigPoseKit.mix(sp, high if not high.is_empty() else RigStances.attack_spec(&"heavy_overhead_high"), w)
+
+
+func _high_w() -> float:
+	if fsm == null:
+		return 0.0
+	if fsm.heavy or (telegraph and telegraph_heavy):
+		return 1.0
+	return smoothstep(0.0, ActionFSM.HOLD_T * 1.7, fsm.hold) if fsm.charging else 0.0
+
+
+func _key_spec_flat(name: StringName) -> Dictionary:
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		var rk := _stance_arms.duplicate()
 		rk.merge(_stance_body)
 		return rk
 	var cls: String = RigStances.CLASS_SWINGS.get(_last_weapon_stance, "")
-	if cls != "" and not (_last_weapon_stance == &"shield_guard" and (buckler or (not shield_raised and weapon_stance != &"shield_guard"))):
+	if cls == "shield" and buckler:
+		cls = "buckler"
+	if cls != "" and not (_last_weapon_stance == &"shield_guard" and not buckler and not shield_raised and weapon_stance != &"shield_guard"):
 		# A blow drawn for this weapon class: "<family>_<dir>_<part>" -> "<class>_<dir>_<part>". (A buckler is held in
-		# the fist, not strapped to the forearm: the board's keys are not its own, it cuts as the lone sword does.)
+		# the fist, not strapped to the forearm: the board's keys are not its own; what it has none for it cuts as the
+		# lone sword does.)
 		var n := String(name)
 		var c := RigStances.attack_spec(StringName(cls + n.substr(n.find("_"))))
 		if not c.is_empty():
@@ -1414,6 +1462,11 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		_mclip = &""
 
 
+## Where the whistling hand's wrist goes (voxels, the torso's frame): the fist 7 cm from the lips. (8.6, 4.4 fell short,
+## under the chin, once the elbow was held off the midline.)
+const WHISTLE_WRIST := Vector3(2.4, 9.4, 4.0)
+
+
 func _gesture_layer(p: Dictionary, dt: float) -> void:
 	var c := style.clip(_gesture)
 	_gesture_t += dt
@@ -1428,7 +1481,7 @@ func _gesture_layer(p: Dictionary, dt: float) -> void:
 		_add(p, b, (body[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0))
 	if _gesture == &"whistle":
 		# Two fingers of the free (left) hand to the lips; a pulse of the head on each blast.
-		var hand := {l = {wrist = Vector3(2.4, 8.6, 4.4), out = Vector3(0.2, 0.0, 1.0), pole = Vector3(1.0, -0.6, -0.1)}}
+		var hand := {l = {wrist = WHISTLE_WRIST, out = Vector3(0.2, 0.0, 1.0), pole = Vector3(1.0, -0.6, -0.1)}}
 		var arm := RigPoseKit.pose(hand)
 		for b in arm:
 			if b in ARMS and String(b).ends_with("_l"):
@@ -1648,9 +1701,10 @@ static func _scaled(pose: Dictionary, k: float, keep_yaw := false) -> Dictionary
 
 ## Round fourteen (the lead: the held heavy spear thrust swung its point 0.4 m to his right): a polearm's thrust is
 ## drawn on the line to the foe (RigStances spear_thrust_*), so the held coil and the drive may not turn the trunk about
-## the spine: turned, the point leaves the foe. They still sink, lean and step.
+## the spine: turned, the point leaves the foe. They still sink, lean and step. (Stage four: the longsword's too;
+## held, it drove 0.8 m to his right and 29 degrees off its own point. The long hafts' own keys count on the turn.)
 func _on_line() -> bool:
-	return _last_weapon_stance == &"polearm" and fsm != null and fsm.dir == &"thrust"
+	return _last_weapon_stance in [&"polearm", &"blade_2h"] and fsm != null and fsm.dir == &"thrust"
 
 
 static func _lerp_pose(a: Dictionary, b: Dictionary, f: float) -> Dictionary:

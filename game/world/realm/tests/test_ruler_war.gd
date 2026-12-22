@@ -101,8 +101,18 @@ func _run() -> void:
 	for st: Dictionary in ch.call(&"get_settlements"):
 		if int(st["id"]) == target_town:
 			enemy = int(st["owner"])
+	# RW4: the Realm Ledger's card names the realm, and its verb goes over the bus to the desk.
+	var war_id := String(open[0]["id"]) if not open.is_empty() else "declare_war"
+	var civic := CivicCardsModel.new(s, 0)
+	var war_card := {}
+	for c: Dictionary in civic.directive_cards():
+		if String(c["directive"]) == war_id:
+			war_card = c
+	u.check(not open.is_empty() and String(war_card.get("title", "")) == "Declare war on %s" % String(open[0]["realm_name"])
+		and bool(war_card.get("enabled", false)), "RW4: the ledger's decree card names the realm", war_card)
 	var ev0 := int(ch.call(&"event_count"))
-	var res := desk.issue(0, String(open[0]["id"]) if not open.is_empty() else "declare_war", {})
+	civic.submit("set_directive", {"directive": war_id})
+	var res := desk.last_result(0)
 	var realm := int(pick.get("realm", 0))
 	var at_war := false
 	for t: Dictionary in ch.call(&"war_targets", int(pick.get("ruler", 0))):
