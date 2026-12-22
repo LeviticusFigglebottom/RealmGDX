@@ -1134,7 +1134,7 @@ func way_at(x: float, z: float) -> Array:
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_road(x, z, o)
-	return [o[O_ROAD] < 0.9, sample_height(x, z)]
+	return [true, o[O_BED]] if o[O_ROAD] < 0.9 else [false, sample_height(x, z)]      # sample_height is the hill, not the road's bed on it
 
 
 ## A way's height at `p` as it is drawn and trodden, streets included: the mean of its quarter-metre cells three metres round.

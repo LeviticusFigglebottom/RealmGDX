@@ -1468,7 +1468,7 @@ func _off_the_way(buckets: Dictionary, gen: VoxelOverworld) -> void:
 		var vname := key.get_slice("|", 2)
 		var bl: Array = overworld.bank.boxes.get(vname, [])
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
-		var low: Array = bl.filter(func(b: Array) -> bool: return ((b[0] as Vector3).y - (b[1] as Vector3).y * 0.5) * sc < RIDER_M)
+		var low: Array = bl.filter(func(b: Array) -> bool: return ((b[0] as Vector3).y - (b[1] as Vector3).y * 0.5) * sc < RIDER_M + 2.0)
 		if low.is_empty():
 			continue
 		buckets[key] = (buckets[key] as Array).filter(func(xf: Transform3D) -> bool:
@@ -1480,12 +1480,13 @@ func _off_the_way(buckets: Dictionary, gen: VoxelOverworld) -> void:
 				var c := xf * (b[0] as Vector3)
 				for e: Vector2 in [Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1), Vector2(0, -1), Vector2(0, 1), Vector2(1, -1), Vector2(1, 0), Vector2(1, 1)]:
 					var q := c + turn * Vector3(h.x * e.x, 0.0, h.z * e.y)
-					if gen.field.road_edge_at(q.x, q.z) < 0.3:
+					# over the road's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
+					if gen.field.road_edge_at(q.x, q.z) < 0.3 and c.y - h.y < gen.field.height_at(q.x, q.z) + RIDER_M:
 						return false
 			return true)
 
 
-const RIDER_M := 2.4                  # a rider's head over the ground
+const RIDER_M := 2.8                  # a rider's head over the ground, and a little
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
 func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:

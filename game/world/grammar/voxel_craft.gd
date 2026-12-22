@@ -356,6 +356,11 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			for px in lot.x + 4:
 				if vol.get_column_top(px, pz) <= gy + 1:
 					vol.fill_box(Vector3i(px, 0, pz), Vector3i(px, gy + 1, pz), 0)
+				elif String(ctx.get("variant", "")) != "":
+					# A town's wall or gate: the builder's turf stays neither under an eave (it lay round the gateposts as a green
+					# slab) nor at a post's foot, which goes into the ground in its own stuff. Belorgard's pieces pass no variant.
+					var foot := vol.get_voxel(px, gy, pz)
+					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":

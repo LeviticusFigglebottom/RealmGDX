@@ -220,7 +220,7 @@ class _Cx:
 	## 2026-12-21: "random stuff everywhere, not even oriented correctly"; it was a drawn spot and a drawn turn near the
 	## house). `sides`: which walls, in the order tried, of "back", "left", "right", "front"; beside a door it keeps its
 	## swing clear. `inside`: the yard it must stay in. True when it stands.
-	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2()) -> bool:
+	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2(), more := 0.0) -> bool:
 		var bp: Vector2 = b["pos"]
 		var hl := SettlementPlanner.own_half(b)
 		var fd := SettlementDress._facing(b)
@@ -239,7 +239,7 @@ class _Cx:
 			var room := (hl.y if gable else hl.x) - pl.x
 			if room < 0.0:
 				continue
-			var off := (hl.x if gable else hl.y) + pl.y + gap
+			var off := (hl.x if gable else hl.y) + pl.y + gap + more
 			var steps := int(floor(room * 2.0 / 0.75)) + 1
 			var from := int(f() * float(steps))
 			for q in steps:
@@ -939,9 +939,10 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			cx.lean(String(stock[(si + q) % stock.size()]), b, ["right", "left", "back", "front"], 0.6)
 		if cx.n_props == before:
 			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.2)
-		for small: String in ["bench", "flower_tubs", "crates", "woodpile"]:      # hemmed in on all sides: whatever fits by a wall
-			if cx.n_props == before:
-				cx.lean(small, b, ["front", "right", "left", "back"], 0.1)
+		for more: float in [0.4, 0.8, 1.3]:                  # at an angle a house's footprint is kept as upright boxes, which reach past its walls
+			for small: String in ["barrels", "crates", "woodpile"]:
+				if cx.n_props == before:
+					cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more)
 		return
 	# ---- a home: its ring was laid in the rings pass (_ring); the yard's things inside it, or round the house.
 	var rc0: Variant = cx.rings.get(id)

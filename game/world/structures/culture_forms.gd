@@ -1800,7 +1800,7 @@ func _gate_ashlar() -> void:
 		for ix in range(cx - 26, cx + 26):
 			var q := (float(ix - cx) + 0.5) / 26.0
 			var crown := 40 + int(round(sqrt(maxf(1.0 - q * q, 0.0)) * 25.0))
-			for y in range(0, crown):
+			for y in range(-8, crown):                           # its footing too: the street lies there
 				gone(ix, y, iz)
 			if iz in [32, 33, 77, 78, 79]:                         # the arch's own ring of long stones
 				for y2 in range(crown, crown + 7):
@@ -1828,8 +1828,5 @@ func _gate_ashlar() -> void:
 		box(mid - 7, 92, 85, mid + 7, 93, 87, &"ochre")
 		box(mid - 6, 58, 86, mid + 6, 60, 86, &"ochre")
 		clear(mid - 2, 28, 80, mid + 2, 42, 84)
-	for az in range(28, 88):                                      # the paving through it, a voxel proud and deep below
-		for ax in range(cx - 25, cx + 25):
-			for y4 in range(-9, 1):
-				stone(ax, y4, az, &"slab", ax, 99, 12) if posmod(az, 14) != 0 else put(ax, y4, az, &"found")
+	# The street itself runs through it (RegionSites._gate_ways).
 	door = [cx, 1, 84, 40, 60]

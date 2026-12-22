@@ -1117,7 +1117,7 @@ static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: floa
 	var lh := half if (crot & 1) == 0 else Vector2(half.y, half.x)
 	var rows: Array = [[String(cr.get("square_centre", "village_well")), 0.0, 0.0, 0, true]]
 	for pr: Array in cr.get("square_round", []):
-		rows.append([String(pr[0]), float(pr[1]), float(pr[2]), int(pr[3]) if pr.size() > 3 else 0, true])
+		rows.append([String(pr[0]), float(pr[1]), float(pr[2]), int(pr[3]) if pr.size() > 3 else 0, absf(float(pr[1])) + absf(float(pr[2])) < 3.5])
 	if not own.is_empty():
 		# a hamlet's middle is its trade's: a green, a fold, a forge yard (rules "centres"), each piece with its own turn
 		rows = own.map(func(pc: Array) -> Array: return [String(pc[0]), float(pc[1]), float(pc[2]), int(pc[3]) if pc.size() > 3 else 0, absf(float(pc[1])) + absf(float(pc[2])) < 3.5])
@@ -1138,26 +1138,44 @@ static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: floa
 	var lamp := String(cr.get("lamp", "lamp_post"))
 	for q: Vector2 in ([Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)] if own.is_empty() else []):
 		rows.append([lamp, q.x * (lh.x - 0.75), q.y * (lh.y - 0.75), 3 if q.x > 0.0 else 1, false])
+	var ways: Array = []                                # every way through the square: the main streets and the region's roads
+	for st: Dictionary in cx.streets:
+		if bool(st.get("main", false)):
+			ways.append([st["points"], float(st["half_width"]) + 0.25])
+	for rd: Dictionary in cx.design.plan.get("roads", []):
+		if SettlementPlanner.poly_dist(b.g.c, rd["points"]) < lh.length() + 4.0:
+			ways.append([rd["points"], float(rd["half_width"]) + 0.25])
 	var pieces: Array = []
 	var stood: Array[Rect2] = []
 	var i := 0
 	for row: Array in rows:
 		var type := String(row[0])
-		var wp := SettlementPlanner._snap(b.g.c + SitePlan.turn(crot, Vector2(float(row[1]), float(row[2]))))
 		var rot := (crot + int(row[3])) & 3
-		var h := Vector2(2.0, 1.6) if type == "market_stall" else Vector2(0.8, 0.8)
+		var h := Vector2(2.0, 1.6) if type == "market_stall" else Vector2(1.3, 0.8) if type in ["water_trough", "hitching_rail", "bench"] else Vector2(0.8, 0.8)
 		h = h if (rot & 1) == 0 else Vector2(h.y, h.x)
-		var rc := Rect2(wp - h, h * 2.0)
-		if not bool(row[4]):
-			var blocked := stood.any(func(o: Rect2) -> bool: return o.intersects(rc))
-			for st: Dictionary in cx.streets:
-				if bool(st.get("main", false)):
-					var pts: PackedVector2Array = st["points"]
+		var wp := Vector2.INF
+		var rc := Rect2()
+		# What would stand in a way through the square is moved aside along it, or left out; stalls and lamps keep their rows.
+		var aside: Array = [0.0] if bool(row[4]) or type in ["market_stall", "notice_board", lamp] else [0.0, 1.5, -1.5, 3.0, -3.0, 4.5, -4.5]
+		for by: float in aside:
+			var at0 := Vector2(float(row[1]), float(row[2]))
+			var tryp := SettlementPlanner._snap(b.g.c + SitePlan.turn(crot, at0 + at0.normalized().orthogonal() * by))
+			var tr0 := Rect2(tryp - h, h * 2.0)
+			if not bool(row[4]):
+				if stood.any(func(o: Rect2) -> bool: return o.intersects(tr0)):
+					continue
+				var barred := false
+				for wy: Array in ways:
+					var pts: PackedVector2Array = wy[0]
 					for k2 in range(1, pts.size()):
-						if rect_seg_dist(rc, pts[k2 - 1], pts[k2]) < float(st["half_width"]) + 0.25:
-							blocked = true
-			if blocked:
-				continue
+						barred = barred or rect_seg_dist(tr0, pts[k2 - 1], pts[k2]) < float(wy[1])
+				if barred:
+					continue
+			wp = tryp
+			rc = tr0
+			break
+		if not is_finite(wp.x):
+			continue
 		stood.append(rc.grow(0.2))
 		var kind := "structure" if (b.r["footprints"] as Dictionary).has(type) else "prop"
 		var part := SettlementPlanner._part(cx, "c", "%s_c%d" % [b.sid, i], kind, type, wp, rot, 31 + i * 7 + cx.s % 97, gy, b.style)

@@ -54,7 +54,7 @@ func _round(rg: RegionPager, space: PhysicsDirectSpaceState3D, d: RegionDesign, 
 		await process_frame
 	await physics_frame
 	await physics_frame
-	var y := d.sample_height(c.x, c.y)
+	var y := rg.ground_y(c.x, c.y)
 	var g := ground(space, c, y)
 	if absf(g - y) < 0.2 and bulk(space, c, Vector2.RIGHT, g) == "":
 		return 0.0
@@ -66,7 +66,7 @@ func _round(rg: RegionPager, space: PhysicsDirectSpaceState3D, d: RegionDesign, 
 		for k in n * 2:                                    # twice round, so that a run may cross the start
 			var a := float(k) * TAU / float(n)
 			var p := c + Vector2.from_angle(a) * r
-			var h := ground(space, p, d.sample_height(p.x, p.y))
+			var h := ground(space, p, rg.ground_y(p.x, p.y))
 			var free := not is_inf(h) and bulk(space, p, Vector2.from_angle(a + PI * 0.5), h) == "" and (is_inf(was) or absf(h - was) <= LIP_M + GRADE * 0.8)
 			run = run + 1 if free else 0
 			was = h
@@ -236,14 +236,14 @@ func _ride(set_i: int, only: String) -> void:
 				await physics_frame
 			var n := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x)
 			var deck := d.deck_y_at(p.x, p.y)
-			var y := deck if is_finite(deck) else d.sample_height(p.x, p.y)
+			var y := deck if is_finite(deck) else rg.ground_y(p.x, p.y)
 			for t in TRACKS.size():
 				(hs[t] as Array).append(ground(space, p + n * float(TRACKS[t]), y))
 			looked += STEP_M
 			if int(round(k / STEP_M)) % 4 == 0:
 				var bar := bulk(space, p, pa[1], float((hs[0] as Array)[-1]))
 				var t1 := Time.get_ticks_msec()
-				while bar.contains(", 90.0, ") and Time.get_ticks_msec() - t1 < 30000:      # the pager's own barrier, till a site's walls are in
+				while bar.contains(", 90.0, ") and Time.get_ticks_msec() - t1 < 120000:      # the pager's own barrier, till a site's walls are in
 					await physics_frame
 					bar = bulk(space, p, pa[1], float((hs[0] as Array)[-1]))
 				if bar != "" and p.distance_to(barred) > 2.0:

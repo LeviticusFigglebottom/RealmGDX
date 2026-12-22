@@ -1662,7 +1662,6 @@ static func _build_palisade(st: _BuildState) -> void:
 
 	if st.plan.variant == &"town":
 		# The gate a road runs through (SettlementCity): two log towers, a way a rider and a laden cart pass, a walk over it.
-		st.paint_path(41, 4, 87, st.lot.z - 2)
 		for wx: int in [17, 111]:
 			st.place_op(&"palisade_wall", Vector3i(wx, 0, 54), {facing = Vector3i(0, 0, 1), half_w = 16, height = 42, stake_mode = false})
 		for gx: int in [28, 88]:
@@ -1677,8 +1676,7 @@ static func _build_palisade(st: _BuildState) -> void:
 		for lx2 in range(28, 101):
 			if posmod(lx2, 9) < 6:
 				st.fill_timber_box(Vector3i(lx2, 61, 59), Vector3i(lx2, 74, 61), true, bark_g)
-		# boards through the gate, a voxel proud and deep below, so that the road may fall away on either side
-		st.fill_timber_box(Vector3i(42, -14, 34), Vector3i(86, 0, 74), false, plk_g)
+		# No boards in the way: the town's street runs through (RegionSites._gate_ways). A slab of planks here hung over the road.
 		for leaf: int in [41, 87]:                               # the leaves stand open along the way
 			st.fill_timber_box(Vector3i(leaf, 0, 20), Vector3i(leaf, 46, 44), true, plk_g)
 			for hy: int in [8, 36]:
