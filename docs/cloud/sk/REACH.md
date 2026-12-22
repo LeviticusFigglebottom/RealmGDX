@@ -4,6 +4,21 @@ Path: Title -> New Journey (the creator, a ready-made character or a take-over) 
 what a player reaches by real input, what is only a panel (a model the PC still has to draw), and what is missing.
 Per attribute, the skills' own paths are in `docs/cloud/sk/reach/<attribute>.md`.
 
+## The twenty skills (one doc per attribute)
+
+| Attribute | Skills | Doc | Learned live from New Journey (proven) | Perks proven live / at the consumer only |
+| --- | --- | --- | --- | --- |
+| Might | blade, heavy, polearm | `reach/might.md` | post hits, the armory rack's weapons, the drill-master's lesson (spars and parries wired, not driven) | damage, stagger, kill stamina, shove live; parry window, war band drill, guard break at the consumer |
+| Finesse | short, ranged, riding | `reach/finesse.md` | dagger and bow at the post, riding Bramble on the road | arrow speed, felt numbers, horse speed live; backstab, finishing blow, saddle fighting, band pace at the consumer |
+| Grit | unarmed, athletics, smithing | `reach/grit.md` | walking and running, forge shifts and pieces | sprint, stamina regen, the forge's sales live; swim, breath, landing, road pace, thrift at the consumer |
+| Wits | roguery, scouting, tactics, engineering | `reach/wits.md` | a stall theft and the fence, walking the fog, a battle, the homestead's plan and stages | fence pay, reveal radius, the line's breaking point, builders' wage live; witnesses, hood, sentence, encounters, siege at the consumer |
+| Presence | charm, leadership, trade | `reach/presence.md` | Charm in talk, hiring at the muster and shouting orders, buying and selling at a stall | persuasion odds, band cap and wages, buy and sell prices live; courtship, morale shock, rally, station sales at the consumer |
+| Lore | medicine, stewardship, elements, mysteries | `reach/lore.md` | a bench brew, buying and letting a house, casting by school (the creator's hybrid start carries a staff) | brew potency, rent, Will cost and comeback live; illness, band get-up, upkeep, overcast, bolt damage at the consumer |
+
+Every key's consumer (file and function) is in its attribute doc; every key is proven at its consumer with a planted
+fault (`test_sk_<attribute>_keys`), and each attribute's live test proves learning by doing, the choice by the fire,
+at least one live number per skill, the other side as the planted fault, and save/load.
+
 ## The shared parts (lead)
 
 | What | Before SK | Now | Proof |
