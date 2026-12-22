@@ -748,7 +748,10 @@ static func _back_yard(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		seen[c] = true
 		all += 1
 		var q := (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
-		if cx.clear(Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), 0.25, id):
+		var here := Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5))
+		if SettlementCity.foot_of(b, -0.5).any(func(fr: Rect2) -> bool: return fr.intersects(here)):
+			continue                                         # the house's own corner: the fence starts where it comes out of the wall
+		if cx.clear(here, 0.25, id):
 			cells.append(q)
 		elif cells.size() > 0:
 			break                                            # what is in the way ends it: no loose piece beyond
@@ -936,6 +939,9 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			cx.lean(String(stock[(si + q) % stock.size()]), b, ["right", "left", "back", "front"], 0.6)
 		if cx.n_props == before:
 			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.2)
+		for small: String in ["bench", "flower_tubs", "crates", "woodpile"]:      # hemmed in on all sides: whatever fits by a wall
+			if cx.n_props == before:
+				cx.lean(small, b, ["front", "right", "left", "back"], 0.1)
 		return
 	# ---- a home: its ring was laid in the rings pass (_ring); the yard's things inside it, or round the house.
 	var rc0: Variant = cx.rings.get(id)

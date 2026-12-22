@@ -1460,10 +1460,38 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 		k = on.find(1, k + 1)
 
 
+## What would reach into a road at a rider's height: the scatter keeps a thing's middle 2.2 m from the road's edge, but a fallen trunk,
+## a bank of thorns or a pine's low skirt is six metres across. Taken out of the scatter itself, near and far trees alike.
+## Belorgard's own scatter is not touched.
+func _off_the_way(buckets: Dictionary, gen: VoxelOverworld) -> void:
+	for key: String in buckets:
+		var vname := key.get_slice("|", 2)
+		var bl: Array = overworld.bank.boxes.get(vname, [])
+		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
+		var low: Array = bl.filter(func(b: Array) -> bool: return ((b[0] as Vector3).y - (b[1] as Vector3).y * 0.5) * sc < RIDER_M)
+		if low.is_empty():
+			continue
+		buckets[key] = (buckets[key] as Array).filter(func(xf: Transform3D) -> bool:
+			if gen.field.road_edge_at(xf.origin.x, xf.origin.z) > 7.0:
+				return true
+			var turn := xf.basis.orthonormalized()
+			for b: Array in low:
+				var h := (b[1] as Vector3) * 0.5 * sc
+				var c := xf * (b[0] as Vector3)
+				for e: Vector2 in [Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1), Vector2(0, -1), Vector2(0, 1), Vector2(1, -1), Vector2(1, 0), Vector2(1, 1)]:
+					var q := c + turn * Vector3(h.x * e.x, 0.0, h.z * e.y)
+					if gen.field.road_edge_at(q.x, q.z) < 0.3:
+						return false
+			return true)
+
+
+const RIDER_M := 2.4                  # a rider's head over the ground
+
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
 func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	var buckets := {}
 	gen.scatter_flora(buckets, b.rect)
+	_off_the_way(buckets, gen)
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
@@ -1952,6 +1980,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.keep_rects = ko[0]
 		gen.keep_clear = ko[1]
 		gen.scatter_flora(buckets, br)
+		_off_the_way(buckets, gen)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)

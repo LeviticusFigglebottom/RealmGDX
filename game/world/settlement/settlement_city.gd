@@ -2420,7 +2420,7 @@ class Build:
 			var L := SettlementPlanner.poly_len(pts)
 			var hw := float(st["half_width"])
 			var k := 0.0
-			var step := 1.0 if cx.smooth else clampf(hw * 0.85, 1.25, 2.0)
+			var step := 2.0 if cx.smooth else clampf(hw * 0.85, 1.25, 2.0)
 			while k <= L + step * 0.5:
 				var at: Vector2 = SettlementPlanner.poly_at(pts, minf(k, L))[0]
 				k += step

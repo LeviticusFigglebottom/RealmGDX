@@ -133,7 +133,7 @@ static func plan(design: RegionDesign) -> void:
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor
-const GATE_RUN_M := 9.0                # and by here it has run into the street, or the road
+const GATE_RUN_M := 12.0                # and by here it has run into the street, or the road
 
 
 ## Every gate a way goes through: the way's points about it, and the road's bed there, asked before the road is given up.
@@ -174,11 +174,11 @@ static func _gates_of(design: RegionDesign) -> Array[Dictionary]:
 					var q: Vector2 = SettlementPlanner.poly_at(way, k)[0]
 					design._road(q.x, q.y, o)
 					var outside := (q - p).dot(w["dir"]) > 0.0
-					at.append([q, float(i), o[RegionDesign.O_BED] if road and (outside or bare) and o[RegionDesign.O_ROAD] < 0.9 else INF])
-			var mid := p + (w["dir"] as Vector2) * 1.0
-			var ground := PackedVector2Array()
-			for a in 8:
-				ground.append(mid + Vector2.from_angle(float(a) * TAU / 8.0) * 7.0)
+					at.append([q, sg * float(i), o[RegionDesign.O_BED] if road and (outside or bare) and o[RegionDesign.O_ROAD] < 0.9 else INF])
+			var dv: Vector2 = w["dir"]                          # what the road gives up: its own strip to where the way has met it
+			var sv := Vector2(-dv.y, dv.x) * (hw + 2.0)
+			var back := dv * (GATE_RUN_M - 0.5 if bare else 4.0)        # within, a town's streets have it already; a hamlet's street is the road
+			var ground := PackedVector2Array([p - back - sv, p - back + sv, p + dv * (GATE_RUN_M - 0.5) + sv, p + dv * (GATE_RUN_M - 0.5) - sv])
 			out.append({"y": float(w["y"]), "at": at, "hw": hw, "road": road, "ground": ground})
 	return out
 
@@ -188,6 +188,11 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 	var add := PackedFloat64Array()
 	var pins := PackedInt32Array()                      # the pads whose height stands: at the gate, and where the road takes over
 	for gt: Dictionary in gates:
+		var ends := {}                                      # side -> [how far the way was followed, its height there]
+		for e: Array in gt["at"]:
+			var side := signf(float(e[1]))
+			if side != 0.0 and absf(float(e[1])) > float((ends.get(side, [0.0]) as Array)[0]):
+				ends[side] = [absf(float(e[1])), float(e[2]) if is_finite(e[2]) else design.sample_height((e[0] as Vector2).x, (e[0] as Vector2).y)]
 		for a: Array in gt["at"]:
 			var q: Vector2 = a[0]
 			var mat := float(VoxelTerrainField.Mat.DIRT) + RegionPageField.WAY
@@ -195,11 +200,15 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 			for k in range(0, hit.size(), 3):
 				if RegionPageField.is_way(design.site_pads, int(hit[k])):
 					mat = design.site_pads[int(hit[k]) + 4]
-			var base := float(a[2]) if is_finite(a[2]) else design.sample_height(q.x, q.y)
-			var y := lerpf(float(gt["y"]), base, smoothstep(GATE_FLAT_M, GATE_RUN_M, float(a[1])))
+			# One even slope from the gate's level to where the way has met the road or the street.
+			var off := absf(float(a[1]))
+			var y := float(gt["y"])
+			if off > GATE_FLAT_M:
+				var end: Array = ends[signf(float(a[1]))]
+				y = lerpf(y, float(end[1]), (off - GATE_FLAT_M) / maxf(float(end[0]) - GATE_FLAT_M, 0.5))
 			var pad := PackedFloat64Array([snappedf(q.x, 0.25), snappedf(q.y, 0.25), float(gt["hw"]) + 0.9, y, mat, 0.0, 0.0, 2.5])
 			if pad_allowed(design, pad, 0):
-				if float(a[1]) <= GATE_FLAT_M or (is_finite(a[2]) and float(a[1]) >= GATE_RUN_M):
+				if off <= GATE_FLAT_M or (is_finite(a[2]) and off >= GATE_RUN_M):
 					pins.append(design.site_pads.size() + add.size())
 				add.append_array(pad)
 	design.site_pads.append_array(add)

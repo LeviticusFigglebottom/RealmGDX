@@ -19,6 +19,7 @@ const HEAD_M := 2.4                  # a rider's head and shoulders above the wa
 
 var fails := 0
 var judged := 0
+var rounds := {}                      # settlement id -> how far from its middle one rides round what stands there; INF: no way round
 
 
 func _ok(c: bool, what: String) -> void:
@@ -37,6 +38,49 @@ static func ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> fl
 		if not r.is_empty():
 			return (r["position"] as Vector3).y
 	return INF
+
+
+## The widest ring round `c`, up to 5.5 m, on which a horse goes at least half way round, on level enough ground (what stands inside
+## it, a well and its bench, is gone round); failing that the first one beyond; 0 where the middle itself is free; INF: none in nine metres.
+func _round(rg: RegionPager, space: PhysicsDirectSpaceState3D, d: RegionDesign, c: Vector2) -> float:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000:
+		var live := true
+		for k in 8:
+			var q := c + Vector2.from_angle(float(k) * TAU / 8.0) * 9.0
+			live = live and (maxf(absf(q.x), absf(q.y)) < RegionDesign.HALF_B or rg.collision_live(q.x, q.y))
+		if live:
+			break
+		await process_frame
+	await physics_frame
+	await physics_frame
+	var y := d.sample_height(c.x, c.y)
+	var g := ground(space, c, y)
+	if absf(g - y) < 0.2 and bulk(space, c, Vector2.RIGHT, g) == "":
+		return 0.0
+	for r: float in [5.5, 4.5, 3.5, 2.5, 6.5, 7.5, 8.5]:
+		var n := int(ceil(TAU * r / 0.8))
+		var run := 0
+		var best := 0
+		var was := INF
+		for k in n * 2:                                    # twice round, so that a run may cross the start
+			var a := float(k) * TAU / float(n)
+			var p := c + Vector2.from_angle(a) * r
+			var h := ground(space, p, d.sample_height(p.x, p.y))
+			var free := not is_inf(h) and bulk(space, p, Vector2.from_angle(a + PI * 0.5), h) == "" and (is_inf(was) or absf(h - was) <= LIP_M + GRADE * 0.8)
+			run = run + 1 if free else 0
+			was = h
+			best = maxi(best, run)
+		if best * 2 >= n:
+			return r
+	return INF
+
+
+## Where the ground is after all, for a place where a ray from a rider's head found none.
+func _where(p: Vector2, d: RegionDesign) -> String:
+	var y := d.sample_height(p.x, p.y)
+	var r := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + 120.0, p.y), Vector3(p.x, y - 60.0, p.y), 1))
+	return " (planned at %.1f, %s)" % [y, "nothing there at all" if r.is_empty() else "found at %.1f" % (r["position"] as Vector3).y]
 
 
 ## What a horse's trunk and her rider's knees would strike, standing at `p` on ground `y` and facing along the way: its name, or "".
@@ -106,6 +150,7 @@ func _run() -> void:
 func _ride(set_i: int, only: String) -> void:
 	var spec: Array = SETS[set_i]
 	judged = 0
+	rounds = {}
 	SettlementPlanner.tool_facts = spec.slice(1).map(func(p: String) -> Dictionary: return Lab.facts_of(p))
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
@@ -152,6 +197,20 @@ func _ride(set_i: int, only: String) -> void:
 			var skip := maxf(absf(p.x), absf(p.y)) < RegionDesign.HALF_B + 1.0            # Belorgard's own ground
 			if only == "gates" and not skip:
 				skip = not gates.any(func(g: Array) -> bool: return (g[0] as Vector2).distance_to(p) < 45.0) and not d.bridges.any(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 15.0)
+			if not skip:
+				# Two places where a way is not ridden on its middle line: at a dungeon's mouth it ends, and what stands in the middle of
+				# a square (a well, a fountain) is gone round, if there is a way round.
+				skip = d.sites.any(func(st: Dictionary) -> bool: return String(st["kind"]) == "entrance" and (st["pos"] as Vector2).distance_to(p) < 12.0)
+				for rec3: Dictionary in d.settlement_recs:
+					if skip or (rec3["pos"] as Vector2).distance_to(p) > 9.0:
+						continue
+					var rid := String(rec3["id"])
+					if not rounds.has(rid):
+						at[0] = Vector3(p.x, 5, p.y)
+						rounds[rid] = await _round(rg, space, d, rec3["pos"])
+						if is_inf(rounds[rid]):
+							_note(faults, rec3["pos"], "no way round the middle of the square", way, d, gates)
+					skip = (rec3["pos"] as Vector2).distance_to(p) < (float(rounds[rid]) if is_finite(rounds[rid]) else 0.0) + 0.6
 			if skip:
 				for h0: Array in hs:
 					h0.append(INF)
@@ -226,7 +285,10 @@ func _close(hs: Array, faults: Dictionary, way: Array, k: float, d: RegionDesign
 				if said.any(func(o: Vector2) -> bool: return o.distance_to(p) < 1.5):
 					continue
 				said.append(p)
-				_note(faults, p, f[1], way, d, gates)
+				var what := String(f[1])
+				if what == "no ground":                       # where is it, then
+					what += _where(p, d)
+				_note(faults, p, what, way, d, gates)
 		h.clear()
 
 

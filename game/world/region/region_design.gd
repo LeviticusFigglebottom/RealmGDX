@@ -1067,9 +1067,23 @@ func pads_height(x: float, z: float, h: float) -> float:
 	if hit.is_empty():
 		return h
 	var unit1 := false
+	var on_way := false                                # a way is the topmost thing here: it stands at the mean of its pads (RegionPageField._ways)
+	var sw := 0.0
+	var sy := 0.0
+	var lx := (floorf((floorf(x * 4.0) + 0.5) * 0.5) + 0.5) * 0.5
+	var lz := (floorf((floorf(z * 4.0) + 0.5) * 0.5) + 0.5) * 0.5
 	for k in range(0, hit.size(), 3):
-		h = lerpf(site_pads[int(hit[k]) + 3], h, hit[k + 1])
+		var p := int(hit[k])
+		h = lerpf(site_pads[p + 3], h, hit[k + 1])
 		unit1 = unit1 or hit[k + 2] > 0.0
+		if hit[k + 2] > 0.0:
+			on_way = RegionPageField.is_way(site_pads, p)
+			if on_way:
+				var w := RegionPageField.way_weight(Vector2(lx - site_pads[p], lz - site_pads[p + 1]).length(), site_pads[p + 2])
+				sw += w
+				sy += w * site_pads[p + 3]
+	if on_way:
+		h = sy / sw
 	return roundf(h * 4.0) * 0.25 if unit1 else h
 
 
