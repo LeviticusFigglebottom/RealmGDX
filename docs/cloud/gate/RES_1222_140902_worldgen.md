@@ -147,7 +147,7 @@ SUMMARY 1 FAILED
 | test_region_pages | **FAIL** (REGION PAGES: 1 FAILED) | 255 |  |
 | test_region_sites | PASS () | 174 |  |
 | test_region_sweep | PASS () | 328 |  |
-| test_region_callers | running or queued | - | |
+| test_region_callers | PASS (15 checks, 0 failed) | 55 |  |
 | test_region_far | running or queued | - | |
 | test_town_variants | running or queued | - | |
 
