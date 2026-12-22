@@ -1145,6 +1145,121 @@
         }
       }
     },
+    "unarmed": {
+      "tp": {
+        "key": "unarmed",
+        "weapon_id": "wpn.unarmed.fists",
+        "family": "unarmed",
+        "profile": "tp",
+        "reach_m": 0.95,
+        "thrust_reach_m": 1.05,
+        "arc_deg": 110,
+        "light": {
+          "w": 8,
+          "a": 4,
+          "r": 12,
+          "total": 24,
+          "total_ms": 400
+        },
+        "heavy": {
+          "w": 18,
+          "a": 5,
+          "r": 20,
+          "total": 43,
+          "total_ms": 717
+        },
+        "stamina": {
+          "light": 7,
+          "heavy": 16
+        },
+        "poise": {
+          "light": 9,
+          "heavy": 20
+        },
+        "chain_from_f": 5,
+        "cancel": {
+          "windup": [
+            0,
+            4
+          ],
+          "recovery_from": 6
+        },
+        "hyper_armour": {},
+        "move_mult": 0.4,
+        "lunge_m": 0.4,
+        "parry_f": 6,
+        "parry_ms": 100,
+        "hitstop_ms": {
+          "light": 35,
+          "heavy": 60
+        },
+        "block": {
+          "chip": 0.5,
+          "stamina": 26
+        },
+        "dodge": {
+          "iframes_f": 22,
+          "distance_m": 1.8,
+          "kind": "roll",
+          "iframes_ms": 367
+        }
+      },
+      "fp": {
+        "key": "unarmed",
+        "weapon_id": "wpn.unarmed.fists",
+        "family": "unarmed",
+        "profile": "fp",
+        "reach_m": 0.95,
+        "thrust_reach_m": 1.05,
+        "arc_deg": 110,
+        "light": {
+          "w": 6,
+          "a": 4,
+          "r": 8,
+          "total": 18,
+          "total_ms": 300
+        },
+        "heavy": {
+          "w": 14,
+          "a": 5,
+          "r": 13,
+          "total": 32,
+          "total_ms": 533
+        },
+        "stamina": {
+          "light": 2,
+          "heavy": 11
+        },
+        "poise": {
+          "light": 5,
+          "heavy": 15
+        },
+        "chain_from_f": 3,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {},
+        "move_mult": 0.9,
+        "lunge_m": 0.0,
+        "parry_f": 4,
+        "parry_ms": 67,
+        "hitstop_ms": {
+          "light": 25,
+          "heavy": 45
+        },
+        "block": {
+          "chip": 0.45,
+          "stamina": 18
+        },
+        "dodge": {
+          "iframes_f": 8,
+          "distance_m": 1.0,
+          "kind": "step",
+          "iframes_ms": 133
+        }
+      }
+    },
     "recurve_bow": {
       "tp": {
         "key": "recurve_bow",

@@ -179,8 +179,8 @@ func fight_profile(slot: int) -> String:
 func fight_archetype(slot: int) -> String:
 	var l := fight_loadout(slot)
 	if l == null:
-		return CombatProfiles.ARCHETYPE_DEFAULT
-	return String(l.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
+		return WeaponLoadoutController.UNARMED
+	return String(l.get_active_loadout().get("archetype", WeaponLoadoutController.UNARMED))
 
 
 func fight_aim_ray(slot: int) -> Dictionary:

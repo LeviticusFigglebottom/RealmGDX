@@ -177,6 +177,28 @@ func set_quick(cell: int, entry: Dictionary) -> Dictionary:
 	return r
 
 
+## The spells this hero can ready: a staff that answers to spells is what casts them.
+func spells() -> Array[String]:
+	var out: Array[String] = []
+	if active() and ledger.list_items(slot).any(func(it: ItemModel) -> bool: return GearCatalog.is_focus(it)):
+		out.assign(ValleyGear.SPELLS)
+	return out
+
+
+## Puts a spell on a cell: `cell` 0 finds a free one, the last three first.
+func quick_spell(spell: String, cell := 0) -> int:
+	var to := cell
+	if to == 0:
+		for c: int in [5, 6, 7, 4, 3, 2, 1]:
+			if String(quick(c).get("name", "")) == spell:
+				return c
+		for c: int in [5, 6, 7, 4, 3, 2, 1]:
+			if quick(c).is_empty():
+				to = c
+				break
+	return to if to != 0 and bool(set_quick(to, {"kind": "spell", "name": spell}).get("ok", false)) else 0
+
+
 ## Puts it on the first free cell. A full bar is left as the player made it.
 func quick_add(iid: int) -> int:
 	if quick_cell_of(iid) != 0:

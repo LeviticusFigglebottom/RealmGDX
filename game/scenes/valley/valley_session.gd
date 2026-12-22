@@ -1057,7 +1057,10 @@ func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
 	var plan := StartGear.plan(who)
 	var kind := StartGear.kind_of(who.get("creator", {}), who.get("background", {}))
 	var wealth := StartGear.wealth_of(String(who["role"])) if kind == "takeover" else "middling"
-	var res := StartGear.grant(self, player_slot, plan, GearMaker.context(self, person_id, wealth))
+	var ctx := GearMaker.context(self, person_id, wealth)
+	if kind == "creator":
+		ctx["spells"] = (((who["creator"] as Dictionary).get("derived", {}) as Dictionary).get("spells", []) as Array).duplicate()
+	var res := StartGear.grant(self, player_slot, plan, ctx)
 	res["kind"] = kind
 	return res
 

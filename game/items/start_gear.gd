@@ -294,4 +294,6 @@ static func grant_into(led: ItemLedger, slot: int, p: Array, ctx: Dictionary) ->
 			var q := GearMaker.make(led.data, "arrow_quiver", c)
 			if q != null:
 				ids.append(int(led.add_item(slot, q)["item_id"]))
+	for sp: Variant in ctx.get("spells", []):
+		gear.quick_spell(String(sp))
 	return {"ok": true, "items": ids, "weapons": weapons}

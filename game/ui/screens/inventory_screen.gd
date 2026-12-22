@@ -51,6 +51,8 @@ const STRINGS := {
 	"ui.inv.sec_equipped": "On you",
 	"ui.inv.sec_pack": "In the pack",
 	"ui.inv.sec_quick": "Quick bar",
+	"ui.inv.sec_spells": "Spells",
+	"ui.inv.quick_full": "The quick bar is full. Drag it onto the cell you would change.",
 	"ui.inv.quick_hint": "Drag a thing here, or press its number while you look at it.",
 	"ui.inv.btn_equip": "Put on",
 	"ui.inv.btn_wield": "Take in hand",
@@ -121,6 +123,7 @@ var _doll: PaperDoll
 var _sides: Array[VBoxContainer] = []
 var _guard_lbl: Label
 var _quick_row: HBoxContainer
+var _spell_row: HBoxContainer
 var _sockets: Dictionary = {}          # place -> ItemSocket
 var _focus_place := ""
 var _filter_buttons: Dictionary = {}
@@ -831,6 +834,11 @@ func _ensure_ui() -> void:
 	qh.theme_type_variation = "SectionLabel"
 	qh.text = tr_key("ui.inv.sec_quick")
 	left_v.add_child(qh)
+	_spell_row = HBoxContainer.new()
+	_spell_row.name = "SpellRow"
+	_spell_row.add_theme_constant_override("separation", 5)
+	left_v.add_child(_spell_row)
+	left_v.move_child(_spell_row, qh.get_index())
 	_quick_row = HBoxContainer.new()
 	_quick_row.name = "QuickBarRow"
 	_quick_row.add_theme_constant_override("separation", 5)
@@ -970,6 +978,26 @@ func _render_equip_grid() -> void:
 
 func _render_quick_bar() -> void:
 	_clear_box(_quick_row)
+	_clear_box(_spell_row)
+	var known: Array[String] = gear.spells() if gear != null else ([] as Array[String])
+	_spell_row.visible = not known.is_empty()
+	if not known.is_empty():
+		var sl := Label.new()
+		sl.theme_type_variation = "SectionLabel"
+		sl.text = tr_key("ui.inv.sec_spells")
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_spell_row.add_child(sl)
+	for sp: String in known:
+		var k := _socket("spell:" + sp, 44.0)
+		k.spell = sp
+		k.icon_key = "spell_" + sp.to_lower()
+		k.tooltip_text = "%s: %s" % [sp, tr_key("ui.inv.quick_hint")]
+		k.pressed.connect(func() -> void:
+			if gear.quick_spell(sp) == 0:
+				set_error(tr_key("ui.inv.quick_full"))
+			refresh()
+			inventory_changed.emit(player_slot))
+		_spell_row.add_child(k)
 	for c in range(1, ItemLedger.QUICK_CELLS + 1):
 		var info := QuickBar.cell(gear, c)
 		var k := _socket("cell:%d" % c, 52.0)
@@ -981,6 +1009,8 @@ func _render_quick_bar() -> void:
 			k.tooltip_text = String(info["title"]) if String(info["title"]) != "" else tr_key("ui.inv.quick_hint")
 		k.worn = bool(info["lit"])
 		k.accepts = func(data: Dictionary) -> bool:
+			if String(data.get("spell", "")) != "":
+				return true
 			var t := _ledger.get_item(player_slot, int(data["item_id"])) if _ledger != null else null
 			return t != null and GearCatalog.quickable(t)
 		k.pressed.connect(func() -> void: _on_cell_pressed(c, k))
@@ -1008,7 +1038,9 @@ func _on_asked(what: StringName, k: ItemSocket) -> void:
 	if k.item_id != 0:
 		select_item(k.item_id)
 	if String(what).begins_with("cell_"):
-		if k.item_id != 0:
+		if k.spell != "":
+			_put_spell(k.spell, String(what).trim_prefix("cell_").to_int())
+		elif k.item_id != 0:
 			set_quick_cell(String(what).trim_prefix("cell_").to_int(), k.item_id)
 	elif what == &"drop":
 		if k.place.begins_with("cell:"):
@@ -1019,8 +1051,18 @@ func _on_asked(what: StringName, k: ItemSocket) -> void:
 		use_selected()
 
 
+func _put_spell(sp: String, cell: int) -> void:
+	gear.quick_spell(sp, cell)
+	refresh()
+	inventory_changed.emit(player_slot)
+
+
 func _on_given(data: Dictionary, k: ItemSocket) -> void:
 	var iid := int(data["item_id"])
+	if String(data.get("spell", "")) != "":
+		if k.place.begins_with("cell:"):
+			_put_spell(String(data["spell"]), k.place.trim_prefix("cell:").to_int())
+		return
 	select_item(iid)
 	if k.place.begins_with("slot:"):
 		equip_item(iid, k.place.trim_prefix("slot:"))
@@ -1141,7 +1183,7 @@ func _render_item_card() -> void:
 			if cell != 0:
 				clear_quick_cell(cell)
 			elif gear.quick_add(it.item_id) == 0:
-				set_error("The quick bar is full. Drag it onto the cell you would change.")
+				set_error(tr_key("ui.inv.quick_full"))
 			else:
 				refresh()
 				inventory_changed.emit(player_slot))

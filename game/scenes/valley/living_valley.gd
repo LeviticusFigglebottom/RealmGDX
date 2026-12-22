@@ -3325,8 +3325,8 @@ func _active_combat_profile() -> String:
 
 func _active_archetype() -> String:
 	if weapon_loadout == null:
-		return CombatProfiles.ARCHETYPE_DEFAULT
-	return String(weapon_loadout.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
+		return WeaponLoadoutController.UNARMED
+	return String(weapon_loadout.get_active_loadout().get("archetype", WeaponLoadoutController.UNARMED))
 
 
 ## The staff is also a stick (combat-feel round seven). Its attack is a blow, not a cast, when the Will is too short for

@@ -14,6 +14,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
 var item_id := 0                      # ledger id, 0 = none (a shop's or a body's thing has its ItemModel in `item`)
 var item: ItemModel
+var spell := ""                       # a spell's name instead of a thing
 var place := ""                       # "slot:head", "cell:3", "pack", "take", "sell"...
 var icon_key := ""
 var ghost_key := ""                   # drawn faint while the socket is empty: what belongs here
@@ -121,7 +122,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _get_drag_data(_at: Vector2) -> Variant:
-	if item == null:
+	if item == null and spell == "":
 		return null
 	var ghost := TextureRect.new()
 	ghost.texture = GearIcon.tex(icon_key)
@@ -129,7 +130,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ghost.size = Vector2(48, 48)
 	set_drag_preview(ghost)
-	return {"kind": "thing", "item_id": item_id, "from": place, "socket": self}
+	return {"kind": "thing", "item_id": item_id, "spell": spell, "from": place, "socket": self}
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
