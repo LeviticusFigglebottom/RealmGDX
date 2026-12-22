@@ -1860,7 +1860,9 @@ target settlement of `build_wall`.
 living realm with a capital; the issuer is **sworn** to it (`liege == faction`) and is an **officer**: its ruler or
 heir, an office holder (`Person.office`), a ruler/heir/noble/official by role, or a sworn member with
 `fame >= politics.directive_min_fame`. A player is an ordinary Person, so an adopted noble or official directs at once
-and a newcomer earns it by fame. One active directive per realm. `make_peace` needs a war, `muster` coin, `build_wall`
+and a newcomer earns it by fame. One active directive of each kind per realm (per target town for `build_wall` and
+`declare_war`), so several measures hold in a season; enacting `raise_taxes` repeals a `lower_taxes` in force and the
+reverse (`PolicyRepealed`, caused by the new enactment); the `DIRV` table is sorted by faction, kind, target. `make_peace` needs a war, `muster` coin, `build_wall`
 an own settlement below `politics.directive_wall_max` and `politics.directive_wall_cost` in the treasury. A refusal is
 logged in diagnostics as `{tick, slot, seq, 100 + DirectiveReject}` (`no_actor 1, bad_kind 2, bad_realm 3, not_sworn 4,
 not_officer 5, active 6, at_peace 7, treasury 8, bad_settlement 9, walls_max 10`).
@@ -1870,7 +1872,8 @@ raise/lower taxes multiply the monthly tax rate (`politics.directive_tax_raise` 
 `politics.directive_unrest_raise` / `_lower` to every town's daily unrest target; `make_peace` adds
 `politics.directive_peace_bonus` to the monthly peace chance (same `POL_Diplomacy` draw) and becomes the treaty's second
 cause; `muster` raises the host at once (even in peace; `EK_ARMY_RAISED` caused by the decree), keeps it under arms
-at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; `build_wall` pays
+at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; a `declare_war` the
+crown decrees also raises the host at once at the plain levy when none is under arms (the treasury pays, at most half); `build_wall` pays
 the treasury and raises `Settlement.walls` by one at once (a `BR_WALL` Building row waits for a wall building type in
 `sites.cpp`). Enacting emits `PolicyEnacted` (place = capital or the target town, actors issuer/faction/target,
 `subkind` = `DirectiveKind`, importance 0.6); the daily pass lapses it with `PolicyRepealed` (cause = the enactment,

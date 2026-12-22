@@ -76,6 +76,9 @@ var page_culture_skin: bool = false
 var _page_theme: Theme = null
 var active_spec: Dictionary = {}
 
+## () -> Dictionary: the realm treasury the slot commands ({realm, treasury, tax}; {} when none): set by the hub
+## window from the journey (ValleyEconomyBinding.realm_treasury). A ruler reads their realm's vault in the badge.
+var realm_treasury_fn: Callable = Callable()
 var _economy: M8EconomySiege = null
 var _travel: TravelSim = null
 var _prog: ProgressionWorld = null
@@ -882,6 +885,15 @@ func _update_header_text() -> void:
 	var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 	var day_n := _economy.sim_day if _economy != null else 1
 	_slot_badge_lbl.text = ScreenWords.w("screen.council.badge", {"day": day_n, "amount": int(round(tot_dep))}) if tot_dep >= 1.0 else ScreenWords.w("screen.council.badge_none")
+	var realm: Variant = realm_treasury_fn.call() if realm_treasury_fn.is_valid() else {}
+	if realm is Dictionary and not (realm as Dictionary).is_empty():
+		var rline := ScreenWords.w("screen.council.badge_realm", realm as Dictionary)
+		_slot_badge_lbl.text = rline if tot_dep < 1.0 else "%s · %s" % [rline, _slot_badge_lbl.text]
+
+
+## The hub window's subtitle: the badge as written (the host's plain-badge pass would lower the realm's name).
+func page_subtitle() -> String:
+	return _slot_badge_lbl.text if _slot_badge_lbl != null else ""
 
 
 func _sync_error_banner() -> void:

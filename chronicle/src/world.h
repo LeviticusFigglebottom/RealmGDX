@@ -456,7 +456,7 @@ struct World {
     std::vector<JournalEntry> journal;   // external input (sorted by arrival, slot, seq)
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
-    std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction
+    std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -748,9 +748,10 @@ struct World {
     PlayerSlot* slot_row(u8 slot);
     const PlayerSlot* slot_row(u8 slot) const;
     u8 slot_of(EntityId person) const;               // 255 = not a player
-    // The faction's active directive (DIRV), or null. The table holds at most one row per faction.
-    const Directive* directive_of(EntityId faction) const {
-        for (const Directive& d : directives) if (d.faction == faction) return &d;
+    // The faction's active directive of `kind` (DIRV), or null; kind 0: its first. The table holds at most one row
+    // per faction and kind (per town for build_wall and declare_war); raise and lower taxes never hold together.
+    const Directive* directive_of(EntityId faction, u8 kind = 0) const {
+        for (const Directive& d : directives) if (d.faction == faction && (!kind || d.kind == kind)) return &d;
         return nullptr;
     }
     // A player slot is active (joined and not left): the live cadence knobs apply (§20.9).

@@ -1079,12 +1079,32 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 	var fresh := not progression.has_slot(player_slot)
 	if fresh:
 		progression.on_join_slot(player_slot, person_id, tick)
+		_seat_by_station(player_slot, person_id)
 	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
 	if led != null and led.is_slot_active(player_slot) and led.list_items(player_slot).is_empty():
 		_grant_starting_gear(player_slot, person_id)
 	if purse != null:
 		purse.bind(surfaces, led, progression)
 		purse.adopt(player_slot)
+
+
+## A slot that steps into a person of station (Chronicle: the ruler, an heir, a noble or official sworn to the realm)
+## is known at the realm's hall from the first hour: the ruler as Councillor, any other officer by birth as Elder
+## (FactionLedger.seat_by_station). Anyone else starts as an Outsider and earns the ladder.
+func _seat_by_station(player_slot: int, person_id: int) -> void:
+	var fl: FactionLedger = progression.faction_ledger if progression != null else null
+	if fl == null or chronicle == null or person_id <= 0 or not chronicle.has_method(&"directive_check"):
+		return
+	var chk: Dictionary = chronicle.call(&"directive_check", person_id, 1, 0)
+	var rid := int(chk.get("faction", 0))
+	if rid == 0 or not bool(chk.get("station", false)):
+		return
+	for r_v: Variant in chronicle.call(&"get_realms"):
+		var r: Dictionary = r_v
+		if int(r.get("id", 0)) == rid:
+			var ruler := int(r.get("leader", 0)) == person_id
+			fl.seat_by_station(player_slot, "chron_realm_%d" % int(r.get("serial", rid & 0xFFFF)), 5 if ruler else 4)
+			return
 
 
 ## Items lane: a fresh slot owns what the person it steps into owns, and nothing else (StartGear): by discipline, ready-made
