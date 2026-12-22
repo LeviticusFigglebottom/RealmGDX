@@ -533,7 +533,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
-	var boss := DbBossLive.make(self, slot, prep, site, best, world.get(&"session"))
+	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss

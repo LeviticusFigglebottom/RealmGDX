@@ -378,80 +378,85 @@ func _spawn_occupants() -> void:
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
 	for o: Dictionary in layout.get("occupants", []):
-		var sid := String(o.species)
-		var figure := creature_of(sid)
-		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
-		var leads := not bool(led.get(sid, true))
-		led[sid] = true
-		var aged: Array = ["", 1.0]
-		if not st.is_empty() and not IMPACT_MATERIAL.has(sid):
-			aged = MonsterLook.age(figure, absi(world_seed) / 7 + int(o.uid) * 5, leads, _headroom(o.cell as Vector3i) - 0.15)
-		var size_k := float(aged[1])
-		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
-		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
-		var cell: Vector3i = o.cell
-		var attacks: Array = resolved.get("attacks", [])
-		var a0: Dictionary = attacks[0] if not attacks.is_empty() else {}
-		var rec := {
-			id = String(o.id),
-			uid = int(o.uid),
-			species = sid,
-			display_name = String(o.display_name),
-			room_id = String(o.room_id),
-			hoard = String(o.hoard),
-			ai = ai,
-			cell = Vector3(cell),
-			home = Vector3(cell),
-			yaw = float(o.yaw),
-			alive = true,
-			awake = false,
-			hold_t = 0.0,
-			windup_s = clampf(float(a0.get("windup_s", 0.5)), 0.35, 1.0),
-			attack_t = -1.0,
-			hurt_t = -1.0,
-			corpse_t = -1.0,
-			hurt_by_slot = -1,
-			reach_m = clampf(float(a0.get("reach_m", 1.0)), 0.8, 1.4),
-			radius = float(RADIUS_M.get(sid, clampf(float(st.get("radius", 0.4)) * size_k, 0.22, 2.2))),
-			front_m = _front_of(st, size_k),       # a long body: from its middle to its jaws (0: as deep as it is wide)
-			age = String(aged[0]),
-			figure = figure,
-			size_k = size_k,
-			height_m = float(st.get("height", 0.0)) * size_k,
-			coat = MonsterLook.coat(figure, int(o.uid), leads) if not st.is_empty() else 0,
-			leads = leads,
-			seen_t = -1.0,               # it has just seen him: how long ago (-1: it is past that)
-			swing_n = 0,                 # blows begun, so its two attacks take turns
-			pace = 1.0,                  # how fast it goes against MonsterAI's own walk
-			arena = String(o.room_id) if arenas.has(String(o.room_id)) else "",
-			events_seen = 0,
-			ai_steps = 0,
-			loot_rolled = false,
-			mm_index = -1,
-			# WS8b
-			rise_s = _hook_seconds(resolved, "reassembles"),
-			rise_unless = _hook_unless(resolved, "reassembles"),
-			rise_at = -1.0,              # sim_time when the fallen bones stand again (-1: they will not)
-			risen = false,               # it rises once
-			bones_broken = false,
-			rise_anim_t = -1.0,
-			lurk = _attack(resolved, "drop").size() > 0,
-			special = "",                # "web_shot" | "drop" while its wind-up runs
-			special_slot = -1,
-			web_cool_t = 0.0,
-			burn_acc = 0.0,
-			# P3 combat-feel / fight design (data/combat/encounter_tuning.json barrow.species)
-			recover_s = 0.0,             # after each blow it holds this long: the opening the player punishes
-			reel_s = 0.9,                # a parried or poise-broken occupant reels this long (a riposte opening)
-			reel_t = 0.0,
-			reel_kind = "",              # "recover" | "staggered"
-			poise = 0.0,
-			max_poise = 0.0,             # 0: never poise-broken
-		}
-		_apply_tuning(rec, ai)
-		if String(rec.age) != "" and String(rec.age) != "grown":
-			_apply_age(rec, ai)
-		occupants.append(rec)
+		_spawn_one(o, led)
+
+
+## One body from its planned row. A scene may add one of its own after setup (the vault's warden).
+func _spawn_one(o: Dictionary, led: Dictionary) -> void:
+	var sid := String(o.species)
+	var figure := creature_of(sid)
+	var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
+	var leads := not bool(led.get(sid, true))
+	led[sid] = true
+	var aged: Array = ["", 1.0]
+	if not st.is_empty() and not IMPACT_MATERIAL.has(sid):
+		aged = MonsterLook.age(figure, absi(world_seed) / 7 + int(o.uid) * 5, leads, _headroom(o.cell as Vector3i) - 0.15)
+	var size_k := float(aged[1])
+	var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
+	var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
+	var cell: Vector3i = o.cell
+	var attacks: Array = resolved.get("attacks", [])
+	var a0: Dictionary = attacks[0] if not attacks.is_empty() else {}
+	var rec := {
+		id = String(o.id),
+		uid = int(o.uid),
+		species = sid,
+		display_name = String(o.display_name),
+		room_id = String(o.room_id),
+		hoard = String(o.hoard),
+		ai = ai,
+		cell = Vector3(cell),
+		home = Vector3(cell),
+		yaw = float(o.yaw),
+		alive = true,
+		awake = false,
+		hold_t = 0.0,
+		windup_s = clampf(float(a0.get("windup_s", 0.5)), 0.35, 1.0),
+		attack_t = -1.0,
+		hurt_t = -1.0,
+		corpse_t = -1.0,
+		hurt_by_slot = -1,
+		reach_m = clampf(float(a0.get("reach_m", 1.0)), 0.8, 1.4),
+		radius = float(RADIUS_M.get(sid, clampf(float(st.get("radius", 0.4)) * size_k, 0.22, 2.2))),
+		front_m = _front_of(st, size_k),       # a long body: from its middle to its jaws (0: as deep as it is wide)
+		age = String(aged[0]),
+		figure = figure,
+		size_k = size_k,
+		height_m = float(st.get("height", 0.0)) * size_k,
+		coat = MonsterLook.coat(figure, int(o.uid), leads) if not st.is_empty() else 0,
+		leads = leads,
+		seen_t = -1.0,               # it has just seen him: how long ago (-1: it is past that)
+		swing_n = 0,                 # blows begun, so its two attacks take turns
+		pace = 1.0,                  # how fast it goes against MonsterAI's own walk
+		arena = String(o.room_id) if arenas.has(String(o.room_id)) else "",
+		events_seen = 0,
+		ai_steps = 0,
+		loot_rolled = false,
+		mm_index = -1,
+		# WS8b
+		rise_s = _hook_seconds(resolved, "reassembles"),
+		rise_unless = _hook_unless(resolved, "reassembles"),
+		rise_at = -1.0,              # sim_time when the fallen bones stand again (-1: they will not)
+		risen = false,               # it rises once
+		bones_broken = false,
+		rise_anim_t = -1.0,
+		lurk = _attack(resolved, "drop").size() > 0,
+		special = "",                # "web_shot" | "drop" while its wind-up runs
+		special_slot = -1,
+		web_cool_t = 0.0,
+		burn_acc = 0.0,
+		# P3 combat-feel / fight design (data/combat/encounter_tuning.json barrow.species)
+		recover_s = 0.0,             # after each blow it holds this long: the opening the player punishes
+		reel_s = 0.9,                # a parried or poise-broken occupant reels this long (a riposte opening)
+		reel_t = 0.0,
+		reel_kind = "",              # "recover" | "staggered"
+		poise = 0.0,
+		max_poise = 0.0,             # 0: never poise-broken
+	}
+	_apply_tuning(rec, ai)
+	if String(rec.age) != "" and String(rec.age) != "grown":
+		_apply_age(rec, ai)
+	occupants.append(rec)
 
 
 ## Metres from the middle of a long body to its jaws, of what its figure states; 0 for one about as long as it is wide.
@@ -1281,7 +1286,9 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	}
 	# cloud DB, a boss's named stroke: its own reach, and the line it was committed to (DbBossFight.stroke)
 	var cone := float(rec.get("blow_cone_deg", 0.0))
-	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.yaw), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
+	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.get("blow_yaw", rec.yaw)), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
+	if cone > 0.0:
+		rec.yaw = float(rec.get("blow_yaw", rec.yaw))      # the AI turns to the hero as it strikes: the committed line stands
 	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
 			or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"

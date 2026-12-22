@@ -216,6 +216,7 @@ func step() -> void:
 		rec["blow_cone_deg"] = float(w.cone_deg)
 		rec["blow_reach_add_m"] = float(w.reach_add_m)
 		rec["stroke"] = String(w.stroke)
+		rec["blow_yaw"] = float(rec.yaw)
 		if String(w.stroke) != "":
 			if not _told.has(w.stroke):
 				_told[w.stroke] = true
@@ -237,6 +238,7 @@ func step() -> void:
 		var to := (who.actor as Node3D).global_position - best.cell_to_world(rec.cell)
 		if Vector2(to.x, to.z).length() > 0.05:
 			rec.yaw = atan2(to.x, to.z)
+			rec["blow_yaw"] = rec.yaw
 	if _gaze_at > 0.0 and now >= _gaze_at:
 		_gaze_at = -1.0
 		_gaze(rec)
