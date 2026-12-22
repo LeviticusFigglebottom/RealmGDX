@@ -1,5 +1,6 @@
+import os
 import sys, numpy as np, pefile
-pe = pefile.PE(r'C:\Users\Aaron\Documents\GitHub\RealmGDX\reference\engine\godot.windows.editor.x86_64.exe', fast_load=True)
+pe = pefile.PE(os.path.expanduser(r'~\Documents\GitHub\RealmGDX\reference\engine\godot.windows.editor.x86_64.exe'), fast_load=True)
 B = pe.OPTIONAL_HEADER.ImageBase
 targets = [int(a, 16) for a in sys.argv[1:]]
 for s in pe.sections:

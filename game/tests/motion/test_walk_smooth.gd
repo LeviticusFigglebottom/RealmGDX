@@ -209,6 +209,7 @@ func _planted() -> void:
 # ------------------------------------------------------------------ the measuring runs
 
 func _child(sec: String, rate: String) -> void:
+	TickSmooth.on = true             # (off headless: nothing is drawn; here it is measured)
 	_probe = Probe.new()
 	_probe.set("on", false)
 	root.add_child(_probe)
@@ -223,7 +224,7 @@ func _child(sec: String, rate: String) -> void:
 			await _horse()
 		"hamlet":
 			await _hamlet()
-	print("NOTE %s at %s fps done, engine physics %d/s, interpolation %s" % [sec, rate, Engine.physics_ticks_per_second, str(physics_interpolation)])
+	print("NOTE %s at %s fps done, engine physics %d/s, the tree's own interpolation %s" % [sec, rate, Engine.physics_ticks_per_second, "ON" if physics_interpolation else "off"])
 
 
 func _row(r: Dictionary, more := {}) -> void:

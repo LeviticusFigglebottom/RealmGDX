@@ -3,9 +3,10 @@ extends "res://tools/region/region_ride.gd"
 ## on: at the hour when most of a settlement's people are on their way, a camera standing by the street films them pass,
 ## then the hero gallops through; MotionProbe watches everybody all the while.
 ##   REALM_REGION=1 godot --path game --fixed-fps 60 --script res://tools/motion/walk_film.gd -- out=<dir> \
-##       --saves-root=<dir> --prefs-dir=<dir> [frames=16] [every=5] [only=mount]
+##       --saves-root=<dir> --prefs-dir=<dir> [frames=16] [every=5] [only=mount|barrow|flora] [switch=1]
 ## Writes side_<n>.png (the standing camera), ride_<n>.png (from the saddle), town_<n>.png (Belorgard's square) and
-## probe.json. Without --fixed-fps the frames come as fast as the machine makes them (numbers under real load; no film).
+## probe.json. only=mount: the horse, mounted, down again, and a gallop along the highroad, and the barrow by its door. only=flora: FLORA lines,
+## every MultiMesh of the valley looked at from above, whether its instances are drawn where they stand. Without --fixed-fps the frames come as fast as the machine makes them (numbers under real load; no film).
 
 const Probe := preload("res://tools/motion/motion_probe.gd")
 
@@ -17,6 +18,8 @@ var _n := 16
 var _every := 5
 var _film := true
 var _only_mount := false
+var _only_flora := false
+var _only_barrow := false
 var _rows := []
 var _by := {}
 
@@ -31,6 +34,15 @@ func _run() -> void:
 			_film = false
 		elif a == "only=mount":
 			_only_mount = true
+		elif a == "only=barrow":
+			_only_barrow = true
+		elif a == "switch=1":              # the old fault, to look at: the tree's own switch thrown as the hero comes in
+			node_added.connect(func(n: Node) -> void:
+				if n is RigActor and not get(&"physics_interpolation"):
+					set(&"physics_interpolation", true)
+					print("FILM: the tree's switch thrown as ", n.name, " comes in"))
+		elif a == "only=flora":
+			_only_flora = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -68,8 +80,16 @@ func _run() -> void:
 	_probe.set("on", false)
 	root.add_child(_probe)
 	var ai: AiDirector = _lv.get("ai_director")
+	if _only_flora:
+		quit(0 if await _flora() else 1)
+		return
+	if _only_barrow:
+		await _barrow_film()
+		quit()
+		return
 	if _only_mount:
 		await _mount_film()
+		await _barrow_film()
 		quit()
 		return
 	if _rg != null and ai.settlements != null:
@@ -185,6 +205,21 @@ func _mount_film() -> void:
 		await _shoot("down_%02d" % k)
 	cam.queue_free()
 	_pc.cam.make_current()
+	await _frames(30)
+	print("FILM: mount again ", str(vm.mount(0)).left(120))
+	await _frames(80)
+	_path = pts.slice(i0)
+	_goal = 1
+	physics_frame.connect(_drive)
+	for k in 24:
+		for _i in 10:
+			await process_frame
+			var f := _horse.forward()
+			_pc.set("cam_yaw", atan2(-f.x, -f.z))
+		await _shoot("go_%02d" % k)
+	physics_frame.disconnect(_drive)
+	_path = PackedVector2Array()
+	_rider.move_dir = Vector3.ZERO
 
 
 ## The walker on the longest straight ahead, and a camera a few metres to the side of where they will pass.
@@ -333,3 +368,143 @@ func _belorgard(ai: AiDirector) -> void:
 		await _frames(6)
 	await _roll("town", func() -> Array: return ai.residents.agents)
 	_tell("Belorgard's square")
+
+
+
+## Into the Hollowbone Barrow by its door in the valley (the door's own function), looked at on four sides.
+func _barrow_film() -> void:
+	var vm := ValleyMounts.of(_lv)
+	if vm.is_mounted(0):
+		vm.dismount(0, true)
+	_horse = null
+	var door := _world.world_pos(Vector3(_world.anchors.dungeon_portal))
+	_put(Vector2(door.x - 3.0, door.z), Vector2(1, 0))
+	await _landed()
+	await _shoot("barrow_0_door")
+	_lv.call("action_toggle_dungeon")
+	await _seconds(6.0)
+	var from := _rider.face_yaw
+	for k in 4:
+		_rider.face_yaw = from + k * PI * 0.5
+		_pc.set("cam_yaw", _rider.face_yaw + PI)
+		await _frames(30)
+		await _shoot("barrow_%d" % (k + 1))
+	print("FILM: barrow at ", _rider.global_position)
+
+
+# ------------------------------------------------------------------ is the wood where it stands?
+
+const LOOK_LAYER := 1 << 18
+const LOOK_PX := 48
+
+
+## Every MultiMesh of the world (flora, crops, stones), up to three instances of each: a small camera above the place
+## where the instance says it stands sees that MultiMesh and nothing else, and must see something there. The server's
+## own copy is what is drawn and cannot be read back, so it is looked at (12-22: every tree of the valley said it stood
+## in the woods and was drawn on the square). Planted: one of them is moved in the server only, and must be missed.
+func _flora() -> bool:
+	await _until(func() -> bool: return not _world.is_held(_rider), 90.0)
+	await _seconds(6.0)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(LOOK_PX, LOOK_PX)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.world_3d = root.get_world_3d()
+	root.add_child(vp)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.cull_mask = LOOK_LAYER
+	cam.near = 0.1
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 1.0
+	cam.environment = env
+	vp.add_child(cam)
+	cam.current = true
+	var seen := 0
+	var missed: Array = []
+	var kinds := {}
+	var skipped := 0
+	var victim: MultiMeshInstance3D = null
+	for n: Node in root.find_children("*", "MultiMeshInstance3D", true, false):
+		var m := n as MultiMeshInstance3D
+		var mm := m.multimesh
+		if mm == null or mm.mesh == null or not m.is_visible_in_tree() or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
+				or m.visibility_range_begin > 0.0 or mm.instance_count == 0 or mm.visible_instance_count == 0 or not _is_flora(m):
+			skipped += 1
+			continue
+		var hits := await _look(vp, cam, m)
+		if hits.is_empty():
+			skipped += 1
+			continue
+		for h: Array in hits:
+			seen += 1
+			if not bool(h[0]):
+				missed.append("%s #%d at %s" % [m.name, h[1], str(h[2])])
+		kinds[String(m.name).rstrip("0123456789@_")] = true
+		if victim == null and hits.all(func(h: Array) -> bool: return bool(h[0])):
+			victim = m
+	print("FLORA: %d instances of %d kinds looked at, %d not drawn where they stand (%d other sets left out)" % [seen, kinds.size(), missed.size(), skipped])
+	for l: String in missed.slice(0, 20):
+		print("FLORA: missed ", l)
+	var caught := false
+	if victim != null:
+		RenderingServer.instance_set_transform(victim.get_instance(), victim.global_transform.translated(Vector3(0.0, -400.0, 0.0)))
+		var bad := await _look(vp, cam, victim)
+		RenderingServer.instance_set_transform(victim.get_instance(), victim.global_transform)
+		caught = bad.any(func(h: Array) -> bool: return not bool(h[0]))
+	print("FLORA: planted fault (%s moved in the server only) %s" % [victim.name if victim != null else "none", "caught" if caught else "NOT caught"])
+	var ok := seen >= 60 and missed.is_empty() and caught
+	print("FLORA: ", "PASS" if ok else "FAIL")
+	return ok
+
+
+## The world's own standing sets: not animals, sparks, flames or water that move or come and go.
+func _is_flora(m: MultiMeshInstance3D) -> bool:
+	var p: Node = m
+	while p != null and p != _world:
+		if p is CreatureCrowd or p is AiDirector:
+			return false
+		p = p.get_parent()
+	if p == null:
+		return false
+	for w: String in ["Smoke", "Fire", "Flame", "Mist", "Dust", "Drip", "Spark", "Rain", "Critter", "Moth", "Vfx", "VFX"]:
+		if String(m.name).contains(w):
+			return false
+	return true
+
+
+## [[seen, index, place]] for the first, the middle and the last instance.
+func _look(vp: SubViewport, cam: Camera3D, m: MultiMeshInstance3D) -> Array:
+	var mm := m.multimesh
+	var n := mm.visible_instance_count if mm.visible_instance_count > 0 else mm.instance_count
+	var out: Array = []
+	var was := m.layers
+	m.layers = was | LOOK_LAYER
+	var box := mm.mesh.get_aabb()
+	var asked := {}
+	for i: int in [0, n / 2, n - 1]:
+		if asked.has(i):
+			continue
+		asked[i] = true
+		var x := m.global_transform * mm.get_instance_transform(i)
+		if absf(x.basis.determinant()) < 1e-6:
+			continue                          # hidden on purpose
+		var b := x * box
+		var c := b.get_center()
+		cam.size = maxf(maxf(b.size.x, b.size.z) * 1.1, 0.1)
+		cam.far = b.size.y + 60.0
+		cam.look_at_from_position(Vector3(c.x, b.end.y + 30.0, c.z), c, Vector3.FORWARD)
+		await process_frame
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var img := vp.get_texture().get_image()
+		var lit := 0
+		for px in LOOK_PX * LOOK_PX:
+			if img.get_pixel(px % LOOK_PX, px / LOOK_PX).get_luminance() > 0.004:
+				lit += 1
+		out.append([lit >= LOOK_PX * LOOK_PX / 100, i, c.snapped(Vector3.ONE * 0.1)])
+	m.layers = was
+	return out

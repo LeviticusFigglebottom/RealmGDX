@@ -7,7 +7,7 @@ extends SceneTree
 ##   game/stealth/heists/tests/results/stealth_lockpick_heist_showcase.png
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://stealth/heists/tools/capture_heist_stealth_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://stealth/heists/tools/capture_heist_stealth_showcase.gd
 
 const CAP_W := 1920
 const CAP_H := 1080

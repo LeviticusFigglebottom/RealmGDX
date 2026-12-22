@@ -18,7 +18,7 @@ extends SceneTree
 ##      Exact 2/3 : 1/3 $i64 Moiety Audit (0 cp drift) & Wreckers' False-Beacon Felony Docket!
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://world/salvage/tools/capture_salvage_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://world/salvage/tools/capture_salvage_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600
