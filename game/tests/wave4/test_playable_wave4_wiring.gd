@@ -239,7 +239,7 @@ func _run() -> void:
 	_ok(
 		total_entries >= 540 and ch_order.size() >= 7 and dup_count == 0
 		and seen_ids.size() == total_entries and int(ch_counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)) == 132
-		and int(ch_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == 37,
+		and int(ch_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == _biome_n(),
 		"G08 Live WorldCodexModel indexes >= 540 entries across >= 7 chapters with 0 duplicate IDs",
 		"total=%d chapters=%d dupes=%d" % [total_entries, ch_order.size(), dup_count]
 	)
@@ -434,7 +434,7 @@ func _run() -> void:
 	var rdd: Dictionary = r_roads.get("data", {}) as Dictionary
 	_ok(
 		bool(r_roads.get("ok", false)) and int(rdd.get("archetype_count", 0)) == 8
-		and int(rdd.get("biome_count", 0)) == 37 and (rdd.get("weights", {}) as Dictionary).size() == 8
+		and int(rdd.get("biome_count", 0)) == _biome_n() and (rdd.get("weights", {}) as Dictionary).size() == 8
 		and String(rdd.get("state_hash", "")) != "",
 		"G25 DevConsole `roads` reports live RoadEncounterDirector 8 archetypes across 37 biomes",
 		"archetypes=%d biomes=%d corridors=%d" % [int(rdd.get("archetype_count", 0)), int(rdd.get("biome_count", 0)), int(rdd.get("corridor_count", 0))]
@@ -592,3 +592,9 @@ func _run() -> void:
 		for f: String in _failures:
 			print("  FAILURE: " + f)
 	quit(0 if _failed == 0 else 1)
+
+
+## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
+static func _biome_n() -> int:
+	var idx: Variant = DataRoot.load_json("biomes/_index.json")
+	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

@@ -154,7 +154,7 @@ func _gate_b2_all_37_canonical_biomes_and_habitat_invariants() -> void:
 			valid_cnt += 1
 		table_digest.append([bid, tbl["species_ids"]])
 
-	_check(bids.size() == 37 and valid_cnt == 37,
+	_check(bids.size() == _biome_n() and valid_cnt == _biome_n(),
 		"B2.1: All 37/37 canonical biomes mapped cleanly with integer weights summing to 10000 bps",
 		"biomes=%d valid=%d/37" % [bids.size(), valid_cnt])
 
@@ -676,3 +676,9 @@ func _check_mesh(b: Dictionary) -> Dictionary:
 	vol.bake_sky()
 	var m := vol.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), VOX, Vector3.ZERO)
 	return {"ok": m != null and m.get_surface_count() >= 1}
+
+
+## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
+static func _biome_n() -> int:
+	var idx: Variant = DataRoot.load_json("biomes/_index.json")
+	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)
