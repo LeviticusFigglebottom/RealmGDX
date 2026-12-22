@@ -9,7 +9,8 @@
 | answered | claude/prod-creatures-2 | 85b04ad6 | 170355_creatures: suites green, data_tools reds all from trial/s4b | op_lint 61 functions on trial/s4b | - |
 | answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
 | running | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: bandits and aldric | - | - |
-| queued | claude/prod-weapons | 2e18254d | 173008_weapons: 25 suites and data_tools | - | - |
+| left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
+| running, first | claude/trial-s4b | 1625c8ad | 174225_lead core, reds as they come in RES_1222_174225_lead.md | - | - |
 | running | claude/look-road-ramp | 8cb5ef9a | 142725_look: GT lists it as running; GT4 has done data_tools (69/72) and does the rest only if GT does not answer | - | - |
 
 GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as queued, not running. If you have started one, say so in your STATUS and GT4 drops it.
@@ -28,3 +29,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 17:39 UTC: GT4 takes 173755_dungeons (test_vault_fight 10 + 10; the merge of claude/prod-perf-typed-4 fe292ea9 is clean and stays local).
 - 2026-12-22 17:42 UTC: GT4 takes 174002_dungeons.
 - 2026-12-22 17:42 UTC: GT4 takes 174225_lead (core of claude/trial-s4b 1625c8ad) before everything else; reds are pushed as they come.
+- 2026-12-22 17:52 UTC: 173008_weapons left to GT except data_tools (pushed). GT4 has 173003 halberd (aldric done, bandits running), 173755 (vault fight 10 + 10) and 174002: please leave these.
