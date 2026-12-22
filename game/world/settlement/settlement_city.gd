@@ -759,7 +759,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var made := b.fill_homes(homes_n - suburb, trade, spread)
 	if made * 4 < homes_n * 3 and not b.sight_to.is_empty():
 		b.sight_to.clear()                        # a hamlet short of its homes builds in the view after all
-		b.fill_homes(homes_n - suburb - made, trade, spread)
+		made += b.fill_homes(homes_n - suburb - made, trade, spread)
+	if small and made < homes_n:
+		# No room left in its own ground: the rest stand along the road in and out of it, as such places grow.
+		b.wall_poly = outline_poly(g)
+		b.suburbs(homes_n - made, ms, spread, 3.0)
+		b.wall_poly = PackedVector2Array()        # it has no wall: that was only where the road leaves its ground
 	# ---- the wall
 	var wall_recs: Array = []
 	if walled:
@@ -1912,7 +1917,7 @@ class Build:
 		buildings[n]["yard"] = yr
 
 	## The houses outside the gates, along the roads that leave the town.
-	func suburbs(want: int, ms: Array, spread: float) -> void:
+	func suburbs(want: int, ms: Array, spread: float, from_m := 14.0) -> void:
 		var cx := g.cx
 		var made := 0
 		var ways: Array = []
@@ -1948,7 +1953,7 @@ class Build:
 			var side := 1.0 if (n / ways.size()) % 2 == 0 else -1.0
 			n += 1
 			var key := "%d/%d" % [si, int(side)]
-			var k := float(at.get(key, 14.0))
+			var k := float(at.get(key, from_m))
 			var L := SettlementPlanner.poly_len(streets[si]["points"])
 			while k < minf(L, 80.0):
 				var model := home_model("slum", n)

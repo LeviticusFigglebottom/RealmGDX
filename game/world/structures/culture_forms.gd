@@ -950,6 +950,7 @@ func _eel_house() -> void:
 			put(ix, 126 - st, iz, &"whitewash")
 	clear(cx - 6, 96, 87, cx + 6, 110, 94)
 	drum(cx, 90, 98, 105, 0.0, 4.0, &"ochre")
+	drum(cx, 90, 106, 111, 0.0, 1.5, &"goak")                        # the bell hangs from the head of its opening
 	for sy in range(118, 178):
 		var sr := int(12.0 * pow(1.0 - float(sy - 118) / 60.0, 1.15)) + 1
 		for sz in range(90 - sr, 90 + sr + 1):
