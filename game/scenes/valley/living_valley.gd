@@ -3077,7 +3077,7 @@ func use_interact_target(t: Dictionary) -> bool:
 
 
 func action_context_interact() -> void:
-	if player_actor == null or world == null:
+	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
 	if not _in_dungeon:
