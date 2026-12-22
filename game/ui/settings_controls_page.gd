@@ -39,7 +39,7 @@ const GROUP_HEADERS := {
 }
 const ESC_TOKEN := "KEY_ESCAPE"
 const PAD_CANCEL_TOKEN := "JOY_BUTTON_START"
-const KEY_MODIFIERS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
+const MODIFIER_TOKENS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
 
 var binder: InputBinder = null
 var slot: int = 0
@@ -365,7 +365,7 @@ static func _keys_text(eff: Dictionary) -> String:
 
 
 ## Key names a player reads, where the binder's own label is the bare token ("PAGEUP").
-const KEY_WORDS := {
+const READABLE_TOKENS := {
 	"KEY_UP": "Up", "KEY_DOWN": "Down", "KEY_LEFT": "Left", "KEY_RIGHT": "Right", "KEY_PAGEUP": "Page Up",
 	"KEY_PAGEDOWN": "Page Down", "KEY_BACKSPACE": "Backspace", "KEY_KP_ADD": "Num +", "KEY_KP_SUBTRACT": "Num -",
 	"KEY_KP_MULTIPLY": "Num *", "KEY_KP_DIVIDE": "Num /", "KEY_KP_PERIOD": "Num .", "KEY_KP_ENTER": "Num Enter",
@@ -381,8 +381,8 @@ static func _token_label(tok: String) -> String:
 		for p: String in tok.split("+"):
 			parts.append(_token_label(p))
 		return " + ".join(parts)
-	if KEY_WORDS.has(tok):
-		return String(KEY_WORDS[tok])
+	if READABLE_TOKENS.has(tok):
+		return String(READABLE_TOKENS[tok])
 	if tok.begins_with("KEY_KP_"):
 		return "Num " + tok.substr(7)
 	var h := InputBinder.human_label(tok)
@@ -527,7 +527,7 @@ func _capture_keys(event: InputEvent) -> bool:
 		if base == ESC_TOKEN:
 			cancel_capture("Binding kept.")
 			return true
-		if base in KEY_MODIFIERS:
+		if base in MODIFIER_TOKENS:
 			if _pending_mod == "":
 				_pending_mod = base
 			return true
