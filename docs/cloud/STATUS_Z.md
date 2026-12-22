@@ -2,16 +2,13 @@
 
 ## Now
 
-**2026-12-22 ~11:20 UTC, new Z session.** `claude/cloud-z-all` @ `4cdf9647` holds `overhaul-integration` b033b701 (via
-de96b0f6), `fix-directive-save` de96b0f6 (DIRV), `fix-prop-solids` b65a252e (not its tip: 5fa4af11 leaves band members behind;
-cc0a5df6 waits for its own INBOX line), `prod-weapons-saddle` 59b38e64, outlaw damage 20/12. Gates on this tip: data_tools
-76/76; input --strict-raw 0, raw_rng 0, mouse_capture 0, shortcut_clash 0, l10n --strict 0/0, theme_lint 0 T01/T02/T03 (12978),
-save_audit --check OK (514), config_reach 0 errors, fork_drift fresh; `test_ruler_save`, `test_ruler_war`, `test_prop_solids`,
-`test_prop_collision`, `test_valley_mounts`, `test_n_water_e2e` (saddle), `test_z_belorgard_fit`, `test_modkit_pack_e2e` all
-pass. Running: life_property (the old save crash), life_law, n_land_e2e, w_travel_live, first_look, war band suites.
-Z's own repairs in progress (AUDIT1_ORDERS): item 3 E rule (`claude/cloud-z-fix-e-rule`), item 7 first hour
-(`claude/cloud-z-fix-first-hour`), QA round 2 #1 failed F9 loses the war band + the toll-taker test (`claude/cloud-z-fix-band-load`).
-No lane repair is marked READY in STATUS_N/W/X/Y yet; Z merges each within the hour once it is.
+**2026-12-22 ~14:00 UTC.** `claude/cloud-z-all` @ `c43a2c12`: step 1 of the lead's order (INBOX 06:10 ET) done and gated
+(integration b033b701 via de96b0f6, fix-directive-save, fix-prop-solids b65a252e, prod-weapons-saddle; see the log). Step 2
+merged so far: X fix-forge 20228c37, Y fix-places 22cfa3bc, N fix-barrel-dog e7d5ea03, W fix-trade bec11dfe, W fix-ruler
+ad1496aa (**chronicle/ changed: PC rebuilds the DLLs**), and Z's own: fix-e-rule 38475fc7 (item 3), fix-first-hour 2f227404
+(item 7), fix-band-load fa9994ed (QA R2 #1 + the toll-taker test). **Gating this tip now** (chronicle_ci, data_tools, the
+repairs' suites). Waiting for READY: N fix-time, N fix-healer, X fix-companions, X fix-crime, X fix-defeat, X fix-factions.
+Then step 3 (u-all, t-merge) and step 4.
 
 **`claude/cloud-z-all` @ `7e1c3003` is NOT READY for the PC yet.** It holds every lane, `overhaul-integration` ae62fb98 and
 `z-review` a00dc2ed, data_tools 76/76, all invariant lints 0, chronicle_ci green, `test_z_belorgard_fit` 9/9,
