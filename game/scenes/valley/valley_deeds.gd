@@ -39,7 +39,8 @@ const NOTICE_BOARD_POS := Vector3(6.5, 0.0, -22.5)
 ## How far back the people catch up when the Chronicle jumped far ahead (a long travel): older days are skipped.
 const MAX_CATCHUP_DAYS := 10
 const THEFT_COIN := 4
-## What the valley's people call the player's coin: their ledger counts the one purse's copper pennies (WS5c).
+## The fantasy theme's money word, for a const context (the codex reads it). Text says a sum through
+## VoiceWords.money(n), which reads the active theme's lexicon (docs/cloud/x/VOICE.md).
 const COIN_WORD := "coppers"
 
 ## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
@@ -78,7 +79,7 @@ func ensure() -> Object:
 	store_seed = int(session.get(&"world_seed")) if session != null else 1
 	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick(), _JourneyKnobs.overrides_of(session))   # the journey's knobs (c-config)
 	dialogue = Svc.new(store)
-	dialogue.coin_word = COIN_WORD
+	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
@@ -598,12 +599,12 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse. A
 	# thief nobody could name (ValleyLaw: disguised, nobody close) took it from the keeper to no one: it is added here.
 	var named := bool(rec.get("identified", true))
-	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
+	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)])
 	rec["coin"] = take
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	if law != null:
 		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
-	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else " Under the hood, nobody knows your face."), "deed")
+	caption.emit("You lift %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)] + ("" if named else " Under the hood, nobody knows your face."), "deed")
 	return rec
 
 
@@ -794,7 +795,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
 	if paid:
-		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %d %s to %s of the watch, and the matter is closed." % [fine, COIN_WORD, String(g.guard_name)])
+		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %s to %s of the watch, and the matter is closed." % [VoiceWords.money(fine), String(g.guard_name)])
 	var have := after if after >= 0 else int(store.persons[pid].wealth) / E.FX_ONE
 	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),

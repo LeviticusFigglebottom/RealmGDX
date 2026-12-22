@@ -49,6 +49,7 @@ const GOODS_VALUE_CP := 30
 const JOB_REWARD_MIN_CP := 20
 const JOB_REWARD_MAX_CP := 40
 const JURISDICTION := "crown_watch"
+## The fantasy money word for a const context; text says a sum through VoiceWords.money(n) (docs/cloud/x/VOICE.md).
 const COIN_WORD := "coppers"
 
 var session: Object:
@@ -558,7 +559,7 @@ func offer_to_stall(slot: int, keeper_name: String) -> Dictionary:
 	if String(r.get("error", "")) == "stolen_goods_rejected":
 		r["line"] = "%s turns the %s over, sees whose marks they bear, and pushes them back. \"Not at my stall.\"" % [keeper_name, String(it.name)]
 	elif bool(r.get("ok", false)):
-		r["line"] = "%s buys the %s for %d %s." % [keeper_name, String(it.name), int(r.get("payout_cp", 0)), COIN_WORD]
+		r["line"] = "%s buys the %s for %s." % [keeper_name, String(it.name), VoiceWords.money(int(r.get("payout_cp", 0)))]
 	else:
 		r["line"] = "%s will not buy that." % keeper_name
 	return r
@@ -601,7 +602,7 @@ func fence_sell(slot: int) -> Dictionary:
 		var why := "\"Too many eyes on us this week. Come back when it is quiet.\"" if err == "fence_lockdown_high_heat" else "\"Not tonight.\""
 		return {"ok": false, "error": err, "line": why}
 	return {"ok": true, "sold": sold, "paid": paid,
-		"line": "He weighs the goods, counts out %d %s and the goods vanish under his coat." % [paid, COIN_WORD]}
+		"line": "He weighs the goods, counts out %s and the goods vanish under his coat." % VoiceWords.money(paid)}
 
 
 ## Buys the fence's disguise (DisguiseSim garb: a hood and a plain townsman's coat) and puts it on. Refused when the
@@ -613,12 +614,12 @@ func buy_disguise(slot: int) -> Dictionary:
 	var have := purse(slot)
 	if have < DISGUISE_PRICE_CP:
 		return {"ok": false, "error": "broke", "price": DISGUISE_PRICE_CP, "purse": have,
-			"line": "\"%d %s for the hood and coat. You have %d. Come back with the rest.\"" % [DISGUISE_PRICE_CP, COIN_WORD, have]}
+			"line": "\"%s for the hood and coat. You have %d. Come back with the rest.\"" % [VoiceWords.money(DISGUISE_PRICE_CP), have]}
 	pay(slot, -DISGUISE_PRICE_CP)
 	st["disguise_owned"] = true
 	var r := put_on_disguise(slot)
 	r["paid"] = DISGUISE_PRICE_CP
-	r["line"] = "You pay %d %s. The hood comes down over your brow and the coat is nobody's in particular." % [DISGUISE_PRICE_CP, COIN_WORD]
+	r["line"] = "You pay %s. The hood comes down over your brow and the coat is nobody's in particular." % VoiceWords.money(DISGUISE_PRICE_CP)
 	return r
 
 
@@ -683,7 +684,7 @@ func collect_job(slot: int) -> Dictionary:
 		return {"ok": false, "line": "\"Something went wrong.\""}
 	st["job"] = {}
 	st["last_job_day"] = today()
-	return {"ok": true, "reward": int(j.reward), "line": "He counts %d %s into your hand. \"Good work. Quiet work.\"" % [int(j.reward), COIN_WORD]}
+	return {"ok": true, "reward": int(j.reward), "line": "He counts %s into your hand. \"Good work. Quiet work.\"" % VoiceWords.money(int(j.reward))}
 
 
 # ------------------------------------------------------------------ the court
@@ -782,7 +783,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		int(sc.get("direct_eyewitnesses", 0)), "" if int(sc.get("direct_eyewitnesses", 0)) == 1 else "es",
 		int(sc.get("hearsay_witnesses", 0)), verdict_words(verdict)]
 	if fine > 0:
-		line += " You pay %d %s." % [fine, COIN_WORD]
+		line += " You pay %s." % VoiceWords.money(fine)
 	_journal(slot, "Before the assize", line)
 	return {"ok": true, "verdict": verdict, "docket": dk, "fine": fine, "purse_before": before, "warrants_closed": closed,
 		"sentence": sent, "witnesses": wit.size(), "line": line}

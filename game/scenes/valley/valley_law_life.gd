@@ -238,7 +238,7 @@ func open_court(lv: Node) -> Dictionary:
 	var slot := int(lv.get(&"local_slot"))
 	var charges := lw.open_charges(slot)
 	var judge := lw.magistrate()
-	var facts: Array = [{"k": "Bounty on you", "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]}]
+	var facts: Array = [{"k": "Bounty on you", "v": VoiceWords.money(lw.bounty(slot))}]
 	var body := "The assize sits under the scales of the waystone. %s hears whoever gives themselves up." % String(judge.name)
 	var choices: Array = []
 	if charges.is_empty():
@@ -271,21 +271,21 @@ func open_fence(lv: Node) -> Dictionary:
 	var job := lw.job(slot)
 	var choices: Array = [
 		{"id": "fence_sell", "text": "Sell him your stolen goods (%d)" % goods.size(), "enabled": not goods.is_empty(),
-			"hint": ("He offers %d %s for the lot." % [lw.fence_quote(slot), ValleyLaw.COIN_WORD]) if not goods.is_empty() else "You carry nothing he would want."},
+			"hint": ("He offers %s for the lot." % VoiceWords.money(lw.fence_quote(slot))) if not goods.is_empty() else "You carry nothing he would want."},
 	]
 	if not owned:
-		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%d %s)" % [ValleyLaw.DISGUISE_PRICE_CP, ValleyLaw.COIN_WORD], "enabled": true,
+		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%s)" % VoiceWords.money(ValleyLaw.DISGUISE_PRICE_CP), "enabled": true,
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
 	else:
 		choices.append_array(_disguise_rows(lw, slot))
 	if job.is_empty():
 		choices.append({"id": "take_job", "text": "Ask for work", "enabled": true, "hint": "The Nightmarket Cutpurses pay for quiet errands."})
 	elif String(job.get("stage", "")) == "delivered":
-		choices.append({"id": "collect_job", "text": "Tell him the parcel is at the well", "enabled": true, "hint": "%d %s waiting." % [int(job.reward), ValleyLaw.COIN_WORD]})
+		choices.append({"id": "collect_job", "text": "Tell him the parcel is at the well", "enabled": true, "hint": "%s waiting." % VoiceWords.money(int(job.reward))})
 	var h := lw.heat()
 	return _present(lv, "fence", {"title": "The Hooded Man", "subtitle": "Behind the Sunken Flagon",
 		"body": "A man in a dark hood leans by the rain butt, a shuttered lantern at his feet. \"Buying, selling, or looking for work?\"",
-		"facts": [{"k": "Your purse", "v": "%d %s" % [lw.purse(slot), ValleyLaw.COIN_WORD]},
+		"facts": [{"k": "Your purse", "v": VoiceWords.money(lw.purse(slot))},
 			{"k": "Watch on the street", "v": "quiet" if h < 0.4 else ("wary" if h < 0.7 else "everywhere")}],
 		"choices": choices})
 

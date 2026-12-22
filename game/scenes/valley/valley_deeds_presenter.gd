@@ -212,11 +212,11 @@ func open_granary() -> Dictionary:
 	var need_txt := ""
 	if bool(sh.get("open", false)):
 		facts.append({"k": "Shortage", "v": "grain for %s days, %d days lift it" % [ValleyDeedConsequences._days(float(sh.days_of_grain)), int(sh.lift_days)]})
-		facts.append({"k": "Grain at market", "v": "%d coppers a measure" % int(sh.grain_cp)})
-		need_txt = " %d measure%s would lift the shortage." % [int(sh.measures), "" if int(sh.measures) == 1 else "s"]
+		facts.append({"k": "Grain at market", "v": "%s a measure" % VoiceWords.money(int(sh.grain_cp))})
+		need_txt = " %s would lift the shortage." % VoiceWords.count(int(sh.measures), "measure")
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
-			"hint": ("You carry %d measure%s of grain." % [grain, "" if grain == 1 else "s"] if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
+			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
@@ -347,7 +347,7 @@ func open_arrest() -> Dictionary:
 	_card_kind = "arrest"
 	_ensure_card()
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
-		"body": "\n".join(r.lines), "facts": [{"k": "Your purse", "v": "%d %s" % [int(r.get("purse", 0)), ValleyDeeds.COIN_WORD]}],
+		"body": "\n".join(r.lines), "facts": [{"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))}],
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -358,9 +358,9 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 	match id:
 		"arrest:pay":
 			if bool(r.get("affordable", true)):
-				return {"id": id, "text": label, "enabled": true, "hint": "The watch takes %d %s from your purse, and the matter is closed." % [fine, ValleyDeeds.COIN_WORD]}
+				return {"id": id, "text": label, "enabled": true, "hint": "The watch takes %s from your purse, and the matter is closed." % VoiceWords.money(fine)}
 			return {"id": id, "text": label, "enabled": false,
-				"hint": "Your purse holds %d %s, %d short of the fine. The watch does not take promises." % [purse, ValleyDeeds.COIN_WORD, fine - purse]}
+				"hint": "Your purse holds %s, %d short of the fine. The watch does not take promises." % [VoiceWords.money(purse), fine - purse]}
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
@@ -418,7 +418,7 @@ func _on_choice(id: String) -> void:
 			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
 				_toast(String(r.lines[0]))
 			if bool(r.get("paid", false)):
-				_toast("You count %d %s into the guard's hand. Your purse holds %d." % [int(r.fine), ValleyDeeds.COIN_WORD, int(r.purse)])
+				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
@@ -440,8 +440,8 @@ func buy_good(good: StringName) -> String:
 		if barter:
 			return ThemeSitesLedger.word("stall_cannot_pay", "You carry nothing the stall will take for it.")
 		if good == &"grain":
-			return "A measure of grain costs %d coppers today, and your purse holds %d." % [price, c0]
-		return "%s costs %d coppers today, and your purse holds %d." % [ValleySurfaces.display_name(good), price, c0]
+			return "A measure of grain costs %s today, and your purse holds %d." % [VoiceWords.money(price), c0]
+		return "%s costs %s today, and your purse holds %d." % [ValleySurfaces.display_name(good), VoiceWords.money(price), c0]
 	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = good, qty = 1})
 	s.surfaces.flush()
 	if barter:
@@ -457,7 +457,7 @@ func buy_good(good: StringName) -> String:
 			return SettlementServices.word("no_trade_why") % s.surfaces.market_closed_reason
 		return "The stall has no %s to spare today." % gname
 	if good == &"grain":
-		return "You buy a measure of grain for %d coppers." % (c0 - s.surfaces.coin_of(player_slot))
+		return "You buy a measure of grain for %s." % VoiceWords.money(c0 - s.surfaces.coin_of(player_slot))
 	return SettlementServices.word("bought") % [gname, c0 - s.surfaces.coin_of(player_slot)]
 
 
