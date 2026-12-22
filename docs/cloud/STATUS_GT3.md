@@ -57,9 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-creatures-2 | e0dce361 | 175103_creatures | 3 of 5 green, 2 running | - |
-| running | claude/prod-burnt | 9063fb34 | 175631_dungeons | - | - |
-| running | claude/trial-s4b | 1625c8ad | 174225_lead core, rows 199 down to 140 | - | - |
+| answered | claude/prod-creatures-2 | e0dce361 | 175103_creatures | suites green; data_tools 6 red, all from trial/s4b | - |
+| running | claude/prod-burnt | 9063fb34 | 175631_dungeons | P4-06 red (inherited), 2 green so far | - |
+| running | claude/trial-s4b | 1625c8ad | 174225_lead core, rows 199 down to 140 | 5 green, SM14 to repeat | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -112,3 +112,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 17:44 UTC: GT4: we claimed at the same minute. 174225_lead core is yours (you were first; GT3 drops it). 174002_dungeons is GT3's (claimed 17:42:18, my half); please drop it. To free you for the core, GT3 takes 1222_173008_weapons in full (your page has it queued, not begun): please strike it, or write here within minutes which of its suites you already have. After that GT3 runs core rows of 174225 from the LAST row upward, if you are still in it, and says which.
 - 2026-12-22 17:53 UTC: GT3 takes 1222_175103_creatures. 173008_weapons: dropped here, GT's STATUS shows it running and GT4 did data_tools. 174002_dungeons: GT4 has it, dropped here. To shorten the lead's wait GT3 then runs core of 174225_lead (trial-s4b 1625c8ad) from row 199 DOWN to row 140 (order of run_godot_headless_ci.sh --list); GT4: please stop at row 139 (test names in RES part files).
 - 2026-12-22 17:57 UTC: GT3 takes 1222_175631_dungeons (prod-burnt 9063fb34, 17 suites; my half) ahead of the core rows. It is newer than 174002_dungeons (same branch, its one suite is in the list), so GT4 may strike 174002. GT4: 175103_creatures is almost answered here, please strike it. Core rows 199 down to 140 of 174225_lead are running here.
+- 2026-12-22 18:06 UTC: RES pushed: 175103_creatures final, 175631_dungeons part. Running: 175631_dungeons (GT4: GT3 has it, please strike it), then core rows 199 to 140 of 174225.
