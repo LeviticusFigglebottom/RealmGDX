@@ -110,6 +110,11 @@ func _decree(id: String) -> Dictionary:
 	return {"before": before, "after": _policy(), "card": after_card}
 
 
+## The card's price names `paid`, the sum that left the treasury.
+static func price_said(hint: String, paid: int) -> bool:
+	return paid > 0 and hint.contains("Price: %d from the treasury" % paid)
+
+
 func _run() -> void:
 	p = QP.new(self, "w_fix_ruler")
 	var b: Dictionary = await p.boot("ruler")
@@ -145,7 +150,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- R6: a declared war raises the host; muster and peace stay open
 	await _open_table()
-	await _click("realm_decrees")
+	var war_page := await _click("realm_decrees")
 	var pre_war := _policy()
 	var war_id := await p.click_choice(["decree_declare_war"])
 	await p.close_all()
@@ -158,8 +163,17 @@ func _run() -> void:
 		"a declared war calls the realm's host up at once, paid from the treasury", "%s: wars %d -> %d, host %d -> %d, treasury %d -> %d" % [war_id,
 		int(pre_war.get("wars", 0)), int(at_war.get("wars", 0)), int(pre_war.get("army_troops", 0)), int(at_war.get("army_troops", 0)),
 		int(float(pre_war.get("treasury", 0.0))), int(float(at_war.get("treasury", 0.0)))])
+	# AUDIT_2 #9: the card's price is the sum the Chronicle takes ("Price: 366 from the treasury to raise 183 men; ...").
+	var war_paid := int(float(pre_war.get("treasury", 0.0))) - int(float(at_war.get("treasury", 0.0)))
+	var war_hint := String(_choice(war_page, war_id).get("hint", ""))
+	_gate("R7", price_said(war_hint, war_paid) and war_hint.contains("%d men" % int(at_war.get("army_troops", 0))) and not price_said(war_hint, war_paid + 1)
+		and not price_said("Price: their realm answers in arms.", war_paid), "the war decree's card says the sum it takes (planted: another sum, and words alone, fail)", "%s; paid %d" % [war_hint, war_paid])
 	_gate("R6", bool(_choice(wpage, "decree_muster").get("on", false)) and bool(_choice(wpage, "decree_make_peace").get("on", false)),
 		"at war the ruler may still muster the levies and seek peace", "muster %s; peace %s" % [str(_choice(wpage, "decree_muster")), str(_choice(wpage, "decree_make_peace"))])
+	var r_wall := await _decree("build_wall")
+	var wall_hint := String(_choice(wpage, "decree_build_wall").get("hint", ""))
+	var wall_paid := int(float((r_wall.before as Dictionary).get("treasury", 0.0))) - int(float((r_wall.after as Dictionary).get("treasury", 0.0)))
+	_gate("R7", price_said(wall_hint, wall_paid), "the walls' card says the sum the masons take", "%s; paid %d" % [wall_hint, wall_paid])
 	var r_mu := await _decree("muster")
 	var in_force := _in_force()
 	_gate("R1", in_force.has("raise_taxes") and in_force.has("muster") and int((r_mu.after as Dictionary).get("army_troops", 0)) > 0,

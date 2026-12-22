@@ -164,7 +164,7 @@ the six). With the repair: 9/9.
 | The wallow's and den's "watch" was words only | Watching from cover marks the nest watched today: a fight there hurts x0.6 and a drive works up to 95% of the den's keep (85% otherwise) |
 | The den's wolves bit before anything said a den was there | Nests and grounds are found like places (journal, pin); a nest's toast warns "{Name} is close: wolves about." |
 | Found places reached the map only after a sleep | The pin and journal commands were queued on the command bus and never flushed; `discover` flushes |
-| "The caravan you passed ... have moved on" for people never seen | Told only for an encounter the player came within 35 m of: "No sign now of the {who} you saw on {road}." |
+| "The caravan you passed ... have moved on" for people never seen | Told only for an encounter whose card the player opened (AUDIT_2 #9; it was: came within 35 m): "No sign now of the {who} you met on {road}." |
 
 Check: `WildPlaces.consequence_gaps` (test_wild_places_data WD9): every one of the 88 POI types has, at 02:00, 06:30,
 12:00 and 19:00, at least one free act that heals, pays, gives, blesses, marks, points on or changes the place;

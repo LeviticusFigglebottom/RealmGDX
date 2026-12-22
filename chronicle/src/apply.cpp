@@ -145,7 +145,7 @@ void apply_player_battle(World& w, const Command& c) {
 }
 
 EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
-    if (troops < 40) return 0;
+    if (troops < HOST_MIN_TROOPS) return 0;
     Party a;
     a.id = make_id(T_PARTY, w.parties.size() + 1);
     a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = fid;
@@ -154,7 +154,7 @@ EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
     a.leader = commander(w, fid); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
     a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = cause;
     f.army = a.id;
-    f.treasury -= fxl_from_int(troops * 2);
+    f.treasury -= host_cost(troops);
     w.parties.push_back(a);
     w.party_added(w.parties.back());
     w.emit(EK_ARMY_RAISED, a.home, {{fid, AR_AGENT}, {a.id, AR_INSTRUMENT}}, cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);

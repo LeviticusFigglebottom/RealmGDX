@@ -85,3 +85,20 @@ pence, silver/crowns as money, "coin" after a number); (V05) twin first names am
 names off the canon list; (V06) `(s)` plurals and hard-coded `[E]`-style keys; (V07) a one-line pool for a bark,
 greeting or companion line. It holds a baseline per file that can only go down, like theme_lint, and each rule has a
 planted fault that it catches.
+
+## 8. Slips found in play, and why they happened (AUDIT_2 #9; `test_voice_slips`)
+
+- **A noun that brings its own article** ("a sack of flour") never follows "the" in a template: say `{item_name}`, or
+  `{item_the}` once it has been named ("You pay and stow the sack of flour.").
+- **A Chronicle line is a record, not speech.** Pass it through `ChronicleFormat.told(raw)`: no tag, no state word, no
+  raw date, a full stop. A tag the build has no label for (ARMY, LEAGUE, OFFICE...) is dropped, never shown.
+- **A date** goes through `PlayerWords.date_words` ("Ciderfall, Year 5").
+- **People are missed only by one who met them**: the leaving of a road party is told only after its card was opened.
+- **A price is the sum charged.** The decrees quote `cost` from the Chronicle's `directive_check` / `war_targets`
+  (`directive_cost`, the figure the applier takes), never a number reckoned in the card.
+- **"[@interact]"** was not on the screen at the muster, the sellswords, the stable, the land or Maud: QA's driver
+  prints `ValleyHUD.prompt_text()`, the raw prompt by design, and those five were the first to use the marker. The cap
+  did show "@interact" when no key is bound, and "@mouse_middle" for a mouse button: both mended.
+- **The healer who only talks** (Edyth, hp 30): the needs' places, she among them, are offered only with
+  `player.needs` = full, and QA's fighter played the default. Lane N has the fix on `claude/cloud-n-rv-audit2`
+  (`healer_open`, `wants_healer`); not repeated here.

@@ -13,8 +13,9 @@ extends RefCounted
 ##      retaken silently, so restored levels never toast.
 ##  (c) Trades: a shift at the smithy's forge (ValleySurfaces day_labour, workplace smithy, the forge's existing
 ##      E) teaches smithing ("craft", ItemLedger knowledge; TradeSkills) and pays a skilled hand a bonus.
-##  (d) The drill-master at the drill ring: paid lessons (ValleySkillLessons: price per level, per day, level cap).
-##  (e) The day's bounds (AUDIT_1 item 4): a shift or a grooming taken owes the clock its minutes; paid here, each
+##  (d) The drill-master at the drill ring: paid lessons (ValleySkillLessons: price per level, one a day,
+##      an hour of the clock each, level cap).
+##  (e) The day's bounds (AUDIT_1 item 4): a shift, a grooming or a lesson taken owes the clock its minutes; paid here, each
 ##      frame, through the living clock. The bound itself is ValleySkillLessons'; the router and the stables ask it.
 ##  (f) The timber post that teaches nothing (past its level) says so once a family: R8 of AUDIT_1 round 2.
 
@@ -120,9 +121,12 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return [{"id": TRAINER_ID, "pos": Vector3(at.x, pos.y, at.z), "reach": TRAINER_REACH_M, "fixed": true}]
 
 
-func interact_prompt(_lv: Node, t: Dictionary) -> String:
+func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if String(t.get("id", "")) == TRAINER_ID:
-		return "[@interact] Ask the drill-master for a lesson"
+		var txt := "[@interact] Ask the drill-master for a lesson"
+		var bl := ValleySkillLessons.of(_session(lv))
+		var chk: Dictionary = bl.bound_check(_slot(lv), "lesson") if bl != null else {"ok": true}
+		return txt if bool(chk["ok"]) else "%s: taken today, again after dawn (%s)" % [txt, String(chk["at"])]
 	return ""
 
 
@@ -149,7 +153,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_pay_owed_time(lv)
 
 
-## Work taken under a day's bound (a shift, a grooming: ValleySkillLessons) owes the clock its minutes; they are run
+## Work taken under a day's bound (a shift, a grooming, a lesson: ValleySkillLessons) owes the clock its minutes; they are run
 ## here through the living clock (ValleyLawLife.pass_minutes, the path sleep and the law's waits use). MULTIPLAYER
 ## Rule 8: only a single player moves the shared clock (ValleySurfaces day_labour keeps the same rule).
 var last_paid_min := 0
@@ -368,7 +372,8 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 			"id": "lesson_" + fam,
 			"text": "%s (%d): a lesson for %s" % [String(FAMILY_NAME.get(fam, fam)), lvl, VoiceWords.money(int(chk["price_cp"]))] if not at_cap
 				else "%s (%d): he has no more to teach" % [String(FAMILY_NAME.get(fam, fam)), lvl],
-			"hint": "An hour of drill, about one step better. Past %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
+			"hint": ("Again after dawn (%s)." % String(chk["at"])) if String(chk["reason"]) == "today"
+				else "An hour of drill, about one step better. Past %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
 			"enabled": not at_cap,
 		})
 	choices.append({"id": "leave", "text": "Thank him and go", "hint": "", "enabled": true})
@@ -378,7 +383,8 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 		"body": "A grey veteran leans on the rail. \"I can show you the forms. What you keep, you learn with steel that bites back.\"",
 		"facts": [
 			{"k": "Your purse", "v": VoiceWords.money(int(s.surfaces.coin_of(slot)))},
-			{"k": "Lessons left today", "v": str(maxi(0, lessons.left_today(slot)))},
+			{"k": "Today", "v": "One lesson, an hour long" if lessons.left_today(slot) > 0
+				else "Taken: again after dawn (%s)" % String(lessons.bound_check(slot, "lesson")["at"])},
 			{"k": "He teaches to", "v": "level %d" % ValleySkillLessons.LESSON_MAX_LEVEL},
 		],
 		"notice": notice,
@@ -407,7 +413,7 @@ func _on_card_choice(choice_id: String) -> void:
 			"broke":
 				notice = {"title": "No Pay, No Lesson", "text": "The lesson is %s and your purse will not cover it." % VoiceWords.money(int(res.get("price_cp", 0)))}
 			"today":
-				notice = {"title": "Enough for Today", "text": "\"Your arms are lead. Come back tomorrow.\""}
+				notice = {"title": "Enough for Today", "text": ValleySkillLessons.of(_session(lv)).refusal_line(_slot(lv), "lesson")}
 			"cap":
 				notice = {"title": "Nothing More to Teach", "text": "\"I have shown you every form I know. The rest is learned in real fights.\""}
 			_:
