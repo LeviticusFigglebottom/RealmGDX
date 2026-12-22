@@ -306,6 +306,9 @@ func _run() -> void:
 		"quote %s plain %d sold %s purse %d->%d" % [str(q), plain, str(sold), c2, c3])
 
 	# ---- GRIT9: smithing_3a, one strike fewer by hand
+	if surf.coin_of(slot) < 400:
+		surf.credit_coin(slot, 400 - surf.coin_of(slot))   # pocket money for the smith's iron (not a skill)
+		v.session.purse.reconcile(slot)
 	var md := await _craft_choose(v, "mode:deep")
 	var lot2 := await _craft_choose(v, "buy")
 	var begun := await _craft_choose(v, "deep:begin")
