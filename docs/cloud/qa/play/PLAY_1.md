@@ -1,7 +1,7 @@
 # PLAY_1: three players, played headless by keys (QA audit, 22 December)
 
 
-> **Correction, 2026-12-22 (QA round 3, lead's note of 05:35 ET):** most of the long freezes above were the driver's
+> **Correction, 2026-12-22 (QA round 3, lead's note of 05:35 ET):** most of the long freezes in this file were the driver's
 > clock, not the game. `qa_play_lib.observe()` measured the time since its last call as one frame, and when the walker
 > got stuck `LifeJourney.walk_to` stepped the body the rest of the way without calling `observe()`, so a whole stepped
 > walk was counted as one frame ("HITCH 9613 ms" 40 m short of the waystone). F9's load (28 and 30 s) is time to load,
