@@ -211,8 +211,11 @@ func _determinism(world: DelveBotWorld, rows: Array, cfg: Dictionary, results: A
 	for k: String in ["wall_ms", "site_id"]:
 		first.erase(k)
 		b.erase(k)
-	_ok(not first.is_empty() and JSON.stringify(DelveBotRun.json_safe(first)) == JSON.stringify(DelveBotRun.json_safe(b)),
-		"BT5 the same sample, seed and skill play the same run", "%s vs %s" % [str(first.get("minutes", -1)), str(b.get("minutes", -1))])
+	var diff: Array = []
+	for k: String in first.keys():
+		if JSON.stringify(DelveBotRun.json_safe({v = first[k]})) != JSON.stringify(DelveBotRun.json_safe({v = b.get(k)})):
+			diff.append("%s: %s vs %s" % [k, str(first[k]), str(b.get(k))])
+	_ok(not first.is_empty() and diff.is_empty(), "BT5 the same sample, seed and skill play the same run", str(diff))
 
 
 func _setting(_cfg: Dictionary) -> void:

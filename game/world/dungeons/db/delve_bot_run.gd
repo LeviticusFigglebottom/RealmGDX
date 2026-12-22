@@ -164,15 +164,19 @@ static func play(world: DelveBotWorld, rows: Array, skills: Array, cfg: Dictiona
 	for row: Dictionary in rows:
 		var base := plan_of(row, knobs)
 		var sites: Array = []
-		for sk: Variant in skills:
+		# every skill's site stands in the roster, each in its own dungeon slot, the same every time (the same place in
+		# the world); a bot's seed is its row's and its skill's, not its turn in this call (a replay of one skill is the same run)
+		var order: Array = (cfg.get("skills", {}) as Dictionary).keys()
+		var by_skill := {}
+		for sk: Variant in order:
 			var p := base.duplicate(true)
 			p.site_id = "%s_%s%s" % [String(base.site_id), String(sk), tag]
-			# each skill plays in its own dungeon slot, the same one every time (the same place in the world)
-			var order: Array = (cfg.get("skills", {}) as Dictionary).keys()
-			sites.append({site_id = String(p.site_id), plan = p, slot = 1 + maxi(order.find(String(sk)), 0)})
+			by_skill[String(sk)] = String(p.site_id)
+			sites.append({site_id = String(p.site_id), plan = p, slot = 1 + order.find(sk)})
 		world.set_sites(sites)
 		for i in skills.size():
-			var bot := DelveBot.new(world, String((sites[i] as Dictionary).site_id), String(skills[i]), c2, srow, int(row.seed) * 7919 + i)
+			var k := maxi(order.find(String(skills[i])), 0)
+			var bot := DelveBot.new(world, String(by_skill.get(String(skills[i]), "")), String(skills[i]), c2, srow, int(row.seed) * 7919 + k)
 			var t0 := Time.get_ticks_msec()
 			var r := bot.run()
 			r["size"] = String(row.size) if String(r.get("size", "")) == "" else String(r.size)

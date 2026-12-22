@@ -79,6 +79,17 @@ func _run() -> void:
 			if _out_f != null:
 				_out_f.store_line(js)
 				_out_f.flush())
+	if _arg("replay", "") == "1" and world != null:
+		var rs: Array = _list("replay_skills") if not _list("replay_skills").is_empty() else skills
+		var again := DelveBotRun.play(world, rows, rs, cfg, setting, Callable(), "_again")
+		var orig: Array = results.filter(func(r: Dictionary) -> bool: return rs.has(String(r.skill)))
+		for i in mini(again.size(), orig.size()):
+			var results_i: Dictionary = orig[i]
+			for k: Variant in results_i.keys():
+				if String(k) in ["wall_ms", "site_id"]:
+					continue
+				if JSON.stringify(DelveBotRun.json_safe({v = results_i[k]})) != JSON.stringify(DelveBotRun.json_safe({v = (again[i] as Dictionary).get(k)})):
+					print("BOT_REPLAY_DIFF %s %s: %s vs %s" % [String(results_i.site_id), String(k), str(results_i[k]), str((again[i] as Dictionary).get(k))])
 	print("BOT_TABLE\n" + DelveBotRun.table_md(results))
 	for f: Dictionary in DelveBotRun.faults(results, cfg):
 		print("BOT_FAULT %s" % JSON.stringify(f))

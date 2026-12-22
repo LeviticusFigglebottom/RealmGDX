@@ -206,12 +206,26 @@ func _spawn_hero() -> void:
 	loadout = WeaponLoadoutController.new(pslot)
 	# what the journey gave him (the one ItemLedger: his quick cells, what he wears turns blows as ValleyGear has it);
 	# a melee weapon from bots.json `weapon` when he has none in hand (a bow, bare hands)
-	var gear := PlayerGear.of(session, pslot)
-	if gear != null and gear.active():
-		gear.sync_loadout(loadout)
+	# taken once, as the journey began (every run starts from the same hero: the blows of one run wear his armour in
+	# the ledger, the loot of one fills his pack; the next run must not inherit them, or no run could be replayed)
+	if _kit0.is_empty():
+		_kit0 = {weapons = {}, turned = {}}
+		var gear := PlayerGear.of(session, pslot)
+		if gear != null and gear.active():
+			var lo0 := WeaponLoadoutController.new(pslot)
+			gear.sync_loadout(lo0)
+			_kit0.weapons = lo0.export_state_dict()
+			for z: String in ["head", "torso", "arms", "legs"]:
+				for dt: String in ["cut", "pierce", "crush", "heat", "cold", "shock"]:
+					(_kit0.turned as Dictionary)["%s|%s" % [z, dt]] = gear.turned(z, dt)
+	if not (_kit0.weapons as Dictionary).is_empty():
+		loadout.import_state_dict(_kit0.weapons)
+	if not (_kit0.turned as Dictionary).is_empty():
 		out.armoured = true
+		var turned: Dictionary = _kit0.turned
 		hero.armour_turn = func(zone: StringName, dtype: String) -> float:
-			return gear.turned({&"head": "head", &"arm": "arms", &"leg": "legs"}.get(zone, "torso"), dtype)
+			var z := String({&"head": "head", &"arm": "arms", &"leg": "legs"}.get(zone, "torso"))
+			return float(turned.get("%s|%s" % [z, dtype], turned.get("%s|cut" % z, 0.0)))
 	var arch := String(loadout.get_active_loadout().get("archetype", WeaponLoadoutController.UNARMED))
 	if not loadout.is_armed() or arch in (cfg.get("not_melee", []) as Array) or arch == WeaponLoadoutController.UNARMED:
 		loadout.equip_slot(1, String(wcfg.get("archetype", "")), String(wcfg.get("tier", "")), "")
@@ -304,6 +318,7 @@ func _choose_weapon() -> void:
 
 
 static var _md: MonsterData = null
+static var _kit0: Dictionary = {}           # the journey's hero as he began: quick cells and what his armour turns
 
 
 static func _monster_data() -> MonsterData:
