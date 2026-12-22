@@ -79,6 +79,9 @@ $godotSuites = @(
     # cloud T theme (B5): the second theme from New Journey to the walked world by player commands: its Setting button,
     # its words, its own building types, its data-defined builder op, barter, its quest, save/load (~3-4 min, boots a valley).
     @{ Name = "test_b5_second_theme_journey"; Script = "res://themes/tests/test_b5_second_theme_journey.gd" },
+    # cloud W ledger (T B5): barter goods are ItemLedger goods (src t_theme): New Journey in the second theme, E at the ring,
+    # I shows them, F5/F9, trade back, an old PLYR theme_sites save migrates once, planted second copy caught (~3-4 min).
+    @{ Name = "test_w_ledger_barter"; Script = "res://tests/w_ledger/test_w_ledger_barter.gd" },
     # M10: a live ValleySession under the data theme data/themes/prehistoric, barter quotes, Format-3 save/reload (~1 min).
     @{ Name = "test_m10_prehistoric_session_e2e"; Script = "res://themes/tests/test_m10_prehistoric_session_e2e.gd" },
     # cloud T theme (B5): ThemeData over_default layers, data-defined builder ops (planted bad steps), theme discovery.
