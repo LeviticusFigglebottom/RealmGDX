@@ -51,6 +51,7 @@ signal warden_defeated(slot_id: int, reward_record: Dictionary)
 ## Where there is a hero with a sword (VaultFight), the duel is fought: begin(slot) -> {ok}. The card then holds only the
 ## words before it. Unset (a panel shown without a hero), the card's own duel stands in.
 var live_duel := Callable()
+var plates_asleep := false             # he has bidden the plates in the floor be still: nobody fights him on a live trap
 var live_posed := false                # the fight draws the statue now
 
 const SCHEMA_FORMAT := "realm_dungeon_hazards_warden/1"
@@ -783,6 +784,8 @@ func check_step_hazards(world_pos: Vector3, slot_id: int = 0) -> Dictionary:
 	if not _slot_profiles.has(sid):
 		register_slot(sid)
 
+	if plates_asleep:
+		return {"ok": true, "triggered": false, "reason": "asleep"}
 	for tid: String in TRAP_ORDER:
 		var tpos: Vector3 = _trap_positions[tid]
 		var dx := world_pos.x - tpos.x
@@ -1072,6 +1075,14 @@ func record_live_duel(sid: int, status: String, turns: int) -> void:
 		warden_defeated.emit(sid, {"seal_id": "wardens_iron_seal", "label": "Warden's Iron Seal", "slot_id": sid,
 			"valor_pence": IRON_SEAL_VALOR_PENCE, "turns": turns, "perfect_parries": int(duel.get("perfect_parries", 0)), "lit_braziers": get_lit_brazier_count()})
 	_sync_warden_visual(sid)
+
+
+func set_plates_asleep(on: bool) -> void:
+	if plates_asleep == on:
+		return
+	plates_asleep = on
+	for tid: String in TRAP_ORDER:
+		_sync_trap_visual(tid)
 
 
 func _choose_next_warden_arc(slot_id: int, turn_idx: int) -> String:
@@ -2205,6 +2216,9 @@ func _sync_trap_visual(trap_id: String) -> void:
 	if not _trap_nodes.has(trap_id) or not _traps.has(trap_id):
 		return
 	var st := String((_traps[trap_id] as Dictionary).get("state", "armed"))
+	var asleep := plates_asleep and st != "disarmed"
+	if asleep:
+		st = "disarmed"                     # down flush and its darts drawn in, but without the light of one made safe
 	var tn: Dictionary = _trap_nodes[trap_id]
 	var plate: Node3D = tn["plate"] as Node3D
 	var smat: StandardMaterial3D = tn["status_mat"] as StandardMaterial3D
@@ -2216,7 +2230,7 @@ func _sync_trap_visual(trap_id: String) -> void:
 		if st == "disarmed":
 			smat.albedo_color = Color("#72f0b4")
 			smat.emission = Color("#34d88c")
-			smat.emission_energy_multiplier = 1.15
+			smat.emission_energy_multiplier = 0.0 if asleep else 1.15
 		elif st == "triggered":
 			smat.albedo_color = Color("#ffe086")
 			smat.emission = Color("#ff9828")
@@ -2231,7 +2245,7 @@ func _sync_trap_visual(trap_id: String) -> void:
 	if is_instance_valid(flt):
 		if st == "disarmed":
 			flt.light_color = Color("#4ae89e")
-			flt.light_energy = 0.45
+			flt.light_energy = 0.0 if asleep else 0.45
 		elif st == "triggered":
 			flt.light_color = Color("#ffaa38")
 			flt.light_energy = 2.2

@@ -7,6 +7,7 @@ extends SceneTree
 ##   VW4  every tell is long enough to read, and longer by the lit braziers
 ##   VW5  the five raised poses are told apart by where the halberd's point is
 ##   VW6  half his health: the shield falls; no health: he kneels, the seal is given and saved, the shield goes back up
+##   VW8  in the fight no prompt offers E and the plates in the floor sleep; after it both are as before
 ##   VW7  walking off yields, falling loses: no seal, he is home, and he can be taken on again; a save in mid-fight
 ##        gives no seal and leaves him to be fought
 ## godot --headless --path game --script res://scenes/dungeon/tests/test_vault_warden.gd -- --player-session
@@ -87,6 +88,9 @@ func _run() -> void:
 	var piv: Node3D = hz._warden_body_pivot
 	_ok(Vector2(piv.position.x, piv.position.z).length() > 0.7, "VW1 the statue stands off its plinth (%.1f m)" % Vector2(piv.position.x, piv.position.z).length())
 
+	var plate := hz.get_trap_position("trap_0")
+	var on_plate := hz.check_step_hazards(plate, 0)
+	_ok(dung.foe_on_him() and String(on_plate.get("reason", "")) == "asleep", "VW8 while he fights nothing offers E, and a plate underfoot is still")
 	# ---------------------------------------------------------------- VW2, VW3, VW4
 	var order: Array = ((wf.card.def as Dictionary).phases[0] as Dictionary).strokes
 	var answers := {"overhead": "side", "left_cut": "guard", "thrust": "side", "right_cut": "guard", "great_sweep": "back"}
@@ -145,6 +149,9 @@ func _run() -> void:
 	_ok(bool(hz.import_state_dict_checked(mid).get("ok", false)) and not bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 loading the save from mid-fight: no seal, he waits")
 	_ok(bool(hz.import_state_dict_checked(after).get("ok", false)) and bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 loading the save after it: the seal is kept")
 
+	hero.global_position = plate + Vector3(0.0, 0.05, 0.0)
+	var bites := hz.check_step_hazards(plate, 0)
+	_ok(not dung.foe_on_him() and bool(bites.get("triggered", false)), "VW8 planted: when it is over the prompts are back and the same plate bites")
 	# ---------------------------------------------------------------- VW7
 	hz.import_state_dict_checked(mid)
 	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)

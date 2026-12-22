@@ -16,6 +16,7 @@ const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room
 const RING_MAX_VOX := 120              # the bones lie within 7.5 m of the altar (and 3 m out: the plan's entrance rule)
 const HERO_CLEAR_M := 3.0              # none stands within this of a hero when they rise
 const HEADROOM_VOX := 28               # a stand cell has this much air above it (1.75 m)
+const ENGAGED_M := 6.0                 # a foe awake this near: the hero is in a fight
 const DOWNED_S := 3.0                  # a downed hero stands again at the altar after this (the vault's revive)
 const RATTLE := &"bone_rattle"
 const RATTLE_CAPTION := "Bones rattle and stir on the floor"
@@ -534,6 +535,16 @@ func rows() -> Array:
 		var sl := int(dungeon.get(&"local_slot"))
 		out.append({"slot": sl, "actor": hero, "untouchable": _downed_t.has(sl)})
 	return out
+
+
+func foe_near(m: float) -> bool:
+	var h := fight_actor(0)
+	if h == null or bestiary == null:
+		return false
+	for rec: Dictionary in bestiary.occupants:
+		if bool(rec.alive) and bool(rec.awake) and bestiary.cell_to_world(rec.cell).distance_to(h.global_position) <= m:
+			return true
+	return false
 
 
 ## A panel is open, or a blow has just landed: the fight stands still.
