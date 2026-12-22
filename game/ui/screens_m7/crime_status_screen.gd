@@ -995,7 +995,7 @@ func _render_overview_tab() -> void:
 		for f: Dictionary in _cached_fences:
 			var lock_s := "✕ Lockdown" if bool(f["locked_down"]) else "● Open"
 			_right_box.add_child(_make_small_label(
-				"◆ %s: you are %s to them (%d of 100). Watched %d in a hundred. %s" % [
+				"◆ %s. Your standing there: %s, %d of 100. Watched %d in a hundred. %s" % [
 					String(f["name"]), String(f["rank_title"]), int(f["standing"]),
 					int(round(float(f["heat"]) * 100.0)), lock_s
 				], "", -2

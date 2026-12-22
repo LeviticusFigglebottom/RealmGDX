@@ -848,7 +848,10 @@ func _add_index_row(entry: Dictionary) -> void:
 
 
 func _show_selected_row() -> void:
-	if not is_inside_tree() or not _index_row_buttons.has(selected_entry_id):
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame             # the new rows have no places until the list is laid out
+	if not is_inside_tree() or not _ui_built or not _index_row_buttons.has(selected_entry_id):
 		return
 	_index_scroll.ensure_control_visible(_index_row_buttons[selected_entry_id])
 
