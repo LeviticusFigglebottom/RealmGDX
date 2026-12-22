@@ -360,10 +360,32 @@ func lines_pos() -> Vector3:
 	return p
 
 
+## The besiegers themselves: a serjeant by the banner, a picket in the palisade's gap, men at the engines and the tents.
+func _man_the_camp() -> void:
+	if not StandIns.shown() or props == null:
+		return
+	var men := StandIns.new()
+	men.name = "Besiegers"
+	men.host = host
+	props.add_child(men)
+	var d := dir()
+	var side := Vector3(d.z, 0.0, -d.x)
+	var face := atan2(-d.x, -d.z)
+	var c := camp_pos()
+	var l := lines_pos()
+	var i := 0
+	for r: Array in [[l + d * 1.2 - side * 1.0, &"sergeant", &"", 0.0], [l + d * 1.9 + side * 2.6, &"watch", &"spear", 0.1], [c - d * 10.0 - side * 1.1, &"watch", &"spear", 0.0],
+			[c - d * 10.0 + side * 1.1, &"watch", &"spear", 0.0], [c - d * 2.0 + side * 4.4, &"watch", &"hammer", 1.4], [c - d * 5.5 - side * 5.4, &"watch", &"spear", -0.6],
+			[c + d * 1.5 + side * 1.2, &"watch", &"sack", 2.2], [c + d * 2.4 - side * 0.9, &"sergeant", &"tankard", -1.9]]:
+		men.person("besieger_%d" % i, {"role": &"guard", "gear_kit": r[1], "wealth": &"poor"}, StandIns.low_ground(host.get(&"world"), r[0]), face + float(r[3]), &"idle_look", r[2])
+		i += 1
+
+
 func _sync_props() -> void:
 	var on := is_besieged()
 	if on and props == null:
 		props = ValleySiegeProps.build(self, TOWN_ANCHOR, dir(), camp_pos(), lines_pos(), _ground)
+		_man_the_camp()
 	elif not on and props != null:
 		props.queue_free()
 		props = null

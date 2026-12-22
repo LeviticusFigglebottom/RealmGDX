@@ -213,7 +213,7 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 		var to := wrapf(atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) - float(w["yaw"]), -PI, PI)
 		if absf(rad_to_deg(to)) < TURN_DEG * 1.6:
 			w["head"] = lerpf(float(w.get("head", 0.0)), clampf(rad_to_deg(to), -TURN_DEG, TURN_DEG), minf(1.0, dt * 4.0))
-			pose[&"head"] = Vector3((pose.get(&"head", Vector3.ZERO) as Vector3).x, float(w["head"]), 0.0)
+			pose[&"head"] = Vector3((pose.get(&"head", Vector3.ZERO) as Vector3).x, deg_to_rad(float(w["head"])), 0.0)
 	rig.set_pose(pose)
 
 

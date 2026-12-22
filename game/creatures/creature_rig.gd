@@ -95,6 +95,11 @@ func _attach() -> void:
 		_upload()
 
 
+var _was_xf: Array[Transform3D] = []
+var _posed := -1
+var _drawn_whole := true
+
+
 func clip() -> String:
 	return _cur.name if _cur != null else ""
 
@@ -144,6 +149,11 @@ func advance(dt: float, own_phase := false) -> void:
 		return
 	if not own_phase or _cur.stride <= 0.0:
 		_cur_phase = _step(_cur, _cur_phase, dt)
+	if Engine.is_in_physics_frame() and is_inside_tree() and is_physics_interpolated_and_enabled():
+		if _posed != Engine.get_physics_frames():
+			_was_xf.assign(motion.xf)
+			_posed = Engine.get_physics_frames()
+			_drawn_whole = false
 	_blend = minf(1.0, _blend + dt / _blend_s)
 	var w := smoothstep(0.0, 1.0, _blend)
 	motion.begin()
@@ -270,6 +280,18 @@ func _spring_tail(dt: float, to: Vector2) -> void:
 	var h := minf(dt, 0.03)
 	_tail_v += ((to - _tail) * 46.0 - _tail_v * 6.5) * h
 	_tail += _tail_v * h
+
+
+## Posed on the physics tick and drawn between ticks (TickSmooth): the last two poses blended, every frame.
+func _process(_dt: float) -> void:
+	if _was_xf.size() != motion.xf.size() or not _skeleton.is_valid():
+		return
+	var f := TickSmooth.fraction(self, _posed)
+	if f >= 1.0 and _drawn_whole:
+		return
+	_drawn_whole = f >= 1.0
+	for i in motion.xf.size():
+		RenderingServer.skeleton_bone_set_transform(_skeleton, i, _was_xf[i].interpolate_with(motion.xf[i], f) if f < 1.0 else motion.xf[i])
 
 
 func _upload() -> void:

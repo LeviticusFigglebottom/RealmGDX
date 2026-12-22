@@ -24,7 +24,7 @@ const POSE_NEAR_M := 24.0
 const POSE_NEAR_HZ := 20.0         # was 30: the 10-24 m band was the residents' largest share (physics probe, round seven)
 const POSE_FAR_M := 40.0
 const POSE_MID_HZ := 15.0
-const POSE_FAR_HZ := 5.0
+const POSE_FAR_HZ := 10.0          # was 5: a walker's legs were seen to jump from pose to pose at 40 m and more
 ## Past this a kinematic resident leaves the physics world (collision layer and mask 0): no player can bump it from
 ## there, and 50 bodies moved every pose kept ~110 broadphase pairs alive (physics probe: 114 pairs, 1 with them still).
 const COLLIDE_M := 12.0
@@ -66,6 +66,10 @@ func _process(delta: float) -> void:
 	if _t >= EVERY_S:
 		_t = 0.0
 		refresh()
+	# Every figure in view is drawn between its body's steps (HamletNpcActor.draw_between).
+	for a in actors:
+		if is_instance_valid(a) and float(a.pose_every) < UNSEEN_EVERY_S:
+			a.draw_between(delta)
 
 
 func refresh() -> void:

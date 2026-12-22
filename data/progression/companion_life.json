@@ -8,7 +8,7 @@
     "comp_alden": {"look": {"role": "guard", "gear_kit": "sergeant", "wealth": "wealthy", "sex": "m"}, "place": "flagon", "offset": [-6.0, 2.0], "terms": {"clean_hands": true},
       "ask": "Alden closes his vow-book. 'I ride with honest folk. Show me clean hands and I am yours.'",
       "accept": "Alden bows his head. 'Then my blade and my name ride with you.'"},
-    "comp_maren": {"look": {"role": "healer", "sex": "f"}, "place": "square", "offset": [3.5, 3.5], "terms": {"clean_hands": true},
+    "comp_maren": {"look": {"role": "healer", "sex": "f"}, "place": "square", "offset": [7.0, 1.5], "terms": {"clean_hands": true},
       "ask": "Sister Maren sorts thyme into her sleeve. 'There is mending to do on the road. I will walk with anyone who does no harm.'",
       "accept": "Maren ties off her satchel. 'Then let us go and mend things.'"},
     "comp_vespera": {"look": {"role": "commoner", "gear_kit": "outlaw", "sex": "f"}, "place": "square", "offset": [-4.0, 3.0], "terms": {"price_cp": 40},
