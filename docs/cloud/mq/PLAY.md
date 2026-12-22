@@ -17,7 +17,7 @@ would not have known where to go, with what was changed. Branch `claude/cloud-mq
 - **Hands**: walking by held W (and Shift) with the camera turned toward the target, round houses by a few headings
   off the line, and back by the green and out by the road facing the target when a wall stops him (no teleport, no
   body-stepping); E, F5, F9, Esc through `Input.parse_input_event`; a card's buttons pressed as a click; time passed
-  by sleeping at the Flagon (E on its forecourt, the game's own sleep); a forge shift when the purse is thin.
+  by sleeping at the Flagon (E on its forecourt, the game's own sleep) and by the day's shift at the smithy.
 - Every loop is bounded; every step is printed (`STEP n [day hh:mm] (x,z) action => result | goal | prompt`); every
   moment without a way on is printed as `LOST` with what was on screen.
 
@@ -69,5 +69,14 @@ No edit in game/rig, game/ui, menu scenes, game/world/settlement, game/world/reg
 - **Asking the innkeeper from the test.** `ask_innkeeper()` in the lib walks to Marta by keys, but her valley agent
   stands at the Flagon's door: walking to her takes him through the door into the inn (InnEvening), where the talk
   row was not reached in this pass. The war test passes the first hour and the gaps between leads by sleeping.
+- **Each autosave after a rest holds about a gigabyte (not MQ's lane: saves / perf).** Measured in the war's world
+  (`shattered_provinces`, seed 11): static memory 1325 MB at the Flagon, 1829 MB after the first night's sleep, 2846 MB
+  after 60 s more standing still; with `enable_autosave` off the same nights stay at 1328-1330 MB. A quick save and
+  load (F5, F9) adds about 2.3 GB once. The war line takes about 40 nights; with "Autosave After Resting" on, the run
+  passed the sandbox's 8 GB memory limit and was killed (and once crashed in the engine with "The caller thread
+  can't call the function `propagate_notification()`", a background thread touching the tree). The war player
+  therefore switches "Autosave After Resting" off in Settings by clicks before New Journey, as a player may.
+- **Money for nights.** A room is 12 a night and a meeting days off costs two or three nights a day; the player works
+  the day's shift at the smithy ("[E] Work at the Smithy", once a day, six hours) while he waits.
 - **The in-game clock on foot.** The Chronicle's hour hardly moves while he walks a whole town line (the past line
   is played inside one evening); the days pass by sleeping.

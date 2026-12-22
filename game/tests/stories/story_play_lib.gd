@@ -382,7 +382,7 @@ const ROAD_S := Vector3(5, 0, 45)
 ## green and out by the road that faces the target, as a player finds his way round town. Bounded.
 func go(to: Vector3, stop := 2.2) -> float:
 	var from := pos()
-	var left := await seek(to, stop, 25.0)
+	var left := await seek(to, stop, maxf(25.0, from.distance_to(to) * 0.6))
 	if left > stop + 0.6:
 		# caught on something: back out the way he came, then the road mouth nearest him (a yard or a back lane opens
 		# on a road), then the green
@@ -396,14 +396,16 @@ func go(to: Vector3, stop := 2.2) -> float:
 					best = r
 			via.append(best)
 		via.append(GREEN)
-		if to.x < -40.0:
-			via.append(ROAD_W)
-		elif to.x > 40.0:
-			via.append(ROAD_E)
-		if to.z > 40.0:
-			via.append(ROAD_S)
-		elif to.z < -45.0:
-			via.append(ROAD_N)
+		var dir := Vector2(to.x - GREEN.x, to.z - GREEN.z)
+		if dir.length() > 40.0:                        # out of town: the one road that faces the target
+			var out := ROAD_S
+			var best_dot := -2.0
+			for r: Vector3 in [ROAD_W, ROAD_E, ROAD_N, ROAD_S]:
+				var dd := Vector2(r.x - GREEN.x, r.z - GREEN.z).normalized().dot(dir.normalized())
+				if dd > best_dot:
+					best_dot = dd
+					out = r
+			via.append(out)
 		for w: Vector3 in via:
 			await seek(w, 3.0, 60.0)
 		left = await seek(to, stop, 90.0)
@@ -564,7 +566,14 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			continue
 		await close_all()
 		var g0 := goal()
-		if g0.begins_with(title) and (g0.contains(", tomorrow") or RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g0) != null):
+		var off_hours := false                       # the goal line's hours ("after dark") and the clock on screen disagree
+		if g0.begins_with(title):
+			var keys: Dictionary = StoryEngine.hours_spans()
+			for sid: Variant in keys.keys():
+				var sp: Variant = keys[sid]
+				if sp is Dictionary and String((sp as Dictionary).get("when", "")) != "" and g0.contains(", " + String((sp as Dictionary)["when"])):
+					off_hours = not StoryEngine.hour_in(String(sid), float(posmod(chron(), 1440)) / 60.0 + 0.75)
+		if g0.begins_with(title) and (off_hours or g0.contains(", tomorrow") or RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g0) != null):
 			var hr := posmod(chron(), 1440) / 60
 			if forge_day != day() and hr >= 6 and hr < 17:
 				await work_forge()                   # the day's shift: a room's coin, and the hours pass
@@ -588,7 +597,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 				continue
 		# nobody there: the goal line or the pin should say when; a night at the Flagon passes the time
 		var g := goal()
-		if not (g.contains("tomorrow") or g.contains(" days")) and g.begins_with(title):
+		var said_when := g.contains("tomorrow") or g.contains(" days")
+		for sp: Variant in StoryEngine.hours_spans().values():
+			if sp is Dictionary and String((sp as Dictionary).get("when", "")) != "" and g.contains(String((sp as Dictionary)["when"])):
+				said_when = true                         # "after dark", "by day": the hours, read off the goal line's words
+		if not said_when and g.begins_with(title):
 			lost_here("iter %d" % it, "at the pin '%s' nobody is there and the goal line does not say when" % String(t["label"]))
 		var hr2 := posmod(chron(), 1440) / 60
 		if forge_day != day() and hr2 >= 6 and hr2 < 17 and purse() < 60:
