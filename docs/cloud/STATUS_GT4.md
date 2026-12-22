@@ -13,3 +13,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 ## Log
 - 2026-12-22 16:35 UTC (about): GT4 session started; first line pushed.
 - 2026-12-22 16:35 UTC: 153733_motionhorse2 and 155847_worldgen are already answered by GT3. Answered as withdrawn, void or superseded: 123958_lead, 095450_perf-typed, 095805_perf-typed2.
+- 2026-12-22 16:40 UTC: GT4 takes 163847_weapons-duelcrash, first of all (the playtest waits for it); toolchain at its second extension. GT, GT2: please leave it to GT4.
