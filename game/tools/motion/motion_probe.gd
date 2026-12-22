@@ -1,12 +1,12 @@
 extends Node
 ## Lane prod-motion: what the eye sees of a walker, frame by frame. Add it to the tree, `watch()` rigs, let the game run,
-## read `report()`. It samples after everything else in the frame has run (process_priority), so root, hips and feet are
+## read `report()`. It samples after everything else in the frame has run (deferred), so root, hips and feet are
 ## the ones about to be drawn: the body's interpolated place and the bones the skin skeleton holds.
 ##
 ## Faults, all against the speed the system itself says it walks at (the gait's), per frame of dt:
 ##   lurch  the body moved more than 1.6 x speed x dt + 1 cm        (blips forward)
 ##   stall  the body moved less than 0.3 x speed x dt               (pauses in mid step)
-##   back   the body moved backward along its own way by over 3 mm
+##   back   the body moved backward along its own way by over 3 mm, and then went on (turning back is no fault)
 ##   pop    the body moved over 5 cm + 1.6 x speed x dt at all, walking or not
 ##   snap   the body turned at over 12 rad/s for a frame of more than 0.12 rad
 ## Measures: `match` metres travelled / metres the gait claims (1 = the stride fits the speed), `jitter` rms of
@@ -67,8 +67,12 @@ func watch(p_name: String, rig: VoxelRig, speed_of: Callable, opts := {}) -> Tra
 
 
 func _process(delta: float) -> void:
-	if not on:
-		return
+	if on:
+		sample.call_deferred(delta)      # after every _process of the frame, whatever its order; before the draw
+
+
+## Takes this frame. (Public for a test that steps a system by hand.)
+func sample(delta: float) -> void:
 	_t += delta
 	for tr: Track in tracks:
 		if tr.body == null or not is_instance_valid(tr.body) or not tr.body.is_inside_tree():
@@ -77,17 +81,23 @@ func _process(delta: float) -> void:
 		if not tr.body.is_visible_in_tree() or (tr.alive.is_valid() and not bool(tr.alive.call())):
 			tr.cut_next()
 			continue
-		var x := tr.body.get_global_transform_interpolated()
+		var x := drawn_at(tr.body)
 		var h := x.origin
 		var a := x.origin
 		var b := x.origin
 		if tr.rig != null:
 			tr.rig.sync_skin()
-			var rx := x if tr.rig == tr.body else tr.rig.get_global_transform_interpolated()
+			var rx := x if tr.rig == tr.body else drawn_at(tr.rig)
 			h = skin_at(tr.rig, rx, &"hips")
 			a = skin_at(tr.rig, rx, &"foot_r")
 			b = skin_at(tr.rig, rx, &"foot_l")
 		push(tr, delta, _t, x.origin, h, a, b, x.basis.get_euler().y, float(tr.speed_of.call()), float(tr.dist_of.call()) if tr.dist_of.is_valid() else NAN)
+
+
+## Where a node is drawn. (For a node that is not drawn between ticks the engine's own answer is as old as the start of
+## the frame's _process, once anything in the tree is.)
+static func drawn_at(n: Node3D) -> Transform3D:
+	return n.get_global_transform_interpolated() if n.is_physics_interpolated_and_enabled() else n.global_transform
 
 
 ## A bone as it is drawn: what the skin's skeleton holds; headless there is none, so the bone's own node.
@@ -95,7 +105,7 @@ static func skin_at(rig: VoxelRig, rx: Transform3D, bone: StringName) -> Vector3
 	var i := RigParts.BONES.find(bone)
 	if rig._skin_last.size() > i:
 		return rx * (rig._skin_last[i] as Transform3D).origin
-	return (rig.bones[bone] as Node3D).get_global_transform_interpolated().origin
+	return drawn_at(rig.bones[bone] as Node3D).origin
 
 
 ## One frame of one walker (public: the planted-fault checks feed made-up walkers).
@@ -173,7 +183,7 @@ static func analyse(tr: Track, from := 0, band := Vector2(-1.0, INF)) -> Diction
 		var way := Vector2(tr.root[i - 1].x - tr.root[j].x, tr.root[i - 1].z - tr.root[j].z)
 		if way.length() > 0.02:
 			var along := flat.dot(way.normalized())
-			if along < -0.003:
+			if along < -0.003 and _goes_on(tr, i, way.normalized()):
 				r["back"] += 1
 				r["worst_back_m"] = maxf(r["worst_back_m"], -along)
 				_fault(r, "back", tr, i, -along)
@@ -191,6 +201,14 @@ static func analyse(tr: Track, from := 0, band := Vector2(-1.0, INF)) -> Diction
 		slides.sort()
 		r["slide_p95"] = slides[mini(slides.size() - 1, int(slides.size() * 0.95))]
 	return r
+
+
+## Whether the body is on its old way again a moment after frame `i` (a blip), not walking back for good (a turn).
+static func _goes_on(tr: Track, i: int, way: Vector2) -> bool:
+	var j := i
+	while j < tr.t.size() - 1 and tr.cut[j + 1] == 0 and tr.t[j] - tr.t[i] < 0.2:
+		j += 1
+	return Vector2(tr.root[j].x - tr.root[i].x, tr.root[j].z - tr.root[i].z).dot(way) > 0.01
 
 
 static func _fault(r: Dictionary, kind: String, tr: Track, i: int, how: float) -> void:

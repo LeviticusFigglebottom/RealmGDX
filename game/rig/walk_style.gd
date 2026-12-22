@@ -6,7 +6,7 @@ extends RefCounted
 ##   sway    over the standing foot               lift    how high the feet come  lean  degrees forward    head  degrees down
 
 const AGE := {
-	&"child": {stride = 0.92, bounce = 1.7, arm = 1.35, sway = 0.8, lift = 1.5, lean = 2.0, head = -2.0},
+	&"child": {stride = 0.95, bounce = 1.3, arm = 1.35, sway = 0.8, lift = 1.5, lean = 2.0, head = -2.0},
 	&"youth": {stride = 1.02, bounce = 1.2, arm = 1.15, sway = 0.9, lift = 1.1, lean = 1.0, head = 0.0},
 	&"adult": {stride = 1.0, bounce = 1.0, arm = 1.0, sway = 1.0, lift = 1.0, lean = 1.5, head = 0.0},
 	&"elder": {stride = 0.8, bounce = 0.55, arm = 0.55, sway = 1.45, lift = 0.65, lean = 5.0, head = 3.0},
@@ -41,7 +41,7 @@ static func of(look: NpcLook, person: int, mood := 0.0) -> Dictionary:
 	var out: Dictionary = (AGE.get(age, AGE[&"adult"]) as Dictionary).duplicate()
 	_lay(out, TRADE.get(role, {}))
 	if garb in [&"robe", &"dress"]:
-		_lay(out, {stride = 0.84, lift = 0.8, arm = 0.85})       # steps the skirt has room for
+		_lay(out, {stride = 0.74, lift = 0.7, arm = 0.85})       # steps the skirt has room for
 	if mood < -10.0:
 		var k := clampf(-mood / 60.0, 0.0, 1.0)
 		_lay(out, {stride = 1.0 - 0.1 * k, bounce = 1.0 - 0.4 * k, arm = 1.0 - 0.45 * k, lean = 3.0 * k, head = 9.0 * k})

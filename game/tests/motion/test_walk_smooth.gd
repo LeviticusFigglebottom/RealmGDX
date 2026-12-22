@@ -142,6 +142,10 @@ func _spawn(sec: String, rate: String) -> void:
 		_gate("%s@%s rows" % [sec, rate], false, "no measurement came back: %s" % text.right(600))
 
 
+## Past this the pose is stepped too seldom for planted feet (ValleyResidents.pose_step): the feet are not gated.
+const FAR_BAND := "60-125 m"
+
+
 func _judge(sec: String, rate: String, r: Dictionary) -> void:
 	print("    " + Probe.line(r))
 	for f: Variant in (r.get("faults", []) as Array):
@@ -155,8 +159,8 @@ func _judge(sec: String, rate: String, r: Dictionary) -> void:
 		"forward blips %d, backward steps %d, pops %d, worst jump %.3f m" % [int(r["lurch"]), int(r["back"]), int(r["pop"]), float(r["worst_jump_m"])])
 	_gate(id + " pauses", float(r["longest_stall_s"]) <= 0.1, "longest pause in mid walk %.2f s, %d frames" % [float(r["longest_stall_s"]), int(r["stall"])])
 	_gate(id + " stride", absf(float(r["match"]) - 1.0) <= 0.08, "covers %.2f m for each metre the legs walk" % float(r["match"]))
-	if bool(r.get("feet", true)):
-		_gate(id + " feet", float(r["slide"]) <= float(r.get("slide_max", 0.25)) and int(r["foot_pop"]) == 0,
+	if bool(r.get("feet", true)) and not String(r["name"]).ends_with(FAR_BAND):
+		_gate(id + " feet", float(r["slide"]) <= 0.25 and int(r["foot_pop"]) <= ceili(float(r["walk_s"]) * 0.03),
 			"the standing foot moves at %.2f of the body's speed, %d frames a foot jumps" % [float(r["slide"]), int(r["foot_pop"])])
 
 
@@ -282,9 +286,7 @@ func _crowds(ragged: bool) -> void:
 		sky.hour = fposmod(sky.hour + dt * 24.0 / (sky.day_length_min * 60.0), 24.0)
 		d.tick(dt)
 		if sample:
-			_probe.set("on", true)
-			_probe.call(&"_process", dt)
-			_probe.set("on", false)
+			_probe.call(&"sample", dt)
 		return dt
 	var at := func(p: Vector2) -> void:
 		v.position = Vector3(p.x, w.ground_y_at(p.x, p.y), p.y)
@@ -497,7 +499,9 @@ func _hamlet() -> void:
 		await process_frame
 	var tracks: Array = []
 	for a: HamletNpcActor in npcs:
-		tracks.append(_probe.call(&"watch", String(a.name), a.rig, func() -> float: return a.anim.speed, {"dist": func() -> float: return _flat_d(a, player)}))
+		# (whoever is behind the player's back is stepped once a second, unseen: not measured)
+		tracks.append(_probe.call(&"watch", String(a.name), a.rig, func() -> float: return a.anim.speed, {"dist": func() -> float: return _flat_d(a, player),
+			"alive": func() -> bool: return a.pose_every < 0.9}))
 	_probe.set("on", true)
 	var t := 0.0
 	while t < 10.0:

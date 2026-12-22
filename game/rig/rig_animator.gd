@@ -289,10 +289,12 @@ func reset_death() -> void:
 	_limp.clear()
 
 
-const WALK_STRIDE := 1.17          # metres a full stride (two steps) = this x sqrt(speed x leg)
+const WALK_STRIDE := 1.12          # metres a full stride (two steps) = this x sqrt(speed x leg)
 const LEG_OF_HIPS := 0.86          # the leg, hip joint to ankle, against the hips' height at rest
 const WALK_DUTY := 0.6             # share of the stride a foot stands, walking ...
 const RUN_DUTY := 0.36             # ... and running
+var _phase_rate := 0.0             # rad/s of the phase at the last evaluate()
+var _legs_ahead := 0.0             # rad legs_on() has put on the phase since then
 var _stride_m := 0.0               # metres the body travels in one full stride of the phase, now
 
 
@@ -322,26 +324,41 @@ func _step_legs(p: Dictionary, dead: bool) -> void:
 	p[&"step_w"] = Vector3(w, way.x, way.y)
 
 
+## A walker posed only a few times a second (far off): their legs alone, walked on by `dt` in the frames between two
+## evaluate()s, so the standing foot stays planted while the body goes on. About a tenth of a whole pose.
+func legs_on(rig: VoxelRig, dt: float) -> void:
+	if leg_w < 0.02 or _phase_rate <= 0.0 or fsm != null and fsm.is_down():
+		return
+	var d := _phase_rate * dt
+	phase = fmod(phase + d, TAU * 64.0)
+	_legs_ahead += d
+	var p := {}
+	_step_legs(p, false)
+	if p.has(&"step_w"):
+		rig.walk_legs(p[&"step_w"], p[&"step_r"], p[&"step_l"])
+
+
 func _foot_at(u: float) -> Vector3:
 	var duty := lerpf(WALK_DUTY, RUN_DUTY, run_w)
 	var d := _stride_m * duty                               # what the standing foot covers under the body
 	var amp := clampf(d / 0.7, 0.0, 1.2)
-	var heel := (0.075 + 0.07 * run_w) * amp
+	var heel := (0.085 + 0.07 * run_w) * amp
 	var lift := lerpf(0.05 + 0.02 * amp, 0.17, run_w) * float(walk.get("lift", 1.0)) * (1.0 - 0.3 * load_k)
-	var toe_up := 13.0 * amp * (1.0 - run_w)
+	var back := -0.045 * amp * (1.0 - run_w)                # the step lies a little behind the hips: the body leads
+	var toe_up := 16.0 * amp * (1.0 - run_w)
 	var toe_off := lerpf(34.0, 52.0, run_w) * amp
 	if u < duty:
 		var k := u / duty
 		var off := smoothstep(0.62, 1.0, k)
-		return Vector3(d * (0.5 - k), heel * off * off, -toe_up * (1.0 - smoothstep(0.0, 0.18, k)) + toe_off * off)
+		return Vector3(d * (0.5 - k) + back, heel * off * off + 0.014 * amp * (1.0 - run_w) * (1.0 - smoothstep(0.0, 0.18, k)), -toe_up * (1.0 - smoothstep(0.0, 0.18, k)) + toe_off * off)
 	var q := (u - duty) / (1.0 - duty)
 	var m := -d * (1.0 - duty) / duty                       # it leaves the ground, and comes to it, at the ground's own speed
 	var q2 := q * q
 	var q3 := q2 * q
 	var z := (2.0 * q3 - 3.0 * q2 + 1.0) * (-d * 0.5) + (q3 - 2.0 * q2 + q) * m + (-2.0 * q3 + 3.0 * q2) * (d * 0.5) + (q3 - q2) * m
 	var up := sin(PI * q)
-	var y := heel * (1.0 - q) * (1.0 - q) + lift * up * up + 0.2 * run_w * amp * pow(sin(PI * minf(1.0, q * 1.35)), 2.0) * (1.0 - q)
-	return Vector3(z, y, lerpf(toe_off, -toe_up, smoothstep(0.0, 0.85, q)))
+	var y := heel * (1.0 - q) * (1.0 - q) + 0.014 * amp * (1.0 - run_w) * q * q + lift * up * up + 0.2 * run_w * amp * pow(sin(PI * minf(1.0, q * 1.35)), 2.0) * (1.0 - q)
+	return Vector3(z + back, y, lerpf(toe_off, -toe_up, smoothstep(0.0, 0.85, q)))
 
 
 func evaluate(dt: float) -> Dictionary:
@@ -470,7 +487,9 @@ func _base(dt: float) -> Dictionary:
 			last_foot_planted = FOOTSTEP_LEFT
 			foot_plant_pulse = 1.0
 			footstep_seq += 1
-	phase = fmod(phase + dphase, TAU * 64.0)
+	_phase_rate = eff / maxf(stride, 0.1) * TAU
+	phase = fmod(phase + maxf(0.0, dphase - _legs_ahead), TAU * 64.0)      # (what legs_on has walked already)
+	_legs_ahead = 0.0
 
 	var p := {}
 	# Idle breathing and subtle organic standing weight shift.
@@ -491,7 +510,9 @@ func _base(dt: float) -> Dictionary:
 	var knee := lerpf(g.g(&"knee", 45.0), g.g(&"run_knee", 85.0), run_w) * w
 	var arm := lerpf(g.g(&"arm_swing", 24.0) * float(walk.get("arm", 1.0)) * (1.0 - 0.5 * load_k), g.g(&"run_arm_swing", 42.0), run_w) * w
 	var elbow := lerpf(g.g(&"elbow", -18.0), g.g(&"run_elbow", -75.0), run_w) * w
-	var bob := lerpf(g.g(&"bob", 0.7) * float(walk.get("bounce", 1.0)), g.g(&"run_bob", 1.3), run_w) * w
+	# metres the hips sink between two steps: little for a walker (the standing leg is all but straight), the run's own
+	# (set_pose lowers longer legs further by leg_k, so a walker's true centimetres are divided by it)
+	var bob := lerpf(g.g(&"bob", 0.7) * 0.045 * leg_m / 0.75 * float(walk.get("bounce", 1.0)) / maxf(leg_k, 0.5), g.g(&"run_bob", 1.3) * 1.1 * S, run_w) * w
 	var cw := 1.0 - crouch_w * 0.45
 	# Walking backwards or sideways: the swing turns with the direction of travel.
 	var mv := Vector2(local_vel.x, local_vel.z)
@@ -523,7 +544,7 @@ func _base(dt: float) -> Dictionary:
 	# The hip drops on the side whose foot is in the air; the trunk leans a little over the one that stands.
 	var sway := float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k)
 	var hip_roll := g.g(&"hip_roll", 4.0) * c * w * sway
-	var pelvis_y := bob * 0.55 * (cos(2.0 * phase - 0.35) - 1.0) * S - 0.018 * w
+	var pelvis_y := bob * 0.5 * (cos(2.0 * phase - 0.35) - 1.0) - 0.004 * w
 	var pelvis_x := c * 0.34 * S * w * (1.0 - run_w * 0.35) * sway      # over the standing foot (right leg forward at sin 1, in the air at cos 1)
 	var gait := {
 		&"upper_leg_r": Vector3(ul_r, 0.0, -leg * 0.5 * s * side),

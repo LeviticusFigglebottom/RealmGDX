@@ -578,8 +578,8 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["build"] = int(_fs["build"]) + 1
 				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
 		if a.rig != null:
-			if a.rig.visible != want_draw:
-				a.rig.visible = want_draw
+			if want_draw or a.rig.visible:
+				a.rig.come_or_go(want_draw, dt)
 			a.drawn = want_draw
 			if want_draw:
 				_pose_rate(a, eyes)
@@ -589,6 +589,8 @@ func tick(dt: float, players: Array = []) -> void:
 					a.pose_accum += dt              # this frame's time joins the next pose
 					a.rig.position = a.pos
 					a.rig.rotation.y = a.yaw
+					if a.speed_now > 0.0 and a.pose_wait < LEGS_BEYOND_S and a.anim != null:
+						a.anim.legs_on(a.rig, dt)
 					continue
 				var tq := Time.get_ticks_usec()
 				_pose_agent(a, dt, pts, night)
@@ -638,15 +640,18 @@ func _pose_rate(a: Agent, eyes: Array) -> void:
 	a.pose_every = 1 if a.pose_wait <= 0.0 else (2 if d <= POSE_THIRD_M else 3)
 
 
+const LEGS_BEYOND_S := 0.08         # a walker posed this seldom (past 60 m) has no legs of their own between poses
+
+
 ## Seconds between two poses of somebody `dist` metres off (0: every frame). A walker's legs are seen to stutter
-## sooner than a stander's arms. A little under the round figures, so 30, 20, 15 and 10 a second come out even at 60 fps.
+## sooner than a stander's arms; between poses their legs walk on alone (RigAnimator.legs_on). A little under the round figures, so 30, 20, 15 and 10 a second come out even at 60 fps.
 static func pose_step(dist: float, walking: bool) -> float:
 	if dist <= POSE_FULL_M:
 		return 0.0
 	if dist <= POSE_THIRD_M:
-		return 0.031
+		return 0.047
 	if walking:
-		return 0.047 if dist <= 60.0 else 0.064
+		return 0.064 if dist <= 60.0 else LEGS_BEYOND_S
 	return 0.064 if dist <= 45.0 else 0.097
 
 

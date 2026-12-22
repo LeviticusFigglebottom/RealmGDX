@@ -339,6 +339,8 @@ func _draw(w: Walker, dt: float, pp: Variant) -> void:
 	w.rig.rotation.y = w.yaw
 	w.pose_accum += dt
 	if pp != null and w.pose_accum < ValleyResidents.pose_step((pp as Vector3).distance_to(w.pos), w.walking):
+		if w.walking:
+			w.anim.legs_on(w.rig, dt)
 		return
 	var pdt := w.pose_accum
 	w.pose_accum = 0.0

@@ -47,6 +47,7 @@ var _from_at := Vector3.ZERO
 var _from_yaw := 0.0
 var _between_t := 0.0
 var _between_s := 0.0
+const LEGS_M := 45.0              # to here a walker's legs go on between poses (RigAnimator.legs_on)
 const DRAW_JUMP_M := 1.5          # a step longer than this is a jump of the schedule, not a walk
 var _want_was := Vector3.INF      # the schedule's place last tick, and how it moves
 var _want_v := Vector3.ZERO
@@ -73,6 +74,8 @@ func draw_between(dt: float) -> void:
 	if rig == null or _seen_at == Vector3.INF:
 		return
 	_between_t += dt
+	if pose_every > 0.0 and lod_dist < LEGS_M and anim.speed > 0.0:
+		anim.legs_on(rig, dt)
 	var k := clampf(_between_t / maxf(_between_s, 0.001), 0.0, 1.0)
 	var at := _from_at.lerp(global_position, k)
 	var yaw := lerp_angle(_from_yaw, rotation.y, k)

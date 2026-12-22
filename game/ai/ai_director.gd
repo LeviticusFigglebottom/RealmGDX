@@ -34,6 +34,8 @@ var visuals := true
 var local_slot := 0
 var script_ticks := 0
 var _torn_down := false
+var _nav_warm := false              # every pair of route corners has been asked (TownNav.warm)
+const NAV_WARM_US := 400
 var _in_combat_last := false
 var _sound_bound := false
 ## Frame cost of tick() by part (route_perf.gd and the AI tests read it): per-part usec of the last tick, the worst
@@ -301,6 +303,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		rigs.begin_frame()
 	clock.advance(dt)
 	gate.tick(dt)
+	if nav != null and not _nav_warm:
+		_nav_warm = not nav.warm(NAV_WARM_US)
 	if in_dungeon:
 		return
 	var actors := _players()

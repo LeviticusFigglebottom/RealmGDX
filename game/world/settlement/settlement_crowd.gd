@@ -130,6 +130,7 @@ var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
 var _design: Object = null
+var _going: Array = []             # just gone from the drawn ones, fading (CrowdRig.come_or_go)
 var _was_minute := 0.0
 var _jumped := false
 var _viewer_was: Array[Vector2] = []
@@ -250,6 +251,10 @@ func tick(dt: float, viewers: Array) -> void:
 	# The drawn ones.
 	for a: Agent in _drawn:
 		_tick_drawn(a, dt, minute, viewers)
+	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
+		var g: Agent = _going[i]
+		if g.drawn or g.rig == null or not is_instance_valid(g.rig) or not g.rig.come_or_go(false, dt):
+			_going.remove_at(i)
 
 
 func _dist(a: Agent, viewers: Array) -> float:
@@ -326,8 +331,8 @@ func _hide(a: Agent) -> void:
 	a.drawn = false
 	if a.tier == TIER_C:
 		a.synced = false
-	if a.rig != null and a.rig.visible:
-		a.rig.visible = false
+	if a.rig != null and a.rig.visible and not _going.has(a):
+		_going.append(a)
 
 
 func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
@@ -359,12 +364,14 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		if a.rig == null:
 			a.drawn = false
 			return
-	if not a.rig.visible:
-		a.rig.visible = true
+	a.rig.come_or_go(true, dt)
 	a.rig.position = a.pos
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
-	if a.pose_accum < ValleyResidents.pose_step(a.dist, a.speed_now > 0.0):
+	var wait := ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
+	if a.pose_accum < wait:
+		if a.speed_now > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
+			a.anim.legs_on(a.rig, dt)
 		return
 	var pdt := a.pose_accum
 	a.pose_accum = 0.0
@@ -582,6 +589,7 @@ func _sleep(tw: Town) -> void:
 func _rebuild_all(viewers: Array) -> void:
 	_all.clear()
 	_drawn.clear()
+	_going.clear()
 	for tw: Town in towns:
 		if tw.live:
 			_all.append_array(tw.agents)

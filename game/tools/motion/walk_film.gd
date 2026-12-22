@@ -80,6 +80,13 @@ func _hour(h: float) -> void:
 	var c := _rider.global_position
 	rig.call("apply_snapshot", snap, {"target_center": Vector3(c.x, c.y - 1.2, c.z), "volume_radius": 18.0, "volume_height": 13.0,
 		"apply_shader_globals": true, "precip_density_scale": 1.0})
+	rig.set("clock_paused", false)            # an authored hour holds the clock; the people live by it running
+
+
+## Until the ground is there, the hero stands on it and the veil is gone.
+func _landed() -> void:
+	await _until(func() -> bool: return not _world.is_held(_rider), 90.0)
+	await _seconds(4.0)
 
 
 func _put(p: Vector2, d: Vector2) -> void:
@@ -172,7 +179,7 @@ func _settlement(ai: AiDirector) -> void:
 	var c: Vector2 = rec["pos"]
 	_put(c + Vector2(3, 3), Vector2(1, 0))
 	await _until(func() -> bool: return _rg.collision_live(c.x, c.y), 60.0)
-	await _seconds(4.0)
+	await _landed()
 	var best := 8.0
 	var most := -1
 	for q in range(6 * 6, 19 * 6):
@@ -208,6 +215,7 @@ func _settlement(ai: AiDirector) -> void:
 	if poly.size() > 1:
 		dir = (poly[1] - poly[0]).normalized()
 		_put(poly[0], dir)
+		await _landed()
 		_hour(best)
 		await _frames(200)
 		var vm := ValleyMounts.of(_lv)
@@ -243,6 +251,7 @@ func _settlement(ai: AiDirector) -> void:
 
 func _belorgard(ai: AiDirector) -> void:
 	_put(Vector2(0, 7), Vector2(0, -1))
+	await _landed()
 	_hour(6.9)
 	await _frames(300)
 	for _i in 40:

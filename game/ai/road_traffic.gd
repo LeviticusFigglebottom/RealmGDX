@@ -710,7 +710,8 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 	var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	g.pose_accum += dt
-	var do_pose := g.pose_accum >= ValleyResidents.pose_step(g.dist, true)
+	var wait := ValleyResidents.pose_step(g.dist, true)
+	var do_pose := g.pose_accum >= wait
 	var pdt := g.pose_accum
 	if do_pose:
 		g.pose_accum = 0.0
@@ -777,6 +778,8 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			elif g.type == "pilgrim" and night:
 				ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
+		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
+			g.anims[i].legs_on(rig, dt)
 	g.fresh = false
 
 

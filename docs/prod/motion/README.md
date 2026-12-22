@@ -8,7 +8,7 @@ pause and glitch them forward a few steps ... blip forward and backwards."
 **The people of the outlying settlements stood where the clock said, and their clock ticked twice a second.**
 `SettlementCrowd` puts a drawn resident at a pure function of the clock's minute. `ValleyClock` in FOLLOW mode asked the
 sky for the time every 0.5 s. So everybody on the street stood still for half a second, legs walking, and then jumped
-0.74 to 0.79 m. The probe on the code before this lane: 100 % of their jumps are 0.5 s apart, pauses of 0.50 s.
+0.74 to 0.79 m. The probe on the code before this lane shows just that: pauses of up to 0.50 s, then the jump.
 
 Found on the way, by the probe or by reading, and fixed too:
 
