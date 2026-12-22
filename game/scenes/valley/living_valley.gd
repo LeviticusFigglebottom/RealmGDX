@@ -1734,7 +1734,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 				hud.show_toast(t))
 	var res := df.tick_combat(dt, [{
 		"slot": local_slot, "actor": player_actor,
-		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0, "gait": WildlifeHerds.gait_of(player_actor),
+		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -1861,6 +1861,14 @@ func _is_any_modal_open() -> bool:
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
 	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
+
+
+## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
+## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
+## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
+func card_hold() -> bool:
+	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
+		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self)
 
 
 ## Items lane: a body, a chest or a keeper's boards are open.
@@ -4496,6 +4504,7 @@ func _tick_live_combat(dt: float) -> void:
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
 				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+				"held": card_hold(),
 			}])
 			var c_res := combat_encounters.tick_encounters(
 				dt,

@@ -54,7 +54,7 @@
     "money_word": "coppers",
     "journal_title": "On {road}",
     "fight_won": "The last of them falls. The road is quiet again.",
-    "fight_lost": "They leave you in the road and go on their way.",
+    "fight_lost": "The {who} beat you down on {road}.",
     "fight_fled": "You leave the fight behind you on {road}.",
     "news_war": "They speak of {realm} at war with {enemy}.",
     "news_peace": "They say the realms are at peace, for now.",

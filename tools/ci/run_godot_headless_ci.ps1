@@ -479,6 +479,9 @@ $godotSuites = @(
     @{ Name = "test_n_band_e2e"; Script = "res://scenes/valley/n/tests/test_n_band_e2e.gd" }
     # lane N QA audit 2: the healer by day in a default journey, the barrel's hour played out; by keys from New Journey (~2 min).
     @{ Name = "test_n_audit2_e2e"; Script = "res://scenes/valley/n/tests/test_n_audit2_e2e.gd" }
+    # lane N play review, fair fights (INBOX_Z items 7, 10, 22-23, 24): no blows while a card is open, the chief's truce,
+    # the camp's card at its fire, careful wins / careless falls, one story for a fall, one fight is not three levels (~11 min).
+    @{ Name = "test_n_fights_e2e"; Script = "res://scenes/valley/n/tests/test_n_fights_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

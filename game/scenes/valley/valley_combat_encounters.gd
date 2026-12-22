@@ -109,6 +109,11 @@ var ally_rows_fn: Callable = Callable()
 ## with a "side") fights: the other side's soldiers as rows, and the player/war band rows for the side against them.
 var battle_rows_fn: Callable = Callable()
 var _rows: Array = []
+## Play review 7 (lane N fights): places where the crag's own men leave a player be (name -> [Vector3, radius m]): the
+## chief's lookout while he parleys there (ValleyVillains). They do not notice a player inside, and a chase that
+## reaches one turns for home. A player row's "held" (a card or the talk is open: LivingValley.card_hold) holds every
+## brain that would strike that player: no new blow, no noticing, and a blow in the air passes through.
+var truce_zones: Dictionary = {}
 var _proxy: RigActor = null
 var _events: Array = []
 var _damage_applied := 0.0
@@ -1496,7 +1501,7 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 			continue
 		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
 			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
-			"untouchable": bool(r.get("untouchable", false)), "down": a.is_down(), "proxy": false})
+			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false})
 	var allies: Array = []
 	if ally_rows_fn.is_valid():
 		var a_rows: Variant = ally_rows_fn.call()
@@ -1573,9 +1578,26 @@ func _row_actors(rows: Array) -> Array:
 func _untouchables(rows: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for r: Dictionary in rows:
-		if bool(r["untouchable"]):
+		if bool(r["untouchable"]) or bool(r.get("held", false)):
 			out[r["actor"]] = true
 	return out
+
+
+## Play review 7: the crag's men leave be a player standing in a truce zone (the chief's parley).
+func set_truce(id: String, at: Vector3, radius_m: float) -> void:
+	truce_zones[id] = [at, radius_m]
+
+
+func clear_truce(id: String) -> void:
+	truce_zones.erase(id)
+
+
+func in_truce(pos: Vector3) -> bool:
+	for z_v: Variant in truce_zones.values():
+		var z: Array = z_v
+		if _flat_dist(pos, z[0] as Vector3) <= float(z[1]):
+			return true
+	return false
 
 
 func _nearest_row(pos: Vector3, rows: Array) -> Dictionary:
@@ -1911,7 +1933,7 @@ func tick_encounters(
 				for row: Dictionary in rows:
 					if bool(row["down"]) or ppos.distance_to((row["pos"] as Vector3) + Vector3(0.0, 1.10, 0.0)) > 0.72:
 						continue
-					if not bool(row["untouchable"]):
+					if not bool(row["untouchable"]) and not bool(row.get("held", false)):
 						_arrow_strikes(arec, proj, row, ppos)
 					proj.lodge_at(ppos, Vector3.UP, null, "wood", false)
 					break
@@ -2130,6 +2152,8 @@ func _attack_start_m(f: Dictionary) -> float:
 
 
 func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
+	if bool(f.get("held", false)):
+		return false                                 # play review 7: its target has a card open
 	var actor := f.get("actor", null) as EncounterActor
 	var striker := f.get("striker", null) as BeastStriker
 	if actor != null and not (actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]):
@@ -2236,9 +2260,14 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	# The crag's own men are leashed to the camp; outlaws met on the road ("side": a road encounter, a battle) to where
 	# they stood, or 40 m from the crag they would turn for home, wake, and turn again without ever striking.
 	var home: Vector3 = _bandit_home if is_bandit and not f.has("side") else (f["home_pos"] as Vector3)
+	# Play review 7: a player with a card open is held from (f.held: no blow begins, _brain_begin_windup); the crag's
+	# own men leave be a player at their chief's parley (truce_zones).
+	var held := has_target and bool(row.get("held", false))
+	f["held"] = held
+	var truce := is_bandit and not f.has("side") and has_target and in_truce(player_pos)
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
-	if is_bandit and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
+	if is_bandit and not held and not truce and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
 		_alert_bandit_camp(id)
 		state = String(f["state"])
 
@@ -2322,7 +2351,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if is_bandit:
 				var lz: Dictionary = _brain.leash("bandit")
 				f["far_t"] = float(f["far_t"]) + dt if dist > 30.0 else 0.0
-				if _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
+				if truce or _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
 						or float(f["far_t"]) >= float(lz.get("leash_no_sight_no_damage_s", 10.0)):
 					_release_tokens(id)
 					f["state"] = "return"
@@ -2600,8 +2629,9 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var pk: Dictionary = _brain.pack("deepwood")
 	var role := String(w["role"])
 	var state := String(w["state"])
+	w["held"] = has_target and bool(row.get("held", false))
 
-	if not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
+	if not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
 		_alert_wolf_pack(id)
 		state = String(w["state"])
 

@@ -109,7 +109,24 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_poll_t = POLL_S
 		sync(lv)
 		_sync_bodies(lv)
+		_sync_truce(lv)
 	_watch_fight(lv)
+
+
+## Play review 7 (lane N fights): while the outlaw chief waits at his lookout to parley, the camp's men keep to their
+## camp: a player standing there is the chief's guest (ValleyCombatEncounters.truce_zones). None in a challenge.
+const TRUCE_ID := "villain_chief_lookout"
+const TRUCE_M := 10.0
+
+func _sync_truce(lv: Node) -> void:
+	var enc: Object = lv.get(&"combat_encounters")
+	if enc == null or not is_instance_valid(enc) or not enc.has_method(&"set_truce"):
+		return
+	var r := _roll(lv)
+	if r != null and r.live_of("outlaw") != "" and _fight.is_empty():
+		enc.call(&"set_truce", TRUCE_ID, LOOKOUT_POS, TRUCE_M)
+	else:
+		enc.call(&"clear_truce", TRUCE_ID)
 
 
 # ------------------------------------------------------------------ words
@@ -612,6 +629,7 @@ func start_fight(lv: Node, vid: String) -> Dictionary:
 	f["aggro"] = true
 	f["state"] = "chase"
 	_fight = {"vid": vid, "fid": fid, "slot": int(lv.get(&"local_slot"))}
+	_sync_truce(lv)                                # a challenge is no parley: the camp may come
 	return {"fid": fid, "pos": at}
 
 

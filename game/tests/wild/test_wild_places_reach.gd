@@ -9,7 +9,8 @@ extends SceneTree
 ##   WR3  the standing stones (136,135): the prompt is up at any hour 10 m from the post; "look" marks another place
 ##   WR4  the wolf den (118,138): it is found with a warning before or as the wolves come, and the prompt is up;
 ##        watching from cover marks it watched (a fight or a drive today goes better)
-##   WR5  the crag camp (-31,145): the prompt is up; counting them from cover gives a place on the map
+##   WR5  the crag camp, by its fire (walked up the path to (-45,171); lane N play review 10 moved the card from
+##        (-28,150) to the fire): the prompt is up; counting them from cover gives a place on the map
 ##   WR6  the lookout on the switchback (-66,150): "Look out over the valley" marks the places not yet found
 ##   WR7  every prompt E answered opened the card it named (no words, no act; no act without words)
 ##   WR8  no SCRIPT ERROR on the walk
@@ -24,7 +25,7 @@ const LEGS := [
 	["WR2", "Stag Hollow", Vector3(132, 0, 92), "Stag Hollow", "track", "tracked"],
 	["WR3", "the standing stones", Vector3(136, 0, 135), "standing stones", "look", "revealed"],
 	["WR4", "the wolf den", Vector3(118, 0, 138), "wolf den", "scout", "tracked"],
-	["WR5", "the crag camp", Vector3(-31, 0, 145), "", "scout", "revealed"],
+	["WR5", "the crag camp", Vector3(-45, 0, 171), "", "scout", "revealed"],
 	["WR6", "the lookout", Vector3(-66, 0, 150), "Look out over the valley", "", "vantage"],
 ]
 
