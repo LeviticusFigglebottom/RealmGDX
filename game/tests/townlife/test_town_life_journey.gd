@@ -102,8 +102,8 @@ func _run() -> void:
 		LJ.press_card(v, "leave")
 	if not slept:
 		var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
-		await LJ.walk_to(self, v, door, 0.5)
-		await LJ.press(self, v, &"interact")
+		await LJ.walk_to(self, v, door, 3.0)
+		v.action_rest_tavern()   # the Flagon's room: what its rest prompt does (as test_life_factions does)
 		slept = true
 	for _i in 4:
 		await process_frame
