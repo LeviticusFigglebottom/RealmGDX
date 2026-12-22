@@ -142,5 +142,44 @@
     "money": "Money",
     "fear": "Fear in town",
     "support": "Support"
+  },
+  "looks": {
+    "doc": "Who is drawn at a villain's hold (NpcAssembler.look_for fields, what they hold) and the voxel prop behind them; cult for cult leaders, band for the rest.",
+    "band": {
+      "chief": {
+        "role": "guard",
+        "gear_kit": "outlaw",
+        "wealth": "wealthy"
+      },
+      "chief_holds": "",
+      "follower": {
+        "role": "guard",
+        "gear_kit": "outlaw",
+        "wealth": "poor"
+      },
+      "follower_holds": [
+        "spear",
+        "lantern"
+      ],
+      "stands": "banner_red",
+      "stands_back_m": 2.8
+    },
+    "cult": {
+      "chief": {
+        "role": "priest",
+        "wealth": "wealthy"
+      },
+      "chief_holds": "staff",
+      "follower": {
+        "role": "priest",
+        "wealth": "poor"
+      },
+      "follower_holds": [
+        "staff",
+        "lantern"
+      ],
+      "stands": "altar",
+      "stands_back_m": 4.2
+    }
   }
 }

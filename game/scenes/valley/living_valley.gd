@@ -2894,21 +2894,14 @@ func action_context_interact() -> void:
 		return
 	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
-	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
-	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
-	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
-	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
 	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 		return
-	# Cloud Z: the forge shift and the old dungeon portal overlap at the smithy; the nearer one takes the key (a press
-	# at the forge sent the player into the dungeon: test_z_long_play).
-	var d_forge := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
-	var at_forge := d_forge < ValleyHUD.SMITHY_REACH_M + 0.5 and d_forge < Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
-	if (pos.distance_to(portal_w) < 6.0 and not at_forge) or _in_dungeon:
+	var act := legacy_key_action(pos)
+	if act == &"barrow" or _in_dungeon:
 		action_toggle_dungeon()
-	elif pos.distance_to(tavern_w) < 8.0:
+	elif act == &"rest":
 		action_rest_tavern()
-	elif Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length() < ValleyHUD.SMITHY_REACH_M + 0.5:
+	elif act == &"forge":
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
 		if hud_orchestrator != null:
@@ -2917,6 +2910,30 @@ func action_context_interact() -> void:
 			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
+
+
+## What the interact key's old fallback does at `pos` when nothing is picked: &"barrow" (the stair down), &"rest"
+## (a room at the Flagon), &"forge" (a shift at the smithy) or &"" (nothing). One rule for the key and for the check
+## that the HUD's words name the same act (test_z_belorgard_fit FIT8). The barrow's stair is 8 m from the forge: the
+## key goes to the one the HUD's prompt names (its nearest rule), so "Work at the Smithy" never takes anybody
+## underground (PC play review, claude/z-review).
+func legacy_key_action(pos: Vector3) -> StringName:
+	if world == null:
+		return &""
+	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
+	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
+	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
+	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+	var smithy_d := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
+	var forge_first := smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5 \
+		and maxf(0.0, smithy_d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M)) <= Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
+	if pos.distance_to(portal_w) < 6.0 and not forge_first:
+		return &"barrow"
+	if pos.distance_to(tavern_w) < 8.0:
+		return &"rest"
+	if smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5:
+		return &"forge"
+	return &""
 
 
 func quick_save_path() -> String:
@@ -3061,7 +3078,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
 		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
-		action_cast_spell()
+		action_press_cast()
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -3383,7 +3400,7 @@ func _staff_strikes(fsm: ActionFSM) -> bool:
 		return false
 	if fsm.swing_id != _staff_blow_id:
 		_staff_blow_id = fsm.swing_id
-		_staff_blow = staff_blow_wanted(fsm.heavy)
+		_staff_blow = staff_blow_wanted(fsm.heavy) and fsm.swing_id != _cast_press_id
 	return _staff_blow
 
 
@@ -3685,6 +3702,14 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 ## Reach of the touch form: what the crosshair rests on within this many metres of the staff takes the touch (kindle,
 ## douse, spark); anything further off takes the bolt. One cast input, no separate touch key (Stage 3).
 const SPELL_TOUCH_REACH_M := 1.8
+## In third person the same reach asked him to look almost straight down (55 degrees) at a fire before his feet: the lens
+## stands behind and above him. Half a metre more, and what lies one step ahead of him takes the touch.
+const SPELL_TOUCH_REACH_TP_M := 2.3
+const SPELL_TOUCH_GLOW := {"fire": Color(1.0, 0.62, 0.22), "water": Color(0.42, 0.74, 1.0), "charge": Color(0.88, 0.86, 1.0)}
+
+
+func spell_touch_reach() -> float:
+	return SPELL_TOUCH_REACH_TP_M if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"tp" else SPELL_TOUCH_REACH_M
 
 
 ## True when the readied spell should be the touch form: the crosshair rests on something within SPELL_TOUCH_REACH_M.
@@ -3692,7 +3717,7 @@ func spell_touch_wanted() -> bool:
 	if player_actor == null:
 		return false
 	var shot := _solve_shot(34.0, 0.0, 0.4)
-	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= SPELL_TOUCH_REACH_M
+	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= spell_touch_reach()
 
 
 ## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
@@ -3707,6 +3732,23 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
 
 
+## The cast key pressed: the hero makes the spell's gesture (the staff's own swing, whatever stands before him) and the
+## spell leaves the staff as the gesture lands (_tick_live_combat). Before, the spell went off at once from a still body.
+## Without the staff, or with no body to move, it is the plain cast.
+var _cast_press_id := -1
+
+
+func action_press_cast() -> void:
+	if player_actor == null or player_actor.fsm == null or _active_archetype() != "spell_staff":
+		action_cast_spell()
+		return
+	if _valley_spells().will_short(local_slot):
+		action_cast_spell()                    # refused, and said so
+		return
+	if player_actor.fsm.begin_attack(&"thrust", false, false):
+		_cast_press_id = player_actor.fsm.swing_id
+
+
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
@@ -3717,8 +3759,18 @@ func action_cast_spell_touch() -> Dictionary:
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
-	var reach := minf(from.distance_to(to), 1.5)
-	var res := _valley_spells().cast(local_slot, from, from + (to - from).normalized() * reach, true)
+	var reach := minf(from.distance_to(to), spell_touch_reach())     # onto the thing itself (it stopped at 1.5 m, short of what it was aimed at)
+	var at := from + (to - from).normalized() * reach
+	var res := _valley_spells().cast(local_slot, from, at, true)
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if bool(res.get("ok", false)):
+		# Seen and heard where it touches, also on bare stone that does not burn.
+		var el := String(res.get("element", "fire"))
+		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
+			combat_feedback_vfx.spawn_ring(at, 0.28, SPELL_TOUCH_GLOW.get(el, SPELL_TOUCH_GLOW["fire"]) as Color, 8, 0.4)
+		if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
+			audio_bridge.on_spell_event(String(res.get("school", el)), "cast", at, local_slot, String(res.get("spell", "")), player_actor.actor_id)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
@@ -4004,8 +4056,13 @@ func _tick_combat_feedback(dt: float) -> void:
 		var arch := _active_archetype()
 		var ranged := arch == "recurve_bow" or arch == "spell_staff"
 		var fp := player_ctrl.first_person_picture()      # (his own view indoors is first person too)
+		# (The HUD is made after the hero is bound, so the widget is taken here the first time it is there: bound once at the
+		# start it never was, and the valley had no crosshair and no lock marker.)
+		if not aim_hud.is_forwarding() and hud != null:
+			aim_hud.bind_widget(hud)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
+		_show_combat_sides(rows, ranged)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
 	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
 		hud.steady_cues = bool(player_ctrl.motion_reduction)   # P4: HUD warnings hold steady under reduced motion
@@ -4031,6 +4088,30 @@ func _tick_combat_feedback(dt: float) -> void:
 	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_lock_target(false)
 	_lock_plate_on = locked
+
+
+## combat.style = directional: which side the next blow or the raised guard is on, and where the nearest wound-up blow is
+## coming from, round the screen centre while a fight is on.
+func _show_combat_sides(rows: Array, ranged: bool) -> void:
+	var on := player_ctrl.combat != null and player_ctrl.combat.style == &"directional" and not ranged \
+			and (player_ctrl.is_locked() or player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.BLOCK
+				or bool(_melee_foes().is_player_in_combat(local_slot)))
+	if not on:
+		aim_hud.set_combat_sides(false)
+		return
+	var guarding := player_actor.fsm.state == ActionFSM.State.BLOCK
+	var mine: StringName = player_actor.block_dir if guarding else (player_actor.fsm.dir if player_actor.fsm.is_attack() else player_ctrl.combat.pick_dir())
+	var theirs := &""
+	var near := 5.0
+	for row: Dictionary in rows:
+		var foe: Variant = row.get("node", null)
+		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+			continue
+		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
+		if d < near and (foe as RigActor).fsm.is_attack():
+			near = d
+			theirs = CombatRules.guard_side((foe as RigActor).fsm.dir)
+	aim_hud.set_combat_sides(true, mine, guarding, theirs)
 
 
 func _on_combat_hit(hit_info: Dictionary) -> void:

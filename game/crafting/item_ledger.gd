@@ -66,6 +66,7 @@ var rng_salt_crf: int = 0
 var _slots: Dictionary = {}              # player_slot: int -> SlotState Dictionary
 var _settlement_promoted_items: Dictionary = {}  # settlement_id: int -> Array[int] (LRU oldest first)
 var command_log: Array[Dictionary] = []
+const COMMAND_LOG_KEEP := 1024
 
 
 func _init(p_data: CraftingData = null, p_world_seed: int = 1, p_year: int = 100, p_tick: int = 100) -> void:
@@ -567,6 +568,8 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			"tick": current_tick,
 			"kind": kind,
 		})
+		if command_log.size() > COMMAND_LOG_KEEP:   # cloud Z: saved with the ledger; the newest only in a long game
+			command_log = command_log.slice(command_log.size() - (COMMAND_LOG_KEEP >> 1))
 	else:
 		current_tick = prev_tick
 	return res

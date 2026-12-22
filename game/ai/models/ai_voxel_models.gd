@@ -63,7 +63,12 @@ static func mesh(model_name: String) -> ArrayMesh:
 		surfs.append(int(VoxelGear.SURFACES.get(String(mat.get("surface", "MATTE")), 0)))
 	var sz: Array = m.get("size", [1, 1, 1])
 	var o: Array = m.get("origin", [0, 0, 0])
-	var full: ArrayMesh = VoxelGear._volume_mesh(m.get("voxels", []) as Array, Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
+	var cells: Array = m.get("voxels", []) as Array
+	for r_v: Variant in (m.get("runs", []) as Array):      # a big model ships as runs along x: [x, y, z, material, length]
+		var r := r_v as Array
+		for i in int(r[4]):
+			cells.append([int(r[0]) + i, r[1], r[2], r[3]])
+	var full: ArrayMesh = VoxelGear._volume_mesh(cells, Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
 			colors, glows, surfs, S, Vector3(float(o[0]), float(o[1]), float(o[2])))
 	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if full != null else null
 	_meshes[model_name] = out

@@ -441,7 +441,10 @@ func _draw(lv: Node, dt: float) -> void:
 		_props = Node3D.new()
 		_props.name = "ValleyLawProps"
 		lv.add_child(_props)
-		_props.add_child(_pen(pl.cell as Vector3))
+		_props.add_child(_pen(pl.cell as Vector3, pl.cell_door as Vector3))
+		if StandIns.shown():                                   # the clerk of the assize waits by the stone
+			var clerk := StandIns.make(lv, "AssizeClerk")
+			clerk.person("clerk", {"role": &"official", "wealth": &"wealthy", "sex": &"m"}, pl.court as Vector3, StandIns.yaw_to(pl.court, Vector3((pl.court as Vector3).x, 0.0, 0.0)), &"idle_look", &"ledger")
 	var here := fence_here(lv)
 	if here and (_fence_rig == null or not is_instance_valid(_fence_rig)):
 		_build_fence(lv)
@@ -453,48 +456,15 @@ func _draw(lv: Node, dt: float) -> void:
 			_fence_rig.call(&"set_pose", pose)
 
 
-## The lock-up: eight posts and two rails around the cell, plain timber boxes (one mesh).
-static func _pen(at: Vector3) -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var r := CELL_R + 0.3
-	for i in 8:
-		var ang := TAU * float(i) / 8.0
-		_box(st, Vector3(cos(ang) * r, 1.0, sin(ang) * r), Vector3(0.18, 2.0, 0.18))
-	for y: float in [0.6, 1.7]:
-		for i in 8:
-			var a0 := TAU * float(i) / 8.0
-			var a1 := TAU * float(i + 1) / 8.0
-			var p0 := Vector3(cos(a0) * r, y, sin(a0) * r)
-			var p1 := Vector3(cos(a1) * r, y, sin(a1) * r)
-			var mid := (p0 + p1) * 0.5
-			var len := p0.distance_to(p1)
-			var xf := Transform3D(Basis(Vector3.UP, atan2(p1.x - p0.x, p1.z - p0.z)), mid)
-			_box(st, Vector3.ZERO, Vector3(0.1, 0.1, len), xf)
-	st.generate_normals()
-	var mi := MeshInstance3D.new()
+## The lock-up: a barred timber cage (tools/ai_props/aip_places.py), its gate toward `door`.
+static func _pen(at: Vector3, door: Vector3) -> Node3D:
+	var mi := AiVoxelModels.make("lockup", true)
+	if mi == null:
+		return Node3D.new()
 	mi.name = "LockUp"
-	mi.mesh = st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.36, 0.25, 0.16)
-	m.roughness = 0.9
-	mi.material_override = m
 	mi.position = at
+	mi.rotation.y = atan2(door.x - at.x, door.z - at.z)
 	return mi
-
-
-static func _box(st: SurfaceTool, c: Vector3, size: Vector3, xf := Transform3D.IDENTITY) -> void:
-	var h := size * 0.5
-	var v := [Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z),
-		Vector3(-h.x, -h.y, h.z), Vector3(h.x, -h.y, h.z), Vector3(h.x, h.y, h.z), Vector3(-h.x, h.y, h.z)]
-	var faces := [[0, 3, 2, 1], [4, 5, 6, 7], [0, 4, 7, 3], [1, 2, 6, 5], [3, 7, 6, 2], [0, 1, 5, 4]]
-	for f: Array in faces:
-		var q: Array = []
-		for k: int in f:
-			q.append(xf * (c + (v[k] as Vector3)))
-		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
-			for k2: int in tri:
-				st.add_vertex(q[k2])
 
 
 func _build_fence(lv: Node) -> void:
