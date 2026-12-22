@@ -20,7 +20,8 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
-const WAR_SEED := 7
+const WAR_SEED := 7                   # the town's own realm besieges an enemy town
+const FIELD_SEED := 2                 # two foreign hosts face each other 1.3 km off; the town's realm is at peace
 const PEACE_SEED := 11
 const CAP_DAYS := 40                 # how long he waits for the drum
 
@@ -230,12 +231,13 @@ func _enlist(gate: String, days: int) -> int:
 	var pick := 0
 	var near := INF
 	for b: Dictionary in _sv().banners():
-		if pick == 0 or float(b.km) < near:
+		var d := float(b.km) if int(b.enemy_army) != 0 else (100.0 if int(b.lines) != 0 else 1000.0)
+		if pick == 0 or d < near:
 			pick = int(b.realm)
-			near = float(b.km)
+			near = d
 	await _click("terms:%d" % pick)
 	var t := _card_text()
-	_ok(gate, "TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click", t.contains("10 copper a day")
+	_ok(gate, "TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click", t.contains("10 copper a day, and 10 more for a battle stood")
 		and t.contains("Sign for %d days: %d copper now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of 70") and t.contains("2 copper a day served")
 		and (t.contains("At war with") or t.contains("No war now")), t.left(1200))
 	var coin0 := p.purse()
@@ -333,15 +335,15 @@ func _fight() -> Dictionary:
 
 # ------------------------------------------------------------------ the journeys
 
-func _war_boot(tag: String, gate: String) -> int:
+func _war_boot(tag: String, gate: String, seed_v: int) -> int:
 	var sd := OS.get_environment("U_ENLIST_SEED")
-	if not _ok(gate, "New Journey, \"A Land at War\", boots the valley", await _boot(tag, "war", int(sd) if sd != "" else WAR_SEED)):
+	if not _ok(gate, "New Journey, \"A Land at War\", boots the valley", await _boot(tag, "war", int(sd) if sd != "" else seed_v)):
 		return 0
 	return await _enlist(gate, 7)
 
 
 func _journey_serve() -> void:
-	var rid := await _war_boot("serve", "SERVE")
+	var rid := await _war_boot("serve", "SERVE", WAR_SEED)
 	if rid == 0:
 		return
 	var before := _st().duplicate(true)
@@ -350,22 +352,32 @@ func _journey_serve() -> void:
 	if not _ok("DRUM", "within %d days the drum beats and a card calls him to fall in" % CAP_DAYS, await _await_drum("SERVE"), "status %s day %d" % [String(_st().status), _day()]):
 		return
 	var warn: Dictionary = _told("call_warn").back()
-	_ok("DRUM", "he was warned at least an hour before, with the hour, the enemy and their number", p.tick() - int(warn.t) >= 60 and String(warn.text).contains(" men. Be at hand at "), String(warn.text))
+	_ok("DRUM", "he was warned at least an hour before, with the hour and the place", p.tick() - int(warn.t) >= 60 and String(warn.text).contains(" km off") and String(warn.text).contains(" Be at hand at "), String(warn.text))
 	var t := _card_text()
-	_ok("DRUM", "the card names both hosts, what is asked, and what staying away costs", t.contains("Our host") and t.contains("Theirs") and t.contains("Leaving it while it fights is desertion") and t.contains("copper from your pay"), t.left(700))
+	_ok("DRUM", "the card names both hosts, what is asked, and what staying away costs", t.contains("Our host") and (t.contains("Theirs") or t.contains("Before")) and t.contains("Leaving it while it fights is desertion") and t.contains("copper from your pay"), t.left(700))
 	var regard0 := _regard(int(_st().realm))
-	await _click("call_go")
+	var hour0 := p.tick()
+	for r: Dictionary in _buttons():
+		if String(r.id) == "call_go":
+			(r.b as Button).pressed.emit()
+	Input.parse_input_event(LJ.action_event(&"quick_save", true))      # F5 with the first step on the road
+	await _frames(1)
+	Input.parse_input_event(LJ.action_event(&"quick_save", false))
+	await _frames(1)
 	var on_road := not (ValleyWarCampaign.of(v).slot_state(v.local_slot)["march"] as Dictionary).is_empty() or ValleyBattle.of(v).is_active()
 	_ok("MARCH", "he falls in: the campaign's own march with the realm's host", on_road and not (_st().march as Dictionary).is_empty(), str(_told("called").back()))
-	if not ValleyBattle.of(v).is_active():
-		await _save_load()
-		_ok("SAVE", "F5/F9 on the road: still marching with the same host", not (_st().march as Dictionary).is_empty(), str(_st().march))
+	var road := _st().duplicate(true)
+	await _frames(40)
+	await p.press(&"quick_load")
+	await _frames(4)
+	_ok("SAVE", "F5/F9 on the road: marching again with the same host, from the same hour", not (_st().march as Dictionary).is_empty() and _st().march == road.march and (_told("called").size() == 1),
+		"%s; hour %d -> %d" % [str(_st().march), hour0, p.tick()])
 	if not _ok("BATTLE", "the hours pass on the road and the battle opens around him", await _await_battle(), "campaign: %s" % str(ValleyWarCampaign.of(v).log_lines.slice(-3))):
 		return
 	var owed := int(_st().owed)
 	var coin0 := p.purse()
 	var h := await _fight()
-	_ok("BATTLE", "fought to its end; the Chronicle takes it", bool(h.get("ok", false)) and int(h.get("ours", 0)) != 0, str(h).left(500))
+	_ok("BATTLE", "fought to its end (a sally at the siege lines, or a field the Chronicle takes)", bool(h.get("ok", false)) and (int(h.get("ours", 0)) != 0 or String(h.get("why", "")) == "service_sally"), str(h).left(500))
 	for _i in 300:
 		await _frames(1)
 		if _sv().card_kind() == "notice":
@@ -374,6 +386,8 @@ func _journey_serve() -> void:
 	var note := _card_text()
 	print("  after the battle: %s" % note.left(900))
 	var tip: Dictionary = h.get("tip", {})
+	if tip.is_empty():                                  # a sally: WarTip's own row for the same slice
+		tip = WarTip.bound(v.session, _sv()._person(v.local_slot), int(h.n[1]), int(h.lost[1]), int(h.player_kills) + int(h.band_kills), RealmBattle.OUTCOME_NAMES.find(String(h.outcome)), 0.5)
 	var counted := clampi(int(tip.get("by_player", 0)) - int(tip.get("excess", 0)), 0, 3)
 	_ok("LINE", "a card reckons the day: a battle stood, and marks for it and for what WarTip counted", _sv().card_kind() == "notice" and int(st.battles) == 1
 		and int(st.marks) == 2 + (1 if String(h.outcome) == "ours" else 0) + counted, "marks %d battles %d kills %d; tip %s" % [int(st.marks), int(st.battles), int(st.kills), str(tip)])
@@ -418,9 +432,10 @@ func _journey_serve() -> void:
 
 
 func _journey_field() -> void:
-	var rid := await _war_boot("field", "FIELD")
+	var rid := await _war_boot("field", "FIELD", FIELD_SEED)
 	if rid == 0:
 		return
+	_ok("FIELD", "a foreign banner at war in reach takes him, though the town's own realm is at peace", int(_st().realm) != int(_sv()._read().here), String(_st().realm_name))
 	if not _ok("FIELD", "the drum", await _await_drum("FIELD")):
 		return
 	await _click("call_go")
@@ -457,6 +472,18 @@ func _journey_field() -> void:
 	_ok("AMEND", "he serves on: a footman again for the days he owed, the watch's charge answered", String(st.status) == "serving" and int(st.rank) == 0 and int(st.end) == _day() + left and _sv().charge(v.local_slot).is_empty() and not _wanted(),
 		"until day %d, wanted %s, drums %d" % [int(st.end), str(_wanted()), told0])
 	await _close_cards()
+	if not _ok("STAND", "back in the ranks, the drum beats again", await _await_drum("STAND")):
+		return
+	coin0 = p.purse()
+	await _click("call_go")
+	if not _ok("STAND", "the hosts meet", await _await_battle()):
+		return
+	var h := await _fight()
+	await _frames(60)
+	st = _st()
+	_ok("STAND", "he stands in the line of a true field; the Chronicle's own hosts take the losses", bool(h.get("ok", false)) and int(h.get("ours", 0)) != 0 and int(st.battles) == 1 and int(st.marks) >= 2, "%s | marks %d" % [str(h).left(500), int(st.marks)])
+	_ok("STAND", "and is paid for it, or told the pay is late", p.purse() > coin0 or bool(st.late), "purse %d -> %d; %s" % [coin0, p.purse(), _card_text().left(400)])
+	await _click("go_on")
 
 
 func _journey_peace() -> void:

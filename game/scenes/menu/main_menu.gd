@@ -1034,6 +1034,8 @@ func select_experience(id: String) -> Dictionary:
 	_experience_applied = ""
 	if String(exp.get("preset", "")) != "":
 		select_preset(String(exp["preset"]))
+	for key: String in (exp.get("set", {}) as Dictionary):     # cloud U enlist: rules the way to begin needs over its preset
+		schema_config.set_knob(key, exp["set"][key], true)
 	return {"ok": true, "error": "", "experience": exp}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.

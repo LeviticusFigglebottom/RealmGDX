@@ -8,7 +8,8 @@ extends Node3D
 ##              (its treasury in the Chronicle) pays late. Unseen for too long: desertion.
 ##   CALL       when the realm's host and an enemy host are near each other the drum beats: a warning hours ahead, then
 ##              a card. Falling in is ValleyWarCampaign.begin_march (the hours on the road, the battle around the slot:
-##              ValleyBattle, WarTip). Not answering: a fine and a mark; the second time, desertion.
+##              ValleyBattle, WarTip). When the host lies before an enemy town and no enemy host is out, the company is
+##              called to its lines, where the garrison sallies (ValleyBattle.open_local). Not answering: a fine and a mark; the second time, desertion.
 ##   LINE       a battle stood, won, enemies counted by WarTip -> marks -> file-leader, serjeant: a higher wage, men of
 ##              the file beside him who take the band's four shouts (WarBand members, no wage), a voice when pay is late.
 ##   DESERT     by his own word, by absence, or by leaving the field while it fights: pay forfeit, a deed the town and
@@ -26,6 +27,7 @@ const E := preload("res://people/people_enums.gd")
 const TICKS_PER_DAY := 1440
 const VOX_PER_M := 16.0
 const DEED_SUBKIND := "desertion"
+const SALLY := "service_sally"
 const TAX_PAID := 0                  # RealmCollectors.TAX_PAID: coin that enters the realm's treasury
 
 var host: Node = null
@@ -114,8 +116,9 @@ func _read() -> Dictionary:
 	var s := _session()
 	if ch == null or s == null:
 		return {}
-	var out := {"here": 0, "sid": int(s.get(&"active_settlement_id")), "town": {}, "realms": {}, "armies": {}}
+	var out := {"here": 0, "sid": int(s.get(&"active_settlement_id")), "town": {}, "towns": {}, "realms": {}, "armies": {}}
 	for st: Dictionary in ch.call(&"get_settlements"):
+		out.towns[int(st.id)] = st
 		if int(st.id) == int(out.sid):
 			out["town"] = st
 			out["here"] = int(st.get("owner", 0))
@@ -136,17 +139,25 @@ static func _enemies(realm: Dictionary) -> Array:
 
 
 ## A realm's war as one enlisted in it meets it: {alive, name, realm, army, troops, enemy, enemy_name, enemy_army,
-## enemy_troops, km}: the enemy with the nearest host in the field, else the first enemy.
+## enemy_troops, km, lines, lines_name, lines_km, garrison}: the enemy with the nearest host in the field, else the first
+## enemy; `lines` is the enemy town the realm's host lies before (0: none).
 func war_of(w: Dictionary, rid: int) -> Dictionary:
 	var r: Dictionary = (w.get("realms", {}) as Dictionary).get(rid, {})
 	var out := {"alive": not r.is_empty() and bool(r.get("alive", true)), "name": String(r.get("name", "")), "realm": rid, "army": 0,
-		"troops": 0, "enemy": 0, "enemy_name": "", "enemy_army": 0, "enemy_troops": 0, "km": INF}
+		"troops": 0, "enemy": 0, "enemy_name": "", "enemy_army": 0, "enemy_troops": 0, "km": INF,
+		"lines": 0, "lines_name": "", "lines_km": 0.0, "garrison": 0}
 	if r.is_empty():
 		return out
 	var ours: Dictionary = (w.armies as Dictionary).get(int(r.get("army", 0)), {})
 	if not ours.is_empty():
 		out["army"] = int(ours.id)
 		out["troops"] = int(ours.get("troops", 0))
+		var goal: Dictionary = (w.towns as Dictionary).get(int(ours.get("goal", 0)), {})
+		if bool(goal.get("besieged", false)) and _km(ours, goal) <= 0.06:      # the host sits down within 50 m of a town
+			out["lines"] = int(goal.id)
+			out["lines_name"] = String(goal.get("name", ""))
+			out["lines_km"] = _km(goal, w.town)
+			out["garrison"] = int(goal.get("garrison", 0))
 	for e_v: Variant in _enemies(r):
 		var e: Dictionary = (w.realms as Dictionary).get(int(e_v), {})
 		if e.is_empty():
@@ -181,7 +192,7 @@ func banners() -> Array:
 		if rid == int(w.here) or rid in _enemies(home).map(func(x: Variant) -> int: return int(x)):
 			continue
 		var row := war_of(w, rid)
-		if not bool(row.alive) or int(row.army) == 0 or int(row.enemy_army) == 0 or int(row.enemy) == int(w.here):
+		if not bool(row.alive) or int(row.army) == 0 or (int(row.enemy_army) == 0 and int(row.lines) == 0) or int(row.enemy) == int(w.here):
 			continue
 		row["post_km"] = _km((w.armies as Dictionary)[int(row.army)], w.town)
 		if float(row.post_km) <= float(ServiceTerms.doc().get("reach_km", 12.0)):
@@ -222,6 +233,8 @@ func _war_line(row: Dictionary) -> String:
 		return W("war.peace")
 	if int(row.army) == 0:
 		return W("war.no_host") % String(row.enemy_name)
+	if int(row.enemy_army) == 0 and int(row.lines) != 0:
+		return W("war.lines") % [String(row.enemy_name), int(row.troops), String(row.lines_name), float(row.lines_km)]
 	if int(row.enemy_army) == 0:
 		return W("war.out") % [String(row.enemy_name), int(row.troops)]
 	return W("war.near") % [String(row.enemy_name), int(row.troops), int(row.enemy_troops), float(row.km)]
@@ -348,17 +361,24 @@ func _late_news(slot: int, st: Dictionary) -> void:
 
 func _maybe_call(slot: int, st: Dictionary, war: Dictionary) -> void:
 	var c := ServiceTerms.sub("call")
-	if int(war.army) == 0 or int(war.enemy_army) == 0 or float(war.km) > float(c.get("reach_km", 8.0)) or _in_dungeon():
+	var field := int(war.enemy_army) != 0 and float(war.km) <= float(c.get("reach_km", 8.0))
+	var lines := not field and int(war.lines) != 0 and float(war.lines_km) <= float(ServiceTerms.doc().get("reach_km", 12.0))
+	if int(war.army) == 0 or not (field or lines) or _in_dungeon():
 		return
 	var vb := _vb()
 	if vb == null or vb.is_active():
 		return
-	var key := "%d|%d" % [int(war.army), int(war.enemy_army)]
+	var key := "%d|%d" % [int(war.army), int(war.enemy_army) if field else int(war.lines)]
 	var called: Dictionary = st.called
-	if called.has(key) and _now() - int(called[key]) < int(c.get("again_h", 24)) * 60:
+	if called.has(key) and _now() - int(called[key]) < int(c.get("again_h" if field else "lines_again_h", 24)) * 60:
 		return
 	called[key] = _now()
 	ServiceLog.trim(called, ServiceLog.CALLED_CAP)
+	if lines:
+		var at := _now() + int(c.get("notice_h", 3)) * 60
+		st["call"] = {"army": int(war.army), "enemy": 0, "town": int(war.lines), "due": at}
+		_tell(slot, "call_warn", W("call_warn_lines") % [String(st.realm_name), String(war.lines_name), float(war.lines_km), _hour_text(at)], true)
+		return
 	var due := _now() + ServiceTerms.notice_hours(float(war.km)) * 60
 	st["call"] = {"army": int(war.army), "enemy": int(war.enemy_army), "due": due}
 	_tell(slot, "call_warn", W("call_warn") % [String(st.realm_name), String(war.enemy_name), float(war.km), int(war.enemy_troops), _hour_text(due)], true)
@@ -372,7 +392,7 @@ static func _hour_text(tick: int) -> String:
 ## is not found for grace_h hours after the hour.
 func _call_step(slot: int, st: Dictionary, war: Dictionary) -> void:
 	var call: Dictionary = st.call
-	var there := int(war.army) == int(call.army) and int(war.enemy_army) != 0
+	var there := int(war.army) == int(call.army) and (int(war.enemy_army) != 0 if int(call.get("town", 0)) == 0 else int(war.lines) == int(call.town))
 	var late_by := _now() - int(call.due)
 	if not there:
 		if late_by > 0:
@@ -414,6 +434,10 @@ func fall_in(slot: int) -> Dictionary:
 		return r
 	st["call"] = {}
 	st["march"] = {"army": int(call.army), "enemy": int(call.enemy)}
+	if int(call.get("town", 0)) != 0:
+		var war := war_of(_read(), int(st.realm))
+		st.march["town"] = int(call.town)
+		st.march["need_h"] = maxi(1, ceili(float(war.lines_km) / maxf(0.5, float(ServiceTerms.sub("call").get("walk_km_h", 0.6)))))
 	_tell(slot, "called", W("called") % String(st.realm_name))
 	var n := _men_join(slot, int(ServiceTerms.rank_row(int(st.rank)).get("men", 0)))
 	if n > 0:
@@ -481,10 +505,10 @@ func _watch_line() -> void:
 	if vb == null:
 		return
 	var in_it := vb.is_active() and int(vb.battle.get("slot", -1)) == slot and int(vb.battle.get("our_realm", 0)) == int(st.realm) \
-		and not bool(vb.battle.get("local", false))
+		and (not bool(vb.battle.get("local", false)) or String(vb.battle.get("why", "")) == SALLY)
 	if in_it:
 		if int(_watch.get("seq", 0)) != int(vb.battle.seq):
-			_watch = {"seq": int(vb.battle.seq), "falls": _falls(), "men": men_beside(slot).size(), "far": 0.0}
+			_watch = {"seq": int(vb.battle.seq), "falls": _falls(), "men": men_beside(slot).size(), "far": 0.0, "n": int(vb.battle.n[1])}
 			st["call"] = {}                       # the hosts met: whoever stands here has answered
 			if (st.march as Dictionary).is_empty():
 				st["march"] = {"army": int(vb.battle.ours), "enemy": int(vb.battle.theirs)}
@@ -503,10 +527,33 @@ func _watch_line() -> void:
 		_watch = {}
 		_after_battle(slot, st, row, seen)
 		return
+	if int((st.march as Dictionary).get("town", 0)) != 0 and not vb.is_active():
+		var road: Dictionary = ValleyWarCampaign.of(host).slot_state(slot)["march"]
+		if not road.is_empty() and int(road.get("h", 0)) >= int(st.march.get("need_h", 1)) and _sally(slot, st):
+			return
 	if not (st.march as Dictionary).is_empty() and (ValleyWarCampaign.of(host).slot_state(slot)["march"] as Dictionary).is_empty():
 		_leave_line(slot, st)                         # the campaign ended the march with no battle
 		st["roll"] = today()
 		_tell(slot, "march_back", W("march_back"))
+
+
+## At the siege lines: the garrison comes out at the company's trench (ValleyBattle.open_local: a slice of the host and
+## of the garrison, the same soldiers, rout and Kill deeds). The Chronicle's siege goes on by its own rule.
+func _sally(slot: int, st: Dictionary) -> bool:
+	var war := war_of(_read(), int(st.realm))
+	ValleyWarCampaign.of(host).leave_march(slot)
+	if int(war.lines) != int(st.march.town):
+		return false                                  # the siege is over: the march ends as one that met nobody
+	var vb := _vb()
+	var c := ServiceTerms.sub("call")
+	var n := vb.realm_battle().slice_sizes(int(war.troops), maxi(int(war.garrison), int(c.get("sally_min", 20))))
+	var r := vb.open_local(slot, {"why": SALLY, "names": [String(st.realm_name), W("garrison") % String(war.lines_name)], "n": n,
+		"realms": [int(st.realm), int(war.enemy)], "open_text": W("sally_open") % String(war.lines_name), "on_close": _sally_closed})
+	return bool(r.get("ok", false))
+
+
+func _sally_closed(outcome: int, _lost: Array, _b: Dictionary) -> String:
+	return W("sally_won" if outcome == RealmBattle.OUT_OURS else ("sally_lost" if outcome == RealmBattle.OUT_THEIRS else "sally_even"))
 
 
 func _falls() -> int:
@@ -519,6 +566,9 @@ func _after_battle(slot: int, st: Dictionary, row: Dictionary, seen: Dictionary)
 		_leave_line(slot, st)
 		return
 	var tip: Dictionary = row.get("tip", {})
+	if bool(row.get("local", false)):                  # a sally: the same bound on what one man may claim
+		tip = WarTip.bound(_session(), _person(slot), int(seen.n), int((row.get("lost", [0, 0]) as Array)[1]),
+			int(row.get("player_kills", 0)) + int(row.get("band_kills", 0)), maxi(0, RealmBattle.OUTCOME_NAMES.find(String(row.get("outcome", "")))), ValleyBattle.ROUT_LOSS)
 	var fell := _falls() > int(seen.falls)
 	var left := int(tip.get("raw_outcome", -1)) == RealmBattle.OUT_UNDECIDED and not fell \
 		and float(seen.far) > RealmKnobs.f(_session(), RealmKnobs.BATTLE_LEAVE_M) - 1.0
@@ -534,6 +584,7 @@ func _after_battle(slot: int, st: Dictionary, row: Dictionary, seen: Dictionary)
 	st["kills"] = int(st.kills) + int(mk.kills)
 	st["marks"] = int(st.marks) + int(mk.marks)
 	_accrue(st)
+	st["owed"] = int(st.owed) + int(ServiceTerms.doc().get("battle_pay_days", 1)) * ServiceTerms.wage(int(st.rank), _mult())
 	st["roll"] = today()
 	_ledger(slot, int(st.realm), String(ServiceTerms.sub("battle_deed").get("ledger_deed", "defend_town")), float(ServiceTerms.sub("battle_deed").get("ledger_magnitude", 0.4)))
 	var lines: Array = [W("after_fell" if fell else "after_body") % [W("after.won" if won else ("after.lost" if lost else "after.even")),
@@ -1035,7 +1086,7 @@ func _spec_terms(b: Dictionary, name: String, mult: float) -> Dictionary:
 	var w0 := ServiceTerms.wage(0, mult)
 	var a: Dictionary = ts[0]
 	var z: Dictionary = ts[ts.size() - 1]
-	var facts: Array = [_fact("wage", W("fact.wage_v") % w0),
+	var facts: Array = [_fact("wage", W("fact.wage_line") % [w0, int(d.get("battle_pay_days", 1)) * w0]),
 		_fact("up", W("fact.up_v") % [ServiceTerms.wage(1, mult), ServiceTerms.wage(2, mult)]),
 		_fact("roll", W("fact.roll_v") % [int(d.get("roll_every_days", 3)), int(d.get("absent_after_days", 6)) + 1]),
 		_fact("miss", W("fact.miss_v") % (int(d.get("miss_fine_days", 2)) * w0)),
@@ -1112,9 +1163,12 @@ func _call_spec(slot: int) -> Dictionary:
 	var facts: Array = [_fact("ours", W("fact.men_v") % int(war.troops)), _fact("theirs", W("fact.men_v") % int(war.enemy_troops))]
 	if men > 0:
 		facts.append(_fact("beside", W("fact.beside_v") % men))
+	var town := int((st.call as Dictionary).get("town", 0)) != 0
+	if town:
+		facts[1] = _fact("lines", W("fact.lines_v") % [String(war.lines_name), float(war.lines_km)])
 	var last := int(st.missed) + 1 >= int(ServiceTerms.doc().get("miss_limit", 2))
-	return {"title": W("call_title"), "subtitle": W("call_sub") % [String(st.realm_name), String(war.enemy_name)], "body": W("call_body"), "facts": facts,
-		"choices": [_row("call_go", W("call_go"), W("call_go_hint")),
+	return {"title": W("call_title"), "subtitle": W("call_sub") % [String(st.realm_name), String(war.enemy_name)], "body": W("call_body_lines" if town else "call_body"), "facts": facts,
+		"choices": [_row("call_go", W("call_go"), W("call_go_hint_lines" if town else "call_go_hint")),
 			_row("call_stay", W("call_stay"), W("call_stay_last") if last else W("call_stay_hint") % (int(ServiceTerms.doc().get("miss_fine_days", 2)) * ServiceTerms.wage(int(st.rank), _mult())))]}
 
 

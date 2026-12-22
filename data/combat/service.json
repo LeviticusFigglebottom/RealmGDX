@@ -2,7 +2,7 @@
   "schema": "realm-combat/1",
   "id": "service",
   "version": 1,
-  "doc": "Enlisting in a realm's host (game/combat/service/, ServiceTerms, ServiceLog, ValleyService; docs/cloud/u/ENLIST.md). A recruiting serjeant stands by the training yard; the interact key there opens his card. A term of one of `terms` days for a daily wage by rank, a bounty at signing, a roll to answer every roll_every_days at the post (the pay is handed over there), and the march when the host is called out. Numbers only: every word is data/themes/<theme>/realm/service_words.json. `pay_mult` multiplies wages and bounties (a host may override it with player.service_pay_mult in its config overrides; 0 = nobody is taken on).",
+  "doc": "Enlisting in a realm's host (game/combat/service/, ServiceTerms, ServiceLog, ValleyService; docs/cloud/u/ENLIST.md). A recruiting serjeant stands by the training yard; the interact key there opens his card. A term of one of `terms` days for a daily wage by rank, a bounty at signing, a roll to answer every roll_every_days at the post (the pay is handed over there), and the march when the host is called out (battle_pay_days days' wage on top for each battle stood). Numbers only: every word is data/themes/<theme>/realm/service_words.json. `pay_mult` multiplies wages and bounties (a host may override it with player.service_pay_mult in its config overrides; 0 = nobody is taken on).",
   "pay_mult": 1.0,
   "post": {
     "doc": "Where the serjeant stands: offset_from_yard from the training yard's centre; the key works within reach_m.",
@@ -30,9 +30,10 @@
   "absent_after_days": 6,
   "max_accrue_days": 30,
   "call": {
-    "doc": "The drum: a warning notice_h hours ahead (fewer when the enemy is nearer, never under one), then the card; unanswered for grace_h hours is a missed muster. Hosts farther apart than reach_km are not called for; the same two hosts not again for again_h hours.",
-    "reach_km": 8.0, "notice_h": 3, "close_km_h": 1.2, "grace_h": 3, "again_h": 24
+    "doc": "The drum: a warning notice_h hours ahead (fewer when the enemy is nearer, never under one), then the card; unanswered for grace_h hours is a missed muster. Hosts farther apart than reach_km are not called for; the same two hosts not again for again_h hours. When the realm's host lies before an enemy town and no enemy host is near, a company is called to its lines every lines_again_h hours (walked at walk_km_h) and the garrison sallies (a slice of at least sally_min men).",
+    "reach_km": 8.0, "notice_h": 3, "close_km_h": 1.2, "grace_h": 3, "again_h": 24, "lines_again_h": 72, "walk_km_h": 0.6, "sally_min": 20
   },
+  "battle_pay_days": 1,
   "miss_fine_days": 2,
   "miss_limit": 2,
   "desert": {
