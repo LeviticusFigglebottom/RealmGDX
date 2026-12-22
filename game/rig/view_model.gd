@@ -500,6 +500,8 @@ static func kit_for(weapon_node: Node3D, family_name: StringName, has_shield := 
 			return &"fists"
 		if weapon_node.has_method(&"set_charge_amount"):
 			return &"staff"
+		if ViewStances.KIT_OF.has(GearHolds.model(weapon_node)):
+			return ViewStances.KIT_OF[GearHolds.model(weapon_node)]
 		var fam: StringName = weapon_node.get_meta(&"family", family_name)
 		var hands := int(weapon_node.get_meta(&"hands", 2 if family_name == &"heavy" else 1))
 		if fam == &"polearm":
@@ -533,7 +535,7 @@ func _upper() -> float:
 	if weapon == null:
 		return 0.0
 	var gl := weapon.get_node_or_null("GripL") as Node3D if fp_kit in [&"two_hand", &"polearm"] else null
-	return (gl.position.y if gl != null else 0.0) + float(ViewStances.CHOKE.get(StringName(String(weapon.get_meta(&"archetype", ""))), 0.0))
+	return (gl.position.y if gl != null else 0.0) + ViewStances.choke(weapon)
 
 
 ## A long haft held near its middle has as much behind the fist as before it: where the head points away from the eye,
@@ -585,6 +587,8 @@ func _shield_slung() -> bool:
 func _off_kit() -> StringName:
 	if fp_kit == &"bow":
 		return &"bow"
+	if fp_kit == &"crossbow":
+		return &""
 	if shield != null and not _shield_slung():
 		return &"shield" if shield.get_parent() == _shield_mount else &"buckler"
 	if fp_kit in [&"two_hand", &"polearm"] and weapon != null and weapon.get_node_or_null("GripL") != null and _ride_cur < 0.5:
@@ -772,7 +776,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	elif player != null and player.get("fsm") != null:
 		target = _target()
 		var fsm: ActionFSM = player.fsm
-		exact = fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE
+		exact = (fsm.is_attack() and not ViewStances.SHOOTERS.has(fp_kit)) or fsm.state == ActionFSM.State.SHOVE
 		if fsm.state == ActionFSM.State.BLOCK:
 			state = &"block"
 		elif fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
@@ -928,7 +932,18 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		if hand != null:
 			hand.transform = Transform3D.IDENTITY
 		_point_sleeve(arm_r, arm_r.position + (_cur.fore as Vector3).lerp(DRAW_ARM, string_w))
-	if off == &"" and weapon != null and arm_l.visible:
+	if fp_kit == &"sling" and weapon != null and player != null and player.get("anim") != null:
+		var an: RigAnimator = player.anim
+		GearHolds.stream(weapon, anchor.global_basis.orthonormalized() if anchor.is_inside_tree() else Basis.IDENTITY, an.sling_out(), an.t * TAU * RigAnimator.SLING_TURNS)
+	if fp_kit == &"crossbow" and arm_l.visible and weapon != null:
+		# under the tiller, a hand's length before the trigger
+		var bow := arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform
+		var along := bow.basis.z.normalized()
+		var at := bow * Vector3(0.0, 0.035, 0.24)
+		if player != null and player.get("anim") != null and player.anim.wind_w > 0.0:
+			at = bow * Vector3(0.0, 0.10, lerpf(0.34, 0.06, smoothstep(0.3, 0.8, player.anim.wind_w)))     # hauling the string to the nut
+		_place(arm_l, at, along, at + Vector3(-0.40, -0.80, 0.44))
+	elif off == &"" and weapon != null and arm_l.visible:
 		var gl := weapon.get_node_or_null("GripL") as Node3D
 		if gl != null:
 			var below: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.position
@@ -1133,6 +1148,8 @@ static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 ## A rest / guard / driven-back pose of the current kit (a copy).
 func _kit_pose(kind: StringName) -> Dictionary:
 	var item := StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &""
+	if weapon != null and ViewStances.GUARDS.has(StringName(GearHolds.model(weapon))):
+		item = StringName(GearHolds.model(weapon))
 	return ViewStances.hold(fp_kit, item, kind, _length(), _guard_side())
 
 
@@ -1145,6 +1162,8 @@ func _guard_side() -> StringName:
 ## The pose the FSM asks for (anchor space).
 func _target() -> Dictionary:
 	var fsm: ActionFSM = player.fsm
+	if ViewStances.SHOOTERS.has(fp_kit):
+		return _shooter_pose()
 	if fp_kit != &"bow" and fsm.clip != &"" and (fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE):
 		return _sample(fsm)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -1154,6 +1173,23 @@ func _target() -> Dictionary:
 	if _relaxed():
 		return _kit_pose(&"relaxed")
 	return _kit_pose(&"ready")
+
+
+## The crossbow shouldered, kicked and wound, the sling whirled and thrown out: read from the body's animator, as the bow's beats.
+func _shooter_pose() -> Dictionary:
+	var fsm: ActionFSM = player.fsm
+	var base := _kit_pose(&"block" if fsm.state == ActionFSM.State.BLOCK else &"relaxed" if _relaxed() else &"ready")
+	var anim: RigAnimator = player.anim
+	var rel := anim._bow_rel_t
+	var up := maxf(smoothstep(0.0, 0.45, anim.bow_draw_weight), 1.0 - smoothstep(0.22, 0.62, rel) if rel >= 0.0 else 0.0)
+	var out := _between(base, _kit_pose(&"drawn"), up)
+	if rel >= 0.0:
+		out = _between(out, _kit_pose(&"loosed"), smoothstep(0.0, 0.05, rel) * (1.0 - smoothstep(0.12 if fp_kit == &"crossbow" else 0.3, 0.6, rel)))
+	if anim.wind_w > 0.0 and fp_kit == &"crossbow":
+		out = _between(out, _kit_pose(&"wind"), smoothstep(0.0, 0.18, anim.wind_w) * (1.0 - smoothstep(0.86, 1.0, anim.wind_w)))
+		# each haul on the string shakes it
+		out.grip = (out.grip as Vector3) + Vector3(0.0, 0.03 * smoothstep(0.3, 0.8, anim.wind_w) * (1.0 - smoothstep(0.8, 0.9, anim.wind_w)), 0.0)
+	return out
 
 
 ## Out of a fight the body carries its weapon relaxed (RigAnimator.ready false, CombatReadiness): so does the view.
@@ -1198,7 +1234,7 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 		if i == 1:
 			f = pow(clampf((ct - w + early) / (hit - w + early), 0.0, 1.0), 1.7)
 		elif i == 0:
-			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001))
+			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001) / (RigCombatMotion.TOP_AT if fsm.heavy else 1.0))
 		else:
 			var late := clampf((ct - hit) / (live * 0.63 + (0.16 if fsm.heavy else 0.10)), 0.0, 1.0)
 			f = late * (1.6 - 0.6 * late)

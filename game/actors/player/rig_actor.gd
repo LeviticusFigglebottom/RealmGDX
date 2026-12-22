@@ -953,6 +953,7 @@ func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
+	rig.slide_l = anim.slide_l
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
@@ -972,7 +973,7 @@ const FACE_TURN_S := 0.3
 func _face_turn() -> void:
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
-		weapon.basis = Basis(Vector3.RIGHT, anim.sling_out() * -PI * 0.5) if anim.sling_out() > 0.0 else Basis.IDENTITY
+		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.t * TAU * RigAnimator.SLING_TURNS)
 		return
 	if weapon == null or not GearHolds.rolls(weapon):
 		return

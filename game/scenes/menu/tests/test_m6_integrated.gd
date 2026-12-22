@@ -157,7 +157,7 @@ func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
 	_check(ps.pref_count() == 44, "prefs_44_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 37, "prefs_37_per_player", "got %d" % ps.per_player_count())
+	_check(ps.per_player_count() == 38, "prefs_38_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
 	_check(ps.groups_ordered.size() == 7, "prefs_7_groups", "got %d" % ps.groups_ordered.size())
 

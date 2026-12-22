@@ -124,7 +124,8 @@ func _guard_rule(stage: Node3D) -> void:
 		hero._set_block(true, CombatRules.guard_side(side))
 		hero._block_t = 9.0
 		var bones := {attacker = null, attacker_id = 0, target = hero, target_id = hero.actor_id, zone = &"torso", push = push, dir = push, kind = &"swing",
-			swing = side, sided = true, style = &"simple", family = &"fist", heavy = false, damage = 6.0, knock = 0.0, poise = 0.0, point = hero.global_position + Vector3.UP, dtype = "cut"}
+			foe_id = "bones", swing = side, sided = true, style = &"simple", family = &"fist", heavy = false, damage = 6.0, knock = 0.0, poise = 0.0, point = hero.global_position + Vector3.UP, dtype = "cut"}
+		hero._rival_clock = -INF
 		var met := hero.receive_hit(bones.duplicate())
 		hero.fsm.state = ActionFSM.State.IDLE
 		hero._set_block(true, &"thrust")

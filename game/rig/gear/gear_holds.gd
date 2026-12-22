@@ -42,6 +42,19 @@ static func turns(item: Node) -> bool:
 	return &"turn" in (ROWS.get(model(item), []) as Array)
 
 
+## A sling's cords (item -Y): hanging plumb from the hand (out 0), or streaming level round it at `angle` (out 1).
+static func stream(sling: Node3D, body: Basis, out: float, angle: float) -> void:
+	var held := sling.get_parent() as Node3D
+	if held == null or not held.is_inside_tree():
+		return
+	var cord := Vector3.DOWN.slerp(body * Vector3(sin(angle), 0.12, cos(angle)).normalized(), clampf(out, 0.0, 0.999))
+	var y := -cord.normalized()
+	var x := y.cross(body.z)
+	x = x.normalized() if x.length_squared() > 0.001 else body.x
+	var b := held.global_basis.orthonormalized().inverse() * Basis(x, y, x.cross(y))
+	sling.transform = Transform3D(b, Vector3.ZERO)
+
+
 ## Every weapon the game can put in a hand: [model, archetype], the twelve first. For gates, sheets and tools.
 static func every_weapon() -> Array:
 	var out: Array = []

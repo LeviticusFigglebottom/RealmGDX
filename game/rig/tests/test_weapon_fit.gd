@@ -25,6 +25,8 @@ const TWO_HANDED: Array[String] = ["bastard_longsword", "great_dane_axe", "lucer
 const DT := 1.0 / 60.0
 const GRIP_CM := 2.0
 const EDGE_DEG := 25.0
+const HOOK_DEG := 42.0            # a sickle's inner edge and a pick's point bite when they are drawn through, not when they are square on
+const HOOKED: Array[String] = ["sickle", "war_pick"]
 const GUARD_DEG := 30.0
 const REST_DEG := 40.0            # beyond this a camera at the front quarter sees the board edge-on
 const AIM_DEG := 6.0
@@ -258,17 +260,18 @@ func _judge_swing(view: String, label: String, arch: String, dir: StringName, be
 	if GearHolds.edge_of(arch) == &"none":
 		return
 	var across := v - b.y * v.dot(b.y)             # the part of the motion that cuts
+	var limit := HOOK_DEG if arch in HOOKED else EDGE_DEG
 	var e := _deg(b.z, across)
 	if either(arch):
 		e = minf(e, 180.0 - e)
-	_check(e <= EDGE_DEG, view, "edge", "%s: edge %.0f deg off its motion (limit %.0f)" % [label, e, EDGE_DEG])
+	_check(e <= limit, view, "edge", "%s: edge %.0f deg off its motion (limit %.0f)" % [label, e, limit])
 	if best.has("meet_vel"):
 		var mb: Basis = best.meet_basis
 		var mv: Vector3 = best.meet_vel
 		var me := _deg(mb.z, mv - mb.y * mv.dot(mb.y))
 		if either(arch):
 			me = minf(me, 180.0 - me)
-		_check(me <= EDGE_DEG, view, "meet", "%s: edge %.0f deg off its motion at %.1f m/s where it meets the threat (limit %.0f)" % [label, me, mv.length(), EDGE_DEG])
+		_check(me <= limit, view, "meet", "%s: edge %.0f deg off its motion at %.1f m/s where it meets the threat (limit %.0f)" % [label, me, mv.length(), limit])
 
 
 ## Keeps the live frame at which the tip is farthest toward the threat.
@@ -488,7 +491,7 @@ func _tick_vm(actor: RigActor, vm: ViewModel, n: int) -> void:
 func _held_at(item: Node3D, arch: String) -> float:
 	var gl := item.get_node_or_null("GripL") as Node3D
 	var two: bool = int(item.get_meta(&"hands", 1)) >= 2 and gl != null and arch != "spell_staff" and arch != "recurve_bow"
-	var at: float = (gl.position.y if two else 0.0) + float(ViewStances.CHOKE.get(StringName(arch), 0.0))
+	var at: float = (gl.position.y if two else 0.0) + ViewStances.choke(item)
 	_check(at < (item.get_node("Tip") as Node3D).position.y * 0.75, "1p", "grip", "%s: the fist is on the haft, clear of the head" % arch)
 	return at
 

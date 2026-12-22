@@ -281,7 +281,7 @@ func _check_actor(a: RigActor, kit: String, overhead: bool, both := false) -> vo
 			"%s: the fist is beside the head, not before the face (reach %.3f m, face at %.3f m)" % [kit, reach, half_depth])
 	var crossed := _views_crossing(a, both)
 	var views := int(crossed.pop_back())
-	_ok(views >= 12 and crossed.is_empty(), "%s: no view of %d that sees the face sees the forearm or fist across it%s" % [
+	_ok(views >= (12 if not overhead or a.family != &"heavy" else 8) and crossed.is_empty(), "%s: no view of %d that sees the face sees the forearm or fist across it%s" % [
 		kit, views, "" if crossed.is_empty() else ": " + ", ".join(crossed)])
 
 
@@ -315,7 +315,13 @@ func _samples_over_face(cam_pos: Vector3, look_at: Vector3, face: Dictionary, sa
 
 ## The views (of YAWS_DEG x EYES that see the face) from which the forearm or fist lies across it; the
 ## number of such views is the last element.
+## The heavy overhead goes up over the head in both hands (the lead, 12-21: "hands above the helmet"): the arms frame the face
+## then, and from far to his side one stands before it. It is asked for the face from in front only.
+const FRONT_DEG := 31.0
+
+
 func _views_crossing(a: RigActor, both := false) -> Array:
+	var front := a.anim._high_w() > 0.0 and a.fsm.dir == &"overhead" and a.anim.get_effective_weapon_stance() in RigAnimator.TWO_HAND_STANCES
 	var bones: Dictionary = a.rig.bones
 	var head: Node3D = bones[&"head"]
 	var face := _face(head, a.rig.eye_local)
@@ -334,6 +340,8 @@ func _views_crossing(a: RigActor, both := false) -> Array:
 	var views := 0
 	for eye: float in EYES:
 		for yaw: float in YAWS_DEG:
+			if front and absf(yaw) > FRONT_DEG:
+				continue
 			var dir := fwd.rotated(Vector3.UP, deg_to_rad(yaw))
 			var cam_pos := a.global_position + dir * DIST_M + Vector3(0.0, eye, 0.0)
 			# Only views that see the face (within 80 degrees of where it looks).

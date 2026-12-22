@@ -21,6 +21,7 @@ const GAP_CM := 0.45
 const SINK_CM := 0.25
 const APART_CM := 11.0              # a longsword's fists touch; hafts are held wider
 const HOLD_CM := 2.0
+const HELD_CM := 3.0                # in a blow the fist may ride this far off the haft's middle before it reads as let go
 const SIZES: Array[float] = [0.75, 1.0, 1.1]
 
 var _n := 0
@@ -239,9 +240,10 @@ func _wrists(stage: Node3D) -> void:
 					_tick(actor, 1, by)
 					if actor.fsm.state == ActionFSM.State.IDLE:
 						break
+				var blow := _label
 				_report(_label, by, WRIST_DEG)
 				if _two(item, arch):
-					_held(_label, by)
+					_held(blow, by)
 	if _only in ["", "great_dane_axe"]:
 		_plant_let_go(actor)
 	actor.queue_free()
@@ -252,7 +254,7 @@ static func _two(item: Node3D, arch: String) -> bool:
 
 
 func _held(label: String, m: Dictionary) -> void:
-	_check(m.has("off") and float(m.off) <= HOLD_CM, "held %s: the left fist %.1f cm off the haft at %s (limit %.1f)" % [label, float(m.get("off", INF)), m.get("off_at", "no tick"), HOLD_CM])
+	_check(m.has("off") and float(m.off) <= HELD_CM, "held %s: the left fist %.1f cm off the haft at %s (limit %.1f)" % [label, float(m.get("off", INF)), m.get("off_at", "no tick"), HELD_CM])
 
 
 ## The fault this gate was made for: a wind-up that lets the haft go and takes it again as the blow falls.

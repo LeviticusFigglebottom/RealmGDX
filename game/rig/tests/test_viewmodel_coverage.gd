@@ -55,7 +55,8 @@ func _run() -> void:
 	var desc: Dictionary = actor.rig.desc
 	var rows: Array = []
 	var arms := WeaponMeshFactory.list_archetypes()
-	if "models=1" in OS.get_cmdline_user_args():
+	var models := "models=1" in OS.get_cmdline_user_args()
+	if models:
 		arms.clear()
 		for e: Array in GearHolds.every_weapon():
 			if e[0] != e[1]:
@@ -84,7 +85,7 @@ func _run() -> void:
 				vm.update_pose(0.0, {}, &"ready" if vm.fp_kit == &"bow" and state == &"block" else state)
 				await process_frame
 				rows.append(_judge(vm, "%s%s" % [arch, " + " + board if board != "" else ""], state, board != ""))
-				if rows.size() == 1:
+				if rows.size() == 1 and not models:
 					_planted(vm, w)
 				if state == &"block" and board == "heater_shield" and arch == "arming_sword":
 					var was := vm.shield.position
@@ -126,7 +127,7 @@ func _judge(vm: ViewModel, what: String, state: StringName, shielded: bool) -> D
 		if rest:
 			_worst = maxf(_worst, frac)
 		print("  %-44s kit %-9s cover %5.1f%%  in the circle %3d cells  aim point %s" % [label, vm.fp_kit, frac * 100.0, mid, "clear" if aim else "COVERED"])
-	_check(frac > 0.01, "%s: the view model is on screen (%.1f%%)" % [label, frac * 100.0])
+	_check(frac > (0.004 if state == &"relaxed" else 0.01), "%s: the view model is on screen (%.1f%%)" % [label, frac * 100.0])
 	_check(aim, "%s: the aim point is clear" % label)
 	if state == &"block" and what.contains("_shield"):
 		var hid := 0

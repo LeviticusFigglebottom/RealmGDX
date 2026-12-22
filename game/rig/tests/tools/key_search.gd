@@ -15,6 +15,7 @@ var _arm: Object
 var _face: Object
 var _actors := {}
 var _with_face := false
+var _high := false
 var _base := {}                 # run -> the tip at the meeting, before any change
 var _rng := RandomNumberGenerator.new()
 
@@ -43,6 +44,8 @@ func _run() -> void:
 			step = float(a.substr(5))
 		elif a.begins_with("hold="):
 			hold = float(a.substr(5))
+		elif a == "high=1":
+			_high = true
 		elif a == "face=1":
 			_with_face = true
 	FigureModel.enabled = false
@@ -72,7 +75,7 @@ func _run() -> void:
 		orig[n] = _spec(n)
 	var best := orig.duplicate(true)
 	var said: Array[String] = []
-	var cost := _cost(runs, said)
+	var cost := _cost(runs, said) + _stoop(orig)
 	print("SEARCH start %.3f: %s" % [cost, "; ".join(said)])
 	var t0 := Time.get_ticks_msec()
 	for i in iter:
@@ -81,7 +84,7 @@ func _run() -> void:
 		var n: String = cand.keys()[_rng.randi() % cand.size()]
 		cand[n] = _nudge(cand[n], parts[n], heat)
 		_put(cand)
-		var c := _cost(runs) + hold * _moved(orig, cand)
+		var c := _cost(runs) + hold * _moved(orig, cand) + _stoop(cand)
 		if c < cost - 1e-5:
 			cost = c
 			best = cand
@@ -140,8 +143,18 @@ func _nudge(sp: Dictionary, part: String, k: float) -> Dictionary:
 		for b: String in ["torso", "hips"]:
 			if out.has(b):
 				var v: Vector3 = out[b]
-				out[b] = Vector3(v.x + _rng.randfn() * 2.0 * k, v.y + _rng.randfn() * 4.0 * k, v.z)
+				out[b] = Vector3(v.x + _rng.randfn() * 2.0 * k * (1.0 if b == "torso" else 0.0), v.y + _rng.randfn() * 4.0 * k, v.z)
 	return out
+
+
+## high=1: a hoist over the head stays one: the fist at 8.6 voxels or more, the weapon within 32 degrees of upright.
+func _stoop(set_: Dictionary) -> float:
+	var m := 0.0
+	if _high:
+		for n: String in set_:
+			var r: Dictionary = set_[n].r
+			m += maxf(0.0, 8.6 - (r.fist as Vector3).y) * 4.0 + maxf(0.0, 0.85 - (r.fwd as Vector3).normalized().y) * 20.0
+	return m
 
 
 func _moved(a: Dictionary, b: Dictionary) -> float:
@@ -238,7 +251,7 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 			var d := _chest(actor)
 			line = maxf(line, d.x)
 			skin = maxf(skin, d.y)
-		if _with_face and st == ActionFSM.State.WINDUP:
+		if _with_face and st == ActionFSM.State.WINDUP and i % 3 == 0:
 			var seen: Array = _face._views_crossing(actor, true)
 			seen.pop_back()
 			faced += seen.size()

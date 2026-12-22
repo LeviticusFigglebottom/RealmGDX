@@ -3,12 +3,13 @@ extends SceneTree
 ## bones of the Sunken Vault. The hero walks three quarters of a circle at 2.5 m and at 4 m; at every sample it is asked
 ## whether the lock holds, whether he and the foe are both in the frame, and whether the lens has a clear line to him (it
 ## stands in the room and not past a wall). Occupants are held still, a lurking spider set down first.
-##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/lock_orbit.gd -- out=<dir> [where=barrow,vault]
+##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/lock_orbit.gd -- out=<dir> [where=barrow,vault] [kinds=goblin,spider,skeleton]
 ## Headless it judges the lock alone (no pictures). Exit = kinds whose lock did not take or did not hold.
 
 const RES := Vector2i(1280, 720)
 var _out := ""
 var _where: PackedStringArray = ["barrow", "vault"]
+var _kinds: PackedStringArray = ["goblin", "spider", "skeleton"]
 var _bad := 0
 var _pc: PlayerController
 var _a: RigActor
@@ -18,6 +19,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			_out = a.substr(4)
+		elif a.begins_with("kinds="):
+			_kinds = a.substr(6).split(",")
 		elif a.begins_with("where="):
 			_where = a.substr(6).split(",")
 	_main.call_deferred()
@@ -70,7 +73,7 @@ func _barrow() -> void:
 		rec.lurk = false
 	await _wait(10)
 	var teleport := func(p: Vector3) -> void: world.teleport_player(_a, p)
-	for kind: String in ["goblin", "spider", "skeleton"]:
+	for kind: String in _kinds:
 		# The one of its kind with the most room round it: the fight is judged where it is fought, not in a doorway.
 		var pick: Dictionary = {}
 		var most := 5

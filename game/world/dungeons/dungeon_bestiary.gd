@@ -107,6 +107,8 @@ const CREATURE_VARIANTS := {"skeleton": [
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
 ]}
+const SIDE_TURN := 0.62                  # rad the body turns to the side its blow comes from, wound up ...
+const SIDE_TIP := 0.24                   # ... and how far it tips over that way
 var _matter_mm: MultiMeshInstance3D = null
 var _rig_height: Dictionary = {}        # species -> metres
 var _notice_cool: Dictionary = {}       # kind -> sim_time when it may show again
@@ -2400,6 +2402,18 @@ func _sync_crowds(dt: float) -> void:
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif metres > 0.0015:
 			clip = "walk"
+		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
+		# lands, and carried on past him.
+		var sgn := {&"right": -1.0, &"left": 1.0}.get(StringName(String(rec.get("side", ""))), 0.0) as float
+		var turn := 0.0
+		if sgn != 0.0 and clip == "rear":
+			turn = smoothstep(0.0, 0.5, phase)
+		elif sgn != 0.0 and clip == "strike":
+			turn = 1.0 - phase / STRIKE_LANDS if phase < STRIKE_LANDS else -0.7 * (phase - STRIKE_LANDS) / (1.0 - STRIKE_LANDS)
+		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
+		if absf(float(rec.turned)) > 0.001:
+			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
+			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops

@@ -3,7 +3,7 @@ extends SceneTree
 ## Third person through the game's own LOCK-ON camera, and at the same tick a second lens that stands before him and to
 ## his left (a quarter view, what the foe sees); first person through the player's own view. Only the chosen moments are saved, so all twelve
 ## kits fit in one short window run:
-##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/kit_stills.gd -- out=<dir> [only=sword,spear] [view=tp|fp] [blows=right,left,overhead,thrust]
+##   godot --path game --fixed-fps 60 --script res://tools/combat_anim/kit_stills.gd -- out=<dir> [only=sword,spear] [view=tp|fp] [blows=right,left,overhead,thrust] [heavies=1] [full=1]
 ## Writes <dir>/<kit>_<tp|qv|fp>_<moment>.jpg; tools/combat_anim/kit_stills_sheet.py lays them out.
 
 const SPOT := Vector2(13.5, -0.6)
@@ -15,13 +15,20 @@ const KITS := {
 	"onehand": ["arming_sword", ""], "falchion": ["falchion", ""], "mace": ["flanged_mace", ""], "battleaxe": ["battle_axe", ""],
 	"dagger": ["rondel_dagger", ""], "longsword": ["bastard_longsword", ""], "axe": ["great_dane_axe", ""], "hammer": ["lucerne_warhammer", ""],
 	"halberd": ["halberd", ""], "spear": ["ash_spear", ""], "staff": ["spell_staff", ""], "bow": ["recurve_bow", ""],
-	"bowkite": ["recurve_bow", "kite_shield"],
+	"bowkite": ["recurve_bow", "kite_shield"], "fists": ["", ""],
+	"greatsword": ["wpn.blade.great", ""], "rapier": ["wpn.blade.thin", ""], "chopper": ["wpn.blade.chopper", ""], "knife": ["wpn.short.knife", ""],
+	"sickle": ["wpn.short.sickle", ""], "hatchet": ["wpn.heavy.hatchet", ""], "warpick": ["wpn.heavy.war_pick", ""], "woodaxe": ["wpn.heavy.woodaxe", ""],
+	"club": ["wpn.blunt.club", ""], "flail": ["wpn.blunt.flail", ""], "warhammer": ["wpn.blunt.warhammer", ""], "maul": ["wpn.blunt.maul", ""],
+	"boarspear": ["wpn.polearm.boar_spear", ""], "glaive": ["wpn.polearm.glaive", ""], "pitchfork": ["wpn.polearm.pitchfork", ""], "billhook": ["wpn.polearm.billhook", ""],
+	"crossbow": ["wpn.ranged.crossbow", ""], "sling": ["wpn.ranged.sling", ""], "javelin": ["wpn.thrown.javelin", ""], "flask": ["wpn.thrown.flask", ""],
 }
 
 var _out := "user://kit_stills"
 var _only: PackedStringArray = ["sword", "kite", "buckler", "onehand", "dagger", "longsword", "axe", "hammer", "halberd", "spear", "staff", "bow"]
 var _views: PackedStringArray = ["tp", "fp"]
 var _blows: PackedStringArray = []       # empty: the kit's own simple chain and its heavy
+var _strip := ""                         # strip=<kit>:<dir>: that heavy blow in eight pictures evenly through its clip, third person
+var _heavies := false                    # heavies=1: every blow of `blows` light and heavy
 var _full := false                       # full=1: also the coil, the follow-through and the way home of every blow
 var _guards := false                     # guards=1: only the four side guards of combat.style = directional, with the HUD's mark
 var _lv: Node
@@ -43,6 +50,10 @@ func _initialize() -> void:
 			_views = a.substr(5).split(",")
 		elif a.begins_with("blows="):
 			_blows = a.substr(6).split(",")
+		elif a.begins_with("strip="):
+			_strip = a.substr(6)
+		elif a == "heavies=1":
+			_heavies = true
 		elif a == "full=1":
 			_full = true
 		elif a == "guards=1":
@@ -107,6 +118,23 @@ func _blow(view: String, dir: StringName, heavy: bool) -> void:
 		if want != "" and not done.has(want):
 			done[want] = true
 			await _shot(view, "%s_%s" % [tag, want])
+	await _wait(20)
+
+
+func _eight(view: String, dir: StringName) -> void:
+	_a.vitals.stamina = _a.vitals.max_stamina
+	_foe.vitals.hp = _foe.vitals.max_hp
+	_a.fsm.begin_attack(dir, false, true)
+	var n := 0
+	for i in 260:
+		await process_frame
+		if not _a.fsm.is_attack():
+			break
+		var len := float(_a.style.clip(_a.fsm.clip).length)
+		if n < 8 and _a.fsm.clip_t >= len * (float(n) + 0.6) / 8.0:
+			print("KIT strip %d: %s, clip %.2f of %.2f s, %.2f s since the blow began" % [n, ActionFSM.State.keys()[_a.fsm.state], _a.fsm.clip_t, len, i / 60.0])
+			await _shot(view, "strip_%d" % n)
+			n += 1
 	await _wait(20)
 
 
@@ -212,12 +240,20 @@ func _main() -> void:
 		if not KITS.has(kit):
 			continue
 		_kit = kit
-		_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
+		if KITS[kit][0] == "":
+			_lv.call("action_press_quick", _lv.weapon_loadout.active_slot)      # the weapon in hand put away: bare fists
+			await _wait(5)
+			if _lv.weapon_loadout.is_armed():
+				_lv.call("action_press_quick", _lv.weapon_loadout.active_slot)
+			print("KIT fists: armed %s" % str(_lv.weapon_loadout.is_armed()))
+		else:
+			_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
 		# (a bow carries the shield of another place in the belt on its back)
-		_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", KITS[kit][1] if kit.begins_with("bow") else "")
-		_lv.call("action_select_weapon_slot", 1)
-		await _wait(5)
-		_lv.call("action_select_weapon_slot", 2)
+		if KITS[kit][0] != "":
+			_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", KITS[kit][1] if kit.begins_with("bow") else "")
+			_lv.call("action_select_weapon_slot", 1)
+			await _wait(5)
+			_lv.call("action_select_weapon_slot", 2)
 		for view: String in _views:
 			world.call("teleport_player", _a, at)
 			_foe.global_position = foe_at          # (the blows push him back)
@@ -236,7 +272,7 @@ func _main() -> void:
 			if view == "tp":
 				print("KIT %s locked %s, lens %.2f m from the head, foe %.2f m" % [kit, str(_pc.is_locked()),
 					_pc.cam.global_position.distance_to((_a.rig.bones[&"head"] as Node3D).global_position), _a.global_position.distance_to(_foe.global_position)])
-			if kit.begins_with("bow"):
+			if kit.begins_with("bow") or kit in ["crossbow", "sling"]:
 				_a.fsm.begin_attack(&"right", true)
 				await _wait(80)
 				await _shot(view, "drawn")
@@ -244,6 +280,10 @@ func _main() -> void:
 				await _wait(4)
 				await _shot(view, "loosed")
 				await _wait(50)
+				if kit == "crossbow":
+					await _wait(20)
+					await _shot(view, "wound")
+					await _wait(80)
 			else:
 				_a.fsm.set_block(true)
 				await _wait(40)
@@ -260,7 +300,13 @@ func _main() -> void:
 					if not seen.has(StringName(d)):
 						seen[StringName(d)] = true
 						await _blow(view, StringName(d), false)
-				await _blow(view, CombatData.simple_heavy(fam), true)
+				if view == "tp" and _strip.get_slice(":", 0) == kit:
+					await _eight(view, StringName(_strip.get_slice(":", 1)))
+				if _heavies:
+					for d: Variant in seen:
+						await _blow(view, d, true)
+				else:
+					await _blow(view, CombatData.simple_heavy(fam), true)
 			if _pc.is_locked():
 				_pc.press_lock_on()
 			await _wait(10)

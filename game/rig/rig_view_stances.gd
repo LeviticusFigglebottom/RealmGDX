@@ -81,6 +81,7 @@ const HOLDS := {
 ## On guard without a shield, a short haft is held across the view as a long one is: the head at the left, the fist closed
 ## round the haft with the back of the hand to the eye (the blade's row looks into the hollow of the fist).
 const GUARDS := {
+	&"chopper": {fist = [0.72, 0.90, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},      # (broad: held as the sword is, it hid the aim point)
 	&"battle_axe": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 	&"flanged_mace": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 }
@@ -101,6 +102,31 @@ const SIDE_GUARDS := {
 	},
 	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.20, 0.0, 0.0, 0.0, -8.0], &"overhead": [0.04, -0.13, 0.0, 24.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
 }
+static func choke(item: Node) -> float:
+	return float(CHOKE.get(StringName(GearHolds.model(item)), CHOKE.get(StringName(String(item.get_meta(&"archetype", ""))), 0.0)))
+
+
+## Models that are not seen as their archetype is: the little things thrown stay in the hand's own low corner.
+const KIT_OF := {"throwing_axe": &"dagger", "sling_stone": &"dagger", "oil_flask": &"dagger", "casting_net": &"dagger", "throwing_knife": &"dagger",
+	"crossbow": &"crossbow", "sling": &"sling"}
+## A crossbow and a sling through his own eyes, by the body's clock (RigAnimator: bow_draw_weight, wind_w).
+const SHOOTERS := {
+	&"crossbow": {
+		ready = {fist = [0.70, 1.04, 0.46], blade = Vector3(-0.10, 0.97, -0.20), edge = Vector3(-0.30, 0.16, -0.94), fore = Vector3(0.34, -0.46, 0.82)},
+		relaxed = {fist = [0.76, 1.16, 0.48], blade = Vector3(-0.30, 0.90, -0.30), edge = Vector3(-0.62, -0.10, -0.78), fore = Vector3(0.40, -0.56, 0.72)},
+		block = {fist = [0.62, 0.96, 0.46], blade = Vector3(-0.30, 0.60, -0.74), edge = Vector3(-0.88, 0.30, 0.36), fore = Vector3(0.45, -0.70, 0.55)},
+		drawn = {fist = [0.555, 0.92, 0.36], blade = Vector3(0.0, 1.0, 0.05), edge = Vector3(-0.05, 0.10, -1.0), fore = Vector3(0.36, -0.40, 0.84)},
+		loosed = {fist = [0.565, 0.88, 0.33], blade = Vector3(0.0, 0.97, 0.22), edge = Vector3(-0.05, 0.26, -0.96), fore = Vector3(0.36, -0.40, 0.84)},
+		wind = {fist = [0.60, 1.10, 0.40], blade = Vector3(-0.05, 0.42, -0.90), edge = Vector3(-0.06, -0.92, -0.38), fore = Vector3(0.40, 0.10, 0.90)},
+	},
+	&"sling": {
+		ready = {fist = [0.80, 0.93, 0.50], blade = Vector3(0.0, 1.0, -0.10), fore = Vector3(0.42, -0.50, 0.75)},
+		relaxed = {fist = [0.86, 1.00, 0.52], blade = Vector3(0.0, 1.0, -0.10), fore = Vector3(0.42, -0.50, 0.75)},
+		block = {fist = [0.72, 0.84, 0.50], blade = Vector3(0.0, 1.0, -0.10), fore = Vector3(0.42, -0.60, 0.68)},
+		drawn = {fist = [0.86, 0.16, 0.50], blade = Vector3(0.0, 0.10, 1.0), fore = Vector3(0.20, -0.95, 0.24)},
+		loosed = {fist = [0.56, 0.54, 0.80], blade = Vector3(0.0, 0.30, 0.95), fore = Vector3(0.36, -0.50, 0.79)},
+	},
+}
 ## Weapons that are carried like another kind: a halberd is an axe on a long haft.
 const HOLD_AS := {&"halberd": &"two_hand"}
 
@@ -109,13 +135,16 @@ const HOLD_AS := {&"halberd": &"two_hand"}
 ## seen edge on and read as a blade, audit shot 13b). In a cut the edge leads the motion (ViewModel).
 const AWAY := {
 	&"battle_axe": Vector3(-0.38, 0.0, -1.0), &"great_dane_axe": Vector3(-0.50, 0.0, -0.87), &"halberd": Vector3(0.05, 0.0, -1.0),
-	&"lucerne_warhammer": Vector3(0.05, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
+	&"lucerne_warhammer": Vector3(0.05, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80), &"chopper": Vector3(-0.60, 0.0, -0.80),
 }
 
 ## How much further up the haft than the body's upper hand the fist is (m): the head comes near, as a long axe is carried.
 ## The spear and halberd: the body's forward hand (GripL) went up to 0.58 m for the guard (combat-anim round 14); the
 ## first-person fist stays where it was (spear 0.375 m, halberd 0.6175 m up from the item's origin), so these step back.
-const CHOKE := {&"great_dane_axe": 0.20, &"lucerne_warhammer": 0.14, &"halberd": 0.0375, &"battle_axe": 0.12, &"flanged_mace": 0.08,
+## (A model of its own length comes before its archetype.)
+const CHOKE := {&"woodaxe": 0.0, &"maul": 0.06, &"warhammer": 0.11, &"quarterstaff": 0.0, &"pitchfork": -0.205, &"boar_spear": -0.205,
+	&"javelin": 0.0, &"hatchet": 0.06, &"throwing_axe": 0.0, &"sling_stone": 0.0, &"oil_flask": 0.0, &"casting_net": 0.0, &"club": 0.06, &"flail": 0.06,
+	&"great_dane_axe": 0.20, &"lucerne_warhammer": 0.14, &"halberd": 0.0375, &"battle_axe": 0.12, &"flanged_mace": 0.08,
 	&"ash_spear": -0.205}
 
 ## Where a weapon comes from when it is drawn: a blade from the left hip, a long haft from over the right shoulder.
@@ -154,7 +183,7 @@ const SWINGS := {
 		&"right_mid": {fist = [0.68, 0.84, 0.46], blade = Vector3(-0.58, 0.46, -0.67), fore = Vector3(0.40, -0.80, 0.45)},
 		# the head carries on out past the side edge, near, instead of coming to rest small at the bottom corner
 		&"right_end": {fist = [0.12, 0.95, 0.46], blade = Vector3(-0.92, -0.05, -0.38), fore = Vector3(0.45, -0.75, 0.48)},
-		&"left_wind": {fist = [0.17, 0.78, 0.56], blade = Vector3(-0.36, 0.86, 0.36), fore = Vector3(0.74, -0.60, 0.30)},
+		&"left_wind": {fist = [0.17, 0.76, 0.56], blade = Vector3(-0.48, 0.84, 0.24), fore = Vector3(0.74, -0.60, 0.30)},
 		&"left_mid": {fist = [0.38, 0.84, 0.46], blade = Vector3(0.56, 0.46, -0.69), fore = Vector3(0.35, -0.82, 0.45)},
 		&"left_end": {fist = [0.90, 0.95, 0.46], blade = Vector3(0.92, -0.05, -0.38), fore = Vector3(0.35, -0.78, 0.52)},
 		&"overhead_wind": {fist = [0.84, 0.17, 0.48], blade = Vector3(0.12, 0.80, 0.58), fore = Vector3(0.42, -0.78, 0.46)},      # (further right and steeper: the butt hand hung before the foe)
@@ -197,7 +226,7 @@ const SWINGS := {
 ## Swing keys of single weapons. The overhead of the war hammer and of the halberd comes down from the right and not
 ## straight at the eye: their heads are narrow from in front, and only across the view can hammer, beak and blade be told apart.
 const FROM_THE_RIGHT := {
-		&"overhead_wind": {fist = [0.88, 0.18, 0.46], blade = Vector3(0.52, 0.66, 0.54), fore = Vector3(0.26, -0.86, 0.44)},
+		&"overhead_wind": {fist = [0.88, 0.18, 0.47], blade = Vector3(0.22, 0.80, 0.56), fore = Vector3(0.42, -0.78, 0.46)},
 		&"overhead_mid": {fist = [0.74, 0.62, 0.46], blade = Vector3(-0.46, 0.50, -0.73), fore = Vector3(0.32, -0.82, 0.47)},
 		# the head follows through out past the lower left edge, near and large, instead of settling small on the road ahead
 		&"overhead_end": {fist = [0.40, 1.00, 0.50], blade = Vector3(-0.76, -0.52, -0.39), fore = Vector3(0.40, -0.62, 0.68)},
@@ -312,13 +341,15 @@ static func lay(row: Dictionary, length: float) -> Dictionary:
 
 
 static func hold(kit: StringName, item: StringName, state: StringName, length: float, side := &"") -> Dictionary:
-	var rows: Dictionary = HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"])
+	var rows: Dictionary = SHOOTERS.get(kit, HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"]))
 	var row: Dictionary = rows.get(state, rows.ready)
 	if state == &"block" and kit == &"one_hand" and GUARDS.has(item):
 		row = GUARDS[item]
 	if state == &"block" and side != &"" and kit in [&"one_hand", &"dagger", &"two_hand", &"polearm"]:
 		row = ((SIDE_GUARDS[&"two" if kit in [&"two_hand", &"polearm"] else &"one"]) as Dictionary).get(side, row)
 	var out := lay(row, length)
+	if SHOOTERS.has(kit):
+		return out
 	out.edge = AWAY.get(item, out.edge)
 	if state == &"sprint" and item == &"falchion":
 		out.edge = row.get("edge", out.edge)     # a blade: tipped as the sword is, its flat to the eye

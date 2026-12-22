@@ -72,6 +72,7 @@ var _side_w := {}             # side -> weight, smoothed: the guard moves from s
 var shield_raised := false    # true when an offhand shield is raised into shield_guard
 var buckler := false          # the off hand's shield is a buckler, held in the fist (RigStances buckler_guard)
 # ---- combat-anim inputs (docs/prod/combat-anim) ----
+var slide_l := 0.0            # 0..1: how far the forward hand has slid down the haft to the rear one (a swing key's `slide_l`)
 var shooter := &""           # &"crossbow" | &"sling" under bow_draw: held and loosed its own way (RigActor._pose sets it)
 var wind_w := 0.0             # 0..1: how far a crossbow is into being wound again (the host sets it; 0 = wound)
 var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
@@ -662,6 +663,7 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 	var name := fsm.clip if fsm else &""
 	var stepping := 0.0
 	thrust_grip = 0.0
+	slide_l = 0.0
 	var ws := _last_weapon_stance
 	# The bow is never swung: its wind-up is the nock and draw, its active the loose (the stance layer's bow
 	# sequence, _bow_spec). Its clip only keeps the FSM's clock.
@@ -946,6 +948,8 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 					f = (f - BACK_AT) / (1.0 - BACK_AT)
 		sp = RigPoseKit.mix(ka, kb, f)
 		free_l = lerpf(_key_free_l(keys[i][1]), _key_free_l(keys[i + 1][1]), float(seg[1]))
+		# (down before the haft is up, back up as it falls)
+		slide_l = lerpf(float(ka.get("slide_l", 0.0)), float(kb.get("slide_l", 0.0)), minf(f * 2.0, 1.0) if i == 0 else f)
 		thrust_grip = lerpf(_key_thrust_grip(keys[i][1]), _key_thrust_grip(keys[i + 1][1]), float(seg[1]))
 	elif ct <= float(keys[0][0]):
 		sp = _key_spec(keys[0][1])
@@ -1040,6 +1044,27 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 ## A swing key's targets. "<family>_ready" is the stance being stood in; a stance may bring its own swing
 ## (RigStances.STANCE_SWINGS: the staff is swung one-handed, whatever its family says).
 func _key_spec(name: StringName) -> Dictionary:
+	var sp := _key_spec_flat(name)
+	if not (_last_weapon_stance in TWO_HAND_STANCES) or not String(name).ends_with("_overhead_wind"):
+		return sp
+	# The heavy overhead is hoisted over the head; the light one is wound up at the shoulder. A blow that is held goes up as it
+	# is held (RigStances *_overhead_high).
+	var w := _high_w()
+	if w <= 0.0:
+		return sp
+	var high := RigStances.attack_spec(StringName(String(RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy")) + "_overhead_high"))
+	return RigPoseKit.mix(sp, high if not high.is_empty() else RigStances.attack_spec(&"heavy_overhead_high"), w)
+
+
+func _high_w() -> float:
+	if fsm == null:
+		return 0.0
+	if fsm.heavy or (telegraph and telegraph_heavy):
+		return 1.0
+	return smoothstep(0.0, ActionFSM.HOLD_T * 1.7, fsm.hold) if fsm.charging else 0.0
+
+
+func _key_spec_flat(name: StringName) -> Dictionary:
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		var rk := _stance_arms.duplicate()
