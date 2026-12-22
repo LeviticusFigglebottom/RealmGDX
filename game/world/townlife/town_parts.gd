@@ -9,5 +9,5 @@ extends RefCounted
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
 
-static func register_all(_tl: Object) -> void:
-	pass
+static func register_all(tl: Object) -> void:
+	(tl as Object).call(&"add_handler", "own", TownOwn.new())
