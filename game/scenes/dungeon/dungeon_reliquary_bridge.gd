@@ -1360,7 +1360,7 @@ func _build_overlay_ui() -> void:
 	_pill_vault_status.add_child(_lbl_vault_progress)
 	hdr.add_child(_pill_vault_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "CloseReliquaryButton", true)
+	var close_btn := _make_action_button("Close", "CloseReliquaryButton", true)
 	close_btn.pressed.connect(func() -> void: close_puzzle_panel())
 	hdr.add_child(close_btn)
 

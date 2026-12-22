@@ -2037,7 +2037,7 @@ func _build_overlay_ui() -> void:
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "BtnAlcoveClose", false)
+	var close_btn := _make_action_button("Close", "BtnAlcoveClose", false)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
