@@ -427,8 +427,9 @@ func _one_day(d: int) -> void:
 		var rec: Dictionary = slots[sk]
 		if int(rec["fed_day"]) >= d - 1 and int(rec["hens"]) + int(rec["goats"]) > 0:
 			var keep := int(pc.get("keep_days", 3))
-			rec["eggs"] = mini(int(rec["eggs"]) + int(rec["hens"]) * int(pc.get("egg_per_hen", 1)), int(rec["hens"]) * keep)
-			rec["milk"] = mini(int(rec["milk"]) + int(rec["goats"]) * int(pc.get("milk_per_goat", 1)), int(rec["goats"]) * keep)
+			var per := int(pc.get("per_measure", 1))     # one lone hen must be able to fill a basket
+			rec["eggs"] = mini(int(rec["eggs"]) + int(rec["hens"]) * int(pc.get("egg_per_hen", 1)), maxi(int(rec["hens"]) * keep, per if int(rec["hens"]) > 0 else 0))
+			rec["milk"] = mini(int(rec["milk"]) + int(rec["goats"]) * int(pc.get("milk_per_goat", 1)), maxi(int(rec["goats"]) * keep, per if int(rec["goats"]) > 0 else 0))
 	for sk2: Variant in slots.keys():
 		_throw_out_spoilt(int(sk2))
 
