@@ -254,3 +254,41 @@ New Journey old_empire seed 11 with `REALM_REGION=1` (and, for 5-6, the nature l
    the dolmen`, the card, and the ill-omen notice when the coin slides off.
 6. (nature lane merged) A cold camp (`camp_ashes`): the card's "Read the ashes" line, then the road ahead for the kind it
    names (the road director's weight for it is up for two days).
+
+
+## Country nests (REALM_REGION=1): the wide country's own dens and hunting grounds
+
+Branch `claude/cloud-y-nests`. The basin's two nests and three grounds are fixed; the country beyond Belorgard's page had
+none. Now each world has 4 to 7 of its own, on the same rules (`WildNests`), cards and consequences. Region off: nothing
+changes.
+
+| What | How |
+| --- | --- |
+| How many | `country.count` [4, 7], drawn by the seed; at most 4 nests and 4 grounds, 2 to a biome; each kind and each beast at most once a country, so no two cards in a world read alike |
+| Where | `WildCountryNests` (`game/world/wild/places/wild_country_nests.gd`, pure of a `CountryTerrain`): 25-45 m from a region road's edge (bends may bring it to 51 m), at least 380 m apart, 80 m from any country place, 60 m from a live lair of the open country (`WildMonsters.plan`), 130 m past a town's edge, and only where a country place could stand (not on the basin's page, by a dungeon mouth, the farmstead, water, a pad, a steep slope, the edge). Only when the roads cannot hold four, the empty middles of pages |
+| What | 26 nests and 22 grounds in `data/surfacing/wild_nests.json` `country`. A nest stands only in a biome its species lives in (`data/monsters/species.json` `habitat` / `suggest_biomes`), a ground where the biome's `fauna` has its animal: read, not written twice. `biomes` narrows a kind to where its words are true; `fit: waterside` asks for a bank within 34 m |
+| Words | each kind has its own name, prompt, sign and (`words.say`) its own way of telling a stalk, a fight, a clearing, a drive, a find and what is left behind; test NN11 refuses a line used twice |
+| Found | in sight only, from up to 48 m (`country.sight_m`): a toast (a nest warns), a journal line, a pin |
+| On the road | `encounter_hooks` within 140 m offers `beast_on_kill` with the den's species and name by its pressure; driven off or cleared: none; a beast killed on the road is one fewer in the den. It turns the director's choice of kind, never how often it speaks |
+| Fight | on the card (`"fight": "card"`); only the basin's wolves are a live pack |
+
+### Mean, loop, bounds (VISION 2.1)
+
+The same as the basin's table above: mean K_eff; loop `RECOVERY_LOGISTIC`; disruptions season, famine, war, the player's
+hunting and clearing; bounds `K_BAND`, `FLOOR_PAIRS`, N <= K_eff, one resettling a clearing (never in winter), two stalks
+a ground a day. A find comes back after its own `days` (5-14), so watching a den is not a purse. The number of dens is a
+fixed rule (`COUNT_BAND`, above): a cleared den is resettled where it was, never replaced elsewhere.
+
+### Biomes with none of a kind
+
+No nest: archipelago, desert_dunes, lakeland, oasis, salt_marsh (their species are people, spirits or sea beasts). No
+ground: blighted_land, necropolis_plain, warscar (no game lives there). Neither: crystal_barrens, obsidian_fields,
+skyshard_reach.
+
+### Saves
+
+`WildPlacesStore` is unchanged in shape: the country's dens are new keys `country_<kind>` in `nests` (and in the slot's
+`discovered`, `tracked`, `hunts`, `snares`). The id is the kind, not the position. An old save loads without them and they
+begin that day; a state whose den is not in this world stays in the store and does nothing.
+
+@@RESULTS@@

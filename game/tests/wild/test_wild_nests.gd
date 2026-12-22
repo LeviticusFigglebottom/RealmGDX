@@ -10,6 +10,11 @@ extends SceneTree
 ##        day it sinks to its hidden pairs and stays there, never to nothing
 ##   NN8  planted fault: with growth switched off the ground never recovers (NN2's check fails)
 ##   NN9  planted fault: with no floor pairs a ground is hunted out (NN3's check fails)
+##   NN10 the country's dens and grounds (`country`): every one lives by the same rules: it recovers when hunted thin, a
+##        ground keeps its hidden pairs, a nest clears, is quiet and resettles once, all inside K_BAND
+##        (planted fault: a kind that does not breed is caught)
+##   NN11 the country's data: each beast lives in the biomes the planner gives it, each good has a name, every line a
+##        player reads is there, and no two kinds share one (planted faults: a stolen line, a lion on the moor)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_nests.gd
 
@@ -134,6 +139,7 @@ func _run() -> void:
 	var nofloor := WildNests.load_data().duplicate(true)
 	(nofloor["model"] as Dictionary)["floor_pairs"] = 0
 	_gate("NN9", not _floor_holds(WildNests.new(nofloor), g), "planted fault: no hidden pairs, the ground is hunted out (NN3 catches it)")
+	_country()
 
 
 func _soak(wn: WildNests, g: String, every: int) -> Dictionary:
@@ -153,3 +159,115 @@ func _soak(wn: WildNests, g: String, every: int) -> Dictionary:
 			sum += float(soak["n"])
 			nsum += 1
 	return {"lo": snappedf(lo, 0.01), "hi": snappedf(hi, 0.01), "mean": snappedf(sum / float(nsum), 0.01)}
+
+
+# ------------------------------------------------------------------ the wide country's own (WildCountryNests)
+
+static func _country_rows(d: Dictionary) -> Array:
+	var rows: Array = []
+	for list: String in ["nests", "grounds"]:
+		for r: Dictionary in (d["country"] as Dictionary)[list]:
+			rows.append(WildCountryNests._row({"id": String(r["id"]), "kind": "nest" if list == "nests" else "ground", "rec": r}, Vector3.ZERO, "", "road", 30.0))
+	return rows
+
+
+## The kinds that do not live as the basin's do.
+func _life_faults(d: Dictionary) -> Array[String]:
+	var wn := WildNests.new(d)
+	wn.set_country(_country_rows(d))
+	var out: Array[String] = []
+	for id: String in wn.ids:
+		if not wn.is_country(id):
+			continue
+		var r := wn.rec(id)
+		var st := wn.fresh_state(id)
+		st["day"] = _day(0)
+		if float(st["n"]) <= 0.0 or float(st["n"]) > float(r["capacity"]):
+			out.append(id + " starts outside its keep")
+		if String(r["kind"]) == "ground":
+			if not _floor_holds(wn, id):
+				out.append(id + " can be hunted out")
+			wn.take(id, st, 999)
+			var low := float(st["n"])
+			wn.advance(id, st, _day(0) + 270, QUIET)
+			if float(st["n"]) < low + 0.25 * (float(r["capacity"]) - low):
+				out.append(id + " does not come back")
+		else:
+			wn.clear(id, st, _day(0))
+			if wn.pressure(id, st, _day(0), 18.0) != 0.0:
+				out.append(id + " raids though cleared")
+			var again := 0
+			for e: Dictionary in wn.advance(id, st, _day(0) + 260, QUIET):
+				again += 1 if String(e["kind"]) == "resettled" else 0
+			if again != 1 or float(st["n"]) <= float(r["founders"]):
+				out.append("%s resettled %d times, then %.1f" % [id, again, float(st["n"])])
+		wn.advance(id, st, _day(0) + 3600, {"war": true})
+		if float(st["n"]) > wn.k_eff(id, {"war": true}) + 0.001:
+			out.append(id + " outgrows its keep")
+	return out
+
+
+## What is wrong with the country's data ([] = nothing).
+static func _data_faults(d: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var species: Dictionary = WildPlaces.load_json("monsters/species.json")["species"]
+	var names: Dictionary = WildPlaces.load_json(WildPlaces.DATA_REL)["items"]
+	var props: Dictionary = WildPlaces.load_json("ai/voxel_props.json")["assemblies"]
+	var said := {}
+	for list: String in ["nests", "grounds"]:
+		var kind := "nest" if list == "nests" else "ground"
+		for r: Dictionary in (d["country"] as Dictionary)[list]:
+			var id := String(r["id"])
+			var at := WildCountryNests.biomes_of(r, kind)
+			if at.is_empty():
+				out.append(id + " lives nowhere")
+			for b: Variant in r.get("biomes", []):
+				if not at.has(String(b)):
+					out.append("%s does not live in %s" % [id, b])
+			if kind == "nest" and not species.has(String(r["species"])):
+				out.append("%s: no species %s" % [id, r["species"]])
+			if not props.has(String(r["prop"])):
+				out.append("%s: no model %s" % [id, r["prop"]])
+			var goods: Array = (r["yield"] as Array).duplicate() if kind == "ground" else (r["loot"] as Array) + (r["find"]["goods"] as Array) + (r["left"]["goods"] as Array)
+			for g: Dictionary in goods:
+				if not names.has(String(g["id"])):
+					out.append("%s: %s has no name" % [id, g["id"]])
+			var w: Dictionary = r["words"]
+			var lines := {"name": w.get("name", ""), "prompt": w.get("prompt", ""), "sign": w.get("sign", "")}
+			var want: Array = ["stalk_ok", "stalk_miss"] if kind == "ground" else ["scout", "fight_card", "fight_clear", "drive_ok"]
+			for k: String in want:
+				lines[k] = (w["say"] as Dictionary).get(k, "")
+			if kind == "nest":
+				lines["find"] = r["find"]["text"]
+				lines["left"] = r["left"]["text"]
+				if not (String(lines["fight_card"]).contains("{killed} {beasts_or_beast}") and String(lines["drive_ok"]).contains("{days}")):
+					out.append(id + ": the fight or the drive does not say what came of it")
+			elif not String(lines["stalk_ok"]).contains("{yield}"):
+				out.append(id + ": the stalk does not say what was taken")
+			for k: Variant in lines.keys():
+				var t := String(lines[k])
+				if t == "":
+					out.append("%s has no %s" % [id, k])
+				elif said.has(t):
+					out.append("%s and %s say the same: %s" % [id, said[t], t.left(40)])
+				said[t] = id
+	return out
+
+
+func _country() -> void:
+	var d := WildNests.load_data()
+	var bad := _life_faults(d)
+	var barren := d.duplicate(true)
+	barren["country"]["grounds"][0]["growth_r"] = 0.0
+	barren["country"]["nests"][0]["growth_r"] = 0.0
+	var caught := _life_faults(barren)
+	_gate("NN10", bad.is_empty() and caught.size() == 2, "the country's dens and grounds live by the same rules (planted fault: two that do not breed are caught)",
+		"%d kinds, faults %s, planted %s" % [_country_rows(d).size(), str(bad.slice(0, 4)), str(caught)])
+	var bad2 := _data_faults(d)
+	var wrong := d.duplicate(true)
+	wrong["country"]["nests"][1]["words"]["sign"] = wrong["country"]["nests"][0]["words"]["sign"]
+	wrong["country"]["nests"][2]["species"] = "lion"
+	wrong["country"]["nests"][2]["biomes"] = ["highland_moor"]
+	var caught2 := _data_faults(wrong)
+	_gate("NN11", bad2.is_empty() and caught2.size() == 3, "the country's data: beasts where they live, goods with names, no two kinds alike (planted faults caught)",
+		"faults %s, planted %s" % [str(bad2.slice(0, 4)), str(caught2)])

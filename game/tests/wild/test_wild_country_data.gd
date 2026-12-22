@@ -14,6 +14,13 @@ extends SceneTree
 ##        farmstead is a place with the work card (planted fault: no town clearing puts a place in a town, caught)
 ##   CD7  risk, drink and trace reach the outcome (hives: risk; well: drink; ashes: trace) and the farmstead's work
 ##        card pays by day
+##   CD8  the country's dens and grounds (WildCountryNests) on a made-up country of four biomes: within the count, the
+##        same twice and not for another seed, off the road but by it, apart, clear of towns, places and live lairs, each
+##        in a biome its beast lives in, no kind or beast twice (planted faults: each rule switched off is caught)
+##   CD9  the same on the real regions of ten seeds (RegionDesign, no world): 4 to 7 each, every rule kept
+##        (planted fault: a den set down on the road is caught)
+##   CD10 the store: the country's dens come back from a save as they were left; an old save without them loads and they
+##        begin that day; a state whose den is not in this country does no harm (planted fault: a forgotten save differs)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_country_data.gd
 
@@ -72,8 +79,17 @@ class MadeCountry extends WildCountry.CountryTerrain:
 		return out
 
 
+class FourLands extends MadeCountry:
+	## MadeCountry with a biome to each quarter, and one live lair by the east road.
+	func biome(x: float, z: float) -> String:
+		return ("deepwood" if z < 0.0 else "temperate_meadow") if x > 0.0 else ("highland_moor" if z < 0.0 else "taiga")
+	func lair_dist(p: Vector2) -> float:
+		return p.distance_to(Vector2(480, 30))
+
+
 func _initialize() -> void:
 	_run()
+	_nests()
 	print("WILD COUNTRY DATA: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -244,3 +260,153 @@ static func _country_faults(wc: WildCountry, t: WildCountry.CountryTerrain, rows
 			if o != r and p.distance_to(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)) < float(wc.rules.get("spacing_m", 150.0)) - 0.01 and not String(o["poi"]).begins_with("site:"):
 				out.append("%s crowds %s" % [r["id"], o["id"]])
 	return out
+
+
+# ------------------------------------------------------------------ the country's dens and hunting grounds
+
+## Every rule the country's dens and grounds must keep, read afresh from the rows; [] = none broken.
+static func _nest_faults(cn: WildCountryNests, t: WildCountry.CountryTerrain, places: Array, rows: Array) -> Array:
+	var out: Array = []
+	var count: Array = cn.rules["count"]
+	if rows.size() < int(count[0]) or rows.size() > int(count[1]):
+		out.append("%d of them" % rows.size())
+	var seen := {}
+	for r: Dictionary in rows:
+		var p := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+		var id := String(r["id"])
+		var others := rows.filter(func(o: Dictionary) -> bool: return o != r)
+		var road := WildCountryNests.road_dist(t.roads(), p)
+		var why := cn.spot_fault(t, p, road, places, others)
+		if why != "":
+			out.append("%s: %s" % [id, why])
+		if String(r["how"]) == "road" and road > float(cn.rules["off_road_m"][1]) + WildCountryNests.BEND_M:
+			out.append("%s %.0f m off the road" % [id, road])
+		if not WildCountryNests.biomes_of(r["rec"], String(r["kind"])).has(t.biome(p.x, p.y)):
+			out.append("%s does not live in %s" % [id, t.biome(p.x, p.y)])
+		var rec: Dictionary = r["rec"]
+		for k: String in [id, "beast " + String(rec.get("species", rec.get("animal", "")))]:
+			if seen.has(k):
+				out.append("%s twice" % k)
+			seen[k] = true
+		if String(rec.get("fight", "")) != "card":
+			out.append("%s wakes the basin's pack" % id)
+	return out
+
+
+func _nests() -> void:
+	var t := FourLands.new()
+	var wp := WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
+	var wc := WildCountry.new(wp)
+	var cn := WildCountryNests.new(wc)
+	var bad: Array = []
+	var sizes := {}
+	var kinds := {"nest": 0, "ground": 0}
+	for sd in range(1, 21):
+		var places := wc.plan(sd, t)
+		var rows := cn.plan(sd, t, places)
+		if str(rows) != str(cn.plan(sd, t, places)):
+			bad.append("seed %d differs from itself" % sd)
+		for f: Variant in _nest_faults(cn, t, places, rows):
+			bad.append("seed %d %s" % [sd, f])
+		sizes[rows.size()] = int(sizes.get(rows.size(), 0)) + 1
+		for r: Dictionary in rows:
+			kinds[String(r["kind"])] = int(kinds[String(r["kind"])]) + 1
+	var p11 := wc.plan(11, t)
+	var differs := str(cn.plan(11, t, p11)) != str(cn.plan(12, t, p11))
+	# Each rule switched off in turn: the reading above must name a broken one on some seed.
+	var missed: Array = []
+	for off: Array in [["apart_m", 0.0, "crowded"], ["place_clear_m", 0.0, "place"], ["lair_clear_m", 0.0, "lair"], ["town_extra_m", -120.0, "town"],
+			["off_road_m", [-3.0, 4.0], "road"], ["count", [9, 12], "of them"]]:
+		var loose := WildCountryNests.new(wc)
+		loose.rules = loose.rules.duplicate()
+		loose.rules[off[0]] = off[1]
+		if String(off[0]) == "count":
+			loose.rules["apart_m"] = 0.0
+			loose.rules["per_biome_max"] = 9
+			loose.rules["kind_max"] = 9
+		var named := false
+		for sd in range(1, 41):
+			var places := wc.plan(sd, t)
+			for f: Variant in _nest_faults(cn, t, places, loose.plan(sd, t, places)):
+				named = named or String(f).contains(String(off[2]))
+			if named:
+				break
+		if not named:
+			missed.append(off[0])
+	_gate("CD8", bad.is_empty() and differs and missed.is_empty() and int(kinds["nest"]) > 0 and int(kinds["ground"]) > 0,
+		"the country's dens and grounds: few, the same twice, apart, off the road, where their beasts live (planted faults caught)",
+		"20 seeds, sizes %s, %s, faults %s, planted faults missed %s" % [str(sizes), str(kinds), str(bad.slice(0, 4)), str(missed)])
+	_real_nests(wc, cn)
+	_nest_store(cn.plan(11, t, p11))
+
+
+func _real_nests(wc: WildCountry, cn: WildCountryNests) -> void:
+	var bad: Array = []
+	var ns: Array = []
+	var worst := 0.0
+	var fault: Array = []
+	for sd: int in [1, 2, 3, 5, 7, 11, 13, 17, 23, 42]:
+		var bel := ValleyLandscapeBuilder.new()
+		bel.prepare(sd)
+		var d := RegionDesign.new()
+		d.setup(bel, sd, RegionDesign.make_plan(sd, [], 0, {}), true)
+		var towns := RegionPlaces.hamlet_places(d.plan["hamlets"] as Array, [])
+		var t := WildCountry.RegionTerrain.new(d, towns)
+		var places := wc.plan(sd, t)
+		var rows := cn.plan(sd, t, places)
+		worst = maxf(worst, float(cn.stats["ms"]))
+		ns.append(rows.size())
+		for f: Variant in _nest_faults(cn, t, places, rows):
+			bad.append("seed %d %s" % [sd, f])
+		var line: Array = []
+		for r: Dictionary in rows:
+			line.append("%s (%s, %s, %.0f m off the road)" % [r["kind_id"], r["biome"], r["how"], float(r["road_m"])])
+		print("  seed %d: %s" % [sd, ", ".join(line)])
+		if fault.is_empty() and not rows.is_empty():
+			var moved := rows.duplicate(true)
+			var q := (t.roads()[0]["points"] as PackedVector2Array)[1]
+			moved[0]["pos"] = Vector3(q.x, 0.0, q.y)
+			fault = _nest_faults(cn, t, places, moved)
+	_gate("CD9", bad.is_empty() and not fault.is_empty(), "the real country of ten seeds keeps the same rules (planted fault: a den on the road is caught)",
+		"how many %s, worst %.1f ms, faults %s, planted %s" % [str(ns), worst, str(bad.slice(0, 5)), str(fault.slice(0, 1))])
+
+
+func _nest_store(rows: Array) -> void:
+	var wn := WildNests.new()
+	wn.set_country(rows)
+	var den := ""
+	for r: Dictionary in rows:
+		if String(r["kind"]) == "nest" and den == "":
+			den = String(r["id"])
+	var st := WildPlacesStore.new()
+	for id: String in wn.ids:
+		st.nests[id] = wn.fresh_state(id)
+		st.nests[id]["day"] = 40
+	wn.take(den, st.nests[den], 1)
+	wn.pause(st.nests[den], 50)
+	st.slot(0)["discovered"][den] = 40
+	st.last_day = 40
+	var shared: Variant = JSON.parse_string(JSON.stringify(st.save_shared_dict()))
+	var mine: Variant = JSON.parse_string(JSON.stringify(st.to_dict(0)))
+	var back := WildPlacesStore.new()
+	var ok1 := bool(back.load_shared_dict(shared)["ok"]) and bool(back.from_dict(0, mine)["ok"])
+	var same := back.state_hash() == st.state_hash()
+	# An old save: the basin's five only, and a den of some other country.
+	var old: Dictionary = (shared as Dictionary).duplicate(true)
+	for r: Dictionary in rows:
+		(old["nests"] as Dictionary).erase(String(r["id"]))
+	old["nests"]["country_somewhere_else"] = {"n": 3.0, "day": 12}
+	var os := WildPlacesStore.new()
+	var ok2 := bool(os.load_shared_dict(old)["ok"]) and not os.nests.has_all(wn.ids)
+	var forgot := os.state_hash() != st.state_hash()
+	for id: String in wn.ids:
+		if not os.nests.has(id):
+			os.nests[id] = wn.fresh_state(id)
+			os.nests[id]["day"] = 41
+		wn.advance(id, os.nests[id], 60, {"famine": false, "war": false})
+	var began := os.nests.has_all(wn.ids) and float(os.nests[den]["n"]) > 0.0 and int(os.nests[den]["day"]) == 60 and int(os.nests["country_somewhere_else"]["day"]) == 12
+	var n_all := wn.ids.size()
+	wn.set_country([])
+	var left := wn.ids.size() == n_all - rows.size() and not wn.by_id.has(den)
+	_gate("CD10", ok1 and same and ok2 and forgot and began and left, "the store keeps the country's dens; an old save without them loads and they begin (planted fault: a save that forgot them differs)",
+		"ok %s same %s old %s forgot differs %s began %s region off leaves %d" % [str(ok1), str(same), str(ok2), str(forgot), str(began), wn.ids.size()])

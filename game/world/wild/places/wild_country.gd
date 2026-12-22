@@ -38,14 +38,18 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return Rect2(-256, -256, 512, 512)
 	func pages() -> Array:                       # [Rect2] the country's open pages
 		return []
+	func lair_dist(_p: Vector2) -> float:        # metres to the nearest live lair of the open country (WildMonsters)
+		return INF
 
 
 class RegionTerrain extends CountryTerrain:
 	var d: Object                                # RegionDesign
 	var hamlet_places: Array
-	func _init(p_design: Object, p_hamlets: Array) -> void:
+	var monsters: Object                         # WildMonsters, or null
+	func _init(p_design: Object, p_hamlets: Array, p_monsters: Object = null) -> void:
 		d = p_design
 		hamlet_places = p_hamlets
+		monsters = p_monsters
 	func height(x: float, z: float) -> float:
 		return float(d.call(&"sample_height", x, z))
 	func road_edge(x: float, z: float) -> float:
@@ -90,6 +94,18 @@ class RegionTerrain extends CountryTerrain:
 		for pg: Vector2i in d.call(&"open_pages"):
 			out.append(Rect2(float(pg.x) * 512.0 - 256.0, float(pg.y) * 512.0 - 256.0, 512.0, 512.0))
 		return out
+	func lair_dist(p: Vector2) -> float:         # WildMonsters.plan: the same on every visit, whatever stands now
+		if monsters == null or not is_instance_valid(monsters) or not bool(monsters.call(&"enabled")):
+			return INF
+		var cell := float(WildPlaces.load_json("monsters/wilds.json").get("cell_m", 176.0))
+		var c := Vector2i((p / cell).floor())
+		var best := INF
+		for dz in range(-1, 2):
+			for dx in range(-1, 2):
+				var l: Dictionary = monsters.call(&"plan", c.x + dx, c.y + dz)
+				if not l.is_empty():
+					best = minf(best, p.distance_to(l["at"] as Vector2))
+		return best
 
 
 var wp: WildPlaces

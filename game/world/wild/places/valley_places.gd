@@ -19,7 +19,8 @@ extends RefCounted
 ##            toast, a journal line and a map pin.
 ##   country  REALM_REGION=1: WildCountry plans the wide country's places (along its roads, round its hamlets, one in
 ##            each empty page, and the region's farmstead) on the region's design and the seed; they join plan_list and
-##            are offered, found and drawn on exactly as the valley's are.
+##            are offered, found and drawn on exactly as the valley's are. WildCountryNests gives it a few dens and
+##            hunting grounds of its own (4-7), which join nest_list and live, are hunted and are found as the basin's.
 ##   nature   the PC nature lane's set pieces (RegionPager.places.items_in, read duck-typed: nothing when absent): the
 ##            ten kinds of data/surfacing/nature_acts.json that invite a hand get a prompt and a card of their own
 ##            (water, a shrine's boon, a reveal, an omen, luck, a find or a bite, a fey rest with a price, honey and
@@ -57,6 +58,8 @@ var wn: WildNests = null
 var wc: WildCountry = null
 var acts: Dictionary = {}        # nature_acts.json
 var country_list: Array = []     # WildCountry rows (also in plan_list), REALM_REGION=1 only
+var country_nests: Array = []    # WildCountryNests rows (also in nest_list and wn), REALM_REGION=1 only
+var wcn: WildCountryNests = null
 var country_ms := 0.0            # what planning the country took
 var nature_source: Object = null # tests: an object with items_in(Rect2) in place of the region's set pieces
 var risk_force := -1             # tests: -1 the draw decides; 0 a risk never strikes; 1 it always does
@@ -83,6 +86,7 @@ func _init() -> void:
 	wp = WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), acts))
 	wn = WildNests.new()
 	wc = WildCountry.new(wp)
+	wcn = WildCountryNests.new(wc)
 
 
 # ------------------------------------------------------------------ readers
@@ -160,6 +164,8 @@ func ensure_plan(lv: Node) -> void:
 	var reserved: Array = []
 	var snap := float(wn.model.get("snap_m", 24.0))
 	for id: String in wn.ids:
+		if wn.is_country(id):                               # the country's stand where they were planned (_plan_country)
+			continue
 		var r := wn.rec(id)
 		var at := wp.snap(t, float(r["xz"][0]), float(r["xz"][1]), snap)
 		if not at.is_finite():
@@ -173,6 +179,8 @@ func ensure_plan(lv: Node) -> void:
 		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
 	_plan_country(lv)
 	plan_list.append_array(country_list)
+	for r: Dictionary in country_nests:
+		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
 	_build_markers(lv)
 
 
@@ -182,14 +190,19 @@ func _plan_country(lv: Node) -> void:
 	var region: Object = w.get(&"region") if w != null else null
 	if region == null or region.get(&"design") == null:
 		country_list = []
+		country_nests = []
+		wn.set_country([])
 		return
 	var key := "%d:%d" % [w.get_instance_id(), _seed(lv)]
 	if key == _country_key:
 		return
 	_country_key = key
-	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [])
+	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [],
+		w.get(&"wild_monsters") as Object)
 	country_list = wc.plan(_seed(lv), t)
-	country_ms = float(wc.stats.get("ms", 0.0))
+	country_nests = wcn.plan(_seed(lv), t, country_list)
+	wn.set_country(country_nests)
+	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
 
 
 func place_by_id(id: String) -> Dictionary:
@@ -241,7 +254,7 @@ func live_to_today(lv: Node) -> void:
 	if st == null:
 		return
 	var d := today(lv)
-	if st.last_day == d and st.nests.size() == wn.ids.size():
+	if st.last_day == d and st.nests.has_all(wn.ids):       # an old save has none of the country's: they begin today
 		return
 	var facts := world_facts(lv)
 	for id: String in wn.ids:
@@ -406,7 +419,7 @@ func sight_m_of(id: String) -> float:
 	var p := plan_row(id)
 	if not p.is_empty():
 		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) == WildCountry.SOURCE else base
-	return maxf(base, reach_of(id) + 6.0)
+	return maxf(base, float(wcn.rules.get("sight_m", base)) if wn.is_country(id) else reach_of(id) + 6.0)
 
 
 ## The way the player looks (flat): the camera's yaw, else the body's facing.
@@ -1049,6 +1062,7 @@ func _on_card_dismissed() -> void:
 func _nwords(id: String) -> Dictionary:
 	var w: Dictionary = wn.words().duplicate()
 	var rw: Dictionary = wn.rec(id).get("words", {})
+	w.merge(rw.get("say", {}) as Dictionary, true)          # a place's own way of saying a shared line
 	var vars := {"name": String(rw.get("name", id)), "Name": WildPlaces.cap(String(rw.get("name", id))), "sign": String(rw.get("sign", "")),
 		"beast": String(rw.get("beast", "")), "beasts": String(rw.get("beasts", "")), "a_beast": String(rw.get("beast", ""))}
 	return {"w": w, "vars": vars}
@@ -1095,7 +1109,7 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 
 
 func _raids_word(id: String, ns: Dictionary, day: int) -> String:
-	var w := wn.words()
+	var w: Dictionary = _nwords(id)["w"]
 	if wn.is_cleared(ns):
 		return String(w.get("raids_none", ""))
 	if int(ns.get("paused_until", -1)) > day:
@@ -1439,7 +1453,7 @@ func _build_markers(lv: Node) -> void:
 			si.person("at_" + String(p["id"]), who.get("look", {}), beside, f, &"idle_look", StringName(String(who.get("holds", ""))))
 			_day_people.append("at_" + String(p["id"]))
 	for n: Dictionary in nest_list:
-		_stand_prop(si, w, String(by_nest.get(String(n["id"]), by_tpl.get(String(n["kind"]), plain))), n["pos"])
+		_stand_prop(si, w, String(by_nest.get(String(n["id"]), wn.rec(String(n["id"])).get("prop", by_tpl.get(String(n["kind"]), plain)))), n["pos"])
 
 
 ## The way a big model faces so that it stands on the side of the point with the fewest trees through it and the most
