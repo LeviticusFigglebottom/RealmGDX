@@ -1072,6 +1072,18 @@ func _sell_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionar
 	var stolen := (it.owner_of_record > 0 and it.holder_id > 0 and it.owner_of_record != it.holder_id) or bool(it.craft_spec.get("stolen", false))
 	if stolen and not allow_fence:
 		return {"ok": false, "error": "stolen_item_requires_fence", "item_id": item_id}
+	# Cloud W craft: an honest sale of a kind one of the town's craft buyers takes (smith, innkeeper, wise-woman) goes to
+	# that buyer by the same bounded rules as the walked stations (town price band, glut, sales a day, the buyer's purse),
+	# so the Crafting page is no unbounded way round them.
+	if not allow_fence:
+		var sc := StationCraft.of(_session)
+		var st_id := StationCraft.station_for_kind(String(it.template_kind))
+		if sc != null and st_id != "":
+			var sold := sc.sell_item(_session, slot, st_id, item_id)
+			if bool(sold.get("ok", false)):
+				sold["payout_cp"] = int(sold.get("price_cp", 0))
+				sold["via_fence"] = false
+			return sold
 	var prof: Dictionary = it.craft_profile if it.craft_profile is Dictionary else {}
 	var q_score := float(prof.get("quality_score", prof.get("power", 1.0)))
 	var base_val := maxi(12, int(prof.get("value_cp", int(round(maxf(0.5, q_score) * 45.0)))))

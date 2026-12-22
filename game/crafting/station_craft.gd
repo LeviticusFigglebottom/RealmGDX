@@ -336,6 +336,21 @@ func handle(session: Object, cmd: GameCommand) -> Dictionary:
 	return res
 
 
+## The station whose buyer takes items of `kind` ("" when no craft buyer in town does).
+static func station_for_kind(kind: String) -> String:
+	for st: String in STATION_SPECS.keys():
+		if kind in ((STATION_SPECS[st] as Dictionary)["kinds"] as Array):
+			return st
+	return ""
+
+
+## Sells `item_id` to `station`'s buyer by the walked stations' bounded rules (used by the Crafting page's sale too).
+func sell_item(session: Object, slot: int, station: String, item_id: int) -> Dictionary:
+	var res := _cmd_sell(session, slot, {"station": station, "item_id": item_id})
+	last_by_slot[slot] = res
+	return res
+
+
 func _cmd_mode(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	var m := String(a.get("mode", "")).strip_edges().to_lower()
 	if not (m in MODES):

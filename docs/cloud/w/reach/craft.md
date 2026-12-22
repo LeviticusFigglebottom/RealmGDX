@@ -16,7 +16,7 @@ interact key (`interact`, `data/input/actions.json`) goes through `LivingValley.
 | `craft` alias | router `_handle_craft_alias` (`:442`) | Command only (no UI or prop sends it in the valley). |
 | `m9_brew`, `m9_exotic_forge` | `game/magic/m9_alchemy_forge.gd:220,445`, router `:505` | **Panel only**: CraftingWorkshopModel (`game/ui/models/crafting_workshop_model.gd:703-715`), behind the Realm Ledger workshop page. `brew_alchemy`'s mode adjustment (temperature fit, timing) changed only the returned profile, never the stored item (`m9_alchemy_forge.gd:303-306`). |
 | `forge_start/step/strike/quench`, `cook_start/step/stir/pull` (SimpleCraftSim via CcSession) | `game/crime/simple_craft_sim.gd:149-1060`, router CC_OPS | **Panel only** (Realm Ledger workshop verbs heat / strike / finish, `game/ui/ledger/ledger_specs.gd:594-596`). The finished piece stayed in SimpleCraftSim's own list; it never became an ItemLedger item. |
-| `sell_crafted_item` | router `_sell_ledger_item` (`:1065`) | Panel only, and **unbounded**: a flat 85 % of a profile value, any number a day, no buyer purse, no price reaction. |
+| `sell_crafted_item` | router `_sell_ledger_item` (`:1065`) | Panel only. Was unbounded (a flat 85 % of a profile value, any number a day); since round 2 an honest sale of a kind a town craft buyer takes (weapon/tool/armour, dish/drink/meal, potion/tonic/remedy) goes to that buyer by `StationCraft.sell_item`, under the same band, glut, day cap and purse. Kinds no craft buyer takes, and fence sales, keep the old rule. |
 | The travellers' hearth | `valley_activity_stations.gd:1121-1196` (`brew_pottage`), re-hosted on a roadside campfire (`valley_economy_binding.gd:31`) | Reachable (walk to a campfire, interact), but it cooks CampcraftHearthSim's venison pottage and eats it: no ItemLedger item, no materials from the purse, no sale. |
 | The smithy's forge yard | `world.smithy_pos` (`valley_landscape_builder.gd:942`, the forge yard voxel craft `voxel_craft.gd:1269`) | Reachable, but only as **day labour** (`living_valley.gd:2831`) and the farrier card (`royal_stables` re-hosted on the anvil, `valley_economy_binding.gd:30`). No forging. |
 | A kitchen / an alchemist's bench | none in the valley | **Missing.** |
@@ -148,4 +148,4 @@ All in Belorgard on a fresh New Journey (old_empire, seed 11 works; the journey 
   but the sales do not move the Chronicle's prices (that would be a `chronicle/` change).
 - **Materials in the world**: iron and timber come from the smith's lots or the Market page; the old quarry / mining
   output is not connected to the forge's iron.
-- The old `sell_crafted_item` op (panel) is still unbounded; the walked-world sale is `station_sell`.
+- The old `sell_crafted_item` op (panel) is bounded for the three crafts' kinds (round 2); kinds no craft buyer takes and fence sales keep the old flat rule.
