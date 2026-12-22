@@ -1,10 +1,10 @@
 extends "res://tools/visual_audit/capture_contact_sheet.gd"
 ## Items lane frames from the live valley, one windowed run: the quick bar on the HUD, the inventory page, a body, a rack
 ## and a chest open, things on the ground, and the same body in what different people own, third and first person.
-##   godot --path game --script res://tools/visual_audit/items_frames.gd -- out=<dir> [parts=hud,page,wide,people,fists,exchange,ground]
+##   godot --path game --script res://tools/visual_audit/items_frames.gd -- out=<dir> [parts=hud,page,wide,people,fists,exchange,ground,caster]
 
 const PEOPLE := ["blade", "bow", "staff", "hybrid", "beggar", "farmer", "guard", "soldier", "ruler", "wayfarer"]
-var _parts := "hud,page,wide,people,fists,exchange,ground"
+var _parts := "hud,page,wide,people,fists,exchange,ground,caster"
 
 
 func _initialize() -> void:
@@ -67,6 +67,11 @@ func _run() -> void:
 				await _save("body_%s_back" % who)
 			if who in ["blade", "farmer", "soldier"]:
 				await _fp("fp_%s" % who)
+	if _part("caster"):
+		await _become("staff")
+		for sp: String in ValleyGear.SPELLS:
+			_vg().gear.quick_spell(sp)
+		await _page_shots("page_staff")
 	if _part("fists"):
 		await _become("beggar")
 		await _fp("fists_fp")
