@@ -453,6 +453,9 @@ static func _sentence(t: String) -> String:
 # ------------------------------------------------------------------ the march
 
 func _maybe_ask_march(slot: int, key: String, vars: Dictionary, toward: String, army: int) -> void:
+	# Only a war the crown declared asks: in a war others brought, the pledge itself opens the battle (on_march).
+	if on_march(host, slot):
+		return
 	var vb := _vb()
 	if vb == null or int(vb.marching.get(slot, 0)) != army or not (slot_state(slot)["march"] as Dictionary).is_empty():
 		return

@@ -273,7 +273,7 @@ func _ensure_sink(gs: Object) -> void:
 	if gs == null:
 		return
 	var bus: CommandBus = gs.get(&"bus") as CommandBus
-	if bus == null or (_sink.is_valid() and bus.sim_sink == _sink):
+	if bus == null or bus.sink_has(self):
 		return
 	_prev_sink = bus.sim_sink
 	_sink = _on_sim_command
