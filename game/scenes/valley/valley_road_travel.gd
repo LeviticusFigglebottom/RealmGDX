@@ -455,7 +455,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var out := {"ok": true, "mode": mode, "from_id": from_id, "to_id": sid, "to_idx": idx,
 		"from_name": String(plan["from_name"]), "to_name": String(plan["to_name"]), "hours": snappedf(hours, 0.5), "minutes": minutes,
 		"tick_from": int(clk["from"]), "tick_to": int(clk["to"]), "encounter": enc, "fare_cp": fare,
-		"date": PlayerWords.date_words(String(res.get("date", ""))), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
+		"date": preload("res://ui/kit/player_words.gd").date_words(String(res.get("date", ""))), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
 	last_trip = out.duplicate(true)
