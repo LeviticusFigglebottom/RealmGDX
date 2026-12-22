@@ -354,6 +354,10 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	var td := _talk_doc()
 	log.set_fled(slot, String(p["sid"]), {"road": String(p["road"]), "t": T, "s": float(p["s"]), "heading": -float(p.get("heading", 1.0))})
 	p["state"] = "flee"
+	# `p` may be the record a card was opened on: the list is made anew four times a second, and the party in it flees too.
+	for q: Dictionary in _near:
+		if String(q["sid"]) == String(p["sid"]):
+			q["state"] = "flee"
 	if key == "" or _fled_enc.has(key):
 		return
 	_fled_enc[key] = true
