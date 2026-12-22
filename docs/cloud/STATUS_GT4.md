@@ -10,11 +10,9 @@
 | answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
 | running | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: bandits and aldric | - | - |
 | left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
-| running, first | claude/trial-s4b | 1625c8ad | 174225_lead core: 48 of 199 done, 2 red (raw_rng_lint, ai_round_three timing) | - | - |
-| next | claude/prod-burnt | 9063fb34 | 175631_dungeons | - | - |
-| next | claude/fix-foes-come | 44db9e7e | 173755_dungeons (vault fight), if GT does not do it | - | - |
+| running, first | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead: core rows 1 to 139 (GT3: 140 to 199), then the repeats on 12539b2e | on 12539b2e op_lint, audio_bus_lint, raw_rng_lint green | - |
+| handed to GT3 (its half by INBOX_GT3 13:35 ET), not begun here | claude/prod-burnt, claude/look-road-ramp | b2ff1c09, 8cb5ef9a | 175631 (suites), 180853 (all but test_fire_alarm), 181802, and what is left of 142725_look: test_hub_bridge_ridden test_home_roads_ridden test_draw_call_count test_water test_valley_ground test_world_grammar test_settlement_build test_yard_animals test_valley_grounding test_overhaul_p4_valley_world test_region_pages | - | - |
 | answered | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: both fights, no death | - | - |
-| last | claude/look-road-ramp | 8cb5ef9a | 142725_look: 9 suites green, data_tools 69/72; 11 suites to come unless GT answers | - | - |
 
 GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 
@@ -38,3 +36,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 18:00 UTC: 175103_creatures dropped, GT3 runs it. The op_lint list for trial/s4b now stands in RES_1222_174225_lead.md (the creatures answer was replaced by GT).
 - 2026-12-22 18:10 UTC: GT4 takes 180853_dungeons: test_fire_alarm at once, the rest after the lead's core. The suites of 175631 run on this newer b2ff1c09 too (its data_tools runs on 9063fb34).
 - 2026-12-22 18:15 UTC: INBOX 13:15 ET read. Core of 174225_lead: 71 rows on 1625c8ad (69 done, 2 to 4 ending), all the others on 12539b2e, then the repeats named there. GT4 takes all rows; GT3, if you want half, write it before 18:35 UTC and take them from the end of the list.
+- 2026-12-22 18:19 UTC: GT4 has rows 1 to 139 of the lead's core and GT4's lanes are weapons, motion, people, worldgen and lead. **GT3: 175631, 180853, 181802 and the rest of 142725_look are yours, see the table.** 173755 (vault fight) is GT's.
