@@ -115,6 +115,9 @@ var visuals := true
 var culture: StringName = &"hearthfolk"
 ## Set by the director when a combat encounter stands Ser Aldric on his post: the resident is then not drawn there.
 var duelist_proxy := false
+## Walking pace factor: people out in a besieged town hurry (lane N item 26; the town's reasons, read with the plan).
+var hurry := 1.0
+const SIEGE_HURRY := 1.6
 
 var agents: Array[Agent] = []
 var by_key: Dictionary = {}
@@ -566,6 +569,7 @@ func tick(dt: float, players: Array = []) -> void:
 		_plan_t = 0.0
 		_last_minute = minute
 		var market := clock.is_market_day()
+		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else 1.0
 		for a: Agent in agents:
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
@@ -768,6 +772,7 @@ func _live(a: Agent, dt: float) -> void:
 		var spd := float(WALK_SPEED.get(a.age, 1.44))
 		if a.act.has("speed_mps") and a.final_phase == PH_AT and (a.row.is_empty() or not a.cycle_main):
 			spd = float(a.act["speed_mps"])
+		spd *= hurry
 		if a.walk.pos.distance_to(a.base) > 0.02:       # another hand moved them: on from here
 			a.walk.start(a.path.slice(a.path_i), a.base)
 			a.path = a.path.slice(a.path_i)
