@@ -1,4 +1,7 @@
 extends RefCounted
+## NOTE, for everything the worker pool runs: every operator typed, no `object == null` (is_instance_valid), no `%` or `/` between ints (posmod, or
+## floats). GDScript keeps those on an opcode that caches its function on the first run, types first and pointer last; two threads
+## on a first run call null (tools/op_lint, tools/perf/operator_race).
 ## The hand that shapes a plant or a stone: limbs of flat-sided bark, folded leaves, masses cut in planes. FineFlora
 ## (fine_flora.gd) grows the forms with it, NaturePieces the set pieces of the woods. Lengths are metres.
 ##
@@ -170,7 +173,7 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 		var up := d.cross(side).normalized()
 		var ring := PackedVector3Array()
 		for s in sides:
-			var a := TAU * (float(s) + 0.17 * float(i % 2)) / float(sides)
+			var a := TAU * (float(s) + 0.17 * float(posmod(i, 2))) / float(sides)
 			var q := rad[i] * (1.0 + (VoxelVolume.hash3(s * 13 + i * 5, sd, _stream + 31) - 0.5) * bump)
 			ring.append(pts[i] + (side * cos(a) + up * sin(a)) * q)
 		rings.append(ring)
@@ -179,7 +182,7 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 		var hi: PackedVector3Array = rings[i + 1]
 		var axis := (pts[i] + pts[i + 1]) * 0.5
 		for s in sides:
-			var s2 := (s + 1) % sides
+			var s2 := posmod(s + 1, sides)
 			var a := lo[s]
 			var b := lo[s2]
 			var e := hi[s]
@@ -265,7 +268,7 @@ func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, dr
 		var a := gold * float(i) + turn
 		var d := Vector3(cos(a) * q, y, sin(a) * q)
 		var lump := 0.86 + 0.24 * VoxelVolume.hash3(int((d.x + 1.0) * 2.6), int((d.y + 1.0) * 2.6), int((d.z + 1.0) * 2.6) + sd)
-		var depth := (rr(0.80, 1.06) if i % 3 != 0 else rr(0.52, 0.80)) * lump      # a third fill the crown behind its face
+		var depth := (rr(0.80, 1.06) if posmod(i, 3) != 0 else rr(0.52, 0.80)) * lump      # a third fill the crown behind its face
 		var pos := ce + Vector3(d.x * rad.x, d.y * rad.y, d.z * rad.z) * depth
 		var nm := Vector3(d.x / rad.x, d.y / rad.y, d.z / rad.z).normalized()
 		var tw := r() * TAU

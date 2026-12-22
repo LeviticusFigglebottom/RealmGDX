@@ -93,7 +93,7 @@ func _even(p: Vector2, rad: float) -> bool:
 	var xs := PackedFloat64Array()
 	var zs := PackedFloat64Array()
 	for k in 9:
-		var d := 0.0 if k == 0 else rad * (0.9 if k % 2 == 0 else 0.5)
+		var d := 0.0 if k == 0 else rad * (0.9 if posmod(k, 2) == 0 else 0.5)
 		xs.append(p.x + cos(TAU * float(k) / 8.0) * d)
 		zs.append(p.y + sin(TAU * float(k) / 8.0) * d)
 	var hs := design.design_heights(xs, zs)

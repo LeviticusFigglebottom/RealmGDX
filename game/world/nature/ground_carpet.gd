@@ -529,7 +529,7 @@ func _cells_job(list: Array, out: Array, k: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for e: Array in list:
 		out.append(cell_plants(e[0], e[1], e[2], e[3], k))
-	stats["cell_us"] = (Time.get_ticks_usec() - t0) / maxi(list.size(), 1)
+	stats["cell_us"] = int(float(Time.get_ticks_usec() - t0) / float(maxi(list.size(), 1)))
 
 
 static func _put(out: Dictionary, kind: String, x: float, y: float, z: float, yaw: float, s: float, sy: float, tint: Color, rnd: float) -> void:
@@ -567,7 +567,7 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 	for it2: Dictionary in pieces:
 		# Fish turn in a pool; they belong to the cell its middle lies in.
 		var pp: Vector2 = it2["pos"]
-		if it2["kind"] == "pool" and int(floor(pp.x / CELL)) == c.x and int(floor(pp.y / CELL)) == c.y:
+		if String(it2["kind"]) == "pool" and int(floor(pp.x / CELL)) == c.x and int(floor(pp.y / CELL)) == c.y:
 			for f in 4:
 				var fu := NatureDesign.h2(int(it2["key"]), f, seed_val + 9700)
 				_put(out, "fly_fish", pp.x, fld.height_at(pp.x, pp.y) + 0.062, pp.y, 0.0, lerpf(0.7, 1.3, fu), 1.0, Color(NatureDesign.h2(int(it2["key"]), f, 5), 0.0, lerpf(0.8, 1.9, NatureDesign.h2(int(it2["key"]), f, 9))), fu)
@@ -632,7 +632,7 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 					continue
 				var y := float(h) * Q
 				var u := NatureDesign.h2(ci + c.x * 32, cj + c.y * 32, seed_val + 9602)
-				var tint := look.ground_colour(x, y, z, mb, false) if look != null else M.top_color(mb)
+				var tint := look.ground_colour(x, y, z, mb, false) if is_instance_valid(look) else M.top_color(mb)
 				var yaw := atan2(-float(d.y), float(d.x)) + (u - 0.5) * 0.5
 				_put(out, "hang_wood" if hab == "forest" or (drop > 3 and u > 0.5) else "hang", x, y, z, yaw, lerpf(0.85, 1.25, u), clampf(float(drop) * Q / 0.5, 0.55, 2.2), tint, u)
 				if drop >= 3 and u < 0.10:
@@ -659,9 +659,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	var src: Array = []
 	if home:
 		src = [overworld.keep_rects, overworld.keep_clear]
-	elif region != null:
+	elif is_instance_valid(region):
 		var ko: Array = RegionSites.keep_outs(region.design.sites, rect)
-		src = [ko[0], ko[1] + (region.roadside.keep_clear(rect) if region.roadside != null else [])]
+		var clear: Array = (ko[1] as Array).duplicate()
+		if is_instance_valid(region.roadside):
+			clear.append_array(region.roadside.keep_clear(rect))
+		src = [ko[0], clear]
 	var near := rect.grow(2.0)
 	for rc: Rect2 in src[0]:
 		if near.intersects(rc):
@@ -669,13 +672,13 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	for kc: Vector3 in src[1]:
 		if near.grow(kc.z).has_point(Vector2(kc.x, kc.y)):
 			circles.append(kc)
-	var bare: Array = region.places.bare(rect) if not home and region != null and region.places != null else []
+	var bare: Array = region.places.bare(rect) if not home and is_instance_valid(region) and is_instance_valid(region.places) else []
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
 	var n := int(ceil(CELL / step))
 	step = CELL / float(n)
-	var design: RegionDesign = region.design if region != null else null
-	var look: RegionBiomeLook = region.look if region != null and not home else null
+	var design: RegionDesign = region.design if is_instance_valid(region) else null
+	var look: RegionBiomeLook = region.look if is_instance_valid(region) and not home else null
 	var ringed := 1 if ring == "near" else (2 if ring == "mid" else 3)
 	var subs: Array = []                               # per 2 m square: [habitats of its biome, height wave, path, tints by material]
 	subs.resize(16)
@@ -684,7 +687,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var sx := ox + (float(si) + 0.5) * 2.0
 			var sz := oz + (float(sj) + 0.5) * 2.0
 			var id := _basin
-			if not home and design != null:
+			if not home and is_instance_valid(design):
 				var b := design.biome_pick(sx, sz, 5)
 				id = String(design.biome_ids[b]) if b >= 0 else ""
 			var hb: Dictionary = _habitats.get(id, _habitats[""])
@@ -697,7 +700,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					hb = _habitats["~stark"]
 			var wave := VLB._vnoise(sx * 0.085 + 4.0, sz * 0.085 - 2.0, s + 9001)
 			# Belorgard's woods have the country's own paths, glades and stands where they lie clear of the town.
-			var wild := not home or (region != null and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
+			var wild := not home or (is_instance_valid(region) and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
 			var path := _nature.path_dist(sx, sz) if wild else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0]
@@ -705,7 +708,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
 	var village := false
-	if not home and design != null:
+	if not home and is_instance_valid(design):
 		for rec: Dictionary in design.settlement_recs:
 			var ds := (rec["pos"] as Vector2).distance_to(rect.get_center()) - float(rec.get("radius", 40.0))
 			grazed = grazed or ds < 6.0
@@ -714,10 +717,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		grazed = rect.get_center().length() < F.TOWN_R + 6.0
 		village = rect.get_center().length() < F.TOWN_R + 36.0
 	if ring == "mid" and not village:
-		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and region != null and region.places != null else [])
+		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and is_instance_valid(region) and is_instance_valid(region.places) else [])
 	# Beasts and people keep the grass short about a set piece, so it stands clear of the sward.
 	var trodden: Array = []
-	if not home and region != null and region.places != null and ring != "mid":
+	if not home and is_instance_valid(region) and is_instance_valid(region.places) and ring != "mid":
 		for it: Dictionary in region.places.items_in(rect.grow(9.0)):
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	if ring == "mid":
@@ -855,7 +858,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var tints: Dictionary = sub[3]
 			if not tints.has(mat):
 				var base: Color = M.top_color(mat * 4 + 1)
-				var tc := look.ground_colour(x, hr.x, z, mat * 4 + 1, false) if look != null else base
+				var tc := look.ground_colour(x, hr.x, z, mat * 4 + 1, false) if is_instance_valid(look) else base
 				var tg: Array = g["tint"]
 				tints[mat] = [Color(tc.r * float(tg[0]), tc.g * float(tg[1]), tc.b * float(tg[2])), base]
 			var tt: Array = tints[mat]

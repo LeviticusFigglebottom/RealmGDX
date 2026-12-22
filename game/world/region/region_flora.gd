@@ -51,7 +51,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 					seen[v] = true
 		else:
 			entries.append(null)
-	if nature != null:
+	if is_instance_valid(nature):
 		var hs: Dictionary = data.get("home", {})
 		for sp: String in hs:
 			var he := _prepare(hs[sp])
@@ -64,7 +64,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 	for v: String in seen.keys():
 		if far_as.has(v):
 			seen[String((far_as[v] as Array)[0]) if far_as[v] is Array else String(far_as[v])] = true
-	if nature != null:
+	if is_instance_valid(nature):
 		var ages: Dictionary = data.get("ages", {})
 		for v2: String in seen.keys():
 			for w: Variant in ages.get(v2, []):
@@ -229,7 +229,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 	var thick := 0.0
 	var old := 0.5
 	var crowded := false
-	if nature != null:
+	if is_instance_valid(nature):
 		# The wood's own plan: open floors and deer paths a rider can take, windows on the view along a road, room
 		# round every grown tree, close dark places between.
 		var open := nature.wood_open(x, z)
@@ -266,7 +266,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			var u0 := _h2(gi, gj, s + 503)
 			var sap := 0.06 + 0.09 * shut
 			if u0 < sap and not beside:
-				var par := _draw(e["trees"], clampf(_h2(gi / 6, gj / 6, s + 19 + bi * 7), 0.0, 0.9999))
+				var par := _draw(e["trees"], clampf(_h2(int(float(gi) / 6.0), int(float(gj) / 6.0), s + 19 + bi * 7), 0.0, 0.9999))
 				var yg: Array = (data.get("ages", {}) as Dictionary).get(par, [])
 				if yg.size() > 0 and String(yg[0]) != "":
 					return [String(yg[0]), true]
@@ -282,7 +282,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		if _h2(gi, gj, s + 5) < stray:
 			u = _h2(gi, gj, s + 4)
 		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
-		if nature != null and v != "":
+		if is_instance_valid(nature) and v != "":
 			v = _aged(v, old, _h2(gi, gj, s + 505))
 			var md := nature.mood(x, z)
 			var mu := _h2(gi, gj, s + 507)
@@ -297,7 +297,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var stand := ValleyLandscapeBuilder._vnoise(x * 0.16 + 6.0, z * 0.16 - 2.0, s + 241)
 		if roll < p_tree + (0.42 if stand > 0.52 else 0.07) * flora_k:
 			return [_draw(e["shore"], _h2(gi, gj, s + 10)), false]
-	if nature != null:
+	if is_instance_valid(nature):
 		p_under *= 1.0 + 2.2 * thick                     # thickets: real obstacles, off the paths
 		# The wood's mantle: shrubs crowd where trees meet the open, round a copse and along a glade's rim.
 		var rim := clampf(1.0 - absf(fw - 0.42) / 0.26, 0.0, 1.0)

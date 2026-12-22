@@ -549,7 +549,7 @@ func _make(kind: String) -> void:
 				for k in 5:
 					var y := h * (0.28 + 0.15 * float(k))
 					for s in 2:
-						var b := a + PI * float(s) + PI * 0.5 * float(k % 2)
+						var b := a + PI * float(s) + PI * 0.5 * float(posmod(k, 2))
 						leaf(Vector3(t.x * y / h, y, t.z * y / h), Vector3(cos(b), 0.25, sin(b)), 0.115 - 0.012 * float(k), 0.055, 0.25, pc("nettle", 0), pc("nettle", 1)), 0)
 		"bramble":
 			for i in 7:
@@ -619,7 +619,7 @@ func _make(kind: String) -> void:
 		"lupin":
 			var hues := [[hx("lupin", 0), hx("lupin", 1)], [hx("lupin", 2), hx("lupin", 3)], [hx("lupin", 4), hx("lupin", 5)]]
 			_stalks(4, 0.20, 0.52, 0.80, func(t: Vector3, a: float, _h: float) -> void:
-				var hu: Array = hues[int(a) % 3]
+				var hu: Array = hues[posmod(int(a), 3)]
 				for k in 9:
 					for j in 4:
 						var b := a + TAU * float(j) / 4.0 + 0.8 * float(k)

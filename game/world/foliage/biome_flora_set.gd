@@ -144,10 +144,10 @@ func _work() -> void:
 		_mutex.lock()
 		arrays[v] = res["arrays"]
 		meshes[v] = m
-		if sm != null:
+		if is_instance_valid(sm):
 			meshes[v + SHADOW_SUFFIX] = sm
 			arrays[v + GLOW_SUFFIX] = res["glow"]
-		if fm != null:
+		if is_instance_valid(fm):
 			arrays[v + FAR_SUFFIX] = res["far"]
 			meshes[v + FAR_SUFFIX] = fm
 		if is_solid(v):
@@ -184,7 +184,7 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 		meshes[v + FAR_SUFFIX] = ms[2]
 	if is_solid(v):
 		boxes[v] = bx
-	info[v] = {"ids": 0, "missing": [], "tris": (lv[1]["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0}
+	info[v] = {"ids": 0, "missing": [], "tris": int(float((lv[1]["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3.0), "ms": (Time.get_ticks_usec() - t0) / 1000.0}
 	_busy -= 1
 	_mutex.unlock()
 

@@ -88,7 +88,7 @@ func _mushroom(o: Vector3, h: float, rad: float, role: String, spots := false, l
 		tri(tip + e1, tip + m1, tip + e2, nm, c0, c1, c0, Vector3.ZERO, STONE, Vector2.ZERO, false, lit)
 		tri(tip + m1, tip + m2, tip + e2, nm, c1, c1, c0, Vector3.ZERO, STONE, Vector2.ZERO, false, lit)
 		tri(tip + m1, tip + Vector3(0, rad * 0.78, 0), tip + m2, (nm + Vector3.UP).normalized(), c1, c1, c1, Vector3.ZERO, STONE, Vector2.ZERO, false, lit)
-		var cg := col("stem", float(s % 2) * 0.9, 0.8)
+		var cg := col("stem", float(posmod(s, 2)) * 0.9, 0.8)
 		tri(tip + e1, tip + e2, tip, Vector3.DOWN, cg, cg, cg, Vector3.ZERO, STONE, Vector2.ZERO)
 
 
@@ -142,13 +142,13 @@ func _mushroom_ring(fey: bool) -> void:
 	for i in count:
 		var a := TAU * (float(i) + rr(-0.25, 0.25)) / float(count)
 		var o := _ring_pt(a, rad * rr(0.94, 1.07))
-		if fey and i % 4 == 0:
+		if fey and posmod(i, 4) == 0:
 			var h := rr(1.1, 2.3)
 			_mushroom(o * 1.18, h, h * 0.42, "glow", false, true)
 			_solid(o * 1.18 + Vector3(0, h * 0.5, 0), Vector3(0.35, h, 0.35))
 			continue
 		var s := rr(0.9, 2.1)
-		_mushroom(o, 0.20 * s, 0.15 * s, "glow" if fey else ("capred" if i % 3 != 0 else "capbrown"), not fey, fey)
+		_mushroom(o, 0.20 * s, 0.15 * s, "glow" if fey else ("capred" if posmod(i, 3) != 0 else "capbrown"), not fey, fey)
 		if r() < 0.6:
 			_mushroom(o + Vector3(rr(-0.25, 0.25), 0, rr(-0.25, 0.25)), 0.11 * s, 0.09 * s, "glow" if fey else "capred", not fey, fey)
 	_stone(Vector3(0, 0.14, 0), Vector3(0.55, 0.32, 0.45), 1.0)
@@ -173,7 +173,7 @@ func _fallen_giant() -> void:
 		_solid(q, Vector3(l / 8.0, rs[i] * 1.8, rs[i] * 1.7))
 	for i in 24:                                       # the root plate: a torn wheel of roots with the earth still in it
 		var a := TAU * (float(i) + rr(-0.4, 0.4)) / 24.0
-		var l2 := rad * (rr(2.3, 3.4) if i % 3 == 0 else rr(1.5, 2.2))
+		var l2 := rad * (rr(2.3, 3.4) if posmod(i, 3) == 0 else rr(1.5, 2.2))
 		var bend := rr(-0.5, 0.5)
 		var u := Vector3(0, cos(a), sin(a))
 		var u2 := Vector3(rr(-0.35, 0.15), cos(a + bend), sin(a + bend))
@@ -181,7 +181,7 @@ func _fallen_giant() -> void:
 		var to := mid + u2 * l2 * 0.5
 		mid.y = maxf(mid.y, 0.05)
 		to.y = maxf(to.y, -0.1)
-		var q := rad * (0.24 if i % 3 == 0 else 0.13)
+		var q := rad * (0.24 if posmod(i, 3) == 0 else 0.13)
 		limb(PackedVector3Array([pts[0], mid, to]), PackedFloat32Array([q, q * 0.6, 0.012]), "bark", 5, 0.3, 0.3)
 	for i in 5:
 		var a2 := TAU * float(i) / 5.0 + 0.4
@@ -197,7 +197,7 @@ func _fallen_giant() -> void:
 		if on_top:
 			_fern(o + Vector3(0, rad * lerpf(1.0, 0.42, t2), 0), rr(0.55, 0.85))
 		else:
-			_fern(Vector3(o.x, 0, (rad + rr(0.3, 0.7)) * (1.0 if i % 2 == 0 else -1.0)), rr(0.9, 1.3))
+			_fern(Vector3(o.x, 0, (rad + rr(0.3, 0.7)) * (1.0 if posmod(i, 2) == 0 else -1.0)), rr(0.9, 1.3))
 	for i in 12:                                       # shelf mushrooms in steps along one flank
 		var t3 := rr(0.2, 0.9)
 		var o2 := along(pts, t3) + Vector3(0, rr(-0.1, 0.35) * rad, rad * lerpf(1.0, 0.45, t3) * 0.92)
@@ -234,7 +234,7 @@ func _root_arch() -> void:
 		var x := rr(-1.5, 1.5)
 		leaf(Vector3(x, 3.2, rr(-0.5, 0.5)), Vector3(0, -1, 0), rr(0.2, 0.42), 0.10, Vector3(0, 0.3, 1), col("moss", r(), 0.8), col("moss", r(), 1.2), 0.8)
 	for i in 6:
-		_fern(Vector3((2.0 + r()) * (1.0 if i % 2 == 0 else -1.0), 0, rr(-1.6, 1.6)), rr(0.7, 1.1))
+		_fern(Vector3((2.0 + r()) * (1.0 if posmod(i, 2) == 0 else -1.0), 0, rr(-1.6, 1.6)), rr(0.7, 1.1))
 
 
 ## One great tree, older than the road, ferns and toadstools at its feet.
@@ -299,9 +299,9 @@ func _ant_hill() -> void:
 func _old_well() -> void:
 	for course in 3:
 		for i in 9:
-			if course == 2 and i % 4 == 1:
+			if course == 2 and posmod(i, 4) == 1:
 				continue
-			var a := TAU * (float(i) + 0.5 * float(course % 2)) / 9.0
+			var a := TAU * (float(i) + 0.5 * float(posmod(course, 2))) / 9.0
 			_block(_ring_pt(a, 0.98) + Vector3(0, 0.14 + 0.29 * float(course), 0), Vector3(0.30, 0.30, 0.66), -a, "stone", 0.55)
 	for i in 9:
 		var cc := col("char", 0.0, 0.5)
@@ -331,7 +331,7 @@ func _old_wall() -> void:
 			var fall := clampf(1.65 - 0.24 * float(i) + rr(-0.25, 0.25), 0.22, 1.8)
 			var courses := int(ceil(fall / 0.30))
 			for k in courses:
-				var ce := Vector3(x + 0.31 * float(k % 2), 0.13 + 0.29 * float(k), 0) if leg == 0 else Vector3(0, 0.13 + 0.29 * float(k), x + 0.31 * float(k % 2) + 0.4)
+				var ce := Vector3(x + 0.31 * float(posmod(k, 2)), 0.13 + 0.29 * float(k), 0) if leg == 0 else Vector3(0, 0.13 + 0.29 * float(k), x + 0.31 * float(posmod(k, 2)) + 0.4)
 				_block(ce, Vector3(0.60, 0.30, w) if leg == 0 else Vector3(w, 0.30, 0.60), rr(-0.05, 0.05), "stone", 0.45 if k == courses - 1 else 0.25)
 			var h := 0.29 * float(courses)
 			if h > 0.3:
@@ -356,7 +356,7 @@ func _standing_stones() -> void:
 		var a := TAU * float(i) / float(count)
 		var o := _ring_pt(a, rad)
 		var h := rr(1.7, 2.8)
-		if i % 5 == 3:
+		if posmod(i, 5) == 3:
 			_block(o + Vector3(0, 0.22, 0), Vector3(h, 0.44, 0.85), a + 0.6, "stone", 0.8)
 			_solid(o + Vector3(0, 0.22, 0), Vector3(h, 0.44, 0.85), a + 0.6)
 			continue
@@ -383,7 +383,7 @@ func _pool() -> void:
 			var a2 := TAU * float(k + 1) / 8.0
 			var cc := col("lily", r(), 1.0)
 			tri(o, o + _ring_pt(a1, s), o + _ring_pt(a2, s), Vector3.UP, cc, cc, cc, Vector3.ZERO, STONE, Vector2.ZERO)
-		if i % 3 == 0:
+		if posmod(i, 3) == 0:
 			for k in 8:
 				var b := TAU * float(k) / 8.0
 				leaf(o + Vector3(0, 0.01, 0), Vector3(cos(b), 0.9, sin(b)), 0.13, 0.05, Vector3.UP, col("blossom", 0.1, 1.0), col("white", 0.9, 1.0), 0.0)
@@ -411,7 +411,7 @@ func _camp() -> void:
 		_solid(o, Vector3(0.38, 0.38, 1.5), -a2)
 	for i in 9:                                        # the lean-to
 		var x := lerpf(-1.1, 1.1, float(i) / 8.0)
-		bough(Vector3(x, 0, -2.9), Vector3(x + rr(-0.05, 0.05), 1.35, -1.75), 0.035, 0.022, "dead" if i % 3 == 0 else "bark", 4, 0.0, 1)
+		bough(Vector3(x, 0, -2.9), Vector3(x + rr(-0.05, 0.05), 1.35, -1.75), 0.035, 0.022, "dead" if posmod(i, 3) == 0 else "bark", 4, 0.0, 1)
 	bough(Vector3(-1.25, 1.33, -1.75), Vector3(1.25, 1.33, -1.75), 0.05, 0.045, "bark", 5, 0.0, 2)
 	for s: float in [-1.0, 1.0]:
 		bough(Vector3(1.2 * s, -0.05, -1.7), Vector3(1.15 * s, 1.42, -1.75), 0.05, 0.04, "bark", 5, 0.0, 1)
@@ -441,7 +441,7 @@ func _cairn() -> void:
 func _orchard() -> void:
 	for j in 3:
 		for i in 3:
-			if (i * 3 + j * 5 + sd) % 7 == 3:
+			if posmod(i * 3 + j * 5 + sd, 7) == 3:
 				continue
 			var o := Vector3((float(i) - 1.0) * 6.2 + rr(-0.4, 0.4), 0, (float(j) - 1.0) * 6.2 + rr(-0.4, 0.4))
 			_tree(o, "apple_wild", 0.95)
@@ -503,7 +503,7 @@ func _bones() -> void:
 	limb(pts, rs, "bone", 6, 0.35)
 	for i in 6:
 		for s: float in [-1.0, 1.0]:
-			if (i + int(s) + sd) % 6 == 2:
+			if posmod(i + int(s) + sd, 6) == 2:
 				continue
 			var o := along(pts, 0.25 + 0.09 * float(i))
 			var h := rr(0.75, 1.05)
@@ -533,9 +533,9 @@ func _battle() -> void:
 		var o := _ring_pt(r() * TAU, rr(0.5, 4.8))
 		var lean_v := Vector3(rr(-0.6, 0.6), rr(1.2, 2.0), rr(-0.6, 0.6))
 		bough(o - Vector3(0, 0.1, 0), o + lean_v, 0.02, 0.016, "wood", 4, 0.0, 1)
-		if i % 2 == 0:
+		if posmod(i, 2) == 0:
 			leaf(o + lean_v, lean_v, 0.24, 0.07, Vector3(0, 0.2, 1), col("rust", r(), 1.2), col("rust", r(), 1.8), 0.0)
-		elif i % 3 == 0:
+		elif posmod(i, 3) == 0:
 			for k in 3:
 				leaf(o + lean_v * (0.95 - 0.12 * float(k)), Vector3(0.9, -0.6, 0.2), rr(0.4, 0.75), 0.16, Vector3(0, 0.2, 1), col("cloth", r(), 0.8), col("cloth", r(), 1.2), 1.0)
 	for i in 9:
@@ -545,7 +545,7 @@ func _battle() -> void:
 			for s in 9:
 				var a1 := TAU * float(s) / 9.0
 				var a2 := TAU * float(s + 1) / 9.0
-				var cc := col(role if s % 3 != 0 else "plank", r(), 1.0)
+				var cc := col(role if posmod(s, 3) != 0 else "plank", r(), 1.0)
 				var nm := Vector3(0.2, 1.0, 0.1).normalized()
 				tri(Vector3(0, 0.10, 0), Vector3(cos(a1) * 0.42, 0.10 * cos(a1), sin(a1) * 0.42), Vector3(cos(a2) * 0.42, 0.10 * cos(a2), sin(a2) * 0.42), nm, cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true))
 	_put(Vector3(rr(-2, 2), 0.02, rr(-2, 2)), r() * TAU, func() -> void:
@@ -553,7 +553,7 @@ func _battle() -> void:
 			var a3 := TAU * float(s) / 12.0
 			var a4 := TAU * float(s + 1) / 12.0
 			bough(Vector3(cos(a3) * 0.62, 0.62 + sin(a3) * 0.60, 0.2 * sin(a3)), Vector3(cos(a4) * 0.62, 0.62 + sin(a4) * 0.60, 0.2 * sin(a4)), 0.045, 0.045, "plank", 4, 0.0, 1)
-			if s % 2 == 0 and s != 4:
+			if posmod(s, 2) == 0 and s != 4:
 				bough(Vector3(0, 0.62, 0), Vector3(cos(a3) * 0.6, 0.62 + sin(a3) * 0.58, 0.2 * sin(a3)), 0.025, 0.025, "wood", 4, 0.0, 1))
 	mass(Vector3(0.5, 0.05, -0.6), Vector3(1.7, 0.42, 1.0), "earth", 0.25, 1.0, 0.0, 1.0, STONE, -0.2, "moss", 0.75)
 
@@ -566,7 +566,7 @@ func _thorn_arch() -> void:
 		var h := rr(3.05, 4.1)
 		var w := rr(1.95, 2.9)
 		var rise := rr(0.45, 0.75)
-		var from := 1.0 if i % 2 == 0 else -1.0
+		var from := 1.0 if posmod(i, 2) == 0 else -1.0
 		var stop := 5 if r() < 0.55 else 4                  # some canes die back before they come down
 		var pts := PackedVector3Array([Vector3(-w * from, -0.1, z), Vector3(-w * 0.95 * from, h * rise, z + drift * 0.2 + rr(-0.2, 0.2)), Vector3(-w * 0.45 * from, h, z + drift * 0.45 + rr(-0.3, 0.3)),
 			Vector3(w * 0.35 * from, h * rr(0.93, 1.05), z + drift * 0.7 + rr(-0.3, 0.3)), Vector3(w * 0.95 * from, h * rr(0.62, 0.75), z + drift * 0.9), Vector3(w * rr(1.0, 1.15) * from, rr(-0.1, 0.8), z + drift)]).slice(0, stop + 1)
@@ -576,11 +576,11 @@ func _thorn_arch() -> void:
 			var o := along(pts, rr(0.12, 1.0))
 			var out := Vector3(o.x, maxf(o.y - 1.2, 0.0), 0).normalized()
 			var d := (out + Vector3(rr(-0.7, 0.7), rr(-0.2, 0.7), rr(-0.7, 0.7))).normalized()
-			if k % 3 == 0:
+			if posmod(k, 3) == 0:
 				var cc := col("thorn", r(), 1.7)
 				tri(o - Vector3(0, 0.018, 0), o + Vector3(0, 0.018, 0), o + d * 0.17, d.cross(Vector3.RIGHT).normalized(), cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true)
 			else:
-				leaf(o, d, rr(0.16, 0.30), rr(0.09, 0.15), out, col("leaf", r(), 0.45), col("leaf" if k % 5 != 0 else "cloth", r(), 0.85), 0.35)
+				leaf(o, d, rr(0.16, 0.30), rr(0.09, 0.15), out, col("leaf", r(), 0.45), col("leaf" if posmod(k, 5) != 0 else "cloth", r(), 0.85), 0.35)
 	for s: float in [-1.0, 1.0]:
 		_solid(Vector3(2.3 * s, 1.2, 0), Vector3(0.8, 2.4, 4.6))
 
@@ -618,7 +618,7 @@ func _shrine() -> void:
 		var o2 := Vector3(rr(-0.65, 0.65), 0.36, rr(0.1, 0.55))
 		for k in 5:
 			var b := TAU * float(k) / 5.0
-			leaf(o2, Vector3(cos(b), 0.5, sin(b)), 0.055, 0.04, Vector3.UP, col(["blossom", "yolk", "blue"][i % 3], 0.4, 1.0), col(["blossom", "yolk", "white"][i % 3], 0.8, 1.1), 0.0)
+			leaf(o2, Vector3(cos(b), 0.5, sin(b)), 0.055, 0.04, Vector3.UP, col(["blossom", "yolk", "blue"][posmod(i, 3)], 0.4, 1.0), col(["blossom", "yolk", "white"][posmod(i, 3)], 0.8, 1.1), 0.0)
 	_solid(Vector3(0, 0.7, -0.15), Vector3(1.4, 1.4, 0.9))
 	for i in 3:
 		_fern(_ring_pt(rr(3.4, 6.0), rr(1.1, 1.7)), rr(0.7, 1.0))
@@ -641,7 +641,7 @@ func _brook() -> void:
 	var wide := PackedFloat32Array()
 	for i in N + 1:
 		var t := float(i) / float(N)
-		mids.append(Vector3(1.5 * sin(t * 6.0 + float(sd % 7)) * sin(PI * t), 0.05, lerpf(-7.5, 7.5, t)))
+		mids.append(Vector3(1.5 * sin(t * 6.0 + float(posmod(sd, 7))) * sin(PI * t), 0.05, lerpf(-7.5, 7.5, t)))
 		wide.append(0.95 * pow(sin(PI * lerpf(0.06, 0.94, t)), 0.6))
 	for i in N:
 		var a := mids[i] - Vector3(wide[i], 0, 0)
@@ -651,7 +651,7 @@ func _brook() -> void:
 		water.append_array([a, b, e, b, f, e])
 	for i in 46:
 		var t2 := rr(0.0, 1.0)
-		var s := 1.0 if i % 2 == 0 else -1.0
+		var s := 1.0 if posmod(i, 2) == 0 else -1.0
 		var o := along(mids, t2) + Vector3((0.95 * pow(sin(PI * lerpf(0.06, 0.94, t2)), 0.6) + rr(0.0, 0.22)) * s, 0, 0)
 		if absf(o.z) < 1.0:
 			continue
@@ -663,9 +663,9 @@ func _brook() -> void:
 	for i in 9:
 		var o3 := along(mids, rr(0.08, 0.92))
 		if absf(o3.z) > 1.4:
-			_fern(o3 + Vector3(rr(1.3, 1.9) * (1.0 if i % 2 == 0 else -1.0), 0, 0), rr(0.7, 1.2))
+			_fern(o3 + Vector3(rr(1.3, 1.9) * (1.0 if posmod(i, 2) == 0 else -1.0), 0, 0), rr(0.7, 1.2))
 	for i in 40:
-		var o4 := along(mids, rr(0.1, 0.95)) + Vector3(rr(0.75, 1.1) * (1.0 if i % 2 == 0 else -1.0), 0, 0)
+		var o4 := along(mids, rr(0.1, 0.95)) + Vector3(rr(0.75, 1.1) * (1.0 if posmod(i, 2) == 0 else -1.0), 0, 0)
 		if absf(o4.z) > 1.2:
 			leaf(o4, Vector3(rr(-0.2, 0.2), 1.0, rr(-0.2, 0.2)), rr(0.4, 0.9), 0.035, Vector3(0, 0.5, 1), col("fern", r(), 0.75), col("fern", r(), 1.3), 0.8)
 	var mid := along(mids, 0.5)

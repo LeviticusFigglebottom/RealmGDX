@@ -147,7 +147,7 @@ static func _join_far(rows: Array) -> PackedFloat32Array:
 	var n := 0
 	for r: Array in rows:
 		for p: PackedFloat32Array in r[0]:
-			n += p.size() / STRIDE
+			n += int(float(p.size()) / float(STRIDE))
 	var b := PackedFloat32Array()
 	b.resize(n * FAR_STRIDE)
 	var w := 0
@@ -158,7 +158,7 @@ static func _join_far(rows: Array) -> PackedFloat32Array:
 		for p: PackedFloat32Array in r[0]:
 			for o in range(0, p.size(), STRIDE):
 				for c in STRIDE:
-					b[w + c] = p[o + c] * (1.0 if c % 4 == 3 else k)
+					b[w + c] = p[o + c] * (1.0 if posmod(c, 4) == 3 else k)
 				b[w + 12] = t.r
 				b[w + 13] = t.g
 				b[w + 14] = t.b
@@ -315,7 +315,7 @@ static func _sized(buf: PackedFloat32Array, k: float) -> PackedFloat32Array:
 		return buf
 	var out := buf.duplicate()
 	for o in range(0, out.size(), STRIDE):
-		for c in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+		for c: int in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
 			out[o + c] *= k
 	return out
 

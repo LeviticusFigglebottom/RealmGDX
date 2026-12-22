@@ -156,7 +156,7 @@ func ensure_region() -> void:
 
 func _chooser(design: RegionDesign) -> RegionFloraT:
 	_rmutex.lock()
-	if region == null:
+	if not is_instance_valid(region):
 		region = load("res://world/foliage/biome_flora_set.gd").new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
@@ -167,13 +167,13 @@ func _chooser(design: RegionDesign) -> RegionFloraT:
 
 
 func is_tree(v: String) -> bool:
-	return v in TREES or (region != null and bool(region.call(&"is_tree", v)))
+	return v in TREES or (is_instance_valid(region) and bool(region.call(&"is_tree", v)))
 
 
 ## The species whose far mesh draws `v` beyond the near range on the pages: the data's `far_as` lets look-alikes
 ## share one far MultiMesh a quad (fewer draw calls), else `v` itself.
 func far_key(v: String) -> String:
-	if region == null:
+	if not is_instance_valid(region):
 		return v
 	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
 	var k := String((fa as Array)[0]) if fa is Array else String(fa)
@@ -182,7 +182,7 @@ func far_key(v: String) -> String:
 
 ## How much larger or smaller than its own mesh the look-alike draws `v` (data `far_as`; the voxel meshes: as it is).
 func far_scale(v: String) -> float:
-	if region == null or not Fine.on() or far_key(v) == v:
+	if not is_instance_valid(region) or not Fine.on() or far_key(v) == v:
 		return 1.0
 	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
 	return float((fa as Array)[1]) if fa is Array else 1.0
@@ -270,7 +270,7 @@ func mid_of(v: String) -> Array:
 
 
 func mesh_of(v: String) -> Mesh:
-	return meshes[v] if meshes.has(v) else ((region.get(&"meshes") as Dictionary).get(v) as Mesh if region != null else null)
+	return meshes[v] if meshes.has(v) else ((region.get(&"meshes") as Dictionary).get(v) as Mesh if is_instance_valid(region) else null)
 
 
 ## The mesh a shadow set draws: the near mesh of a fine plant, else the variant without its glow surface.
@@ -286,7 +286,7 @@ func shadow_mesh_of(v: String) -> Mesh:
 
 ## The glowing voxels' arrays of a biome flora variant ([] for none): merged undergrowth adds them to its glow bucket.
 func glow_arrays_of(v: String) -> Array:
-	if region == null:
+	if not is_instance_valid(region):
 		return []
 	return (region.get(&"arrays") as Dictionary).get(v + "@glow", []) as Array
 
@@ -302,7 +302,7 @@ func arrays_of(v: String) -> Array:
 func boxes_for(v: String) -> Array:
 	if boxes.has(v):
 		return boxes[v]
-	return (region.get(&"boxes") as Dictionary).get(v, []) as Array if region != null else []
+	return (region.get(&"boxes") as Dictionary).get(v, []) as Array if is_instance_valid(region) else []
 
 
 ## [arrays] of a shared variant as a fine mesh; a tree's near mesh rides along under its own name (finish()).
@@ -537,7 +537,7 @@ func _drop_specks(vol: VoxelVolume, size: Vector3i, y_from: int) -> void:
 				for dz in range(-1, 2):
 					for dx in range(-1, 2):
 						var nb := c + Vector3i(dx, dy, dz)
-						if cells.has(nb) and not cells[nb]:
+						if cells.has(nb) and not bool(cells[nb]):
 							cells[nb] = true
 							comp.append(nb)
 		if comp.size() <= 4:

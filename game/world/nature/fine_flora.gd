@@ -57,7 +57,7 @@ static func boxes(arr: Array, tree: bool) -> Array:
 			for k in 3:
 				# The part of this side of the bole that stands between knee and head.
 				var a := vv[ii[t + k]]
-				var b := vv[ii[t + (k + 1) % 3]]
+				var b := vv[ii[t + posmod(k + 1, 3)]]
 				for y: float in [0.55, CLEAR_M]:
 					if (a.y - y) * (b.y - y) < 0.0:
 						var q := a.lerp(b, (y - a.y) / (b.y - a.y))
@@ -95,7 +95,7 @@ static func build(form: String, seed_v: int, params: Dictionary, groups: Diction
 static func hedge(variant: int, groups: Dictionary) -> Array:
 	var m: RefCounted = (load("res://world/nature/fine_flora.gd") as GDScript).new()
 	m.set(&"sd", 700 + variant)
-	m.set(&"p", {"flowers": 1 if variant == 1 else 0, "top": 0.98 + 0.07 * float(variant % 3)})
+	m.set(&"p", {"flowers": 1 if variant == 1 else 0, "top": 0.98 + 0.07 * float(posmod(variant, 3))})
 	m.call(&"set_groups", groups)
 	m.call(&"_hedge")
 	return (m.call(&"result") as Dictionary)["arrays"]
@@ -223,7 +223,7 @@ func _broad() -> void:
 	if has("strand"):
 		stream(500)
 		for i in int(num("charms", 0.0)):
-			var e3: Vector3 = ends[i % ends.size()]
+			var e3: Vector3 = ends[posmod(i, ends.size())]
 			var s0 := e3 + Vector3(rr(-0.4, 0.4), 0.0, rr(-0.4, 0.4))
 			var s1 := Vector3(s0.x, maxf(CLEAR_M, s0.y - rr(0.6, 1.3)), s0.z)
 			if lod == NEAR:
@@ -270,7 +270,7 @@ func _habit(hb: Dictionary) -> void:
 		if off < w * 0.12:
 			continue
 		limbs += 1
-		if lod != NEAR and limbs % 2 == 0:
+		if lod != NEAR and posmod(limbs, 2) == 0:
 			continue
 		stream(240 + limbs)
 		var from_y := clampf(ce2.y - off * float(hb["up"]) - h * 0.03, h * float(hb["stem"]), bole * 0.98)
@@ -354,7 +354,7 @@ func _spire() -> void:
 			var pk := Vector3(0, minf(lerpf(bole, h, t + 1.55 / float(RINGS)), h + 0.1), 0)
 			var q := w * pow(1.0 - t, taper) * 0.86 + 0.08
 			for s in 6:
-				var a1 := TAU * (float(s) + 0.5 * float(i % 2)) / 6.0
+				var a1 := TAU * (float(s) + 0.5 * float(posmod(i, 2))) / 6.0
 				var a2 := a1 + TAU / 6.0
 				var lo1 := Vector3(cos(a1) * q, y0 - 0.12 * droop * q * rr(0.6, 1.4), sin(a1) * q)
 				var lo2 := Vector3(cos(a2) * q, y0 - 0.12 * droop * q * rr(0.6, 1.4), sin(a2) * q)
@@ -450,7 +450,7 @@ func _snag() -> void:
 			var keep := _k
 			bough(el, el + Vector3(cos(a - 0.8), 0.35, sin(a - 0.8)) * l * 0.45, girth * 0.14, 0.008, "bark", 3, 0.0, 2)
 			_k = keep
-		if has("leaf") and i % 2 == 0 and i / 2 < int(num("tufts", 0.0)):
+		if has("leaf") and posmod(i, 2) == 0 and (i >> 1) < int(num("tufts", 0.0)):
 			crown(to, Vector3(0.46, 0.26, 0.46), "leaf", 26.0, 0.17, -0.2, 0.42, 0.4)
 	if has("ember") and lod != FAR:
 		stream(400)
@@ -504,7 +504,7 @@ func _weeping() -> void:
 		var steps := int((y0 - y1) / (0.20 if lod == NEAR else 0.5)) + 1
 		for k in steps:
 			var f := float(k) / float(steps)
-			var tw := a + (1.1 if k % 2 == 0 else -1.1)
+			var tw := a + (1.1 if posmod(k, 2) == 0 else -1.1)
 			leaf(Vector3(x, lerpf(y0, y1, f), z), Vector3(cos(tw) * 0.36, -1.0, sin(tw) * 0.36), sz, sz * 0.26, u, col("strand", hh, 0.76 + 0.2 * f), col("strand", hh, 1.0 + 0.2 * f), 0.4 + 0.5 * f, 0.85)
 
 
@@ -530,7 +530,7 @@ func _bearded() -> void:
 	if has("beard") and lod != FAR:
 		stream(400)
 		for i in int(num("beards", 30.0)) * (2 if lod == NEAR else 1):
-			var e2: Vector3 = ends[i % ends.size()]
+			var e2: Vector3 = ends[posmod(i, ends.size())]
 			var a := r() * TAU
 			var q2 := cr * rr(0.3, 0.95)
 			var y0 := maxf(e2.y - 0.1, 2.6)
@@ -595,7 +595,7 @@ func _palm() -> void:
 	for i in 11:
 		var t := float(i) / 10.0
 		pts.append(Vector3(cos(a0) * ln * t * t, -0.1 if i == 0 else h * t, sin(a0) * ln * t * t))
-		rad.append(lerpf(0.21, 0.12, t) * (1.35 if i == 0 else (1.08 if i % 2 == 0 else 0.92)))
+		rad.append(lerpf(0.21, 0.12, t) * (1.35 if i == 0 else (1.08 if posmod(i, 2) == 0 else 0.92)))
 	limb(pts, rad, "bark", 7, 0.05)
 	var top := pts[pts.size() - 1]
 	stream(200)
@@ -611,7 +611,7 @@ func _fronds(top: Vector3, count: int, length: float, rise: float, role: String,
 		var a := TAU * 0.382 * float(i) + r() * 0.2
 		var u := Vector3(cos(a), 0, sin(a))
 		var side := Vector3(-u.z, 0, u.x)
-		var up := rise * lerpf(1.0, 0.15, float(i % 5) / 4.0)
+		var up := rise * lerpf(1.0, 0.15, float(posmod(i, 5)) / 4.0)
 		var l := length * rr(0.82, 1.1)
 		var hh := r()
 		var steps := 9 if lod == NEAR else 4
@@ -685,14 +685,14 @@ func _cap() -> void:
 		var k := 1.0 if i == 0 else rr(0.34, 0.62)
 		var a := r() * TAU
 		var foot := Vector3.ZERO if i == 0 else Vector3(cos(a), 0, sin(a)) * spread * rr(0.75, 1.15)
-		_mushroom(foot, hgt * k, crad * k, srad * k, Vector3(rr(-0.12, 0.12), 0, rr(-0.12, 0.12)), 0.64 if i % 3 != 2 else 0.95, i)
+		_mushroom(foot, hgt * k, crad * k, srad * k, Vector3(rr(-0.12, 0.12), 0, rr(-0.12, 0.12)), 0.64 if posmod(i, 3) != 2 else 0.95, i)
 	if hgt < 1.6 or lod == FAR:
 		return
 	# The young ones about its foot, from a finger high to a knee, crowded where the stem leaves the ground.
 	for i in int(num("young", 11.0)):
 		stream(600 + i * 9)
 		var a2 := TAU * (float(i) + rr(-0.4, 0.4)) / 5.0
-		var out := srad * 1.25 + rr(0.08, 0.95) * (0.5 if i % 2 == 0 else 1.0)
+		var out := srad * 1.25 + rr(0.08, 0.95) * (0.5 if posmod(i, 2) == 0 else 1.0)
 		var h2 := rr(0.13, 0.52)
 		_mushroom(Vector3(cos(a2) * out, 0, sin(a2) * out), h2, h2 * rr(0.34, 0.60), h2 * 0.085, Vector3(cos(a2), 0, sin(a2)) * 0.22, rr(0.7, 1.3), 40 + i)
 
@@ -721,7 +721,7 @@ func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, 
 	for q in rows - 1:
 		var t := float(q) / float(rows - 1)
 		for s in sides:
-			var s2 := (s + 1) % sides
+			var s2 := posmod(s + 1, sides)
 			var p0: Vector3 = pts[q][s]
 			var p1: Vector3 = pts[q][s2]
 			var p2: Vector3 = pts[q + 1][s]
@@ -762,7 +762,7 @@ func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, 
 	for s in sides:
 		var g1 := col("gill", 0.2, 0.62)
 		var gi := Color(g1.r * 0.6, g1.g * 0.6, g1.b * 0.6, 0.7)
-		tri(rim[s], rim[(s + 1) % sides], hub + Vector3(0, rad * dome * 0.12, 0), Vector3.DOWN, g1, g1, gi, Vector3.ZERO, GLOWS, Vector2.ZERO)
+		tri(rim[s], rim[posmod(s + 1, sides)], hub + Vector3(0, rad * dome * 0.12, 0), Vector3.DOWN, g1, g1, gi, Vector3.ZERO, GLOWS, Vector2.ZERO)
 	if lod == NEAR:
 		var blades := 34 if not small else 0
 		for i in blades:
@@ -771,8 +771,8 @@ func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, 
 			var side := Vector3(-d.z, 0, d.x)
 			var out := tip + d * rad * 0.90 - Vector3(0, rad * 0.13, 0)
 			var in_top := tip + d * srad * 0.8
-			var belly := tip + d * rad * (0.50 if i % 2 == 0 else 0.62) - Vector3(0, rad * (0.17 if i % 2 == 0 else 0.13), 0)
-			var cg := col("gill", 0.9 if i % 2 == 0 else 0.4, 1.12)
+			var belly := tip + d * rad * (0.50 if posmod(i, 2) == 0 else 0.62) - Vector3(0, rad * (0.17 if posmod(i, 2) == 0 else 0.13), 0)
+			var cg := col("gill", 0.9 if posmod(i, 2) == 0 else 0.4, 1.12)
 			var ci := Color(cg.r * 0.7, cg.g * 0.7, cg.b * 0.7, 0.8)
 			tri(out, belly, in_top, side, cg, cg, ci, Vector3.ZERO, GLOWS, Vector2.ZERO, true)
 	if not small and lod != FAR and h > 1.6:
@@ -933,7 +933,7 @@ func _shards() -> void:
 		var rad := th * lerpf(0.55, 1.0, k) * 0.55
 		var s := d.cross(Vector3.RIGHT).normalized()
 		var t := d.cross(s)
-		var role := "accent" if has("accent") and i % 3 == 2 else "blade"
+		var role := "accent" if has("accent") and posmod(i, 3) == 2 else "blade"
 		var lo := foot - d * 0.15
 		var hi := foot + d * hh * 0.78
 		for q in 6:
@@ -983,7 +983,7 @@ func _deadfall() -> void:
 			leaf(o2, Vector3(rr(-0.4, 0.4), 0.05, s2), 0.15, 0.20, Vector3.UP, col("cap", r(), 0.8), col("cap", r(), 1.3), 0.0, 1.0, false, 0.05)
 	if has("fern"):
 		for i in 4:
-			var o3 := Vector3(rr(-l * 0.45, l * 0.45), 0, (rad + 0.15) * (1.0 if i % 2 == 0 else -1.0))
+			var o3 := Vector3(rr(-l * 0.45, l * 0.45), 0, (rad + 0.15) * (1.0 if posmod(i, 2) == 0 else -1.0))
 			for k in 7:
 				var b := TAU * float(k) / 7.0
 				leaf(o3, Vector3(cos(b), rr(0.55, 1.0), sin(b)), rr(0.28, 0.44), 0.10, Vector3.UP, col("fern", r(), 0.8), col("fern", r(), 1.25), 0.5)
