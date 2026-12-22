@@ -1386,7 +1386,9 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	# keeps the foe inside the middle of the frame wins, if it has to come in for it.
 	var half_h := atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
 	var off_axis := (-cb.z).angle_to(foe - lens)
-	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 4.0
+	# (Stage four: 4 was less than a long boom could win. From a corner of the cistern the lens stood 3.4 m off, square to the
+	# line, with the locked spider out of the picture: nothing outweighs losing the foe now, his own view included.)
+	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 10.0
 	var space := actor.get_world_3d().direct_space_state
 	# How much of the frame is a wall at the lens: the open distance toward the left and right thirds of the view.
 	var open := 0.0
