@@ -779,13 +779,18 @@ void apply_directive(World& w, const Command& c) {
         Settlement& s = w.settlement(target);
         f.treasury -= w.P.dir_wall_cost;
         s.walls = (u8)(s.walls + 1);
-    } else if (kind == DIR_DECLARE_WAR) {                            // the crown's own war: the decree is its cause
+    }
+    if (kind == DIR_DECLARE_WAR) {                                   // the crown's own war: the decree is its cause
         Command wc{fid, c.seq, OP_DECLARE_WAR, 0, enemy, {0, 0, 0, 0}, ev, 0, 0, 0};
         apply_command(w, wc, nullptr);
-    } else if (kind == DIR_MUSTER) {                                 // the host is called up at once, even in peace
+    }
+    // Muster, and a war the crown declares: the host is called up at once (a war decree at the plain levy, a muster
+    // at politics.directive_muster_levy), paid from the treasury (at most half of it), unless one is under arms.
+    if (kind == DIR_MUSTER || kind == DIR_DECLARE_WAR) {
         if (!(f.army && id_index(f.army) < w.parties.size() && (w.party(f.army).flags & PTF_ALIVE))) {
             const u32 pop = w.realm_population(fid);
-            fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion)), w.P.dir_muster_levy);
+            fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
+            if (kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);
             i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
             const i64 afford = fxl_floor(f.treasury) / 2;
             if (troops > afford) troops = afford;

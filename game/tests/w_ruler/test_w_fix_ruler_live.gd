@@ -11,6 +11,8 @@ extends SceneTree
 ##   R4  The war band (a hired sword and two companions) is kept: a quick load with no quick save on disk does not
 ##       empty it, a night does not either; the muster card pays the band's wages ahead from the purse; F5 then F9
 ##       brings back the band and every decree in force.
+##   R6  A declared war calls the realm's host up at once (the treasury pays), the muster card offers the march with
+##       it, and at war the ruler may still muster the levies and seek peace.
 ##   R5  The map table's prompt says what it is for, and the card opens on its own page, not the page last left.
 ##   godot --headless --path game --script res://tests/w_ruler/test_w_fix_ruler_live.gd
 
@@ -140,6 +142,24 @@ func _run() -> void:
 		and not priced.is_empty() and priced.all(func(c: Dictionary) -> bool: return String(c.hint).contains("Price:")),
 		"the raise holds for its days and every open decree names its price", "raise: %s; first price: %s" % [str(raise_row), String((priced[0] as Dictionary).hint) if not priced.is_empty() else ""])
 	await p.close_all()
+
+	# ---------------------------------------------------------------- R6: a declared war raises the host; muster and peace stay open
+	await _open_table()
+	await _click("realm_decrees")
+	var pre_war := _policy()
+	var war_id := await p.click_choice(["decree_declare_war"])
+	await p.close_all()
+	var at_war := _policy()
+	await _open_table()
+	var wpage := await _click("realm_decrees")
+	await p.close_all()
+	_gate("R6", war_id != "" and int(at_war.get("wars", 0)) > int(pre_war.get("wars", 0)) and int(at_war.get("army_troops", 0)) > 0
+		and float(at_war.get("treasury", 0.0)) < float(pre_war.get("treasury", 0.0)),
+		"a declared war calls the realm's host up at once, paid from the treasury", "%s: wars %d -> %d, host %d -> %d, treasury %d -> %d" % [war_id,
+		int(pre_war.get("wars", 0)), int(at_war.get("wars", 0)), int(pre_war.get("army_troops", 0)), int(at_war.get("army_troops", 0)),
+		int(float(pre_war.get("treasury", 0.0))), int(float(at_war.get("treasury", 0.0)))])
+	_gate("R6", bool(_choice(wpage, "decree_muster").get("on", false)) and bool(_choice(wpage, "decree_make_peace").get("on", false)),
+		"at war the ruler may still muster the levies and seek peace", "muster %s; peace %s" % [str(_choice(wpage, "decree_muster")), str(_choice(wpage, "decree_make_peace"))])
 	var r_mu := await _decree("muster")
 	var in_force := _in_force()
 	_gate("R1", in_force.has("raise_taxes") and in_force.has("muster") and int((r_mu.after as Dictionary).get("army_troops", 0)) > 0,
@@ -187,7 +207,9 @@ func _run() -> void:
 		"the Treasury & Council page names the realm treasury the ruler commands", str(council.slice(0, 8)))
 
 	# ---------------------------------------------------------------- R4: the war band is kept and paid
-	await p.visit(["side:warband_muster"], [["hire:yard_sword"]], "muster: hire")
+	var hire := await p.visit(["side:warband_muster"], [["hire:yard_sword"]], "muster: hire")
+	var march: Array = ((hire.get("card", {}) as Dictionary).get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("march:") and bool(c.on))
+	_gate("R6", not march.is_empty(), "the muster card offers to march with the realm's host", str(march))
 	await p.visit(["comp:ask:comp_bram"], [["join"]], "Bram")
 	await p.visit(["comp:ask:comp_maren"], [["join"]], "Maren")
 	var n0 := _band().size()

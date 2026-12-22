@@ -1930,8 +1930,9 @@ func _refresh_modal() -> void:
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
 		if pdesk != null:
-			var pk := "plot.page.open.ruler" if pdesk.is_ruler(_active_slot_id) else "plot.page.open"
-			choices.append({"id": PLOTS_OPEN, "text": pdesk.text(pk), "hint": pdesk.text(pk + ".hint"), "enabled": true})
+			var ruler := pdesk.is_ruler(_active_slot_id)
+			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),
+				"hint": pdesk.text("plot.page.open.ruler.hint" if ruler else "plot.page.open.hint"), "enabled": true})
 		if _session != null:   # P5: rank verbs used here (the decrees have their own page above)
 			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id).filter(
 				func(c: Dictionary) -> bool: return desk == null or not String(c["id"]).contains("decree")))
