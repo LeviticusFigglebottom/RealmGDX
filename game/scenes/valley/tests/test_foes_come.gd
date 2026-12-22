@@ -68,7 +68,7 @@ func _run() -> void:
 			if w.ensure_dungeon(sl, w.roster_spec(sl)) == null:
 				continue
 			var st := w.site_dungeons.state(sl)
-			var kind := String(((st.get("plan", {}) as Dictionary).get("family", (st.get("plan", {}) as Dictionary).get("kind", sl))))
+			var kind := String((st.get("plan", {}) as Dictionary).get("kind", str(sl)))
 			var b: Variant = st.get("bestiary", null)
 			if not kinds.has(kind) and b is DungeonBestiary and (b as DungeonBestiary).alive_count() >= 3:
 				kinds[kind] = true
@@ -100,11 +100,20 @@ func _level(slot: int) -> void:
 	var foes: Array = b.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive) and not bool(r.get("lurk", false)) and not bool(r.get("dormant", false)))
 	var door := b.world_to_cell(a.global_position)
 	var cut_off: Array = []
+	var locked: Array = []
+	var all_open := DungeonPaths.build(b._stand_cols) if not b.paths.shut.is_empty() else null
 	for r: Dictionary in foes:
 		var way := b.paths.way(door, Vector3(r.cell))
 		if way.is_empty() or way[-1].distance_to(Vector3(r.cell)) > 14.0:
-			cut_off.append("%s %s" % [r.id, r.cell])
-	_ok("FC1", cut_off.is_empty() and foes.size() >= 3, "slot %d: a way from the door to each of %d foes (%d places) %s" % [slot, foes.size(), b.paths.graph.get_point_count(), cut_off])
+			var free := all_open.way(door, Vector3(r.cell)) if all_open != null else PackedVector3Array()
+			if not free.is_empty() and free[-1].distance_to(Vector3(r.cell)) <= 14.0:
+				locked.append(r)               # behind a door that is still locked: he meets it when he has the key
+				continue
+			cut_off.append("%s %s, room %s, its place %.1f cells off, the way ends %.1f cells off at %s" % [r.id, r.cell, b.paths.room_at(Vector3(r.cell)), b.paths.graph.get_point_position(b.paths._near(Vector3(r.cell))).distance_to(Vector3(r.cell)), way[-1].distance_to(Vector3(r.cell)) if not way.is_empty() else -1.0, way[-1] if not way.is_empty() else Vector3.ZERO])
+	_ok("FC1", cut_off.is_empty() and foes.size() >= 3, "slot %d: a way from the door to each of %d foes, but %d behind a locked door (%d places) %s" % [slot, foes.size(), locked.size(), b.paths.graph.get_point_count(), cut_off])
+	for r2: Dictionary in locked:
+		_reset(r2, Vector3(r2.home), true)
+	foes = foes.filter(func(x: Dictionary) -> bool: return not locked.has(x))
 	await _behind_walls(slot, b, foes)
 	await _door_and_loss(slot, b, foes)
 	await _cost(slot, b, foes)

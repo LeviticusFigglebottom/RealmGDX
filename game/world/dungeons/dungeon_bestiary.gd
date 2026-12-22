@@ -350,6 +350,7 @@ func _lost_him(rec: Dictionary, rows: Array) -> bool:
 	return false
 
 
+const FROM_HERE_M := 0.8
 const STILL_S := 1.0             # awake, not in reach and on the same spot this long: something low is in the way
 
 func _go_round(rec: Dictionary, rows: Array) -> bool:
@@ -358,15 +359,34 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	var q := _nearest_quarry(rec, rows)
 	if q.is_empty():
 		return false
+	var on: Dictionary = rec.get("way", {})
+	if not on.is_empty() and float(on.len) > 6.0 and sim_time < float(rec.get("look_at", 0.0)) and int(on.i) < (on.way as PackedVector3Array).size() - 1 \
+			and _along(rec, on, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
+		return true                          # far from him and on its way: it looks up only every LOOK_UP_S
+	rec["look_at"] = sim_time + LOOK_UP_S
 	var hw := (q.actor as RigActor).global_position
 	var hero := world_to_cell(hw)
 	var me := Vector3(rec.cell)
 	var short := (PLAYER_RADIUS_M + _girth(rec, hw) + STAND_OFF_M) / S + 3.0
-	if (rec.get("still_at", Vector3.INF) as Vector3).distance_to(me) > 0.5 or float(rec.attack_t) >= 0.0:
+	if (rec.get("still_at", Vector3.INF) as Vector3).distance_to(me) > 5.0 or float(rec.attack_t) >= 0.0:
 		rec["still_at"] = me
 		rec["still_t"] = sim_time
 	var held := sim_time - float(rec.get("still_t", sim_time)) > STILL_S and me.distance_to(hero) * S > float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m)
-	if not wall_between(me, hero) and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short):
+	var walled := wall_between(me, hero)
+	if held and not walled and me.distance_to(hero) * S <= (short - 3.0) * S + FROM_HERE_M and not _token_held_by_other(rec, rows):
+		# something low keeps it a hand's breadth out of its reach: it strikes from where it is
+		var ai0: MonsterAI = rec.ai
+		ai0.target_slot = int(q.slot)
+		ai0.call("_transition", &"telegraph")
+		ai0.telegraph_ticks_left = 1
+		rec.hold_t = float(rec.windup_s)
+		rec.windup_at = sim_time
+		rec.swing_n = int(rec.swing_n) + 1
+		rec.lunging = true
+		rec["still_t"] = sim_time
+		_face(rec, hw)
+		return true
+	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short):
 		rec["round"] = false
 		rec.erase("way")
 		return false
@@ -382,6 +402,7 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	return true
 
 
+const LOOK_UP_S := 0.35
 const HURRY := 1.6               # a body that hunts him round a corner goes at a run ...
 const HURRY_M := 3.0             # ... until this near, by the way it takes
 
@@ -545,6 +566,10 @@ func _spawn_occupants() -> void:
 		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
 		var cell: Vector3i = o.cell
+		if paths != null and paths.graph.get_point_count() > 0 and not paths.room_at(Vector3(cell)):
+			var roomy := paths.graph.get_point_position(paths.graph.get_closest_point(Vector3(cell)))
+			if roomy.distance_to(Vector3(cell)) * S < 2.5:
+				cell = Vector3i(roomy)       # set down where it could not take a step: to the nearest place it can
 		var attacks: Array = resolved.get("attacks", [])
 		var a0: Dictionary = attacks[0] if not attacks.is_empty() else {}
 		var rec := {
