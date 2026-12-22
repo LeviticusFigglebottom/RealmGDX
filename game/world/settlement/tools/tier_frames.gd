@@ -63,6 +63,11 @@ func _run() -> void:
 		var df := FileAccess.open(String(args["dump"]), FileAccess.WRITE)
 		df.store_var(by.values())
 		df.close()
+		# and the plan as the game has it, for tools/worldgen/town_plan_draw.py
+		var pj := FileAccess.open(String(args["dump"]) + ".json", FileAccess.WRITE)
+		pj.store_string(JSON.stringify({"seed": rg.design.seed_val, "places": rg.design.settlement_recs.map(func(r0: Dictionary) -> Variant: return Lab._plain(r0)),
+			"roads": (rg.design.plan["roads"] as Array).map(func(r1: Dictionary) -> Variant: return Lab._plain({"points": r1["points"], "half_width": r1["half_width"]}))}))
+		pj.close()
 		print("tier_frames: %d parts written" % by.size())
 		OS.kill(OS.get_process_id())
 		return
