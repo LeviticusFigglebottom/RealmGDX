@@ -97,7 +97,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   **PC merge notes:** shared-file edits are listed per part above and in `docs/cloud/n/reach/*.md`; PC-lane dirs
   untouched (`game/ui`, `game/rig`, menu scenes, settlement/region, dungeons, chronicle/: no edits; checked by diff). New save
   sections: `valley_land` (ECON), `valley_needs`, `valley_homestead`, `n_water` (TRVL); rows in `docs/SAVES.md`.
-- 00:10 UTC weave done and fast-forwarded into `claude/cloud-n-all` (`ValleyWeave`, data `data/ai/valley_weave.json`):
+- 23:58 UTC weave done and fast-forwarded into `claude/cloud-n-all` (`ValleyWeave`, data `data/ai/valley_weave.json`):
   family moves into the finished homestead (door lot residents know; toast, notice, door greeting; fixed the family
   reading the homestead's `house_ready`, true at a bare plot, instead of "finished"); residents within 6 m remark on a
   catch, harvest, hunt, glut, shop, boat or war gear (each kind once a day, <=6 a day, >=20 s apart); till/harvest/dig/
@@ -105,5 +105,27 @@ built from plans on the player's own land outside town and reuses whatever X lan
   (the bus `eat` requires `item`; the fish left the pack, hunger stayed); eat your own grain/eggs/meat; quarry stone
   proven to reach the builders' pile. `docs/FORK_DRIFT.md` refreshed (1712 -> 1726 scripts; no new drift).
   Open: remark bounds not saved (a line may repeat after load); spouse waits on the doorstep at night (no interior).
-- 00:15 UTC round 3 started: `claude/cloud-n-clock` investigates two agents' reports that one sleep (and maybe
+- 00:00 UTC round 3 started: `claude/cloud-n-clock` investigates two agents' reports that one sleep (and maybe
   midnight) moves the days twice, which would double crop, shop, fever and child timings.
+- 01:35 UTC clock round done, fast-forwarded into `claude/cloud-n-all` (`a9e5678d`). **Real pre-existing bug fixed
+  (on the base `c416fbbc` too, since 06b66237 2026-12-19):** every day rollover ran the Chronicle a second day
+  (`ValleySession.advance_world_days` -> `m13_session.advance_ticks(n_days*1440, chronicle)` ->
+  `EnchantingCrafts.advance_chronicle_ticks` -> `run_to_tick`, after the callers had already moved it): one night's rest
+  or crossing midnight moved the Chronicle +2 days, 1-day travel +2880 min. Fix: one line in `valley_session.gd`
+  (`# lane N clock`): M13 follows the Chronicle's tick and no longer runs it. The existing `test_living_clock_valley` V3
+  is green again. No `chronicle/` change; `chronicle_ci.sh` green, goldens unchanged. Two lane-N e2e tests had
+  encoded the bug and were adjusted (reasons in `docs/cloud/n/reach/clock.md`). Weave remark bounds now save inside
+  the ECON `valley_land` record (optional keys, `SAVES.md` row updated).
+  `test_valley_mounts` perf gate (ridden tick < 100 us) fails only under heavy parallel load (111-134 us with 3-5
+  Godots); 100/100 on an idle box (62 us). Not a lane-N regression.
+  Seen once in a 5-parallel stress run: engine signal 11 after "caller thread can't call propagate_notification() on
+  /root" (a worker thread touching the tree; not lane-N code). ValleyClock (residents) lags the sky up to 0.5 s after
+  a time jump (AI lane).
+- 01:35 UTC INBOX_N (evening): Z merges READY branches into `claude/cloud-z-all`; later fixes go on top of
+  `claude/cloud-n-all` in small commits (done: `9ef0c6b1..a9e5678d` on top of `619d20db`). Not starting new work
+  until `cloud-z-all` is ready to base on, per the inbox.
+- Lane list status: items 1-5 done in the walked world except coastal sailing, which is headless only because the
+  valley has no coast (blocked on world/region lanes: a coast and a harbour). Remaining look-and-feel items are
+  PC-only (swing from the saddle, rower pose, pet/table/barrel/boat meshes, children's bodies, walkable homestead
+  interior) and are listed in `docs/cloud/n/REACH.md`. PC decisions pending: `player.needs` default `wet_cold`
+  (= "light"); permadeath with no heir still lets the player get up.
