@@ -9,7 +9,7 @@ extends SceneTree
 ##        <= names_per_window (8)
 ##   FH3  a goal line on screen at every sample when no window or card is up, never empty
 ##   FH4  0 SCRIPT ERROR, the hour played (>= 60 minutes) and the player moved by keys
-## A name is a capitalised word that is not the first of its sentence, or that begins one but never appears in lower
+## A name is a run of capitalised words (joined by "of"/"the": "Alden of Oakhaven") not the first of its sentence, or that begins one but never appears in lower
 ## case in the game's player strings and dialogue (ui/strings/en_ui.json, data/dialogue): "Vespera" is a name, "Look"
 ## and "The" are not. The arrival digest (news on reaching a place) counts as one notice.
 ## The planted fault (`-- --planted`): the pacing gate off (ValleyFirstHour.planted_no_pacing); FH1 or FH2 must fail.
@@ -122,8 +122,29 @@ func _load_common() -> void:
 			common[m.get_string()] = true
 
 
-## The proper names in `text`: capitalised words not at a sentence's start, or at one but never in lower case.
+## The proper names in `text`: capitalised words not at a sentence's start, or at one but never in lower case. A run of
+## them, side by side or joined by "of" / "the", is one name ("Alden of Oakhaven", "Eastgate Cottage", "Tithe Granary"):
+## QA's limit is eight new names in ten minutes, not eight capitalised words.
 func names_in(text: String) -> Array:
+	var out: Array = []
+	var runs: Array = []                      # [start, end, name]
+	for t: Array in _name_words(text):
+		if not runs.is_empty():
+			var gap := text.substr(int(runs.back()[1]), int(t[0]) - int(runs.back()[1]))
+			if gap == " " or gap == " of " or gap == " the ":
+				runs.back()[1] = t[1]
+				runs.back()[2] = text.substr(int(runs.back()[0]), int(t[1]) - int(runs.back()[0]))
+				continue
+		runs.append([t[0], t[1], t[2]])
+	for r: Array in runs:
+		var nm := String(r[2]).trim_suffix("'s").trim_suffix("'")
+		if not out.has(nm):
+			out.append(nm)
+	return out
+
+
+## The capitalised words of `text` that are names by the rule above: [start, end, word].
+func _name_words(text: String) -> Array:
 	var out: Array = []
 	var rx := RegEx.create_from_string("[A-Z][a-z']{2,}")
 	for m: RegExMatch in rx.search_all(text):
@@ -138,8 +159,8 @@ func names_in(text: String) -> Array:
 				or before.ends_with("(")
 		if initial and common.has(w.to_lower()):
 			continue
-		if w.length() >= 3 and not out.has(w):
-			out.append(w)
+		if w.length() >= 3:
+			out.append([s, s + w.length(), w])
 	return out
 
 
