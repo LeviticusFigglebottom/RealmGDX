@@ -10,6 +10,7 @@ The 12 weapons, 3 shields, the arrow and the quiver of `docs/VOXEL_GEAR_SPEC.md`
 | `tools/gear_grids/gear_facets.py` | The same ops as faceted geometry: ground blades, axe bits, turned hafts, bow limbs, curved shield boards with texel paint. |
 | `tools/gear_grids/gear_grids.py` | `check`, `export`, `render`. |
 | `docs/gear-grids/contact_sheet.png` | Preview of every item at steel tier; `contact_sheet_masterwork_gilt.png` the same at the gilt tier. |
+| `docs/gear-grids/armoury_*.jpg` | The 35 items of 2026-12-21 in the game itself (`game/tools/visual_audit/new_gear_sheet.gd`): steel, then iron beside gilt. The two contact sheets above predate them. |
 
 ```
 pip install -r tools/gear_grids/requirements.txt
