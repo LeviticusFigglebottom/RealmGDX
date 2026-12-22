@@ -1652,11 +1652,11 @@ static func assign_variants(design: RegionDesign, rec: Dictionary) -> void:
 			if String(p["kind"]) != "structure":
 				continue
 			if not role.has(String(p["id"])):
-				if String(p.get("wall", "")) == "run":
-					p["variant"] = 0                  # the wall's runs and towers: one prefab each, all round the town
+				p["variant"] = 0                      # the wall's runs, towers and gates: one prefab each, all round the town
 				continue
 			var bld: Dictionary = role[String(p["id"])]
 			if String(bld["role"]) != "home":
+				p["variant"] = 0                      # one of a kind, but drawn with the rest (RegionTown)
 				continue
 			var field := "look" if p.has("look") else "style"
 			var sty: Dictionary = p.get(field, {})

@@ -626,10 +626,12 @@ func prefab(part: Dictionary) -> Dictionary:
 	if out.has("surfaces") and out.get("mesh") == null:
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
 		_surfs[key] = out["surfaces"]
-	if out.get("coarse") is Array:
-		_surfs[key + "|coarse"] = [[(out["coarse"] as Array)[0], false]] if (out["coarse"] as Array)[0] != null else []
-		_used[key + "|coarse"] = Time.get_ticks_msec()
-		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
+	if out.get("forms") is Dictionary:       # a town's: with the other surfaces, so they are packed away alike
+		for fk: String in out["forms"]:
+			var fv: Array = out["forms"][fk]
+			_surfs[key + "|" + fk] = [[fv, false]] if fk == "shade" else [[fv[0], false], [fv[1], true]].filter(func(sf: Array) -> bool: return sf[0] != null)
+			_used[key + "|" + fk] = Time.get_ticks_msec()
+		out["forms"] = true
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
 	_mutex.unlock()
 	kl.unlock()
@@ -740,25 +742,19 @@ func mesh_arrays(m: ArrayMesh) -> Array:
 	return out
 
 
-## From this far to the middle of a site's instances of one prefab, they are drawn in coarse voxels (VoxelCraft.coarse_arrays).
-const COARSE_M := 140.0
-
-
 ## Building variants drawn as instances (settlement_rules.json "variants"); REALM_NO_VARIANTS=1 batches them (the A/B photos).
 static func variants_on() -> bool:
 	return OS.get_environment("REALM_NO_VARIANTS") == ""
 
 
-## One prefab's variants in a site: a MultiMeshInstance3D of the prefab's one shared mesh, which every site in reach
-## shares and which goes when the last of them does (_inst_mesh holds it weakly; its surfaces stay in memory for the
-## next time). One surface, so one draw a pass. Returns the draws.
-func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, glow_mat: Material, ups: Variant) -> int:
-	var xfs: Array = g["xfs"]
+## The MultiMesh buffer of [[key, transform, tint, wear]]: transform by rows, the tint as the instance's colour (its alpha
+## is 1: the vertex colour's alpha is the sky openness, never tinted), the wear in custom data .r (voxel.gdshader, grime).
+static func instance_buffer(items: Array) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
-	buf.resize(xfs.size() * 20)
-	for i in xfs.size():
-		var x: Transform3D = xfs[i]
-		var c: Color = g["tints"][i]
+	buf.resize(items.size() * 20)
+	for i in items.size():
+		var x: Transform3D = items[i][1]
+		var c: Color = items[i][2]
 		var o := i * 20
 		for r in 3:
 			buf[o + r * 4] = x.basis.x[r]
@@ -768,24 +764,14 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 		buf[o + 12] = c.r
 		buf[o + 13] = c.g
 		buf[o + 14] = c.b
-		buf[o + 15] = 1.0                 # the vertex colour's alpha is the sky openness: never tinted
-		buf[o + 16] = float(g["wears"][i])
-	var solid: Variant = (g["solid"] as Array)[0]
-	if solid == null:
-		return 0
-	var coarse: Variant = ((g["coarse"] as Array)[0] as Array)[0] if not (g["coarse"] as Array).is_empty() else null
-	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
-	if coarse == null:
-		return 1
-	# Far off, the same houses in voxels twice the size: past COARSE_M the nearest of them is some 100 m from the eye,
-	# where such a voxel is about a pixel. Only one of the two is ever drawn.
-	near.visibility_range_end = COARSE_M
-	var far := _instances(node, key + "|coarse", coarse as Array, xfs.size(), buf, mat, ups)
-	far.visibility_range_begin = COARSE_M
-	return 1
+		buf[o + 15] = 1.0
+		buf[o + 16] = float(items[i][3])
+	return buf
 
 
-func _instances(node: Node3D, key: String, solid: Array, count: int, buf: PackedFloat32Array, mat: Material, ups: Variant) -> MultiMeshInstance3D:
+## A town prefab's outside as one shared mesh. The sites that need it hand its buffers over in their uploads (the first
+## fills it, `_shell_up`); it goes when no site or RegionTown holds it.
+func shell_mesh(key: String) -> ArrayMesh:
 	_mutex.lock()
 	var wr: WeakRef = _inst_mesh.get(key)
 	var mesh: ArrayMesh = wr.get_ref() if wr != null else null
@@ -793,25 +779,53 @@ func _instances(node: Node3D, key: String, solid: Array, count: int, buf: Packed
 		mesh = ArrayMesh.new()
 		_inst_mesh[key] = weakref(mesh)
 	_mutex.unlock()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.use_custom_data = true
-	# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
-	var up_mesh := [mesh, [solid], mat, RegionPager.arrays_bytes(solid as Array)]
-	var up_inst := [mm, count, buf, mesh, buf.size() * 4]
-	if ups == null:
-		RegionPager.upload(up_mesh)
-		RegionPager.upload(up_inst)
-	else:
-		(ups as Array).append(up_mesh)
-		(ups as Array).append(up_inst)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "Variants_%d" % node.get_child_count()
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	node.add_child(mmi)
-	return mmi
+	return mesh
+
+
+## Worker: a town prefab whole, rooms and lit surfaces and all, on the card (RegionTown._load).
+func whole_mesh(key: String, mat: Material, glow_mat: Material) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	var forms := _variant_arrays(key, {})
+	for g in 2:
+		if forms[g] != null:
+			Kit.put_surface(m, forms[g] as Array)
+			m.surface_set_material(m.get_surface_count() - 1, glow_mat if g == 1 else mat)
+	return m
+
+
+static var _shade_mat: StandardMaterial3D = null
+
+
+## The site's shadow: every outside face of its houses as one plain mesh that only the shadow maps see. The houses
+## themselves (RegionTown) cast none: a few thousand triangles for a house's hundred thousand, one draw a cascade.
+static func _shade_node(faces_of: Array) -> MeshInstance3D:
+	var v := PackedVector3Array()
+	var ix := PackedInt32Array()
+	for f: Array in faces_of:
+		var base := v.size()
+		v.append_array((f[1] as Transform3D) * (f[0][Mesh.ARRAY_VERTEX] as PackedVector3Array))
+		var from := ix.size()
+		ix.append_array(f[0][Mesh.ARRAY_INDEX] as PackedInt32Array)
+		if base > 0:
+			for i in range(from, ix.size()):
+				ix[i] += base
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_INDEX] = ix
+	var mi := MeshInstance3D.new()
+	mi.name = "ShadowShell"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	mi.set_meta(&"shade", a)
+	return mi
+
+
+static func shade_material() -> StandardMaterial3D:
+	if _shade_mat == null:
+		_shade_mat = StandardMaterial3D.new()
+		_shade_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shade_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _shade_mat
 
 
 ## A variant's surfaces as [solid arrays or null, lit arrays or null]: the mesher's solid and swaying surfaces share a
@@ -871,7 +885,7 @@ func _surfaces(key: String) -> Array:
 func pack_idle(idle_ms: int) -> int:
 	var now := Time.get_ticks_msec()
 	_mutex.lock()
-	var keys: Array = _surfs.keys().filter(func(k: String) -> bool: return now - int(_used.get(k, now)) >= idle_ms and (_ready.has(k) or k.ends_with("|coarse")))
+	var keys: Array = _surfs.keys().filter(func(k: String) -> bool: return now - int(_used.get(k, now)) >= idle_ms and (_ready.has(k) or k.ends_with("|shell") or k.ends_with("|coarse") or k.ends_with("|shade")))
 	_mutex.unlock()
 	var saved := 0
 	for key: String in keys:
@@ -1096,8 +1110,11 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var dressed := st.has("dress")
 	var dbatch := Kit.Batch.new()
 	var sbatch := Kit.Batch.new()
-	var inst := {}                       # prefab key -> {solid, xfs, tints, wears}: the variants (_instance_layer)
-	var pbatch := Kit.Batch.new()        # the variants' panes at a site drawn part by part
+	var town_items: Array = []           # [key, transform, tint, wear] of a town's houses and walls (RegionTown draws them)
+	var town_keys := {}
+	var pbatch := Kit.Batch.new()        # their lit panes, near ...
+	var fbatch := Kit.Batch.new()        # ... and all of them in coarse voxels, panes too, for the site seen from far
+	var shades: Array = []
 	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
@@ -1118,17 +1135,19 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		if dressed and String(p["kind"]) == "structure" and not p.has("wall") and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if p.has("variant") and variants_on():
-			# P1 perf: a variant is an instance of its prefab's one mesh (no vertices copied), with the plot's tint and
-			# wear; grouped per prefab below.
+			# P1 perf: a town's houses and walls are drawn for the whole place by RegionTown, as instances of their
+			# prefab's shared meshes. What belongs to the site: their panes, their far form, their shadow.
 			var ik := part_key(p)
-			if not inst.has(ik):
-				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": _surfaces(ik + "|coarse") if pf.has("coarse") else [], "xfs": [], "tints": [], "wears": []}
-			var lit: Variant = (inst[ik]["solid"] as Array)[1]
-			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
-				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
-			(inst[ik]["xfs"] as Array).append(xf)
-			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
-			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
+			var it := [ik, xf, p.get("tint", Color.WHITE), float(p.get("wear", 0.0))]
+			town_items.append(it)
+			town_keys[ik] = true
+			for sf0: Array in _surfaces(ik + "|shell"):
+				if bool(sf0[1]):
+					pbatch.add_arrays(sf0[0] as Array, xf, true)
+			for sf1: Array in _surfaces(ik + "|coarse"):
+				fbatch.add_arrays(Kit.tinted(sf1[0] as Array, it[2] as Color) if not bool(sf1[1]) else sf1[0] as Array, xf, bool(sf1[1]))
+			for sf2: Array in _surfaces(ik + "|shade"):
+				shades.append([sf2[0], xf])
 		elif merged or dressed:
 			var into := batch
 			if dressed:
@@ -1163,15 +1182,38 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
 	var draws := 0
-	for ik2: String in inst:
-		draws += _instance_layer(node, ik2, inst[ik2], mat, glow_mat, ups)
-	if not pbatch.is_empty():
-		var pmi := MeshInstance3D.new()
-		pmi.name = "Panes"
-		pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		RegionPager.pend_mesh(pmi, RegionPager.batch_surfaces(pbatch, mat, glow_mat), ups)
-		draws += 1
-		node.add_child(pmi)
+	var town := {}
+	if not town_items.is_empty():
+		town = {"items": town_items, "near": [] as Array[Node3D], "far": [] as Array[Node3D], "shells": []}
+		var box := Rect2((town_items[0][1] as Transform3D).origin.x, (town_items[0][1] as Transform3D).origin.z, 0.0, 0.0)
+		for it2: Array in town_items:
+			var tp := (it2[1] as Transform3D).origin
+			box = box.expand(Vector2(tp.x, tp.z))
+		town["rect"] = box.grow(5.0)
+		for tk: String in town_keys:
+			var sm := shell_mesh(tk)
+			(town["shells"] as Array).append(sm)        # held here: the town may not have drawn it yet
+			for sf3: Array in _surfaces(tk + "|shell"):
+				if not bool(sf3[1]):
+					var up := [sm, [sf3[0]], mat, RegionPager.arrays_bytes(sf3[0] as Array)]
+					if ups == null:
+						RegionPager.upload(up)
+					else:
+						(ups as Array).append(up)
+		for tb: Array in [[pbatch, "Panes", "near"], [fbatch, "FarHouses", "far"]]:
+			if (tb[0] as Kit.Batch).is_empty():
+				continue
+			var tmi := MeshInstance3D.new()
+			tmi.name = tb[1]
+			tmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			tmi.visible = tb[2] == "near"
+			RegionPager.pend_mesh(tmi, RegionPager.batch_surfaces(tb[0], mat, glow_mat), ups)
+			(town[tb[2]] as Array).append(tmi)
+			node.add_child(tmi)
+		var shn := _shade_node(shades)
+		RegionPager.pend_mesh(shn, [[shn.get_meta(&"shade"), shade_material()]], ups)
+		shn.remove_meta(&"shade")
+		node.add_child(shn)
 	if dressed and visuals and not sbatch.is_empty():
 		var stmi := MeshInstance3D.new()
 		stmi.name = "Structures"
@@ -1212,7 +1254,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	body.name = "SiteCollision_%s" % String(st["id"])
 	body.collision_layer = 1
 	body.collision_mask = 0
-	return {"node": node, "body": body, "faces": faces, "shared": shared, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+	return {"node": node, "body": body, "faces": faces, "shared": shared, "town": town, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
 
 
 ## Steps it takes to stand a variant's solid up: one shape a step, SHARED_TRIS triangles each.

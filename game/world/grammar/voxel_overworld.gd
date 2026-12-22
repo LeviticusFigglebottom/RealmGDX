@@ -1387,6 +1387,9 @@ func _shadows_by_distance(list: Array, focus: Array[Vector3], reach: float) -> v
 				near2 = true
 				break
 		var mi3: GeometryInstance3D = rec2["mi"]      # a mesh, or a town's building variants
+		if mi3.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			mi3.visible = near2                    # a town site's plain shadow mesh (RegionSites._shade_node)
+			continue
 		var want2 := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi3.cast_shadow != want2:
 			mi3.cast_shadow = want2
@@ -1631,7 +1634,7 @@ func _build_dressing(between := Callable()) -> void:
 			bt.move_glow_to(gb)
 			cell_glow[ci] = gb
 			if not bt.is_empty():
-				cell_mesh[ci] = bt.commit(mat_v, mat_g)
+				cell_mesh[ci] = bt.commit(mat_v, mat_g, true)
 		cell_batches[ci] = bt
 		cell_cols[ci] = faces,
 		cell_keys.size(), -1, true, "voxel craft merge")

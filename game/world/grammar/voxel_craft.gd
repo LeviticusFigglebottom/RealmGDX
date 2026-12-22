@@ -433,23 +433,21 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	return out2
 
 
-## P1 perf, town scale: a building's coarse mesh for far eyes, from `half`, its volume in voxels twice the size
-## (VoxelCraftJob.halved): a quarter of the faces. [solid arrays, lit arrays], either null; [] when `half` is null. In
-## the prefab's own space, as finish_structure places it.
-func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
-	if half == null:
-		return []
-	var meta: Dictionary = g["meta"]
-	var off := Vector3.ZERO
+## Where a grown building's volume stands in its prefab's own space (metres), as finish_structure places it.
+func form_offset(meta: Dictionary) -> Vector3:
 	if int(meta["m"]) == 1:
 		var lot := _v3i(meta["lot"])
-		off = Vector3(-float(lot.x + 4) * 0.5, -float(int(meta["gy"])), -float(lot.z + 4) * 0.5) * S
-	else:
-		var lo2 := _v3i(meta["lo"])
-		var hi2 := _v3i(meta["hi"])
-		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
-	var hs := half.get_size()
-	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
+		return Vector3(-float(lot.x + 4) * 0.5, -float(int(meta["gy"])), -float(lot.z + 4) * 0.5) * S
+	var lo2 := _v3i(meta["lo"])
+	var hi2 := _v3i(meta["hi"])
+	return Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
+
+
+## P1 perf, town scale: `vol`, a form of the grown building of `meta` in voxels of `scale` metres, as [solid arrays, lit
+## arrays], either null, in the prefab's space (VoxelCraftJob.town_forms).
+func form_arrays(meta: Dictionary, vol: VoxelVolume, scale: float) -> Array:
+	var sz := vol.get_size()
+	var m := mesh_of(vol, Vector2i.ZERO, Vector2i(sz.x, sz.z), scale, form_offset(meta) / scale)
 	var bt := Kit.Batch.new()
 	if m != null:
 		bt.add_mesh(m, Transform3D.IDENTITY)

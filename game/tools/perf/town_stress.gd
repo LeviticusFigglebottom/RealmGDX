@@ -17,6 +17,7 @@ var _hour := 21
 var _speed := 6.0
 var _rows: Array = []
 var _ride_at: Array = []
+var _towns: Array[RegionTown] = []
 
 
 func _run() -> void:
@@ -115,7 +116,7 @@ func _run() -> void:
 		c + Vector2(-reach, spacing * 0.25)])
 	if OS.get_cmdline_user_args().has("shots=1"):          # before the copies: these want the town alone
 		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
-		await _coarse_ab(lv, world, rider, cam, c, radius, rec["arrival"], snap)
+		await _views(lv, world, rider, cam, c, radius, snap)
 		snap["hour"] = _hour
 		if OS.get_cmdline_user_args().has("rides=0"):         # the pictures only
 			quit()
@@ -155,6 +156,18 @@ func _run() -> void:
 		copy.name = "Copy_%d" % k
 		copy.position = Vector3(off.x, dy, off.y)
 		holder.add_child(copy)
+		var tn := RegionTown.new()               # its houses, drawn for the whole copy as the pager's towns are
+		tn.name = "Town_copy_%d" % k
+		tn.setup(rg.sites_kit, mat, glow)
+		holder.add_child(tn)
+		for i5 in out.size():
+			var tw5: Dictionary = out[i5]["town"]
+			if not tw5.is_empty():
+				for it: Array in tw5["items"]:
+					it[1] = Transform3D((it[1] as Transform3D).basis, (it[1] as Transform3D).origin + copy.position)
+				tw5["rect"] = Rect2((tw5["rect"] as Rect2).position + off, (tw5["rect"] as Rect2).size)
+				tn.add_site(str(i5), tw5)
+		_towns.append(tn)
 		for res: Dictionary in out:
 			copy.add_child(res["node"] as Node3D)
 			copy.add_child(res["body"] as Node3D)
@@ -216,45 +229,32 @@ func _run() -> void:
 	quit()
 
 
-## The same eye with the far houses in coarse voxels and with every house whole: two pictures and the GPU time of each,
-## from the edge of the town at eye height, from above, and from the road 120 and 160 m short of its arrival point at a
-## rider's height, at noon and at dusk (most of the houses are then past RegionSites.COARSE_M).
-func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, arr: Vector2, snap: Dictionary) -> void:
+## The town from its edge, from above and from 170 m off over the woods, at noon, dusk and night; pictures, GPU time and draws.
+func _views(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, snap: Dictionary) -> void:
 	var vr := root.get_viewport_rid()
-	var out_d := (arr - c).normalized()
-	for v: Array in [["street_12", Vector2(-radius * 1.1, 6.0), 1.7, 12], ["above_12", Vector2(-radius * 1.4, -radius), 40.0, 12],
-			["road120_12", arr + out_d * 120.0 - c, 2.6, 12], ["road160_12", arr + out_d * 160.0 - c, 2.6, 12],
-			["road160_19", arr + out_d * 160.0 - c, 2.6, 19], ["road120_19", arr + out_d * 120.0 - c, 2.6, 19]]:
+	RenderingServer.viewport_set_measure_render_time(vr, true)
+	for v: Array in [["street_12", Vector2(-radius * 0.5, 6.0), 1.7, 12], ["street_19", Vector2(-radius * 0.5, 6.0), 1.7, 19], ["edge_12", Vector2(-radius * 1.1, 6.0), 1.7, 12],
+			["above_12", Vector2(-radius * 1.4, -radius), 40.0, 12], ["hill_12", Vector2(-150.0, -80.0), 30.0, 12], ["hill_19", Vector2(-150.0, -80.0), 30.0, 19], ["hill_22", Vector2(-150.0, -80.0), 30.0, 22]]:
 		var e: Vector2 = c + (v[1] as Vector2)
 		snap["hour"] = int(v[3])
 		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(e.x, world.ground_y_at(e.x, e.y), e.y),
 			"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
 		world.teleport_player(rider, Vector3(e.x - 3.0, world.ground_y_at(e.x - 3.0, e.y) + 0.3, e.y))
 		cam.global_position = Vector3(e.x, world.ground_y_at(e.x, e.y) + float(v[2]), e.y)
-		var tgt := c if String(v[0]).begins_with("road") else Vector2(c.x + radius, c.y)
+		var tgt := c if String(v[0]).begins_with("hill") else Vector2(c.x + radius, c.y)
 		cam.look_at(Vector3(tgt.x, world.ground_y_at(c.x, c.y) + 3.0, tgt.y))
 		cam.make_current()
 		await _seconds(4.0)
 		await _until(func() -> bool: return sites_live(world.region, c, radius + 60.0), 60.0)
-		var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)      # afresh: blocks come and go
-		for coarse: bool in [true, false]:
-			for ln: Variant in layers:
-				if not is_instance_valid(ln):
-					continue
-				var l := ln as MultiMeshInstance3D
-				if l.visibility_range_begin > 0.0 or (l.has_meta(&"far") and coarse):
-					l.set_meta(&"far", true)
-					l.visible = coarse
-				else:
-					l.visibility_range_end = RegionSites.COARSE_M if coarse else 0.0
-			await _seconds(1.0)
-			var g := 0.0
-			for _k in 30:
-				await process_frame
-				g += RenderingServer.viewport_get_measured_render_time_gpu(vr) / 30.0
-			print("TOWN_STRESS %s, far houses %s: GPU %.2f ms, %.1f M triangles, %d draw calls" % [v[0], "coarse" if coarse else "whole", g,
-				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-			await _save("town_%s_%s" % [v[0], "coarse" if coarse else "whole"])
+		await _seconds(1.0)
+		var g := 0.0
+		for _k in 30:
+			await process_frame
+			g += RenderingServer.viewport_get_measured_render_time_gpu(vr) / 30.0
+		print("TOWN_STRESS view %s: GPU %.2f ms, %.1f M triangles, %d draw calls (shadows %d)" % [v[0], g,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(vr, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)])
+		await _save("town_%s" % v[0])
 
 
 ## Rides the eye (and the player 3 m behind it, so the pager and the people wake as for a visitor) along `path`.
@@ -279,6 +279,8 @@ func _ride(tag: String, lv: Node, world: ValleyWorld, rider: RigActor, cam: Came
 		var prev := Time.get_ticks_usec()
 		while s < L:
 			await process_frame
+			for tn: RegionTown in _towns:
+				tn.refresh([rider.global_position] as Array[Vector3])
 			var now := Time.get_ticks_usec()
 			var dt := (now - prev) / 1000.0
 			prev = now
@@ -362,7 +364,7 @@ static func _tally(n: Node, t: Dictionary) -> void:
 			t["casters"] += 1
 	elif n is MultiMeshInstance3D:
 		t["multimesh"] += 1
-		if String(n.name).begins_with("Variants"):
+		if String(n.name).begins_with("Town"):
 			t["variant_instances"] = int(t.get("variant_instances", 0)) + (n as MultiMeshInstance3D).multimesh.instance_count
 		if (n as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			t["casters"] += 1

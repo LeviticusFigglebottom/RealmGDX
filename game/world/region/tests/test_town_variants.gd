@@ -1,13 +1,18 @@
 extends SceneTree
-## Gates for a town's building variants (P1 perf, docs/prod/perf/README.md "Stage 4"):
-##   V1 two sites with the same prefab draw instances of ONE mesh, each house at its own place with its own tint and wear;
-##   V2 the coarse far mesh stands in the same box as the full one with a quarter of its triangles or fewer, and the two
-##      hand over at one distance (never both, never neither);
-##   V3 the collision and the lit panes of a variant are those of the batched way (REALM_NO_VARIANTS);
-##   V4 the shared mesh goes when the last site that draws it does, and comes back whole;
-##   V5 the pager's budgeted uploads give the same picture's data as uploads made at once.
-##   V6 surfaces no site has asked for lately are held compressed and come back the same (RegionSites.pack_idle).
+## Gates for a town's houses drawn for the whole place (RegionTown, HouseShell; docs/prod/perf/README.md "Town scale"):
+##   T1 the houses of one prefab in two sites are instances of ONE mesh, each at its own plot with its own tint and wear;
+##   T2 a house's shell is its outside voxel for voxel: from far off on every side the same picture (rays), with its rooms
+##      gone from the mesh; the far form fills the same box with a fifth of the triangles;
+##   T3 a player near a house gets it whole, once its mesh is loaded, and only that house; farther off the shell again;
+##   T4 a site past FAR_M is one far mesh and none of its houses are drawn singly, never both, never neither;
+##   T5 the shadow mesh covers the same box as the houses and is seen by the shadow maps only;
+##   T6 the houses' solid is that of the batched way (REALM_NO_VARIANTS), and houses of a prefab refer to the same shapes;
+##   T7 with a budget nothing is uploaded in the build, and two sites upload a shared mesh once;
+##   T8 surfaces no site has asked for lately are held compressed and come back the same (RegionSites.pack_idle).
 ## godot --headless --path game --script res://world/region/tests/test_town_variants.gd
+
+const VoxelCraftT := preload("res://world/grammar/voxel_craft.gd")
+const JobT := preload("res://world/grammar/voxel_craft_job.gd")
 
 var fails := 0
 var checks := 0
@@ -37,15 +42,6 @@ static func _tris(m: ArrayMesh) -> int:
 	return n
 
 
-static func _glow_verts(n: Node) -> int:
-	var out := 0
-	for mi: Node in n.find_children("*", "MeshInstance3D", true, false):
-		var m := (mi as MeshInstance3D).mesh as ArrayMesh
-		if m != null and String(mi.name) == "Structures":
-			out += m.surface_get_array_len(m.get_surface_count() - 1)
-	return out
-
-
 ## [triangles, their box] of a site's whole solid: its own and its variants', as the pager stands them up.
 static func _solid(kit: RegionSites, r: Dictionary) -> Array:
 	var n := (r["faces"] as PackedVector3Array).size() / 3
@@ -70,8 +66,37 @@ static func _solid(kit: RegionSites, r: Dictionary) -> Array:
 	return [n, box.position.snappedf(0.01), box.end.snappedf(0.01)]
 
 
-static func _layers(n: Node) -> Array:
-	return n.get_children().filter(func(c: Node) -> bool: return c is MultiMeshInstance3D and String(c.name).begins_with("Variants"))
+static func _kids(n: Node, prefix: String) -> Array:
+	return n.get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with(prefix) and not c.is_queued_for_deletion())
+
+
+## The first solid voxel along every line of the volume from the six sides: [side, line] -> [depth, voxel].
+static func _seen(vol: VoxelVolume) -> Dictionary:
+	var sz := vol.get_size()
+	var out := {}
+	for y in range(0, sz.y, 3):
+		for x in range(0, sz.x, 3):
+			for back: bool in [false, true]:
+				for k in sz.z:
+					var id := vol.get_voxel(x, y, sz.z - 1 - k if back else k)
+					if id != 0:
+						out[[0, back, x, y]] = [k, id]
+						break
+		for z in range(0, sz.z, 3):
+			for back2: bool in [false, true]:
+				for k2 in sz.x:
+					var id2 := vol.get_voxel(sz.x - 1 - k2 if back2 else k2, y, z)
+					if id2 != 0:
+						out[[1, back2, z, y]] = [k2, id2]
+						break
+	for x3 in range(0, sz.x, 3):
+		for z3 in range(0, sz.z, 3):
+			for k3 in sz.y:
+				var id3 := vol.get_voxel(x3, sz.y - 1 - k3, z3)
+				if id3 != 0:
+					out[[2, false, x3, z3]] = [k3, id3]
+					break
+	return out
 
 
 func _initialize() -> void:
@@ -86,72 +111,122 @@ func _run() -> void:
 	var s2 := _site("t2", Vector2(60, 0))
 	var a := kit.build(s1, true, mat, glow)
 	var b := kit.build(s2, true, mat, glow)
-	var la := _layers(a["node"])
-	var lb := _layers(b["node"])
-	_ok(la.size() == 2 and lb.size() == 2, "V1 a site draws its variants in a near and a far layer (%d, %d)" % [la.size(), lb.size()])
-	if la.size() != 2 or lb.size() != 2:
+	var key := RegionSites.part_key(s1["parts"][0])
+	var town := RegionTown.new()
+	root.add_child(town)
+	town.setup(kit, mat, glow)
+	town.add_site("t1", a["town"])
+	town.add_site("t2", b["town"])
+	town.refresh([Vector3(30, 0, 70)] as Array[Vector3])
+	var sh := _kids(town, "TownShell")
+	_ok(sh.size() == 1 and (sh[0] as MultiMeshInstance3D).multimesh.instance_count == 4 and _kids(town, "TownWhole").is_empty(), "T1 four houses of one prefab in two sites are one draw (%s)" % str(town.counts))
+	if sh.is_empty():
 		_end()
 		return
-	var near: MultiMeshInstance3D = la[0]
-	var far: MultiMeshInstance3D = la[1]
-	var mm := near.multimesh
-	_ok(mm.mesh == (lb[0] as MultiMeshInstance3D).multimesh.mesh and far.multimesh.mesh == (lb[1] as MultiMeshInstance3D).multimesh.mesh, "V1 both sites draw the same meshes")
+	var mm := (sh[0] as MultiMeshInstance3D).multimesh
 	var buf := mm.buffer                       # 20 floats a house: its 3x4 transform by rows, colour, custom data
-	var placed := mm.instance_count == 2 and buf.size() == 40
-	for k in mini(mm.instance_count, 2):
-		var p: Dictionary = s1["parts"][k]
+	var placed := buf.size() == 80
+	for k in 2:
 		if not placed:
 			break
+		var p: Dictionary = s1["parts"][k]
 		var o := k * 20
 		var xf := Transform3D(Basis(Vector3(buf[o], buf[o + 4], buf[o + 8]), Vector3(buf[o + 1], buf[o + 5], buf[o + 9]), Vector3(buf[o + 2], buf[o + 6], buf[o + 10])),
 			Vector3(buf[o + 3], buf[o + 7], buf[o + 11]))
 		placed = xf.is_equal_approx(RegionSites.part_xf(p)) and is_equal_approx(buf[o + 16], float(p["wear"])) \
 			and is_equal_approx(buf[o + 12], (p["tint"] as Color).r) and is_equal_approx(buf[o + 15], 1.0)
-	_ok(placed, "V1 each house stands at its own plot with its own tint and wear, the sky term left alone")
-	var full := mm.mesh as ArrayMesh
-	var coarse := far.multimesh.mesh as ArrayMesh
-	var bf := full.get_aabb()
-	var bc := coarse.get_aabb()
-	_ok(full.get_surface_count() == 1 and _tris(coarse) * 4 <= _tris(full) * 1.1 and bc.grow(0.01).encloses(bf) and bf.grow(0.13).encloses(bc),
-		"V2 the coarse house fills the same box with %d triangles of %d" % [_tris(coarse), _tris(full)])
-	_ok(is_equal_approx(near.visibility_range_end, far.visibility_range_begin) and near.visibility_range_end > 0.0 and far.visibility_range_end == 0.0,
-		"V2 they hand over at %.0f m" % near.visibility_range_end)
+	_ok(placed, "T1 each house stands at its own plot with its own tint and wear, the sky term left alone")
+
+	# T2
+	var style: Dictionary = s1["parts"][0]["style"]
+	var g: Dictionary = VoxelCraftT.new().grow_structure("cottage", 9254, style)
+	var vol: VoxelVolume = g["vol"]
+	var closed := HouseShell.closed(vol, func(v: VoxelVolume) -> void: JobT.palette_like(v, g, style))
+	var va := _seen(vol)
+	var vb := _seen(closed)
+	var same := 0
+	var dark := 0
+	for ray: Array in va:
+		if vb.get(ray) == va[ray]:
+			same += 1
+		elif int(vb[ray][1]) == HouseShell.FILL_ID:
+			dark += 1
+	_ok(same + dark == va.size() and va.size() == vb.size() and dark * 50 < va.size(), "T2 from outside every line meets the same voxel (%d of %d), but %d that go in at an opening and end in the dark" % [same, va.size(), dark])
+	var whole := kit.whole_mesh(key, mat, glow)
+	var full_t := _tris(whole)
+	var shell_t := _tris(mm.mesh as ArrayMesh)
+	var far_mi := (a["node"] as Node).get_node(^"FarHouses") as MeshInstance3D
+	var far_t := _tris(far_mi.mesh as ArrayMesh) / 2
+	_ok(shell_t * 10 < full_t * 7 and far_t * 5 < full_t, "T2 whole %d triangles, shell %d, far %d" % [full_t, shell_t, far_t])
+
+	# T3
+	var h1 := RegionSites.part_xf(s1["parts"][0]).origin
+	var by := [h1 + Vector3(-6.0, 0, 6.0)] as Array[Vector3]
+	town.refresh(by)
+	var before: Dictionary = town.counts.duplicate()
+	var t0 := Time.get_ticks_msec()
+	while _kids(town, "TownWhole").is_empty() and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+		town.refresh(by)
+	var wh := _kids(town, "TownWhole")
+	_ok(int(before["whole"]) == 0 and int(before["shell"]) == 4, "T3 until its mesh is in, the near house is drawn as its shell")
+	_ok(wh.size() == 1 and (wh[0] as MultiMeshInstance3D).multimesh.instance_count == int(town.counts["whole"]) and int(town.counts["whole"]) + int(town.counts["shell"]) == 4 and int(town.counts["whole"]) in [1, 2]
+			and _tris((wh[0] as MultiMeshInstance3D).multimesh.mesh as ArrayMesh) == full_t, "T3 then it is whole, the others stay shells (%s)" % str(town.counts))
+	await process_frame
+	town.refresh([Vector3(30, 0, 70)] as Array[Vector3])
+	await process_frame
+	_ok(int(town.counts["whole"]) == 0 and _kids(town, "TownWhole").is_empty(), "T3 farther off it is a shell again")
+
+	# T4
+	var pan := (a["node"] as Node).get_node(^"Panes") as MeshInstance3D
+	_ok(pan.visible and not far_mi.visible, "T4 near: the panes, not the far form")
+	town.refresh([Vector3(-180, 0, 0)] as Array[Vector3])
+	await process_frame
+	_ok(int(town.counts["far_sites"]) == 2 and _kids(town, "TownShell").is_empty() and far_mi.visible and not pan.visible, "T4 past %.0f m: one mesh a site, no single house (%s)" % [RegionTown.FAR_M, str(town.counts)])
+	town.refresh([Vector3(-100, 0, 0)] as Array[Vector3])
+	await process_frame
+	_ok(int(town.counts["far_sites"]) == 1 and int(town.counts["shell"]) == 2, "T4 between them each site for itself (%s)" % str(town.counts))
+	town.refresh([Vector3(-180, 0, 0), Vector3(30, 0, 70)] as Array[Vector3])
+	_ok(int(town.counts["far_sites"]) == 0, "T4 two players: the nearer one decides")
+
+	# T5
+	var shn := (a["node"] as Node).get_node(^"ShadowShell") as MeshInstance3D
+	var sb := shn.mesh.get_aabb()
+	var hb := far_mi.mesh.get_aabb()
+	_ok(shn.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and hb.grow(0.05).encloses(sb) and sb.grow(0.4).encloses(hb) and (sh.is_empty() or mm.instance_count >= 0),
+		"T5 the shadow mesh stands where the houses do, %d triangles for two" % _tris(shn.mesh as ArrayMesh))
+
+	# T6
 	OS.set_environment("REALM_NO_VARIANTS", "1")
 	var c := kit.build(s1, true, mat, glow)
 	OS.unset_environment("REALM_NO_VARIANTS")
-	_solid(kit, a)
+	_ok((c["town"] as Dictionary).is_empty() and _solid(kit, c) == _solid(kit, a), "T6 batched, the same collision (%d triangles)" % _solid(kit, a)[0])
 	_solid(kit, b)
-	var sa: StaticBody3D = a["body"]
-	var sb: StaticBody3D = b["body"]
-	_ok(sa.shape_owner_get_shape(sa.get_shape_owners()[0], 0) == sb.shape_owner_get_shape(sb.get_shape_owners()[1], 0), "V3 houses of one prefab refer to the same shapes")
-	_ok(_layers(c["node"]).is_empty() and _solid(kit, c) == _solid(kit, a) and _glow_verts(c["node"]) == _glow_verts(a["node"]) and _glow_verts(a["node"]) > 0,
-		"V3 batched, the same collision (%d triangles) and the same lit panes (%d vertices)" % [_solid(kit, a)[0], _glow_verts(a["node"])])
-	var tris := _tris(full)
-	var ref: WeakRef = weakref(full)
-	full = null
-	coarse = null
+	var ba: StaticBody3D = a["body"]
+	var bb: StaticBody3D = b["body"]
+	_ok(ba.shape_owner_get_shape(ba.get_shape_owners()[0], 0) == bb.shape_owner_get_shape(bb.get_shape_owners()[1], 0), "T6 houses of one prefab refer to the same shapes")
+
+	town.free()
 	mm = null
-	near = null
-	far = null
-	la = []
-	lb = []
+	sh = []
+	wh = []
 	for r: Dictionary in [a, b, c]:
 		(r["node"] as Node).free()
 		(r["body"] as Node).free()
-	_ok(ref.get_ref() == null, "V4 the shared mesh goes with the last site that draws it")
+		r.clear()
+	await process_frame
+
+	# T7
 	var ups: Array = []
 	var d := kit.build(s1, true, mat, glow, true, ups)
 	var e := kit.build(s2, true, mat, glow, true, ups)
-	var ld := _layers(d["node"])
-	_ok(not ups.is_empty() and ((ld[0] as MultiMeshInstance3D).multimesh.mesh == null or _tris((ld[0] as MultiMeshInstance3D).multimesh.mesh as ArrayMesh) == 0), "V5 with a budget nothing is uploaded in the build (%d uploads pending)" % ups.size())
+	var m0: ArrayMesh = (d["town"]["shells"] as Array)[0]
+	_ok(not ups.is_empty() and m0.get_surface_count() == 0 and m0 == (e["town"]["shells"] as Array)[0], "T7 with a budget nothing is uploaded in the build (%d uploads pending), and both sites wait for one mesh" % ups.size())
 	for up: Array in ups:
 		RegionPager.upload(up)
-	var le := _layers(e["node"])
-	_ok(_tris((ld[0] as MultiMeshInstance3D).multimesh.mesh as ArrayMesh) == tris and (le[0] as MultiMeshInstance3D).multimesh.mesh == (ld[0] as MultiMeshInstance3D).multimesh.mesh
-			and (le[0] as MultiMeshInstance3D).multimesh.instance_count == 2,
-		"V4 and V5 the mesh is back whole (%d triangles), uploaded once for both sites" % tris)
-	# V6: idle surfaces are held compressed and come back the same.
-	var key := RegionSites.part_key(s1["parts"][0])
+	_ok(m0.get_surface_count() == 1 and _tris(m0) == shell_t, "T7 it is filled once, whole")
+
+	# T8
 	var kept: Array = kit._surface_arrays(key).duplicate(true)
 	kit._ready[key] = true
 	var put := kit.pack_idle(0)
@@ -159,13 +234,13 @@ func _run() -> void:
 	var full_b := 0
 	var zip_b := 0
 	for sf: Array in kit._zipped.get(key, []):
-		for v: Variant in (sf[0] as Array):
-			if v is Array:
-				full_b += int(v[1])
-				zip_b += (v[2] as PackedByteArray).size()
+		for v3: Variant in (sf[0] as Array):
+			if v3 is Array:
+				full_b += int(v3[1])
+				zip_b += (v3[2] as PackedByteArray).size()
 	var t6 := Time.get_ticks_usec()
 	var again: Array = kit._surface_arrays(key)
-	_ok(put >= 2 and gone and again == kept and zip_b * 4 < full_b, "V6 idle surfaces are held compressed (%.1f MB as %.1f MB) and come back the same in %.0f ms" % [full_b / 1048576.0, zip_b / 1048576.0,
+	_ok(put >= 4 and gone and again == kept and zip_b * 4 < full_b, "T8 idle surfaces are held compressed (%.1f MB as %.1f MB) and come back the same in %.0f ms" % [full_b / 1048576.0, zip_b / 1048576.0,
 		(Time.get_ticks_usec() - t6) / 1000.0])
 	for r2: Dictionary in [d, e]:
 		(r2["node"] as Node).free()

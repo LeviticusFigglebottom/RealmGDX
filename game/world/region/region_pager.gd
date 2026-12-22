@@ -173,6 +173,7 @@ var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
 var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the site tasks (PADS.md)
 var site_runs: Array[SiteRun] = []
+var towns := {}                       # settlement id -> RegionTown: the houses of its live sites
 var _grow: Array = []                 # prefab growths at work: [task id, key]
 var _key_part := {}                   # prefab key -> a part that needs it
 var _key_state := {}                  # prefab key -> 1 growing, 2 grown (reads queued), 3 ready (grown and read)
@@ -468,6 +469,11 @@ func _process(_dt: float) -> void:
 	tw = Time.get_ticks_usec()
 	_caster_shadows(focus)
 	_note_step("_caster_shadows", Time.get_ticks_usec() - tw)
+	if visuals and not towns.is_empty():
+		tw = Time.get_ticks_usec()
+		for tn2: RegionTown in towns.values():
+			tn2.refresh(focus)
+		_note_step("_towns", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
 	_dispatch_uploads()
 	_free_unhung()
@@ -989,6 +995,16 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.fence.free()
 		run.fence = null
 	run.state = LIVE
+	if not (run.out["town"] as Dictionary).is_empty():
+		var tid := String(run.st["settlement"])
+		if not towns.has(tid):
+			var tn := RegionTown.new()
+			tn.name = "Town_%s" % tid
+			tn.setup(sites_kit, overworld.material(), overworld.glow_material())
+			add_child(tn)
+			towns[tid] = tn
+		(towns[tid] as RegionTown).add_site(String(run.st["id"]), run.out["town"])
+		(towns[tid] as RegionTown).refresh(focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3]))      # in the frame its stand-in folds away
 	if far_shadows:
 		var n0 := b.casters.size()
 		for gi: Node in (run.out["node"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
@@ -1184,7 +1200,7 @@ func _assign_sites() -> void:
 				var key := RegionSites.part_key(part)
 				if not key in run.keys:
 					run.keys.append(key)
-				if not _key_part.has(key):
+				if not _key_part.has(key) or (part.has("variant") and not (_key_part[key] as Dictionary).has("variant")):      # a town's grows its forms too
 					_key_part[key] = part.duplicate(true)
 			b.runs.append(run)
 			site_runs.append(run)
@@ -2095,7 +2111,7 @@ static func upload(up: Array) -> void:
 	if up[0] is MeshInstance3D:
 		var mesh := ArrayMesh.new()
 		for sf: Array in up[1]:
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			Kit.put_surface(mesh, sf[0] as Array)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1] as Material)
 		(up[0] as MeshInstance3D).mesh = mesh
 	elif up[0] is ArrayMesh:
@@ -2103,7 +2119,7 @@ static func upload(up: Array) -> void:
 		var shared: ArrayMesh = up[0]
 		if shared.get_surface_count() == 0:
 			for a: Array in up[1]:
-				shared.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+				Kit.put_surface(shared, a)
 				shared.surface_set_material(shared.get_surface_count() - 1, up[2] as Material)
 	else:
 		var mm: MultiMesh = up[0]
@@ -2247,6 +2263,13 @@ func _step_hide(b: Block) -> void:
 	for run in b.runs:
 		if run.state == LIVE:
 			run.state = IDLE
+			var tid2 := String(run.st.get("settlement", ""))
+			if towns.has(tid2):
+				(towns[tid2] as RegionTown).drop_site(String(run.st["id"]))
+				(towns[tid2] as RegionTown).refresh((towns[tid2] as RegionTown)._at.duplicate())
+				if (towns[tid2] as RegionTown).is_empty():
+					(towns[tid2] as Node).queue_free()
+					towns.erase(tid2)
 	if not b.runs.is_empty():
 		_apply_site_mask(b.page.id)
 
