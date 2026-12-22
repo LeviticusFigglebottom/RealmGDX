@@ -49,7 +49,7 @@ func _note(what: String) -> void:
 
 func _seen_counts() -> Dictionary:
 	return {"found": (o.places().store(p.v).slot(p.v.local_slot)["discovered"] as Dictionary).size(),
-		"road": int(WildEncounterLog.of(p.v.session).slot(p.v.local_slot)["seq"]), "toasts": p.toasts.size()}
+		"road": int(WildEncounterLog.of(p.v.session).slot(p.v.local_slot)["seq"]), "toasts": p.toasts.size(), "own": o.on().toast_log.size()}
 
 
 ## Goes to `at` in steps, writing down what turns up on the way.
@@ -122,12 +122,12 @@ func _run() -> void:
 		gap = maxf(gap, _play() - last)
 		var mins := maxf((_play() - t0) / 60.0, 0.01)
 		var met := events.size() - e0
-		rows.append({"day": dn, "play_min": snappedf(mins, 0.1), "met": met, "met_per_hour": snappedf(met / mins * 60.0, 0.1), "notices": int(c1["toasts"]) - int(c0["toasts"]),
+		rows.append({"day": dn, "play_min": snappedf(mins, 0.1), "met": met, "met_per_hour": snappedf(met / mins * 60.0, 0.1), "notices": int(c1["toasts"]) - int(c0["toasts"]), "own": int(c1["own"]) - int(c0["own"]),
 			"notices_per_10": snappedf((int(c1["toasts"]) - int(c0["toasts"])) / mins * 10.0, 0.1), "longest_nothing_s": roundi(gap), "thread": res, "town": said.left(60), "teller": str(h)})
 	print("=== COUNT seed %s pick %s ===" % [arg["seed"], arg["pick"]])
 	for r: Dictionary in rows:
-		print("day %d | play %.1f min | met %d (%.1f an hour) | notices %d (%.1f per ten min) | longest nothing %d s | %s | town '%s' | teller %s" % [r["day"], r["play_min"], r["met"],
-			r["met_per_hour"], r["notices"], r["notices_per_10"], r["longest_nothing_s"], str(r["thread"]), r["town"], r["teller"]])
+		print("day %d | play %.1f min | met %d (%.1f an hour) | notices %d, %d of them the threads' (%.1f per ten min) | longest nothing %d s | %s | town '%s' | teller %s" % [r["day"], r["play_min"], r["met"],
+			r["met_per_hour"], r["notices"], r["own"], r["notices_per_10"], r["longest_nothing_s"], str(r["thread"]), r["town"], r["teller"]])
 	print("threads: ", str((o.st()["runs"] as Dictionary).keys()), "  how ", str(p.how), "  SCRIPT ERRORS ", p.trap.count, " ", str(p.trap.lines.slice(0, 4)))
 	var f := FileAccess.open(String(arg["json"]), FileAccess.WRITE)
 	if f != null:

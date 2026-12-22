@@ -295,6 +295,7 @@ func _pick_place(lv: Node, id: String, from: Vector3) -> Dictionary:
 	var pl := _places(lv)
 	pl.ensure_plan(lv)
 	var kinds: Array = OnwardThreads.thread(id).get("place", [])
+	var high := float(OnwardThreads.thread(id).get("high", 0.0))     # a light wants a hill: so much a metre above the road
 	var span := OnwardThreads.span("place_from_m", Vector2(55, 320))
 	var used := {}
 	for r: Variant in (state(lv)["runs"] as Dictionary).values():
@@ -307,7 +308,8 @@ func _pick_place(lv: Node, id: String, from: Vector3) -> Dictionary:
 		var d := _flat(p["pos"], from)
 		if k < 0 or d < span.x or d > span.y or used.has(pid) or String(p.get("source", "")) == WildCountry.SOURCE:
 			continue
-		cands.append([(1000 if pl.is_discovered(lv, pid) else 0) + k * 10 + d * 0.05, pid, p, String(rec.get("title", pid))])
+		var up := (float((p["pos"] as Vector3).y) - float((lv.get(&"world") as Object).call(&"ground_y_at", from.x, from.z))) * high
+		cands.append([(1000 if pl.is_discovered(lv, pid) else 0) + k * 10 + d * 0.05 - up, pid, p, String(rec.get("title", pid))])
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (is_equal_approx(float(a[0]), float(b[0])) and String(a[1]) < String(b[1])))
 	for c: Array in cands:
 		var at: Vector3 = (c[2] as Dictionary)["pos"]
@@ -548,7 +550,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	if c.is_empty() or OnwardThreads.barred(c, run["vars"], WildEncounters.money_of(_session(lv), _slot(lv))) != "":
 		return {"ok": false, "id": id}
 	var v := vars_of(lv, id, run)
-	(run["vars"] as Dictionary).merge(c.get("set", {}), true)
+	for k: Variant in (c.get("set", {}) as Dictionary).keys():
+		run["vars"][String(k)] = int(c["set"][k])          # the data's JSON numbers are floats
 	var pos := _pos(lv)
 	var text := WildPlaces.fill(String(c.get("outcome", "")), v)
 	var go := String(c.get("go", ""))

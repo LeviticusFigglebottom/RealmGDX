@@ -115,12 +115,17 @@ func _run() -> void:
 	await p.go(p.v.player_actor.global_position + Vector3(6, 0, 6), 1.0, false)
 	await p.key("F9")
 	await p.frames(12)
-	_gate("OJ4", spoiled and _shot() == before and o.on().spot_now(p.v).distance_to(spot) < 0.1, "F5 and F9 in the middle bring back the same thread", _shot().left(200))
+	var after := _shot()
+	_gate("OJ4", spoiled and after == before and o.on().spot_now(p.v).distance_to(spot) < 0.1, "F5 and F9 in the middle bring back the same thread",
+		"spoiled %s, %.2f m off%s" % [spoiled, o.on().spot_now(p.v).distance_to(spot), "" if after == before else "\n    was " + before + "\n    is  " + after])
 
 	var dusk: bool = await o.wait_for_dusk()
 	var c0 := _count()
 	var m: Dictionary = await o.meet([])
 	var run: Dictionary = o.st()["runs"][id]
+	if "stop=4" in OS.get_cmdline_user_args():
+		await _end()
+		return
 	var c1 := _count()
 	_gate("OJ5", bool(m["ok"]) and String(run["state"]) == "done" and String(run["end"]) != "" and str(c0) != str(c1), "at the place the second choice ends it and changes something",
 		"%s (evening %s, %s) end %s; %s -> %s" % [str(m), dusk, p.clock_str(), String(run["end"]), str(c0), str(c1)])
@@ -155,7 +160,7 @@ func _run() -> void:
 
 	var slips: Array[String] = []
 	for t: String in o.story + Array(o.on().toast_log):
-		if PC.slip(t.replace("CARD", "")) != "" and not t.begins_with("CARD"):
+		if PC.slip(t.trim_prefix("TOWN: ")) != "" and not t.begins_with("CARD"):
 			slips.append(PC.slip(t) + " in: " + t.left(120))
 		elif t.contains("{") or t.contains("}"):
 			slips.append(t.left(120))

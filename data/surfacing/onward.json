@@ -1,7 +1,7 @@
 {
   "format": "realm-onward/1",
   "schema_version": 1,
-  "doc": "Cloud Y, the land calls him onward (docs/cloud/y/ONWARD.md): short threads for days two to four and after. OnwardThreads reads this file, ValleyOnward (the ValleyLife provider 'onward') plays it. A thread: a start by a road near the player, a choice, a place not seen yet, a choice, an end that changes something, and the day after somebody in town who says so and points on. Node: prompt, title, body, body_if {var: extra words}, night {prompt, title, body, stand} after dark, stand {person | beast | prop}, choices. Choice: id, label, hint, needs {money, var, not_var}, set {var: 1}, eff (what WildEncounters.apply_effects takes: money, hp, minutes, standing, law, law_report; and boon {id, days}, reveal n, foe {kind, weight, days}), outcome, go ('place', 'end:<id>', 'close'). Texts fill the thread's names and {home}, {place}, {dir}, {dist}, {road}, {next}.",
+  "doc": "Cloud Y, the land calls him onward (docs/cloud/y/ONWARD.md): short threads for days two to four and after. OnwardThreads reads this file, ValleyOnward (the ValleyLife provider 'onward') plays it. A thread: a start by a road near the player, a choice, a place not seen yet, a choice, an end that changes something, and the day after somebody in town who says so and points on. Node: prompt, title, body, body_if {var: extra words}, night {prompt, title, body, stand} after dark, stand {person | beast | prop}, choices. Choice: id, label, hint, needs {money, var, not_var}, set {var: 1}, eff (what WildEncounters.apply_effects takes: money, hp, minutes, standing, law, law_report; and boon {id, days}, reveal n, foe {kind, weight, days}), outcome, go ('place', 'end:<id>', 'close'). A thread's high: how much a metre of height above the road counts when its place is picked. Texts fill the thread's names and {home}, {place}, {dir}, {dist}, {road}, {next}.",
   "pacing": {
     "doc": "first_day: days after the journey began before the first thread. One new thread a day at most, never two open. A start nobody has seen moves with him once he is move_m away; unseen or untouched for offer_days it is over; an open thread for open_days. quiet_s: seconds of play the road stays quiet after a start is seen. later_days: the one who tells of it waits that long. talk_days: townsfolk speak of it that long, one line a day.",
     "first_day": 1, "offer_days": 3, "open_days": 4, "later_wait_days": 1, "later_days": 6, "talk_days": 5, "quiet_s": 120.0,
@@ -56,7 +56,7 @@
           {"id": "carry", "label": "Give it back, and walk her in on your arm", "hint": "An hour and a half of your day.", "eff": {"minutes": 90, "standing": "help_poor"},
             "outcome": "She weighs nothing, and she talks the whole way so as not to scream. At the first houses she lets go of your arm and hops the rest, so nobody will say a courier was carried.", "go": "end:kept"},
           {"id": "alone", "label": "Take the letter in yourself, quickly", "hint": "Half an hour. She stays here with her stone until somebody comes.", "eff": {"minutes": 30},
-            "outcome": "\"Tell them where I am,\" she says. You tell the first door you come to. The letter goes in before noon.", "go": "end:alone"},
+            "outcome": "\"Tell them where I am,\" she says. You tell the first door you come to. The letter goes in at the next.", "go": "end:alone"},
           {"id": "sell", "label": "Name a price for saying nothing about the wax", "hint": "Nobody hires a courier whose letters come open.", "needs": {"var": "read"}, "eff": {"money": 30, "standing": "steal"},
             "outcome": "She counts thirty copper out of her stocking. It is most of a year. She does not look up until you have gone.", "go": "end:sold"}
         ]
@@ -223,10 +223,10 @@
         "body_if": {"hid": "You say that nobody will find the road here now. The knife goes down a little."},
         "stand": {"person": {"look": {"role": "commoner", "age_band": "child", "wealth": "poor"}, "holds": ""}},
         "choices": [
-          {"id": "home", "label": "Carry him in after dark, as a cousin with a cough", "hint": "Two hours. Nobody can follow where he lay.", "needs": {"var": "hid"}, "eff": {"minutes": 120},
+          {"id": "home", "label": "Carry him in by the back fields, as a cousin with a cough", "hint": "Two hours. Nobody can follow where he lay.", "needs": {"var": "hid"}, "eff": {"minutes": 120},
             "outcome": "He is all elbows. {kid} walks in front with the knife, and says \"cousin\" to a cat, to practise.", "go": "end:home"},
-          {"id": "risk", "label": "Carry him in after dark, and trust to luck", "hint": "Two hours. The prints still lead here, and yours are beside them.", "needs": {"not_var": "hid"}, "eff": {"minutes": 120},
-            "outcome": "You get him in. In the morning the watch is out by the road, looking at three sets of feet.", "go": "end:risked"},
+          {"id": "risk", "label": "Carry him in by the back fields, and trust to luck", "hint": "Two hours. The prints still lead here, and yours are beside them.", "needs": {"not_var": "hid"}, "eff": {"minutes": 120},
+            "outcome": "You get him in. When you look back, the watch is out by the road already, looking at three sets of feet.", "go": "end:risked"},
           {"id": "road", "label": "Give them 6 copper and the back way south", "hint": "He may live. {kid} will not see him again.", "needs": {"money": 6}, "eff": {"money": -6, "minutes": 40},
             "outcome": "{soldier} can stand, if he does not have to do anything else. {kid} gives him the knife, then the loaf, then nothing, because that is all there was.", "go": "end:away"},
           {"id": "tell", "label": "Go back and tell the watch where he is", "hint": "Thirty copper for a deserter. {kid} will know who told.", "eff": {"money": 30, "minutes": 40, "law": "Inform", "law_report": "torwald_reed", "law_mag": 0.8},
@@ -283,6 +283,7 @@
         "woman": ["Old Sefa", "Mother Brann", "Hesper Low", "Old Ruda"],
         "son": ["Corin", "Aldo", "Matthy", "Evan"]
       },
+      "high": 5.0,
       "place": ["grave", "wonder", "ruin", "shrine", "haunt", "bridge", "spring", "work", "dweller"],
       "tease": "And there's a light on the high ground again, out past {road}. Ask anyone who can't sleep.",
       "start": {
