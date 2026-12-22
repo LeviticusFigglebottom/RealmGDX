@@ -7,7 +7,7 @@ extends SceneTree
 ##   game/travel/campcraft/tests/results/wilderness_campcraft_showcase.png
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://travel/campcraft/tools/capture_campcraft_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://travel/campcraft/tools/capture_campcraft_showcase.gd
 
 const CAP_W := 1920
 const CAP_H := 1080

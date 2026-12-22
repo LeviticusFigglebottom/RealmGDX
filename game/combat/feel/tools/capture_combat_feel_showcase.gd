@@ -7,7 +7,7 @@ extends SceneTree
 ##   game/combat/feel/tests/results/combat_feel_choreography_showcase.png
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://combat/feel/tools/capture_combat_feel_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://combat/feel/tools/capture_combat_feel_showcase.gd
 
 const CAP_W := 1920
 const CAP_H := 1080
