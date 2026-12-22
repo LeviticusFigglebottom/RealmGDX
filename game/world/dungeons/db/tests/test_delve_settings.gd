@@ -156,7 +156,8 @@ func _run() -> void:
 	# the tier's band never flattens a setting: the same guard, capped, still hits harder under a harder one
 	var hits := {}
 	for sid: String in ["lantern_lit", "wayfarer", "no_quarter"]:
-		var ai := MonsterAI.new(1, 1, {stats = {health = 620.0, damage = 60.0, sight_m = 30.0}, matter = {}}, null)
+		var ai := MonsterAI.new(1, 1, {}, null)
+		ai.species_data = {stats = {health = 620.0, damage = 60.0, sight_m = 30.0}, matter = {}}
 		ai.max_hp = 620.0
 		ai.hp = 620.0
 		var grec := {id = "g", ai = ai, windup_s = 0.6}
