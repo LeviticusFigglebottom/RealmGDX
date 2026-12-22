@@ -4,8 +4,9 @@
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
 | queue runner | - | - | 1 core slot (oldest first) + 2 others + 2 niced fight runners; memory-heavy suites (test_region_valley_build ~5 GB) wait for a quiet box | - | - |
-| answered | - | - | 130 RES files (docs/cloud/gate/RES_*) | - | open findings below |
-| running | - | - | 184358_worldgen_laid, 095805_perf-typed2, 183539_weapons; fight runners: none | - | - |
+| answered | - | - | 134 RES files (docs/cloud/gate/RES_*) | - | open findings below |
+| running | - | - | 185839_lead, 095805_perf-typed2, 184849_dungeons; fight runners: none | - | - |
+ - | - | 184358_worldgen_laid, 095805_perf-typed2, 183539_weapons; fight runners: none | - | - |
  - | - | 095805_perf-typed2, 183539_weapons; fight runners: none | - | - |
  - | - | 170854_dungeons, 094244_look; fight runners: 173003_weapons-halberd job H1 | - | - |
  - | - | 175103_creatures, 094244_look; fight runners: none | - | - |
@@ -17,7 +18,7 @@
  - | - | 153710_motionclimb, 083432_perf, 151417_worldgen; fight runners: 132550_weapons-table2 job 2 | - | - |
  - | - | 150138_weapons-saddle, 083432_perf, 150045_weapons; fight runners: 132550_weapons-table2 job 5, 141521_weapons-point job P2 | - | - |
  - | - | 150138_weapons-saddle, 083432_perf, 150045_weapons; fight runners: 132550_weapons-table2 job 5, 141521_weapons-point job P2 | - | - |
-| queued, in order | - | - | 184849_dungeons, 183954_worldgen, 185020_weapons-saddle-alone, 180853_dungeons__rest, 153723_motionsheathe3, 144511_dungeons, 153727_nature_final, 123958_lead, 174225_lead, 100708_perf-town2, 153727_nature_final__core, 132557_weapons__core, 122929_look | - | core requests (~2 h each) take one slot, oldest first |
+| queued, in order | - | - | 190846_dungeons__suites, 183954_worldgen, 185020_weapons-saddle-alone, 180853_dungeons__rest, 153723_motionsheathe3, 144511_dungeons, 153727_nature_final, 123958_lead, 174225_lead, 100708_perf-town2, 153727_nature_final__core, 132557_weapons__core, 122929_look | - | core requests (~2 h each) take one slot, oldest first |
 
 Open findings: fight_log crashes (signal 11, propagate_notification from a worker thread) in 3 of 7 aldric jobs on prod-weapons 3aecfd70; test_site_dungeon_play no result in 900 s; SM14 2.9 s main-thread stall going down a stair (prod-dungeons a4f0dfa3); test_spell_burns_house fire never ends (prod-burnt); test_weapon_fit hangs after quit() on Linux (also at ae62fb98); test_ways_ridden hangs at the end; mod_lint expected.json stale on fix-prop-solids cc0a5df6 and motion-roads; trial-stage3 295bef01: quests M4-Q2 golden red, save_audit 2 unmapped tool writes; trial-stage3 c950405d core 188/193 (R0-05 digest banner, crime_chain witnesses, talk_face_hamlet H1); test_door_parking leaks 143 ObjectDB instances; fix-prop-solids 5fa4af11 breaks war band FOLLOW/HOLD, battle FIGHT, companions LC4 (base 7e1c3003 passes them); test_life_law LW19/LW21 red on cloud-ct-work (law lane); prod-weapons 9th stance vs P5-04B pin of 8; prod-perf 9ede25f6 codex 508 vs 507; worldgen2 c714ad28 theme_lint palette literals in region_bridge.gd; test_valley_site_dungeon_mount SM8 red at cloud-u-all 180d6825 (green on later lines); creatures BAKED shard_wraith stale at overhaul-integration ae62fb98.
 
@@ -62,3 +63,4 @@ Open findings: fight_log crashes (signal 11, propagate_notification from a worke
 - heartbeat 2026-12-22 18:27 UTC
 - heartbeat 2026-12-22 18:45 UTC
 - heartbeat 2026-12-22 18:55 UTC
+- heartbeat 2026-12-22 19:11 UTC
