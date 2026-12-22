@@ -47,7 +47,7 @@
   "ice": {"hex": ["#cfe6f2", "#b6d6ea", "#e4f2f8"], "surface": 5},
   "rust": {"hex": ["#8a4a26", "#7a3f1f", "#9c5a30"], "surface": 4},
   "frost": {"hex": ["#eef6fb", "#dbeaf3"], "surface": 5},
-  "hot": {"hex": ["#ff6a18", "#ff9a30", "#ffd060", "#fff0a0"], "surface": 0, "glow": true}
+  "hot": {"hex": ["#d8380c", "#f2601a", "#ff8a28", "#ffb04a"], "surface": 0, "glow": true}
  },
  "custom_shade_for": {"rust": "rust", "rime_ice": "ice", "frost_shards": "frost", "mulch": "ash"},
  "shade_fallback": {"doc": "materials with neither shades nor a group: by phase/kind", "metal": ["iron"], "wood": ["plank"], "stone": ["stone"], "powder": ["sand"], "cloth": ["straw"], "*": ["stone"]},
