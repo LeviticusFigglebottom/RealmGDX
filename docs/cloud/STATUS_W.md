@@ -1,12 +1,13 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 ~10:20 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md`, items 5 and 6), based on `claude/cloud-z-all` `7e1c3003`.
+Updated 2026-12-22 10:30 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md` items 5 and 6, and QA round 2's forge finding in INBOX_W 10:00), each on its own branch from `claude/cloud-z-all` `7e1c3003`.
 
 | Repair | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| item 5: the merchant has something to trade | `claude/cloud-w-fix-trade` | `aff0adff` | WIP (code in, player-driven test being written) | not run yet | - |
-| item 6: a ruler can rule | `claude/cloud-w-fix-ruler` | - | WIP (started) | - | - |
+| item 5: the merchant has something to trade | `claude/cloud-w-fix-trade` | see log | WIP: last run 8/9 (T5 stall hours red at noon, a keeper-reach fix is being run) | `test_w_fix_trade_live` (QA's driver, New Journey by clicks) | - |
+| item 6: a ruler can rule (+ QA round 2: declared war, war lockout, band lost on a failed F9) | `claude/cloud-w-fix-ruler` | `736b99fc` | tests green, data_tools rerun in progress; **chronicle/ changed: the PC rebuilds the DLLs** (goldens 6/6 unchanged) | `test_w_fix_ruler_live` 16/16; planted faults: whole fix reverted 12 fail, plots branch off R3 fails, war levy off R6 fails | see log 10:30 |
+| round 2 #5: the forge always lost and its card lied | `claude/cloud-w-fix-forge` | `842fa29b` | tests green, neighbours running | `test_w_fix_forge_live` 5/5; planted fault (base craft code): F1-F4 fail | forge card after a knife: "worth about N (the materials cost M)" |
 
 Earlier parts (all merged by Z into `claude/cloud-z-all`):
 
@@ -21,7 +22,36 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 
 ## Log
 
-### 2026-12-22 ~10:20 UTC
+### 2026-12-22 10:30 UTC
+- Item 6 (ruler), by a subagent on `claude/cloud-w-fix-ruler` `736b99fc`: cloud-z-all lacked the lead's DIRV fix, so `de96b0f6`
+  was cherry-picked (`b9fd95f8`; a full merge of `claude/fix-directive-save` would have brought prod-perf and worldgen2 with 5
+  conflicts). Chronicle (`players.cpp` directive_check): one decree of each kind per realm (one per town for walls and wars)
+  instead of one decree at all; raising the taxes repeals a lowering and the reverse; a war decree raises the realm's host at
+  once (plain levy, the treasury pays at most half); at war the ruler may still muster and seek peace. DIRV was already a list:
+  no save format change; goldens 6/6 unchanged. GDScript: decree rows show their price, the map table lists every decree in force
+  and reopens on its own page, prompt "Study the map table: the band, decrees and plots"; the ruler sits as Councillor at the
+  hall (FactionLedger.seat_by_station), the Treasury & Council page shows the realm's treasury he commands; the plots page shows
+  no plot against himself ("Plots against you"); a failed F9 no longer loses the war band (`WarBandSave.snapshot/restore` on
+  every failure path of load_valley); departures are journalled; the muster card pays wages ahead (up to 7 days, new saved
+  field `paid_ahead_cp`, SAVES row). Wages from the realm treasury would need a Chronicle debit op: not done.
+  Gates: `test_w_fix_ruler_live` 16/16; W neighbours lord 20/20, court 22/22, war band 29/29, sellsword+muster 34/34, m_battle
+  29/29, m_warband 40/40 alone (39/40 once beside another Godot: HIRE prompt, timing); ruler_save 7/7, directive_desk_live 22/22
+  (updated to the per-kind rule), plot_live 34/34, ruler_war 9/9; chronicle directives/goldens/tax/plots/two_players/lint; lints 0;
+  overhaul_checks OK. One engine crash (signal 11 from a thread) in a lord run beside another Godot; the rerun passed.
+- Round 2 #5 (forge), `claude/cloud-w-fix-forge` `842fa29b`: a piece's worth is now measured against what its materials cost in
+  the town (the price paid), not the realm's base price; the buyer pays that worth less glut; making takes its hours (forge 2,
+  bench 1.5, kitchen 1; ValleyLand.pass_time); once the buyer takes no more work today (3 sales or its day purse) the keeper sells
+  no more stock today. Measured at seed 11: a lot 173, knives of quality ~0.6 fetch 175 then 128 (glut), the smith's purse ends
+  the day after two: about break-even for ordinary work, a gain only for good work.
+- Item 5 (trade): `test_w_fix_trade_live` 8/9 on the last full run: start goods, stall card, selling moves the board (cloth 93 ->
+  90 -> 87 -> 84), buying, the waystone's price word (meat & fish 48 at Zanigard, 19 here), the sale there at exactly 48 (bought
+  at 25: a profit you could have learnt), save/load all pass. T5 (stalls kept by day) 4/2/4 of 5: at noon Harl is on the road with
+  his cart and Tessa checks a caravan (both by the spec), and Maelis stood 0.9 m aside her spot, out of the 2.6 m keeper reach:
+  the keeper search now has its own 3.4 m reach; rerunning. Harl (job "carter") never counted as a keeper: whoever stands behind
+  the counter now keeps it.
+
+
+### 2026-12-22 ~09:35 UTC (written as "~10:20" before; the real time was earlier)
 New session (fresh container, toolchain rebuilding). INBOX_W read: AUDIT1_ORDERS gives W items 5 (trade) and 6 (ruler); both
 started on their own branches from `claude/cloud-z-all` `7e1c3003`. Item 5 so far (`aff0adff`): stalls show a line of goods with
 buy rows and buy anything in the pack (cloud F's `buy:`/`sell:` card shape), A Merchant's Life starts with cloth 6, iron 4,
