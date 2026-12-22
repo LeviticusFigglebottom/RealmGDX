@@ -1,6 +1,7 @@
 extends SceneTree
 ## Controls words (cloud T): larger text without cut words, the windows the world itself opens (docs/cloud/t/
-## CONTROLS_WORDS.md section 3), at text 1.75 on a real 1280x720 canvas (TextFitHost, checked with every page):
+## CONTROLS_WORDS.md section 3), at every row of the interface scale's limit (AccessibilityLive.SMALLEST_CANVAS: a text size
+## and the smallest canvas it may stand on), checked with every page (TextFitHost):
 ##
 ##   TD1  a townsperson, pad X in front of them: the talk, at the player's text size, each choice said in turn
 ##   TD2  the talk with the longest real answers and nine choices
@@ -33,15 +34,19 @@ func _run() -> void:
 	h = Host.new(self)
 	await h.check_canvas()
 	v = await h.open_valley("words_text_fit_cards")
-	await _road_choice()
-	await _talk()
-	await _stall()
-	await _open_cards()
-	await _longest_card()
-	await _trade()
-	await _ledger()
-	await _windows()
-	await _arrival()
+	for row: Dictionary in Host.rows():
+		await h.set_row(float(row["text"]), row["canvas"])
+		h.row_tag = "%.2f %dx%d " % [h.TEXT_MAX, h.CANVAS.x, h.CANVAS.y]
+		_cards = 0
+		await _road_choice()
+		await _talk()
+		await _stall()
+		await _open_cards()
+		await _longest_card()
+		await _trade()
+		await _ledger()
+		await _windows()
+		await _arrival()
 	quit(await h.finish("TEXT_FIT_IN_WORLD_CARDS_SUMMARY"))
 
 
@@ -79,7 +84,7 @@ func _talk() -> void:
 	if not h.ok(opened, "TD1 pad X in front of a townsperson opens the talk (%d about)" % cands.size()):
 		return
 	var root_c := talk.panel.get(&"_root") as Control
-	h.ok(is_equal_approx(talk.panel.text_scale, Host.TEXT_MAX), "TD1 the talk is set in the player's text size (%.2f)" % talk.panel.text_scale)
+	h.ok(is_equal_approx(talk.panel.text_scale, h.TEXT_MAX), "TD1 the talk is set in the player's text size (%.2f)" % talk.panel.text_scale)
 	await h.fit("TD1 talk / greeting", root_c)
 	var said := {}
 	for i in 8:
@@ -142,7 +147,7 @@ func _fit_card(tag: String) -> void:
 	_cards += 1
 	var win := c.get(&"window") as Control
 	await h.fit(tag, win)
-	h.ok(is_equal_approx(float(win.get(&"text_scale")), Host.TEXT_MAX), "%s: set in the player's text size (%.2f)" % [tag, float(win.get(&"text_scale"))])
+	h.ok(is_equal_approx(float(win.get(&"text_scale")), h.TEXT_MAX), "%s: set in the player's text size (%.2f)" % [tag, float(win.get(&"text_scale"))])
 
 
 func _shut_card() -> void:
@@ -252,16 +257,16 @@ func _longest_card() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_OFF
 	body.clip_text = true
 	await h.settle(3)
-	var found: Array = Host.Fit.scan(c.get(&"window") as Control, Rect2(Vector2.ZERO, Vector2(Host.CANVAS)))
+	var found: Array = Host.Fit.scan(c.get(&"window") as Control, Rect2(Vector2.ZERO, Vector2(h.CANVAS)))
 	h.ok(found.any(func(f: Dictionary) -> bool: return String(f["path"]).ends_with("Body") and String(f["kind"]) == "cut"),
 		"TF1 planted fault: the card's words on one clipped line are caught (%d found)" % found.size())
 	body.clip_text = false
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.set(&"text_scale", 1.0)
 	c.call(&"configure_card", {"title": "The Smithy", "body": "The forge is hot.", "choices": []})
-	h.ok(not is_equal_approx(float((c.get(&"window") as Control).get(&"text_scale")), Host.TEXT_MAX),
+	h.ok(not is_equal_approx(float((c.get(&"window") as Control).get(&"text_scale")), h.TEXT_MAX),
 		"TF2 planted fault: a card left at text 1.0 fails the text-size check")
-	c.set(&"text_scale", Host.TEXT_MAX)
+	c.set(&"text_scale", h.TEXT_MAX)
 	await _shut_card()
 
 
