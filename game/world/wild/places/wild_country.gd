@@ -286,7 +286,7 @@ func plan(world_seed: int, t: CountryTerrain) -> Array:
 				break
 		if not empty or not t.playable().grow(-float(_r("edge_m", 40.0))).intersects(pg):
 			continue
-		var q := _near(t, mid, 0.0, float(_r("page_reach_m", 200.0)), key, world_seed)
+		var q := _near(t, mid, 40.0, float(_r("page_reach_m", 200.0)), key, world_seed)
 		if not q.is_finite():
 			continue
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)

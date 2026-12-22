@@ -151,6 +151,23 @@ func act_at(p: Variant, pl: ValleyPlaces, pid: String) -> Dictionary:
 	return out
 
 
+## Walks up to a place as a player does: W held toward a point inside its reach on this side (its post may be inside
+## a hut or a farmhouse), the camera on it; LifeJourney's stepping only for the last few metres when stuck.
+func approach(p: Variant, at: Vector3, reach: float) -> float:
+	var v: LivingValley = p.v
+	var me: Vector3 = v.player_actor.global_position
+	var away := Vector2(me.x - at.x, me.z - at.z)
+	var stand := clampf(reach - 3.0, 2.0, 8.0)
+	var to := at + Vector3(away.normalized().x, 0.0, away.normalized().y) * stand if away.length() > stand else me
+	var left: float = await p.walk_keys(to, 1.5, 60.0, true)
+	if left > 1.5 and left < 25.0:
+		await p.go(to, 1.5)
+	p.look_at(at)
+	await p.frames(12)
+	var now: Vector3 = v.player_actor.global_position
+	return Vector2(at.x - now.x, at.z - now.z).length()
+
+
 ## A spot 12-28 m from `at` from which the ground hides the place's post (all its heights), on walkable ground.
 func hidden_spot(v: LivingValley, pl: ValleyPlaces, at: Vector3) -> Vector3:
 	var w := v.world
@@ -235,12 +252,19 @@ func _run() -> void:
 	var nat_api := pl.nature_api(v)
 	var toasts0: int = p.toasts.size()
 	var seen_found: Array = []
+	var lost := false
 	for i in range(pts.size()):
 		var wp2 := pts[i]
-		await p.go(Vector3(wp2.x, 0.0, wp2.y), 3.0)
+		var t_leg := Time.get_ticks_msec()
+		var via: String = await p.go(Vector3(wp2.x, 0.0, wp2.y), 3.0)
 		if v._is_any_modal_open():
 			await p.close_all()
 		var at: Vector3 = v.player_actor.global_position
+		print("  leg %d to (%d,%d): %s, at (%d,%d) %s, %d ms" % [i, roundi(wp2.x), roundi(wp2.y), via, roundi(at.x), roundi(at.z), p.clock_str(), Time.get_ticks_msec() - t_leg])
+		if Vector2(at.x - wp2.x, at.z - wp2.y).length() > 120.0:
+			print("  the walk lost the road (a fall?) at leg %d; stopping the route" % i)
+			lost = true
+			break
 		for r: Dictionary in cl:
 			var rid := String(r["id"])
 			if found.has(rid) and not (rid in seen_found):
@@ -256,7 +280,10 @@ func _run() -> void:
 				var sp := hidden_spot(v, pl, rp)
 				if not sp.is_finite():
 					continue
-				await p.go(sp, 1.5)
+				var gone: float = await p.walk_keys(sp, 1.5, 60.0, true)
+				if gone > 6.0:
+					print("  WC3 could not walk to the hidden spot of %s (%.0f m short); next" % [rid, gone])
+					continue
 				p.look_at(rp)
 				await p.frames(45)
 				var here: Vector3 = v.player_actor.global_position
@@ -270,8 +297,7 @@ func _run() -> void:
 					print("  WC3 %s found on the way to its hidden spot; next" % rid)
 					continue
 				var hidden_ok := String(s_now["why"]) == "hidden" and Vector2(rp.x - here.x, rp.z - here.z).length() < pl.sight_m_of(rid)
-				await p.go(rp, 2.0)
-				p.look_at(rp)
+				await approach(p, rp, pl.reach_of(rid))
 				await p.frames(45)
 				hidden_res["done"] = true
 				hidden_res["ok"] = hidden_ok and found.has(rid) and bool(fault["seen"])
@@ -285,10 +311,9 @@ func _run() -> void:
 			if visited.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > DETOUR_M or acts.size() >= MAX_ACTS and not String(r["poi"]).begins_with("site:"):
 				continue
 			visited[rid] = true
-			await p.go(rp, 2.5)
-			p.look_at(rp)
-			await p.frames(12)
+			var dist := await approach(p, rp, pl.reach_of(rid))
 			var res := await act_at(p, pl, rid)
+			res["dist"] = snappedf(dist, 0.1)
 			res["id"] = rid
 			print("  ACT %s" % str(res))
 			if String(r["poi"]).begins_with("site:"):
@@ -302,9 +327,9 @@ func _run() -> void:
 				if not (String(it["kind"]) in (pl.acts.get("kinds", []) as Array)):
 					continue
 				var q: Vector2 = it["pos"]
-				await p.go(Vector3(q.x, 0.0, q.y), 2.0)
-				p.look_at(Vector3(q.x, 0.0, q.y))
-				await p.frames(12)
+				var nid0 := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
+				pl.nature_near(v, Vector3(q.x, 0.0, q.y))
+				await approach(p, Vector3(q.x, w.ground_y_at(q.x, q.y), q.y), pl.reach_of(nid0))
 				var nid := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
 				nature_res = await act_at(p, pl, nid)
 				nature_res["kind"] = String(it["kind"])
@@ -343,7 +368,7 @@ func _run() -> void:
 	else:
 		_gate("WC6", String(nature_res.get("prompt", "")).begins_with("[E]") and String(nature_res.get("card", "")).contains("card:") and not (nature_res.get("changed", []) as Array).is_empty(),
 			"a nature set piece (%s): prompt, E, card, a button changes something" % String(nature_res.get("kind", "")), str(nature_res))
-	_gate("WC7", p.trap.count == 0 and int(p.how["tp"]) == 0, "no SCRIPT ERROR on the walk; walked by keys (no teleport)",
+	_gate("WC7", p.trap.count == 0 and int(p.how["tp"]) == 0 and not lost, "no SCRIPT ERROR on the walk; walked by keys (no teleport)",
 		"errors %d %s | how %s" % [p.trap.count, str(p.trap.lines.slice(0, 4)), str(p.how)])
 	print("  wall %.0f s, clock %s" % [(Time.get_ticks_msec() - wall) / 1000.0, p.clock_str()])
 	_end(p)
