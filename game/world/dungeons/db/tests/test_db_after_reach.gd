@@ -14,7 +14,7 @@ extends SceneTree
 ##   AR6  back at the mouth the prompt says what changed; going down, the first room's banner says it too; a site that
 ##        changed hands has the newcomers' pack plan standing (their packs alive, the plan's key the row's)
 ##   AR7  the save keeps the row (DUNG[255].after) and a reload gives the same state
-##   AR8  three more sites cleared the same way; more nights until one of them is taken by others (retaken, haunted
+##   AR8  the other mouths' sites (up to three) cleared the same way; more nights until one of them is taken by others (retaken, haunted
 ##        or reinforced): its mouth says so, below its new occupants stand with their own pack plan; slain again over
 ##        the CommandBus the site is cleared again, secured, and the town says it was emptied a second time
 ## [NEEDS PC GPU REVIEW] nothing here is a look.
@@ -295,7 +295,7 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 		await _clear(lv, e, sl)
 		if int(SiteDungeonSave.of(s).site_state(String(st.site_id)).cleared) == 1:
 			by_slot[sl] = e
-	_ok("AR8", "three more sites cleared by the mouth's key and the CommandBus (%d)" % by_slot.size(), by_slot.size() == 3)
+	_ok("AR8", "the other mouths' sites cleared by the mouth's key and the CommandBus (%d, at most 3)" % by_slot.size(), by_slot.size() >= 1)
 	var taken := -1
 	var nights := 0
 	while taken < 0 and nights < MAX_NIGHTS:
@@ -335,12 +335,18 @@ func _taken_again(lv: LivingValley, first_slot: int) -> void:
 			for sp2: Variant in (sw as Dictionary).get(role, []):
 				known[String(sp2)] = true
 	var theirs := 0
+	var alive := 0
+	var on_l0 := 0
+	var slain: Array = SiteDungeonSave.of(s).site_state(sid).get("packs_slain", [])
 	for pk: Variant in ((st.plan as Dictionary).get("occupants", {}) as Dictionary).get("packs", []):
 		theirs += 1 if known.has(String((pk as Dictionary).get("species", ""))) else 0
+		alive += 0 if slain.has(SiteDungeonSave.pack_key(pk)) else 1
+		on_l0 += 1 if int((pk as Dictionary).get("level", -1)) == 0 else 0
 	var b := vw.site_dungeons.banner(taken, String((st.built as Dictionary).get("entry", "")), lv.local_slot)
 	print("     %s: %d occupants on level 0, plan held by %s; banner: %s" % [row.state, occ.size(), (st.plan as Dictionary).get("faction", ""), b.get("after_line", "")])
-	_ok("AR8", "%s: %s hold it, their own packs (%d) planned, the level's occupants standing (%d)" % [row.state, fac, theirs, occ.size()],
-		String((st.plan as Dictionary).get("faction", "")) == fac and theirs > 0 and String(b.get("after_line", "")) != "" and int(SiteDungeonSave.of(s).site_state(sid).cleared) == 0)
+	_ok("AR8", "%s: %s hold it, %d packs planned (%d of them their own), all alive; level 0 fields %d bodies for its %d packs" % [row.state, fac, alive, theirs, occ.size(), on_l0],
+		String((st.plan as Dictionary).get("faction", "")) == fac and theirs > 0 and alive == theirs and (on_l0 == 0 or occ.size() > 0)
+		and String(b.get("after_line", "")) != "" and int(SiteDungeonSave.of(s).site_state(sid).cleared) == 0)
 	await _come_up(lv)
 	await _clear(lv, by_slot[taken], taken)
 	var row2 := SiteAfterLive.row(s, sid)

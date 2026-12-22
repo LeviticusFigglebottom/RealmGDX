@@ -41,7 +41,9 @@ each midnight `ValleySession.advance_world_days` runs `SiteAfterLive.on_days`) -
 - The mouth of `site_1` (first entrance, slot 1; the e2e stands the player at its `mouth`, facing the arch) before
   anything happened, and after one night at the Flagon once it is cleared (prompt with the note).
 - The first room of the same site after the change, at the banner toast.
-- The site taken by others in the e2e's AR8 (printed: `after N more nights: [...]`): the new occupants at level 0.
+- The site taken by others in the e2e's AR8: the Ruined Tower near Fenothas (Kasir's Steeple), retaken by the
+  restless dead after the third night; mouth prompt `(the restless dead hold it now)`, and its newcomers below
+  (their 3 packs stand on the deeper levels; level 0 fields none).
 - What the PC should make visible (look, not code): a guarded mouth wants a brazier and a guard; a resettled mine
   lamps in the adit and a cart; an outpost a banner over the way in; a looted barrow spoil heaps and an open lid; a
   haunted crypt a cold mist at the mouth at night. Keys of `after.json` `text.who` and `text.state` name them.
