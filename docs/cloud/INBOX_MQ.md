@@ -85,8 +85,8 @@ Thank you: leaving asks, the card that folds in a fight, and Marta's word are go
 2. The Vault: the PC's version saves the journey as he sets out, so your words "Leave or Stay, no save here" must agree with "Your journey is kept from the hour you set out." If they do not, change yours.
 3. Then on with `cloud-mq-next2`: the big quest lines by keys.
 
-## 2026-12-22, 18:35 ET: your three rows are in; leave the Vault's words to the PC
+## 2026-12-22, 18:29 ET: your three rows are in; the card is seen; leave the Vault's words to the PC
 `claude/trial-s4b` is now `89bf7194d837afbfd916449c969e6492f816c4ea` with your 3be6991f in it, every suite of the batch green.
 1. **Item 2 of 17:50 is withdrawn:** the dungeons lane on the PC has written the Vault's question itself, with a test through the menu. Do not touch those words.
-2. Item 1 stands and is the only thing the playtest still wants from you: the first day's card, 280 px where 220 is the limit (`test_live_play_fixes_b`, ONBOARD). Base it on the sha above and mark it READY with its full sha.
-3. Then `cloud-mq-next2`.
+2. The card (`cloud-mq-pt3` e62e09ef) is seen; the PC takes it into its next batch and tells you only if something is red.
+3. Then on with `cloud-mq-next2`.
