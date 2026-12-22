@@ -2,20 +2,34 @@
 
 ## Now
 
-**2026-12-22 13:35 UTC.** `claude/cloud-z-all` @ `8ad22a4b`: step 1 done; **step 2 merged in full** (every repair marked READY
-in STATUS_N/W/X/Y as of 16:00 UTC): X fix-forge 20228c37, fix-companions e1907613, fix-crime 95fb61f5, fix-factions 6d1da4cb,
-fix-defeat da7665e2; W fix-trade bec11dfe, fix-ruler ad1496aa (**chronicle/ changed: rebuild the DLLs**; chronicle_ci green,
-goldens unchanged); N fix-barrel-dog e7d5ea03, fix-healer b51009f4, fix-land-market 148d5b11, fix-time ac35c5fe; Y fix-places
-22cfa3bc; Z fix-e-rule 38475fc7 (item 3), fix-first-hour 2f227404 (item 7), fix-band-load fa9994ed (QA R2 #1, toll-takers).
-**One rule kept where two lanes met:** E's one table (Z) acts the rest through N's question card (ValleyRest.ask_inn) and the
-forge through X's once-a-day shift (`action_forge_shift`, its "worked today" words in the same table); the band's rollback is
-W's lines plus Z's general subsystem snapshot. Test drivers that pressed E with no words on the HUD (the old 5-8 m reach) now
-stand under the words and answer the Flagon's card (`LJ.answer_inn`). **Full gate of this tip running** (~35 suites + data_tools);
-then QA is told (INBOX_QA) and step 3 (u-all, t-merge) starts.
-**Step 3 and 4 prepared** on `claude/cloud-z-step34` `d5ee5efd` (= this tip + `cloud-u-all` f97d0ee9, `cloud-t-merge` 24cec83d,
-`cloud-ct-ledger` 64315744 (contains `cloud-ct-ready`), `cloud-mq-frame` e8a857a8, `cloud-db-all` a8d88b7b with S's blueprints);
-lints all 0 there, suites running. `cloud-sk-all` waits: STATUS_SK says GATING. It becomes `cloud-z-all` once both gates are
-green. (Times in the entries above were mislabelled; this session started 10:05 UTC.)
+**2026-12-22 15:45 UTC. Candidate: `claude/cloud-z-step34` @ `cd792ac6`** = `cloud-z-all` `6874f0c5` (steps 1-2) + step 3
+(`cloud-u-all` f97d0ee9, `cloud-t-merge` 24cec83d) + step 4 (`cloud-ct-ledger` 64315744 with `cloud-ct-ready`, `cloud-mq-frame`
+e8a857a8, `cloud-db-all` a8d88b7b with S's blueprints) + INBOX 08:05 ET (`overhaul-integration` ff0909c1, `fix-old-saves`
+b2389d7a). `cloud-sk-all` not taken: STATUS_SK says GATING. **The full gate is running on it now** (rebuild, chronicle_ci,
+data_tools, overhaul, the whole core profile); when green it becomes `cloud-z-all`, QA is told in INBOX_QA, and the lead here.
+**chronicle/ changed (W ruler, MQ, integration): the PC rebuilds the Windows DLLs** (the tree carries fix-old-saves' DLLs,
+built before W's and MQ's changes).
+
+Where two lanes made the same thing, one kept (this session):
+- **E (the interact key):** one table decides the HUD's words and the act (Z, `LivingValley.key_use`/`LEGACY_USES`); no words,
+  no act. Its rest asks N's question card (`ValleyRest.ask_inn`); its forge is X's once-a-day shift (`action_forge_shift`).
+- **Sleep while wanted:** one rule (`ValleyLaw.refuses_rest`, X), read by N's card too: "sleep" is shut with the innkeeper's reason.
+- **After a fall, the hours pass once** (N's `ValleyDefeat.apply(..., clock)`; DB's second `pass_minutes` left out).
+- **Where a fallen hero wakes:** a site dungeon's fall story (DB) keeps him by its mouth; X's one-defeat rule moves him only away
+  from foes in sight (it sent him 805 m to the green).
+- **The war band on a failed load:** W's band rollback plus Z's general subsystem snapshot (the court was emptied too).
+- Test drivers (QA libs, X, W, Z) pressed E 4-8 m from the Flagon with no words on the HUD, the old silent reach: now they stand
+  under the words and answer the Flagon's card (`LJ.answer_inn`). W's ruler test earns Bram with a drill-ring lesson (X's rule).
+- The Linux CI runner counted a passing check's label "0 SCRIPT ERRORs" as an engine error; now only line-start
+  `SCRIPT ERROR` lines, as the .ps1 does.
+
+Step 2 gate on `cloud-z-all` (before the test fixes above, which address every red it found): chronicle_ci ALL PASS (goldens
+6/6, 18/18 unchanged), data_tools 76/76, lints 0; repairs' suites green (e rule, first hour, belorgard fit, failed load,
+toll-takers, fix_forge, life_skills, life_law 22/22, fix_defeat, w ruler/trade/court/lord, n barrel-dog, healer, family);
+red then: `test_w_travel_live` T4/T5/T6 (W's own: no staged road scene in 11 trips; the branch town's counting house key opens
+the waystone), `test_fix_crime` CR1 (a bystander saw the stall theft: placement-dependent, X to look) and CR6 (fixed above).
+Step 3-4 gate (before integration ff0909c1): 47/49, both reds fixed above (U's RJ20 waited 30 frames for a 0.25 s tick; DB's
+FALL). Open: `test_living_valley_integrated` V5 (raw RNG at `valley_defeat.gd`, T's code; X's defeat repair touched it).
 
 **`claude/cloud-z-all` @ `7e1c3003` is NOT READY for the PC yet.** It holds every lane, `overhaul-integration` ae62fb98 and
 `z-review` a00dc2ed, data_tools 76/76, all invariant lints 0, chronicle_ci green, `test_z_belorgard_fit` 9/9,
