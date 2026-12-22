@@ -19,9 +19,17 @@ const FALLBACK := {&"Poach": &"Theft", &"Pickpocket": &"Theft", &"Plant": &"Thef
 	&"Dig": &"Vandalism", &"Poison": &"Assault"}
 
 static var _table: Dictionary = {}
+static var _table_lock := Mutex.new()      # workers may ask first
 
 
 static func table() -> Dictionary:
+	_table_lock.lock()
+	var got := _table_locked()
+	_table_lock.unlock()
+	return got
+
+
+static func _table_locked() -> Dictionary:
 	if _table.is_empty():
 		var d: Variant = D.data("dialogue/deed_surfacing.json")
 		_table = (d as Dictionary).get("judgement", {}) if d is Dictionary else {}

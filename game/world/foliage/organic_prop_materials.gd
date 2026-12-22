@@ -43,9 +43,9 @@ const PRESET_NAMES: PackedStringArray = [
 	"river_water",
 ]
 
-static var _cache: Dictionary = {}
+static var _cache: Dictionary = {}      # op_lint: static ok, the main thread's: a worker's get_material() is SgData's
 static var _foliage_cache: Dictionary = {}
-static var _shader_cache: Dictionary = {}
+static var _shader_cache: Dictionary = {}      # op_lint: static ok, the main thread's: a worker's get_material() is SgData's
 
 
 static func _load_shader(path: String) -> Shader:

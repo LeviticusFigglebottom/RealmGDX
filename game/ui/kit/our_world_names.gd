@@ -9,7 +9,7 @@ extends Translation
 const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
 
-static var _held: Translation = null
+static var _held: Translation = null      # op_lint: static ok, the main thread's: a worker's ensure() is another script's
 static var _quick: RegEx = null
 
 

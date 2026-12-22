@@ -91,12 +91,16 @@ func _init() -> void:
 
 ## Shared instance: palettes are immutable after construction, so one serves every figure.
 static var _shared: VillagerPalette
+static var _shared_lock := Mutex.new()
 
 
 static func shared() -> VillagerPalette:
+	_shared_lock.lock()                # a crowd's workers ask for it at once
 	if not is_instance_valid(_shared):
 		_shared = VillagerPalette.new()
-	return _shared
+	var p := _shared
+	_shared_lock.unlock()
+	return p
 
 
 ## Count of palette entries (the volume holds at most 255).

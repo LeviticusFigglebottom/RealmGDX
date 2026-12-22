@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=aldric policy=skilled runs=1 frames=1 out=<dir>
 ##
 ## enc and view take comma lists (enc=bandits,aldric,crypt view=tp,fp: one boot; the barrow's fights go last).
-## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | skilled | flank (skilled, and he goes round to the back of whoever cannot turn on him: what a short blade is for) | all
+## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | guard | skilled | flank (skilled, and he goes round to the back of whoever cannot turn on him: what a short blade is for) | all
 ## Policies (deterministic: RealmRng on STREAM_SYS_DIAG keyed by seed, run and frame):
 ##   careless  walks in, swings whenever it can at the nearest foe, never guards, dodges or turns to a tell.
 ##   new       a first-time player: reacts to a wind-up 60% of the time after 0.30-0.60 s (often early, so mostly
@@ -17,6 +17,8 @@ extends SceneTree
 ##             and no blow is in flight,
 ##             two or three swings then guard, rolls away from a heavy one 30% of the time. new and skilled turn
 ##             to face the foe whose wind-up they hear.
+##   guard     the patient beginner: guards every blow he sees coming (0.2 s after its tell, until it is past), never
+##             tries to parry, and strikes only when the other has struck.
 ##   skilled   reacts 90% of the time, times the guard for the last 0.12 s (parries), rolls the heavies, strikes
 ##             openings (recover, reeling) and ripostes every parry.
 ## The fight ends in a win (every foe down; Ser Aldric yields), a loss (the hero is downed) or a loss on time.
@@ -164,7 +166,7 @@ func _main() -> void:
 		MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
 	var ce: Variant = _lv.get("combat_encounters")
 	if ce != null:
-		ce.connect("spar_completed", func(_i: Dictionary) -> void: _event("spar_yield", {}))
+		ce.connect("spar_completed", func(i: Dictionary) -> void: _event("spar_yield" if String(i.get("result", "")) == "player_victory" else "spar_over", {}))
 	if _encs.is_empty():
 		_encs = [_enc]
 	for enc: String in _encs:
@@ -765,6 +767,8 @@ func _drive(p_policy: String, run: int, a: Object, alive: Array) -> void:
 					_swings_left = 2 + int(_rand(run, 4) * 2.0)
 				go = true
 				heavy = st == "staggered" and _rand(run, 5) < 0.5
+		"guard":
+			go = threat.is_empty() and st in ["recover", "staggered"] and stam > 25.0
 		"skilled":
 			# Openings first; a foe that is not about to swing (an archer caught up with) is pressed too.
 			var calm := threat.is_empty() and not (st in ["windup", "active"])
@@ -841,6 +845,8 @@ func _react(policy: String, run: int, threat: Dictionary) -> void:
 				_plan_dodge_at = contact - 0.2
 				return
 			_plan_guard(_t + 0.30 + _rand(run, 13) * 0.30, contact + 0.35)
+		"guard":
+			_plan_guard(_t + 0.2, contact + 0.35)
 		"skilled":
 			if _rand(run, 21) > 0.9:
 				return

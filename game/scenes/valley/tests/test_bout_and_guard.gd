@@ -1,0 +1,232 @@
+extends SceneTree
+## The friendly bout ends when it is over, and a shield is worth holding (QA playtest 2). In the live valley, against Ser
+## Aldric's own blows:
+##   BT1  the hero stands and loses: the bout ends the moment he is down, Aldric steps back, he gets up whole and is let be
+##   BT2  a cut at Aldric after it starts no new bout and hurts nobody; asking does
+##   BT3  a bout nobody wins ends by the clock; one the hero walks away from ends too
+##   GD1  a whole bout's ten blows on a heater held to them cost at most 15 health, and stamina; the same on each shield
+##   GD2  the sword alone lets more through than any shield; no guard takes them all
+##   GD3  a guard with no stamina left breaks; a shield slung on the back stops nothing
+##   NM1  what a fallen foe leaves is told by the name of what the hero gets, and no name reads like code
+## godot --headless --path game --script res://scenes/valley/tests/test_bout_and_guard.gd
+
+const BLOWS := 10
+const BLOW := 21.0               # Ser Aldric's heavier cuts, unarmoured
+
+var _p := 0
+var _f := 0
+var lv: LivingValley
+var a: RigActor
+var ce: ValleyCombatEncounters
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(id: String, ok: bool, what: String) -> void:
+	print("  [%s] [%s] %s" % ["PASS" if ok else "FAIL", id, what])
+	_p += int(ok)
+	_f += int(not ok)
+
+
+func _phys(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _aldric() -> Dictionary:
+	return ce._targets_by_id["duelist_ser_aldric"]
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	var base := OS.get_user_data_dir().path_join("test_bout_and_guard")
+	DirAccess.make_dir_recursive_absolute(base)
+	lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+	lv.valley_seed = 1
+	lv.autosave_root = base
+	lv.prefs_dir = base
+	lv.enable_autosave = false
+	root.add_child(lv)
+	await _phys(30)
+	a = lv.player_actor
+	ce = lv.combat_encounters
+	if lv.ai_director != null:
+		lv.ai_director.set_hour(12.0)
+	ce.set_duelist_present(true)
+	await _guards()
+	await _bouts()
+	_names()
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	for i in 5:
+		await process_frame
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
+	quit(1 if _f > 0 else 0)
+
+
+func _stand() -> void:
+	var at: Vector3 = _aldric()["pos"]
+	lv.world.teleport_player(a, at + Vector3(0.0, 0.2, 1.7))
+	a.face_yaw = PI
+	await _phys(5)
+
+
+func _bouts() -> void:
+	await _stand()
+	lv.action_context_interact()
+	_ok("BT1", bool(_aldric()["spar_active"]), "he asks for the bout with the interact key")
+	var n := 0
+	while not a.is_down() and n < 60 * 90:
+		await physics_frame
+		n += 1
+	_ok("BT1", a.is_down(), "standing still he loses it after %.0f s" % (n / 60.0))
+	var gap := ce._flat_dist(_aldric()["pos"], a.global_position)
+	await _phys(20)                       # (the beat of the last blow holds both of them first)
+	_ok("BT1", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the bout is over with him on the ground (Aldric: %s)" % _aldric()["state"])
+	_ok("BT1", lv.interact_prompt() != "" and lv.hud.prompt_text() == "", "no prompt on the screen while he lies there (standing it were: %s)" % lv.interact_prompt())
+	lv.action_context_interact()
+	ce.start_sparring_duel()
+	_ok("BT1", not bool(_aldric()["spar_active"]) and not (_aldric()["actor"] as RigActor).anim.ready, "no new bout can be asked for from the ground, and his blade hangs")
+	await _phys(80)
+	var gap2 := ce._flat_dist(_aldric()["pos"], a.global_position)
+	_ok("BT1", gap2 > gap + 0.8, "Aldric steps back from him, %.1f m to %.1f" % [gap, gap2])
+	await _phys(90)
+	_ok("BT1", lv.hud.prompt_text() != "", "and up again he reads it (%s)" % lv.hud.prompt_text())
+	_ok("BT1", not a.is_down() and a.vitals.hp >= a.vitals.max_hp - 0.5, "he is up again, health %.0f" % a.vitals.hp)
+	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 0.2, 1.7))
+	var least := a.vitals.hp
+	var swung := false
+	for i in 60 * 30:
+		await physics_frame
+		least = minf(least, a.vitals.hp)
+		swung = swung or String(_aldric()["state"]) in ["windup", "active"]
+	_ok("BT1", not (_aldric()["actor"] as RigActor).anim.ready, "and his blade and shield still hang")
+	_ok("BT1", least >= a.vitals.max_hp - 0.5 and not swung, "half a minute beside him: not one blow, health never under %.0f" % least)
+	var hit := ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+	await _phys(60)
+	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and not bool(hit.get("hit", false)), "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
+	var dl := lv.session.deeds as ValleyDeeds
+	var before := dl.log.size()
+	for i in 2:
+		ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+		if i == 0:
+			_ok("BT2", dl.log.size() == before, "the second cut is a warning")
+	await _phys(5)
+	var last: Dictionary = dl.log[-1] if dl.log.size() > before else {}
+	_ok("BT2", String(last.get("kind", "")) == "Assault" and int(last.get("victim", 0)) != 0, "the third is an assault the watch hears of (%s)" % last.get("kind", "none"))
+	var minutes := 0
+	while dl.arrest_goal(lv.local_slot).is_empty() and minutes < 24 * 60:
+		dl.advance_minutes(60)
+		minutes += 60
+	_ok("BT2", not dl.arrest_goal(lv.local_slot).is_empty(), "and a watchman takes the warrant after %d minutes of the valley's day (%s)" % [minutes, dl.arrest_goal(lv.local_slot).get("guard_name", "nobody")])
+	lv.action_context_interact()
+	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
+	await _phys(3)
+	_ok("BT2", (_aldric()["actor"] as RigActor).anim.ready, "and is on his guard for it")
+	_aldric()["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S - 0.05
+	await _phys(8)
+	_ok("BT3", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the clock ends a bout nobody has won")
+	await _phys(int(60 * ValleyCombatEncounters.PARTED_S) + 10)
+	ce.start_sparring_duel()
+	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 1.0, 60.0))
+	var t := 0
+	while bool(_aldric()["spar_active"]) and t < 60 * 20:
+		await physics_frame
+		t += 1
+		if ce._flat_dist(_aldric()["pos"], a.global_position) < 40.0:
+			lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 1.0, 60.0))
+	_ok("BT3", not bool(_aldric()["spar_active"]), "he walked away: over after %.0f s" % (t / 60.0))
+
+
+## BLOWS of BLOW on the raised guard, one at a time with the wind back: {lost, stamina, results}.
+func _take(shield_id: String, guard := true, stamina := -1.0) -> Dictionary:
+	a.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield_item(shield_id, WeaponMeshFactory.map_shield_id_to_kind(shield_id)) if shield_id != "" else null)
+	a.vitals.reset()
+	var lost := 0.0
+	var spent := 0.0
+	var how := {}
+	for i in BLOWS:
+		a.fsm.revive()
+		a.vitals.hp = a.vitals.max_hp
+		a.vitals.stamina = a.vitals.max_stamina if stamina < 0.0 else stamina
+		a.fsm.set_block(guard)
+		a._block_t = 99.0
+		var st0 := a.vitals.stamina
+		var dir := -(a.global_basis.z)
+		var r := a.receive_hit({attacker = null, attacker_id = 99, target = a, target_id = a.actor_id, zone = &"torso", bone = &"", point = a.global_position,
+			from = a.global_position - dir, dir = dir, push = dir, swing = &"right", heavy = false, family = &"blade", kind = &"swing", style = &"simple",
+			stance = &"guard", from_back = false, damage = BLOW, dtype = "cut", knock = 0.0, poise = 5.0})
+		how[r] = int(how.get(r, 0)) + 1
+		lost += a.vitals.max_hp - a.vitals.hp
+		spent += st0 - a.vitals.stamina
+	a.vitals.reset()
+	a.fsm.revive()
+	return {"lost": lost, "stamina": spent, "how": how}
+
+
+func _guards() -> void:
+	await _stand()
+	a.input_style = &"simple"
+	var worst := 0.0
+	for id: String in ["shd.heater", "shd.round", "shd.tower", "shd.buckler"]:
+		var r := _take(id)
+		worst = maxf(worst, r.lost)
+		_ok("GD1", float(r.lost) <= 15.0 and int((r.how as Dictionary).get(&"blocked", 0)) == BLOWS and float(r.stamina) > 60.0, "%s: ten blows of %.0f cost %.1f health and %.0f stamina" % [id, BLOW, r.lost, r.stamina])
+	var own := a.weapon                   # (he sets out with a knife)
+	a.weapon = WeaponMeshFactory.build_item("", "arming_sword")
+	a.add_child(a.weapon)
+	var sword := _take("")
+	a.weapon.free()
+	_ok("GD2", float(sword.lost) > worst * 2.0 and float(sword.lost) <= BLOWS * BLOW * 0.27, "the sword alone lets %.1f through, for %.0f stamina" % [sword.lost, sword.stamina])
+	for two: String in ["great_dane_axe", "halberd"]:
+		a.weapon = WeaponMeshFactory.build_item("", two)
+		a.add_child(a.weapon)
+		var r2 := _take("")
+		a.weapon.free()
+		_ok("GD2", float(r2.lost) <= BLOWS * BLOW * 0.27 and float(r2.stamina) > float(sword.stamina) * 0.99, "%s alone: %.1f through, %.0f stamina" % [two, r2.lost, r2.stamina])
+	a.weapon = WeaponMeshFactory.build_item("", "rondel_dagger")
+	a.add_child(a.weapon)
+	var knife := _take("")
+	a.weapon.free()
+	a.weapon = own
+	_ok("GD2", float(knife.lost) > float(sword.lost) * 1.5, "a dagger alone is a poor guard: %.1f" % knife.lost)
+	var bare := _take("shd.heater", false)
+	_ok("GD2", float(bare.lost) > 200.0, "planted: no guard, %.1f" % bare.lost)
+	var tired := _take("shd.heater", true, 5.0)
+	_ok("GD3", int((tired.how as Dictionary).get(&"guard_break", 0)) == BLOWS, "without stamina the guard breaks: %s" % tired.how)
+	a.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield_item("shd.heater", "heater_shield"))
+	var on_arm := a.arm_shield()
+	a.rig.sling(&"bow_draw")
+	_ok("GD3", not on_arm.is_empty() and a.arm_shield().is_empty(), "slung on the back it is no guard")
+	a.rig.sling(&"")
+	lv.action_select_weapon_slot(1)
+
+
+func _names() -> void:
+	var eb := ValleyEconomyBinding.of(lv)
+	var data := CraftingData.new()
+	var coded: Array = []
+	for id: String in data.loot_items:
+		var row: Dictionary = data.loot_items[id]
+		if bool(row.get("unique", false)) and id in ["victim_belongings", "shiny_hoard", "stolen_tools"] and String(row.get("display_name", "")) == "":
+			coded.append(id)
+	_ok("NM1", coded.is_empty(), "every find that reads like code has a name of its own %s" % [coded])
+	var told := 0
+	var wrong: Array = []
+	for lair in 60:
+		var r := LootRoller.roll_hoard(data, "victims_pile", 7, 0x7000 + lair, "underdeep", "the barrow", 300, 1000, {"looter_id": 1001})
+		r["slot"] = lv.local_slot
+		var got := eb.award_hoard_result(lv.local_slot, r)
+		var text := DungeonBestiary._loot_text({"display_name": "Bone Guard"}, r)
+		for iid: int in got.get("item_ids", []):
+			var it := eb.ledger().get_item(lv.local_slot, iid)
+			told += 1
+			if it == null or not text.contains(it.display_name):
+				wrong.append([it.display_name if it != null else "?", text])
+			if text.contains("Victim Belongings"):
+				wrong.append(text)
+	_ok("NM1", told >= 5 and wrong.is_empty(), "%d finds told by the name of what he got %s" % [told, wrong.slice(0, 3)])

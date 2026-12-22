@@ -227,6 +227,21 @@ func _run() -> void:
 	for v: Variant in counts.values():
 		if int(v) > CombatFeedbackVfx.MAX_IMPACT_CUBES or int(v) < 4:
 			cap_ok = false
+	# The slivers of a cut: along the blade's way, never all on one line (as a row they stood like blocks in the air).
+	vfx.clear_all()
+	vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "flash", cls["flash"], 1.5, Vector3.RIGHT, streak, "s_row")
+	var off_line := 0
+	var along := 0
+	var slivers := 0
+	for c3: Dictionary in vfx._cubes:
+		if not bool(c3.get("streak", false)):
+			continue
+		slivers += 1
+		var d3: Vector3 = (c3["pos"] as Vector3) - Vector3(0, 1, -4)
+		off_line += int(Vector2(d3.y, d3.z).length() > 0.02)
+		along += int((c3["vel"] as Vector3).x > 0.5)
+	_gate("FEEL-09b", slivers >= 3 and off_line == slivers and along == slivers, "The slivers of a cut fly with it and do not stand in a row",
+		"%d slivers, %d off the line, %d with the cut" % [slivers, off_line, along])
 	vfx.clear_all()
 	var r_n := vfx.spawn_ring(Vector3(0, 0.5, -4), 0.5, Color.WHITE, 8, 0.35, "ring")
 	vfx.set_opening("bandit", Vector3(0, 0, -4), 1.7, 1.0)
