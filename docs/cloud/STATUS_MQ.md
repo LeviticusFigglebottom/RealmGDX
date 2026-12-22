@@ -127,3 +127,8 @@ None beyond the INBOX. Z owns the goal line and the first hour's pacing; N owns 
   falls back on N's wait key, waiting into a meeting's hours. War re-played 7/7, past 7/7. `cloud-z-all` `fbef1350`
   merged (fixes Z's first-hour name count and a home path in PHOTOS.md). `cloud-mq-next` `06cfa3fe` READY.
 - **2026-12-22 17:10 UTC:** new session started (third MQ session). First: `claude/cloud-mq-save-memory` from `claude/trial-stage3` (`4822f529`).
+- **2026-12-22 ~17:50 UTC:** `claude/cloud-mq-save-memory` (WIP, from `claude/trial-stage3` `4822f529`): cause found and cured,
+  suites running. Held by us, not by the allocator: `last_autosave_result` and `SaveGame._memo` each kept one whole
+  decoded save. In "A Land at War" that is 490 MB each (the file is 57 MB, 47 MB of it 8,243 quests of the quest
+  director): static 1291 -> 1779 -> 2766 MB after two rests and the process 2.6 -> 7.3 GB. After the cure: +5 MB in six
+  rests, process 2604 -> 2815 MB. In the home valley +110 MB once became +3.4 MB.
