@@ -48,6 +48,12 @@ func _run() -> void:
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
 	var t0 := Time.get_ticks_msec()
+	var seen := [Time.get_ticks_usec()]
+	process_frame.connect(func() -> void:         # from the press of the button to the first step: the frames that stand still
+		var n := Time.get_ticks_usec()
+		if n - int(seen[0]) > 1000000 and not _rec:
+			print("JOURNEY: before the ride a frame of %d ms, %.1f s after New Journey, card up %s" % [(n - int(seen[0])) / 1000, Time.get_ticks_msec() / 1000.0 - t0 / 1000.0, str(root.disable_3d)])
+		seen[0] = n)
 	menu.call("launch_new_world")
 	while _valley() == null and Time.get_ticks_msec() - t0 < 120000:
 		await process_frame

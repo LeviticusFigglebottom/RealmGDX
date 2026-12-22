@@ -80,6 +80,11 @@ var _pin_count_lbl: Label = null
 var _pins_vbox: VBoxContainer = null
 
 
+# The sheet is a second and more of drawing: a worker draws it from a copy of the country, blank parchment lies there meanwhile.
+var _sheet_task := -1
+var _sheet_out: Array = []       # [Image] once drawn
+var _sheet_key: Array = []       # what the sheet on the table (or being drawn) shows
+var _sheet_next: Array = []      # asked for while one was being drawn: [key, copy, options]
 var _window: Array = []          # the part of the country on the sheet (_sheet_window)
 const UiArt := preload("res://ui/kit/ui_art.gd")
 const TownName := preload("res://scenes/valley/town_name.gd")
@@ -112,12 +117,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_drop_sheet()
 	_map_texture = null
 	_moon_texture = null
 	_last_map_image = null
 
 
 func teardown() -> void:
+	_drop_sheet()
 	_map_texture = null
 	_moon_texture = null
 	_last_map_image = null
@@ -164,6 +171,8 @@ func set_place_name(p_name: String) -> void:
 
 
 func get_map_image() -> Image:
+	while _sheet_task >= 0:                # asked for by name: wait for the one being drawn
+		_take_sheet()
 	return _last_map_image
 
 
@@ -354,6 +363,69 @@ func _draw_map_names() -> void:
 		_map_tex_rect.draw_string(ital, best - Vector2(ws.x * 0.5, 0), warn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiArt.palette("manuscript")["muted"], 0.85))
 
 
+func _ask_sheet(options: Dictionary) -> void:
+	var copy := cartography_sim.render_copy(viewer_slot)
+	var key := [cartography_sim.get_instance_id(), viewer_slot, options.hash(), copy.slots.hash(), copy.settlements.hash(), copy.landmarks.hash(), copy.factions.hash(), copy.road_links.hash(),
+		hash(copy.faction_owner_grid), hash(copy.land_grid), hash(copy.biome_idx_grid)]
+	if key == _sheet_key and (_sheet_task >= 0 or _last_map_image != null):
+		_sheet_next = []
+		return
+	if _sheet_task >= 0:
+		_sheet_next = [key, copy, options]
+		return
+	if _map_texture == null:
+		var blank := Image.create(MAP_IMG_W, MAP_IMG_H, false, Image.FORMAT_RGBA8)
+		blank.fill(Color8(210, 189, 144))      # the parchment of ground nobody has seen (render_fog_map_image)  # theme-lint: ok (the sheet's own paper)
+		_show_sheet(blank)
+	_draw_sheet(key, copy, options)
+
+
+func _draw_sheet(key: Array, copy: CartographySim, options: Dictionary) -> void:
+	_sheet_key = key
+	_sheet_out = []
+	_sheet_task = WorkerThreadPool.add_task(_sheet_work.bind(copy, viewer_slot, options, _sheet_out), true, "the atlas sheet")
+	set_process(true)
+
+
+static func _sheet_work(copy: CartographySim, slot: int, options: Dictionary, out: Array) -> void:
+	out.append(copy.render_fog_map_image(slot, MAP_IMG_W, MAP_IMG_H, options))
+
+
+func _process(_dt: float) -> void:
+	if _sheet_task < 0:
+		set_process(false)
+	elif WorkerThreadPool.is_task_completed(_sheet_task):
+		_take_sheet()
+
+
+func _take_sheet() -> void:
+	WorkerThreadPool.wait_for_task_completion(_sheet_task)
+	_sheet_task = -1
+	var img := _sheet_out[0] as Image if not _sheet_out.is_empty() else null
+	if img != null and not img.is_empty():
+		_last_map_image = img
+		_show_sheet(img)
+	if not _sheet_next.is_empty():
+		var nx := _sheet_next
+		_sheet_next = []
+		_draw_sheet(nx[0], nx[1], nx[2])
+
+
+func _show_sheet(img: Image) -> void:
+	_map_texture = ImageTexture.create_from_image(img)
+	if _map_tex_rect != null:
+		_map_tex_rect.texture = _map_texture
+		_map_tex_rect.queue_redraw()
+
+
+func _drop_sheet() -> void:
+	if _sheet_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_sheet_task)
+	_sheet_task = -1
+	_sheet_next = []
+	_sheet_key = []
+
+
 func refresh() -> void:
 	_ensure_ui()
 
@@ -487,7 +559,7 @@ func refresh() -> void:
 		sight_info = cartography_sim.compute_sight_radius_tenths(gx, gz)
 		pins = cartography_sim.list_pins(viewer_slot)
 
-		_last_map_image = cartography_sim.render_fog_map_image(viewer_slot, MAP_IMG_W, MAP_IMG_H, {
+		_ask_sheet({
 			"draw_roads": true,
 			"draw_pins": true,
 			"draw_sight_ring": true,
@@ -495,11 +567,6 @@ func refresh() -> void:
 			"draw_filigree": false,           # said in the hand's own letters instead (_draw_map_names)
 			"window": _sheet_window(gx, gz),
 		})
-		if _last_map_image != null and not _last_map_image.is_empty():
-			_map_texture = ImageTexture.create_from_image(_last_map_image)
-			if _map_tex_rect != null:
-				_map_tex_rect.texture = _map_texture
-				_map_tex_rect.queue_redraw()
 
 		# Compute compass bearing to nearest settlement or custom pin
 		var best_dist := 999999
