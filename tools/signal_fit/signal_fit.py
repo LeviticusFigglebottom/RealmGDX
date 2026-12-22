@@ -105,6 +105,8 @@ class Fit:
     def related(self, a, b):
         def up(c):
             while c is not None:
+                if isinstance(c, Cls) and (c.extends or "").startswith("path:") and c.extends[5:] not in self.w.by_path:
+                    yield b                                 # its parent could not be read: it may be anything
                 yield c
                 c = self.w.super_of(c) if isinstance(c, Cls) else self.w.e.get(c, {}).get("inherits")
         return b in up(a) or a in up(b)
@@ -159,18 +161,20 @@ class Fit:
 
     # ---- which callables reach a place
     def reach(self, src, bends):
-        out, seen, todo = [], set(), [(src, tuple(bends))]
+        """[(shape, bends, how sure: 2 followed all the way, 1 by a dictionary key or a member's name, 0 by a function's name alone)]"""
+        out, seen, todo = [], set(), [(src, tuple(bends), 2)]
         while todo and len(seen) < 4000:
-            s, b = todo.pop()
+            s, b, sure = todo.pop()
             if isinstance(s, Shape):
-                out.append((s, b))
+                out.append((s, b, sure))
                 continue
-            k = (s, len(b))
+            sure = min(sure, {"key": 1, "any": 1, "guess": 0}.get(s[0], 2))
+            k = (s, len(b), sure)
             if k in seen or len(b) > 6:
                 continue
             seen.add(k)
             for s2, b2 in self.flows.get(s, ()):
-                todo.append((s2, tuple(b2) + b))
+                todo.append((s2, tuple(b2) + b, sure))
         return out
 
     def fault(self, where, text):
@@ -184,7 +188,7 @@ class Fit:
             got = self.reach(src, bends)
             if not got:
                 self.doubt(where, "connected: a callable whose maker I cannot find", self.slot(src))
-            for s, b in got:
+            for s, b, sure in got:
                 bad, unsure = {}, None
                 rows = [(sg, given) for sg in sigs for given in self.given(sg)]
                 for sg, given in rows:
@@ -193,22 +197,28 @@ class Fit:
                         bad[sg] = f
                     unsure = unsure or d
                 names = "/".join(sorted({sg[1] for sg in sigs}))
-                if bad and len(bad) == len(sigs):
+                if bad and sure == 0:
+                    self.doubt(where, "guessed by a function's name, and it does not fit", "signal %s: %s" % (names, next(iter(bad.values()))))
+                elif bad and len(bad) == len(sigs):
                     self.fault(where, "signal %s: %s" % (names, next(iter(bad.values()))))
                 elif bad:
                     self.doubt(where, "some signals of that name do not fit", "%s: %s" % (names, next(iter(bad.values()))))
                 elif unsure:
                     self.doubt(where, "a type or a number that is only known in play", "signal %s: %s" % (names, unsure))
-        keys = defaultdict(lambda: [0, []])        # (shape, bends, key) -> fits, misfits
+        keys = defaultdict(lambda: [0, [], None])  # (shape, bends) -> fits, misfits, the shape
         for (src, bends, given, what, where) in self.uses:
             got = self.reach(src, bends)
             if not got:
                 self.doubt(where, "called: a callable whose maker I cannot find", what)
-            for s, b in got:
+            for s, b, sure in got:
                 f, d = self.fits(s, b, given)
-                if self.by_key(src):
-                    k = keys[(id(s), b if all(isinstance(x[1], int) for x in b) else len(b), self.slot(src))]
-                    k.append(s)
+                if sure == 0 or sure == 1 and is_test(s.where) and not is_test(where):      # a test's stand-in, or a guess
+                    if f:
+                        self.doubt(where, "guessed by a function's name, and it does not fit" if sure == 0 else "a test's callable does not fit",
+                                   "%s: %s (made at %s)" % (what, f, s.where))
+                elif sure == 1:
+                    k = keys[(id(s), b if all(isinstance(x[1], int) for x in b) else len(b))]
+                    k[2] = s
                     if f:
                         k[1].append((where, what, f))
                     else:
@@ -217,26 +227,13 @@ class Fit:
                     self.fault(where, "%s: %s (made at %s)" % (what, f, s.where))
                 elif d:
                     self.doubt(where, "a type or a number that is only known in play", "%s: %s" % (what, d))
-        for (_s, _b, name), k in keys.items():
+        for k in keys.values():
             s = k[2]
             for where, what, f in k[1]:
                 if k[0]:
-                    self.doubt(where, "some callables under that key do not fit", "%s: %s (made at %s)" % (name, f, s.where))
+                    self.doubt(where, "some callables under that key do not fit", "%s: %s (made at %s)" % (what, f, s.where))
                 else:
                     self.fault(where, "%s: %s (made at %s)" % (what, f, s.where))
-
-    def by_key(self, src):
-        """Whether a callable came here by a dictionary key, which others may use for something else."""
-        seen, todo = set(), [src]
-        while todo:
-            s = todo.pop()
-            if isinstance(s, Shape) or s in seen:
-                continue
-            seen.add(s)
-            if s[0] in ("key", "any"):
-                return True
-            todo += [x for x, _b in self.flows.get(s, ())]
-        return False
 
     def given(self, sg):
         """What handlers of a signal are given: by its emits, else by its declaration."""
@@ -249,7 +246,7 @@ class Fit:
         if isinstance(s, Shape):
             return s.name
         return {"key": 'the key "%s"', "member": "the member %s", "any": "a member %s", "local": "%s", "param": "the parameter %s",
-                "ret": "what %s gives", "unknown": "%s"}[s[0]] % (s[-1],)
+                "ret": "what %s gives", "unknown": "%s", "guess": "%s"}[s[0]] % (s[-1],)
 
 
 class FitWalk(op_lint.Walk):
@@ -259,6 +256,7 @@ class FitWalk(op_lint.Walk):
         me = FitWalk.current
         self.env = dict(me.env) if me is not None and outer_scopes is not None else {}
         self.asked = set(me.asked) if me is not None and outer_scopes is not None else set()
+        self.asked |= guards(f.body)
         for i, p in enumerate(f.params):
             self.env[p[0]] = ("param", id(f), i, p[0])
         self.line = f.line
@@ -621,8 +619,6 @@ class FitWalk(op_lint.Walk):
         name = fn[2] if fn[0] == "attr" else fn[1] if fn[0] == "id" else None
         on = fn[1] if fn[0] == "attr" else SELF
         lit = args[0][2].strip("&\"'") if args and args[0][0] == "lit" and args[0][1] in ("String", "StringName") else None
-        if name in ("has_method", "has_signal") and lit is not None:
-            self.asked.add(lit)
         own = fn[0] == "id" and (self.called(e) is not None or name in self.env)
         if name == "connect" and not own:
             return self.connects(on, args, line, lit)
@@ -668,7 +664,9 @@ class FitWalk(op_lint.Walk):
             for g in few:
                 for i, a in enumerate(args[:len(g.params)]):
                     if i in made:
-                        self.flow(("param", id(g), i, g.params[i][0]), a)
+                        guess = ("guess", id(a), name)
+                        self.flow(guess, a)
+                        self.fit.flows[("param", id(g), i, g.params[i][0])].append((guess, ()))
             return None
         self.note(line, "given to a function I cannot name or an engine call I do not know", str(name))
         return None
@@ -735,6 +733,9 @@ class FitWalk(op_lint.Walk):
 
     def call_by(self, on, args, line, lit, name):
         t = self.quiet(on)
+        m = self.w.meta(on, self.c) if on[0] == "call" else None      # load("res://...").call(&"run")
+        if isinstance(m, Cls):
+            t = ("meta", m)
         src = self.source(on)
         callable_ = t == "Callable" or t == V and lit is None
         if t == V and lit is not None and args[0][1] == "String" and not self.in_play(lit) and lit not in self.asked:
@@ -771,7 +772,9 @@ class FitWalk(op_lint.Walk):
             return
         rows = [self.fit.fits(s, (), given) for s in got]
         wrong = [f for f, _d in rows if f]
-        if wrong and len(wrong) == len(rows):
+        if wrong and len(wrong) == len(rows) and not known and lit in self.asked:
+            self.note(line, "asked for with has_method, and what I know of that name does not fit", "%s: %s" % (lit, wrong[0]))
+        elif wrong and len(wrong) == len(rows):
             self.fit.fault(self.at(line), "%s(%s): %s" % (name, lit, wrong[0]))
         elif wrong:
             self.note(line, "by its name some functions fit and some do not", "%s: %d of %d do not: %s" % (lit, len(wrong), len(rows), wrong[0]))
@@ -779,6 +782,19 @@ class FitWalk(op_lint.Walk):
             d = next((d for _f, d in rows if d), None)
             if d and known:
                 self.note(line, "a type or a number that is only known in play", "%s: %s" % (lit, d))
+
+
+def guards(x):
+    """The names a function asks for with has_method or has_signal, anywhere in it."""
+    out, todo = set(), [x]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, (list, tuple)):
+            if len(x) == 4 and x[0] == "call" and x[1][0] in ("attr", "id") and x[1][2 if x[1][0] == "attr" else 1] in ("has_method", "has_signal") \
+                    and x[2] and x[2][0][0] == "lit":
+                out.add(x[2][0][2].strip("&\"'"))
+            todo += [y for y in x if isinstance(y, (list, tuple))]
+    return out
 
 
 def is_test(path):
