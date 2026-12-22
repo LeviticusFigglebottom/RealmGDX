@@ -1137,9 +1137,14 @@ func nearest_live_ground(p: Vector3) -> Vector3:
 ## yet holds the body there, out of the fall, out of the player's hands and out of the net, while the pager brings
 ## that block first, and `_physics_process` sets it down when the ground is live. A place that can never have ground
 ## is corrected to the nearest that can, and that is logged. With the region off this is the old teleport, unchanged.
+## Bound for the barrow while its walls are off the card (dungeon_shelf), a body is held at its place in there until they
+## hang, behind the same card, region or no region.
 ## Returns {held, corrected, at}.
 func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
-	if region == null:
+	var walls := _walls_away(world_p)
+	if walls:
+		dungeon_shelf.bring_back()
+	elif region == null:
 		_set_down(body, null, world_p, from_net)
 		return {"held": false, "corrected": false, "at": world_p}
 	_end_hold(body)
@@ -1150,7 +1155,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
+	if (in_dungeon(p) and not walls) or (not walls and ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1159,12 +1164,12 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	h.body = mount if mount != null else body
 	h.rider = body if mount != null else null
 	h.want = p
-	h.at = Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
+	h.at = p if walls else Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
 	h.corrected = corrected
 	h.net = from_net
 	_holds[h.body.get_instance_id()] = h
 	_pin(h)
-	_arrival_note("%s held at %s until the ground there is live" % [body.name, _FallNetT.pos_str(h.at)])
+	_arrival_note("%s held at %s until the %s" % [body.name, _FallNetT.pos_str(h.at), "barrow's walls stand" if walls else "ground there is live"])
 	arrival_held.emit(body, h.at)
 	return {"held": true, "corrected": corrected, "at": h.at}
 
@@ -1179,6 +1184,11 @@ func plants_stand(p: Vector3) -> bool:
 	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
 
 
+## True when a place lies in the barrow and its walls do not stand yet.
+func _walls_away(p: Vector3) -> bool:
+	return in_dungeon(p) and dungeon_slot_at(p) == 0 and not dungeon_shelf.is_empty() and dungeon_shelf.state != MeshShelf.OUT
+
+
 ## True while `body` (or the mount under it) waits for its ground.
 func is_held(body: Node3D) -> bool:
 	return _hold_of(body) != null
@@ -1188,7 +1198,8 @@ func is_held(body: Node3D) -> bool:
 func held_points() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for h: ArrivalHold in _holds.values():
-		out.append(h.at)
+		if not in_dungeon(h.at):
+			out.append(h.at)
 	return out
 
 
@@ -1290,6 +1301,13 @@ func _tick_holds(dt: float) -> void:
 			arrive(h.rider, h.rider.global_position)
 			continue
 		h.t += dt
+		if in_dungeon(h.at):                         # its walls are on their way (_tick_dungeon_shelf)
+			if _walls_away(h.at):
+				if h.rider == null:
+					h.body.global_position = h.at
+			else:
+				_release(h, h.want, false)
+			continue
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
 			h.t_ground += dt
@@ -1698,7 +1716,14 @@ func _tick_dungeon_shelf(dt: float) -> void:
 		if is_instance_valid(a):
 			var at: Vector3 = a.global_position
 			if in_dungeon(at):
-				dungeon_shelf.finish()               # set down inside by whatever way: whole in this frame
+				if dungeon_slot_at(at) != 0:
+					near = minf(near, 1.0e6)             # in another level: the barrow is far
+					continue
+				if is_held(a):
+					dungeon_shelf.bring_back()           # behind the card, a piece a frame
+					dungeon_shelf.poll()
+				else:
+					dungeon_shelf.finish()               # inside without having arrived: whole in this frame
 				return
 			near = minf(near, Vector2(at.x - mouth.x, at.z - mouth.z).length())
 	if near < DUNGEON_NEAR_M:

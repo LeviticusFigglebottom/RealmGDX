@@ -3,6 +3,7 @@ extends SceneTree
 ##   MS1  a tile and its shadow twin put away draw nothing; brought back they are the same faces with the same materials
 ##   MS2  the real game: the parked inn's walls go once the hero is far from its door, and come back as he nears it
 ##   MS3  through the door from afar with the walls away: the inn stands whole, every tile hung
+##   MS5  set down in the barrow from afar with its walls away: held behind the card, no frame stands still for them
 ##   MS4  what the freed inn leaves: no worker, no orphan node
 ##   godot --headless --path game --script res://tests/prod_perf/test_mesh_shelf.gd
 
@@ -82,6 +83,38 @@ func _run() -> void:
 	while (shelf.state != MeshShelf.OUT or shelf.vertices() == 0) and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
 	_ok("MS2", whole > 100000 and away == 0 and shelf.vertices() == whole, "%d vertices of the inn's walls: %d with the hero 80 m off, %d as he comes near, %.0f ms from the word to the last wall" % [whole, away, shelf.vertices(), shelf.last_ms])
+	var bar: MeshShelf = v.world.dungeon_shelf
+	if bar.is_empty():                                    # without a picture the barrow has no drawn walls: the same pieces, hung here
+		var dv: VoxelVolume = v.world.dungeon_built["volume"]
+		var sz := dv.get_size()
+		var vc := ValleySiteDungeons.VIS_CHUNK
+		var off := Vector3(-float(sz.x) * 0.5, 0.0, -float(sz.z) * 0.5)
+		for cz in range(0, sz.z, vc):
+			for cx in range(0, sz.x, vc):
+				var to := Vector2i(mini(sz.x, cx + vc), mini(sz.z, cz + vc))
+				var piece := MeshInstance3D.new()
+				piece.mesh = CraftT.mesh_of(dv, Vector2i(cx, cz), to, ValleyWorld.S, off)
+				v.world.add_child(piece)
+				bar.add([piece], dv, Vector2i(cx, cz), to, ValleyWorld.S, off)
+	stand.call(v.world.world_pos(Vector3(v.world.anchors.dungeon_portal)) + Vector3(ValleyWorld.DUNGEON_FAR_M + 16.0, 0, 0))
+	t0 = Time.get_ticks_msec()
+	while bar.state != MeshShelf.AWAY and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+	var bar_away := bar.state == MeshShelf.AWAY and not bar.is_empty()
+	if not bar_away:
+		print("     the barrow stays out: state %d, players %s" % [bar.state, str(v.world.players.map(func(a: Node3D) -> String: return "%s %s" % [a.name, a.global_position]))])
+	var inside := ValleyWorld.dungeon_origin(0) + Vector3(0, 1.0, 0)
+	var worst := 0
+	var held := bool(v.world.arrive(v.player_actor, inside)["held"])
+	var last := Time.get_ticks_usec()
+	var seen_out := false
+	t0 = Time.get_ticks_msec()
+	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+		worst = maxi(worst, Time.get_ticks_usec() - last)
+		last = Time.get_ticks_usec()
+	seen_out = bar.state == MeshShelf.OUT and bar.vertices() > 0
+	_ok("MS5", bar_away and held and seen_out and not v.world.is_held(v.player_actor), "put away %s, held %s, whole after %s; held %d ms while the barrow's %d vertices came; the longest frame of the wait %.1f ms" % [bar_away, held, seen_out, Time.get_ticks_msec() - t0, bar.vertices(), worst / 1000.0])
 	stand.call(door + Vector3(70, 0, 40))
 	t0 = Time.get_ticks_msec()
 	while shelf.state != MeshShelf.AWAY and Time.get_ticks_msec() - t0 < 8000:
