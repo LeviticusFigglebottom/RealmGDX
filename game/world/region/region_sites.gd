@@ -50,6 +50,7 @@ const BYRE_AT := Vector2(6.0, -5.5)
 ## of FAR_GRID m, from the parts' own tops down to FAR_BASE under the yard; its yard lies FAR_YARD_SINK under the
 ## yard's level, so that while the block is live and the site still to come it stays under the live yard.
 const FAR_GRID := 0.5
+const SHARED_TRIS := 512               # ... and of a variant's solid, built once however many houses use it
 const SHAPE_TRIS := 128                # a site's collision triangles per main-thread step (about 2 us each to build;
                                        # 256 made a 4.2-4.9 ms step on the PC)
 const FAR_BASE := 7.0                  # the stand-in's sides reach this far under the yard (the far ground lies 2-6 m under it)
@@ -66,6 +67,7 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var _col_shapes := {}                  # variant prefab key -> {piece: its shape}, main thread only (add_shared)
 var _used := {}                        # prefab key -> when its surfaces were last asked for (pack_idle)
 var _zipped := {}                      # prefab key -> its surfaces compressed (_zip)
 var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
@@ -1086,6 +1088,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var node := Node3D.new()
 	node.name = "Site_%s" % String(st["id"])
 	var faces := PackedVector3Array()
+	var shared: Array = []               # [prefab key, transform] of the variants' solids
 	var merged := visuals and merge and drop_meshes and site_ready(st)
 	var batch := Kit.Batch.new()
 	# A dressed settlement site (cloud F, settlement/dress): its buildings one mesh that casts shadows ("Structures"),
@@ -1103,7 +1106,10 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		var xf := part_xf(p)
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
-			faces.append_array(xf * cf)
+			if p.has("variant") and variants_on():
+				shared.append([part_key(p), xf])      # its solid is the prefab's own shapes, placed (shared_shape)
+			else:
+				faces.append_array(xf * cf)
 		if dressed and String(p["kind"]) == "structure":
 			faces.append_array(xf * door_ramp(pf))
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
@@ -1206,7 +1212,36 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	body.name = "SiteCollision_%s" % String(st["id"])
 	body.collision_layer = 1
 	body.collision_mask = 0
-	return {"node": node, "body": body, "faces": faces, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+	return {"node": node, "body": body, "faces": faces, "shared": shared, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+
+
+## Steps it takes to stand a variant's solid up: one shape a step, SHARED_TRIS triangles each.
+func shared_steps(key: String) -> int:
+	_mutex.lock()
+	var pf: Dictionary = _prefabs.get(key, {})
+	_mutex.unlock()
+	return ceili(float((pf.get("col", PackedVector3Array()) as PackedVector3Array).size()) / float(SHARED_TRIS * 3))
+
+
+## Main thread: piece `i` of a variant's solid on a site's body, under the shape owner `owner` (-1: made here, at `xf`).
+## The shape is built the first time any house of that prefab needs it; every other house only refers to it. Batched, a
+## city's 200 thousand triangles were built into trees house by house, a step each, half a minute of frames.
+## Returns the owner.
+func add_shared(body: StaticBody3D, key: String, xf: Transform3D, i: int, owner: int) -> int:
+	if owner < 0:
+		owner = body.create_shape_owner(body)
+		body.shape_owner_set_transform(owner, xf)
+	var all: Dictionary = _col_shapes.get_or_add(key, {})
+	if not all.has(i):
+		_mutex.lock()
+		var col: PackedVector3Array = (_prefabs.get(key, {}) as Dictionary).get("col", PackedVector3Array())
+		_mutex.unlock()
+		var sh := ConcavePolygonShape3D.new()
+		sh.backface_collision = true
+		sh.set_faces(col.slice(i * SHARED_TRIS * 3, mini((i + 1) * SHARED_TRIS * 3, col.size())))
+		all[i] = sh
+	body.shape_owner_add_shape(owner, all[i])
+	return owner
 
 
 ## Main thread: one concave shape of `faces[from .. from + SHAPE_TRIS * 3)` on a site's body (its tree is built here).

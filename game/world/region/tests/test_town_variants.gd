@@ -46,6 +46,30 @@ static func _glow_verts(n: Node) -> int:
 	return out
 
 
+## [triangles, their box] of a site's whole solid: its own and its variants', as the pager stands them up.
+static func _solid(kit: RegionSites, r: Dictionary) -> Array:
+	var n := (r["faces"] as PackedVector3Array).size() / 3
+	var box := AABB()
+	var first := true
+	for v: Vector3 in (r["faces"] as PackedVector3Array):
+		box = AABB(v, Vector3.ZERO) if first else box.expand(v)
+		first = false
+	var body: StaticBody3D = r["body"]
+	if body.get_shape_owners().is_empty():
+		for sc: Array in r["shared"]:
+			var own := -1
+			for i in kit.shared_steps(sc[0]):
+				own = kit.add_shared(body, sc[0], sc[1], i, own)
+	for o: int in body.get_shape_owners():
+		for k in body.shape_owner_get_shape_count(o):
+			for v2: Vector3 in (body.shape_owner_get_shape(o, k) as ConcavePolygonShape3D).get_faces():
+				var w := body.shape_owner_get_transform(o) * v2
+				box = AABB(w, Vector3.ZERO) if first else box.expand(w)
+				first = false
+			n += (body.shape_owner_get_shape(o, k) as ConcavePolygonShape3D).get_faces().size() / 3
+	return [n, box.position.snappedf(0.01), box.end.snappedf(0.01)]
+
+
 static func _layers(n: Node) -> Array:
 	return n.get_children().filter(func(c: Node) -> bool: return c is MultiMeshInstance3D and String(c.name).begins_with("Variants"))
 
@@ -95,8 +119,13 @@ func _run() -> void:
 	OS.set_environment("REALM_NO_VARIANTS", "1")
 	var c := kit.build(s1, true, mat, glow)
 	OS.unset_environment("REALM_NO_VARIANTS")
-	_ok(_layers(c["node"]).is_empty() and c["faces"] == a["faces"] and _glow_verts(c["node"]) == _glow_verts(a["node"]) and _glow_verts(a["node"]) > 0,
-		"V3 batched, the same collision (%d triangles) and the same lit panes (%d vertices)" % [int(a["tris"]), _glow_verts(a["node"])])
+	_solid(kit, a)
+	_solid(kit, b)
+	var sa: StaticBody3D = a["body"]
+	var sb: StaticBody3D = b["body"]
+	_ok(sa.shape_owner_get_shape(sa.get_shape_owners()[0], 0) == sb.shape_owner_get_shape(sb.get_shape_owners()[1], 0), "V3 houses of one prefab refer to the same shapes")
+	_ok(_layers(c["node"]).is_empty() and _solid(kit, c) == _solid(kit, a) and _glow_verts(c["node"]) == _glow_verts(a["node"]) and _glow_verts(a["node"]) > 0,
+		"V3 batched, the same collision (%d triangles) and the same lit panes (%d vertices)" % [_solid(kit, a)[0], _glow_verts(a["node"])])
 	var tris := _tris(full)
 	var ref: WeakRef = weakref(full)
 	full = null

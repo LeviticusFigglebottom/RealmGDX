@@ -160,6 +160,11 @@ func _run() -> void:
 		var t_all := Time.get_ticks_msec()
 		var n_shapes := 0
 		for res: Dictionary in out:             # its collision, 6 ms of shapes a frame (the pager has 1 ms)
+			for sc: Array in res["shared"]:
+				var own := -1
+				for i4 in rg.sites_kit.shared_steps(sc[0]):
+					own = rg.sites_kit.add_shared(res["body"] as StaticBody3D, sc[0], sc[1], i4, own)
+					n_shapes += 1
 			var faces: PackedVector3Array = res["faces"]
 			for f0 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 				RegionSites.add_shape(res["body"] as StaticBody3D, faces, f0)

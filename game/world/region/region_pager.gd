@@ -852,6 +852,10 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 					_misc_steps.append(_step_site_shape.bind(run2, k4))
+				for sc: Array in run2.out["shared"]:
+					var own := [-1]
+					for i4 in sites_kit.shared_steps(sc[0]):
+						_misc_steps.append(_step_site_shared.bind(run2, sc, i4, own))
 				_misc_steps.append(_step_site_place.bind(run2, 0))
 				_misc_steps.append(_step_site_commit.bind(run2))
 			else:
@@ -933,6 +937,17 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 		run.block.bodies.append(body)
 	RegionSites.add_shape(body, run.out["faces"], from)
 	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## One step: one piece of a variant's solid on the site's body, as _step_site_shape does with the site's own triangles.
+func _step_site_shared(run: SiteRun, sc: Array, i: int, own: Array) -> void:
+	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
+		return
+	var body: StaticBody3D = run.out["body"]
+	if body.get_parent() == null:
+		add_child(body)
+		run.block.bodies.append(body)
+	own[0] = sites_kit.add_shared(body, sc[0], sc[1], i, own[0])
 
 
 ## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
