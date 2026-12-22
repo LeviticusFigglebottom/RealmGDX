@@ -16,6 +16,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | fix: healer dresses wounds; needs places in the one pick (QA round 2 #4) | `claude/cloud-n-fix-healer` | `b51009f4` | **READY** (merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_healer_e2e` 5/5 by keys (3/5 red on base), `test_n_needs_e2e` green, `test_z_belorgard_fit` 9/9, data_tools_ci 76/76 | Edyth's door after a fight, Needs: full: the prompt names her, the dressing and its price |
 | fix: land e2e MARKET (Z's CI red) | `claude/cloud-n-fix-land-market` | `148d5b11` | **READY** (on `4cdf9647`) | `test_n_land_e2e` 45/45, `test_n_land_unit` 17/17; test-only | - |
 | fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | `e7d5ea03` | **READY** (fresh merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_fix_barrel_dog` 23/23 by keys (8 red before the fix), `test_n_family_unit` 21/21, `test_n_family_e2e` green, 0 SCRIPT ERROR; data_tools_ci 76/76; 7 planted faults each red | barrel by the Flagon 19:00: a set takes an hour, tips <=14, once a night; Patch fed when hungry only |
+| review (play review list of INBOX_Z 03:00 ET: 7, 9, 10, 12, 13, 15, 17, 18, 22-25, 26, 28-30, three picture items) | `claude/cloud-n-review` (parts `claude/cloud-n-rv-{fights,cards,words,band,town}`) | `8ad22a4b` (base) | in progress | - | - |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
@@ -185,4 +186,9 @@ built from plans on the player's own land outside town and reuses whatever X lan
   PC-lane edits: one row in `game/ui/hud/controls_help.gd` (time). Open for others: Z, E's 8 m reach at the Flagon
   with no words (now a card, not a sleep); X, the faction hall bunk sleeps by day with its own clock code; a following
   pet is hard to reach (needs heel/sit, or the legacy rest in the valley's pick).
-
+- 14:05 UTC session start. INBOX_N 09:15 ET: the play review's list (INBOX_Z 03:00 ET) is N's, on `claude/cloud-n-review`
+  from `claude/cloud-z-all` `8ad22a4b`. Five parts in parallel worktrees: fights (7, 22-23 one story with ValleyDefeat,
+  24, 10), cards (12, 13, 15, 29, 30), words (17, 18, 28, 25), band (9, followers beside/behind and stepping aside, war
+  band panel in words, places found only in view), town (26, against `TownMarks` names from `claude/prod-burnt` behind an
+  adapter, not merged). Each first checks what the audit repairs already cured (22's strike and the 20/12 damage are on
+  the tree). Godot runs are capped at 3 at once (OOM at more). Toolchain bootstrapping.
