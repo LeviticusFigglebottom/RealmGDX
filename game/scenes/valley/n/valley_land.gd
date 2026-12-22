@@ -206,6 +206,27 @@ func _place(row: Dictionary) -> void:
 		gp._keep.append(Vector3(p2.x, p2.y, 1.6))    # later props keep off the place
 	if visuals:
 		_draw_props(id, pos, row.get("props", []) as Array)
+		_stand_keeper(id, pos, row.get("keeper", {}) as Dictionary)
+
+
+var _keepers: StandIns = null
+var _keeper_ids: Array[String] = []
+
+## Who the card speaks of (the farmer, the miller's boy, the buyer), beside the place's things while the day lasts.
+func _stand_keeper(id: String, pos: Vector3, k: Dictionary) -> void:
+	if k.is_empty() or not StandIns.shown():
+		return
+	if _keepers == null or not is_instance_valid(_keepers):
+		_keepers = StandIns.new()
+		_keepers.name = "LandKeepers"
+		_keepers.host = host
+		add_child(_keepers)
+		_keeper_ids.clear()
+	var off: Array = k.get("at", [0.0, -1.2])
+	var at := StandIns.low_ground(world, pos + Vector3(float(off[0]), 0.0, float(off[1])))
+	_keepers.person(id, k.get("look", {}), at, StandIns.yaw_to(at, pos + Vector3(0.0, 0.0, 0.6)), &"idle_look", StringName(String(k.get("holds", ""))))
+	if not _keeper_ids.has(id):
+		_keeper_ids.append(id)
 
 
 ## The nearest standing spot to `want`: open ground (no road bed, building lot, site or tree), or for a fishing place
@@ -1170,6 +1191,11 @@ func _process(dt: float) -> void:
 	_accum = 0.0
 	_catch_up()
 	_apply_market()
+	if _keepers != null and is_instance_valid(_keepers):
+		var rig: Variant = host.get(&"atmosphere_rig") if host != null else null
+		var h := (rig as AtmosphereRig).get_hour() if rig is AtmosphereRig and is_instance_valid(rig) else 12.0
+		for id: String in _keeper_ids:
+			_keepers.set_person_shown(id, h >= 6.0 and h < 20.0)
 
 
 # ------------------------------------------------------------------ saving
