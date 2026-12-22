@@ -145,3 +145,34 @@ Not done: the region (other towns' country) does not yet carry these places (the
 region's `RegionSites` could call `WildPlaces` with a region Terrain later); placeholder posts only (no set pieces);
 the wallow fight is a card, not a live fight; boons other than healing are named blessings without a mechanical
 effect yet.
+
+## After QA audit 1 (item 10, 2026-12-22): every place has an act with a consequence, where a player stands
+
+Branch `claude/cloud-y-fix-places`. The explorer (PLAY_1, player 2) stood 6-13 m from the shrine, Stag Hollow, the
+standing stones, the wolf den and the crag camp and had nothing to press; pray, look and scout gave words only.
+Reproduced by `game/tests/wild/test_wild_places_reach.gd`: New Journey by clicks (every rule on), then QA's own
+hands (`game/tests/qa/qa_play_lib.gd`, copied verbatim from `claude/cloud-qa-play1`: W held with the camera turned,
+E, card buttons clicked, Esc), the explorer's spots in his order. On `cloud-z-all` 7e1c3003: 3/9 (no prompt at any of
+the six). With the repair: 9/9.
+
+| Cause | Repair |
+| --- | --- |
+| A place's prompt was offered only within 2.6 m of its post | A place is an area: `valley.reach_m` (default 6 m; shrine 8, wonder 8, camp 10, battle 9, ruin 7; the standing stones 13, the falls 9) and `reach_m` on each nest and ground (den 15, wallow 12, Stag Hollow 14, warren and reeds 10) |
+| The bandit lookout had nothing when no chief was cast | A vantage there (`valley.vantages`): `[E] Look out over the valley` marks every place, nest and ground within 230 m not yet found, once a day; a chief standing there still takes the key first (`bias_deg` -15) |
+| Pray, look, talk, news, read, peer, count from cover, read the names, listen: words only | Once a day a place tells of the nearest place you have not found: it is found, pinned and in the journal ("You learn of {the place}, about {n} m {direction} of here. It is on your map now.") The card's hint says so while something is left to find |
+| Boons other than healing did nothing | Each boon `does` one thing, said on the card and in the result: **reveal** (far sight, a shepherd's eye, a hunter's tip, road news...: places within 160 m are marked), **ward** (safe passage, guest right, a witch's charm, the shrine's grace...: the road's hostile kinds x0.35), **luck** (+0.15 on a stalk; a nest fight hurts x0.6), **omen** (ill omen: hostile kinds x1.6). Ward and omen reach the road director as scaling hooks (`mult`), never staged themselves |
+| The wallow's and den's "watch" was words only | Watching from cover marks the nest watched today: a fight there hurts x0.6 and a drive works up to 95% of the den's keep (85% otherwise) |
+| The den's wolves bit before anything said a den was there | Nests and grounds are found like places (journal, pin); a nest's toast warns "{Name} is close: wolves about." |
+| Found places reached the map only after a sleep | The pin and journal commands were queued on the command bus and never flushed; `discover` flushes |
+| "The caravan you passed ... have moved on" for people never seen | Told only for an encounter the player came within 35 m of: "No sign now of the {who} you saw on {road}." |
+
+Check: `WildPlaces.consequence_gaps` (test_wild_places_data WD9): every one of the 88 POI types has, at 02:00, 06:30,
+12:00 and 19:00, at least one free act that heals, pays, gives, blesses, marks, points on or changes the place;
+planted fault WD10 (a prayer that only talks is caught for all three shrines at all four hours). Director WD1w: a
+ward scales after every add and is never the hook staged (planted fault: a ward that only adds).
+
+Photos for the PC (llvmpipe / NOT GPU-verified; none taken): seed 11 old_empire, the explorer's spots at the hours the
+test reached them: shrine from (94,-17) at 18:20; Stag Hollow from (131,90) at 18:45; the stones from (136,133) at
+19:00 (dusk light); the wolf den from (120,137) at 19:00 with the pack up; the crag camp from (-29,145) at 19:30; the
+switchback lookout from (-58,148) at 19:40 looking south-east over the valley.
+

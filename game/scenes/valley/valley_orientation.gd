@@ -726,6 +726,16 @@ func card_beat() -> Dictionary:
 	return l.beat(slot, Callable(self, &"_resolve_tokens"))
 
 
+## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
+## road is not being walked (set aside, finished, or the start choice not answered yet).
+func goal_line() -> String:
+	var l := line()
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
+		return ""
+	var sid := l.current_step_id(slot)
+	return _resolve_tokens(_walked_names(LineT.step_text(sid, "objective", l.flavour(slot)))) if sid != "" else ""
+
+
 func _overlay() -> Object:
 	var orch: Variant = host.get(&"hud_orchestrator")
 	if orch == null or not is_instance_valid(orch):

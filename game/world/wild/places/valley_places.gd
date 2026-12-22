@@ -21,8 +21,8 @@ extends RefCounted
 
 const PROVIDER := "places"
 const CAND := "places:"
-const NEAR_M := 9.0            # candidates are offered inside this flat distance
-const REACH_M := 2.6           # and used inside this one (InteractPick reach)
+const REACH_DEFAULT_M := 5.0   # a place's prompt is offered this near (flat), unless wild_places.json valley.reach_m says
+const VANTAGE_PREFIX := "vantage:"
 const DISCOVER_M := 16.0       # first time this close: found
 const TICK_S := 0.5            # discovery, the den's wolves and the day are looked at this often
 const WOLF_IDS: Array[String] = ["wolf_alpha", "wolf_stalker", "wolf_runner"]
@@ -30,6 +30,11 @@ const BANDIT_IDS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandi
 const TICKS_PER_DAY := 1440
 ## How long a driven-off nest leaves the roads alone (days).
 const DRIVE_PAUSE_DAYS := 10
+const LUCK_STALK := 0.15        # a luck boon's edge on a stalk
+const SCOUTED_HURT := 0.6       # a nest fought after watching it (or with a luck boon) hurts this much as much
+const WARD_MULT := 0.35         # a ward boon: the roads' hostile kinds this likely
+const OMEN_MULT := 1.6          # an ill omen: this likely
+const HOSTILE_KINDS: Array[String] = ["highwaymen", "deserters", "beast_on_kill", "ghost", "cultists", "looters"]
 ## Hunting draws: the monsters' hunt stream (RealmRng), keyed by the place, the day and the slot's attempt.
 const STREAM_HUNT := RealmRng.STREAM_MON_HUNT
 
@@ -215,22 +220,66 @@ func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
 
 # ------------------------------------------------------------------ ValleyLife provider
 
+## How near a place's prompt is offered: a place is an area (a ring of stones, a camp, a battlefield), not a post
+## (QA audit 1 #10: the explorer stood 6-12 m from the stones, the den, the hollow and the camp and had nothing to press).
+func reach_of(id: String) -> float:
+	var rm: Dictionary = wp.valley.get("reach_m", {})
+	var p := place_by_id(id)
+	if not p.is_empty():
+		var poi := String(p["poi"])
+		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
+		return float((rm.get("places", {}) as Dictionary).get(poi, (rm.get("templates", {}) as Dictionary).get(tpl, rm.get("default", REACH_DEFAULT_M))))
+	var r := wn.rec(id)
+	if not r.is_empty():
+		return float(r.get("reach_m", rm.get("default", REACH_DEFAULT_M)))
+	var v := vantage_by_id(id)
+	return float(v.get("reach_m", REACH_DEFAULT_M)) if not v.is_empty() else 0.0
+
+
+func vantage_by_id(id: String) -> Dictionary:
+	for v_v: Variant in wp.valley.get("vantages", []):
+		if VANTAGE_PREFIX + String((v_v as Dictionary).get("id", "")) == id:
+			return v_v
+	return {}
+
+
+func vantage_pos(lv: Node, id: String) -> Vector3:
+	var v := vantage_by_id(id)
+	var w := _world(lv)
+	if v.is_empty() or w == null:
+		return Vector3.INF
+	var x := float(v["xz"][0])
+	var z := float(v["xz"][1])
+	return Vector3(x, float(w.call(&"ground_y_at", x, z)) if w.has_method(&"ground_y_at") else 0.0, z)
+
+
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
 	var out: Array = []
 	for p: Dictionary in plan_list:
 		var at: Vector3 = p["pos"]
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= NEAR_M:
-			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+		var reach := reach_of(String(p["id"]))
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
+			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= NEAR_M:
-			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+		var reach := reach_of(String(n["id"]))
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
+			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
+	for v_v: Variant in wp.valley.get("vantages", []):
+		var v: Dictionary = v_v
+		var at := Vector3(float(v["xz"][0]), pos.y, float(v["xz"][1]))
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(v.get("reach_m", REACH_DEFAULT_M)):
+			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": at, "reach": float(v.get("reach_m", REACH_DEFAULT_M)),
+				"fixed": true, "bias_deg": float(v.get("bias_deg", 0.0))})
 	return out
 
 
 func interact_prompt(_lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
+	var vt := vantage_by_id(id)
+	if not vt.is_empty():
+		return "[E] " + String(vt.get("prompt", ""))
 	var p := place_by_id(id)
 	if not p.is_empty():
 		return "[E] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
@@ -242,6 +291,9 @@ func interact_prompt(_lv: Node, t: Dictionary) -> String:
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
+	if not vantage_by_id(id).is_empty():
+		look_out(lv, id)
+		return true
 	if not place_by_id(id).is_empty():
 		open_card(lv, "place", id, {})
 		return true
@@ -285,32 +337,119 @@ func _discover(lv: Node) -> void:
 		var at: Vector3 = p["pos"]
 		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= DISCOVER_M:
 			discover(lv, String(p["id"]))
+	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
+		var at: Vector3 = n["pos"]                        # bit before anything said a den was there)
+		if not found.has(String(n["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= maxf(DISCOVER_M, reach_of(String(n["id"])) + 6.0):
+			discover(lv, String(n["id"]))
 
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.
-func discover(lv: Node, id: String) -> bool:
+func discover(lv: Node, id: String, quiet := false) -> bool:
 	var st := store(lv)
 	var p := place_by_id(id)
-	if st == null or p.is_empty():
+	var n := nest_by_id(id) if p.is_empty() else {}
+	if st == null or (p.is_empty() and n.is_empty()):
 		return false
 	var slot := _slot(lv)
 	var found: Dictionary = st.slot(slot)["discovered"]
 	if found.has(id):
 		return false
 	found[id] = today(lv)
-	var e: Dictionary = wp.places.get(String(p["poi"]), {})
 	var w: Dictionary = wp.data.get("words", {})
-	var vars := wp.vars_of(String(p["poi"]), [] as Array[String])
-	_toast(lv, WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
+	var vars: Dictionary
+	var at: Vector3
+	if not p.is_empty():
+		vars = wp.vars_of(String(p["poi"]), [] as Array[String])
+		at = p["pos"]
+	else:
+		var nw: Dictionary = _nwords(id)["vars"]
+		vars = {"title": String(nw["name"]), "Title": String(nw["Name"]), "line": String(nw["sign"])}
+		at = n["pos"]
+	if not quiet:
+		var warn := String(wn.words().get("found_warn", "")) if not n.is_empty() and String(n["kind"]) == "nest" else ""
+		_toast(lv, WildPlaces.fill(warn, _nwords(id)["vars"]) if warn != "" else WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
 	var s := _session(lv)
 	last_found = {"id": id, "journal": "no surfaces", "pin": "no surfaces"}
 	if s != null and s.surfaces != null:
 		last_found["journal"] = s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery",
 			"title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
 			"body": WildPlaces.fill(String(w.get("discovered_journal_body", "{line}")), vars)})
-		var at: Vector3 = p["pos"]
-		last_found["pin"] = s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String(e.get("title", id)))})
+		last_found["pin"] = s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String(vars.get("title", id)))})
+		s.surfaces.flush()            # QA audit 1: found places reached the map only when something else flushed (a sleep)
 	return true
+
+
+## What a found place is called and where it is: [{id, title, pos}] for every place, nest and ground.
+func _all_spots() -> Array:
+	var out: Array = []
+	for p: Dictionary in plan_list:
+		out.append({"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+	for n: Dictionary in nest_list:
+		out.append({"id": String(n["id"]), "title": String(_nwords(String(n["id"]))["vars"]["name"]), "pos": n["pos"]})
+	return out
+
+
+func _dir_word(from: Vector3, to: Vector3) -> String:
+	var dirs: Array = (wp.data.get("words", {}) as Dictionary).get("dirs", [])
+	if dirs.size() != 8:
+		return ""
+	var a := atan2(to.x - from.x, -(to.z - from.z))     # 0 = north (-z), clockwise
+	return String(dirs[posmod(roundi(a / (TAU / 8.0)), 8)])
+
+
+## Marks on the map the places not yet found by this slot: the nearest `max_n` within `radius_m` of `from` (all of
+## them when max_n <= 0). Quiet: the caller says it in one line. Returns [{id, title, dist, dir}].
+func reveal_near(lv: Node, from: Vector3, radius_m: float, max_n := 1) -> Array:
+	var st := store(lv)
+	if st == null:
+		return []
+	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	var cands: Array = []
+	for sp: Dictionary in _all_spots():
+		var at: Vector3 = sp["pos"]
+		var d := Vector2(at.x - from.x, at.z - from.z).length()
+		if not found.has(String(sp["id"])) and d <= radius_m:
+			cands.append([d, sp])
+	cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (is_equal_approx(float(a[0]), float(b[0])) and String(a[1]["id"]) < String(b[1]["id"])))
+	var out: Array = []
+	for c: Array in cands:
+		if max_n > 0 and out.size() >= max_n:
+			break
+		var sp: Dictionary = c[1]
+		discover(lv, String(sp["id"]), true)
+		out.append({"id": String(sp["id"]), "title": String(sp["title"]), "dist": roundi(float(c[0]) / 10.0) * 10, "dir": _dir_word(from, sp["pos"])})
+	return out
+
+
+static func _titles(rs: Array) -> String:
+	var t: Array[String] = []
+	for r: Dictionary in rs:
+		t.append(String(r["title"]))
+	return ", ".join(t)
+
+
+## E at a vantage: every place within its reveal_m not yet found goes on the map, once a day.
+func look_out(lv: Node, vid: String) -> Dictionary:
+	var v := vantage_by_id(vid)
+	var st := store(lv)
+	var w: Dictionary = wp.data.get("words", {})
+	var out := {"ok": false, "id": vid, "revealed": []}
+	if v.is_empty() or st == null:
+		return out
+	ensure_plan(lv)
+	var used: Dictionary = st.slot(_slot(lv))["used"]
+	var key := "%s|look" % vid
+	if int(used.get(key, -1)) == today(lv):
+		out["text"] = String(w.get("vantage_once", ""))
+	else:
+		used[key] = today(lv)
+		var rs := reveal_near(lv, vantage_pos(lv, vid), float(v.get("reveal_m", 200.0)), 0)
+		out["ok"] = true
+		out["revealed"] = rs
+		out["text"] = WildPlaces.fill(String(w.get("vantage_line", "")), {"n": str(rs.size()), "list": _titles(rs)}) if not rs.is_empty() else String(w.get("vantage_none", ""))
+	last_outcome = out
+	_toast(lv, String(out["text"]))
+	return out
 
 
 func is_discovered(lv: Node, id: String) -> bool:
@@ -479,8 +618,12 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		facts.append({"k": String(w.get("facts_boon", "Blessing")), "v": ", ".join(boons)})
 	facts.append({"k": String(w.get("facts_money", "")), "v": "%d" % int(ctx["money"])})
 	var choices: Array = []
+	var can_reveal := int((store(lv).slot(_slot(lv))["used"] as Dictionary).get("%s|reveal" % id, -1)) != today(lv) and _unfound_left(lv)
 	for c: Dictionary in wp.choices_of(poi, states):
-		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": String(c.get("hint", "")), "enabled": true})
+		var hint := String(c.get("hint", ""))
+		if can_reveal and bool((c.get("effect", {}) as Dictionary).get("reveal", false)):
+			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
+		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -494,8 +637,38 @@ func _active_boons(lv: Node) -> Array[String]:
 	ks.sort()
 	for k: Variant in ks:
 		if int(b[k]) >= d:
-			out.append(wp.boon_name(String(k)))
+			var does := String((wp.data.get("words", {}).get("does", {}) as Dictionary).get(boon_does(String(k)), ""))
+			out.append(wp.boon_name(String(k)) + ((" (" + does + ")") if does != "" else ""))
 	return out
+
+
+## What a boon does (wild_places.json boons.<id>.does): reveal, ward, luck, omen.
+func boon_does(id: String) -> String:
+	return String((wp.data.get("boons", {}).get(id, {}) as Dictionary).get("does", ""))
+
+
+## True while the slot holds a live boon that does `what`.
+func has_boon_kind(lv: Node, what: String) -> bool:
+	var st := store(lv)
+	if st == null:
+		return false
+	var b: Dictionary = st.slot(_slot(lv))["boons"]
+	var d := today(lv)
+	for k: Variant in b.keys():
+		if int(b[k]) >= d and boon_does(String(k)) == what:
+			return true
+	return false
+
+
+func _unfound_left(lv: Node) -> bool:
+	var st := store(lv)
+	if st == null:
+		return false
+	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	for sp: Dictionary in _all_spots():
+		if not found.has(String(sp["id"])):
+			return true
+	return false
 
 
 func _on_card_choice(choice_id: String) -> void:
@@ -563,6 +736,23 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	if bool(r.get("mark", false)) and s.surfaces != null:
 		var at: Vector3 = p["pos"]
 		s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String((wp.places[poi] as Dictionary).get("title", poi)))})
+		s.surfaces.flush()
+	# What you learn here points you on (QA audit 1 #10: pray, look and listen gave words and nothing else): once a
+	# day a place tells of the nearest place you have not found, and it goes on your map.
+	var used: Dictionary = st.slot(slot)["used"]
+	if bool(r.get("reveal", false)) and int(used.get("%s|reveal" % id, -1)) != day:
+		var rs := reveal_near(lv, p["pos"], 10000.0, 1)
+		if not rs.is_empty():
+			used["%s|reveal" % id] = day
+			var rv: Dictionary = rs[0]
+			r["revealed"] = rs
+			r["text"] = (String(r["text"]) + " " + WildPlaces.fill(String(w.get("reveal_line", "")), {"title": String(rv["title"]), "dist": str(rv["dist"]), "dir": String(rv["dir"])})).strip_edges()
+	# A boon that reveals (far sight from a ruin, a shepherd's eye...) marks what is near at once.
+	if String(r.get("boon", "")) != "" and boon_does(String(r["boon"])) == "reveal":
+		var rs2 := reveal_near(lv, p["pos"], float(wp.rules.get("boon_reveal_m", 160.0)), 0)
+		if not rs2.is_empty():
+			r["revealed"] = (r.get("revealed", []) as Array) + rs2
+			r["text"] = (String(r["text"]) + " " + WildPlaces.fill(String(w.get("boon_reveal", "")), {"list": _titles(rs2)})).strip_edges()
 	return r
 
 
@@ -712,6 +902,8 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				return out
 			hunts[id] = [day, n_today + 1]
 			var p := wn.stalk_chance(id, ns, h, int((slot_st["tracked"] as Dictionary).get(id, -1)) == day)
+			if has_boon_kind(lv, "luck"):
+				p = minf(0.95, p + LUCK_STALK)
 			out["chance"] = p
 			if RealmRng.draw_f01(_seed(lv), key, STREAM_HUNT, day, slot * 64 + n_today) < p and wn.take(id, ns, 1) == 1:
 				var goods: Array = (wn.rec(id).get("yield", []) as Array).duplicate(true)
@@ -763,8 +955,11 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var day := today(lv)
 	var r := wn.rec(id)
 	var out := {"ok": true, "choice": choice_id, "id": id, "killed": 0}
+	var tracked: Dictionary = store(lv).slot(_slot(lv))["tracked"]
+	var ready := int(tracked.get(id, -1)) == day           # watched from cover today: you know where they lie
 	match choice_id:
 		"scout":
+			tracked[id] = day
 			var tv := vars.duplicate()
 			var stages: Array = w.get("stage", [])
 			tv["stage"] = WildPlaces.cap(String(stages[clampi(wn.stage_of(id, ns), 0, stages.size() - 1)])) if not wn.is_cleared(ns) else WildPlaces.cap(String(w.get("raids_none", "")))
@@ -782,7 +977,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			else:
 				var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
 				var killed := wn.take(id, ns, mini(2, int(ceil(float(ns.get("n", 0.0))))))
-				_heal(lv, -(0.15 + 0.25 * frac))
+				_heal(lv, -(0.15 + 0.25 * frac) * (SCOUTED_HURT if ready or has_boon_kind(lv, "luck") else 1.0))
 				out["killed"] = killed
 				var goods: Array = []
 				for g: Dictionary in (r.get("loot", []) as Array):
@@ -802,7 +997,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			var season := WildNests.season_of_day(day)
 			if wn.is_cleared(ns):
 				out["text"] = String(w.get("fight_empty", ""))
-			elif frac >= 0.85 or (season == "winter" and frac >= 0.6):
+			elif frac >= (0.95 if ready else 0.85) or (season == "winter" and frac >= (0.7 if ready else 0.6)):
 				out["text"] = String(w.get("drive_fail", ""))
 				out["ok"] = false
 			else:
@@ -880,6 +1075,10 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 	if st == null:
 		return out
 	var wf := world_facts(lv)
+	var mult := (WARD_MULT if has_boon_kind(lv, "ward") else 1.0) * (OMEN_MULT if has_boon_kind(lv, "omen") else 1.0)
+	if not is_equal_approx(mult, 1.0):                  # a boon on the slot: the director scales these kinds
+		for k: String in HOSTILE_KINDS:
+			out.append({"kind": k, "mult": mult, "weight": 0.0, "source": PROVIDER, "ref": "boon"})
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius or String(n["kind"]) != "nest":
@@ -1007,6 +1206,4 @@ func _stand_prop(si: StandIns, w: Object, model: String, at: Vector3) -> void:
 	if sz.x > 2.2:
 		face = _clear_side(w, at, face, sz)
 	var back := Vector3(sin(face), 0.0, cos(face)) * (sz.z * 0.5 + 0.7 if sz.x > 2.2 else 0.0)
-	var n := si.prop(model, StandIns.low_ground(w, at - back, maxf(sz.x, sz.z) * 0.38), face, not (props.get("open", []) as Array).has(model))
-	if n != null and k != 1.0:
-		n.scale = Vector3.ONE * k
+	si.prop(model, StandIns.low_ground(w, at - back, maxf(sz.x, sz.z) * 0.38), face, not (props.get("open", []) as Array).has(model), k)

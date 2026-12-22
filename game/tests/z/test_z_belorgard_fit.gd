@@ -12,8 +12,11 @@ extends SceneTree
 ##         prompt the HUD shows is the pick's own (interact_prompt() names what interact_target() would use);
 ##   FIT6  one press, one owner: the systems that read the interact key in their own handler (side_answers) yield to
 ##         the valley's pick when it is nearer (ValleyKeyGate), and no two of them answer at one spot;
-##   FIT8  where nothing is picked, the HUD's words for the old Flagon / smithy / barrow uses name what E does there
-##         (LivingValley.legacy_key_action, the key's own rule; PC play review: "Work at the Smithy" took players down);
+##   FIT8  E does what the HUD's words say, everywhere on the grid (LivingValley.key_use, the key's one rule: QA audit
+##         1 item 3): no spot where the words name one thing and E does another or nothing (contradictions 0), and no
+##         spot where E acts with no words on the HUD (silent 0; the old Flagon / smithy / barrow uses reached 6-8 m
+##         with words at 3 m: 208 / 36 / 108 spots). Planted: the old reach back (planted_old_reach) is caught as
+##         silent spots, and an act other than the words' is caught as a contradiction;
 ##   FIT5  planted faults: a probe station dropped on a waystone, on the Flagon's door and on an existing stall is
 ##         caught by FIT1 and FIT2 (the checks run on the gathered list plus the planted points).
 ## Prints every use point by system (the photo list's source) and every near pair it tolerated.
@@ -84,8 +87,10 @@ func _run() -> void:
 	var double := {}          # "sysA + sysB" -> {n, at}: grid spots where two key readers would both answer
 	var words_wrong: Array = []
 	var words_wrong_n := 0
-	var silent := {}          # act -> grid spots where the key does it with no words on the HUD (reported)
-	var planted_words := ""   # an act the HUD named at a spot: planted fault, the key doing the barrow there instead
+	var silent := {}          # what E does -> grid spots where it does it with no words on the HUD
+	var silent_eg := {}       # what E does -> the first such spot
+	var planted_silent := {}  # the same with the old reach back (planted fault)
+	var planted_words := ""   # words the HUD showed at a spot: planted fault, E doing the barrow there instead
 	var planted_spot := {}    # a spot where a key reader would take the key from a nearer pick without the gate
 	var resolved := {}        # "pick < side": the valley's pick is there too, the nearer one takes the key
 	var clock: LivingClock = v.living_clock as LivingClock
@@ -146,19 +151,26 @@ func _run() -> void:
 					if not double.has(akey):
 						double[akey] = {"n": 0, "at": "(%.1f,%.1f) h%.1f" % [x, z, h]}
 					double[akey]["n"] = int(double[akey]["n"]) + 1
-				# FIT8: where nothing is picked, the HUD's words for the old Flagon/smithy/barrow uses name the act the key
-				# would do (living_valley.legacy_key_action), never another one.
-				if v.interact_target().is_empty():
-					var said := hud_act(String(v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position)))
-					var does := String(v.legacy_key_action(v.player_actor.global_position))
-					if words_contradict(said, does):
-						if words_wrong.size() < 6:
-							words_wrong.append("(%.1f,%.1f) says %s, does %s" % [x, z, said, does if does != "" else "nothing"])
-						words_wrong_n += 1
-					elif said == "" and does != "":
-						silent[does] = int(silent.get(does, 0)) + 1
-					elif said != "" and planted_words.is_empty() and said != "barrow":
-						planted_words = said
+				# FIT8: the words the HUD shows here and what E does here, from the key's one rule (key_use).
+				var said := String(v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position))
+				var u: Dictionary = v.key_use()
+				var does := String(u.get("words", "")) if not u.is_empty() else ""
+				if words_contradict(said, does):
+					if words_wrong.size() < 6:
+						words_wrong.append("(%.1f,%.1f) says %s, does %s" % [x, z, said, use_name(u) if not u.is_empty() else "nothing"])
+					words_wrong_n += 1
+				elif said == "" and not u.is_empty():
+					silent[use_name(u)] = int(silent.get(use_name(u), 0)) + 1
+					if not silent_eg.has(use_name(u)):
+						silent_eg[use_name(u)] = "(%.1f,%.1f) h%.1f" % [x, z, h]
+				elif said != "" and planted_words.is_empty() and not said.contains("Descend into"):
+					planted_words = said
+				if said == "":
+					v.planted_old_reach = true
+					var up: Dictionary = v.key_use()
+					v.planted_old_reach = false
+					if not up.is_empty():
+						planted_silent[use_name(up)] = int(planted_silent.get(use_name(up), 0)) + 1
 				if ks.size() >= 2 and prompt_bad.size() < 5:
 					var t := v.interact_target()
 					var pr := v.interact_prompt()
@@ -211,10 +223,14 @@ func _run() -> void:
 	rl.sort()
 	print("   pick and a key reader both near, the nearer takes the key: " + ", ".join(rl))
 	_gate("FIT6", double.is_empty(), "one press, one owner: no spot where two key readers both answer", "%d pairs" % double.size())
-	print("   the key acts with no words on the HUD (grid spots, tolerated: the old uses reach further than their prompt): " + str(silent))
-	var caught8 := words_contradict(planted_words, "barrow")     # planted: the key takes the stair where the HUD named another act
-	_gate("FIT8", words_wrong_n == 0 and caught8, "the HUD's words at the Flagon, the smithy and the barrow name what E does (planted: %s vs barrow caught)" % planted_words,
-		"%d spots: %s" % [words_wrong_n, "; ".join(words_wrong)])
+	print("   E acts with no words on the HUD (grid spots): %s e.g. %s" % [str(silent), str(silent_eg)])
+	print("   planted (the old reach back): E would act with no words at %s" % str(planted_silent))
+	var caught8 := words_contradict(planted_words, "[E] Descend into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
+	var caught8s := not planted_silent.is_empty()
+	_gate("FIT8", words_wrong_n == 0 and silent.is_empty() and caught8 and caught8s,
+		"E does what the HUD's words say: %d contradictions, %d silent spots (planted: '%s' vs the barrow caught=%s, the old reach caught=%s)"
+			% [words_wrong_n, silent.values().reduce(func(acc: int, n: int) -> int: return acc + n, 0), planted_words, caught8, caught8s],
+		"%s %s" % ["; ".join(words_wrong), str(silent_eg)])
 	# Planted fault for FIT6: with the gate off (as before cloud Z) a key reader answers over a nearer pick.
 	var caught6 := false
 	if not planted_spot.is_empty():
@@ -257,15 +273,9 @@ static func words_contradict(said: String, does: String) -> bool:
 	return said != "" and said != does
 
 
-## The act a HUD prompt names for the old anchors ("" when it names none of them).
-static func hud_act(txt: String) -> String:
-	if txt.contains("Rest at the Tavern"):
-		return "rest"
-	if txt.contains("Work at the Smithy"):
-		return "forge"
-	if txt.contains("Descend into"):
-		return "barrow"
-	return ""
+## What E does by key_use's answer `u`: the old use's act, or "pick:" and the picked thing's kind.
+static func use_name(u: Dictionary) -> String:
+	return String(u["act"]) if u.has("act") else "pick:" + String((u.get("pick", {}) as Dictionary).get("kind", ""))
 
 
 ## The systems with their own interact handler that would act at the player's spot now.
