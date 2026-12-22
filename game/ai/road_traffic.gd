@@ -45,6 +45,8 @@ class Group extends RefCounted:
 	var type := ""
 	var dir := 1
 	var slot := 0
+	var solid: StaticBody3D = null     # a cart's own (_stand_solid)
+	var solid_box := AABB()
 	var speed := 1.2
 	var lane := 0.9
 	var phase := 0.0
@@ -584,6 +586,7 @@ func tick(dt: float, players: Array) -> void:
 			var rise := g.pos.y - cart_pos.y
 			var tilt := -atan2(rise, WAGON_BEHIND_M if g.wagon else CART_BEHIND_M)
 			var cb := Basis(Vector3.UP, g.yaw) * Basis(Vector3.RIGHT, clampf(tilt, -0.3, 0.3))
+			_stand_solid(g, Transform3D(cb, cart_pos), players)
 			var first := true
 			for part: Dictionary in (_assemblies["wagon" if g.wagon else "cart"] as Array):
 				var model := String(part["model"])
@@ -634,6 +637,37 @@ func tick(dt: float, players: Array) -> void:
 	c["drawn_carts"] = carts
 	c["drawn_mules"] = mules
 	counts = c
+
+
+## A cart is solid to whoever walks into it: one box round its body, carried along with it, and only once nobody stands
+## where it is (it closes round nobody).
+func _stand_solid(g: Group, xf: Transform3D, players: Array) -> void:
+	if g.solid == null or not is_instance_valid(g.solid):
+		var model := String(((_assemblies["wagon" if g.wagon else "cart"] as Array)[0] as Dictionary)["model"])
+		g.solid = StaticBody3D.new()
+		g.solid.name = "CartSolid"
+		g.solid.collision_layer = 0
+		g.solid.collision_mask = 0
+		g.solid_box = AABB()
+		for a: AABB in PropSolids.boxes(model):
+			g.solid_box = a if g.solid_box.size == Vector3.ZERO else g.solid_box.merge(a)
+		var cs := CollisionShape3D.new()
+		cs.shape = BoxShape3D.new()
+		(cs.shape as BoxShape3D).size = g.solid_box.size
+		cs.position = g.solid_box.get_center()
+		g.solid.add_child(cs)
+		add_child(g.solid)
+	g.solid.transform = xf
+	var clear := true
+	var reach := g.solid_box.grow(0.34)
+	for p_v: Variant in players:
+		var l := xf.affine_inverse() * (p_v as Vector3)
+		if l.x > reach.position.x and l.x < reach.end.x and l.z > reach.position.z and l.z < reach.end.z:
+			clear = false
+	if clear:
+		g.solid.collision_layer = 1
+	elif g.solid.collision_layer == 1 and g.slow > 0.02:
+		g.solid.collision_layer = 0             # it rolls onto somebody: it lets go of them
 
 
 func _ground(x: float, z: float) -> float:
@@ -702,6 +736,8 @@ func _set_drawn(g: Group, on: bool) -> void:
 		return
 	g.drawn = on
 	g.fresh = true
+	if not on and g.solid != null and is_instance_valid(g.solid):
+		g.solid.collision_layer = 0
 	for rig: CrowdRig in g.rigs:
 		rig.visible = on
 

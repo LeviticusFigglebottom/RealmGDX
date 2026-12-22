@@ -135,6 +135,15 @@ func options(player_slot: int) -> Array[Dictionary]:
 	var names := {"ruler": String(st.get("ruler_name", "")), "leader": String(st.get("leader_name", "")),
 		"seat": String(st.get("seat_name", "")), "realm": String(st.get("realm_name", ""))}
 	var in_plot := bool(st.get("in_plot", false))
+	if is_ruler(player_slot):
+		# The ruler is offered no plot against their own seat and no claimant for it: only word of a plot against them.
+		if int(st.get("plot", 0)) != 0:
+			var chk: Dictionary = ch.call(&"plot_check", pid, ACTIONS.find("expose"), 0, 0)
+			out.append(_row("expose", text("plot.opt.expose", names), text("plot.opt.expose.hint", names),
+				"" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_action"))))
+		else:
+			out.append(_row("none", text("plot.opt.none_ruler", names), "", "unknown_plot"))
+		return out
 	var simple := func(action: String, target: int = 0, amount: int = 0) -> String:
 		var chk: Dictionary = ch.call(&"plot_check", pid, ACTIONS.find(action), target, amount)
 		return "" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_action"))
@@ -169,6 +178,12 @@ func options(player_slot: int) -> Array[Dictionary]:
 	if int(st.get("plot", 0)) != 0:
 		out.append(_row("expose", text("plot.opt.expose", names), text("plot.opt.expose.hint", names), simple.call("expose")))
 	return out
+
+
+## True when the slot's person rules the realm they are sworn to (the plots page then speaks of plots against them).
+func is_ruler(player_slot: int) -> bool:
+	var pid := person_of(player_slot)
+	return pid != 0 and _bound() and int(state(player_slot).get("ruler", 0)) == pid
 
 
 func _targets(pid: int, action: int, amount: int, limit: int) -> Array:

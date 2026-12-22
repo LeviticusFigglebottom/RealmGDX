@@ -1349,6 +1349,7 @@ func _bind_hud_orchestrator() -> void:
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
 		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
 	_register_hero_name()
+	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
 	_bind_pad_pages()
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -1748,6 +1749,7 @@ func _process(dt: float) -> void:
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -2891,6 +2893,12 @@ func interact_candidates() -> Array:
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
 			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	var crowd := SettlementTalk.crowd_of(self)      # B1: a region settlement's resident in front (region on only)
+	if crowd != null and not crowd.drawn_agents().is_empty():
+		var st := SettlementTalk.of(self).nearest(pos, fwd)
+		if not st.is_empty():
+			out.append({"id": "settlement_talk:" + String(st.key), "kind": "settlement_talk", "key": String(st.key),
+				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
 	var deeds_v: Variant = session.get(&"deeds") if session != null else null
 	if deeds_v != null:
 		var dp := _deeds_presenter()
@@ -2899,11 +2907,11 @@ func interact_candidates() -> Array:
 		out.append({"id": "deeds:granary", "kind": "deeds_granary", "pos": _flat_at(ValleyDeeds.GRANARY_POS, pos),
 			"reach": ValleyDeedsPresenter.GRANARY_REACH_M, "fixed": true})
 		var obs := dp.observers()
-		var keeper: int = ValleyPeople.stall_keeper_near(deeds_v.ensure(), obs, pos, ValleyDeedsPresenter.STALL_REACH_M)
+		var keeper: int = ValleyPeople.stall_keeper_near(deeds_v.ensure(), obs, pos, ValleyDeedsPresenter.KEEPER_REACH_M)
 		for o: Dictionary in obs:
 			if keeper != 0 and int(o.id) == keeper:
 				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
-					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.KEEPER_REACH_M, "fixed": true})
 		if keeper == 0:
 			# Round ten: a stall nobody keeps (night, the evening at the Flagon, its keeper about the square) says so.
 			var shut := dp.shut_stall_near(pos)
@@ -2927,13 +2935,36 @@ func interact_target() -> Dictionary:
 	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
 
 
-## The prompt for what the key would use now ("" when nothing): the words the HUD shows, from the same pick.
-## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
+## The prompt for what the key would use now ("" when nothing): the words the HUD shows (ValleyHUD reads this for
+## the player's own spot), from the one rule the key acts by (key_use).
 func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
 		return "[E] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
+	return String(key_use().get("words", ""))
+
+
+## The interact key's one rule above ground (QA audit 1 item 3): what E does and the words the HUD shows for it, read
+## from here by both. The pick (InteractPick) when it has words; else the old uses' table (legacy_use), which acts
+## only as far as its words are shown; else nothing. {} when E does nothing: no words, no act.
+##   {"words": String, "pick": Dictionary}   E uses the pick (use_interact_target)
+##   {"words": String, "act": StringName}    E does an old use (&"rest", &"forge", &"barrow")
+func key_use() -> Dictionary:
+	if player_actor == null or world == null or _in_dungeon:
+		return {}
 	var t := interact_target()
+	var w := pick_words(t)
+	if w != "":
+		return {"words": w, "pick": t}
+	var pos := player_actor.global_position
+	var act := legacy_key_action(pos)
+	if act != &"":
+		return {"words": String(legacy_use(pos).get("words", "")), "act": act}
+	return {}
+
+
+## The words for the pick `t` ("" when it has none, and then the key does not use it).
+func pick_words(t: Dictionary) -> String:
 	match String(t.get("kind", "")):
 		"combat":
 			return String(t.get("prompt", ""))
@@ -2956,7 +2987,7 @@ func interact_prompt() -> String:
 			if String(sp.get("kind", "")) == "bed":
 				return "[E] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[E] Ask %s for a bed" % String(sp["seller"])
 			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
-		"talk":
+		"talk", "settlement_talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"gear_heap":
 			return "[E] Take up %s" % String(t.get("name", "your things"))
@@ -3036,6 +3067,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+		"settlement_talk":   # B1: a region settlement's resident (region on)
+			return not SettlementTalk.of(self).talk_to_key(String(t.get("key", ""))).is_empty()
 		"dungeon_mouth":
 			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
 		"deeds_board":
@@ -3072,61 +3105,114 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null:
 		return
 	var pos := player_actor.global_position
-	if not _in_dungeon:
-		if ValleyTalk.of(self).is_open():
+	if _in_dungeon:
+		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
+			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
 			return
-		if use_interact_target(interact_target()):
+		if site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 			return
-	# Region-on places InteractPick does not list yet (integration): a settlement's stall or inn bed, its residents,
-	# a dungeon entrance's mouth.
-	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
-	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+		action_toggle_dungeon()      # below, the key is the way out
 		return
-	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
+	if ValleyTalk.of(self).is_open():
 		return
-	if _in_dungeon and valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
-		valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
+	# One rule (key_use): E does what the HUD's words say, and nothing where it shows none. Another system's words on
+	# the HUD (lane N's family, the war band, horses: their own key handler had the press) are not ours to act on.
+	var u := key_use()
+	if u.is_empty() or (hud != null and hud.prompt_is_manual() and hud.prompt_text() != String(u["words"])):
 		return
-	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
+	if u.has("pick"):
+		use_interact_target(u["pick"] as Dictionary)
 		return
-	var act := legacy_key_action(pos)
-	if act == &"barrow" or _in_dungeon:
-		action_toggle_dungeon()
-	elif act == &"rest":
-		action_rest_tavern()
-	elif act == &"forge":
-		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
-		session.surfaces.flush()
-		if hud_orchestrator != null:
-			hud_orchestrator.play_ui_foley(&"coin_clink")
+	match u["act"] as StringName:
+		&"barrow":
+			SettlementEntrances.from_save(self, null)   # Belorgard's own stair: no region mouth's way back is kept
+			action_toggle_dungeon()
+		&"rest":
+			action_rest_tavern()
+		&"forge":
+			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
+
+
+## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one
+## rule (ValleySkillLessons "shift": once, then not until the dawn after it ends); taken, the wage is paid once and
+## the skills provider runs the clock on by the shift's hours; refused, the toast says why and when.
+func action_forge_shift() -> Dictionary:
+	if session == null:
+		return {"ok": false}
+	var r := session.submit_sim_command(local_slot, &"day_labour", {workplace = &"smithy"})
+	var res: Dictionary = r.get("result", {}) if r.get("result") is Dictionary else {}
+	if not bool(r.get("ok", false)):
 		if hud != null:
-			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
-	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
-	# card sells grain now).
+			hud.show_toast(String(res.get("text", "The smith has no work for you just now.")))
+		return r
+	if hud_orchestrator != null:
+		hud_orchestrator.play_ui_foley(&"coin_clink")
+	if hud != null:
+		var hrs := int((ValleySurfaces.WORKPLACES[&"smithy"] as Dictionary)["hours"])
+		hud.show_toast("You put in a %d-hour shift at the forge. The smith pays you, and the work goes to market." % hrs)
+	return r
 
 
-## What the interact key's old fallback does at `pos` when nothing is picked: &"barrow" (the stair down), &"rest"
-## (a room at the Flagon), &"forge" (a shift at the smithy) or &"" (nothing). One rule for the key and for the check
-## that the HUD's words name the same act (test_z_belorgard_fit FIT8). The barrow's stair is 8 m from the forge: the
-## key goes to the one the HUD's prompt names (its nearest rule), so "Work at the Smithy" never takes anybody
-## underground (PC play review, claude/z-review).
+## The old uses of the interact key from before InteractPick: the barrow's stair, a room at the Flagon, a shift at the
+## smithy. One table for the HUD's words and the key's act: each acts only where its words are shown, within
+## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M of its point (the smithy along its front, SMITHY_REACH_M from the forge). They
+## used to act 6-8 m out with words at 3 m (QA audit 1: E at a quest's door, nothing on the HUD, slept 13 hours).
+## On a tie the earlier row wins (the forge before the barrow's stair 8 m off: "Work at the Smithy" never takes
+## anybody underground, PC play review).
+const LEGACY_USES := [
+	{"act": &"forge", "anchor": "smithy_yard", "words": "[E] Work at the Smithy"},
+	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[E] Descend into Hollowbone Barrow"},
+	{"act": &"rest", "anchor": "tavern_door", "words": "[E] Rest at the Tavern"},
+]
+## Tests only (test_z_belorgard_fit FIT8, test_z_e_rule: the planted fault): the old uses act at their old reach
+## (barrow 6 m, Flagon 8 m, forge 7 m) with words only at the prompt's, as before this rule.
+var planted_old_reach := false
+
+
+## The old use at `pos` ({act, words, distance_m}; {} when none is in reach): the nearest row of LEGACY_USES.
+func legacy_use(pos: Vector3) -> Dictionary:
+	if world == null or _in_dungeon:
+		return {}
+	var ad: Dictionary = world.anchors
+	var best := {}
+	var best_d := ValleyHUD.PROXIMITY_PROMPT_RADIUS_M
+	for row: Dictionary in LEGACY_USES:
+		var k := String(row["anchor"])
+		if not ad.has(k):
+			continue
+		var wp: Vector3 = ValleyHUD._anchor_point(world, ad, k)
+		if k == "tavern_door":
+			wp = FlagonDoor.rest_point_for(self, wp)  # WS2: the rest is offered at the Flagon's door
+		var d := Vector2(pos.x - wp.x, pos.z - wp.z).length()
+		if k == "smithy_yard":    # the smithy is a building: its work is offered along its front, not at one point
+			d = maxf(0.0, d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M))
+		if d <= best_d and (best.is_empty() or d < float(best["distance_m"])):
+			best_d = d
+			best = {"act": row["act"], "words": String(row["words"]), "distance_m": d}
+	if not best.is_empty() and best["act"] == &"forge":
+		best["words"] = ValleyHUD._smithy_prompt(self, String(best["words"]))   # lane X: "worked today, again after dawn"
+	return best
+
+
+## What the interact key does at `pos` when nothing with words is picked: the act of legacy_use (&"" for nothing).
+## With planted_old_reach the old wider reach comes back, acting where no words are shown (the planted fault).
 func legacy_key_action(pos: Vector3) -> StringName:
-	if world == null:
+	if planted_old_reach and world != null:
+		var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))
+		var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
+		var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+		var smithy_d := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
+		var forge_first := smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5 \
+			and maxf(0.0, smithy_d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M)) <= Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
+		if pos.distance_to(portal_w) < 6.0 and not forge_first:
+			return &"barrow"
+		if pos.distance_to(tavern_w) < 8.0:
+			return &"rest"
+		if smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5:
+			return &"forge"
 		return &""
-	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
-	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
-	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
-	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
-	var smithy_d := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
-	var forge_first := smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5 \
-		and maxf(0.0, smithy_d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M)) <= Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
-	if pos.distance_to(portal_w) < 6.0 and not forge_first:
-		return &"barrow"
-	if pos.distance_to(tavern_w) < 8.0:
-		return &"rest"
-	if smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5:
-		return &"forge"
-	return &""
+	var lu := legacy_use(pos)
+	return lu["act"] if not lu.is_empty() else &""
 
 
 func quick_save_path() -> String:

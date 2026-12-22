@@ -464,6 +464,7 @@ static func _pen(at: Vector3, door: Vector3) -> Node3D:
 	mi.name = "LockUp"
 	mi.position = at
 	mi.rotation.y = atan2(door.x - at.x, door.z - at.z)
+	PropSolids.on(mi, "lockup")
 	return mi
 
 

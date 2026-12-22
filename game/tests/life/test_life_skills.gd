@@ -10,11 +10,13 @@ extends SceneTree
 ##   SK5  the world answers: a toast "Your short-blade work improves: level 1." on the HUD
 ##   SK6  the drill-master at the drill ring: E opens his card; a blade lesson costs its price and raises the level,
 ##        with its toast
-##   SK7  planted fault: a second lesson the purse cannot cover is refused; nothing paid, nothing learned
+##   SK2b the post that teaches the blade nothing says so (AUDIT_1 round 2, R8)
+##   SK7  a second lesson is paid and learnt; planted fault: a third the same day is refused, nothing paid or learned
 ##   SK8  a shift at the smithy's forge (its own E) raises smithing and pays a skilled hand's bonus
 ##   SK9  the Character sheet's model shows the families with level, next perk, what it does and what is felt,
 ##        and smithing with its forge pay
-##   SK10 quick save, another shift, quick load: skills, smithing, purse and lessons come back as saved; the load
+##   SK10 quick save, the forge refuses a second shift that evening, a night at the Flagon and the morning's shift,
+##        quick load: skills, smithing, purse and lessons come back as saved; the load
 ##        raises no toasts and the felt numbers are back on the body
 ##   SK11 zero orphan nodes at the end
 ##
@@ -127,6 +129,10 @@ func _run() -> void:
 			want_spent, float(bl_sw.get("skill_reach_add_m", 0.0)), int(blade0.get("xp", 0)), int(ws.get_skill(slot, "blade").get("xp", 0)),
 			String(eco.last_skill_use.get("cap_reason", ""))])
 
+	# ---- SK2b (AUDIT_1 round 2, R8): the post that teaches the blade nothing says so
+	var post_told := await _wait_toast(sl, "post has taught your blade work all it can")
+	_gate("SK2b", post_told, "the post that teaches a level-25 blade nothing says so once, and where the rest is learnt", str(sl.toast_log))
+
 	# ---- SK3: the untrained dagger pays the full table
 	await _press_slot(v, &"weapon_slot_2")
 	var t_mods := sl.clock_s() + 2.0
@@ -179,19 +185,26 @@ func _run() -> void:
 		"prompt=%s coin %d->%d price %d blade %d->%d taken %d" % [prompt, coin0, coin1, price, int(blade_a.get("level", 0)),
 			int(blade_b.get("level", 0)), lessons.taken(slot)])
 
-	# ---- SK7: planted fault: a lesson the purse cannot cover
+	# ---- SK7: a second lesson (short blades), then planted fault: a third the same day is refused
+	# (AUDIT_1 round 2, R7: lessons are half the old price, so the purse no longer runs dry after one; the day's
+	# two-lesson bound is what stops a third.)
 	var short_a := ws.get_skill(slot, "short")
 	var sprice := ValleySkillLessons.price_cp(int(short_a.get("level", 0)))
-	var refused_ok := false
 	if LJ.card_ids(v).is_empty():
 		await LJ.press(self, v, &"interact")
 	LJ.press_card(v, "lesson_short")
 	await _frames(4)
+	var coin2 := v.session.surfaces.coin_of(slot)
 	var short_b := ws.get_skill(slot, "short")
-	refused_ok = coin1 < sprice and String(sl.last_lesson.get("reason", "")) == "broke" and v.session.surfaces.coin_of(slot) == coin1 \
-		and int(short_b.get("xp", -1)) == int(short_a.get("xp", -2)) and lessons.taken(slot) == 1
-	_gate("SK7", refused_ok, "planted fault: a lesson the purse cannot cover is refused, nothing paid, nothing learned",
-		"purse %d price %d reason=%s" % [coin1, sprice, String(sl.last_lesson.get("reason", ""))])
+	var second_ok := bool(sl.last_lesson.get("ok", false)) and coin2 == coin1 - sprice and lessons.taken(slot) == 2
+	var blade_c := ws.get_skill(slot, "blade")
+	LJ.press_card(v, "lesson_blade")
+	await _frames(4)
+	var refused_ok := second_ok and String(sl.last_lesson.get("reason", "")) == "today" and v.session.surfaces.coin_of(slot) == coin2 \
+		and int(ws.get_skill(slot, "blade").get("xp", -1)) == int(blade_c.get("xp", -2)) and lessons.taken(slot) == 2 \
+		and int(short_b.get("level", 0)) > int(short_a.get("level", 0))
+	_gate("SK7", refused_ok, "a second lesson is paid and learnt; planted fault: a third the same day is refused, nothing paid, nothing learned",
+		"short price %d purse %d->%d->%d reason=%s taken=%d" % [sprice, coin1, coin2, v.session.surfaces.coin_of(slot), String(sl.last_lesson.get("reason", "")), lessons.taken(slot)])
 	LJ.press_card(v, "leave")
 	await _frames(4)
 
@@ -237,10 +250,25 @@ func _run() -> void:
 		"craft": craft1, "coin": v.session.surfaces.coin_of(slot), "taken": lessons.taken(slot), "spent": lessons.spent_cp(slot)}
 	await LJ.press(self, v, &"quick_save")
 	await _frames(4)
+	# A shift is once a day (AUDIT_1 item 4): the same evening the forge refuses, so the player sleeps at the Flagon
+	# (interact 2 m out from its door, under the rest's words: E does nothing where the HUD shows none, QA audit 1
+	# item 3) and works the next morning's shift before loading.
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")
 	await _frames(4)
-	var moved := TradeSkills.level_of(eco.ledger(), slot, "craft") > craft1
+	var refused_same_day := TradeSkills.level_of(eco.ledger(), slot, "craft") == craft1
+	var fe := FlagonDoor.of(v).entry()
+	var fdoor: Vector3 = fe["door"]
+	var fod: Vector3 = fe["out_dir"]
+	await LJ.walk_to(self, v, fdoor + fod * 2.0, 0.0)
+	LJ.face(v, fdoor + fod * 9.0)
+	await _frames(2)
+	await LJ.press(self, v, &"interact")
+	await _frames(10)
+	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
+	await LJ.press(self, v, &"interact")
+	await _frames(4)
+	var moved := refused_same_day and TradeSkills.level_of(eco.ledger(), slot, "craft") > craft1
 	var log_n := sl.toast_log.size()
 	await LJ.press(self, v, &"quick_load")
 	await _frames(30)
@@ -259,9 +287,10 @@ func _run() -> void:
 		var line := sl2.toast_log[i]
 		if (line.contains("work improves") or line.contains("sharper") or line.contains("marksmanship") or line.contains("brawling")):
 			no_new_level_toast = false
-	_gate("SK10", moved and str(back) == str(saved) and no_new_level_toast and (v.player_actor.skill_mods.get("perks", []) as Array).has("blade_25"),
+	var bound_back := not bool(lessons.bound_check(slot, "shift")["ok"])     # the day's shift, worked before the save
+	_gate("SK10", moved and bound_back and str(back) == str(saved) and no_new_level_toast and (v.player_actor.skill_mods.get("perks", []) as Array).has("blade_25"),
 		"quick load puts back skills, smithing, purse and lessons as saved; no toasts from the load; the felt numbers are back",
-		"moved=%s toasts_after_load=%s saved=%s back=%s" % [str(moved), str(sl2.toast_log.slice(log_n)), str(saved), str(back)])
+		"moved=%s bound_back=%s toasts_after_load=%s saved=%s back=%s" % [str(moved), str(bound_back), str(sl2.toast_log.slice(log_n)), str(saved), str(back)])
 
 	await _end(j)
 
