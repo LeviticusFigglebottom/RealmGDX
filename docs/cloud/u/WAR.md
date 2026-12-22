@@ -28,6 +28,28 @@ marched with. A second war is refused unless the treasury can keep every host fo
 **Fits an evening:** in seed 11 the hosts meet 1-3 hours after 08:00 (the neighbours are 1.7-3.9 km away). A war
 declared at 18:10 is fought by about 10:00 the next morning and can be ended at once.
 
+## Losing a war (INBOX_U 2026-12-22 11:50 ET, the lead's decision)
+
+| When | What the player meets | The rule (Chronicle) |
+| --- | --- | --- |
+| New Journey, "Rule a Realm" | Three crowns of the living world: a great one, a middling one, a beset one | `docs/cloud/u/CROWNS.md` |
+| The war row, before the click | "Its neighbours fear you: X and Y would answer beside it, about 145 men in all against your 183." | `war_answerers`: realms that border either side, at peace with everyone, no pact with you, whose ruler does not like yours, that you outweigh by `politics.war_answer_fear` (1.5); at most `politics.war_answer_max` (2), the strongest first. A realm you do not outweigh so gets no help: a small crown is not ganged up on |
+| About an hour after the declaration | Envoys on the road: a toast, the board and a card with every host in numbers. "Stand by the declaration" or "Call the heralds back" | `recall_war` (directive 12), open until the march: no war, legitimacy -3%, the levy's pay is spent |
+| 08:00, the march | "The banners of X have joined the host of Y: 145 men stand against us." | `war_answer`: their men join the named realm's host, so it stays one war and one battle |
+| A battle lost | Their herald: tribute, a town (score -2), or fight on (as before) | `terms_check` |
+| The siege of the capital succeeds | A card, "A peace under the walls": a town, coin and standing are taken; the reign goes on | `war_dictate` (event subkind 13), while the realm has another town or 50 coin |
+| Nothing left to give | A card, "The crown is gone": the realm falls, the player lives on as a subject | `destroy_realm`, as for any realm |
+
+- A small crown's levy: a declaration calls out the townsfolk (at least 40), as its card says. Before, a crown with a
+  poor treasury raised no host at all.
+- A player's realm is no longer annexed in peace by a larger neighbour (`OP_ANNEX`): that ended a reign without a word.
+- The peace line counts the levy's hire: `cost0` is the treasury before the decree (`war_terms.levy_cost`).
+- A campaign card open at the save is asked again after the load (`WarCampaignLog.cards`).
+- **Knobs** (appended at the end of the schema, staged, live): `politics.war_upkeep` 1, `war_feed_days` 90,
+  `war_white_peace_days` 7, `war_march_hour` 8, `war_tribute_share` 0.1, `war_answer_max` 2, `war_answer_fear` 1.5. A staged
+  knob at its default is not in the KNOB chunk, so the goldens do not move and no bless is needed.
+- **AI-only worlds are unchanged:** every new rule needs a decree war or a player on a throne.
+
 ## The Chronicle (`chronicle/` changed: the PC rebuilds the DLLs)
 
 - `players.cpp`, section "a ruler's war":
@@ -51,11 +73,10 @@ declared at 18:10 is fought by about 10:00 the next morning and can be ended at 
   - `war_targets` rows carry `levy`, `cost_now`, `upkeep_week`, `feed_need`, `treasury`, `wars` and `enemy_levy`;
   - `war_terms(actor)` gives one row per war: score, counts, days, upkeep, and the terms open with their price;
   - `debug_set_host_troops(army, troops)` is journaled test setup.
-- Constants, not knobs: 1 coin a man a day, a season (90 days) of upkeep per war for a second war, a plain peace
-  at score 0 after 7 days, tribute at 10% a point (minimum 50), the march at 08:00.
+- Defaults: 1 coin a man a day, a season (90 days) of upkeep per war for a second war, a plain peace
+  at score 0 after 7 days, tribute at 10% a point (minimum 50), the march at 08:00. Knobs since 2026-12-22 (above).
   - They touch only realms in a war a decree began, so every world without directives is unchanged: goldens
     6/6 and 18/18 unchanged, no knob, no fingerprint change.
-  - If the PC wants them tunable, they are the candidates for `politics.*` knobs appended at the end.
 - Determinism: no draw anywhere. The order of events decides.
   - `chronicle/tests/war_terms.sh` checks save/load in mid-war bit-identical.
   - `OP_DEBUG_HOST` goes through the journal.
@@ -102,15 +123,9 @@ declared at 18:10 is fought by about 10:00 the next morning and can be ended at 
 
 ## Not done / limits
 
-- **Losing by play alone is not reachable from New Journey.** "Rule a Realm" always crowns the empire: on seeds 1,
-  2, 3, 5 and 11 it calls out 183-446 men against neighbours of 40-63. A war it begins is won. The losing journey
-  therefore makes the enemy host stronger as labelled test setup. A start as a smaller realm would make it a
-  player's road.
 - The march is time passing at the muster field's edge, not a walk to another place: the walked world is the
   valley. The battle field opens around the player there. The other towns are still Belorgard renamed
   (AUDIT_2 #2).
-- A save taken while a campaign card is open does not bring the card back after the load. The terms stay on the
-  map table's decrees page, and the march is asked again after half an hour.
 - The walked siege (W) and the Chronicle's siege are still apart: a host that besieges a town without meeting a
   host stays at the siege. The end then comes by terms (a plain peace after a week, or by score).
 - A war the AI declares on the player's realm gets the news and the terms, but not the 08:00 hold or the price
