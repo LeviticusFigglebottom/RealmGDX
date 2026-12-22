@@ -27,6 +27,7 @@ const NODE_PREFIX := "DungeonSlot_"
 const POINT_REACH_M := 2.2
 const LINK_REACH_M := 2.6
 const MOUTH_REACH_M := 2.5
+const STAIR_AHEAD_M := 45.0        # a level takes seconds to build since the halls were widened: begun this far from its stair
 const TRAP_TREAD_M := 0.32          # a plate is 6 voxels across
 
 ## Point kinds a player may use (the rest of `mission_points`, such as set pieces and the boss dais, are scenery).
@@ -339,7 +340,7 @@ func _note(what: String, since_us: int) -> void:
 
 ## Starts the levels a stair away from where `w` is in slot `slot`, once it is within `reach_m` of the stair, and lets go
 ## of assembled levels no stair of this one leads to.
-func prefetch_links(slot: int, w: Vector3, reach_m := 14.0) -> void:
+func prefetch_links(slot: int, w: Vector3, reach_m := STAIR_AHEAD_M) -> void:
 	if not slots.has(slot):
 		return
 	var lps: Dictionary = (slots[slot].built as Dictionary).get("link_points", {})
@@ -418,6 +419,7 @@ func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
 		var t := Time.get_ticks_usec()
 		_commit(slot, root, rel, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
 		_note("commit", t)
+		sync_blockers(slot)                 # what was opened since the worker began it
 	var st: Dictionary = slots.get(slot, {})
 	var n: Variant = st.get("node", null)
 	return n as Node3D if n is Node3D and is_instance_valid(n) else null
@@ -482,8 +484,8 @@ static func _as_dressing(vis: Node3D, prep: Dictionary) -> void:
 		ol.light_color = l.color
 		ol.light_energy = float(l.energy)
 		ol.omni_range = float(l.range)
-		ol.omni_attenuation = 1.6 if String(l.kind) != "fill" else 0.9
-		ol.light_specular = 0.0 if String(l.kind) == "fill" else 0.4
+		ol.omni_attenuation = 1.6 if not (String(l.kind) in ["fill", "way"]) else 0.9
+		ol.light_specular = 0.0 if String(l.kind) in ["fill", "way"] else 0.4
 		fx.add_light(ol, String(l.kind))
 
 
@@ -497,9 +499,9 @@ func _as_water(n: Node3D, prep: Dictionary) -> void:
 		wmat = (wmat as ShaderMaterial).duplicate()
 		var c := Color.html(wc)
 		(wmat as ShaderMaterial).set_shader_parameter(&"scatter_color", c)
-		(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 1.5)
+		(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 0.8)
 		(wmat as ShaderMaterial).set_shader_parameter(&"absorption", Vector3(4.5 - 3.5 * c.r, 4.5 - 3.5 * c.g, 4.5 - 3.5 * c.b))
-		(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.3)
+		(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.55)
 		(wmat as ShaderMaterial).set_shader_parameter(&"clarity", 0.8)
 	var wmi := MeshInstance3D.new()
 	wmi.name = "SiteWaterMesh"
@@ -627,8 +629,8 @@ func unmount(slot: int) -> void:
 
 ## Waits for every worker and frees every mounted level (the world is being rebuilt or freed).
 func clear() -> void:
-	for k: Vector2i in _pending.keys():
-		_drain(k.x)
+	for s: Variant in _pending.keys():
+		_drain(int(s))
 	for s: Variant in slots.keys():
 		unmount(int(s))
 
