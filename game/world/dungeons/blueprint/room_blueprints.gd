@@ -9,8 +9,8 @@ extends RefCounted
 const PLAY_REL := "dungeons/play_space.json"
 const PROPS_SUB := "dungeons/props.json"
 const BP_DIR_SUB := "dungeons/blueprints"
-const FILES := ["barrow", "catacomb", "cave", "mine", "ruin_hideout", "sunken_temple", "delve_hold", "spire", "sewer",
-	"warren", "flooded_depth", "lava_depth", "lair", "shared"]
+## The file of shared blueprints beside one file per kind of the theme's kinds.json.
+const SHARED_FILE := "shared"
 const SIDES := ["n", "s", "e", "w"]
 const FACINGS := ["n", "s", "e", "w", "in", "out", "door"]
 ## Tolerance (metres, and grid cells) both validators use, so float32 positions here judge as Python's floats do.
@@ -44,7 +44,10 @@ static func clear_cache() -> void:
 
 static func _load_files() -> Dictionary:
 	var files := {}
-	for f: String in FILES:
+	var names: Array = (SiteDungeonPlanner.theme_kinds().get("kinds", {}) as Dictionary).keys()
+	names.sort()
+	names.append(SHARED_FILE)
+	for f: String in names:
 		var v: Variant = ThemeData.load_json("%s/%s.json" % [BP_DIR_SUB, f])
 		if v is Dictionary:
 			files[f] = v
