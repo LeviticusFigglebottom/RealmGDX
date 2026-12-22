@@ -769,9 +769,11 @@ func get_draw_call_estimate() -> int:
 	var stack: Array[Node] = [self]
 	while not stack.is_empty():
 		var cur := stack.pop_back() as Node
+		if cur is Node3D and not (cur as Node3D).visible:
+			continue                             # nothing under it is drawn (a level nobody is in)
 		if cur is MeshInstance3D:
 			var mi := cur as MeshInstance3D
-			if mi.visible and mi.mesh != null:
+			if mi.mesh != null:
 				total += mi.mesh.get_surface_count()
 		elif cur is MultiMeshInstance3D:
 			var mmi := cur as MultiMeshInstance3D
@@ -1640,8 +1642,30 @@ func sync_caravans_from_session() -> void:
 	caravan_nodes.clear()
 
 
+## A level is drawn only while somebody looks at it: a player's body or the lens stands in its slot. The slots lie eight
+## kilometres off, past every camera's far plane; that kept the barrow's pieces out of the fields, but nothing said so.
+func _draw_levels() -> void:
+	if _dungeon_root == null or not is_instance_valid(_dungeon_root):
+		return
+	var seen := {}
+	for a in players:
+		if is_instance_valid(a) and in_dungeon(a.global_position):
+			seen[dungeon_slot_at(a.global_position)] = true
+	var lens := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if lens != null and in_dungeon(lens.global_position):
+		seen[dungeon_slot_at(lens.global_position)] = true
+	for ch: Node in _dungeon_root.get_children():
+		if String(ch.name) in ["DungeonVisuals", "ReliquaryWaterMesh"]:
+			(ch as Node3D).visible = seen.has(0)
+		else:
+			var vis := ch.get_node_or_null(^"DungeonVisuals") as Node3D
+			if vis != null:
+				vis.visible = seen.has(dungeon_slot_at((ch as Node3D).global_position))
+
+
 func _process(dt: float) -> void:
 	_sim_time += dt
+	_draw_levels()
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
 	if granary_mesh != null:
