@@ -10,6 +10,7 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 - On 272955ec the ground without the stair was still the old one (2b7e99e4...). Here it is another (b14cbf9f...). It came with the merge of claude/trial-s4b f19a6d39: 03d50cde and 247dcdad (look-handcart) dig the watering place under the bridge, level the mill road's bend and ease the watchtower switchback (`valley_site_plan.gd`, `voxel_terrain_field.gd`), in an old journey's valley too.
 - **For the lead: then the candidate f19a6d39 itself should be red in test_home_land.** That is read from the code; the run on f19a6d39 is next here.
 - The 24 cells beside the stair's box and 1 of 8 steps are as on 272955ec.
+- test_home_land's end (806 s): `saved on the passage's floor: the hero stands on the stair (0.31 m over it, 0.01 m from its middle, 0.69 m from where he was)` is measured before the lambda breaks, so it counts: 0.31 m where 0.15 is allowed. Together with "1 of 8 steps" it says that the ground's steps do not lie at their pads' heights where the test measures them. The three script errors and the two reds after it (`at its wall`, `what he laid down`) are the lambda's, as written above.
 
 ## Every run on d934385a (23:32 UTC, 6 of 13; a plant must be red)
 | run | verdict | seconds | what is red |
