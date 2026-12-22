@@ -13,6 +13,7 @@ extends SceneTree
 ##       then the finished stretch of wall with its tower (its card); the Chronicle's walls rose by one.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_lord_live.gd
 
+const PlainWords := preload("res://ui/kit/plain_words.gd")  # what a card shows: the ledger's "cp" in the money's name
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 ## The decree's term the host sets in New Journey (politics.directive_days, the schema's minimum): short enough to
 ## live through at the inn.
@@ -354,7 +355,7 @@ func _run() -> void:
 				await _stand(v, (lp.placed["tax_notice"]["use"] as Vector3) + Vector3(0.0, 0.0, 0.4), lp.placed["tax_notice"]["pos"])
 				await _press_action(&"interact")
 				var t := _card_text(v)
-				_gate("L2", t.contains("By order of") and t.contains("tax") and t.contains("cp (was"), "its card names the decree, the tax and the stall prices", t.replace("\n", " | ").left(300))
+				_gate("L2", t.contains("By order of") and t.contains("tax") and t.contains(PlainWords.line("1 cp (was").trim_prefix("1 ")), "its card names the decree, the tax and the stall prices", t.replace("\n", " | ").left(300))
 				lw.close_card()
 				await _frames(2)
 			var after := lw.stall_prices(8)
@@ -432,7 +433,9 @@ func _run() -> void:
 				lw3.close_card()
 				await _frames(2)
 			var nights := 0
-			while nights < 8 and lp6.shown("works_rampart") != "works_rampart":
+			# A rest at the inn is an 8-hour sleep since the integration clock fix (d7c60f68; before it a night ran 32-38
+			# hours), so the works' build_days take about three rests a day: allow up to 16 rests for 3 days of work.
+			while nights < 16 and lp6.shown("works_rampart") != "works_rampart":
 				await _rest_at_inn(v)
 				lw3.refresh()
 				nights += 1
