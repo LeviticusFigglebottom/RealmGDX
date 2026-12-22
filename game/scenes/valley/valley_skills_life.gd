@@ -14,6 +14,9 @@ extends RefCounted
 ##  (c) Trades: a shift at the smithy's forge (ValleySurfaces day_labour, workplace smithy, the forge's existing
 ##      E) teaches smithing ("craft", ItemLedger knowledge; TradeSkills) and pays a skilled hand a bonus.
 ##  (d) The drill-master at the drill ring: paid lessons (ValleySkillLessons: price per level, per day, level cap).
+##  (e) The day's bounds (AUDIT_1 item 4): a shift or a grooming taken owes the clock its minutes; paid here, each
+##      frame, through the living clock. The bound itself is ValleySkillLessons'; the router and the stables ask it.
+##  (f) The timber post that teaches nothing (past its level) says so once a family: R8 of AUDIT_1 round 2.
 
 const PROVIDER := "skills"
 const TRAINER_ID := "skills:drill_master"
@@ -140,8 +143,26 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_acc = 0.0
 		apply_felt_mods(lv)
 		_watch_levels(lv)
+		_watch_post(lv)
 	_pump_toasts(lv)
 	_stand_trainer(lv)
+	_pay_owed_time(lv)
+
+
+## Work taken under a day's bound (a shift, a grooming: ValleySkillLessons) owes the clock its minutes; they are run
+## here through the living clock (ValleyLawLife.pass_minutes, the path sleep and the law's waits use). MULTIPLAYER
+## Rule 8: only a single player moves the shared clock (ValleySurfaces day_labour keeps the same rule).
+var last_paid_min := 0
+
+func _pay_owed_time(lv: Node) -> void:
+	var s := _session(lv)
+	var bl := ValleySkillLessons.of(s) if s != null else null
+	if bl == null:
+		return
+	var owed := bl.take_owed_minutes(_slot(lv))
+	if owed <= 0 or s.surfaces == null or s.surfaces.slots.count() > 1:
+		return
+	last_paid_min = ValleyLawLife.pass_minutes(lv, owed)
 
 
 var _trainer_body: StandIns = null
@@ -183,6 +204,8 @@ func _watch_levels(lv: Node) -> void:
 	if ws == null or not ws.has_slot(slot):
 		return
 	var fresh := ws != _ws_seen or slot != _slot_seen
+	if fresh:
+		_queue.clear()        # a load: what was queued before it (a shift's smithing line) happened in another past
 	_ws_seen = ws
 	_slot_seen = slot
 	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
@@ -201,6 +224,32 @@ func _watch_levels(lv: Node) -> void:
 				_queue_toast(fam, "level", "Your %s improves: level %d." % [String(FAMILY_WORK.get(fam, fam)), lvl])
 		_levels[fam] = lvl
 		_perks[fam] = perks
+
+
+## AUDIT_1 round 2 (R8): the timber post teaches only up to WeaponSkills.DUMMY_MAX_LEVEL (the anti-cheese rule); a
+## blow there that teaches nothing says so, once a family a session, so the player knows where the rest is learnt.
+var _post_seen: Variant = null
+var _post_told: Dictionary = {}         # family -> true
+
+func _watch_post(lv: Node) -> void:
+	var eco := ValleyEconomyBinding.of(lv)
+	if eco == null:
+		return
+	var u: Dictionary = eco.last_skill_use
+	if u.is_empty() or is_same(u, _post_seen):
+		return
+	_post_seen = u
+	var fam := String(u.get("family", ""))
+	var why := String(u.get("cap_reason", ""))
+	if String(u.get("target_kind", "")) != "training_dummy" or int(u.get("xp_gained", 0)) > 0 or fam == "" or _post_told.has(fam):
+		return
+	if why != "dummy_level_cap_reached" and why != "dummy_xp_cap_reached":
+		return
+	_post_told[fam] = true
+	var work := String(FAMILY_WORK.get(fam, fam))
+	var line := "The post has taught your %s all it can (it teaches to level %d). The drill-master and real fights teach the rest." % [work, WeaponSkills.DUMMY_MAX_LEVEL] \
+		if why == "dummy_level_cap_reached" else "The post has taught your %s all it can for now. The drill-master and real fights teach the rest." % work
+	_queue_toast("post:" + fam, "post", line)
 
 
 func _queue_toast(fam: String, kind: String, text: String) -> void:
