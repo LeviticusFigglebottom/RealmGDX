@@ -91,6 +91,7 @@ var _tokens_by_slot: Dictionary = {}             # player slot -> TokenPool: att
 var _wolf_tokens: CombatBrain.TokenPool = null   # one lunge at a time for the pack
 var _bandit_home := Vector3.ZERO
 var _wolf_home := Vector3.ZERO
+var wolves_lie_low := false
 var _wolf_front_angle := 0.0
 ## Set by the AiDirector from the player's RigActor each tick: sneak, walk, run or sprint ("" = use the sprint flag).
 var player_gait := ""
@@ -2601,7 +2602,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	var role := String(w["role"])
 	var state := String(w["state"])
 
-	if not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
+	if not wolves_lie_low and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
 		_alert_wolf_pack(id)
 		state = String(w["state"])
 
@@ -2829,6 +2830,14 @@ func stand_down() -> int:
 	if _wolf_tokens != null:
 		_wolf_pack_break_off()
 	return n
+
+
+## The pack was driven off (Y's wolf den, ValleyPlaces): it breaks off and starts on nobody until told otherwise. A blow
+## still wakes it.
+func set_wolves_lie_low(on: bool) -> void:
+	if on and not wolves_lie_low and _wolf_tokens != null:
+		_wolf_pack_break_off()
+	wolves_lie_low = on
 
 
 func _wolf_pack_break_off() -> void:

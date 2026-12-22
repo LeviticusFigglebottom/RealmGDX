@@ -495,6 +495,7 @@
   "fowl": "a brace of wildfowl",
   "wolf_pelt": "a wolf pelt",
   "boar_tusk": "a boar tusk",
+  "river_pearl": "a river pearl",
   "tribal_token": "a carved token",
   "witch_herbs": "a bundle of witch herbs"
  },
@@ -691,7 +692,7 @@
       "item": "{item}",
       "count": 1
      },
-     "result": "You pay and stow the {item_name}."
+     "result": "You pay and stow {item_name}."
     },
     {
      "id": "news",
@@ -1054,7 +1055,7 @@
   "hermit_cottage": {"template": "dweller", "title": "the hermit's cottage", "prompt": "Knock at the hermit's door", "line": "A one-room cottage far from the road, with a goat and a garden. Its owner left people long ago and remembers why.", "boon": "hermit_advice", "occupants": {"day": "the hermit, splitting kindling", "night": "the hermit, by a small fire", "default": "the hermit"}, "valley": {"fit": "woodland", "weight": 1.0}, "setpiece": "hermit_hut"},
   "giant_tree": {"template": "wonder", "title": "the elder tree", "prompt": "Rest under the giant tree", "line": "An oak three times the height of its neighbours. Its roots hold old offerings: a horseshoe, a child's carved bird.", "ritual": "Press your palm to the bark and listen", "boon": "deep_roots", "occupants": {"default": "an owl in the crown, watching"}, "valley": {"fit": "woodland", "weight": 1.0}},
   "wishing_well": {"template": "wonder", "title": "the wishing well", "prompt": "Look down the wishing well", "line": "A mossy well with no village near it. Coins glint far down in the dark water.", "ritual": "Drop a copper and make a wish", "boon": "small_wish", "occupants": {"default": "nobody; a frog on the rim"}, "ritual_cost": 1, "valley": {"fit": "meadow", "weight": 1.0}},
-  "waterfall_grotto": {"template": "wonder", "title": "the waterfall grotto", "prompt": "Stand in the spray of the falls", "line": "The river drops over the rocks into a cold pool. Behind the curtain of water there is a mossy ledge out of the wind.", "ritual": "Let the spray wash the road off your face", "boon": "clear_head", "occupants": {"default": "nobody; a dipper bird bobbing on a stone"}, "valley": {"fit": "riverside", "weight": 1.0}},
+  "waterfall_grotto": {"template": "wonder", "title": "the waterfall grotto", "prompt": "Stand in the spray of the falls", "line": "The river drops over the rocks into a cold pool. Behind the curtain of water there is a mossy ledge out of the wind.", "ritual": "Let the spray wash the road off your face", "boon": "clear_head", "also": {"ritual": {"drink": 1.0}}, "more": [{"id": "ledge", "text": "Reach behind the curtain of water", "hint": "The river leaves things on the ledge. Once taken, it needs days to bring more.", "effect": {"item": "river_pearl", "count": 1, "loot_days": 9}, "result": "Your arm goes numb to the shoulder. Among the mussel shells on the ledge your fingers close on {item_name}.", "refused_state": "Bare wet stone. The river has brought nothing new yet."}], "item": "river_pearl", "occupants": {"default": "nobody; a dipper bird bobbing on a stone"}, "valley": {"fit": "riverside", "weight": 1.0}},
   "beehive_garden": {"template": "work", "title": "the bee garden", "prompt": "Walk among the beehives", "line": "Straw skeps on stands among the flowers. Knock one and the bees remember you.", "item": "honey", "pay": 4, "occupants": {"day": "a bee-keeper with a smoking pot", "default": "only the bees"}, "valley": {"fit": "meadow", "weight": 1.0}},
   "toll_bridge": {"template": "bridge", "title": "the toll bridge", "prompt": "Speak to the bridge-keeper", "line": "A bridge with a toll booth. The keeper's rate depends on who rules this week.", "occupants": {"default": "the bridge-keeper, counting"}, "valley": {"fit": "riverside", "weight": 0.6}, "setpiece": "old_bridge"},
   "troll_bridge": {"template": "bridge", "title": "the troll bridge", "prompt": "Call under the old bridge", "line": "An old stone bridge with something living underneath. It takes its toll in riddles, or in flesh.", "occupants": {"default": "a voice under the arch"}, "setpiece": "old_bridge"},

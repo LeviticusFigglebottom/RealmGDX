@@ -348,6 +348,8 @@ $godotSuites = @(
     @{ Name = "test_wild_places_journey"; Script = "res://tests/wild/test_wild_places_journey.gd" },
     # QA audit 1 #10 (Y): the explorer's route by clicks and keys; every place there has a prompt and an act that changes something.
     @{ Name = "test_wild_places_reach"; Script = "res://tests/wild/test_wild_places_reach.gd" },
+    # Cloud Y: the den, the wallow and the grotto change something; the cards tell sentences (QA audit 2, a few minutes).
+    @{ Name = "test_wild_places_change"; Script = "res://tests/wild/test_wild_places_change.gd" },
     # INBOX_Y 2026-12-22 #3: with the country on (sets REALM_REGION=1 itself), by keys out of Belorgard to a hamlet; walk-ins fit the ground, none in a town, none twice in the hour (about 10 min).
     @{ Name = "test_wild_country_encounters"; Script = "res://tests/wild/test_wild_country_encounters.gd" },
     @{ Name = "test_wild_road_party"; Script = "res://tests/wild/test_wild_road_party.gd" },

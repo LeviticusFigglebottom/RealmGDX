@@ -43,6 +43,7 @@ const BANDIT_IDS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandi
 const TICKS_PER_DAY := 1440
 ## How long a driven-off nest leaves the roads alone (days).
 const DRIVE_PAUSE_DAYS := 10
+const DRIVE_FAIL_HURT := 0.12   # a drive that fails costs this share of your health
 const LUCK_STALK := 0.15        # a luck boon's edge on a stalk
 const SCOUTED_HURT := 0.6       # a nest fought after watching it (or with a luck boon) hurts this much as much
 const WARD_MULT := 0.35         # a ward boon: the roads' hostile kinds this likely
@@ -374,6 +375,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	live_to_today(lv)
 	_discover(lv)
 	_watch_wolves(lv)
+	_calm_pack(lv)
 	var rig: Variant = lv.get(&"atmosphere_rig")
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
@@ -656,8 +658,17 @@ func _town_events(lv: Node) -> Array:
 	for e_v: Variant in ch.call(&"events_since", maxi(0, n - 600), 0.2, false):
 		var e: Dictionary = e_v
 		if int(e.get("place", 0)) == int(s.active_settlement_id) and not bool(e.get("secret", false)) and String(e.get("text", "")) != "":
+			e["text"] = told(String(e["text"]))
 			out.append(e)
 	return out.slice(maxi(0, out.size() - 24))
+
+
+## A Chronicle line as people tell it: no state tag ("ARMY", "SITUATION threat opens in ..."), one sentence, a full stop
+## (QA audit 2: the barrow and the mills told the raw line).
+static func told(raw: String) -> String:
+	var p := ChronicleFormat.parse_event_line(raw)
+	var line := String(ChronicleFormat.prose(String(p["tag"]), String(p["body"]))).strip_edges()
+	return line if line == "" or line.right(1) in [".", "!", "?", "\""] else line + "."
 
 
 # ------------------------------------------------------------------ the card
@@ -1186,10 +1197,15 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
 			tv["raids"] = _raids_word(id, ns, day)
 			out["text"] = WildPlaces.fill(String(w.get("scout_line", "")), tv)
+			var find: Dictionary = r.get("find", {})       # what they dragged in or shed: once in find.days
+			if not find.is_empty() and int(ns.get("found_until", -1)) <= day:
+				ns["found_until"] = day + int(find.get("days", 6))
+				_leave_goods(lv, find, out)
 		"fight":
 			if wn.is_cleared(ns):
 				out["text"] = String(w.get("fight_empty", ""))
 			elif String(r.get("fight", "card")) == "live_pack" and _wake_pack(lv):
+				ns["paused_until"] = -1                    # he went in after them: they are not lying low any more
 				out["text"] = String(w.get("fight_live", ""))
 				out["live"] = true
 				out["close"] = true
@@ -1217,15 +1233,45 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 			var season := WildNests.season_of_day(day)
 			if wn.is_cleared(ns):
 				out["text"] = String(w.get("fight_empty", ""))
+			elif int(ns.get("paused_until", -1)) > day:
+				out["text"] = String(w.get("drive_gone", ""))
+				out["ok"] = false
 			elif frac >= (0.95 if ready else 0.85) or (season == "winter" and frac >= (0.7 if ready else 0.6)):
 				out["text"] = String(w.get("drive_fail", ""))
 				out["ok"] = false
+				_heal(lv, -DRIVE_FAIL_HURT)
 			else:
 				wn.pause(ns, day + DRIVE_PAUSE_DAYS)
 				out["text"] = WildPlaces.fill(String(w.get("drive_ok", "")), {"days": DRIVE_PAUSE_DAYS})
+				_leave_goods(lv, r.get("left", {}), out)
+				_calm_pack(lv)
 		_:
 			out["leave"] = true
 	return out
+
+
+## Goods, coppers and the words of a nest's `find` or `left` record, into the slot's pack and purse and the outcome.
+func _leave_goods(lv: Node, rec: Dictionary, out: Dictionary) -> void:
+	if rec.is_empty():
+		return
+	var goods: Array = (rec.get("goods", []) as Array).duplicate(true)
+	if not goods.is_empty():
+		give(lv, goods)
+	_pay(lv, int(rec.get("pay_cp", 0)))
+	out["goods"] = goods
+	out["pay_cp"] = int(rec.get("pay_cp", 0))
+	out["text"] = (String(out["text"]) + " " + String(rec.get("text", ""))).strip_edges()
+
+
+## A driven-off pack lies low: the valley's own wolves break off and do not start on anyone who walks by until the
+## pause is over (they still answer a blow). Read from the den's state every tick, so a save and a load keep it.
+func _calm_pack(lv: Node) -> void:
+	var ce: Object = lv.get(&"combat_encounters")
+	if ce == null or not ce.has_method(&"set_wolves_lie_low"):
+		return
+	for id: String in wn.ids:
+		if String(wn.rec(id).get("fight", "")) == "live_pack":
+			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv))
 
 
 ## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too.

@@ -588,9 +588,14 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	var e: Dictionary = places.get(poi, {})
 	var vars := vars_of(poi, states)
 	var out: Array = []
-	for c_v: Variant in (templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []):
+	var rows: Array = ((templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []) as Array).duplicate()
+	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
+		rows.insert(maxi(0, rows.size() - 1), m_v)
+	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
 		var eff: Dictionary = c.get("effect", {})
+		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
 			var v: Variant = eff[k]
 			if v is String and String(v).begins_with("{") and String(v).ends_with("}"):
