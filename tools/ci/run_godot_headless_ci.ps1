@@ -321,6 +321,8 @@ $godotSuites = @(
     @{ Name = "test_sk_bots"; Script = "res://tests/sk/test_sk_bots.gd" },
     # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
     @{ Name = "test_sk_trees_live"; Script = "res://tests/sk/test_sk_trees_live.gd" },
+    # cloud SK: reach as a player gets there (audit 1 rule 1): clicks from Title, keys through Input, card clicks (minutes).
+    @{ Name = "test_sk_reach_player"; Script = "res://tests/sk/test_sk_reach_player.gd" },
     # Cloud SK part presence: charm, leadership and trade keys at their consumers, pure (seconds).
     @{ Name = "test_sk_presence_keys"; Script = "res://tests/sk/test_sk_presence_keys.gd" },
     # Cloud SK part presence: from New Journey, talk, the muster and the stall teach; a rest's card; perks felt; save (minutes).

@@ -683,6 +683,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	st["char_level"] = maxi(1, int(dd.get("char_level", 1)))
 	st["unpicks"] = maxi(0, int(dd.get("unpicks", 0)))
 	st["seeded"] = bool(dd.get("seeded", true))
+	if dd.has("offered_rest"):
+		st["offered_rest"] = maxi(0, int(dd["offered_rest"]))
 	var lg: Array = []
 	for e_v: Variant in (dd.get("log", []) if dd.get("log") is Array else []):
 		if e_v is Dictionary:

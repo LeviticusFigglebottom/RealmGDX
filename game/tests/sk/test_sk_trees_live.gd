@@ -61,6 +61,16 @@ func _swing(v: LivingValley) -> void:
 	await _frames(45)
 
 
+## Waits (up to n frames) for the interaction card to show choices: the trees answer a night at their next tick.
+func _wait_card(v: LivingValley, n := 90) -> PackedStringArray:
+	for _i in n:
+		var ids := LJ.card_ids(v)
+		if not ids.is_empty():
+			return ids
+		await process_frame
+	return LJ.card_ids(v)
+
+
 func _wait_toasts(sk: ValleySkillBookLife, max_frames := 900) -> void:
 	var n := 0
 	while sk.pending_toasts() > 0 and n < max_frames:
@@ -122,8 +132,7 @@ func _run() -> void:
 	# ---- TR4: rest, decide later (planted fault)
 	var pend0 := b.pending(slot).size()
 	v.action_rest_tavern()
-	await _frames(10)
-	var ids := LJ.card_ids(v)
+	var ids := await _wait_card(v)
 	var a_id := "perk:" + String(b.pair("short", 1)[0])
 	var b_id := "perk:" + String(b.pair("short", 1)[1])
 	var has_both := ids.has(a_id) and ids.has(b_id) and ids.has("later")
@@ -134,7 +143,7 @@ func _run() -> void:
 
 	# ---- TR5: rest again, choose side b
 	v.action_rest_tavern()
-	await _frames(10)
+	await _wait_card(v)
 	var pressed := LJ.press_card(v, b_id)
 	await _frames(5)
 	_gate("TR5", pressed and b.chosen(slot, "short", 1) == b_id.trim_prefix("perk:"),
@@ -150,8 +159,7 @@ func _run() -> void:
 	var top := sk.practised_skills(1)
 	var f0 := b.focus(slot, top[0]) if not top.is_empty() else -1
 	v.action_rest_tavern()
-	await _frames(10)
-	var pids := LJ.card_ids(v)
+	var pids := await _wait_card(v)
 	var guard := 0
 	while guard < 8 and not pids.has("focus:" + (top[0] if not top.is_empty() else "")):
 		guard += 1
@@ -161,7 +169,7 @@ func _run() -> void:
 			await _frames(5)
 		else:
 			v.action_rest_tavern()
-			await _frames(10)
+			await _wait_card(v)
 		pids = LJ.card_ids(v)
 	var pressed_f := not top.is_empty() and LJ.press_card(v, "focus:" + top[0])
 	await _frames(5)

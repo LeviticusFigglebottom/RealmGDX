@@ -63,7 +63,6 @@ var _clock := 0.0
 var _since_toast := 999.0
 var _queue: Array[Dictionary] = []
 var _shown_at: Array[float] = []
-var _rest_seen := -1
 var _limit_told: Dictionary = {}
 var _card: InteractionCardPresenter = null
 
@@ -373,15 +372,29 @@ func _rest_count(lv: Node) -> int:
 	return int(s.surfaces.player_state(_slot).get("rest_count", 0))
 
 
+## After a night (any bed: the Flagon's room inside or out, a home, a camp) the card offers what waits, once a night.
+## The night last offered is kept in the book (saved), so a night slept in another scene (the Flagon's interior swaps
+## the valley out) is still answered when the valley comes back.
 func _watch_rest(lv: Node) -> void:
 	var rc := _rest_count(lv)
-	if _rest_seen < 0 or rc < _rest_seen:
-		_rest_seen = rc
+	if rc < 0:
 		return
-	if rc > _rest_seen:
-		_rest_seen = rc
-		if _has_choices():
-			open_choice_card(lv)
+	var st := _book.state(_slot)
+	if not st.has("offered_rest"):
+		st["offered_rest"] = rc        # a fresh book or an older save: nights before now were not ours to answer
+		return
+	if rc <= int(st["offered_rest"]) or card_open() or _modal_busy(lv):
+		return
+	st["offered_rest"] = rc
+	if _has_choices():
+		open_choice_card(lv)
+
+
+## True while another card or panel holds the player (the choice waits for a quiet moment).
+func _modal_busy(lv: Node) -> bool:
+	var orch: Variant = lv.get(&"hud_orchestrator")
+	var c: Variant = (orch as Object).get(&"interaction_card") if orch != null else null
+	return c != null and is_instance_valid(c) and bool((c as Object).call(&"is_open"))
 
 
 func open_choice_card(lv: Node) -> bool:
