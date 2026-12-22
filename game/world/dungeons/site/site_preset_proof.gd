@@ -61,6 +61,7 @@ static func plan_faults(p: Dictionary) -> Array:
 		if not has:
 			v.append("RELIC_NOT_IN_HOARD")
 		v.append_array(SiteLootRoller.violations(m, cat))
+	v.append_array(crowded(p))
 	if (((p.levels as Array)[0] as Dictionary).get("views", []) as Array).is_empty():
 		v.append("NO_VIEW")
 	if int((p.mission.boss as Dictionary).level) != 0:
@@ -74,6 +75,24 @@ static func plan_faults(p: Dictionary) -> Array:
 	for pk: Dictionary in p.occupants.packs:
 		if String(pk.room) == "" or SiteDungeonPlanner.species_tier(String(pk.species)) > int(p.tier) + int(gate.get(String(pk.role) + "_over", 1)):
 			v.append("PACK:%s in %s" % [String(pk.species), String(pk.room)])
+	return v
+
+
+## Two things to read or work within a stride (1.5 m) of each other: only the nearer could ever be used.
+static func crowded(p: Dictionary, S: Dictionary = {}) -> Array:
+	var v: Array = []
+	for li in (p.levels as Array).size():
+		var pts: Dictionary = S if not S.is_empty() else SiteLive.points(p, li)
+		var ids: Array = pts.keys()
+		ids.sort()
+		for i in ids.size():
+			for j in range(i + 1, ids.size()):
+				var a: Vector3i = (pts[ids[i]] as Dictionary).pos
+				var b: Vector3i = (pts[ids[j]] as Dictionary).pos
+				if Vector3(a - b).length() < 24.0:
+					v.append("CROWDED:%s:%s" % [ids[i], ids[j]])
+		if not S.is_empty():
+			break
 	return v
 
 

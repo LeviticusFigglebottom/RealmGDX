@@ -346,6 +346,7 @@ func _planted(p0: Dictionary, built0: Array) -> void:
 	var D1 := SitePreset.doc(String(p0.preset))
 	_ok(SitePreset.fit(D1, SiteDungeonRecord.from_dict({poi = "abandoned_mine", tier = 1})) == 0.0 and SitePreset.fit(D1, SiteDungeonRecord.from_dict({poi = "cave_mouth", tier = 3})) == 0.0
 		and SitePreset.fit(D1, SiteDungeonRecord.from_dict({poi = "cave_mouth", tier = 1})) > 0.0, "F10", "a mouth of the wrong kind or depth never takes it")
+	_ok(not SitePresetProof.crowded(p0, {a = {pos = Vector3i(10, 0, 10)}, b = {pos = Vector3i(14, 0, 12)}}).is_empty(), "F13", "two notes on one spot are caught")
 	if built0.is_empty():
 		return
 	# the voxels: a hidden door that cannot be found, then the window walled up

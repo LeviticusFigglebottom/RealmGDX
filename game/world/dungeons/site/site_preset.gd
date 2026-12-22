@@ -498,6 +498,13 @@ static func secrets_words(p: Dictionary, furnish: Dictionary, out: Dictionary) -
 	var id_of := names(p)
 	var S: Dictionary = D.get("secrets", {})
 	var flv: Array = furnish.get("levels", [])
+	var taken := {}                      # room -> [spots]: two things to read never lie on one spot
+	for c0: Dictionary in out.clues:
+		if c0.get("pos") is Vector3 and String((S.get(String(c0.for_id), {}) as Dictionary).get("note_room", "")) == "" or String(c0.kind) == "tell":
+			(taken.get_or_add(String(c0.room), []) as Array).append(c0.pos)
+	var sh: Dictionary = out.shortcut
+	if not sh.is_empty():
+		(taken.get_or_add(String(sh.mark_room), []) as Array).append(sh.pos)
 	for c: Dictionary in out.clues:
 		var s: Dictionary = S.get(String(c.for_id), {})
 		if s.is_empty():
@@ -511,25 +518,54 @@ static func secrets_words(p: Dictionary, furnish: Dictionary, out: Dictionary) -
 				c.kind = "plan"
 				c.level = li
 				c.room = rid
-				c.pos = _spot(p, flv, rid, 1)
+				c.pos = _spot(p, flv, rid, taken)
 			c.text = String(s.note)
 	var lore: Array = []
 	for n: Dictionary in D.get("notes", []):
 		var rid2 := String(id_of.get(String(n.room), ""))
 		if rid2 == "":
 			continue
-		lore.append({id = "lore:%s" % String(n.id), level = SiteMission._lvl(rid2), room = rid2, pos = _spot(p, flv, rid2, 2), reveals = String(n.get("reveals", "")),
+		lore.append({id = "lore:%s" % String(n.id), level = SiteMission._lvl(rid2), room = rid2, pos = _spot(p, flv, rid2, taken), reveals = String(n.get("reveals", "")),
 			text = String(n.text)})
 	out.lore = lore
 	if not (out.shortcut as Dictionary).is_empty() and word(p, "shortcut") != "":
 		(out.shortcut as Dictionary)["text"] = word(p, "shortcut")
 
 
-static func _spot(p: Dictionary, flv: Array, rid: String, salt: int) -> Vector3:
+## A place to read something in room `rid`: of its blueprint's clue spots and the corners and sides of its open floor, the
+## one farthest from what is read there already, off the openings looked through; it is then taken.
+static func _spot(p: Dictionary, flv: Array, rid: String, taken: Dictionary) -> Vector3:
 	var li := SiteMission._lvl(rid)
+	var L: Dictionary = (p.levels as Array)[li]
 	var fr: Dictionary = (flv[li] as Dictionary).get("rooms", {}) if li < flv.size() else {}
-	var sp := SiteSecrets.spots_of(fr, (p.levels as Array)[li] as Dictionary, rid)
-	return (sp[SiteRng.new(int(p.get("seed", 1)), K_PLACE + salt).fork(RealmRng.hash_string(rid) & 0xffff).i(0, sp.size() - 1)] as Dictionary).pos
+	var r: Dictionary = L.rooms[rid]
+	var lo := Vector3(r.lo as Vector3i)
+	var hi := Vector3(r.hi as Vector3i)
+	var fy := float(int(r.floor_y))
+	var mid := (lo + hi) * 0.5
+	var had: Array = taken.get_or_add(rid, [Vector3(mid.x, fy, mid.z)])      # (the middle is the puzzle's, and the mouth's)
+	var cands: Array = []
+	for sp: Dictionary in SiteSecrets.spots_of(fr, L, rid):
+		cands.append(sp.pos)
+	var k := 0.62 if String(r.shape) in ["round", "octagon", "blob"] else 0.72
+	for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		cands.append(Vector3(mid.x + d.x * (hi.x - lo.x) * 0.5 * k, fy, mid.z + d.y * (hi.z - lo.z) * 0.5 * k))
+	var best: Vector3 = cands[0]
+	var bd := -1.0
+	for c: Vector3 in cands:
+		var near := absf(c.x - mid.x) + absf(c.z - mid.z)
+		for h: Vector3 in had:
+			near = minf(near, Vector2(c.x - h.x, c.z - h.z).length())
+		for v: Dictionary in L.get("views", []):
+			var a: Vector3i = v.lo
+			var b: Vector3i = v.hi
+			if String(v.kind) == "well" and c.x > float(a.x - 12) and c.x < float(b.x + 12) and c.z > float(a.z - 12) and c.z < float(b.z + 12):
+				near = -1.0
+		if near > bd + 0.5:
+			bd = near
+			best = c
+	had.append(best)
+	return best
 
 
 # ------------------------------------------------------------------ where they stand

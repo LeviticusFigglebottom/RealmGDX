@@ -268,6 +268,7 @@ func prefetch(slot: int, level := -1) -> bool:
 		if (jobs[lv].slain as Array) == slain:
 			return true
 		_drop_job(slot, lv)                    # packs fell since: they must not stand up again
+		jobs = _pending.get_or_add(slot, {})   # (dropping the last job lets go of the slot's list: a new one, or the job is lost)
 	var plan: Dictionary = site.plan
 	var opened := open_ids(save, String(site.site_id))
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
