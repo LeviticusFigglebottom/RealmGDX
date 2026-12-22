@@ -45,6 +45,8 @@ keys only: the look is judged on real frames (`kit_stills.gd`, `heavies=1 full=1
 - **First person.** The backhand is cocked low at the left with the blade rising past the edge (the forearm stood there like a post). The raised kite
   and heater show a foe two metres off down to the belt (`test_viewmodel_coverage` "foe", planted fault). Overhead coils stand at
   the right, off the foe.
+  Every board has rows of its own, looked up by its model (`ViewStances.SHIELDS`): the tower shield went by the kite's and hid the foe while the
+  gate, which knew three boards, passed. The gate now holds all seven, and the four side guards of the directional style.
 - **Third person.** The lone sword's warding hand is 14 cm further out and stays up through the backhand; the spear's held thrust stands
   over its back foot.
 - **Every weapon has its hold.** `GearHolds` says per model whether it leads with one edge, two or none, whether its haft rolls in the hands

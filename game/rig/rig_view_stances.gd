@@ -100,7 +100,7 @@ const SIDE_GUARDS := {
 		&"overhead": {fist = [0.80, 0.36, 0.58], blade = Vector3(-0.96, 0.18, -0.20), fore = Vector3(0.45, -0.72, 0.50)},
 		&"thrust": {fist = [0.74, 0.66, 0.58], blade = Vector3(-0.84, -0.36, -0.40), fore = Vector3(0.45, -0.72, 0.50)},
 	},
-	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.20, 0.0, 0.0, 0.0, -8.0], &"overhead": [0.04, -0.13, 0.0, 24.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
+	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.10, 0.05, 0.0, 0.0, -8.0], &"overhead": [-0.16, -0.18, 6.0, 6.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
 }
 static func choke(item: Node) -> float:
 	return float(CHOKE.get(StringName(GearHolds.model(item)), CHOKE.get(StringName(String(item.get_meta(&"archetype", ""))), 0.0)))
@@ -298,9 +298,39 @@ const SHIELDS := {
 	&"buckler": {
 		ready = {centre = [0.16, 0.97, 0.50], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		relaxed = {centre = [0.13, 1.10, 0.50], roll = 0.0, pitch = -10.0, yaw = 14.0},
-		block = {centre = [0.33, 0.84, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
+		block = {centre = [0.24, 0.86, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
 		swing = {centre = [0.11, 0.93, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		lowered = {centre = [0.14, 1.16, 0.46], roll = 0.0, pitch = -10.0, yaw = 14.0},
+	},
+	# Boards with a model of their own (WeaponMeshFactory.SHIELD_MODEL_OF): a taller one is held lower, or its rim stands over
+	# the foe's head (the tower shield went by the kite's rows and hid all but his helmet).
+	&"round_shield": {
+		ready = {centre = [0.13, 1.40, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.11, 1.50, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.18, 1.46, 0.36], roll = 14.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.09, 1.50, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.14, 1.64, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
+	},
+	&"tower_shield": {
+		ready = {centre = [0.08, 1.88, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.07, 1.98, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.12, 1.98, 0.36], roll = 12.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.04, 1.96, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.07, 2.02, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
+	},
+	&"barrel_lid": {
+		ready = {centre = [0.15, 1.20, 0.44], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.12, 1.32, 0.44], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.24, 1.22, 0.38], roll = 10.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.10, 1.28, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.14, 1.44, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
+	},
+	&"plank_door": {
+		ready = {centre = [0.07, 2.02, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
+		relaxed = {centre = [0.06, 2.12, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
+		block = {centre = [0.10, 2.18, 0.36], roll = 12.0, pitch = -4.0, yaw = 3.0},
+		swing = {centre = [0.03, 2.10, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
+		lowered = {centre = [0.06, 2.16, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 }
 
