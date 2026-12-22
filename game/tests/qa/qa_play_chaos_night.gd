@@ -33,6 +33,36 @@ func _run() -> void:
 		return
 	await p.frames(30)
 	await p.survey("arrival")
+	var morning := OS.get_cmdline_user_args().has("morning")
+	if morning:
+		# Stand (no key) until 09:30 so the stalls are manned; the player does nothing else meanwhile.
+		while not (_hour() >= 9 and _hour() < 12):
+			await process_frame
+		await p.survey("morning")
+		await p.visit(["deeds:stall:"], [["steal"]], "steal at a manned stall")
+		_rec("after theft")
+		await p.close_all()
+		var t_m := Time.get_ticks_msec() + 300 * 1000
+		var resisted_m := false
+		while Time.get_ticks_msec() < t_m:
+			await process_frame
+			if p.card_open():
+				var c := p.read_card()
+				print("[chaosn] CARD %s | %s | choices %s" % [String(c.title), String(c.body).left(300), str(c.choices)])
+				if not resisted_m:
+					var idr := await p.click_choice(["resist", "fight", "run"])
+					resisted_m = true
+					_rec("after resist (%s)" % idr)
+					continue
+				var idp := await p.click_choice(["pay", "fine", "quiet", "go"])
+				_rec("after answer (%s)" % idp)
+				await p.close_all()
+				break
+		await p.visit(["law:court"], [["plead_guilty", "guilty", "plead", "pay"]], "the assize after the theft")
+		_rec("after assize")
+		await p.close_all()
+		await p.finish({"morning": true})
+		return
 	await p.visit(["deeds:stall"], [["steal"]], "steal at a stall")
 	_rec("after theft")
 	await p.close_all()
