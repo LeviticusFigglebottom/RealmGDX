@@ -353,6 +353,8 @@ $godotSuites = @(
     # INBOX_Y 2026-12-22 #3: with the country on (sets REALM_REGION=1 itself), by keys out of Belorgard to a hamlet; walk-ins fit the ground, none in a town, none twice in the hour (about 10 min).
     @{ Name = "test_wild_country_encounters"; Script = "res://tests/wild/test_wild_country_encounters.gd" },
     @{ Name = "test_wild_road_party"; Script = "res://tests/wild/test_wild_road_party.gd" },
+    # Cloud Y: the encounter standing before the player (or the fight with it) is in the save, by keys F5/F9 and Continue; never twice, never after it is answered.
+    @{ Name = "test_wild_encounter_save"; Script = "res://tests/wild/test_wild_encounter_save.gd" },
     # Owner's order 2026-12-22 item 2 (Y): sight for discovery, the country planner, the nature acts and their adapter (pure, seconds).
     @{ Name = "test_wild_country_data"; Script = "res://tests/wild/test_wild_country_data.gd" },
     # Owner's order 2026-12-22 item 2 (Y): REALM_REGION=1 set by the test; by keys out of Belorgard to a hamlet: country places found in sight, acted on (about 10 min).
