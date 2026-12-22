@@ -2,6 +2,14 @@
 
 **2026-12-22 16:55 UTC: new session started.** Handoff shas checked against the repository: `cloud-t-controls` cf13aeba, `cloud-t-merge` 24cec83d, `cloud-t-theme` e50d7910, `cloud-z-all` fbef1350 all match. The strays `121c3c2b` and `e7475dd9` are already in Z's candidate `cloud-z-step34` 3a99b273 (it contains `cloud-t-merge`); only the theme_lint baseline of `e50d7910` is left. T now works on `claude/cloud-t-next` = controls + `cloud-z-step34`.
 
+## Playtest repairs on the PC line (INBOX 15:35 ET), branch `claude/cloud-t-pt2` from `claude/trial-s4b` b0ed02156
+
+| # | Repair | Commit | State | Proof |
+| --- | --- | --- | --- | --- |
+| 1 | Esc takes the topmost open thing | `0722813db53f7e74829144b0140bcb4e127eebd9` | pushed; own suite and lints green, neighbours running | `test_esc_takes_the_top` 99/0: fresh, after F5/F9, after Continue: a talk, keys I J K L M, notice board, granary, realm ledger, Chronicle's book, codex, an activity's card, the waypost's journal; the Vault: altar, trap, Warden, alcove, journal. The same suite on b0ed02156 fails at the first talk after F9 ("Esc 1 opened the pause menu over it"). The Vault was entered by the travel call, not by clicking "Depart for Vault". theme, input, fork_drift, save_audit clean |
+| 2 | E's reach = the reach of its words; sleep asks once | `claude/cloud-t-pt2b` | WIP | - |
+| 3 | The falchion's words by whose weapon it was | `claude/cloud-t-pt2b` | WIP | - |
+
 ## Handoff
 
 Written 2026-12-22 ~17:30 UTC by cloud lead T on the PC lead's order (INBOX_T 10:40 ET). A new session continues from this section alone.
