@@ -10,13 +10,13 @@
   "phase_reel_s": 1.4,
   "body_band": {
    "doc": "What a body may bring to a boss fight, by the site's tier 1..6: the same boss may wear a rat's body or a wyrm's, and the place decides how hard the fight is, not the body's own scale. health [lo, hi]: the body's health x hp_k, kept inside; damage [lo, hi]: the weight of the body's plain blow, kept inside (phases and signatures weigh on it); poise_min: no boss reels at every blow. A boss's own band_k (0.5 to 2.5) multiplies the health he is left with, for a body whose matter breaks under the right weapon.",
-   "health": [[240, 420], [280, 540], [340, 700], [420, 900], [520, 1150], [620, 1450]],
-   "damage": [[13, 20], [14, 24], [16, 28], [18, 33], [20, 38], [22, 43]],
+   "health": [[200, 330], [280, 540], [340, 700], [420, 900], [520, 1150], [620, 1450]],
+   "damage": [[10, 15], [14, 24], [16, 28], [18, 33], [20, 38], [22, 43]],
    "escort_doc": "escort: those who come when he calls are his household, not his equals: their health at most this share of the band's low end, their blow at most this share of its low end.",
    "escort": {"health": 0.3, "damage": 0.8},
    "poise_min": 60,
    "guard_doc": "guard_k: the share of a boss's blow that a raised guard has to take (its cost and what comes through); a stroke no guard holds is not lessened.",
-   "guard_k": 0.4
+   "guard_k": 0.33
   },
   "hp_k_max": 4.5,
   "adds_max": 4,
@@ -30,7 +30,7 @@
    "adds": {"doc": "the boss's held escort steps out of the walls and joins the fight"},
    "dark": {"dur_s": 12.0, "every_s": 26.0, "light_k": 0.12, "windup_less_s": 0.1, "warn_s": 1.5},
    "collapse": {"warn_s": 1.8, "every_s": 8.0, "stones": 3, "radius_m": 1.4, "hurt": 16.0, "boss_hurt_frac": 0.08, "ring_m": [1.5, 5.5]},
-   "flood": {"every_s": 2.0, "hurt": 3.0, "safe_m": 2.6, "rise_s": 4.0},
+   "flood": {"every_s": 3.0, "hurt": 3.0, "safe_m": 2.6, "rise_s": 4.0},
    "fire": {"warn_s": 1.2, "every_s": 10.0, "patches": 3, "radius_m": 1.2, "last_s": 8.0, "burn_every_s": 0.5, "hurt": 5.0, "ring_m": [1.5, 5.5]},
    "ward": {"anchors": 3, "taken_k": 0.2, "ring_m": 4.5, "break_reel_s": 2.0}
   },
@@ -151,7 +151,7 @@
    ]
   },
   {
-   "id": "forge_thrall",
+   "id": "forge_thrall", "band_k": 0.9,
    "kinds": [
     "delve_hold"
    ],
@@ -268,12 +268,12 @@
    "endings": [{"id": "leave_her_be", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "deep_serpent", "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
+   "id": "deep_serpent", "band_k": 0.72, "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
    "named": false, "hp_k": 2.9, "poise": 60,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "heavy", "room": ["flood"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "room": []}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "sig": "sweep", "room": []},
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 0.9, "sig": "heavy", "room": ["flood"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.0, "sig": "sweep", "room": []}
    ],
    "weakness": {"dtype": "cold", "open": false, "from": ["rumour"]},
    "endings": [{"id": "leave_it_the_lake", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
@@ -355,7 +355,7 @@
    "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 120, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "hive_queen", "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
+   "id": "hive_queen", "band_k": 0.7, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["adds"]},
@@ -398,7 +398,7 @@
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "thorn_queen", "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
+   "id": "thorn_queen", "band_k": 0.85, "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
    "named": true, "hp_k": 2.9, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},

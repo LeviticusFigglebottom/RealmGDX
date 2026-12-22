@@ -33,6 +33,7 @@ static func tune(rec: Dictionary, ai: MonsterAI, profile: Dictionary, wake_m: fl
 	rec.windup_s = maxf(CombatProfiles.telegraph_min_sec(), float(rec.windup_s) * float(t.get("windup_mult", 1.0)))
 	rec.callout = bool(t.get("callout", false))
 	var dm := float((profile.get("damage", {}) as Dictionary).get("mult", 1.0))
+	rec["dmg_k"] = dm                                 # the bands of the site's tier are set before it (DelveNumbers, DbBossLive)
 	if ai != null and not is_equal_approx(dm, 1.0):
 		var sd: Dictionary = ai.species_data.duplicate()
 		var st: Dictionary = (sd.get("stats", {}) as Dictionary).duplicate()

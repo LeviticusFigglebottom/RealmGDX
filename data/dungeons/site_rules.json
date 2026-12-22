@@ -426,6 +426,11 @@
  "tier_rules": {
   "hard_floor": 1,
   "hard_ceiling": 6,
+  "dweller_band": {
+   "doc": "What an ordinary dweller may bring to a site of tier 1..6, whatever its body is worth in the open country: health and the weight of a plain blow at most this (the boss has his own band, bosses.json body_band). The proof bots fell four times in fifty seconds to tier-1 guards with 620 health. A delve setting's damage comes on top.",
+   "health": [80, 125, 200, 290, 400, 540],
+   "damage": [11, 15, 21, 25, 30, 35]
+  },
   "weapon_floor": 0.35,
   "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
   "sense_floor_m": 14.0,

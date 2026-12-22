@@ -1629,7 +1629,9 @@ func _wake_clear_of_foes() -> void:
 	if player_actor == null or world == null:
 		return
 	var woke := "where_fell"
-	if _in_dungeon:
+	if not (last_defeat.get("delve", {}) as Dictionary).is_empty():
+		woke = "delve_mouth"          # cloud DB: the fall's story set him down at the site's mouth, clear of those below
+	elif _in_dungeon:
 		action_toggle_dungeon()
 		woke = "barrow_stair"
 	else:

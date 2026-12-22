@@ -81,6 +81,9 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
 var boss_done_at := -1.0           # sim time the boss fell or was settled
+var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
+var _flee_until := -1.0
+var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -98,7 +101,9 @@ func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg:
 	skill = (cfg.get("skills", {}) as Dictionary).get(skill_id, {})
 	setting = p_setting
 	pslot = int(cfg.get("player_slot", 0))
-	R = SiteRng.new(seed_v, RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
+	# the place is in the draw too: with the row's seed alone every place gave a skill the same luck (no steady bot
+	# ever brought the weapon the town had named)
+	R = SiteRng.new(seed_v ^ (RealmRng.hash_string("%s|%s|%d" % [String(plan.get("kind", "")), String(plan.get("size", "")), int(plan.get("tier", 0))]) & 0x3fffffff), RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
 	var f := FileAccess.open(GearCatalog.DATA, FileAccess.READ)
 	var items: Variant = JSON.parse_string(f.get_as_text()) if f != null else {}
 	if not (items is Dictionary):
@@ -193,10 +198,33 @@ func _step() -> bool:
 	if room != "":
 		_walk_to_room(room)
 		return true
+	# 2b. somebody still about on this level whom he fought and lost sight of: he goes after him (three times each)
+	if _hunt():
+		return true
 	# 3. another level with work left
 	var link := _pick_link()
 	if link != "" and _hops <= 3 * (plan.levels as Array).size() + 4:
 		_take_link(link)
+		return true
+	return false
+
+
+func _hunt() -> bool:
+	var b := _best()
+	if b == null:
+		return false
+	var here := _key_of(hero.global_position)
+	var fl := _flood_from(here)
+	for row: Dictionary in b.get_lock_on_candidates(pslot, false):
+		var id := String(row.id)
+		if bool(row.get("fallen", false)) or int(_hunted.get(id, 0)) >= 3 or not _can_reach(row.feet as Vector3):
+			continue
+		var goal := _key_of(row.feet as Vector3)
+		if not (fl.dist as Dictionary).has(goal):
+			continue
+		_hunted[id] = int(_hunted.get(id, 0)) + 1
+		_ignored.erase(id)
+		_do_task({kind = "foe", id = id, room = sd.room_at(slot, row.feet as Vector3), goal = goal, fl = fl})
 		return true
 	return false
 
@@ -378,16 +406,25 @@ func _boss_moves(dt: float) -> bool:
 		return false
 	var by := float(pace.get("walk_mps", 2.6)) * 1.6 * dt
 	var here := hero.global_position
+	if t < _flee_until and _flee_to.distance_to(here) > 0.15 and _close_in(_flee_to, by) and hero.global_position.distance_to(here) > 0.01:
+		return true                                # on his way out from under it already
+	_flee_until = -1.0
 	for h: Dictionary in bl.hazards:
 		var at: Vector3 = h.at
-		if Vector2(at.x - here.x, at.z - here.z).length() > 1.9 or not _reads("%s@%.2f,%.2f,%.2f" % [String(h.kind), float(h.lands), at.x, at.z]):
+		var burns := String(h.kind) == "fire" and t_fight() >= float(h.lands)      # felt, not read
+		if Vector2(at.x - here.x, at.z - here.z).length() > 1.9 or (not burns and not _reads("%s@%.2f,%.2f,%.2f" % [String(h.kind), float(h.lands), at.x, at.z])):
 			continue
 		var away := Vector3(here.x - at.x, 0.0, here.z - at.z)
 		away = away.normalized() if away.length() > 0.05 else Vector3(1.0, 0.0, 0.0)
-		for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
-			var goal := here + away.rotated(Vector3.UP, turn) * 2.4
-			if _can_reach(goal) and _close_in(goal, by):
-				return true
+		for far: float in [2.4, 1.5]:
+			for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+				var goal := here + away.rotated(Vector3.UP, turn) * far
+				if _can_reach(goal) and _close_in(goal, by) and hero.global_position.distance_to(here) > 0.01:
+					_flee_to = goal
+					_flee_until = t + 1.2
+					return true
+		if _step_straight(here + away * 3.0, by):
+			return true
 	if bl.fight.warded and _reads("ward"):
 		var near_id := ""
 		var nd := INF
@@ -401,6 +438,18 @@ func _boss_moves(dt: float) -> bool:
 				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
 				return true
 			return _close_in(pts[near_id], by)
+	return false
+
+
+## Is he standing in a patch that burns now?
+func _burning_underfoot() -> bool:
+	var bl := boss_live()
+	if bl == null or bl.finished:
+		return false
+	var here := hero.global_position
+	for h: Dictionary in bl.hazards:
+		if String(h.kind) == "fire" and t_fight() >= float(h.lands) and Vector2((h.at as Vector3).x - here.x, (h.at as Vector3).z - here.z).length() <= 1.4:
+			return true
 	return false
 
 
@@ -482,8 +531,8 @@ func _tick_now(dt: float) -> void:
 	hero.face_yaw = yaw
 	hero.rotation.y = yaw
 	var explained := 0.0
-	if not _blows.is_empty():
-		_last_exchange = t
+	if _blows.any(func(e: Dictionary) -> bool: return not String(e.get("result", "")) in ["missed", "dodged"]):
+		_last_exchange = t                          # (two who only strike at air are at a stand-off)
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
@@ -495,7 +544,7 @@ func _tick_now(dt: float) -> void:
 			continue
 		explained += lost
 		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
-			print("     blow t=%.1f %s %s lost %.0f of %.0f" % [t, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
+			print("     blow t=%.1f hp %.0f %s %s lost %.0f of %.0f" % [t, hero.hp, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -507,6 +556,8 @@ func _tick_now(dt: float) -> void:
 			_last_down_untold = not told
 	var lost_all := maxf(0.0, hp0 - hero.hp)
 	if lost_all > explained + 0.01:
+		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
+			print("     other t=%.1f hp %.0f lost %.1f, %s" % [t, hero.hp, lost_all - explained, str(boss_live().hazards.map(func(h: Dictionary) -> String: return "%s@%.1f in %.1f" % [String(h.kind), (h.at as Vector3).distance_to(hero.global_position), float(h.lands) - t_fight()])) if boss_live() != null else "-"])
 		out.unexplained_hp = float(out.unexplained_hp) + (lost_all - explained)
 
 
@@ -1352,7 +1403,19 @@ func _fight() -> void:
 			_tick(dt)
 			continue
 		var incoming := _incoming(foes, pw)
+		if _threat_s > 0.35 and _burning_underfoot() and _boss_moves(dt):
+			if _blocking:                             # nobody stands in fire to hold a guard
+				hero.command(&"block", {"on": false, "dir": &""})
+				_blocking = false
+			_tick(dt)
+			continue
 		if incoming != "":
+			for row: Dictionary in foes:              # he turns to the one whose blow is coming
+				if String(row.id) == incoming:
+					var at := (row.feet as Vector3) - hero.global_position
+					if Vector2(at.x, at.z).length() > 0.05:
+						hero.face_yaw = atan2(at.x, at.z)
+						hero.rotation.y = hero.face_yaw
 			_defend(incoming)
 		elif _blocking:
 			hero.command(&"block", {"on": false, "dir": &""})
@@ -1451,7 +1514,7 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 		return false                              # somebody's blow is coming: he waits for it
 	if t < _open_until or String(tgt.get("state", "")) in ["staggered", "recover"]:
 		return true
-	return t - _last_tell > 1.6
+	return t - _last_tell > 1.6 or t - _last_exchange > 6.0     # long enough at a stand-off: he takes the first step
 
 
 func _swing() -> void:
