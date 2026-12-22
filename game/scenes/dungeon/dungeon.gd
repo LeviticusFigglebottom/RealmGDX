@@ -127,6 +127,9 @@ var _teardown_done := false
 ## toggle and the quick-view keys are developer tools (`--dev-shortcuts`).
 var vault_player_mode := false
 var vault_player_hud: PlayerHudT = null
+## The launcher's travel config; with `vault_road` (VaultJourney.pack_for) his own purse and pack came down with him.
+var session_config := {}
+var vault_journey: VaultJourney = null
 var vault_pause: ValleyPauseMenu = null
 var vault_prefs: ClientPrefsStore = null
 var vault_binder: InputBinder = null
@@ -189,6 +192,8 @@ func _ready() -> void:
 	_vault_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 	if vault_player_mode:
 		_mount_player_hud()
+		if session_config.get("vault_road") is Dictionary:
+			vault_journey = VaultJourney.mount(self, session_config["vault_road"], vault_hud_ctx.get("ledger") as ItemLedger, local_slot)
 
 
 ## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
