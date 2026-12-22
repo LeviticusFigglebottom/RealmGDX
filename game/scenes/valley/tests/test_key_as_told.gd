@@ -47,15 +47,17 @@ func _key(code: Key) -> void:
 
 
 func _stand(p: Vector3, look: Vector3) -> void:
-	var y := float(lv.world.landscape.ground_y_at(p.x, p.z)) + 0.1
+	var y := float(lv.world.ground_y_at(p.x, p.z)) + 0.1
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
 	await _settle(3)
 
 
+## What the player reads beside the key ("" when no prompt shows, or a key with no words).
 func _words() -> String:
-	return lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""
+	var t := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""
+	return t.substr(t.find("]") + 1).strip_edges()
 
 
 func _tick() -> int:
