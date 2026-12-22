@@ -91,6 +91,12 @@ build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/plots_test.cpp $(LIB_LOBJ) -o $@ -pthread
 plots_test: build/linux/plots_test
 .PHONY: plots_test
+# Succession by claim (OP_P_CROWN, §20.13): validation, the named claimant crowned, killed-then-crowned, save/load (tests/crown.sh)
+build/linux/crown_test: tests/crown_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/crown_test.cpp $(LIB_LOBJ) -o $@ -pthread
+crown_test: build/linux/crown_test
+.PHONY: crown_test
 
 # Roads up for a small realm (politics.model=living): leagues, momentum, claims by marriage, able rulers, rich towns (tests/rise.sh)
 build/linux/rise_test: tests/rise_test.cpp $(LIB_LOBJ) $(HDR)
