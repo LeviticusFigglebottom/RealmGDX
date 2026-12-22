@@ -52,7 +52,8 @@
  "faction_sign_default": "tracks in the dirt going in, none coming out",
  "setting_word": "({name})",
  "prompt_reading": "{signs}: {size}; {danger}",
- "rumour": "They say the {site} is {size}, and {danger_plain}.",
+ "rumour": "They say {site} is {size}, and {danger_plain}.",
+ "rumour_site": "{name}, the {poi} by {near},",
  "danger_plain": [
   "nothing a careful soul need fear",
   "a fair fight for one who knows a blade",

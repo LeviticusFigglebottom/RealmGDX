@@ -52,9 +52,9 @@ static func resolve(profile: Dictionary, plan: Dictionary, ctx: Dictionary) -> D
 	if outcome == "":
 		outcome = String(D.get("fallback", "found_by_passerby"))
 	var wake: Dictionary = (D.get("wake", {}) as Dictionary).get(outcome, {})
-	var coin := maxi(0, int(ctx.get("coin", 0)))
+	var coin := maxi(0, int(ctx.get("coin", 0)))   # theme-lint: ok (ValleyDefeat's plan keys)
 	var debt := int(wake.get("debt_cp", 0))
-	var taken := mini(coin, mini(coin / 2, int(floor(float(coin) * clampf(float(wake.get("coin_share", 0.0)), 0.0, 0.5)))) + debt)
+	var taken := mini(coin, mini(coin / 2, int(floor(float(coin) * clampf(float(wake.get("coin_share", 0.0)), 0.0, 0.5)))) + debt)   # theme-lint: ok (ValleyDefeat's plan keys)
 	var captors := String((T.get("captor_words", {}) as Dictionary).get(faction, T.get("captor_default", "")))
 	var who := companion if outcome == "dragged_out" else String(T.get("passer_default", ""))
 	var near := String(ctx.get("near", ""))
@@ -80,7 +80,7 @@ static func merge(valley_plan: Dictionary, fall: Dictionary) -> Dictionary:
 	out["delve_outcome"] = String(fall.get("outcome", ""))
 	out["hours"] = int(fall.get("hours", 0))
 	out["hp"] = float(fall.get("hp", 0.4))
-	out["coin_taken"] = int(fall.get("coin_taken", 0))
+	out["coin_taken"] = int(fall.get("coin_taken", 0))   # theme-lint: ok (ValleyDefeat's plan keys)
 	out["text"] = String(fall.get("text", ""))
 	out["delve"] = fall.duplicate(true)
 	return out

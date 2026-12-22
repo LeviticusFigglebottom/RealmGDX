@@ -48,9 +48,11 @@ static func skill_of(session: Object, slot: int) -> int:
 ## The reading of the dungeon behind `e` (a RegionDesign entrance) for the player of `lv`: {} when it has no plan.
 static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 	var world: Variant = lv.get(&"world") if lv != null else null
-	var sd: Variant = (world as Object).get(&"site_dungeons") if world is Object else null
-	if not (sd is ValleySiteDungeons):
+	if not (world is Object):
 		return {}
+	var sd: Variant = (world as Object).get(&"site_dungeons")
+	if not (sd is ValleySiteDungeons):
+		sd = ValleySiteDungeons.new(world as Node3D)   # the roster reader alone (nothing is built or mounted)
 	var site := (sd as ValleySiteDungeons).site_for_slot(int(e.get("slot", 0)))
 	if site.is_empty():
 		return {}
@@ -97,7 +99,8 @@ static func on_level(lv: Node) -> Dictionary:
 	if cache.is_empty():
 		return {"ok": true, "first": false, "names": []}
 	var ps := int(lv.get(&"local_slot"))
-	var res: Dictionary = session.call(&"submit_sim_command", ps, &"site_dungeon_progress", {site_id = String(st.site_id), action = "delve_supply", arg = level})
+	var sent: Dictionary = session.call(&"submit_sim_command", ps, &"site_dungeon_progress", {site_id = String(st.site_id), action = "delve_supply", arg = level})
+	var res: Dictionary = sent.get("result", sent)
 	if not bool(res.get("first", false)):
 		return {"ok": bool(res.get("ok", false)), "first": false, "names": []}
 	var names := grant(session, ps, cache, "%s|L%d" % [String(st.site_id), level])
@@ -161,7 +164,7 @@ static func fall_story(lv: Node, vp: Dictionary) -> Dictionary:
 				companion = String(m["name"])
 				break
 	var surf: Variant = session.get(&"surfaces")
-	var coin := int((surf as Object).call(&"coin_of", ps)) if surf is Object and (surf as Object).has_method(&"coin_of") else 0
+	var coin := int((surf as Object).call(&"coin_of", ps)) if surf is Object and (surf as Object).has_method(&"coin_of") else 0   # theme-lint: ok (the purse's method name)
 	var bound := SettlementEntrances.bound_for(lv)
 	var site := String(bound.get("site", ""))
 	if site == "":
@@ -215,10 +218,27 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var near: Dictionary = nears[sid]
 		if SiteDungeonStory._near_id(near) != settlement_id or not plans.has(sid):
 			continue
-		var r := DelveDanger.reading(plans[sid], prof, players, skill, SiteDungeonStory.title_name(plans[sid], near))
+		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(session, roster as Dictionary, String(sid), plans[sid], near))
 		if String(r.rumour) == "":
 			continue
 		if bool((log as Object).call(&"record_rumor", slot, {"rumor_id": "delve_read_%s" % String(sid), "settlement_id": settlement_id,
 				"tick": tick, "text": String(r.rumour)})):
 			n += 1
 	return n
+
+
+## How a town names its dungeon: its own name and the place it is known by at the mouth ("Padruig's Hall, the haunted
+## manor by Draunbrook"; theme `rumour_site`), else its own name alone.
+static func _town_name(session: Object, roster: Dictionary, sid: String, plan: Dictionary, near: Dictionary) -> String:
+	var own := SiteDungeonStory.title_name(plan, near)
+	var slot := int((roster.get("slots_by_site_id", {}) as Dictionary).get(sid, 0))
+	var w: Variant = SettlementReasons.world_of(session) if slot > 0 else null
+	var r: Variant = (w as Object).get(&"region") if w is Object else null
+	var d: Variant = (r as Object).get(&"design") if r is Object else null
+	if not (d is RegionDesign) or String(near.get("name", "")) == "":
+		return own
+	for e: Dictionary in (d as RegionDesign).entrances:
+		if int(e.get("slot", 0)) == slot and SettlementEntrances.site_name(e) != "":
+			return DelveSettings.fill(String(DelveSettings.text().get("rumour_site", "{name}")), {name = own,
+				poi = SettlementEntrances.site_name(e).to_lower(), near = String(near.get("name", ""))})
+	return own
