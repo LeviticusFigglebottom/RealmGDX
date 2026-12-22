@@ -130,14 +130,14 @@ func _run() -> void:
 		_ok("WD02", "a new hero holds something to lay down", false)
 	else:
 		var iid := held.item_id
-		var dr: Dictionary = v.valley_gear.drop(iid)
+		ValleyNeeds.planted_wading_wins = true          # from before the drop: the drink is what E held
 		await _frames(8)
-		var w2 := _hud()
-		ValleyNeeds.planted_wading_wins = true
+		var dr: Dictionary = v.valley_gear.drop(iid)
 		await _frames(8)
 		var planted := _hud()
 		ValleyNeeds.planted_wading_wins = false
 		await _frames(8)
+		var w2 := _hud()
 		await _press()
 		await _frames(4)
 		var back: ItemModel = v.valley_gear.gear.in_hand()

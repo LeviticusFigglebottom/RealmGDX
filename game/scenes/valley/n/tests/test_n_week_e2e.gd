@@ -95,7 +95,7 @@ func hour() -> float:
 
 
 func need(k: String) -> float:
-	return float(v.session.livelihoods.needs.state_of(v.local_slot).get(k, 0.0)) if n.active() else 0.0
+	return float(v.session.livelihoods.needs_disease.state_of(v.local_slot).get(k, 0.0)) if n.active() else 0.0
 
 
 func refuse(what: String) -> void:
