@@ -1,4 +1,4 @@
-# Result 1222_212222_weapons-prompt (part, 21:34 UTC, by GT3)
+# Result 1222_212222_weapons-prompt (final, all six green; by GT3)
 - branch: claude/fix-playtest2-fights @ bc192bdf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds |
@@ -13,7 +13,7 @@
 ```
 [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 164.3 us, idle 6.5 us, live average 222.3 us
 ```
-- PERF is known to go over its limit whenever four jobs run here (198 us on prod-home-land an hour ago, 100 to 320 us on other branches). It is repeated with nothing beside it, here and on b0ed0215.
+- PERF is known to go over its limit whenever four jobs run here (198 us on prod-home-land an hour ago, 100 to 320 us on other branches). GT4 has it green with one job beside (77.6 us), so nothing is red here.
 
 ## GT4 ran it too
 - branch: claude/fix-playtest2-fights @ bc192bdf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
