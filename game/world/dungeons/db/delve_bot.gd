@@ -84,6 +84,7 @@ var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
 var _flee_until := -1.0
 var _hunted: Dictionary = {}       # dweller id -> times he went after it when nothing else was left
+var _refused: Dictionary = {}      # [level, point id] -> _progress() when it was refused
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -162,7 +163,7 @@ func run() -> Dictionary:
 		if t > cap_s:
 			out.ended = "time_cap"
 			break
-		if int(out.deaths) + int(out.retreats) > int(pace.get("max_returns", 3)):
+		if int(out.deaths) + int(out.retreats) > maxi(int(pace.get("max_returns", 3)), int(pace.get("returns_per_level", 0)) * (plan.levels as Array).size()):
 			out.ended = "gave_up"
 			break
 		if not _step():
@@ -203,7 +204,7 @@ func _step() -> bool:
 		return true
 	# 3. another level with work left
 	var link := _pick_link()
-	if link != "" and _hops <= 3 * (plan.levels as Array).size() + 4:
+	if link != "" and _hops <= 8 * (plan.levels as Array).size() + 6:
 		_take_link(link)
 		return true
 	return false
@@ -264,6 +265,7 @@ func _spawn_hero() -> void:
 	if not loadout.is_armed() or arch in (cfg.get("not_melee", []) as Array) or arch == WeaponLoadoutController.UNARMED:
 		loadout.equip_slot(1, String(wcfg.get("archetype", "")), String(wcfg.get("tier", "")), "")
 		loadout.select_slot(1)
+	_fit_weapon()
 	_choose_weapon()
 	_fit_for_tier()
 	out.weapon = _arch()
@@ -362,6 +364,19 @@ static func _monster_data() -> MonsterData:
 	return _md
 
 
+## By the deeper tiers he no longer carries the dagger he set out with (bots.json fit.<tier>.weapon).
+func _fit_weapon() -> void:
+	var w := ""
+	var at := 0
+	for k: String in (cfg.get("fit", {}) as Dictionary).keys():
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and int(k) > at:
+			at = int(k)
+			w = String((cfg.fit[k] as Dictionary).get("weapon", ""))
+	if w != "":
+		loadout.equip_slot(1, w, String((cfg.get("weapon", {}) as Dictionary).get("tier", "")), "")
+		loadout.select_slot(1)
+
+
 ## A hero fit for the place's tier (bots.json `fit`, the highest row at or under the tier): his Vigor (max health by
 ## the vitals rule 100 x (0.7 + 0.006 x Vigor)) and what more he carries.
 func _fit_for_tier() -> void:
@@ -373,6 +388,11 @@ func _fit_for_tier() -> void:
 			row["_t"] = int(k)
 	if row.is_empty():
 		return
+	var add := float(row.get("turn_add", 0.0))
+	if add > 0.0:
+		var base: Callable = hero.armour_turn
+		hero.armour_turn = func(zone: StringName, dtype: String) -> float:
+			return clampf((float(base.call(zone, dtype)) if base.is_valid() else 0.0) + add, 0.0, 0.7)
 	if row.has("vigor"):
 		hero.vitals.max_hp = float(hero.vitals.max_hp) * (0.7 + 0.006 * float(row.vigor))
 		hero.vitals.hp = hero.vitals.max_hp
@@ -857,6 +877,9 @@ func _next_task() -> Dictionary:
 	var mps := _points()
 	var reached: Array = _walk.get("reached_points", [])
 	for id: String in mps.keys():
+		if _refused.has([level, id]) and int(_refused[[level, id]]) != _progress():
+			_refused.erase([level, id])
+			(m.used as Dictionary).erase(id)
 		if (m.used as Dictionary).has(id):
 			continue
 		var kind := id.split(":", true, 1)[0]
@@ -974,9 +997,11 @@ func _do_task(task: Dictionary) -> void:
 	var m: Dictionary = mem[level]
 	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
 		print("   task %s %s path=%d" % [task.kind, task.id, _path_to(task.fl, task.goal).size()])
+	var trips := int(out.deaths) + int(out.retreats)
+	var lv0 := level
 	_walk_path(_path_to(task.fl, task.goal))
-	if hero.is_down():
-		return
+	if hero.is_down() or level != lv0 or int(out.deaths) + int(out.retreats) != trips:
+		return                                     # beaten back on the way: it is still there to be used
 	var id := String(task.id)
 	if String(task.kind) == "foe":
 		_force_id = id                            # he goes for it: awake or not, it is his foe now
@@ -994,6 +1019,9 @@ func _do_task(task: Dictionary) -> void:
 		if String(r.why) == "barred_from_this_side":
 			(m.used as Dictionary).erase(id)        # another side, another time
 			(m.used as Dictionary)["barred:" + id] = true
+		else:
+			(out.notes as Array).append("refused: L%d %s (%s) from %s" % [level, id, String(r.why), from])
+			_refused[[level, id]] = _progress()      # he comes back to it when something has changed
 		return
 	if id.begins_with("secret:"):
 		out.secrets_found = int(out.secrets_found) + 1
@@ -1247,6 +1275,11 @@ func _work_left(lv: int) -> bool:
 	if int(m.get("seen_all_at", -1)) == int(_opened_count()):
 		return false
 	return true
+
+
+## What he has got done here so far: a thing refused once is worth another try when this has moved.
+func _progress() -> int:
+	return _opened_count() + int(out.puzzles_solved) + int(out.puzzles_forced) + int(out.puzzles_skipped)
 
 
 func _opened_count() -> int:
@@ -1701,7 +1734,11 @@ func _go_back_up(why: String) -> void:
 			hours = float(wake.get("hours", 6))
 	else:
 		out.retreats = int(out.retreats) + 1
-		hp = 1.0                              # a night at the inn, then back
+		hp = 1.0                              # a night at the inn, then back, with what the town sells bought again
+		if bool(pace.get("restock", false)):
+			for id: String in (cfg.get("kit", {}) as Dictionary).keys():
+				kit[id] = maxi(int(kit.get(id, 0)), int(cfg.kit[id]))
+			out["restocked"] = int(out.get("restocked", 0)) + 1
 	out.downtime_h = float(out.downtime_h) + hours
 	t += float(pace.get("return_down_s_per_level", 45.0)) * float(level)
 	_blocking = false

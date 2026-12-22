@@ -57,6 +57,11 @@ the `ItemLedger`). For a deeper place he is a hero fit for it (bots.json `fit`: 
 The weapon choice reads the species' `weak` / `resist` tables (MonsterData) over the plan's packs and takes the
 `arsenal` weapon whose damage type (DungeonBestiary._dtype_of) they fear most, when it beats what he holds.
 
+**Changed 2026-12-22, so older tables do not compare:** the bots now step the whole boss fight (they never had: no
+phases, tells or room); their luck is drawn by place (every steady bot had drawn the same weapon choice); one who goes
+back up by choice buys his starting kit again, as a player in town would (one who *falls* does not); and he gives up
+after two trips a level (at least three), not after three whatever the size.
+
 ## What is measured (per kind x size x skill)
 
 Time (minutes of play), deaths, times he went back up, supplies used and found, dead ends walked into and the
