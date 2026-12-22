@@ -64,7 +64,9 @@ func _run() -> void:
 func _carry() -> void:
 	# The rider's own view: a shaft's butt is below it (it stood before his eyes), its point above.
 	for shaft: String in ["ash_spear", "halberd"]:
-		_ok("VIEW", "%s is carried as a shaft there" % shaft, float(WeaponMeshFactory.build_item("", shaft).get_meta(&"butt_m", 0.0)) > ViewStances.RIDE_TAIL_M)
+		var made := WeaponMeshFactory.build_item("", shaft)
+		_ok("VIEW", "%s is carried as a shaft there" % shaft, float(made.get_meta(&"butt_m", 0.0)) > ViewStances.RIDE_TAIL_M)
+		made.free()
 	var h: Dictionary = ViewStances.RIDE_HAFT
 	var butt: Vector3 = (h.grip as Vector3) - (h.blade as Vector3).normalized() * 0.25
 	_ok("VIEW", "a carried shaft's butt is out of the rider's own view", rad_to_deg(atan2(-butt.y, -butt.z)) > ViewModel.VM_FOV * 0.5 + 6.0, "%.0f degrees down" % rad_to_deg(atan2(-butt.y, -butt.z)))
