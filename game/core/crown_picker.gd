@@ -1,0 +1,204 @@
+class_name CrownPicker
+extends RefCounted
+## "Rule a Realm" (data/config/experiences.json `ruler`) offers up to three realms of the living world, never made-up
+## ones (docs/cloud/u/CROWNS.md):
+##   great     whose ruler Rule a Realm has always taken over, the one who sits in the world's largest town; where
+##             only a lord lives there, the ruler with the most men
+##   beset     the one its strongest neighbour outweighs most, at least BESET_RATIO times in men
+##   middling  the median realm by men, then people, among the rest that border another, with two towns or more when
+##             one has them
+## Read from the Chronicle alone (get_realms, get_settlements, get_notables, war_targets, get_realm_policy). No draws;
+## every tie goes to the lower id; nothing is written. A crown the world does not have is left out and `missing` says why.
+##
+## Men are the numbers the war table prices a war with (Chronicle.war_targets): `men` is what the realm can raise and
+## pay now, or the host it has out; `men_full` is every hand called out at home, paid or not.
+
+const GREAT := "great"
+const MIDDLING := "middling"
+const BESET := "beset"
+const IDS: Array[String] = [GREAT, MIDDLING, BESET]
+## A neighbour besets a realm when the men it can send are at least this many times every hand the realm can call out.
+const BESET_RATIO := 1.5
+## A capital with fewer people than this does not fill the walked town (ValleyMap's own fallback for a town).
+const MIN_PEOPLE := 45
+const MIN_AGE := 16
+
+
+## {ok, rows: [row in IDS order], missing: {id: words}}. `tell` is (key: String, params: Dictionary) -> String, the
+## string table of whoever shows the words; without one the English table is read. Other slots' people are not offered.
+static func pick(ch: Object, player_slot := 0, tell := Callable()) -> Dictionary:
+	if ch == null or not ch.has_method(&"war_targets"):
+		return {"ok": false, "rows": [], "missing": {}}
+	if not tell.is_valid():
+		var table := UiStrings.new()
+		tell = func(key: String, params: Dictionary) -> String: return table.tr_key(key, params, key)
+	var realms := survey(ch, player_slot)
+	var free: Array = realms.filter(func(r: Dictionary) -> bool: return bool(r["playable"]))
+	var got := {}
+	got[GREAT] = _great(ch, free)
+	_take(free, got[GREAT])
+	got[BESET] = _beset(free)
+	_take(free, got[BESET])
+	got[MIDDLING] = _middling(free)
+	var out := {"ok": true, "rows": [], "missing": {}}
+	for id: String in IDS:
+		var r: Dictionary = got[id]
+		if r.is_empty():
+			(out["missing"] as Dictionary)[id] = String(tell.call("new_game.reign.missing.%s" % id, {}))
+			continue
+		r = r.duplicate(true)
+		r["id"] = id
+		r["words"] = words(r, tell)
+		(out["rows"] as Array).append(r)
+	return out
+
+
+## Every living realm as a row, ascending id: {realm, realm_name, capital, capital_name, ruler, ruler_name, towns,
+## people, men, men_full, treasury, neighbours: [{realm, realm_name, men, men_full, at_war, pacted}], strongest,
+## outweighed, at_war_with: [names], playable}.
+static func survey(ch: Object, player_slot := 0) -> Array:
+	var towns := {}
+	for s: Dictionary in ch.call(&"get_settlements"):
+		towns[int(s["id"])] = s
+	var people := {}
+	for n: Dictionary in ch.call(&"get_notables", 0):
+		people[int(n["id"])] = n
+	var taken := {}
+	for p: Dictionary in ch.call(&"players"):
+		if int(p.get("slot", -1)) != player_slot:
+			taken[int(p.get("person", 0))] = true
+	var by_id := {}
+	var borders := {}
+	for r: Dictionary in ch.call(&"get_realms"):
+		if not bool(r.get("alive", false)) or not towns.has(int(r.get("capital", 0))):
+			continue
+		var id := int(r["id"])
+		var ruler := int(r.get("leader", 0))
+		var who: Dictionary = people.get(ruler, {})
+		var cap: Dictionary = towns[int(r["capital"])]
+		by_id[id] = {
+			"id": "", "realm": id, "realm_name": String(r.get("name", "")),
+			"capital": int(r["capital"]), "capital_name": String(cap.get("name", "")), "capital_people": int(cap.get("population", 0)),
+			"ruler": ruler, "ruler_name": String(r.get("leader_name", "")),
+			"towns": int(r.get("settlements", 0)), "people": int(r.get("population", 0)),
+			"men": 0, "men_full": 0, "treasury": floori(float(r.get("treasury", 0.0))),
+			"neighbours": [], "strongest": {}, "outweighed": 0.0, "at_war_with": [], "at_war_ids": Array(r.get("at_war_with", [])),
+			"playable": not who.is_empty() and String(who.get("role", "")) == "ruler" and int(who.get("age", 0)) >= MIN_AGE
+				and int(who.get("residence", 0)) == int(r["capital"]) and not taken.has(ruler) and int(cap.get("population", 0)) >= MIN_PEOPLE,
+		}
+		borders[id] = ch.call(&"war_targets", ruler) if ruler > 0 else []
+	# A realm's own row gives what it can pay for, its neighbours' rows every hand it has; a host already out counts instead.
+	for id: int in by_id:
+		var mine: Dictionary = by_id[id]
+		for t: Dictionary in borders[id]:
+			mine["men"] = int(t.get("levy", 0))
+			if by_id.has(int(t["realm"])):
+				by_id[int(t["realm"])]["men_full"] = int(t.get("enemy_levy", 0))
+	for id: int in by_id:
+		var host := int((ch.call(&"get_realm_policy", id) as Dictionary).get("army_troops", 0))
+		if host > 0:
+			by_id[id]["men"] = host
+			by_id[id]["men_full"] = host
+		elif int(by_id[id]["men"]) == 0:            # no ruler to ask, or no border: what its neighbours count
+			by_id[id]["men"] = by_id[id]["men_full"]
+	var out: Array = by_id.values()
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["realm"]) < int(b["realm"]))
+	for mine: Dictionary in out:
+		for e: Variant in mine["at_war_ids"]:
+			if by_id.has(int(e)):
+				(mine["at_war_with"] as Array).append(String(by_id[int(e)]["realm_name"]))
+		mine.erase("at_war_ids")
+		for t: Dictionary in borders[mine["realm"]]:
+			if not by_id.has(int(t["realm"])):
+				continue
+			var o: Dictionary = by_id[int(t["realm"])]
+			var row := {"realm": int(o["realm"]), "realm_name": String(o["realm_name"]), "men": int(o["men"]), "men_full": int(o["men_full"]),
+				"at_war": bool(t.get("at_war", false)), "pacted": bool(t.get("pacted", false))}
+			(mine["neighbours"] as Array).append(row)
+			if (mine["strongest"] as Dictionary).is_empty() or int(row["men"]) > int((mine["strongest"] as Dictionary)["men"]):
+				mine["strongest"] = row
+		if not (mine["strongest"] as Dictionary).is_empty():
+			mine["outweighed"] = float(mine["strongest"]["men"]) / float(maxi(1, int(mine["men_full"])))
+	return out
+
+
+## The ruler who sits in the largest town (SpawnPicker's roster order: people, then the lower id), whom Rule a Realm took
+## over before there was a choice. Where that town has no ruler at home: the ruler with the most men, then people.
+static func _great(ch: Object, free: Array) -> Dictionary:
+	var home := 0
+	var most := -1
+	for s: Dictionary in ch.call(&"get_settlements"):
+		var n := int(s.get("population", 0))
+		if n > most or (n == most and int(s["id"]) < home):
+			most = n
+			home = int(s["id"])
+	for r: Dictionary in free:
+		if int(r["capital"]) == home:
+			return r
+	var best := {}
+	for r: Dictionary in free:
+		if best.is_empty() or int(r["men"]) > int(best["men"]) or (int(r["men"]) == int(best["men"]) and int(r["people"]) > int(best["people"])):
+			best = r
+	return best
+
+
+static func _beset(free: Array) -> Dictionary:
+	var best := {}
+	for r: Dictionary in free:
+		if float(r["outweighed"]) >= BESET_RATIO and (best.is_empty() or float(r["outweighed"]) > float(best["outweighed"])):
+			best = r
+	return best
+
+
+static func _middling(free: Array) -> Dictionary:
+	free = free.filter(func(r: Dictionary) -> bool: return not (r["neighbours"] as Array).is_empty())
+	var pool: Array = free.filter(func(r: Dictionary) -> bool: return int(r["towns"]) >= 2)
+	if pool.is_empty():
+		pool = free
+	if pool.is_empty():
+		return {}
+	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		for k: String in ["men_full", "people"]:
+			if int(a[k]) != int(b[k]):
+				return int(a[k]) < int(b[k])
+		return int(a["realm"]) < int(b["realm"]))
+	return pool[(pool.size() - 1) / 2]
+
+
+static func _take(free: Array, r: Dictionary) -> void:
+	if not r.is_empty():
+		free.erase(r)
+
+
+## The card's words: {title, subtitle, lines: [what it has, its neighbour and what one takes on, its wars]}.
+static func words(r: Dictionary, tell: Callable) -> Dictionary:
+	var them: Dictionary = r["strongest"]
+	var facts := {"realm": r["realm_name"], "ruler": r["ruler_name"], "towns": r["towns"], "people": number(int(r["people"])),
+		"men": number(int(r["men"])), "treasury": number(int(r["treasury"])), "neighbour": them.get("realm_name", ""),
+		"their_men": number(int(them.get("men", 0)))}
+	var lines: Array[String] = [String(tell.call("new_game.reign.has_one" if int(r["towns"]) == 1 else "new_game.reign.has", facts)),
+		String(tell.call("new_game.reign.neighbour.%s" % standing(r), facts))]
+	if not (r["at_war_with"] as Array).is_empty():
+		lines.append(String(tell.call("new_game.reign.war", {"enemies": ", ".join(r["at_war_with"])})))
+	var of := String(tell.call("new_game.reign.realm", facts))       # the Chronicle writes "the Kingdom of ..."
+	return {"title": String(tell.call("new_game.reign.%s.title" % String(r["id"]), {})),
+		"subtitle": of.left(1).to_upper() + of.substr(1), "lines": lines}
+
+
+## How the strongest neighbour stands to the realm: none, stronger (it besets it; stronger_one when the realm has no
+## town to give up but its capital, which no peace takes), weaker (the other way round) or even.
+static func standing(r: Dictionary) -> String:
+	if (r["strongest"] as Dictionary).is_empty():
+		return "none"
+	if float(r["outweighed"]) >= BESET_RATIO:
+		return "stronger" if int(r["towns"]) > 1 else "stronger_one"
+	return "weaker" if float(r["men"]) >= BESET_RATIO * float(r["strongest"]["men"]) else "even"
+
+
+static func number(n: int) -> String:
+	var s := str(absi(n))
+	var i := s.length() - 3
+	while i > 0:
+		s = s.insert(i, ",")
+		i -= 3
+	return ("-" if n < 0 else "") + s
