@@ -1,15 +1,16 @@
 extends SceneTree
 ## The yard's lessons count from wherever he stands (QA playtest 2: a spell cast nearer than 2.3 m to the straw man was
-## a harmless touch, and the road waited for it). Every blow goes through the body's own swing, the crosshair on the straw
+## a harmless touch, and the road waited for it). The spell is cast by its key, every blow goes through the body's own swing, the crosshair on the straw
 ## man, in both views:
 ##   YN1  the bolt strikes him from arm's length to 5.5 m
 ##   YN2  the arrow too
 ##   YN3  a quick cut and a heavy blow strike him from as near as he can stand
+##   YN5  he presses, turns 50 degrees and lets go: the bolt goes where the crosshair is then, also at one who steps aside
 ##   YN4  the ground before his feet still takes the touch form; without a staff the cast says what is missing
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_yard_lessons_near.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
-const NEAR: Array[float] = [0.8, 1.4, 2.0, 2.6, 5.5]
+const NEAR: Array[float] = [0.8, 1.0, 2.0, 2.6, 4.0, 5.5]
 
 var passes := 0
 var fails := 0
@@ -40,6 +41,90 @@ func _both(n: int) -> void:
 	for _i in n:
 		await process_frame
 		await physics_frame
+
+
+## The key the player has for `action`, pressed.
+func _key(action: StringName) -> InputEventKey:
+	for ev: InputEvent in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			var k := (ev as InputEventKey).duplicate() as InputEventKey
+			k.pressed = true
+			return k
+	return null
+
+
+## Turns the lens so that the crosshair lies on `at` from where it stands now.
+func _lay_on(lv: LivingValley, at: Vector3) -> void:
+	var ray: Dictionary = lv._player_aim_ray()
+	var to := (at - (ray["origin"] as Vector3)).normalized()
+	var f := (ray["forward"] as Vector3).normalized()
+	lv.player_ctrl.cam_yaw += wrapf(atan2(-to.x, -to.z) - atan2(-f.x, -f.z), -PI, PI)
+	lv.player_ctrl.cam_pitch += asin(clampf(to.y, -1.0, 1.0)) - asin(clampf(f.y, -1.0, 1.0))
+
+
+## The spell key, and what the player's hand does with the lens until the bolt is away.
+func _cast_while(lv: LivingValley, hand: Callable) -> Dictionary:
+	hits.clear()
+	lv.last_projectile_fired = {}
+	root.push_input(_key(&"cast_bolt"))
+	for i in 60:
+		await _both(1)
+		if not lv.last_projectile_fired.is_empty():
+			break
+		hand.call(i)
+	return lv.last_projectile_fired.duplicate()
+
+
+func _turns(lv: LivingValley, dummy: Vector3, side: Vector3, view: StringName) -> void:
+	var chest := dummy + Vector3(0.0, 1.1, 0.0)
+	# Onto him: he presses looking 50 degrees past, and has the crosshair on him as it leaves.
+	var on := {}
+	for d: float in [1.0, 2.0, 4.0]:
+		await _stand(lv, dummy, side, d)
+		lv.player_ctrl.cam_yaw += deg_to_rad(50.0)
+		await _both(6)
+		await _cast_while(lv, func(i: int) -> void:
+			if i >= 3:
+				_lay_on(lv, chest))
+		on[d] = await _struck("spell_bolt")
+		await _rest(lv)
+	_ok(not on.values().has(false), "YN5 %s: pressed looking past him and turned onto him, it strikes at %s m" % [view, on])
+	# Off him: he presses on him and turns away.
+	await _stand(lv, dummy, side, 4.0)
+	var fired := await _cast_while(lv, func(i: int) -> void:
+		if i >= 3 and i < 8:
+			lv.player_ctrl.cam_yaw += deg_to_rad(10.0))
+	var way := ((fired.get("aim_point", Vector3.ZERO) as Vector3) - (fired.get("muzzle", Vector3.ZERO) as Vector3)) * Vector3(1, 0, 1)
+	var look := (lv._player_aim_ray()["forward"] as Vector3) * Vector3(1, 0, 1)
+	var off := rad_to_deg(way.angle_to(look))
+	var struck := await _struck("spell_bolt")
+	_ok(not fired.is_empty() and not struck and off < 25.0, "YN5 %s: turned away before it leaves, it goes where he looks (%.0f degrees off) and spares him" % [view, off])
+	await _rest(lv)
+	# One who steps aside, 2 m/s, and the crosshair kept on him.
+	var body := _hit_body(lv, "dummy_timber")
+	var row: Dictionary = lv.combat_encounters._targets_by_id["dummy_timber"]
+	var was := body.global_position
+	var across := side.cross(Vector3.UP).normalized()
+	var stepped := {}
+	for way_s: float in [-1.0, 1.0]:
+		await _stand(lv, dummy, side, 3.0)
+		var step := {"s": 0.0}
+		await _cast_while(lv, func(_i: int) -> void:
+			step.s = float(step.s) + 2.0 / 60.0
+			body.global_position = was + across * way_s * float(step.s)
+			row["pos"] = dummy + across * way_s * float(step.s)
+			_lay_on(lv, chest + across * way_s * float(step.s)))
+		stepped["%.1f m %s" % [float(step.s), "left" if way_s < 0.0 else "right"]] = await _struck("spell_bolt")
+		body.global_position = was
+		row["pos"] = dummy
+		await _rest(lv)
+	_ok(not stepped.values().has(false), "YN5 %s: he steps aside as it is cast, the crosshair on him: %s" % [view, stepped])
+
+
+func _hit_body(at: Node, id: String) -> Node3D:
+	for n: Node in at.find_children("HitBody_" + id, "StaticBody3D", true, false):
+		return n as Node3D
+	return null
 
 
 ## He stands `d` metres from the straw man, on the open side `side`, with the crosshair on its chest.
@@ -133,11 +218,16 @@ func _run() -> void:
 			hits.clear()
 			var shot := lv._solve_shot(34.0, 0.0, 0.4)
 			by_reach_only += int((shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= lv.spell_touch_reach())
-			lv.action_press_cast()
+			root.push_input(_key(&"cast_bolt"))
 			bolts[d] = await _struck("spell_bolt")
 			await _rest(lv)
 		_ok(not bolts.values().has(false), "YN1 %s: the bolt strikes the straw man at %s m" % [view, bolts])
-		_ok(by_reach_only >= 2, "YN1 %s planted: by reach alone %d of them were a harmless touch" % [view, by_reach_only])
+		await _stand(lv, dummy, side, 1.0)
+		hits.clear()
+		lv.action_cast_spell_touch()             # (what the key did here before)
+		_ok(by_reach_only >= 2 and not await _struck("spell_bolt"), "YN1 %s planted: the touch, which %d of them were by reach alone, strikes nobody" % [view, by_reach_only])
+		await _rest(lv)
+		await _turns(lv, dummy, side, view)
 		await _take_up(lv, "recurve_bow")
 		var arrows := {}
 		for d: float in NEAR:
@@ -153,7 +243,7 @@ func _run() -> void:
 		await _take_up(lv, "")
 		for heavy: bool in [false, true]:
 			var blows := {}
-			for d: float in [0.8, 1.4]:
+			for d: float in [0.8, 1.0, 1.4]:
 				await _stand(lv, dummy, side, d)
 				hits.clear()
 				lv.player_actor.command(&"attack_press", {"dir": &"auto"})

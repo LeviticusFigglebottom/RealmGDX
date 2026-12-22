@@ -3782,15 +3782,17 @@ func _toward_camera(from: Vector3) -> Vector3:
 	return Vector3.UP
 
 
-## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
-## {muzzle, velocity, aim_point, aim_hit, soft_locked}.
 ## In third person the lens slides out over his shoulder as he draws or casts. A shot that is let go at once leaves before
-## the player can lay the crosshair on again, and went 0.8 m past what he had it on: it goes from where the lens stood
-## when he pressed (turned as he has turned it since). A shot he holds goes where the crosshair is.
+## the player can lay the crosshair on again, and went 0.8 m past what he had it on. When the crosshair rests on nobody
+## at the release and he has not turned, such a shot goes from where the lens stood at the press. Every other shot (held,
+## turned, or on somebody as it leaves) goes where the crosshair is.
 const QUICK_SHOT_S := 0.5
+const QUICK_SHOT_TURN_DEG := 3.0
 var _press_id := -1
 var _press_t := 0.0
 var _press_lens := Vector3.ZERO     # the lens from his feet
+var _press_fwd := Vector3.FORWARD
+var _press_hand := Vector2.ZERO     # where his hand had turned the lens (yaw, pitch); the lens also sways by itself
 
 
 func _note_press(fsm: ActionFSM, dt: float) -> void:
@@ -3799,19 +3801,40 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 	if fsm.swing_id != _press_id:
 		_press_id = fsm.swing_id
 		_press_t = 0.0
-		_press_lens = (_player_aim_ray()["origin"] as Vector3) - player_actor.global_position
+		var ray := _player_aim_ray()
+		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
+		_press_fwd = (ray["forward"] as Vector3).normalized()
+		_press_hand = _hand_turn()
 	_press_t += dt
 
 
 func _quick_shot() -> bool:
 	var fsm := player_actor.fsm
 	return fsm != null and fsm.swing_id == _press_id and _press_t < QUICK_SHOT_S \
-		and fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE] and player_ctrl != null and player_ctrl.view == &"tp"
+		and fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE] and player_ctrl != null and player_ctrl.view == &"tp" \
+		and rad_to_deg((_hand_turn() - _press_hand).length()) < QUICK_SHOT_TURN_DEG
 
 
+func _hand_turn() -> Vector2:
+	return Vector2(player_ctrl.cam_yaw, player_ctrl.cam_pitch) if player_ctrl != null else Vector2.ZERO
+
+
+## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
+## {muzzle, velocity, aim_point, aim_hit, soft_locked, on_body}.
 func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictionary:
 	var aim := _player_aim_ray()
-	var origin: Vector3 = aim["origin"] if not _quick_shot() else player_actor.global_position + _press_lens
+	var shot := _solve_shot_from(aim, speed, gravity, muzzle_forward)
+	if not bool(shot["on_body"]) and _quick_shot():
+		var turn := _hand_turn() - _press_hand           # (the little he did turn counts)
+		var fwd := _press_fwd.rotated(Vector3.UP, turn.x)
+		aim["origin"] = player_actor.global_position + _press_lens
+		aim["forward"] = fwd.rotated(fwd.cross(Vector3.UP).normalized(), turn.y)
+		return _solve_shot_from(aim, speed, gravity, muzzle_forward)
+	return shot
+
+
+func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forward: float) -> Dictionary:
+	var origin: Vector3 = aim["origin"]
 	var fwd: Vector3 = (aim["forward"] as Vector3).normalized()
 	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
 	var exclude := _player_shot_exclude()
@@ -4510,8 +4533,7 @@ func _tick_live_combat(dt: float) -> void:
 		if hud != null:
 			hud.show_toast("You are still winding the crossbow.")
 	if fsm != null and not frozen:
-		if ranged:
-			_note_press(fsm, dt)
+		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true
 			_bow_draw_t = fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
