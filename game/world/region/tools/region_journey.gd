@@ -152,6 +152,10 @@ func _sample_frame() -> void:
 		_dt.append((now - _last) / 1000.0)
 		_dc.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		_where.append(p)
+		if now - _last > 300000:               # a frame anybody would feel: what the pager and the engine say of it
+			print("JOURNEY: frame of %d ms at (%.0f, %.0f), %d ms into the run: process %.0f ms, physics %.0f ms, the pager's longest step %s, nodes %d" % [
+				(now - _last) / 1000, p.x, p.y, now / 1000, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, str(_rg._frame_top), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 	_last = now
 	if _pics and _gone > _every:
 		_gone = 0.0

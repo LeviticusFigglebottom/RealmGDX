@@ -414,6 +414,7 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 	var ref := _pc(def_row, ms)
 	var tgt := Color(0, 0, 0)
 	var tot := 0.0
+	var white := 0.0
 	for s in mini(w.size(), slot_ids.size()):
 		if w[s] <= 0.0:
 			continue
@@ -421,7 +422,9 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 		var pa := _pc(s, C_PARAM_A)
 		var pb := _pc(s, C_PARAM_B)
 		if pb.a > 0.5:
-			t = t.lerp(_pc(s, C_SNOW), smoothstep(pa.r - pa.g, pa.r + pa.g, y))
+			var sn := smoothstep(pa.r - pa.g, pa.r + pa.g, y)
+			t = t.lerp(_pc(s, C_SNOW), sn)
+			white += sn * w[s]
 		tgt += Color(t.r, t.g, t.b) * w[s]
 		tot += w[s]
 	if tot <= 0.0:
@@ -432,7 +435,7 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 	# The land's own colour at the cell's lightness: by ratios alone a snowfield over green bands came out lavender.
 	var lit := clampf((c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722) / maxf(ref.r * 0.2126 + ref.g * 0.7152 + ref.b * 0.0722, 0.0001), 0.35, 1.5)
 	var own := Color(minf(tgt.r * lit, 1.0), minf(tgt.g * lit, 1.0), minf(tgt.b * lit, 1.0), c.a)
-	return c.lerp(tinted.lerp(own, 0.8), k)
+	return c.lerp(tinted.lerp(own, lerpf(0.8, 1.0, clampf(white / tot, 0.0, 1.0))), k)
 
 
 # ------------------------------------------------------------------ viewer queries (per viewer, pure)
