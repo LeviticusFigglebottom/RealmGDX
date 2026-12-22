@@ -1,6 +1,7 @@
 {
  "id": "brewery",
  "doc": "Copper and mash tun, malt floor and cooling troughs, and a smell of warm bread that carries three streets. Sells ale by the barrel and the jug to taverns and households, and runs a tasting room. Buys grain for the malt and timber for the fires and the barrels.",
+ "from": "The Culinary Brewing sim (game/livelihoods/culinary/culinary_brewing_sim.gd, the enterprise hub): a cask of your own that keeps if sealed and turns to vinegar if not (brew_cask); a cask laid down to age and sold dear, or soured (lay_down); a feast where the right brew raises your name and a sour one shames it (feast_pour); the seasoned ale stock row.",
  "types": ["brewery", "granary"],
  "frontage": true,
  "districts": ["works", "craft", "docks"],
@@ -36,7 +37,8 @@
   {"id": "small_beer_cask", "words": "a small cask of small beer for the road", "price": 6, "qty": [4, 10], "use": {"drink": 70.0, "keep": "beer_cask"}},
   {"id": "brewers_yeast", "words": "a crock of brewer's barm", "price": 3, "qty": [4, 10], "use": {"keep": "barm"}},
   {"id": "spent_grain", "words": "a sack of spent grain for beasts", "price": 2, "qty": [6, 16], "use": {"eat": {"nutrition": 15.0}}},
-  {"id": "malt_sack", "words": "a sack of pale malt", "price": 16, "qty": [2, 6], "use": {"good": ["grain", 1]}}
+  {"id": "malt_sack", "words": "a sack of pale malt", "price": 16, "qty": [2, 6], "use": {"good": ["grain", 1]}},
+  {"id": "seasoned_ale", "words": "a jug of seasoned ale from the cellar", "price": 7, "qty": [3, 10], "use": {"drink": 50.0, "buff": {"id": "stout_heart", "label": "Seasoned cellar ale", "hours": 6}}}
  ],
  "buys": ["grain", "timber"],
  "buy_bp": 9500,
@@ -72,6 +74,41 @@
    "once_per_day": true,
    "effects": [{"coin": 5}, {"drink": 40.0}, {"friend": 3}, {"tire": 55.0}],
    "text": "Round and round the tun. The brewer tastes, nods, and pays you five copper and a jug."
+  },
+  {
+   "id": "brew_cask",
+   "label": "Brew a cask of your own in the brewer's copper",
+   "hint": "Your malt, the brewer's copper and barm. Seal it tight and it keeps; drive the bung in crooked and in three days it is vinegar.",
+   "cost": 12,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 30,
+    "win": [{"keep": "own_cask"}, {"fame": 1}, {"tire": 120.0}],
+    "lose": [{"keep": "vinegar_cask"}, {"tire": 120.0}],
+    "win_text": "Mash, boil, cool, pitch the barm, and the bung goes in true. The brewer chalks your mark on the cask: it will keep, and it will be good.",
+    "lose_text": "You drive the bung in crooked. By the third morning the yard smells of pickle, and the cask you carry home is vinegar."}
+  },
+  {
+   "id": "lay_down",
+   "label": "Buy a share in a cask laid down to age",
+   "hint": "The brewer sells shares in last season's casks. Most come up seasoned and sell dear to the inns; now and then a seal fails and the share is worth a jug of vinegar.",
+   "cost": 20,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 10,
+    "win": [{"coin": 30}, {"friend": 2}],
+    "lose": [{"coin": 4}, {"drink": 10.0}],
+    "win_text": "The brewer draws a cup from your cask and holds it to the light: clear, strong, a season older. The inns buy it by noon, and your share comes back half as much again.",
+    "lose_text": "The tap gives a thin sour trickle. The seal failed months ago. The pickler pays four copper for the lot, and you taste it so you know."}
+  },
+  {
+   "id": "feast_pour",
+   "label": "Pour for a guild feast in the brewer's name",
+   "hint": "The guild wants ale to suit its guests. Choose the brew well and the hall drinks your health; pour a sour cask and the whole guild remembers your face.",
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 30,
+    "win": [{"coin": 8}, {"fame": 3}, {"friend": 3}, {"drink": 20.0}],
+    "lose": [{"fame": -2}, {"friend": -3}],
+    "win_text": "Brown ale for the masters, mild for the apprentices, and the brewer's best for the guest of honour. The hall stands to drink your health.",
+    "lose_text": "The second cask has turned. The guest of honour makes a face the whole hall sees, and the guildmaster asks who chose the ale."}
   }
  ],
  "thief": {

@@ -1,6 +1,7 @@
 {
  "id": "bathhouse",
  "doc": "A public bathhouse: hot room, cold plunge, a scrub and oil, and the town's best place to hear what is said in it. Mornings are for bathing; by afternoon the water is grey and the fires are out.",
+ "from": "The Thermal Bathhouse (game/world/baths/thermal_bathhouse_sim.gd, the court-spectacle hub): the warm, hot and cold rooms taken in order mend more than a bath, and skipping the warm room can floor you (full_round, skip_warm); the boiler must be fed and mixed with the cold spring or it scalds (stoke); the bottled spring water stock row.",
  "types": ["bathhouse", "cistern"],
  "frontage": true,
  "districts": ["market", "noble", "temple"],
@@ -33,7 +34,8 @@
   {"id": "scrub_oil", "words": "a scrub and an oiling", "price": 9, "qty": [6, 16], "use": {"buff": {"id": "bathed", "label": "Scrubbed, oiled and warm", "hours": 16}, "heal": 0.1}},
   {"id": "soap_cake", "words": "a cake of tallow soap", "price": 3, "qty": [6, 20], "use": {"keep": "soap"}},
   {"id": "mint_tea", "words": "a cup of mint tea by the stove", "price": 2, "qty": [10, 30], "use": {"drink": 20.0}},
-  {"id": "towel", "words": "a linen towel to keep", "price": 6, "qty": [3, 10], "use": {"keep": "towel"}}
+  {"id": "towel", "words": "a linen towel to keep", "price": 6, "qty": [3, 10], "use": {"keep": "towel"}},
+  {"id": "spring_flask", "words": "a stoppered flask of the spring water", "price": 5, "qty": [2, 8], "use": {"drink": 25.0, "keep": "spring_flask"}}
  ],
  "buys": ["timber", "cloth"],
  "buy_bp": 9000,
@@ -70,6 +72,41 @@
     "lose": [{"tire": 40.0}],
     "win_text": "He slips, you twist, and Big Wat goes down like a felled oak. The yard roars and the pot is yours.",
     "lose_text": "There is a blur of oil and elbow and then a lot of sky. Big Wat helps you up, very kindly."}
+  },
+  {
+   "id": "full_round",
+   "label": "Take the rooms in order: warm, hot, then the cold plunge",
+   "hint": "The old way and the slow one. The warm room opens you, the hot room sweats the road out, the plunge closes you up. Done in order it mends aches and wounds alike.",
+   "cost": 7,
+   "once_per_day": true,
+   "chance": {"p": 0.75, "friend_bp": 10, "busy_bp": -1500,
+    "win": [{"heal": 0.25}, {"buff": {"id": "bathed_round", "label": "The full round of the baths: rested to the bone", "hours": 16}}, {"tire": 60.0}],
+    "lose": [{"heal": 0.1}, {"buff": {"id": "bathed", "label": "Clean, if hurried", "hours": 6}}, {"tire": 60.0}],
+    "win_text": "An hour in the warm room, a long sweat in the hot, and the plunge to finish. You come out feeling a year younger, and the old ache in your side has gone quiet.",
+    "lose_text": "The hot room is packed elbow to elbow and you give up on it early. The plunge after the warm room alone is simply cold. Clean, at least."}
+  },
+  {
+   "id": "skip_warm",
+   "label": "Go straight into the hot room",
+   "hint": "Skip the warm room and save the time and the coin. Some can take the heat all at once; some faint on the bench.",
+   "cost": 3,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0,
+    "win": [{"buff": {"id": "bathed", "label": "Clean and warm, in a hurry", "hours": 8}}, {"heal": 0.05}],
+    "lose": [{"tire": 45.0}, {"fame": -1}],
+    "win_text": "The heat hits you like an open oven, and you sit it out. Ten minutes, a dash through the plunge, and you are on your way.",
+    "lose_text": "The heat hits you all at once. You wake on the cool tiles with a scrubber fanning you with a towel and the bench of regulars much amused."}
+  },
+  {
+   "id": "stoke",
+   "label": "Stoke the boiler for the bathkeeper",
+   "hint": "An hour feeding oak into the furnace for a wage. Let in the cold spring as you go; overfire it and the hot room scalds.",
+   "once_per_day": true,
+   "chance": {"p": 0.65, "friend_bp": 20,
+    "win": [{"coin": 7}, {"friend": 3}, {"tire": 60.0}],
+    "lose": [{"friend": -5}, {"fame": -1}, {"tire": 60.0}],
+    "win_text": "Oak in, cold spring in, a steady roar in the flue. The hot room stays hot and nobody complains. The bathkeeper pays you and lets you warm your hands.",
+    "lose_text": "You forget the cold-spring valve. A hiss, a burst of steam and a yell from the hot room. Nobody is hurt, but the bathkeeper keeps your whole wage."}
   }
  ],
  "thief": {

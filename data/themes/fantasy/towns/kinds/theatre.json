@@ -1,6 +1,7 @@
 {
  "id": "theatre",
  "doc": "A playhouse: a pit for the groundlings, galleries for the gentry, a company of players who need an extra most nights. Afternoon and evening shows. Watching inspires; heckling is a sport; joining in is a risk.",
+ "from": "The Travelling Troupes (game/world/troupes/travelling_troupe_sim.gd, the institutions hub): staging a part to a crowd whose mood moves the takings (audition); a satire of the lord that fills the pit and brings the censor (lampoon); an open-air yard that doubles the crowd and refunds the takings when it rains (open_yard); the ballad sheet stock row.",
  "types": ["theatre", "anatomy_theatre"],
  "frontage": true,
  "districts": ["market", "noble", "docks"],
@@ -34,7 +35,8 @@
   {"id": "gallery_seat", "words": "a cushioned gallery seat", "price": 8, "qty": [10, 40], "use": {"buff": {"id": "inspired", "label": "Inspired by the play, and comfortable", "hours": 18}}},
   {"id": "roast_nuts", "words": "a cone of roasted nuts", "price": 1, "qty": [20, 60], "use": {"eat": {"nutrition": 15.0}}},
   {"id": "bottle_ale", "words": "a bottle of ale", "price": 3, "qty": [20, 60], "use": {"drink": 30.0}},
-  {"id": "playbill", "words": "a printed playbill", "price": 1, "qty": [20, 50], "use": {"keep": "playbill"}}
+  {"id": "playbill", "words": "a printed playbill", "price": 1, "qty": [20, 50], "use": {"keep": "playbill"}},
+  {"id": "ballad_sheet", "words": "a sheet of the company's songs", "price": 2, "qty": [10, 30], "use": {"keep": "ballad_sheet"}}
  ],
  "buys": ["cloth", "timber"],
  "buy_bp": 8500,
@@ -68,8 +70,42 @@
    "chance": {"p": 0.5, "friend_bp": 40,
     "win": [{"coin": 8}, {"fame": 3}, {"friend": 4}, {"buff": {"id": "inspired", "label": "You trod the boards tonight", "hours": 24}}],
     "lose": [{"fame": -2}, {"friend": -1}, {"tire": 30.0}],
-    "win_text": "\"THEY COME, MY LORD!\" It rings off the galleries. You die magnificently in the third act and get a round of applause all to yourself.",
+    "win_text": "\"They come, my lord.\" It rings off the galleries. You die magnificently in the third act and get a round of applause all to yourself.",
     "lose_text": "\"They lord, my come!\" The pit will be quoting it for a month. You die early, and with relief."}
+  },
+  {
+   "id": "audition",
+   "label": "Audition for the messenger's part tonight",
+   "hint": "Six lines and a death in the fourth act. Read for the manager; win the part and you play it to a full pit, which may take to you or turn on you.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 30, "busy_bp": -500,
+    "win": [{"coin": 12}, {"fame": 3}, {"friend": 3}, {"buff": {"id": "inspired", "label": "You held the pit with six lines", "hours": 24}}, {"tire": 60.0}],
+    "lose": [{"fame": -2}, {"friend": -1}, {"tire": 60.0}],
+    "win_text": "The manager gives you the part on the spot. At the fourth act you die so well that the pit calls you back to die again, and the manager pays you for both.",
+    "lose_text": "You win the part and lose the pit. The fourth line will not come, a slow hand-clap starts in the yard, and the prompter reads the rest for you."}
+  },
+  {
+   "id": "lampoon",
+   "label": "Work the puppets in the lampoon of the lord",
+   "hint": "The company's sharpest piece: the lord as a pig in a crown. It fills the pit and empties the purses into the hat, unless the magistrate's clerk is in the gallery.",
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1000,
+    "win": [{"coin": 10}, {"fame": 4}, {"friend": 2}],
+    "lose": [{"law": "Lie"}, {"friend": -6}, {"fame": 1}],
+    "win_text": "The pig in the crown bows to the gallery and the pit weeps with laughter. The hat comes back heavy, and you take your share.",
+    "lose_text": "The clerk was in the gallery after all. The watch shuts the booth before the second act and writes your name in the book; the pit, at least, cheers you out."}
+  },
+  {
+   "id": "open_yard",
+   "label": "Take the play out to the inn yard",
+   "hint": "No roof and twice the crowd, so twice the takings. If the rain comes the takings go back into wet hands, and the hire of the yard is lost.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 10,
+    "win": [{"coin": 16}, {"fame": 2}, {"tire": 60.0}],
+    "lose": [{"friend": -2}, {"tire": 60.0}],
+    "win_text": "A dry evening and a packed yard, people on the stable roof and in the hayloft. Your share of the takings is the best the company has seen this year.",
+    "lose_text": "The first drops at the second act, a downpour by the third. Every copper goes back to the crowd, and the company blames you for the weather."}
   }
  ],
  "thief": {
