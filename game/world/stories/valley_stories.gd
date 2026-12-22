@@ -70,7 +70,7 @@ static func snapshot(session: Object) -> Dictionary:
 	for row: Variant in ch.call(&"players"):
 		if row is Dictionary and int((row as Dictionary).get("person", 0)) != 0:
 			players.append(int((row as Dictionary)["person"]))
-	return {"players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "home": sid,
+	return {"players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -105,6 +105,8 @@ func sync(lv: Node) -> int:
 	var n := 0
 	if e.day < 0 or int(snap["day"]) > e.day:
 		n = e.advance(snap)
+	else:
+		e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
 	for o: Dictionary in e.drain(slot):
 		apply_effects(lv, o.get("effects", []))
 	_tell(lv, e, slot)
@@ -280,6 +282,8 @@ func card_spec(lv: Node) -> Dictionary:
 	var due := int(run.get("clock_due", -1))
 	if due >= 0:
 		facts.append({"k": StoryEngine.word("facts.clock"), "v": StoryEngine.word("days", {"days": maxi(0, due - e.day)})})
+	if String(st.get("hours", "")) != "":
+		facts.insert(2, {"k": StoryEngine.word("facts.when"), "v": String(StoryEngine.span(String(st["hours"])).get("when", ""))})
 	var body := e.fmt(slot, run, String(st.get("body", "")))
 	var since: Array[String] = []
 	for n: Dictionary in run.get("notes", []):
@@ -372,12 +376,83 @@ func choose(lv: Node, id: String) -> Dictionary:
 			_present(lv)
 		else:
 			var note := String(res.get("text", ""))
-			var j := StoryEngine.word("next_meeting", {"where": StoryEngine.word("anchors.%s.name" % String(e.stage_of(nrun).get("at", ""))),
+			var j := StoryEngine.word("next_meeting", {"where": StoryEngine.where_of(e.stage_of(nrun)),
 				"who": String(((nrun["cast"] as Dictionary).get(String(e.stage_of(nrun).get("who", "")), {}) as Dictionary).get("name", ""))})
 			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
 				"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
 	sync(lv)
 	return res
+
+
+# ------------------------------------------------------------------ asking for work (the first hour's way in)
+
+## Does this talk partner keep the Flagon? (Belorgard's resident with the role "tavernkeep": the innkeeper)
+static func _keeps_the_flagon(talk: Object) -> bool:
+	var host: Node = talk.get(&"host") as Node if talk != null else null
+	var key := String(talk.get(&"talking_key")) if talk != null else ""
+	var ai: Variant = host.get(&"ai_director") if host != null else null
+	var res: Object = (ai as Object).get(&"residents") as Object if ai is Object and ai != null and is_instance_valid(ai) else null
+	if res == null or key == "" or not res.has_method(&"agent"):
+		return false
+	var a: Object = res.call(&"agent", key)
+	return a != null and String((a.get(&"person") as Dictionary).get("role", "")) == "tavernkeep"
+
+
+## ValleyTalk._decorate hook: the innkeeper can be asked "Anyone need a hand?" (before farewell).
+static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
+	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):
+		return out
+	var menu: Array = (out.get("menu", []) as Array).duplicate()
+	for row: Dictionary in menu:
+		if String(row.get("id", "")) == "stories:ask":
+			return out
+	var at := menu.size()
+	for i in menu.size():
+		if String((menu[i] as Dictionary).get("id", "")) == "farewell":
+			at = i
+			break
+	menu.insert(at, {"id": "stories:ask", "label": StoryEngine.word("ask.label")})
+	out["menu"] = menu
+	return out
+
+
+## ValleyTalk._scene_choice hook: "stories:ask" ends the first hour's quiet for this slot and the innkeeper names who
+## is asking for help and where. {} when it is not ours.
+static func talk_choice(talk: Object, choice: String) -> Dictionary:
+	if choice != "stories:ask" or talk == null:
+		return {}
+	var host: Node = talk.get(&"host") as Node
+	var vl := ValleyLife.of(host) if host != null else null
+	var vs: Variant = vl.provider(NAME) if vl != null else null
+	var svc: Object = talk.call(&"_service")
+	var npc := int(talk.get(&"talking"))
+	var pid := int(talk.call(&"_player_person"))
+	if not (vs is ValleyStories) or svc == null or npc == 0:
+		return {}
+	var said := (vs as ValleyStories).ask(host)
+	var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": said, "kind": "request"}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": "stories_ask"}
+
+
+## The local slot asks for work: StoryEngine.ask, then the words the innkeeper answers with (who and where, or why
+## not).
+func ask(lv: Node) -> String:
+	var e := _engine(lv)
+	if e == null:
+		return StoryEngine.word("ask.none")
+	var slot := int(lv.get(&"local_slot"))
+	e.join(slot)
+	var lid := e.ask(slot, snapshot(lv.get(&"session")))
+	sync(lv)
+	var run := e.run_of(slot, lid)
+	if lid == "" or run.is_empty():
+		return StoryEngine.word("ask.busy" if e.active_count(slot) >= StoryEngine.MAX_ACTIVE else "ask.none")
+	var st := e.stage_of(run)
+	var who := String(((run["cast"] as Dictionary).get(String(st.get("who", "")), {}) as Dictionary).get("name", ""))
+	var where := StoryEngine.where_of(st)
+	return StoryEngine.word("ask.lead", {"who": who, "where": where.left(1).to_upper() + where.substr(1)})
 
 
 # ------------------------------------------------------------------ effects on the world

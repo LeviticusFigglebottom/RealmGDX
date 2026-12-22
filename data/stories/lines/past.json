@@ -3,7 +3,7 @@
   "id": "past",
   "title": "What You Left Behind",
   "summary": "Someone has come to {home} asking for you by a name you stopped using. The person who tied you to this town knows why, and has not told you everything.",
-  "lead": {"priority": 10},
+  "lead": {"priority": 10, "first_hour": true},
   "requires": [],
   "material": "forge_iron",
   "orphan": "unsaid",
@@ -116,7 +116,7 @@
          "hint": "A fine, a bad name for a season, and the thing finally said out loud."},
         {"id": "again", "text": "One more try with {hunter}. Alone.", "fight": {"role": "hunter", "hp": 70, "damage": 13, "win": "s9", "lose": "s10"},
          "hint": "They are hurt too. So are you."},
-        {"id": "go", "text": "Pack in the night. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before."}
+        {"id": "go", "text": "Slip away at dusk. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before."}
       ]
     },
     "s8": {
@@ -142,7 +142,7 @@
       ]
     },
     "s10": {
-      "act": 3, "at": "south_road", "who": "hunter",
+      "act": 3, "at": "south_road", "hours": "dusk", "who": "hunter",
       "title": "The south road at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a milestone on the south road, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not draw. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this road.\"",
       "journal": "{hunter} waits on the south road. Leave for good, or go back.",

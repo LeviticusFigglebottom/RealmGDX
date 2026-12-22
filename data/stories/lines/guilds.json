@@ -79,7 +79,7 @@
       ]
     },
     "g4": {
-      "act": 1, "at": "flagon", "who": "boss",
+      "act": 1, "at": "flagon", "hours": "night", "who": "boss",
       "title": "Behind the Flagon",
       "body": "Night. Behind the Flagon the fence keeps a lamp low and {boss} keeps a stool by the barrels. \"Sit. No, the other stool, that one's for people I like.\" A grin with a gap in it. \"My mother says I should be nicer to new faces. So: nice. You've been asking about rents. I have a job for a curious face. {box}, behind the granary. Bring me the ledger inside. Keep the silver. I'm not greedy. I'm thorough.\"",
       "journal": "{boss} wants the ledger from {box} behind the granary. Keep the silver, bring back the book.",
@@ -95,9 +95,9 @@
       ]
     },
     "g5": {
-      "act": 2, "at": "granary", "who": "pip",
+      "act": 2, "at": "granary", "hours": "midnight", "who": "pip",
       "title": "The Strongbox",
-      "body": "Past midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
+      "body": "Midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
       "journal": "Break into {box} behind the granary at night with {pip}, and take the ledger.",
       "choices": [
         {"id": "crack", "text": "Do it quietly.", "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
@@ -112,7 +112,7 @@
       "clock": {"days": 4, "next": "g6", "text": "{pip} tried {box} alone and was caught. {pip} gave them your name. The Knife wants a word, after dark."}
     },
     "g6": {
-      "act": 2, "at": "cottage", "who": "boss",
+      "act": 2, "at": "cottage", "hours": "night", "who": "boss",
       "title": "The Back Lane, After Dark",
       "body": "No moon. The back lane is narrow enough to touch both walls. {boss} steps out of a doorway with two shapes behind, sounding sad. \"I do my own collecting when it's personal. My mother says it builds character.\" A short knife turns, so the window-light runs along it. \"You can give me what you've got, or I can take it, and then I'll have to tell her I was rude.\"",
       "journal": "{boss} waits for you in the back lane at night.",
@@ -214,7 +214,7 @@
       ]
     },
     "g12": {
-      "act": 3, "at": "green", "who": "smith",
+      "act": 3, "at": "green", "hours": "noon", "who": "smith",
       "title": "Noon on the Green",
       "body": "The green is full. {smith} stands on a cart with the ledger open, reading names and sums in a flat voice until people stop talking. Weavers. Bakers. {pip}, on a wall, mouthing the numbers. At the back, {boss}'s lads, very still. \"One purse,\" says {smith}. \"So one answer. We stop paying. All of us, same day. They can't break every door.\" A look at you. \"Can they?\"",
       "journal": "{smith} reads the ledger to {home} on the green. The lanes could stand together.",

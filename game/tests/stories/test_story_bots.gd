@@ -173,6 +173,21 @@ func _pass_days(s: ValleySession, e: StoryEngine, n: int) -> void:
 	e.advance(_snap(s))
 
 
+## Moves the Chronicle on to the hours the run's meeting keeps (a stage's "hours"), when they are not now.
+func _pass_to_hours(s: ValleySession, e: StoryEngine, run: Dictionary) -> void:
+	if not (String(run.get("state", "")) in ["lead", "active"]):
+		return
+	for _try in 3:                     # the Chronicle steps whole hours: round up, and stop if it does not move
+		var m := e.minutes_to_hours(e.stage_of(run))
+		if m <= 0:
+			return
+		var t0 := int(s.chronicle.call(&"get_tick"))
+		s.chronicle.call(&"run_to_tick", t0 + ((m + 59) / 60) * 60)
+		if int(s.chronicle.call(&"get_tick")) == t0:
+			return
+		e.advance(_snap(s))
+
+
 ## Plays one plan; returns {ending, state, steps, days, saved}.
 func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Array, stat: Dictionary, opts: Dictionary) -> Dictionary:
 	var def := StoryEngine.line(lid)
@@ -188,6 +203,8 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 		var st := e.stage_of(run)
 		var wait := int(run.get("stage_day", e.day)) + int(st.get("wait_days", 0)) - e.day
 		_pass_days(s, e, maxi(wait, 1 if steps % 2 == 1 else 0))
+		run = e.run_of(0, lid)
+		_pass_to_hours(s, e, run)          # a night meeting waits for the night (StoryEngine.minutes_to_hours)
 		run = e.run_of(0, lid)
 		for o: Dictionary in e.drain(0):
 			ValleyStories.new().apply_effects(host, o.get("effects", []))

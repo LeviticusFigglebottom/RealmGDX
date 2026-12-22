@@ -48,7 +48,7 @@
       ]
     },
     "camp": {
-      "act": 1, "at": "yard", "who": "recruit", "wait_days": 1,
+      "act": 1, "at": "yard", "hours": "day", "who": "recruit", "wait_days": 1,
       "title": "Camp Bread",
       "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say the {enemy} lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
       "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
@@ -93,7 +93,7 @@
       ]
     },
     "eve": {
-      "act": 2, "at": "south_road", "who": "captain", "wait_days": 3,
+      "act": 2, "at": "south_road", "hours": "night", "who": "captain", "wait_days": 3,
       "title": "The Night Before",
       "body": "Fires along the south road; theirs on the far ridge, and more of them. {captain} has a map pinned flat with daggers and a cup of something that is not water. \"At first light {foe} comes down that slope, and we hold this road or we don't. I need a line that doesn't break when the horns go.\" The captain studies you like stock at a fair. \"Will yours?\"",
       "journal": "The armies face each other on the south road. {captain} wants a line that holds.",
