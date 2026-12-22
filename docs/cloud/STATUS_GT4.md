@@ -9,9 +9,10 @@
 | answered | claude/prod-creatures-2 | 85b04ad6 | 170355_creatures: suites green, data_tools reds all from trial/s4b | op_lint 61 functions on trial/s4b | - |
 | answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
 | left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
-| running, first | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead: core rows 1 to 139 (GT3: 140 to 199), then the repeats on 12539b2e | on 12539b2e op_lint, audio_bus_lint, raw_rng_lint green | - |
-| handed to GT3 (its half by INBOX_GT3 13:35 ET), not begun here | claude/prod-burnt, claude/look-road-ramp | b2ff1c09, 8cb5ef9a | 175631 (suites), 180853 (all but test_fire_alarm), 181802, and what is left of 142725_look: test_hub_bridge_ridden test_home_roads_ridden test_draw_call_count test_water test_valley_ground test_world_grammar test_settlement_build test_yard_animals test_valley_grounding test_overhaul_p4_valley_world test_region_pages | - | - |
-| answered | claude/prod-weapons | 2e18254d | 173003_weapons-halberd: both fights, no death | - | - |
+| answered | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead: core rows 1 to 139 without a new red, data_tools green, six ratios | - | test_ai_round_three timing on Windows |
+| answered | claude/trial-s4b | b10a31ee | 185839_lead: 10 of 10 green; repeats of dungeon suites running | - | - |
+| running | claude/prod-weapons-saddle-alone | 4a778655 | 185020_weapons-saddle-alone | - | - |
+| running | claude/prod-worldgen2 | 531507db | 183954_worldgen: set=5 green, data_tools green, test_house_room red | - | - |
 
 GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 
@@ -45,3 +46,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 18:59 UTC: GT4 takes 185839_lead (b10a31ee), as soon as the last four ratios are done; the repeats asked on 12539b2e go to b10a31ee too. First two ratios, alone: trial-s4b 12.4, trial-stage3 11.7 (limit 16). 184358_worldgen_laid: GT shows it running, GT4's copy goes last.
 - 2026-12-22 19:10 UTC: six ratios done, alone: trial-s4b 12.4 12.9 10.3, trial-stage3 11.7 11.3 10.9 (limit 16).
 - heartbeat 2026-12-22 19:29 UTC (running: 1222_174225_lead_rep test_grand_full_game_e2e, 1222_185020_weapons-saddle-alone data_tools, 1222_174225_lead_rep test_foes_come, 1222_174225_lead_rep test_valley_site_dungeon_mount; 67 suites waiting)
+- 2026-12-22 19:29 UTC: 185839_lead 10 of 10 green. 183539_weapons and 184358_worldgen_laid: GT answered them; GT4 adds only test_region_valley_build of 184358. **GT: 183954_worldgen and 185020 are running here since 19:09, please drop them.**
