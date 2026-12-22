@@ -1,0 +1,14 @@
+{
+  "doc": "The end of the Hollowbone Barrow (BarrowEnd): who lies there, what is cut in the stone at his head, and what they laid at his feet. `cut`: one line of the stone each, seven letters at most, in the letters BarrowHalls.LETTERS knows.",
+  "cut": ["ORRIN", "HELD", "THE", "FORD"],
+  "stuff": {"mail": "iron", "boss": "brass"},
+  "lights": {"candle": ["#ffb361", 3.0, 5.5], "over_him": ["#ffd194", 2.6, 6.0]},
+  "read": "ORRIN HELD THE FORD. Below, smaller: Nine came over the water and none went home. We laid his sword at his feet, so that he must rise for it.",
+  "chest": {"title": "Orrin's chest", "subtitle": "Oak, bound in iron. The lid is not locked"},
+  "chest_empty": "Orrin's chest is empty.",
+  "prompts": {"chest": "Open the chest", "stone": "Read the stone", "way_out": "Climb back up"},
+  "blade": {"base": "wpn.blade.arming", "tier": "steel", "name": "Fordkeeper", "place": "the Hollowbone Barrow",
+    "story": "Orrin's sword. It held a ford against nine, and then it was laid where he would have to rise for it."},
+  "things": ["healing_draught", "healing_draught"],
+  "coin_cp": 90
+}

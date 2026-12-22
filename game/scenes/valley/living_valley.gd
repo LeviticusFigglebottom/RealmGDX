@@ -2526,14 +2526,25 @@ func site_dungeon_trap_tick() -> String:
 	return String(t.trap)
 
 
-## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
+const WAY_OUT_WORDS := "[E] Climb back up"
+
+
+## The interact prompt under ground ("" when nothing is in reach: the key then does nothing). The way out is where he came in.
 func site_dungeon_prompt() -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return ""
+		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return ""
+		return WAY_OUT_WORDS
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+
+
+## Where the key is the way up: at the foot of the way he came down, and nowhere else.
+func at_way_out(pos: Vector3) -> bool:
+	var slot := site_dungeon_slot_here()
+	if slot >= 0:
+		return world.site_dungeons.at_mouth(slot, pos)
+	return world.barrow_end == null or world.barrow_end.use_at(pos) == "way_out"
 
 
 ## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
@@ -2541,7 +2552,7 @@ func site_dungeon_prompt() -> String:
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
-		return false
+		return world.barrow_end != null and world.barrow_end.use(self, player_actor.global_position)
 	var sd: ValleySiteDungeons = world.site_dungeons
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
@@ -3114,7 +3125,10 @@ func action_context_interact() -> void:
 		return
 	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 		return
-	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
+	if _in_dungeon:
+		if at_way_out(pos):
+			action_toggle_dungeon()
+	elif pos.distance_to(portal_w) < 6.0:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:
 		action_rest_tavern()

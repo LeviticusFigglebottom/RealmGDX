@@ -140,6 +140,7 @@ var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
 var dungeon_walk_report: Dictionary = {}
 var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
+var barrow_end: BarrowEnd = null          # the hero's chest, his stone and the way out of the barrow
 var dungeon_bestiary: DungeonBestiary = null   # WS8: the Hollowbone Barrow's occupants (built with the dungeon)
 
 var granary_voxel_hash: String = ""
@@ -1913,6 +1914,7 @@ func _build_embedded_dungeon() -> void:
 		hl.omni_range = 10.0
 		hl.omni_attenuation = 1.5
 		_dungeon_root.add_child(hl)
+	barrow_end = BarrowEnd.mount(self, _dungeon_root, session, want_vis)
 	LoadTrace.add("dungeon.water_lights", lt)
 
 

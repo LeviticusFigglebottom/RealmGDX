@@ -364,7 +364,10 @@ func _done_with(id: String) -> void:
 ## A chest in the deep, just opened. What the player leaves in it is lifted out onto the floor beside it, so nothing is
 ## lost: the level remembers only that the chest was opened.
 func open_find(key: String, tier: int) -> Dictionary:
-	var b := LootBody.dungeon_chest(host.get("session"), key, tier)
+	return open_body(LootBody.dungeon_chest(host.get("session"), key, tier))
+
+
+func open_body(b: LootBody) -> Dictionary:
 	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		return b.take_all(slot)
 	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))

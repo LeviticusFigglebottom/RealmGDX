@@ -12,6 +12,7 @@ var items: Array[ItemModel] = []
 var coin_cp := 0
 var goods: Array = []                     # LootRoller commodity rows
 var session: ValleySession
+var in_chest := false                       # it lies in a chest, not on somebody
 var away_id := ""                         # a chest of the player's own: the ledger container behind it
 
 
@@ -50,6 +51,7 @@ static func dungeon_chest(p_session: ValleySession, key: String, tier: int) -> L
 	var b := LootBody.new()
 	b.session = p_session
 	b.title = "An old chest"
+	b.in_chest = true
 	b.subtitle = "Nobody has lifted the lid in a long while"
 	var who := RealmRng.hash_string(key) & 0x7FFFFFFFFFFF
 	var c := ItemSources.chest_plan(tier, who, p_session.world_seed)
@@ -60,6 +62,29 @@ static func dungeon_chest(p_session: ValleySession, key: String, tier: int) -> L
 	for it: ItemModel in b.items:
 		it.owner_of_record = 0
 	b.coin_cp = int(c["coin_cp"])
+	return b
+
+
+## The chest at the end of the Hollowbone Barrow: the hero's own blade, by its name, and what they laid with it.
+static func barrow_chest(p_session: ValleySession, t: Dictionary) -> LootBody:
+	var b := LootBody.new()
+	b.session = p_session
+	b.title = String((t["chest"] as Dictionary)["title"])
+	b.in_chest = true
+	b.subtitle = String((t["chest"] as Dictionary)["subtitle"])
+	var data := p_session.m9_world.item_ledger.data
+	var ctx := GearMaker.context(p_session, 0x0F0D, "noble")
+	var row: Dictionary = t["blade"]
+	ctx["place"] = String(row["place"])
+	ctx["year"] = maxi(2, int(ctx["year"]) - 140)
+	var blade := GearMaker.make(data, String(row["base"]), ctx, {"tier": String(row["tier"]), "name": String(row["name"])})
+	blade.owner_of_record = 0
+	blade.record_event("found", int(ctx["tick"]), int(ctx["year"]), 0, "", String(row["place"]), String(row["story"]))
+	b.items = [blade]
+	for i in (t["things"] as Array).size():
+		ctx["salt"] = 1 + i
+		b.items.append(GearMaker.make(data, String((t["things"] as Array)[i]), ctx))
+	b.coin_cp = int(t["coin_cp"])
 	return b
 
 

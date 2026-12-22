@@ -923,8 +923,11 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
 		_prompt_to_target_side(p, actor.global_position)
-	elif _in_dungeon and not _manual_prompt_active and _prompt_text != "":
-		_apply_prompt("")               # what stood beside him above ground does not follow him down
+	elif _in_dungeon and not _manual_prompt_active:
+		# Under ground only the scene's own pick: a chest, a stair, the way out. What stood beside him above does not follow.
+		var below := String(p.call(&"interact_prompt")) if p.has_method(&"interact_prompt") else ""
+		if below != _prompt_text:
+			_apply_prompt(below)
 
 
 ## First-look round nine: the prompt stands at the side of its band where the thing it names is, never over the hero.
