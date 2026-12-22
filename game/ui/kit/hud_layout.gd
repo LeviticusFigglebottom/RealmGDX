@@ -71,7 +71,7 @@ const _LEFT := {
 }
 const _RIGHT := {
 	CLOCK: [0.0, 104.0],
-	TOASTS: [116.0, 174.0],
+	TOASTS: [116.0, 184.0],      # two cards of two lines each
 	HELP: [302.0, 322.0],
 	# 84 du: the spell bar (two rows: substances, cast key caps) stays whole up to the largest HUD text scale.
 	SPELL: [636.0, 84.0],

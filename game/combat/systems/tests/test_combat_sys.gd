@@ -235,19 +235,27 @@ func _poise() -> void:
 	check(not bool(s5.attack(0)["ok"]) and not bool(s5.dodge(0)["ok"]), "no attack or dodge while staggered")
 
 
+static func _profiles() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("combat/profiles.json"))) as Dictionary
+
+
 # ------------------------------------------------------------------ stamina
 
 func _stamina() -> void:
 	print("stamina")
 	var s := _sys()
 	var p := s.player(0)
-	check(is_equal_approx(CombatSysData.attack_cost("arming_sword", false), 14.0) and is_equal_approx(CombatSysData.attack_cost("great_dane_axe", true), 50.0), "costs from profiles.json: sword light 14, great axe heavy 50")
-	p.stamina = 7.0
-	check(bool(s.attack(0)["ok"]), "7 stamina = half of 14: the light attack is allowed (gate share 0.5)")
+	# The combat-feel lane tunes these numbers, so the file is the reference, read raw.
+	var fam: Dictionary = _profiles()["families"]
+	var light := float(fam["one_hand_shield"]["tp"]["stamina"]["light"])
+	var axe_heavy := float(fam["two_hand_heavy"]["tp"]["stamina"]["heavy"])
+	check(light > 0.0 and is_equal_approx(CombatSysData.attack_cost("arming_sword", false), light) and is_equal_approx(CombatSysData.attack_cost("great_dane_axe", true), axe_heavy), "costs from profiles.json: sword light %.0f, great axe heavy %.0f" % [light, axe_heavy])
+	p.stamina = light * 0.5
+	check(bool(s.attack(0)["ok"]), "%.1f stamina = half of %.0f: the light attack is allowed (gate share 0.5)" % [light * 0.5, light])
 	var s2 := _sys()
-	s2.player(0).stamina = 6.9
+	s2.player(0).stamina = light * 0.5 - 0.1
 	var r := s2.attack(0)
-	check(not bool(r["ok"]) and r["reason"] == "stamina" and s2.events_of("stamina_gated").size() == 1, "6.9 stamina: refused, stamina_gated fires")
+	check(not bool(r["ok"]) and r["reason"] == "stamina" and s2.events_of("stamina_gated").size() == 1, "0.1 less: refused, stamina_gated fires")
 	# Spending to 0 winds the fighter for 72 ticks.
 	var s3 := _sys()
 	s3.player(0).stamina = 10.0
@@ -299,17 +307,27 @@ func _stamina() -> void:
 
 func _combo() -> void:
 	print("combo chains and rhythm")
-	# arming sword light: w16 a6 r20; chain from 8 into the recover; window closes 12 after the recover.
+	# Arming sword: windup, active, recover, cost and chain point from profiles.json; the window closes 12 after the recover.
+	var tp: Dictionary = _profiles()["families"]["one_hand_shield"]["tp"]
+	var w := int(tp["light"]["w"])
+	var a := int(tp["light"]["a"])
+	var rec := int(tp["light"]["r"])
+	var cost := float(tp["stamina"]["light"])
+	var hw := int(tp["heavy"]["w"])
+	var hcost := float(tp["stamina"]["heavy"])
+	var chain := CombatSysData.chain_from("arming_sword")
+	var opens := w + a + chain
+	check(chain > 0 and chain + 9 < rec + 12, "the chain window opens %d ticks into the %d-tick recover" % [chain, rec])
 	var s := _sys()
 	var a0 := s.attack(0)
-	check(bool(a0["ok"]) and int(a0["step_index"]) == 0 and String(a0["step_id"]) == "right_slash" and is_equal_approx(float(a0["cost"]), 14.0), "first press: Right Slash, 14 stamina")
-	s.step(16 + 6 + 8)        # the first tick of the chain window
+	check(bool(a0["ok"]) and int(a0["step_index"]) == 0 and String(a0["step_id"]) == "right_slash" and is_equal_approx(float(a0["cost"]), cost), "first press: Right Slash, %.0f stamina" % cost)
+	s.step(opens)        # the first tick of the chain window
 	var a1 := s.attack(0)
-	check(bool(a1["ok"]) and int(a1["step_index"]) == 1 and bool(a1["on_beat"]) and is_equal_approx(float(a1["cost"]), 14.0 * 0.8), "on the beat: Left Backhand for 11.2 (x0.8)")
-	s.step(16 + 6 + 8 + 9)    # off the beat, still in the window
+	check(bool(a1["ok"]) and int(a1["step_index"]) == 1 and bool(a1["on_beat"]) and is_equal_approx(float(a1["cost"]), cost * 0.8), "on the beat: Left Backhand for %.1f (x0.8)" % (cost * 0.8))
+	s.step(opens + 9)    # off the beat, still in the window
 	var a2 := s.attack(0)
-	check(bool(a2["ok"]) and int(a2["step_index"]) == 2 and not bool(a2["on_beat"]) and bool(a2["finisher"]) and is_equal_approx(float(a2["cost"]), 14.0 * 1.15), "off the beat: Lunging Thrust, full cost x1.15, the finisher")
-	s.step(16 + 6 + 8)
+	check(bool(a2["ok"]) and int(a2["step_index"]) == 2 and not bool(a2["on_beat"]) and bool(a2["finisher"]) and is_equal_approx(float(a2["cost"]), cost * 1.15), "off the beat: Lunging Thrust, full cost x1.15, the finisher")
+	s.step(opens)
 	var a3 := s.attack(0)
 	check(bool(a3["ok"]) and int(a3["step_index"]) == 0, "after the finisher the chain wraps to step 0")
 	check(s.events_of("combo_step").size() == 4, "combo_step fired 4 times")
@@ -319,7 +337,7 @@ func _combo() -> void:
 	s2.step(5)
 	var early := s2.attack(0)
 	check(not bool(early["ok"]) and early["reason"] == "too_early", "a press 5 ticks into the wind-up is dropped")
-	s2.step(16 + 6 + 8 - 5 - 10)
+	s2.step(opens - 5 - 10)
 	var buf := s2.attack(0)
 	check(bool(buf["ok"]) and bool(buf["buffered"]), "a press 10 ticks before the window is buffered")
 	s2.step(9)
@@ -330,15 +348,15 @@ func _combo() -> void:
 	# Missed window: the chain resets.
 	var s3 := _sys()
 	s3.attack(0)
-	s3.step(16 + 6 + 20 + 12)
+	s3.step(w + a + rec + 12)
 	check(s3.events_of("combo_reset").size() == 1 and String(s3.events_of("combo_reset")[0]["reason"]) == "window_missed", "past the window: combo_reset (window_missed)")
 	var again := s3.attack(0)
 	check(int(again["step_index"]) == 0 and String(again["reason"]) == "started", "the next press starts the chain over")
 	# Heavy ends the chain and uses the heavy timings.
 	var s4 := _sys()
 	var h := s4.attack(0, true)
-	check(bool(h["finisher"]) and int(h["windup_f"]) == 30 and is_equal_approx(float(h["cost"]), 30.0), "a heavy: 30-tick wind-up, 30 stamina, ends the chain")
-	s4.step(30 + 7 + 28 + 12)
+	check(bool(h["finisher"]) and int(h["windup_f"]) == hw and is_equal_approx(float(h["cost"]), hcost), "a heavy: %d-tick wind-up, %.0f stamina, ends the chain" % [hw, hcost])
+	s4.step(hw + int(tp["heavy"]["a"]) + int(tp["heavy"]["r"]) + 12)
 	check(String(s4.events_of("combo_reset")[0]["reason"]) == "heavy", "combo_reset (heavy) after it")
 	# A step override follows the live loadout's counter.
 	var s5 := _sys()

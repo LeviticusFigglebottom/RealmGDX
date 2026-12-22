@@ -8,6 +8,7 @@ extends SessionCardsModel
 ## Every mutation routes strictly through `ValleySession.submit_sim_command()` via `CommandBus`
 ## (`equip_item`, `unequip_item`, `repair_item`, `name_item`, `record_weapon_use`).
 
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const FORMAT := "realm-character-inventory-model/1"
 
 const CRAFT_SKILL_ORDER: Array[String] = ["craft", "cooking", "alchemy"]
@@ -190,7 +191,7 @@ func summary_card() -> Dictionary:
 		var st := led.slot_state(player_slot)
 		var nm := String(st.get("name", "")).strip_edges()
 		if nm != "":
-			title = nm
+			title = PlayerWords.name_for(player_slot, nm)
 		enc_kg = snappedf(float(st.get("encumbrance_kg", 0.0)), 0.01)
 		load_frac = snappedf(float(st.get("load_frac", 0.0)), 0.001)
 		total_items = led.list_items(player_slot).size()

@@ -302,12 +302,14 @@ static func prose(tag: String, body: String) -> String:
 	var re_strike := RegEx.new()
 	re_strike.compile("\\s*\\((?:strike|step|stage|round)\\s*\\d+\\)\\s*$")
 	b = re_strike.sub(b, "")
+	if tag == "":                      # a core token this build has no label for ("DELAY a caravan of ...") is not a word
+		b = RegEx.create_from_string("^[A-Z]{3,}(?: [A-Z]{3,})* (?=[a-z])").sub(b, "")
 	var re_kind := RegEx.create_from_string("(?i)^kind (\\d+)$")     # the core has no sentence for this event yet
 	var km := re_kind.search(b)
 	if km != null:
 		b = unworded_event(int(km.get_string(1)))
 	var re_sit := RegEx.new()
-	re_sit.compile("(?i)^(.+?)\\s+(opens|moot|resolved|expired)\\s+in\\s+(.+)$")
+	re_sit.compile("(?i)^(.+?)\\s+(opens|moot|resolved|expired|failed)\\s+in\\s+(.+)$")
 	var m := re_sit.search(b)
 	if m != null and (tag == "SITUATION" or tag == ""):
 		var kind := _humanize_situation_event_body(m.get_string(1).strip_edges()).to_lower()
@@ -320,6 +322,8 @@ static func prose(tag: String, body: String) -> String:
 				b = "the %s in %s comes to nothing" % [kind, place]
 			"resolved":
 				b = "the %s in %s is laid to rest" % [kind, place]
+			"failed":
+				b = "the %s in %s ends badly" % [kind, place]
 			"expired":
 				b = "the %s in %s is left to fade" % [kind, place]
 	elif tag == "FEUD" and b.to_lower().ends_with(" escalates"):

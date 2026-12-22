@@ -151,9 +151,18 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 
 
 ## `lock_on` pressed with no target. True if something was locked.
+## `face_fwd`: where the hero himself faces, given when a room's view has walked round him: the foe before his sword is then
+## his to lock as well as one the view shows, and the nearer of the two is taken (in a small crypt the view looked down the
+## passage and the lock went to a goblin at its far end, or to nobody, with a skeleton 2.5 m in front of him).
 func acquire(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
-		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
-	var got := pick(candidates(tree), hero, cam_pos, cam_fwd, space, exclude)
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID], face_fwd := Vector3.ZERO) -> bool:
+	var rows := candidates(tree)
+	var got := pick(rows, hero, cam_pos, cam_fwd, space, exclude)
+	if face_fwd != Vector3.ZERO:
+		var faced := pick(rows, hero, cam_pos, face_fwd, space, exclude)
+		if not faced.is_empty() and (got.is_empty() or hero.distance_squared_to(faced["point"]) < hero.distance_squared_to(got["point"])):
+			got = faced
+			cam_fwd = face_fwd
 	if got.is_empty():
 		return false
 	_set_target(got)

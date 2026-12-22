@@ -276,6 +276,23 @@ func _fist(actor: RigActor, hand: StringName) -> Vector3:
 	return (actor.rig.bones[hand] as Node3D).global_transform * Vector3(0.0, -VoxelRig.FIST_DROP * S, 0.0)
 
 
+## Where the string lies in the drawing hand: in the crook of the two hooked fingers (HandMesh.STRING_AT), 6 cm out from the
+## middle of a closed fist. (It was judged at the fist's middle, which a string never reaches: a hand that draws is not closed
+## on it. Picture: docs/prod/weapons/frames/s4_string_hand.jpg.)
+func _string_hook(actor: RigActor) -> Vector3:
+	var size := float((actor.rig.desc.get("physique", {}) as Dictionary).get("hand", RigPhysique.HAND)) / RigPhysique.HAND
+	return (actor.rig.bones[&"hand_r"] as Node3D).global_transform * HandMesh.string_at(true, size)
+
+
+func _string(view: String, name: String, nock: Vector3, hook: Vector3) -> void:
+	var gap := nock.distance_to(hook) * 100.0
+	_check(gap <= GRIP_CM, view, "grip", "%s drawn: the string %.1f cm from the crook of the drawing fingers (limit %.0f)" % [name, gap, GRIP_CM])
+
+
+func _fault_3p(what: String, fault: Callable) -> void:
+	_fault(what, fault)
+
+
 func _third_person(stage: Node3D) -> void:
 	var mat := StandardMaterial3D.new()
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(StringName(_kit)))
@@ -306,8 +323,8 @@ func _third_person(stage: Node3D) -> void:
 			_grip("3p", "%s drawn, bow hand" % name, item, _fist(actor, &"hand_l"))
 			_bow("3p", name, item, fwd, (actor.rig.bones[&"head"] as Node3D).global_position)
 			var nock := (item.get(&"nock") as Node3D).global_position
-			var gap := nock.distance_to(_fist(actor, &"hand_r")) * 100.0
-			_check(gap <= GRIP_CM * 2.0, "3p", "grip", "%s drawn: string hand %.1f cm from the nock (limit %.0f)" % [name, gap, GRIP_CM * 2.0])
+			_string("3p", name, nock, _string_hook(actor))
+			_fault_3p("string through the closed fist", func() -> void: _string("3p", name, nock, _string_hook(actor) + (_fist(actor, &"hand_r") - _string_hook(actor)) * 1.0))
 			actor.anim.bow_draw_weight = 0.0
 			continue
 		for heavy: bool in [false, true]:

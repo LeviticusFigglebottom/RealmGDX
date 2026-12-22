@@ -33,6 +33,7 @@ const Card := preload("res://ui/ledger/ledger_card.gd")
 
 const WINDOW_MATERIAL := "menu_gilt"
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
+const ONE_PAGE_SIZE := Vector2(920, 720)
 const INDEX_WIDTH := 250.0
 const SCRIM_ALPHA := 0.45
 
@@ -200,7 +201,7 @@ func _build() -> void:
 	_built = true
 	_win = UiWindowT.new()
 	_win.name = "LedgerWindow"
-	_win.configure({"realm_material": WINDOW_MATERIAL, "max_size": WINDOW_MAX_SIZE,
+	_win.configure({"realm_material": WINDOW_MATERIAL, "max_size": ONE_PAGE_SIZE if only_pages.size() == 1 else WINDOW_MAX_SIZE,
 		"scrim_alpha": 0.0 if embed_mode else SCRIM_ALPHA, "reserve_subtitle": true, "text_scale": text_scale,
 		"close_text": _t("ledger.close")})
 	add_child(_win)
@@ -215,6 +216,7 @@ func _build() -> void:
 	var w := Page.well("Index", "InnerRecessPanel", 6)
 	var idx_panel: PanelContainer = w["panel"]
 	idx_panel.custom_minimum_size = Vector2(INDEX_WIDTH, 0)
+	idx_panel.visible = only_pages.size() != 1       # one page needs no index
 	idx_panel.size_flags_horizontal = Control.SIZE_FILL
 	idx_panel.size_flags_stretch_ratio = 0.0
 	row.add_child(idx_panel)
@@ -251,8 +253,12 @@ func _chapters() -> Array[StringName]:
 func _pages_of(ch: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for pid_v: Variant in Specs.CHAPTER_PAGES.get(ch, []):
-		if _allowed(StringName(pid_v)):
-			out.append(StringName(pid_v))
+		var pid := StringName(pid_v)
+		if not _allowed(pid):
+			continue
+		if pid in Specs.BEFORE_THE_JOURNEY and _ctx.get("session") != null and only_pages.is_empty() and pid != _page_id:
+			continue
+		out.append(pid)
 	return out
 
 
@@ -264,7 +270,7 @@ func _sync_tabs() -> void:
 	var tabs: Array = []
 	for ch: StringName in _chapters():
 		tabs.append({"id": String(ch), "text": _t("ledger.chapter.%s" % ch)})
-	_win.set_tabs(tabs, String(_chapter))
+	_win.set_tabs(tabs if tabs.size() > 1 else [], String(_chapter))   # one chapter needs no row of tabs
 
 
 func _show_page(page_id: StringName) -> void:

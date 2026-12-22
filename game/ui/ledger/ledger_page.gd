@@ -17,6 +17,11 @@ signal acted(page_id: StringName, verb_id: String, result: Dictionary)
 const Page := preload("res://ui/screens/hub_page.gd")
 const Card := preload("res://ui/ledger/ledger_card.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const MoreBelow := preload("res://ui/kit/more_below.gd")
+
+## Cards of a section lie two to a row (a page of full-width slips read as a table of records); a single card, and any
+## section that asks for it with cols = 1, takes the whole leaf.
+const COLS := 2
 
 var spec: Dictionary = {}
 var model: Object = null
@@ -98,6 +103,7 @@ func _build() -> void:
 	_scroll = w["scroll"]
 	_list = w["list"]
 	_list.add_theme_constant_override(&"separation", 10)
+	MoreBelow.attach(_scroll, Card.card_ground(null, page_material), "%s  ▾" % _t("screen.words.more_below"))
 
 
 ## Redraws every section from the model. Focus stays on the same verb of the same card when it still exists.
@@ -115,28 +121,111 @@ func refresh() -> void:
 		var sec: Dictionary = sec_v
 		var cards := _cards_of(sec)
 		var heading_key := String(sec.get("heading", ""))
-		if heading_key != "":
-			var h := Label.new()
-			h.name = "Section%d" % si
-			h.theme_type_variation = &"SectionLabel"
-			h.text = _t(heading_key)
-			h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_list.add_child(h)
+		# A lone card that bears its section's own name does not need the name twice.
+		if heading_key != "" and not (cards.size() == 1 and String(cards[0].get("title", "")).to_lower() == _t(heading_key).to_lower()):
+			_list.add_child(_heading("Section%d" % si, _t(heading_key), si > 0))
 		if cards.is_empty():
 			var e := Label.new()
 			e.name = "Empty%d" % si
+			e.theme_type_variation = &"SubtitleLabel"
 			e.text = _t(String(sec.get("empty", "ledger.empty.generic")))
-			_list.add_child(Page.empty_state(e))
+			e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_list.add_child(e)
 		else:
-			var col := VBoxContainer.new()
-			col.name = "Cards%d" % si
-			col.add_theme_constant_override(&"separation", 8)
-			_list.add_child(col)
-			for c: Dictionary in cards:
-				col.add_child(Card.build(c, th, page_material, text_scale, _verbs_for(sec, c), _on_verb))
+			# One reason that shuts every card of the section is said once, under its heading, not on each card.
+			var shared := _shared_reason(cards)
+			if shared != "":
+				var rl := Label.new()
+				rl.name = "Shut%d" % si
+				rl.theme_type_variation = &"SubtitleLabel"
+				rl.text = shared
+				rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_list.add_child(rl)
+			if bool(sec.get("choices", false)):
+				var flow := HFlowContainer.new()
+				flow.name = "Cards%d" % si
+				flow.add_theme_constant_override(&"h_separation", 8)
+				flow.add_theme_constant_override(&"v_separation", 8)
+				_list.add_child(flow)
+				for c: Dictionary in cards:
+					flow.add_child(Card.build_choice(c, text_scale, _verbs_for(sec, c), _on_verb))
+			else:
+				var grid := GridContainer.new()
+				grid.name = "Cards%d" % si
+				grid.columns = 1 if cards.size() == 1 else clampi(int(sec.get("cols", COLS)), 1, COLS)
+				grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				grid.add_theme_constant_override(&"h_separation", 10)
+				grid.add_theme_constant_override(&"v_separation", 8)
+				_list.add_child(grid)
+				for c: Dictionary in cards:
+					var shown := c.duplicate()
+					shown["lines"] = spoken(c.get("lines", []))
+					if shared != "":
+						shown["reason"] = ""
+						shown["status"] = {}
+					grid.add_child(Card.build(shown, th, page_material, text_scale, [] if shared != "" else _verbs_for(sec, c), _on_verb))
 		si += 1
 	_restore_focus.call_deferred(keep)
+
+
+## A section heading: the words, and a hairline from them to the edge of the leaf.
+func _heading(node_name: String, words: String, air_above: bool) -> Control:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override(&"margin_top", 10 if air_above else 0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	m.add_child(row)
+	var h := Label.new()
+	h.name = node_name
+	h.theme_type_variation = &"SectionLabel"
+	h.text = words
+	row.add_child(h)
+	var rule := HSeparator.new()
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(rule)
+	return m
+
+
+## The reason every card of a section (two or more) gives for being shut, "" when they differ or one is open.
+static func _shared_reason(cards: Array[Dictionary]) -> String:
+	if cards.size() < 2:
+		return ""
+	var why := String(cards[0].get("reason", "")).strip_edges()
+	for c: Dictionary in cards:
+		if bool(c.get("enabled", true)) or String(c.get("reason", "")).strip_edges() != why:
+			return ""
+	return why
+
+
+static var _nought_re: RegEx = null
+
+
+## A part that only counts to nought: "You carry 0 loads of goods", "Bounty owed: 0", "You have dealings with 0 of 12".
+static func _nought() -> RegEx:
+	if _nought_re == null:
+		_nought_re = RegEx.create_from_string("^(?!.*[1-9]).*(?:^|\\s)0(?:\\s|$)|\\bwith 0 of \\d")
+	return _nought_re
+
+
+## A card's lines as someone would write them down: what there is none of is left out ("0 pets", "Bounty owed: 0"),
+## part by part where a line lists several things. A line that says nothing else goes.
+static func spoken(lines: Variant) -> Array:
+	var out: Array = []
+	if not (lines is Array):
+		return out
+	for ln: Variant in lines:
+		var kept := PackedStringArray()
+		for part: String in String(ln).split(" · ", false):
+			var p := part.strip_edges()
+			if p == "" or p.begins_with("0 ") or _nought().search(p) != null:
+				continue
+			kept.append(p)
+		if not kept.is_empty():
+			out.append(" · ".join(kept))
+	return out
 
 
 func _theme_now() -> Theme:

@@ -6,7 +6,7 @@ This ledger satisfies `docs/GAPS.md` **G-42** (Legal, licences and credits) and 
 
 ## 1. Original REALM Author (First Credit — Owner Decision 1)
 
-- **Original REALM Creator** (Aaron's friend) — original author of the REALM voxel RPG prototype and its builders, character kits, voxel palettes, atmosphere presets, and shaders (`reference/game/`).
+- **Original REALM Creator** — original author of the REALM voxel RPG prototype and its builders, character kits, voxel palettes, atmosphere presets, and shaders (`reference/game/`).
 - **Status:** Used and built upon with the author's blessing (`docs/GAME_PLAN.md` §8 row 1). Written permission should be archived prior to any public commercial release (`docs/GAPS.md` G-42).
 - **Ported / Derived Base Assets in `game/`:**
   - Voxel palette (`game/world/voxel_palette.gd`), lighting/atmosphere presets, and voxel/water/sky shaders (`game/shaders/`).

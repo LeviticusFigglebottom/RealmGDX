@@ -58,180 +58,180 @@ const STATION_ORDER: Array[String] = [
 const STATION_SPECS: Array[Dictionary] = [
 	{
 		"id": "sparring_ring",
-		"title": "Captain's Tilting Pell & Sparring Ring",
+		"title": "The Sparring Ring",
 		"short_label": "Sparring Ring",
 		"sim_label": "Master-at-Arms · Directional Guard & Parry",
 		"voxel": Vector3i(264, 37, 336),
 		"accent_hex": "#d99b38",
 		"roof_hex": "#6a2824",
-		"motto": "Master directional guard arcs, perfect-parry ripostes & steel-on-plate clashes.",
+		"motto": "A post to strike, a ring of trodden earth, and the captain's voice telling you what you did wrong.",
 		"actions": [
 			{
 				"id": "perfect_parry",
-				"label": "1. Execute Perfect Parry & Counter",
-				"hint": "Match the incoming strike to turn the blade and stagger the pell",
+				"label": "1. Practise the parry",
+				"hint": "Meet the swing as it lands, and turn it",
 				"cue": "combat_parry",
 			},
 			{
 				"id": "riposte_strike",
-				"label": "2. Riposte & Poise-Break Thrust",
-				"hint": "Exploit the opening with a heavy counter-thrust",
+				"label": "2. Practise the answer",
+				"hint": "A thrust into the opening a good parry leaves",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "directional_drill",
-				"label": "3. Heavy Pell Arc Drill",
-				"hint": "Cycle weapon stance across high, left, right & thrust guards",
+				"label": "3. Work the post",
+				"hint": "High, left, right and point, until your arms give out",
 				"cue": "clang_metal",
 			},
 		],
 	},
 	{
 		"id": "travellers_hearth",
-		"title": "Traveller's Campfire & Cauldron",
+		"title": "The Traveller's Hearth",
 		"short_label": "Traveller's Hearth",
 		"sim_label": "Roadside Hearth · Warmth, Broth & Blade Care",
 		"voxel": Vector3i(230, 37, 424),
 		"accent_hex": "#e87830",
 		"roof_hex": "#4a3022",
-		"motto": "Stoke seasoned oak, simmer venison pottage & whetstone-hone your steel.",
+		"motto": "A ring of stones, a pot on a chain, and room by the fire for whoever comes.",
 		"actions": [
 			{
 				"id": "stoke_oak",
-				"label": "1. Stoke Seasoned Split Oak",
-				"hint": "Kindle or feed the oak hearth for steady heat and long embers",
+				"label": "1. Feed the fire",
+				"hint": "Oak burns slow and leaves good embers",
 				"cue": "matter_ignite",
 			},
 			{
 				"id": "brew_pottage",
-				"label": "2. Brew & Sup Venison Pottage",
-				"hint": "Simmer a hearty cauldron stew for warmth, stamina & high spirits",
+				"label": "2. Cook a pot of venison",
+				"hint": "It keeps the cold out and your spirits up",
 				"cue": "fire_hearth",
 			},
 			{
 				"id": "hone_whetstone",
-				"label": "3. Whetstone-Hone Broadsword",
-				"hint": "Restore blade durability & sharpen the edge on oiled stone",
+				"label": "3. Sharpen your blade",
+				"hint": "An oiled stone, a steady hand",
 				"cue": "fire_hearth",
 			},
 		],
 	},
 	{
 		"id": "guild_strongbox",
-		"title": "Guild Practice Strongbox & Tripwire Frame",
+		"title": "The Guild's Practice Lock",
 		"short_label": "Guild Strongbox",
 		"sim_label": "Guild Artificer · 5-Pin Wardlock & Traps",
 		"voxel": Vector3i(504, 37, 336),
 		"accent_hex": "#7c8ee6",
 		"roof_hex": "#2e3554",
-		"motto": "Test 5-pin wardlock shear-line tension, disarm rigged crossbows & salvage coils.",
+		"motto": "The guild leaves it out for apprentices. Nobody asks which guild.",
 		"actions": [
 			{
 				"id": "pick_wardlock_pin",
-				"label": "1. Set Wardlock Shear-Line Pin",
-				"hint": "Apply steady tension on the 5-pin Treasury Wardlock",
+				"label": "1. Set the next pin",
+				"hint": "Hold the turn steady and lift",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "test_spool_tension",
-				"label": "2. Probe Spool Counter-Rotation",
-				"hint": "Feel for false-set binding without snapping your pick",
+				"label": "2. Feel for a false pin",
+				"hint": "It gives a little, and then it lies to you",
 				"cue": "door_locked",
 			},
 			{
 				"id": "disarm_crossbow_trap",
-				"label": "3. Disarm Rigged Crossbow & Salvage",
-				"hint": "Spot the tripwire catch, ease the latch & salvage a Bowstring Coil",
+				"label": "3. Disarm the crossbow trap",
+				"hint": "Find the wire, ease the latch, keep the string",
 				"cue": "ui_coin_clink",
 			},
 		],
 	},
 	{
 		"id": "royal_stables",
-		"title": "Coaching Stables Post & Farrier Anvil",
+		"title": "The Coaching Stables",
 		"short_label": "Royal Stables",
 		"sim_label": "Master Farrier · Warhorse & Forge",
 		"voxel": Vector3i(518, 37, 420),
 		"accent_hex": "#c47a46",
 		"roof_hex": "#543824",
-		"motto": "Groom your Destrier, forge winter calkin shoes & drill the couched lance.",
+		"motto": "Straw, warm breath, and a farrier who talks only to the horses.",
 		"actions": [
 			{
 				"id": "groom_destrier",
-				"label": "1. Groom & Bond Ironclad Destrier",
-				"hint": "Curry-comb coat sheen, cool lather & deepen your bond with your mount",
+				"label": "1. Groom the warhorse",
+				"hint": "A horse remembers who brushed it",
 				"cue": "step_dirt_1",
 			},
 			{
 				"id": "fit_winter_calkins",
-				"label": "2. Forge & Fit Winter Calkin Shoes",
-				"hint": "Hot-shoe hooves on the farrier anvil for sure grip in snow and mire",
+				"label": "2. Fit winter shoes",
+				"hint": "Studded iron, for snow and mud",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "test_charge_gait",
-				"label": "3. Run Couched Lance Charge Drill",
-				"hint": "Gauge full-gallop charge speed, momentum & lance shock impact",
+				"label": "3. Ride at the ring",
+				"hint": "Lance down, full gallop, eyes open",
 				"cue": "step_dirt_1",
 			},
 		],
 	},
 	{
 		"id": "war_council_table",
-		"title": "Sworn Retinue Banner & Map-Table",
+		"title": "The War Council Table",
 		"short_label": "War Council Table",
 		"sim_label": "Retinue Standard · Formations & Morale",
 		"voxel": Vector3i(286, 37, 266),
 		"accent_hex": "#c44b45",
 		"roof_hex": "#5a2422",
-		"motto": "Command tactical formations, sound the brass Rally Horn & hearten sworn companions.",
+		"motto": "A map held down with daggers. Here a captain orders a band, and a ruler orders a realm.",
 		"actions": [
 			{
 				"id": "cycle_formation",
-				"label": "1. Switch Tactical Formation",
-				"hint": "Shift ranks between Shield Wall, Wedge Charge & Ambush Crescent",
+				"label": "1. Change the band's formation",
+				"hint": "Shield wall, wedge, or crescent",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "sound_rally_horn",
-				"label": "2. Sound Brass Rally Horn",
-				"hint": "Lift battle morale & steady every sworn shieldbearer",
+				"label": "2. Sound the rally horn",
+				"hint": "It puts heart into those sworn to you",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "campfire_banter",
-				"label": "3. Convene Retinue Council Banter",
-				"hint": "Share table talk with your companions & take the measure of their spirits",
+				"label": "3. Sit with your companions",
+				"hint": "Hear how they are, and what they think of you",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "hunters_trailhead",
-		"title": "Woodland Hunter's Spoor Post",
+		"title": "The Hunter's Trailhead",
 		"short_label": "Hunter's Trailhead",
 		"sim_label": "Woodland Tracker · Spoor, Wind & Game",
 		"voxel": Vector3i(480, 37, 266),
 		"accent_hex": "#58b068",
 		"roof_hex": "#284d30",
-		"motto": "Read Red Stag & Dire Wolf tracks, test the wind & judge the timberline.",
+		"motto": "Tracks in the mud, tallies cut in the post, and the trees going quiet.",
 		"actions": [
 			{
 				"id": "inspect_spoor",
-				"label": "1. Inspect Red Stag & Dire Wolf Spoor",
-				"hint": "Study fresh hoofprints and claw-scored bark along the verge",
+				"label": "1. Read the tracks",
+				"hint": "Stag, wolf, and how long ago",
 				"cue": "step_grass",
 			},
 			{
 				"id": "check_wind_scent",
-				"label": "2. Measure Upwind / Downwind Scent",
-				"hint": "Gauge how far the valley breeze carries your scent toward quarry",
+				"label": "2. Test the wind",
+				"hint": "Learn which way your scent carries",
 				"cue": "step_grass",
 			},
 			{
 				"id": "survey_food_web",
-				"label": "3. Survey Woodland Herds & Wolf Packs",
-				"hint": "Weigh local game numbers, wolf packs & threat to passing caravans",
+				"label": "3. Count herds and packs",
+				"hint": "How much game there is, and how bold the wolves are",
 				"cue": "step_grass",
 			},
 		],
@@ -1434,8 +1434,8 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 		var d: Dictionary = rs["directive"]
 		dec = "%s (%d days left)" % [String(d.get("kind_token", "")).replace("_", " "), int(d.get("days_left", 0))]
 	return [
-		{"k": "REALM TREASURY & TAX", "v": "%d coin · tax %.1f%%" % [int(float(rs.get("treasury", 0.0))), float(rs.get("tax_rate", 0.0)) * 100.0]},
-		{"k": "REALM HOST & DECREE", "v": "%d under arms · %d wars · decree: %s" % [int(rs.get("army_troops", 0)), int(rs.get("wars", 0)), dec]},
+		{"k": "THE TREASURY", "v": "%d coin, taxes at %.0f in the hundred" % [int(float(rs.get("treasury", 0.0))), float(rs.get("tax_rate", 0.0)) * 100.0]},
+		{"k": "THE REALM", "v": "%d under arms · %d wars · decree in force: %s" % [int(rs.get("army_troops", 0)), int(rs.get("wars", 0)), dec]},
 	]
 
 
@@ -1740,10 +1740,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var cur_arc := SPARRING_ARCS[int(slot_rec["sparring_arc_idx"]) % SPARRING_ARCS.size()]
 			var glyph := String((CombatFeelDirector.TELEGRAPH_SPECS[cur_arc] as Dictionary)["shape_glyph"])
 			return [
-				{"k": "PERFECT PARRIES / RIPOSTES", "v": "%d Parries · %d Ripostes · %d Hits" % [int(sts.get("perfect_parries", 0)), int(sts.get("ripostes_landed", 0)), int(sts.get("hits_landed", 0))]},
-				{"k": "WEAPON & GUARD ARC", "v": "%s · Next %s [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), cur_arc.capitalize(), glyph]},
-				{"k": "STAMINA & PELL POISE", "v": "Stam %d%% · Pell Poise %d/%d" % [int(ps.get("stamina_milli", 0)) / 1000, int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
-				{"k": "LAST CLASH & SPARKS", "v": "%s (%d sparks · %d drills)" % [String(slot_rec.get("last_sparring_outcome", "READY")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]},
+				{"k": "YOUR TALLY", "v": "%d clean parries · %d answers · %d hits" % [int(sts.get("perfect_parries", 0)), int(sts.get("ripostes_landed", 0)), int(sts.get("hits_landed", 0))]},
+				{"k": "NEXT DRILL", "v": "%s, %s guard [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), cur_arc.capitalize(), glyph]},
+				{"k": "YOUR BREATH", "v": "%d%% left; the post stands %d of %d" % [int(ps.get("stamina_milli", 0)) / 1000, int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
+				{"k": "LAST CLASH", "v": ("%s · %d sparks · %d drills" % [String(slot_rec.get("last_sparring_outcome", "")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]) if act_cnt > 0 else ""},
 			]
 
 		"travellers_hearth":
@@ -1754,10 +1754,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var stats: Dictionary = st.get("stats", {}) as Dictionary
 			var fire_txt := "LIT (%.1fh)" % (float(int(st.get("fire_hours_left_milli", 0))) / 1000.0) if bool(st.get("fire_lit", false)) else "UNLIT"
 			return [
-				{"k": "HEARTH TEMP & STATUS", "v": "%.1f°C · %s · %s" % [float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0, String(th.get("exposure_status", "chilly")).to_upper(), fire_txt]},
-				{"k": "ACTIVE STEW BUFFS", "v": "+%.1f°C Warmth · +%d%% Stam · +%d%% Morale" % [float(int(buffs.get("warmth_milli_c", 0))) / 1000.0, int(buffs.get("stamina_buff_milli", 0)) / 10, int(buffs.get("morale_buff_milli", 0)) / 10]},
-				{"k": "BLADE & WHETSTONE", "v": "Dur %d%% · Edge %d.%02dx" % [int(gear.get("blade_durability_milli", 0)) / 1000, int(gear.get("blade_sharpness_milli", 1000)) / 1000, (int(gear.get("blade_sharpness_milli", 1000)) % 1000) / 10]},
-				{"k": "CAULDRON & HEARTH LOG", "v": "%d Meals · %d Fires · %d Honed" % [int(stats.get("meals_cooked", 0)), int(stats.get("fires_lit", 0)), int(stats.get("gear_actions", 0))]},
+				{"k": "THE FIRE", "v": "%.1f°C · %s · %s" % [float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0, String(th.get("exposure_status", "chilly")).to_upper(), fire_txt]},
+				{"k": "THE POT GIVES", "v": "+%.1f°C Warmth · +%d%% Stam · +%d%% Morale" % [float(int(buffs.get("warmth_milli_c", 0))) / 1000.0, int(buffs.get("stamina_buff_milli", 0)) / 10, int(buffs.get("morale_buff_milli", 0)) / 10]},
+				{"k": "YOUR BLADE", "v": "%d%% sound, edge %d.%02d" % [int(gear.get("blade_durability_milli", 0)) / 1000, int(gear.get("blade_sharpness_milli", 1000)) / 1000, (int(gear.get("blade_sharpness_milli", 1000)) % 1000) / 10]},
+				{"k": "SO FAR", "v": "%d meals · %d fires · %d blades honed" % [int(stats.get("meals_cooked", 0)), int(stats.get("fires_lit", 0)), int(stats.get("gear_actions", 0))]},
 			]
 
 		"guild_strongbox":
@@ -1767,10 +1767,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var tr := stealth_sim.get_trap_state(_trap_id_for_slot(slot_id))
 			var salv: Dictionary = sd.get("salvage_inventory", {}) as Dictionary
 			return [
-				{"k": "5-PIN WARDLOCK STATUS", "v": "%d/%d Pins Set · %s" % [int(lk.get("active_pin_index", 0)), int(lk.get("pin_count", 5)), "UNLOCKED" if bool(lk.get("unlocked", false)) else "LOCKED"]},
-				{"k": "SPRING-STEEL PICK", "v": "Dur %d/%d · False Sets %d" % [int(sd.get("pick_durability_milli", 0)), int(sd.get("pick_max_durability_milli", 3000)), int(sts.get("false_sets", 0))]},
-				{"k": "CROSSBOW TRAP RIG", "v": "State: %s · Disarmed %d" % [String(tr.get("state", "armed")).to_upper(), int(sts.get("traps_disarmed", 0))]},
-				{"k": "SALVAGED COMPONENTS", "v": "Bowstring Coils x%d · Pins Total %d" % [int(salv.get("bowstring_coil", 0)), int(sts.get("pins_set", 0))]},
+				{"k": "THE LOCK", "v": "%d of %d pins set · %s" % [int(lk.get("active_pin_index", 0)), int(lk.get("pin_count", 5)), "UNLOCKED" if bool(lk.get("unlocked", false)) else "LOCKED"]},
+				{"k": "YOUR PICK", "v": "worn to %d of %d · false pins: %d" % [int(sd.get("pick_durability_milli", 0)), int(sd.get("pick_max_durability_milli", 3000)), int(sts.get("false_sets", 0))]},
+				{"k": "THE TRAP", "v": "%s · disarmed: %d" % [String(tr.get("state", "armed")).to_upper(), int(sts.get("traps_disarmed", 0))]},
+				{"k": "KEPT", "v": "%d bowstrings · %d pins set in all" % [int(salv.get("bowstring_coil", 0)), int(sts.get("pins_set", 0))]},
 			]
 
 		"royal_stables":
@@ -1781,10 +1781,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var lcr: Dictionary = ss.get("last_charge_report", {}) as Dictionary
 			var kj := float(int(lcr.get("shock_power_milli_j", 0))) / 1000000.0
 			return [
-				{"k": "DESTRIER & BOND TIER", "v": "%s · %d%% (%s)" % [String(m.get("name", "Destrier")), int(m.get("bond_milli", 0)) / 10, String(m.get("bond_tier", "steadied")).replace("_", " ").capitalize()]},
-				{"k": "FARRIER SHOES & HOOVES", "v": "%s · Dur %d" % [String(m.get("shoe_type", "iron_shoes")).replace("_", " ").capitalize(), int(m.get("shoe_durability_milli", 0))]},
-				{"k": "CHARGE IMPACT & BARDING", "v": "%.1f kJ Shock · %d Charges · %s" % [kj, int(sts.get("charges_executed", 0)), String(m.get("barding_tier", "mail_barding")).replace("_", " ").capitalize()]},
-				{"k": "STAMINA, LATHER & COIN", "v": "Stam %d%% · Lather %d%% · %d Silver" % [(int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))), int(m.get("lather_milli", 0)) / 10, int(ss.get("silver_coins", 0))]},
+				{"k": "THE HORSE", "v": "%s, trust %d%% (%s)" % [String(m.get("name", "Destrier")), int(m.get("bond_milli", 0)) / 10, String(m.get("bond_tier", "steadied")).replace("_", " ").capitalize()]},
+				{"k": "SHOES", "v": "%s · wear left: %d" % [String(m.get("shoe_type", "iron_shoes")).replace("_", " ").capitalize(), int(m.get("shoe_durability_milli", 0))]},
+				{"k": "AT THE CHARGE", "v": ("%.1f force at the last · %d charges ridden · %s" if kj > 0.05 else "%.0f · %d charges ridden · %s") % [kj, int(sts.get("charges_executed", 0)), String(m.get("barding_tier", "mail_barding")).replace("_", " ").capitalize()]},
+				{"k": "CONDITION", "v": "%d%% fresh · lathered %d%% · %d silver in the box" % [(int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))), int(m.get("lather_milli", 0)) / 10, int(ss.get("silver_coins", 0))]},
 			]
 
 		"war_council_table":
@@ -1795,10 +1795,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			for pk: Variant in pairs.keys():
 				banter_tot += int((pairs[pk] as Dictionary).get("banter_count", 0))
 			var tiles: Array[Dictionary] = [
-				{"k": "ACTIVE FORMATION", "v": "%s %s (%d Sworn)" % [String(tac.get("emblem_badge", "[#]")), String(tac.get("short_code", "SHIELD_WALL")).replace("_", " ").capitalize(), int(tac.get("active_companions", 6))]},
-				{"k": "BATTLE MORALE GAUGE", "v": "%d%% · %s" % [int(rs.get("morale_milli", 78000)) / 1000, String(rs.get("morale_state", "steady")).to_upper()]},
-				{"k": "TACTICAL MODIFIERS", "v": "Guard %d%% · Shock %d%% · Evade %d%%" % [int(tac.get("frontal_defence_milli", 1000)) / 10, int(tac.get("charge_shock_milli", 1000)) / 10, int(tac.get("missile_evasion_milli", 1000)) / 10]},
-				{"k": "COUNCIL BANTER & BANNER", "v": "%d Banters · War-Banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
+				{"k": "FORMATION", "v": "%s %s, %d sworn" % [String(tac.get("emblem_badge", "[#]")), String(tac.get("short_code", "SHIELD_WALL")).replace("_", " ").capitalize(), int(tac.get("active_companions", 6))]},
+				{"k": "THEIR HEART", "v": "%d%% · %s" % [int(rs.get("morale_milli", 78000)) / 1000, String(rs.get("morale_state", "steady")).to_upper()]},
+				{"k": "IT GIVES", "v": "guard %d%% · charge %d%% · cover %d%%" % [int(tac.get("frontal_defence_milli", 1000)) / 10, int(tac.get("charge_shock_milli", 1000)) / 10, int(tac.get("missile_evasion_milli", 1000)) / 10]},
+				{"k": "AT THE TABLE", "v": "%d talks · banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
 			]
 			tiles.append_array(_realm_tiles(slot_id))
 			return tiles
@@ -1813,10 +1813,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				var last_t: Dictionary = trails[trails.size() - 1] as Dictionary
 				lead_spoor = "%s [%s] %d%%" % [String(last_t.get("species_name", "Red Deer")), String(last_t.get("shape_glyph", "chevron_hoof")).replace("_", " ").capitalize(), int(last_t.get("freshness_milli", 0)) / 10]
 			return [
-				{"k": "ACTIVE SPOOR TRAILS", "v": "%d Trails · Latest: %s" % [trails.size(), lead_spoor]},
-				{"k": "WIND-SCENT VECTOR", "v": "Wind %d° · Up %.1fm / Down %.1fm" % [wildlife_sim.wind_dir_deg, up_m, dn_m]},
-				{"k": "WOODLAND FOOD-WEB", "v": "Prey %d · Wolves %d · Forage %d%%" % [int(bstate.get("herbivore_pop", 0)) / 1000, int(bstate.get("predator_pop", 0)) / 1000, int(bstate.get("forage_stock", 0)) / 1000]},
-				{"k": "ROAD RAID PRESSURE", "v": "%d%% Raid Risk · %d Surveys" % [int(bstate.get("road_raid_pressure", 0)) / 1000, act_cnt]},
+				{"k": "TRACKS", "v": "%d trails, the freshest %s" % [trails.size(), lead_spoor]},
+				{"k": "THE WIND", "v": "From %d degrees; scent carries %.0f m up, %.0f m down" % [wildlife_sim.wind_dir_deg, up_m, dn_m]},
+				{"k": "THE WOODS", "v": "%d head of game · %d wolves · forage %d%%" % [int(bstate.get("herbivore_pop", 0)) / 1000, int(bstate.get("predator_pop", 0)) / 1000, int(bstate.get("forage_stock", 0)) / 1000]},
+				{"k": "THE ROAD", "v": "%d in a hundred meet wolves · %d counts taken" % [int(bstate.get("road_raid_pressure", 0)) / 1000, act_cnt]},
 			]
 
 
@@ -1833,20 +1833,37 @@ func _refresh_modal() -> void:
 
 	var choices: Array[Dictionary] = []
 	var desk := _directive_desk() if _active_station_id == "war_council_table" else null
+	var refusal := ""
 	if desk != null and bool(slot_rec.get("decree_mode", false)):
+		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
 		for o: Dictionary in desk.options(_active_slot_id):
 			var on := bool(o["enabled"])
+			if not on and String(o["id"]).contains("war") and String(o["reason_text"]).contains("Only the ruler"):
+				continue            # nobody but the ruler is shown the wars they might begin
 			choices.append({"id": DECREE_PREFIX + String(o["id"]), "text": String(o["label"]),
 				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
-		choices.append({"id": DECREES_BACK, "text": "Back to the retinue", "hint": "", "enabled": true})
+		choices.append({"id": DECREES_BACK, "text": "Back to the band", "hint": "", "enabled": true})
+		# The court refuses every decree for one reason: it is said once, and there is nothing to press but the way back.
+		var why := {}
+		for c: Dictionary in choices:
+			if String(c["id"]) != DECREES_BACK:
+				why["" if bool(c["enabled"]) else String(c["hint"])] = true
+		var in_force: bool = desk.realm_state(_active_slot_id).get("directive") is Dictionary     # then they are locked, not refused
+		if why.size() == 1 and not why.has("") and not in_force:
+			refusal = String(why.keys()[0])
+			choices = [choices[choices.size() - 1]]
 	else:
 		for ad_v: Variant in (spec.get("actions", []) as Array):
 			var ad: Dictionary = ad_v as Dictionary
 			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
 		if desk != null:
-			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Order the realm: taxes, peace, the levy, the walls", "enabled": true})
-		if _session != null:   # P5: rank verbs used here
-			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id))
+			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
+		if _session != null:   # P5: rank verbs used here (the decrees have their own page above)
+			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id).filter(
+				func(c: Dictionary) -> bool: return desk == null or not String(c["id"]).contains("decree")))
+		if desk != null and desk.options(_active_slot_id).any(func(o: Dictionary) -> bool: return bool(o["enabled"])):
+			var at := choices.find_custom(func(c: Dictionary) -> bool: return String(c["id"]) == DECREES_OPEN)
+			choices.push_front(choices.pop_at(at))      # whoever may order the realm finds that first
 
 	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_station"] as Dictionary).get(_active_station_id, ""))
@@ -1857,7 +1874,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": String(spec["motto"]),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. One decree holds at a time.") if desk != null and bool(slot_rec.get("decree_mode", false)) else String(spec["motto"]),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,
@@ -1868,7 +1885,7 @@ func _refresh_modal() -> void:
 	_modal_layer = _presenter.card()
 
 
-## "1. Execute Perfect Parry & Counter" -> "Execute Perfect Parry & Counter": the card has no number keys.
+## "1. Practise the parry" -> "Execute Perfect Parry & Counter": the card has no number keys.
 static func _choice_words(text: String) -> String:
 	var re := RegEx.create_from_string("^\\s*\\d+[.)]\\s*")
 	return re.sub(text, "")

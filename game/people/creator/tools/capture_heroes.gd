@@ -5,6 +5,8 @@ extends SceneTree
 ##   dresses.png          one appearance in each dress
 ##   face_grid.png        every preset's face (columns) in the lightest, a middle and the darkest skin (rows)
 ##   body_grid.png        the same 8 x 3, full figure
+##   pregens.png          the six ready-made characters as the creator shows them, in the dress their discipline gives
+##                        them: front, back, face and profile (only when asked for: only=pregens)
 ##   lineup_back.png, lineup_side.png   the lineup from behind (the third-person view) and in profile
 ## godot --path game --script res://people/creator/tools/capture_heroes.gd -- out=<dir> [only=faces,lineup,dresses]
 
@@ -34,6 +36,38 @@ func _shot(p: HeroPreview, name: String, frames := 8) -> void:
 	if img != null:
 		img.save_png(out_dir.path_join(name))
 		print("saved ", out_dir.path_join(name), " ", img.get_size())
+
+
+## Four pictures of each ready-made character through the creator's own preview.
+func _pregens(p: HeroPreview) -> void:
+	var cw := 320
+	var hs: Array[int] = [560, 560, 320, 320]
+	var all := CreatorRules.pregens()
+	var sheet := Image.create(cw * all.size(), 1760, false, Image.FORMAT_RGBA8)
+	p.size = Vector2(1600, 900)
+	for i in all.size():
+		var c := CreatorRules.pregen_creator(String((all[i] as Dictionary).id))
+		p.set_appearance(c.appearance, HeroLook.dress_for(c))
+		var y := 0
+		for k in 4:
+			p.framing = &"body" if k < 2 else &"face"
+			p.set_yaw([0.35, PI + 0.35, 0.0, -PI * 0.5][k])
+			p._rigs[0].rotation.y = p.yaw
+			p._cam_t = 1.0
+			p._cam.transform = p._framing_transform()
+			for n in 60:                    # the full body comes in over some frames; and no blink
+				await process_frame
+				if n > 24 and p._rigs[0]._full and p._rigs[0]._shown.get(&"eyes", &"eyes_open") == &"eyes_open":
+					break
+			await RenderingServer.frame_post_draw
+			var im := p.picture()
+			im.convert(Image.FORMAT_RGBA8)
+			var part := im.get_region(Rect2i(im.get_width() / 2 - 257, 0, 514, 900) if k < 2 else Rect2i(im.get_width() / 2 - 330, 120, 660, 660))
+			part.resize(cw, hs[k], Image.INTERPOLATE_LANCZOS)
+			sheet.blit_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(cw * i, y))
+			y += hs[k]
+	sheet.save_png(out_dir.path_join("pregens.png"))
+	print("saved pregens.png")
 
 
 func _run() -> void:
@@ -80,6 +114,8 @@ func _run() -> void:
 			p.size = Vector2(1600, 900)
 			root.add_child(p)
 			await process_frame
+	if "pregens" in only:
+		await _pregens(p)
 	if _want("grid"):
 		p.queue_free()
 		await process_frame

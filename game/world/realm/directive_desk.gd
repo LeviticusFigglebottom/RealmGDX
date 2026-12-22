@@ -36,6 +36,20 @@ const KINDS: Array[Dictionary] = [
 ## VISION section 2.1 (owner direction 2026-12-21): a ruler's war. One choice per bordering realm, "declare_war:<town>".
 const WAR_ID := "declare_war"
 
+
+## The decree kind of an option id: "declare_war:<town>" -> "declare_war"; every other id is its own kind.
+static func kind_of(directive_id: String) -> String:
+	return directive_id.get_slice(":", 0)
+
+
+## True when `directive_id` names a realm decree (with or without a target).
+static func is_directive(directive_id: String) -> bool:
+	for k: Dictionary in KINDS:
+		if String(k["id"]) == directive_id:
+			return true
+	return directive_id.begins_with(WAR_ID + ":") and directive_id.get_slice(":", 1).is_valid_int()
+
+
 ## Chronicle refusal tokens (DirectiveReject) in the words a player reads.
 const REASONS := {
 	"no_actor": "You cannot give orders now.",
@@ -180,6 +194,8 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			var row := k.duplicate()
 			row["id"] = "%s:%d" % [WAR_ID, int(t.get("settlement", 0))]
 			row["label"] = "Declare war on %s" % String(t.get("realm_name", ""))
+			row["realm_name"] = String(t.get("realm_name", ""))
+			row["town_name"] = String(t.get("town", ""))
 			row["hint"] = "%s borders your realm; the host follows" % String(t.get("town", ""))
 			var r := "" if bool(t.get("ok", false)) else String(t.get("reason", "bad_kind"))
 			row["enabled"] = r == ""

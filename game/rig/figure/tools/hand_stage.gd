@@ -1,7 +1,7 @@
 extends SceneTree
 ## Hands at large size in the game's own material, holding the game's own gear, from several sides.
 ## godot --path game --script res://rig/figure/tools/hand_stage.gd -- out=<png> [kit=man_at_arms] [rows=sword,haft,bow,draw,open] [cell=480]
-##   a row may name its own kit: open@ranger (bare hands), sword@knight (gauntlets)
+##   a row may name its own kit: open@ranger (bare hands), sword@knight (gauntlets); or a creator preset: fist@drover
 
 const ROWS := {"sword": ["grip", "arming_sword", true], "haft": ["haft", "halberd", true], "bow": ["bow", "recurve_bow", false],
 	"draw": ["draw", "", true], "open": ["open", "", true], "cast": ["cast", "", false], "thin": ["thin", "", false],
@@ -42,7 +42,12 @@ func _run() -> void:
 	for r in rows.size():
 		var what := rows[r].split("@")
 		var row: Array = ROWS[what[0]]
-		var rd := GearLayers.hero_desc(StringName(what[1] if what.size() > 1 else String(o.kit)))
+		var kit := what[1] if what.size() > 1 else String(o.kit)
+		var rd := GearLayers.hero_desc(StringName(kit)) if GearLayers.KITS.has(StringName(kit)) else {}
+		var ps := HeroLook.presets()
+		for i in ps.size():
+			if String(ps[i].id) == kit:             # a creator preset, in the dress test_figure_sculpt gives him
+				rd = HeroLook.rig_desc(ps[i].appearance, HeroLook.DRESSES[i % 5])
 		var model := FigureModel.new()
 		model.sculpt.plan(rd)
 		model.ok = true

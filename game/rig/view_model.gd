@@ -1119,7 +1119,13 @@ static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 ## A rest / guard / driven-back pose of the current kit (a copy).
 func _kit_pose(kind: StringName) -> Dictionary:
 	var item := StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &""
-	return ViewStances.hold(fp_kit, item, kind, _length())
+	return ViewStances.hold(fp_kit, item, kind, _length(), _guard_side())
+
+
+## Directional style: the side the raised guard meets, as the body has it (&"" otherwise).
+func _guard_side() -> StringName:
+	var a: Variant = player.get("anim") if player != null else null
+	return (a as RigAnimator).guard_side if a is RigAnimator else &""
 
 
 ## The pose the FSM asks for (anchor space).
@@ -1202,8 +1208,7 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 				break
 	var out := _between(a, b, f)
 	if home:
-		# The way back runs along the bottom of the view, the fist first and the point hanging, and the blade rises only at the
-		# right: the weapon crosses the middle of the screen once (at the hit) and not again on its way home.
+		# The way back sinks below the view and the blade rises only at the right (ViewStances.HOMEWARD): the weapon crosses the middle of the screen once (at the hit) and not again on its way home.
 		var low := ViewStances.lay(ViewStances.HOMEWARD.two if fp_kit in [&"two_hand", &"polearm", &"staff"] else ViewStances.HOMEWARD.dagger if fp_kit == &"dagger" else ViewStances.HOMEWARD.one, 1.0)
 		out = _between(_between(a, low, minf(f * 1.6, 1.0)), _between(low, b, f), f)
 	var grip: Vector3 = out.grip
@@ -1328,7 +1333,7 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 
 ## Puts the left arm so that the shield stands where ViewStances has it: the board decides, the arm behind it follows.
 func _place_board(state: StringName, shake: Vector3, dt: float) -> void:
-	var to := ViewStances.board(StringName(String(shield.get_meta(&"shield_kind", ""))), state)
+	var to := ViewStances.board(StringName(String(shield.get_meta(&"shield_kind", ""))), state, _guard_side())
 	var k := 1.0 if dt <= 0.0 or _board.is_empty() else 1.0 - exp(-13.0 * dt)
 	_board = to if _board.is_empty() else {centre = (_board.centre as Vector3).lerp(to.centre, k), turn = (_board.turn as Vector3).lerp(to.turn, k)}
 	var bas := ViewStances.board_basis(_board.turn) * Basis.from_euler(Vector3(-recoil_rot.x, recoil_rot.y, 0.0) * 0.5)
