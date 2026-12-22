@@ -44,6 +44,7 @@
     "toast": "You take up your life as {name}. {duty}"
   },
   "journal_skip_action": "Set the guided road aside",
+  "pass_outcome": "The first evening went another way.",
   "skip_outcome": "Set aside: you already knew this road.",
   "finished_toast": {
     "complete": "The Road In is behind you. The valley is yours now, with all its roads and all its troubles.",
@@ -246,6 +247,7 @@
   "steps": [
     {
       "id": "arrival",
+      "evening": true,
       "place": "flagon",
       "eyebrow": "First evening · Belorgard",
       "title": "Dusk on the Meadow Road",
@@ -275,6 +277,7 @@
     },
     {
       "id": "welcome",
+      "evening": true,
       "place": "flagon",
       "eyebrow": "First evening · The Sunken Flagon",
       "title": "A Cup at the Sunken Flagon",
@@ -303,6 +306,7 @@
     },
     {
       "id": "rest",
+      "evening": true,
       "place": "flagon",
       "eyebrow": "First night · The Sunken Flagon",
       "title": "A Night Under the Flagon's Roof",
@@ -367,6 +371,7 @@
     },
     {
       "id": "yard",
+      "past_with": ["road", "barrow"],
       "place": "yard",
       "eyebrow": "First morning · Ser Aldric's yard",
       "title": "Ser Aldric's Yard",
@@ -476,6 +481,7 @@
     },
     {
       "id": "road",
+      "past_with": ["barrow"],
       "place": "crag",
       "eyebrow": "Second day · The north road",
       "title": "Smoke over the Watchtower Crag",
