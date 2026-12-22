@@ -23,11 +23,11 @@ const LOT_SIZES := {
 	&"yurt": Vector3i(100, 66, 104), &"yurt_great": Vector3i(132, 92, 144), &"wagon_tent": Vector3i(72, 74, 128), &"khan_tent": Vector3i(168, 128, 128),
 	&"boat_longhouse": Vector3i(176, 98, 96), &"naust": Vector3i(84, 78, 116), &"stave_hall": Vector3i(132, 176, 144),
 	&"court_house": Vector3i(136, 80, 132), &"dome_house": Vector3i(104, 92, 104), &"wind_house": Vector3i(108, 142, 108), &"dome_temple": Vector3i(152, 176, 148),
-	&"stilt_house": Vector3i(100, 124, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 138, 136),
+	&"stilt_house": Vector3i(100, 124, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 184, 136),
 	&"tree_house": Vector3i(136, 176, 140), &"saddle_house": Vector3i(116, 146, 160), &"spirit_house": Vector3i(116, 168, 128),
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
 	&"villa": Vector3i(160, 72, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
-	&"roundhouse": Vector3i(112, 92, 112), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(116, 156, 120),
+	&"roundhouse": Vector3i(112, 92, 112), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(116, 170, 120),
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
 }
 
@@ -521,7 +521,14 @@ func _boat_longhouse() -> void:
 	for x4: int in [cx - 42, cx + 42]:
 		window(x4, 13, cz + 31 - (3 if absi(x4 - cx) > 40 else 0), 6, 6, &"oak")
 	# the smoke hole and a long fire
-	clear(cx - 6, 56, cz - 2, cx + 6, 70, cz + 2)
+	for lx in range(cx - 13, cx + 14):
+		for lz in range(cz - 9, cz + 10):
+			var ly := 74 - int(absf(float(lz - cz)) * 0.8)
+			shade(lx, ly, lz, roofg, ly / 3)
+			shade(lx, ly - 1, lz, roofg, ly / 3)
+	for lx2: int in [cx - 11, cx + 11]:
+		for lz2: int in [cz - 6, cz + 6]:
+			post(lx2, 54, lz2, 69, 1, &"oak")
 	for fx in range(-20, 21):
 		for fz in range(-4, 5):
 			put(cx + fx, 1, cz + fz, &"cobble" if absi(fz) > 2 or absi(fx) > 18 else &"ember")
@@ -943,6 +950,13 @@ func _eel_house() -> void:
 			put(ix, 126 - st, iz, &"whitewash")
 	clear(cx - 6, 96, 87, cx + 6, 110, 94)
 	drum(cx, 90, 98, 105, 0.0, 4.0, &"ochre")
+	for sy in range(118, 178):
+		var sr := int(12.0 * pow(1.0 - float(sy - 118) / 60.0, 1.15)) + 1
+		for sz in range(90 - sr, 90 + sr + 1):
+			for sx in range(cx - sr, cx + sr + 1):
+				if maxi(absi(sx - cx), absi(sz - 90)) > sr - 4:
+					shade(sx, sy, sz, &"doak" if posmod(sy, 6) < 5 else &"goak", (sy / 6) % 3)
+	drum(cx, 90, 178, 181, 0.0, 1.8, &"ochre")
 	doorway(cx, y + 1, 86, 93, 18, 34, &"whitewash", true)
 	for x: int in [cx - 24, cx + 24]:
 		window(x, y + 14, 93, 8, 14, &"whitewash")
@@ -1453,7 +1467,7 @@ func _blackhouse() -> void:
 
 
 func _broch() -> void:
-	# A hollow tower of dry stone, waisted like a bell, a wall walk behind its broken head.
+	# A hollow tower of dry stone, waisted like a bell, a turf roof on its wall head.
 	var z := cz - 4
 	for y in range(-6, 132):
 		var t := float(maxi(y, 0)) / 132.0
@@ -1467,18 +1481,18 @@ func _broch() -> void:
 						put(ix, y, iz, &"path")
 					continue
 				var a := atan2(v.y, v.x)
-				if y > 116 + int(8.0 * sin(a * 3.0 + rnd(9) * 6.0)):
+				if y > 122:
 					continue
 				stone(ix, y, iz, &"drystone", int((a + PI) * r), 5, 10)
 	for y2: int in [40, 78]:
 		drum(cx, z, y2, y2 + 1, 0.0, 34.0, &"plank")
 		clear(cx + 10, y2, z - 8, cx + 24, y2 + 1, z + 8)
-	round_roof(cx, z, 30.0, 4, &"turf", func(q3: float) -> float: return 142.0 - q3 * 1.0, 4)
+	round_roof(cx, z, 37.0, 5, &"turf", func(q3: float) -> float: return 150.0 - q3 * 0.72, 4)
 	box(cx - 15, -3, z + 40, cx + 15, 42, z + 52, &"drystone")
 	doorway(cx, 1, z + 34, z + 52, 16, 32, &"oak")
 	box(cx - 13, 35, z + 53, cx + 13, 39, z + 54, &"ashlar")
-	rod(Vector3(cx, 138, z), Vector3(cx, 153, z), 0.8, &"oak")
-	for yb in range(143, 152):
+	rod(Vector3(cx, 146, z), Vector3(cx, 167, z), 0.8, &"oak")
+	for yb in range(157, 166):
 		box(cx + 1, yb, z, cx + 12 - (yb % 2), yb, z, &"tunic")
 	furnish(cx, 1, z, 24, &"rpaint")
 
@@ -1560,10 +1574,14 @@ func _hobbit_door(x: int, z: int) -> void:
 				for dz in range(-14, 2):
 					gone(x + ix, iy, z + dz)
 	for iy2 in range(-16, 17):
-		for ix2 in range(-16, 17):
-			if ix2 * ix2 + iy2 * iy2 <= 256 and iy2 + 16 >= 0:
-				put(x + 36 + ix2, 16 + iy2, z + 2, paint if posmod(ix2, 8) != 0 else &"doak")
-	put(x + 36, 16, z + 3, &"ochre")
+		for iz2 in range(-32, 1):
+			var q := iz2 + 16
+			if q * q + iy2 * iy2 <= 256 and iy2 + 16 >= 1:
+				put(x + 16, 16 + iy2, z - 2 + iz2, paint if posmod(iz2, 8) != 0 else &"doak")
+				put(x + 17, 16 + iy2, z - 2 + iz2, paint)
+	for hy: int in [8, 24]:
+		box(x + 15, hy, z - 6, x + 17, hy + 1, z - 1, &"iron")
+	put(x + 15, 16, z - 28, &"ochre")
 	box(x - 12, 0, z - 14, x + 12, 0, z + 5, &"cobble")
 	door = [x, 1, z, 20, 30]
 

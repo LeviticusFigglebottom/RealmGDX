@@ -153,7 +153,7 @@ class _Cx:
 
 	func solid_hit(rc: Rect2, skip := "") -> bool:
 		for so: Array in solids_near(rc):
-			if skip != "" and String(so[1]).begins_with(skip):
+			if skip != "" and (String(so[1]) == skip or String(so[1]).begins_with(skip + "_")):      # not house 12 for house 1
 				continue
 			if (so[0] as Rect2).intersects(rc):
 				return true
@@ -934,6 +934,8 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			if cx.n_props - before >= want + (2 if role == "inn" else 0):
 				break
 			cx.lean(String(stock[(si + q) % stock.size()]), b, ["right", "left", "back", "front"], 0.6)
+		if cx.n_props == before:
+			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.2)
 		return
 	# ---- a home: its ring was laid in the rings pass (_ring); the yard's things inside it, or round the house.
 	var rc0: Variant = cx.rings.get(id)

@@ -139,6 +139,14 @@ static func ends(w: Dictionary) -> Array:
 	return [(w["pos"] as Vector2) - t, (w["pos"] as Vector2) + t]
 
 
+## Water within a stride or two of a wall's end (a river or a lake): the bank closes the ring there.
+static func _by_water(design: RegionDesign, p: Vector2) -> bool:
+	for d in SettlementPlanner.dodecagon():
+		if SettlementCity._wet(design, p + d * 2.0, 2.5):
+			return true
+	return false
+
+
 static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 	var out: Array = []
 	var id := String(rec["hamlet_id"])
@@ -164,7 +172,7 @@ static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 					way_out = way_out or SettlementPlanner.poly_dist(e + (e - (w["pos"] as Vector2)).normalized() * 4.0, rd0["points"]) < float(rd0["half_width"]) + 4.5
 				if way_out and near < 9.0:
 					continue
-				if design._query_river_info(e.x, e.y).x > 14.0 and design.water_at(e.x, e.y) <= RegionDesign.NO_WATER:
+				if not _by_water(design, e):
 					out.append("wall %s: a gap of %.1f m at (%.0f, %.0f)" % [id, near, e.x, e.y])
 			elif absf(float(nb["y"]) - float(w["y"])) > 0.8:
 				out.append("wall %s: a step of %.2f m at (%.0f, %.0f)" % [id, absf(float(nb["y"]) - float(w["y"])), e.x, e.y])

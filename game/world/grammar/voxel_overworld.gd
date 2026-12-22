@@ -1386,7 +1386,7 @@ func _shadows_by_distance(list: Array, focus: Array[Vector3], reach: float) -> v
 			if dx2 * dx2 + dz2 * dz2 < reach * reach:
 				near2 = true
 				break
-		var mi3: MeshInstance3D = rec2["mi"]
+		var mi3: GeometryInstance3D = rec2["mi"]    # a mesh, or a town's repeated houses as one MultiMesh
 		var want2 := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi3.cast_shadow != want2:
 			mi3.cast_shadow = want2

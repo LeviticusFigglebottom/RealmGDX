@@ -700,6 +700,10 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			continue
 		cp2.merge(at)
 		placed.append(cp2)
+		for dw: Dictionary in districts:             # the quarter gathers round its own ground: the temple's round the close
+			if (cp2["rule"].get("district", []) as Array).has(String(dw["id"])):
+				dw["anchor"] = cp2["pos"]
+				break
 		var rc: Rect2 = cp2["rect"]
 		g.take(rc)
 		streets.append(_ring_street(rc.grow(1.5), 1.5, String(cp2["id"])))
@@ -752,7 +756,10 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		wspec["type"] = String(cr["walls"])
 	var walled: bool = String(wspec.get("type", "none")) != "none" and not (tr.get("walls", {}) as Dictionary).get(String(wspec.get("type", "none")), {}).is_empty()
 	var suburb := int(round(float(homes_n) * float(tr.get("suburb", 0.08)))) if walled else 0
-	b.fill_homes(homes_n - suburb, trade, spread)
+	var made := b.fill_homes(homes_n - suburb, trade, spread)
+	if made * 4 < homes_n * 3 and not b.sight_to.is_empty():
+		b.sight_to.clear()                        # a hamlet short of its homes builds in the view after all
+		b.fill_homes(homes_n - suburb - made, trade, spread)
 	# ---- the wall
 	var wall_recs: Array = []
 	if walled:
@@ -760,6 +767,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		b.wall_recs = wall_recs
 		b.suburbs(suburb, ms, spread)
 	# ---- the streets that serve something are laid; the rest never were
+	if walled:
+		# The traveller arrives inside the gate of the road that brought them, on the main street, clear of the gatehouse.
+		for wg: Dictionary in wall_recs:
+			if bool(wg["gate"]) and String(wg["side"]) == "gate" and not arms.is_empty() and SettlementPlanner.poly_dist(wg["pos"], arms[0]["points"]) < 2.0:
+				var way0: PackedVector2Array = arms[0]["points"]
+				arrival = SettlementPlanner.poly_at(way0, maxf(Build._along(way0, wg["pos"]) - 11.0, 0.0))[0]
 	b.trim_streets(ms)
 	b.lay_streets(tr, lanes, wealth, cr, is_town)
 	b.outside(tr, trade, ms, s, ent, walled)
@@ -1231,6 +1244,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	# ---- the pieces first, then their heights: each on its ground, no neighbour more than half a metre off, so the wall's
 	# head runs level or steps a course at a time; the ground is made up under the low ones.
 	var plan_p: Array = []
+	var bank: Array[Vector2] = []            # where the wall meets water
 	for i in n:
 		var a: Vector2 = corners[i][0]
 		var c: Vector2 = corners[(i + 1) % n][0]
@@ -1251,6 +1265,25 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 		for k in runs:
 			var mid := a + t * sl * (float(k) + 0.5)
 			if gone > 0.0 and RealmRng.draw_f01(cx.s, cx.ent, C_WALL, 500 + salt + i * 40 + k) < gone:
+				continue
+			# At the water the wall runs on to the bank and ends in a tower: a run half in the water is cut to its dry part.
+			var e0 := mid - t * sl * 0.5
+			var e1 := mid + t * sl * 0.5
+			var w0 := _wet(cx.design, e0, 2.5)
+			var w1 := _wet(cx.design, e1, 2.5)
+			if w0 and w1:
+				continue
+			if w0 or w1:
+				var dry := e1 if w0 else e0
+				var far := e0 if w0 else e1
+				var at := 0.0
+				while at < sl and not _wet(cx.design, dry.lerp(far, at / sl), 2.5):
+					at += 0.5
+				at = maxf(at - 0.5, 0.0)
+				bank.append(dry.lerp(far, at / sl))
+				if at < 1.0:
+					continue
+				plan_p.append({"gate": false, "pos": dry.lerp(far, at * 0.5 / sl), "dir": nv, "sx": at / seg})
 				continue
 			plan_p.append({"gate": false, "pos": mid, "dir": nv, "sx": sl / seg})
 	var ys: Array = []
@@ -1277,6 +1310,10 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	# ---- towers where the wall turns, and along its long faces
 	if String(wr.get("tower", "")) != "":
 		var tw_at: Array[Vector2] = []
+		for bk in bank:
+			if tw_at.all(func(q8: Vector2) -> bool: return q8.distance_to(bk) >= 5.0) and b.wall_part(String(wr["tower"]), "", bk, (bk - g.c).normalized(), 1.0, relief + 1.0, false, "corner", out, id, [], null, tower_y.call(bk)):
+				id += 1
+				tw_at.append(bk)
 		for i2 in n:
 			if String(corners[i2][1]).begins_with("g"):
 				continue
@@ -1638,7 +1675,7 @@ class Build:
 		var aabb := Vector2(absf(t.x) * h.x + absf(face.x) * h.y, absf(t.y) * h.x + absf(face.y) * h.y)
 		var rc := Rect2(p - aabb, aabb * 2.0)
 		if at_y == null:
-			for q: Vector2 in ([p] if gate else [p - t * h.x, p, p + t * h.x]):
+			for q: Vector2 in ([p] if gate or side == "corner" else [p - t * h.x * 0.9, p, p + t * h.x * 0.9]):
 				if SettlementCity._wet(cx.design, q, 2.5):
 					cx.miss("wall_wet")
 					return false
@@ -1694,7 +1731,9 @@ class Build:
 			if String(iv.get("model", "")) != "":
 				model = String(iv["model"])
 		model = form_of(type, model)
-		var want := String(w.get("district", SettlementTown.district_of_type(type, districts)))
+		var want := SettlementTown.district_of_type(type, districts)
+		if want == "":
+			want = String(w.get("district", ""))          # a workshop no quarter names stands in the craft quarter
 		var aim := g.c
 		for d: Dictionary in districts:
 			if String(d["id"]) == want:
