@@ -331,3 +331,225 @@ at the hour they came); quick load (F9) after the quick save.
 0 SCRIPT ERRORs and 0 push_errors in the first-timer run 2, the explorer and the fighter run 1 (`errors` in each
 JSON). Warnings: 8,508 FALL-THROUGH warnings in the first-timer's run 1 (finding 3).
 
+
+## Round 2 (same tree, same seed 11; nothing merged)
+
+New drivers, all keys through the real scene as in round 1 (`how.tp = 0`, `how.code = 0` in every JSON; the
+stepping fallback is still counted as `step`):
+
+| Driver | What | Run |
+| --- | --- | --- |
+| `game/tests/qa/qa_play_repro.gd` | repros (b)-(e): F5 on the green, F9 after walking off; the barrow held-W test; sleep at 23:50; E wherever the HUD names the barrel | ~10 min |
+| `game/tests/qa/qa_play_repro2.gd` | repro (a) the forge from the spot where the HUD says *"[E] Work at the Smithy"*; (e) F5 inside a real barrow fight, fight on, F9 | ~5 min |
+| `game/tests/qa/qa_play_fighter2.gd` | the fighter past round 1: post, drill-master, the barrow, the wolf den, the roads, losing on purpose, the healer, nights to 30 h | ~15-25 min |
+| `game/tests/qa/qa_play_firsttimer60.gd` | the first-timer's first 60 game minutes; first 20 toasts and first 20 prompts in order (`QA_BLIND_E=1`: E at the quest's door even without a prompt) | ~2-5 min |
+
+`qa_play_lib.gd` gained `prompt_log` (each prompt the first time it shows, with the minute) and `seek()` (walk by
+keys round a wall: when W toward the goal stops gaining, try 45/90/135 degrees off for a second each). Neither
+changes what the round 1 drivers do.
+
+### Round 1's key bugs, re-verified
+
+| # | Round 1 finding | Round 2 | Evidence |
+| --- | --- | --- | --- |
+| a | Forge shift: no cap, no time (fighter F1) | **CONFIRMED, identical numbers** | `repro2`: at (17,18), HUD *"[E] Work at the Smithy"*, pick `''`, `legacy_key_action` = `forge`. E x5: purse **+26, +26, +26, +27, +27** (130 -> 262), sky clock +0/+1/+0/+0/+0, Chronicle +0 every press, craft skill 40.0 -> 41.5 -> 43.0 -> 44.5 -> 46.0 -> 47.5, journal +1 a press, toast *"You put in a shift at the forge. The smith pays you, and the work goes to market."* Path: `living_valley.gd:3053-3060` submits `day_labour` straight away. One step west, at (15,18), the HUD says *"[E] Descend into Hollowbone Barrow"* and E goes down (the HUD and the key agree there). |
+| b | E under the barrel's prompt sleeps the night (first-timer 1) | **CONFIRMED** (1 spot of 4) | `repro`, day 2: at (-19.7,-13.2) HUD *"[@interact] Step up on the performer's barrel"*, pick `''`, legacy `rest`: E -> **clock +480, purse -12**, no card, toast *"You take a room for the night and sleep..."* (07:02 -> 15:05, a sleep by day). At (-18.4,-14.1), (-18.9,-15.7), (-17.3,-14.9) the same prompt opened *"The performer's barrel / A crowd of 3 would hear you now."* At (-17.3,-14.9) the HUD said barrel while the pick said *"[E] Ask Ser Alden of Oakhaven to join you"* (E opened the barrel). Cause unchanged: `valley_family.gd:1066-1076 try_interact` yields to a nearer talker, then `legacy_key_action` rests (`living_valley.gd:3082`). |
+| c | Sleep at 23:54 skips a day (explorer 1) | **REFUTED as stated; CONFIRMED with its real cause** | `repro`: sleep at **23:50** with the Chronicle at 23:00 (day-min 1380) woke **07:00 day 2, sky +430, Chronicle +480**: correct. The day is lost only when the Chronicle runs *ahead* of the sky. What puts it ahead is a defeat: `valley_defeat.gd:138-140` advances the living clock `hours * 60` but never moves the sky (`AtmosphereRig.set_hour`), unlike `valley_orientation.gd:128-131`. `fighter2`: downed in the barrow at sky 18:54, Chronicle day-min 1080 -> **1380 by 19:02** (sky +8 min); at 19:36 the Chronicle read 03:00 next day, at 23:38 it read 07:00, after the lookout defeat 11:00, at 00:26 sky it read 12:00 (**12 h ahead**). `sleep_until_morning` (`valley_orientation.gd:118`) then lands a day late. Round 1's explorer had been downed at 23:40 just before his 23:54 sleep: same chain. |
+| - | "Hours have passed" after 4 minutes (explorer 3) | **CONFIRMED, same cause** | `fighter2`: toast *"Someone found you and tended your hurts. Hours have passed."* at 18:56; sky clock 18:54 -> 19:02; `last_defeat.hours` = 4 (Chronicle +5 h). The player sees an evening sky and a clock that did not move. |
+| d | Walking in the barrow by keys leaves the level (first-timer 3) | **REFUTED: a driver artifact** | `repro`: from the barrow entry (8201,-10) W held 10 s at four headings (0/90/180/270 degrees): moved 2.1/1.5/4.2/2.7 m, the walls stopped him every time, y stayed 2.5, **0 warnings** (no FALL-THROUGH). Round 1's 469 m walk came from the drivers' stepping fallback (`LifeJourney.walk_to`, `tests/life/life_journey.gd:50-62`, which sets the position through walls at y 0 toward a *town* spot) - not from keys. The fall net's 8,508 lines were it fighting the stepping each frame. No game bug found here. |
+| e1 | F9 never pressed in round 1 | **WORKS** (one nit) | `repro`: F5 on the green at 18:00 (*"Journey saved."*), walked off and went down the barrow, F9 at 18:08 -> back at (5,16) in town, out of the barrow, purse 130, 0 errors, toast *"Journey restored."*. Nit: the **sky clock does not go back** (18:08 stays 18:08; the Chronicle was in the same hour so it could not show). **A 28.8 s frame** on F9 (30.7 s in `repro2`). |
+| e2 | F5 in a fight, then F9 | **WORKS** | `repro2`: in the barrow 1.6 m from a foe, 3 swings, F5 (hp 100, 5 foes, 12 item kinds); fought on 8 min to **hp 19, 3 foes killed, +Shiny Hoard, +Stolen Tools**; F9 -> still below ground at the save spot, **hp 100, 5 foes back, the two loot items gone**, the fight resumes (hp 76 -> 65 within 5 s). Sky clock again not restored (18:29 saved, 18:37 after). |
+
+### Fighter, round 2 (`qa_play_fighter2.gd`, every rule on)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 18:09 | timber post | 8 left-mouse swings, arming sword | **no skill change** (round 1 confirmed) |
+| 18:14 | drill-master | E, `lesson_blade` | -120 (130 -> **10**), *"Your blade work improves: level 26."*; second click *"The lesson is 124 copper and your purse will not cover it."* |
+| 18:22 | barrow | E | *"You go down into the Hollowbone Barrow."*, 5 foes in sight |
+| 18:36-18:54 | barrow | `seek` by keys round the walls, left mouse | the foes sit behind walls: first round 0 swings; hp 100 -> 56 -> 6 (*"A goblin flings its torch at your feet."*), 4 swings, **down** |
+| 18:56 | barrow | (down 2.5 s) | `last_defeat` = `{outcome: rescued, victor: environment, hours: 4, hp: 0.5, coin_taken: 0}`, toast *"Someone found you and tended your hurts. Hours have passed."*; **he wakes where he fell, among the same five, with 1 s of grace** (`living_valley.gd:4268-4270`), hp 50 -> 16 -> 0: **down again** (`_defeat_seq` 2) |
+| 19:02 | barrow | E | up into Belorgard **at hp 0, still downed**; a second *"Someone found you..."* toast at 19:03 |
+| 19:36-19:41 | wolf den (116,136) | fight by keys | 9 foes; 26 swings, 3 killed, blade 28 -> 30 (*level 28*, *level 29* toasts), hp 50 -> 33; no prompt, no card at the den (19:36) |
+| 19:45-22:55 | hunting ground, mill road, east highroad | W, E on fresh prompts | met: boar, the hunting ground (`buy:bow` refused at 10 copper, no words why), the Hunter's Trailhead (`inspect_spoor`: *"Red Deer · Cloven Hoofprint [chevron_hoof ^V] · Fresh 96% · Conf 83%"*), the river (*"Your lungs burn. Swim up!"* on the mill road again), Odile Vane, **pilgrims** (`wild:2`, choices `talk, help, rob, avoid`; *"You walk with them a mile. Their leader says: They say Rosiaholt is starving."*), a fox. **No highwaymen in 3 h 10 of road** (and no card with a `fight` choice) |
+| 23:38 | bandit lookout | stand still among them (lose on purpose) | down in 16 s; **robbed twice** (two downs again: `_defeat_seq` 3 -> 4): `{outcome: robbed, victor: brawl, hours: 2, hp: 0.25, coin_taken: 2}`, *"You come to with a lighter purse."*; purse 7 -> 2, hp 25, needs *Hungry*; sky +21 min, Chronicle +4 h |
+| 00:26 d2 | Edyth's cottage (-23,13) | E on *"[@interact] Matron Edyth, the healer"* | card *"Matron Edyth Barrow / You look hale enough to me. Come back if a fever takes you."* **at hp 25 of 100**, no buttons |
+| 00:33 | Flagon forecourt | E (no prompt shown) | *"The innkeeper shakes their head: a room is 12 copper and your purse cannot pay it."* - the fighter is broke after one lesson and one defeat; run 1 of this driver stopped here at 393 played minutes |
+
+The same driver run twice gave two different evenings (round 1 called the drivers deterministic; they are not:
+the frame hitches change what the clock shows on arrival). Run 2: no barrow defeat (the five barrow foes stood
+2.4-2.5 m away behind the walls for seven 45 s rounds: **0 swings landed, 0 damage either way**), the wolf den at
+20:47 (9 foes, 27 swings, 3 killed, hp 100 -> 90), and on the mill road *"Leofa Wainwright / And to you. We are bound
+for the mill, out of Belorgard."* (the travellers' one line again, round 1 fighter F6).
+
+Run 2 went on from there (the driver now earns the room at the forge when the innkeeper refuses):
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 01:07 d2 | bandit lookout | stand still (lose on purpose) | down in 26 s; `{outcome: none, victor: brawl, hours: 0, hp: 0.4}` *"You get back on your feet."* - then, still among them, **down again** (`_defeat_seq` 2): *"You were patched up on credit; the debt is paid from your purse."* (purse 7 -> 0) |
+| 01:44 | Edyth (-23,13) | E on *"Matron Edyth, the healer"* | again *"You look hale enough to me..."* **at hp 31** |
+| 01:50 | Flagon | E | *"The innkeeper shakes their head: a room is 12 copper..."* |
+| 02:04-02:05 | smithy (17,18) | E twice on *"[E] Work at the Smithy"* | +26, +26 (0 -> 52) in one minute: the forge is the broke player's way back |
+| 02:17 -> 07:00 | Flagon | E | slept +283, -12 |
+| 07:13 / 07:17 | post / drill-master | 6 swings; `lesson_blade` | no skill change; *"The lesson is **136** copper"* (124 yesterday) |
+| 07:17 -> 15:33 | Flagon | E (by day) | **slept +480 by day**, -12; toast *"You feel the fever coming on: Swamp Ague"* |
+| 15:46 -> 00:07 d3 | Flagon | E | +480, -12 |
+
+### Fighter samples (round 2)
+
+| Sample | Played | Where | Purse | HP | Needs | Skills | Quests / markers |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 h (run 1, 19:02) | 62 | barrow stair | 10 | 0 (downed) | - | blade 27 | Dusk on the Meadow Road / 1 |
+| 5 h (run 1, 00:26 d2) | 386 | Edyth's door | 2 | 25 | Hungry | blade 30 | same / 2 |
+| 5 h (run 2, 01:44 d2) | 464 | Edyth's door | 0 | 31 | - | blade 30 | same / 2 |
+| **30 h (run 2, 00:07 d3)** | **1807** | Flagon | **16** | **31** | **Hungry Parched Swamp Ague** | blade 30, craft 43 (from 2 forge presses) | **still "Dusk on the Meadow Road"** / 2 (the road in, the wayside shrine) |
+
+At 30 hours the fighter has 16 copper, the hit points he had after his second defeat (three paid nights did not
+heal him), a fever, blade 30 (25 at the start: +1 bought, +4 at the wolf den), and the first quest still open
+(his sleeps were at the Flagon's forecourt but the quest's *"Reach the door of the Sunken Flagon"* never turned
+over for him - the first-timer's did, in round 1, during a sleep).
+
+### Findings, round 2 (new)
+
+R1. **broken - a defeat moves the Chronicle hours ahead of the sky, and every clock rule after it is off.**
+    `valley_defeat.gd:138-140` (`clock.advance_minutes(hours * 60)`) without `AtmosphereRig.set_hour`. Measured:
+    sky +8 min, Chronicle +5 h (barrow); 12 h apart by 00:26. This is the cause of round 1's explorer 1 (sleep skips
+    a day) and explorer 3 ("Hours have passed" after 4 minutes).
+R2. **broken - waking from a defeat among the same foes downs you again.** Barrow (run 1): *rescued* -> woke where he
+    fell, hp 50, 1 s of grace (`living_valley.gd:4264-4268`), down again within 10 s, a second *"Someone found
+    you..."*; he then climbed the stair **at hp 0, still downed**. Lookout (run 1): robbed twice, 7 -> 4 -> 2. Lookout
+    (run 2): *"You get back on your feet."* then patched up on credit, 7 -> 0. Every defeat in round 2 was a double
+    defeat. "Rescued" and "patched up" happen where the enemy still stands.
+R3. **broken - the healer does not heal wounds**: *"You look hale enough to me. Come back if a fever takes you."* at
+    hp 25/100 and 31/100, no buttons (`valley_needs.gd`, the healer only sells fever remedies). **Sleep does not
+    heal either** with every rule on: hp 31 through three paid nights (*"You wake warm, dry and rested."*). With
+    the defaults it does (round 1 first-timer: 42 -> 100).
+R4. **broken (first E of the game) - E at the quest's door with no prompt rents a room and sleeps 12 h 48.** First-timer
+    run A, 18:12 at (-21,-13): HUD empty, pick empty, E -> clock +768, -12, the first hour gone at minute 12. Run B
+    reached the same spot with Dain Copper there and got his talk. `legacy_key_action` answers `rest` within 8 m of
+    the Flagon whatever the HUD shows (`living_valley.gd:3082`). Same root as round 1 first-timer 1 and 8.
+R5. **unreachable - the barrow fight by keys.** The five barrow foes stood 2.4-3.9 m from the entry corridor behind
+    its walls; `seek` by keys round the walls got no closer than 2.4 m (fight needs 2 m), 7 rounds x 45 s, 0 swings,
+    in run 2; in run 1 the foes came to him (torch thrower) and downed him. Either they are behind something a
+    player cannot pass or the way round is longer than a corridor-feel walk; worth a look with eyes.
+R6. **unreachable - highwaymen.** 3 h 10 (run 1) and 3 h (run 2) of mill road and east highroad: pilgrims twice
+    (`talk, help, rob, avoid`), travellers, beasts; no toll-takers, and no road card offered `fight`. The road
+    encounter director's mean is one encounter per ~300 m outside town (`wild_encounter_director.gd:9-12`); the
+    pilgrims are the only `wild:` encounter met in ~6 h of road across the two runs.
+R7. **too much - the drill-master's price climbs on a broke man**: 120 for one level, 124 the same evening, 136 the next
+    morning. One lesson leaves a starting fighter with 10 copper; the only quick money is the forge exploit.
+R8. **dull - the timber post teaches the sword nothing** (8 swings day 1, 6 swings on day 2 morning and afternoon: no
+    change; round 1 fighter 3 confirmed).
+R9. **good - the wolf den fights by keys** (both runs: 9 foes, 26-27 swings, 3 killed, blade +2 and level-up toasts),
+    **quick save/load works in town and mid-fight** (repro e1/e2), the innkeeper's refusal says why, and **0 script
+    errors, 0 warnings** in all five round 2 runs.
+R10. **broken (headless) - the hitches again**: 39.0 s, 36.5 s, 27.3 s, 25.2 s, 13.0 s on the fighter's road legs;
+    28.8 s and 30.7 s on F9. Same places as round 1 (leaving town, long walks).
+
+### First-timer, round 2: the first 60 minutes (`qa_play_firsttimer60.gd`)
+
+**Run A (E at the quest's door, as round 1 did).** 18:00 arrive, the cult-leader proclamation toast. 18:08 *"[E]
+Look over the stall"*. 18:12 at the Flagon forecourt (-21,-13) (stuck 13 m short by a straight walk; 2.7 s frame):
+**no prompt on the HUD, no pick** (round 1 had *"[E] Talk to Dain Copper"* here: Dain was elsewhere this time).
+The journal's only objective is *"Reach the door of the Sunken Flagon before full dark."*; he presses E at the door:
+**clock +768, d2 07:00, purse -12**, toast *"You take a room for the night and sleep. You wake warm, dry and
+rested."* His first hour ended at minute 12, with one E press on a blank prompt.
+
+| Played min | Toasts | Prompts | Keys | Panels | New words |
+| --- | --- | --- | --- | --- | --- |
+| 0-9 | 1 | 1 | 0 | 0 | 3 |
+| 10-19 | 0 | 0 | 1 | 0 | 0 |
+| 20-779 | (asleep) | | | | |
+| 780-789 | 1 | 0 | 12 | 5 | **79** (I, J, M, K, L panels) |
+
+First toasts, in order: T1 [18:00] *"A proclamation is nailed to the notice board: Cult leader: Odo of Selarthas"*;
+T2 [d2 07:00] *"You take a room for the night and sleep. You wake warm, dry and rested."*. First prompts: P1 [18:08]
+*"[E] Look over the stall"*. That is all there was before the night was gone.
+
+**Run B (E only under a prompt; Dain Copper was at the door this time).** Counts per ten minutes:
+
+| Played min | Toasts | Prompts | Keys | Panels | New words |
+| --- | --- | --- | --- | --- | --- |
+| 0-9 | 1 | 1 | 0 | 0 | 3 |
+| 10-19 | 1 | 2 | 4 | 1 | 4 |
+| 20-29 | 3 | 4 | 16 | 7 | **87** (the I/J/M/K/L panels) |
+| 30-39 | **8** | **8** | 13 | 4 | 14 |
+| 40-49 | 1 | 3 | 5 | 2 | 4 |
+| 50-59 | 6 | 3 | 4 | 1 | 13 |
+
+21 toasts, 18 prompts, 16 distinct panels/cards and **126 new capitalised words in 60 minutes**; 0 errors. Round 1's
+"65 empty minutes" (first-timer 9) did not recur: that hour was emptied by the round 1 roam's 40/80 s real-time caps
+and a wall, so finding 9 is **refuted as a game fault** (partly a driver one). The burst is real: minutes 28-34 bring
+a cutpurse, a dog and a knight into the war band and a lute performance.
+
+First 20 toasts, in order (played minute):
+
+1. [0] *A proclamation is nailed to the notice board: Cult leader: Odo of Selarthas*
+2. [14] *The stall is shut for the day. Its keeper is at the Flagon; it opens again in the morning.*
+3. [28] *Vespera pockets the money. 'Pleasure doing business. Let's find something worth taking.'*
+4. [28] *Vespera the Cutpurse joins your war band.*
+5. [28] *Vespera the Cutpurse glances at you. 'Still here. Still watching how you go about things.'*
+6. [32] *Patch follows you now. Feed them each day; whistle to call them.*
+7. [32] *Patch eats every scrap.*
+8. [33] *Alden bows his head. 'Then my blade and my name ride with you.'*
+9. [33] *Ser Alden of Oakhaven joins your war band.*
+10. [33] *Ser Alden of Oakhaven glances at you. 'Still here. Still watching how you go about things.'*
+11. [34] *23 copper in tips from a crowd of 16.*
+12. [34] *Orin Forge: "A fair turn."*
+13. [38] *Patch eats every scrap.*
+14. [44] *You go down into the Hollowbone Barrow.*
+15. [54] *Something heavy drops onto you from the dark above!*
+16. [57] *The spider spits a rope of silk. It clings to your legs.*
+17. [57] *You come back up into Belorgard.*
+18. [58] *You put in a shift at the forge. The smith pays you, and the work goes to market.*
+19. [59] *Royal Stables: Groomed Destrier — Bond 55% (Steadied)!*
+20. [59] *Royal Stables: Groomed Destrier — Bond 67% (Battle Trained)!*
+
+First prompts, in order (18 in the hour):
+
+1. [8] *[E] Look over the stall*
+2. [12] *[E] Talk to Dain Copper*
+3. [26] *[E] The produce buyer*
+4. [28] *[E] Ask Vespera the Cutpurse to join you*
+5. [28] *[E] Speak with Vespera the Cutpurse*
+6. [32] *[@interact] Kneel by a stray hound*
+7. [32] *[@interact] See to Patch*
+8. [33] *[E] Ask Ser Alden of Oakhaven to join you*
+9. [33] *[E] Speak with Ser Alden of Oakhaven*
+10. [33] *[E] Talk to Orin Forge*
+11. [34] *[@interact] Step up on the performer's barrel*
+12. [38] *[E] Talk to Nell Barrow* - **E opened Patch's card** (pick `talk:children_0`, panel *"Patch / Hunger 0 of 100. Loyalty 80 of 100."*, `feed` x2 at -2 each, loyalty 80 -> 100): round 1 first-timer 2 **confirmed**
+13. [40] *[E] Talk to Garren Pike*
+14. [40] *[E] Look at the stocks*
+15. [44] *[E] Descend into Hollowbone Barrow*
+16. [58] *[E] Work at the Smithy*
+17. [59] *[E] Look*
+18. [60] *[E] Work at the forge* (a second wording for the same forge, a minute after the first)
+
+What a reader of these lists meets: a cult leader and a place name before anything to do; the first help a stall
+that is shut; then in six minutes three companions (one a cutpurse paid 40), a dog fed though not hungry, and the
+same "Still watching how you go about things" from two of them; a dungeon at minute 44; a trap and a spider; the
+forge's free money; a horse bonded in two clicks. Nothing on the list is the quest the journal names.
+
+### Round 1 findings: confirmed or refuted
+
+| Round 1 | Verdict (round 2) |
+| --- | --- |
+| first-timer 1 (barrel prompt sleeps) | **confirmed** (repro b; 1 spot in 4, +480 min, -12) |
+| first-timer 2 (talk prompt opens the dog's card) | **confirmed** (first-timer B, *Talk to Nell Barrow* -> Patch, -4) |
+| first-timer 3 (barrow walked out of; 8,508 fall-net lines) | **refuted**: the driver's stepping fallback, not keys (repro d: walls hold, 0 warnings) |
+| first-timer 4 (companions in half an hour) | **confirmed** (Vespera 28, Patch 32, Alden 33) |
+| first-timer 5 / fighter 1 (forge: no cap, no time) | **confirmed**, same numbers (+26 x3, +27 x2, clock +0/+1) |
+| first-timer 8 (E at the Flagon sleeps without asking) | **confirmed and worse**: also with no prompt at all (R4); by day 8 h (fighter run 2 07:17 -> 15:33) |
+| first-timer 9 (an empty first hour) | **refuted** as a game fault (run B: 21 toasts, 18 prompts in 60 min) |
+| first-timer 11 (jargon first toast) | **confirmed** (same toast at 18:00 in all five runs) |
+| explorer 1 (sleep at 23:54 skips a day) | **refuted at 23:50 on its own** (+430, woke 07:00 d2); **confirmed after a defeat**: the cause is R1 |
+| explorer 3 ("Hours have passed" in 4 minutes) | **confirmed**: sky +8, Chronicle +5 h (R1) |
+| explorer 4 / fighter 7 (hitches) | **confirmed** (R10) |
+| fighter 3 (the sword teaches nothing at the post; lessons dear) | **confirmed** (R7, R8) |
+| fighter 6 (travellers share one line) | **confirmed** (*"And to you. We are bound for the mill / for Belorgard, out of ..."*) |
+| fighter 8 (barrow, den, defeat, healer unreached) | **reached**: den good (R9); defeat double (R2); healer does not heal (R3); barrow fight unreachable by keys in run 2 (R5) |
+| "quick load never pressed" | **works**, sky clock not restored, 29-31 s frame (repro e1/e2) |
+| "the drivers are deterministic" (fighter, round 1) | **refuted**: same seed, two fighter runs, two different evenings (the hitches move the clock) |
+
+Raw logs are not committed (scratch only); every number above is from a log line of these drivers.

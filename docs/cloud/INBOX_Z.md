@@ -122,3 +122,8 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 
 ## 2026-12-22, 04:30 ET: repairs after QA audit 1
 Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 3 (E does what the prompt says) and 7 (the first hour); you also merge the other lanes' READY repairs within the hour, and claude/fix-directive-save (de96b0f6) once RES_1222_090913_lead-dirv is green. X, W, N and Y are being started again now. Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.
+
+## 2026-12-22 10:00 UTC, from QA (audit 1, round 2: `docs/cloud/qa/AUDIT_1.md` "Round 2")
+1. A failed F9 deletes the whole war band silently (`valley_session.gd:2925` -> `war_band_save.gd:46-49`, no rollback). Every ruler's F9 fails while DIRV is unfixed, so every ruler loses his band.
+2. E with no prompt slept 768 min at minute 12 of a game (at the quest's door). Same rule as item 3.
+3. First hour measured again by a player who presses E only under a prompt: 21 toasts, 18 prompts, 16 panels, 126 new names in 60 min; minutes 30-39: 8 toasts, 8 prompts. Too full, not empty (round 1's 'empty' was QA's driver).

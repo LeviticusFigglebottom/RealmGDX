@@ -302,3 +302,206 @@ Cross-cutting findings:
 7. **Not reached by any player here** (say so, do not assume): crafting an item and selling it, fishing/farming/quarry
    output, a caravan met on the road, a road encounter, sieges, war, plots, a lock-up stay, the fence, a disguise,
    loan default, death and permadeath, the counting house's interest.
+
+---
+
+# Round 2 (same day, merged tree `claude/cloud-z-all` taken in first; no native or schema change came with it)
+
+New drivers: `qa_play_trader3.gd` (the profit loop, repeated), `qa_play_lord2.gd` (war first), `qa_play_lord3.gd`
+(a war band census; user args `-- war f5`), `qa_play_chaos2.gd` (loan default, fence, lock-up, attack key, a fall).
+`qa_play_trader2.gd` was run as written. Same seed (11), same preset, same honesty table as round 1: walking is the
+teleport-walk, facing is set, every verb is E / a key / a clicked choice. Two things are **not** player acts and
+are marked where used: `qa_play_lord3.gd` listens to the band's `member_left` signal, and `qa_play_chaos2.gd` reads
+`ValleyLaw` and the encounters' hit counter to see whether a blow landed.
+
+## R2.1 The TRADER: making, the land, the price board
+
+### Timeline (trader2 then trader3, both from New Journey; Eastgate Cottage bought, one night slept there)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| d1997 07:01 | a stall | E | "The stall is still shuttered. Its keeper opens it at half past seven." (no grain bought: the driver was early) |
+| 07:11 | forge | Buy, Forge a knife, Sell | buy **-173** ("a bar of iron and a sack of charcoal"); notice "You made Iron Knife: sound work, worth about 45 copper **(the materials cost 40)**"; sell **+72** |
+| 07:18 | yard kitchen | Buy, Cook a pot of stew, Sell | -31, "worth about 37 copper (the materials cost 28)", **+59** |
+| 07:22 | wise-woman's bench | Buy, Brew, Sell | -21, "Healing draught (water): rough work, worth about 11 (the materials cost 12)", +18 |
+| 07:39 | mill race | Buy a rod (12), Cast (20 min) | toll 3 coin on the bridge; "You land Brook Trout (1.3 kg)" |
+| 08:31 | produce buyer | Sell 1 Meat and Fish | +19 |
+| 08:45-10:15 | quarry | Buy a pick (30), Work the face x2 (45 min each) | stone 2, iron 1 |
+| 10:29 | produce buyer | Sell 2 Stone at 47, 1 Iron at 82 | **+176**; price board stone 63->59, iron 109->106 |
+| 10:34-10:35 | forge x3 | buy/make/sell | sells **72 -> 53 -> 42**, then "(off) Sell the smith your Iron Knife (35 copper)", hint "Fair worth 45; the town pays x0.78; **3 sold here today of 3**"; buy "(off)": "From the smith's own store: 0 more today". Forge loop x10: purse 1749 -> 1337 (**-412**) |
+| trader3 d1997 07:05 | kitchen x10 | buy/make/sell | gains **+28, +14, +5**, then **-31** (bought, cannot sell: 3 a day), then everything off |
+| 07:21-09:36 | quarry | Work the face x4 | "The face gives 2 blocks of stone." x3, 4th: "You are too winded for that. Catch your breath first." |
+| 09:50 | produce buyer | Sell 6 Stone | **+282**, stone 63->51; toast "Stone is cheap at Belorgard's market today: the stalls are full of it." |
+| 10:05-12:34 | quarry, buyer | 3 digs, sell 6 | +228, stone 51->44 |
+| 12:49-18:02 | quarry | 8 digs | "The loose stone is all taken. The face wants a day or two of weather before it gives more." x6, nothing |
+| 18:14-21:07 | mill race | 8 casts (20 min each) | 4 fish, 4 "Nothing bites."; sold 4 for **+76**, meat_fish 25->22, "Meat & Fish is cheap ... today" |
+| 21:08 | a stall | E | "The stall is shut for the day." |
+| d1998 07:00 | home | sleep | board recovers overnight: **stone 44->62, meat_fish 22->26** |
+| 07:05 | kitchen x4 | | +13, +4, **-2**, -30 (the stew sells lower than yesterday: the glut is still on) |
+| 07:20-09:49 | quarry, buyer | 3 digs + sell | the face gives again (**next morning**, not "a day or two"): +202 |
+
+Purse: 1875 -> 1675 (house) -> **2419** at +39h49 (trader3). Profit per in-game day, best route: quarry about
++500 on day 1, +200 on day 2; kitchen +47 a day at most; fish about +10 an hour; forge and bench lose.
+
+### Trader findings, round 2
+
+R2-T1. **There is a profit loop, and it is bounded.** (good) The quarry and the yard kitchen earn; every earner has
+three limits that a player meets in one morning: a stock (the quarry face empties after about 12 blocks: "The loose
+stone is all taken"), the body ("You are too winded for that"), and a sale cap or glut (kitchen and forge: "3 sold
+here today of 3", `valley_craft_stations.gd:188`; land goods: the buyer's glut, `n/valley_land.gd:1156-1176`).
+The price recovers overnight. Roughly +2.3x the starting purse in a week of quarrying: not runaway.
+R2-T2. **The price board moves with what the player sells.** (good; refutes round 1 finding 4 for land goods)
+Stone 63 -> 59 -> 51 -> 44 as the trader sold 2, 6, 6 blocks; meat_fish 25 -> 22 after 4 fish; with a toast
+"Stone is cheap at Belorgard's market today: the stalls are full of it." and a journal page. Grain still never
+moved (no grain was sold; the stalls were shut at 07:01 and 21:08).
+R2-T3. **The forge always loses, and its card says otherwise.** (broken) Materials cost **173** (iron and charcoal
+at the board's price), the knife is "worth about 45 copper (**the materials cost 40**)" and sells for 72 at best:
+-101 a knife, -412 over the forge loop. The "materials cost" in the notice is not what the player paid
+(`valley_craft_stations.gd:331-333` prints `cost_cp`, the recipe's own figure). The bench loses too (-21 / +18).
+A merchant who tries the trade the town's biggest building offers is punished for it, and told he made a profit.
+R2-T4. **Making takes no time.** (too much / odd) Buy, make and sell at the forge or kitchen all happen inside the
+same in-game minute (07:18, 10:34-10:35), while a cast is 20 minutes and a dig 45. The deep mode (hands-on) was
+not tried.
+R2-T5. **The quarry's words and its refill disagree.** (dull) "The face wants a day or two of weather" at 13:34;
+it gives again at 08:05 the next morning.
+R2-T6. **The cap is per station per day and silent until hit.** (dull) The 4th stew is bought (-31) before the card
+says sell is off; the buy stays enabled after the 3rd sale ("buy" on, "sell" off: a trap). trader3 lost 31 twice.
+
+## R2.2 The LORD: war first
+
+### Timeline (lord2, from New Journey -> "Rule a Realm"; Yvain of Keliford, ruler)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| d1996 18:06 | war-council table | Realm decrees | all on except "Seek peace" ("The realm is at peace."); **7 "Declare war on ..." choices** (Corobrook, Ithendor, Asharven, Ularic, Dunaegard, Morawick, Halunias) |
+| 18:07 | table | Declare war on the Kingdom of Corobrook | toast "Decree: Yvain of Keliford takes the Empire of Caeliabrook to war against the Kingdom of Corobrook"; realm `wars 1`, directive `declare_war, days_left 180` |
+| 18:07 | table | Realm decrees again | **every decree off**, each "The realm already follows a decree." - including "Muster the levies" and "Seek peace" |
+| 18:07 | anywhere | F5, F9 | "The journey could not be saved." / "There is no quick save to go back to."; stderr `quick save failed: Chronicle snapshot invalid: unknown chunk 'DIRV' is not OPTIONAL; refusing (15.1)` (`living_valley.gd:3112`) |
+| 18:07 | | (toast) | "A proclamation is nailed to the notice board: Siege orders" |
+| 18:16-18:21 | yard muster, Bram, sellswords' camp | Hire x2 (40 each), Take Bram on, Contract 3 swords for 3 days (60) | band 6: "The Grey Lances join your war band: 3 swords until the dawn of day 1999." |
+| 18:20 | yard muster | look for "March with the levy" | **not offered** (the realm has `army 0, army_troops 0`: no host to march with) |
+| 18:30 | table | Plots | every choice off: "**You rule here. Nobody plots against themselves.**" (start a plot against Yvain; back Maud / Brana / Fulk / Jory) |
+| 18:35 | notice board | E | "Proclamation: Able-bodied folk report to the watch-house for drill." |
+| d1997 07:00 | Flagon | sleep | toast "War with the Kingdom of Corobrook"; dawn wages paid automatically: wage log `paid 36` |
+| 07:08 | yard muster | E | band 6 of 6 ("Your war band is full (6)"); **no "Pay the wages" choice** (nothing owed: wages are taken at dawn) |
+| 07:18 | F5 | | fails again, same line |
+| 15:19 | Flagon (slept 8 h by day) | | **band 0**; wage log unchanged (no desertion recorded); the Grey Lances' contract ran to day 1999 |
+| +21 h .. +54 h | table, muster, F5 every 8 h | | decrees all off (days_left 180 -> 178), `army 0`, no march, no battle, no siege; **realm treasury 25830 in every sample**; every F5 fails |
+
+### Band census (lord3, the `member_left` signal listened to)
+
+- No decree, no F5: hired the same six; three sleeps at the Flagon (18:07 -> d1997 23:12): **all six still there**,
+  `losses 0 deserted 0`, no `member_left` at all.
+- War declared first, then a (failing) F5 after the first sleep, **no F9**: all six still there after three sleeps.
+- So neither the decree nor the failed save empties the band. What lord2 (and round 1's lord) did and lord3 did not:
+  **F9 with no quick save on disk** ("There is no quick save to go back to.").
+
+### Lord findings, round 2
+
+R2-L1. **Confirmed: after any decree the game cannot be saved.** (broken, severe) War this time, not taxes: the very
+first F5 after the war decree fails, and so does every F5 for 54 in-game hours. Cause confirmed in code:
+`chronicle/src/save.cpp:251` writes a `DIRV` chunk whenever a directive is active (`{"DIRV", 1, ..., true, true}`,
+"absent while empty", `save.cpp:263-265`); `game/core/save_game.gd:55-81` (`REGISTRY_LIST`) has no `DIRV` row, so
+`save_game.gd:818-822` refuses it as an unknown contract chunk. The trader's and chaos-maker's F5 (no decree) work.
+R2-L2. **Confirmed: one decree locks every decree for 180 days - and war locks the levy.** (broken for play)
+`chronicle/src/players.cpp:711` `if (w.directive_of(fid)) return DR_ACTIVE; // one active directive per realm`;
+the length is the world knob `politics.directive_days` (default 180, range 30-1080, `data/config/schema.json:6108`).
+Declaring war first is worse than taxing first: "Muster the levies" is refused with "The realm already follows a
+decree", the realm keeps `army 0, army_troops 0`, and "Seek peace" is also locked. A ruler at war cannot raise a
+host or make peace for half a year.
+R2-L3. **War declared, then nothing.** (broken / unreachable) In 54 hours after the declaration: no host, no march
+("March with the levy" needs the realm's army, `combat/warband/valley_war_band.gd:1309-1335`), no battle
+(`ValleyBattle.is_active()` false in every sample), no siege, nothing on the map table but the locked decrees.
+The world answers only with notices ("Siege orders", "War with the Kingdom of Corobrook", "report to the
+watch-house for drill"). The treasury reads 25830 at every sample (taxes do not visibly arrive either).
+R2-L4. **A failed quick load (F9) dismisses the whole war band, silently.** (broken) lord2: band 6 at 07:08, F5 fails
+(DIRV) and F9 says "There is no quick save to go back to." at 07:18; at the next look (15:19) the band is 0, with no
+desertion in the wage log and a sellsword contract that ran to day 1999. lord3 without F9 (with and without the war
+decree and the failed F5) keeps all six through three sleeps. Cause in code: `ValleySession.load_valley`
+(`scenes/valley/valley_session.gd:2925`) calls `WarBandSave.begin_load` before the file is opened, which clears every
+slot's band (`combat/warband/war_band_save.gd:46-49`, `band.slot_from_dict(s, {})`); the failure path's rollback
+(`valley_session.gd:3040-3071`) restores many subsystems from the pre-load snapshot but not the band. With R2-L1 a
+ruler hits this every time: the save fails, so the load fails, so the band is gone. **This explains round 1 lord
+finding 5**, and corrects part of it: at 07:08 round 1 the muster card listed only "Send Sister Maren home" because the
+card offers a dismiss row for the *last* living member only (`valley_war_band.gd:1288-1293`), not because Hild and
+Bram had left; the band emptied after round 1's F5+F9 at 08:07.
+R2-L5. **Wages: no player path, and none needed.** (dull) Wages are taken at dawn from the purse ("paid 36" on
+day 1997); "Pay the wages you owe" (`valley_war_band.gd:1297-1300`) appears only when the purse was short. With
+4000 coin it never shows. A ruler never pays his band from the realm's treasury.
+R2-L6. **The plots page is dead for the ruler and for a commoner.** (dull) Ruler: every row off, "You rule here.
+Nobody plots against themselves." Commoner (chaos2, 18:59): "(off) Start a plot against Yvain of Keliford" and four
+"(off) Back X for the seat" - no row was ever enabled for either player.
+
+## R2.3 The CHAOS-MAKER, part 2
+
+### Timeline (chaos2, from New Journey -> "The Open World"; purse 225)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| d1996 18:06 | counting house | Borrow 200 for 7 days | purse 225 -> 425; loan #40001 |
+| 18:08 | Maelis's stall | Lift something | +4; "Maelis: Put that back! I saw you!"; `ValleyLaw` heat 0.2, 1 stolen good |
+| 18:11-18:22 | by Maelis, Watchman Jory Wick, Ser Aldric | attack held x6, x4, x4 (8 frames each) | **no blow landed** (encounters' hit counter 0), hp 100, no charge, no toast but Maelis's "Watch! Watch, over here!" |
+| 18:22 | behind the Flagon | E | "Whoever deals here comes after dark." -> **Wait in the alley until dark** (a 37-minute wait) -> "Dusk settles over the alley. A hooded man steps out of a doorway." |
+| 18:59 | the hooded man | Sell stolen goods / Buy a hood and coat / Ask for work | +10 for the goods; -150 for the disguise ("The hood comes down over your brow"); a job: "Take this to the village well and leave it under the bucket ledge. Come back and I'll pay you 20." (one choice a visit: the card closes after each) |
+| 18:59 | the map table | Plots | every choice off (R2-L6) |
+| d1997 07:00 | Flagon | E | slept 13 h; "Captain Torwald Reed of the watch is asking after you."; charge **Theft (16)**; no arrest card |
+| 07:03 | the assize | Plead not guilty | "Ser Aldric of Belorgard hears 1 eyewitness and 6 who heard it said. Verdict: guilty, **time in the cells**." 48 hours; the hood is gone |
+| 07:03 | anywhere | E | the lock-up's card ("Stout posts and a barred gate ... You were sentenced by the assize."); a walk to the Flagon is pulled back to the pen |
+| 07:03 -> 08:03 | lock-up | Wait an hour | 47 h left |
+| 08:03 -> d1999 07:03 | lock-up | Sit out the rest (47 hours) | "Time served. Here's your things." **0 things back in your pack.** Then a stale toast: "An hour passes. 47 hours left." |
+| d1999 15:12 .. d2004 07:00 | Flagon | sleep x15 (8 h each, 12 coppers each) | purse 277 -> 97 |
+| **d2004 07:00** | | (dawn) | "**Your loan at Belorgard is in default: 243 cp posted on your name.**" fine `{jurisdiction counting_house, amount 243, reason "loan #40001 in default"}` |
+| d2004 15:00, 23:00 | Flagon | sleep | the same default toast twice more |
+| d2005 07:05 | counting house | E | no repay choice; "Borrow" off; deposit 50 still on |
+| 07:07 | U (Crime) | | "**✓ clear of the law · Bounty 0** ... Your writ is clean: no bounty stands against you in any jurisdiction." while the session's own record says `bounty 243, fines 1` |
+| 07:07 | F5/F9 | | "Journey saved." / "Journey restored." (no decree in this world) |
+| 07:30 | the bandits' camp (-42, 172), 201 m out | stood still | downed by 07:57; no card, no robbery (purse 61 -> 61), no capture; 07:59 "You get back on your feet." |
+
+### Chaos findings, round 2
+
+R2-C1. **A townsperson cannot be hit; the game says nothing.** (unreachable, by design or not) The player's blows
+resolve only against the valley's combat encounters (the training-yard duelist, bandits, wolves, battle soldiers):
+`living_valley.gd:1644-1652` `_melee_foes()` returns the dungeon's, the wilds' or `combat_encounters`. Residents are
+not in it. 14 held attacks at Maelis, the watchman and Ser Aldric (the talking one) landed nothing; no crime, no
+reaction. Attacking townsfolk is not a verb in the walked town (the inn's brawl, `inn/inn_npc.gd`, is the only one).
+R2-C2. **Loan default works, late and toothless.** (good / dull) The 7-day loan (d1996 18:06) is posted as a
+243-copper fine at dawn of d2004 (half a day after the term), with a toast that then repeats on the next two wakes.
+After that: no collector, no watch, no arrest for a day; the counting house simply stops offering a loan.
+R2-C3. **The Crime screen and the session disagree - again, the other way round.** (broken) Round 1: the screen said
+"wanted · Bounty 120" while the session said 0. Round 2: the session holds `bounty 243, fines 1` (the default) and
+the screen says "clear of the law · Bounty 0". The loan-default fine is not on the screen the player reads.
+R2-C4. **The lock-up holds, and sitting it out is one click for 47 hours.** (good / too much) Pleading not guilty with
+1 eyewitness gave 48 hours; the body is kept in the pen; "Sit out the rest" jumps two days. "0 things back in your
+pack" is shown when nothing was taken (odd wording). A toast from the wait ("An hour passes. 47 hours left.")
+arrives after the release.
+R2-C5. **The fence is reachable and works.** (good; corrects round 1 finding 9) He keeps 19:00-05:00
+(`scenes/valley/valley_law_life.gd:20-21`); round 1 came at 18:55, which is before his hour, not "after dusk". The
+alley's "Wait in the alley until dark" is itself a wait (`valley_law_life.gd:264`): round 1's cross-cutting finding 1
+("no way to wait except sleeping") is wrong for the alley. Theft pays 4 + the fence 10.
+R2-C6. **The disguise is lost at the assize and does nothing at the door.** (unclear) The theft was done undisguised;
+the hood was bought after. The arrest card never came in chaos2 (the morning E at the Flagon slept). After the
+trial `disguised` is false.
+R2-C7. **A fall in the bandits' camp costs nothing.** (broken against its own rule) Downed and up again in two
+minutes; purse 61 -> 61, nothing taken, no capture, no rescue, no card. The rules promise "robbed, in debt, captured
+or rescued" (`data/config/schema.json` `combat.defeat_outcomes`; `game/scenes/valley/valley_defeat.gd:16`). Not
+seen here.
+R2-C8. **Permadeath: the setting's two descriptions disagree.** (broken words) The knob `combat.permadeath` is shown
+in New Journey's world rules as "**Ironman saves**" with the hint "On, your journey keeps a single save ... **Defeat
+still leaves you robbed, in debt, captured or rescued.**" (`scenes/menu/schema_config.gd:1670,1704`), but the code
+kills the player at 0 hp when it is on (`actors/player/rig_actor.gd:1700-1703`: `die(push)` and a KILL deed) and
+the schema says "On: death ends the character." Not run in game (one more 10-minute boot through Advanced; out of
+time).
+
+## Round 2: what round 1 got wrong
+
+- Round 1 trader finding 4 ("the price board does not move"): **wrong for land goods** (R2-T2). It holds for grain.
+- Round 1 chaos finding 9 ("18:55 after dusk is not dark"): the fence's hour is 19:00; 18:55 is before it (R2-C5).
+- Round 1 lord finding 5 ("the band dissolves overnight"): it dissolves on a failed F9, not overnight (R2-L4).
+- Round 1 cross-cutting 1 ("no way to wait except sleeping"): the alley has a wait until dusk, the lock-up an hour
+  wait (R2-C4, R2-C5). The valley at large still has none.
+
+## Round 2: still not reached
+
+A battle, a march, a siege (blocked by R2-L2/L3); a plot of any kind (R2-L6); permadeath in game (R2-C8); the
+fence's job paid (the parcel was not carried to the well); the deep (hands-on) craft mode; a caravan or road
+encounter.

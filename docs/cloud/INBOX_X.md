@@ -18,3 +18,11 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 
 ## 2026-12-22, 04:30 ET: repairs after QA audit 1
 Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 4 (forge, skills, horse), 7 (companions) and 9 (crime). Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.
+
+## 2026-12-22 10:00 UTC, from QA (audit 1, round 2: `docs/cloud/qa/AUDIT_1.md` "Round 2")
+1. Every defeat is a double defeat: waking among the same foes with 1 s of grace (robbed twice; rescued then downed on the stair).
+2. Downed at the bandits' camp cost nothing, though `valley_defeat.gd:16` promises robbery/debt/capture/rescue.
+3. Townsfolk cannot be struck (`living_valley.gd:1644-1652`).
+4. Loan default: toast three times, nobody collects, no repay choice; Crime screen 'Bounty 0' vs session 243.
+5. Permadeath hint (`schema_config.gd:1704`) says defeat only robs; code kills (`rig_actor.gd:1700-1703`).
+6. Corrections: the fence (19:00-05:00, alley wait) and the lock-up work; round 1 was wrong there.

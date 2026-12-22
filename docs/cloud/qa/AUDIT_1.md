@@ -179,3 +179,62 @@ walked game above has the breaks listed here.
 - The Flagon forecourt at 20:00: where the barrel's prompt shows and where E rests.
 - The barrow's floor: hold W along the main corridor and see whether the body leaves the level.
 - The arrival card's "It is y  5 m07." text.
+
+## Round 2 (2026-12-22, later): corrections and new findings
+
+Same base for play1 (`ec16432b`, so it compares with round 1); play2 merged `cloud-z-all` 7e1c3003 first (`9a32d24b`).
+Details: the "Round 2" sections of `play/PLAY_1.md` and `play/PLAY_2.md`.
+
+### Corrections to the ten (the audit was wrong or imprecise here)
+
+- **#10 barrow floor: refuted.** Holding W for 10 s at four headings by keys only: the walls held, 0 FALL-THROUGH. Round
+  1's 469 m walk came from the driver's stepping fallback (`tests/life/life_journey.gd:50-62`), not from the game. The
+  PC dungeons lane can drop that row of the orders. (The barrow's foes stand where a key player cannot reach them:
+  0 swings in 7 rounds, R5.)
+- **#8 the lost day: right effect, wrong cause.** A sleep at 23:50 is correct (+430 min, wakes 07:00). The day is
+  lost because a **defeat moves the Chronicle without moving the sky** (`valley_defeat.gd:138-140`, no `set_hour`):
+  sky +8 min against Chronicle +5 h, drifting up to 12 h apart; the next sleep then computes from the wrong hour. This
+  is also why "Hours have passed" showed 4 minutes. A quick load does not restore the sky clock either.
+- **#7 first hour: "65 of 79 minutes empty" was the driver's fault.** Measured again with E pressed only under a
+  prompt: 21 toasts, 18 prompts, 16 panels and 126 new names in the first hour; minutes 30-39 alone had 8 toasts and 8
+  prompts. So the first hour is too full, not too empty: against the lead's limits (4 notices / 10 min, 8 names /
+  10 min) it is roughly double on notices at its peak and about two and a half times on names across the hour.
+- **#5 trade: half right.** Land goods do move the board (stone 63 -> 51 -> 44 with "Stone is cheap at Belorgard's
+  market today", recovering overnight), and the quarry is a bounded profit loop (+200-280 a day, the face runs out,
+  the body tires). What stands: the merchant starts with nothing and stalls sell only grain.
+- **#9 crime: "no way to wait" and the fence's hours were wrong.** The fence works 19:00-05:00, "Wait in the alley
+  until dark" waits, he buys stolen goods and sells a disguise; the lock-up works (48 h, one click to sit it out).
+- **#6 ruler: the vanished war band is caused by a failed quick load**, not by the night (below).
+
+### New findings
+
+1. **A failed F9 deletes the whole war band, silently** (broken). Loading clears the band before the file is opened
+   (`valley_session.gd:2925` -> `war_band_save.gd:46-49`) and the failure rollback does not restore it. With the DIRV
+   break every ruler's F9 fails, so every ruler loses his band. **Z (save) with W.**
+2. **Every defeat is a double defeat** (broken): you wake among the same foes with 1 s of grace and go down again
+   (rescued in the barrow then downed on the stair at hp 0; robbed twice; "back on your feet" then patched on credit).
+   **Fighter lane / X (defeat).**
+3. **Defeat promises consequences it does not deliver**: downed in the bandits' camp cost nothing (no robbery, debt,
+   capture or rescue) though `valley_defeat.gd:16` promises them. **X.**
+4. **The healer refuses the hurt**: Matron Edyth says "You look hale enough to me" at hp 25/100, no buttons; three paid
+   nights left the fighter at hp 31. **N (needs/healer).**
+5. **The forge always loses and its card lies**: materials 173, knife sells for 72 at best, the card says "worth about
+   45 copper (the materials cost 40)" (`valley_craft_stations.gd:331-333`); ten rounds lost 412. Making takes no time;
+   the buy button stays on after the 3-a-day sales cap. **W.**
+6. **A declared war does nothing**: army 0, no march (`valley_war_band.gd:1309`), no battle, no siege, treasury 25830 in
+   every sample; war first also locks "Muster the levies" and "Seek peace" for 180 days (`players.cpp:711`,
+   `politics.directive_days`). **W (ruler, per the orders).**
+7. **Townsfolk cannot be struck** (`living_valley.gd:1644-1652`: blows reach only combat encounters): 14 held attacks,
+   nothing landed, nobody reacted. The chaos-maker's main verb is missing. **X (law) / owner decision.**
+8. **A loan default has no teeth**: "in default: 243 cp posted on your name" toasts three times, nobody collects, no
+   repay choice; the Crime screen says "Bounty 0" while the session holds 243 (the two wanted records again). **X.**
+9. **E with no prompt still sleeps**: at minute 12 of a game, E at the quest's door with nothing on the HUD slept 768
+   minutes. Same rule as #3. **Z.**
+10. **Permadeath's words disagree**: the menu hint says defeat still only robs you (`schema_config.gd:1704`); with it on
+    the code kills the character (`rig_actor.gd:1700-1703`). Read, not played. **X / T (config).**
+11. Smaller: drill-master lessons 120 -> 124 -> 136 (too much); the timber post never teaches; no highwaymen in ~6 h of
+    road (only pilgrims); the lock-up returns "0 things back in your pack" and a stale "47 hours left" toast; F9 costs a
+    29-31 s frame (headless); hitches of 25-39 s again out of town (headless, PC to confirm).
+
+Good, confirmed by play: the wolf den fights by keys; quick save/load in town and mid-fight round-trips position, purse,
+hp, foes and loot; the court bench; the counting house; the fence and the lock-up.

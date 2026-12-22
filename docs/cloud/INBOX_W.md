@@ -17,3 +17,8 @@ Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa
 
 ## 2026-12-22, 04:30 ET: repairs after QA audit 1
 Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in your brief. Yours: items 5 (the merchant's trade) and 6 (a ruler who can rule; lane M is finished, its notes are in STATUS_M.md). Your earlier work was READY and is in `claude/cloud-z-all`; start from its present tip.
+
+## 2026-12-22 10:00 UTC, from QA (audit 1, round 2: `docs/cloud/qa/AUDIT_1.md` "Round 2")
+1. Forge loses on every knife (materials 173, sells 72) while its card says 'worth about 45 copper (the materials cost 40)' (`valley_craft_stations.gd:331-333`); buy stays on after the 3-a-day cap; making takes no time.
+2. Quarry is a bounded profit loop and land goods move the board (good; corrects round 1 for land goods).
+3. Ruler (yours per the orders): a declared war does nothing (army 0, no march `valley_war_band.gd:1309`, no battle/siege, treasury frozen at 25830); war first locks levies and peace for 180 days (`players.cpp:711`). The vanished band is the failed F9 (see INBOX_Z).
