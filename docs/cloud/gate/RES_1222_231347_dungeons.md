@@ -12,7 +12,7 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 - The 24 cells beside the stair's box and 1 of 8 steps are as on 272955ec.
 - test_home_land's end (806 s): `saved on the passage's floor: the hero stands on the stair (0.31 m over it, 0.01 m from its middle, 0.69 m from where he was)` is measured before the lambda breaks, so it counts: 0.31 m where 0.15 is allowed. Together with "1 of 8 steps" it says that the ground's steps do not lie at their pads' heights where the test measures them. The three script errors and the two reds after it (`at its wall`, `what he laid down`) are the lambda's, as written above.
 
-## Every run on d934385a (23:41 UTC, 9 of 13; a plant must be red)
+## Every run on d934385a (23:45 UTC, 11 of 13; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_vault_journey | PASS | 457 |  |
@@ -24,5 +24,7 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 | test_esc_takes_the_top | PASS | 313 |  |
 | test_vault_fight | PASS | 83 |  |
 | test_ws8b_valley_barrow | PASS | 220 |  |
+| test_valley_mounts | **RED** | 319 | [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 159.9 us, idle 8.8 us, live average 286.3 us |
+| test_items_valley_live | PASS | 190 |  |
 
 SCRIPT ERROR 3
