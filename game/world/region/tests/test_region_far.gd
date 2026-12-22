@@ -301,8 +301,8 @@ func _fine_trees(rg: RegionPager, at: Vector3) -> void:
 		drawn += mi.multimesh.instance_count
 		if mi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
 			bad += 1
-	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one a kind), each tree folding away inside %.0f m (%d do not)" % [
-		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), FloraField.FAR_HIDE, bad])
+	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one an outline: %s), each tree folding away inside %.0f m (%d do not)" % [
+		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), ff._far_nodes.keys(), FloraField.FAR_HIDE, bad])
 
 
 func _run() -> void:

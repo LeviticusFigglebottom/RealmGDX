@@ -1052,7 +1052,10 @@ func _field_flora(buckets: Dictionary) -> void:
 		var pk := FloraField.packs(list)
 		for ck: Vector2i in pk:
 			fb.append_array(pk[ck])
-		far[v] = fb
+		var fk := bank.far_key(v)
+		if not far.has(fk):
+			far[fk] = PackedFloat32Array()
+		far[fk].append_array(FloraField._sized(fb, bank.far_scale(v)))
 	field_nodes.add_far(Vector2i.ZERO, far)
 
 
