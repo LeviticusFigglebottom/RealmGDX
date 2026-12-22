@@ -43,6 +43,16 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   notice and its relic, claimed at once into the slayer's `ItemLedger` with provenance (the boss's name and place). The
   weapon that struck records the boss's name (`record_slay`). BossEncounterSim stays the owner of named bosses and
   relics; the loot part owns hoards (one relic a named boss is all this adds).
+- **What `BossEncounterSim` still does beside this** (asked by the PC lead, INBOX_DB 04:10 ET). It is no longer a
+  second boss fight anyone meets in the world. It keeps three jobs: (1) the record of named bosses and their
+  Chronicle deed, triumph notice and relic (above; DB's live kill enters it by `record_live_kill` under each boss's
+  `sim_archetype`); (2) the uniqueness of relic names, through loot's registry (`SiteLoot.claim_unique`); (3) its own
+  abstract fight of its three archetypes (`boss_challenge`, `boss_strike`, `boss_parry_telegraph`,
+  `boss_cast_counter`), which is reachable only from the ledger's "tactics" card (`game/ui/ledger/ledger_specs.gd`
+  verbs `engage`/`strike`, `TacticalCombatModel.engage_boss`). That card fight is the one place a boss can still be
+  fought twice (once on the card, once in its dungeon). DB proposes, for the PC UI lane, that the card show the
+  named bosses DB has met and offer no fight of its own (drop the two verbs); DB has not changed the card. The live
+  fight of every boss is `DbBossFight` / `DbBossLive`, and `bosses.json` stays additive for the Sunken Vault's Warden.
 - **The dragon** (`roost_dragon`, `region`): while it lives the town nearest its roost pays x1.12 for grain, meat and
   cloth (x1.14 on its raid day, one in 7; cap x1.15, at most 3 towns), its people talk of it and of its raids; a
   tribute leaves x1.04 and the talk of tribute; slain, the prices return, its news goes in the journal and the deed
