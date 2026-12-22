@@ -3,8 +3,12 @@ extends SceneTree
 ## used again; the targeter asks its providers as it does ten times a second. Counts the engine's errors.
 ##   form=lambda  a lambda that uses `self` (it holds the node's bare address: Callable.is_valid() reads it after the free)
 ##   form=named   Callable(node, &"rows") (it holds the node's id)
+##   form=signal  the lambda connected to a signal of a node that outlives it (the engine takes it off when the owner goes)
 ## A fresh process each: the lambda may also crash it.
-## godot --headless --path game --script res://tools/perf/freed_lambda_hammer.gd -- form=lambda|named [rounds=400]
+## godot --headless --path game --script res://tools/perf/freed_lambda_hammer.gd -- form=lambda|named|signal [rounds=400]
+
+
+signal asked(slot: int)
 
 
 class Owner extends Node:
@@ -39,7 +43,10 @@ func _initialize() -> void:
 	for i in rounds:
 		var o := Owner.new()
 		root.add_child(o)
-		lock.add_provider(o.lambda() if form == "lambda" else Callable(o, &"rows"))
+		if form == "signal":
+			asked.connect(o.lambda())
+		else:
+			lock.add_provider(o.lambda() if form == "lambda" else Callable(o, &"rows"))
 		o.free()
 		var fill: Array[PackedByteArray] = []
 		for size in range(256, 1600, 16):       # the freed node's memory is written over, whatever its size class
@@ -49,7 +56,8 @@ func _initialize() -> void:
 				b.fill(0x5A + k)
 				fill.append(b)
 		lock.candidates(self)
-		alive += lock.providers.size()
+		asked.emit(0)
+		alive += lock.providers.size() + asked.get_connections().size()
 		lock.providers.clear()
 	OS.remove_logger(ear)
 	print("HAMMER form=%s rounds=%d errors=%s still valid=%d" % [form, rounds, ear.lines, alive])
