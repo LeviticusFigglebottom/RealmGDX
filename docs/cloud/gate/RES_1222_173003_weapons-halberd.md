@@ -16,3 +16,9 @@ SUMMARY {"arm":"wpn.polearm.glaive","enc":"aldric","enemy_swings_per_fight":1.8,
 SUMMARY {"arm":"halberd","enc":"bandits","enemy_swings_per_fight":8.4,"guard_breaks_per_fight":0.0,"hits_per_fight":6.4,"hits_taken_per_fight":3.3,"mean_hp_left":0.52,"mean_time_s":32.4,"mean_win_s":32.4,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.3,"runs":30,"staggers_per_fight":2.8,"win_rate":1.0}
 SUMMARY {"arm":"wpn.polearm.glaive","enc":"bandits","enemy_swings_per_fight":10.2,"guard_breaks_per_fight":0.0,"hits_per_fight":9.6,"hits_taken_per_fight":2.8,"mean_hp_left":0.54,"mean_time_s":27.9,"mean_win_s":28.2,"parries_per_fight":0.3,"policy":"skilled","ripostes_per_fight":2.1,"runs":30,"staggers_per_fight":5.0,"win_rate":0.97}
 ```
+
+## Part 1 (18:28 UTC): job 2, aldric (halberd, glaive) — exit 0, 426 s, both arms accepted, 0 SCRIPT ERROR, no death
+```
+SUMMARY {"arm":"halberd","enc":"aldric","enemy_swings_per_fight":1.5,"guard_breaks_per_fight":0.0,"hits_per_fight":5.6,"hits_taken_per_fight":0.3,"mean_hp_left":1.0,"mean_time_s":7.4,"mean_win_s":7.4,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":2.7,"win_rate":1.0}
+SUMMARY {"arm":"wpn.polearm.glaive","enc":"aldric","enemy_swings_per_fight":1.8,"guard_breaks_per_fight":0.0,"hits_per_fight":7.1,"hits_taken_per_fight":0.4,"mean_hp_left":1.0,"mean_time_s":9.1,"mean_win_s":9.1,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":2.1,"runs":30,"staggers_per_fight":3.6,"win_rate":1.0}
+```
