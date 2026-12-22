@@ -123,15 +123,16 @@ func _rest() -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := tick()
-	for dist: float in [5.0, 6.5, 4.0]:
+	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
 		await LJ.walk_to(self, v, door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(1)
-		if v.interact_target().is_empty():
+		await _frames(2)
+		if v.hud.prompt_text().contains("Rest at the Tavern"):
 			break
 	if dp().is_card_open():
 		await _esc()
 	await _key(&"interact")
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(3)
 	return tick() - t0
 
