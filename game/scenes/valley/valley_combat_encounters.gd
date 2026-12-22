@@ -1366,6 +1366,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			var pb_s := float(CombatImpactFeel.stagger_rule().get("poise_break_s", 0.95))
 			_stagger_target(target, (maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s) + sk_stagger)
 			staggered = true
+		if FoeCaster.hit(target, final_dmg, staggered) and not staggered:   # cloud SK magic: a real blow breaks his spell and opens him
+			_stagger_target(target, FoeCaster.of(target).open_s() + sk_stagger)
+			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
 		if kind == "duelist" and float(target["hp"]) <= float(target["max_hp"]) * SPAR_YIELD_HP_RATIO:
@@ -1942,7 +1945,9 @@ func tick_encounters(
 			var proj := _live_arrow(arec)
 			if proj == null or proj.state == RangedArrowProjectile.State.EXPIRED:
 				continue
-			if proj.is_flying():
+			if arec.has("spell"):
+				FoeCaster.step_bolt(self, arec, proj, safe_dt, space, rows)   # cloud SK magic: a foe's spell
+			elif proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
 				var ppos := proj.global_position if proj.is_inside_tree() else proj.position
 				for row: Dictionary in rows:
@@ -2152,6 +2157,9 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 			spec["kind"] = &"shove"
 		"bow_loose":
 			spec["ranged"] = true
+		"cast":                                      # cloud SK magic: a spell (FoeCaster), no swing of the staff
+			spec["ranged"] = true
+			spec["dir"] = "thrust"
 	return spec
 
 
@@ -2258,6 +2266,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var actor := f.get("actor", null) as EncounterActor
 	if actor == null or not is_instance_valid(actor):
 		return
+	if f.has("caster"):
+		FoeCaster.of(f).tick(self, f, dt)            # cloud SK magic: his Will, and the light at his hand
 	if f.has("side") and battle_rows_fn.is_valid():
 		rows = battle_rows_fn.call(f, rows)          # a battle soldier: its side's foes (lane M instanced battle)
 	var id := String(f["id"])
@@ -2374,6 +2384,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					left = true
 			if left:
 				pass
+			elif f.has("caster"):
+				var went := FoeCaster.of(f).drive(self, f, dt, row, dir_p, dist, pool)   # cloud SK magic
+				pos = went[0]
+				move_speed_actual = went[1]
+				closing = went[2]
 			elif is_ranged:
 				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
 				var kick_m := float(beh.get("kick_within_m", 2.5))
@@ -2533,7 +2548,9 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 			min_windup_played_s = minf(min_windup_played_s, actor.last_windup_s)
 			if ranged:
 				var row := _row_for_slot(int(f.get("target_slot", -1)))
-				if not row.is_empty():
+				if f.has("caster"):
+					FoeCaster.of(f).loose(self, f, row)      # cloud SK magic
+				elif not row.is_empty():
 					_fire_marksman_arrow(f, row["pos"] as Vector3)
 				f["attack_connected"] = true
 				f["shots"] = int(f["shots"]) + 1

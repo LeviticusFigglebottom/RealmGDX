@@ -712,25 +712,32 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 	var n := clampi(int((e["cast"] as Dictionary).get("count", 1)), 1, brains.size())
 	var center: Vector3 = e["pos"]
 	var ids: Array = []
+	var knobs := _JourneyKnobs.of_node(lv)
+	var cst := FoeCaster.on_road(fs, n, _fights_before(lv, slot), _seed(lv.get(&"session")), int(e["id"]), knobs)   # cloud SK magic
+	var caster := FoeCaster.make(String(cst["brain"]), _fighter_seed(lv, e, int(cst["at"])), _seed(lv.get(&"session")), knobs) if not cst.is_empty() else null
 	for i in n:
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
 		at.y = _ground(lv, at.x, at.z, center.y)
 		var fid := "wild_%d_%d_%d" % [slot, int(e["id"]), i]
-		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(String(brains[i]), {})
+		var casts := caster != null and i == int(cst["at"])
+		var brain := String(cst["brain"]) if casts else String(brains[i])
+		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(brain, {})
 		var spec := kit.duplicate()
 		spec.merge({
-			"id": fid, "display_name": String(names[i]) if i < names.size() else "", "kind": "bandit",
+			"id": fid, "display_name": String(cst["name"]) if casts else (String(names[i]) if i < names.size() else ""), "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
 			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _fighter_seed(lv, e, i), "sex": StringName(String(fs.get("sex", "m"))),
-			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": String(brains[i]),
+			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": brain,
 		}, true)
 		var f: Dictionary = ce.call(&"spawn_battle_fighter", spec)
 		if f.is_empty():
 			continue
 		f["aggro"] = true
 		f["state"] = "chase"
+		if casts:
+			f["caster"] = caster
 		ids.append(fid)
 	if ids.is_empty():
 		return false
@@ -742,6 +749,11 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 	_clear_bodies(e)                                # the placeholders give way to the fighters
 	_toast(lv, WildEncounterDirector.fill(String(c.get("outcome", "")), e["vars"]))
 	return true
+
+
+## How many fights this player has had on the road (cloud SK magic: the first is never against a caster).
+func _fights_before(lv: Node, slot: int) -> int:
+	return WildEncounterLog.of(lv.get(&"session")).entries(slot).filter(func(x: Dictionary) -> bool: return String(x.get("choice", "")) == "fight").size()
 
 
 func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:

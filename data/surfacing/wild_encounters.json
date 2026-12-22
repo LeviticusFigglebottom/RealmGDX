@@ -101,6 +101,7 @@
         }
       },
       "fighters": {
+        "caster": {"brain": "outlaw_caster", "at": 1, "chance": 0.4, "name": "Hedge-caster"},
         "brains": [
           "bandit_skirmisher",
           "bandit_cleaver",
@@ -1293,6 +1294,7 @@
         }
       },
       "fighters": {
+        "caster": {"brain": "outlaw_caster", "at": 1, "chance": 0.3, "name": "Hedge-caster"},
         "brains": [
           "bandit_skirmisher",
           "bandit_skirmisher",
@@ -1415,6 +1417,7 @@
         }
       },
       "fighters": {
+        "caster": {"brain": "outlaw_caster", "at": 1, "chance": 0.5, "name": "Hedge-caster"},
         "brains": [
           "bandit_skirmisher",
           "bandit_cleaver",
@@ -1562,6 +1565,24 @@
       "recover_sec": 0.48,
       "guard_break": false,
       "move_speed": 3.1
+    },
+    "outlaw_caster": {
+      "archetype": "spell_staff",
+      "material_tier": "iron",
+      "shield_kind": "",
+      "armor_type": "cloth",
+      "armor_dr": 0.05,
+      "impact_material": "flesh",
+      "hp": 58.0,
+      "poise": 22.0,
+      "attack_damage": 8.0,
+      "attack_poise": 10.0,
+      "windup_sec": 1.3,
+      "active_sec": 0.1,
+      "recover_sec": 1.1,
+      "ranged": true,
+      "guard_break": false,
+      "move_speed": 2.7
     }
   },
   "beast_looks": {
