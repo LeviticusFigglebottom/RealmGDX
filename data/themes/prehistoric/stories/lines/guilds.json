@@ -76,7 +76,7 @@
     },
     "g5": {
       "title": "The Tally Cache",
-      "body": "Past midnight behind the drying racks. {pip} is a shadow with elbows. \"Back hide's rotten. Cache is under the counting stone. Two lashings. Watcher sleeps from the owl's second call, unless his woman's been at him.\" A pause. \"Funny thing. The Knife's lot never rob this hut. Rob everyone else. Never this one.\" Inside, the dark smells of fat and amber.",
+      "body": "Midnight behind the drying racks. {pip} is a shadow with elbows. \"Back hide's rotten. Cache is under the counting stone. Two lashings. Watcher sleeps from the owl's second call, unless his woman's been at him.\" A pause. \"Funny thing. The Knife's lot never rob this hut. Rob everyone else. Never this one.\" Inside, the dark smells of fat and amber.",
       "journal": "Break into {box} behind the drying racks at night with {pip}, and take the tally sticks.",
       "choices": {
         "crack": {"text": "Do it quietly.", "hint": "A real risk. Knowing the tally-maker's hand or a willing lookout helps.",

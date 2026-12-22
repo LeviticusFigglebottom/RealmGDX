@@ -105,7 +105,7 @@
       "choices": {
         "stand": {"text": "I'll stand at the judging fire.", "hint": "A heavy share to give, a bad name for a season, and the thing finally said out loud."},
         "again": {"text": "One more try with {hunter}. Alone.", "hint": "They are hurt too. So are you."},
-        "go": {"text": "Leave in the night. Let them think me dead.", "hint": "Easy to do once. You know; you did it before."}
+        "go": {"text": "Slip away at dusk. Let them think me dead.", "hint": "Easy to do once. You know; you did it before."}
       }
     },
     "s8": {

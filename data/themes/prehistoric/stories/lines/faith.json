@@ -73,7 +73,7 @@
     },
     "f5": {
       "title": "What Came Up the Path",
-      "body": "Before dawn a sledge comes up the stone path, its runners wrapped in hide. Six bundles of meat. The hauler wears {merchant}'s marks and does not look round. {zealot} meets the sledge, lays a hand on each bundle, and the hauler weeps and goes. {doubter} is grinning in the dark. 'There. Theft, or a bribe, or a store-hand who believes. Any of those. Not the sky.' A pause. 'Probably not the sky.'",
+      "body": "In the grey before sunrise a sledge comes up the stone path, its runners wrapped in hide. Six bundles of meat. The hauler wears {merchant}'s marks and does not look round. {zealot} meets the sledge, lays a hand on each bundle, and the hauler weeps and goes. {doubter} is grinning in the half-light. 'There. Theft, or a bribe, or a store-hand who believes. Any of those. Not the sky.' A pause. 'Probably not the sky.'",
       "journal": "You saw the sledge on the spirit stone path. Decide who to tell.",
       "choices": {
         "keep": {"text": "Keep it to yourself, for now.", "hint": "You hold the proof. Nobody knows you have it.",

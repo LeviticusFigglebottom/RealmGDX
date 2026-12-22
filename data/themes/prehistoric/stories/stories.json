@@ -28,7 +28,8 @@
     "who": "Who",
     "where": "Where",
     "purse": "Your shells",
-    "clock": "Days left"
+    "clock": "Days left",
+    "when": "When"
   },
   "journal": {
     "line": "{title}: {who}, {where}. {why}"
@@ -49,26 +50,66 @@
     "none": "Old songs, about old hunts. Nobody has made a new one in many winters."
   },
   "anchors": {
-    "flagon": {"name": "outside the long hearth"},
-    "singer": {"name": "the long hearth's doorway"},
-    "green": {"name": "the dancing ground"},
-    "fountain": {"name": "the spring"},
-    "granary": {"name": "behind the drying racks"},
-    "hall": {"name": "the chief's lodge"},
-    "yard": {"name": "the spear ground"},
-    "highroad": {"name": "the east trail"},
-    "shrine": {"name": "by the spirit stone"},
-    "bridge": {"name": "the stone crossing"},
-    "jetty": {"name": "the canoe landing"},
-    "mill": {"name": "the fish weir"},
-    "cottage": {"name": "the back hut"},
-    "deepwood": {"name": "the deepwood trail"},
-    "terraces": {"name": "the seed terraces"},
-    "stones": {"name": "the standing stones"},
-    "barrow": {"name": "the sunken barrow"},
-    "quarry": {"name": "the flint quarry trail"},
-    "falls": {"name": "the falls"},
-    "south_road": {"name": "the south trail"}
+    "flagon": {
+      "name": "outside the long hearth"
+    },
+    "singer": {
+      "name": "the long hearth's doorway"
+    },
+    "green": {
+      "name": "the dancing ground"
+    },
+    "fountain": {
+      "name": "the spring"
+    },
+    "granary": {
+      "name": "behind the drying racks"
+    },
+    "hall": {
+      "name": "the chief's lodge"
+    },
+    "yard": {
+      "name": "the spear ground"
+    },
+    "highroad": {
+      "name": "the east trail"
+    },
+    "shrine": {
+      "name": "by the spirit stone"
+    },
+    "bridge": {
+      "name": "the stone crossing"
+    },
+    "jetty": {
+      "name": "the canoe landing"
+    },
+    "mill": {
+      "name": "the fish weir"
+    },
+    "cottage": {
+      "name": "the back hut"
+    },
+    "deepwood": {
+      "name": "the deepwood trail"
+    },
+    "terraces": {
+      "name": "the seed terraces"
+    },
+    "stones": {
+      "name": "the standing stones"
+    },
+    "barrow": {
+      "name": "the sunken barrow"
+    },
+    "quarry": {
+      "name": "the flint quarry trail"
+    },
+    "falls": {
+      "name": "the falls"
+    },
+    "south_road": {
+      "name": "the south trail"
+    }
   },
   "site_names": {
     "dungeon": "the deep cave near {home}",
@@ -86,29 +127,143 @@
     "execution": "the outcasts' rock"
   },
   "figures": {
-    "townsfolk": ["Hesk Marrow-Eater", "Ilsa Fen-Walker", "Old Tobo", "Wenna of the Vale", "Koran Pike-Spear", "Mags Hollow-Tooth"],
-    "soldier": ["Brannok the Old Spear", "Ida Kettle-Stone", "Rook", "Tam Ash-Hand", "Big Harl"],
-    "officer": ["Orlen Vasse-Who-Leads", "Ysolde Marr the Red Stripe", "Dace Two-Spears"],
-    "envoy": ["Pell the Go-Between", "Sabeth Lorn-Talker"],
-    "claimant": ["Ankret of the Hollows", "Maddok Fane-Blood"],
-    "ruler": ["Edrik Antler-Head", "Imeyne Eldest Mother"],
-    "elder": ["Grandmother Oska", "Old Fennik", "Mother Agata"],
-    "scholar": ["Kol the Story-Keeper", "Lisane Wall-Painter"],
-    "cleric": ["Mother Alys Drum-Speaker", "Gerrin Bone-Reader"],
-    "zealot": ["The Barefoot Dreamer", "Ashen Who Saw"],
-    "healer": ["Nell Bright-Water", "Pallis Moss-Hand"],
-    "merchant": ["Osric Shell-Trader", "Teodora Amber-Neck", "Fat Gilo"],
-    "criminal": ["Sallow Jak", "The Widow Crane", "Knuckles Daro"],
-    "official": ["Hobb the Watch-Elder", "Amsel Tally-Keeper"],
-    "woodfolk": ["Rowan of the Deep Wood", "Thessaly Moss", "Grey Wick"],
-    "farmer": ["Tull the Sower", "Bette Furrow"],
-    "miner": ["Durrin Flint-Digger", "Hab Stone-Knocker"],
-    "singer": ["Linnet", "Blind Ambro"],
-    "child": ["Pip", "Wren"],
-    "past_history_forged": ["Anselm Who Walked Far", "Maudry of the Far Fire"],
-    "past_market_craft": ["Joss Varrow the War Band Leader", "Hild the Red"],
-    "past_culture_kin": ["Aunt Ysa", "Old Mother Teel"],
-    "past_local_calling": ["Lark Rennik", "Fen Doyle"],
-    "past_adopt_notable": ["Oswin Fire-Keeper", "Edda Rack-Keeper"]
+    "townsfolk": [
+      "Hesk Marrow-Eater",
+      "Ilsa Fen-Walker",
+      "Old Tobo",
+      "Wenna of the Vale",
+      "Koran Pike-Spear",
+      "Mags Hollow-Tooth"
+    ],
+    "soldier": [
+      "Brannok the Old Spear",
+      "Ida Kettle-Stone",
+      "Rook",
+      "Tam Ash-Hand",
+      "Big Harl"
+    ],
+    "officer": [
+      "Orlen Vasse-Who-Leads",
+      "Ysolde Marr the Red Stripe",
+      "Dace Two-Spears"
+    ],
+    "envoy": [
+      "Pell the Go-Between",
+      "Sabeth Lorn-Talker"
+    ],
+    "claimant": [
+      "Ankret of the Hollows",
+      "Maddok Fane-Blood"
+    ],
+    "ruler": [
+      "Edrik Antler-Head",
+      "Imeyne Eldest Mother"
+    ],
+    "elder": [
+      "Grandmother Oska",
+      "Old Fennik",
+      "Mother Agata"
+    ],
+    "scholar": [
+      "Kol the Story-Keeper",
+      "Lisane Wall-Painter"
+    ],
+    "cleric": [
+      "Mother Alys Drum-Speaker",
+      "Gerrin Bone-Reader"
+    ],
+    "zealot": [
+      "The Barefoot Dreamer",
+      "Ashen Who Saw"
+    ],
+    "healer": [
+      "Nell Bright-Water",
+      "Pallis Moss-Hand"
+    ],
+    "merchant": [
+      "Osric Shell-Trader",
+      "Teodora Amber-Neck",
+      "Fat Gilo"
+    ],
+    "criminal": [
+      "Sallow Jak",
+      "The Widow Crane",
+      "Knuckles Daro"
+    ],
+    "official": [
+      "Hobb the Watch-Elder",
+      "Amsel Tally-Keeper"
+    ],
+    "woodfolk": [
+      "Rowan of the Deep Wood",
+      "Thessaly Moss",
+      "Grey Wick"
+    ],
+    "farmer": [
+      "Tull the Sower",
+      "Bette Furrow"
+    ],
+    "miner": [
+      "Durrin Flint-Digger",
+      "Hab Stone-Knocker"
+    ],
+    "singer": [
+      "Linnet",
+      "Blind Ambro"
+    ],
+    "child": [
+      "Pip",
+      "Wren"
+    ],
+    "past_history_forged": [
+      "Anselm Who Walked Far",
+      "Maudry of the Far Fire"
+    ],
+    "past_market_craft": [
+      "Joss Varrow the War Band Leader",
+      "Hild the Red"
+    ],
+    "past_culture_kin": [
+      "Aunt Ysa",
+      "Old Mother Teel"
+    ],
+    "past_local_calling": [
+      "Lark Rennik",
+      "Fen Doyle"
+    ],
+    "past_adopt_notable": [
+      "Oswin Fire-Keeper",
+      "Edda Rack-Keeper"
+    ]
+  },
+  "where_when": "{where}, {when}",
+  "hours": {
+    "dawn": {
+      "when": "when the sky greys"
+    },
+    "morning": {
+      "when": "while the sun climbs"
+    },
+    "day": {
+      "when": "in daylight"
+    },
+    "noon": {
+      "when": "when shadows are short"
+    },
+    "dusk": {
+      "when": "as the light goes"
+    },
+    "night": {
+      "when": "after dark, by firelight"
+    },
+    "midnight": {
+      "when": "in the dead of night"
+    }
+  },
+  "ask": {
+    "label": "Anyone need a hand?",
+    "lead": "{who} came by the fire asking after someone with strong arms. {where}, if you want it.",
+    "busy": "Your hands are full already. Finish one thing before you pick up another.",
+    "none": "Nobody's asked. The camp is quiet for once. Ask me again in a sleep or two."
   }
 }
