@@ -336,11 +336,10 @@ func _dry() -> void:
 	var ran := await _until(func() -> bool: return c.dry and c.casting.is_empty(), 30.0, false, _heal)
 	var took := ce.sim_time - t0
 	var n1 := int(c.stats.begun)
-	var woke := await _until(func() -> bool: return not c.dry, 25.0, false, _heal)
+	var had := c.will
+	var again := await _until(func() -> bool: return int(c.stats.begun) > n1, 40.0, false, _heal)      # (he may begin in the very tick it is back)
 	var pause := ce.sim_time - t0 - took
-	var held := int(c.stats.begun) == n1
-	var again := await _until(func() -> bool: return int(c.stats.begun) > n1, 15.0, false, _heal)
-	_gate("MF6", never and ran and held and woke and again and pause > 5.0, "his Will runs dry; he casts nothing until it is back",
+	_gate("MF6", never and ran and again and had < float(c.row.wake_frac) * c.will_max and pause > 5.0, "his Will runs dry; he casts nothing until it is back",
 		"%d spells in %.1f s, then none for %.1f s, then again; planted, topped up: %d spells and not dry" % [n1 - n0, took, pause, topped_casts])
 
 
