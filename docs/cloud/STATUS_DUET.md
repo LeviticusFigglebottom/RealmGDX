@@ -54,6 +54,11 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 
 ## Log
 
+### 2026-12-22 ~16:15 UTC: the work moves to new sessions
+- `claude/trial-stage3` = integration `ff0909c1` + round-five people + saves of every published build + river, mill and bridge + the barrow drawn only from inside. 13 named suites green on the merge; core and the look gate are still to run.
+- Every PC lane's branch is pushed; the order for the next playtest is in `docs/PC_HANDOFF.md` ("Now") on `claude/trial-stage3`.
+- Every cloud session leaves a "Handoff" section at the top of its STATUS file. Orders not begun stay in force in the inboxes.
+
 ### 2026-12-22 ~13:05 UTC: integration = `ff0909c1`
 - On top of `b033b701`: a ruler can save after a decree, saves proved against kills and damaged files, the voxel library's exit crash, combat round five, walking and riding smoothed without the tree switch, wider dungeons with blows that stop at stone, the two long freezes with the country on, no personal paths (`tools/public_lint`).
 - Core 192/194 on Linux (`RES_1222_110734_lead_core`; both reds are timing limits the base misses too), grand audit 44/44, release smoke 8/8 and flow probe 9/9 on Windows, seen on the GPU (valley, hours, contact sheet, barrow, mine, temple, a fjordfolk town).
