@@ -102,7 +102,7 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 				out.append("prop %s stands loose, %.1f m from %s" % [said, gap, of])
 			else:
 				var n := bx * signf(v2.x) if gx > gy else bf * signf(v2.y)
-				if front.dot(n) < 0.9 and not ["hitching_rail", "water_trough", "hay_rick_and_wain", "hay_wagon"].has(type):
+				if front.dot(n) < 0.9 and not (SettlementPlanner.rules()["tiers"]["common"]["any_way_round"] as Array).has(type):
 					out.append("prop %s has its front to the wall of %s" % [said, of])
 		elif of != "compound" and of != "road":
 			out.append("prop %s names an owner that is not there (%s)" % [said, of])

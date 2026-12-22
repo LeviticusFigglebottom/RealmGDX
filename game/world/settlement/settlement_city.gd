@@ -922,10 +922,10 @@ static func _works(r: Dictionary, tr: Dictionary, cplan: Dictionary, pwork: Arra
 			continue
 		has[t2] = true
 		var row := w.duplicate()
-		row["role"] = "inn" if (t2 == lodging or lodging_kinds.has(t2)) else "work"
+		row["role"] = "inn" if (t2 == lodging or lodging_kinds.has(t2)) else "work"   # theme-lint: ok (the building role every planner writes)
 		out.append(row)
-	if lodging != "" and not has.has(lodging) and not out.any(func(x: Dictionary) -> bool: return x["role"] == "inn"):
-		out.insert(mini(1, out.size()), {"type": lodging, "role": "inn"})
+	if lodging != "" and not has.has(lodging) and not out.any(func(x: Dictionary) -> bool: return x["role"] == "inn"):   # theme-lint: ok (the building role every planner writes)
+		out.insert(mini(1, out.size()), {"type": lodging, "role": "inn"})   # theme-lint: ok (the building role every planner writes)
 	for t3: Variant in trade.get("work", []):
 		if not has.has(String(t3)) and String(t3) != lodging:
 			has[String(t3)] = true
@@ -1124,7 +1124,7 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 	# The wall stands off every house: where a gate's straight wings would cut one, the whole ring steps out.
 	var poly := PackedVector2Array()
 	for more: float in [0.0, 3.0, 6.0, 10.0]:
-		poly = hull(g, pts, float(wr.get("margin_m", 7.0)) + more)
+		poly = keep_side(g, hull(g, pts, float(wr.get("margin_m", 7.0)) + more), pts)
 		var ring: Array = ring_corners(g, poly, wr, ms)[0]
 		var clear := true
 		for i in ring.size():
@@ -1143,6 +1143,68 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 		var ds: Array = b.buildings.map(func(x: Dictionary) -> float: return (x["pos"] as Vector2).distance_to(g.c))
 		ds.sort()
 		b.inner_r = float(ds[int(float(ds.size()) * 0.3)])
+	return out
+
+
+## A road that only passes by stays outside: where it would run along or through the ring, the ring comes in to the town's side of
+## it (never into a house: there the road goes through, by its gates).
+static func keep_side(g: Ground, poly: PackedVector2Array, pts: PackedVector2Array) -> PackedVector2Array:
+	var passing: Array = []
+	for rd: Dictionary in g.cx.design.plan.get("roads", []):
+		var dc := SettlementPlanner.poly_dist(g.c, rd["points"])
+		if dc > 25.0 and dc < 260.0:
+			passing.append(rd)
+	if passing.is_empty():
+		return poly
+	var dirs: Array[Vector2] = []
+	for i in g.dirs.size():
+		dirs.append(g.dirs[i])
+		dirs.append((g.dirs[i] + g.dirs[(i + 1) % g.dirs.size()]).normalized())
+	var n := dirs.size()
+	var r := PackedFloat64Array()
+	var least := PackedFloat64Array()
+	for d in dirs:
+		var x := _crossing(poly, PackedVector2Array([g.c, g.c + d * 500.0]))
+		r.append((x[0] as Vector2).distance_to(g.c) if not x.is_empty() else 0.0)
+		var far := 0.0
+		for p in pts:
+			var v := p - g.c
+			if v.length() > 1.0 and v.normalized().dot(d) > 0.985:
+				far = maxf(far, v.length())
+		least.append(far + 3.0)
+	var moved := false
+	for rd2: Dictionary in passing:
+		var way: PackedVector2Array = rd2["points"]
+		var L := SettlementPlanner.poly_len(way)
+		var k := 0.0
+		while k <= L:
+			var q: Vector2 = SettlementPlanner.poly_at(way, k)[0]
+			k += 2.0
+			var l := q.distance_to(g.c)
+			if l > 200.0:
+				continue
+			var lim := l - float(rd2["half_width"]) - 4.5
+			for i2 in n:
+				if (q - g.c).dot(dirs[i2]) > l * 0.9857 and r[i2] > lim and lim >= least[i2]:       # about ten degrees either side
+					r[i2] = lim
+					moved = true
+	if not moved:
+		return poly
+	var out := PackedVector2Array()
+	for i3 in n:
+		if r[i3] > 0.0:
+			out.append(g.c + dirs[i3] * r[i3])
+	# facets again: a point that hardly turns the wall goes
+	var again := true
+	while again and out.size() > 8:
+		again = false
+		for i4 in out.size():
+			var a := out[(i4 + out.size() - 1) % out.size()]
+			var b := out[(i4 + 1) % out.size()]
+			if absf((out[i4] - a).cross((b - a).normalized())) < 1.1:
+				out.remove_at(i4)
+				again = true
+				break
 	return out
 
 
@@ -1577,7 +1639,6 @@ class Build:
 	var rows_of := {}                    # "street/side" -> its houses, [{pos, dir, rot, half_l}]
 	var sight_from := Vector2(INF, INF)
 	var sight_to: Array[Vector2] = []
-	const EDGE := ["granary", "warehouse", "tannery", "stables", "barn", "tithe_barn", "gallows", "charcoal_camp", "shambles", "sawmill"]
 
 	func fits(sp: Dictionary, gap: float, any_where := false, row := "") -> bool:
 		if row != "":
@@ -1876,8 +1937,8 @@ class Build:
 		var type := String(w["type"])
 		var role := String(w["role"])
 		var model := type
-		if role == "inn" and type == _HamletTheme.settlement_lodging_type():
-			var iv: Dictionary = pf.get("inn", {})
+		if role == "inn" and type == _HamletTheme.settlement_lodging_type():   # theme-lint: ok (the building role every planner writes)
+			var iv: Dictionary = pf.get("inn", {})   # theme-lint: ok (the building role every planner writes)
 			if String(iv.get("model", "")) != "":
 				model = String(iv["model"])
 		model = form_of(type, model)
@@ -1888,7 +1949,7 @@ class Build:
 		for d: Dictionary in districts:
 			if String(d["id"]) == want:
 				aim = d["anchor"]
-		var by_water := ((pf["trade_rec"] as Dictionary).get("work_by_water", []) as Array).has(type) or ["wharf", "warehouse", "lighthouse", "fishery", "tannery", "dyeworks", "watermill"].has(type)
+		var by_water := ((pf["trade_rec"] as Dictionary).get("work_by_water", []) as Array).has(type) or (tier_rules.get("water_works", []) as Array).has(type)
 		var cand: Array = []
 		var on_sq := (tier_rules.get("on_square", []) as Array).has(type)
 		for si in streets.size():
@@ -1908,7 +1969,7 @@ class Build:
 					var cost := p.distance_to(aim) + float(lv) * 5.0
 					if want != "" and district_at(p) != want:
 						cost += 60.0
-					if EDGE.has(type) and g.cx.rows:       # stores stand by the wall, where the carts come in
+					if (tier_rules.get("edge_works", []) as Array).has(type) and g.cx.rows:       # stores stand by the wall, where the carts come in
 						cost = absf(p.distance_to(g.c) / maxf(g.radius_at(p), 1.0) - 0.84) * 200.0 + float(lv) * 2.0
 					if by_water:
 						cost = minf(float(RegionPlan.river_at(cx.design.plan, p.x, p.y)["edge_m"]), 400.0) + float(lv) * 2.0
@@ -2210,7 +2271,7 @@ class Build:
 				# Better paving in the market and the great streets, mud in the poor quarter.
 				var d := district_at(at)
 				var lv := int(st.get("level", 1))
-				var pw := clampi(w + (1 if lv == 0 or d in ["market", "noble", "palace", "temple"] else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
+				var pw := clampi(w + (1 if lv == 0 or (tier_rules.get("fine_districts", []) as Array).has(d) else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
 				var mat := int(F.Mat.get(String(paving[pw]), F.Mat.DIRT))
 				var y := float(st["y"]) if st.has("y") else SettlementPlanner._street_y(cx, st, at)
 				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat), 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
