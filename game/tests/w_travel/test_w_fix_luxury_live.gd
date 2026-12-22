@@ -184,7 +184,7 @@ func _run() -> void:
 	var wc := await _waystone_card()
 	var row := _trip_row(wc, SOURCE)
 	var hint := String(row.get("hint", ""))
-	var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) cp a unit \\(here (\\d+)\\)")
+	var rx := RegEx.create_from_string("Word from there: (.+) fetches (\\d+) coppers? a unit \\(here (\\d+) coppers?\\)")
 	var mm := rx.search(hint)
 	var here_ok := false
 	var here_detail := hint
