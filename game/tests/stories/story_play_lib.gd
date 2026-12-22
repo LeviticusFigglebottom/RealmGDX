@@ -301,6 +301,13 @@ func press_card(id: String) -> bool:
 
 
 func close_all() -> void:
+	var talk := ValleyTalk.of(v) if v != null else null
+	if talk != null and talk.is_open() and talk.panel != null:
+		for b: Button in talk.panel.choice_buttons():
+			if String(b.get_meta(&"choice_id", "")) == "farewell" and not b.disabled:
+				b.pressed.emit()                       # "Farewell", clicked
+				await frames(6)
+				break
 	for _i in 6:
 		if not v._is_any_modal_open():
 			return
@@ -420,9 +427,19 @@ func sleep_flagon(why := "") -> int:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
+	await close_all()
 	await go(door + od * 5.0, 0.8)
 	look_at(door + od * 10.0)
 	await frames(3)
+	# someone standing on the forecourt takes the E ("[E] Talk to ..."): a step aside until the HUD offers the rest
+	var side := od.cross(Vector3.UP).normalized()
+	for off: Vector3 in [Vector3.ZERO, side * 2.5, -side * 2.5, od * 1.5, side * 2.5 + od * 1.5, -side * 2.5 + od * 1.5]:
+		if off != Vector3.ZERO:
+			await walk_keys(door + od * 5.0 + off, 0.5, 4.0)
+			look_at(door + od * 10.0 + off)
+			await frames(4)
+		if prompt() == "" or prompt().contains("Rest"):
+			break
 	var t0 := chron()
 	var pr := prompt()
 	await key(KEY_E)
