@@ -228,7 +228,7 @@ func apply_session_config(cfg: Dictionary) -> void:
 
 
 ## Adds what a New Journey or a realm-travel return hands the valley (WS1) to the session boot options:
-## the wizard's world, start settlement, background and adopted person, and the OPENING start (18:00).
+## the wizard's world, start settlement, background and adopted person, and the OPENING start (15:00).
 func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var opts := base.duplicate(true)
 	if session_config.has(LiveCadence.OPT_KEY):  # lane M: a session may turn the live politics cadence on/off
@@ -2998,9 +2998,10 @@ func interact_candidates() -> Array:
 	if valley_gear != null:
 		out.append_array(valley_gear.candidates(pos))
 	var door := FlagonDoor.of(self)
-	if door.at_door(pos):
+	if door.on_step(pos):
 		var e := door.entry()
-		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true,
+			"bias_deg": FlagonDoor.STEP_BIAS_DEG})
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up

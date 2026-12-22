@@ -88,6 +88,13 @@ func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
 	return cur
 
 
+## Rewords an active quest's objective (the hour has changed what it asks). Nothing is told again.
+func set_objective(player_slot: int, quest_id: String, objective: String) -> void:
+	var accepted: Dictionary = (_slots.get(player_slot, {}) as Dictionary).get("accepted", {})
+	if objective != "" and accepted.has(quest_id) and String((accepted[quest_id] as Dictionary).get("status", "")) == "active":
+		(accepted[quest_id] as Dictionary)["objective"] = objective
+
+
 func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 	if int(player_slot) < 0:
 		return false

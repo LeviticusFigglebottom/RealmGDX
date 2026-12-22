@@ -1,7 +1,7 @@
 class_name OrientationLine
 extends RefCounted
 ## The orientation questline "The Road In" (lane prod-quest; docs/slice/prod-quest/README.md): eight authored steps
-## from dusk on the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
+## from the meadow road to the barrow mouth. Not a second quest engine: each step is written into the
 ## player's journal (PlayerQuestLog, the journal screen's source, `quest_kind = "orientation"`), pinned on the map the
 ## way ValleyQuestBoard pins (ValleySurfaces `add_map_pin`), and pays through the one purse (ValleySurfaces +
 ## ValleyPurse) and the slot's ItemLedger. This class holds the line's per-slot progress and its rules; the scene
@@ -100,6 +100,30 @@ static func flavoured(v: Variant, flavour: String) -> Variant:
 static func step_text(step_id: String, field: String, flavour: String) -> String:
 	var v: Variant = flavoured(step_def(step_id).get(field, ""), flavour)
 	return hours_words(String(v)) if v != null else ""
+
+
+## Full dark, by the clock (AtmosphereRig: the blue of dusk is gone by 20:30, first light is at five).
+const DARK_FROM_MIN := 20 * 60 + 30
+const DARK_UNTIL_MIN := 5 * 60
+
+
+## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
+## says "before full dark" is never still asked for at night (QA audit 2 #5).
+static func objective_at(step_id: String, flavour: String, minute_of_day: int) -> String:
+	if minute_of_day >= DARK_FROM_MIN or minute_of_day < DARK_UNTIL_MIN:
+		var late := step_text(step_id, "objective_after_dark", flavour)
+		if late != "":
+			return late
+	return step_text(step_id, "objective", flavour)
+
+
+## Keeps the open step's line in the journal the same as the goal on the screen.
+func sync_objective(slot: int, minute_of_day: int) -> void:
+	var sid := current_step_id(slot)
+	var s := session
+	if sid == "" or s == null or s.get(&"quest_log") == null:
+		return
+	(s.get(&"quest_log") as PlayerQuestLog).set_objective(slot, QUEST_PREFIX + sid, objective_at(sid, flavour(slot), minute_of_day))
 
 
 static var _hours_cache := {}
