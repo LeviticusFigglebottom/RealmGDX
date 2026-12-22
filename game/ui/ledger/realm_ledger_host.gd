@@ -217,27 +217,28 @@ func _build() -> void:
 	_built = true
 	_win = UiWindowT.new()
 	_win.name = "LedgerWindow"
-	_win.configure({"realm_material": WINDOW_MATERIAL, "max_size": ONE_PAGE_SIZE if only_pages.size() == 1 else WINDOW_MAX_SIZE,
+	_win.configure({"scroll_when_low": true, "realm_material": WINDOW_MATERIAL, "max_size": ONE_PAGE_SIZE if only_pages.size() == 1 else WINDOW_MAX_SIZE,
 		"scrim_alpha": 0.0 if embed_mode else SCRIM_ALPHA, "reserve_subtitle": true, "text_scale": text_scale,
 		"close_text": _t("ledger.close")})
 	add_child(_win)
 	_win.close_requested.connect(close)
 	_win.tab_selected.connect(func(id: String) -> void: _show_page(_first_page(StringName(id))))
-	var row := HBoxContainer.new()
+	var row := Page.WordRow.new()          # the index beside the leaf; over it where both do not fit
 	row.name = "Leaves"
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override(&"separation", 14)
+	row.separation = 14
 	_win.content().add_child(row)
 	var w := Page.well("Index", "InnerRecessPanel", 6)
 	var idx_panel: PanelContainer = w["panel"]
 	# Larger text: the index widens, words stay whole; on a narrow canvas it leaves the page its share.
-	idx_panel.custom_minimum_size = Vector2(minf(INDEX_WIDTH * maxf(1.0, text_scale * 0.8), maxf(180.0, Page.Metrics.canvas_size(get_viewport()).x * 0.275)), 0)
+	idx_panel.custom_minimum_size = Vector2(minf(INDEX_WIDTH * maxf(1.0, text_scale * 0.8), maxf(180.0, Page.Metrics.canvas_size(get_viewport()).x * (0.275 if text_scale < 1.6 else 0.3))), 0)
 	idx_panel.visible = only_pages.size() != 1       # one page needs no index
 	idx_panel.size_flags_horizontal = Control.SIZE_FILL
 	idx_panel.size_flags_stretch_ratio = 0.0
 	row.add_child(idx_panel)
 	_index_list = w["list"]
+	(w["scroll"] as ScrollContainer).custom_minimum_size.y = 150.0
 	_page_slot = PanelContainer.new()
 	_page_slot.name = "PageArea"
 	_page_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL

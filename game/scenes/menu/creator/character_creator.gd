@@ -166,7 +166,7 @@ func _build() -> void:
 	# (round three, P4's finding: "Why you came" ran under the edge with no hint).
 	var stack := Control.new()
 	stack.name = "CreatorLeftStack"
-	stack.custom_minimum_size = Vector2(LEFT_W, 0)
+	stack.custom_minimum_size = Vector2(LEFT_W, 60)
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.clip_contents = true
 	row.add_child(stack)
@@ -197,6 +197,7 @@ func _build() -> void:
 	# The figure and its buttons scroll together on a canvas too low for both; else this does nothing.
 	var right_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
 	right_scroll.name = "PreviewScroll"
+	right_scroll.custom_minimum_size.y = 60.0
 	row.add_child(right_scroll)
 	right_scroll.add_child(right)
 	var frame := PanelContainer.new()
@@ -265,7 +266,7 @@ func _fit_canvas() -> void:
 	if not is_inside_tree() or _left_stack == null:
 		return
 	var canvas := Metrics.canvas_size(get_viewport())
-	_left_stack.custom_minimum_size.x = minf(LEFT_W, canvas.x * 0.59)
+	_left_stack.custom_minimum_size.x = minf(LEFT_W, canvas.x * 0.6)
 	preview.custom_minimum_size = Vector2(280, 180) if canvas.y >= 700.0 else Vector2(240, 100)
 
 

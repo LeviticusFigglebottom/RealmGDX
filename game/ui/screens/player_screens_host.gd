@@ -256,7 +256,7 @@ func _ensure_ui() -> void:
 		extra_below = true, scroll_when_low = true,
 		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
-		reserve_subtitle = true, title_lines = 1,
+		reserve_subtitle = true, title_lines = 2,
 	})
 	add_child(_win)
 	_win.content()

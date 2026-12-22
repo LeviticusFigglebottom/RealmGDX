@@ -20,6 +20,7 @@ const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 const PlainWords := preload("res://ui/kit/plain_words.gd")
 const FACT_KEY_W := 170.0
 const FACT_VALUE_MIN_W := 150.0            # the value takes what the key leaves, at least this
@@ -213,6 +214,7 @@ func configure_card(spec: Dictionary) -> void:
 
 
 func _apply_spec() -> void:
+	_keep_joined = false
 	var th: Variant = _spec.get("theme_override", null)
 	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme})
 	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
@@ -234,8 +236,11 @@ func _apply_spec() -> void:
 		_refocus_if_lost.call_deferred()
 
 
+var _keep_joined := false
+
+
 func _queue_fit_body() -> void:
-	if _fit_queued or _fitting or not is_inside_tree():
+	if _fit_queued or _fitting or not is_inside_tree() or not LayoutGuard.may(self, &"fit_body"):
 		return
 	_fit_queued = true
 	_fit_body.call_deferred()
@@ -263,7 +268,9 @@ func _fit_body() -> void:
 	# On a low canvas both keep something: the words at least two lines, the choices at least one whole.
 	var one := float(Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)) * 1.4 * 2.0
 	# No room for two boxes under a long title: the words and the choices scroll as one.
-	var together := picks > 0.0 and left < need + picks and left < one * 2.6
+	# Once joined for these words they stay so: the joined card has a little more room, and would part again for it.
+	var together := picks > 0.0 and ((joined and _keep_joined) or (left < need + picks and left < one * 2.6))
+	_keep_joined = together
 	_join_choices(together)
 	if together:
 		_scroll.custom_minimum_size.y = left

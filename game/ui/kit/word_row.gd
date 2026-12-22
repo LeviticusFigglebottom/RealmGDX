@@ -11,6 +11,7 @@ extends Container
 ## keeps its children together until they need more than a line of their own. Children keep tree order, so focus
 ## moves along a line and from line to line as it does along any row.
 
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 const STYLES: Array[StringName] = [&"normal", &"hover", &"focus", &"pressed", &"disabled"]
 
 ## A wrapping label gets at least this part of the row beside its neighbours, or a line of its own.
@@ -211,4 +212,5 @@ func _place() -> void:
 			want = maxf(want, c.get_combined_minimum_size().y)
 	if not is_equal_approx(want, _height):
 		_height = want
-		update_minimum_size()
+		if LayoutGuard.may(self, &"height"):
+			update_minimum_size()

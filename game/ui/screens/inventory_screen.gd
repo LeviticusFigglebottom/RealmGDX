@@ -767,7 +767,9 @@ func _ensure_ui() -> void:
 	# Main split: himself, his pack, the maker's tag.
 	var split := Page.WordRow.new()            # where the three do not fit beside each other the maker's tag goes under them
 	split.name = "InventorySplit"
-	split.minimum_size_changed.connect(func() -> void: _fit_pack_cols.call_deferred())
+	split.minimum_size_changed.connect(func() -> void:
+		if Page.LayoutGuard.may(self, &"pack_cols"):
+			_fit_pack_cols.call_deferred())
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.separation = 16

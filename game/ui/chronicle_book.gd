@@ -10,6 +10,7 @@ const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _PlayerSlots = preload("res://core/commands/player_slots.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
+const _Hub = preload("res://ui/screens/hub_page.gd")
 const _WordRow = preload("res://ui/kit/word_row.gd")
 const _Words = preload("res://ui/kit/player_words.gd")
 const _ScreenWords = preload("res://ui/kit/screen_words.gd")
@@ -812,6 +813,9 @@ func _render_ledger(ledger: Dictionary) -> void:
 			var l := Label.new()
 			l.text = cell
 			grid.add_child(l)
+	if size.x / text_scale <= 640.0:           # little room for large words: the cells wrap
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_Hub.wrap_lines(grid)
 	_body_box.add_child(HSeparator.new())
 	var road := Label.new()
 	road.theme_type_variation = &"HeadingLabel"

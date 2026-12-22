@@ -142,7 +142,7 @@ func _build() -> void:
 	told.add_theme_constant_override(&"separation", 12)
 	_story.add_child(told)
 	told.add_child(body)
-	body.minimum_size_changed.connect(func() -> void: _layout.call_deferred())
+	body.minimum_size_changed.connect(_layout_soon)
 
 	var row := VBoxContainer.new()
 	row.name = "Plaques"
@@ -230,8 +230,13 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	h.add_theme_font_size_override(&"font_size", Metrics.font(19.0, text_scale, Metrics.FLOOR_BODY))
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(h)
-	m.minimum_size_changed.connect(func() -> void: _layout.call_deferred())
+	m.minimum_size_changed.connect(_layout_soon)
 	return b
+
+
+func _layout_soon() -> void:
+	if (load("res://ui/kit/layout_guard.gd") as GDScript).call(&"may", self, &"layout"):
+		_layout.call_deferred()
 
 
 func _layout() -> void:

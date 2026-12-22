@@ -7,6 +7,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 ## A page's toolbar and tab rows: one line while the words fit, more lines when they do not (larger text).
 const WordRow := preload("res://ui/kit/word_row.gd")
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
 
 const BUTTON_STATES: PackedStringArray = ["normal", "hover", "focus", "pressed", "disabled"]

@@ -16,6 +16,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
 const WordRow := preload("res://ui/kit/word_row.gd")
+const LayoutGuard := preload("res://ui/kit/layout_guard.gd")
 
 signal close_requested
 signal tab_selected(id: String)
@@ -356,7 +357,7 @@ func window_rect() -> Rect2:
 
 
 func _queue_layout() -> void:
-	if _layout_queued or not is_inside_tree():
+	if _layout_queued or not is_inside_tree() or not LayoutGuard.may(self, &"layout"):
 		return
 	_layout_queued = true
 	(func() -> void:
@@ -398,7 +399,7 @@ var _shrink_queued := false
 ## A wrapping line first asks for the height of one word a line, before it knows its width, and a panel that grew for
 ## it does not shrink by itself: the valley map stood 1600 px past the screen. Once the need is less, it goes back.
 func _queue_shrink() -> void:
-	if _shrink_queued or not is_inside_tree():
+	if _shrink_queued or not is_inside_tree() or not LayoutGuard.may(self, &"shrink"):
 		return
 	_shrink_queued = true
 	(func() -> void:
