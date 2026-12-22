@@ -468,6 +468,9 @@ $godotSuites = @(
     @{ Name = "test_n_healer_e2e"; Script = "res://scenes/valley/n/tests/test_n_healer_e2e.gd" }
     # lane N time (QA audit 1 item 8): the wait key, the Flagon asks first, one sleep a night, no lost day; by keys from New Journey (~3 min).
     @{ Name = "test_n_time_e2e"; Script = "res://scenes/valley/n/tests/test_n_time_e2e.gd" }
+    # lane N play review, fair fights (INBOX_Z items 7, 10, 22-23, 24): no blows while a card is open, the chief's truce,
+    # the camp's card at its fire, careful wins / careless falls, one story for a fall, one fight is not three levels (~11 min).
+    @{ Name = "test_n_fights_e2e"; Script = "res://scenes/valley/n/tests/test_n_fights_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

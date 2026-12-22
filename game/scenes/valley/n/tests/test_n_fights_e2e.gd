@@ -232,6 +232,22 @@ func camp_roused() -> int:
 	return n
 
 
+## A blow at the hero begun since the last look, by anyone in the valley's encounters (a camp man, a toll-taker, a
+## wolf): a fighter whose state turned to "windup" with the hero as its target.
+var _was_state: Dictionary = {}
+
+func winding_at_me() -> bool:
+	var began := false
+	for f: Dictionary in v.combat_encounters._fighters + v.combat_encounters._wolves:
+		var id := String(f.get("id", ""))
+		var st := String(f.get("state", ""))
+		if bool(f.get("alive", false)) and st == "windup" and String(_was_state.get(id, "")) != "windup" \
+				and int(f.get("target_slot", -1)) == v.local_slot and flat(f["pos"] as Vector3, v.player_actor.global_position) < 30.0:
+			began = true
+		_was_state[id] = st
+	return began
+
+
 func nearest_camp_man() -> float:
 	var d := INF
 	for f: Dictionary in camp_men():
@@ -248,16 +264,26 @@ func _run() -> void:
 	if j.is_empty():
 		quit(1)
 		return
-	var e := await _find_toll_takers()
-	_ok("CAREFUL", "walking the road, two toll-takers wait ahead (seed %d)" % SEED, not e.is_empty() and int((e.get("cast", {}) as Dictionary).get("count", 0)) == 2,
-		str(e.get("kind", "")))
+	# A developer's shortcut (never in CI): "crag" runs only the parley and the camp, "fall" only the second journey.
+	var only := OS.get_environment("N_FIGHTS_ONLY")
+	var e: Dictionary = {}
+	if only == "fall":
+		pass
+	elif only != "crag":
+		e = await _find_toll_takers()
+		_ok("CAREFUL", "walking the road, two toll-takers wait ahead (seed %d)" % SEED, not e.is_empty() and int((e.get("cast", {}) as Dictionary).get("count", 0)) == 2,
+			str(e.get("kind", "")))
 	if not e.is_empty():
 		await _gate_careful(e)
-	await _gate_parley()
-	await _gate_camp()
+	if only != "fall":
+		await _gate_parley()
+		await _gate_camp()
 	print("  reached by keys %d times, by stepping %d" % [how["keys"], how["step"]])
 	await LJ.finish(self, j)
 	v = null
+	if only == "crag":
+		quit(_failed)
+		return
 	j = await _boot("n_fights_2")
 	if not j.is_empty():
 		e = await _find_toll_takers()
@@ -497,13 +523,16 @@ func _gate_parley() -> void:
 	_ok("PARLEY", "at the lookout E opens the chief's card", title != "" and (title.contains(chief.split(" ")[0]) or pr.contains(chief.split(" ")[0])), "HUD '%s' card '%s'" % [pr, title])
 	var nearest := INF
 	var hz := Engine.physics_ticks_per_second
+	var wound := 0
+	winding_at_me()
 	for _f in hz * 12:
 		await physics_frame
 		nearest = minf(nearest, nearest_camp_man())
+		wound += 1 if winding_at_me() else 0
 		if card_title() == "":
 			break
-	_ok("PARLEY", "twelve seconds with the chief's card open: nobody strikes him", card_title() != "" and hp() >= hp0 - 0.01,
-		"card '%s' hp %.0f -> %.0f" % [card_title(), hp0, hp()])
+	_ok("PARLEY", "twelve seconds with the chief's card open: nobody strikes him (no blow begun at him, no health lost)", card_title() != "" and hp() >= hp0 - 0.01 and wound == 0,
+		"card '%s' hp %.0f -> %.0f, blows begun at him %d" % [card_title(), hp0, hp(), wound])
 	_ok("PARLEY", "while their chief parleys the camp's men keep away (none within 8 m)", nearest > 8.0, "nearest %.1f m" % nearest)
 	await close_all()
 	var hp1 := hp()
@@ -562,23 +591,33 @@ func _gate_camp() -> void:
 	var near_open := nearest_camp_man()
 	var hz := Engine.physics_ticks_per_second
 	var nearest := INF
+	var wound := 0
+	winding_at_me()
 	for _f in hz * 10:
 		await physics_frame
 		nearest = minf(nearest, nearest_camp_man())
+		wound += 1 if winding_at_me() else 0
 		if card_title() == "":
 			break
 	_ok("CAMP", "with the camp roused around him E opens its card, and for ten seconds nobody strikes him", title != "" and card_title() != "" and camp_roused() > 0
-		and hp() >= hp0 - 0.01,
-		"card '%s', %d roused, nearest %.1f m at the press (%.1f m in the ten seconds), hp %.0f -> %.0f" % [title, camp_roused(), near_open, nearest, hp0, hp()])
+		and hp() >= hp0 - 0.01 and wound == 0,
+		"card '%s', %d roused, nearest %.1f m at the press (%.1f m in the ten seconds), hp %.0f -> %.0f, blows begun at him %d" % [title, camp_roused(), near_open, nearest, hp0, hp(), wound])
 	await close_all()
 	var hp1 := hp()
 	var struck := false
+	winding_at_me()
 	for _f in hz * 15:
 		await physics_frame
 		if hp() < hp1 - 0.01 or v.player_actor.is_down():
 			struck = true
 			break
-	_ok("CAMP", "the card closed, they strike (they were there all along)", struck, "hp %.0f -> %.0f" % [hp1, hp()])
+		if winding_at_me():
+			struck = true                 # a blow at him begun (a companion beside him may take it, or his guard)
+			break
+	var st: Array = []
+	for f: Dictionary in camp_men():
+		st.append("%s %s %.1f m held %s tgt %d cd %.1f" % [f["id"], f["state"], flat(f["pos"], v.player_actor.global_position), str(f.get("held", false)), int(f.get("target_slot", -1)), float(f.get("cooldown_t", 0.0))])
+	_ok("CAMP", "the card closed, they strike at him (they were there all along)", struck, "hp %.0f -> %.0f, card '%s' hold %s, men %s" % [hp1, hp(), card_title(), str(v.call(&"card_hold") if v.has_method(&"card_hold") else "n/a"), str(st)])
 
 
 # ------------------------------------------------------------------ FALL, STORY, AFTER
