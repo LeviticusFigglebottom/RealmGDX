@@ -373,6 +373,19 @@ func _region_on() -> void:
 		_ok(ready and bool(r.ok) and int(r.level) == next, "SM12 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
 		sd.take_link(lslot, by)
 
+	# SM13: a save from before a level changed its shape: where he stood there is rock now, so he stands at its entrance;
+	# where there is still floor he stays (the barrow's slot and a site's)
+	var kept := true
+	var moved := true
+	for s13: int in [0, wet_slot]:
+		var door13: Vector3 = vw.dungeon_entry(s13).origin
+		var bad13 := ValleyWorld.dungeon_origin(s13) + Vector3(0.0, 0.2, 0.0)          # bedrock under every level
+		kept = kept and vw.dungeon_stand_ok(door13)
+		moved = moved and not vw.dungeon_stand_ok(bad13)
+		var r13 := vw.restore_place({"pos": [bad13.x, bad13.y, bad13.z], "x": bad13.x, "y": bad13.y, "z": bad13.z, "pos_mm": [roundi(bad13.x * 1000), roundi(bad13.y * 1000), roundi(bad13.z * 1000)]}, 0)
+		moved = moved and bool(r13.ok) and (r13.pos as Vector3).distance_to(door13) < 0.01
+	_ok(kept and moved, "SM13 a player saved where the level has rock now stands at its entrance; on a floor he stays (kept %s, moved %s)" % [kept, moved])
+
 	# SM7: the barrow
 	_ok(vw.ensure_dungeon(0) == barrow_root and vw.dungeon_built == barrow_built and not barrow_root.has_meta(&"site_id")
 			and barrow_root.get_child_count() - _site_kids(barrow_root) == barrow_kids,
