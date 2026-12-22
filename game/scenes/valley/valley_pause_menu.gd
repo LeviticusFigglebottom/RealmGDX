@@ -539,6 +539,8 @@ func close(recapture := true) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if scene == null:
 		return
+	if not visible and scene.has_method(&"_exchange_open") and bool(scene.call(&"_exchange_open")):
+		return                      # a body, a chest or a keeper's boards are open: Back is theirs
 	var orch_pre: Variant = scene.get("hud_orchestrator")
 	if not visible and orch_pre is WorldHudOrchestrator and (orch_pre as WorldHudOrchestrator).is_photo_mode_open():
 		var back_or_pause := (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \

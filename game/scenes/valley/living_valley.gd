@@ -2948,7 +2948,7 @@ static func _action_pressed(event: InputEvent, action_id: StringName, exact_matc
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_done or is_automated_mode():
 		return
-	if pause_menu != null and pause_menu.visible:
+	if pause_menu != null and pause_menu.visible or _exchange_open():
 		return
 	# A station, road encounter, wilderness site or waystone is on the interaction card: the back keys leave it.
 	# (These come before the orchestrator check below because the card counts as one of its modals.)

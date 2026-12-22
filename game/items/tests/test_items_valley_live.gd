@@ -177,6 +177,8 @@ func _run() -> void:
 	var shop := vg.open_shop("smith")
 	await _settle(3)
 	var blocked := not lv.player_ctrl.input_enabled
+	await _key(KEY_E)                 # the world does not hear keys meant for the boards
+	blocked = blocked and vg.is_exchange_open() and not lv.pause_menu.visible
 	await _key(KEY_ESCAPE)
 	await _settle(4)
 	u.check(shop != null and blocked and not vg.is_exchange_open() and lv.player_ctrl.input_enabled, "LV5 the smith's boards open, hold the player's input, and close on Esc", {"opened": shop != null, "held": blocked, "still_open": vg.is_exchange_open(), "input_back": lv.player_ctrl.input_enabled, "screens": lv.hud_orchestrator.is_screens_open()})
