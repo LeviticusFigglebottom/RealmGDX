@@ -1074,7 +1074,7 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 	var answered := {}
 	var last_hp := a.hp
 	var res := {}                        # what each blow that met him did: blocked, parried, dodged, hit...
-	var seen_ev := {}
+	var seen_ev := {str(a.last_hit): true}   # the last blow of the duel before is not this one's (the weapons lane's find)
 	var guard := false
 	var side := KEY_A
 	var next_swing := 0

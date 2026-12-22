@@ -195,6 +195,45 @@ func spell_probe() -> void:
 					str((ValleyOrientation.of(p.v).line().state(0).get("progress", {}) as Dictionary).get("spell", 0)), step(), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text)))])
 
 
+## The road's last step: to the Sunken Barrow's mouth on Bramble's back, and what there is to do there.
+func mouth_probe() -> void:
+	var o := ValleyOrientation.of(p.v)
+	for ev: String in ["at_flagon", "welcomed", "rested", "morning", "bought", "board_read", "light", "heavy", "guard", "guard", "parry", "parry", "bow", "spell", "crag_clear"]:      # HARNESS
+		o._event(ev)
+		o._fact(ev, 1)
+		await p.idle(0.3)
+	var m := ValleyMounts.of(p.v)
+	if not m.owns_horse(0):
+		m.grant_horse(0, "bramble", "earned")
+	m.saddle_horse(0)
+	await p.idle(1.0)
+	var bp: Vector3 = p.v.world.barrow_pos
+	print("   the road stands at '%s'; mouth at %s; the barrow with a stair is at %s" % [step(), str(bp), str(p.v.world.world_pos(Vector3(p.v.world.anchors.dungeon_portal)))])
+	await p.teleport(Vector3(bp.x + 2.0, 0, bp.z - 30.0))
+	m.body(0).place(p.v.player_actor.global_position + Vector3(1.6, 0, 0), 0.0)
+	await p.idle(2.0)
+	var h := p.hud_prompt()
+	await p.key("E")
+	await p.idle(2.0)
+	print("   '%s', E: mounted %s" % [h, str(m.is_mounted(0))])
+	var left := await p.walk_keys(bp, 3.0, 20.0)
+	await p.idle(2.0)
+	print("   rode up to %.1f m: step '%s', card '%s', notices %s, HUD '%s'" % [left, step(), card(), str(p.toasts.slice(-3).map(func(x: Dictionary) -> String: return String(x.text))), p.hud_prompt()])
+	await p.key("E")
+	await p.idle(2.0)
+	print("   down: mounted %s" % str(m.is_mounted(0)))
+	for off: Vector3 in [Vector3.ZERO, Vector3(3, 0, 0), Vector3(-3, 0, 0), Vector3(0, 0, 3), Vector3(0, 0, 6), Vector3(0, 0, -3), Vector3(5, 0, 5), Vector3(-5, 0, 5)]:
+		await p.walk_keys(bp + off, 0.7, 4.0)
+		await p.idle(0.4)
+		var w := p.hud_prompt()
+		print("   on foot at %s (%.1f m): HUD '%s'" % [str(p.v.player_actor.global_position), p.v.player_actor.global_position.distance_to(bp), w])
+		if w != "" and not w.contains("Mount"):
+			await p.key("E")
+			await p.idle(1.5)
+			print("      E: panel '%s' %s, in a dungeon %s" % [p.panel(), p.card_text(), str(p.v._in_dungeon)])
+			await p.close_all()
+
+
 func thrown() -> void:
 	var g: ValleyGear = p.v.valley_gear
 	for o: Dictionary in p.v._deeds_presenter().observers():
@@ -264,6 +303,10 @@ func _run() -> void:
 		return
 	if OS.get_cmdline_user_args().has("part=spell"):
 		await spell_probe()
+		quit(0)
+		return
+	if OS.get_cmdline_user_args().has("part=mouth"):
+		await mouth_probe()
 		quit(0)
 		return
 	if OS.get_cmdline_user_args().has("part=thrown"):
