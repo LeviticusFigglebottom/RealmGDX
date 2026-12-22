@@ -23,6 +23,7 @@ var part_frames: Dictionary = {}        # part name -> {o, b}
 var part_rings: Dictionary = {}         # loft name -> Array of ring dictionaries (model space)
 var size := 64
 var _smooth := 1                       # of the part being cut
+var _bulge := 0.7                       # how round: 0 flat with soft light, 0.7 flesh; beaten plate about 0.25
 var _loose: Array = [0.0, 0.0]
 
 
@@ -49,6 +50,7 @@ func _bone(n: String, mirrored: bool) -> int:
 
 func _part(p: Dictionary, mirrored: bool) -> void:
 	_smooth = int(p.get("smooth", 1))
+	_bulge = float(p.get("bulge", 0.7))
 	_loose = p.get("loose", [0.0, 0.0]) as Array
 	var name := String(p["name"])
 	if mirrored:
@@ -150,7 +152,7 @@ func _add_strip(name: String, mat: String, a: PackedVector3Array, b: PackedVecto
 		return
 	strips.append({"part": name, "mat": mat, "a": a, "b": b, "bone": bn, "inner": inner, "frame": fr, "mirror": mirrored,
 		"w": maxi(1, roundi(wmax / texel)), "h": maxi(1, roundi(total / texel)), "along": along, "total": total, "two": two,
-		"smooth": clampi(_smooth, 1, 4), "loose": _loose})
+		"smooth": clampi(_smooth, 1, 4), "loose": _loose, "bulge": _bulge})
 
 
 func _tube(p: Dictionary, name: String, mirrored: bool) -> void:
@@ -358,7 +360,7 @@ func arrays(kinds: Dictionary, only := -1) -> Array:
 									on += (at - cn[j] * (at - q[j]).dot(cn[j])) * w[j]
 									nn += cn[j] * w[j]
 								var low := minf(minf(q[0].y, q[1].y), minf(q[2].y, q[3].y))
-								at = at.lerp(on, 0.7)
+								at = at.lerp(on, float(st["bulge"]))
 								if low < 0.8:                # what it stands or lies on stays flat
 									at.y = maxf(at.y, low)
 								nn = nn.normalized() if nn.length() > 0.05 else n

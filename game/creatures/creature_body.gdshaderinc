@@ -195,11 +195,11 @@ void fragment() {
 		spec = 0.62;
 	} else if (k == 14) {    // membrane
 		v_through = 0.85;
-		rough = 0.6;
-		spec = 0.3;
+		rough = 0.75;
+		spec = 0.12;
 	} else if (k == 15) {    // chitin
-		rough = 0.24;
-		spec = 0.7;
+		rough = 0.40;            // lacquer, not chrome: smoother than this it is only a picture of the sky
+		spec = 0.38;
 		c.rgb = mix(c.rgb, c.brg * 1.15 + vec3(0.02, 0.05, 0.06), pow(1.0 - facing, 2.0) * 0.6);
 	} else if (k == 18) {    // crystal
 		rough = 0.12;
@@ -207,7 +207,7 @@ void fragment() {
 		c.rgb += vec3(0.16) * step(0.82, h1(vec3(texel, floor(t * 1.5 + facing * 7.0))));
 	} else if (k == 19) {    // worn stone: every grain cut to its own slant, dry, a dull shine only where hands and rain went
 		vec3 s = vec3(h1(vec3(texel, 5.0)), h1(vec3(texel, 6.0)), h1(vec3(texel, 7.0))) - 0.5;
-		NORMAL = normalize(NORMAL + s * 0.34);
+		NORMAL = normalize(NORMAL + s * 0.13);
 		rough = 0.86;
 		spec = 0.22;
 	}
@@ -221,9 +221,11 @@ void fragment() {
 		if (loose > 0.25 && f < (loose - 0.25) * 0.75) {
 			discard;
 		}
-		vec3 hot = mix(c.rgb, vec3(1.0, 0.86, 0.5) * max(c.r, max(c.g, c.b)), step(0.62, f));
+		// its colour squared deepens it: a flame is orange, and white only where it is hottest
+		vec3 deep = c.rgb * c.rgb;
+		vec3 hot = mix(deep, mix(c.rgb, vec3(1.0, 0.92, 0.7), 0.35), smoothstep(0.55, 0.75, f) * (1.0 - loose * 0.6));
 		ALBEDO = vec3(0.0);
-		EMISSION = mix(hot, c.rgb * 0.55, step(f, 0.32)) * glow_energy * (1.15 + heat * 0.8);
+		EMISSION = mix(hot, deep * 0.45, step(f, 0.32)) * glow_energy * (0.62 + heat * 0.5);
 		spec = 0.0;
 	} else if (k == 17) {    // ember: banked, and blown on as it draws breath; the light runs up it
 		float run = 0.5 + 0.5 * sin(loose * 6.0 - t * mix(1.4, 9.0, heat));
@@ -240,7 +242,8 @@ void fragment() {
 	float edge = pow(1.0 - facing, 1.7);
 	if (k == 8) {            // a ghost: brighter where it is seen edge on, thinning to nothing at its free ends
 		float drift = vnoise(vec3(body_pos.x * 3.0, body_pos.y * 2.2 + t * 0.35, body_pos.z * 3.0));
-		ALPHA = clamp((0.34 + edge * 0.6 + (drift - 0.5) * 0.35) * (1.0 - loose * loose), 0.0, 0.95);
+		float dark = 1.0 - max(c.r, max(c.g, c.b));      // smoke hides more than a pale thing does
+		ALPHA = clamp((0.52 + dark * 0.3 + edge * 0.5 + (drift - 0.5) * 0.35) * (1.0 - loose * loose), 0.0, 0.96);
 		ALBEDO = c.rgb * 0.45;
 		EMISSION = c.rgb * (0.16 + edge * 0.75 + max(0.0, drift - 0.6) * 0.7);
 		spec = 0.0;
@@ -249,11 +252,11 @@ void fragment() {
 		vec3 i = floor(q);
 		float b = h1(i);
 		float bubble = b > 0.86 ? smoothstep(0.34, 0.26, length(fract(q) - 0.5)) - smoothstep(0.24, 0.16, length(fract(q) - 0.5)) * 0.7 : 0.0;
-		ALPHA = clamp(0.42 + edge * 0.55 + bubble * 0.3, 0.0, 0.96);
-		ALBEDO = c.rgb + bubble * 0.25;
-		EMISSION = c.rgb * (0.10 + 0.16 * edge);
-		rough = 0.06;
-		spec = 0.85;
+		ALPHA = clamp(0.58 + edge * 0.4 + bubble * 0.3, 0.0, 0.97);
+		ALBEDO = c.rgb * mix(0.75, 0.42, edge) + bubble * 0.2;      // deeper where one looks through more of it
+		EMISSION = c.rgb * 0.06;
+		rough = 0.12;
+		spec = 0.5;
 		v_through = 0.5;
 	} else if (k == 11) {    // water: it runs down itself, white where it breaks
 		float run = vnoise(vec3(body_pos.x * 8.0, body_pos.y * 3.0 + t * 2.6, body_pos.z * 8.0));
@@ -295,6 +298,9 @@ void light() {
 	vec3 h = normalize(VIEW + LIGHT);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float s = pow(nh, mix(8.0, 64.0, 1.0 - v_rough)) * v_spec * 0.35;
+	if (v_rough < 0.42 && v_rough > 0.37) {
+		s += pow(nh, 90.0) * 0.8;    // its one hard glint
+	}
 	if (v_rough < 0.3) {     // wet or polished: a hard small light on it
 		s += pow(nh, 180.0) * v_spec * 2.2;
 	}

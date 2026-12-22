@@ -22,7 +22,7 @@ def check(sid):
     v, b = a["v"], a["bk"][:, 0].astype(int)
     mo = pm.Motion(spec)
     names = [q[0] for q in mo.bones]
-    if len(a["i"]) >= 4200 or m.size > 448:
+    if len(a["i"]) >= (12000 if spec.get("grand") else 4200) or m.size > (896 if spec.get("grand") else 448):
         out.append("BUILD %d tris, atlas %d" % (len(a["i"]), m.size))
     held = set(p["name"] for p in spec["parts"] if str(p.get("bone", "")).startswith("hand_") and not p.get("mirror"))
     keep, at = np.ones(len(v), bool), 0

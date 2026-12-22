@@ -131,7 +131,10 @@ func _play_to(b: VaultWardenBody, state: String, t: float) -> void:
 	var held := state in VaultWardenBody.STROKES or state in ["kneel", "shield_falls"]
 	for i in 26:
 		b.show_moment(state if held or i > 8 else "stand", t * float(i + 1) / 26.0 if held else 0.0, 0.05)
+	for i in (24 if state == "kneel" else 0):
+		b.show_moment(state, 1.0, 0.05)                    # he has knelt a while: the light has gone out
 	b.show_moment(state, t, 0.02)
+	_cold.visible = state != "kneel"
 	_cold.position = b.point("visor") + Vector3(0, 0, 0.35)
 
 
@@ -207,10 +210,13 @@ func _face(man: Node3D) -> void:
 	for i in 3:
 		_light(i > 0)
 		var b := _warden(i == 2)
-		b.rotation.y = -0.55
-		_play_to(b, ["stand", "overhead", "kneel"][i], [0.0, 0.42, 1.0][i])
-		var h := b.point("head")
-		var im := await _shoot(cell, h, h + Vector3(0.25, 0.1 if i < 2 else -0.35, 2.3))
+		b.two_handed = true                              # (the shield would stand before him)
+		b.rotation.y = -0.62
+		_play_to(b, ["stand", "thrust", "kneel"][i], [0.0, 0.5, 1.0][i])
+		if i == 1:
+			b.rotation.y = 0.1
+		var h := b.point("visor") - Vector3(0, 0.05, 0.1)
+		var im := await _shoot(cell, h, h + Vector3(0.25, 0.05 if i < 2 else -0.5, 1.9))
 		sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(i * cell.x, 0))
 		_world.remove_child(b)
 		b.free()

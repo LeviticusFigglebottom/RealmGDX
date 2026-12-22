@@ -21,9 +21,9 @@ def _body(sid, doc, shield):
     biped(k, H=H, hip=.475, sh=6.6, shy=.775, fore=(.5, 1.5), chest=(5.0, 3.3), waist=(3.7, 2.6), hips=(3.9, 2.7), head=(2.35, 2.75, 2.5), arm=.335, thick=1.12, splay=.9, hipx=2.5,
           arm_r=(1.0, .78, .86, .6), leg_r=(1.3, .92, 1.0, .7), hand=1.32, foot=(1.05, 2.1, .75), knee=.52, neck_y=33.0, head_y=36.6)
     std_mats(k, skin="#8b8a84", deep="#55554f", light="#b0afa6", lid="#76756f", inner="#6a6a66", stone="#87847a", stone_deep="#54524b", stone_lite="#a8a497", stone_dark="#3f3d38",
-             gold="#a37d36", gold_deep="#5b4620", verdigris="#5f8374", moss="#4c5a30", moss_deep="#2f3a1e", moss_lite="#6f7f42", vein="#7fd0e8", visor="#a8ecff", void="#0b0d10",
+             gold="#a37d36", gold_deep="#5b4620", verdigris="#5f8374", moss="#4c5a30", moss_deep="#2f3a1e", moss_lite="#6f7f42", vein="#2f86ad", visor="#a8ecff", void="#0b0d10",
              cloth="#4a5566", cloth_deep="#2a313d", wood="#4a3a2c", iron="#70726f", iron_deep="#3e403f", rope="#6b5c42", beard="#a5a39a")
-    k.mat("stone", "stone", grain=.13, top=.12, under=.26, edge=.10)
+    k.mat("stone", "stone", grain=.045, streak=7, top=.14, under=.30, edge=.12)
     k.mat("dark", "stone", "stone_dark", grain=.10, top=.05, under=.2, edge=.06)
     k.mat("gold", "metal", grain=.14, top=.12, under=.2, edge=.12)
     k.mat("iron", "metal", grain=.10)
@@ -40,54 +40,55 @@ def _body(sid, doc, shield):
     hy, hz, hip, sy, cy, wy = g["hy"], g["hz"], g["hip"], g["sy"], g["chest_y"], g["waist_y"]
     fs = g["fs"]
     # -------- the cuirass: a barrel with a keel, a plackart over its lower half, a gorget
-    k.slices("cuirass", "stone", "chest", [(sy + 1.6, 0, fs * .8, 3.0, 2.7), (sy + .5, 0, fs * .75, 5.4, 3.7), (cy + 2.4, 0, fs * .6 + .3, 6.2, 4.6), (cy - .6, 0, .55, 5.6, 4.5), (wy + 1.7, 0, .3, 4.5, 3.7), (wy + .2, 0, .2, 4.35, 3.5, {"bone": "spine"})], c=2.0, smooth=2)
-    k.slices("keel", "stone", "chest", [(sy + .2, 0, fs + 3.0, .7, .8), (cy + 1.6, 0, 4.75, 1.3, .75), (cy - 1.4, 0, 4.7, .9, .7), (wy + .8, 0, 3.7, .3, .5)], c=.3, smooth=2)
-    k.slices("plackart", "stone", "spine", [(cy - 1.0, 0, .55, 5.85, 4.75, {"bone": "chest"}), (wy + 1.2, 0, .35, 4.9, 4.05), (wy - .5, 0, .2, 4.75, 3.85)], c=1.9, smooth=2)
-    k.slices("gorget", "stone", "chest", [(sy + 3.2, 0, fs + .4, 3.0, 2.85), (sy + 1.9, 0, fs + .15, 3.75, 3.4), (sy + .9, 0, fs * .9, 4.6, 3.75)], c=1.4, smooth=2)
+    k.slices("cuirass", "stone", "chest", [(sy + 1.6, 0, fs * .8, 3.0, 2.7), (sy + .5, 0, fs * .75, 5.4, 3.7), (cy + 2.4, 0, fs * .6 + .3, 6.2, 4.6), (cy - .6, 0, .55, 5.6, 4.5), (wy + 1.7, 0, .3, 4.5, 3.7), (wy + .2, 0, .2, 4.35, 3.5, {"bone": "spine"})], c=2.0, smooth=2, bulge=.22)
+    k.slices("keel", "stone", "chest", [(sy + .2, 0, fs + 3.0, .7, .8), (cy + 1.6, 0, 4.6, 1.5, .75), (cy - 1.8, 0, 4.7, 1.0, .7), (wy + .8, 0, 3.7, .3, .5)], c=.3, smooth=2, bulge=.22)
+    k.slices("plackart", "stone", "spine", [(cy - 1.0, 0, .55, 5.85, 4.75, {"bone": "chest"}), (wy + 1.2, 0, .35, 4.9, 4.05), (wy - .5, 0, .2, 4.75, 3.85)], c=1.9, smooth=2, bulge=.22)
+    k.slices("gorget", "stone", "chest", [(sy + 3.2, 0, fs + .4, 3.0, 2.85), (sy + 1.9, 0, fs + .15, 3.75, 3.4), (sy + .9, 0, fs * .9, 4.6, 3.75)], c=1.4, smooth=2, bulge=.22)
     k.slices("gorget_rim", "gold", "chest", [(sy + 3.45, 0, fs + .4, 3.15, 3.0), (sy + 3.0, 0, fs + .4, 3.2, 3.05)], c=1.45)
     # the cross he has always borne, let into the breast: half its gold is gone
-    k.block("crossbed", "dark", "chest", [0, cy + 1.3, 4.95], (2.0, 2.9, .28), rot=[-6, 0, 0], c=.3)
-    k.block("cross_up", "gold", "chest", [0, cy + 1.6, 5.2], (.48, 2.35, .2), rot=[-6, 0, 0])
-    k.block("cross_bar", "gold", "chest", [.35, cy + 2.35, 5.2], (1.2, .42, .2), rot=[-6, 0, 0], lopsided=True)
-    k.block("cross_ghost", "stone", "chest", [-1.35, cy + 2.35, 5.05], (.5, .4, .14), rot=[-6, 0, 0], lopsided=True)
+    k.block("crossbed", "dark", "chest", [0, cy + 1.3, 5.35], (2.0, 2.9, .3), rot=[-6, 0, 0], c=.3)
+    k.block("cross_up", "gold", "chest", [0, cy + 1.6, 5.72], (.48, 2.35, .2), rot=[-6, 0, 0])
+    k.block("cross_bar", "gold", "chest", [.35, cy + 2.35, 5.72], (1.2, .42, .2), rot=[-6, 0, 0], lopsided=True)
+    k.block("cross_ghost", "stone", "chest", [-1.35, cy + 2.35, 5.6], (.5, .4, .14), rot=[-6, 0, 0], lopsided=True)
     # -------- pauldrons: three lames
     ax, ay, az = g["shoulder"]
     for i, (y0, y1, x, w, d) in enumerate(((3.2, -.4, .55, 3.0, 3.5), (.9, -1.9, 1.25, 2.75, 3.3), (-1.1, -3.7, 1.55, 2.45, 2.95))):
-        k.slices("pauldron%d_l" % i, "stone", "upper_arm_l", [(ay + y0 + .6, ax + x - .9, az, w * .52, d * .55), (ay + y0 - .5, ax + x - .25, az, w * .92, d * .92), (ay + y1 + .7, ax + x + .1, az, w, d), (ay + y1, ax + x + .15, az, w * .98, d * .97)], c=1.25, smooth=2)
+        k.slices("pauldron%d_l" % i, "stone", "upper_arm_l", [(ay + y0 + .6, ax + x - .9, az, w * .52, d * .55), (ay + y0 - .5, ax + x - .25, az, w * .92, d * .92), (ay + y1 + .7, ax + x + .1, az, w, d), (ay + y1, ax + x + .15, az, w * .98, d * .97)], c=1.25, smooth=2, bulge=.22)
         k.slices("paurim%d_l" % i, "gold", "upper_arm_l", [(ay + y1 + .28, ax + x + .16, az, w * 1.03, d * 1.02), (ay + y1 - .12, ax + x + .16, az, w * 1.03, d * 1.02)], c=1.25)
     k.tube("haute_l", "stone", "upper_arm_l", [[ax - 1.2, ay + 3.4, az - 2.0, .4, .9], [ax - 1.4, ay + 4.7, az + .2, .35, 1.3], [ax - 1.2, ay + 3.6, az + 2.6, .35, .8]], up=[1, 0, 0])
     # -------- arms: couters with a wing, vambraces, gauntlets
     ex, ey, ez = g["elbow"]
     wx, wyy, wz = g["wrist"]
-    k.slices("rerebrace_l", "stone", "upper_arm_l", [(ay - 2.6, lerp(ax, ex, .35), lerp(az, ez, .35), 1.75, 1.85), (ey + 1.5, lerp(ax, ex, .82), lerp(az, ez, .82), 1.55, 1.65)], c=.75, smooth=2)
-    k.slices("couter_l", "stone", "lower_arm_l", [(ey + 1.6, ex, ez, 1.2, 1.3), (ey + .7, ex, ez - .1, 1.8, 1.95), (ey - .8, ex, ez, 1.8, 1.9), (ey - 1.7, ex, ez + .1, 1.35, 1.45)], c=.8, smooth=2)
+    k.slices("rerebrace_l", "stone", "upper_arm_l", [(ay - 2.6, lerp(ax, ex, .35), lerp(az, ez, .35), 1.75, 1.85), (ey + 1.5, lerp(ax, ex, .82), lerp(az, ez, .82), 1.55, 1.65)], c=.75, smooth=2, bulge=.22)
+    k.slices("couter_l", "stone", "lower_arm_l", [(ey + 1.6, ex, ez, 1.2, 1.3), (ey + .7, ex, ez - .1, 1.8, 1.95), (ey - .8, ex, ez, 1.8, 1.9), (ey - 1.7, ex, ez + .1, 1.35, 1.45)], c=.8, smooth=2, bulge=.22)
     k.tube("couterwing_l", "stone", "lower_arm_l", [[ex + 1.6, ey, ez, .3, 1.0], [ex + 2.6, ey + .2, ez - .7, .2, 1.7], [ex + 3.0, ey + .3, ez - 1.8, .08, 1.1]], up=[0, 1, 0])
-    k.slices("vambrace_l", "stone", "lower_arm_l", [(ey - 1.8, lerp(ex, wx, .3), lerp(ez, wz, .3), 1.5, 1.6), (lerp(ey, wyy, .55), lerp(ex, wx, .55), lerp(ez, wz, .55), 1.75, 1.9), (wyy + 1.4, lerp(ex, wx, .85), lerp(ez, wz, .85), 1.35, 1.5)], c=.75, smooth=2)
+    k.slices("vambrace_l", "stone", "lower_arm_l", [(ey - 1.8, lerp(ex, wx, .3), lerp(ez, wz, .3), 1.5, 1.6), (lerp(ey, wyy, .55), lerp(ex, wx, .55), lerp(ez, wz, .55), 1.75, 1.9), (wyy + 1.4, lerp(ex, wx, .85), lerp(ez, wz, .85), 1.35, 1.5)], c=.75, smooth=2, bulge=.22)
     k.slices("cuffrim_l", "gold", "lower_arm_l", [(wyy + 1.55, lerp(ex, wx, .84), lerp(ez, wz, .84), 1.45, 1.6), (wyy + 1.1, lerp(ex, wx, .87), lerp(ez, wz, .87), 1.5, 1.65)], c=.75)
-    k.slices("gauntlet_l", "stone", "hand_l", [(wyy + .9, wx, wz, 1.25, 1.45), (wyy - .4, wx + .1, wz + .1, 1.0, 1.35), (wyy - 1.4, wx + .1, wz + .1, .72, 1.12)], c=.45, smooth=2)
+    k.slices("gauntlet_l", "stone", "hand_l", [(wyy + .9, wx, wz, 1.25, 1.45), (wyy - .4, wx + .1, wz + .1, 1.0, 1.35), (wyy - 1.4, wx + .1, wz + .1, .72, 1.12)], c=.45, smooth=2, bulge=.22)
     # -------- faulds, tassets, a rag of his colours between them
     for i, (y0, y1, w, d) in enumerate(((wy + .2, hip + 1.4, 4.7, 3.75), (hip + 2.0, hip - .2, 5.05, 4.0), (hip + .5, hip - 1.7, 5.3, 4.2))):
-        k.slices("fauld%d" % i, "stone", "body", [(y0, 0, .1, w * .95, d * .95), (y1 + .5, 0, .1, w, d), (y1, 0, .1, w * .99, d * .98)], c=1.7, smooth=2, caps=[False, True])
+        k.slices("fauld%d" % i, "stone", "body", [(y0, 0, .1, w * .95, d * .95), (y1 + .5, 0, .1, w, d), (y1, 0, .1, w * .99, d * .98)], c=1.7, smooth=2, bulge=.22, caps=[False, True])
     k.slices("fauldrim", "gold", "body", [(hip - 1.35, 0, .1, 5.4, 4.3), (hip - 1.8, 0, .1, 5.4, 4.3)], c=1.72)
     k.block("buckle", "gold", "body", [0, hip + 1.6, 4.1], (1.2, 1.0, .3), c=.3)
-    k.slices("tasset_l", "stone", "leg_l0", [(hip - .6, 3.25, 1.7, 1.9, 1.9), (hip - 3.2, 3.4, 1.8, 2.15, 1.85), (hip - 5.4, 3.35, 1.6, 1.5, 1.55), (hip - 6.1, 3.3, 1.5, .5, 1.2)], c=.8, smooth=2)
+    k.slices("tasset_l", "stone", "leg_l0", [(hip - .6, 3.25, 1.7, 1.9, 1.9), (hip - 3.2, 3.4, 1.8, 2.15, 1.85), (hip - 5.4, 3.35, 1.6, 1.5, 1.55), (hip - 6.1, 3.3, 1.5, .5, 1.2)], c=.8, smooth=2, bulge=.22)
     k.bone("sway1", [0, hip - .6, 3.7], "body")
     k.slices("tabard", "cloth", "sway1", [(hip - 1.2, .2, 4.3, 1.75, .14), (hip - 6.0, .1, 4.5, 1.9, .14), (hip - 12.0, -.2, 4.3, 2.0, .12)], two_sided=True, lopsided=True, loose=[.05, .75])
     k.fringe(["tabard"], hip - 7.5, hip - 12.2)
     # -------- legs
     fx = g["foot"][0]
     kn, ank, hx = g["knee"], g["ank"], g["hx"]
-    k.slices("cuisse_l", "stone", "leg_l0", [(hip - 1.2, hx * 1.0, .1, 2.0, 2.15), (hip - 4.4, hx * 1.05, .25, 2.05, 2.25), (kn + 2.2, hx * 1.09, .3, 1.6, 1.75)], c=.95, smooth=2)
-    k.slices("poleyn_l", "stone", "leg_l1", [(kn + 2.2, hx * 1.1, .4, 1.35, 1.5), (kn + 1.0, hx * 1.1, .75, 1.85, 2.0), (kn - .6, hx * 1.1, .7, 1.8, 1.9), (kn - 1.7, hx * 1.1, .3, 1.35, 1.5)], c=.85, smooth=2)
+    k.slices("cuisse_l", "stone", "leg_l0", [(hip - 1.2, hx * 1.0, .1, 2.0, 2.15), (hip - 4.4, hx * 1.05, .25, 2.05, 2.25), (kn + 2.2, hx * 1.09, .3, 1.6, 1.75)], c=.95, smooth=2, bulge=.22)
+    k.slices("poleyn_l", "stone", "leg_l1", [(kn + 2.2, hx * 1.1, .4, 1.35, 1.5), (kn + 1.0, hx * 1.1, .75, 1.85, 2.0), (kn - .6, hx * 1.1, .7, 1.8, 1.9), (kn - 1.7, hx * 1.1, .3, 1.35, 1.5)], c=.85, smooth=2, bulge=.22)
     k.tube("poleynwing_l", "stone", "leg_l1", [[hx * 1.1 + 1.6, kn + .4, .3, .28, .9], [hx * 1.1 + 2.5, kn + .6, -.4, .18, 1.5], [hx * 1.1 + 2.8, kn + .6, -1.4, .07, .9]], up=[0, 1, 0])
     k.block("poleyncross_l", "gold", "leg_l1", [hx * 1.1, kn + .3, 2.7], (.22, .8, .12))
-    k.slices("greave_l", "stone", "leg_l1", [(kn - 1.6, hx * 1.11, .1, 1.45, 1.6), (kn * .62, hx * 1.12, -.1, 1.7, 1.95), (ank + 1.3, hx * 1.12, 0, 1.2, 1.4), (ank + .2, hx * 1.12, .05, 1.45, 1.6)], c=.8, smooth=2)
-    k.along("sabaton_l", "stone", k.foot_bone, [(-2.0, fx, 1.0, 1.15, 1.0), (.2, fx, 1.3, 1.35, 1.3), (2.6, fx, .95, 1.4, .95), (4.2, fx, .6, .95, .6), (4.9, fx, .4, .35, .4)], c=.55, smooth=2)
+    k.slices("greave_l", "stone", "leg_l1", [(kn - 1.6, hx * 1.11, .1, 1.45, 1.6), (kn * .62, hx * 1.12, -.1, 1.7, 1.95), (ank + 1.3, hx * 1.12, 0, 1.2, 1.4), (ank + .2, hx * 1.12, .05, 1.45, 1.6)], c=.8, smooth=2, bulge=.22)
+    k.along("sabaton_l", "stone", k.foot_bone, [(-2.0, fx, 1.0, 1.15, 1.0), (.2, fx, 1.3, 1.35, 1.3), (2.6, fx, .95, 1.4, .95), (4.2, fx, .6, .95, .6), (4.9, fx, .4, .35, .4)], c=.55, smooth=2, bulge=.22)
     for i in range(3):
         k.block("sabline%d_l" % i, "dark", k.foot_bone, [fx, 1.75 - i * .3, 1.4 + i * 1.0], (1.1 - i * .12, .08, .1), rot=[-14, 0, 0])
     # -------- the helm: a tall drum with a keel and a gilt crest; its left cheek is broken away, and there he is
-    k.slices("helm", "stone", "head", [(hy + 4.6, 0, hz - .5, 1.2, 1.4), (hy + 3.7, 0, hz - .4, 2.5, 2.7), (hy + 1.9, 0, hz - .1, 3.05, 3.25), (hy - .6, 0, hz, 3.05, 3.35), (hy - 2.6, 0, hz + .1, 2.75, 3.1), (hy - 3.5, 0, hz + .15, 2.4, 2.8)], c=1.25, smooth=2)
-    k.slices("visorplate", "stone", "head", [(hy + 1.7, 0, hz + 2.1, 2.0, 1.3), (hy + .5, 0, hz + 2.5, 2.3, 1.35), (hy - 1.6, 0, hz + 2.5, 1.9, 1.45), (hy - 3.2, 0, hz + 2.1, 1.1, 1.1)], c=.8, smooth=2)
+    k.slices("helm", "stone", "head", [(hy + 4.6, 0, hz - .5, 1.2, 1.4), (hy + 3.7, 0, hz - .4, 2.5, 2.7), (hy + 1.9, 0, hz - .1, 3.05, 3.25), (hy - .6, 0, hz, 3.05, 3.35), (hy - 2.6, 0, hz + .1, 2.75, 3.1), (hy - 3.5, 0, hz + .15, 2.4, 2.8)], c=1.25, smooth=2, bulge=.22, two_sided=True)
+    k.slices("hollow", "void", "head", [(hy + 2.6, -.5, hz - .7, 1.9, 1.9), (hy, -.6, hz - .7, 2.1, 2.2), (hy - 3.2, -.5, hz - .5, 1.6, 1.8)], c=.7, lopsided=True)
+    k.slices("visorplate", "stone", "head", [(hy + 1.7, 0, hz + 2.1, 2.0, 1.3), (hy + .5, 0, hz + 2.5, 2.3, 1.35), (hy - 1.6, 0, hz + 2.5, 1.9, 1.45), (hy - 3.2, 0, hz + 2.1, 1.1, 1.1)], c=.8, smooth=2, bulge=.22)
     k.block("sight", "void", "head", [0, hy + .75, hz + 3.55], (2.15, .42, .35), c=.15)
     k.block("visorlight", "visor", "head", [0, hy + .75, hz + 3.72], (1.75, .2, .24), loose=[.3, .3])
     k.block("sightrim", "gold", "head", [0, hy + 1.38, hz + 3.6], (2.3, .17, .36))
@@ -98,13 +99,15 @@ def _body(sid, doc, shield):
     k.tube("crest", "gold", "head", [[0, hy + 2.6, hz + 3.0, .26, .5], [0, hy + 4.7, hz + 1.6, .26, .8], [0, hy + 5.3, hz - .8, .24, .95], [0, hy + 4.3, hz - 2.9, .2, .6], [0, hy + 2.4, hz - 3.6, .1, .2]], up=[0, 0, 1])
     k.tube("stub", "stone", "head", [[-2.4, hy + 2.6, hz - .4, .75, .75], [-3.6, hy + 3.5, hz - .7, .6, .6], [-4.2, hy + 4.3, hz - .9, .42, .42]], lopsided=True)      # one horn of two is left, and that broken
     k.cut(["helm", "visorplate"], x=[1.35, 9], y=[hy - 3.6, hy + .1], z=[hz + .6, 99])            # the break
-    k.slices("face", "skin", "head", [(hy + .6, 1.25, hz + 1.3, 1.2, 1.35), (hy - .5, 1.3, hz + 1.5, 1.15, 1.4), (hy - 1.8, 1.15, hz + 1.5, 1.0, 1.3), (hy - 3.0, .8, hz + 1.2, .75, 1.1)], c=.55, smooth=2, lopsided=True)
-    k.block("manseye", "visor", "head", [1.75, hy - .35, hz + 2.75], (.3, .15, .2), rot=[0, 24, -6], loose=[.6, .6], lopsided=True)
-    k.block("manseyelid", "skin", "head", [1.72, hy - .05, hz + 2.8], (.44, .16, .2), rot=[0, 24, -14], lopsided=True)
-    k.tube("beard0", "beard", "jaw", [[1.2, hy - 1.7, hz + 2.4, .65, .6], [1.1, hy - 3.2, hz + 2.7, .55, .5], [.9, hy - 5.0, hz + 2.7, .1, .1]], loose=[0, .4], lopsided=True)
-    k.tube("beard1", "beard", "jaw", [[1.8, hy - 1.6, hz + 1.8, .45, .5], [1.75, hy - 2.9, hz + 2.1, .4, .4], [1.5, hy - 4.2, hz + 2.2, .06, .06]], loose=[0, .4], lopsided=True)
+    k.slices("face", "skin", "head", [(hy + .9, .75, hz + .6, 1.7, 2.1), (hy - .1, .85, hz + .8, 1.85, 2.3), (hy - 1.2, .85, hz + .8, 1.75, 2.25), (hy - 2.3, .7, hz + .8, 1.45, 2.1), (hy - 3.3, .5, hz + .7, 1.0, 1.75)], c=.75, smooth=2, bulge=.5, lopsided=True)
+    k.block("mansbrow", "skin", "head", [1.75, hy + .08, hz + 2.95], (.62, .2, .3), rot=[8, 26, -8], c=.1, lopsided=True)
+    k.block("mansocket", "void", "head", [1.74, hy - .33, hz + 2.86], (.5, .26, .14), rot=[0, 30, -5], lopsided=True)
+    k.block("manseye", "visor", "head", [1.72, hy - .36, hz + 3.0], (.26, .13, .08), rot=[0, 30, -5], loose=[.6, .6], lopsided=True)
+    k.slices("manscheek", "skin", "head", [(hy - .75, 1.75, hz + 2.35, .55, .5), (hy - 1.4, 1.65, hz + 2.4, .5, .5)], c=.2, smooth=2, lopsided=True)
+    for q, (x, y0, z0, L, w) in enumerate(((1.0, 1.7, 2.7, 3.6, .7), (1.7, 1.6, 2.2, 3.0, .55), (2.2, 1.5, 1.5, 2.2, .4), (1.35, 2.3, 2.9, 3.4, .45))):
+        k.tube("beard%d" % q, "beard", "jaw", [[x, hy - y0, hz + z0, w, w * .8], [x * .95, hy - y0 - L * .5, hz + z0 + .35, w * .85, w * .6], [x * .85, hy - y0 - L, hz + z0 + .3, .08, .08]], loose=[0, .4], lopsided=True)
     # -------- the cape: carved folds to the waist, and below them what was cloth when he took his post
-    k.slices("cape", "stone", "chest", [(sy + 1.2, 0, -2.6, 4.2, 1.3), (sy - 1.6, 0, -3.8, 5.6, 1.0), (cy - 1.0, 0, -4.4, 5.9, .95), (wy - .8, 0, -4.6, 5.5, .9, {"bone": "spine"})], c=.6, smooth=2)
+    k.slices("cape", "stone", "chest", [(sy + 1.2, 0, -2.6, 4.2, 1.3), (sy - 1.6, 0, -3.8, 5.6, 1.0), (cy - 1.0, 0, -4.4, 5.9, .95), (wy - .8, 0, -4.6, 5.5, .9, {"bone": "spine"})], c=.6, smooth=2, bulge=.22)
     for i in range(6):
         x = -4.3 + i * 1.72
         k.tube("capefold%d" % i, "stone", "chest", [[x * .7, sy + .2, -4.0, .35, .4], [x * .95, cy + .4, -5.2, .55, .5], [x, wy + .2, -5.4, .6, .5]], lopsided=True)
@@ -120,7 +123,7 @@ def _body(sid, doc, shield):
     for i, (b, pts) in enumerate((("chest", [[-3.9, sy - .3, 4.2], [-3.1, cy + 2.2, 5.0], [-3.7, cy + .6, 5.0], [-2.6, cy - 1.2, 5.1]]), ("chest", [[2.7, cy + 3.6, 4.6], [3.4, cy + 2.0, 4.9], [2.9, cy + .5, 5.05]]),
                                   ("head", [[2.2, hy + 3.2, hz + 1.9], [2.5, hy + 1.9, hz + 2.3], [1.9, hy + 1.0, hz + 3.0]]), ("leg_r0", [[-hx - .8, hip - 2.2, 2.35], [-hx - .1, hip - 4.0, 2.55], [-hx - .9, hip - 5.6, 2.3]]),
                                   ("leg_l1", [[hx + .6, kn - 2.2, 1.85], [hx - .1, kn - 4.0, 1.95], [hx + .8, kn - 6.0, 1.6]]), ("spine", [[-2.0, wy + 1.6, 4.35], [-1.0, wy + .4, 4.2], [-1.7, wy - .5, 4.05]]))):
-        k.tube("crack%d" % i, "vein", b, [[x, y, z, .13 if 0 < j < len(pts) - 1 else .03, .2] for j, (x, y, z) in enumerate(pts)], mirror=False, loose=[.1, .9], lopsided=True)
+        k.tube("crack%d" % i, "vein", b, [[x, y, z, .06 if 0 < j < len(pts) - 1 else .015, .16] for j, (x, y, z) in enumerate(pts)], mirror=False, loose=[.1, .9], lopsided=True)
     # -------- the halberd, taller than he is
     x, y, z = grip_r(k)
     L0, L1 = -15.0, 24.0
@@ -140,14 +143,15 @@ def _body(sid, doc, shield):
         _tower(k, [wx + 2.2, wyy + 2.4, wz + .2], "lower_arm_l")
         k.life["points"]["shield"] = {"bone": "lower_arm_l", "at": [r(wx + 2.6), r(wyy + 2.4), r(wz + .2)]}
     # -------- paint: weather first, then gold gone green, then moss
-    k.tint("stone_deep", .55, mats=["stone"], spots={"scale": 3.4, "min": .56, "seed": 3})
-    k.tint("stone_lite", .6, mats=["stone"], spots={"scale": 2.2, "min": .66, "seed": 9})
-    k.tint("stone_dark", .75, mats=["stone"], spots={"scale": .85, "min": .80, "seed": 21})        # pits
+    k.tint("stone_deep", .5, mats=["stone"], spots={"scale": 5.0, "min": .55, "seed": 3})
+    k.tint("stone_deep", .55, mats=["stone"], spots={"scale": 1.6, "stretch": [1.6, .22, 1.6], "min": .64, "seed": 8})
+    k.tint("stone_lite", .6, mats=["stone"], spots={"scale": 3.6, "min": .64, "seed": 9})
+    k.tint("stone_dark", .75, mats=["stone"], spots={"scale": 1.3, "min": .86, "seed": 21})        # pits
     k.tint("stone_dark", .5, mats=["stone"], n=[0, -1, 0], nmin=.35)
     k.tint("verdigris", .75, mats=["gold"], spots={"scale": 1.1, "min": .60, "seed": 5})
     k.tint("gold_deep", .6, mats=["gold"], spots={"scale": .7, "min": .62, "seed": 15})
     k.tint("moss", .85, mats=["stone"], n=[0, 1, -.15], nmin=.55, spots={"scale": 1.5, "min": .50, "seed": 31})
-    k.tint("moss_lite", .6, mats=["stone", "moss"], n=[0, 1, 0], nmin=.6, spots={"scale": .8, "min": .68, "seed": 33})
+    k.tint("moss_lite", .35, mats=["stone", "moss"], n=[0, 1, 0], nmin=.6, spots={"scale": .8, "min": .68, "seed": 33})
     k.tint("moss_deep", .6, mats=["moss"], spots={"scale": 1.0, "min": .55, "seed": 35})
     k.tint("stone", .7, ["capecloth", "tabard"], y=[wy - 3.0, 99], spots={"scale": 1.2, "min": .45, "seed": 41})   # the stone creeps down into the cloth
     k.tint("cloth_deep", .7, mats=["cloth"], spots={"scale": 2.4, "min": .54, "seed": 43})
@@ -168,14 +172,14 @@ def _tower(k, at, bone):
     ro = [0, 90, 0]
     kw = dict(mirror=False, lopsided=True)
     for i, dz in enumerate((-2.6, 0, 2.6)):                # three staves bent round
-        k.block("stave%d" % i, "stone", bone, [x - abs(dz) * .22, y, z + dz], (1.5, 8.6, .42), rot=[0, 90 + dz * 7.0, 0], c=.35, smooth=2, **kw)
+        k.block("stave%d" % i, "stone", bone, [x - abs(dz) * .22, y, z + dz], (1.5, 8.6, .42), rot=[0, 90 + dz * 7.0, 0], c=.35, smooth=2, bulge=.22, **kw)
     for i, yy in enumerate((8.4, -8.4)):
         for j, dz in enumerate((-2.6, 0, 2.6)):
             k.block("shrim%d%d" % (i, j), "gold", bone, [x + .15 - abs(dz) * .22, y + yy, z + dz], (1.55, .5, .52), rot=[0, 90 + dz * 7.0, 0], **kw)
     k.block("shcross_up", "gold", bone, [x + .52, y - .4, z], (.5, 6.6, .2), rot=ro, **kw)
     k.block("shcross_bar", "gold", bone, [x + .5, y + 2.2, z], (2.5, .5, .2), rot=ro, **kw)
-    k.slices("shboss", "iron", bone, [(y + 3.3, x + .7, z, .3, .7), (y + 2.2, x + .85, z, .75, 1.35), (y + 1.1, x + .7, z, .3, .7)], c=.4, smooth=2, **kw)
-    k.tube("shcrack", "vein", bone, [[x + .5, y + 6.6, z + 2.6, .1, .05], [x + .62, y + 4.4, z + 1.5, .1, .16], [x + .5, y + 2.9, z + 2.4, .1, .05]], loose=[.1, .9], **kw)
+    k.slices("shboss", "iron", bone, [(y + 3.3, x + .7, z, .3, .7), (y + 2.2, x + .85, z, .75, 1.35), (y + 1.1, x + .7, z, .3, .7)], c=.4, smooth=2, bulge=.22, **kw)
+    k.tube("shcrack", "vein", bone, [[x + .5, y + 6.6, z + 2.6, .1, .015], [x + .62, y + 4.4, z + 1.7, .1, .07], [x + .55, y + 3.4, z + 2.2, .1, .05], [x + .5, y + 1.6, z + 1.9, .1, .015]], loose=[.1, .9], **kw)
     k.slices("shmoss", "moss", bone, [(y - 6.6, x + .4, z - 2.0, .3, 1.2), (y - 7.6, x + .5, z - 2.2, .4, 1.9), (y - 8.6, x + .4, z - 2.2, .3, 1.6)], c=.2, **kw)
     k.cut(["stave2", "shrim02"], y=[y + 6.4, 99], z=[z + 2.7, 99])
 
@@ -190,7 +194,7 @@ AIM = {
     "great_sweep": [None, ((-.52, .10, -.85), (.85, 0, -.52)), ((-.46, .06, -.88), (.88, 0, -.46)), ((-.2, -.10, .97), (1, 0, .2)), ((.72, -.16, -.67), (-.67, 0, -.72)), None],
     "thrust": [None, ((.06, .05, .99), (0, -1, .05)), ((.06, .03, .99), (0, -1, .03)), ((0, -.02, 1), (0, -1, 0)), ((0, -.04, .99), (0, -1, 0)), None],
     "step_down": [((0, 1, .03), (0, 0, 1)), ((-.05, .99, .05), (0, 0, 1)), ((-.2, .93, .3), (0, 0, 1)), None, None],
-    "reel": [None, ((-.74, .55, -.38), (0, 0, 1)), ((-.35, .75, .55), (0, 0, 1)), None], "shield_falls": [None, ((-.3, .93, .2), (0, 0, 1)), ((-.2, .95, .2), (0, 0, 1)), None],
+    "reel": [None, ((-.74, .55, -.38), (0, 0, 1)), ((-.35, .75, .55), (0, 0, 1)), None], "shield_falls": [None, ((-.3, .93, .2), (0, 0, 1)), ((-.2, .95, .2), (0, 0, 1)), None], "shield_falls_two": [None, ((.55, .42, .72), (.2, -.85, .5)), None],
     "kneel": [None, ((-.25, .9, .35), (0, 0, 1)), ((-.12, .99, .1), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1))],
 }
 GUARD = {False: ((-.12, .97, .2), (0, 0, 1)), True: ((.42, .62, .66), (.3, -.75, .58))}
@@ -213,6 +217,9 @@ def _aim(k, two):
     def where(M, i, p, a):
         return M[i][:, :3] @ (p - a) / 16 + M[i][:, 3]
     for name, rows in AIM.items():
+        if name == "shield_falls" and two or name == "shield_falls_two" and not two:
+            continue
+        name = "shield_falls" if name == "shield_falls_two" else name
         c = k.clips.get(name)
         if c is None:
             continue
@@ -339,7 +346,7 @@ def _clips(k, two):
     if not two:
         k.once("shield_falls", [(0, guard, gf), (.3, mix(guard, {"body": [-6, 20, 4, 0, -.6 * u, -1.0 * u], "upper_arm_l": [-32, 0, 46], "lower_arm_l": [44, 0, 0], "head": [-16, 24, 0]}), gf), (.6, mix(guard, {"upper_arm_l": [8, 0, 52], "lower_arm_l": [56, 0, 0], "head": [12, 20, 0]}), gf), (1, guard, gf)], 1.0)
     else:
-        k.once("shield_falls", [(0, mix(guard, {"upper_arm_l": [22, 0, 82], "lower_arm_l": [42, 0, 0]}), gf), (.55, mix(guard, {"body": [-10, 0, 0, 0, .4 * u, -1.0 * u], "chest": [-12, 0, 0], "head": [-22, 0, 0], "upper_arm_r": [-40, 0, -24], "upper_arm_l": [-18, 0, 56]}), gf), (1, guard, gf)], 1.2)
+        k.once("shield_falls", [(0, mix(guard, {"upper_arm_l": [22, 0, 82], "lower_arm_l": [42, 0, 0]}), gf), (.55, mix(guard, {"body": [-10, 0, 0, 0, .4 * u, -1.0 * u], "chest": [-12, 0, 0], "head": [-22, 0, 0], "upper_arm_r": [-14, 0, -22], "lower_arm_r": [-50, 0, 0], "upper_arm_l": [-18, 0, 30]}), gf), (1, guard, gf)], 1.2)
     _aim(k, two)
     return k
 
@@ -359,7 +366,7 @@ def vault_warden_shield():
     k = Kit("vault_warden_shield", "The Warden's shield where he let it fall.", .22)
     k.bone("body", [0, 8.9, 0])
     k.colors.update({"stone": "#87847a", "stone_deep": "#54524b", "stone_lite": "#a8a497", "stone_dark": "#3f3d38", "gold": "#a37d36", "gold_deep": "#5b4620", "verdigris": "#5f8374", "moss": "#5c6b33", "iron": "#70726f", "vein": "#22313a"})
-    k.mat("stone", "stone", grain=.13, top=.12, under=.26, edge=.10)
+    k.mat("stone", "stone", grain=.045, streak=7, top=.14, under=.30, edge=.12)
     k.mat("gold", "metal", grain=.14)
     k.mat("iron", "metal", grain=.1)
     k.mat("moss", "hair", grain=.24)

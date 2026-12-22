@@ -250,7 +250,7 @@ func _grit_step(dt: float) -> void:
 		g.p = p
 		var k := 1.0 - float(g.t) / float(g.life)
 		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * float(g.s)), p - global_position))
-		mm.set_instance_color(n, Color(0.60, 0.58, 0.53, float(g.a) * clampf(k * 2.0, 0.0, 1.0)))
+		mm.set_instance_color(n, Color(0.42, 0.40, 0.36, float(g.a) * clampf(k * 2.0, 0.0, 1.0)))
 		n += 1
 	mm.visible_instance_count = n
 	_grit.visible = n > 0

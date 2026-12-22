@@ -5,6 +5,7 @@ parts that should be flesh and not carpentry (`smooth`), and frees the ends of w
 order of the part's rings; the end further from the joint it hangs from is the free one)."""
 import fnmatch
 
+import moments
 import pymodel as pm
 
 np = pm.np
@@ -24,7 +25,7 @@ FAMILY = [
     ("restless_ghost|echo_spirit|shard_wraith", dict(mats={"rag": "veil", "skin": "veil", "hair": "veil", "crystal": "crystal", "glass": "crystal"},
         smooth=[(("gown", "gown_sleeve_*", "torso", "arm_*", "skull", "hood", "neck", "cheek_*"), 2)], loose=[(("gown", "gown_sleeve_*"), .97), (("hood", "hair"), .6), (("torso",), .3), (("sliver*", "shard*"), .5)], look={"stirring": 1.35})),
     # little lights: all flicker
-    ("will_o_wisp|arcane_wisp", dict(mats={"flame": "flame", "mote": "flame"}, smooth=[(("core",), 3), (("tongue*", "ray*"), 2)], loose=[(("tongue*", "ray*"), .8), (("mote*",), [.5, .5]), (("trail*",), [.7, .95])], look={"stirring": 1.4, "glow_energy": 2.4})),
+    ("will_o_wisp|arcane_wisp", dict(mats={"flame": "flame", "mote": "flame"}, smooth=[(("core",), 3), (("tongue*", "ray*"), 2)], loose=[(("tongue*", "ray*"), .8), (("mote*",), [.5, .5]), (("trail*",), [.7, .95])], look={"stirring": 1.4, "glow_energy": 1.9})),
     # slime: one skin over whatever it ate
     ("ooze", dict(mats={"skin": "slime"}, smooth=[(("dome", "lobe*", "skirtslime"), 4), (("eatenskull",), 2)], loose=[(("dome",), [.55, .95]), (("lobe*",), [.8, .8]), (("skirtslime",), [.2, .5])], look={"stirring": 1.7})),
     ("giant_leech", dict(mats={"skin": "chitin", "belly": "chitin"}, smooth=[(("trunk", "snout", "lip", "petal*", "sucker"), 3)])),
@@ -85,6 +86,22 @@ def _free_end(mesh, name, bone_at):
     return 1 if np.linalg.norm(b - j) >= np.linalg.norm(a - j) else -1
 
 
+def ease(spec):
+    """What it does once begins and ends in the way it stands: a wind-up from a blank pose snapped a serpent straight."""
+    clips = spec["clips"]
+    stand = clips.get("stand", {})
+    pose, feet = stand.get("pose", {}), stand.get("feet", {})
+    if "hot" in spec:                                     # the Warden's are written whole
+        return
+    for n, ends in (("rear", (0,)), ("rear2", (0,)), ("strike", (-1,)), ("strike2", (-1,)), ("hurt", (0, -1)), ("notice", (0, -1)), ("dead", (0,))):
+        ks = clips.get(n, {}).get("keys")
+        for i in ends if ks else ():
+            own = ks[i].get("pose", {})
+            ks[i]["pose"] = dict({b: list(v) for b, v in pose.items()}, **{b: v for b, v in own.items() if b not in pose or any(abs(x) > .01 for x in v[:3]) and n == "dead"})
+            if feet:
+                ks[i]["feet"] = {l: list(v) for l, v in feet.items()}
+
+
 def dress(spec):
     sid = spec["id"]
     mats, parts = spec["mats"], spec["parts"]
@@ -105,14 +122,22 @@ def dress(spec):
         if f.get("look"):
             spec["look"] = dict(spec.get("look", {}), **f["look"])
     if sid == "ooze":                                     # rounded, its underside hangs lower where it has spread
-        for c in ("dead", "rest"):
+        spec["sinks"] = True                              # and when it dies it lets go of its shape and soaks away
+        ks = spec["clips"]["dead"]["keys"]
+        for key, dy in zip(ks[-3:], (-1.5, -7.0, -19.0)):
+            b = list(key.setdefault("pose", {}).get("body", [0, 0, 0]))
+            key["pose"]["body"] = b[:3] + [0, dy, 0]
+        for c in ("rest",):
             q = spec["clips"][c]
             for key in q.get("keys", [q])[-2:]:
                 b = list(key.setdefault("pose", {}).get("body", [0, 0, 0]))
                 b += [0] * (6 - len(b))
-                b[4] += 1.1
+                b[4] += .5
                 key["pose"]["body"] = b
+    ease(spec)
     mesh = pm.Mesh(spec)
+    if "hot" not in spec:
+        moments.give(spec, {b[0] for b in mesh.bones})
     at = [b[2] for b in mesh.bones]
     for p in parts:
         for globs, tip in rules:                          # the last rule that names it wins
