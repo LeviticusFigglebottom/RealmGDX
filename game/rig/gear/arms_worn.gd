@@ -24,9 +24,7 @@ static func strip(desc: Dictionary, arch: String, shield_kind: String) -> void:
 		acc[&"back"] = &"bow_case"                      # his arrows
 	elif back in ["shield", "bow_case", "axe"]:
 		acc[&"back"] = &""
-	var belt: Array = (acc.get(&"belt_items", []) as Array).duplicate()
-	belt.erase(&"dirk")
-	acc[&"belt_items"] = belt
+	acc[&"belt_items"] = (acc.get(&"belt_items", []) as Array).filter(func(k: Variant) -> bool: return String(k) != "dirk")
 	look.set(&"accessories", acc)
 
 

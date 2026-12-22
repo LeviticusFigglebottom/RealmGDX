@@ -24,6 +24,7 @@ const COUCH_MPS := 7.5
 const LOWER_S := 0.42            # the lance comes down in this
 const RAISE_S := 0.6
 const BRACE_S := 0.9             # a press braces it for this long
+const BRACE_MPS := 4.0           # slower than this a couched lance is no charge: the key thrusts
 const LANCE_SIDE := 0.80         # how far the point may be led to either side of her way ...
 const LANCE_DOWN := 0.72         # ... and down to a man on foot
 const LANCE_SEEK_M := 16.0
@@ -150,7 +151,7 @@ func look(yaw: float, pitch: float) -> void:
 
 ## The attack key. True: the lance took it (nothing for the body's own blow to do).
 func press() -> bool:
-	if hafted() and lance_down > 0.35:
+	if hafted() and lance_down > 0.35 and hb.speed >= BRACE_MPS:
 		brace_t = BRACE_S
 		return true
 	return false
@@ -260,6 +261,8 @@ func _tick_lance(dt: float) -> void:
 		brace_t = 0.0
 		_seg = []
 		return
+	if hb.speed < BRACE_MPS:
+		brace_t = 0.0                    # she balked, or was reined in: the charge is over, the shaft comes up
 	var on := run_up >= RUN_UP_M - COUCH_MPS * LOWER_S and not hb.blown and not hands_busy()
 	if on and not _announced and run_up >= RUN_UP_M:
 		_announced = true

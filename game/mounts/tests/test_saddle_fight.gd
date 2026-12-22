@@ -116,6 +116,23 @@ func _lance() -> void:
 		st.run(1.6)
 		_ok("LANCE", c[2], not _hit(st) and st.host.foes.hits.is_empty(), str(st.told))
 		st.free_all()
+	# She balks before him, and he keeps on pressing: the shaft comes up, and the key is a thrust again.
+	st = _stage("ash_spear")
+	_charge(st, -0.9, 7.0)
+	st.go(Vector3.ZERO)
+	st.hb.speed = 0.0
+	var up := false
+	var thrust := false
+	for i in 90:
+		st.hb.speed = 0.0
+		if i % 6 == 0:
+			st.rider.command(&"attack_press", {"dir": &"auto"})
+			st.rider.command(&"attack_release")
+		st.step()
+		up = up or st.rider.saddle.lance_down < 0.05
+		thrust = thrust or st.rider.fsm.is_attack()
+	_ok("LANCE", "she balks: the lance comes up and the key thrusts again", up and thrust, "down %.2f, thrust %s" % [st.rider.saddle.lance_down, thrust])
+	st.free_all()
 	await process_frame
 
 
