@@ -274,7 +274,7 @@ func _step(slot: int, job: Dictionary) -> bool:
 		return false
 	if job.steps == null:
 		if int(job.task) >= 0:
-			WorkerThreadPool.wait_for_task_completion(int(job.task))
+			LoadTrace.wait_task(int(job.task))      # a Continue into a dungeon waits here behind its card, which keeps moving
 			job.task = -1
 		job.steps = _assembly(slot, (job.out as Array)[0] as Dictionary, job.ctx as Dictionary)
 	var steps: Array = job.steps

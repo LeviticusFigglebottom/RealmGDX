@@ -2,7 +2,7 @@
   "format": "realm-config-preset",
   "schema_version": 2,
   "id": "daggerfall_classic",
-  "label": "Daggerfall Classic",
+  "label": "The Wide Country",
   "inherits": "old_empire",
   "pitch": "Big map, many dungeons, dense jobs.",
   "overrides": {

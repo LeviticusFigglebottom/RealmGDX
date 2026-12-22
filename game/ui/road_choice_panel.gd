@@ -8,6 +8,9 @@ extends Control
 ##   panel.configure(offer, text_scale); panel.open()     # offer: quests/data/orientation.json `offer`
 ##   panel.chosen.connect(func(id): ...)                   # "begin" | "skip" | "later"
 ##
+## An offer with `told` instead of `begin` / `skip` is a card to read, not a question: one plaque, and every way of
+## answering (its key, confirm, back) gives "told".
+##
 ## The owner holds the modal state (cursor, player input, HUD). Per slot; no singleton; InputMap actions only.
 
 signal chosen(id: String)
@@ -34,6 +37,7 @@ var _inners: Array[MarginContainer] = []
 var _offer: Dictionary = {}
 var _open_ms := 0
 var _done := false
+var _ids: Array[String] = ["begin", "skip"]
 
 
 func _init() -> void:
@@ -43,8 +47,14 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
+## True for a card to read (one plaque), false for the question.
+func is_told() -> bool:
+	return _ids.size() == 1
+
+
 func configure(offer: Dictionary, p_text_scale: float = 1.0) -> void:
 	_offer = offer
+	_ids.assign(["told"] if String(offer.get("told", "")) != "" else ["begin", "skip"])
 	text_scale = p_text_scale
 
 
@@ -103,8 +113,8 @@ func _build() -> void:
 	row.name = "Plaques"
 	row.add_theme_constant_override(&"separation", 18)
 	col.add_child(row)
-	for i in 2:
-		var id := "begin" if i == 0 else "skip"
+	for i in _ids.size():
+		var id := _ids[i]
 		row.add_child(_plaque(i, id, String(_offer.get(id, "")), String(_offer.get(id + "_hint", ""))))
 
 	var foot := HBoxContainer.new()
@@ -113,7 +123,10 @@ func _build() -> void:
 	foot.add_theme_constant_override(&"separation", 8)
 	col.add_child(foot)
 	var pad: bool = KeyCap.pad_connected()
-	for part: Array in [[&"ui_accept", "Choose the lit one"], [&"menu_back", "Decide later, from your journal"]]:
+	var parts: Array = [[&"ui_accept", "Choose the lit one"], [&"menu_back", "Decide later, from your journal"]]
+	if _ids.size() == 1:
+		parts = [[&"ui_accept", "Begin"]]
+	for part: Array in parts:
 		var caps: PackedStringArray = KeyCap.action_caps(part[0], pad)
 		if caps.is_empty():
 			continue
@@ -216,11 +229,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouse:
 		return
-	for i in PICK_ACTIONS.size():
+	for i in _ids.size():
 		if _is(event, [PICK_ACTIONS[i]]):
 			_take()
 			_focus(i)
-			_choose("begin" if i == 0 else "skip")
+			_choose(_ids[i])
 			return
 	if _is(event, LEFT_ACTIONS):
 		_take()
@@ -230,10 +243,10 @@ func _input(event: InputEvent) -> void:
 		_focus(1)
 	elif _is(event, CONFIRM_ACTIONS):
 		_take()
-		_choose("begin" if selected == 0 else "skip")
+		_choose(_ids[selected])
 	elif _is(event, LATER_ACTIONS):
 		_take()
-		_choose("later")
+		_choose("later" if _ids.size() > 1 else _ids[0])
 	elif event is InputEventKey or event is InputEventJoypadButton:
 		_take()      # nothing else answers while the question stands
 
