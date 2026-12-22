@@ -2371,7 +2371,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
+				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
@@ -2380,8 +2380,9 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
 		LoadTrace.add("enter.save", lt)
 	else:
-		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
+		if by_mouth.is_empty():
+			by_mouth = world.barrow_way_up()
+		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
 		if by_mouth.has("yaw"):
 			player_actor.face_yaw = float(by_mouth["yaw"])
 			player_actor.rotation.y = player_actor.face_yaw
@@ -2397,7 +2398,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])))  # B1: the mouth come out by
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
@@ -2432,7 +2433,7 @@ func site_dungeon_slot_here() -> int:
 func dungeon_place_name() -> String:
 	var slot := site_dungeon_slot_here()
 	var t := world.site_dungeons.title(slot) if slot >= 0 else ""
-	return t if t != "" else "Hollowbone Barrow"
+	return t if t != "" else String(BarrowEnd.text()["name"])
 
 
 ## Puts the light and air of the site level the player stands in into the atmosphere (none: the common underground).
@@ -3188,12 +3189,13 @@ func action_context_interact() -> void:
 const LEGACY_USES := [
 	{"act": &"rest", "anchor": "tavern_door", "words": "[E] Rest at the Tavern"},
 	{"act": &"forge", "anchor": "smithy_yard", "words": "[E] Work at the Smithy"},
-	{"act": &"barrow", "anchor": "dungeon_portal", "words": "[E] Descend into Hollowbone Barrow"},
+	{"act": &"barrow", "anchor": "barrow_mouth", "words": ""},      # its theme's words (hollowbone.json)
 ]
 
 
 ## The old use at `pos`, {act, words, distance_m}, the nearest of LEGACY_USES; {} when none is within
-## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge).
+## ValleyHUD.PROXIMITY_PROMPT_RADIUS_M (the smithy along its front, SMITHY_REACH_M from the forge; the barrow all the way
+## from before its arch to the foot of its stair).
 func legacy_use(pos: Vector3) -> Dictionary:
 	var best := {}
 	if world == null or _in_dungeon:
@@ -3209,9 +3211,13 @@ func legacy_use(pos: Vector3) -> Dictionary:
 		var d := Vector2(pos.x - wp.x, pos.z - wp.z).length()
 		if k == "smithy_yard":    # the smithy is a building: its work is offered along its front, not at one point
 			d = maxf(0.0, d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M))
+		var words := String(row["words"])
+		if k == "barrow_mouth":
+			d = world.barrow_mouth_m(pos)
+			words = "[E] " + String((BarrowEnd.text()["prompts"] as Dictionary)["mouth"])
 		if d <= best_d:
 			best_d = d
-			best = {"act": row["act"], "words": String(row["words"]), "distance_m": d}
+			best = {"act": row["act"], "words": words, "distance_m": d}
 	return best
 
 

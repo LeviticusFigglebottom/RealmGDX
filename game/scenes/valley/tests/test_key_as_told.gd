@@ -160,10 +160,11 @@ func _run() -> void:
 	await _clear()
 
 	var forge: Vector3 = lv.world.smithy_pos
-	var stair := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
+	var stair := lv.world.barrow_way_up()["pos"] as Vector3
+	var green := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))      # where its words stood by a grindstone
 	var silent := 0
 	var bad: Array[String] = []
-	for place: Array in [["the Flagon", door], ["the forge", forge], ["the stair", stair]]:
+	for place: Array in [["the Flagon", door], ["the forge", forge], ["the stair", stair], ["the green", green]]:
 		for r: float in [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0]:
 			for k in 6:
 				var a := TAU * k / 6.0 + r
@@ -190,7 +191,7 @@ func _run() -> void:
 			worked = _purse() > c6
 			break
 	_ok("KT6", worked, "at \"Work at the Smithy\" E works a paid shift", _state())
-	await _stand(stair + Vector3(1.0, 0.0, 0.0), stair)
+	await _stand(stair, stair + lv.world.barrow_out() * -3.0)
 	var w6 := _words()
 	await _key(KEY_E)
 	await _settle(6)

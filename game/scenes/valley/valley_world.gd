@@ -17,7 +17,7 @@ extends Node3D
 ##        - Northern Pine Uplands, Old Quarry Terrace & Waterfall Cascade
 ##        - East Terraced Farmlands, Golden Wheat Fields, Barn & Caravan Highroad
 ##        - Deepwood Glade & Circle of 7 Elder Standing Stones
-##        - Watchtower Crag Ruined Keep (Bandit Outpost) & Sunken Barrow Stone Archway
+##        - Watchtower Crag Ruined Keep (Bandit Outpost) & the Hollowbone Barrow's Stone Archway
 ##   4. GPU-instanced `OrganicFoliageScatter` (curved grass tufts, wildflowers, ferns, reeds, mossy
 ##      boulders, and oak/willow/pine/spruce trees) + `GraphicsQuality.optimize_lights(...)` culling.
 ##   5. Full backwards compatibility with `LivingValley`, `ValleyPillarHub`, `ValleyActivityStations`,
@@ -607,7 +607,8 @@ func _populate_world_anchors_and_structures() -> void:
 		"cove_shore": _vox_anchor_at(-6.5, 17.0),
 		"cove_water": Vector3i(176, int(SWIM_WATER_Y_VOX), 664),
 		"hearth": SWIM_HEARTH_VOX,
-		"dungeon_portal": _vox_anchor_at(13.5, 17.5),
+		"dungeon_portal": _vox_anchor_at(13.5, 17.5),   # a point of the green, no way down: that is `barrow_mouth`
+		"barrow_mouth": _vox_anchor_at(barrow_pos.x, barrow_pos.z),
 		"caravan_road_y": spawn_v.y,
 		"caravan_road_z": 384,
 	}
@@ -1979,6 +1980,34 @@ func _start_dungeon_prefetch() -> void:
 func dungeon_world_pos(v: Vector3) -> Vector3:
 	var d_off: Vector3 = dungeon_built.get("local_off", Vector3(-160.0, 0.0, -160.0))
 	return DUNGEON_WORLD_OFFSET + (v + d_off) * S
+
+
+## Where he comes up out of the barrow: inside its arch, before the stair, looking out over the way he came.
+func barrow_way_up() -> Dictionary:
+	var out := barrow_out()
+	var p := barrow_pos + out * 1.25
+	return {"pos": Vector3(p.x, ground_y_at(p.x, p.z) + 0.1, p.z), "yaw": atan2(out.x, out.z)}
+
+
+## Out of the barrow's arch, flat: the way its site is turned.
+func barrow_out() -> Vector3:
+	var rot := 0
+	if landscape != null and landscape.site_plan != null:
+		for st: Dictionary in landscape.site_plan.sites:
+			if String(st["id"]) == "barrow_arch":
+				rot = int(st["rot"])
+	return Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, float(rot) * PI * 0.5).round()
+
+
+## How far `pos` is from the line down the middle of the barrow's passage, from under its arch to the foot of the stair;
+## INF on the mound above it.
+func barrow_mouth_m(pos: Vector3) -> float:
+	var out := barrow_out()
+	var d := pos - barrow_pos
+	if absf(d.y) > 3.0:
+		return INF
+	var along := clampf(d.x * out.x + d.z * out.z, -4.5, 3.5)
+	return Vector2(d.x - out.x * along, d.z - out.z * along).length()
 
 
 func dungeon_entrance_world() -> Vector3:

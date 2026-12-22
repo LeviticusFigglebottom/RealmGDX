@@ -23,6 +23,7 @@ var runs: Array[Dictionary] = []        # field boundaries: {type: wall|hedge|fe
 ## The barrow's forecourt lies level with the trail that passes its mouth (its own hill is 1.25 m higher: the mouth
 ## stood on a bank over the road). The mound is cut into the slope behind.
 const BARROW_FLOOR_Y := 10.0
+const BARROW_STEPS := 8                 # VoxelCraft.BARROW_STEPS: the stair in its mouth
 ## No fence stands within this of the mouth: posts and rails crossed the only way in (m).
 const BARROW_OPEN_M := 18.0
 var extra_pads: Array = []              # ground only (forecourt, mill dam, the dry spit at the falls): VoxelTerrainField pads
@@ -178,7 +179,12 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_prop("waygate", "waygate", Vector2(14.0, 22.0), 0, 57, 2.0)
 	_prop("quarry_crane", "quarry_crane", Vector2(3.0, -150.0), 1, 58, 5.5, F.Mat.SCREE)
 	_prop("barrow_arch", "barrow_arch", Vector2(-14.0, 136.0), 2, 59, 0.0)
+	sites[-1]["y"] = BARROW_FLOOR_Y           # its forecourt's level: at its middle the ground already goes down
 	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, BARROW_FLOOR_Y, Vector2(5.5, 6.5), 1.0])      # its apron ends short of the trail
+	# The stair behind its inner door (VoxelCraft._barrow_stair): the ground is cut to its steps, the last out to the foot's wall.
+	for k in BARROW_STEPS:
+		var deep := 0.25 if k < BARROW_STEPS - 1 else 1.0
+		extra_pads.append([Vector2(-14.0, 136.25 + 0.5 * k + deep), 0.0, F.Mat.FLAG, BARROW_FLOOR_Y - 0.25 * (k + 1), Vector2(1.5, deep), 0.001])
 	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
 	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
 	sites[-1]["y"] = 0.02                     # a finger over the paving that reaches under its ends

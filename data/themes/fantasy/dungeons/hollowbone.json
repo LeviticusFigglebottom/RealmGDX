@@ -1,5 +1,8 @@
 {
   "doc": "The end of the Hollowbone Barrow (BarrowEnd): who lies there, what is cut in the stone at his head, and what they laid at his feet. `cut`: one line of the stone each, seven letters at most, in the letters BarrowHero.LETTERS knows. `hero`: the figure on the bier (a row as in data/monsters/people.json), how far he sinks into the cloth (voxels), the sword under his hands and the shield at his feet (kind, metal, degrees it has slipped).",
+  "name": "Hollowbone Barrow",
+  "going_in": "You go down into Hollowbone Barrow.",
+  "coming_out": "You come up out of Hollowbone Barrow.",
   "cut": ["ORRIN", "HELD", "THE", "FORD"],
   "hero": {
     "figure": {
@@ -25,7 +28,7 @@
   "read": "ORRIN HELD THE FORD. Below, smaller: Nine came over the water and none went home. The sword in his hands was the last of theirs. His own we laid at his feet, so that he must rise for it.",
   "chest": {"title": "Orrin's chest", "subtitle": "Oak, bound in iron. The lid is not locked"},
   "chest_empty": "Orrin's chest is empty.",
-  "prompts": {"chest": "Open the chest", "stone": "Read the stone", "way_out": "Climb back up"},
+  "prompts": {"mouth": "Go down into Hollowbone Barrow", "chest": "Open the chest", "stone": "Read the stone", "way_out": "Climb back up"},
   "blade": {"base": "wpn.blade.arming", "tier": "steel", "name": "Fordkeeper", "place": "the Hollowbone Barrow",
     "story": "Orrin's sword. It held a ford against nine, and then it was laid where he would have to rise for it."},
   "things": ["healing_draught", "healing_draught"],

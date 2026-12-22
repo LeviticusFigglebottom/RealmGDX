@@ -796,6 +796,11 @@ func interact_target(slot: int) -> Dictionary:
 			if d < best_d:
 				best_d = d
 				best = {"kind": "mount", "horse": hid, "distance_m": d}
+	if not best.is_empty() and host != null and host.has_method(&"legacy_use"):      # left at the barrow's arch: the nearer of the two
+		var by: Dictionary = host.call(&"legacy_use", a.global_position)
+		if StringName(by.get("act", &"")) == &"barrow" and float(by["distance_m"]) < best_d:
+			best = {}
+			best_d = INF
 	if not stable.is_empty():
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
 		if dc <= STABLE_REACH_M and dc < best_d:

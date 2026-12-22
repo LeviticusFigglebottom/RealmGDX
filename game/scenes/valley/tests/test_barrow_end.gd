@@ -233,8 +233,8 @@ func _run() -> void:
 	end = lv.world.barrow_end
 	var where := lv.player_actor.global_position + (Vector3(0.0, 40.0, 0.0) if _plant == "aloft" else Vector3.ZERO)
 	var home := INF                        # to the nearest place of the floor the stair can be reached from
-	for c: Vector3i in _reach:
-		home = minf(home, where.distance_to(lv.world.dungeon_world_pos(Vector3(c) + Vector3(0.5, 0.0, 0.5))))
+	for floor_c: Vector3i in _reach:
+		home = minf(home, where.distance_to(lv.world.dungeon_world_pos(Vector3(floor_c) + Vector3(0.5, 0.0, 0.5))))
 	_ok("BE8", lv._in_dungeon and home < 0.7, "loaded below (%s), he stands %.2f m from floor that leads to the stair" % [lv._in_dungeon, home])
 	await _go(lv, by_chest)
 	var open := end.opened()
