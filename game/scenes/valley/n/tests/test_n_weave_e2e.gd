@@ -169,14 +169,25 @@ func _earn(lv: LivingValley, want: int) -> void:
 
 func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 	var at := land.place_pos(id)
-	var back := Vector3(0.0, 0.0, 1.2)
-	for dir: Vector3 in [Vector3(0, 0, 1.2), Vector3(1.2, 0, 0), Vector3(0, 0, -1.2), Vector3(-1.2, 0, 0)]:
-		var p := at + dir
-		if absf(lv.world.ground_y_at(p.x, p.z) - at.y) < 0.6:
-			back = dir
+	# Stand where the HUD names this place (one rule for E, QA audit 1 item 3: the nearest worded thing is what E does;
+	# the homestead's building site stands by the rented strip).
+	var label := String((land.places.get(id, {}) as Dictionary).get("label", ""))
+	var said := ""
+	for r: float in [1.2, 2.0, 2.8]:
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			var p := at + Vector3(sin(a), 0.0, cos(a)) * r
+			if absf(lv.world.ground_y_at(p.x, p.z) - at.y) >= 0.6:
+				continue
+			await _stand(lv, p, at)
+			said = lv.hud.prompt_text() if lv.hud != null else ""
+			if label == "" or said.contains(label):
+				break
+		if label == "" or said.contains(label):
 			break
-	await _stand(lv, at + back, at)
 	await _press(&"interact")
+	if not (land.card_open() and land._card_place == id):
+		print("  land %s: the card did not open (HUD said '%s', card %s at %s)" % [id, said, str(land.card_open()), land._card_place])
 	return land.card_open() and land._card_place == id
 
 
@@ -324,14 +335,27 @@ func _night(lv: LivingValley, hs: ValleyHomestead) -> void:
 	var vf := ValleyFamily.of(lv)
 	var d0 := vf.day()
 	for _n in 4:
+		# Lane N time (QA audit 1 item 8): beds are for the night; the wait key (rest_wait) passes the day to dusk first.
+		var rq := ValleyRest.of(lv)
+		var guard := 0
+		while not ValleyOrientation.may_sleep(lv) and guard < 14:
+			guard += 1
+			await _press(&"rest_wait")
+			if not rq.card_open():
+				break
+			rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")
+			await _frames(2)
 		var t0 := int(lv.session.chronicle.call(&"get_tick"))
 		if hs.phase(lv.local_slot) in ["plans", "building"]:
 			if await _hs_table(lv, hs):
 				await _hs_pick(hs, "camp")
 		else:
 			var e := FlagonDoor.of(lv).entry()
-			await _stand(lv, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 4.0, e["door"] as Vector3)
+			await _stand(lv, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.2, e["door"] as Vector3)
 			await _press(&"interact")
+			if rq.card_open() and rq.choice_ids().has("sleep"):   # the Flagon asks first: take the room
+				rq._card.choice_selected.emit("sleep")
+				await _frames(3)
 		await _until(func() -> bool: return int(lv.session.chronicle.call(&"get_tick")) >= t0 + 240, 10.0)
 		await _frames(6)
 		if vf.day() > d0 and vf.minute_of_day() < 12 * 60:

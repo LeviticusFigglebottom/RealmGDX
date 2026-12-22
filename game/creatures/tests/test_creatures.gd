@@ -9,6 +9,8 @@ extends SceneTree
 ##   REACH   no leg is asked to go further than it can (the foot joint gets to where the clip puts it)
 ##   CROWD   the herd's sampled poses are the rig's poses; a model built twice is the same
 ##   BAKED   what is baked for the game matches its data (tools/creatures/bake_creatures.gd)
+##   NAMES   no part of an outfit has the name of a part of the animal that wears it (they would be merged into one: the pack
+##           mule's pannier lids hung from her eyelids); one that means to change a part says "over": true
 ##   PACK    a species and an outfit from another folder load and build like the game's own
 ##   ORPHANS none
 ## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
@@ -40,6 +42,7 @@ func _run() -> void:
 	_beat()
 	_crowd()
 	_baked()
+	_names()
 	_pack()
 	var rig := CreatureRig.new()
 	rig.setup("horse", [], "bramble")
@@ -322,6 +325,33 @@ func _baked() -> void:
 			else:
 				n += 1
 	_ok("BAKED", "every creature is baked from its present data", stale.is_empty(), "%d baked, stale %s (run tools/creatures/bake_creatures.gd)" % [n, stale])
+
+
+func _names() -> void:
+	var clash: Array = []
+	var pairs := 0
+	for id: String in CreatureSpec.species_ids():
+		for o: Variant in (CreatureSpec.load_species(id).get("outfits", []) as Array):
+			pairs += 1
+			for n: String in shared_names(CreatureSpec.load_species(id), CreatureSpec.load_outfit(String(o))):
+				clash.append("%s + %s: %s" % [id, o, n])
+	_ok("NAMES", "no outfit's part takes the name of a part of the animal's own", pairs > 0 and clash.is_empty(), "%d outfits on animals, shared: %s" % [pairs, clash])
+	var bad := shared_names(CreatureSpec.load_species("mule"), {"parts": [{"name": "lid_l", "mirror": true}, {"name": "cover_l", "mirror": true}, {"name": "mane_x", "drop": true}]})
+	_ok("NAMES", "the planted clash (pannier lids named as the eyelids are) is caught", bad == ["lid_l"], str(bad))
+
+
+static func shared_names(species: Dictionary, outfit: Dictionary) -> Array:
+	var own := {}
+	for p: Dictionary in species.get("parts", []):
+		own[String(p["name"])] = true
+		if bool(p.get("mirror", false)):
+			own[String(p["name"]).trim_suffix("_l") + "_r"] = true
+	var out: Array = []
+	for p: Dictionary in outfit.get("parts", []):
+		var n := String(p["name"])
+		if not bool(p.get("drop", false)) and not bool(p.get("over", false)) and (own.has(n) or (bool(p.get("mirror", false)) and own.has(n.trim_suffix("_l") + "_r"))):
+			out.append(n)
+	return out
 
 
 func _pack() -> void:

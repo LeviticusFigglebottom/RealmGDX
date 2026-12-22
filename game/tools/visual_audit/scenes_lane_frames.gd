@@ -951,9 +951,19 @@ func _play_walk_straight(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near
 			if d.length() > 1.3:
 				Input.action_press(&"move_forward")
 			_play_log.append("fight")
+			# blows are photographed as they land: the first ones from behind him, the later ones from his own eyes
+			var nth := _play_log.size()
+			if tag == "fight" and nth == 8:
+				hpc.call(&"set_view", &"fp")
+				await _seconds(0.3)
 			Input.action_press(&"attack")
 			await _frames(3)
 			Input.action_release(&"attack")
+			if tag == "fight" and nth <= 14:
+				await _seconds(0.16)
+				await _save("blow_%02d_%s_a" % [nth, "tp" if nth < 8 else "fp"])
+				await _seconds(0.10)
+				await _save("blow_%02d_%s_b" % [nth, "tp" if nth < 8 else "fp"])
 			await _seconds(0.35)
 			continue
 		Input.action_press(&"move_forward")

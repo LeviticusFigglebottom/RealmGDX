@@ -1490,6 +1490,24 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 	return {"ok": true, "result": result.duplicate(true)}
 
 
+## A person who holds a station in the realm by birth (the ruler, an heir, a noble or official the player steps into)
+## is known at its hall: the slot's standing, trust and deeds there are raised to what `rank_index` asks, and the
+## rank is theirs. Never lowers a rank or a number already above it. {ok, rank_index, rank_id}.
+func seat_by_station(player_slot: int, faction_id: String, rank_index: int) -> Dictionary:
+	if not has_slot(player_slot) or not factions.has(faction_id):
+		return {"ok": false, "error": "unknown slot or faction"}
+	var ri := clampi(rank_index, 0, RANK_LADDER.size() - 1)
+	var def: Dictionary = RANK_LADDER[ri]
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	frep["standing"] = maxi(int(frep["standing"]), int(def["min_standing"]))
+	frep["trust"] = maxi(int(frep["trust"]), int(def["min_trust"]))
+	frep["positive_deeds"] = maxi(int(frep["positive_deeds"]), int(def["min_deeds"]))
+	if int(frep["rank_index"]) < ri:
+		frep["rank_index"] = ri
+		frep["rank_id"] = String(def["id"])
+	return {"ok": true, "rank_index": int(frep["rank_index"]), "rank_id": String(frep["rank_id"])}
+
+
 func get_faction_rep(player_slot: int, faction_id: String) -> Dictionary:
 	if not has_slot(player_slot) or not factions.has(faction_id):
 		return {}

@@ -2880,6 +2880,11 @@
    "collections": []
   },
   {
+   "id": "ui.first_hour",
+   "match": "ui/first_hour.json",
+   "collections": []
+  },
+  {
    "id": "ui.codex_words",
    "match": "ui/codex_words.json",
    "collections": [

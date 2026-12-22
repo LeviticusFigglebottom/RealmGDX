@@ -43,12 +43,52 @@ static func archetype_keys() -> Array[String]:
 	return out
 
 
+## An archetype's key for one weapon of its kind: "bastard_longsword:wpn.blade.great". Every function here takes it wherever it
+## takes an archetype; the archetype's own weapon keeps the plain key.
+static func held_key(archetype: String, weapon_id: String) -> String:
+	doc()
+	if weapon_id == "" or not _arch_by_key.has(archetype) or String((_arch_by_key[archetype] as Dictionary).get("weapon_id", "")) == weapon_id:
+		return archetype
+	return archetype + ":" + weapon_id
+
+
+static func base_key(key: String) -> String:
+	return key.get_slice(":", 0)
+
+
+## What sets a weapon apart from the one its archetype was tuned on, from both rows of data/combat/weapons.json: how much slower
+## or heavier it is, how much worse it parries, how far it reaches. A maul is no lucerne hammer, a belt knife no rondel.
+static func apart(archetype: String, weapon_id: String) -> Dictionary:
+	doc()
+	var arch: Dictionary = _arch_by_key.get(archetype, {})
+	var a := _row(String(arch.get("weapon_id", "")))
+	var b := _row(weapon_id)
+	if a.is_empty() or b.is_empty():
+		return {}
+	var ratio := func(key: String, lo: float, hi: float) -> float:
+		return clampf(float(b.get(key, 1.0)) / maxf(float(a.get(key, 1.0)), 0.05), lo, hi)
+	if a.has("draw_time") and b.has("draw_time"):
+		return {"frames": ratio.call("draw_time", 0.5, 1.6), "poise": 1.0, "parry": 1.0, "stamina": 1.0, "reach": 0.0}
+	return {"frames": 1.0 / float(ratio.call("speed", 0.75, 1.25)), "poise": ratio.call("poise", 0.4, 1.8), "parry": ratio.call("parry", 0.4, 2.0),
+		"stamina": ratio.call("stamina", 0.6, 1.5), "reach": clampf((float(b.get("reach_m", 1.0)) - float(a.get("reach_m", 1.0))) * 0.6, -0.4, 0.4)}
+
+
+static func _row(id: String) -> Dictionary:
+	for sec: String in ["melee", "ranged"]:
+		for w: Dictionary in CombatData.combat("weapons").get(sec, []):
+			if w.get("id", "") == id:
+				return w
+	return {}
+
+
 static func has_archetype(key: String) -> bool:
+	key = base_key(key)
 	doc()
 	return _arch_by_key.has(key)
 
 
 static func family_of(key: String) -> String:
+	key = base_key(key)
 	doc()
 	return String((_arch_by_key.get(key, {}) as Dictionary).get("family", ""))
 
@@ -99,6 +139,8 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 	var ck := archetype + "|" + profile
 	if _cache.has(ck):
 		return _cache[ck]
+	var own := apart(base_key(archetype), archetype.get_slice(":", 1)) if archetype.contains(":") else {}
+	archetype = base_key(archetype)
 	if not _arch_by_key.has(archetype):
 		return {}
 	var arch: Dictionary = _arch_by_key[archetype]
@@ -106,9 +148,9 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 	if not fam.has(profile):
 		return {}
 	var p: Dictionary = fam[profile]
-	var fm := float(arch.get("frame_mult", 1.0))
-	var pm := float(arch.get("poise_mult", 1.0))
-	var parm := float(arch.get("parry_mult", 1.0))
+	var fm := float(arch.get("frame_mult", 1.0)) * float(own.get("frames", 1.0))
+	var pm := float(arch.get("poise_mult", 1.0)) * float(own.get("poise", 1.0))
+	var parm := float(arch.get("parry_mult", 1.0)) * float(own.get("parry", 1.0))
 	var out := {
 		"key": String(arch["key"]),
 		"weapon_id": String(arch.get("weapon_id", "")),
@@ -157,6 +199,17 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 	var dodge: Dictionary = (p["dodge"] as Dictionary).duplicate()
 	dodge["iframes_ms"] = _ms(int(dodge["iframes_f"]))
 	out["dodge"] = dodge
+	if not own.is_empty():
+		for k: String in ["reach_m", "thrust_reach_m"]:
+			if out[k] != null:
+				out[k] = snappedf(maxf(0.6, float(out[k]) + float(own["reach"])), 0.01)
+		var st: Dictionary = out["stamina"]
+		for k: Variant in st.keys():
+			if st[k] is float or st[k] is int:
+				st[k] = roundi(float(st[k]) * float(own["stamina"]))
+		var hs: Dictionary = out["hitstop_ms"]
+		for k: Variant in hs.keys():
+			hs[k] = roundi(float(hs[k]) * clampf(sqrt(float(own["poise"])), 0.75, 1.25))
 	_cache[ck] = out
 	return out
 
@@ -164,6 +217,7 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 ## Extra per-family rows the FSM and the valley read but the resolver's golden file does not carry
 ## (bolt speed, backstab, point-blank, sweep targets).
 static func family_extras(archetype: String, profile: String) -> Dictionary:
+	archetype = base_key(archetype)
 	doc()
 	if not _arch_by_key.has(archetype):
 		return {}

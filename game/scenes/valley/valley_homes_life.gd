@@ -353,6 +353,8 @@ func rest(lv: Node, bid: int) -> Dictionary:
 	var slot := _slot(lv)
 	if h == null or not h.door_open_for(slot, bid):
 		return {"ok": false, "text": ValleyHomes.word("locked")}
+	if not ValleyOrientation.may_sleep(lv):  # lane N time (QA audit 1 item 8): beds are for the night, one sleep a night
+		return {"ok": false, "text": ValleyHomes.word("not_night")}
 	var s: Object = lv.get(&"session")
 	var t0 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
 	# Cloud Z: one way to sleep. A night in an owned house takes the same path as the Flagon's room and lane N's

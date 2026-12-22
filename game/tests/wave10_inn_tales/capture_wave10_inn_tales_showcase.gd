@@ -8,13 +8,13 @@ extends SceneTree
 ## signing + First-Light Hearth Rest), opens the upright Hearthfolk UiSkin overlay,
 ## frames the warm candlelit Sunken Flagon taproom showing all 3 landmarks cleanly on the
 ## left 60% with the Hearthfolk panel docked right, and saves:
-##   C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_post2\renders\wave10b_inn_tales_showcase.png
+##   C:\Users\<user>\AppData\Local\Temp\realm_ag\wave_post2\renders\wave10b_inn_tales_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --resolution 1920x1080 --path game -s res://tests/wave10_inn_tales/capture_wave10_inn_tales_showcase.gd
 
 const SCENE_PATH := "res://scenes/inn/inn_evening.tscn"
-const OUT_PNG_ABS := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave10b_inn_tales_showcase.png"
+const OUT_PNG_ABS := "user://renders/wave10b_inn_tales_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

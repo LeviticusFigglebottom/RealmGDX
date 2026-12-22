@@ -256,6 +256,8 @@ gate "integration_map tests"                                      pytest_suite t
 gate "integration_map --check (spike/class map complete)"         $PY -I -B tools/integration_map/integration_map.py --root . --check docs/INTEGRATION_PLAN.md
 gate "surfacing_lint tests"                                       pytest_suite tools/surfacing_lint/tests
 gate "surfacing_lint coverage (--strict)"                         $PY -I -B tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out "$OUT/surfacing.md" --json "$OUT/surfacing.json" --strict
+gate "public_lint tests"                                          pytest_suite tools/public_lint/tests
+gate "public_lint (no home folder with a name, no compiled Python)" $PY -I -B tools/public_lint/public_lint.py --root .
 gate "save_audit tests"                                           pytest_suite tools/save_audit/tests
 gate "save_audit mapping (--check docs/SAVES.md)"                 $PY -I -B tools/save_audit/save_audit.py --root . --check docs/SAVES.md --out "$OUT/saves.md" --json "$OUT/saves.json"
 gate "ui_skin_lint tests"                                         pytest_suite tools/ui_skin_lint/tests

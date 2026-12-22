@@ -403,6 +403,22 @@ func _duel(best: DungeonBestiary, rec: Dictionary, hero: Vector3, foe: Vector3, 
 	_lv.player_ctrl.set_view(&"tp")
 	_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
 	await _hero_shot(nm, 24)
+	if _args.has("blows"):                       # three strokes from behind him and three from his own eyes, as they land
+		for v: StringName in [&"tp", &"fp"]:
+			_lv.player_ctrl.set_view(v)
+			await _frames(20)
+			for n in 3:
+				var at := best.cell_to_world(rec.cell) - a.global_position
+				a.face_yaw = atan2(at.x, at.z)
+				_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
+				Input.action_press(&"attack")
+				await _frames(3)
+				Input.action_release(&"attack")
+				await create_timer(0.17).timeout
+				await _save("%s_blow_%s%d" % [nm, v, n])
+				await create_timer(0.55).timeout
+			print("BLOWS %s %s: foe alive %s hp %s" % [nm, v, rec.alive, (rec.ai as MonsterAI).hp])
+		_lv.player_ctrl.set_view(&"tp")
 	print("LENS %s: %.2f m from his shoulders, foe %s %.1f m off" % [nm, _lv.player_ctrl.cam.global_position.distance_to(a.global_position + Vector3.UP * 1.4),
 		String(rec.species), best.cell_to_world(rec.cell).distance_to(a.global_position)])
 
@@ -588,4 +604,11 @@ func _save(nm: String) -> void:
 	var img := root.get_texture().get_image()
 	img.save_jpg("%s/%s.jpg" % [_out, nm], 0.92)
 	if _args.has("perf"):
+		var ms: Array[float] = []                    # 120 frames as they stand, no vsync: what a frame costs here
+		for i in 120:
+			var t0 := Time.get_ticks_usec()
+			await process_frame
+			ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+		ms.sort()
+		print("dungeon_frames: frame %s p50 %.1f ms p95 %.1f ms worst %.1f ms at %s" % [nm, ms[60], ms[114], ms[119], root.size])
 		print("dungeon_frames: perf %s draws %d prims %d" % [nm, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])

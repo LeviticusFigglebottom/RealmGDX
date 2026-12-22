@@ -334,12 +334,13 @@ func muster_companions(slot: int) -> Dictionary:
 
 
 ## The muster card's "Pay the wages you owe": the band's warband_pay command.
-func pay_wages(slot: int) -> Dictionary:
+## Pays what is owed, or with `ahead_days` > 0 that many days of the band's wages ahead (the one purse).
+func pay_wages(slot: int, ahead_days: int = 0) -> Dictionary:
 	var b := band()
 	if b == null:
 		return {"ok": false, "error": "no session"}
 	var lead := leader(slot)
-	var r := b.submit(slot, &"warband_pay", {}, lead.actor_id if lead != null else 0)
+	var r := b.submit(slot, &"warband_pay", {"ahead_days": ahead_days} if ahead_days > 0 else {}, lead.actor_id if lead != null else 0)
 	if slot == local_slot() and String(r.get("line", "")) != "":
 		_toast(String(r["line"]))
 	return r
@@ -986,8 +987,24 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 	b.member_died(slot, mid)
 
 
-func _on_member_left(_slot: int, _m: Dictionary, _why: String) -> void:
-	pass                                             # the body goes on the next tick (dead ones after CORPSE_S)
+## The body goes on the next tick (dead ones after CORPSE_S). A departure the player did not order at the card is
+## written in the slot's journal, so a member who deserted, fell or whose contract ran out at night is read later.
+const LEFT_WORDS := {"deserted": "deserted the band: wages unpaid", "fell": "fell in the fight",
+	"served": "went back to the company: the contract is served", "walked": "walked off: the company went unpaid",
+	"company_broke": "went home: the company broke"}
+
+
+func _on_member_left(slot: int, m: Dictionary, why: String) -> void:
+	if why == "dismissed" or why == "contract_broken":     # the player's own act at the card or the camp
+		return
+	var s := _session()
+	var sf: Variant = s.get(&"surfaces") if s != null else null
+	if sf == null or not (sf as Object).call(&"has_player", slot):
+		return
+	var nm := String(m.get("name", "A retainer"))
+	(sf as Object).call(&"submit", slot, &"add_journal", {"kind": &"warband", "title": "%s left your war band" % nm,
+		"body": "%s %s." % [nm, String(LEFT_WORDS.get(why, "left the band (%s)" % why.replace("_", " ")))]})
+	(sf as Object).call(&"flush")
 
 
 func _on_rout(slot: int) -> void:
@@ -1295,10 +1312,17 @@ func muster_choices(slot: int) -> Array:
 		var last: Dictionary = live[live.size() - 1]
 		out.append({"id": "dismiss:" + String(last["id"]), "text": String(mu.get("dismiss_text", "Send %s home")) % String(last["name"]), "hint": "", "enabled": true})
 	var due := b.owed(slot)
+	var per := b.wages_per_day(slot)
 	if due > 0:
 		out.append({"id": "pay", "text": String(mu.get("pay_text", "Pay the wages you owe (%d copper)")) % due,
-			"hint": String(mu.get("pay_hint", "%d a day; desert after %d days")) % [b.wages_per_day(slot), int(WarBand.wages_doc().get("desert_after_days", 3))],
+			"hint": String(mu.get("pay_hint", "%d a day; desert after %d days")) % [per, int(WarBand.wages_doc().get("desert_after_days", 3))],
 			"enabled": coin > 0})
+	elif per > 0:      # nothing owed: the band's wages can be paid ahead from the purse, up to a week
+		var ahead_days := b.paid_ahead(slot) / per
+		var days := maxi(0, b.max_ahead_days() - ahead_days)
+		out.append({"id": "pay_ahead", "text": String(mu.get("pay_ahead_text", "Pay the band's wages ahead (%d copper for %d days)")) % [per * maxi(1, days), maxi(1, days)],
+			"hint": String(mu.get("pay_ahead_hint", "%d a day; paid ahead for %d of %d days")) % [per, ahead_days, b.max_ahead_days()],
+			"enabled": days > 0 and coin >= per * days})
 	var mh := march_choice(slot)
 	if not mh.is_empty():
 		out.append(mh)
@@ -1348,7 +1372,8 @@ func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
 	var mu := WarBandData.muster()
 	_card.present({"title": String(mu.get("title", "Muster")), "subtitle": String(mu.get("subtitle", "")), "body": String(mu.get("body", "")),
 		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)},
-			{"k": "Wages", "v": "%d copper a day" % b.wages_per_day(slot)}, {"k": "Owed", "v": "%d copper" % b.owed(slot)}],
+			{"k": "Wages", "v": "%d copper a day, paid at dawn%s" % [b.wages_per_day(slot), (" (%d copper paid ahead)" % b.paid_ahead(slot)) if b.paid_ahead(slot) > 0 else ""]},
+			{"k": "Owed", "v": "%d copper" % b.owed(slot)}],
 		"notice": notice, "choices": muster_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -1361,6 +1386,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		return muster_companions(slot)
 	if choice_id == "pay":
 		return pay_wages(slot)
+	if choice_id == "pay_ahead":
+		var bb := band()
+		var per := bb.wages_per_day(slot) if bb != null else 0
+		return pay_wages(slot, bb.max_ahead_days() - bb.paid_ahead(slot) / per if per > 0 else 0)
 	if choice_id.begins_with("dismiss:"):
 		var r := dismiss(slot, choice_id.substr(8))
 		return r

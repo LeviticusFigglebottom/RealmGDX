@@ -127,3 +127,26 @@ waiting in the cell or the alley, and the living clock. **22/22** (LW0-LW21), ex
 - Laundering at the fence (`UnderworldSim.start_launder_item`) and the heist sim (`UnderworldHeistSim`) as later jobs.
 - Defence verbs beyond the pleas (challenge a hearsay witness, bribe the magistrate) on the assize card.
 - The assize and the lock-up as voxel structures in the site plan (they are a spot and a plain mesh pen today).
+
+## Repair after QA audit 1, item 9 (branch `claude/cloud-x-fix-crime`)
+
+What a player meets now (QA PLAY_2 chaos findings 1-4, 7, 8 and round 2 item 8):
+
+| What | Before | After |
+| --- | --- | --- |
+| Wanted records | three: TrialSim (the Crime screen), ValleySurfaces `wanted/bounty/fines` (the session's player state, the road patrol), the watch's arrest goal; the granary's Chronicle deed posted its own witness-less Arson (120) beside the law's | **one**: `ValleyLaw.record(slot)` = TrialSim's bounty and open charges + the watch's warrant. `ValleySurfaces.player_state` reads `wanted`/`bounty` from it (`law_record`), and its fines (a bailiff's, a road patrol's, a loan in default) are mirrored into it as charges in their court as they are issued, paid or resisted (`law_fine` -> `ValleyLaw.on_fine`; `fines_due` keeps the bus's own sum). The granary's `perform_deed` is called with `witnessed = false` from `ValleyDeeds`, so arson is charged once, from its own witnesses |
+| What the watch names | the warrant's one crime ("wanted for theft") and its fine | the **charge sheet**: every named crime of yours somebody in town remembers (a witness, someone told, or the victim: the watch acts on the victim's word in the night) is charged once (`ValleyLaw.charge_known`); the arrest card shows "Charged with: arson and theft" and asks their summed fine (capped at 120; `DialogueService.arrest_fine_fn`); paying answers exactly those charges and closes their warrants |
+| Resist | angry toasts, nothing else | an Assault on the guard (subkind `resist_arrest`) charged with its own bounty, the guard's blow (15 hp, never below 1), the warrant stands, the card comes back 4 s later; the Flagon will not give a room while a warrant stands (`ValleyLaw.refuses_rest`, in `LivingValley.action_rest_tavern`) |
+| The assize | heard only what had a bounty; "hears 0 eyewitnesses ... guilty" for a guilty plea | hears the whole sheet (`charge_known` + the warrant first); a guilty plea reads "You confess to arson, resisting the watch and theft before ..."; within 4 m of it the watch lets a wanted player go before the court (`ValleyLawLife.COURT_HOLD_M`; also why `test_life_law` LW19 met the arrest card there) and an arrest card is put away once you are 8 m from its guard. "Pay what is posted on your name" pays the bus's fines (a loan in default) |
+| Theft | 4 coppers | a share of the till: 1/8 of what the keeper holds, 4..20 coppers |
+| The lock-up | "0 things back in your pack", a stale "47 hours left" after sitting it out | "Time served. Off you go." when nothing was held; sitting it out ends the sentence |
+
+Not changed, with evidence: the watch only coming at the hue and cry or the night's report (finding 5) and the curfew
+never being enforced are the watch's schedule, not the record; the fence's hours (finding 9) are right (round 2
+corrected it); striking townsfolk (finding 10, `living_valley.gd` `_melee_foes`: blows resolve only against combat
+encounters and the wild) is an owner decision: it would need the residents as melee targets (lock-on candidates and
+`apply_player_melee_hit` on `ValleyResidents` agents), an Assault/Wound deed through `ValleyDeeds.record` on a hit
+(the charge then follows as above), and the resident's answer (flee, call the watch, fight back).
+
+Test: `game/tests/life/test_fix_crime.gd` (CR0-CR12, registered in CI), from New Journey by keys through
+`Input.parse_input_event`, card buttons and the step walk.

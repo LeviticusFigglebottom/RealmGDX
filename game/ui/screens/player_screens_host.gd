@@ -674,8 +674,10 @@ func bind_m7_m8(
 		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp))
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
 		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp))
-	_defer(&"council", func(s: Control) -> void: (s as BankingCouncilScreen).bind(
-		ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp))
+	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
+	_defer(&"council", func(s: Control) -> void:
+		(s as BankingCouncilScreen).realm_treasury_fn = realm_fn
+		(s as BankingCouncilScreen).bind(ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp))
 	_defer(&"crime", func(s: Control) -> void: (s as CrimeStatusScreen).bind(
 		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp))
 

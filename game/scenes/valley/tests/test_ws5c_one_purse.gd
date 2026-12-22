@@ -130,7 +130,9 @@ func _run() -> void:
 		_finish(u, lv, base_orphans)
 		return
 	var cause := int(g.cause)
-	var fine: int = dl.dialogue.arrest_fine(cause)
+	# The fine the watch asks is the charge sheet's (AUDIT_1 item 9, ValleyLaw.fine_due: each charge's bounty, the
+	# watch's fine clamped 10..40), as the arrest card reads it; the dialogue's raw arrest_fine for this arson is 42.
+	var fine: int = int(dl.arrest_choice(slot, "open").get("fine", dl.dialogue.arrest_fine(cause)))
 	var r1 := _readings(lv)
 	u.check(_all(r1, 120), "the arson moved no coin: still 120 on every reading", str(r1))
 

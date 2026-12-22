@@ -2,7 +2,7 @@
   "schema": "realm-valley-family/1",
   "id": "valley_family",
   "version": 1,
-  "doc": "Lane N family (docs/cloud/n/reach/family.md): courtship through the valley's talk, the wedding on the green, children over time, the heir who plays on, pets, the dice table and the performer's barrel by the Flagon. Words the player reads and the bounds; the rules are FamilyHeirPetsSim's (game/livelihoods/family_heir_pets.gd). Theme words live here, not in code.",
+  "doc": "Lane N family (docs/cloud/n/reach/family.md): courtship through the valley's talk, the wedding on the green, children over time, the heir who plays on, pets, the dice table and the performer's barrel by the Flagon. Words the player reads and the bounds; the rules are FamilyHeirPetsSim's (game/livelihoods/family_heir_pets.gd). Theme words live here, not in code. The barrel (docs/cloud/n/reach/fix_barrel_dog.md): a set takes `minutes` of the valley's time and `stamina` of the hero's, and pays once a night (the night turns at `night_turns`), tips at most tips_base_cp + tips_per_skill_cp a skill level + 1 a `listeners_per_cp` listeners, never over tips_max_cp. A pet eats only when hungry (hunger at least pets.hungry_at), and grows loyal from one feeding a day.",
   "court": {
     "ages": ["adult", "elder"],
     "min_opinion_pm": -150,
@@ -47,6 +47,7 @@
       {"pet_id": "cat", "sim_kind": "cat", "name": "Sooty", "label": "a stray cat", "offset": [3.0, 9.0]}
     ],
     "feed_cost_cp": 2,
+    "hungry_at": 10.0,
     "follow_m": 2.2,
     "run_mps": 5.5,
     "call_reach_m": 80.0,
@@ -76,11 +77,18 @@
     "evening": ["17:00", "23:30"],
     "evening_bonus": 4,
     "per_day": 1,
+    "night_turns": "06:00",
+    "minutes": 60,
+    "stamina": 15,
+    "tips_base_cp": 2,
+    "tips_per_skill_cp": 2,
+    "listeners_per_cp": 4,
+    "tips_max_cp": 14,
     "goodwill_pm": 15,
     "acts": [
-      {"id": "lute", "label": "Play a tune"},
-      {"id": "ballad", "label": "Sing a ballad"},
-      {"id": "storytelling", "label": "Tell a tale"}
+      {"id": "lute", "label": "Play a set of tunes (an hour)"},
+      {"id": "ballad", "label": "Sing ballads (an hour)"},
+      {"id": "storytelling", "label": "Tell tales (an hour)"}
     ]
   },
   "words": {
@@ -95,7 +103,8 @@
     "stage_title": "The performer's barrel",
     "stage_sub": "Outside the Flagon",
     "stage_body": "A crowd of %d would hear you now.",
-    "stage_done": "You have played here today. Come back tomorrow.",
+    "stage_done": "You have played here tonight. Come back tomorrow evening.",
+    "stage_tired": "You are too worn out to hold a crowd for an hour. Rest first.",
     "stray_title": "%s",
     "stray_body": "Thin, wary, and hopeful. A little food and a kind word might do it.",
     "pet_title": "%s",
@@ -121,6 +130,8 @@
     "household_retire": "Hand the family's road to %s",
     "toast_adopted": "%s follows you now. Feed them each day; whistle to call them.",
     "toast_fed": "%s eats every scrap.",
+    "toast_not_hungry": "%s sniffs the food and turns away: not hungry. You keep your copper.",
+    "feed_not_hungry": "Not hungry",
     "toast_sulk": "%s is too hungry to follow you.",
     "toast_called": "%s comes running.",
     "toast_stay": "%s settles down to wait.",
@@ -130,7 +141,7 @@
     "toast_win": "You win %d copper.",
     "toast_lose": "You lose %d copper.",
     "toast_push": "A tie: the stakes go back.",
-    "toast_tips": "%d copper in tips from a crowd of %d.",
+    "toast_tips": "An hour on the barrel: %d copper in tips from a crowd of %d.",
     "toast_wed": "You and %s are wed. %s moves in with you at %s.",
     "toast_child": "A child is born: %s.",
     "toast_heir": "%s takes up the family's road. %s is remembered.",

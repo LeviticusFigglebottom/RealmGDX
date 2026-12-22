@@ -220,8 +220,27 @@ func has_player(player_slot: int) -> bool:
 	return _players.has(player_slot)
 
 
+## The one wanted record (AUDIT_1 item 9): when the valley's law is bound (ValleyLaw.bind_surfaces), `wanted` and
+## `bounty` in player_state are read from it (law_record: slot -> {wanted, bounty}), and the fines below are mirrored
+## into it as they are issued, paid or resisted (law_fine: slot, op, fine, extra). `fines_due` keeps this list's own
+## sum. Unbound (a bare surfaces bus in a headless test), the fields are this bus's own as before.
+var law_record: Callable = Callable()
+var law_fine: Callable = Callable()
+
+
 func player_state(player_slot: int) -> Dictionary:
-	return (_players[player_slot] as Dictionary).duplicate(true)
+	var out: Dictionary = (_players[player_slot] as Dictionary).duplicate(true)
+	if law_record.is_valid():
+		var r: Dictionary = law_record.call(player_slot)
+		out["fines_due"] = int(out.get("bounty", 0))
+		out["wanted"] = bool(r.get("wanted", false))
+		out["bounty"] = int(r.get("bounty", 0))
+	return out
+
+
+func _law_fine(player_slot: int, op: StringName, f: Dictionary, extra: int = 0) -> void:
+	if law_fine.is_valid():
+		law_fine.call(player_slot, op, f.duplicate(), extra)
 
 
 func set_hp(player_slot: int, value: int) -> void:
@@ -576,6 +595,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var f := {id = fid, jurisdiction = jur, amount = amt, reason = reason, paid = false, resisted = false}
 			(p.fines as Array).append(f)
 			p.bounty = mini(MAX_BOUNTY, int(p.bounty) + amt)
+			_law_fine(s, &"issued", f)
 			_add_journal_entry(p, &"law", "Fine issued (%s)" % display_name(jur), "Owe %d copper for %s (fine #%d)." % [amt, reason, fid])
 			audio.play_sfx(s, &"fine_horn")
 			audio.voice_bark(s, &"guard", &"guard", "Halt! Answer the bailiff's fine.")
@@ -602,6 +622,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				p.bounty = maxi(0, int(p.bounty) - amt)
 				if int(p.bounty) == 0:
 					p.wanted = false
+				_law_fine(s, &"paid", found)
 				_add_journal_entry(p, &"law", "Paid fine #%d" % fid, "Settled %d copper with %s." % [amt, display_name(found.jurisdiction)])
 				audio.play_sfx(s, &"coin_clink")
 				audio.voice_bark(s, &"guard", &"guard", "Debt squared. Keep the peace.")
@@ -632,6 +653,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			found.amount = cur_amt + surcharge
 			p.bounty = mini(MAX_BOUNTY, int(p.bounty) + surcharge)
 			p.wanted = true
+			_law_fine(s, &"resisted", found, surcharge)
 			_add_journal_entry(p, &"law", "Resisted arrest (fine #%d)" % fid, "Bounty increased by %d to %d copper; wanted!" % [surcharge, int(p.bounty)])
 			audio.voice_bark(s, &"guard", &"guard", "Resisting the watch! Seize them!")
 			_emit_deed(&"ResistArrest", s, {fine_id = fid, bounty = int(p.bounty)})

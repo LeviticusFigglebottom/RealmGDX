@@ -8,7 +8,8 @@ extends RefCounted
 ## Who may issue (the mapping between Chronicle's rule and the GDScript faction rank):
 ##   Chronicle (authoritative, `Chronicle.directive_check`): a living person sworn to the realm (liege) who is its
 ##     ruler or heir, holds an office, has a ruler/heir/noble/official role, or has fame >= politics.directive_min_fame;
-##     one active directive per realm; make peace needs a war, muster needs coin, build a wall needs an own town
+##     one decree of each kind at a time (per town for walls and wars; raising the taxes repeals a lowering and the
+##     reverse); make peace needs a war, muster needs coin, build a wall needs an own town
 ##     below politics.directive_wall_max and politics.directive_wall_cost in the treasury.
 ##   FactionLedger (GDScript): a commoner whose only Chronicle standing is fame must also hold rank Elder (index 4,
 ##     the rank that unlocks "Sponsor Decree") in the realm's ledger faction `chron_realm_<serial>`. A person who
@@ -25,13 +26,15 @@ const UNLOCK_RANK_INDEX := 4            # FactionLedger.RANK_LADDER "elder"
 const UNLOCK_RANK_LABEL := "Elder"
 
 ## Directive kinds in Chronicle order (DirectiveKind, core_tokens.h): id, kind, player-facing words.
+## "price": what the measure costs while it holds (the card shows it with the hint). Several measures hold at once,
+## one of each kind (Chronicle directive_check); raising the taxes repeals a lowering and the reverse.
 const KINDS: Array[Dictionary] = [
-	{"id": "raise_taxes", "kind": 1, "label": "Raise the taxes", "hint": "More coin for the treasury; the towns grow restless"},
-	{"id": "lower_taxes", "kind": 2, "label": "Lower the taxes", "hint": "Less coin; the towns grow calmer"},
-	{"id": "make_peace", "kind": 3, "label": "Seek peace", "hint": "The court leans toward ending its wars"},
-	{"id": "muster", "kind": 4, "label": "Muster the levies", "hint": "The host is called up at once and kept under arms"},
-	{"id": "build_wall", "kind": 5, "label": "Raise the town walls", "hint": "The treasury pays to fortify this town"},
-	{"id": "declare_war", "kind": 6, "label": "Declare war", "hint": "Only the ruler declares war, on a realm that borders yours; the host follows"},
+	{"id": "raise_taxes", "kind": 1, "label": "Raise the taxes", "hint": "More coin for the treasury", "price": "the towns grow restless"},
+	{"id": "lower_taxes", "kind": 2, "label": "Lower the taxes", "hint": "The towns grow calmer; ends a raise", "price": "less coin for the treasury"},
+	{"id": "make_peace", "kind": 3, "label": "Seek peace", "hint": "The court leans toward ending its wars", "price": "the court is seen to want terms"},
+	{"id": "muster", "kind": 4, "label": "Muster the levies", "hint": "The host is called up at once and kept under arms", "price": "the treasury keeps the host"},
+	{"id": "build_wall", "kind": 5, "label": "Raise the town walls", "hint": "The town's walls rise one level", "price": "the treasury pays the masons"},
+	{"id": "declare_war", "kind": 6, "label": "Declare war", "hint": "Only the ruler declares war, on a realm that borders yours; the host follows", "price": "their realm answers in arms"},
 ]
 ## VISION section 2.1 (owner direction 2026-12-21): a ruler's war. One choice per bordering realm, "declare_war:<town>".
 const WAR_ID := "declare_war"
@@ -57,7 +60,7 @@ const REASONS := {
 	"bad_realm": "You serve no realm that can be ordered.",
 	"not_sworn": "You are not sworn to this realm.",
 	"not_officer": "The court does not heed you: you hold no office and your name is not yet known.",
-	"active": "The realm already follows a decree.",
+	"active": "A decree of this kind already holds.",
 	"at_peace": "The realm is at peace.",
 	"treasury": "The treasury cannot pay for it.",
 	"bad_settlement": "This town does not belong to the realm.",
@@ -155,6 +158,7 @@ func options(player_slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ch := _chronicle()
 	var pid := person_of(player_slot)
+	var held := decrees_in_force(player_slot) if pid != 0 and ch != null and ch.has_method(&"directive_check") else []
 	for k: Dictionary in KINDS:
 		if String(k["id"]) == WAR_ID:
 			out.append_array(_war_options(player_slot, k))
@@ -176,9 +180,30 @@ func options(player_slot: int) -> Array[Dictionary]:
 					why = "rank"
 		row["enabled"] = why == ""
 		row["reason"] = why
-		row["reason_text"] = String(REASONS.get(why, why))
+		row["reason_text"] = _reason_with_days(why, String(k["id"]), held)
+		row["hint"] = "%s. Price: %s." % [String(k["hint"]), String(k["price"])]
 		out.append(row)
 	return out
+
+
+## The decrees the slot's realm holds now (Chronicle get_realm_policy "directives"; an older binding gives one).
+func decrees_in_force(player_slot: int) -> Array:
+	var rs := realm_state(player_slot)
+	if rs.get("directives") is Array:
+		return rs["directives"] as Array
+	return [rs["directive"]] if rs.get("directive") is Dictionary else []
+
+
+## "A decree of this kind already holds (172 days left)." for a refusal by kind; any other reason in plain words.
+func _reason_with_days(why: String, kind_id: String, held: Array, target: int = 0) -> String:
+	var text := String(REASONS.get(why, why))
+	if why != "active":
+		return text
+	for d_v: Variant in held:
+		var d: Dictionary = d_v
+		if String(d.get("kind_token", "")) == kind_of(kind_id) and (target == 0 or int(d.get("target", 0)) == target):
+			return "%s (%d days left)." % [text.trim_suffix("."), int(d.get("days_left", 0))]
+	return text
 
 
 ## The declare-war choices: one per bordering realm ({id "declare_war:<town>", label "Declare war on <realm>", ...}),
@@ -196,11 +221,11 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			row["label"] = "Declare war on %s" % String(t.get("realm_name", ""))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town_name"] = String(t.get("town", ""))
-			row["hint"] = "%s borders your realm; the host follows" % String(t.get("town", ""))
+			row["hint"] = "%s borders your realm; the host follows. Price: %s." % [String(t.get("town", "")), String(k["price"])]
 			var r := "" if bool(t.get("ok", false)) else String(t.get("reason", "bad_kind"))
 			row["enabled"] = r == ""
 			row["reason"] = r
-			row["reason_text"] = String(REASONS.get(r, r))
+			row["reason_text"] = _reason_with_days(r, WAR_ID, decrees_in_force(player_slot) if r == "active" else [], int(t.get("settlement", 0)))
 			row["target"] = int(t.get("settlement", 0))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town"] = String(t.get("town", ""))

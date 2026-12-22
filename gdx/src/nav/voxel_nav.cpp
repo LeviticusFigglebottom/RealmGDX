@@ -7,6 +7,7 @@
 #include <climits>
 #include <cmath>
 #include <thread>
+#include "../thread_start.h"
 
 using namespace godot;
 
@@ -230,10 +231,10 @@ Array VoxelNav::find_paths(const PackedVector3Array &from, const PackedVector3Ar
 		}
 	};
 	threads = std::max(1, std::min(threads, 32));
-	std::vector<std::thread> th;
-	for (int k = 1; k < threads; k++) th.emplace_back(work);
+	realm::Crew crew;
+	crew.start(threads - 1, work);
 	work();
-	for (auto &x : th) x.join();
+	crew.finish();
 	Array out;
 	for (int i = 0; i < n; i++) out.push_back(result_dict(res[i]));
 	return out;

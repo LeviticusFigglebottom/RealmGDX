@@ -28,7 +28,7 @@ const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
 const PLAYER_RADIUS_M := 0.3         # the hero's capsule (RigActor.RADIUS is about this)
-const STAND_OFF_M := 0.55            # P3: a body stops this far short of the hero's and steps in with its strike (it used
+const STAND_OFF_M := 0.9             # P3: a body stops this far short of the hero's and steps in with its strike (it used
                                      # to walk into his chest: MonsterAI strikes from 0.3 m off the surface it is shown)
 const ARENA_SIZE := Vector3i(64, 24, 64)      # 4 m x 1.5 m x 4 m of live matter around a lair's centre
 const RUN_MPS := 2.2                      # drawn at a run above this
@@ -76,6 +76,7 @@ const BURN_DMG := 6.0
 
 var world_seed: int = 1
 var world_base := Vector3.ZERO          # world position of the dungeon root (ValleyWorld.DUNGEON_WORLD_OFFSET)
+var _walls: VoxelVolume = null          # the level's stone, for what stands between two bodies (wall_between)
 var local_off := Vector3.ZERO           # volume-local voxel -> root-local voxel offset (dungeon_built.local_off)
 var visuals_built := false
 var monster_data: MonsterData = null
@@ -108,6 +109,8 @@ const CREATURE_VARIANTS := {"skeleton": [
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
 ]}
+const SIDE_TURN := 0.62                  # rad the body turns to the side its blow comes from, wound up ...
+const SIDE_TIP := 0.24                   # ... and how far it tips over that way
 ## A species that wears another's looks, all in one coat: [whose looks, the coat].
 const VARIANTS_LIKE := {"skeleton_host": ["skeleton", "bare"]}
 ## Lane creatures (stage four): any other species the creature kit has a figure for is drawn as one crowd, its looks being
@@ -154,6 +157,7 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 	layout = pre["layout"]
 	dungeon_seed = p_seed
 	var vol_v: Variant = built.get("volume", null)
+	_walls = vol_v as VoxelVolume if vol_v is VoxelVolume else null
 	if vol_v is VoxelVolume:
 		var vsz := (vol_v as VoxelVolume).get_size()
 		_bounds_lo = cell_to_world(Vector3.ZERO) - Vector3.ONE
@@ -234,6 +238,73 @@ func _stand_at(c: Vector3) -> Vector3i:
 			bd = d
 			best = Vector3i(col.x, y, col.y)
 	return best
+
+
+## Is there wall between two bodies standing at these cells: solid at the chest and at the eyes on the way (a ledge,
+## a table or a low rail is not). A blow does not go through it, from either side.
+func wall_between(a: Vector3, b: Vector3) -> bool:
+	if _walls == null:
+		return false
+	var d := b - a
+	var n := maxi(1, int(ceilf(Vector2(d.x, d.z).length())))
+	var sz := _walls.get_size()
+	for i in range(1, n):
+		var p := a + d * (float(i) / n)
+		var x := roundi(p.x)
+		var z := roundi(p.z)
+		var y := roundi(p.y)
+		if x < 0 or z < 0 or y < 0 or x >= sz.x or z >= sz.z or y + 23 >= sz.y:
+			continue
+		if _walls.get_voxel(x, y + 17, z) != 0 and _walls.get_voxel(x, y + 23, z) != 0:
+			return true
+	return false
+
+
+## A post or a corner stands between it and a hero in arm's reach: it steps round to where it has a clear line,
+## instead of striking at the stone. True when it did (or when there is no way round from here: it only waits).
+const ROUND_M := 3.0
+
+func _step_round(rec: Dictionary, rows: Array) -> bool:
+	var hp := _nearest_pos(rec, rows)
+	var me := Vector3(rec.cell)
+	var to := world_to_cell(hp) - me
+	to.y = 0.0
+	if to.length() * S > ROUND_M or to.length() < 1.0 or not wall_between(me, world_to_cell(hp)):
+		return false
+	var side := to.normalized().rotated(Vector3.UP, PI / 2.0)
+	for k: float in [4.0, 8.0, 12.0, 16.0, 22.0]:
+		for s: float in [1.0, -1.0]:
+			var c := me + side * k * s
+			if _stand_at(c).x < 0 or wall_between(c, world_to_cell(hp)):
+				continue
+			var next := _move_clamped(rec, me, me + side * s * minf(k, AI_WALK_MPS / AI_HZ / S))
+			if next.distance_to(me) > 0.01:
+				rec.cell = next
+				rec.yaw = atan2(to.x, to.z)
+				return true
+	return false
+
+
+## An awake body does not let the hero walk into its chest: nearer than a sword's length it gives ground, a step at a
+## time (not while it reels, for that is when he may close in, nor in the last of its wind-up).
+const YIELD_MPS := 1.6
+
+func _keep_off(rows: Array, dt: float) -> void:
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or not bool(rec.awake) or bool(rec.get("lurk", false)) or float(rec.reel_t) > 0.0 \
+				or bool(rec.get("lunging", false)) or (float(rec.hold_t) > 0.0 and float(rec.hold_t) < 0.2):
+			continue
+		var me := cell_to_world(rec.cell)
+		for row: Dictionary in rows:
+			var actor := row.get("actor") as RigActor
+			if actor == null or not is_instance_valid(actor) or actor.is_down() or absf(actor.global_position.y - me.y) > 1.5:
+				continue
+			var from := Vector3(me.x - actor.global_position.x, 0.0, me.z - actor.global_position.z)
+			var want := PLAYER_RADIUS_M + minf(_girth(rec, actor.global_position), 0.8) + STAND_OFF_M - 0.1
+			var d := from.length()
+			if d >= want or d < 0.05:
+				continue
+			rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + from / d * minf(want - d, YIELD_MPS * dt) / S)
 
 
 # ------------------------------------------------------------------ build
@@ -638,6 +709,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"max_poise": float(rec.max_poise),
 			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
 			"windup_sec": _cur_windup(rec),
+			"swing": String(rec.get("side", "")) if winding else "",
 			"heavy": false,
 			"hostile": true,
 			"aggro": bool(rec.awake),
@@ -703,7 +775,7 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 		var tp := cell_to_world(rec.cell)
 		var to := Vector3(tp.x - attacker_pos.x, 0.0, tp.z - attacker_pos.z)
 		var dist := to.length()
-		if absf(tp.y - attacker_pos.y) > 1.8:
+		if absf(tp.y - attacker_pos.y) > 1.8 or wall_between(Vector3(rec.cell), world_to_cell(attacker_pos)):
 			continue
 		if want_id != "":
 			if String(rec.id) == want_id and dist <= reach + _girth(rec, attacker_pos) + 0.35:
@@ -946,6 +1018,7 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		if _step_one(rec, rows, out, not sensed_this_step):
 			sensed_this_step = true
 	_keep_apart()
+	_keep_off(rows, 1.0 / AI_HZ)
 
 
 ## P3: awake bodies do not stand in one another: each pair is eased apart to their radii and APART_M more (one whose
@@ -1035,6 +1108,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if (rec.ai as MonsterAI).state != &"telegraph" and (_token_held_by_other(rec, rows) or _behind_a_watchful(rec, rows)):
 		_flank_step(rec, rows)            # a pack species circles to the hero's side while it waits
 		return false
+	if (rec.ai as MonsterAI).state != &"telegraph" and _step_round(rec, rows):
+		return false
 	if _try_lunge(rec, rows):
 		return false
 	var before := Vector3(rec.cell)
@@ -1065,6 +1140,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		var tell := DelveWits.callout_line(rec)   # cloud DB: a kind setting calls the heavy blow
 		if tell != "":
 			_say("delve_tell", tell)
+		rec["blows"] = int(rec.get("blows", 0)) + 1
+		rec["side"] = OccupantBody.side_of(rec, int(rec.blows))      # bones and goblins cut from a side (&"" the others)
 		rec.swing_n = int(rec.swing_n) + 1
 		rec.windup_at = sim_time
 		# b-combat-sys: a monster that saw the player roll early holds its wind-up longer (ai_reactions delay).
@@ -1228,7 +1305,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.get("blow_yaw", rec.yaw)), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
 	if cone > 0.0:
 		rec.yaw = float(rec.get("blow_yaw", rec.yaw))      # the AI turns to the hero as it strikes: the committed line stands
-	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35:
+	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
+			or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
 		enemy_attack_resolved.emit(base)
@@ -1247,9 +1325,13 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
 		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
-		riposte = false, clip_t = 0.0, counter = counter > 1.0,
+		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 	}
+	var side := StringName(String(rec.get("side", "")))
+	if side != &"":
+		info["swing"] = side
+		info["sided"] = true
 	var hp_before := target.hp
 	var result := target.receive_hit(info)
 	base["result"] = String(result)
@@ -2631,6 +2713,18 @@ func _sync_crowds(dt: float) -> void:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
 		elif kit and not bool(rec.awake):
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
+		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
+		# lands, and carried on past him.
+		var sgn := {&"right": -1.0, &"left": 1.0}.get(StringName(String(rec.get("side", ""))), 0.0) as float
+		var turn := 0.0
+		if sgn != 0.0 and clip == "rear":
+			turn = smoothstep(0.0, 0.5, phase)
+		elif sgn != 0.0 and clip == "strike":
+			turn = 1.0 - phase / STRIKE_LANDS if phase < STRIKE_LANDS else -0.7 * (phase - STRIKE_LANDS) / (1.0 - STRIKE_LANDS)
+		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
+		if absf(float(rec.turned)) > 0.001:
+			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
+			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
@@ -2651,9 +2745,27 @@ func _sync_crowds(dt: float) -> void:
 			basis = basis.scaled(Vector3.ONE * float(rec.size_k))
 		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
 			continue
-		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)))
+		var solid := 1.0 - _ghost(rec, world_base + at, dt)
+		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
+
+
+## How far this body is faded: one that stands between a third-person lens and its hero hid the fight (the fader of the
+## people, ActorFader, knows no body of a crowd). The same rule and the same pace.
+func _ghost(rec: Dictionary, feet: Vector3, dt: float) -> float:
+	var want := 0.0
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null and bool(rec.alive):
+		for row: Dictionary in _rows:
+			var actor := row.get("actor") as RigActor
+			if actor == null or not is_instance_valid(actor):
+				continue
+			var chest := actor.global_position + Vector3(0.0, 1.0, 0.0)
+			if cam.global_position.distance_to(chest) > 1.1:      # nearer than that he looks out of his own eyes
+				want = maxf(want, ActorFader.wanted(cam.global_position, chest, feet, _height_of(rec)))
+	rec["ghost"] = move_toward(float(rec.get("ghost", 0.0)), want, ActorFader.RATE * dt) if dt > 0.0 else want
+	return rec.ghost
 
 
 ## A human foe near a player is drawn as one of the people (PersonFoe) instead of by the crowd. False: the crowd's.

@@ -42,6 +42,9 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## (player_id, cause) -> int: the fine the arrest card asks, when a host keeps a charge sheet (the valley's law asks
+## for every charge it holds, not only the warrant's own crime). Unset: arrest_fine(cause).
+var arrest_fine_fn: Callable = Callable()
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
@@ -851,7 +854,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 # ---------------------------------------------------------------- arrest (crime chain: guard response)
 
 func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) -> Dictionary:
-	var fine := arrest_fine(int(goal.cause))
+	var fine := int(arrest_fine_fn.call(player_id, int(goal.cause))) if arrest_fine_fn.is_valid() else arrest_fine(int(goal.cause))
 	sess.arrest = {"cause": int(goal.cause), "fine": fine}
 	var c := _ctx(player_id, npc, sess)
 	var row: Dictionary = store.info_row(npc, int(goal.cause))

@@ -70,6 +70,7 @@ var depth_scale := DEFAULT_DEPTH_SCALE
 var _sock_local := Vector3.ZERO    # weapon socket in hand-bone space
 var _cur := {}                     # current (smoothed) pose
 var _cur_l := {}                   # current (smoothed) off-hand pose
+var _hook := {}              # bare hands: the left hook now being thrown (a right hand's pose, played mirrored)
 var _shield_mount: Node3D          # on the left forearm, where VoxelRig puts its shield_l socket
 var _desc: Dictionary
 var _mat: Material
@@ -428,7 +429,7 @@ func set_weapon(custom_weapon: Node3D, family_name: StringName = &"custom") -> v
 	# Another weapon in a live hand: the one held goes back to where it is drawn from first (update_pose), and only then
 	# is the new one taken. It waits unseen in the hand's socket, so that it leaves with the view if the view goes.
 	var other := weapon != null and custom_weapon != weapon and (custom_weapon == null \
-		or String(custom_weapon.get_meta(&"archetype", "")) != String(weapon.get_meta(&"archetype", "")))
+		or GearHolds.model(custom_weapon) != GearHolds.model(weapon))
 	if other and player != null and is_inside_tree() and fp_kit != &"bow":
 		_next = custom_weapon
 		_next_family = family_name
@@ -495,8 +496,12 @@ static func kit_for(weapon_node: Node3D, family_name: StringName, has_shield := 
 	if weapon_node != null:
 		if weapon_node.has_method(&"set_draw_amount"):
 			return &"bow"
+		if String(weapon_node.get_meta(&"archetype", "")) == "unarmed":      # knuckles
+			return &"fists"
 		if weapon_node.has_method(&"set_charge_amount"):
 			return &"staff"
+		if ViewStances.KIT_OF.has(GearHolds.model(weapon_node)):
+			return ViewStances.KIT_OF[GearHolds.model(weapon_node)]
 		var fam: StringName = weapon_node.get_meta(&"family", family_name)
 		var hands := int(weapon_node.get_meta(&"hands", 2 if family_name == &"heavy" else 1))
 		if fam == &"polearm":
@@ -507,6 +512,8 @@ static func kit_for(weapon_node: Node3D, family_name: StringName, has_shield := 
 			return &"two_hand"
 	elif family_name == &"heavy":
 		return &"two_hand"
+	elif not has_shield and family_name == &"":
+		return &"fists"
 	return &"shield" if has_shield else &"one_hand"
 
 
@@ -515,7 +522,7 @@ func _rekit() -> void:
 	if shield != null:
 		shield.visible = not _shield_slung()
 	if arm_l != null:
-		arm_l.visible = weapon != null or shield != null
+		arm_l.visible = weapon != null or shield != null or fp_kit == &"fists"
 	_cur_l = {}
 	_board = {}
 	if weapon != null and fp_kit != &"bow":
@@ -528,7 +535,7 @@ func _upper() -> float:
 	if weapon == null:
 		return 0.0
 	var gl := weapon.get_node_or_null("GripL") as Node3D if fp_kit in [&"two_hand", &"polearm"] else null
-	return (gl.position.y if gl != null else 0.0) + float(ViewStances.CHOKE.get(StringName(String(weapon.get_meta(&"archetype", ""))), 0.0))
+	return (gl.position.y if gl != null else 0.0) + ViewStances.choke(weapon)
 
 
 ## A long haft held near its middle has as much behind the fist as before it: where the head points away from the eye,
@@ -580,6 +587,8 @@ func _shield_slung() -> bool:
 func _off_kit() -> StringName:
 	if fp_kit == &"bow":
 		return &"bow"
+	if fp_kit == &"crossbow":
+		return &""
 	if shield != null and not _shield_slung():
 		return &"shield" if shield.get_parent() == _shield_mount else &"buckler"
 	if fp_kit in [&"two_hand", &"polearm"] and weapon != null and weapon.get_node_or_null("GripL") != null and _ride_cur < 0.5:
@@ -767,7 +776,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	elif player != null and player.get("fsm") != null:
 		target = _target()
 		var fsm: ActionFSM = player.fsm
-		exact = fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE
+		exact = (fsm.is_attack() and not ViewStances.SHOOTERS.has(fp_kit)) or fsm.state == ActionFSM.State.SHOVE
 		if fsm.state == ActionFSM.State.BLOCK:
 			state = &"block"
 		elif fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
@@ -777,6 +786,10 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	else:
 		target = _kit_pose(&"ready")
 
+	_hook = {}
+	if fp_kit == &"fists" and exact and _swing_dir(player.fsm) == &"left":
+		_hook = target                   # the hook is the left hand's; the right stays home
+		target = _kit_pose(&"ready")
 	var draw := 0.0
 	var loosed := -1.0                   # bow: seconds since the arrow left (-1 none)
 	if fp_kit == &"bow" and weapon != null:
@@ -846,18 +859,22 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	var main_shape := HandMesh.shape_for(weapon)
 	var busy := player != null and player.get("fsm") != null and off == &"empty" and (player.fsm as ActionFSM).is_attack()
 	var casts := busy and fp_kit == &"staff"
+	if fp_kit == &"fists" or (weapon == null and shield != null):
+		main_shape = &"thin"             # a closed fist (beside a shield too: it struck with an open palm)
 	_set_hand("_l", &"bow" if off == &"bow" else main_shape if off == &"" else HandMesh.shape_for(shield) if shield != null
-		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else &"easy")
+		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else main_shape if fp_kit == &"fists" else &"easy")
 	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
 	if off != &"" and arm_l.visible:
 		var row := off if off == &"bow" else &"empty"
 		var lt := ViewStances.off(row, &"cast" if casts else state)
+		if fp_kit == &"fists":
+			lt = _left_fist(_hook if not _hook.is_empty() else _kit_pose(state))
 		if off == &"bow" and loosed >= 0.0 and draw <= 0.0:
 			# the arm stays out for a moment after the arrow, then the bow sinks
 			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), 1.0 - smoothstep(0.34, 0.68, loosed))
 		elif off == &"bow" and draw > 0.0:
 			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), smoothstep(0.0, 0.35, draw))
-		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() else (1.0 - exp(-14.0 * dt))
+		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() or not _hook.is_empty() else (1.0 - exp(-14.0 * dt))
 		_cur_l = lt.duplicate() if _cur_l.is_empty() else _mix_off(_cur_l, lt, kl)
 		var lgrip: Vector3 = (_cur_l.grip as Vector3) + bob_off * Vector3(-1.0, 1.0, 1.0) + (sway_offset + recoil_offset) * (1.0 if off == &"bow" else 0.6)
 		lgrip += _off_counter(off)
@@ -915,7 +932,18 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		if hand != null:
 			hand.transform = Transform3D.IDENTITY
 		_point_sleeve(arm_r, arm_r.position + (_cur.fore as Vector3).lerp(DRAW_ARM, string_w))
-	if off == &"" and weapon != null and arm_l.visible:
+	if fp_kit == &"sling" and weapon != null and player != null and player.get("anim") != null:
+		var an: RigAnimator = player.anim
+		GearHolds.stream(weapon, anchor.global_basis.orthonormalized() if anchor.is_inside_tree() else Basis.IDENTITY, an.sling_out(), an.t * TAU * RigAnimator.SLING_TURNS)
+	if fp_kit == &"crossbow" and arm_l.visible and weapon != null:
+		# under the tiller, a hand's length before the trigger
+		var bow := arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform
+		var along := bow.basis.z.normalized()
+		var at := bow * Vector3(0.0, 0.035, 0.24)
+		if player != null and player.get("anim") != null and player.anim.wind_w > 0.0:
+			at = bow * Vector3(0.0, 0.10, lerpf(0.34, 0.06, smoothstep(0.3, 0.8, player.anim.wind_w)))     # hauling the string to the nut
+		_place(arm_l, at, along, at + Vector3(-0.40, -0.80, 0.44))
+	elif off == &"" and weapon != null and arm_l.visible:
 		var gl := weapon.get_node_or_null("GripL") as Node3D
 		if gl != null:
 			var below: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.position
@@ -928,15 +956,10 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			_place(arm_l, below, blade_dir, below + ViewStances.FORE_L)
 
 
-## Single-edged gear: the edge must lead. The rest of the edged gear may lead with either edge (or face).
-const SINGLE_EDGED: Array[StringName] = [&"falchion", &"battle_axe", &"great_dane_axe", &"halberd"]
-const NO_EDGE: Array[StringName] = [&"flanged_mace", &"spell_staff", &"recurve_bow"]
-
-
 ## Which working side of the weapon goes first in a blow: the war hammer's hammer (the item's +Z, its form's striking
 ## edge) in a light one, its beak (-1, the item's -Z) in a heavy one; 1 for everything else.
 func _face() -> float:
-	if weapon == null or String(weapon.get_meta(&"archetype", "")) != "lucerne_warhammer" or player == null or player.get("fsm") == null:
+	if not GearHolds.turns(weapon) or player == null or player.get("fsm") == null:
 		return 1.0
 	return -1.0 if (player.fsm as ActionFSM).heavy else 1.0
 
@@ -948,10 +971,10 @@ func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
 	var v := (tip - _tip_prev) / dt if (_tip_ok and dt > 0.0) else Vector3.ZERO
 	_tip_prev = tip
 	_tip_ok = true
-	var arch: StringName = StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &""
+	var edge := GearHolds.edge(weapon)
 	var live := player != null and player.get("fsm") != null and (player.fsm as ActionFSM).state == ActionFSM.State.ACTIVE \
 		and (player.fsm as ActionFSM).dir != &"thrust" \
-		and weapon != null and not (arch in NO_EDGE) and fp_kit != &"bow"
+		and weapon != null and edge != &"none" and fp_kit != &"bow"
 	var k := (1.0 - exp(-(150.0 if live else 10.0) * dt)) if dt > 0.0 else 1.0
 	_edge_w = lerpf(_edge_w, 1.0 if live else 0.0, k)
 	if v.length() > 0.5:
@@ -959,9 +982,9 @@ func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
 	if _edge_w < 0.01 or _edge_dir == Vector3.ZERO:
 		return Vector3.ZERO
 	var e := _edge_dir
-	if arch == &"lucerne_warhammer":
+	if GearHolds.turns(weapon):
 		e *= _face()
-	elif not (arch in SINGLE_EDGED):
+	elif edge != &"one":
 		# Either edge: the one nearer where the fist's roll already has it (-y of the unrolled hold).
 		var z := blade.normalized()
 		var back := (_cur.fore as Vector3).normalized()
@@ -975,7 +998,7 @@ func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
 ## to the chest as the blade drives (the counter-turn that puts the weight into the cut), then settles; a
 ## strapped shield swings out of the cut's way. Anchor space, like the poses.
 func _off_counter(off: StringName) -> Vector3:
-	if player == null or player.get("fsm") == null or off == &"bow":
+	if player == null or player.get("fsm") == null or off == &"bow" or fp_kit == &"fists":
 		return Vector3.ZERO
 	var fsm: ActionFSM = player.fsm
 	if fp_kit in [&"two_hand", &"polearm"] or not (fsm.is_attack() and fsm.clip != &""):
@@ -1107,6 +1130,12 @@ func _bow_fp(_grip: Vector3) -> Vector3:
 	return out
 
 
+## A bare fist's place written for the right hand, for the left one.
+static func _left_fist(p: Dictionary) -> Dictionary:
+	var m := Vector3(-1.0, 1.0, 1.0)
+	return {grip = (p.grip as Vector3) * m, up = (p.blade as Vector3) * m, elbow = (p.fore as Vector3) * m}
+
+
 static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	var out := {grip = (a.grip as Vector3).lerp(b.grip, t),
 		up = (a.up as Vector3).normalized().slerp((b.up as Vector3).normalized(), t),
@@ -1119,6 +1148,8 @@ static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 ## A rest / guard / driven-back pose of the current kit (a copy).
 func _kit_pose(kind: StringName) -> Dictionary:
 	var item := StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &""
+	if weapon != null and ViewStances.GUARDS.has(StringName(GearHolds.model(weapon))):
+		item = StringName(GearHolds.model(weapon))
 	return ViewStances.hold(fp_kit, item, kind, _length(), _guard_side())
 
 
@@ -1131,6 +1162,8 @@ func _guard_side() -> StringName:
 ## The pose the FSM asks for (anchor space).
 func _target() -> Dictionary:
 	var fsm: ActionFSM = player.fsm
+	if ViewStances.SHOOTERS.has(fp_kit):
+		return _shooter_pose()
 	if fp_kit != &"bow" and fsm.clip != &"" and (fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE):
 		return _sample(fsm)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -1140,6 +1173,23 @@ func _target() -> Dictionary:
 	if _relaxed():
 		return _kit_pose(&"relaxed")
 	return _kit_pose(&"ready")
+
+
+## The crossbow shouldered, kicked and wound, the sling whirled and thrown out: read from the body's animator, as the bow's beats.
+func _shooter_pose() -> Dictionary:
+	var fsm: ActionFSM = player.fsm
+	var base := _kit_pose(&"block" if fsm.state == ActionFSM.State.BLOCK else &"relaxed" if _relaxed() else &"ready")
+	var anim: RigAnimator = player.anim
+	var rel := anim._bow_rel_t
+	var up := maxf(smoothstep(0.0, 0.45, anim.bow_draw_weight), 1.0 - smoothstep(0.22, 0.62, rel) if rel >= 0.0 else 0.0)
+	var out := _between(base, _kit_pose(&"drawn"), up)
+	if rel >= 0.0:
+		out = _between(out, _kit_pose(&"loosed"), smoothstep(0.0, 0.05, rel) * (1.0 - smoothstep(0.12 if fp_kit == &"crossbow" else 0.3, 0.6, rel)))
+	if anim.wind_w > 0.0 and fp_kit == &"crossbow":
+		out = _between(out, _kit_pose(&"wind"), smoothstep(0.0, 0.18, anim.wind_w) * (1.0 - smoothstep(0.86, 1.0, anim.wind_w)))
+		# each haul on the string shakes it
+		out.grip = (out.grip as Vector3) + Vector3(0.0, 0.03 * smoothstep(0.3, 0.8, anim.wind_w) * (1.0 - smoothstep(0.8, 0.9, anim.wind_w)), 0.0)
+	return out
 
 
 ## Out of a fight the body carries its weapon relaxed (RigAnimator.ready false, CombatReadiness): so does the view.
@@ -1184,7 +1234,7 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 		if i == 1:
 			f = pow(clampf((ct - w + early) / (hit - w + early), 0.0, 1.0), 1.7)
 		elif i == 0:
-			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001))
+			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001) / (RigCombatMotion.TOP_AT if fsm.heavy else 1.0))
 		else:
 			var late := clampf((ct - hit) / (live * 0.63 + (0.16 if fsm.heavy else 0.10)), 0.0, 1.0)
 			f = late * (1.6 - 0.6 * late)
@@ -1333,7 +1383,7 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 
 ## Puts the left arm so that the shield stands where ViewStances has it: the board decides, the arm behind it follows.
 func _place_board(state: StringName, shake: Vector3, dt: float) -> void:
-	var to := ViewStances.board(StringName(String(shield.get_meta(&"shield_kind", ""))), state, _guard_side())
+	var to := ViewStances.board(StringName(String(shield.get_meta(&"model", shield.get_meta(&"shield_kind", "")))), state, _guard_side())
 	var k := 1.0 if dt <= 0.0 or _board.is_empty() else 1.0 - exp(-13.0 * dt)
 	_board = to if _board.is_empty() else {centre = (_board.centre as Vector3).lerp(to.centre, k), turn = (_board.turn as Vector3).lerp(to.turn, k)}
 	var bas := ViewStances.board_basis(_board.turn) * Basis.from_euler(Vector3(-recoil_rot.x, recoil_rot.y, 0.0) * 0.5)

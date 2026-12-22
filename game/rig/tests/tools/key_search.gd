@@ -1,7 +1,7 @@
 extends SceneTree
 ## Redraws swing keys (RigStances) by trying small changes and playing the whole blow each time, judged by the gates' own
 ## measures: wrists (test_hand_grip), edge, meet, thrust line, ground and shield (test_weapon_fit), arms out of the chest
-## (test_arm_clear) and, with face=1, off the face in the wind-up (test_windup_pose_face). A change costs a little by itself,
+## (test_arm_clear), both hands on a two-handed haft (test_hand_grip) and, with face=1, off the face in the wind-up (test_windup_pose_face). A change costs a little by itself,
 ## so the drawing stays where it was drawn unless a measure needs it. Prints the keys to paste; it writes nothing. What
 ## it finds must still be looked at: it knows nothing of how a pose reads.
 ## Args: runs=<arch>[+<shield>]:<dir>:<0|1>,...  keys=<key>[:r|l|rl|b],...  iter=300  seed=1  step=1.0  face=1  hold=0.15 (the cost of moving)
@@ -15,6 +15,7 @@ var _arm: Object
 var _face: Object
 var _actors := {}
 var _with_face := false
+var _high := false
 var _base := {}                 # run -> the tip at the meeting, before any change
 var _rng := RandomNumberGenerator.new()
 
@@ -43,6 +44,8 @@ func _run() -> void:
 			step = float(a.substr(5))
 		elif a.begins_with("hold="):
 			hold = float(a.substr(5))
+		elif a == "high=1":
+			_high = true
 		elif a == "face=1":
 			_with_face = true
 	FigureModel.enabled = false
@@ -72,7 +75,7 @@ func _run() -> void:
 		orig[n] = _spec(n)
 	var best := orig.duplicate(true)
 	var said: Array[String] = []
-	var cost := _cost(runs, said)
+	var cost := _cost(runs, said) + _stoop(orig)
 	print("SEARCH start %.3f: %s" % [cost, "; ".join(said)])
 	var t0 := Time.get_ticks_msec()
 	for i in iter:
@@ -81,7 +84,7 @@ func _run() -> void:
 		var n: String = cand.keys()[_rng.randi() % cand.size()]
 		cand[n] = _nudge(cand[n], parts[n], heat)
 		_put(cand)
-		var c := _cost(runs) + hold * _moved(orig, cand)
+		var c := _cost(runs) + hold * _moved(orig, cand) + _stoop(cand)
 		if c < cost - 1e-5:
 			cost = c
 			best = cand
@@ -140,8 +143,23 @@ func _nudge(sp: Dictionary, part: String, k: float) -> Dictionary:
 		for b: String in ["torso", "hips"]:
 			if out.has(b):
 				var v: Vector3 = out[b]
-				out[b] = Vector3(v.x + _rng.randfn() * 2.0 * k, v.y + _rng.randfn() * 4.0 * k, v.z)
+				out[b] = Vector3(v.x + _rng.randfn() * 2.0 * k * (1.0 if b == "torso" else 0.0), v.y + _rng.randfn() * 4.0 * k, v.z)
 	return out
+
+
+## high=1: a hoist over the head stays one: the fist at 8.6 voxels or more, the weapon within 32 degrees of upright.
+func _stoop(set_: Dictionary) -> float:
+	var m := 0.0
+	if _high:
+		for n: String in set_:
+			var r: Dictionary = set_[n].r
+			if n.ends_with("_low"):       # trailing low behind a turned back
+				m += maxf(0.0, (r.fwd as Vector3).normalized().y + 0.15) * 20.0 + maxf(0.0, (r.fist as Vector3).y - 3.0) * 4.0 + maxf(0.0, 50.0 - absf((set_[n].torso as Vector3).y)) * 0.2
+				continue
+			if n.ends_with("_round"):
+				continue
+			m += maxf(0.0, 8.6 - (r.fist as Vector3).y) * 4.0 + maxf(0.0, 0.85 - (r.fwd as Vector3).normalized().y) * 20.0
+	return m
 
 
 func _moved(a: Dictionary, b: Dictionary) -> float:
@@ -200,6 +218,9 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 	var line := 0.0
 	var skin := 0.0
 	var faced := 0
+	var off_haft := 0.0             # worst, m
+	var off_sum := 0.0
+	var two := int(item.get_meta(&"hands", 1)) == 2 and item.get_node_or_null("GripL") != null and arch != "spell_staff"
 	for i in 240:
 		_tick(actor)
 		var st := actor.fsm.state
@@ -215,6 +236,11 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 			if b > float(bend[s]):
 				bend[s] = b
 				bend_at[s] = "%s %.2f" % [ActionFSM.State.keys()[st], actor.fsm.clip_t]
+		if two:
+			var lf := item.global_transform.affine_inverse() * ((actor.rig.bones[&"hand_l"] as Node3D).global_transform * Vector3(0, -HandMesh.FIST, 0))
+			var o := Vector2(lf.x, lf.z).length()
+			off_haft = maxf(off_haft, o)
+			off_sum += maxf(0.0, o - 0.015)
 		if st == ActionFSM.State.ACTIVE:
 			var bs := item.global_transform.basis.orthonormalized()
 			if not best.has("vel") or v.length() > (best.vel as Vector3).length():
@@ -230,25 +256,26 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 			var d := _chest(actor)
 			line = maxf(line, d.x)
 			skin = maxf(skin, d.y)
-		if _with_face and st == ActionFSM.State.WINDUP:
+		if _with_face and st == ActionFSM.State.WINDUP and i % 3 == 0:
 			var seen: Array = _face._views_crossing(actor, true)
 			seen.pop_back()
 			faced += seen.size()
 	var edge := 0.0
 	if dir == &"thrust":
 		edge = Fit._deg((best.basis as Basis).y, best.vel)
-	elif not (arch in Fit.NO_EDGE):
+	elif GearHolds.edge_of(arch) != &"none":
 		for p: Array in [[best.basis, best.vel], [best.meet_basis, best.meet_vel]]:
 			var b: Basis = p[0]
 			var vv: Vector3 = p[1]
 			var e := Fit._deg(b.z, vv - b.y * vv.dot(b.y))
-			edge = maxf(edge, minf(e, 180.0 - e) if arch in Fit.TWO_EDGED else e)
+			edge = maxf(edge, minf(e, 180.0 - e) if Fit.either(arch) else e)
 	if not _base.has(run_):
 		_base[run_] = best.get("at", Vector3.ZERO)
 	var off := (best.get("at", Vector3.ZERO) as Vector3).distance_to(_base[run_])
-	said.append("%s wrist r %.0f (%s) l %.0f (%s), cross %d, edge %.0f, low %.0f cm, chest %.2f/%.2f, face %d, meets %.0f cm off" % [run_, bend[0], bend_at[0], bend[1], bend_at[1], crossed, edge, low * 100.0, line, skin, faced, off * 100.0])
+	said.append("%s wrist r %.0f (%s) l %.0f (%s), cross %d, edge %.0f, low %.0f cm, chest %.2f/%.2f, face %d, meets %.0f cm off, left hand %.1f cm off the haft" % [run_, bend[0], bend_at[0], bend[1], bend_at[1], crossed, edge, low * 100.0, line, skin, faced, off * 100.0, off_haft * 100.0])
 	return maxf(0.0, float(bend[0]) - 78.0) * 0.15 + maxf(0.0, float(bend[1]) - 78.0) * 0.15 + over + crossed * 0.3 + through * 5.0 + maxf(0.0, edge - 21.0) * 0.1 \
-			+ maxf(0.0, -0.012 - low) * 60.0 + maxf(0.0, line - 0.9) * 5.0 + maxf(0.0, skin - 1.5) * 8.0 + faced * 0.4 + maxf(0.0, off - 0.03) * 6.0
+			+ maxf(0.0, -0.012 - low) * 60.0 + maxf(0.0, line - 0.9) * 5.0 + maxf(0.0, skin - 1.5) * 8.0 + faced * 0.4 + maxf(0.0, off - 0.03) * 6.0 \
+			+ maxf(0.0, off_haft - 0.015) * 20.0 + off_sum * 2.0
 
 
 ## How far inside the board's outline (m) the part of the weapon that stands in it is: what a change can work down.

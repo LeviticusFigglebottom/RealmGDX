@@ -1,25 +1,151 @@
 {
   "schema_version": 1,
-  "doc": "B2 companions in the walked valley (cloud X, docs/cloud/x/companions.md): where each CompanionParty catalog companion waits to be asked, the terms they set, and the words of recruiting, opinions, camp, gear, leaving and death. place: yard (the training yard's centre), square (the notice board), flagon (the Sunken Flagon's door), granary (the tithe granary); offset: metres east (x) and south (z) of it; at the flagon instead [sideways, outward] from the door, so nobody waits on the step where E rests at the inn. terms: price_cp (paid from the one purse when they join), clean_hands (refuses a slot with a crime of its own on record), min_standing (the slot's standing with the realm that holds the valley). Lines take %s for names; the companions' own barks (approve, disapprove, strained, broken, loyal) stay in CompanionParty's catalog.",
+  "doc": "B2 companions in the walked valley (cloud X, docs/cloud/x/companions.md): where each CompanionParty catalog companion waits to be asked, the terms they set, and the words of recruiting, opinions, camp, gear, leaving and death. place: yard (the training yard's centre), square (the notice board), flagon (the Sunken Flagon's door), granary (the tithe granary); offset: metres east (x) and south (z) of it; at the flagon instead [sideways, outward] from the door, so nobody waits on the step where E rests at the inn. terms (each companion is earned a different way; at most one asks nothing but clean hands): price_cp (paid from the one purse when they join), clean_hands (refuses a slot with a crime of its own on record), min_standing (the slot's standing with the realm that holds the valley), lesson (lessons taken from the drill-master at the drill ring, ValleySkillLessons), deed (a valley deed of the slot's own, 'Kind' or 'Kind:subkind prefix', earned once when it is recorded and kept in CompanionParty), talk (a conversation: the answer with earn true earns them). terms_text: what the card shows as their terms; unmet: why join is not yet open; earned: said when a deed earns them. Lines take %s for names; the companions' own barks (approve, disapprove, strained, broken, loyal) stay in CompanionParty's catalog and are what they say when you talk to them, once they have seen a deed of yours.",
   "candidates": {
-    "comp_bram": {"look": {"role": "guard", "gear_kit": "watch", "sex": "m", "age_band": "elder"}, "place": "yard", "offset": [-6.0, -5.0], "terms": {},
-      "ask": "Bram watches the recruits drill and does not look round. 'You want a shield on your flank? I go where the line goes.'",
-      "accept": "Bram shoulders his pole-arm. 'Lead on. I'll keep the square.'"},
-    "comp_alden": {"look": {"role": "guard", "gear_kit": "sergeant", "wealth": "wealthy", "sex": "m"}, "place": "flagon", "offset": [-6.0, 2.0], "terms": {"clean_hands": true},
-      "ask": "Alden closes his vow-book. 'I ride with honest folk. Show me clean hands and I am yours.'",
-      "accept": "Alden bows his head. 'Then my blade and my name ride with you.'"},
-    "comp_maren": {"look": {"role": "healer", "sex": "f"}, "place": "square", "offset": [7.0, 1.5], "terms": {"clean_hands": true},
+    "comp_bram": {
+      "look": {
+        "role": "guard",
+        "gear_kit": "watch",
+        "sex": "m",
+        "age_band": "elder"
+      },
+      "place": "yard",
+      "offset": [
+        -6.0,
+        -5.0
+      ],
+      "terms": {
+        "lesson": 1
+      },
+      "terms_text": "one lesson from the drill-master at the drill ring",
+      "unmet": "Bram wants to see you take a lesson at the drill ring first.",
+      "ask": "Bram watches the recruits drill and does not look round. 'You want a shield on your flank? Take a lesson at the drill ring first. I don't march beside a stranger to the forms.'",
+      "accept": "Bram shoulders his pole-arm. 'Lead on. I'll keep the square.'"
+    },
+    "comp_alden": {
+      "look": {
+        "role": "guard",
+        "gear_kit": "sergeant",
+        "wealth": "wealthy",
+        "sex": "m"
+      },
+      "place": "flagon",
+      "offset": [
+        -6.0,
+        2.0
+      ],
+      "terms": {
+        "clean_hands": true,
+        "deed": [
+          "Kill:bandit",
+          "Gift",
+          "Rescue",
+          "Spared",
+          "Heal",
+          "Extinguish"
+        ]
+      },
+      "terms_text": "a good deed done (a crag bandit brought down, a gift, a rescue, mercy, healing, a fire put out), and clean hands",
+      "unmet": "Alden waits to hear of a good deed of yours: a crag bandit brought down, a gift, a rescue, mercy shown.",
+      "earned": "Word of what you did reaches Ser Alden of Oakhaven. He would ride with you now, if you ask him.",
+      "ask": "Alden closes his vow-book. 'The crag bandits prey on the mill road. Bring one of them down, or do some plain good folk will speak of, and keep your hands clean. Then I am yours.'",
+      "accept": "Alden bows his head. 'Then my blade and my name ride with you.'"
+    },
+    "comp_maren": {
+      "look": {
+        "role": "healer",
+        "sex": "f"
+      },
+      "place": "square",
+      "offset": [
+        7.0,
+        1.5
+      ],
+      "terms": {
+        "clean_hands": true
+      },
+      "terms_text": "clean hands: she walks with anyone who does no harm",
       "ask": "Sister Maren sorts thyme into her sleeve. 'There is mending to do on the road. I will walk with anyone who does no harm.'",
-      "accept": "Maren ties off her satchel. 'Then let us go and mend things.'"},
-    "comp_vespera": {"look": {"role": "commoner", "gear_kit": "outlaw", "sex": "f"}, "place": "square", "offset": [-4.0, 3.0], "terms": {"price_cp": 40},
-      "ask": "Vespera flips a groat and catches it. 'Forty up front, captain. After that we split what we find.'",
-      "accept": "Vespera pockets the money. 'Pleasure doing business. Let's find something worth taking.'"},
-    "comp_hilda": {"look": {"role": "guard", "gear_kit": "sergeant", "sex": "f"}, "place": "flagon", "offset": [6.0, 2.0], "terms": {"price_cp": 2500},
-      "ask": "Hilda sets down her mug. 'My axe costs two thousand five hundred. Paid now, and I swing it for you till the end.'",
-      "accept": "Hilda drains her mug. 'Paid in full. Point me at something.'"},
-    "comp_torin": {"look": {"role": "hunter", "sex": "m"}, "place": "granary", "offset": [6.0, 3.0], "terms": {"min_standing": 25},
+      "accept": "Maren ties off her satchel. 'Then let us go and mend things.'"
+    },
+    "comp_vespera": {
+      "look": {
+        "role": "commoner",
+        "gear_kit": "outlaw",
+        "sex": "f"
+      },
+      "place": "square",
+      "offset": [
+        -4.0,
+        3.0
+      ],
+      "terms": {
+        "talk": true
+      },
+      "terms_text": "the right answer to her question",
+      "unmet": "Vespera has not taken your measure yet: hear her out.",
+      "ask": "Vespera flips a groat and catches it. 'I don't take coin from just anyone, captain. I take a measure of them first.'",
+      "talk": {
+        "choice": "Hear her out",
+        "question": "Vespera leans close. 'A fat merchant drops his purse in the square and walks on. Nobody saw. What do you do?'",
+        "answers": [
+          {
+            "id": "return",
+            "text": "Run after him and give it back",
+            "line": "Vespera snorts. 'Then you want a priest, not me. Ask me again when you've grown some teeth.'",
+            "earn": false
+          },
+          {
+            "id": "leave",
+            "text": "Leave it where it lies",
+            "line": "Vespera shrugs. 'Some other cutpurse thanks you. Not much use to me.'",
+            "earn": false
+          },
+          {
+            "id": "share",
+            "text": "Pick it up, and split it with whoever helps you spend it",
+            "line": "Vespera grins and pockets the groat. 'Now that's a captain. Ask me properly and I'm yours.'",
+            "earn": true
+          }
+        ]
+      },
+      "accept": "Vespera tips her hood. 'Pleasure doing business. Let's find something worth taking.'"
+    },
+    "comp_hilda": {
+      "look": {
+        "role": "guard",
+        "gear_kit": "sergeant",
+        "sex": "f"
+      },
+      "place": "flagon",
+      "offset": [
+        6.0,
+        2.0
+      ],
+      "terms": {
+        "price_cp": 300
+      },
+      "terms_text": "300 copper up front",
+      "ask": "Hilda sets down her mug. 'My axe costs three hundred copper. Paid now, and I swing it for you till the end.'",
+      "accept": "Hilda drains her mug. 'Paid in full. Point me at something.'"
+    },
+    "comp_torin": {
+      "look": {
+        "role": "hunter",
+        "sex": "m"
+      },
+      "place": "granary",
+      "offset": [
+        6.0,
+        3.0
+      ],
+      "terms": {
+        "min_standing": 25
+      },
+      "terms_text": "standing 25 with the realm that holds the valley",
       "ask": "Torin counts crows over the granary roof. 'The realm knows your name, or it doesn't. When it speaks well of you, come and ask again.'",
-      "accept": "Torin slings his bow. 'Folk speak well of you. That's enough for me.'"}
+      "accept": "Torin slings his bow. 'Folk speak well of you. That's enough for me.'"
+    }
   },
   "refusals": {
     "party_full": "%s shakes their head. 'You already lead %d. There's no room for me.'",
@@ -29,7 +155,8 @@
     "min_standing": "%s says the realm does not speak well enough of you yet (standing %d, they want %d).",
     "walked_out": "%s turns away. 'I said we were finished. I meant it.'",
     "dead": "Nobody answers.",
-    "band_full": "%s joins you but your war band is full; they wait at the yard rail until you call them."
+    "band_full": "%s joins you but your war band is full; they wait at the yard rail until you call them.",
+    "ask_in_person": "%s will be asked face to face, where they wait in town."
   },
   "prompts": {
     "ask": "Ask %s to join you",
@@ -53,13 +180,10 @@
     "take_back": "Take back your %s",
     "lend": "Hand %s your %s",
     "no_weapons": "You carry no other weapon to hand over.",
-    "gear_title": "Arms for %s"
-  },
-  "talk": {
-    "neutral": "%s glances at you. 'Still here. Still watching how you go about things.'",
-    "warm": "%s smiles. 'Good road so far. Keep it so.'",
-    "loyal": "%s: 'Wherever you go. I mean it.'",
-    "strained": "%s will not meet your eye. 'Ask me again when you've done something decent.'"
+    "gear_title": "Arms for %s",
+    "terms_none": "none: ask",
+    "talk_not_yet": "%s has seen nothing of how you go about things yet. Do something, and they will have words for it.",
+    "answer_title": "%s"
   },
   "reaction_toast": "%s: \"%s\"",
   "loyal_toast": "%s is loyal now: %s.",
@@ -82,5 +206,8 @@
     "given": "%s takes your %s and tests its weight. 'This will do.'",
     "returned": "%s hands back your %s.",
     "left_behind": "%s leaves your %s on the ground as they go. You pick it up."
+  },
+  "talk": {
+    "said": "%s: \"%s\""
   }
 }

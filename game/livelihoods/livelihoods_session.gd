@@ -298,7 +298,7 @@ func execute_command(cmd: GameCommand) -> Dictionary:
 					_play_cue(s, &"ui_coin_clink", "Dice wager won")
 		&"perform_act":
 			var venue_k := String(args["venue_kind"])
-			res = family.perform_act(s, String(args["act_kind"]), venue_k, int(args.get("skill_level", 2)), current_day, int(args.get("crowd_size", 12)))
+			res = family.perform_act(s, String(args["act_kind"]), venue_k, int(args.get("skill_level", 2)), current_day, int(args.get("crowd_size", 12)), int(args.get("tip_cap_cp", 0)))
 			if bool(res.get("ok", false)):
 				var perf: Dictionary = res["performance"]
 				if not is_equal_approx(knob_feast_impact, 1.0) and (venue_k == "feast_hall" or venue_k == "tavern"):  # theme-lint: ok (canonical FamilyHeirPetsSim venue keys)

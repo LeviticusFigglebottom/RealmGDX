@@ -37,6 +37,8 @@ const RES := Vector2i(1280, 720)
 var _enc := "bandits"
 var _style: StringName = &"simple"
 var _side: StringName = &""              # directional: the side the planned guard meets
+var _arms: PackedStringArray = ["arming_sword+heater_shield"]     # arm=<archetype or weapon id>[+shield],...: the same fights with each
+var _arm_reach := 1.9
 var _policies: Array[String] = ["careless", "new", "skilled"]
 var _runs := 4
 var _seed := 7
@@ -100,6 +102,7 @@ func _initialize() -> void:
 						at = at[path[i]] as Dictionary
 					at[path[path.size() - 1]] = float(one.get_slice(":", 1))
 					_note("set %s" % one)
+			"arm": _arms = kv[1].split(",", false)
 			"style": _style = StringName(kv[1])
 			"wall": _wall_s = float(kv[1])
 			"view":
@@ -159,8 +162,6 @@ func _main() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_size(RES)
 		MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
-	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
-	_lv.call("action_select_weapon_slot", 1)
 	var ce: Variant = _lv.get("combat_encounters")
 	if ce != null:
 		ce.connect("spar_completed", func(_i: Dictionary) -> void: _event("spar_yield", {}))
@@ -176,15 +177,39 @@ func _main() -> void:
 		for v: String in _views:
 			_view = StringName(v)
 			_strips_saved.clear()
-			for policy: String in _policies:
-				for run in _runs:
+			for job: Array in _jobs():
+				var policy: String = job[0]
+				if job[2] == 0:
+					await _take_arm(job[1])
+				for run: int in [job[2]]:
 					var res := await _fight(policy, run)
+					res["arm"] = job[1]
 					_summary.append(res)
-					_note("RESULT %s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
-						policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
+					_note("RESULT %s%s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
+						"" if _arms.size() == 1 else String(job[1]) + " ", policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
 						res.guard_breaks, res.staggers, res.enemy_swings])
 		_write()
 	quit(0)
+
+
+func _jobs() -> Array:
+	var out: Array = []
+	for arm: String in _arms:
+		for policy: String in _policies:
+			for run in _runs:
+				out.append([policy, arm, run])
+	return out
+
+
+func _take_arm(arm: String) -> void:
+	_lv.call("action_equip_weapon_in_slot", 1, arm.get_slice("+", 0), "steel", arm.get_slice("+", 1) if arm.contains("+") else "")
+	_lv.call("action_select_weapon_slot", 1)
+	await _settle(20)
+	var tuned := CombatProfiles.resolve(String(_lv.call("fight_weapon_key", 0)), "tp")
+	_arm_reach = 1.9
+	if _arms.size() > 1 and tuned.get("reach_m") != null:
+		_arm_reach = float(tuned["reach_m"]) + 0.5
+		_note("ARM %s: %s light %d ms heavy %d ms, reach %.2f, poise %s, hit-stop %s, parry %d ms" % [arm, tuned.key, tuned.light.total_ms, tuned.heavy.total_ms, tuned.reach_m, str(tuned.poise), str(tuned.hitstop_ms), tuned.parry_ms])
 
 
 # ------------------------------------------------------------------------------------------------ one fight
@@ -704,7 +729,7 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			_heavy_hold = -1.0
 		return
 	# Close the distance.
-	var reach := 1.9
+	var reach := _arm_reach
 	if td > reach:
 		a.call("command", &"move", {"dir": to.normalized(), "sprint": td > 5.0})
 		return

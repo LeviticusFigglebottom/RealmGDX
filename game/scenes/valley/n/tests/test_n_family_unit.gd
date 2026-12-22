@@ -8,6 +8,7 @@ extends SceneTree
 ##   FALL     without permadeath a fall never hands the road on (the hero gets up as before)
 ##   DICE     the house limit a night and the sim's fairness guard (a rigged table is refused)
 ##   PLANT    the house-limit check catches a planted over-limit night (it must fail on it)
+##   MEAL     loyalty grows from one meal a day; a fed pet turns food away at no cost (fix_barrel_dog.md)
 ##   ORPHANS  none
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_family_unit.gd
 
@@ -147,6 +148,22 @@ func _run() -> void:
 	var planted: Array = (vf.state(slot).get("gambling_ledger", []) as Array).duplicate(true)
 	planted.append({"round_id": vf.day() * 1000 + 50, "wager_cp": limit})
 	_ok("PLANT", "the house-limit check catches a planted over-limit night", not house_limit_holds(planted, limit))
+
+	# MEAL (docs/cloud/n/reach/fix_barrel_dog.md): loyalty grows from one meal a day; a fed pet turns food away.
+	vf.adopt(slot, "cat")
+	var cat: Dictionary = (vf._live_state(slot)["pets"] as Dictionary).get("cat", {})
+	cat["hunger"] = 90.0                       # set up: days unfed (the e2e test cannot wait that long)
+	var l0 := float(cat.get("loyalty", 0.0))
+	var m1 := vf.feed_pet(slot, "cat")
+	var l1 := float(cat.get("loyalty", 0.0))
+	var m2 := vf.feed_pet(slot, "cat")
+	var l2 := float(cat.get("loyalty", 0.0))
+	_ok("MEAL", "a very hungry cat eats twice in a day; loyalty grows from the first meal only",
+		bool(m1.get("ok", false)) and bool(m2.get("ok", false)) and l1 > l0 and is_equal_approx(l2, l1), "loyalty %.0f -> %.0f -> %.0f" % [l0, l1, l2])
+	var c1 := vf.coin(slot)
+	var m3 := vf.feed_pet(slot, "cat")
+	_ok("MEAL", "fed, it turns the food away: no copper, no loyalty", String(m3.get("error", "")) == "not_hungry" and vf.coin(slot) == c1
+		and is_equal_approx(float(cat.get("loyalty", 0.0)), l2), "hunger %.0f" % float(cat.get("hunger", 0.0)))
 
 	lv.prepare_for_teardown()
 	lv.queue_free()

@@ -2,8 +2,11 @@ class_name ValleyCompanionLife
 extends RefCounted
 ## B2 companions in the walked valley (cloud X, docs/cloud/x/companions.md). A ValleyLife provider: the
 ## CompanionParty catalog's people stand somewhere real in town (the training yard, the square, the Flagon's door,
-## the granary), the interact key asks them to join, they set terms (a price, clean hands, standing) and refuse with
-## a reason; who joins is mustered into the war band (ValleyWarBand's bodies follow, fight and fall) and the
+## the granary), the interact key asks them to join, they set terms and refuse with a reason. Audit 1 item 7: each is
+## earned a different way (a price, a deed done in the world, a lesson at the drill ring, a conversation with a choice,
+## standing; only Maren asks nothing but clean hands); the card shows the terms and keeps "join" shut, with the reason,
+## until they are met, and CompanionParty.recruit_gate holds every other way to recruit (the Realm Ledger) to the same
+## rule; who joins is mustered into the war band (ValleyWarBand's bodies follow, fight and fall) and the
 ## CompanionParty member and the band member share one id. E on a follower opens their card: talk, a weapon to carry,
 ## the band's order, camp for the night, parting ways.
 ##
@@ -72,6 +75,7 @@ var _card: InteractionCardPresenter = null
 var _card_ctx: Dictionary = {}
 var _melee: Dictionary = {}         # weapon id -> combat/weapons.json melee row
 var _style: RigStyle = null
+var _asking := ""                   # the companion being asked in person now (CompanionParty.recruit_gate lets them in)
 
 
 func _init() -> void:
@@ -271,6 +275,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if cp != _cp_bound:
 		# A new journey or a load: the log already said what it said; speak only what comes after.
 		_cp_bound = cp
+		cp.recruit_gate = _gate
 		_cursor = cp.banter_count(slot)
 		_known.clear()
 		_refresh_known(lv, cp, slot)
@@ -374,15 +379,45 @@ func candidate_body(cid: String) -> EncounterActor:
 # ------------------------------------------------------------------ recruiting
 
 func _terms_text(cid: String) -> String:
-	var t: Dictionary = _cand_def(cid).get("terms", {})
-	var parts: PackedStringArray = []
-	if int(t.get("price_cp", 0)) > 0:
-		parts.append("%d copper up front" % int(t["price_cp"]))
-	if bool(t.get("clean_hands", false)):
-		parts.append("clean hands")
-	if int(t.get("min_standing", 0)) > 0:
-		parts.append("standing %d with the realm" % int(t["min_standing"]))
-	return ", ".join(parts) if not parts.is_empty() else "none"
+	var tx := _line("candidates.%s.terms_text" % cid)
+	return tx if tx != "" else _line("card.terms_none", "none: ask")
+
+
+func _terms(cid: String) -> Dictionary:
+	return _cand_def(cid).get("terms", {})
+
+
+## Whether `slot`'s player has met `cid`'s terms other than the price (paid when they join): {ok, error, why}. error:
+## clean_hands | lesson | deed | talk | min_standing; why is the reason in words, for the card.
+func terms_status(lv: Node, cid: String) -> Dictionary:
+	var cp := party(lv)
+	var slot := _slot(lv)
+	var t := _terms(cid)
+	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid)) if cp != null else cid
+	if bool(t.get("clean_hands", false)) and has_crime(lv, slot):
+		return {"ok": false, "error": "clean_hands", "why": _line("refusals.clean_hands") % [nm, _line("refusals.clean_hands_line")]}
+	if int(t.get("lesson", 0)) > 0 and lessons_taken(lv, slot) < int(t["lesson"]):
+		return {"ok": false, "error": "lesson", "why": _line("candidates.%s.unmet" % cid)}
+	if (t.has("deed") or bool(t.get("talk", false))) and (cp == null or cp.terms_earned(slot, cid) == ""):
+		return {"ok": false, "error": "deed" if t.has("deed") else "talk", "why": _line("candidates.%s.unmet" % cid)}
+	var need := int(t.get("min_standing", 0))
+	if need > 0 and standing(lv, slot) < need:
+		return {"ok": false, "error": "min_standing", "why": _line("refusals.min_standing") % [nm, standing(lv, slot), need]}
+	return {"ok": true, "error": "", "why": ""}
+
+
+func lessons_taken(lv: Node, slot: int) -> int:
+	var s := _session(lv)
+	var l := ValleySkillLessons.of(s) if s != null else null
+	return l.taken(slot) if l != null else 0
+
+
+## CompanionParty.recruit_gate: a companion who waits in town joins only when asked in person (try_recruit, which
+## checks the terms and takes the price) and never by another door.
+func _gate(slot: int, cid: String) -> Dictionary:
+	if _cand_def(cid).is_empty() or (_asking == cid and slot == _slot(_lv)):
+		return {"ok": true}
+	return {"ok": false, "error": "ask_in_person"}
 
 
 func _purse(lv: Node, slot: int) -> int:
@@ -452,7 +487,9 @@ func try_recruit(lv: Node, cid: String) -> Dictionary:
 	if bool(r.get("ok", false)):
 		var price := int((_cand_def(cid).get("terms", {}) as Dictionary).get("price_cp", 0))
 		var s := _session(lv)
+		_asking = cid
 		var res: Dictionary = s.call(&"submit_sim_command", slot, &"recruit_companion", {"companion_id": cid})
+		_asking = ""
 		if not bool(res.get("ok", false)):
 			var err := String(res.get("error", "refused"))
 			r = {"ok": false, "error": err, "line": _refusal_for(err, nm, cp, slot)}
@@ -477,6 +514,8 @@ func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> Str
 			return _line("refusals.walked_out") % nm
 		"companion_dead_cannot_rejoin":
 			return _line("refusals.dead")
+		"ask_in_person":
+			return _line("refusals.ask_in_person") % nm
 	return "%s will not join you (%s)." % [nm, err.replace("_", " ")]
 
 
@@ -493,11 +532,9 @@ func _recruit_check(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: St
 	if cp.get_party(slot).size() >= cp.companion_cap:
 		return {"ok": false, "error": "party_full", "line": _line("refusals.party_full") % [nm, cp.get_party(slot).size()]}
 	var t: Dictionary = _cand_def(cid).get("terms", {})
-	if bool(t.get("clean_hands", false)) and has_crime(lv, slot):
-		return {"ok": false, "error": "clean_hands", "line": _line("refusals.clean_hands") % [nm, _line("refusals.clean_hands_line")]}
-	var need := int(t.get("min_standing", 0))
-	if need > 0 and standing(lv, slot) < need:
-		return {"ok": false, "error": "min_standing", "line": _line("refusals.min_standing") % [nm, standing(lv, slot), need]}
+	var ts := terms_status(lv, cid)
+	if not bool(ts["ok"]):
+		return {"ok": false, "error": String(ts["error"]), "line": String(ts["why"])}
 	var price := int(t.get("price_cp", 0))
 	if price > 0 and _purse(lv, slot) < price:
 		return {"ok": false, "error": "price", "line": _line("refusals.price") % [nm, price, _purse(lv, slot)]}
@@ -532,15 +569,55 @@ func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 	var nm := String(tpl.get("name", cid))
 	var price := int((_cand_def(cid).get("terms", {}) as Dictionary).get("price_cp", 0))
 	var join_txt := (_line("card.join_paid") % [price, nm]) if price > 0 else (_line("card.join") % nm)
+	# Join is open, and first, only when the terms are met; else it is last and shut, with the reason as its hint.
+	var chk := _recruit_check(lv, cp, slot, cid, nm)
+	var join := {"id": "join", "text": join_txt, "hint": "" if bool(chk.get("ok", false)) else String(chk.get("line", "")),
+		"enabled": bool(chk.get("ok", false))}
+	var leave := {"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true}
+	var choices: Array = [join, leave] if bool(join["enabled"]) else [leave, join]
+	var tk: Dictionary = _cand_def(cid).get("talk", {})
+	if not tk.is_empty() and cp.terms_earned(slot, cid) == "":
+		choices.insert(0 if not bool(join["enabled"]) else 1, {"id": "hear", "text": String(tk.get("choice", "Talk")), "hint": "", "enabled": true})
 	_present(lv, {"what": "recruit", "cid": cid}, {
 		"title": nm, "subtitle": String(tpl.get("quirk", "")).capitalize(),
 		"body": _line("candidates.%s.ask" % cid, ""),
 		"facts": [{"k": "Your party", "v": "%d of %d" % [cp.get_party(slot).size(), cp.companion_cap]},
 			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": "%d copper" % _purse(lv, slot)}],
 		"notice": notice,
-		"choices": [{"id": "join", "text": join_txt, "hint": "", "enabled": true},
-			{"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true}],
+		"choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
+
+
+## A conversation with a choice (a candidate's "talk" terms): their question and the answers; one earns them.
+func open_talk_card(lv: Node, cid: String) -> void:
+	var cp := party(lv)
+	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
+	var tk: Dictionary = _cand_def(cid).get("talk", {})
+	var choices: Array = []
+	for a_v: Variant in tk.get("answers", []):
+		var a: Dictionary = a_v
+		choices.append({"id": "answer:" + String(a.get("id", "")), "text": String(a.get("text", "")), "hint": "", "enabled": true})
+	choices.append({"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true})
+	_present(lv, {"what": "talk", "cid": cid}, {"title": _line("card.answer_title", "%s") % nm, "subtitle": "",
+		"body": String(tk.get("question", "")), "facts": [], "notice": {}, "choices": choices, "show_hints": true,
+		"realm_material": "manuscript"})
+
+
+## The player's answer `aid` to `cid`'s question: the right one earns them (CompanionParty.earn_terms); they say so.
+func answer_talk(lv: Node, cid: String, aid: String) -> Dictionary:
+	var cp := party(lv)
+	var slot := _slot(lv)
+	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
+	for a_v: Variant in (_cand_def(cid).get("talk", {}) as Dictionary).get("answers", []):
+		var a: Dictionary = a_v
+		if String(a.get("id", "")) != aid:
+			continue
+		var earn := bool(a.get("earn", false))
+		if earn:
+			cp.earn_terms(slot, cid, "talk:" + aid)
+		_say(lv, slot, cid, nm, "answer", String(a.get("line", "")), candidate_body(cid))
+		return {"ok": true, "earned": earn, "line": String(a.get("line", ""))}
+	return {"ok": false, "earned": false, "line": ""}
 
 
 # ------------------------------------------------------------------ the companion's card
@@ -565,8 +642,10 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 		{"k": "Order", "v": String(m.get("current_order", "follow")).replace("_", " ")},
 		{"k": "Loyalty", "v": ("%s (active)" % String(perk.get("name", ""))) if bool(m.get("loyalty_perk_active", false)) else "%s at 70" % String(perk.get("name", ""))},
 	]
+	# Their first words about you wait for something you did (a deed they judged): until then there is nothing to say.
+	var seen := not (m.get("reaction_history", []) as Array).is_empty()
 	var choices: Array = [
-		{"id": "talk", "text": _line("card.talk", "Talk"), "hint": "", "enabled": true},
+		{"id": "talk", "text": _line("card.talk", "Talk"), "hint": "" if seen else _line("card.talk_not_yet") % String(m["name"]), "enabled": seen},
 		{"id": "gear", "text": _line("card.gear", "Give a weapon"), "hint": "", "enabled": true},
 		{"id": "follow", "text": _line("card.follow", "Follow me"), "hint": "", "enabled": true},
 		{"id": "hold", "text": _line("card.hold", "Hold here"), "hint": "", "enabled": true},
@@ -575,7 +654,7 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 		{"id": "leave", "text": _line("card.leave", "Leave"), "hint": "", "enabled": true},
 	]
 	_present(lv, {"what": "companion", "cid": cid}, {"title": String(m["name"]), "subtitle": String(m.get("quirk", "")).capitalize(),
-		"body": String(m.get("last_bark", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true,
+		"body": String(m.get("last_bark", "")) if seen else _line("candidates.%s.accept" % cid, ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true,
 		"realm_material": "manuscript"})
 
 
@@ -858,8 +937,14 @@ func _on_choice(id: String) -> void:
 		close_card()
 		return
 	match what:
+		"talk":
+			if id.begins_with("answer:"):
+				var r := answer_talk(lv, cid, id.substr(7))
+				open_recruit_card(lv, cid, {"title": "", "text": String(r.get("line", ""))})
 		"recruit":
-			if id == "join":
+			if id == "hear":
+				open_talk_card(lv, cid)
+			elif id == "join":
 				var r := try_recruit(lv, cid)
 				if bool(r.get("ok", false)):
 					close_card()
@@ -890,7 +975,10 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 	var nm := String(m["name"])
 	match id:
 		"talk":
-			var line := _line("talk.%s" % String(m["tier"]), _line("talk.neutral")) % nm
+			var line := talk_line(lv, cid)
+			if line == "":
+				open_companion_card(lv, cid)
+				return
 			_say(lv, slot, cid, nm, "talk", line, null)
 			open_companion_card(lv, cid, {"title": nm, "text": line})
 		"gear":
@@ -910,6 +998,43 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 
 
 # ------------------------------------------------------------------ opinions, leaving and death
+
+## What `cid` says when you talk to them: nothing until they have judged a deed of yours; then their own words for where
+## they stand (CompanionParty's catalog barks: loyal, strained, else what they said of your last deed).
+func talk_line(lv: Node, cid: String) -> String:
+	var m := _member(lv, cid)
+	if m.is_empty() or (m.get("reaction_history", []) as Array).is_empty():
+		return ""
+	var barks: Dictionary = (party(lv).catalog.get(cid, {}) as Dictionary).get("barks", {})
+	var said := String(m.get("last_bark", ""))
+	match String(m["tier"]):
+		"loyal":
+			said = String(barks.get("loyal", said))
+		"strained":
+			said = String(barks.get("strained", said))
+	return _line("talk.said", "%s: \"%s\"") % [String(m["name"]), said]
+
+
+## A valley deed of `rec`'s slot that a waiting companion's "deed" terms ask for ("Kind" or "Kind:subkind prefix")
+## earns them, once; the player is told by name.
+func _earn_by_deed(lv: Node, cp: CompanionParty, rec: Dictionary) -> void:
+	var slot := int(rec.get("slot", -1))
+	if not cp.has_slot(slot):
+		return
+	var kind := String(rec.get("kind", ""))
+	var sub := String(rec.get("subkind", ""))
+	for cid: String in _waiting(cp, slot):
+		var want: Variant = _terms(cid).get("deed", [])
+		if not (want is Array) or cp.terms_earned(slot, cid) != "":
+			continue
+		for w_v: Variant in want:
+			var w := String(w_v).split(":")
+			if w[0] == kind and (w.size() < 2 or sub.begins_with(w[1])):
+				if cp.earn_terms(slot, cid, "deed:%s:%s" % [kind, sub]):
+					var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
+					_say(lv, slot, cid, nm, "earned", _line("candidates.%s.earned" % cid), null)
+				break
+
 
 func _bind_deeds(lv: Node) -> void:
 	var s := _session(lv)
@@ -931,7 +1056,10 @@ func _on_deed(rec: Dictionary) -> void:
 		return
 	var cp := party(lv)
 	var slot := int(rec.get("slot", -1))
-	if cp == null or not cp.has_slot(slot) or cp.get_party(slot).is_empty():
+	if cp == null or not cp.has_slot(slot):
+		return
+	_earn_by_deed(lv, cp, rec)
+	if cp.get_party(slot).is_empty():
 		return
 	var ck := String(rec.get("chronicle", ""))
 	if ck in CHRONICLE_JUDGED and bool(rec.get("chronicle_ok", false)):

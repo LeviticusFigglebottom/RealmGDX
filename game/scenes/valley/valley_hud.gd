@@ -141,6 +141,14 @@ var _status_toast_panel: PanelContainer
 var _status_toast_lbl: Label
 var _status_toast_timer: float = 0.0
 
+## Cloud Z first hour: the goal line, top left (HudLayout STORY_CARD): the step the player is on, in one line
+## (ValleyFirstHour writes it). Hidden with the rest of the HUD while a window or a talk is up.
+var _goal_panel: PanelContainer
+var _goal_lbl: Label
+var _goal_text := ""
+## Called with each new line the feedback line shows (ValleyFirstHour counts what reaches the screen).
+var shown_hook: Callable = Callable()
+
 var _crosshair: _Crosshair
 var _crosshair_style: StringName = CROSSHAIR_NONE
 var _side_mark: _SideMark
@@ -295,6 +303,33 @@ func prompt_text() -> String:
 	return _prompt_text
 
 
+## True when the prompt up now is another system's own (show_prompt: lane N's family, the war band, horses...), not
+## the scene's pick: the interact key is that system's then (LivingValley.action_context_interact leaves it alone).
+func prompt_is_manual() -> bool:
+	return _manual_prompt_active and _prompt_text != ""
+## The goal line's words ("" when there is none).
+func goal_text() -> String:
+	return _goal_text
+
+
+func is_goal_visible() -> bool:
+	return _goal_panel != null and _goal_panel.is_visible_in_tree() and _goal_text != ""
+
+
+func set_goal(text: String) -> void:
+	var t := text.strip_edges()
+	if t == _goal_text or _goal_lbl == null:
+		return
+	_goal_text = t
+	_goal_lbl.text = t
+	var font := _goal_lbl.get_theme_font(&"font")
+	var fs := _goal_lbl.get_theme_font_size(&"font_size")
+	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 360.0
+	_goal_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 60.0, 380.0), 0.0)
+	_goal_panel.reset_size()
+	_sync_ambient_visibility()
+
+
 func is_location_banner_visible() -> bool:
 	return _location_banner != null and _location_banner.visible and _location_banner.modulate.a > 0.01
 
@@ -328,6 +363,8 @@ func _sync_ambient_visibility() -> void:
 		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
+	if _goal_panel != null:
+		_goal_panel.visible = (not hide_talk) and _goal_text != ""
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
@@ -831,6 +868,8 @@ func show_toast(msg: String, duration := 3.5) -> void:
 		return                                   # the same line again while it is still up
 	_toast_dur = duration
 	_status_toast_lbl.text = text
+	if shown_hook.is_valid() and msg.strip_edges() != "":
+		shown_hook.call(msg.strip_edges())
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
 	var font := _status_toast_lbl.get_theme_font(&"font")
 	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
@@ -980,15 +1019,13 @@ func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
-	# Scenes, round seven: where the player stands, the prompt is the key's own pick (InteractPick). When the pick has
-	# nothing, the key falls back to the scene's old portal/tavern/smithy uses, and so does the prompt below (the
-	# Flagon door's rest offer among them). The pick reads the player's own place, so another spot asks the old rule.
+	# Where the player stands, the prompt is the scene's own rule for the key (LivingValley.key_use: its pick, else its
+	# old Flagon/smithy/barrow uses), and nothing else: no words here means E does nothing (QA audit 1 item 3). Another
+	# spot (tools, tests asking about a place) is answered from the nearest things below.
 	if parent_scene.has_method(&"interact_prompt"):
 		var actor_v: Variant = parent_scene.get("player_actor")
 		if actor_v is Node3D and is_instance_valid(actor_v) and (actor_v as Node3D).global_position.distance_to(player_pos) < 0.05:
-			var picked := String(parent_scene.call(&"interact_prompt"))
-			if picked != "":
-				return picked
+			return String(parent_scene.call(&"interact_prompt"))
 	var flagon_txt := FlagonDoor.prompt_for(parent_scene, player_pos)  # WS2: the Flagon's door
 	if flagon_txt != "":
 		return flagon_txt
@@ -1049,32 +1086,11 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 					best_d = d
 					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
-	var world_v: Variant = parent_scene.get("world")
-	if world_v != null and is_instance_valid(world_v) and world_v.has_method(&"world_pos"):
-		var anchors_v: Variant = world_v.get("anchors")
-		if anchors_v is Dictionary:
-			var ad: Dictionary = anchors_v as Dictionary
-			# The market board had no act behind it (WS3: the stall's card sells grain), so it offers none.
-			var anchor_prompts := [
-				["tavern_door", "[E] Rest at the Tavern"],
-				["smithy_yard", "[E] Work at the Smithy"],
-				["dungeon_portal", "[E] Descend into Hollowbone Barrow"],
-			]
-			for ap: Array in anchor_prompts:
-				var k := String(ap[0])
-				if ad.has(k):
-					var wp: Vector3 = _anchor_point(world_v, ad, k)
-					if k == "tavern_door":
-						wp = FlagonDoor.rest_point_for(parent_scene, wp)  # WS2: the rest is offered at the Flagon's door
-					var d := Vector2(player_pos.x - wp.x, player_pos.z - wp.z).length()
-					# The smithy is a building: its work is offered anywhere along its front, not at one point.
-					if k == "smithy_yard":
-						d = maxf(0.0, d - (SMITHY_REACH_M - PROXIMITY_PROMPT_RADIUS_M))
-					if d <= best_d:
-						best_d = d
-						best_txt = String(ap[1])
-						if k == "smithy_yard":
-							best_txt = _smithy_prompt(parent_scene, best_txt)
+	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
+	if parent_scene.has_method(&"legacy_use"):
+		var lu: Dictionary = parent_scene.call(&"legacy_use", player_pos)
+		if not lu.is_empty() and float(lu["distance_m"]) <= best_d:
+			best_txt = String(lu["words"])
 	return best_txt
 
 
@@ -1349,6 +1365,19 @@ func _build_hud() -> void:
 	_status_toast_lbl.max_lines_visible = 3
 	srow.add_child(_status_toast_lbl)
 
+	# 8b. The goal line, top left under the captions: the step the player is on (ValleyFirstHour)
+	_goal_panel = PanelContainer.new()
+	_goal_panel.name = "GoalLine"
+	_goal_panel.visible = false
+	_holder(_Layout.STORY_CARD).add_child(_goal_panel)
+	_pin(_goal_panel, 0.0, 0.0, Vector2.ZERO)
+	_goal_lbl = _hud_label(15, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
+	_goal_lbl.name = "GoalWords"
+	_goal_lbl.set_meta(&"hud_font_full_scale", true)
+	_goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_goal_lbl.max_lines_visible = 2
+	_goal_panel.add_child(_goal_lbl)
+
 	# 9. Crosshair (screen centre) and lock-on marker (projected); both hidden until the camera track asks
 	_crosshair = _Crosshair.new()
 	_crosshair.name = "Crosshair"
@@ -1378,6 +1407,7 @@ func _build_hud() -> void:
 	_Layout.tag(_weapon_box, _Layout.WEAPONS)
 	_Layout.tag(_prompt_panel, _Layout.PROMPT)
 	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
+	_Layout.tag(_goal_panel, _Layout.STORY_CARD)
 
 
 func _apply_skins() -> void:
@@ -1391,7 +1421,7 @@ func _apply_skins() -> void:
 	_hud_skin_id = "dark" if dark else "neutral"
 	_market_skin_id = "dark" if dark else _culture_id
 	for lbl: Label in [_location_title_lbl, _location_sub_lbl, _target_name_lbl, _target_sub_lbl, _condition_lbl,
-			_weapon_lbl, _prompt_lbl, _status_toast_lbl]:
+			_weapon_lbl, _prompt_lbl, _status_toast_lbl, _goal_lbl]:
 		if lbl == null:
 			continue
 		var sc := full if bool(lbl.get_meta(&"hud_font_full_scale", false)) else s
@@ -1407,6 +1437,7 @@ func _apply_skins() -> void:
 	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
 	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
 	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
+	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22, 7, 22, 7)}))
 	_compass_ribbon.apply(s, ink, gilt)
 	_crest.set_art_scale(0.9 * s)
 	for b: _VitalBar in [_health_bar, _stamina_bar, _focus_bar, _target_hp_bar]:

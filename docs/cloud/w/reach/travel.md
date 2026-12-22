@@ -165,7 +165,8 @@ All three registered in `tools/ci/run_godot_headless_ci.ps1`.
 - The town's mood (TownPressure) is the Chronicle's (siege, famine, unrest): the court moves people's opinions through
   the store's deeds and the bench's repute, not the town's unrest (no Chronicle op for it; `sys_politics.cpp` is session
   R's).
-- One decree per realm at a time (Chronicle rule), so each decree is tested in its own journey.
+- One decree of each kind per realm at a time (Chronicle rule; several kinds hold together since the ruler fix,
+  `test_w_fix_ruler_live`); each decree is still tested in its own journey here.
 - The levy and the road robbers use the combat encounter bodies; no mustering drill animation.
 - The road party's other people (carters, watch, pilgrims) have no bodies; the caravan shows a wagon only.
 - A road party left standing when the game is saved is not restored (the trip row keeps `met`).

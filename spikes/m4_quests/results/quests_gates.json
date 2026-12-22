@@ -2,7 +2,7 @@
   "checks": [
     {
       "gate": "Q1",
-      "msg": "DataRoot locates repo data cleanly (C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_m4_quests/m4_quests/data)",
+      "msg": "DataRoot locates repo data cleanly (C:/Users/<user>/AppData/Local/Temp/realm_ag/wave_m4_quests/m4_quests/data)",
       "ok": true
     },
     {

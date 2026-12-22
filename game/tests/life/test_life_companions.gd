@@ -1,8 +1,10 @@
 extends SceneTree
 ## B2 cloud X part 3, LC: companions as a life in the walked valley (docs/cloud/x/companions.md). From New Journey,
 ## by player commands only (walk, face, the interact key, the card's buttons, quick save and quick load):
-##   LC1  a companion who asks a price the purse cannot pay refuses, with the reason, and takes nothing
-##   LC2  four companions are asked where they stand in town and join (one is paid); each becomes a war-band body
+##   LC1  a companion who asks a price the purse cannot pay keeps "join" shut on her card, with the reason; nothing taken
+##   LC2  four companions are asked where they stand in town and join once their terms are met by the player's own
+##        acts (audit 1 item 7: Maren asks nothing; Bram a lesson at the drill ring; Vespera the right answer to her
+##        question; Alden a good deed, here a crag bandit's death recorded); each becomes a war-band body
 ##   LC3  planted fault: a fifth is refused party_full (player.companion_cap = 4), the party and the purse unchanged
 ##   LC4  the party follows as the player walks across town
 ##   LC5  a deed at the granary changes their approval and they say so, by name
@@ -68,7 +70,12 @@ func _ask(v: LivingValley, cid: String) -> Dictionary:
 	if not ("join" in LJ.card_ids(v)):
 		return {"ok": false, "error": "no join on the card %s" % str(LJ.card_ids(v))}
 	life.last_result = {}
-	LJ.press_card(v, "join")
+	if not LJ.press_card(v, "join"):
+		# Shut (audit 1 item 7): the card says why; the model is asked nothing.
+		var chk := life._recruit_check(v, life.party(v), v.local_slot, cid, String(life.party(v).catalog[cid]["name"]))
+		LJ.press_card(v, "leave")
+		await _frames(1)
+		return {"ok": false, "shut": true, "error": String(chk.get("error", "")), "line": String(chk.get("line", "")), "prompt": prompt}
 	await _frames(2)
 	var r := life.last_result.duplicate()
 	r["prompt"] = prompt
@@ -122,11 +129,32 @@ func _run() -> void:
 	# LC1: Hilda at the Flagon's door asks more than the purse holds.
 	var p0 := _purse(v)
 	var r1 := await _ask(v, "comp_hilda")
-	_gate("LC1", not bool(r1.get("ok", true)) and String(r1.get("error", "")) == "price" and _purse(v) == p0
+	_gate("LC1", not bool(r1.get("ok", true)) and bool(r1.get("shut", false)) and String(r1.get("error", "")) == "price" and _purse(v) == p0
 		and cp.get_party(slot).is_empty() and String(r1.get("line", "")).contains("Hilda"),
-		"Hilda states her price and refuses: the purse cannot pay it", "%s | %s | %s" % [r1.get("prompt", ""), r1.get("error", ""), r1.get("line", "")])
+		"Hilda's card keeps join shut with her price: the purse cannot pay it", "%s | %s | %s" % [r1.get("prompt", ""), r1.get("error", ""), r1.get("line", "")])
 
-	# LC2: four join where they stand.
+	# LC2: their terms met by the player's acts, four join where they stand.
+	var sk := ValleyLife.of(v).provider("skills")
+	var tp: Vector3 = sk.call(&"trainer_pos", v)
+	await LJ.walk_to(self, v, tp, 1.4)
+	await LJ.press(self, v, &"interact")
+	for id: String in LJ.card_ids(v):
+		if id.begins_with("lesson_") and LJ.press_card(v, id):
+			break
+	await _frames(2)
+	LJ.press_card(v, "leave")
+	await _frames(1)
+	var va := life.candidate_body("comp_vespera")
+	await LJ.walk_to(self, v, va.global_position, 1.3)
+	await LJ.press(self, v, &"interact")
+	LJ.press_card(v, "hear")
+	await _frames(1)
+	LJ.press_card(v, "answer:share")
+	await _frames(1)
+	LJ.press_card(v, "leave")
+	await _frames(1)
+	v.session.deeds.bandit_slain(slot, "bandit_skirmisher", v.player_actor.global_position, [])   # the deed's record
+	await _frames(2)
 	var joined: Array = []
 	for cid: String in ["comp_alden", "comp_bram", "comp_maren", "comp_vespera"]:
 		var pb := _purse(v)
@@ -140,9 +168,8 @@ func _run() -> void:
 			joined.append(cid)
 		else:
 			print("  %s: %s" % [cid, str(r)])
-	var vp := 40
 	_gate("LC2", joined.size() == 4 and _party_ids(v).size() == 4,
-		"four companions asked in town join the party and the war band (Vespera paid %d)" % vp, str(joined))
+		"four companions asked in town join the party and the war band once their terms are met", str(joined))
 
 	# LC3 (planted fault): a fifth is refused party_full; nothing changes.
 	var p3 := _purse(v)
@@ -268,8 +295,8 @@ func _run() -> void:
 			bodies8 += 1
 	_gate("LC8", bool(sv.get("ok", false)) and bool(ld.get("ok", false)) and _party_ids(v) == ids8 and app_ok
 		and int(gear8.get("item_id", -1)) == int(gear7.get("item_id", -2)) and String(bm8.get("archetype", "")) == String(gear7.get("archetype", "-"))
-		and bodies8 == ids8.size() and life.candidate_body(cid7) == null,
-		"quick save and load keep the party, approval and gear; the bodies stand again",
+		and bodies8 == ids8.size() and life.candidate_body(cid7) == null and cp2.terms_earned(slot, "comp_vespera") != "",
+		"quick save and load keep the party, approval, gear and earned terms; the bodies stand again",
 		"party=%s bodies=%d gear=%s" % [str(_party_ids(v)), bodies8, str(gear8.get("name", ""))])
 
 	# LC10: parting ways on the card: words, the body walks off, the band lets them go, they wait in town again.
@@ -277,12 +304,22 @@ func _run() -> void:
 	var n10 := life.spoken.size()
 	var card10 := await _open_card(v, cid10, "dismiss")
 	LJ.press_card(v, "dismiss")
-	await _frames(40)
+	# Timing, not a fixed frame count: the walking-off body is counted a few frames after the press (it is freed after
+	# LEAVE_WALK_S of valley time, which a run of long headless frames can pass within 40 frames), and the waiting body
+	# is put back by the next candidate sync (every SYNC_S of valley time, which a run of short frames may not reach in
+	# 40 frames). Both are bounded: 300 frames at most.
+	await _frames(3)
+	var leaving10 := life.leaving_count()
+	for _w in 300:
+		if life.candidate_body(cid10) != null:
+			break
+		await process_frame
 	var bye := _spoken_since(n10, ["dismissed"])
 	_gate("LC10", card10 and not bye.is_empty() and not (cid10 in _party_ids(v)) and ValleyWarBand.of(v).band().member(slot, cid10).is_empty()
-		and life.leaving_count() >= 1 and life.candidate_body(cid10) != null,
+		and leaving10 >= 1 and life.candidate_body(cid10) != null,
 		"parting ways: they say goodbye, walk off, leave the band and wait at their place again",
-		String(bye[0]["line"]) if not bye.is_empty() else "-")
+		"%s | card=%s in_party=%s in_band=%s leaving=%d waiting_body=%s" % [String(bye[0]["line"]) if not bye.is_empty() else "-", card10,
+			cid10 in _party_ids(v), not ValleyWarBand.of(v).band().member(slot, cid10).is_empty(), leaving10, life.candidate_body(cid10) != null])
 
 	await _end(j, base_orphans)
 

@@ -124,8 +124,22 @@ func read_state() -> Dictionary:
 		return {}
 	var fid := int(rec.get("owner", 0))
 	var pol: Dictionary = s.chronicle.call(&"get_realm_policy", fid) if fid != 0 else {}
-	var dir: Dictionary = pol.get("directive", {}) if pol.get("directive") is Dictionary else {}
+	# Several decrees may hold at once (one of each kind): every one is shown; the tax decree (else the first) is the
+	# one the crier's notice speaks of. A wall decree counts here when it is aimed at this town.
+	var all: Array = pol.get("directives", []) if pol.get("directives") is Array else ([pol["directive"]] if pol.get("directive") is Dictionary else [])
+	var kinds: Array[String] = []
+	var dir: Dictionary = {}
+	var wall: Dictionary = {}
+	for d_v: Variant in all:
+		var d: Dictionary = d_v
+		var k := String(d.get("kind_token", ""))
+		kinds.append(k)
+		if dir.is_empty() or k == "raise_taxes" or k == "lower_taxes":
+			dir = d
+		if k == "build_wall" and int(d.get("target", 0)) == sid:
+			wall = d
 	return {"sid": sid, "town": s.settlement_name(sid), "realm": fid, "realm_name": String(pol.get("name", "")),
+		"kinds": kinds, "wall_since": int(wall.get("since", -1)) if not wall.is_empty() else -1,
 		"kind": String(dir.get("kind_token", "")), "days": int(dir.get("days_left", 0)), "target": int(dir.get("target", 0)),
 		"issuer": String(dir.get("issuer_name", "")), "since": int(dir.get("since", 0)), "tick": int(s.chronicle.call(&"get_tick")), "tax": float(pol.get("tax_rate", 0.0)), "troops": int(pol.get("army_troops", 0)),
 		"walls": int(rec.get("walls", 0))}
@@ -142,12 +156,13 @@ func refresh() -> Dictionary:
 		lp.build(w)
 		_clear_levy()               # a new ground: the levy is called up again on it
 	var kind := String(state["kind"])
+	var kinds: Array = state.get("kinds", [kind])
 	var tax_on := kind == "raise_taxes" or kind == "lower_taxes"
 	var works := ""
 	# The masons work build_days from the decree; then the stretch of wall with its tower stands finished (the
 	# Chronicle raised the walls at once when the decree was enacted).
-	var building := kind == "build_wall" and int(state["target"]) == int(state["sid"]) \
-		and int(state["tick"]) - int(state["since"]) < int(cfg("works").get("build_days", 3)) * 1440
+	var building := int(state.get("wall_since", -1)) >= 0 \
+		and int(state["tick"]) - int(state["wall_since"]) < int(cfg("works").get("build_days", 3)) * 1440
 	if building:
 		works = "works_scaffold"
 	elif int(state["walls"]) >= int(cfg("works").get("show_rampart_walls_min", 1)):
@@ -163,7 +178,7 @@ func refresh() -> Dictionary:
 	elif kind == "lower_taxes":
 		want_bp = int(cfg("tax").get("lower_price_bp", -1000))
 	_apply_prices(want_bp)
-	if kind == "muster":
+	if "muster" in kinds:
 		_ensure_levy()
 	else:
 		_clear_levy()
@@ -233,9 +248,7 @@ func grumble() -> String:
 	_grumble_t = 0.0
 	last_grumble = String(lines[grumbles % lines.size()])
 	grumbles += 1
-	var h: Variant = host.get(&"hud")
-	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
-		(h as Object).call(&"show_toast", last_grumble)
+	ValleyFirstHour.tell(host, last_grumble, "talk")   # the market's talk: paced (cloud Z first hour)
 	return last_grumble
 
 

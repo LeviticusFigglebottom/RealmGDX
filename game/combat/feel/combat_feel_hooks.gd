@@ -65,8 +65,8 @@ func _note(row: Dictionary) -> void:
 # ---------------------------------------------------------------------------------------------- the hero's blow
 
 ## The hero's swing leaves: the whoosh for its weight (P2: wind-up end / strike frame).
-func on_swing_start(archetype: String, heavy: bool, at: Vector3) -> Array:
-	var weight := CombatImpactFeel.archetype_weight(archetype)
+func on_swing_start(archetype: String, heavy: bool, at: Vector3, weapon_id := "") -> Array:
+	var weight := CombatImpactFeel.archetype_weight(archetype, weapon_id)
 	var layers := CombatImpactFeel.whoosh(weight, heavy)
 	_play(layers, at)
 	_note({"ev": "swing", "archetype": archetype, "heavy": heavy, "weight": weight, "audio": _cues(layers)})
@@ -104,7 +104,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var max_hp := maxf(1.0, float(hit_info.get("max_hp", 100.0)))
 	var ev := {
 		"kind": kind,
-		"weight": CombatImpactFeel.archetype_weight(arch),
+		"weight": CombatImpactFeel.archetype_weight(arch, String(ctx.get("weapon_id", ""))),
 		"heavy": bool(ctx.get("heavy", false)),
 		"riposte": bool(ctx.get("riposte", false)) and kind == "hit_dealt",
 		"kill": bool(hit_info.get("defeated", false)) or bool(hit_info.get("spar_yielded", false)),

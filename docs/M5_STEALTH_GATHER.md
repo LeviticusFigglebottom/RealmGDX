@@ -37,7 +37,7 @@ The spike is self-contained inside `spikes/m5_stealth_gather/` with its own `pro
 Because `spikes/m5_stealth_gather/` uses `class_name` global scripts and the `realm_voxel` C++ GDExtension, run a one-time headless import to populate `.godot/global_script_class_cache.cfg` before invoking test scripts:
 
 ```powershell
-$godot = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$godot = "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 & $godot --headless --import --path spikes/m5_stealth_gather
 & $godot --headless --fixed-fps 60 --path spikes/m5_stealth_gather --script res://tests/test_m5_stealth_gather.gd
 ```

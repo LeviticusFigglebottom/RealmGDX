@@ -39,6 +39,15 @@ const URGENT_IN_FIGHT: Array[String] = ["event.FireStarted", "event.Sacked", "ev
 const URGENT_IMPORTANCE := 0.95
 const AFTER_HOLD_GAP_S := 2.4
 var _backlog := false
+## Cloud Z first hour: the host's pacing gate (ValleyFirstHour.feed_gate): Callable(item) -> GATE_SHOW, GATE_WAIT
+## (asked again on the next poll) or GATE_DROP (let go unshown: the board and the journal keep it). Unset: all show.
+var gate: Callable = Callable()
+const GATE_SHOW := 0
+const GATE_WAIT := 1
+const GATE_DROP := 2
+## Notices that reached the screen as a card, and their words (the first 200), for tests that count what a player saw.
+var cards_shown := 0
+var shown_texts: Array[String] = []
 var _backlog_gap := 0.0
 
 var active_skin_id: String = "neutral"
@@ -123,7 +132,7 @@ func _build() -> void:
 	dv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	dv.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	dv.add_theme_constant_override("separation", 4)
+	dv.add_theme_constant_override("separation", 2)
 	_digest_panel.add_child(dv)
 	_digest_col = dv
 
@@ -149,7 +158,7 @@ func _build() -> void:
 	_digest_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_digest_list.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_digest_list.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_digest_list.add_theme_constant_override("separation", 3)
+	_digest_list.add_theme_constant_override("separation", 2)
 	dv.add_child(_digest_list)
 
 
@@ -392,7 +401,12 @@ func poll(now_ms: int = -1) -> int:
 		if not _seen_counts.has(seq):
 			if _must_wait(item):
 				continue
+			var g := int(gate.call(item)) if gate.is_valid() else GATE_SHOW
+			if g == GATE_WAIT:
+				continue
 			_seen_counts[seq] = cnt
+			if g == GATE_DROP:
+				continue
 			_push_toast_card(item)
 			touched += 1
 		elif cnt > int(_seen_counts[seq]):
@@ -454,6 +468,9 @@ func _category_label(entry_key: String, player_caused: bool) -> String:
 func _push_toast_card(item: Dictionary) -> void:
 	if _toast_stack == null:
 		return
+	cards_shown += 1
+	if shown_texts.size() < 200:
+		shown_texts.append(String(item.get("text", "")))
 	if active_theme == null:
 		_refresh_theme()
 

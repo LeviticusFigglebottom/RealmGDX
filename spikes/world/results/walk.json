@@ -30,7 +30,7 @@
     "km": 2.0,
     "out": "results/walk.json",
     "radius": 12,
-    "shot": "C:/Users/Aaron/Documents/GitHub/RealmGDX/captures/world_parity/walk_mid.png",
+    "shot": "C:/Users/<user>/Documents/GitHub/RealmGDX/captures/world_parity/walk_mid.png",
     "speed": 10.0,
     "threads": 6
   },

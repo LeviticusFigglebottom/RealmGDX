@@ -1462,6 +1462,67 @@ func spot_ok(w: Vector3) -> bool:
 	return out_of_world(w) == ""
 
 
+# ===================================================================== A level is not left through its walls
+
+const LEVEL_RING := 6                  # firm spots remembered a body ...
+const LEVEL_STEP_M := 0.75             # ... this far apart
+var level_rescues := 0                 # bodies put back into their level (tests want none from walking)
+var _firm := {}                        # body instance id -> {ring: Array[Vector3], at, slot, last_put, frames}
+
+
+## Why `pos` is not in the level that stands in its slot ("" when it is): past its volume on any side, or under its floor.
+func level_out_reason(pos: Vector3) -> String:
+	var slot := dungeon_slot_at(pos)
+	var st: Dictionary = site_dungeons.state(slot) if slot > 0 and site_dungeons != null else {}
+	var built: Dictionary = st.get("built", {}) if slot > 0 else dungeon_built
+	if built.is_empty() or not (built.get("volume", null) is VoxelVolume):
+		return "fell under the level" if pos.y < -4.0 else ""
+	var size := Vector3((built.volume as VoxelVolume).get_size())
+	var off: Vector3 = st.get("local_off", Vector3.ZERO) if slot > 0 else ValleySiteDungeons.local_off_of(Vector3i(size))
+	var c := (pos - dungeon_origin(slot)) / S - off
+	if c.y < -4.0:
+		return "fell under the level"
+	if c.x < 0.0 or c.z < 0.0 or c.x > size.x or c.z > size.z:
+		return "left the level"
+	return ""
+
+
+## The fall net of the country does not reach down here, so a body that slipped out of a level fell for ever, and was
+## caught only far off where the country's net begins. Each step on firm ground is remembered, and whoever is out of the
+## level stands on the last of them again; said once a fall, not once a frame.
+func _keep_in_level(a: CharacterBody3D) -> void:
+	var id := a.get_instance_id()
+	var at := a.global_position
+	var slot := dungeon_slot_at(at)
+	var k: Dictionary = _firm.get(id, {})
+	if k.is_empty() or int(k.slot) != slot or (k.at as Vector3).distance_to(at) > 6.0:      # he came in, or was set down elsewhere
+		k = {ring = [] as Array[Vector3], at = at, slot = slot, last_put = -100000, frames = 0}
+		_firm[id] = k
+	k.at = at
+	k.frames = int(k.frames) + 1
+	var ring: Array[Vector3] = k.ring
+	var why := level_out_reason(at)
+	if why == "":
+		if a.is_on_floor() and (ring.is_empty() or ring[-1].distance_to(at) > LEVEL_STEP_M) and dungeon_stand_ok(at):
+			ring.append(at)
+			if ring.size() > LEVEL_RING:
+				ring.pop_front()
+		return
+	if int(k.frames) - int(k.last_put) < 120 and ring.size() > 0:
+		ring.pop_back()                    # it did not hold him: the one before it
+	var to: Vector3 = ring[-1] if not ring.is_empty() else dungeon_entry(slot).origin
+	if int(k.frames) - int(k.last_put) >= 120:
+		push_warning("%s %s at %s; back on firm ground at %s" % [a.name, why, _FallNetT.pos_str(at), _FallNetT.pos_str(to)])
+	k.last_put = k.frames
+	level_rescues += 1
+	a.global_position = to + Vector3(0.0, 0.05, 0.0)
+	a.velocity = Vector3.ZERO
+	if "knock" in a:
+		a.set("knock", Vector3.ZERO)
+	a.reset_physics_interpolation()
+	k.at = a.global_position
+
+
 func _physics_process(dt: float) -> void:
 	if not _holds.is_empty():
 		_tick_holds(dt)
@@ -1470,7 +1531,10 @@ func _physics_process(dt: float) -> void:
 	for a in players:
 		if is_instance_valid(a):
 			var at := a.global_position
-			if in_dungeon(at) or is_held(a):
+			if is_held(a):
+				continue
+			if in_dungeon(at):
+				_keep_in_level(a)
 				continue
 			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not ground_live_at(at.x, at.z):
 				arrive(a, at)                # set down by a direct write where the ground is still to come: held, not thrown back

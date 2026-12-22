@@ -911,6 +911,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
+		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
@@ -934,6 +935,26 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		"data_packs_fingerprint": DataPacks.fingerprint(),
 		"journey": journey.duplicate(true),
 	}
+
+
+## Audit 1 item 5 (cloud W): the way to begin's `start_goods` (data/config/experiences.json) put in the slot's pack
+## once, on a fresh journey (a merchant starts with stock to trade). Returns what was given, {good: qty}.
+func _give_experience_goods(slot: int, experience_id: String) -> Dictionary:
+	var given := {}
+	if experience_id == "" or surfaces == null or not surfaces.has_player(slot):
+		return given
+	var want: Variant = JourneyExperiences.find(experience_id).get("start_goods", {})
+	if not (want is Dictionary):
+		return given
+	for g: Variant in (want as Dictionary):
+		var gn := StringName(str(g))
+		var n := clampi(int((want as Dictionary)[g]), 0, 99)
+		if n > 0 and ValleySurfaces.BASE_PRICES.has(gn):
+			surfaces.credit_goods(slot, gn, n)
+			given[String(gn)] = n
+	if not given.is_empty() and purse != null:
+		purse.adopt(slot)
+	return given
 
 
 ## b-classes: the finalized creators a boot brings, keyed by player slot: `creator` for the first joined slot,
@@ -1062,12 +1083,32 @@ func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
 	var fresh := not progression.has_slot(player_slot)
 	if fresh:
 		progression.on_join_slot(player_slot, person_id, tick)
+		_seat_by_station(player_slot, person_id)
 	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
 	if led != null and led.is_slot_active(player_slot) and led.list_items(player_slot).is_empty():
 		_grant_starting_gear(player_slot, person_id)
 	if purse != null:
 		purse.bind(surfaces, led, progression)
 		purse.adopt(player_slot)
+
+
+## A slot that steps into a person of station (Chronicle: the ruler, an heir, a noble or official sworn to the realm)
+## is known at the realm's hall from the first hour: the ruler as Councillor, any other officer by birth as Elder
+## (FactionLedger.seat_by_station). Anyone else starts as an Outsider and earns the ladder.
+func _seat_by_station(player_slot: int, person_id: int) -> void:
+	var fl: FactionLedger = progression.faction_ledger if progression != null else null
+	if fl == null or chronicle == null or person_id <= 0 or not chronicle.has_method(&"directive_check"):
+		return
+	var chk: Dictionary = chronicle.call(&"directive_check", person_id, 1, 0)
+	var rid := int(chk.get("faction", 0))
+	if rid == 0 or not bool(chk.get("station", false)):
+		return
+	for r_v: Variant in chronicle.call(&"get_realms"):
+		var r: Dictionary = r_v
+		if int(r.get("id", 0)) == rid:
+			var ruler := int(r.get("leader", 0)) == person_id
+			fl.seat_by_station(player_slot, "chron_realm_%d" % int(r.get("serial", rid & 0xFFFF)), 5 if ruler else 4)
+			return
 
 
 ## Items lane: a fresh slot owns what the person it steps into owns, and nothing else (StartGear): by discipline, ready-made
@@ -2308,6 +2349,26 @@ func sync_all() -> Dictionary:
 	return q_sync
 
 
+## The hero has walked into another settlement: everything that hangs on that place is brought up to the Chronicle's minute, its
+## quests (worded, escalated, closed), the map, its prices, the board and the deeds. sync_all does the same for every settlement of
+## the realm, 700 quests: 2 to 3 s in one frame at a town's gate. The others' come with the living clock's day (LivingClock,
+## a few settlements a frame).
+func sync_place() -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {}
+	valley_map.sync_from_chronicle(chronicle, structure_states)
+	var was := quest_director.skip_settled_closed
+	quest_director.skip_settled_closed = true           # a quest that closed before today is as it was
+	var q_sync := quest_director.sync(chronicle, quest_log, active_settlement_id)
+	quest_director.skip_settled_closed = was
+	_sync_market_prices_from_chronicle(active_settlement_id)
+	if quest_board != null:
+		quest_board.on_sync(q_sync)
+	if deeds != null:
+		deeds.sync()
+	return q_sync
+
+
 func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 	if chronicle == null:
 		return
@@ -2918,6 +2979,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if save_path == "":
 		return {"ok": false, "error": "load path must not be empty"}
 
+	# Every registered save subsystem as it stands, before the begin_load calls below empty them (the war band, the
+	# siege, the court, ...): a load that fails, whether the file is missing, truncated or refused, puts them back
+	# (QA audit 1, round 2 #1: a failed F9 used to leave the band and the court empty).
+	var pre_subs := game_session.snapshot_subsystems()
 	_econ_adapter.begin_staged_load()
 	_valley_adapter.begin_staged_load()
 	player_save.begin_staged_load()
@@ -2927,6 +2992,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyWaterSave.begin_load(self)  # lane N water
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
+	var pre_band := WarBandSave.snapshot(self)  # a failed load gives the band back (rollback below)
 	WarBandSave.begin_load(self)  # P5 war band
 	ValleySiege.state_of(self).begin_staged_load()  # the walked town's siege
 	ValleyCourt.begin_load(self)  # W lord play: the court
@@ -2990,8 +3056,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if _has_non_ascii(abs_target):
 		var rec := SaveGame.load_file_with_recovery(abs_target, String(load_opts.get("backup_path", "")))
 		if not bool(rec.get("ok", false)):
+			game_session.restore_subsystems(pre_subs)
 			_econ_adapter.clear_staged_load()
 			_valley_adapter.clear_staged_load()
+			WarBandSave.restore(self, pre_band)
 			_wire_live_hooks()
 			return rec
 		rec_from_bak = bool(rec.get("recovered_from_backup", false))
@@ -2999,8 +3067,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		var stage_p := _ascii_stage_path("ld")
 		var sf := FileAccess.open(stage_p, FileAccess.WRITE)
 		if sf == null:
+			game_session.restore_subsystems(pre_subs)
 			_econ_adapter.clear_staged_load()
 			_valley_adapter.clear_staged_load()
+			WarBandSave.restore(self, pre_band)
 			_wire_live_hooks()
 			return {"ok": false, "error": "cannot create ASCII stage file"}
 		sf.store_buffer(FileAccess.get_file_as_bytes(src_path))
@@ -3016,6 +3086,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		res = game_session.load_from_file(save_path, load_opts)
 	if not bool(res.get("ok", false)):
 		# Roll back every subsystem (including removing any extra slots introduced before failure).
+		game_session.restore_subsystems(pre_subs)  # every subsystem as it was before the begin_load calls above emptied it
 		quest_log.from_save_dict(pre_qlog)
 		quest_director.from_save_dict(pre_qdir)
 		for sw_s: int in swim.slot_ids():
@@ -3072,6 +3143,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		_progress_adapter.staged.clear()
 		_progress_adapter.staged_shared = null
 		ValleyExtendedSave.restore_snapshot(self, pre_ext)
+		WarBandSave.restore(self, pre_band)
 		_wire_live_hooks()
 		return res
 

@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstring>
 #include <thread>
+#include "thread_start.h"
 
 // SurfBuf (native buffers) is defined in voxel_volume.h; the parity check calls VoxelVolume::mesh_region directly.
 
@@ -110,10 +111,10 @@ Array VoxelWorld::build_all_meshes(int threads) {
 		}
 	};
 	int nt = MAX(1, threads);
-	std::vector<std::thread> th;
-	for (int t = 1; t < nt; t++) th.emplace_back(work);
+	realm::Crew crew;
+	crew.start(nt - 1, work);
 	work();
-	for (auto &t : th) t.join();
+	crew.finish();
 	Array res;
 	for (size_t i = 0; i < keys.size(); i++) {
 		if (out[i].empty()) continue;

@@ -1,0 +1,377 @@
+class_name ValleyFirstHour
+extends Node
+## Cloud Z, QA audit 1 item 7: the first hour of a journey. One goal on screen, and one pacing gate for the notices
+## that are not the player's business this minute (data/ui/first_hour.json; test_z_first_hour.gd).
+##
+## The goal line: ValleyHUD.set_goal with the step the player is on: the guided road's current objective
+## (ValleyOrientation.goal_line), else the pinned quest's, else the first active quest's, else hud.goal.free.
+##
+## The gate: everything that reaches the screen is counted here (the feedback line through ValleyHUD.shown_hook, the
+## notice bar through NoticeToastBar.gate, the prompt's and the goal's names by a look each frame). A notice that is
+## not urgent waits while the last `window_min` played minutes already showed `ambient_notices_per_window` notices of
+## any kind, or one was let out less than `min_gap_min` ago, or, in the first `first_hour_min`, while its new proper
+## names would take the window's over `ambient_names_per_window` (the rest of the audit's notices_per_window and
+## names_per_window is left for what the player does and whom he meets himself); kinds held until the first morning
+## wait for it, kinds with a `per_day` cap wait for the next day. Urgent ones (danger, the result of the
+## player's own act: everything said through ValleyHUD.show_toast directly, and the feed's deeds
+## and urgent_feed_keys) pass, and count. Ambient words go through `ValleyFirstHour.tell(valley, text, kind)`.
+## Waiting notices older than `drop_after_min`, or past `queue_max`, are let go (the board, journal and rumours keep
+## them). Per valley (one local slot); no singletons but the planted-fault switch; no RNG; nothing saved: the
+## journey's start is the guided road's offered tick, which the save already holds.
+
+const NODE_NAME := "ValleyFirstHour"
+const DATA_REL := "ui/first_hour.json"
+const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
+const GOAL_EVERY_S := 0.5
+## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
+static var planted_no_pacing := false
+static var _rules: Dictionary = {}
+static var _common: Dictionary = {}
+
+var host: Node = null
+var start_min := -1
+var shown: Array = []             # [minute] of each notice on screen (both channels, urgent ones too)
+var name_log: Array = []          # [minute] of each new proper name on screen
+var ambient_log: Array = []       # [minute] of the last paced (not urgent) notices shown
+var names_seen := {}              # name -> minute first on screen
+var queue: Array = []             # [{text, kind, duration, at}] feedback-line notices waiting
+var waiting := {}                 # notice-bar seq -> minute it first waited
+var day_counts := {}              # "kind:day" -> notices of that kind shown that day
+var held := 0                     # notices that had to wait at least once
+var dropped := 0                  # notices let go unshown
+var _last_prompt := ""
+var _goal_t := 0.0
+var _bar_ref: WeakRef = null
+var _hud_ref: WeakRef = null
+var _start_known := false
+
+
+static func of(valley: Node) -> ValleyFirstHour:
+	var n := valley.get_node_or_null(NODE_NAME)
+	if n is ValleyFirstHour:
+		return n as ValleyFirstHour
+	var o := ValleyFirstHour.new()
+	o.name = NODE_NAME
+	o.host = valley
+	valley.add_child(o)
+	return o
+
+
+static func rules() -> Dictionary:
+	if _rules.is_empty():
+		var raw: Variant = DataRoot.load_json(DATA_REL)
+		_rules = raw as Dictionary if raw is Dictionary else {}
+	return _rules
+
+
+static func _r(key: String, dflt: Variant) -> Variant:
+	return rules().get(key, dflt)
+
+
+## The one door for a notice that is not the player's own act (news, a proclamation, the market's talk): shown now if
+## the gate allows, else it waits its turn. Falls back to the feedback line when the valley has no gate.
+static func tell(valley: Node, text: String, kind: String, duration := 3.5) -> void:
+	if valley == null or text.strip_edges() == "":
+		return
+	var fh := valley.get_node_or_null(NODE_NAME) as ValleyFirstHour
+	if fh != null:
+		fh.offer(text, kind, duration)
+		return
+	var h: Variant = valley.get(&"hud")
+	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", text, duration)
+
+
+# ------------------------------------------------------------------ the clock
+
+## The minute the player sees: the Chronicle's tick (it moves in whole hours) refined by the sky clock.
+func now_min() -> int:
+	var s: Variant = host.get(&"session") if host != null else null
+	var c := int((s as Object).call(&"_current_chronicle_tick")) if s != null and (s as Object).has_method(&"_current_chronicle_tick") else 0
+	var rig: Variant = host.get(&"atmosphere_rig") if host != null else null
+	if not (rig is AtmosphereRig) or not is_instance_valid(rig):
+		return c
+	var d := posmod(int((rig as AtmosphereRig).get_hour() * 60.0) - posmod(c, 1440), 1440)
+	if d > 720:
+		d -= 1440
+	return c + d
+
+
+func played_min() -> int:
+	return now_min() - start_min if start_min >= 0 else 0
+
+
+## The journey's first minute: the tick the guided road was offered (a New Journey offers it on its first frame, and
+## the save keeps it), -1 while there is no line yet.
+func _line_start() -> int:
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	var l: OrientationLine = o.line() if o != null else null
+	if l != null and l.has_slot(int(host.get(&"local_slot"))):
+		return int(l.state(int(host.get(&"local_slot"))).get("offered_tick", -1))
+	return -1
+
+
+## The journey's first morning (05:00 of the day after it began): what is held for it waits until then.
+func morning_min() -> int:
+	return (int(start_min / 1440) + 1) * 1440 + 5 * 60
+
+
+func first_morning() -> bool:
+	return now_min() >= morning_min()
+
+
+## A waiting notice of `kind` that first waited at minute `since` is stale (let go): its age counts from the moment it
+## could first have been shown (the first morning, for the kinds held for it).
+func _stale(kind: String, since: int) -> bool:
+	var ripe := maxi(since, morning_min()) if kind in (_r("hold_until_first_morning", []) as Array) else since
+	return now_min() - ripe > int(_r("drop_after_min", 90))
+
+
+# ------------------------------------------------------------------ names
+
+static func _common_words() -> Dictionary:
+	if _common.is_empty():
+		var rx := RegEx.create_from_string("\\b[a-z][a-z']{2,}\\b")
+		var srcs: Array[String] = ["res://ui/strings/en_ui.json"]
+		for f: String in DirAccess.get_files_at(DataRoot.path("dialogue")):
+			if f.ends_with(".json"):
+				srcs.append(DataRoot.path("dialogue").path_join(f))
+		for p: String in srcs:
+			if FileAccess.file_exists(p):
+				for m: RegExMatch in rx.search_all(FileAccess.get_file_as_string(p)):
+					_common[m.get_string()] = true
+		_common["__loaded"] = true
+	return _common
+
+
+## The proper names in `text`: capitalised words not at the start of a sentence, or at one but never seen in lower
+## case in the player strings and dialogue ("Vespera" is a name; "Look" and "The" are not).
+static func names_in(text: String) -> Array:
+	var out: Array = []
+	var common := _common_words()
+	var rx := RegEx.create_from_string("[A-Z][a-z']{2,}")
+	for m: RegExMatch in rx.search_all(text):
+		var s := m.get_start()
+		if s > 0 and text.substr(s - 1, 1).is_valid_identifier():
+			continue
+		var w := m.get_string().trim_suffix("'s").trim_suffix("'")
+		var before := text.substr(0, s).strip_edges()
+		var initial := before == "" or before.right(1) in [".", "!", "?", ":", "]", "'", "\"", "|", "—", "-", "◆", "("]
+		if initial and common.has(w.to_lower()):
+			continue
+		if w.length() >= 3 and not out.has(w):
+			out.append(w)
+	return out
+
+
+var _names_cache := {}           # text -> names_in(text): the gate asks about a waiting notice every frame
+
+
+func _new_names(text: String) -> Array:
+	if not _names_cache.has(text):
+		if _names_cache.size() > 256:
+			_names_cache.clear()
+		_names_cache[text] = names_in(text)
+	return (_names_cache[text] as Array).filter(func(w: String) -> bool: return not names_seen.has(w))
+
+
+func _learn(text: String) -> void:
+	var now := now_min()
+	for w: String in _new_names(text):
+		names_seen[w] = now
+		name_log.append(now)
+
+
+static func _in_window(log: Array, now: int, span: int) -> int:
+	var n := 0
+	for m: int in log:
+		if now - m < span:
+			n += 1
+	return n
+
+
+# ------------------------------------------------------------------ the gate
+
+## Whether a notice that is not urgent may show now.
+func may_show(text: String, kind: String) -> bool:
+	if planted_no_pacing:
+		return true
+	var now := now_min()
+	if kind in (_r("hold_until_first_morning", []) as Array) and not first_morning():
+		return false
+	var per_day: Dictionary = _r("per_day", {}) as Dictionary
+	if per_day.has(kind) and int(day_counts.get("%s:%d" % [kind, int(now / 1440)], 0)) >= int(per_day[kind]):
+		return false
+	var span := int(_r("window_min", 10))
+	if _in_window(shown, now, span) >= int(_r("ambient_notices_per_window", 3)):
+		return false
+	if not ambient_log.is_empty() and now - int(ambient_log[-1]) < int(_r("min_gap_min", 2)):
+		return false
+	if played_min() < int(_r("first_hour_min", 60)):
+		if _in_window(name_log, now, span) + _new_names(text).size() > int(_r("ambient_names_per_window", 4)):
+			return false
+	return true
+
+
+## A notice reached the screen: counted, its names learnt, its kind's day count taken.
+func note_shown(text: String, kind := "") -> void:
+	var now := now_min()
+	shown.append(now)
+	_learn(text)
+	if kind != "":
+		ambient_log.append(now)
+		if ambient_log.size() > 8:
+			ambient_log.pop_front()
+		var k := "%s:%d" % [kind, int(now / 1440)]
+		day_counts[k] = int(day_counts.get(k, 0)) + 1
+	var span := int(_r("window_min", 10))
+	while not shown.is_empty() and now - int(shown[0]) >= span * 6:
+		shown.pop_front()
+	while not name_log.is_empty() and now - int(name_log[0]) >= span * 6:
+		name_log.pop_front()
+
+
+## A feedback-line notice: shown now, or queued.
+func offer(text: String, kind: String, duration := 3.5) -> void:
+	if may_show(text, kind):
+		_show(text, kind, duration)
+		return
+	held += 1
+	queue.append({"text": text, "kind": kind, "duration": duration, "at": now_min()})
+	while queue.size() > int(_r("queue_max", 6)):
+		queue.pop_front()
+		dropped += 1
+
+
+var _pending_kind := ""
+
+
+func _show(text: String, kind: String, duration: float) -> void:
+	var h := _hud()
+	if h == null:
+		return
+	_pending_kind = kind
+	h.show_toast(text, duration)          # its shown_hook counts it (with the kind)
+	_pending_kind = ""
+
+
+func _on_line_shown(text: String) -> void:
+	note_shown(text, _pending_kind)
+
+
+## NoticeToastBar.gate: urgent feed notices (the player's deeds, danger) show; the rest are paced.
+func feed_gate(item: Dictionary) -> int:
+	var key := String(item.get("entry_key", ""))
+	var text := String(item.get("text", ""))
+	var urgent := key.begins_with("deed.") or key in (_r("urgent_feed_keys", []) as Array) \
+			or float(item.get("importance", 0.0)) >= float(_r("urgent_importance", 0.95))
+	var kind := String((_r("feed_kinds", {}) as Dictionary).get(key.trim_prefix("event."), "news"))
+	var seq := int(item.get("seq", 0))
+	if urgent or may_show(text, kind):
+		waiting.erase(seq)
+		note_shown(text, "" if urgent else kind)
+		return NoticeBarT.GATE_SHOW
+	if not waiting.has(seq):
+		waiting[seq] = now_min()
+		held += 1
+	if _stale(kind, int(waiting[seq])) or _older_waiting(seq) >= int(_r("queue_max", 6)):
+		waiting.erase(seq)
+		dropped += 1
+		return NoticeBarT.GATE_DROP
+	return NoticeBarT.GATE_WAIT
+
+
+func _older_waiting(seq: int) -> int:
+	var n := 0
+	for s: int in waiting:
+		if s > seq:
+			n += 1
+	return n
+
+
+# ------------------------------------------------------------------ wiring and the frame
+
+func _hud() -> ValleyHUD:
+	var h: Variant = host.get(&"hud") if host != null else null
+	return h as ValleyHUD if h is ValleyHUD and is_instance_valid(h) else null
+
+
+## Wires the HUD's feedback line and the orchestrator's notice bar (LivingValley._bind_hud_orchestrator and each
+## frame: a rebuilt HUD is wired again).
+func bind() -> void:
+	if not _start_known and host != null and host.get(&"session") != null:
+		var t := _line_start()
+		if t > 0:
+			start_min = t
+			_start_known = true
+		elif start_min < 0:
+			start_min = now_min()
+	var h := _hud()
+	if h != null and (_hud_ref == null or _hud_ref.get_ref() != h):
+		_hud_ref = weakref(h)
+		h.shown_hook = Callable(self, &"_on_line_shown")
+	var orch: Variant = host.get(&"hud_orchestrator") if host != null else null
+	var bar: Variant = (orch as Object).get(&"notice_toast_bar") if orch != null and is_instance_valid(orch) else null
+	if bar is NoticeToastBar and is_instance_valid(bar) and (_bar_ref == null or _bar_ref.get_ref() != bar):
+		_bar_ref = weakref(bar)
+		(bar as NoticeToastBar).gate = Callable(self, &"feed_gate")
+
+
+## The one-line hook in LivingValley._process.
+func tick(dt: float) -> void:
+	if host == null or host.get(&"session") == null:
+		return
+	bind()
+	var h := _hud()
+	if h == null:
+		return
+	var pr := h.prompt_text() if h.is_prompt_visible() else ""
+	if pr != _last_prompt:
+		_last_prompt = pr
+		_learn(pr)
+	_goal_t -= dt
+	if _goal_t > 0.0:
+		return
+	_goal_t = GOAL_EVERY_S
+	var g := goal()
+	if g != h.goal_text():
+		_learn(g)
+		h.set_goal(g)
+	_release()
+
+
+## Lets out the first waiting feedback-line notice the gate allows now; lets go the stale ones.
+func _release() -> void:
+	for i in range(queue.size() - 1, -1, -1):
+		if _stale(String((queue[i] as Dictionary)["kind"]), int((queue[i] as Dictionary)["at"])):
+			queue.remove_at(i)
+			dropped += 1
+	for i in queue.size():
+		var q: Dictionary = queue[i]
+		if may_show(String(q.text), String(q.kind)):
+			queue.remove_at(i)
+			_show(String(q.text), String(q.kind), float(q.duration))
+			return
+
+
+## The goal line: the guided road's step, else the pinned or first active quest, else what anyone can do in town.
+func goal() -> String:
+	var g := ""
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o != null:
+		g = o.goal_line()
+	var s: Variant = host.get(&"session")
+	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
+	var slot := int(host.get(&"local_slot"))
+	if g == "" and ql is PlayerQuestLog and (ql as PlayerQuestLog).has_slot(slot):
+		var pin := (ql as PlayerQuestLog).get_pinned_quest_id(slot)
+		for e: Dictionary in (ql as PlayerQuestLog).get_entries(slot, "active"):
+			var obj := String(e.get("objective", "")).strip_edges()
+			if obj == "":
+				obj = String(e.get("title", "")).strip_edges()
+			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
+				g = obj
+	if g == "":
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.free")
+	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
+	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"

@@ -4,7 +4,7 @@ extends SceneTree
 ## (`game/livelihoods/polders/`).
 ##
 ## Run TWICE after `--import` for 100% bit-identical SHA-256 POLDER_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://livelihoods/polders/tests/test_polder_dykes_integrated.gd
+##   godot --headless --path game -s res://livelihoods/polders/tests/test_polder_dykes_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 9101910191019101  # > 2^52, strictly exercises lossless $i64!

@@ -478,6 +478,20 @@
       "doc": "Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10)."
     },
     {
+      "key": "gameplay.directional_assist",
+      "type": "float",
+      "default": 0.5,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Directional melee only: how often a raised guard on the wrong side turns to meet the blow by itself (0 = never, 1 = always; such a block costs a little more stamina). A new journey's combat.directional_assist sets it. Reaches the actor via the prefs command only."
+    },
+    {
       "key": "gameplay.always_on_guard",
       "type": "bool",
       "default": false,

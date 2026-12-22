@@ -39,16 +39,16 @@ spikes/m5_structures/
 
 ```powershell
 # 0. Fresh checkout only (registers GDExtension / class_name cache when .godot/ is absent):
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --import --path spikes\m5_structures
 
 # 1. Automated headless gate suite S1-S6 + 7 negative controls (exit 0 on PASS)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --path spikes\m5_structures `
   --script res://tests/test_m5_structures.gd
 
 # 2. Render both windowed Vulkan Forward+ contact sheets (requires real GPU window, NOT --headless)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --path spikes\m5_structures --fixed-fps 30 `
   --script res://tools/render_m5_sheets.gd
 ```

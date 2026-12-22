@@ -113,7 +113,8 @@ func _respawn(body: CharacterBody3D, k: int, why: String) -> void:
 	_under[k] = 0
 	var ring: Array[Vector3] = _rings[k]
 	var now := int(_frames.get(k, 0))
-	if _last.has(k) and now - int(_last[k][1]) < RECATCH_FRAMES:
+	var again := _last.has(k) and now - int(_last[k][1]) < RECATCH_FRAMES
+	if again:
 		if not _bad.has(k):
 			_bad[k] = []
 		(_bad[k] as Array).append(_last[k][0])
@@ -126,10 +127,11 @@ func _respawn(body: CharacterBody3D, k: int, why: String) -> void:
 	_last[k] = [to, now]
 	last_reason = why
 	var msg := "FALL-THROUGH caught #%d: actor %d at %s %s; respawned at %s" % [respawns, k, pos_str(body.global_position), why, pos_str(to)]
-	events.append(msg)
-	push_warning(msg)
-	print("%s: %s" % [label, msg])
-	_write(msg)
+	if not again:                       # one message a fall: a body that did not hold was told 8,508 times
+		events.append(msg)
+		push_warning(msg)
+		print("%s: %s" % [label, msg])
+		_write(msg)
 	if disabled:
 		return
 	if place.is_valid():

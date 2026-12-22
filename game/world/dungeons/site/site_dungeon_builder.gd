@@ -416,6 +416,7 @@ class _B extends RefCounted:
 		_palette()
 		_tick("_palette")
 		_materials()
+		_lay_courses()
 		_tick("_materials")
 		vol.fill_box(Vector3i.ZERO, size - Vector3i.ONE, rock_id)
 		_tick("fill_box")
@@ -889,7 +890,49 @@ class _B extends RefCounted:
 
 	# ------------------------------------------------------------------------------------------ skins
 
+	# Coursed walls of a hold or a temple: courses of different heights and stones of different lengths, joints in the
+	# dark of the stone itself (one brick size ruled in mortar over every wall read as a printed pattern).
+	var row_of := PackedInt32Array()
+	var row_lo := PackedInt32Array()
+	var row_hi := PackedInt32Array()
+
+	func _lay_courses() -> void:
+		row_of.resize(size.y + 16)
+		row_lo.resize(size.y + 16)
+		row_hi.resize(size.y + 16)
+		var y := 0
+		var row := 0
+		while y < row_of.size():
+			var h: int = [5, 7, 4, 6, 9, 5, 4][int(VoxelVolume.hash3(row, 5, 19) * 6.99)]
+			for k in range(y, mini(y + h, row_of.size())):
+				row_of[k] = row
+				row_lo[k] = y
+				row_hi[k] = y + h
+			y += h
+			row += 1
+
+	func _coursed(pat: String) -> bool:
+		return pat == "ashlar" and style in ["great_halls", "concentric"]
+
+	func _stone_len(row: int) -> int:
+		return 11 + int(VoxelVolume.hash3(row, 3, 23) * 9.99)
+
+	## The stone at course `row`, `k` along: its own shade, and here and there one patched with rougher stone.
+	func _stone_id(row: int, k: int, w: int, g: StringName) -> int:
+		var shades: Array = pal.groups[g]
+		var worn := VoxelVolume.value_noise(k * 0.7 + w * 0.31, row * 0.8, 47)
+		if worn > 0.80:
+			return gid(&"dcobble", 1 + int(VoxelVolume.hash3(k, row, 9) * 1.99))
+		return int(shades[mini(shades.size() - 1, 1 + int(VoxelVolume.hash3(k, row, 7) * (shades.size() - 1)))])      # (the first shade is the joints')
+
 	func wall_id(x: int, y: int, z: int, u: int, g: StringName, pat: String) -> int:
+		if _coursed(pat):
+			var row := row_of[clampi(y, 0, row_of.size() - 1)]
+			var bl := _stone_len(row)
+			var uu := u + row * 5
+			if y == row_lo[clampi(y, 0, row_of.size() - 1)] or posmod(uu, bl) == 0:
+				return gid(g, 0)
+			return _stone_id(row, floori(float(uu) / bl), 0, g)
 		match pat:
 			"ashlar", "brick":
 				var cs := course if pat == "ashlar" else 3
@@ -1001,6 +1044,17 @@ class _B extends RefCounted:
 
 	## A wall's face (one voxel deep, in plane w), a0 .. a1 along it, y0 .. y1 up.
 	func lay_wall(along_x: bool, w: int, a0: int, a1: int, y0: int, y1: int, g: StringName, pat: String) -> void:
+		if _coursed(pat):
+			_wall_box(along_x, w, a0, a1, y0, y1, gid(g, 0))
+			var y := y0
+			while y < y1:
+				var row := row_of[y]
+				var bl := _stone_len(row)
+				var off := row * 5
+				for k in range(floori(float(a0 + off) / bl), floori(float(a1 - 1 + off) / bl) + 1):
+					_wall_box(along_x, w, maxi(a0, k * bl - off + 1), mini(a1, k * bl - off + bl), maxi(y0, row_lo[y] + 1), mini(y1, row_hi[y]), _stone_id(row, k, 0, g))
+				y = row_hi[y]
+			return
 		if pat in ["ashlar", "brick"]:
 			var cs := course if pat == "ashlar" else 3
 			var bl := block if pat == "ashlar" else 6
@@ -1061,9 +1115,20 @@ class _B extends RefCounted:
 						break
 				if not face:
 					continue
+				# Round a curve the stones are counted along the arc: on x or z they broke at every step of it, into ribs.
+				var bay := _coursed(wp) and String(rm.shape) in ["round", "tower", "octagon"]
+				if bay:
+					var cx := (lo.x + hi.x) * 0.5
+					var cz := (lo.z + hi.z) * 0.5
+					u = roundi((atan2(z - cz, x - cx) + PI) * minf(hi.x - lo.x, hi.z - lo.z) * 0.5)
+				var strip := posmod(u, 44) < 6                 # (the bays of a round room: strips of dressed stone between)
 				for y in range(fy, top + 1):
 					if solid(x, y, z):
-						put_id(x, y, z, wall_id(x, y, z, u, wg, wp))
+						var h := y - fy
+						if bay and (h < 6 or (h >= 31 and h < 34) or strip):
+							put_id(x, y, z, gid(trim_g, 0 if h == 5 or h == 33 or (strip and posmod(u, 44) in [0, 5]) else 1 + int(VoxelVolume.hash3(floori(u / 14.0), h / 9, 3) * 1.99)))
+						else:
+							put_id(x, y, z, wall_id(x, y, z, u, wg, wp))
 
 	## On a blob room of a breach level's seam: the builder's dressed stone on the lower walls.
 	func _seam_paint(rm: Dictionary, g: StringName, pat: String) -> void:
@@ -1680,7 +1745,57 @@ class _B extends RefCounted:
 
 	# ------------------------------------------------------------------------------------------ style architecture
 
+	## A plinth of great stones, a moulded string course at shoulder height, and pilasters between: a square room's walls
+	## stand in bays. Off the lanes and off the floor that is fought on; in front of the wall, never through a door.
+	func _wall_bays(rm: Dictionary) -> void:
+		if not rm.has("laid") or int(rm.hx) < 24 or int(rm.hz) < 24:
+			return
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var fy := int(rm.fy)
+		for side in 4:
+			var along_x := side < 2
+			var w: int = [lo.z - 1, hi.z, lo.x - 1, hi.x][side]
+			var out := 1 if side in [0, 2] else -1
+			var a0 := lo.x if along_x else lo.z
+			var a1 := hi.x if along_x else hi.z
+			for a in range(a0, a1):
+				for band: Array in [[0, 6, 14], [31, 34, 1 << 20]]:
+					for y in range(fy + int(band[0]), fy + int(band[1])):
+						var x := a if along_x else w
+						var z := w if along_x else a
+						if not solid(x, y, z) or not air(x + (0 if along_x else out), y, z + (out if along_x else 0)):
+							continue
+						var joint := posmod(a, int(band[2])) == 0 or y == fy + int(band[1]) - 1
+						put_id(x, y, z, gid(trim_g, 0 if joint else 1 + int(VoxelVolume.hash3(floori(float(a) / 14.0), int(band[0]), w) * 1.99)))
+			# pilasters: five wide, two deep, a base and a capital
+			var n := maxi(2, (a1 - a0) / 38)
+			for k in range(1, n):
+				var c := a0 + (a1 - a0) * k / n
+				var fp := Rect2i(c - 3, w + (1 if out > 0 else -3), 7, 3) if along_x else Rect2i(w + (1 if out > 0 else -3), c - 3, 3, 7)
+				if not _rect_free(rm, fp):
+					continue
+				var top := fy
+				var px := c if along_x else w + out
+				var pz := w + out if along_x else c
+				while top < size.y - 3 and air(px, top, pz):
+					top += 1
+				if top - fy < 30:
+					continue
+				for y in range(fy, top):
+					var foot := y < fy + 5 or y >= top - 4
+					for d in range(1, 4 if foot else 3):
+						for u in range(-3 if foot else -2, 4 if foot else 3):
+							var x := c + u if along_x else w + out * d
+							var z := w + out * d if along_x else c + u
+							if air(x, y, z):
+								put_id(x, y, z, gid(trim_g, 0) if absi(u) == 2 and not foot else wall_id(x, y, z, c + u, rm.wall_g, "ashlar"))
+				(rm.props as Array).append(fp)
+
 	func _style_pass() -> void:
+		if style in ["great_halls", "concentric"] and not natural:
+			for id: String in room_ids:
+				_wall_bays(rooms[id])
 		match style:
 			"axial": _style_axial()
 			"lattice": _style_lattice()

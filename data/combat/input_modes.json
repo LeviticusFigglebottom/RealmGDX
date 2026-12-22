@@ -71,6 +71,9 @@
         "perk": "blade_100",
         "doc": "Attack in the same direction as an incoming swing inside the parry window: both blocks and strikes."
       },
+      "group": {
+        "doc": "Against several, only the one he is fighting (the locked target, else whoever struck first) asks for the right side; a raised guard meets the others' blows from in front whatever its side, for the assisted block's stamina (RigActor._is_rival)."
+      },
       "assist": {
         "knob": "combat.directional_assist",
         "doc": "0 = pure manual. 1 = block auto-matches the incoming direction (costs 1.15x stamina); attacks snap to the direction least defended by the target. Values between blend: auto-block activates with probability = assist on each incoming swing (combat.local)."

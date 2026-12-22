@@ -35,7 +35,7 @@ const REHOSTS: Array[Dictionary] = [
 	# "prop:<id>" = that prop's use point).
 	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell", "prompt": "Practise at the pell"},
 	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox", "prompt": "Try the practice strongbox"},
-	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table", "prompt": "Study the map table"},
+	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table", "prompt": "Study the map table: the band, decrees and plots"},
 	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post", "prompt": "Read the spoor post"},
 	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds", "prompt": "Tend the herb beds"},
 	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind", "prompt": "Watch from the hunter's blind"},
@@ -146,8 +146,25 @@ func hub_ctx() -> Dictionary:
 		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
 		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
+		"realm_treasury": realm_treasury,     # the Treasury & Council page's badge: the vault a ruler commands
 		"enable_m7_tabs": true,
 	}
+
+
+## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn
+## to (Chronicle get_realm_policy through the session's DirectiveDesk), else {}.
+func realm_treasury() -> Dictionary:
+	if session == null or session.chronicle == null or not session.chronicle.has_method(&"get_realm_policy"):
+		return {}
+	var slot := _slot()
+	var pd := session.plot_desk() if session.chronicle.has_method(&"submit_plot") else null
+	if pd == null or not pd.is_ruler(slot):
+		return {}
+	var rs := session.directive_desk().realm_state(slot)
+	if int(rs.get("faction", 0)) == 0:
+		return {}
+	return {"realm": String(rs.get("name", "")), "treasury": int(float(rs.get("treasury", 0.0))),
+		"tax": "%.1f" % (float(rs.get("tax_rate", 0.0)) * 100.0)}
 
 
 ## The Market's state, kept as one Dictionary the Market page holds by reference and updated in place from
@@ -343,6 +360,7 @@ func after_world_ready() -> void:
 	ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
 	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
+	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
@@ -400,7 +418,7 @@ func follow_place(pos_by_slot: Dictionary) -> Dictionary:
 		changed[slot] = sid
 		if slot == _slot() and session.active_settlement_id != sid:
 			session.active_settlement_id = sid
-			session.sync_all()                     # the market's prices are this hamlet's now (as travel does)
+			session.sync_place()                   # this hamlet's prices, quests and deeds (as travel does for them all)
 	return changed
 
 

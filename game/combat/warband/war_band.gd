@@ -113,7 +113,7 @@ func max_size() -> int:
 func _new_state(slot: int) -> Dictionary:
 	return {"slot": slot, "order": "follow", "hold": [0, 0, 0], "hold_yaw_mrad": 0, "next_num": 1, "members": [],
 		"shouts": 0, "hires": 0, "kills": 0, "losses": 0, "rally_t": -1000.0, "wage_day": -1, "wages_paid": 0, "deserted": 0,
-		"contract": {}, "merc": {}, "march_army": 0}
+		"paid_ahead_cp": 0, "contract": {}, "merc": {}, "march_army": 0}
 
 
 func ensure_slot(slot: int) -> Dictionary:
@@ -244,7 +244,7 @@ func execute(cmd: GameCommand) -> Dictionary:
 				else:
 					res = _dismiss(cmd.slot, String(cmd.args["member"]), "dismissed")
 			&"warband_pay":
-				res = _pay_arrears(cmd.slot)
+				res = _pay_ahead(cmd.slot, int(cmd.args.get("ahead_days", 0))) if int(cmd.args.get("ahead_days", 0)) > 0 else _pay_arrears(cmd.slot)
 			&"warband_contract":
 				res = SellswordContract.sign(self, cmd.slot, String(cmd.args["company"]), int(cmd.args["days"]))
 			&"warband_break":
@@ -467,6 +467,9 @@ func settle_days(slot: int, today: int) -> Dictionary:
 			var w := int(m.get("wage_cp", 0))
 			if w <= 0:
 				continue
+			if int(st.get("paid_ahead_cp", 0)) >= w:          # wages the player paid ahead at the muster come first
+				st["paid_ahead_cp"] = int(st["paid_ahead_cp"]) - w
+				continue
 			var have: int = int(purse_coin_fn.call(slot)) if purse_coin_fn.is_valid() else -1
 			if have >= w and purse_debit_fn.is_valid() and bool(purse_debit_fn.call(slot, w)):
 				paid += w
@@ -531,6 +534,37 @@ func _pay_arrears(slot: int) -> Dictionary:
 		_morale_delta(slot, int(wages_doc().get("paid_morale_milli", 8000)))
 	return {"ok": true, "paid": paid, "cleared": cleared, "owed": owed(slot),
 		"line": String(caps.get("settled", "You pay %d copper of wages owed.")) % paid}
+
+
+## The most days of wages the muster takes ahead (data/combat/warband.json wages.max_ahead_days).
+func max_ahead_days() -> int:
+	return maxi(1, int(wages_doc().get("max_ahead_days", 7)))
+
+
+func paid_ahead(slot: int) -> int:
+	return int(state(slot).get("paid_ahead_cp", 0))
+
+
+## warband_pay {ahead_days}: pays `days` days of the band's wages from the purse now; the dawns that follow take
+## them from what was paid ahead before the purse. At most max_ahead_days() days are held ahead.
+func _pay_ahead(slot: int, days: int) -> Dictionary:
+	var caps: Dictionary = wages_doc().get("captions", {})
+	var per := wages_per_day(slot)
+	if per <= 0:
+		return {"ok": false, "error": "no wages", "line": String(caps.get("no_wages", "Nobody in your band draws a wage."))}
+	var room := per * max_ahead_days() - paid_ahead(slot)
+	var cost := mini(per * maxi(1, days), room)
+	if cost <= 0:
+		return {"ok": false, "error": "ahead", "line": String(caps.get("ahead_full", "Your band is paid %d days ahead already.")) % max_ahead_days()}
+	var have: int = int(purse_coin_fn.call(slot)) if purse_coin_fn.is_valid() else -1
+	if have < cost or not purse_debit_fn.is_valid() or not bool(purse_debit_fn.call(slot, cost)):
+		return {"ok": false, "error": "short", "line": String(caps.get("cannot", "You cannot pay the %d copper you owe.")) % cost}
+	var st := ensure_slot(slot)
+	st["paid_ahead_cp"] = paid_ahead(slot) + cost
+	st["wages_paid"] = int(st.get("wages_paid", 0)) + cost
+	_morale_delta(slot, int(wages_doc().get("paid_morale_milli", 8000)) / 2)
+	return {"ok": true, "paid": cost, "ahead": paid_ahead(slot), "line": String(caps.get("ahead",
+		"You pay %d copper of wages ahead: the band is paid for %d days.")) % [cost, paid_ahead(slot) / per]}
 
 
 ## A member died in the field (the band records it; the glue calls it). Morale takes the ally_downed shock.
@@ -603,7 +637,7 @@ func slot_to_dict(slot: int) -> Dictionary:
 		"hold_yaw_mrad": int(st["hold_yaw_mrad"]), "next_num": int(st["next_num"]), "members": ms,
 		"shouts": int(st["shouts"]), "hires": int(st["hires"]), "kills": int(st.get("kills", 0)), "losses": int(st.get("losses", 0)),
 		"morale_milli": morale_milli(slot), "wage_day": int(st.get("wage_day", -1)), "wages_paid": int(st.get("wages_paid", 0)),
-		"deserted": int(st.get("deserted", 0)), "contract": SellswordContract.to_save(st.get("contract", {}) as Dictionary),
+		"paid_ahead_cp": int(st.get("paid_ahead_cp", 0)), "deserted": int(st.get("deserted", 0)), "contract": SellswordContract.to_save(st.get("contract", {}) as Dictionary),
 		"merc": (st.get("merc", {}) as Dictionary).duplicate(true), "march_army": int(st.get("march_army", 0))}
 
 
@@ -637,6 +671,9 @@ static func validate(d: Dictionary) -> String:
 		for k: String in ["wage_cp", "owed_cp", "unpaid_days"]:
 			if m.has(k) and (not (m[k] is int or (m[k] is float and float(m[k]) == floorf(float(m[k])))) or int(m[k]) < 0):
 				return "member %s: %s must be a whole number >= 0" % [id, k]
+	var pa: Variant = d.get("paid_ahead_cp", 0)
+	if not (pa is int or (pa is float and float(pa) == floorf(float(pa)))) or int(pa) < 0:
+		return "paid_ahead_cp must be a whole number >= 0"
 	var cv := SellswordContract.validate(d.get("contract", {}), d.get("merc", {}))
 	if cv != "":
 		return cv
@@ -664,6 +701,7 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 	st["losses"] = int(d.get("losses", 0))
 	st["wage_day"] = int(d.get("wage_day", -1))
 	st["wages_paid"] = int(d.get("wages_paid", 0))
+	st["paid_ahead_cp"] = maxi(0, int(d.get("paid_ahead_cp", 0)))
 	st["deserted"] = int(d.get("deserted", 0))
 	st["contract"] = SellswordContract.from_save(d.get("contract", {}))
 	st["merc"] = SellswordContract.merc_from_save(d.get("merc", {}))

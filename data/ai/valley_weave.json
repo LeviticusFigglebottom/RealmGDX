@@ -67,5 +67,31 @@
       "That's proper war gear on your horse. Expecting trouble?",
       "A war saddle! You'll be riding with the patrol next."
     ]
+  },
+  "rest": {
+    "doc": "Lane N time and sleep (QA audit 1 item 8; ValleyRest, docs/cloud/n/reach/fix_time.md): the wait key's card and the Flagon's question before a room. Beds are let from dusk to an hour before first light, so a night holds one sleep.",
+    "words": {
+      "wait_title": "Pass the time",
+      "wait_body": "You find somewhere to sit and let the time go by. Waiting is not sleeping: you will be as tired and hungry as the hours make you.",
+      "wait_hour": "Wait an hour",
+      "wait_midday": "Wait until midday ({until})",
+      "wait_dusk": "Wait until dusk ({until})",
+      "wait_dawn": "Wait until first light ({until})",
+      "wait_hour_inn": "Sit an hour in the common room",
+      "wait_dusk_inn": "Sit in the common room until dusk ({until})",
+      "waited": "You wait {h} h {m} min. It is {now}.",
+      "waited_h": "You wait {h} h. It is {now}.",
+      "no_wait_fight": "Not with a fight on your hands.",
+      "no_wait_below": "Down here there is no telling the hour. Get out first.",
+      "inn_title": "The Sunken Flagon",
+      "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",
+      "inn_sleep": "Take a room and sleep until {wake} ({rate} copper)",
+      "inn_short": "{purse} in your purse; a room is {rate}",
+      "inn_wanted": "The watch is asking after you: no room here until that's settled",
+      "inn_day": "The rooms are made up for the night and let from dusk ({from}). It is {now}. You can sit in the common room, or wait anywhere with the rest key.",
+      "fact_time": "Time",
+      "fact_purse": "Your purse",
+      "leave": "Not now"
+    }
   }
 }

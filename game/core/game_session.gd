@@ -610,6 +610,15 @@ func _snapshot_subsystems() -> Dictionary:
 	return snaps
 
 
+## Every registered subsystem's save state as it stands (a caller's rollback point; restore_subsystems puts it back).
+func snapshot_subsystems() -> Dictionary:
+	return _snapshot_subsystems()
+
+
+func restore_subsystems(snaps: Dictionary) -> void:
+	_restore_subsystems(snaps)
+
+
 func _restore_subsystems(snaps: Dictionary) -> void:
 	for sub_name: String in _subsystem_order:
 		if not snaps.has(sub_name):

@@ -133,15 +133,34 @@ static func make_shared(sh: Dictionary) -> Dictionary:
 	var stock := {}
 	for k: String in STOCKS:
 		stock[k] = int((sh.get("stock", {}) as Dictionary).get(k, 0))
-	return {"schema_version": SCHEMA_VERSION, "day": int(sh.get("day", 0)), "stock": stock,
+	var out := {"schema_version": SCHEMA_VERSION, "day": int(sh.get("day", 0)), "stock": stock,
 		"glut": _int_map(sh.get("glut", {})), "base_bp": _int_map(sh.get("base_bp", {}))}
+	_put_towns(out, sh)
+	return out
+
+
+## Cloud W (audit 1 item 5): the glut is a town's own. `glut` is the town the player stands in (`glut_sid`), the
+## other towns' gluts wait in `glut_away` {sid: {good: bp}}. Written only when the player has traded in another town,
+## so a save that never left Belorgard keeps its old shape.
+static func _put_towns(out: Dictionary, sh: Dictionary) -> void:
+	var away := {}
+	for k: Variant in (sh.get("glut_away", {}) as Dictionary):
+		var m := _int_map((sh["glut_away"] as Dictionary)[k])
+		if not m.is_empty():
+			away[str(int(str(k)))] = m
+	if not away.is_empty():
+		out["glut_sid"] = int(sh.get("glut_sid", 0))
+		out["glut_away"] = away
 
 
 static func read_shared(d: Dictionary) -> Dictionary:
 	var stock := {}
 	for k: String in STOCKS:
 		stock[k] = int((d.get("stock", {}) as Dictionary).get(k, 0))
-	return {"day": int(d.get("day", 0)), "stock": stock, "glut": _int_map(d.get("glut", {})), "base_bp": _int_map(d.get("base_bp", {}))}
+	var out := {"day": int(d.get("day", 0)), "stock": stock, "glut": _int_map(d.get("glut", {})), "base_bp": _int_map(d.get("base_bp", {}))}
+	if d.get("glut_away") is Dictionary:
+		_put_towns(out, d)
+	return out
 
 
 static func validate_slot(d: Dictionary) -> String:
@@ -172,6 +191,15 @@ static func validate_shared(d: Dictionary) -> String:
 			for v: Variant in (d[m] as Dictionary).values():
 				if not _whole(v):
 					return "%s holds a value that is not a whole number" % m
+	if d.has("glut_away"):
+		if not (d["glut_away"] is Dictionary) or not _whole(d.get("glut_sid", 0)):
+			return "glut_away must be a Dictionary and glut_sid a whole number"
+		for town: Variant in (d["glut_away"] as Dictionary).values():
+			if not (town is Dictionary):
+				return "glut_away holds a town that is not a Dictionary"
+			for v2: Variant in (town as Dictionary).values():
+				if not _whole(v2):
+					return "glut_away holds a value that is not a whole number"
 	return ""
 
 

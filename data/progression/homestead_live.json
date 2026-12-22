@@ -91,6 +91,7 @@
     "sleep": "Sleep in your own bed",
     "sleep_hint_ok": "You sleep until morning, free of charge.",
     "sleep_hint_none": "There is no bed yet.",
+    "sleep_hint_day": "Beds are for the night: from dusk (18:00) until first light. Wait with the rest key.",
     "slept": "You sleep in your own bed and wake at first light, rested.",
     "furnish": "Buy a {item} for the {slot} ({cost})",
     "furnish_hint": "The joiner in town brings it out today.",

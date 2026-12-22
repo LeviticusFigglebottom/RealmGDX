@@ -65,7 +65,7 @@ The spike is self-contained inside `spikes/m7_craft_crime/` (zero edits outside 
 Because `spikes/m7_craft_crime/` uses global `class_name` scripts, run a one-time headless import to generate `.godot/global_script_class_cache.cfg` before executing tests:
 
 ```powershell
-$godot = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$godot = "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 & $godot --headless --import --path spikes/m7_craft_crime
 & $godot --headless --path spikes/m7_craft_crime --script res://tests/test_m7_craft_crime.gd
 ```
@@ -96,7 +96,7 @@ Executed **twice** in separate Godot 4.8-beta5 headless processes:
 Rendered via windowed Vulkan Forward+:
 
 ```powershell
-$godot = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$godot = "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 & $godot --path spikes/m7_craft_crime --fixed-fps 30 --script res://tools/capture_m7_craft_crime.gd
 ```
 

@@ -20,6 +20,13 @@
     "great_dane_axe": "colossal",
     "lucerne_warhammer": "colossal"
   },
+  "weapon_weight": {
+    "wpn.blade.great": "colossal", "wpn.blade.thin": "light", "wpn.blade.chopper": "medium",
+    "wpn.short.sickle": "medium", "wpn.heavy.hatchet": "medium", "wpn.heavy.woodaxe": "heavy",
+    "wpn.blunt.club": "medium", "wpn.blunt.warhammer": "heavy", "wpn.blunt.maul": "colossal", "wpn.blunt.staff": "medium",
+    "wpn.polearm.boar_spear": "heavy", "wpn.polearm.pitchfork": "light", "wpn.unarmed.knuckles": "medium",
+    "wpn.thrown.net": "light", "wpn.thrown.flask": "light", "wpn.thrown.rock": "medium"
+  },
   "enemy_weight": {
     "bandit_skirmisher": "medium",
     "bandit_cleaver": "colossal",

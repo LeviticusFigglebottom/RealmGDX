@@ -17,7 +17,7 @@ extends SceneTree
 ##   cross   the weapon does not pass through the shield
 ## Clipping with the body is gear_clearance_probe's job.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_weapon_fit.gd
-##      [-- view=3p|1p  only=<item>  kit=soldier  out=<json>  all=1 (print passes too)]
+##      [-- view=3p|1p  models=1 (the other weapons of the armoury, on the stances of their archetypes)  only=<item>  kit=soldier  out=<json>  all=1 (print passes too)]
 
 const S := 1.0 / 16.0
 ## Weapons swung in both hands, whose heavy blows may touch the ground (the ground rule).
@@ -25,13 +25,15 @@ const TWO_HANDED: Array[String] = ["bastard_longsword", "great_dane_axe", "lucer
 const DT := 1.0 / 60.0
 const GRIP_CM := 2.0
 const EDGE_DEG := 25.0
+const HOOK_DEG := 42.0            # a sickle's inner edge and a pick's point bite when they are drawn through, not when they are square on
+const HOOKED: Array[String] = ["sickle", "war_pick"]
 const GUARD_DEG := 30.0
 const REST_DEG := 40.0            # beyond this a camera at the front quarter sees the board edge-on
 const AIM_DEG := 6.0
 const CAST_DEG := 45.0
 const WRIST_DEG := 80.0
-const TWO_EDGED: Array[String] = ["arming_sword", "bastard_longsword", "lucerne_warhammer", "ash_spear", "rondel_dagger"]
-const NO_EDGE: Array[String] = ["flanged_mace", "spell_staff"]
+## Held, and never swung: crossbow, sling and what is thrown (test_ranged_holds.gd).
+const NOT_SWUNG: Array[String] = ["crossbow", "sling", "throwing_knife", "throwing_axe", "javelin", "sling_stone", "oil_flask", "casting_net"]
 const CUTS: Array[StringName] = [&"right", &"left", &"overhead"]
 
 var _n := 0
@@ -40,6 +42,7 @@ var _by_check := {}
 var _rows: Array = []
 var _verbose := false
 var _only := ""
+var _models := false
 var _kit := "soldier"
 var _planting := false        # a fault stands on purpose: _check only notes that it was seen
 var _seen := 0
@@ -80,6 +83,8 @@ func _run() -> void:
 			view = a.substr(5)
 		elif a.begins_with("only="):
 			_only = a.substr(5)
+		elif a == "models=1":
+			_models = true
 		elif a.begins_with("kit="):
 			_kit = a.substr(4)
 		elif a.begins_with("out="):
@@ -108,6 +113,11 @@ func _run() -> void:
 
 func _kits() -> Array:
 	var out: Array = []
+	if _models or not (_only == "" or _only in WeaponKit.list_archetypes() or _only in WeaponKit.list_shields()):
+		for e: Array in GearHolds.every_weapon():
+			if e[0] != e[1] and not (e[0] in NOT_SWUNG) and (_only == "" or e[0] == _only):
+				out.append([e[0], ""])
+		return out
 	for arch: String in WeaponKit.list_archetypes():
 		out.append([arch, ""])
 	for kind: String in WeaponKit.list_shields():
@@ -117,7 +127,14 @@ func _kits() -> Array:
 	return out.filter(func(e: Array) -> bool: return (e[1] if e[1] != "" else e[0]) == _only)
 
 
-func _arm(actor: RigActor, arch: String, shield: String) -> Array:
+## Does it cut with either of two sides?
+static func either(name: String) -> bool:
+	return GearHolds.edge_of(name) == &"two" or name in ["lucerne_warhammer", "warhammer"]
+
+
+## `what`: an archetype or a model of one.
+func _arm(actor: RigActor, what: String, shield: String) -> Array:
+	var arch := GearHolds.archetype(what)
 	# As the valley arms the hero (living_valley._apply_active_weapon_loadout_to_player) and EncounterActor a foe.
 	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", shield != "", "steel")
 	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
@@ -127,7 +144,7 @@ func _arm(actor: RigActor, arch: String, shield: String) -> Array:
 	actor.anim.family = fam
 	actor.anim.bow_draw_weight = 0.0
 	actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-	var item := WeaponKit.make_archetype(arch)
+	var item := GearHolds.make(what)
 	actor.rig.hold(&"weapon_r", item)
 	actor.weapon = item
 	var sh: Node3D = WeaponKit.make_shield(shield) if shield != "" else null
@@ -240,20 +257,21 @@ func _judge_swing(view: String, label: String, arch: String, dir: StringName, be
 		var d := _deg(b.y, v)
 		_check(d <= EDGE_DEG, view, "thrust", "%s: point %.0f deg off its motion (limit %.0f)" % [label, d, EDGE_DEG])
 		return
-	if arch in NO_EDGE:
+	if GearHolds.edge_of(arch) == &"none":
 		return
 	var across := v - b.y * v.dot(b.y)             # the part of the motion that cuts
+	var limit := HOOK_DEG if arch in HOOKED else EDGE_DEG
 	var e := _deg(b.z, across)
-	if arch in TWO_EDGED:
+	if either(arch):
 		e = minf(e, 180.0 - e)
-	_check(e <= EDGE_DEG, view, "edge", "%s: edge %.0f deg off its motion (limit %.0f)" % [label, e, EDGE_DEG])
+	_check(e <= limit, view, "edge", "%s: edge %.0f deg off its motion (limit %.0f)" % [label, e, limit])
 	if best.has("meet_vel"):
 		var mb: Basis = best.meet_basis
 		var mv: Vector3 = best.meet_vel
 		var me := _deg(mb.z, mv - mb.y * mv.dot(mb.y))
-		if arch in TWO_EDGED:
+		if either(arch):
 			me = minf(me, 180.0 - me)
-		_check(me <= EDGE_DEG, view, "meet", "%s: edge %.0f deg off its motion at %.1f m/s where it meets the threat (limit %.0f)" % [label, me, mv.length(), EDGE_DEG])
+		_check(me <= limit, view, "meet", "%s: edge %.0f deg off its motion at %.1f m/s where it meets the threat (limit %.0f)" % [label, me, mv.length(), limit])
 
 
 ## Keeps the live frame at which the tip is farthest toward the threat.
@@ -301,10 +319,11 @@ func _third_person(stage: Node3D) -> void:
 	for s: Array in [[&"weapon_r", VoxelGear.GRIP_FRAME], [&"weapon_l", VoxelGear.GRIP_FRAME], [&"shield_l", VoxelGear.FOREARM_FRAME]]:
 		_check((actor.rig.sockets[s[0]] as Node3D).basis.is_equal_approx(s[1]), "3p", "frame", "socket %s has its written frame" % s[0])
 	for e: Array in _kits():
-		var arch: String = e[0]
+		var what: String = e[0]
+		var arch := GearHolds.archetype(what)
 		var shield: String = e[1]
-		var name := shield if shield != "" else arch
-		var held := _arm(actor, arch, shield)
+		var name := shield if shield != "" else what
+		var held := _arm(actor, what, shield)
 		var item: Node3D = held[0]
 		var sh: Node3D = held[1]
 		_check((sh if sh != null else item).basis.is_equal_approx(Basis.IDENTITY), "3p", "frame", "%s has no rotation of its own" % name)
@@ -353,7 +372,7 @@ func _third_person(stage: Node3D) -> void:
 						cross = cross or (sh != null and _crosses(item, sh))
 					if actor.fsm.state == ActionFSM.State.IDLE:
 						break
-				_judge_swing("3p", label, arch, dir, best)
+				_judge_swing("3p", label, what, dir, best)
 				# The ground rule (the lead, 12-17): a light blow ends above the ground; a heavy two-handed blow may be
 				# carried down until the tip touches, 0 to 3 cm into it, and no further.
 				var floor_cm := -3.0 if heavy and arch in TWO_HANDED else -2.0
@@ -404,14 +423,15 @@ func _first_person(stage: Node3D) -> void:
 	actor.standalone = false
 	var fwd := Vector3(0, 0, -1)
 	for e: Array in _kits():
-		var arch: String = e[0]
+		var what: String = e[0]
+		var arch := GearHolds.archetype(what)
 		var shield: String = e[1]
-		var name := shield if shield != "" else arch
-		_arm(actor, arch, shield)
+		var name := shield if shield != "" else what
+		_arm(actor, what, shield)
 		var vm := ViewModel.new(actor, actor.rig.desc, null, null)
 		stage.add_child(vm)
 		vm.attach_to_camera(cam, true)
-		var item := WeaponKit.make_archetype(arch)
+		var item := GearHolds.make(what)
 		vm.set_weapon(item, item.get_meta(&"family", &"blade"))
 		var sh: Node3D = WeaponKit.make_shield(shield) if shield != "" else null
 		vm.set_shield(sh)
@@ -455,7 +475,7 @@ func _first_person(stage: Node3D) -> void:
 							_meet(best, (tip.global_position - actor.global_position).dot(fwd), v, item)
 						if actor.fsm.state == ActionFSM.State.IDLE:
 							break
-					_judge_swing("1p", "%s %s %s" % [name, "heavy" if heavy else "light", dir], arch, dir, best)
+					_judge_swing("1p", "%s %s %s" % [name, "heavy" if heavy else "light", dir], what, dir, best)
 		vm.queue_free()
 		await process_frame
 
@@ -471,7 +491,7 @@ func _tick_vm(actor: RigActor, vm: ViewModel, n: int) -> void:
 func _held_at(item: Node3D, arch: String) -> float:
 	var gl := item.get_node_or_null("GripL") as Node3D
 	var two: bool = int(item.get_meta(&"hands", 1)) >= 2 and gl != null and arch != "spell_staff" and arch != "recurve_bow"
-	var at: float = (gl.position.y if two else 0.0) + float(ViewStances.CHOKE.get(StringName(arch), 0.0))
+	var at: float = (gl.position.y if two else 0.0) + ViewStances.choke(item)
 	_check(at < (item.get_node("Tip") as Node3D).position.y * 0.75, "1p", "grip", "%s: the fist is on the haft, clear of the head" % arch)
 	return at
 

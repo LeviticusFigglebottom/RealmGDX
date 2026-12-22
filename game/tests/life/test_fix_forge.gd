@@ -311,12 +311,16 @@ func _run() -> void:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	via = await _go(door + od * 5.5, 0.8)
+	# Under the rest's words (E does nothing where the HUD shows none: QA audit 1 item 3, test_z_e_rule): 2 m out.
+	via = await _go(door + od * 2.0, 0.6)
 	_look_at(door + od * 10.0)
 	await _frames(3)
+	if not _prompt().contains("Rest at the Tavern"):
+		via += ", stepped round to '%s'" % await _find_prompt(door, 2.0, "Rest at the Tavern")
 	var t_sleep := _tick()
 	var sleep_pr := _prompt()
 	await _key(KEY_E)
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(10)
 	await _close_all()
 	print("  sleep at the Flagon by %s (HUD '%s'): clock %s -> %s" % [via, sleep_pr, _clock(t_sleep), _clock(_tick())])

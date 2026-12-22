@@ -225,16 +225,27 @@ func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 	return {"ok": rt.last_trip != before, "trip": rt.last_trip.duplicate(true), "ids": ids}
 
 
-## A night at the Flagon: stand a few steps out from its door and press the interact key (action_rest_tavern).
+## A night at the Flagon: stand a few steps out from its door, press the interact key and take the room on its card.
 func _rest_at_inn(v: LivingValley) -> int:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e.get("door", v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	var od: Vector3 = e.get("out_dir", Vector3(0.0, 0.0, 1.0))
-	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 4.0
+	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
 	await _press_action(&"interact")
 	await _frames(3)
+	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
+	# common room's "until dusk" comes first.
+	var rq := ValleyRest.of(v)
+	if rq.card_open() and not rq.choice_ids().has("sleep") and rq.choice_ids().has("wait_dusk"):
+		rq._card.choice_selected.emit("wait_dusk")
+		await _frames(3)
+		await _press_action(&"interact")
+		await _frames(3)
+	if rq.card_open() and rq.choice_ids().has("sleep"):
+		rq._card.choice_selected.emit("sleep")
+		await _frames(3)
 	return int(v.session.chronicle.call(&"get_tick")) - t0
 
 

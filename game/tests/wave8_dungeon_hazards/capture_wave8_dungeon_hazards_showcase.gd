@@ -8,13 +8,13 @@ extends SceneTree
 ## Unblockable Heavy telegraph, hit-stop receipt, and brazier sightline telemetry).
 ##
 ## Output PNG (outside git repo):
-##   C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_post2\renders\wave8_dungeon_hazards_showcase.png
+##   C:\Users\<user>\AppData\Local\Temp\realm_ag\wave_post2\renders\wave8_dungeon_hazards_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --resolution 1920x1080 --path game --script res://tests/wave8_dungeon_hazards/capture_wave8_dungeon_hazards_showcase.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
-const DEFAULT_OUT_PNG := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave8_dungeon_hazards_showcase.png"
+const DEFAULT_OUT_PNG := "user://renders/wave8_dungeon_hazards_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 
