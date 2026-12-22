@@ -25,6 +25,28 @@ static func clips(creature: String) -> Dictionary:
 	return CreatureLibrary.spec_of(creature).get("clips", {}) as Dictionary
 
 
+## The clip of a figure nearest to what a scene asks of it, in the words of the farm and forest animals as well as the
+## monsters': a scene that wants a beast `alert`, `crouch`ed on its kill or `sit`ting gets what this one has for that.
+static func clip_for(creature: String, want: String) -> String:
+	var has_c := clips(creature)
+	if has_c.has(want):
+		return want
+	for c: String in ({"alert": ["notice", "stand"], "crouch": ["feed", "rest"], "sit": ["rest"], "lie": ["rest"], "graze": ["feed"], "eat": ["feed"],
+			"notice": ["alert"], "feed": ["crouch", "graze"], "rest": ["lie", "sit"], "run": ["gallop", "walk"]}.get(want, []) as Array):
+		if has_c.has(c):
+			return c
+	return "stand"
+
+
+## What to draw for a species that a scene (a road encounter, a den) wants to show: [creature, coat, size]. Every species of
+## the game has a body of its own; [] only for one no data knows. `uid` any number of its own, so a pack is mixed.
+static func stand_in(species: String, uid := 0, leads := false) -> Array:
+	var c := DungeonBestiary.creature_of(species)
+	if not has(c):
+		return []
+	return [c, coat(c, uid, leads), float(age(c, uid, leads, INF)[1])]
+
+
 ## Which coat a body wears: a leader its leader's look, the rest the others in turn, so a band is mixed and its head
 ## can be picked out. `uid` any number of its own.
 static func coat(creature: String, uid: int, leads: bool) -> int:

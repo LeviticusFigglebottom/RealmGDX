@@ -273,6 +273,33 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	return true
 
 
+## Puts `n` of a species on open ground at `at` now, awake to whoever comes, for whatever asks (a road encounter): real
+## bodies that fight, fall and are searched like a lair's. Returns their WildBestiary (alive_count() says how it goes), or
+## null where the ground is not in or the species has no body. They go when nobody is near, or with send_away().
+func raise_at(species: String, n: int, at: Vector3, key := 0) -> WildBestiary:
+	if _torn or world == null or not is_instance_valid(world) or not MonsterLook.has(DungeonBestiary.creature_of(species)):
+		return null
+	var id := -(absi(key if key != 0 else hash([species, at])) % 0x3fffffff) - 1        # below nought: no cell's
+	if lairs.has(id):
+		return lairs[id] as WildBestiary
+	if _doc.is_empty():
+		_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
+	var res := _data().resolve_species(species)
+	cleared.erase(id)
+	slain.erase(id)
+	if not _raise(id, {"species": species, "lair": "road", "at": Vector2(at.x, at.z), "n": clampi(n, 1, 8), "size": String(res.get("size", "medium")), "night_only": false, "id": id}):
+		return null
+	return lairs[id] as WildBestiary
+
+
+func send_away(b: WildBestiary) -> void:
+	for id: int in lairs.keys():
+		if lairs[id] == b:
+			_drop(id)
+			cleared.erase(id)
+			slain.erase(id)
+
+
 const CORPSE_GONE_S := 1.0e6
 
 

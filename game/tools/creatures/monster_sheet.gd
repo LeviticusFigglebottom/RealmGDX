@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane creatures: monsters of one group in a line beside a man of the game's own people, all at one scale, under the
 ## valley's kind of daylight; then the same line as black shapes against the sky; then what they do. For judging looks.
 ##   godot --path game --script res://tools/creatures/monster_sheet.gd -- out=<dir> job=<name>:<species[:coat]>,<...> [job=...]
-##       [mode=line,shape,acts,face] [baked=1] [size=1920x1080] [dark=0] [people=1]
+##       [mode=line,shape,acts,face,strip] [baked=1] [size=1920x1080] [dark=0] [people=1]
 ## A species may say its age (salamander_drake:slag@young). Human foes are drawn as the game draws them near: the people's
 ## figures (PersonFoe); people=0 shows the crowd bodies that stand in for them far off.
 ## Writes <dir>/<name>_<mode>.png.
@@ -80,6 +80,8 @@ func _run() -> void:
 					await _acts(j)
 				"face":
 					await _faces(j)
+				"strip":
+					await _strip(j)
 				_:
 					ground.visible = m != "shape"
 					await _line(j, m)
@@ -113,7 +115,22 @@ func _drop(f: Node3D) -> void:
 
 
 func _head(f: Node3D) -> Vector3:
-	return (f as CrowdRig).head_global() if f is CrowdRig else f.transform * (f as CreatureRig).point("head")
+	return (f as CrowdRig).head_global() if f is CrowdRig else _bone_of(f as CreatureCrowd, "head")
+
+
+## Where a bone of one of a crowd is now.
+func _bone_of(c: CreatureCrowd, bone: String) -> Vector3:
+	var mo := CreatureMotion.new(CreatureLibrary.spec_of(c.model.key.get_slice("+", 0)))
+	var i := -1
+	for b in mo.names.size():
+		if String(mo.names[b]) == bone:
+			i = b
+	if i < 0:
+		return Vector3.ZERO
+	mo.begin()
+	mo.add(mo.clips["stand"], 0.0)
+	mo.solve()
+	return c.transform * (mo.xf[i] as Transform3D).origin
 
 
 func _person(sp: String, look: String, clip: String, phase: float) -> Node3D:
@@ -145,18 +162,80 @@ func _figure(what_in: String, clip := "stand", phase := 0.1) -> Node3D:
 		var pn := _person(sp, look, clip, phase)
 		if pn != null:
 			return pn
-	var rig := CreatureRig.new()
-	_world.add_child(rig)
-	rig.setup(sp, [], what.get_slice(":", 1) if what.contains(":") else String((CreatureLibrary.spec_of(sp).get("coats", {"": 0}) as Dictionary).keys()[0]))
-	if rig.motion.clips.has(clip):
-		rig.play(clip, 0.0, phase, true)
-		for _k in 16:
-			rig.set_phase(phase)
-			rig.advance(0.02, true)
-			rig._cur_phase = phase
-		rig.advance(0.0, true)
-	rig.scale = Vector3.ONE * _size_of(what_in)
-	return rig
+	# As the game draws it: one of a crowd, by the crowd's shader (its stuffs move there, not on a skeleton).
+	var c := CreatureCrowd.make("One", sp, [], 1, true)
+	_world.add_child(c)
+	var pl := CreatureCrowd.Play.new()
+	c.set_meta(&"play", pl)
+	c.set_meta(&"coat", maxi(0, c.model.coats.find(what.get_slice(":", 1))) if what.contains(":") else 0)
+	_show(c, clip, phase)
+	c.scale = Vector3.ONE * _size_of(what_in)
+	return c
+
+
+func _show(f: Node3D, clip: String, phase: float) -> void:
+	var c := f as CreatureCrowd
+	var pl: CreatureCrowd.Play = c.get_meta(&"play")
+	pl.clip = maxi(0, c.model.clip_index(clip))
+	pl.last = pl.clip
+	pl.phase = phase
+	pl.fade = 0.0
+	c.begin()
+	c.add(Transform3D.IDENTITY, pl, int(c.get_meta(&"coat")))
+	c.finish()
+
+
+## A strip: what one does in time, ten pictures a row, a person beside it: [clip, seconds between, metres a second].
+const STRIPS := [["stand", 0.32, 0.0], ["walk", 0.12, 1.3], ["fight", 0.13, 0.0], ["dead", 0.12, 0.0]]
+
+
+func _strip(j: Array) -> void:
+	var cell := Vector2i(384, 330)
+	var n := 10
+	for w: String in j[1]:
+		var st := MonsterLook.stature(w.get_slice("@", 0).get_slice(":", 0))
+		var k := _size_of(w)
+		var h := maxf(1.8, float(st.get("height", 1.4)) * k)
+		var l := maxf(0.8, float(st.get("length", 1.0)) * k)
+		var span := maxf(h * 1.45, l * 0.95 + 1.6)
+		var sheet := Image.create_empty(cell.x * n, cell.y * STRIPS.size(), false, Image.FORMAT_RGB8)
+		var was := _vp.size
+		_vp.size = cell
+		var man := _man()
+		man.position = Vector3(-l * 0.36 - 0.75, 0.0, l * 0.18)
+		var dist := span * 0.5 / tan(deg_to_rad(_cam.fov * 0.5)) + 0.5
+		_cam.position = Vector3(-0.3, span * 0.36 + dist * 0.12, dist)
+		_cam.look_at(Vector3(-0.3, span * 0.36, 0.0))
+		for r in STRIPS.size():
+			var what: Array = STRIPS[r]
+			var f := _figure(w, "stand" if what[0] == "fight" else String(what[0]), 0.0)
+			f.rotation.y = deg_to_rad(52.0)
+			var t := 0.0
+			for c in n:
+				if f is CreatureCrowd:
+					var cw := f as CreatureCrowd
+					var d: Dictionary = cw.motion_clips.get(what[0], {"cycle_s": 1.0, "stride": 0.0})
+					if what[0] == "fight":
+						_show(f, "rear" if c < 5 else "strike", c / 4.0 if c < 5 else (c - 5) / 4.0)
+					elif float(d["stride"]) > 0.0:
+						_show(f, String(what[0]), fposmod(t * maxf(1.0, k * h * 0.6) * float(what[2]) / (float(d["stride"]) * k), 1.0))
+					elif bool(d.get("loop", false)):
+						_show(f, String(what[0]), fposmod(t / float(d["cycle_s"]), 1.0))
+					else:
+						_show(f, String(what[0]), minf(1.0, float(c) / (n - 1)))
+				else:
+					(_folk[f] as PersonFoe).show(f.transform, "rear" if what[0] == "fight" and c < 5 else ("strike" if what[0] == "fight" else String(what[0])),
+						(c / 4.0 if c < 5 else (c - 5) / 4.0) if what[0] == "fight" else float(c) / (n - 1), 0.58, float(what[1]), float(what[2]), 1, Vector3.ZERO, 5.0)
+				await create_timer(float(what[1])).timeout
+				var im := await _grab()
+				im.convert(Image.FORMAT_RGB8)
+				sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
+				t += float(what[1])
+			_drop(f)
+		_drop(man)
+		_vp.size = was
+		sheet.save_jpg(String(_a["out"]).path_join("%s_strip.jpg" % w.replace(":", "_").replace("@", "_")), 0.9)
+		print("saved %s_strip" % w)
 
 
 ## All in a row, a man at the left end, one scale.

@@ -113,8 +113,9 @@ const CREATURE_VARIANTS := {"skeleton": [
 const VARIANTS_LIKE := {"skeleton_host": ["skeleton", "bare"]}
 ## Lane creatures (stage four): any other species the creature kit has a figure for is drawn as one crowd, its looks being
 ## coats of one mesh. The first three (IMPACT_MATERIAL names them: the barrow's fights) keep their own rules and numbers.
+const IDLE_EVERY_S := 11.0
 const NOTICE_S := 0.8                 # a body with a `notice` clip stops this long and shows it has seen him
-const HEADROOM_MAX := 160             # voxels looked up through for a roof (10 m)
+const HEADROOM_MAX := 400             # voxels looked up through for a roof (25 m: a roost holds an ancient drake)
 var _matter_mm: MultiMeshInstance3D = null
 var _rig_height: Dictionary = {}        # species -> metres
 var _vol: VoxelVolume = null            # the level's voxels, while setup reads the roofs from it
@@ -546,9 +547,7 @@ func _headroom(c: Vector3i) -> float:
 	var sz := _vol.get_size()
 	for dy in range(4, HEADROOM_MAX):
 		var y := c.y + dy
-		if y >= sz.y:
-			break
-		if _vol.get_voxel(c.x, y, c.z) != 0:
+		if y >= sz.y or _vol.get_voxel(c.x, y, c.z) != 0:      # a roof, or the end of what the level holds
 			return float(dy) * S
 	return float(HEADROOM_MAX) * S
 
@@ -979,7 +978,7 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 				rec.attack_t = -1.0
 		if float(rec.seen_t) >= 0.0:
 			rec.seen_t += dt
-			if float(rec.seen_t) > NOTICE_S or int(rec.hurt_by_slot) >= 0:
+			if float(rec.seen_t) > float(rec.get("seen_s", NOTICE_S)) or int(rec.hurt_by_slot) >= 0:
 				rec.seen_t = -1.0
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
@@ -1087,6 +1086,11 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if not bool(rec.awake) and not IMPACT_MATERIAL.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
+		var shows := MonsterLook.clips(String(rec.figure))
+		var first := not bool(rec.get("met", false)) and shows.has("signature")      # the first time, as only its kind does
+		rec.met = true
+		rec.seen_clip = "signature" if first else "notice"
+		rec.seen_s = float((shows["signature"] as Dictionary).get("cycle_s", NOTICE_S)) if first else NOTICE_S
 	rec.awake = true
 	if float(rec.seen_t) >= 0.0:
 		_face(rec, _nearest_pos(rec, rows))
@@ -2687,12 +2691,19 @@ func _sync_crowds(dt: float) -> void:
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif float(rec.seen_t) >= 0.0:
-			clip = "notice"
-			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
+			clip = String(rec.get("seen_clip", "notice"))
+			phase = clampf(float(rec.seen_t) / float(rec.get("seen_s", NOTICE_S)), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
 		elif kit and not bool(rec.awake):
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
+			if clip != "rest" and crowd.has_clip("idle"):      # now and then it sniffs, preens, mutters: each in its own time
+				var takes := float((MonsterLook.clips(String(rec.figure)).get("idle", {}) as Dictionary).get("cycle_s", 4.0))
+				var calm := fposmod(float(rec.get("calm_t", 0.0)) + dt, IDLE_EVERY_S + float(posmod(int(rec.uid), 7)))
+				rec.calm_t = calm
+				if calm < takes:
+					clip = "idle"
+					phase = calm / takes
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops

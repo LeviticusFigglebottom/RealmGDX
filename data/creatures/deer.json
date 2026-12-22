@@ -100,7 +100,7 @@
         {"bone": "head", "ch": "rx", "amp": 5, "k": 2},
         {"bone": "neck2", "ch": "ry", "amp": 5},
         {"bone": "jaw", "ch": "rx", "amp": 5, "k": 4},
-        {"bones": ["tail0", "tail1"], "ch": "rz", "amp": 11.200000000000001, "k": 2}
+        {"bones": ["tail0", "tail1"], "ch": "rz", "amp": 11.2, "k": 2}
       ]
     },
     "alert": {"cycle_s": 3.0, "pose": {"neck1": [-10, 0, 0], "neck2": [-6, 0, 0], "head": [12, 0, 0], "ear_l": [0, 14, 0], "ear_r": [0, -14, 0]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 0.5, "k": 2}, {"bone": "head", "ch": "ry", "amp": 3}]},
@@ -113,7 +113,7 @@
         {"bone": "hind", "ch": "ry", "amp": 3, "at": 0.05},
         {"bone": "chest", "ch": "ry", "amp": 2, "at": 0.55},
         {"bone": "neck1", "ch": "rx", "amp": 3, "k": 2, "at": 0.6},
-        {"bone": "head", "ch": "rx", "amp": 2.0999999999999996, "k": 2, "at": 0.8},
+        {"bone": "head", "ch": "rx", "amp": 2.1, "k": 2, "at": 0.8},
         {"bones": ["tail0", "tail1"], "ch": "rz", "amp": 7, "at": 0.2}
       ]
     },

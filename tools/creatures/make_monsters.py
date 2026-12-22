@@ -17,7 +17,7 @@ import monster_kit as mk                                            # noqa: E402
 
 OUT = os.path.join(HERE, "..", "..", "data", "creatures")
 # what a blow rings on when it is not flesh
-SURFACE = dict({q: "bone" for q in ("bone_dragon", "wendigo", "ash_ghoul")}, **{q: "stone" for q in ("stone_giant", "chalk_giant", "crystal_golem", "obsidian_golem", "kurgan_guardian", "magma_wyrm")},
+SURFACE = dict({q: "bone" for q in ("bone_dragon", "wendigo", "ash_ghoul")}, **{q: "stone" for q in ("stone_giant", "chalk_giant", "crystal_golem", "obsidian_golem", "kurgan_guardian", "magma_wyrm", "vault_warden", "vault_warden_bare", "vault_warden_shield")},
                **{q: "wood" for q in ("leshy", "green_man", "rot_hulk", "vine_horror", "scarecrow_thing", "mimic", "shrieker", "myconid")}, **{q: "metal" for q in ("barrow_wight", "draugr", "revenant_soldier")})
 # whose voice it has (data/ai/animal_voices.json `kin`) and how deep: big throats are slow and low
 VOICE = {}
@@ -33,7 +33,7 @@ for kin, who in {
         "folk": "bandit:1.0 deserters:.95 grave_robbers:1.05 raiders:1.0 pirates:.95 smugglers:1.05 wreckers:.95 serpent_cult:1.0 bone_cult:.95 tyrant_guard:.85 centaur_band:.85"}.items():
     for w in who.split():
         VOICE[w.split(":")[0]] = {"kin": kin, "pitch": float(w.split(":")[1])}
-GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk"]
+GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk", "monsters_boss"]
 
 
 def every():
@@ -50,7 +50,8 @@ def one(sid):
     mk.fit_gait(d)
     mk.settle(d)
     mk.soften_fall(d)
-    d = mk.describe(d, d.spec(), SURFACE.get(sid, "flesh"), VOICE.get(sid))
+    import stuffs
+    d = mk.describe(d, stuffs.dress(d.spec()), SURFACE.get(sid, "flesh"), VOICE.get(sid))
     return mk.dump(d)
 
 

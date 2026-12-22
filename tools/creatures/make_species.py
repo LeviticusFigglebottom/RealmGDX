@@ -615,7 +615,8 @@ def main():
             kept.append(i)                   # corrected by hand since it was written: not ours to throw away
             continue
         with open(os.path.join(OUT, i + ".json"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(dump(P.get("build", quad)(P)) + "\n")
+            from tidy import tidy
+            f.write(dump(tidy(P.get("build", quad)(P))) + "\n")
         print(i)
     if kept:
         print("kept as they are (already written; --force overwrites, and loses what was corrected by hand): " + ", ".join(kept))

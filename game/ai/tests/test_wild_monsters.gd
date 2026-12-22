@@ -79,6 +79,25 @@ func _run() -> void:
 		b11.free()
 		w11.free()
 	_ok("WILD-11 they are drawn where they fight, on the ground", far_off.is_empty(), str(far_off))
+	# WILD-12: any species a scene names has its own body and a pose for what it is asked to do; and a pack put on the road is
+	# real: on its ground, awake to him, drawn, and gone when it is sent
+	var nobody: Array = []
+	for sid: String in md.species:
+		var si := MonsterLook.stand_in(sid, 3)
+		if si.is_empty() or not MonsterLook.clips(String(si[0])).has(MonsterLook.clip_for(String(si[0]), "stand")) or (not MonsterLook.stature(String(si[0])).is_empty() and (MonsterLook.clip_for(String(si[0]), "alert") != "notice" or MonsterLook.clip_for(String(si[0]), "crouch") != "feed")):
+			nobody.append(sid)
+	var rw := FakeWorld.new()
+	root.add_child(rw)
+	var road := WildMonsters.new()
+	root.add_child(road)
+	road.setup(rw, {"world_seed": 5, "visuals": true})
+	var pack := road.raise_at("black_dog", 3, Vector3(40, 2, 60), 77)
+	var twice := road.raise_at("black_dog", 3, Vector3(40, 2, 60), 77)
+	var there := pack != null and twice == pack and pack.occupants.size() == 3 and pack.alive_count() == 3 and pack.nearest_m(Vector3(40, 2, 60)) < 8.0 and road.foes_at(Vector3(42, 2, 60)) == pack and pack.get_child_count() > 0
+	road.send_away(pack)
+	_ok("WILD-12 whatever a road calls up has its own body, and is there to be fought", nobody.is_empty() and there and road.lairs.is_empty() and road.raise_at("no_such_beast", 2, Vector3.ZERO) == null, "%d species, without %s" % [md.species.size(), str(nobody)])
+	road.free()
+	rw.free()
 	# WILD-02: a lair of one species on open ground
 	var world := FakeWorld.new()
 	root.add_child(world)
