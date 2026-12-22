@@ -184,7 +184,7 @@ func _build_terrain() -> void:
 		verts += v.size()
 		if relief[t] > 10.0:
 			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			Kit.put_surface(mesh, arrays)
 			mesh.surface_set_material(0, terrain_material())
 			var mi := MeshInstance3D.new()
 			mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
@@ -208,7 +208,7 @@ func _build_terrain() -> void:
 		var bt := Kit.Batch.new()
 		for t2: int in blocks[bkeys[b]]:
 			bt.add_arrays(out[t2], Transform3D.IDENTITY)
-		bmesh[b] = bt.commit(tmat, tmat),
+		bmesh[b] = bt.commit(tmat, tmat, true),
 		bkeys.size(), -1, true, "voxel terrain blocks")
 	LoadTrace.wait_group(bgrp)
 	for b2 in bkeys.size():
@@ -924,7 +924,7 @@ func _build_flora() -> void:
 		var umi := MeshInstance3D.new()
 		umi.name = "under_%s_%s" % [rp[0], rp[1]]
 		ub.shift(-ucentre)
-		umi.mesh = ub.commit(material(), glow_material())
+		umi.mesh = ub.commit(material(), glow_material(), true)
 		umi.position = ucentre
 		umi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		umi.visibility_range_end = UNDER_RANGE_M + REGION_M * 0.71
@@ -1441,6 +1441,9 @@ func _shadows_by_distance(list: Array, focus: Array[Vector3], reach: float) -> v
 				near2 = true
 				break
 		var mi3: GeometryInstance3D = rec2["mi"]      # a mesh, or a town's building variants
+		if mi3.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			mi3.visible = near2                    # a town site's plain shadow mesh (RegionSites._shade_node)
+			continue
 		var want2 := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi3.cast_shadow != want2:
 			mi3.cast_shadow = want2
@@ -1686,7 +1689,7 @@ func _build_dressing(between := Callable()) -> void:
 			bt.move_glow_to(gb)
 			cell_glow[ci] = gb
 			if not bt.is_empty():
-				cell_mesh[ci] = bt.commit(mat_v, mat_g)
+				cell_mesh[ci] = bt.commit(mat_v, mat_g, true)
 		cell_batches[ci] = bt
 		cell_cols[ci] = faces,
 		cell_keys.size(), -1, true, "voxel craft merge")
@@ -1853,7 +1856,7 @@ func _build_dressing(between := Callable()) -> void:
 		if not bb.is_empty():
 			var mi2 := MeshInstance3D.new()
 			mi2.name = "Boundary_%02d" % key3
-			mi2.mesh = bb.commit(material(), glow_material())
+			mi2.mesh = bb.commit(material(), glow_material(), true)
 			mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi2.visibility_range_end = BOUNDARY_RANGE_M
 			mi2.visibility_range_end_margin = 10.0

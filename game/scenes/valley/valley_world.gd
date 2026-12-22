@@ -346,6 +346,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
+			region.hurry_fn = func() -> bool: return not _holds.is_empty() and _holds.size() >= players.size()      # nobody plays: all wait behind the card
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and DisplayServer.get_name() != "headless":
@@ -915,6 +916,8 @@ class ArrivalHold extends RefCounted:
 	var at := Vector3.ZERO               # where it is pinned (never under the design's ground)
 	var t := 0.0
 	var corrected := false
+	var houses := false                  # it came from far off: the town in view is waited for too
+	var t_ground := 0.0                  # how long its ground has been live
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1126,7 +1129,8 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or ground_live_at(p.x, p.z):
+	var far_off := not from_net and body.global_position.distance_to(p) > HOUSES_JUMP_M        # a journey, not a step
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and not (far_off and _houses_due(p))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1138,6 +1142,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	h.at = Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
 	h.corrected = corrected
 	h.net = from_net
+	h.houses = far_off
 	_holds[h.body.get_instance_id()] = h
 	_pin(h)
 	_arrival_note("%s held at %s until the ground there is live" % [body.name, _FallNetT.pos_str(h.at)])
@@ -1243,6 +1248,16 @@ func _release(h: ArrivalHold, to: Vector3, corrected: bool) -> void:
 	arrival_released.emit(who, to, corrected or h.corrected)
 
 
+## A traveller set down in or before a town never seen saw its houses come up one by one. He is held until those within
+## HOUSES_M stand (in whatever form), HOUSES_WAIT_S at most once his ground is live.
+const HOUSES_M := 130.0
+const HOUSES_WAIT_S := 40.0
+const HOUSES_JUMP_M := 60.0
+
+func _houses_due(p: Vector3) -> bool:
+	return region != null and region.visuals and not region.houses_stand(p.x, p.z, HOUSES_M)
+
+
 func _tick_holds(dt: float) -> void:
 	for h: ArrivalHold in _holds.values().duplicate():
 		if not is_instance_valid(h.body) or h.body.is_queued_for_deletion() or (h.rider != null and not is_instance_valid(h.rider)):
@@ -1258,6 +1273,13 @@ func _tick_holds(dt: float) -> void:
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
+			h.t_ground += dt
+			if h.houses and h.t_ground < HOUSES_WAIT_S and _houses_due(h.at):
+				if h.rider == null:                    # pinned on, behind the card, until the houses in view stand
+					h.body.global_position = h.at
+					if h.body is CharacterBody3D:
+						(h.body as CharacterBody3D).velocity = Vector3.ZERO
+				continue
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)

@@ -566,7 +566,12 @@ func bind_all(ctx: Dictionary) -> void:
 	_defer(&"inventory", func(s: Control) -> void:
 		(s as InventoryScreen).gear_host = gear_host
 		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
-	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
+	var site_cb: Callable = ctx.get("map_site_callback", Callable())
+	_defer(&"map", func(s: Control) -> void:
+		var ms := s as MapScreen
+		ms.bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp)
+		if site_cb.is_valid() and not ms.site_selected.is_connected(site_cb):
+			ms.site_selected.connect(site_cb))
 	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
 	_defer(&"crafting", func(s: Control) -> void:
 		if chronicle != null and chronicle.has_method(&"get_year"):

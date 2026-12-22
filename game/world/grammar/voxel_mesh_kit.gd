@@ -241,6 +241,24 @@ static func to_mesh(arrays: Array, mat: Material) -> ArrayMesh:
 	return mesh
 
 
+## See Batch.put_surface.
+static func put_surface(mesh: ArrayMesh, a: Array) -> void:
+	Batch.put_surface(mesh, a)
+
+
+## Mesh arrays with every vertex colour multiplied by `tint` (alpha, the sky openness, left alone).
+static func tinted(a: Array, tint: Color) -> Array:
+	if tint == Color.WHITE:
+		return a
+	var out := a.duplicate()
+	var c := (a[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+	for i in c.size():
+		var k := c[i]
+		c[i] = Color(k.r * tint.r, k.g * tint.g, k.b * tint.b, k.a)
+	out[Mesh.ARRAY_COLOR] = c
+	return out
+
+
 ## Merges meshes into one opaque surface and one glow surface. Native "solid" and "sway" surfaces share the voxel
 ## shader, so both go to the opaque surface.
 class Batch:
@@ -359,7 +377,8 @@ class Batch:
 		gix = PackedInt32Array()
 		return mesh
 
-	func commit(mat: Material, glow_mat: Material) -> ArrayMesh:
+	## `packed`: 24 bytes a vertex for 36 (put_surface): for what is only drawn.
+	func commit(mat: Material, glow_mat: Material, packed := false) -> ArrayMesh:
 		var mesh := ArrayMesh.new()
 		if not v.is_empty():
 			var a: Array = []
@@ -370,7 +389,7 @@ class Batch:
 			a[Mesh.ARRAY_TEX_UV] = uv
 			a[Mesh.ARRAY_TEX_UV2] = uv2
 			a[Mesh.ARRAY_INDEX] = ix
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			_put(mesh, a, packed)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
 		if not gv.is_empty():
 			var a2: Array = []
@@ -381,6 +400,31 @@ class Batch:
 			a2[Mesh.ARRAY_TEX_UV] = guv
 			a2[Mesh.ARRAY_TEX_UV2] = guv2
 			a2[Mesh.ARRAY_INDEX] = gix
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+			_put(mesh, a2, packed)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, glow_mat)
 		return mesh
+
+	## Adds a surface to `mesh` with its attributes packed (16-bit positions inside the surface's own box, 24 bytes a vertex
+	## for 36) when the box is small enough that a step of it is two millimetres at most (a 128 m block); whole otherwise. Nothing that is read
+	## back (RegionSites.raw_decodable) may be stored so.
+	const PACK_MAX_M := 130.0
+
+	static func put_surface(mesh: ArrayMesh, a: Array) -> void:
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var flags := 0
+		if a[Mesh.ARRAY_NORMAL] != null and not v.is_empty():
+			var lo := v[0]
+			var hi := v[0]
+			for i in range(0, v.size(), 4):         # a corner of every face is enough to know the size by
+				lo = lo.min(v[i])
+				hi = hi.max(v[i])
+			var d := hi - lo
+			if maxf(d.x, maxf(d.y, d.z)) < PACK_MAX_M:
+				flags = Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+
+	static func _put(mesh: ArrayMesh, a: Array, packed: bool) -> void:
+		if packed:
+			put_surface(mesh, a)
+		else:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)

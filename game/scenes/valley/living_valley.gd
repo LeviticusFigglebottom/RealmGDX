@@ -1360,6 +1360,7 @@ func _bind_hud_orchestrator() -> void:
 		"sites": _build_orchestrator_sites(),
 		"market_state": _build_orchestrator_market_state(),
 		"travel_callback": Callable(self, &"_on_map_travel_requested"),
+		"map_site_callback": Callable(self, &"_on_map_site_selected"),
 		"opening_hook": "Every deed in %s ripples across prices, rumours, the Chronicle, and the square." % sname,
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
@@ -1485,6 +1486,15 @@ func _map_world_pins() -> Array:
 		var p: Vector3 = wp["pos"]
 		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "kind": "waypoint"})
 	return out
+
+
+## A place looked at on the map may be the next one gone to: its houses grow while he still reads (RegionPager.expect).
+func _on_map_site_selected(_slot: int, site_id: int) -> void:
+	if session == null or world == null or world.region == null:
+		return
+	var idx := hamlet_index_for(site_id)
+	if idx >= 0 and idx != _hamlet_idx:
+		world.region.expect(world.hamlet_arrival(idx))
 
 
 func _on_map_travel_requested(target_site_id: int) -> void:
@@ -3336,6 +3346,10 @@ func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
 
 func _apply_initial_graphics_quality() -> void:
 	var target_preset := _GraphicsQuality.current_preset
+	if prefs_store != null and prefs_store.has_pref("graphics.quality"):
+		graphics_quality_summary = _GraphicsQuality.apply_prefs(prefs_store, local_slot, self, get_viewport())
+		GraphicsMeter.mount(self, prefs_store, local_slot)
+		return
 	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
 		var rd := int(prefs_store.get_pref(local_slot, "display.render_distance"))
 		if rd <= 140:

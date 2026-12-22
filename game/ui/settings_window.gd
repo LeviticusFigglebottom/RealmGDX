@@ -31,6 +31,7 @@ const TABS: Array[Dictionary] = [
 ]
 ## Schema group -> tab. A group that is not listed goes to Gameplay.
 const GROUP_TABS := {
+	"graphics": "display",
 	"display": "display",
 	"camera": "display",
 	"audio": "audio",
@@ -41,6 +42,7 @@ const GROUP_TABS := {
 }
 const TAB_ALIASES := {"graphics": "display", "video": "display", "input": "controls", "save": "gameplay"}
 const GROUP_HEADERS := {
+	"graphics": "Graphics",
 	"display": "Display",
 	"camera": "Camera",
 	"audio": "Volume",
@@ -50,6 +52,17 @@ const GROUP_HEADERS := {
 	"save": "Autosave",
 }
 const PREF_LABELS := {
+	"graphics.quality": "Graphics Quality",
+	"graphics.render_scale": "Resolution of the World",
+	"graphics.adaptive_scale": "Adaptive Resolution",
+	"graphics.fps_cap": "Frame Rate Limit",
+	"graphics.antialiasing": "Edge Smoothing",
+	"graphics.shadows": "Sun and Moon Shadows",
+	"graphics.lamp_shadows": "Lamp and Fire Shadows",
+	"graphics.contact_shade": "Shade in Corners",
+	"graphics.bounce_light": "Bounced Light",
+	"graphics.glow": "Glow of Lights",
+	"graphics.mist": "Mist and Light Shafts",
 	"audio.master_volume": "Master Volume",
 	"audio.music_volume": "Music Volume",
 	"audio.sfx_volume": "Sound Effects Volume",
@@ -96,6 +109,17 @@ const PREF_LABELS := {
 	"save.autosave_on_dungeon_entry": "Autosave Before Dungeons",
 }
 const PREF_DOCS := {
+	"graphics.quality": "One choice for the whole picture. Detected: what this machine was found to manage.",
+	"graphics.render_scale": "How finely the world is drawn. Menus and text are always sharp.",
+	"graphics.adaptive_scale": "Lets the world's resolution dip for a moment when the graphics card is hard pressed.",
+	"graphics.fps_cap": "Caps frames per second to keep the machine cool and quiet.",
+	"graphics.antialiasing": "Softens the stair steps along edges.",
+	"graphics.shadows": "How crisp the sun's shadows are and how far off they are drawn.",
+	"graphics.lamp_shadows": "How many lamps and fires cast shadows at once.",
+	"graphics.contact_shade": "Soft shade under eaves, in corners and between stones.",
+	"graphics.bounce_light": "Sunlit ground lights the walls beside it. The heaviest option here.",
+	"graphics.glow": "A soft halo round lit windows, lamps and spells.",
+	"graphics.mist": "Drifting mist and shafts of light, in the places that have them.",
 	"audio.master_volume": "Everything you hear, all at once.",
 	"audio.music_volume": "Tavern lutes, travelling airs and battle themes.",
 	"audio.sfx_volume": "Footsteps, steel, hearths and the sounds of these menus.",
@@ -142,6 +166,16 @@ const PREF_DOCS := {
 	"save.autosave_on_dungeon_entry": "Save before going down into a crypt or barrow.",
 }
 const ENUM_LABELS := {
+	"auto": "Detected",
+	"preset": "As the Preset",
+	"on": "On",
+	"2x": "2x",
+	"4x": "4x",
+	"50": "50%",
+	"60": "60%",
+	"75": "75%",
+	"85": "85%",
+	"100": "100%",
 	"first_person": "First Person",
 	"third_person": "Third Person",
 	"windowed": "Windowed",
@@ -190,6 +224,7 @@ var _rows: Dictionary = {}           # pref key -> {type, def, slider?, value_la
 var _local: Dictionary = {}          # values kept here when prefs == null
 var _opt_quality: OptionButton = null
 var _opt_fps: OptionButton = null
+var _lbl_detected: Label = null
 var _status: Label = null
 var _btn_defaults: Button = null
 var _preview: Label = null
@@ -513,6 +548,9 @@ func _option(names: Array) -> OptionButton:
 
 func _build_graphics_rows(box: VBoxContainer) -> void:
 	_section(box, "Graphics")
+	if prefs != null and prefs.has_pref("graphics.quality"):
+		_build_detected_row(box)
+		return                                    # the options themselves are rows of the preferences (group "graphics")
 	var q := _row(box, "GraphicsRow_quality", "Graphics Quality", "One preset for shadows, foliage, lights and draw distance.")
 	_opt_quality = _option(QUALITY_PRESETS)
 	_opt_quality.name = "GraphicsOption_quality"
@@ -523,6 +561,46 @@ func _build_graphics_rows(box: VBoxContainer) -> void:
 	_opt_fps.name = "GraphicsOption_fps_cap"
 	_opt_fps.item_selected.connect(_on_fps_selected)
 	f.add_child(_opt_fps)
+
+
+## What was found on this machine, in plain words, and the button that finds it again.
+func _build_detected_row(box: VBoxContainer) -> void:
+	var r := _row(box, "GraphicsRow_detected", "This Machine", _detected_words())
+	_lbl_detected = (r.get_parent() as Node).find_child("RowDoc", true, false) as Label
+	var b := Button.new()
+	b.name = "DetectAgain"
+	b.text = "Detect Again"
+	b.custom_minimum_size = Vector2(200, 42)
+	b.focus_mode = Control.FOCUS_ALL
+	b.pressed.connect(_on_detect_again)
+	r.add_child(b)
+
+
+func _detected_words() -> String:
+	return GraphicsAuto.result_words(GraphicsAuto.load_result(), GraphicsAuto.rules())
+
+
+func _on_detect_again() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	GraphicsAuto.forget()
+	GraphicsAuto.detect()
+	_write("graphics.quality", "auto")
+	_refresh_row("graphics.quality")
+	_after_change("graphics.quality", "auto")
+	var meter := scene.get_node_or_null(GraphicsMeter.NODE_NAME) as GraphicsMeter if scene != null and is_instance_valid(scene) else null
+	if meter != null:
+		if not meter.measured.is_connected(_on_measured):
+			meter.measured.connect(_on_measured)
+		meter.start()
+		_set_status("Measuring. This takes a few seconds.")
+	_lbl_detected.text = _detected_words()
+
+
+func _on_measured(_res: Dictionary) -> void:
+	if _lbl_detected != null and is_instance_valid(_lbl_detected):
+		_lbl_detected.text = _detected_words()
+	_set_status("Measured.")
 
 
 func _defs_by_group() -> Array:
@@ -561,8 +639,11 @@ func _build_pref_rows() -> void:
 			continue
 		var tab := String(GROUP_TABS.get(gid, "gameplay"))
 		var box := _page_boxes[tab] as VBoxContainer
-		_section(box, String(entry[1]))
+		if gid != "graphics":                      # its header stands over the detected row already
+			_section(box, String(entry[1]))
 		for pd: Dictionary in defs:
+			if String(pd["key"]) == "display.render_distance" and prefs != null and prefs.has_pref("graphics.quality"):
+				continue                               # it only ever stood for the preset, which has its own row now
 			_build_pref_row(box, tab, pd)
 
 
@@ -853,6 +934,8 @@ func _after_change(key: String, value: Variant) -> void:
 
 func _apply_live(key: String, value: Variant) -> void:
 	var headless := DisplayServer.get_name() == "headless"
+	if prefs != null and (key.begins_with("graphics.") or key == "display.vsync") and prefs.has_pref("graphics.quality"):
+		GraphicsQuality.apply_prefs(prefs, player_slot, scene if scene != null and is_instance_valid(scene) else null, get_viewport())
 	if key == "display.vsync" and not headless:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(value) else DisplayServer.VSYNC_DISABLED)
 	elif key == "display.window_mode" and not headless:

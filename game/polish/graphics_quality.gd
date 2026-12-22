@@ -39,6 +39,24 @@ const META_WANTS_SHADOW := &"_gq_wants_shadow"
 const META_NO_BATCH := &"no_batch"
 
 static var current_preset: int = Preset.HIGH
+## The options a player set by themselves, over the preset's: a PRESETS key -> its value (options_from).
+static var overrides: Dictionary = {}
+## The 3D picture's scale the choice asks for, and whether GraphicsMeter may lower it while the card is hard pressed.
+static var current_scale := 1.0
+static var adaptive_on := false
+
+## What each single option can be, by its preference: value -> the PRESETS keys it sets. "preset" sets nothing.
+const OPTIONS: Dictionary = {
+	"graphics.antialiasing": {"off": {"msaa_3d": Viewport.MSAA_DISABLED}, "2x": {"msaa_3d": Viewport.MSAA_2X}, "4x": {"msaa_3d": Viewport.MSAA_4X}},
+	"graphics.shadows": {"low": Preset.LOW, "medium": Preset.MEDIUM, "high": Preset.HIGH, "ultra": Preset.ULTRA},
+	"graphics.lamp_shadows": {"off": {"max_shadowed_omnis": 0}, "low": {"max_shadowed_omnis": 2}, "medium": {"max_shadowed_omnis": 4}, "high": {"max_shadowed_omnis": 6}},
+	"graphics.contact_shade": {"on": {"ssao_enabled": true}, "off": {"ssao_enabled": false}},
+	"graphics.bounce_light": {"on": {"sdfgi_enabled": true}, "off": {"sdfgi_enabled": false}},
+	"graphics.glow": {"on": {"glow_enabled": true}, "off": {"glow_enabled": false}},
+	"graphics.mist": {"on": {"volumetric_fog_enabled": true}, "off": {"volumetric_fog_enabled": false}},
+}
+const SHADOW_KEYS := ["shadow_atlas_size", "directional_shadow_size", "directional_shadow_mode", "shadow_max_distance"]
+const SCALE_VALUES := {"50": 0.5, "60": 0.6, "75": 0.75, "85": 0.85, "100": 1.0}
 
 const PRESETS: Dictionary = {
 	Preset.LOW: {
@@ -47,19 +65,19 @@ const PRESETS: Dictionary = {
 		"msaa_3d": Viewport.MSAA_DISABLED,
 		"shadow_atlas_size": 1024,
 		"directional_shadow_size": 1024,
-		"directional_shadow_mode": DirectionalLight3D.SHADOW_ORTHOGONAL,
-		"shadow_max_distance": 60.0,
+		"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
+		"shadow_max_distance": 70.0,
 		"view_distance": VIEW_FAR_M,
 		"ssao_enabled": false,
 		"sdfgi_enabled": false,
-		"glow_enabled": false,
+		"glow_enabled": true,              # lit windows, lamps and spells keep their light: the look, at little cost
 		"volumetric_fog_enabled": false,
 		"foliage_density_scale": 0.35,
 		"omni_fade_begin": 14.0,
 		"omni_fade_length": 8.0,
 		"max_shadowed_omnis": 0,
 		"vsync_mode": DisplayServer.VSYNC_ENABLED,
-		"max_fps": 60,
+		"max_fps": 0,
 	},
 	Preset.MEDIUM: {
 		"id": Preset.MEDIUM,
@@ -191,6 +209,55 @@ static func get_preset(preset_id: int) -> Dictionary:
 	return (PRESETS[cid] as Dictionary).duplicate(true)
 
 
+## `get_preset` with the player's own options over it: what is applied.
+static func effective(preset_id: int) -> Dictionary:
+	return get_preset(preset_id).merged(overrides, true)
+
+
+## The PRESETS keys the player's single options set.
+static func options_from(prefs: ClientPrefsStore, slot: int) -> Dictionary:
+	var out := {}
+	for key: String in OPTIONS:
+		if not prefs.has_pref(key):
+			continue
+		var o: Variant = (OPTIONS[key] as Dictionary).get(String(prefs.get_pref(slot, key)))
+		if o is Dictionary:
+			out.merge(o as Dictionary, true)
+		elif o is int:                     # shadows: that preset's shadow rows
+			for sk: String in SHADOW_KEYS:
+				out[sk] = (PRESETS[int(o)] as Dictionary)[sk]
+	if prefs.has_pref("display.vsync"):
+		out["vsync_mode"] = DisplayServer.VSYNC_ENABLED if bool(prefs.get_pref(slot, "display.vsync")) else DisplayServer.VSYNC_DISABLED
+	if prefs.has_pref("graphics.fps_cap"):
+		out["max_fps"] = String(prefs.get_pref(slot, "graphics.fps_cap")).to_int()      # "off" reads as 0, uncapped
+	return out
+
+
+## Everything a player's preferences say about the picture, on `root` and `viewport`: the preset ("auto" = what
+## GraphicsAuto found), their single options over it, the resolution scale and the adaptive scale.
+static func apply_prefs(prefs: ClientPrefsStore, slot: int, root: Node, viewport: Viewport) -> Dictionary:
+	var q := String(prefs.get_pref(slot, "graphics.quality")) if prefs.has_pref("graphics.quality") else "high"
+	var pid := HIGH
+	var scale := 1.0
+	if q == "auto":
+		if not is_headless_runtime():
+			var rung: Array = GraphicsAuto.rules()["ladder"][int(GraphicsAuto.detect()["rung"])]
+			pid = parse_preset(rung[0], HIGH)
+			scale = float(rung[1])
+	else:
+		pid = parse_preset(q, HIGH)
+	overrides = options_from(prefs, slot)
+	if prefs.has_pref("graphics.render_scale"):
+		scale = float(SCALE_VALUES.get(String(prefs.get_pref(slot, "graphics.render_scale")), scale))
+	current_scale = scale
+	var ad := String(prefs.get_pref(slot, "graphics.adaptive_scale")) if prefs.has_pref("graphics.adaptive_scale") else "off"
+	adaptive_on = ad == "on" or (ad == "preset" and pid <= MEDIUM)
+	if viewport != null:
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.999 or adaptive_on else Viewport.SCALING_3D_MODE_BILINEAR
+		viewport.scaling_3d_scale = scale
+	return apply_to_scene(root, pid, viewport)
+
+
 static func get_current_preset_name() -> String:
 	return preset_name(current_preset)
 
@@ -231,7 +298,7 @@ static func is_headless_runtime() -> bool:
 static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null) -> Dictionary:
 	var cid := clamp_preset_id(preset_id)
 	current_preset = cid
-	var cfg := get_preset(cid)
+	var cfg := effective(cid)
 	var headless := is_headless_runtime()
 
 	var vp: Viewport = viewport
@@ -247,7 +314,8 @@ static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null
 	if not headless:
 		RenderingServer.directional_shadow_atlas_set_size(int(cfg["directional_shadow_size"]), true)
 		DisplayServer.window_set_vsync_mode(int(cfg["vsync_mode"]) as DisplayServer.VSyncMode)
-		Engine.max_fps = int(cfg["max_fps"])
+		if overrides.has("max_fps"):          # the player's own frame limit; a preset sets none
+			Engine.max_fps = int(cfg["max_fps"])
 
 	var dir_lights_updated := 0
 	var world_envs_updated := 0

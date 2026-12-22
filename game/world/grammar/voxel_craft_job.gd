@@ -102,9 +102,7 @@ func _grow(i: int) -> void:
 			_hits_mutex.unlock()
 		pf = craft.finish_structure(g)
 		if st.has("variant"):                 # a town's house or wall, drawn as instances (RegionSites._instance_layer)
-			var coarse := craft.coarse_arrays(g, halved(g, ctx))
-			if not coarse.is_empty():
-				pf["coarse"] = coarse
+			pf["forms"] = town_forms(craft, g, ctx)
 	else:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
@@ -553,12 +551,53 @@ static func halved(g: Dictionary, style: Dictionary) -> VoxelVolume:
 				i += 1
 	var half := VoxelVolume.new()
 	half.create(hs)
-	if vol.has_meta(&"m4_palette"):            # the M4 and later builders leave the palette they bound on the volume
-		(vol.get_meta(&"m4_palette") as VoxelPalette).apply_to(half)
-	else:
-		_bind_palette(half, meta, style)
+	palette_like(half, g, style)
 	half.set_data(out)
 	return half
+
+
+## What a town draws of a prefab besides the whole of it (RegionTown): {shell, coarse: [solid arrays, lit arrays], shade:
+## arrays of positions and indices only}. The shell is the outside with the rooms closed off (HouseShell), the coarse
+## one that in voxels twice the size, the shade its plain outside faces, for the shadow maps.
+static func town_forms(craft: Craft, g: Dictionary, style: Dictionary) -> Dictionary:
+	var vol: VoxelVolume = g["vol"]
+	var closed := HouseShell.closed(vol, func(v: VoxelVolume) -> void: palette_like(v, g, style))
+	if closed != vol and vol.has_meta(&"m4_palette"):
+		closed.set_meta(&"m4_palette", vol.get_meta(&"m4_palette"))
+	var out := {"shell": craft.form_arrays(g["meta"], closed, Craft.S)}
+	var half := halved({"vol": closed, "meta": g["meta"]}, style)
+	if half != null:
+		half.set_palette_entry(HouseShell.FILL_ID, HouseShell.FILL, 0.0, false)
+		out["coarse"] = craft.form_arrays(g["meta"], half, Craft.S * 2.0)
+	var sz := closed.get_size()
+	var off := craft.form_offset(g["meta"])
+	var tri: PackedVector3Array = closed.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), Craft.S, off / Craft.S)
+	# Two triangles a face, six corners: four and six indices.
+	var v2 := PackedVector3Array()
+	var ix := PackedInt32Array()
+	for i in range(0, tri.size() - 5, 6):
+		var at := {}
+		for k in 6:
+			var p := tri[i + k]
+			if not at.has(p):
+				at[p] = v2.size()
+				v2.append(p)
+			ix.append(at[p])
+	var shade: Array = []
+	shade.resize(Mesh.ARRAY_MAX)
+	shade[Mesh.ARRAY_VERTEX] = v2
+	shade[Mesh.ARRAY_INDEX] = ix
+	out["shade"] = shade
+	return out
+
+
+## The palette a grown volume carries, on another: the M4 and later builders leave the one they bound on the volume.
+static func palette_like(to: VoxelVolume, g: Dictionary, style: Dictionary) -> void:
+	var vol: VoxelVolume = g["vol"]
+	if vol.has_meta(&"m4_palette"):
+		(vol.get_meta(&"m4_palette") as VoxelPalette).apply_to(to)
+	else:
+		_bind_palette(to, g["meta"], style)
 
 
 ## Written beside the final name and renamed, so two processes growing the same prefab cannot tear the file.

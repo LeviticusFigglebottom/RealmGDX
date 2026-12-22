@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 38 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 48 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 44 preferences across 7 groups (38 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 54 preferences across 8 groups (48 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -67,6 +67,24 @@ Perspective, vertical field of view, and first-person camera bob (GAPS G-33, doc
 | `camera.tp_shoulder_offset_m` | `float` | `-0.4`..`0.4` (m) | `0.0` | `per_player` | `true` | step `0.05` | Third-person camera offset to the hero's right in metres (negative = left; 0.0 = centred behind the hero). Presentation only: shots are solved through the crosshair, so the offset never moves a hit (COMBAT_CONTROLS_AUDIT_SPEC 2.1, 7.3). |
 | `camera.tp_distance_m` | `float` | `2.0`..`4.5` (m) | `4.0` | `per_player` | `true` | step `0.1` | Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
 | `camera.lock_on_toggle` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3). |
+
+### Graphics (`graphics`)
+
+How finely the world is drawn: one preset (or the one detected for this machine), and each part of it by itself.
+
+| Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
+|---|---|---|---|---|---|---|---|
+| `graphics.quality` | `enum` | `auto` \| `low` \| `medium` \| `high` \| `ultra` | `"auto"` | `per_player` | `true` | - | Preset for the whole picture. auto = chosen from the machine and confirmed by a measurement (GraphicsAuto, GraphicsMeter). |
+| `graphics.render_scale` | `enum` | `preset` \| `50` \| `60` \| `75` \| `85` \| `100` | `"preset"` | `per_player` | `true` | - | Resolution of the 3D picture in percent of the window; the interface is always drawn whole. preset = as detected, else 100. |
+| `graphics.adaptive_scale` | `enum` | `preset` \| `off` \| `on` | `"preset"` | `per_player` | `true` | - | Lowers the 3D resolution while the graphics card is hard pressed. preset = on at Low and Medium, off at High and above. |
+| `graphics.fps_cap` | `enum` | `off` \| `30` \| `60` \| `90` \| `120` \| `144` | `"off"` | `per_player` | `true` | - | Frame rate limit in frames per second; off = uncapped (vertical sync still applies). |
+| `graphics.antialiasing` | `enum` | `preset` \| `off` \| `2x` \| `4x` | `"preset"` | `per_player` | `true` | - | Multisample edge smoothing. |
+| `graphics.shadows` | `enum` | `preset` \| `low` \| `medium` \| `high` \| `ultra` | `"preset"` | `per_player` | `true` | - | Detail and reach of the sun's shadows. |
+| `graphics.lamp_shadows` | `enum` | `preset` \| `off` \| `low` \| `medium` \| `high` | `"preset"` | `per_player` | `true` | - | How many lamps and fires cast shadows at once. |
+| `graphics.contact_shade` | `enum` | `preset` \| `off` \| `on` | `"preset"` | `per_player` | `true` | - | Ambient occlusion: soft shade in corners and under eaves. |
+| `graphics.bounce_light` | `enum` | `preset` \| `off` \| `on` | `"preset"` | `per_player` | `true` | - | Global illumination: light carried from lit ground to walls. The dearest option. |
+| `graphics.glow` | `enum` | `preset` \| `off` \| `on` | `"preset"` | `per_player` | `true` | - | Bloom round lit windows, lamps and spells. |
+| `graphics.mist` | `enum` | `preset` \| `off` \| `on` | `"preset"` | `per_player` | `true` | - | Volumetric mist and light shafts, where a place has them. |
 
 ### Display (`display`)
 

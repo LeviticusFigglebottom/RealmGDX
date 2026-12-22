@@ -108,6 +108,10 @@ class SiteRun:
 	var gen := -1                    # the block's gen it was built for
 	var out := {}
 	var fence: StaticBody3D = null
+	var node: Node3D = null          # what stands of it, and its collision, while it stands
+	var body: StaticBody3D = null
+	var again := false               # its parts were changed (change_town): to be built again, what stands stays until then
+	var held := false                # built again, and waiting for its houses' whole meshes (RegionTown.fetching)
 
 
 ## A 256 m quarter of a page: its trees' far meshes, per species (one MultiMesh for the quad far off, one per block
@@ -135,6 +139,15 @@ var priority_fn := Callable()         # () -> Array[Vector3]: places a held arri
 ## A held place's blocks: the one under it and any whose edge is within this of it (ValleyWorld sets the body down
 ## only when the ground this far round it is live too, so its first step does not cross into a block still to come).
 const HELD_REACH_M := 2.0
+## Everybody who watches this screen waits behind the travel card (ValleyWorld): no frame is seen, so the work may take most of it.
+var hurry_fn := Callable()            # () -> bool
+const HURRY_US := 10000
+const HURRY_BYTES := 4                # times upload_budget_bytes
+var _hurry := false
+var _held_steps: Array[Callable] = [] # the steps of the sites a held arrival waits on: before all others
+var _queue: Array[Callable] = []      # the queue the step at work came from: what it leaves over goes back there
+const NEAR_GROW_M := 200.0            # houses this near a player grow before those of the place he is bound for
+var _expected := Vector3.INF          # expect()
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
 var _casters: Array = []              # far_shadows: the live blocks' casters (Block.casters), shadows by distance
@@ -177,6 +190,7 @@ var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
 var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the site tasks (PADS.md)
 var site_runs: Array[SiteRun] = []
+var towns := {}                       # settlement id -> RegionTown: the houses of its live sites
 var _grow: Array = []                 # prefab growths at work: [task id, key]
 var _key_part := {}                   # prefab key -> a part that needs it
 var _key_state := {}                  # prefab key -> 1 growing, 2 grown (reads queued), 3 ready (grown and read)
@@ -366,6 +380,52 @@ func block_at(x: float, z: float) -> Block:
 	return pg.blocks[bz * RegionGrid.BLOCKS + bx]
 
 
+## Changes houses of a town that may be standing: a fire's work, a scaffold, a house raised again. `change` edits the parts in
+## design.sites and gives back the ids of the houses it changed; it is called once, from _process, when no worker reads that
+## town's sites. Only the sites of those houses are built again: what stands stays until the new one is whole, then house,
+## collision, shell and far form change in one frame. A town farther off changes as its new prefabs grow. A changed part keeps a
+## `variant` (0 will do: its prefab is its own by its style or seed), or the town cannot draw it from afar.
+func change_town(settlement: String, change: Callable) -> void:
+	(_changes.get_or_add(settlement, []) as Array).append(change)
+
+
+## True while a change of that town is not wholly drawn.
+func changing(settlement: String) -> bool:
+	if _changes.has(settlement):
+		return true
+	for run in site_runs:
+		if String(run.st.get("settlement", "")) == settlement and (run.again or (run.node != null and run.state != LIVE)):
+			return true
+	return false
+
+
+var _changes := {}                    # settlement -> the changes asked for (change_town)
+
+
+func _make_changes() -> void:
+	for tid: String in _changes.keys():
+		var pgs := {}
+		var read := false
+		for run in site_runs:
+			if String(run.st.get("settlement", "")) == tid:
+				pgs[run.block.page.id] = true
+				read = read or run.state == WORKING
+		for job: Array in _site_far_jobs:
+			read = read or pgs.has(job[2])
+		if read:
+			continue                         # no new one starts meanwhile (_want_sites, _want_far_sites)
+		var asked: Array = _changes[tid]
+		_changes.erase(tid)
+		var ids := {}
+		for c: Callable in asked:
+			for id: Variant in c.call():
+				ids[String(id)] = true
+		for run2 in site_runs:
+			if String(run2.st.get("settlement", "")) == tid and (run2.st["parts"] as Array).any(func(p: Dictionary) -> bool: return ids.has(String(p["id"]))):
+				_site_keys(run2)
+				run2.again = true
+
+
 ## The block under (x, z) is wholly in: its floor and every tree's collision. A body may be set down on it.
 func collision_live(x: float, z: float) -> bool:
 	var b := block_at(x, z)
@@ -373,7 +433,21 @@ func collision_live(x: float, z: float) -> bool:
 		return false
 	# A site still to come: its walls are not in yet (PADS.md section 9), so nobody is set down where one will stand.
 	for run in site_runs:
-		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
+		if run.node == null and run.rect.has_point(Vector2(x, z)):
+			return false
+	return true
+
+
+## Somebody means to go to `at`: once the houses round the players have grown, those round it come next (_grow_need),
+## so that they stand when he gets there, and the page they stand on is made ready (_want_pages). Vector3.INF: nowhere.
+func expect(at: Vector3) -> void:
+	_expected = at
+
+
+## True when the towns' houses and walls within `within` of a place stand (RegionTown); no towns, or no visuals: true.
+func houses_stand(x: float, z: float, within: float) -> bool:
+	for tn: RegionTown in towns.values():
+		if not tn.stands_round(x, z, within):
 			return false
 	return true
 
@@ -508,6 +582,13 @@ func _process(_dt: float) -> void:
 	tw = Time.get_ticks_usec()
 	_caster_shadows(focus)
 	_note_step("_caster_shadows", Time.get_ticks_usec() - tw)
+	if visuals and not towns.is_empty():
+		tw = Time.get_ticks_usec()
+		for tn2: RegionTown in towns.values():
+			tn2.refresh(focus)
+			if tn2.cover_changed:
+				_mask_town(tn2)
+		_note_step("_towns", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
 	_dispatch_uploads()
 	_free_unhung()
@@ -563,6 +644,8 @@ func _want_pages(focus: Array[Vector3]) -> void:
 		var d := _distance(RegionGrid.page_rect(p), focus)
 		if d < unload_m + 1.0 or pg.busy > 0:
 			_near_blocks.append_array(pg.blocks)
+		if _expected.is_finite() and RegionGrid.rect_distance(RegionGrid.page_rect(p), _expected.x, _expected.z) <= HELD_REACH_M:
+			d = minf(d, FIELD_M - 1.0)       # expect(): its ground is made ready, after every page a player is near, and kept
 		if pg.task >= 0:
 			if WorkerThreadPool.is_task_completed(pg.task):
 				var tp := Time.get_ticks_usec()
@@ -727,16 +810,27 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	var held := _held_to_front()
+	_hurry = hurry_fn.is_valid() and bool(hurry_fn.call())
+	var budget := maxi(frame_budget_us, HURRY_US) if _hurry else frame_budget_us
 	while true:
-		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
+		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
 			return
-		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
+		_queue = _misc_steps
+		if not held and not _held_steps.is_empty() and not _must_wait(_held_steps[0]):
+			_queue = _held_steps
+			var hs := Time.get_ticks_usec()
+			var hstep: Callable = _held_steps.pop_front()
+			hstep.call()
+			_note_step(str(hstep.get_method()), Time.get_ticks_usec() - hs)
+			ran += 1
+			continue
+		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or _hurry or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
-			if mstep.get_method() in _LAST:
+			if mstep.get_method() in _LAST and not _hurry:
 				return
 			continue
 		if _commit.is_empty():
@@ -857,6 +951,8 @@ func _block_task(b: Block) -> void:
 func _want_sites(focus: Array[Vector3]) -> void:
 	if site_runs.is_empty():
 		return
+	if not _changes.is_empty():
+		_make_changes()
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
 	for k in range(_grow.size() - 1, -1, -1):
 		var gj: Array = _grow[k]
@@ -871,17 +967,18 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			for si: int in sites_kit.surface_count(key):
 				_misc_steps.append(_step_site_read.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
-	if _grow.size() < growers:
+	var at_once := growers if first.is_empty() else mini(growers * 2, maxi(growers, OS.get_processor_count() / 3))      # a traveller waits behind the card
+	if _grow.size() < at_once:
 		var need := {}
 		for run in site_runs:
-			var d := _site_need(run, focus, first)
+			var d := _grow_need(run, focus, first)
 			for key: String in run.keys:
 				if not _key_state.has(key):
 					need[key] = minf(float(need.get(key, INF)), d)
 		var ks := need.keys()
 		ks.sort_custom(func(a: String, b: String) -> bool: return need[a] < need[b] if need[a] != need[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= growers:
+			if _grow.size() >= at_once:
 				break
 			_key_state[key2] = 1
 			_key_t0[key2] = Time.get_ticks_msec()
@@ -895,25 +992,38 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
+				var q := _held_steps if _site_need(run2, focus, first) < 0.0 else _misc_steps
 				for up: Array in run2.out.get("uploads", []):
-					_misc_steps.append(_step_site_upload.bind(run2, up))
+					q.append(_step_site_upload.bind(run2, up))
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
-					_misc_steps.append(_step_site_shape.bind(run2, k4))
+					q.append(_step_site_shape.bind(run2, k4))
 				var places: Array = run2.out.get("places", [])
 				for k5 in places.size():
-					_misc_steps.append(_step_site_set_down.bind(run2, k5))
-				_misc_steps.append(_step_site_place.bind(run2, 0))
-				_misc_steps.append(_step_site_commit.bind(run2))
+					q.append(_step_site_set_down.bind(run2, k5))
+				q.append(_step_site_place.bind(run2, 0))
+				q.append(_step_site_commit.bind(run2))
 			else:
 				working += 1
 			continue
-		if run2.state != IDLE or run2.block.state != LIVE or run2.fence == null:
+		if run2.held and not _town_fetching(run2):
+			run2.held = false
+			_misc_steps.append(_step_site_commit.bind(run2))
+		if run2.state == IDLE and not run2.again and (run2.block.state != LIVE or run2.fence == null):
+			continue
+		if (run2.state != IDLE and not (run2.state == LIVE and run2.again)) or _changes.has(String(run2.st.get("settlement", ""))):
 			continue
 		var ready := true
 		for key3: String in run2.keys:
 			ready = ready and int(_key_state.get(key3, 0)) == 3
 		if not ready:
+			continue
+		if run2.again and run2.node == null:        # far off: the town draws it from here on
+			run2.again = false
+			var tn3: RegionTown = towns.get(String(run2.st.get("settlement", "")))
+			if tn3 != null:
+				tn3.expect(String(run2.st["id"]), RegionSites.town_items(run2.st))
+		if run2.block.state != LIVE or (run2.fence == null and run2.node == null):
 			continue
 		var d2 := _site_need(run2, focus, first)
 		if d2 < best_d:
@@ -921,6 +1031,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			best_d = d2
 	if best != null and working < SITE_JOBS:
 		best.state = WORKING
+		best.again = false
 		best.gen = best.block.gen
 		var mat := overworld.material() if visuals else null
 		var glow := overworld.glow_material() if visuals else null
@@ -957,6 +1068,15 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 	return _distance(run.rect, focus)
 
 
+## How soon a site's houses should grow: as it is needed now, but those round the place somebody is bound for before
+## all that is not near a player.
+func _grow_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
+	var d := _site_need(run, focus, first)
+	if d <= NEAR_GROW_M or not _expected.is_finite():
+		return d
+	return minf(d, NEAR_GROW_M + 0.01 * RegionGrid.rect_distance(run.rect, _expected.x, _expected.z))
+
+
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
 func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 	var ups: Array = []
@@ -975,6 +1095,8 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
 	sites_kit.mark_key_ready(key, not visuals)
+	for tn: RegionTown in towns.values():
+		tn.note_ready()
 
 
 ## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
@@ -1008,7 +1130,7 @@ func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 	var t := Time.get_ticks_usec()
 	var pl: Array = (run.out["places"] as Array)[at]
 	if not sites_kit.grow_shape(String(pl[0])):
-		_misc_steps.push_front(_step_site_set_down.bind(run, at, from))
+		_queue.push_front(_step_site_set_down.bind(run, at, from))
 		return
 	var body: StaticBody3D = run.out["body"]
 	if body.get_parent() == null:
@@ -1016,7 +1138,7 @@ func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 		run.block.bodies.append(body)
 	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
 	if next >= 0:
-		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
+		_queue.push_front(_step_site_set_down.bind(run, at, next))
 	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
@@ -1038,7 +1160,7 @@ func _step_site_place(run: SiteRun, from: int) -> void:
 		if Time.get_ticks_usec() - t0 > PIECE_US:
 			break
 	if k < kids.size():
-		_misc_steps.push_front(_step_site_place.bind(run, k))
+		_queue.push_front(_step_site_place.bind(run, k))
 
 
 func _step_site_commit(run: SiteRun) -> void:
@@ -1046,6 +1168,9 @@ func _step_site_commit(run: SiteRun) -> void:
 	if b.state != LIVE or b.gen != run.gen or b.root == null:
 		_drop_site_out(run)
 		run.state = IDLE
+		return
+	if run.node != null and _town_fetching(run):
+		run.held = true                       # _want_sites asks again, once a frame
 		return
 	var t := Time.get_ticks_usec()
 	(run.out["node"] as Node3D).visible = true
@@ -1059,6 +1184,14 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.fence.free()
 		run.fence = null
 	run.state = LIVE
+	if run.node != null:
+		_site_away(run)
+	run.node = run.out["node"]
+	run.body = body
+	if not (run.out["town"] as Dictionary).is_empty():
+		var tid := String(run.st["settlement"])
+		(towns[tid] as RegionTown).add_site(String(run.st["id"]), run.out["town"])
+		(towns[tid] as RegionTown).refresh(focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3]))      # in the frame its stand-in folds away
 	if far_shadows:
 		var n0 := b.casters.size()
 		for gi: Node in (run.out["node"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
@@ -1069,6 +1202,30 @@ func _step_site_commit(run: SiteRun) -> void:
 	(stats.get_or_add("site_ms", []) as Array).append(run.out["ms"])
 	(stats.get_or_add("site_draws", []) as Array).append(int(run.out["draws"]) if bool(run.out["merged"]) else -int(run.out["draws"]))
 	run.out = {}
+
+
+## True while the town still loads the whole mesh of a house built again beside a player: it would show as a shell first.
+func _town_fetching(run: SiteRun) -> bool:
+	var tn: RegionTown = towns.get(String(run.st.get("settlement", "")))
+	return tn != null and run.block.state == LIVE and run.block.gen == run.gen and not run.out.is_empty() and tn.fetching((run.out["town"] as Dictionary).get("items", []))
+
+
+## What stood of a site that is built again.
+func _site_away(run: SiteRun) -> void:
+	var b := run.block
+	var old := run.node
+	if far_shadows:
+		var theirs := func(c: Dictionary) -> bool: return not old.is_ancestor_of(c["mi"])
+		b.casters = b.casters.filter(theirs)
+		_casters.assign(_casters.filter(theirs))
+	if old.get_parent() != null:
+		old.get_parent().remove_child(old)
+	_unhung.append(old)
+	b.bodies.erase(run.body)
+	run.body.process_mode = Node.PROCESS_MODE_DISABLED       # out of the space now, freed in a step of its own
+	_misc_steps.append(_step_free_body.bind(run.body))
+	run.node = null
+	run.body = null
 
 
 func _drop_site_out(run: SiteRun) -> void:
@@ -1084,7 +1241,7 @@ func _drop_site_out(run: SiteRun) -> void:
 
 ## A fence over a site's footprint while its block is live and it is not: nobody walks into a building still to come.
 func _site_fence(run: SiteRun) -> void:
-	if run.fence == null and run.state != LIVE:
+	if run.fence == null and run.node == null:
 		run.fence = _box(Vector3(run.rect.get_center().x, 10.0, run.rect.get_center().y), Vector3(run.rect.size.x, FENCE_H, run.rect.size.y), "SiteFence")
 
 
@@ -1174,7 +1331,8 @@ func _apply_site_mask(p: Vector2i) -> void:
 	for run in site_runs:
 		if run.block.page.id != p:
 			continue
-		if run.state == LIVE:
+		var tid := String(run.st.get("settlement", ""))
+		if run.node != null or (towns.has(tid) and (towns[tid] as RegionTown).covers(String(run.st["id"]))):      # RegionTown draws its houses
 			mask[run.slot >> 5] |= 1 << (run.slot & 31)
 		else:
 			all_live = false
@@ -1183,12 +1341,22 @@ func _apply_site_mask(p: Vector2i) -> void:
 	(stats.get_or_add("site_mask_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
+## A town drew or left some of its sites: the height fields of its pages follow.
+func _mask_town(tn: RegionTown) -> void:
+	var ps := {}
+	for run in site_runs:
+		if tn.sites.has(String(run.st["id"])):
+			ps[run.block.page.id] = true
+	for p: Vector2i in ps:
+		_apply_site_mask(p)
+
+
 ## A page's sites whose prefabs are all ready: its stand-ins and chimney smoke are built on a worker at low priority.
 func _want_far_sites() -> void:
 	var by_page := {}
 	for run in site_runs:
 		var p := run.block.page.id
-		if _site_far_started.has(p):
+		if _site_far_started.has(p) or _changes.has(String(run.st.get("settlement", ""))):
 			continue
 		if not by_page.has(p):
 			by_page[p] = []
@@ -1250,14 +1418,30 @@ func _assign_sites() -> void:
 			for kr: Rect2 in st["keep_rects"]:
 				rr = rr.merge(kr)
 			run.rect = rr.grow(1.0)
-			for part: Dictionary in st["parts"]:
-				var key := RegionSites.part_key(part)
-				if not key in run.keys:
-					run.keys.append(key)
-				if not _key_part.has(key):
-					_key_part[key] = part.duplicate(true)
+			_site_keys(run)
+			var items := RegionSites.town_items(st) if visuals and st.has("settlement") else []
+			if not items.is_empty():
+				var tid := String(st["settlement"])
+				if not towns.has(tid):
+					var tn := RegionTown.new()
+					tn.name = "Town_%s" % tid
+					tn.setup(sites_kit, overworld.material(), overworld.glow_material())
+					add_child(tn)
+					towns[tid] = tn
+				(towns[tid] as RegionTown).expect(String(st["id"]), items)
 			b.runs.append(run)
 			site_runs.append(run)
+
+
+## The prefabs a site needs, by its parts as they are now.
+func _site_keys(run: SiteRun) -> void:
+	run.keys.clear()
+	for part: Dictionary in run.st["parts"]:
+		var key := RegionSites.part_key(part)
+		if not key in run.keys:
+			run.keys.append(key)
+		if not _key_part.has(key) or (part.has("variant") and not (_key_part[key] as Dictionary).has("variant")):      # a town's grows its forms too
+			_key_part[key] = part.duplicate(true)
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
@@ -2335,7 +2519,7 @@ func _dispatch_uploads() -> void:
 func _must_wait(step: Callable) -> bool:
 	var m := step.get_method()
 	if m in _UPLOADS:
-		return _uploading() or _frame_bytes >= upload_budget_bytes
+		return _uploading() or _frame_bytes >= upload_budget_bytes * (HURRY_BYTES if _hurry else 1)
 	if m in _SHOWS:
 		return _uploading() or not _up_batch.is_empty()
 	return false
@@ -2356,8 +2540,11 @@ static func upload(up: Array) -> void:
 	if up[0] is MeshInstance3D:
 		var mesh := ArrayMesh.new()
 		for sf: Array in up[1]:
-			var pack := sf.size() > 3              # _packed
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if pack else 0)
+			var pack := sf.size() > 3              # _packed: its box is given, so its quarters do not gape
+			if pack:
+				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			else:
+				Kit.put_surface(mesh, sf[0] as Array)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1] as Material)
 			if pack:
 				mesh.custom_aabb = sf[3]
@@ -2367,7 +2554,7 @@ static func upload(up: Array) -> void:
 		var shared: ArrayMesh = up[0]
 		if shared.get_surface_count() == 0:
 			for a: Array in up[1]:
-				shared.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+				Kit.put_surface(shared, a)
 				shared.surface_set_material(shared.get_surface_count() - 1, up[2] as Material)
 	else:
 		var mm: MultiMesh = up[0]
@@ -2509,8 +2696,15 @@ func _step_hide(b: Block) -> void:
 		_casters.assign(keep2)
 	b.casters = []
 	for run in b.runs:
-		if run.state == LIVE:
-			run.state = IDLE
+		if run.node != null:
+			run.node = null
+			run.body = null
+			if run.state == LIVE:
+				run.state = IDLE
+			var tid2 := String(run.st.get("settlement", ""))
+			if towns.has(tid2):
+				(towns[tid2] as RegionTown).drop_site(String(run.st["id"]))
+				(towns[tid2] as RegionTown).refresh((towns[tid2] as RegionTown)._at.duplicate())
 	if not b.runs.is_empty():
 		_apply_site_mask(b.page.id)
 
