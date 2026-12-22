@@ -702,8 +702,11 @@ static func audit_gamepad_coverage() -> Dictionary:
 				dialogue_direct += 1
 
 			# Validate token -> InputEvent conversion & InputMap presence
-			var ev := InputBinder.gamepad_token_to_event(gp)
-			if ev == null:
+			# A layered chord ("LB+X", docs/CONTROLS.md) is valid without being one InputMap event.
+			var token_ok := InputBinder.is_valid_gamepad_token(gp)
+			if not InputBinder.is_pad_chord(gp):
+				token_ok = token_ok and InputBinder.gamepad_token_to_event(gp) != null
+			if not token_ok:
 				errors.append("invalid gamepad token '%s' on '%s'" % [String(gp), aid])
 			elif not InputMap.has_action(StringName(aid)):
 				errors.append("InputMap missing action '%s'" % aid)

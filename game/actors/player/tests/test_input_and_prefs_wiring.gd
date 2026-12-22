@@ -117,11 +117,13 @@ func _test_inputmap_and_rebinding() -> void:
 		"PlayerController/InputBinder registers all 131 canonical actions into InputMap",
 		"registered=%d/%d" % [registered_count, ib.action_count()])
 
-	# Lead input decision (2026-12-16): call_horse on H (pad Touchpad). Stage 3: the developer hints toggle is gone.
+	# Lead input decision (2026-12-16): call_horse on H. Stage 3: the developer hints toggle is gone.
+	# Controls pad (PC lead order 2026-12-22, the whole game with a pad): the Touchpad is on PlayStation pads only, so
+	# the horse moved to RB + A on every pad (docs/CONTROLS.md); an old bindings file holding the Touchpad still loads.
 	var horse_ev := InputBinder.key_token_to_event(String(ib.get_effective_binding(s0, "call_horse")["keys"][0])) as InputEventKey
 	ok(horse_ev != null and horse_ev.physical_keycode == KEY_H and not horse_ev.ctrl_pressed
-			and String(ib.get_effective_binding(s0, "call_horse")["gamepad"]) == "JOY_BUTTON_TOUCHPAD",
-		"call_horse defaults to H and keeps the pad Touchpad", ib.get_effective_binding(s0, "call_horse"))
+			and String(ib.get_effective_binding(s0, "call_horse")["gamepad"]) == "JOY_BUTTON_RIGHT_SHOULDER+JOY_BUTTON_A",
+		"call_horse defaults to H and to RB + A on the pad", ib.get_effective_binding(s0, "call_horse"))
 	var chord_tok := "KEY_CTRL+KEY_F1"
 	var chord_ev := InputBinder.key_token_to_event(chord_tok) as InputEventKey
 	ok(chord_ev != null and chord_ev.physical_keycode == KEY_F1 and chord_ev.ctrl_pressed and InputBinder.event_to_token(chord_ev) == chord_tok,

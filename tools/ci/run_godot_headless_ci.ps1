@@ -173,7 +173,23 @@ $godotSuites = @(
     @{ Name = "test_accessibility_live_reach"; Script = "res://tests/ui/test_accessibility_live_reach.gd" },
     # B9 (cloud T): the in-world screens (pause menu, every hub tab, Chronicle Book, Worldline) fully pad reachable (LivingValley, ~2 min).
     @{ Name = "test_pad_reach_in_world"; Script = "res://tests/ui/test_pad_reach_in_world.gd" },
+    # Controls remap (cloud T): Settings > Controls on the Title by real key / pad events: capture, its three ways out,
+    # clash Swap / Replace / Cancel, chords, locked rows, hold / toggle, Default and Reset All, the left-hand presets
+    # (planted clash and locked-action presets refused), saved per slot (planted: an unsaved page is caught), the
+    # clash probe (planted: a capture that ignores the clash). About 30 s.
+    @{ Name = "test_controls_remap_page"; Script = "res://tests/ui/test_controls_remap_page.gd" },
+    # Controls remap (cloud T): every world action remapped by keys on the Title, New Journey, the first hour played
+    # with only the new keys (old keys dead), sprint toggled from the pause menu obeyed in the world, saved per slot
+    # (LivingValley, ~2-3 min).
+    @{ Name = "test_controls_remap_journey"; Script = "res://tests/ui/test_controls_remap_journey.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
+    # Controls pad (cloud T): the default pad layout reaches every non-debug action (direct, LB/RB/View layer chord,
+    # pad_route), chord tokens parse/conflict/persist, layers and taps live, prompts flip pad <-> keys (planted faults).
+    @{ Name = "test_pad_layout_routes"; Script = "res://tests/ui/test_pad_layout_routes.gd" },
+    # Controls pad (cloud T): the first hour by pad events alone: Title -> New Journey -> road choice -> walk -> talk ->
+    # trade -> fight (both styles, heavy, guard, dodge) -> cast and a quick slot -> call and ride the horse -> map,
+    # satchel, journal -> quick save and load (real launcher and valley, ~4 min).
+    @{ Name = "test_pad_first_hour"; Script = "res://tests/ui/test_pad_first_hour.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
     # Lane b-combat-sys: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers to block/dodge.

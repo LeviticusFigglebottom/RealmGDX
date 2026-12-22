@@ -185,6 +185,8 @@ var _seq_provider: Callable = Callable()
 
 var _win: UiWindow
 var _hint_lbl: Label
+var _tab_glyphs: int = -1
+const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
@@ -1044,6 +1046,15 @@ func _resolved_action_label(action_id: StringName, fallback: String) -> String:
 	return fallback
 
 
+## The tab hint names the device in use: the pad's buttons (LB / RB) on a pad, else the bound keys.
+func _device_action_label(action_id: StringName, fallback: String) -> String:
+	if UiKeyCapGlyphs.pad_connected(player_slot):
+		var t: String = UiKeyCapGlyphs.action_text(action_id, true)
+		if t != "":
+			return t
+	return _resolved_action_label(action_id, fallback)
+
+
 func _resolved_hotkey_label(spec: Dictionary) -> String:
 	var fallback: String = String(spec["hotkey"])
 	return _resolved_action_label(spec["action"] as StringName, fallback)
@@ -1248,8 +1259,9 @@ func _sync_tab_bar() -> void:
 		_group_btn.add_theme_font_size_override(&"font_size", tab_px)
 	_win.select_tab(String(shown), false)
 	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "ESC")
+	_tab_glyphs = UiKeyCapGlyphs.glyph_stamp()
 	if _hint_lbl != null:
-		_hint_lbl.text = "%s / %s  Pages" % [_resolved_action_label(&"menu_tab_prev", "["), _resolved_action_label(&"menu_tab_next", "]")]
+		_hint_lbl.text = "%s / %s  Pages" % [_device_action_label(&"menu_tab_prev", "["), _device_action_label(&"menu_tab_next", "]")]
 		_hint_lbl.tooltip_text = "Previous page / next page"
 	if _book_btn != null:
 		_book_btn.visible = not chronicle_book_requested.get_connections().is_empty()
@@ -1291,6 +1303,8 @@ func _process(_dt: float) -> void:
 			_pb_frames = -1
 	if not _open:
 		return
+	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
+		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
 	if _floor_dirty:
 		_floor_dirty = false
