@@ -45,6 +45,7 @@ func _go(lv: LivingValley, to: int) -> void:
 	map.select_site(int(lv.session.valley_map.hamlets[to]["settlement_id"]))
 	await _seconds(1.0)
 	var pumped := veil.pumped
+	LoadTrace.spans.clear()
 	var t0 := Time.get_ticks_msec()
 	(map.find_child("TravelHereButton", true, false) as Button).pressed.emit()
 	print("CARD to %s: set out %s, the press itself %d ms" % [lv.session.valley_map.hamlets[to]["name"], lv.on_the_road, Time.get_ticks_msec() - t0])
@@ -59,6 +60,9 @@ func _go(lv: LivingValley, to: int) -> void:
 	frames.reverse()
 	print("CARD   free to walk %d ms after the press; the card drew %d frames by itself, longest stand-still between two %d ms; frames %s" % [free, veil.pumped - pumped, veil.longest_still_ms,
 		str(frames.slice(0, 5).map(func(f: float) -> float: return snappedf(f, 0.1)))])
+	var parts: Array = LoadTrace.spans.keys()
+	parts.sort_custom(func(x: String, y: String) -> bool: return float(LoadTrace.spans[x]) > float(LoadTrace.spans[y]))
+	print("CARD   the dearest steps, ms: %s" % str(parts.slice(0, 14).map(func(k: String) -> String: return "%s %d" % [k, int(LoadTrace.spans[k])])))
 	print("CARD   he is in hamlet %d (wanted %d), can move %s; launcher %s" % [lv._hamlet_idx, to, lv.player_ctrl.input_enabled, _launcher.get("last_veiled_timings")])
 	if DisplayServer.get_name() != "headless":
 		await _save("there_%d" % to)
