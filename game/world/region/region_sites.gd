@@ -122,12 +122,13 @@ static func plan(design: RegionDesign) -> void:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
 			own.append(rec2["own_ground"])
 			_paving_last(design, rec2["own_ground"])
+	var towns := own.size()
 	var gates := _gates_of(design)
 	for gt: Dictionary in gates:
 		if not own.is_empty() and bool(gt["road"]):         # the road is the town's to a little way outside its gate
 			own.append(gt["ground"])
 	if not own.is_empty():
-		design.give_ground(own)
+		design.give_ground(own, towns)
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	PoiPlan.plan_into(design)
 	design.index_site_pads()
@@ -170,13 +171,16 @@ static func _gates_of(design: RegionDesign) -> Array[Dictionary]:
 			var k0 := SettlementCity.Build._along(way, p)
 			var L := SettlementPlanner.poly_len(way)
 			var at: Array = []
-			for i in range(int(GATE_RUN_M), -1, -1):        # from both ends to the gate: the last laid lies on top
+			for i in range(int(GATE_RUN_M + (ceilf(hw + RegionDesign.END_VERGE_M) if road else 0.0)), -1, -1):        # from both ends to the gate: the last laid lies on top
 				for sg: float in ([1.0, -1.0] if i > 0 else [1.0]):
 					var k := k0 + sg * float(i)
 					if k < 0.0 or k > L:
 						continue
 					var q: Vector2 = SettlementPlanner.poly_at(way, k)[0]
 					design._road(q.x, q.y, o)
+					var own_bed := road and o[RegionDesign.O_ROAD] < 0.9
+					if float(i) > GATE_RUN_M and not (own_bed and (bare or (q - p).dot(w["dir"]) > 0.0)):
+						continue                                  # past the run only where the road comes to its point: the way beside it
 					var outside := (q - p).dot(w["dir"]) > 0.0
 					at.append([q, sg * float(i), o[RegionDesign.O_BED] if road and (outside or bare) and o[RegionDesign.O_ROAD] < 0.9 else INF])
 			var dv: Vector2 = w["dir"]                          # what the road gives up: its own strip to where the way has met it
@@ -195,7 +199,7 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 		var ends := {}                                      # side -> [how far the way was followed, its height there]
 		for e: Array in gt["at"]:
 			var side := signf(float(e[1]))
-			if side != 0.0 and absf(float(e[1])) > float((ends.get(side, [0.0]) as Array)[0]):
+			if side != 0.0 and absf(float(e[1])) <= GATE_RUN_M and absf(float(e[1])) > float((ends.get(side, [0.0]) as Array)[0]):
 				ends[side] = [absf(float(e[1])), float(e[2]) if is_finite(e[2]) else design.sample_height((e[0] as Vector2).x, (e[0] as Vector2).y)]
 		for a: Array in gt["at"]:
 			var q: Vector2 = a[0]
@@ -207,7 +211,9 @@ static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> Packed
 			# One even slope from the gate's level to where the way has met the road or the street.
 			var off := absf(float(a[1]))
 			var y := float(gt["y"])
-			if off > GATE_FLAT_M:
+			if off > GATE_RUN_M:
+				y = float(a[2])
+			elif off > GATE_FLAT_M:
 				var end: Array = ends[signf(float(a[1]))]
 				y = lerpf(y, float(end[1]), (off - GATE_FLAT_M) / maxf(float(end[0]) - GATE_FLAT_M, 0.5))
 			var pad := PackedFloat64Array([snappedf(q.x, 0.25), snappedf(q.y, 0.25), float(gt["hw"]) + 0.9, y, mat, 0.0, 0.0, 2.5])

@@ -174,6 +174,7 @@ var _ring_cols := PackedColorArray()
 var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
 var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
 var far_stats := {"verts": 0, "ms": 0.0, "pages": 0}
+var _town_ways: Array = []            # _ways_in_towns: made with the design, then only read (on workers)
 var _far_boxes := {}                  # tree variant -> AABB of its far mesh (read on workers)
 var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
@@ -220,6 +221,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)
 	open_pages = design.open_pages()
+	_town_ways = _ways_in_towns()
 	roadside = RegionRoadside.new()
 	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	if Bank.Fine.on():
@@ -1600,62 +1602,97 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 		k = on.find(1, k + 1)
 
 
-## What would reach into a road at a rider's height: the scatter keeps a thing's middle 2.2 m from the road's edge, but a fallen trunk,
-## a bank of thorns or a pine's low skirt is six metres across. Taken out of the scatter itself, near and far trees alike.
-## Belorgard's own scatter is not touched.
-func _off_the_way(buckets: Dictionary, gen: VoxelOverworld) -> void:
+## What would reach into a road, a town's main street or its gate at a rider's height: the scatter keeps a thing's middle 2.2 m from
+## the road's edge, but a fallen trunk, a bank of thorns or a pine's low skirt is six metres across and a great crown seventeen.
+## Taken out of the buckets themselves, near and far trees alike, once every plant of the block is in them (the wood's, the
+## towns', the set pieces'), and judged as it will stand: FloraField.pose turns and sizes it. Belorgard's own scatter is not touched.
+func _off_the_way(buckets: Dictionary, gen: VoxelOverworld, r: Rect2) -> void:
+	var fine := Bank.Fine.on()
+	var ways: Array = _town_ways.filter(func(w: Array) -> bool: return (w[0] as Rect2).intersects(r))
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
-		var bl: Array = overworld.bank.boxes.get(vname, [])
-		var sc: float = Bank.TREE_SCALE if Bank.TREES.has(vname) else 1.0
+		var bl: Array = overworld.bank.boxes_for(vname)
+		var is_tree := overworld.bank.is_tree(vname)
+		var sc: float = Bank.TREE_SCALE if is_tree else 1.0
 		var mids := PackedVector3Array()                    # the boxes that may hang low enough: middle and half size
 		var halves := PackedVector3Array()
+		var reach := 0.0                                    # how far from its foot they come, at size 1
 		for b: Array in bl:
 			var mid: Vector3 = b[0]
 			var size: Vector3 = b[1]
-			if (mid.y - size.y * 0.5) * sc < RIDER_M + 2.0:
+			if (mid.y - size.y * 0.5) * sc * 0.8 < RIDER_M + 2.0:      # (0.8: the smallest a plant is posed)
 				mids.append(mid)
-				halves.append(size * 0.5 * sc)
+				halves.append(size * 0.5)
+				reach = maxf(reach, Vector2(mid.x, mid.z).length() + Vector2(size.x, size.z).length() * 0.5)
 		if mids.is_empty():
 			continue
 		var keep: Array = []
 		var list: Array = buckets[key]
 		for xf: Transform3D in list:
-			if _clear_of_road(xf, mids, halves, gen.field):
+			var stood := FloraField.pose(xf, is_tree) if fine else xf
+			var qs: float = stood.basis.x.length() if fine else sc
+			if _clear_of_ways(stood, qs, reach * qs, mids, halves, gen.field, ways):
 				keep.append(xf)
 		buckets[key] = keep
 
 
-func _clear_of_road(xf: Transform3D, mids: PackedVector3Array, halves: PackedVector3Array, f: F) -> bool:
-	var off: float = f.road_edge_at(xf.origin.x, xf.origin.z)
-	if off > 7.0:
+func _clear_of_ways(xf: Transform3D, qs: float, reach: float, mids: PackedVector3Array, halves: PackedVector3Array, f: F, ways: Array) -> bool:
+	var foot := Vector2(xf.origin.x, xf.origin.z)
+	var near: Array = ways.filter(func(w: Array) -> bool: return SettlementPlanner.poly_dist(foot, w[1]) < float(w[2]) + reach + WAY_VERGE_M)
+	# (The field's edge is told truly only near a road: a crown's far side is asked for itself, below.)
+	if near.is_empty() and f.road_edge_at(foot.x, foot.y) > maxf(7.0, reach + WAY_VERGE_M):
 		return true
 	var turn := xf.basis.orthonormalized()
 	for k in mids.size():
-		var h := halves[k]
+		var h: Vector3 = halves[k] * qs
 		var c: Vector3 = xf * mids[k]
-		for a in range(-1, 2):
-			for b in range(-1, 2):
-				var q: Vector3 = c + turn * Vector3(h.x * float(a), 0.0, h.z * float(b))
-				# over the road's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
+		var nx := maxi(2, ceili(h.x * 2.0 / WAY_FEEL_M))
+		var nz := maxi(2, ceili(h.z * 2.0 / WAY_FEEL_M))
+		for a in nx + 1:
+			for b in nz + 1:
+				var q: Vector3 = c + turn * Vector3(h.x * (2.0 * float(a) / float(nx) - 1.0), 0.0, h.z * (2.0 * float(b) / float(nz) - 1.0))
 				var edge: float = f.road_edge_at(q.x, q.z)
-				var road_y: float = f.height_at(q.x, q.z)
-				if edge < 0.3 and c.y - h.y < road_y + RIDER_M:
+				for w: Array in near:
+					edge = minf(edge, SettlementPlanner.poly_dist(Vector2(q.x, q.z), w[1]) - float(w[2]))
+				# over the way's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
+				if edge < WAY_VERGE_M and c.y - h.y < f.height_at(q.x, q.z) + RIDER_M:
 					return false
 	return true
 
 
+## The main streets and gates of the towns, which the field's road edge knows nothing of: [bounds, points, half width].
+func _ways_in_towns() -> Array:
+	var out: Array = []
+	var add := func(pts: PackedVector2Array, hw: float) -> void:
+		var r := Rect2(pts[0], Vector2.ZERO)
+		for p: Vector2 in pts:
+			r = r.expand(p)
+		out.append([r.grow(hw + 24.0), pts, hw])           # (24: a great crown's reach)
+	for rec: Dictionary in design.settlement_recs:
+		for st: Dictionary in rec.get("streets", []):
+			if int(st.get("level", 1)) == 0 and (st["points"] as PackedVector2Array).size() > 1:
+				add.call(st["points"], float(st["half_width"]))
+		for w: Dictionary in rec.get("walls", []):
+			if bool(w["gate"]):
+				var d: Vector2 = (w["dir"] as Vector2).normalized() * GATE_CLEAR_M
+				add.call(PackedVector2Array([(w["pos"] as Vector2) - d, (w["pos"] as Vector2) + d]), 1.5)
+	return out
+
+
+const WAY_VERGE_M := 0.3              # as near a way's edge as a bough may hang
+const WAY_FEEL_M := 1.0               # a box is felt over a way at points this far apart: no way is so narrow
+const GATE_CLEAR_M := 7.0             # in front of a gate and behind it: a cart and her horse
 const RIDER_M := 2.8                  # a rider's head over the ground, and a little
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
 func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	var buckets := {}
 	gen.scatter_flora(buckets, b.rect)
-	_off_the_way(buckets, gen)
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
 	if is_instance_valid(places):
 		var pf := b.page.field
 		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.height_at(x, z))
+	_off_the_way(buckets, gen, b.rect)
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
 	var under_n := {}                    # variant -> [Transform3D] relative to the centre (under_instanced)
@@ -2321,10 +2358,10 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.keep_rects = ko[0]
 		gen.keep_clear = _keep_clear(ko[1], br)    # and off the roadside props and the set pieces
 		gen.scatter_flora(buckets, br)
-		_off_the_way(buckets, gen)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		if is_instance_valid(places):
 			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.height_at(x, z))
+		_off_the_way(buckets, gen, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
 			if not overworld.bank.is_tree(vname):
@@ -2623,6 +2660,14 @@ func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
 		var o := body.create_shape_owner(body)
 		body.shape_owner_add_shape(o, _shapes[rec[0]] as BoxShape3D)
 		body.shape_owner_set_transform(o, rec[2])
+
+
+## What plant a box on a flora body is (its shape's key: variant, box, size), "" for any other shape. For tests and tools.
+func plant_of(sh: Shape3D) -> String:
+	for key: String in _shapes:
+		if _shapes[key] == sh:
+			return key
+	return ""
 
 
 func _step_add_body(b: Block, body: StaticBody3D) -> void:

@@ -1833,7 +1833,14 @@ class Build:
 		looks = (cr.get("looks", []) as Array).map(func(x: Array) -> Dictionary: return {"walls": String(x[0]), "roof": String(x[1])})
 		if looks.is_empty():
 			looks = SettlementPlanner.looks_for(r, String(style["biome"]), String(pf["trade"]), s, ent, lk, String(pf["culture"]))
-		elif LookKnobs.num(lk, "variety") < 1.0:
+		elif int(pf.get("kin", 0)) > 0:                  # another town of its people stands in this valley
+			var turn := posmod(int(pf["kin"]), looks.size())
+			looks = looks.slice(turn) + looks.slice(0, turn)
+			if pf.has("land_wall"):
+				looks.insert(1, {"walls": String(pf["land_wall"]), "roof": String((looks[0] as Dictionary)["roof"])})
+			elif looks.size() > 2:
+				looks.pop_back()
+		if LookKnobs.num(lk, "variety") < 1.0 and not (cr.get("looks", []) as Array).is_empty():
 			looks = looks.slice(0, maxi(1, int(roundf(float(looks.size()) * LookKnobs.num(lk, "variety")))))
 		var lk_b := LookKnobs.of_building(lk)
 		if not lk_b.is_empty():

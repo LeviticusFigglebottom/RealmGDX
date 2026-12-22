@@ -1172,7 +1172,8 @@ func _index_roads() -> void:
 var town_roads: Array = []            # [a, b, half width, kind]
 
 
-func give_ground(towns: Array[PackedVector2Array]) -> void:
+## From `gates_from` on the grounds are the gates' own strips: a road ends there in a point, not in a round head as wide as itself.
+func give_ground(towns: Array[PackedVector2Array], gates_from := 1 << 30) -> void:
 	town_roads = []
 	var o := PackedFloat64Array()
 	o.resize(O_N)
@@ -1186,14 +1187,18 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 	var kind := PackedByteArray()
 	var segs: Array[Dictionary] = []
 	var cut := false
+	var ends: Array[Vector2] = []
 	for i in _sax.size():
 		var a := Vector2(_sax[i], _saz[i])
 		var b := Vector2(_sbx[i], _sbz[i])
 		var ts: Array[float] = [0.0, 1.0]
-		for poly in towns:
+		for n in towns.size():
+			var poly := towns[n]
 			for k in poly.size():
 				var x: Variant = Geometry2D.segment_intersects_segment(a, b, poly[k], poly[(k + 1) % poly.size()])
 				if x != null:
+					if n >= gates_from:
+						ends.append(x)
 					ts.append(clampf(a.distance_to(x) / maxf(a.distance_to(b), 0.001), 0.0, 1.0))
 		ts.sort()
 		for q in range(1, ts.size()):
@@ -1221,6 +1226,8 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 			segs.append({"a": pa, "b": pb, "hw": _shw[i], "kind": int(_skind[i])})
 	if not cut:
 		return
+	for e in ends:
+		_point_end(e, ax, az, bx, bz, hw, ha, hb, kind, segs)
 	_sax = ax
 	_saz = az
 	_sbx = bx
@@ -1235,6 +1242,69 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 		"sb_start": _sb_start, "sb_items": _sb_items}, true)
 	if native != null:
 		native.call(&"setup", data)
+
+
+const END_STEP_M := 0.5
+const END_VERGE_M := 0.9               # a road's cells reach this far past its half width
+
+## A road that ends at `at` comes to a point there. With its full width it ended in a round head of cells, level at the end's
+## height, that no gate's way may lie on: four metres flat with a step before them. What it leaves is the way's (RegionSites).
+static func _point_end(at: Vector2, ax: PackedFloat64Array, az: PackedFloat64Array, bx: PackedFloat64Array, bz: PackedFloat64Array,
+		hw: PackedFloat64Array, ha: PackedFloat64Array, hb: PackedFloat64Array, kind: PackedByteArray, segs: Array[Dictionary]) -> void:
+	var from := at
+	var gone := 0.0
+	var last := -1
+	while true:
+		var i := -1
+		var many := 0
+		for k in ax.size():
+			if k != last and (Vector2(ax[k], az[k]).distance_to(from) < 0.02 or Vector2(bx[k], bz[k]).distance_to(from) < 0.02):
+				i = k
+				many += 1
+		if many != 1:
+			return                                         # the road's end, or a junction: there it keeps its width
+		var w := hw[i]
+		var full := w + END_VERGE_M
+		var turned := Vector2(ax[i], az[i]).distance_to(from) >= 0.02
+		var p := Vector2(bx[i], bz[i]) if turned else Vector2(ax[i], az[i])
+		var q := Vector2(ax[i], az[i]) if turned else Vector2(bx[i], bz[i])
+		var yp := hb[i] if turned else ha[i]
+		var yq := ha[i] if turned else hb[i]
+		var l := p.distance_to(q)
+		var k0 := 0.0
+		var first := true
+		while k0 < l - 0.001:
+			var k1 := l if gone + k0 >= full or l - k0 < END_STEP_M * 1.5 else k0 + END_STEP_M
+			var u := p.lerp(q, k0 / l)
+			var v := p.lerp(q, k1 / l)
+			var row := {"a": u, "b": v, "hw": clampf(gone + k0 - END_VERGE_M, 0.05, w), "kind": int(kind[i])}
+			if first:
+				ax[i] = u.x
+				az[i] = u.y
+				bx[i] = v.x
+				bz[i] = v.y
+				ha[i] = lerpf(yp, yq, k0 / l)
+				hb[i] = lerpf(yp, yq, k1 / l)
+				hw[i] = row["hw"]
+				segs[i] = row
+				last = i
+				first = false
+			else:
+				ax.append(u.x)
+				az.append(u.y)
+				bx.append(v.x)
+				bz.append(v.y)
+				ha.append(lerpf(yp, yq, k0 / l))
+				hb.append(lerpf(yp, yq, k1 / l))
+				hw.append(row["hw"])
+				kind.append(int(kind[i]))
+				segs.append(row)
+				last = ax.size() - 1
+			k0 = k1
+		gone += l
+		if gone >= full:
+			return
+		from = q
 
 
 var road_beds := {}                   # region road id -> PackedFloat64Array of bed heights, one per point

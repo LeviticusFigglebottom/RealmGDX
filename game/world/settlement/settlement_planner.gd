@@ -516,6 +516,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	var used_l := {}
 	var used_f := {String(hub_form.get("pattern", "")) + "|" + String(hub_form.get("centre", "")): true}
 	var used_i := {}
+	var kin := {}                                      # culture -> [its towns so far, the walls of the land they took]
 	var pats: Dictionary = r["patterns"]
 	for pf: Dictionary in out:
 		var cl: Array = (pf["trade_rec"] as Dictionary).get("centres", [])
@@ -575,6 +576,19 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		used_f[best_p + "|" + centre] = true
 		pf["inn"] = inn_variant(r, int(pf["wealth"]), String(pf["trade"]), used_i, s, int(pf["entity"]))
 		used_i[String(pf["inn"].get("id", ""))] = true
+		# A people has its own few looks. Where it holds more than one town of a valley, each after the first begins with
+		# another of them and builds some of its houses with a wall of the land round it (SettlementCity.setup_looks).
+		var own: Array = SettlementCity.culture_rules(r, String(pf["culture"])).get("looks", [])
+		var of_kin: Array = kin.get_or_add(String(pf["culture"]), [0, []])
+		pf["kin"] = int(of_kin[0])
+		if int(of_kin[0]) > 0 and not own.is_empty():
+			for lk: Dictionary in looks_for(r, String((pf["hamlet"] as Dictionary).get("biome", "")), String(pf["trade"]), s, int(pf["entity"])):
+				var wall := String(lk["walls"])
+				if not (of_kin[1] as Array).has(wall) and not own.any(func(x: Array) -> bool: return String(x[0]) == wall):
+					pf["land_wall"] = wall
+					(of_kin[1] as Array).append(wall)
+					break
+		of_kin[0] = int(of_kin[0]) + 1
 	return out
 
 

@@ -62,17 +62,23 @@ static func bulk(space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y
 	var hit := space.intersect_shape(horse, 1)
 	if hit.is_empty():
 		return ""
-	var co: CollisionObject3D = hit[0]["collider"]
-	var o := co.shape_find_owner(int(hit[0]["shape"]))
+	return _what(hit[0], p)
+
+
+## What was struck: its body, the shape, the plant it is (RegionPager.plant_of) and how far its middle lies.
+static func _what(hit: Dictionary, p: Vector2) -> String:
+	var co: CollisionObject3D = hit["collider"]
+	var o := co.shape_find_owner(int(hit["shape"]))
 	var sh: Shape3D = null
 	var n := 0
 	for ow in co.get_shape_owners():
 		for q in co.shape_owner_get_shape_count(ow):
-			if n == int(hit[0]["shape"]):
+			if n == int(hit["shape"]):
 				sh = co.shape_owner_get_shape(ow, q)
 			n += 1
 	var c := co.global_transform * co.shape_owner_get_transform(o)
-	return "%s %s %s, %.1f m off" % [String(co.name).left(34), sh.get_class(), str((sh as BoxShape3D).size.snappedf(0.1)) if sh is BoxShape3D else "", Vector2(c.origin.x, c.origin.z).distance_to(p)]
+	var plant := (co.get_parent() as RegionPager).plant_of(sh) if co.get_parent() is RegionPager else ""
+	return "%s %s %s %s, %.1f m off" % [String(co.name).left(34), plant, sh.get_class(), str((sh as BoxShape3D).size.snappedf(0.1)) if sh is BoxShape3D else "", Vector2(c.origin.x, c.origin.z).distance_to(p)]
 
 
 ## What stops a horse and her rider, or a cart, in the gate at `pos` that faces `dir`: they go in, and they go out. The horse feels
@@ -103,13 +109,13 @@ static func gate_bars(space: PhysicsDirectSpaceState3D, pos: Vector2, dir: Vecto
 				var hit := space.intersect_shape(q, 1)
 				if not hit.is_empty() and not said.has(of[0]):
 					said[of[0]] = true
-					out.append([p, "%s strikes %s" % [of[0], String((hit[0]["collider"] as Node).name).left(34)]])
+					out.append([p, "%s strikes %s" % [of[0], _what(hit[0], p)]])
 			for side: float in [0.0, 0.5, -0.5]:
 				var from := Vector3(p.x + n.x * side, g + HorseBody.WALL_RAY_Y, p.y + n.y * side)
 				var ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3(on.x, 0, on.y) * (HorseBody.BODY_HALF + 0.6), 1))
 				if not ray.is_empty() and not said.has("horse"):
 					said["horse"] = true
-					out.append([p, "a horse refuses %s, %.2f m over the ground at %s" % [String((ray["collider"] as Node).name).left(34), (ray["position"] as Vector3).y - g, str((ray["position"] as Vector3).snappedf(0.1))]])
+					out.append([p, "a horse refuses %s, %.2f m over the ground at %s" % [_what(ray, p), (ray["position"] as Vector3).y - g, str((ray["position"] as Vector3).snappedf(0.1))]])
 	return out
 
 
