@@ -11,6 +11,8 @@ extends SceneTree
 ##   L5  THIN    in Belorgard each luxury sold fetches at least 10% less than the one before (a thin market).
 ##   L6  BOUND   three days of the run (a trader who stops buying when the margin is gone) earn on average at most
 ##               twice an honest day (HONEST_DAY_CP), and the first day still pays (it is worth doing).
+##   L8  CLOCK   every trip takes the hours the waystone says, by the clock the player sees, and it named the hour of
+##               arrival (and that the stalls are shut then, when they are). AUDIT_2 (trader): "3.5 h" took 2 h.
 ##   L7  SAVE    quick save and load keep Wilimere's dearth (the next unit's price).
 ##   godot --headless --path game --script res://tests/w_travel/test_w_fix_luxury_live.gd
 const QP := preload("res://tests/qa/qa_play_common.gd")
@@ -22,6 +24,7 @@ var p: QP
 var _passed := 0
 var _failed := 0
 var _ws: Dictionary = {}
+var _clock: Array = []        # each trip: what the waystone said, the visible minute before and after
 
 
 func _initialize() -> void:
@@ -115,8 +118,12 @@ func _trip(town: String) -> Dictionary:
 	var row := _trip_row(c, town)
 	if row.is_empty():
 		return {"ok": false, "card": c}
+	var said := String(row.get("text", "")) + " " + String(row.get("hint", ""))
+	var t0 := ValleyOrientation.visible_minute(p.v)
 	await p.click_choice([String(row.id)])
-	await p.frames(60)
+	await p.frames(4)
+	_clock.append({"said": said, "from": t0, "to": ValleyOrientation.visible_minute(p.v)})
+	await p.frames(56)
 	var met := ""
 	var rc := p.read_card()
 	for want: String in ["pay", "flee", "refuse", "listen", "help", "ride", "escort"]:
@@ -260,6 +267,20 @@ func _run() -> void:
 		mean += float(n) / float(maxi(nets.size(), 1))
 	_gate("L6", nets.size() == 3 and mean <= 2.0 * HONEST_DAY_CP and int(nets[0]) > 0,
 		"BOUND: three days of the run earn on average at most twice an honest day (%d), and the first day pays" % (2 * HONEST_DAY_CP), "nets %s, mean %.0f" % [str(nets), mean])
+	var rh := RegEx.create_from_string("([0-9.]+) h\\)")
+	var ra := RegEx.create_from_string("be there about (\\d\\d):(\\d\\d)")
+	var bad: Array = []
+	for t: Dictionary in _clock:
+		var mh := rh.search(String(t.said))
+		var ma := ra.search(String(t.said))
+		var took := int(t.to) - int(t.from)
+		var arr := (int(ma.get_string(1)) * 60 + int(ma.get_string(2))) if ma != null else -999
+		var off := absi(posmod(int(t.to) - arr + 720, 1440) - 720)
+		var shut_ok := String(t.said).contains("stalls are shut") == not ValleyDeedsPresenter.stalls_kept_at(arr)
+		if mh == null or absf(float(took) - float(mh.get_string(1)) * 60.0) > 10.0 or off > 10 or not shut_ok:
+			bad.append({"took": took, "arr": arr, "off": off, "said": String(t.said).left(160)})
+	_gate("L8", _clock.size() >= 6 and bad.is_empty(), "CLOCK: every trip takes the hours the waystone says and ends at the hour it names",
+		"%d trips; bad %s; first '%s'" % [_clock.size(), str(bad), String((_clock[0] as Dictionary).said) if not _clock.is_empty() else ""])
 	_finish()
 
 

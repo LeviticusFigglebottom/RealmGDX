@@ -178,7 +178,11 @@ func stall_front_at(i: int, y: float) -> Vector3:
 func closed_stall_line() -> String:
 	var r := _residents()
 	var clock: Variant = r.get(&"clock") if r != null else null
-	var m := int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60
+	return stall_line_now(int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60)
+
+
+## The shut stall's line at minute `m`: by day, the keepers who march with the levy are named.
+func stall_line_now(m: int) -> String:
 	var rw: Variant = _session().get(&"realm_watch")
 	if stalls_kept_at(m) and rw is RealmWatch:
 		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so

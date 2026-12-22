@@ -164,12 +164,17 @@ func _gather() -> int:
 	LJ.face(p.v, use)
 	await p.frames(2)
 	var n0 := StationCraft.flora_count(p.v.session, _slot(), "herbs")
+	var pr := p.v.interact_prompt()
 	await p.press(&"interact")
 	await p.frames(2)
+	print("  glade: prompt '%s', site open %s '%s', %s" % [pr, p.v.is_wilderness_site_open(), p.v.wilderness_sites.active_site_id(), p.clock()])
 	for i in 12:
 		var b := p.v.wilderness_sites.get_action_button(i)
-		if b != null and String(b.get_meta(&"choice_id", "")) == "gather" and not b.disabled:
+		if b != null and String(b.get_meta(&"choice_id", "")) == "gather_herbs" and not b.disabled:
+			p.v.last_wilderness_receipt = {}
 			b.pressed.emit()
+			await p.frames(2)
+			print("  glade: %s" % str(p.v.last_wilderness_receipt).left(300))
 			break
 	await p.frames(2)
 	p.v.action_close_wilderness_site(false)

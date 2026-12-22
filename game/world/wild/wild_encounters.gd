@@ -73,6 +73,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var e: Dictionary = _live.get(_slot(lv), {})
 	if e.is_empty() or ID_PREFIX + str(int(e["id"])) != String(t.get("id", "")) or String(e["state"]) != "waiting":
 		return false
+	e["seen"] = true      # met: only then is their leaving told (AUDIT_2 PLAY_1 B7: within 35 m was still "never met")
 	open_card(lv)
 	return true
 
@@ -434,8 +435,6 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 	var p := _pacing()
 	var ep: Vector3 = e["pos"]
 	var dist := Vector2(pos.x - ep.x, pos.z - ep.z).length()
-	if dist <= float(p.get("seen_m", 35.0)):
-		e["seen"] = true                 # came near enough to see them: only then is their leaving told
 	match String(e["state"]):
 		"waiting":
 			if now - float(e["born_min"]) > float(p.get("lifetime_min", 180.0)) or dist > float(p.get("leave_behind_m", 120.0)):

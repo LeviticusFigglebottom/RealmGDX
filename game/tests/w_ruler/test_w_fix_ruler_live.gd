@@ -13,6 +13,8 @@ extends SceneTree
 ##       brings back the band and every decree in force.
 ##   R6  A declared war calls the realm's host up at once (the treasury pays), the muster card offers the march with
 ##       it, and at war the ruler may still muster the levies and seek peace.
+##   R7  Those the levy took are missed: a shut stall names its keepers who march; the forge says its smith is away and
+##       buys from half a purse.
 ##   R5  The map table's prompt says what it is for, and the card opens on its own page, not the page last left.
 ##   godot --headless --path game --script res://tests/w_ruler/test_w_fix_ruler_live.gd
 
@@ -160,6 +162,29 @@ func _run() -> void:
 		int(float(pre_war.get("treasury", 0.0))), int(float(at_war.get("treasury", 0.0)))])
 	_gate("R6", bool(_choice(wpage, "decree_muster").get("on", false)) and bool(_choice(wpage, "decree_make_peace").get("on", false)),
 		"at war the ruler may still muster the levies and seek peace", "muster %s; peace %s" % [str(_choice(wpage, "decree_muster")), str(_choice(wpage, "decree_make_peace"))])
+	# ---------------------------------------------------------------- R7: those the levy took are missed (QA R3-L8)
+	var rw: RealmWatch = p.v.session.realm_watch
+	for _i in 200:
+		if not rw.levies.is_empty():
+			break
+		await p.frames(5)
+	var gone: Array = rw.absent_keys.keys().filter(func(k: String) -> bool: return String(rw.absent_keys[k]) == "levy")
+	var keepers := rw.levied_keepers()
+	var stall := p.v._deeds_presenter().stall_line_now(600)
+	var stall_ok := stall.contains("with the levy") == (not keepers.is_empty()) and keepers.all(func(n: String) -> bool: return stall.contains(n))
+	var sc := StationCraft.of(p.v.session)
+	var forge_purse := sc.buyer_purse(p.v.session, "forge")
+	var facts := str(ValleyCraftStations.of(p.v).facts("forge"))
+	var smith_gone := gone.has("orin_forge")
+	rw.absent_keys["orin_forge"] = "levy"
+	var half := sc.buyer_purse(p.v.session, "forge")
+	rw.absent_keys.erase("orin_forge")
+	var full := sc.buyer_purse(p.v.session, "forge")
+	if smith_gone:
+		rw.absent_keys["orin_forge"] = "levy"
+	_gate("R7", not gone.is_empty() and stall_ok, "a shut stall names the keepers who march with the levy", "gone %s; %s" % [str(gone), stall])
+	_gate("R7", absi(half * 2 - full) <= 1 and full > 0 and forge_purse == (half if smith_gone else full) and facts.contains("Away with the levy") == smith_gone,
+		"the forge says when the smith marches, and its buyer has half a purse meanwhile", "smith gone %s; purse %d (whole %d); %s" % [str(smith_gone), forge_purse, full, facts.left(200)])
 	var r_mu := await _decree("muster")
 	var in_force := _in_force()
 	_gate("R1", in_force.has("raise_taxes") and in_force.has("muster") and int((r_mu.after as Dictionary).get("army_troops", 0)) > 0,
