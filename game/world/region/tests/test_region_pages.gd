@@ -376,6 +376,15 @@ func _parity(design: RegionDesign) -> void:
 			if tile == 36:
 				print("     mesh tile 36: native %.1f ms, GDScript %.1f ms" % [(t2 - t1) / 1000.0, (t3 - t2) / 1000.0])
 	_ok(bad == 0, "native meshes equal GDScript's, Belorgard's (all eight strips round it) included")
+	bad = 0
+	var on_bend := 0
+	for f2: F in [bel, page]:
+		for q in 6000:
+			var ci2 := posmod(q * 7919, F.N)
+			var cj2 := posmod(q * 104729 + 13, F.N)
+			bad += int(f2.bent.size() != F.N * F.N or f2.cell_bends(ci2, cj2) != f2.cell_bends_gd(ci2, cj2))
+			on_bend += int(f2.cell_bends_gd(ci2, cj2))
+	_ok(bad == 0 and on_bend > 500, "the kernel's table of bending cells says what the script's rule says (12000 cells, %d of them bend, %d differ)" % [on_bend, bad])
 	var nh: PackedFloat32Array = n.call(&"node_heights", page.kernel_dict(), 0, 256, 257, 257, 2.0)
 	bad = 0
 	for j in 257:

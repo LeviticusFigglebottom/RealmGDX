@@ -856,6 +856,18 @@ PackedFloat32Array RegionKernel::bend_nodes(const Dictionary &f) {
 	return out;
 }
 
+// VoxelTerrainField.cell_bends for every cell of the field, row by row: 1 where it lies on the bend.
+PackedByteArray RegionKernel::bent_cells(const Dictionary &f) {
+	Held hd(f);
+	PackedByteArray out;
+	out.resize((int64_t)N * N);
+	uint8_t *o = out.ptrw();
+	double y[4];
+	for (int j = 0; j < N; j++)
+		for (int i = 0; i < N; i++) o[(size_t)j * N + i] = hd.g.bn && bends(hd.g, i, j, (double)hd.g.H(i, j), y) ? 1 : 0;
+	return out;
+}
+
 Array RegionKernel::mesh_tiles(const Dictionary &f, const Dictionary &tt, const PackedInt32Array &tiles) {
 	Tables tb;
 	tb.top = tt["top"]; tb.strata = tt["strata"]; tb.earth = tt["earth"]; tb.wet = tt["wet"]; tb.kind = tt["kind"]; tb.cls = tt["cls"];
@@ -1003,6 +1015,7 @@ void RegionKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("design_end"), &RegionKernel::design_end);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("abi"), &RegionKernel::abi);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("bend_nodes", "field"), &RegionKernel::bend_nodes);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("bent_cells", "field"), &RegionKernel::bent_cells);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("find_bumps", "tiles_h", "ids", "apron"), &RegionKernel::find_bumps);
 	ClassDB::bind_method(D_METHOD("setup", "params"), &RegionKernel::setup);
 	ClassDB::bind_method(D_METHOD("cells", "ci0", "cj0", "nw", "nh"), &RegionKernel::cells);

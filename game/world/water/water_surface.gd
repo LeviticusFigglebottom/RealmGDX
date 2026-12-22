@@ -258,15 +258,15 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				ps.append(Vector3(x, sy[k] + 0.03, z))
 				ns.append(Vector3(l - r, 1.0, u - d).normalized())
 				uvs.append(Vector2(sy[k] - wlv[k], cover[k]))
-				fls.append(flow.at(x, z) if flow != null else Vector2.ZERO)
-				sand.append(Color(flow.beach_at(x, z) if flow != null else 1.0, 0.0, 0.0, 0.0))
+				fls.append(flow.at(x, z) if is_instance_valid(flow) else Vector2.ZERO)
+				sand.append(Color(flow.beach_at(x, z) if is_instance_valid(flow) else 1.0, 0.0, 0.0, 0.0))
 			quad.call(ps, ns, sand, uvs, fls)
 	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake].
 	var memo := {}
 	var corner := func(ci: int, cj: int, w: float) -> Array:
 		var key := ci + cj * 4096
 		var hit: Variant = memo.get(key)
-		if hit != null:
+		if typeof(hit) != TYPE_NIL:
 			return hit
 		var dep := 0.0
 		var sh := 0.0
@@ -283,8 +283,8 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			dep = minf(dep, w - sy[kc] - 0.03)
 		var x := float(li0 + ci) * 0.5 + f.x0
 		var z := float(lj0 + cj) * 0.5 + f.z0
-		var fl := flow.at(x, z) if flow != null else Vector2.ZERO
-		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if flow != null else 0.0]
+		var fl := flow.at(x, z) if is_instance_valid(flow) else Vector2.ZERO
+		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if is_instance_valid(flow) else 0.0]
 		memo[key] = out
 		return out
 	var ups := [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]

@@ -53,6 +53,7 @@ public:
 	static Array mesh_tiles(const Dictionary &field, const Dictionary &tables, const PackedInt32Array &tiles);
 	static PackedFloat32Array node_heights(const Dictionary &field, int ni0, int nj0, int nw, int nh, double mul);
 	static PackedFloat32Array bend_nodes(const Dictionary &field);
+	static PackedByteArray bent_cells(const Dictionary &field);
 	static double vnoise(double x, double z, int64_t s);
 	// VoxelTerrainField._find_bumps for a page (RegionPageField): single cells standing above or sunk below all four
 	// neighbours in the tiles `ids`, never within `apron` cells of the page's border; flat [ci, cj, new height, ...]

@@ -43,7 +43,7 @@ static func num(k: Dictionary, name: String) -> float:
 
 
 static func of_design(design: Object) -> Dictionary:
-	var sk: Variant = design.get("settlement_knobs") if design != null else null
+	var sk: Variant = design.get("settlement_knobs") if is_instance_valid(design) else null
 	var k: Variant = (sk as Dictionary).get("look", {}) if sk is Dictionary else {}
 	return k if k is Dictionary else {}
 

@@ -467,6 +467,9 @@ const BEND_TOLERANCE := 3.0              # VoxelTerrainMesher.GRADE_TOLERANCE
 var bends := PackedFloat32Array()        # (BN x BN) node heights in units, node (a, b) at [(b + 2) * BN + a + 2]; NAN: too little natural ground
 
 
+var bent := PackedByteArray()            # (N x N) cell_bends of every cell, from the kernel; empty: asked cell by cell
+
+
 ## What the kernel's static functions read of a field.
 func kernel_dict() -> Dictionary:
 	return {"tiles_h": tiles_h, "tiles_r": tiles_r, "tiles_m": tiles_m, "border": border, "x0": x0, "z0": z0, "bends": bends}
@@ -476,6 +479,7 @@ func kernel_dict() -> Dictionary:
 func make_bends() -> void:
 	if ClassDB.class_exists(&"RegionKernel") and ClassDB.class_has_method(&"RegionKernel", &"bend_nodes"):
 		bends = ClassDB.class_call_static(&"RegionKernel", &"bend_nodes", kernel_dict())
+		bent = ClassDB.class_call_static(&"RegionKernel", &"bent_cells", kernel_dict()) if ClassDB.class_has_method(&"RegionKernel", &"bent_cells") else PackedByteArray()
 		return
 	bends = bend_nodes_gd()
 
@@ -529,6 +533,12 @@ func bend_at(cx: float, cz: float) -> float:
 
 ## Whether cell (ci, cj) lies on the bend.
 func cell_bends(ci: int, cj: int) -> bool:
+	if not bent.is_empty() and ci >= 0 and cj >= 0 and ci < N and cj < N:
+		return bent[cj * N + ci] != 0
+	return cell_bends_gd(ci, cj)
+
+
+func cell_bends_gd(ci: int, cj: int) -> bool:
 	if bends.is_empty() or cell_r(ci, cj) != 2:
 		return false
 	var k := (int(floor(float(cj) / float(BL))) + 2) * BN + int(floor(float(ci) / float(BL))) + 2
@@ -551,6 +561,35 @@ func surface_at(x: float, z: float) -> float:
 	if ci >= 0 and cj >= 0 and ci < N and cj < N and cell_bends(ci, cj):
 		return bend_at(u, w) * CELL
 	return float(cell_h(ci, cj)) * CELL
+
+
+## Lowest and highest DRAWN ground (m) under a rectangle (centre, half extents): height_range with the bend's own heights where cells lie
+## on it. For a foot's breadth, not for fields of cells (each cell asks cell_bends).
+func surface_range(x: float, z: float, hx: float, hz: float) -> Vector2:
+	var u0 := (x - hx - x0) * INV_CELL
+	var u1 := (x + hx - x0) * INV_CELL - 0.001
+	var w0 := (z - hz - z0) * INV_CELL
+	var w1 := (z + hz - z0) * INV_CELL - 0.001
+	var lo := INF
+	var hi := -INF
+	for j in range(int(floor(w0)), int(floor(w1)) + 1):
+		for i in range(int(floor(u0)), int(floor(u1)) + 1):
+			if i >= 0 and j >= 0 and i < N and j < N and cell_bends(i, j):
+				var a0 := maxf(u0, float(i))
+				var a1 := minf(u1, float(i + 1))
+				var b0 := maxf(w0, float(j))
+				var b1 := minf(w1, float(j + 1))
+				var h00 := bend_at(a0, b0)
+				var h10 := bend_at(a1, b0)
+				var h01 := bend_at(a0, b1)
+				var h11 := bend_at(a1, b1)
+				lo = minf(lo, minf(minf(h00, h10), minf(h01, h11)))
+				hi = maxf(hi, maxf(maxf(h00, h10), maxf(h01, h11)))
+			else:
+				var h := float(cell_h(i, j))
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+	return Vector2(lo * CELL, hi * CELL)
 
 
 ## Collision heights on a 0.5 m node grid (1025 x 1025): each node is the mean of the four cells that meet
