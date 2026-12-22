@@ -289,10 +289,7 @@ func _mount_hero() -> void:
 	vault_hero_pc.attach(vault_hero, null, local_slot, {"prefs_store": vault_prefs, "input_binder": vault_binder})
 	if vault_hero_pc.cam != null:
 		vault_hero_pc.cam.make_current()
-	vault_loadout = WeaponLoadoutController.new(local_slot)
-	var cr := HeroLook.creator_for_slot(local_slot)
-	if cr.get("appearance") is Dictionary:
-		CreatorJourney.apply_loadout(vault_loadout, cr)
+	vault_loadout = SceneGear.loadout(SceneGear.for_slot(local_slot))
 	_vault_equip_active()
 	if _vault_host != null:
 		_vault_host.set(&"player_ctrl", vault_hero_pc)
@@ -307,29 +304,7 @@ func _mount_hero() -> void:
 func _vault_equip_active() -> void:
 	if vault_loadout == null or vault_hero == null:
 		return
-	var mv := vault_loadout.get_active_moveset()
-	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
-	vault_hero.family = fam
-	if vault_hero.fsm != null:
-		vault_hero.fsm.family = fam
-	if vault_hero.anim != null:
-		vault_hero.anim.family = fam
-	vault_hero.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-	var wpn := vault_loadout.build_active_weapon_node()
-	var sh := vault_loadout.build_active_shield_node()
-	if vault_hero.rig != null:
-		vault_hero.rig.hold(&"weapon_r", wpn)
-		vault_hero.rig.hold(&"weapon_l", sh)
-	vault_hero.weapon = wpn
-	if vault_hero_pc != null and vault_hero_pc.cameras:
-		if wpn != null:
-			PlayerController._layer_all(wpn, PlayerController.FP_HIDE_LAYER)
-		if sh != null:
-			PlayerController._layer_all(sh, PlayerController.FP_HIDE_LAYER)
-		vault_hero_pc._weapon_seen = wpn
-		if vault_hero_pc.vm != null and is_instance_valid(vault_hero_pc.vm):
-			vault_hero_pc.vm.set_weapon(vault_loadout.build_active_weapon_node(), fam)
-			vault_hero_pc.vm.set_shield(vault_loadout.build_active_shield_node())
+	SceneGear.arm(vault_hero, vault_hero_pc, vault_loadout)
 
 
 ## The walker proxy and the dungeon's own camera ride the hero: prompts, doors and step traps measure from the

@@ -103,11 +103,11 @@
       "path": 2
     },
     "game/ui/hud/controls_help.gd": {
-      "noun": 2,
+      "noun": 1,
       "rule": 6
     },
     "game/ui/hud/hero_plates.gd": {
-      "noun": 8,
+      "noun": 7,
       "rule": 6
     },
     "game/ui/hud/scene_player_hud.gd": {
@@ -168,7 +168,7 @@
       "rule": 4
     },
     "game/ui/screens/inventory_screen.gd": {
-      "noun": 12,
+      "noun": 10,
       "rule": 3
     },
     "game/ui/screens/journal_screen.gd": {
@@ -989,8 +989,8 @@
     "game/ui/dev_console.gd": {"palette:#16110c": 1, "palette:#c4b69e": 1, "palette:#ede6d6": 1},
     "game/ui/hud/atlas_compass_overlay.gd": {"noun:herald": 1, "palette:color(0.05, 0.03, 0.02, 0.55)": 1, "palette:color(0.06, 0.05, 0.04, 0.44)": 1, "palette:color(0.08, 0.10, 0.16, 0.98)": 1, "palette:color(0.10, 0.13, 0.21, 0.96)": 1, "palette:color(0.12, 0.09, 0.04)": 1, "palette:color(0.14, 0.10, 0.07)": 3, "palette:color(0.14, 0.13, 0.12)": 1, "palette:color(0.14, 0.17, 0.25)": 1, "palette:color(0.15, 0.26, 0.44, 0.98)": 1, "palette:color(0.16, 0.30, 0.24, 0.95)": 1, "palette:color(0.32, 0.16, 0.42, 0.98)": 1, "palette:color(0.42, 0.30, 0.18)": 1, "palette:color(0.45, 0.78, 0.60, 0.95)": 1, "palette:color(0.46, 0.10, 0.11, 0.98)": 1, "palette:color(0.56, 0.24, 0.16)": 1, "palette:color(0.62, 0.84, 0.98, 1.0)": 1, "palette:color(0.68, 0.52, 0.26, 1.0)": 1, "palette:color(0.75, 0.58, 0.28, 0.95)": 1, "palette:color(0.82, 0.68, 0.36)": 1, "palette:color(0.84, 0.56, 0.34)": 1, "palette:color(0.84, 0.88, 0.96)": 1, "palette:color(0.86, 0.22, 0.18)": 1, "palette:color(0.88, 0.68, 0.32, 1.0)": 1, "palette:color(0.92, 0.88, 0.80)": 1, "palette:color(0.93, 0.88, 0.76)": 2, "palette:color(0.95, 0.42, 0.38, 1.0)": 1, "palette:color(0.95, 0.90, 0.72)": 1, "palette:color(0.95, 0.91, 0.80)": 1, "palette:color(0.96, 0.76, 0.34)": 1, "palette:color(0.98, 0.96, 0.90)": 1, "palette:color(0.98, 0.97, 0.94)": 1, "rule:crown": 1},
     "game/ui/hud/calendar_season_hud.gd": {"noun:ciderfall": 1, "noun:darkmoon": 1, "noun:firstthaw": 3, "noun:frostcome": 1, "noun:haytide": 1, "noun:herald": 1, "noun:highsun": 1, "noun:leafshed": 1, "noun:reapmoon": 1, "noun:seedmoon": 1, "noun:snowend": 1, "noun:undead": 1, "palette:#0d0a14": 1, "palette:#110e18": 1, "palette:#16110c": 4, "palette:#1a3458": 1, "palette:#1f3a2e": 1, "palette:#212738": 1, "palette:#3c0e10": 1, "palette:#3e1e56": 1, "palette:#68a882": 1, "palette:#6a1618": 1, "palette:#6fa868": 1, "palette:#76b8ec": 1, "palette:#7a2a22": 1, "palette:#7c2418": 1, "palette:#7eb0d6": 1, "palette:#8c2318": 1, "palette:#8cd2ff": 1, "palette:#9e7a47": 2, "palette:#b89c5a": 1, "palette:#c4b69e": 3, "palette:#c8342a": 1, "palette:#d27a42": 1, "palette:#d4b06a": 2, "palette:#d8a848": 1, "palette:#dca846": 1, "palette:#e8685a": 1, "palette:#ede6d6": 4, "palette:#f07862": 1, "palette:#f0c254": 1, "palette:#f4c254": 1, "palette:#f5e8c4": 1, "palette:#f8f3e6": 1, "palette:#ff8a72": 1, "palette:color(0.03, 0.02, 0.01, 0.45)": 1, "path:themes/fantasy/cultures/%s.json": 1, "path:themes/fantasy/cultures/_observances.json": 1},
-    "game/ui/hud/controls_help.gd": {"noun:inn": 1, "noun:sword": 1, "rule:iron": 5, "rule:purse": 1},
-    "game/ui/hud/hero_plates.gd": {"noun:longsword": 2, "noun:mace": 2, "noun:sword": 4, "rule:iron": 6},
+    "game/ui/hud/controls_help.gd": {"noun:inn": 1, "rule:iron": 5, "rule:purse": 1},
+    "game/ui/hud/hero_plates.gd": {"noun:longsword": 2, "noun:mace": 2, "noun:sword": 3, "rule:iron": 6},
     "game/ui/hud/scene_player_hud.gd": {"palette:color(0.05, 0.04, 0.03, 0.72)": 1, "rule:iron": 6},
     "game/ui/interaction_card.gd": {"rule:forge": 1, "rule:iron": 1},
     "game/ui/kit/hud_layout.gd": {"palette:color(0.035, 0.028, 0.022, 0.5)": 1},
@@ -1006,7 +1006,7 @@
     "game/ui/road_choice_panel.gd": {"rule:iron": 1},
     "game/ui/screens/crafting_screen.gd": {"noun:armour": 8, "rule:anvil": 1, "rule:coin": 2, "rule:forge": 15, "rule:guild": 5, "rule:iron": 8, "rule:steel": 3},
     "game/ui/screens/hub_page.gd": {"palette:color(0.07, 0.045, 0.03, ink.a)": 1, "palette:color(0.97, 0.93, 0.84, ink.a)": 1, "rule:iron": 4},
-    "game/ui/screens/inventory_screen.gd": {"noun:armour": 9, "noun:halberd": 1, "noun:mace": 1, "noun:potion": 1, "rule:coin": 1, "rule:purse": 2},
+    "game/ui/screens/inventory_screen.gd": {"noun:armour": 4, "noun:bread": 1, "noun:halberd": 1, "noun:helm": 1, "noun:mace": 1, "noun:potion": 1, "noun:sword": 1, "rule:coin": 1, "rule:purse": 2},
     "game/ui/screens/journal_screen.gd": {"rule:book": 3},
     "game/ui/screens/map_screen.gd": {"noun:crypt": 1, "palette:#1a2a28": 1, "palette:#3d6878": 1, "palette:#3f7688": 1, "palette:#8a6a2c": 1, "palette:#9a7632": 1, "palette:#9fb4ac": 1, "palette:#c8f0dc": 1, "palette:#d8d4c8": 1},
     "game/ui/screens/market_screen.gd": {"palette:#a4d8b4": 1, "palette:#c4baa6": 1, "palette:#ede6d4": 1, "palette:#f0a486": 1, "palette:#f6d076": 1, "rule:coin": 10, "rule:copper": 2, "rule:forge": 1, "rule:iron": 3, "rule:purse": 3},

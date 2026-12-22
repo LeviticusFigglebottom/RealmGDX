@@ -101,12 +101,13 @@ static func stack_count(led: ItemLedger, slot: int, key: String) -> int:
 
 
 ## Counts a starting-kit entry whether it stayed a ws7b `kit.<id>` commodity stack or was upgraded into a real
-## `ItemModel` (`base_id == "kit.<id>"`) by b-classes (`CreatorRules.grant_kit`).
+## `ItemModel` (`base_id == "kit.<id>"`, or the garment it is) by StartGear.
 static func kit_count(led: ItemLedger, slot: int, gear_name: String) -> int:
 	var kid := JourneyPurse.kit_id(gear_name)
+	var worn := String((StartGear.doc()["kit_is"] as Dictionary).get(kid.trim_prefix("kit."), kid))     # items lane: a gambeson is worn, as itself
 	var n := stack_count(led, slot, JourneyPurse.kit_stack_key(kid))
 	for it: ItemModel in led.list_items(slot):
-		if it.base_id == kid:
+		if it.base_id == kid or it.base_id == worn:
 			n += 1
 	return n
 
