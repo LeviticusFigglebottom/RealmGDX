@@ -157,7 +157,10 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 		i += 1
 
 	var reason := String(card.get("reason", "")).strip_edges()
-	if not bool(card.get("enabled", true)) and reason != "":
+	# "Can't afford" on the badge and "You can't afford that yet." under it say one thing.
+	var badge_words := String(st.get("word", "")).to_lower()
+	var said_already := badge_words.contains(" ") and reason.to_lower().contains(badge_words)
+	if not bool(card.get("enabled", true)) and reason != "" and not said_already:
 		var rl := Page.line(reason)
 		rl.name = "Reason"
 		rl.add_theme_font_size_override(&"font_size", Page.body_px(text_scale))
@@ -185,6 +188,39 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 			btn.pressed.connect(func() -> void: on_verb.call(c, vid))
 			row.add_child(btn)
 	return panel
+
+
+## One choice of a set (a school, a form, an order) as a plaque: the card's name on its own verb, the chosen one lit and
+## carrying the chosen mark. A set of these reads as one row to pick from, not as a page of cards.
+static func build_choice(card: Dictionary, text_scale: float, verbs: Array, on_verb: Callable) -> Control:
+	var holder := MarginContainer.new()
+	holder.name = "Card_%s" % _node_safe(String(card.get("id", "card")))
+	holder.set_meta(&"card_id", String(card.get("id", "")))
+	var st: Dictionary = card.get("status", {}) if card.get("status") is Dictionary else {}
+	var btn := Button.new()
+	var name_s := String(card.get("title", ""))
+	name_s = name_s.left(1).to_upper() + name_s.substr(1)
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.add_theme_font_size_override(&"font_size", Page.button_px(text_scale))
+	var tip := PackedStringArray([String(st.get("word", ""))])
+	for ln: Variant in card.get("lines", []):
+		tip.append(String(ln))
+	btn.tooltip_text = "\n".join(tip)
+	var chosen := bool(card.get("chosen", card.get("selected", false)))
+	btn.text = ("%s  %s" % [String(st.get("mark", "")), name_s]) if chosen else name_s
+	if chosen:
+		btn.theme_type_variation = &"PrimaryButton"
+	if verbs.is_empty():
+		btn.name = "Chosen"
+	else:
+		var v: Dictionary = verbs[0]
+		var vid := String(v.get("id", ""))
+		btn.name = "Verb_%s" % _node_safe(vid)
+		btn.disabled = not bool(v.get("enabled", true))
+		btn.set_meta(&"verb_id", vid)
+		btn.pressed.connect(func() -> void: on_verb.call(card, vid))
+	holder.add_child(btn)
+	return holder
 
 
 static func _node_safe(s: String) -> String:

@@ -27,6 +27,7 @@ signal panel_closed(slot_id: int)
 signal mechanism_updated(mechanism_id: String, result: Dictionary)
 signal vault_unsealed(chronicle_record: Dictionary)
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
@@ -413,7 +414,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
 		var req := int(v.get("locks_required_count", 5))
 		var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 		var status_s := "UNSEALED · 10,650p" if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
-		_prompt_label.text = "[%s] INSPECT SUNKEN RELIQUARY PUZZLE ALTAR  ·  %s" % [key_hint, status_s]
+		_prompt_label.text = "[%s] Look at the reliquary altar" % key_hint
 		prompt_words = "Study the reliquary altar · the vault stands open" if bool(v.get("vault_unlocked", false)) \
 			else "Study the reliquary altar · %d of %d seals set" % [engaged, req]
 	return near
@@ -1914,6 +1915,106 @@ func _refresh_overlay_ui() -> void:
 			]
 		else:
 			_lbl_caption_line.text = "Awaiting chamber mechanism interaction..."
+	if ModalCard.active():
+		_present_card(v, mechs)
+
+
+var _card_mech := ""      # the mechanism whose choices the card shows; "" = the five seals
+
+
+## The altar as the vault's interaction card (iron): first the five seals, then one mechanism at a time with only its
+## own levers, instead of all twenty-five on one board.
+func _present_card(v: Dictionary, mechs: Dictionary) -> void:
+	var spec := {"title": "The Reliquary Altar", "subtitle": "The Sunken Vault", "realm_material": "forge_iron", "facts": [], "choices": []}  # theme-lint: ok (UI realm material id, ui_art.gd)
+	var solved := func(id: String) -> bool: return bool((mechs.get(id, {}) as Dictionary).get("solved", false))
+	var m: Dictionary = mechs.get(_card_mech, {}) as Dictionary
+	match _card_mech:
+		"rune_dial_obelisk":
+			var cur: Array = m.get("rings", [0, 0, 0])
+			var tgt: Array = m.get("target_rings", [0, 0, 0])
+			spec["title"] = "The Rune Dial"
+			spec["body"] = "Three stone rings, one inside the other. The outer drags the middle, and the middle the inner."
+			spec["facts"] = [{"k": "The rings", "v": ", ".join(cur.map(func(r: Variant) -> String: return _fmt_rune(int(r)).to_lower()))},
+				{"k": "The frieze", "v": ", ".join(tgt.map(func(r: Variant) -> String: return _fmt_rune(int(r)).to_lower()))}]
+			spec["choices"] = [["ring:0", "Turn the outer ring", ""], ["ring:1", "Turn the middle ring", ""], ["ring:2", "Turn the inner ring", ""], ["frieze", "Study the frieze", "It shows how the rings should stand"], ["align", "Set the seal", "When all three agree"]]
+		"counterweight_portcullis":
+			var pl: Dictionary = m.get("plates", {})
+			spec["title"] = "The Portcullis"
+			spec["body"] = "Two plates and a chain. It wants 150 kg, near enough; much more and the ratchet jams."
+			spec["facts"] = [{"k": "On the plates", "v": "%s and %s" % [DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_a", {}) as Dictionary).get("load_milli_kg", 0))), DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_b", {}) as Dictionary).get("load_milli_kg", 0)))]},
+				{"k": "The gate", "v": "jammed" if bool(m.get("jammed", false)) else "%d%% raised" % (int(m.get("lift_pct_milli", 0)) / 10)}]
+			spec["choices"] = [["crate", "Set a stone crate on the first plate", "30 kg"], ["ingot", "Set a bronze ingot on the second", "15 kg"], ["stand_a", "Stand on the first plate", ""], ["stand_b", "Stand on the second plate", ""], ["clear", "Clear the plates", ""]]
+		"floodgate_sluice_cistern":
+			var h: Dictionary = m.get("heights_mm", {})
+			spec["title"] = "The Sluice"
+			spec["body"] = "Three cisterns, two valves, and a grate of burning oil that somebody lit a very long time ago."
+			spec["facts"] = [{"k": "The water", "v": "%d cm above, %d cm in the canal, %d cm at the grate" % [int(h.get("cistern_upper", 0)) / 10, int(h.get("cistern_canal", 0)) / 10, int(h.get("cistern_grate", 0)) / 10]},
+				{"k": "The grate", "v": "drowned" if bool(m.get("fire_quenched", false)) else "burning"}, {"k": "The raft", "v": "level with the ledge" if bool(m.get("upper_ledge_reachable", false)) else "too low to be of use"}]
+			spec["choices"] = [["valve_a", "Open the upper valve", "Water runs down to the canal"], ["valve_b", "Open the lower valve", "Water runs on to the grate"], ["raft", "Step onto the raft", ""], ["balance", "Balance the sluice", ""]]
+		"brazier_mirror_relay":
+			var deg: Array = (m.get("mirrors", []) as Array).map(func(x: Variant) -> String: return "%d°" % int((x as Dictionary).get("angle_deg", 0)))
+			spec["title"] = "The Mirrors"
+			spec["body"] = "Bronze mirrors on stone posts, and a clasp of red wax at the end of the light's road."
+			spec["facts"] = [{"k": "The brazier", "v": "lit" if bool(m.get("brazier_lit", false)) else "cold"}, {"k": "The mirrors", "v": ", ".join(deg)}, {"k": "The wax", "v": "melted" if bool(m.get("wax_seal_melted", false)) else "whole"}]
+			spec["choices"] = [["light", "Light the brazier", ""], ["mirror_1", "Turn the first mirror", ""], ["mirror_2", "Turn the second mirror", ""], ["mirror_3", "Turn the third mirror", ""], ["melt", "Hold the light on the wax", ""]]
+		"acoustic_bell_flagstones":
+			spec["title"] = "The Bell Stones"
+			spec["body"] = "Each stone sounds a note and wears a mark. The frieze gives the order, for the ear or for the eye."
+			var order := PackedStringArray()
+			for st: Variant in m.get("target_sequence", []):
+				order.append(String((DungeonPuzzleEngine.FLAGSTONE_SPECS.get(String(st), {}) as Dictionary).get("glyph", "?")))
+			spec["facts"] = [{"k": "The order", "v": "   ".join(order)}, {"k": "You have rung", "v": "%d in their turn" % int(m.get("progress_index", 0))}]
+			spec["choices"] = [["bells", "Study the frieze", ""]]
+			for st_id: String in DungeonPuzzleEngine.FLAGSTONE_SPECS.keys():
+				var fs: Dictionary = DungeonPuzzleEngine.FLAGSTONE_SPECS[st_id]
+				(spec["choices"] as Array).append(["stone:" + st_id, "%s  %s" % [String(fs.get("glyph", "")), st_id.replace("_", " ").capitalize()], ""])
+		_:
+			var open_now := bool(v.get("vault_unlocked", false))
+			spec["body"] = "The coffer stands open. What the saint kept is yours to carry." if open_now \
+				else "An iron-bound coffer behind five seals. Each answers to something in this room."
+			spec["facts"] = [{"k": "The seals", "v": "all five broken" if open_now else "%d of 5 broken" % int(v.get("locks_engaged_count", 0))}]
+			for row: Array in [["rune_dial_obelisk", "The rune dial"], ["counterweight_portcullis", "The portcullis"], ["floodgate_sluice_cistern", "The sluice"], ["brazier_mirror_relay", "The mirrors"], ["acoustic_bell_flagstones", "The bell stones"]]:
+				(spec["choices"] as Array).append(["go:" + String(row[0]), row[1], "Its seal is broken" if solved.call(row[0]) else "Its seal holds"])
+	if _card_mech != "":
+		(spec["choices"] as Array).append(["go:", "Back to the altar", ""])
+	spec["choices"] = (spec["choices"] as Array).map(func(c: Array) -> Dictionary: return {"id": c[0], "text": c[1], "hint": c[2]})
+	var caps := puzzle_engine.get_caption_log(active_slot_id)
+	if not caps.is_empty():
+		spec["notice"] = {"title": "", "text": String((caps[caps.size() - 1] as Dictionary).get("caption_text", ""))}
+	ModalCard.present(_panel_root, _main_panel, spec, _on_card_choice, func() -> void:
+		_card_mech = ""
+		close_puzzle_panel())
+
+
+func _on_card_choice(id: String) -> void:
+	var sid := active_slot_id
+	if id.begins_with("go:"):
+		_card_mech = id.substr(3)
+		_refresh_overlay_ui()
+		return
+	if id.begins_with("ring:"):
+		action_turn_rune_ring(sid, int(id.substr(5)), 1)
+	elif id.begins_with("stone:"):
+		action_step_flagstone(sid, id.substr(6))
+	elif id.begins_with("mirror_"):
+		action_rotate_mirror(sid, id, 1)
+	else:
+		match id:
+			"frieze": action_inspect_rune_obelisk(sid)
+			"align": action_align_rune_obelisk(sid)
+			"crate": action_place_counterweight_crate(sid, "plate_a", "ashlar_crate")
+			"ingot": action_place_counterweight_crate(sid, "plate_b", "bronze_ballast")
+			"stand_a": action_step_portcullis_plate(sid, "plate_a")
+			"stand_b": action_step_portcullis_plate(sid, "plate_b")
+			"clear": action_clear_portcullis_plates(sid)
+			"valve_a": action_turn_sluice_valve(sid, "valve_upper_to_canal", 600)
+			"valve_b": action_turn_sluice_valve(sid, "valve_canal_to_grate", 600)
+			"raft": action_board_timber_raft(sid)
+			"balance": action_balance_sluice_sequence(sid)
+			"light": action_ignite_brazier(sid)
+			"melt": action_align_mirror_relay(sid)
+			"bells": action_inspect_acoustic_frieze(sid)
+	_refresh_overlay_ui()
 
 
 # ==============================================================================

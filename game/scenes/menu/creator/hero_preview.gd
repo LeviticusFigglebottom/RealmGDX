@@ -122,8 +122,36 @@ func _build_stage() -> void:
 	_cam.near = 0.05
 	_vp.add_child(_cam)
 	_cam.current = true
+	_cam.add_child(_backdrop())
 	_cam_to = _framing_transform()
 	_cam.transform = _cam_to
+
+
+## The wall behind the figure: a warm pool of hearth light on dark plaster (the flat near-black field read as a hole
+## in the window). It rides on the camera, far behind the figure, and takes no light.
+func _backdrop() -> MeshInstance3D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([Color("#6b4a35"), Color("#3a271e"), Color("#160f0d")])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.42)
+	gt.fill_to = Vector2(1.0, 0.95)
+	gt.width = 256
+	gt.height = 256
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = gt
+	var q := QuadMesh.new()
+	q.size = Vector2(16.0, 9.5)
+	q.material = m
+	var mi := MeshInstance3D.new()
+	mi.name = "Backdrop"
+	mi.mesh = q
+	mi.position = Vector3(0.0, 0.0, -14.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 ## Shows one figure. Rebuilding costs a few milliseconds (the body is built and baked like any actor's).
@@ -219,7 +247,7 @@ func _framing_transform() -> Transform3D:
 	match framing:
 		&"face":
 			var eye := Vector3(0.0, h - 0.17, 0.0)
-			return Transform3D(Basis.IDENTITY, eye + Vector3(0.0, 0.02, 2.1)).looking_at(eye + Vector3(0.0, -0.08, 0.0), Vector3.UP)
+			return Transform3D(Basis.IDENTITY, eye + Vector3(0.0, 0.02, 1.55)).looking_at(eye + Vector3(0.0, -0.07, 0.0), Vector3.UP)
 		&"lineup":
 			var n := maxi(_rigs.size(), 1)
 			var dist := 2.6 + 0.85 * float(n)

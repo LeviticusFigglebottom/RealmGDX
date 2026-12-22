@@ -267,16 +267,16 @@ static func trend_arrow(pct: float) -> String:
 	return "–"
 
 
-## "▲ +38% since yesterday", "▼ -12% in 3 days", "– steady", "▲ +9% over the usual".
+## "▲ +38% since yesterday", "▼ -12% in 3 days", "– steady", "▲ 9% over this month's price".
 static func trend_text(pct: float, basis: String, gap_days: int = 1) -> String:
 	var arrow := trend_arrow(pct)
 	if arrow == "–":
-		return "– steady" if basis != "usual" else "– as usual"
+		return "– steady" if basis != "usual" else "– as it has been"
 	var since := "since yesterday"
 	if basis == "days":
 		since = "in %d days" % gap_days
 	elif basis == "usual":
-		since = "over the usual" if pct > 0.0 else "under the usual"
+		return "%s %d%% %s" % [arrow, absi(int(round(pct))), "over this month's price" if pct > 0.0 else "under this month's price"]
 	return "%s %+d%% %s" % [arrow, int(round(pct)), since]
 
 
