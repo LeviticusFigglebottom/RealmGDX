@@ -138,6 +138,8 @@ def _body(sid, doc, shield):
     k.tube("axegold", "gold", "hand_r", [[x, y - 1.2, e, .48, .34], [x, y - 3.2, e, .3, .34]], up=[0, 0, 1])
     k.tube("fluke", "iron", "hand_r", [[x, y + .2, e, .4, .9], [x, y + 1.9, e - .2, .26, .7], [x, y + 3.6, e - 1.3, .05, .1]], up=[0, 0, 1])
     k.tube("edgelight", "vein", "hand_r", [[x, y - 5.25, e - 3.2, .1, .1], [x, y - 5.55, e + .2, .13, .1], [x, y - 5.25, e + 3.6, .1, .1]], up=[0, 1, 0], loose=[.2, .9])
+    for i, (dx, dy) in enumerate(((0, 1), (.87, -.5), (-.87, -.5))):        # the same cold light runs out along the spike: levelled at one, its point is what one sees
+        k.tube("spikelight%d" % i, "vein", "hand_r", [[x + dx * .5, y + dy * .62, z + L1 + .6, .09, .09], [x + dx * .3, y + dy * .5, z + L1 + 3.0, .12, .12], [x + dx * .06, y + dy * .08, z + L1 + 6.8, .07, .07]], loose=[.2, .9])
     k.life["points"].update({"visor": {"bone": "head", "at": [0, r(hy + .75), r(hz + 3.8)]}, "halberd_tip": {"bone": "hand_r", "at": [r(x), r(y), r(z + L1 + 7)]}, "halberd_edge": {"bone": "hand_r", "at": [r(x), r(y - 5.4), r(e)]}})
     if shield:
         _tower(k, [wx + 2.2, wyy + 2.4, wz + .2], "lower_arm_l")
@@ -192,7 +194,7 @@ AIM = {
     "left_cut": [None, ((.90, .30, -.32), (.1, -.9, .4)), ((.90, .26, -.36), (.1, -.9, .4)), ((.1, -.06, .99), (-1, 0, .1)), ((-.93, -.12, .34), (-.34, 0, -.93)), None],
     "right_cut": [None, ((-.92, .30, -.22), (-.1, -.9, .4)), ((-.92, .26, -.26), (-.1, -.9, .4)), ((-.1, -.06, .99), (1, 0, .1)), ((.93, -.12, .34), (.34, 0, -.93)), None],
     "great_sweep": [None, ((-.93, -.30, -.02), (0, -.9, .4)), ((-.93, -.32, -.06), (0, -.9, .4)), ((-.2, -.10, .97), (1, 0, .2)), ((.72, -.16, -.67), (-.67, 0, -.72)), None],
-    "thrust": [None, ((.42, -.25, .87), (-.7, -.7, 0)), ((.42, -.24, .87), (-.7, -.7, 0)), ((0, -.02, 1), (0, -1, 0)), ((0, -.04, .99), (0, -1, 0)), None],
+    "thrust": [None, ((.20, .02, .98), (-.7, -.7, 0)), ((.32, -.20, .92), (-.7, -.7, 0)), ((.32, -.19, .92), (-.7, -.7, 0)), ((0, -.02, 1), (0, -1, 0)), ((0, -.04, .99), (0, -1, 0)), None],
     "step_down": [((0, 1, .03), (0, 0, 1)), ((-.05, .99, .05), (0, 0, 1)), ((-.2, .93, .3), (0, 0, 1)), None, None],
     "reel": [None, ((-.74, .55, -.38), (0, 0, 1)), ((-.35, .75, .55), (0, 0, 1)), None], "shield_falls": [None, ((-.3, .93, .2), (0, 0, 1)), ((-.2, .95, .2), (0, 0, 1)), None], "shield_falls_two": [None, ((.55, .42, .72), (.2, -.85, .5)), None],
     "kneel": [None, ((-.25, .9, .35), (0, 0, 1)), ((-.12, .99, .1), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1)), ((0, 1, .02), (0, 0, 1))],
@@ -294,8 +296,8 @@ def _strokes(k, two):
     if two:
         guard = mix(guard, {"hand_r": [-8, 32, 0], "lower_arm_r": [-12, 0, 0]}, left(-52, -16, -48))
 
-    def stroke(name, up, upf, hit, hitf, through, thf, cyc=1.5):
-        k.once(name, [(0, guard, gf), (.36, up, upf), (.5, mix(up, {"body": [-1.5, 0, 0, 0, -.25 * u, 0]}), upf), (.6, hit, hitf), (.74, through, thf), (1, guard, gf)], cyc)
+    def stroke(name, up, upf, hit, hitf, through, thf, cyc=1.5, early=()):
+        k.once(name, [(0, guard, gf)] + list(early) + [(.36, up, upf), (.5, mix(up, {"body": [-1.5, 0, 0, 0, -.25 * u, 0]}), upf), (.6, hit, hitf), (.74, through, thf), (1, guard, gf)], cyc)
     fa, fb = {"leg_l": [.4, 0, 2.2], "leg_r": [-.6, 0, -3.8]}, {"leg_l": [.4, 0, 6.4], "leg_r": [-.6, 0, -4.0]}
     # overhead: the whole of him goes up behind it, and it comes down with the knee
     stroke("overhead",
@@ -325,10 +327,12 @@ def _strokes(k, two):
     for q in k.clips["great_sweep"]["keys"][1:3]:
         q["pose"].update({b: list(v) for b, v in low.items()})
     fc, fd = {"leg_l": [.4, 0, 1.6], "leg_r": [-1.2, 0, -5.0]}, {"leg_l": [.4, 0, 8.0], "leg_r": [-1.2, 0, -5.4]}
+    aim = mix({"body": [6, -26, 0, 0, -3.2 * u, -4.2 * u], "spine": [4, -8, 0], "chest": [4, -14, 0], "head": [-10, 42, 0], "upper_arm_r": [-30, 0, -112], "lower_arm_r": [-96, 0, 0], "hand_r": [54, 14, 0]}, clear, left(-40, -40, -58))
     stroke("thrust",
-           mix({"body": [6, -26, 0, 0, -3.2 * u, -4.2 * u], "spine": [4, -8, 0], "chest": [4, -14, 0], "head": [-10, 42, 0], "upper_arm_r": [-30, 0, -112], "lower_arm_r": [-96, 0, 0], "hand_r": [54, 14, 0]}, clear, left(-40, -40, -58)), fc,
+           aim, fc,
            mix({"body": [20, 16, 0, 0, -4.4 * u, 3.6 * u], "spine": [8, 8, 0], "chest": [10, 14, 0], "head": [-26, -28, 0], "upper_arm_r": [-88, 0, 4], "lower_arm_r": [-6, 0, 0], "hand_r": [4, 0, 0]}, shield(26, 22, -44), left(-60, -26, -40)), fd,
-           mix({"body": [18, 14, 0, 0, -4.2 * u, 3.2 * u], "spine": [8, 8, 0], "chest": [10, 12, 0], "head": [-24, -26, 0], "upper_arm_r": [-82, 0, 2], "lower_arm_r": [-14, 0, 0], "hand_r": [8, 0, 0]}, shield(24, 22, -46), left(-56, -26, -44)), fd)
+           mix({"body": [18, 14, 0, 0, -4.2 * u, 3.2 * u], "spine": [8, 8, 0], "chest": [10, 12, 0], "head": [-24, -26, 0], "upper_arm_r": [-82, 0, 2], "lower_arm_r": [-14, 0, 0], "hand_r": [8, 0, 0]}, shield(24, 22, -46), left(-56, -26, -44)), fd,
+           early=[(.2, aim, fc)])                             # levelled first and drawn back after: half-way up it must not pass for the overhead
     return guard, gf
 
 

@@ -71,6 +71,12 @@ def check(sid):
                 if y.min() > max(.06, .05 * spec["stature"]["height"]):
                     out.append("FLOAT dead @%.2f: %.0f mm up" % (i / 12, y.min() * 1000))
                     break
+            # and a long dead one lies along all its length, not on its middle with the ends in the air
+            if not mo.legs and sum(n.startswith("tail") for n in names) > 6:
+                y = (mo.pose(c, 1)[b][:, 1, :3] * v).sum(1) + mo.pose(c, 1)[b][:, 1, 3]
+                up = max((float(y[b == i].min()), n) for i, n in enumerate(names) if n.startswith(("tail", "neck", "body")) and (b == i).any())
+                if up[0] > .25:
+                    out.append("FLOAT dead: %s %.0f mm up" % (up[1], up[0] * 1000))
         if d.get("legs") and d.get("stride"):
             short = 0
             for i in range(48):

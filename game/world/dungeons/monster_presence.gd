@@ -90,10 +90,10 @@ func _thud(at: Vector3, much: float, h: float, ears: Array) -> void:
 		var pc: Variant = a.get_meta(&"controller")
 		if is_instance_valid(pc) and pc is PlayerController:
 			(pc as PlayerController).add_shake(much * near * 0.6)
-	for i in int(6.0 + 18.0 * much):
+	for i in int(6.0 + 26.0 * much):                       # clods and cloud to the measure of the foot, or a giant treads like a man
 		var ang := _rng.randf_range(0.0, TAU)
 		var out := Vector3(cos(ang), 0.0, sin(ang))
-		_grain(at + out * h * 0.05 + Vector3.UP * 0.04, (out * _rng.randf_range(0.5, 1.8) + Vector3.UP * _rng.randf_range(0.4, 1.4)) * (0.6 + much), 0.8, _rng.randf_range(0.03, 0.07) * (0.7 + much), LairDress.color_of("dust"), at.y, false)
+		_grain(at + out * h * _rng.randf_range(0.03, 0.09) + Vector3.UP * 0.04, (out * _rng.randf_range(0.5, 1.8) + Vector3.UP * _rng.randf_range(0.4, 1.4)) * (0.6 + much * 1.6), 0.8 + 0.5 * much, _rng.randf_range(0.03, 0.07) * (0.7 + much * 2.2), LairDress.color_of("dust"), at.y, false)
 
 
 func _grain(at: Vector3, v: Vector3, life: float, size: float, tint: Color, ground: float, leaf: bool) -> void:
