@@ -168,6 +168,9 @@ func apply_felt_mods(lv: Node) -> Dictionary:
 		return {}
 	var key := weapon_key(lv)
 	var mods: Dictionary = ws.felt_combat_mods(_slot(lv), key) if key != "" else {}
+	var sk := ValleySkillBookLife.of(lv)
+	if sk != null and sk.book() != null:
+		mods = ValleySkillBookLife.weapon_felt(sk.book(), _slot(lv), mods)  # cloud SK: the tree's weapon keys
 	actor.skill_mods = mods
 	if actor.fsm != null:
 		actor.fsm.draw_speed_mult = float(mods.get("draw_mult", 1.0)) if String(mods.get("family", "")) == "ranged" else 1.0
@@ -183,6 +186,8 @@ func _watch_levels(lv: Node) -> void:
 	if ws == null or not ws.has_slot(slot):
 		return
 	var fresh := ws != _ws_seen or slot != _slot_seen
+	if ws.perk_gate.is_valid():
+		return  # cloud SK: the skill tree tells of weapon levels and perks (ValleySkillBookLife)
 	_ws_seen = ws
 	_slot_seen = slot
 	for fam: String in WeaponSkills.CANONICAL_FAMILIES:

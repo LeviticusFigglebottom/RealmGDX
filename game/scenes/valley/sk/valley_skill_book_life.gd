@@ -1,0 +1,418 @@
+class_name ValleySkillBookLife
+extends RefCounted
+## Cloud SK: the skill trees lived in the walked valley. A ValleyLife provider ("skill_book"); per LivingValley, for
+## its own player slot (lv.local_slot) only. No singletons, no RNG.
+##
+##  (a) The book: SkillBook.of(session) (GameSession subsystem "skill_book", PLYR per slot). On first sight of the
+##      slot it is seeded once (`seed_start`): from the character's creator (attributes, skills, focus) and from any
+##      levels an older save already holds (WeaponSkills families, ItemLedger smithing), so old saves carry over.
+##  (b) Learning by doing: WeaponSkills.use_recorded (every counted hit, spar and lesson) feeds the weapon skill of the
+##      same family; each attribute's hook module (game/scenes/valley/sk/hooks/) feeds its own skills from the
+##      valley's own signals and commands.
+##  (c) Perks change play: WeaponSkills.perk_gate lets an older weapon perk count only when the tree chose it; the
+##      weapon in hand's tree keys are folded into the felt numbers (`weapon_felt`, bounded by FELT_CAPS); every other
+##      key is read where it acts (SkillBook.fx at the consumer, listed in docs/cloud/sk/DESIGN.md).
+##  (d) Told once and quietly: a level is a short toast, coalesced per skill (the newest wins); a tier opening, new
+##      points and reaching the learning limit are one line each. Choices are made by the fire: after a rest, when a
+##      choice is waiting, a card offers the two perks of the lowest waiting tier (or "decide later").
+
+const PROVIDER := "skill_book"
+const TICK_S := 0.25
+const TOAST_GAP_S := 3.0
+const TOAST_HOLD_S := 1.5
+const TOAST_QUEUE_MAX := 4
+const TOAST_LOG_MAX := 32
+
+## The hook modules, one per attribute (each a RefCounted with bind(lv, book, slot) and tick(lv, dt)).
+const HOOKS: Array[String] = [
+	"res://scenes/valley/sk/hooks/sk_hooks_might.gd",
+	"res://scenes/valley/sk/hooks/sk_hooks_finesse.gd",
+	"res://scenes/valley/sk/hooks/sk_hooks_grit.gd",
+	"res://scenes/valley/sk/hooks/sk_hooks_wits.gd",
+	"res://scenes/valley/sk/hooks/sk_hooks_presence.gd",
+	"res://scenes/valley/sk/hooks/sk_hooks_lore.gd",
+]
+
+## Creator attributes (20..80) -> tree attributes.
+const CREATOR_ATTR := {"might": "might", "grace": "finesse", "vigor": "grit", "wits": "wits", "presence": "presence"}
+## Creator skills (0..40) -> tree skills (the higher wins where two land on one).
+const CREATOR_SKILL := {
+	"blade": "blade", "short": "short", "heavy": "heavy", "polearm": "polearm", "ranged": "ranged",
+	"unarmed": "unarmed", "athletics": "athletics", "stealth": "roguery", "speech": "charm", "trade": "trade",
+	"craft": "smithing", "lore": "stewardship", "riding": "riding",
+	"skill.magic.heat": "elements", "skill.magic.cold": "elements", "skill.magic.charge": "elements",
+	"skill.magic.water": "mysteries", "skill.magic.earth": "mysteries", "skill.magic.sanctity": "mysteries",
+}
+
+var toast_log: Array[String] = []
+var last_card: Dictionary = {}
+var hooks: Array = []
+
+var _lv: Node = null
+var _book: SkillBook = null
+var _slot := -1
+var _ws_bound: WeaponSkills = null
+var _acc := 0.0
+var _clock := 0.0
+var _since_toast := 999.0
+var _queue: Array[Dictionary] = []
+var _rest_seen := -1
+var _limit_told: Dictionary = {}
+var _card: InteractionCardPresenter = null
+
+
+static func of(lv: Node) -> ValleySkillBookLife:
+	var life: Variant = ValleyLife.of(lv) if lv != null else null
+	if life == null:
+		return null
+	var p: Variant = (life as Object).call(&"provider", PROVIDER) if (life as Object).has_method(&"provider") else null
+	return p as ValleySkillBookLife
+
+
+static func _session(lv: Node) -> ValleySession:
+	return lv.get(&"session") as ValleySession if lv != null else null
+
+
+static func _ws(lv: Node) -> WeaponSkills:
+	var s := _session(lv)
+	return s.progression.weapon_skills if s != null and s.progression != null else null
+
+
+func book() -> SkillBook:
+	return _book
+
+
+func slot() -> int:
+	return _slot
+
+
+# ------------------------------------------------------------------ binding
+
+## Binds (again) when the session's book or weapon model changed (a load swaps them). Returns the book.
+func ensure(lv: Node) -> SkillBook:
+	_lv = lv
+	var s := _session(lv)
+	if s == null:
+		return null
+	var b := SkillBook.of(s)
+	var sl := int(lv.get(&"local_slot"))
+	if b == null:
+		return null
+	if b != _book or sl != _slot:
+		_book = b
+		_slot = sl
+		_limit_told.clear()
+		_queue.clear()
+		_book.register_slot(_slot)
+		_book.skill_rose.connect(_on_rose)
+		_book.tier_opened.connect(_on_tier)
+		_book.points_gained.connect(_on_points)
+		_book.perk_chosen.connect(_on_chosen)
+		_bind_hooks(lv)
+	if not _book.is_seeded(_slot):
+		seed_start(lv)
+	var ws := _ws(lv)
+	if ws != null and ws != _ws_bound:
+		_ws_bound = ws
+		ws.perk_gate = Callable(_book, &"legacy_allowed")
+		ws.use_recorded.connect(_on_weapon_use)
+	elif ws != null and not ws.perk_gate.is_valid():
+		ws.perk_gate = Callable(_book, &"legacy_allowed")
+	return _book
+
+
+func _bind_hooks(lv: Node) -> void:
+	for old: Object in hooks:
+		if old.has_method(&"unbind"):
+			old.call(&"unbind")
+	hooks.clear()
+	for path: String in HOOKS:
+		if not ResourceLoader.exists(path):
+			continue
+		var scr: Variant = load(path)
+		if not (scr is Script):
+			continue
+		var h: Object = (scr as Script).new()
+		if h.has_method(&"bind"):
+			h.call(&"bind", lv, _book, _slot)
+		hooks.append(h)
+
+
+## A hook module by its attribute id ("might" ... "lore"), or null.
+func hook(attr_id: String) -> Object:
+	for h: Object in hooks:
+		if String(h.get(&"ATTRIBUTE")) == attr_id:
+			return h
+	return null
+
+
+# ------------------------------------------------------------------ (a) the start
+
+## Seeds the slot once: the creator's attributes and skills, any levels an older save holds, then a focus point in
+## each of the three strongest skills. Choices for tiers those levels open are left to the player (by the fire).
+func seed_start(lv: Node) -> void:
+	var s := _session(lv)
+	var b := _book
+	var opts := {"attrs": {}, "levels": {}, "focus": {}}
+	var creator: Dictionary = {}
+	if s != null and s.get(&"journey") is Dictionary:
+		creator = (s.journey as Dictionary).get("creator", {}) if (s.journey as Dictionary).get("creator") is Dictionary else {}
+	var der: Dictionary = creator.get("derived", {}) if creator.get("derived") is Dictionary else {}
+	for k: Variant in (der.get("attributes", {}) as Dictionary):
+		var to := String(CREATOR_ATTR.get(String(k), ""))
+		if to != "":
+			opts["attrs"][to] = clampi(1 + int(floor((float(der["attributes"][k]) - 20.0) / 20.0)), 1, 4)
+	for k: Variant in (der.get("skills", {}) as Dictionary):
+		var to := String(CREATOR_SKILL.get(String(k), ""))
+		if to != "":
+			opts["levels"][to] = maxi(int(opts["levels"].get(to, 0)), int(der["skills"][k]))
+	# An older save's (or the creator's seeded) weapon levels: the same number carries over.
+	var ws := _ws(lv)
+	if ws != null and ws.has_slot(_slot):
+		for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+			opts["levels"][fam] = maxi(int(opts["levels"].get(fam, 0)), int(ws.get_skill(_slot, fam).get("level", 0)))
+	var led: ItemLedger = ValleyEconomyBinding.of(lv).ledger() if lv != null else null
+	if led != null:
+		opts["levels"]["smithing"] = maxi(int(opts["levels"].get("smithing", 0)), int(TradeSkills.level_of(led, _slot, "craft")))
+	var ranked: Array = (opts["levels"] as Dictionary).keys()
+	ranked.sort_custom(func(x: Variant, y: Variant) -> bool:
+		var lx := int(opts["levels"][x])
+		var ly := int(opts["levels"][y])
+		return lx > ly or (lx == ly and String(x) < String(y)))
+	for i in mini(3, ranked.size()):
+		if int(opts["levels"][ranked[i]]) > 0:
+			opts["focus"][String(ranked[i])] = 1
+	b.seed_slot(_slot, opts)
+	# An older save's weapon perks were earned: keep them as the tree's choice at those tiers.
+	if ws != null and ws.has_slot(_slot):
+		for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+			for pid_v: Variant in (ws.get_skill(_slot, fam).get("unlocked_perks", []) as Array):
+				var tp := b.perk_for_legacy(String(pid_v))
+				if tp != "":
+					b.choose(_slot, String(b.perks[tp]["skill"]), int(b.perks[tp]["tier"]), tp)
+	b.mark_seeded(_slot)
+
+
+# ------------------------------------------------------------------ (b) learning by doing
+
+func _on_weapon_use(player_slot: int, family: String, result: Dictionary) -> void:
+	if _book == null or player_slot != _slot:
+		return
+	var src := "weapon_hit:" + family
+	if _book.sources.has(src):
+		_book.use(_slot, src, float(result.get("xp_gained", 0)))
+	elif _book.skills.has(family):
+		_book.practise(_slot, family, float(result.get("xp_gained", 0)), "weapon_hit")
+
+
+## The weapon in hand's tree keys folded into WeaponSkills' felt numbers, bounded by WeaponSkills.FELT_CAPS.
+static func weapon_felt(b: SkillBook, player_slot: int, mods: Dictionary) -> Dictionary:
+	if b == null or mods.is_empty():
+		return mods
+	var fam := String(mods.get("family", ""))
+	if fam == "" or not b.skills.has(fam):
+		return mods
+	var out := mods.duplicate()
+	var caps := WeaponSkills.FELT_CAPS
+	out["stamina_mult"] = snappedf(clampf(float(mods.get("stamina_mult", 1.0)) * b.fx(player_slot, fam + ".stamina_mult"), float(caps["stamina_mult_min"]), 1.0), 0.0001)
+	out["poise_mult"] = snappedf(clampf(float(mods.get("poise_mult", 1.0)) * b.fx(player_slot, fam + ".poise_mult"), 1.0, float(caps["poise_mult_max"])), 0.0001)
+	out["pierce_add"] = snappedf(clampf(float(mods.get("pierce_add", 0.0)) + b.fx(player_slot, fam + ".pierce_add"), 0.0, float(caps["pierce_add_max"])), 0.0001)
+	out["reach_add_m"] = snappedf(clampf(float(mods.get("reach_add_m", 0.0)) + b.fx(player_slot, fam + ".reach_add_m"), 0.0, float(caps["reach_add_max_m"])), 0.0001)
+	out["draw_mult"] = snappedf(clampf(float(mods.get("draw_mult", 1.0)) * b.fx(player_slot, fam + ".draw_mult"), 1.0, float(caps["draw_mult_max"])), 0.0001)
+	out["tree_level"] = b.level(player_slot, fam)
+	return out
+
+
+# ------------------------------------------------------------------ ValleyLife provider
+
+func interact_candidates(_lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
+	return []
+
+
+func interact_prompt(_lv: Node, _t: Dictionary) -> String:
+	return ""
+
+
+func use_interact_target(_lv: Node, _t: Dictionary) -> bool:
+	return false
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	_clock += dt
+	_since_toast += dt
+	_acc += dt
+	if _acc >= TICK_S:
+		_acc = 0.0
+		if ensure(lv) == null:
+			return
+		for h: Object in hooks:
+			if h.has_method(&"tick"):
+				h.call(&"tick", lv, TICK_S)
+		_watch_rest(lv)
+	_pump_toasts(lv)
+
+
+# ------------------------------------------------------------------ (d) the world tells you, once and quietly
+
+func _skill_word(skill_id: String) -> String:
+	var w := _book.word("skills", skill_id, "work")
+	return w if w != "" else _book.word("skills", skill_id).to_lower()
+
+
+func _on_rose(player_slot: int, skill_id: String, lvl: int) -> void:
+	if player_slot != _slot:
+		return
+	_queue_toast(skill_id, "level", _book.line("rose") % [_skill_word(skill_id), lvl])
+	if lvl >= _book.limit(_slot, skill_id) and not _limit_told.get(skill_id, false):
+		_limit_told[skill_id] = true
+		var a := _book.attribute_of(skill_id)
+		_queue_toast(skill_id, "limit", _book.line("at_limit") % [_skill_word(skill_id), _book.word("attributes", a).to_lower(), _book.word("attributes", a).to_lower()])
+
+
+func _on_tier(player_slot: int, skill_id: String, tier: int) -> void:
+	if player_slot == _slot:
+		_queue_toast(skill_id, "tier", _book.line("tier") % [_skill_word(skill_id), tier * _book.tier_step()])
+
+
+func _on_points(player_slot: int, kind: String, count: int) -> void:
+	if player_slot != _slot or count <= 0:
+		return
+	var what := "%d focus" % count if kind == "focus" else "%d attribute" % count
+	_queue_toast("points", "points", _book.line("points") % what)
+
+
+func _on_chosen(player_slot: int, _skill_id: String, _tier: int, perk_id: String) -> void:
+	if player_slot == _slot:
+		_limit_told.clear()
+		last_card["chosen"] = perk_id
+
+
+func _queue_toast(key: String, kind: String, text: String) -> void:
+	for q: Dictionary in _queue:
+		if String(q["key"]) == key and String(q["kind"]) == kind:
+			q["text"] = text
+			return
+	_queue.append({"key": key, "kind": kind, "text": text, "at": _clock})
+	while _queue.size() > TOAST_QUEUE_MAX:
+		var drop := 0
+		for i in _queue.size():
+			if String(_queue[i]["kind"]) == "level":
+				drop = i
+				break
+		_queue.remove_at(drop)
+
+
+func _pump_toasts(lv: Node) -> void:
+	if _queue.is_empty() or _since_toast < TOAST_GAP_S or _clock - float(_queue[0]["at"]) < TOAST_HOLD_S:
+		return
+	var q: Dictionary = _queue.pop_front()
+	_since_toast = 0.0
+	toast_log.append(String(q["text"]))
+	if toast_log.size() > TOAST_LOG_MAX:
+		toast_log.remove_at(0)
+	var hud: Variant = lv.get(&"hud")
+	if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", String(q["text"]))
+
+
+func pending_toasts() -> int:
+	return _queue.size()
+
+
+# ------------------------------------------------------------------ choosing, by the fire
+
+func _rest_count(lv: Node) -> int:
+	var s := _session(lv)
+	if s == null or s.surfaces == null:
+		return -1
+	return int(s.surfaces.player_state(_slot).get("rest_count", 0))
+
+
+func _watch_rest(lv: Node) -> void:
+	var rc := _rest_count(lv)
+	if _rest_seen < 0 or rc < _rest_seen:
+		_rest_seen = rc
+		return
+	if rc > _rest_seen:
+		_rest_seen = rc
+		if not _book.pending(_slot).is_empty():
+			open_choice_card(lv)
+
+
+func open_choice_card(lv: Node) -> bool:
+	_lv = lv
+	if ensure(lv) == null or _book.pending(_slot).is_empty():
+		return false
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "SkillChoiceCard"
+		lv.add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(lv.get(&"hud_orchestrator"), _slot)
+	_present(lv, {})
+	if lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", true)
+	return true
+
+
+func card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and not last_card.is_empty() and bool(last_card.get("open", false))
+
+
+func _present(_lv_arg: Node, notice: Dictionary) -> void:
+	var pend := _book.pending(_slot)
+	if pend.is_empty():
+		last_card = {"open": false}
+		_card.dismiss()
+		return
+	var p: Dictionary = pend[0]
+	var sk := String(p["skill"])
+	var choices: Array = []
+	for side: String in ["a", "b"]:
+		var pid := String(p[side])
+		choices.append({"id": "perk:" + pid, "text": _book.word("perks", pid), "hint": _book.word("perks", pid, "doc"), "enabled": true})
+	choices.append({"id": "later", "text": "Decide later", "hint": "", "enabled": true})
+	last_card = {"open": true, "skill": sk, "tier": int(p["tier"]), "a": String(p["a"]), "b": String(p["b"]), "waiting": pend.size()}
+	_card.present({
+		"title": _book.line("reflect_title"),
+		"subtitle": "%s %d" % [_book.word("skills", sk), int(p["tier"]) * _book.tier_step()],
+		"body": _book.line("reflect_body"),
+		"facts": [
+			{"k": "Choices waiting", "v": str(pend.size())},
+			{"k": "Learning limit", "v": str(_book.limit(_slot, sk))},
+		],
+		"notice": notice,
+		"choices": choices,
+		"show_hints": true,
+		"realm_material": "parchment",
+	})
+
+
+## The card's choice (also what a test's player presses): "perk:<id>" chooses, "later" closes.
+func choose_on_card(choice_id: String) -> void:
+	_on_card_choice(choice_id)
+
+
+func _on_card_choice(choice_id: String) -> void:
+	if _book == null or _card == null:
+		return
+	if not choice_id.begins_with("perk:"):
+		last_card = {"open": false}
+		_card.dismiss()
+		return
+	var pid := choice_id.trim_prefix("perk:")
+	var p: Dictionary = _book.perks.get(pid, {})
+	if p.is_empty():
+		return
+	var res := _book.choose(_slot, String(p["skill"]), int(p["tier"]), pid)
+	var notice := {}
+	if bool(res.get("ok", false)):
+		notice = {"title": _book.word("perks", pid), "text": _book.line("chosen") % _book.word("perks", pid)}
+	_present(_lv, notice)
+
+
+func _on_card_dismissed() -> void:
+	last_card["open"] = false
+	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
+		_lv.call(&"sync_modal_input_state", true)
