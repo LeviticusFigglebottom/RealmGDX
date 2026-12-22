@@ -52,7 +52,18 @@ func towns(lv: Node) -> Array:
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
 	for t: Dictionary in region_towns(lv):
 		_towns.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
+	for hn: String in handlers.keys():   # a part's own businesses (one the player founded)
+		var h: Object = handlers[hn]
+		if h.has_method(&"extra_businesses"):
+			for t: Dictionary in _towns:
+				(t["businesses"] as Array).append_array(h.call(&"extra_businesses", self, lv, t["town"]) as Array)
 	return _towns
+
+
+## Forget the planned towns, so the next ask plans them again (a part founded a business).
+func replan() -> void:
+	_towns.clear()
+	_towns_key = ""
 
 
 func _towns_key_of(lv: Node) -> String:
@@ -83,7 +94,9 @@ func valley_town(lv: Node) -> Dictionary:
 		"culture": "", "family": "", "trades": [], "facts": {}, "buildings": [], "places": places}
 
 
-## The region's settlements as town records (region on only): each settlement record's buildings by type.
+## The region's settlements as town records (region on only): each settlement record's buildings by type, its facts
+## (water, temple, walls, war...) from the record and the Chronicle's row (TownSizes.from_record), so a kind's needs
+## are the world's reasons.
 func region_towns(lv: Node) -> Array:
 	var d := SettlementServices.design_of(lv)
 	if d == null:
@@ -92,29 +105,17 @@ func region_towns(lv: Node) -> Array:
 	var recs: Variant = d.get(&"settlement_recs")
 	if not (recs is Array):
 		return out
-	var names := TownCatalog.top().get("wealth_names", []) as Array
+	var chron_rows: Dictionary = {}
+	var s: Object = lv.get(&"session")
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	var plan: Variant = d.get(&"plan")
+	if ch is Object and ch != null and plan is Dictionary:
+		chron_rows = SettlementPlanner.facts_from(ch as Object, plan as Dictionary)
 	for r_v: Variant in (recs as Array):
-		if not (r_v is Dictionary):
-			continue
-		var r: Dictionary = r_v
-		var bs: Array = []
-		for b_v: Variant in (r.get("buildings", []) as Array):
-			var b: Dictionary = b_v
-			var door: Variant = b.get("door", b.get("pos", null))
-			var pos := Vector3.ZERO
-			if door is Vector3:
-				pos = door
-			elif door is Vector2:
-				pos = Vector3((door as Vector2).x, float(r.get("ground_y", 0.0)), (door as Vector2).y)
-			bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos, "district": String(b.get("district", ""))})
-		var wealth_v: Variant = r.get("wealth", 1)
-		var wi := int(wealth_v) if (wealth_v is int or wealth_v is float) else maxi(0, names.find(String(wealth_v)))
-		var trades: Array = []
-		if r.get("trade", null) != null:
-			trades.append(String(r.get("trade", "")))
-		out.append({"sid": "s%d" % int(r.get("settlement_id", r.get("id", 0))), "entity": int(r.get("settlement_id", r.get("id", 0))) + 7,
-			"name": String(r.get("name", "")), "tier": String(r.get("tier", "hamlet")), "wealth": wi, "culture": String(r.get("culture", "")),
-			"family": "", "trades": trades, "facts": {}, "buildings": bs, "places": []})
+		if r_v is Dictionary:
+			var r: Dictionary = r_v
+			var row: Variant = chron_rows.get(int(r.get("settlement_id", 0)), {})
+			out.append(TownSizes.from_record(r, row if row is Dictionary else {}))
 	return out
 
 
@@ -171,6 +172,10 @@ func crises_at(lv: Node, sid: String) -> Array:
 			var ob: Object = (nd as Object).get(&"outbreak")
 			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")):
 				out.append("plague")
+	else:
+		for c: Variant in (town_of(lv, sid).get("crises", []) as Array):
+			if not (String(c) in out):
+				out.append(String(c))
 	var forced: Variant = s.get_meta(&"town_life_crises", {}) if s.has_meta(&"town_life_crises") else {}
 	if forced is Dictionary:
 		for c: Variant in ((forced as Dictionary).get(sid, []) as Array):
@@ -279,6 +284,11 @@ func open_card(lv: Node, b: Dictionary) -> Dictionary:
 
 func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+## The business's main page again, with `extra` words above the greeting (parts redraw with this after a choice).
+func present_main(lv: Node, extra: String) -> Dictionary:
+	return _present_main(lv, extra)
 
 
 func _present_main(lv: Node, extra: String) -> Dictionary:

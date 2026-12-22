@@ -444,6 +444,6 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		rec["done"] = {}
 	(rec["done"] as Dictionary)[id] = day
 	var text := String(res["text"])
-	if tl.has_method(&"_present_main"):
-		tl.call(&"_present_main", lv, text)
+	if tl.has_method(&"present_main"):
+		tl.call(&"present_main", lv, text)
 	return {"ok": true, "text": text, "applied": applied, "what": what}

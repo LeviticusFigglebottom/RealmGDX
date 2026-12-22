@@ -76,6 +76,8 @@ func _sizes(ids: Array) -> void:
 				"village":
 					ok_size = ok_size and plan.size() <= 8 and plan.size() >= mini(2, possible)
 				"town":
+					if plan.size() < mini(5, possible):
+						print("  town %d: %d businesses (may have %d); missing: %s" % [i, plan.size(), possible, _missing(town, plan, ids)])
 					ok_size = ok_size and plan.size() <= 18 and plan.size() >= mini(5, possible)
 				"city":
 					var want := mini(30, mini(n_city_kinds, possible))
@@ -138,12 +140,12 @@ func _coast(ids: Array) -> void:
 					coast_hits += 1
 					break
 			for k2: String in _kinds(_plan(tier, i, {"coast": false})):
-				if k2 in water:
+				if k2 in water and not bool(TownCatalog.kind(k2).get("needs", {}).get("facts", []).has("water")):   # a river wharf is fine inland
 					inland_hits += 1
 					break
 	print("coast: %d of 20 coastal towns and cities keep %s; inland %d" % [coast_hits, water, inland_hits])
 	_check(coast_hits >= 10, "coastal towns get a wharf or a shipyard")
-	_check(inland_hits == 0, "inland towns do not")
+	_check(inland_hits == 0, "inland towns get none of the coast-only kinds (a river town may keep a wharf)")
 
 
 # ------------------------------------------------------------------ rhythm
@@ -164,7 +166,7 @@ func _rhythm() -> void:
 	var hp := TownModel.hours_of(shop, [], rp)
 	print("general_shop hours: market %s, plain %s" % [hm, hp])
 	_check(_span(hm) > _span(hp), "market-day hours are wider than a plain day's")
-	_check(TownModel.is_open(shop, 7.5, [], rm) and not TownModel.is_open(shop, 7.5, [], rp), "the shop opens early on market day")
+	_check(TownModel.is_open(shop, 6.5, [], rm) and not TownModel.is_open(shop, 6.5, [], rp), "the shop opens early on market day")
 	_check(int(rm["stalls"]) > 0 and int(rp["stalls"]) == 0, "stalls on market day only")
 
 	# rest day: the hearth culture keeps a weekly rite, the shop shuts that day

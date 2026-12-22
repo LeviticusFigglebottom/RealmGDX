@@ -43,6 +43,8 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 		out.append(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)))
 		have[kid] = true
 	var bs: Array = town.get("buildings", []) as Array
+	if allowed.size() > cap - out.size():
+		allowed = _by_lot(seed, town, allowed)
 	for kid: String in allowed:
 		if out.size() >= cap:
 			break
@@ -57,7 +59,7 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 			if String(b.get("type", "")) in types:
 				pick = b
 				break
-		if pick.is_empty() and bool(TownCatalog.kind(kid).get("frontage", false)):
+		if pick.is_empty() and bool(TownCatalog.kind(kid).get("frontage", true)):
 			pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
 		if pick.is_empty():
 			continue
@@ -65,6 +67,26 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 		out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
 		have[kid] = true
 	return out
+
+
+## Allowed kinds beyond the cap: the always-kinds first, the rest by their place in kinds_order plus a seeded lot per
+## town, so two villages with the same buildings do not keep the same eight kinds (no kind is in every town).
+static func _by_lot(seed: int, town: Dictionary, ids: Array[String]) -> Array[String]:
+	var always: Array = TownCatalog.top().get("always_kinds", []) as Array
+	var ent := int(town.get("entity", 0))
+	var order := TownCatalog.kind_ids()
+	var head: Array[String] = []
+	var rest: Array = []
+	for id: String in ids:
+		if id in always:
+			head.append(id)
+		else:
+			var i := order.find(id)
+			rest.append([float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, 0x53, i), id])
+	rest.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for r: Array in rest:
+		head.append(String(r[1]))
+	return head
 
 
 ## A free frontage building for a kind with no building of its own type: the first of `fr`'s types (in that order of

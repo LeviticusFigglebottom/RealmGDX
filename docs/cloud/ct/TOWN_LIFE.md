@@ -33,7 +33,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "id": "<same as file name>",
  "doc": "...",
  "types": [structure type ids from data/structures that can host it],
- "frontage": false,                       optional: may take a free frontage building (top.frontage_types)
+ "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
  "tier_min": "hamlet|village|town|city|metropolis|capital",
  "rarity": 0.0,                           optional: a seeded share of towns that could have it and do not
  "needs": {"wealth_min": 0, "trades_any": [..], "facts": [..]},   the Chronicle's reasons
