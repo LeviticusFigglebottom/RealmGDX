@@ -52,6 +52,7 @@ func standing_card() -> Dictionary:
 		st = status("warning", "law.wanted")
 	var c := card("law.standing", t("law.title"), lines, st, true)
 	c["bounty_cp"] = bounty
+	c["disguise_faction"] = garb
 	c["wanted"] = wanted
 	c["has_active_trial"] = on_trial
 	c["active_charges"] = active_charges

@@ -32,6 +32,7 @@ extends Node3D
 ##   - ZERO raw RNG — deterministic `DeterministicRng` (`RealmRng`) only.
 ##   - Lossless JSON-safe `$i64` `export_state_dict()` / `import_state_dict()` & 0-orphan teardown.
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DeterministicRng := preload("res://core/rng.gd")
@@ -77,19 +78,19 @@ const STATION_ORDER: Array[String] = [
 ## the Vault Warden (212, 222), both Great Hall Pillars, and gallery timber posts.
 const DEFAULT_STATION_SPECS := {
 	"alchemy_bench": {
-		"label": "Alchemist's Alembic Bench",
+		"label": "old still",
 		"short_label": "ALEMBIC BENCH",
 		"voxel_xz": Vector2i(254, 118),
 		"facing_deg": 24.0,
 	},
 	"sanctified_font": {
-		"label": "Sanctified Restorative Font",
+		"label": "spring",
 		"short_label": "SANCTIFIED FONT",
 		"voxel_xz": Vector2i(271, 135),
 		"facing_deg": 0.0,
 	},
 	"crypt_lectern": {
-		"label": "Carved Crypt Lore Lectern",
+		"label": "carved tablets",
 		"short_label": "CRYPT LECTERN",
 		"voxel_xz": Vector2i(286, 117),
 		"facing_deg": -22.0,
@@ -1140,18 +1141,14 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 	var prof: Dictionary = _slot_profiles.get(active_slot_id, {})
 	if st_id == "alchemy_bench":
-		var flasks := int(prof.get("torch_oil_flasks", 0)) + int(prof.get("venom_antidotes", 0)) + int(prof.get("ironbark_tinctures", 0))
-		_prompt_label.text = "[%s] USE ALCHEMIST'S ALEMBIC BENCH  ·  %d BREWS CRAFTED" % [key_hint, flasks]
+		_prompt_label.text = "[%s] Work at the still" % key_hint
 		prompt_words = "Work at the alchemist's bench"
 	elif st_id == "sanctified_font":
-		var vitals := _resolve_live_vitals(active_slot_id)
-		_prompt_label.text = "[%s] DRINK / ANOINT AT SANCTIFIED FONT  ·  HP %d/%d" % [
-			key_hint, int(vitals["hp_milli"]) / 1000, int(vitals["max_hp_milli"]) / 1000
-		]
+		_prompt_label.text = "[%s] Drink from the spring" % key_hint
 		prompt_words = "Drink from the sanctified font"
 	else:
 		var disc_n := (prof.get("discovered_tablets", []) as Array).size()
-		_prompt_label.text = "[%s] READ CRYPT LORE LECTERN  ·  TABLETS %d/%d" % [key_hint, disc_n, TABLET_ORDER.size()]
+		_prompt_label.text = "[%s] Read the tablets" % key_hint
 		prompt_words = "Read the crypt lectern · %d of %d tablets found" % [disc_n, TABLET_ORDER.size()]
 	_prompt_panel.visible = not host_prompt
 	return true
@@ -2529,6 +2526,59 @@ func _refresh_overlay_ui() -> void:
 		_lbl_footer_meta.text = ScreenWords.w("screen.alcove.footer")
 	if is_instance_valid(_lbl_footer_receipt):
 		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", "Sanctuary Alcove ready."))
+	if ModalCard.active():
+		_present_card(prof, vitals, disc_list, sight_pct)
+
+
+## The alcove's stations as the vault's interaction card (iron): what the place is, how you stand, and what you may do.
+func _present_card(prof: Dictionary, vitals: Dictionary, read: Array, sight_pct: int) -> void:
+	var facts: Array = []
+	var choices: Array = []
+	var title := ""
+	var body := ""
+	match active_station_id:
+		"alchemy_bench":
+			title = "The Still"
+			body = "Brass, soot and a smell of resin. Somebody kept this place working long after the vault was shut."
+			facts = [{"k": "Torch oil", "v": "%d flasks, light reaches %d%% further" % [int(prof.get("torch_oil_flasks", 0)), sight_pct]},
+				{"k": "Antidote", "v": "%d doses" % int(prof.get("venom_ward_charges", 0))}, {"k": "Ironbark", "v": "%d blows of steadiness" % int(prof.get("ironbark_duel_beats_remaining", 0))}]
+			choices = [{"id": "torch_oil_flask", "text": "Distil torch oil", "hint": "Your light will reach further in the dark"},
+				{"id": "venom_ward_antidote", "text": "Brew an antidote", "hint": "Against the needle in the north floor"},
+				{"id": "ironbark_tincture", "text": "Mix an ironbark tincture", "hint": "Steadies you against the Warden's blows"}]
+		"sanctified_font":
+			title = "The Spring"
+			body = "Clear water, and cold enough to hurt. Coins lie on the bottom, some of them older than the kingdom."
+			facts = [{"k": "Your health", "v": "%d of %d" % [int(vitals["hp_milli"]) / 1000, int(vitals["max_hp_milli"]) / 1000]},
+				{"k": "Your blade", "v": "blessed for %d blows" % int(prof.get("anointed_strikes_remaining", 0)) if bool(prof.get("blade_anointed", false)) else "plain steel"},
+				{"k": "Blessing", "v": BLESSING_TIER_NAMES[clampi(int(prof.get("blessing_tier", 0)), 0, 3)].get_slice(" (", 0)}]
+			choices = [{"id": "drink", "text": "Drink", "hint": "It mends you"}, {"id": "anoint", "text": "Dip your blade", "hint": "The edge bites deeper for a while"},
+				{"id": "offer", "text": "Give a silver coin", "hint": "The old custom, and the saints keep count",
+					"enabled": int(prof.get("silver_purse_pence", 0)) >= SILVER_OFFERING_PENCE}]
+		_:
+			var sp: Dictionary = TABLET_SPECS.get(active_tablet_id, TABLET_SPECS[TABLET_ORDER[0]]) as Dictionary
+			title = "The Carved Tablets"
+			body = "%s\n\n%s" % [String(sp["title"]), String(sp["inscription"])] if read.has(active_tablet_id) \
+				else "Four slabs of slate on a stone desk. The letters are worn, but a patient reader could have them."
+			facts = [{"k": "You have read", "v": "%d of the four" % read.size()}]
+			for tid: String in TABLET_ORDER:
+				choices.append({"id": tid, "text": String((TABLET_SPECS[tid] as Dictionary)["title"]), "hint": "Read" if read.has(tid) else "Not read yet"})
+	var last := String(prof.get("last_receipt_text", ""))
+	if last.begins_with("Ready") or last.contains(" ready"):
+		last = ""            # the system's own opening line, nothing that happened
+	ModalCard.present(_panel_root, _main_panel, {"title": title, "subtitle": "The Sunken Vault", "body": body, "facts": facts, "choices": choices,
+		"notice": {"title": "", "text": last} if last != "" else {}, "realm_material": "forge_iron"}, _on_card_choice, func() -> void: close_panel())  # theme-lint: ok (UI realm material id, ui_art.gd)
+
+
+func _on_card_choice(id: String) -> void:
+	match id:
+		"drink": action_font_drink_spring(active_slot_id)
+		"anoint": action_font_anoint_blade(active_slot_id)
+		"offer": action_font_offer_silver_coin(active_slot_id)
+		_:
+			if RECIPE_SPECS.has(id):
+				action_alchemy_brew(id, active_slot_id)
+			elif TABLET_SPECS.has(id):
+				action_decipher_tablet(id, active_slot_id)
 
 
 # ==============================================================================

@@ -280,7 +280,7 @@ func _seed_fallback_mining_settlements() -> void:
 			"population": 240,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
-			"realm_name": "Belongard March",
+			"realm_name": "Belorgard March",
 			"culture_id": "hearthfolk",
 			"geology_terrain": "mountain",
 			"biome_id": "alpine",
@@ -295,7 +295,7 @@ func _seed_fallback_mining_settlements() -> void:
 			"population": 195,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
-			"realm_name": "Belongard March",
+			"realm_name": "Belorgard March",
 			"culture_id": "hearthfolk",
 			"geology_terrain": "hill",
 			"biome_id": "pine_upland",
@@ -310,7 +310,7 @@ func _seed_fallback_mining_settlements() -> void:
 			"population": 150,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
-			"realm_name": "Belongard March",
+			"realm_name": "Belorgard March",
 			"culture_id": "hearthfolk",
 			"geology_terrain": "bog",
 			"biome_id": "fen",
@@ -1113,7 +1113,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if not mining_sim.is_slot_active(sid):
 		mining_sim.join_slot(sid, person_id, display_name, 1400, cult)
 	var claim_id := 0
-	var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belongard Quarry Bench")
+	var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belorgard Quarry Bench")
 	if bool(stk.get("ok", false)):
 		claim_id = int(stk["claim_id"])
 		# Shore surface quarry bench safely with oak props + pump + safety lantern
@@ -1399,7 +1399,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var cursor := int(slot_rec["botanical_cursor"])
 			slot_rec["botanical_cursor"] = cursor + 1
 			var sp_id: String = BOTANICAL_SPECIES_CYCLE[cursor % BOTANICAL_SPECIES_CYCLE.size()]
-			var note_txt := "Field pressing at Belongard North Meadow Glade — %s dew-bloom documented." % sp_id.replace("_", " ").capitalize()
+			var note_txt := "Field pressing at Belorgard North Meadow Glade — %s dew-bloom documented." % sp_id.replace("_", " ").capitalize()
 			var r_rec := herbalism_sim.record_herbal(sid, sp_id, "temperate_meadow", note_txt)
 			if not bool(r_rec.get("ok", false)):
 				return r_rec
@@ -1721,7 +1721,7 @@ func _ensure_active_quarry_claim(sid: int, slot_rec: Dictionary) -> int:
 	if need_new:
 		if mining_sim.settlements.is_empty():
 			_seed_fallback_mining_settlements()
-		var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belongard Quarry Seam")
+		var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belorgard Quarry Seam")
 		if bool(stk.get("ok", false)):
 			cid = int(stk["claim_id"])
 			slot_rec["quarry_claim_id"] = cid

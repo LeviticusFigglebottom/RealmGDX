@@ -30,8 +30,10 @@ signal station_opened(slot_id: int, station_id: String)
 signal station_closed(slot_id: int, station_id: String)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
+const PlainWords := preload("res://ui/kit/plain_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const CaravanSimT := preload("res://world/caravans/caravan_route_sim.gd")
 const FestivalSimT := preload("res://world/festivals/festival_tourney_sim.gd")
@@ -66,7 +68,7 @@ const STATION_ORDER: Array[String] = [
 const STATION_SPECS: Array[Dictionary] = [
 	{
 		"id": "inn_peddler_pack",
-		"title": "Travelling Peddler's Pack & Curio Trunk",
+		"title": "The Peddler's Pack",
 		"short_label": "Peddler's Pack",
 		"prompt_label": "Inspect Peddler's Pack & Curio Trunk",
 		"verb": "Look through the peddler's pack",
@@ -74,37 +76,37 @@ const STATION_SPECS: Array[Dictionary] = [
 		"voxel": Vector3(316.0, 48.0, 532.0),
 		"yaw_deg": -85.0,
 		"accent_hex": "#8c4a1d",
-		"motto": "Strapped oak-and-leather merchant trunk, rolled wool bedroll, brass lantern & hanging road-wares.",
+		"motto": "Everything a road can want, and several things it cannot.",
 		"actions": [
 			{
 				"id": "buy_flint_tinder",
-				"label": "1. Buy Flint-and-Tinder Kit (4 coppers)",
-				"hint": "Dry waxed tinderbox & steel striker added to your ItemLedger pack",
+				"label": "1. Buy flint and tinder (4 coppers)",
+				"hint": "Dry in its waxed box; it goes in your pack",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_cloak_patch",
-				"label": "2. Buy Waxed Travel Cloak Patch (7 coppers)",
-				"hint": "Beeswaxed heavy wool repair kit (+warmth & road resilience)",
+				"label": "2. Buy a cloak patch (7 coppers)",
+				"hint": "Waxed wool, to keep the weather out",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_torch_oil",
-				"label": "3. Buy Vault Torch-Oil Vial (6 coppers)",
-				"hint": "Clarified pitch-and-tallow flask for dark vaults & delve braziers",
+				"label": "3. Buy torch oil (6 coppers)",
+				"hint": "For dark places, and what lights them",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "sell_road_curio",
-				"label": "4. Sell Found Road Curio (+9 coppers)",
-				"hint": "Trade a salvaged roadside keepsake for +9s into purse & ItemLedger",
+				"label": "4. Sell something you found (9 coppers)",
+				"hint": "He buys what the road drops",
 				"cue": "ui_coin_clink",
 			},
 		],
 	},
 	{
 		"id": "inn_hearth_skald",
-		"title": "The Hearthside Skald's Stool & Harp",
+		"title": "The Skald's Stool",
 		"short_label": "Hearth Skald",
 		"prompt_label": "Request a Song at the Hearth Skald's Stool",
 		"verb": "Ask the skald for a song",
@@ -112,31 +114,31 @@ const STATION_SPECS: Array[Dictionary] = [
 		"voxel": Vector3(208.0, 48.0, 556.0),
 		"yaw_deg": -115.0,
 		"accent_hex": "#7a2a22",
-		"motto": "Carved oak minstrel stool beside the stage with propped Celtic harp, candle stand & lyric parchment.",
+		"motto": "A stool, a harp with a mended string, and a hat for coins.",
 		"actions": [
 			{
 				"id": "request_sunken_vault_ballad",
-				"label": "1. Request Ballad of the Sunken Vault",
-				"hint": "Weave an ancient delve lore hint & lift spirits (+morale, hearth swell)",
+				"label": "1. Ask for the Ballad of the Sunken Vault",
+				"hint": "There is truth in the third verse",
 				"cue": "page_turn",
 			},
 			{
 				"id": "request_belorgard_harvest_air",
-				"label": "2. Request Belorgard Harvest Air",
-				"hint": "Lively valley reel rousing folk cheer (+regulars' mood & warmth)",
+				"label": "2. Ask for the Harvest Air",
+				"hint": "The whole room knows it",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "lead_dusk_drinking_chorus",
-				"label": "3. Lead Dusk Drinking Chorus",
-				"hint": "Triggers victory flourish swell & posts live Chronicle verse to NoticeFeed",
+				"label": "3. Lead the drinking chorus",
+				"hint": "Loud matters more than good",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "inn_guestbook_chest",
-		"title": "The Flagon Guest-Book & Wayfarer Chest",
+		"title": "The Guest-Book",
 		"short_label": "Guest-Book",
 		"prompt_label": "Open Flagon Guest-Book & Wayfarer Chest",
 		"verb": "Sign the guest-book",
@@ -144,24 +146,24 @@ const STATION_SPECS: Array[Dictionary] = [
 		"voxel": Vector3(248.0, 48.0, 558.0),
 		"yaw_deg": -135.0,
 		"accent_hex": "#5f4320",
-		"motto": "Iron-banded oak wayfarer chest by the inn stairs topped with an open Guest Ledger, inkwell & goose-quill.",
+		"motto": "Names back to the inn's first winter, some of them famous since.",
 		"actions": [
 			{
 				"id": "sign_guestbook",
-				"label": "1. Sign the Sunken Flagon Guest-Book",
-				"hint": "Ink your traveller's name & mint a lossless >2^53 $i64 registry seal",
+				"label": "1. Sign your name",
+				"hint": "So somebody will know you came this way",
 				"cue": "page_turn",
 			},
 			{
 				"id": "inspect_wayfarer_stash",
-				"label": "2. Inspect Wayfarer Stash & Kit",
-				"hint": "Audit live ItemLedger road gear, curios, purse & encumbrance tally",
+				"label": "2. Look over your kit",
+				"hint": "What you carry, and what it weighs",
 				"cue": "page_turn",
 			},
 			{
 				"id": "rest_until_first_light",
-				"label": "3. Rest by the Hearth Until First Light",
-				"hint": "Restore full warmth & stamina + post a live morning toast to NoticeFeed",
+				"label": "3. Rest by the hearth till first light",
+				"hint": "Wake warm and whole",
 				"cue": "ui_notice_chime",
 			},
 		],
@@ -201,7 +203,7 @@ class _FlagonRoadAtlas extends RefCounted:
 	func get_settlements() -> Array:
 		return [
 			{"id": 1, "name": "The Sunken Flagon", "x": 1600, "z": 1600, "tier": 2, "population": 180, "owner": 1},
-			{"id": 2, "name": "Belongard Causeway", "x": 4800, "z": 2400, "tier": 2, "population": 260, "owner": 1},
+			{"id": 2, "name": "Belorgard Causeway", "x": 4800, "z": 2400, "tier": 2, "population": 260, "owner": 1},
 			{"id": 3, "name": "Harrow Ford", "x": 8200, "z": 1800, "tier": 3, "population": 420, "owner": 1},
 		]
 
@@ -1693,7 +1695,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_title = Label.new()
 	_modal_title.name = "TalesGearTitle"
-	_modal_title.text = "Travelling Peddler's Pack & Curio Trunk"
+	_modal_title.text = "The Peddler's Pack"
 	_modal_title.theme_type_variation = &"TitleLabel"
 	_modal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_modal_title.custom_minimum_size = Vector2(360.0, 0.0)
@@ -1799,7 +1801,7 @@ func _ensure_modal_built() -> void:
 
 	# Up to 4 Interactive Action Buttons
 	var act_hdr := Label.new()
-	act_hdr.text = "SUNKEN FLAGON LANDMARK ACTIONS"
+	act_hdr.text = "What will you do?"
 	act_hdr.add_theme_font_override(&"font", label_font)
 	act_hdr.add_theme_font_size_override(&"font_size", 11)
 	act_hdr.add_theme_color_override(&"font_color", accent_col)
@@ -2000,10 +2002,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if caravan_sim != null and caravan_sim.is_slot_active(slot_id):
 				car_trades = int(caravan_sim.get_slot_state(slot_id).get("enroute_trades", 0))
 			return [
-				{"k": "PURSE & CURIOS", "v": "%d Coppers · %d Road Curios (%d Sold)" % [silver, int(st["road_curios"]), int(st["curios_sold"])]},
-				{"k": "ROAD KIT OWNED", "v": "%d Flint · %d Cloak Patch · %d Torch-Oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
+				{"k": "PURSE", "v": "%d Coppers · %d Road Curios (%d Sold)" % [silver, int(st["road_curios"]), int(st["curios_sold"])]},
+				{"k": "ROAD KIT", "v": "%d Flint · %d Cloak Patch · %d Torch-Oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
 				{"k": "CARAVAN ROUTE", "v": "Belorgard Mule Train · %d Trades" % car_trades},
-				{"k": "PEDDLER LEDGER", "v": "%d bought from him" % int(st["peddler_purchases"])},
+				{"k": "THE PEDDLER", "v": "%d bought from him" % int(st["peddler_purchases"])},
 			]
 
 		"inn_hearth_skald":
@@ -2011,9 +2013,9 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if mood_lbl == "":
 				mood_lbl = "tavern_hearth"
 			return [
-				{"k": "BALLADS & REELS", "v": "%d Vault Ballads · %d Harvest Airs" % [int(sk["ballads_heard"]), int(sk["harvest_airs_heard"])]},
-				{"k": "CHORUS & MOOD", "v": "%d Choruses · +%d Regulars Mood" % [int(sk["choruses_led"]), int(sk["regulars_mood_bonus"])]},
-				{"k": "MORALE & LORE", "v": "+%d Morale · %d Delve Hints" % [int(sk["morale_bonus"]), (sk["lore_hints"] as Array).size()]},
+				{"k": "SONGS HEARD", "v": "%d vault ballads · %d harvest airs" % [int(sk["ballads_heard"]), int(sk["harvest_airs_heard"])]},
+				{"k": "THE ROOM", "v": "%d choruses led · %d warmer for it" % [int(sk["choruses_led"]), int(sk["regulars_mood_bonus"])]},
+				{"k": "YOU TAKE AWAY", "v": "%d spirits · %d hints about the vault" % [int(sk["morale_bonus"]), (sk["lore_hints"] as Array).size()]},
 				{"k": "THE MUSIC", "v": "The tune: %s" % mood_lbl.replace("_", " ")},
 			]
 
@@ -2024,10 +2026,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				var last_e: Dictionary = entries[-1] as Dictionary
 				latest_seal = "0x%s" % RealmRng.to_hex64(int(last_e.get("entry_id", 0))).right(8)
 			return [
-				{"k": "GUEST-BOOK SEALS", "v": "%d Signed · Latest %s" % [entries.size(), latest_seal]},
-				{"k": "HEARTH WARMTH", "v": "%d%% Warmth · %d%% Stamina" % [int(gb["warmth_pct"]), int(gb["stamina_pct"])]},
-				{"k": "WAYFARER RESTS", "v": "%d First-Light Rests · %d Audits" % [int(gb["hearth_rests"]), int(gb["stash_inspections"])]},
-				{"k": "STASH SUMMARY", "v": "%d Coppers · %d Gear · %d Curios" % [silver, int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
+				{"k": "NAMES", "v": "%d signed, the latest %s" % [entries.size(), latest_seal]},
+				{"k": "YOU", "v": "%d%% warm · %d%% rested" % [int(gb["warmth_pct"]), int(gb["stamina_pct"])]},
+				{"k": "NIGHTS HERE", "v": "%d nights by the fire · %d looks through your kit" % [int(gb["hearth_rests"]), int(gb["stash_inspections"])]},
+				{"k": "YOU CARRY", "v": "%d Coppers · %d Gear · %d Curios" % [silver, int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
 			]
 
 
@@ -2057,8 +2059,9 @@ func _refresh_modal() -> void:
 	for i in mini(_telemetry_tiles.size(), tiles.size()):
 		var row: Dictionary = _telemetry_tiles[i] as Dictionary
 		var td: Dictionary = tiles[i] as Dictionary
-		(row["k"] as Label).text = String(td["k"])
-		(row["v"] as Label).text = String(td["v"])
+		(row["k"] as Label).text = PlainWords.line(String(td["k"]))
+		var said := PlainWords.fact(String(td["v"]))
+		(row["v"] as Label).text = said if said != "" else "none yet"
 		(row["sb"] as StyleBoxFlat).border_color = accent
 
 	var acts: Array = spec.get("actions", []) as Array
@@ -2087,6 +2090,18 @@ func _refresh_modal() -> void:
 		_feed_detail_lbl.text = String(spec["motto"])
 		_feed_meta_lbl.text = "Purse: %d coppers" % int(st["silver"])
 
+	if ModalCard.active():
+		var facts: Array = []
+		for td: Dictionary in tiles:
+			facts.append({"k": td["k"], "v": td["v"]})
+		var choices: Array = []
+		for i in mini(_action_buttons.size(), acts.size()):
+			choices.append({"id": str(i), "text": ModalCard.unnumbered(_action_buttons[i].text), "hint": String((acts[i] as Dictionary)["hint"]),
+				"enabled": not _action_buttons[i].disabled})
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": "The Sunken Flagon", "body": String(spec["motto"]),
+			"facts": facts, "notice": {"title": last_b, "text": last_d} if last_b != "" else {}, "choices": choices},
+			func(id: String) -> void: _on_action_btn_pressed(int(id)), func() -> void: close_station(true))
+		return
 	_apply_modal_layout()
 
 

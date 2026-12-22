@@ -42,7 +42,7 @@ func property_cards() -> Dictionary:
 	for id_v: Variant in ids:
 		var p: Dictionary = pd.properties[id_v]
 		var bid := int(p.get("building_id", id_v))
-		var title := String(p.get("label", t("card.property.untitled")))
+		var title := RegEx.create_from_string("\\s*#\\d+$").sub(String(p.get("label", t("card.property.untitled"))), "")   # the building's number is the register's
 		if int(p.get("owner_slot", -1)) == player_slot:
 			var arrears := int(p.get("tax_arrears_cp", 0))
 			var upkeep := int(round(float(p.get("upkeep_cp", 0)) * pd.property_upkeep_mult))

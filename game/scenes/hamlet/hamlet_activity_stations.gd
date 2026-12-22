@@ -29,6 +29,7 @@ extends Node3D
 signal station_modal_toggled(is_open: bool, station_id: String, slot_id: int)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ModalCard := preload("res://ui/kit/modal_card.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
@@ -137,51 +138,51 @@ const CONTRACT_TEMPLATES: Array[Dictionary] = [
 
 const STATION_DEFS := {
 	"hamlet_notice_board": {
-		"title": "Village Notice Board & Rumour Contracts",
+		"title": "The Notice Board",
 		"short_label": "Notice Board",
 		"prompt_verb": "Read Notices & Contracts",
-		"subtitle": "Pinned Chronicle bulletins, harvest tallies, wolf bounties & staple price causes.",
+		"subtitle": "Harvest tallies, wolf bounties, and one long quarrel about a goose.",
 		"preferred_angle_deg": 42.0,
 		"actions": [
-			{"id": "inspect_gossip", "label": "Inspect Chronicle Gossip", "hint": ("Live " + RealmTravelSignpost.HAMLET_PLACE_NAME + " news & rumours")},
-			{"id": "accept_contract", "label": "Accept Village Contract", "hint": "Wolf-bounty & harvest work"},
-			{"id": "check_price_causes", "label": "Check Hamlet Price Causes", "hint": "Audit live supply & demand"},
+			{"id": "inspect_gossip", "label": "Hear the gossip", "hint": "What the village is saying today"},
+			{"id": "accept_contract", "label": "Take a job", "hint": "Wolves on the rim, hands wanted for the harvest"},
+			{"id": "check_price_causes", "label": "Ask why things cost what they do", "hint": "Somebody always knows"},
 		],
 	},
 	"hamlet_blacksmith_anvil": {
-		"title": "Smithy Anvil & Whetstone Bench",
+		"title": "The Smithy Bench",
 		"short_label": "Smithy Anvil",
 		"prompt_verb": "Hone & Patch Gear",
-		"subtitle": "Oiled sandstone whetstone, rivet-peening horn & warm beeswax pot.",
+		"subtitle": "A wheel, a pot of warm wax, and tools you may borrow if you put them back.",
 		"preferred_angle_deg": 136.0,
 		"actions": [
-			{"id": "hone_sword", "label": "Hone Sword on Whetstone", "hint": "+Blade durability & sharp edge"},
-			{"id": "patch_armour", "label": "Rivet-Patch Armour", "hint": "+Plate integrity & straps"},
-			{"id": "wax_bowstring", "label": "Beeswax Bowstring", "hint": "0% rain tension loss (24h)"},
+			{"id": "hone_sword", "label": "Sharpen your sword", "hint": "It will keep its edge longer"},
+			{"id": "patch_armour", "label": "Mend your armour", "hint": "New rivets, tighter straps"},
+			{"id": "wax_bowstring", "label": "Wax your bowstring", "hint": "Rain will not slacken it for a day"},
 		],
 	},
 	"hamlet_market_stall": {
-		"title": "Canopied Market Stall & Grain Slate",
+		"title": "The Market Stall",
 		"short_label": "Market Stall",
 		"prompt_verb": "Trade Local Staples",
-		"subtitle": (RealmTravelSignpost.HAMLET_PLACE_NAME + " grain, pine timber, venison, raw wool & forge iron with live demand tags."),
+		"subtitle": "What the village grows, cuts, hunts and shears, chalked up by the day.",
 		"preferred_angle_deg": -138.0,
 		"actions": [
-			{"id": "buy_staple", "label": "Buy Local Staple", "hint": "Purchase 1 unit from stall"},
-			{"id": "sell_staple", "label": "Sell Pack Staple", "hint": "Sell 1 unit from satchel"},
-			{"id": "cycle_staple", "label": "Next Staple on Grain Slate", "hint": "Grain, timber, meat, wool & iron"},
+			{"id": "buy_staple", "label": "Buy Local Staple", "hint": "One measure, from the stall"},
+			{"id": "sell_staple", "label": "Sell Pack Staple", "hint": "One measure, from your pack"},
+			{"id": "cycle_staple", "label": "Look at the next thing", "hint": "Grain, timber, meat, wool, iron"},
 		],
 	},
 	"hamlet_wayfarer_hearth": {
-		"title": "Courtyard Brazier Hearth & Hitching Post",
+		"title": "The Hearth and the Hitching Post",
 		"short_label": "Wayfarer Hearth",
 		"prompt_verb": "Simmer Stew & Tend Steed",
-		"subtitle": "Seasoned-oak kettle hearth beside the oak hitching rail and stone water trough.",
+		"subtitle": "A kettle on the coals, a rail for the horses, and a trough that is mostly clean.",
 		"preferred_angle_deg": -44.0,
 		"actions": [
-			{"id": "brew_stew", "label": "Simmer Trail Stew & Sup", "hint": "Cook pottage & gain warmth"},
-			{"id": "groom_steed", "label": "Groom Steed (Curry-Comb)", "hint": "+Mount bond & coat sheen"},
-			{"id": "water_steed", "label": "Water Steed at Trough", "hint": "Cool lather & +stamina"},
+			{"id": "brew_stew", "label": "Cook and eat", "hint": "Something hot, by the brazier"},
+			{"id": "groom_steed", "label": "Brush your horse", "hint": "It will trust you the more for it"},
+			{"id": "water_steed", "label": "Water your horse", "hint": "It has earned it"},
 		],
 	},
 }
@@ -2178,27 +2179,27 @@ func _refresh_modal() -> void:
 	match _active_station_id:
 		"hamlet_notice_board":
 			var contracts: Array = st["contracts_accepted"]
-			var latest_c := "None signed yet — inspect or claim a village contract below."
+			var latest_c := "none yet"
 			if not contracts.is_empty():
 				var last_c: Dictionary = contracts[contracts.size() - 1]
 				latest_c = "%s (+%d silver · %s)" % [String(last_c["title"]), int(last_c["reward_silver"]), String(last_c["status"]).to_upper()]
 			var gossip_s := String(st["last_gossip_line"])
 			if gossip_s == "":
-				gossip_s = "%s counts %d residents across %d stamped lots." % [settlement_name, resident_count, building_count]
+				gossip_s = "%s has %d people under %d roofs." % [settlement_name, resident_count, building_count]
 			_modal_telemetry_title.text = "CHRONICLE BULLETINS & ACTIVE CONTRACTS (%d SIGNED)" % contracts.size()
-			_modal_telemetry_body.text = "Gossip: %s\nLatest Contract: %s" % [gossip_s, latest_c]
+			_modal_telemetry_body.text = "Gossip: %s\nYour job: %s" % [gossip_s, latest_c]
 			var cause_s := String(st["last_price_cause_line"])
-			_modal_slate_label.text = cause_s if cause_s != "" else "Price Causes: click below to audit grain, timber, meat, wool & iron drivers."
+			_modal_slate_label.text = cause_s if cause_s != "" else ""
 
 		"hamlet_blacksmith_anvil":
 			var gear: Dictionary = cs.get("gear", {}) as Dictionary
 			var sup: Dictionary = cs.get("supplies", {}) as Dictionary
 			var sharp_m := int(gear.get("blade_sharpness_milli", 920))
-			var wax_s := "WAXED (24h · 0%% rain loss)" if bool(gear.get("bowstring_waxed", false)) else "UNWAXED (-32%% rain tension)"
+			var wax_s := "waxed against the rain" if bool(gear.get("bowstring_waxed", false)) else "dry, and the rain will slacken it"
 			_modal_telemetry_title.text = ScreenWords.w("screen.hamlet.gear_bench")
 			_modal_telemetry_body.text = (
-				"Broadsword: %d%% durability · %d.%02dx edge sharpness\n"
-				+ "Armour & Straps: %d%% plate integrity · %d%% harness fit\n"
+				"Your sword: %d%% sound, edge %d.%02d\n"
+				+ "Your armour: %d%% sound, straps %d%%\n"
 				+ "Bowstring: %s"
 			) % [
 				int(gear.get("blade_durability_milli", 62000)) / 1000,
@@ -2219,8 +2220,8 @@ func _refresh_modal() -> void:
 			var q := compute_staple_quote(_active_slot_id, active_s)
 			_modal_telemetry_title.text = "GRAIN SLATE · %s [%s]" % [String(q["label"]).to_upper(), String(q["demand_tag"]).to_upper()]
 			_modal_telemetry_body.text = (
-				"Buy: %d silver  |  Sell: %d silver  |  Stall Stock: %d  |  In Pack: %d\n"
-				+ "Price Cause: %s."
+				"To buy: %d silver\nTo sell: %d silver\nOn the stall: %d\nIn your pack: %d\n"
+				+ "Why: %s."
 			) % [
 				int(q["price_silver"]), int(q["sell_silver"]), int(q["stock"]), int(q["owned"]), String(q["cause"])
 			]
@@ -2229,7 +2230,7 @@ func _refresh_modal() -> void:
 				var sq := compute_staple_quote(_active_slot_id, sk)
 				var mark := ">" if sk == active_s else ""
 				slate_parts.append("%s%s %ds(%d)" % [mark, sk.capitalize(), int(sq["price_silver"]), int(sq["stock"])])
-			_modal_slate_label.text = "Slate: " + "  ·  ".join(slate_parts)
+			_modal_slate_label.text = ""
 
 		"hamlet_wayfarer_hearth":
 			var th: Dictionary = cs.get("thermal", {}) as Dictionary
@@ -2240,8 +2241,8 @@ func _refresh_modal() -> void:
 			var st_pct := (int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1000)))
 			_modal_telemetry_title.text = "COURTYARD HEARTH & HITCHING POST · STEW & STEED"
 			_modal_telemetry_body.text = (
-				"Brazier Hearth: %s (%s) · Meal Buff: %s (+%d%% stam)\n"
-				+ "Steed %s: Bond %d%% (%s) · Stamina %d%% · Lather %d%%"
+				"The brazier: %s (%s)\nYou ate: %s, %d%% more wind\n"
+				+ "%s: trusts you %d%% (%s), %d%% fresh, lathered %d%%"
 			) % [
 				CampcraftSimT.format_milli_c(int(th.get("net_camp_temp_milli_c", 18000))),
 				String(th.get("exposure_status", "cozy")).to_upper(),
@@ -2253,7 +2254,7 @@ func _refresh_modal() -> void:
 				st_pct,
 				int(m.get("lather_milli", 0)) / 10,
 			]
-			_modal_slate_label.text = "Coat Sheen: %d%% · Stews Brewed: %d · Grooms: %d · Waterings: %d" % [
+			_modal_slate_label.text = "Coat: %d%% · Stews: %d · Brushings: %d · Waterings: %d" % [
 				int(m.get("coat_sheen_milli", 650)) / 10,
 				int(st["stews_brewed"]),
 				int(st["steed_grooms"]),
@@ -2278,6 +2279,16 @@ func _refresh_modal() -> void:
 		_modal_action_buttons[i].text = "%s  ·  %s" % [btn_label, String(ad["hint"])]
 
 	_modal_footer_label.text = "Actions taken: %d · [%s] Close" % [int(st["actions_taken"]), _KeyCapKit.action_text(&"menu_back")]
+	if ModalCard.active():
+		var choices: Array = []
+		for i in mini(3, acts.size()):
+			choices.append({"id": str(i), "text": _modal_action_buttons[i].text.get_slice("  ·  ", 0), "hint": String((acts[i] as Dictionary)["hint"]),
+				"enabled": not _modal_action_buttons[i].disabled})
+		var facts := ModalCard.facts_of(_modal_telemetry_body.text)
+		facts.append_array(ModalCard.facts_of("\n".join(_modal_slate_label.text.split(" · ", false))) if _modal_slate_label.text.count(": ") > 1 else ModalCard.facts_of(_modal_slate_label.text))
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, "the village square"], "body": String(def["subtitle"]),
+			"facts": facts, "notice": {"title": "", "text": last_sum} if last_sum != "" and int(st["actions_taken"]) > 0 else {}, "choices": choices},
+			func(id: String) -> void: _on_action_button_pressed(int(id)), func() -> void: close_modal(true))
 
 
 func hud_status_summary(slot_id: int = -1) -> String:

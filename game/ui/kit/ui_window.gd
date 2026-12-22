@@ -44,6 +44,9 @@ var fit_height: bool = false
 ## True: the subtitle line keeps its height when a page has no subtitle, so a tabbed window's tab row and
 ## content sit at the same place on every tab.
 var reserve_subtitle: bool = false
+## True: the header's extra controls (links, key hints) stand on the subtitle's line instead of beside the title, so
+## a row of links never cuts the title short.
+var extra_below: bool = false
 
 var scrim: ColorRect
 var panel: PanelContainer
@@ -126,7 +129,16 @@ func _build() -> void:
 	header_extra.name = "HeaderExtra"
 	header_extra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header_extra.add_theme_constant_override(&"separation", 10)
-	header_row.add_child(header_extra)
+	if extra_below:
+		var under := HBoxContainer.new()
+		under.name = "SubtitleRow"
+		titles.remove_child(subtitle_label)
+		titles.add_child(under)
+		subtitle_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		under.add_child(subtitle_label)
+		under.add_child(header_extra)
+	else:
+		header_row.add_child(header_extra)
 	close_button = Button.new()
 	close_button.name = "Close"
 	close_button.text = close_text

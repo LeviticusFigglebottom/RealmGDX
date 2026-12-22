@@ -238,6 +238,9 @@ func combat_stance_card() -> Dictionary:
 	var wname := t("tactical.combat.unarmed")
 	if c != null and wid != "" and c.weapons.has(wid):
 		wname = String((c.weapons[wid] as Dictionary).get("name", wid))
+	if wname.begins_with("wpn."):                    # "wpn.blade.arming": the core's id, until the weapon has a name
+		var parts := wname.split(".")
+		wname = (" ".join([parts[parts.size() - 1], parts[1]])).replace("_", " ").capitalize()
 	elif wid != "":
 		wname = wid.replace(".", " ").replace("_", " ").capitalize()
 
@@ -418,7 +421,7 @@ func boss_cards() -> Array:
 			lines.append(t("tactical.boss.hazard_line", {"hazard": hazard}))
 
 		if not weak.is_empty():
-			lines.append(t("tactical.boss.weak_line", {"tags": ", ".join(weak)}))
+			lines.append(t("tactical.boss.weak_line", {"tags": ", ".join(weak.map(func(w: Variant) -> String: return String(w).replace("_", " ")))}))
 		if claimable:
 			lines.append(t("tactical.boss.spoil_ready_line", {"item": String(b.get("relic_blueprint_name", ""))}))  # theme-lint: ok (BossEncounterSim field key)
 
@@ -519,7 +522,7 @@ func lair_cards() -> Array:
 			if raid_days >= 0:
 				lines.append(tp("tactical.lair.raid_countdown", raid_days))
 			if promoted and nname != "":
-				lines.append(t("tactical.lair.champion_line", {"name": nname}))
+				lines.append(t("tactical.lair.champion_line", {"name": nname.replace("_", " ")}))
 			lines.append(t("tactical.lair.discovered_line") if discovered else t("tactical.lair.undiscovered_line"))
 
 		var badge := status("idle", "tactical.lair.status.undiscovered")
