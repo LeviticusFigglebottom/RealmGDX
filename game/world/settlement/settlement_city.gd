@@ -205,11 +205,8 @@ static func foot_of(b: Dictionary, grow := 0.0) -> Array[Rect2]:
 static func overlap(a: Dictionary, b: Dictionary, apart := 0.0) -> bool:
 	if String(a.get("row", "")) != "" and a["row"] == b.get("row", ""):
 		return crosses(a["pos"], a["dir"], a["wall_l"], b["pos"], b["dir"], b["wall_l"], minf(apart, 0.0) - 0.1)       # one row: wall to wall
-	for ra in foot_of(a):
-		for rb in foot_of(b, apart):
-			if ra.intersects(rb):
-				return true
-	return false
+	return crosses(a["pos"], SettlementPlanner.in_world(a, Vector2(0, 1)), SettlementPlanner.own_half(a),
+			b["pos"], SettlementPlanner.in_world(b, Vector2(0, 1)), SettlementPlanner.own_half(b), apart)
 
 
 ## Do two turned rectangles (centre, the way the front looks, half sizes in their own frames) cross, grown by `apart`?
@@ -1349,10 +1346,16 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				if SettlementPlanner.poly_dist(gt3["pos"], sp) < 1.5 or (sp[sp.size() - 1] as Vector2).distance_to(gt3["pos"]) < 30.0 and ((gt3["pos"] as Vector2) - g.c).normalized().dot(st["dir"]) > 0.98:
 					if sp[sp.size() - 1].distance_to(g.c) < (gt3["pos"] as Vector2).distance_to(g.c) + 3.0:
 						if SettlementPlanner.poly_dist(gt3["pos"], sp) >= 1.5:
-							# A gate beside its end, not on it: the street turns to it inside the wall.
-							while sp.size() > 2 and sp[sp.size() - 1].distance_to(g.c) > (gt3["pos"] as Vector2).distance_to(g.c) - 10.0:
-								sp.remove_at(sp.size() - 1)
-							sp.append((gt3["pos"] as Vector2) - (gt3["dir"] as Vector2) * 8.0)
+							# A gate beside its end, not on it: the street stops short of the wall, and turns to the gate if no house stands there.
+							var over := _crossing(PackedVector2Array(corners.map(func(co: Array) -> Vector2: return co[0])), sp)
+							if not over.is_empty():
+								sp = SettlementPlanner._cut(sp, maxf(Build._along(sp, over[0]) - 5.0, 8.0))
+							var inner := (gt3["pos"] as Vector2) - (gt3["dir"] as Vector2) * 8.0
+							if b.house_on(sp[sp.size() - 1], inner, float(st["half_width"])) or b.house_on(inner, gt3["pos"], float(st["half_width"])):
+								st["points"] = sp
+								st["whole"] = true
+								continue
+							sp.append(inner)
 						sp.append((gt3["pos"] as Vector2) + (gt3["dir"] as Vector2) * 4.0)
 						st["points"] = sp
 					st["whole"] = true
@@ -1559,6 +1562,17 @@ class Build:
 		var pos := (p0 + nrm * (hw + setback + hl.y)).snapped(Vector2(0.125, 0.125))
 		var wh := Vector2(absf(tg.x) * hl.x + absf(nrm.x) * hl.y, absf(tg.y) * hl.x + absf(nrm.y) * hl.y)
 		return {"pos": pos, "side": int(side), "rot": SitePlan.quarter(-nrm), "dir": -nrm, "half": wh, "half_l": hl, "edge": p0 + nrm * hw, "nrm": nrm, "tg": tg, "across": hl.x, "e": hl.y, "setback": setback, "street": si, "k": k}
+
+	## Does a house stand on the way from a to c?
+	func house_on(a: Vector2, c: Vector2, hw: float) -> bool:
+		for h: Dictionary in buildings:
+			var p: Vector2 = h["pos"]
+			var d := SettlementPlanner.in_world(h, Vector2(0, 1))
+			var x := SettlementPlanner.in_world(h, Vector2(1, 0))
+			var hl: Vector2 = SettlementPlanner.own_half(h)
+			if SettlementCity.rect_seg_dist(Rect2(-hl, hl * 2.0), Vector2((a - p).dot(x), (a - p).dot(d)), Vector2((c - p).dot(x), (c - p).dot(d))) < hw + 0.05:
+				return true
+		return false
 
 	var rows_of := {}                    # "street/side" -> its houses, [{pos, dir, rot, half_l}]
 	var sight_from := Vector2(INF, INF)

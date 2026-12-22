@@ -565,7 +565,12 @@ func _index_roads() -> void:
 ## The ground inside a town's wall is the town's (SettlementCity "own_ground"): its streets are laid as its own pads, paved and
 ## level with its houses, so the region's roads stop at its gates. Bridges and their banks stay the region's. The plan's roads,
 ## which journeys and maps follow, are not touched. After the settlements are planned, before any page is built.
+## `town_roads` keeps what was given: to whoever asks where the road is (a horse, a deer, an arrival) it is a road still.
+var town_roads: Array = []            # [a, b, half width, kind]
+
+
 func give_ground(towns: Array[PackedVector2Array]) -> void:
+	town_roads = []
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	var ax := PackedFloat64Array()
@@ -598,6 +603,7 @@ func give_ground(towns: Array[PackedVector2Array]) -> void:
 				_river(mid.x, mid.y, o)
 				if o[O_EDGE] > 10.0:
 					cut = true
+					town_roads.append([a.lerp(b, t0), a.lerp(b, t1), _shw[i], int(_skind[i])])
 					continue
 			var pa := a.lerp(b, t0)
 			var pb := a.lerp(b, t1)
@@ -1143,7 +1149,13 @@ func _query_road_info(x: float, z: float) -> Vector2:
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_road(x, z, o)
-	return Vector2(999.0 if o[O_ROAD] >= 99.0 else o[O_ROAD], o[O_KIND])
+	var out := Vector2(999.0 if o[O_ROAD] >= 99.0 else o[O_ROAD], o[O_KIND])
+	if out.x > 0.0:
+		for tr: Array in town_roads:
+			var e := SettlementPlanner.seg_dist(Vector2(x, z), tr[0], tr[1]) - float(tr[2])
+			if e < out.x and e < 14.0:
+				out = Vector2(e, float(tr[3]))
+	return out
 
 
 func road_bucket_key(x: float, z: float) -> int:

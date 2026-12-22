@@ -63,14 +63,27 @@ func _road_edge(d: RegionDesign, p: Vector2) -> float:
 	return o[RegionDesign.O_ROAD]
 
 
-func _on_way(d: RegionDesign, rec: Dictionary, rc: Rect2, was: String) -> String:
-	for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
-		if _road_edge(d, p) < 0.3:
-			return "a road"
-		for st: Dictionary in rec["streets"]:
-			if not bool(st["real"]) and SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) - 0.1:
-				return "a lane"
-	return was
+## The street or road a house's own walls stand on, "" for none: measured in the house's frame (upright boxes round a turned
+## house overhang it by nearly half a metre, more than the step before a town's front).
+func _on_ways(d: RegionDesign, rec: Dictionary, b: Dictionary) -> String:
+	var dir := SettlementPlanner.in_world(b, Vector2(0, 1))
+	var x := SettlementPlanner.in_world(b, Vector2(1, 0))
+	var hl := SettlementPlanner.own_half(b) - Vector2(0.05, 0.05)
+	var own := Rect2(-hl, hl * 2.0)
+	var ways: Array = []
+	for st: Dictionary in rec["streets"]:
+		ways.append([st["points"], float(st["half_width"]), "a lane"])
+	for rd: Dictionary in d.plan.get("roads", []):
+		if SettlementPlanner.poly_dist(b["pos"], rd["points"]) < 20.0:
+			ways.append([rd["points"], float(rd["half_width"]), "a road"])
+	for w: Array in ways:
+		var pts: PackedVector2Array = w[0]
+		for i in range(1, pts.size()):
+			var a := pts[i - 1] - (b["pos"] as Vector2)
+			var c := pts[i] - (b["pos"] as Vector2)
+			if SettlementCity.rect_seg_dist(own, Vector2(a.dot(x), a.dot(dir)), Vector2(c.dot(x), c.dot(dir))) < float(w[1]) - 0.05:
+				return w[2]
+	return ""
 
 
 ## Soundness of one design's settlements: the number of faults (the first few printed).
@@ -93,10 +106,9 @@ func _sound(d: RegionDesign, label: String) -> int:
 				# the rule footprints are 0.3 m and more larger than what is grown.
 				if rects[i].grow(0.1).intersects(rects[j]) and SettlementCity.overlap(bs[i], bs[j], -0.2):
 					bad += 1
-					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
+					say.call("%s and %s overlap (%s %s %s, %s %s %s, %.1f m apart)" % [bs[i]["id"], bs[j]["id"], bs[i]["model"], bs[i]["role"], bs[i].get("row", "-"), bs[j]["model"], bs[j]["role"], bs[j].get("row", "-"), (bs[i]["pos"] as Vector2).distance_to(bs[j]["pos"])])
 			var hit := ""
-			for rc: Rect2 in SettlementCity.foot_of(bs[i], -0.3):
-				hit = _on_way(d, rec, rc, hit)
+			hit = _on_ways(d, rec, bs[i])
 			if hit != "":
 				bad += 1
 				say.call("%s (%s, %s) stands on %s" % [bs[i]["id"], bs[i]["type"], bs[i].get("compound", bs[i]["role"]), hit])
@@ -276,6 +288,7 @@ func _run() -> void:
 	var v_faults := 0
 	var v_homes := 0
 	var v_keys := 0
+	var pushed := false
 	for seed_v: int in [1, 2, 3, 4]:
 		var t0 := Time.get_ticks_usec()
 		var d := _design(seed_v, [2, 3, 4])
@@ -285,6 +298,16 @@ func _run() -> void:
 			var va := _variants(d, d.settlement_recs[1])
 			_ok(va == _variants(_design(1, [2, 3, 4]), d.settlement_recs[1]), "the same seed gives a town's houses the same prefabs, tints and wear")
 		bad += _sound(d, "seed %d" % seed_v)
+		if seed_v == 1:
+			var pb: Dictionary = {}
+			for q: Dictionary in d.settlement_recs[1]["buildings"]:
+				if String(q.get("row", "")) != "":
+					pb = q
+					break
+			var stood: Vector2 = pb["pos"]
+			pb["pos"] = stood + SettlementPlanner.in_world(pb, Vector2(0, 1)) * 0.95     # past its step (0.3 to 0.45 m)
+			pushed = _on_ways(d, d.settlement_recs[1], pb) != ""
+			pb["pos"] = stood
 		for rec: Dictionary in d.settlement_recs:
 			if not rec.has("tier"):
 				continue
@@ -331,6 +354,7 @@ func _run() -> void:
 				(rec.get("walls", []) as Array).size(), str((rec["districts"] as Array).map(func(x: Dictionary) -> String: return String(x["id"])))])
 	_ok(places == 12, "every raised place takes the town layer (%d of 12)" % places)
 	_ok(bad == 0, "every town, city and metropolis of seeds 1 to 4 is sound (%d faults)" % bad)
+	_ok(pushed, "a house pushed over its step into the street is caught")
 	_ok(homes_short <= 1, "they hold their homes: %d of %d below three quarters of their tier's least" % [homes_short, places])
 	_ok(v_faults == 0 and v_keys < v_homes, "every town house is a variant within its caps, tint and wear in range (%d houses of %d prefabs, %d faults)" % [v_homes, v_keys, v_faults])
 	# Measured, said plainly: the strict "denser at the heart" (more buildings an area within half the reach than
