@@ -2,6 +2,13 @@
 
 ## Now
 
+**2026-12-22 ~10:40 UTC, new Z session (fresh container).** `claude/cloud-z-all` @ `4cdf9647`: merged `fix-prop-solids`
+b65a252e (not its tip: INBOX says 5fa4af11 leaves band members behind; cc0a5df6 waits for its own line), `prod-weapons-saddle`
+59b38e64, `fix-directive-save` de96b0f6 (DIRV; conflicts in the town planner resolved to SettlementCity, B8 pack models kept),
+outlaw damage 20/12. **Not tested yet on this tip** (toolchain building). Working next, per AUDIT1_ORDERS: item 3 (E does what
+the prompt says, QA round 2 #2), item 7 (the first hour), QA round 2 #1 (a failed F9 deletes the war band). No lane repair
+is marked READY yet (N, W, X, Y all in progress at 10:20 UTC).
+
 **`claude/cloud-z-all` @ `7e1c3003` is NOT READY for the PC yet.** It holds every lane, `overhaul-integration` ae62fb98 and
 `z-review` a00dc2ed, data_tools 76/76, all invariant lints 0, chronicle_ci green, `test_z_belorgard_fit` 9/9,
 `test_z_long_play` 10/11. Not ready because: the soak is 5/6 on each map, the CI has the reds in the table below
