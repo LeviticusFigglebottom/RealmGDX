@@ -186,7 +186,8 @@ func _show(f: Node3D, clip: String, phase: float) -> void:
 
 
 ## A strip: what one does in time, ten pictures a row, a person beside it: [clip, seconds between, metres a second].
-const STRIPS := [["stand", 0.32, 0.0], ["walk", 0.12, 1.3], ["fight", 0.13, 0.0], ["dead", 0.12, 0.0]]
+## `moment`: four of what it does when nobody is about, then six of the way it greets you.
+const STRIPS := [["moment", 0.14, 0.0], ["walk", 0.12, 1.3], ["fight", 0.13, 0.0], ["dead", 0.12, 0.0]]
 
 
 func _strip(j: Array) -> void:
@@ -208,14 +209,23 @@ func _strip(j: Array) -> void:
 		_cam.look_at(Vector3(-0.3, span * 0.36, 0.0))
 		for r in STRIPS.size():
 			var what: Array = STRIPS[r]
-			var f := _figure(w, "stand" if what[0] == "fight" else String(what[0]), 0.0)
+			var f := _figure(w, "stand" if what[0] in ["fight", "moment"] else String(what[0]), 0.0)
 			f.rotation.y = deg_to_rad(52.0)
+			var stood := f.transform                    # (a person's own size goes on top of this: handed back, it would grow)
+			if _folk.has(f) and what[0] == "dead":     # one first seen dead lies there already: let him stand first
+				for i in 6:
+					(_folk[f] as PersonFoe).show(stood, "stand", 0.0, 0.58, 0.1, 0.0, 1, Vector3.ZERO, 5.0)
 			var t := 0.0
 			for c in n:
 				if f is CreatureCrowd:
 					var cw := f as CreatureCrowd
 					var d: Dictionary = cw.motion_clips.get(what[0], {"cycle_s": 1.0, "stride": 0.0})
-					if what[0] == "fight":
+					if what[0] == "moment":
+						var own := "idle" if c < 4 else "signature"
+						if not cw.motion_clips.has(own):
+							own = "stand" if c < 4 else "notice"
+						_show(f, own, 0.25 + 0.15 * c if c < 4 else 0.15 + 0.15 * (c - 4))
+					elif what[0] == "fight":
 						_show(f, "rear" if c < 5 else "strike", c / 4.0 if c < 5 else (c - 5) / 4.0)
 					elif float(d["stride"]) > 0.0:
 						_show(f, String(what[0]), fposmod(t * maxf(1.0, k * h * 0.6) * float(what[2]) / (float(d["stride"]) * k), 1.0))
@@ -224,7 +234,7 @@ func _strip(j: Array) -> void:
 					else:
 						_show(f, String(what[0]), minf(1.0, float(c) / (n - 1)))
 				else:
-					(_folk[f] as PersonFoe).show(f.transform, "rear" if what[0] == "fight" and c < 5 else ("strike" if what[0] == "fight" else String(what[0])),
+					(_folk[f] as PersonFoe).show(stood, "rear" if what[0] == "fight" and c < 5 else ("strike" if what[0] == "fight" else ("stand" if what[0] == "moment" else String(what[0]))),
 						(c / 4.0 if c < 5 else (c - 5) / 4.0) if what[0] == "fight" else float(c) / (n - 1), 0.58, float(what[1]), float(what[2]), 1, Vector3.ZERO, 5.0)
 				await create_timer(float(what[1])).timeout
 				var im := await _grab()

@@ -51,7 +51,7 @@
     "gold": {"colors": {"core": "#fffbe6", "flame": "#e8a83a", "mote": "#ffdf90"}}
   },
   "life": {"body": "body", "head": "head", "points": {"head": {"bone": "head", "at": [0, 20.0, 0]}}},
-  "look": {"rim": 0, "stirring": 1.4, "glow_energy": 1.9},
+  "look": {"rim": 0, "stirring": 1.4, "glow_energy": 1.0},
   "stature": {"height": 1.62, "radius": 0.17, "length": 0.65, "clear": 0.81},
   "impact": "flesh",
   "voice": {"kin": "spirit", "pitch": 2.0},

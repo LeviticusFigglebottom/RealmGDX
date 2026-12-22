@@ -1,0 +1,126 @@
+class_name LairDress
+extends MultiMeshInstance3D
+## The place a great beast keeps: a trodden ring of broken trunks, the ribs of what it ate, loose bones, and the scales it
+## sheds, laid on the world's own ground. One draw call. All of it is low and lies flat enough to walk over, so it needs no
+## body of its own and never stands between a hero and the beast. The same at every visit.
+
+const FROM_M := 8.0                    # a beast this long keeps a roost; smaller ones have their lairs' own ground
+const PIECES := 150
+
+var laid: Array = []
+
+
+static func wanted(creature: String) -> bool:
+	return float(MonsterLook.stature(creature).get("length", 0.0)) >= FROM_M
+
+
+## How far out its ring lies: room to turn round in.
+static func ring_m(creature: String) -> float:
+	return clampf(float(MonsterLook.stature(creature).get("length", 0.0)) * 0.62, 6.0, 14.0)
+
+
+static func make(world: Object, at: Vector3, creature: String, p_seed: int, coat := 0) -> LairDress:
+	var d := LairDress.new()
+	d.name = "Roost"
+	d.top_level = true
+	d.position = at
+	var body := CylinderMesh.new()
+	body.top_radius = 0.36
+	body.bottom_radius = 0.5
+	body.height = 1.0
+	body.radial_segments = 6
+	body.rings = 0
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.95
+	body.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = body
+	mm.instance_count = PIECES
+	d.multimesh = mm
+	d.laid = lay_out(world, at, creature, p_seed, coat)
+	for i in d.laid.size():
+		mm.set_instance_transform(i, d.laid[i][0] as Transform3D)
+		mm.set_instance_color(i, d.laid[i][1] as Color)
+	mm.visible_instance_count = d.laid.size()
+	var r := ring_m(creature)
+	d.custom_aabb = AABB(Vector3(-r - 4.0, -8.0, -r - 4.0), Vector3(2.0 * r + 8.0, 16.0, 2.0 * r + 8.0))
+	d.visibility_range_end = WildBestiary.DRAW_M
+	return d
+
+
+## Every piece of it as [Transform3D from the middle, Color]: from the seed and the ground alone.
+static func lay_out(world: Object, at: Vector3, creature: String, p_seed: int, coat := 0) -> Array:
+	var out: Array = []
+	var cur := RealmRng.Cursor.new(p_seed, hash(creature) & 0x7fffffff, RealmRng.STREAM_MON_SPAWN, 9100)
+	var burns := false                                     # one with fire in it chars what it breaks
+	for k: Variant in (CreatureLibrary.spec_of(creature).get("mats", {}) as Dictionary):
+		burns = burns or String(k) == "glowin"
+	var wood := Color("#241d19") if burns else Color("#6b563d")
+	var r := ring_m(creature)
+	# trunks, torn up and pushed out into a ring, lying along it, with one way in
+	var way := cur.next_range(0.0, TAU)
+	for i in 26:
+		var a := way + 0.35 + (TAU - 0.7) * (float(i) + cur.next_range(-0.3, 0.3)) / 26.0
+		var p := Vector2(cos(a), sin(a)) * (r + cur.next_range(-0.9, 0.9))
+		_lay(out, world, at, p, -a + cur.next_range(-0.35, 0.35), cur.next_range(2.2, 4.6), cur.next_range(0.22, 0.42), cur.next_range(-0.08, 0.08), wood.lerp(Color("#8d7a5a"), cur.next_range(0.0, 0.25)))
+	# two carcasses inside: a spine, and ribs that stand out of the ground
+	for k in 2:
+		var a := way + PI * 0.6 + k * 1.9
+		var c := Vector2(cos(a), sin(a)) * r * 0.66
+		var along := a + 1.2 + k
+		_lay(out, world, at, c, along, 2.6, 0.16, 0.0, Color("#cfc4a8"))
+		for i in 6:
+			var o := Vector2(sin(along), cos(along)) * (float(i) - 2.5) * 0.4
+			for side: float in [-1.0, 1.0]:
+				_rib(out, world, at, c + o, along, side, 0.75 - absf(float(i) - 2.5) * 0.1)
+	while out.size() < PIECES - 34:                                 # gnawed bones, anyhow
+		var a := cur.next_range(0.0, TAU)
+		var q := cur.next_range(0.25, 1.05) * r
+		_lay(out, world, at, Vector2(cos(a), sin(a)) * q, cur.next_range(0.0, TAU), cur.next_range(0.25, 0.8), cur.next_range(0.05, 0.1), 0.0, Color("#d8cdb2").darkened(cur.next_range(0.0, 0.25)))
+	var hide := _hide_of(creature, coat)
+	while out.size() < PIECES:                                      # shed scales, flat, and its own colour
+		var a := cur.next_range(0.0, TAU)
+		var q := cur.next_range(0.1, 1.0) * r
+		var p := Vector2(cos(a), sin(a)) * q
+		var y := float(world.call(&"ground_y_at", at.x + p.x, at.z + p.y)) - at.y
+		var s := cur.next_range(0.18, 0.34)
+		out.append([Transform3D(Basis(Vector3.UP, a * 3.0) * Basis.from_scale(Vector3(s, 0.03, s * 1.3)), Vector3(p.x, y + 0.02, p.y)), hide.lightened(cur.next_range(0.0, 0.2))])
+	return out
+
+
+## The colour of its hide in the coat it wears.
+static func _hide_of(creature: String, coat: int) -> Color:
+	var spec := CreatureLibrary.spec_of(creature)
+	var own := (spec.get("colors", {}) as Dictionary).duplicate()
+	var coats := spec.get("coats", {}) as Dictionary
+	if coat >= 0 and coat < coats.size():
+		own.merge(((coats.values()[coat] as Dictionary).get("colors", {}) as Dictionary), true)
+	for m: String in ["coat", "skin", "scale"]:
+		if own.get(m) is String:
+			return Color(String(own[m]))
+	return Color("#7a6a52")
+
+
+## A length lying on the ground between its two ends, half sunk in it.
+static func _lay(out: Array, world: Object, at: Vector3, p: Vector2, turn: float, length: float, thick: float, tip: float, tint: Color) -> void:
+	var half := Vector2(sin(turn), cos(turn)) * length * 0.5
+	var a := Vector3(p.x - half.x, 0.0, p.y - half.y)
+	var b := Vector3(p.x + half.x, 0.0, p.y + half.y)
+	a.y = float(world.call(&"ground_y_at", at.x + a.x, at.z + a.z)) - at.y + thick * 0.3
+	b.y = float(world.call(&"ground_y_at", at.x + b.x, at.z + b.z)) - at.y + thick * 0.3 + maxf(0.0, tip) * length
+	out.append([_between(a, b, thick), tint])
+
+
+static func _rib(out: Array, world: Object, at: Vector3, p: Vector2, along: float, side: float, h: float) -> void:
+	var off := Vector3(cos(along), 0.0, -sin(along)) * side
+	var foot := Vector3(p.x, float(world.call(&"ground_y_at", at.x + p.x, at.z + p.y)) - at.y, p.y) + off * 0.28
+	out.append([_between(foot, foot + off * 0.16 + Vector3.UP * h, 0.07), Color("#d2c7ab")])
+
+
+static func _between(a: Vector3, b: Vector3, thick: float) -> Transform3D:
+	var up := (b - a).normalized()
+	var x := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	return Transform3D(Basis(x * thick, up * a.distance_to(b), x.cross(up) * thick), (a + b) * 0.5)

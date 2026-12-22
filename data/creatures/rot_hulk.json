@@ -91,6 +91,7 @@
     "white": {"colors": {"skin": "#8f8672", "deep": "#564e40", "light": "#b8ae98", "fungus": "#d6d0b8", "fungus_deep": "#9a927a", "fungus_pale": "#f0ead6", "lamp": "#8fe0ff"}}
   },
   "life": {"body": "body", "head": "head", "look": [["neck", 0.4, 0.35, 0], ["head", 0.45, 0.4, 0]], "points": {"weapon_l": {"bone": "hand_l", "at": [8.648, 5.136, 4.312]}, "weapon_r": {"bone": "hand_r", "at": [-8.648, 5.136, 4.312]}, "head": {"bone": "head", "at": [0, 33.0, 6.0]}}},
+  "sheds": "#6f6a2e",
   "stature": {"height": 2.55, "radius": 0.53, "length": 1.17, "clear": 0.0},
   "impact": "wood",
   "voice": {"kin": "brute", "pitch": 0.6},

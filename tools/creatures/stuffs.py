@@ -26,6 +26,7 @@ FAMILY = [
         smooth=[(("gown", "gown_sleeve_*", "torso", "arm_*", "skull", "hood", "neck", "cheek_*"), 2)], loose=[(("gown", "gown_sleeve_*"), .97), (("hood", "hair"), .6), (("torso",), .3), (("sliver*", "shard*"), .5)], look={"stirring": 1.35})),
     # little lights: all flicker
     ("will_o_wisp|arcane_wisp", dict(mats={"flame": "flame", "mote": "flame"}, smooth=[(("core",), 3), (("tongue*", "ray*"), 2)], loose=[(("tongue*", "ray*"), .8), (("mote*",), [.5, .5]), (("trail*",), [.7, .95])], look={"stirring": 1.4, "glow_energy": 1.9})),
+    ("arcane_wisp", dict(look={"glow_energy": 1.0})),
     # slime: one skin over whatever it ate
     ("ooze", dict(mats={"skin": "slime"}, smooth=[(("dome", "lobe*", "skirtslime"), 4), (("eatenskull",), 2)], loose=[(("dome",), [.55, .95]), (("lobe*",), [.8, .8]), (("skirtslime",), [.2, .5])], look={"stirring": 1.7})),
     ("giant_leech", dict(mats={"skin": "chitin", "belly": "chitin"}, smooth=[(("trunk", "snout", "lip", "petal*", "sucker"), 3)])),
@@ -60,7 +61,7 @@ FAMILY = [
     ("harpy|siren|griffin|roc|thunderbird", dict(mats={"feather": "leaf", "spark": "ember"}, smooth=[(("torso", "neck", "head"), 2)], loose=[(("prim*", "sec*", "tert*", "tailf*"), .3), (("collar", "breast", "crest*", "tuft"), .4)])),
     ("bat_swarm", dict(mats={"skin": "membrane"}, loose=[(("f*w*",), .4)])),
     # dogs that are smoke at the edges
-    ("black_dog", dict(mats={"fur": "veil", "lamp": "ember"}, smooth=[(("torso", "neck"), 2)], loose=[(("tail", "hackles", "smoke*"), .97)], look={"stirring": 1.6})),
+    ("black_dog", dict(mats={"fur": "veil", "lamp": "ember"}, smooth=[(("torso", "neck"), 2)], loose=[(("tail", "hackles", "smoke*"), .7)], look={"stirring": 1.9})),
     ("hyena_spirit|moor_hound", dict(mats={"lamp": "ember"}, smooth=[(("torso", "neck"), 2)], loose=[(("tail", "hackles", "shag"), .8)])),
     ("cave_bear|lion|were_jaguar|dire_boar|werewolf|mammoth_revenant|carrion_hound|blight_hound|giant_rat|kelpie|marsh_kelpie", dict(smooth=[(("torso", "neck", "breast", "hump"), 2)], loose=[(("mane*", "shag*", "ruff", "crest", "bristle*", "lock*", "weed*"), .6)], mats={"glowin": "ember"})),
     # trolls and giants: their hides hang on them
@@ -69,6 +70,9 @@ FAMILY = [
     ("ash_ghoul", dict(mats={"ember": "ember"}, loose=[(("crack*",), [.3, .7])])),
     ("huldra|nixie|hag|bog_hag|pixie_swarm|centaur_band", dict(mats={"wing": "membrane", "leaf": "leaf", "petal": "leaf", "bloom": "leaf", "bog": "ember"}, smooth=[(("skull", "neck", "torso", "tail"), 2)], loose=[(("wing*",), .7), (("petal*", "leaf*", "sprig*"), .7), (("tress_*",), .5)])),
 ]
+
+
+SHEDS = {"leshy": "#7d9a35", "green_man": "#5f8f34", "rot_hulk": "#6f6a2e", "vine_horror": "#4f7f36", "woodwose": "#7c8a44"}      # leaves, and their colour as they fall
 
 
 def _hits(name, globs):
@@ -134,12 +138,17 @@ def dress(spec):
                 b += [0] * (6 - len(b))
                 b[4] += 1.2
                 key["pose"]["body"] = b
+    if sid in SHEDS:
+        spec["sheds"] = SHEDS[sid]
     ease(spec)
     mesh = pm.Mesh(spec)
     if "hot" not in spec:
         moments.give(spec, {b[0] for b in mesh.bones})
     at = [b[2] for b in mesh.bones]
     for p in parts:
+        if "hot" in spec and p["name"] == "crest":         # a crest of gilt, not of hair
+            p.pop("loose", None)
+            continue
         for globs, tip in rules:                          # the last rule that names it wins
             if not _hits(p["name"], globs):
                 continue
