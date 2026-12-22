@@ -2713,9 +2713,27 @@ func _sync_crowds(dt: float) -> void:
 			basis = basis.scaled(Vector3.ONE * float(rec.size_k))
 		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
 			continue
-		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)))
+		var solid := 1.0 - _ghost(rec, world_base + at, dt)
+		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(1.0, 1.0, 1.0, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
+
+
+## How far this body is faded: one that stands between a third-person lens and its hero hid the fight (the fader of the
+## people, ActorFader, knows no body of a crowd). The same rule and the same pace.
+func _ghost(rec: Dictionary, feet: Vector3, dt: float) -> float:
+	var want := 0.0
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null and bool(rec.alive):
+		for row: Dictionary in _rows:
+			var actor := row.get("actor") as RigActor
+			if actor == null or not is_instance_valid(actor):
+				continue
+			var chest := actor.global_position + Vector3(0.0, 1.0, 0.0)
+			if cam.global_position.distance_to(chest) > 1.1:      # nearer than that he looks out of his own eyes
+				want = maxf(want, ActorFader.wanted(cam.global_position, chest, feet, _height_of(rec)))
+	rec["ghost"] = move_toward(float(rec.get("ghost", 0.0)), want, ActorFader.RATE * dt) if dt > 0.0 else want
+	return rec.ghost
 
 
 ## A human foe near a player is drawn as one of the people (PersonFoe) instead of by the crowd. False: the crowd's.
