@@ -523,8 +523,10 @@ func _fit_page_height(rows_changed := true) -> void:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		if n is ScrollContainer:
-			if (n as ScrollContainer).custom_minimum_size.y < keep:
-				(n as ScrollContainer).custom_minimum_size.y = keep
+			var pane := n as ScrollContainer
+			if not pane.has_meta(&"pane_min_h"):
+				pane.set_meta(&"pane_min_h", pane.custom_minimum_size.y)
+			pane.custom_minimum_size.y = maxf(float(pane.get_meta(&"pane_min_h")), keep)     # and back, when the text is made smaller
 			continue
 		for ch in n.get_children():
 			if ch is Control:
