@@ -391,6 +391,7 @@ func _run() -> void:
 	_gate("CR7", "plead_guilty" in ids7 and line7.begins_with("You confess to") and line7.contains("arson") and line7.contains("theft") and answered,
 		"the assize: a guilty plea is a confession naming the charges; a bounded fine paid or a sentence begun",
 		"prompt '%s' card %s bounty %d: '%s' verdict %s fine %d serving %s" % [p7, str(ids7), b7, line7, verdict, fine7, str(law().serving(slot))])
+	await _press_card("leave")                  # play review item 28: the verdict stays on the court's card until put away
 	if law().serving(slot):
 		await _key(&"interact")                 # the lock-up's card: sit out the sentence on the clock
 		await _press_card("wait_out")

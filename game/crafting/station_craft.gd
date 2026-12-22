@@ -16,7 +16,7 @@ extends RefCounted
 ##   station_buy    {station}                        the bench's keeper sells a bunch of herbs (bounded)
 ##
 ## What goes in matters: materials come out of the player's own goods (ValleySurfaces: iron, timber, grain,
-## meat_fish, luxury) or gathered flora (SgSession: herbs, mushrooms), and the material, the quench, the
+## meat_fish, luxury) or gathered flora (ItemLedger goods: herbs, mushrooms), and the material, the quench, the
 ## seasoning and the hands-on loop all feed CraftProfile, so the item's quality, stats and value change with them.
 ## The thing made is a real ItemModel in the slot's ItemLedger (saved in LDGR).
 ##
@@ -73,7 +73,7 @@ const STATION_SPECS := {
 		"buyer": "the wise-woman", "trade_good": "luxury", "kinds": ["potion", "tonic", "remedy"]},
 }
 
-## Recipes: what is made and the goods it always takes (`goods` from ValleySurfaces, `flora` from SgSession).
+## Recipes: what is made and the goods it always takes (`goods` from ValleySurfaces, `flora` from ItemLedger goods).
 const RECIPES := {
 	"forge": [
 		{"id": "knife", "label": "a knife", "base": "wpn.short.knife", "goods": {"iron": 1, "timber": 1}},
@@ -130,6 +130,15 @@ const PROCESS_CHOICES := {
 const GOOD_INGREDIENT := {"meat_fish": "meat.domestic", "grain": "grain.hardy"}
 ## Price of a good in copper when the market has none (ValleySurfaces.BASE_PRICES), and of a gathered flora unit.
 const FLORA_COST_CP := 6
+## Gathered flora is ItemLedger goods on the body (cloud W ledger: one inventory, one count). A recipe's flora word
+## counts the walked gather's own stacks (`herbs`) and the botany stacks of that kind (`herb.mild|fresh|common`, the
+## herbalist glade's picks), so the K sheet, the carry weight and the bench all read the same stacks.
+const FLORA_PREFIX := {"herbs": "herb.", "mushrooms": "mushroom."}
+## What the walked forage picks (ValleySession.perform_gather_action) and the weight of one bunch.
+const FORAGE_FLORA: Array[String] = ["herbs", "mushrooms", "wild_berries", "resin_bark"]
+const FLORA_UNIT_KG := 0.1
+const SRC_GATHER := "w_gather"
+const SRC_BENCH := "w_bench"
 
 var mode_by_slot: Dictionary = {}       # slot -> mode chosen at a station ("" = the knob's default)
 var day_by_slot: Dictionary = {}        # slot -> day index of the counters below
@@ -262,9 +271,8 @@ func shortfall(session: Object, slot: int, need: Dictionary) -> Dictionary:
 		var have := surf.goods_of(slot, StringName(g)) if surf != null else 0
 		if have < int(need["goods"][g]):
 			out[g] = int(need["goods"][g]) - have
-	var sg := _gather(session, slot)
 	for f: String in (need.get("flora", {}) as Dictionary):
-		var have_f := sg.get_slot_item_qty(slot, f) if sg != null else 0
+		var have_f := flora_count(session, slot, f)
 		if have_f < int(need["flora"][f]):
 			out[f] = int(need["flora"][f]) - have_f
 	return out
@@ -296,7 +304,17 @@ func town_cost(session: Object, need: Dictionary) -> int:
 ## A buyer's purse for today at this town: the ordinary purse scaled by what the trade's materials cost here against
 ## the realm's ordinary prices (price_index), so a buyer in a dear town can pay for work measured in its dear money.
 func buyer_purse(session: Object, station: String) -> int:
-	return int(round(float(BUYER_PURSE_CP[station]) * price_index(session, station)))
+	var full := float(BUYER_PURSE_CP[station]) * price_index(session, station)
+	return int(round(full * (LEVIED_PURSE_SHARE if keeper_on_levy(session, station) else 1.0)))
+
+
+## The smith the realm's levy can call away (RealmWatch.LEVY_JOBS); the innkeeper and the wise-woman are never taken.
+const LEVIED_KEEPER := {"forge": "orin_forge"}
+const LEVIED_PURSE_SHARE := 0.5         # the journeyman who minds the forge meanwhile buys from half a purse
+
+
+func keeper_on_levy(session: Object, station: String) -> bool:
+	return LEVIED_KEEPER.has(station) and RealmWatch.on_levy(session, String(LEVIED_KEEPER[station]))
 
 
 ## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the
@@ -866,14 +884,15 @@ func _cmd_buy(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	var surf := _surfaces(session)
 	if surf == null or surf.coin_of(slot) < price:
 		return {"ok": false, "error": "short of coin", "price_cp": price}
-	var sg := _gather(session, slot)
 	var sup: Dictionary = SUPPLY[station]
+	var led := _ledger(session)
+	if not (sup.get("flora", {}) as Dictionary).is_empty() and (led == null or not led.is_slot_active(slot)):
+		return {"ok": false, "error": "no item ledger"}
 	surf.credit_coin(slot, -price)
 	for g: String in (sup.get("goods", {}) as Dictionary):
 		surf.credit_goods(slot, StringName(g), int(sup["goods"][g]))
 	for f: String in (sup.get("flora", {}) as Dictionary):
-		if sg != null:
-			sg._credit_item(slot, f, int(sup["flora"][f]))
+		add_flora(session, slot, f, int(sup["flora"][f]), SRC_BENCH)
 	var bb: Dictionary = bought_by_slot.get(slot, {})
 	bb[station] = int(bb.get(station, 0)) + 1
 	bought_by_slot[slot] = bb
@@ -911,12 +930,72 @@ func _take(session: Object, slot: int, need: Dictionary) -> void:
 	var surf := _surfaces(session)
 	for g: String in (need.get("goods", {}) as Dictionary):
 		surf.credit_goods(slot, StringName(g), -int(need["goods"][g]))
-	var sg := _gather(session, slot)
 	for f: String in (need.get("flora", {}) as Dictionary):
-		var items: Dictionary = (sg.ledgers_by_slot[slot] as Dictionary).items
-		items[f] = maxi(0, int(items.get(f, 0)) - int(need["flora"][f]))
-		if int(items[f]) == 0:
-			items.erase(f)
+		take_flora(session, slot, f, int(need["flora"][f]))
+
+
+## True when the ledger goods `id` answer to the recipe's flora word `f` (herbs: `herbs` and every `herb.*`).
+static func is_flora_of(f: String, id: String) -> bool:
+	return id == f or (FLORA_PREFIX.has(f) and id.begins_with(String(FLORA_PREFIX[f])))
+
+
+## How much of the flora `f` the slot carries: ItemLedger goods on the body (the one count).
+static func flora_count(session: Object, slot: int, f: String) -> int:
+	var led := _ledger(session)
+	if led == null or not led.is_slot_active(slot):
+		return 0
+	var n := 0
+	for r: Dictionary in led.goods_rows(slot):
+		if is_flora_of(f, String(r.get("id", ""))):
+			n += int(r.get("count", 0))
+	return n
+
+
+## Takes `n` of the flora `f` out of the ledger: the plain stacks first, then the botany stacks by id; within an id
+## honest before stolen, oldest first (ItemLedger.take_goods). Returns the rows taken.
+static func take_flora(session: Object, slot: int, f: String, n: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var led := _ledger(session)
+	if led == null or n <= 0:
+		return out
+	var ids: Array[String] = []
+	for r: Dictionary in led.goods_rows(slot):
+		var id := String(r.get("id", ""))
+		if is_flora_of(f, id) and not ids.has(id):
+			ids.append(id)
+	ids.sort_custom(func(a: String, b: String) -> bool: return (a == f) if (a == f) != (b == f) else a < b)
+	var rem := n
+	for id: String in ids:
+		if rem <= 0:
+			break
+		for row: Dictionary in led.take_goods(slot, id, rem):
+			rem -= int(row.get("count", 0))
+			out.append(row)
+	return out
+
+
+## Puts `n` picked (or bought) flora `id` into the slot's ledger as goods, marked with the tick it was picked.
+## Returns the count placed (0 when the slot has no ledger).
+static func add_flora(session: Object, slot: int, id: String, n: int, src: String = SRC_GATHER) -> int:
+	var led := _ledger(session)
+	if led == null or not led.is_slot_active(slot):
+		return 0
+	return led.add_goods(slot, id, n, {"unit_kg": FLORA_UNIT_KG, "fresh_tick": _tick(session), "src": src})
+
+
+## Old saves: the walked forage's picks were counted in the gather sim's slot records (`items`). Moves them into the
+## ledger once and takes them out of `items` (the gather sim keeps no second count). Returns the count moved.
+static func migrate_gather_flora(session: Object, slot: int, items: Dictionary) -> int:
+	var led := _ledger(session)
+	if led == null or not led.is_slot_active(slot):
+		return 0
+	var moved := 0
+	for id: String in FORAGE_FLORA:
+		var q := int(items.get(id, 0))
+		if q > 0:
+			moved += add_flora(session, slot, id, q, SRC_GATHER)
+		items.erase(id)
+	return moved
 
 
 static func _remove_item(led: ItemLedger, slot: int, item_id: int) -> void:
@@ -1023,16 +1102,6 @@ static func _cc(session: Object, slot: int) -> CcSession:
 	if not c.is_slot_active(slot):
 		c.on_join_slot(slot, 1000 + slot, 0)
 	return c
-
-
-static func _gather(session: Object, slot: int) -> SgSession:
-	var sg: Variant = session.call(&"ensure_gather_sim", slot) if session.has_method(&"ensure_gather_sim") else null
-	if not (sg is SgSession):
-		return null
-	var g := sg as SgSession
-	if not g.ledgers_by_slot.has(slot):
-		g.ledgers_by_slot[slot] = {items = {}, stolen_items = [], crimes_committed = 0}
-	return g
 
 
 static func _settlement(session: Object, slot: int) -> int:

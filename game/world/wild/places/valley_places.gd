@@ -122,7 +122,10 @@ func _seed(lv: Node) -> int:
 
 
 func _settlement_row(lv: Node) -> Dictionary:
-	var s := _session(lv)
+	return _home_row(_session(lv))
+
+
+static func _home_row(s: ValleySession) -> Dictionary:
 	if s == null or s.chronicle == null:
 		return {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
@@ -154,8 +157,19 @@ func ensure_plan(lv: Node) -> void:
 		return
 	_plan_key = key
 	plan_count += 1
-	var t := WildPlaces.ValleyTerrain.new(w.landscape)
-	nest_list.clear()
+	var lay := layout(w.landscape, _session(lv))
+	nest_list = lay["nests"]
+	plan_list = lay["places"]
+	_plan_country(lv)
+	plan_list.append_array(country_list)
+	_build_markers(lv)
+
+
+## Where the places, nests and grounds stand on `landscape` for `s` (no side effects): {places, nests}. ValleyWorld
+## asks it before the flora is sown, so each stands in a clearing (lane N review, ValleySight.clear_for_places).
+func layout(landscape: Object, s: ValleySession) -> Dictionary:
+	var t := WildPlaces.ValleyTerrain.new(landscape)
+	var nests: Array = []
 	var reserved: Array = []
 	var snap := float(wn.model.get("snap_m", 24.0))
 	for id: String in wn.ids:
@@ -163,16 +177,13 @@ func ensure_plan(lv: Node) -> void:
 		var at := wp.snap(t, float(r["xz"][0]), float(r["xz"][1]), snap)
 		if not at.is_finite():
 			continue
-		nest_list.append({"id": id, "kind": String(r["kind"]), "pos": at})
+		nests.append({"id": id, "kind": String(r["kind"]), "pos": at})
 		reserved.append([Vector2(at.x, at.z), 30.0])
-	var s := _session(lv)
 	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
-	var home := _settlement_row(lv)
-	plan_list = wp.plan(_seed(lv), t, rows, int(s.active_settlement_id) if s != null else 0,
+	var home := _home_row(s)
+	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, int(s.active_settlement_id) if s != null else 0,
 		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
-	_plan_country(lv)
-	plan_list.append_array(country_list)
-	_build_markers(lv)
+	return {"places": places, "nests": nests}
 
 
 ## REALM_REGION=1: the country's own places, once a world (they hang on the seed and the region's design only).
@@ -437,22 +448,18 @@ func sees(lv: Node, at: Vector3, sight_m: float) -> Dictionary:
 	return WildSight.sees(eye, facing(lv), post, Callable(w, &"ground_y_at"), rules, _wall_ray.bind(actor))
 
 
-## A wall, a house, a rock between the eye and the post (the physics world): a hit within 2.5 m of the post is the
-## place's own marker, not a wall.
+## A wall, a house, a tree between the eye and the post (the physics world); the place's own model does not hide it.
 func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 	if not actor.is_inside_tree():
 		return false
 	var space := actor.get_world_3d().direct_space_state if actor.get_world_3d() != null else null
 	if space == null:
 		return false
-	var q := PhysicsRayQueryParameters3D.create(from, to)
+	var ex: Array[RID] = []
 	if actor is CollisionObject3D:
-		q.exclude = [(actor as CollisionObject3D).get_rid()]
-	var hit := space.intersect_ray(q)
-	if hit.is_empty():
-		return false
-	var hp: Vector3 = hit["position"]
-	return Vector2(hp.x - to.x, hp.z - to.z).length() > 2.5
+		ex.append((actor as CollisionObject3D).get_rid())
+	# Lane N's reading of what hides a place (ValleySight.blocker): trees, craft and houses, not somebody walking by.
+	return not ValleySight.blocker(space, from, to, to, ex).is_empty()
 
 
 ## From how far the local slot finds a place at the least: DISCOVER_M + scouting.find_m_add (cloud SK).

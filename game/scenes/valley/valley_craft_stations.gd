@@ -166,7 +166,7 @@ func choices(station: String) -> Array:
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
 		var need0 := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(r0["id"]), String(m0["id"])))  # cloud SK
 		var short0 := sc.shortfall(sess, slot, need0)
-		out.append({"id": "make", "text": "%s %s" % [_verb(station), String(r0["label"])], "hint": "Takes " + needs_text(need0)
+		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), _time_words(station)], "hint": "Takes " + needs_text(need0)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
 	else:
 		var p := StationCraft.process_of(station, String(pk["process"]))
@@ -176,7 +176,7 @@ func choices(station: String) -> Array:
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
 		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
-		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it" % _verb(station)) if mode == "standard" else "Start the work by hand",
+		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
 	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
@@ -213,10 +213,11 @@ func facts(station: String) -> Array[Dictionary]:
 		"kitchen":
 			f.append({"k": "You carry", "v": "%d meat & fish, %d grain, %d luxury" % [surf.goods_of(slot, &"meat_fish"), surf.goods_of(slot, &"grain"), surf.goods_of(slot, &"luxury")]})
 		"bench":
-			var sg := StationCraft._gather(sess, slot)
-			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [sg.get_slot_item_qty(slot, "herbs") if sg != null else 0, sg.get_slot_item_qty(slot, "mushrooms") if sg != null else 0]})
+			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [StationCraft.flora_count(sess, slot, "herbs"), StationCraft.flora_count(sess, slot, "mushrooms")]})
 	var b := sc.buyer_state(sess, slot, station)
 	var purse := sc.buyer_purse(sess, station)
+	if sc.keeper_on_levy(sess, station):
+		f.append({"k": "The smith", "v": "Away with the levy. The journeyman minds the forge and buys from half a purse."})
 	f.append({"k": "Buyer's purse today", "v": "%d of %s" % [purse - int(b["spent_cp"]), VoiceWords.money(purse)]})
 	var tel := sc.telemetry(sess, slot)
 	if not tel.is_empty():
@@ -268,6 +269,11 @@ func send(op: StringName, args: Dictionary) -> Dictionary:
 		res = {"ok": bool(r.get("ok", false)), "error": String(r.get("error", ""))}
 	last_result = res
 	return res
+
+
+## The time a piece takes, for its button (lane N, QA audit 2): the one number the work passes (StationCraft.WORK_MINUTES).
+static func _time_words(station: String) -> String:
+	return ValleyLand.span_words(int(StationCraft.WORK_MINUTES.get(station, 60)))
 
 
 func _on_choice(id: String) -> void:

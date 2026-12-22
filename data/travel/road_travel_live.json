@@ -16,7 +16,15 @@
     "close_hour": 20,
     "closed_weather": ["storm", "thunderstorm", "blizzard"]
   },
+  "cargo_risk": {
+    "doc": "Cloud W (AUDIT_2 #3, the luxury run): goods carried for sale add to a trip's road danger: add for every per_cp of their worth at the stalls where the trip starts, at most max (ValleySession.plan_settlement_travel). The waystone's trip line says so, and men demanding a toll take bandits.cargo_share_bp of each cargo good with it (paid or fled).",
+    "goods": ["cloth", "iron", "luxury", "grain", "meat_fish", "stone", "timber"],
+    "per_cp": 500,
+    "add": 0.05,
+    "max": 0.25
+  },
   "bandits": {
+    "cargo_share_bp": 2500,
     "count": 2,
     "toll_share_bp": 2000,
     "toll_min_cp": 10,
@@ -65,7 +73,13 @@
   "words": {
     "trip_offer": "Take the road to {to} ({km} km, {hours} h)",
     "trip_offer_hint": "The clock runs {hours} hours on; road risk {risk}%. News waits at the other end.",
+    "trip_arrive": " You would be there about {clock}.",
+    "trip_arrive_shut": " You would be there about {clock}, when the stalls are shut.",
     "trip_price_word": " Word from there: {good} fetches {there|money} a unit (here {here|money}).",
+    "trip_cargo_risk": " Your goods for sale ({cargo|money}) draw eyes on the road.",
+    "bandits_cargo": " They have seen your packs: a quarter of your goods ({goods}) goes with the toll.",
+    "bandits_took_cargo": " They take {goods} from your packs.",
+    "bandits_dropped_cargo": " You leave {goods} on the road.",
     "trip_fact_k": "Roads from here",
     "trip_fact_v": "{count} places within reach; the road may be met on the way.",
     "trip_busy": "Deal with what waits on the road first.",

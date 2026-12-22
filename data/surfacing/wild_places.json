@@ -104,10 +104,10 @@
     "poi": "bandit_camp",
     "landmark": "watchtower_crag",
     "offset": [
-     14.0,
-     -22.0
+     4.5,
+     -6.0
     ],
-    "doc": "below the crag, outside the bandits' own interact reach"
+    "doc": "the camp's own fire on the crag by the ruined watchtower (valley_landscape_builder.gd: the watchtower's campfire, +4.5, -6), among the outlaws the card speaks of. Play review 10 (lane N fights): it stood at (-28, 150) against the crag wall with nobody there"
    }
   ],
   "chronicle_kinds": [

@@ -105,8 +105,11 @@ func _rest() -> int:
 		if v.hud.prompt_text().containsn("Rest at the tavern"):
 			break
 	await LJ.press(self, v, &"interact")
-	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
+	var slept := await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(3)
+	if not slept:
+		print("  rest refused: prompt '%s', purse %d of %d, %02d:%02d, serving %s, cards %s" % [LJ.prompt(v), purse(), rate,
+			life().minute_of_day(v) / 60, life().minute_of_day(v) % 60, str(law().serving(slot)), str(LJ.card_ids(v))])
 	return tick() - t0
 
 
@@ -272,9 +275,9 @@ func _run() -> void:
 	var sn := law().sentence(slot)
 	var in_cell := LJ.ground(v, cell).distance_to(v.player_actor.global_position) <= ValleyLawLife.CELL_R + 0.5
 	_gate("LW5", law().serving(slot) and in_cell and int(sn.get("hours", 0)) >= ValleyLaw.SENTENCE_MIN_H and int(sn.get("hours", 0)) <= ValleyLaw.SENTENCE_MAX_H
-		and law().pack_goods(slot).is_empty() and (sn.get("held_items", []) as Array).size() == stolen1 and law().bounty(slot) < b1,
+		and law().pack_goods(slot).is_empty() and law().held_count(slot) == stolen1 and law().bounty(slot) < b1,
 		"going quietly: a cell, a sentence scaled by the crime, the pack held, the bounty answered",
-		"hours=%d in_cell=%s held=%d bounty %d->%d" % [int(sn.get("hours", 0)), str(in_cell), (sn.get("held_items", []) as Array).size(), b1, law().bounty(slot)])
+		"hours=%d in_cell=%s held=%d bounty %d->%d" % [int(sn.get("hours", 0)), str(in_cell), law().held_count(slot), b1, law().bounty(slot)])
 	await LJ.walk_to(self, v, cell + Vector3(8.0, 0.0, 0.0), 0.0)
 	await _frames(3)
 	_gate("LW6", LJ.ground(v, cell).distance_to(v.player_actor.global_position) <= ValleyLawLife.CELL_R + 0.5, "the gate is locked: walking off puts you back in the cell")
@@ -286,7 +289,7 @@ func _run() -> void:
 	await LJ.press(self, v, &"quick_load")
 	await _frames(8)
 	var sn2 := law().sentence(slot)
-	_gate("LW7", law().serving(slot) and int(sn2.get("release_tick", -1)) == rel0 and (sn2.get("held_items", []) as Array).size() == stolen1
+	_gate("LW7", law().serving(slot) and int(sn2.get("release_tick", -1)) == rel0 and law().held_count(slot) == stolen1
 		and LJ.ground(v, cell).distance_to(v.player_actor.global_position) <= ValleyLawLife.CELL_R + 0.5,
 		"quick save and load mid-sentence keep the sentence and the held goods", "release %d -> %d" % [rel0, int(sn2.get("release_tick", -1))])
 
@@ -417,6 +420,7 @@ func _run() -> void:
 		"prompt '%s' verdict=%s eyewitnesses=%d hearsay=%d bounty %d->%d fine=%d serving=%s" % [p19, verdict, int(sc.get("direct_eyewitnesses", 0)),
 			int(sc.get("hearsay_witnesses", 0)), b19, law().bounty(slot), fine, str(law().serving(slot))])
 	print("  law: %s" % str(law().slot_state(slot)).left(400))
+	await _press_card("leave")                  # play review item 28: the verdict stays on the court's card until put away
 
 	# ---- LW21: the loop back to the mean: a night later the syndicate's heat has fallen back ----
 	if law().serving(slot):

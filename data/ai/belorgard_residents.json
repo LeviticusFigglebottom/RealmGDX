@@ -1197,6 +1197,27 @@
     "ruin_lot": "cottage_s",
     "rules": [
       {
+        "reason": "siege_shut",
+        "doc": "lane N item 26: while a siege shuts the market (ValleySiegeLook adds this token while ValleySiege.market_shut) the stall keepers, their customers and the road's traders all stay indoors.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall",
+          "browsing",
+          "checking_caravan",
+          "loading_cart",
+          "hitching_mule",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
         "reason": "siege",
         "from": "06:00",
         "to": "22:00",

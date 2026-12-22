@@ -135,6 +135,7 @@ var _initial_load_path := ""
 var _active_projectiles: Array[RangedArrowProjectile] = []
 var _equipped_world_weapon: Node3D = null
 var _equipped_world_shield: Node3D = null
+var hands_stowed_by: Dictionary = {}   # asker -> true: weapon and shield put away (set_hands_stowed)
 var _equipped_vm_weapon: Node3D = null
 var _parry_window_t := 0.0
 var _was_blocking := false
@@ -1787,7 +1788,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 				hud.show_toast(t))
 	var res := df.tick_combat(dt, [{
 		"slot": local_slot, "actor": player_actor,
-		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0, "gait": WildlifeHerds.gait_of(player_actor),
+		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -1916,6 +1917,14 @@ func _is_any_modal_open() -> bool:
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
 	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
+
+
+## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
+## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
+## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
+func card_hold() -> bool:
+	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
+		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self)
 
 
 ## Items lane: a body, a chest or a keeper's boards are open.
@@ -3083,6 +3092,8 @@ func interact_candidates() -> Array:
 			"reach": ValleyDeedsPresenter.GRANARY_REACH_M, "fixed": true})
 		var obs := dp.observers()
 		var keeper: int = ValleyPeople.stall_keeper_near(deeds_v.ensure(), obs, pos, ValleyDeedsPresenter.KEEPER_REACH_M)
+		if ValleySiegeLook.stalls_shut(session):
+			keeper = 0          # lane N item 26: the stalls are packed away for the siege; the shut stall says so
 		for o: Dictionary in obs:
 			if keeper != 0 and int(o.id) == keeper:
 				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
@@ -3807,7 +3818,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	var st := weapon_loadout.get_active_loadout()
 	var mv := weapon_loadout.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
-	var rig_fam: StringName = &"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &"")
+	var stowed := not hands_stowed_by.is_empty()   # lane N cards (review item 29): aboard a boat, in the lock-up
+	var rig_fam: StringName = &"" if stowed else (&"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &""))
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
@@ -3818,8 +3830,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 		player_actor.anim.bow_draw_weight = 0.0
 	player_actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 
-	var world_wpn := weapon_loadout.build_active_weapon_node()
-	var world_sh := weapon_loadout.build_active_shield_node()
+	var world_wpn := weapon_loadout.build_active_weapon_node() if not stowed else null
+	var world_sh := weapon_loadout.build_active_shield_node() if not stowed else null
 	if player_actor.rig != null:
 		player_actor.rig.hold(&"weapon_r", world_wpn)
 		player_actor.rig.hold(&"weapon_l", world_sh)
@@ -3837,10 +3849,10 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 			PlayerController._layer_all(world_sh, PlayerController.FP_HIDE_LAYER)
 		player_ctrl._weapon_seen = world_wpn
 		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-			vm_wpn = weapon_loadout.build_active_weapon_node()
+			vm_wpn = weapon_loadout.build_active_weapon_node() if not stowed else null
 			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
 			# First person carries what the body carries: the shield rides the view model's left forearm.
-			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node())
+			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed else null)
 			_equipped_vm_weapon = vm_wpn
 		else:
 			_equipped_vm_weapon = null
@@ -3858,6 +3870,19 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	_sync_hud_weapon_bar()
 	_hud_last_sig = ""
 	_refresh_hud_if_dirty()
+
+
+## Lane N cards (play review item 29): the hero's weapon and shield put away while `asker` wants his hands free (the
+## rower at his oars: ValleyWater; the prisoner in the lock-up: ValleyLawLife), and taken up again when no one asks.
+## The rig's hand sockets hold nothing while stowed (rig.held(&"weapon_r") == null); the loadout itself is untouched.
+func set_hands_stowed(asker: StringName, on: bool) -> void:
+	if on == hands_stowed_by.has(asker):
+		return
+	if on:
+		hands_stowed_by[asker] = true
+	else:
+		hands_stowed_by.erase(asker)
+	_apply_active_weapon_loadout_to_player(false)
 
 
 func _sync_hud_weapon_bar() -> void:
@@ -4648,6 +4673,7 @@ func _tick_live_combat(dt: float) -> void:
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
 				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+				"held": card_hold(),
 			}])
 			var c_res := combat_encounters.tick_encounters(
 				dt,

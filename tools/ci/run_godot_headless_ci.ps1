@@ -79,6 +79,9 @@ $godotSuites = @(
     # cloud T theme (B5): the second theme from New Journey to the walked world by player commands: its Setting button,
     # its words, its own building types, its data-defined builder op, barter, its quest, save/load (~3-4 min, boots a valley).
     @{ Name = "test_b5_second_theme_journey"; Script = "res://themes/tests/test_b5_second_theme_journey.gd" },
+    # cloud W ledger (T B5): barter goods are ItemLedger goods (src t_theme): New Journey in the second theme, E at the ring,
+    # I shows them, F5/F9, trade back, an old PLYR theme_sites save migrates once, planted second copy caught (~3-4 min).
+    @{ Name = "test_w_ledger_barter"; Script = "res://tests/w_ledger/test_w_ledger_barter.gd" },
     # M10: a live ValleySession under the data theme data/themes/prehistoric, barter quotes, Format-3 save/reload (~1 min).
     @{ Name = "test_m10_prehistoric_session_e2e"; Script = "res://themes/tests/test_m10_prehistoric_session_e2e.gd" },
     # cloud T theme (B5): ThemeData over_default layers, data-defined builder ops (planted bad steps), theme discovery.
@@ -204,6 +207,7 @@ $godotSuites = @(
     @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
     # Audit 1 item 5 (cloud W): the merchant's trade, played from New Journey by button, key and card clicks.
     @{ Name = "test_w_fix_trade_live"; Script = "res://tests/w_travel/test_w_fix_trade_live.gd" },
+    @{ Name = "test_w_fix_luxury_live"; Script = "res://tests/w_travel/test_w_fix_luxury_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -353,6 +357,10 @@ $godotSuites = @(
     @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
     # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
+    # Cloud W ledger (house chest): New Journey -> buy a house, goods/money/item into its ItemLedger chest (weigh nothing), sleep, F5/F9, out again; old stash migrates (about 3 min).
+    @{ Name = "test_w_ledger_chest"; Script = "res://tests/w_ledger/test_w_ledger_chest.gd" },
+    # Cloud W one ledger: one life by player commands: buy, steal, gather, fish, a house, all into its chest, sleep, F5/F9, out, sell (about 4 min).
+    @{ Name = "test_w_one_ledger_journey"; Script = "res://tests/w_ledger/test_w_one_ledger_journey.gd" },
     # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
     # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
@@ -391,6 +399,8 @@ $godotSuites = @(
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
+    # Cloud W ledger, law lane: stolen wares are ItemLedger goods with the stolen mark; stall refuses, fence buys, F5/F9 keep it.
+    @{ Name = "test_w_ledger_law"; Script = "res://tests/w_ledger/test_w_ledger_law.gd" },
     # AUDIT_1 item 4 (cloud X fix-forge): five E presses at the forge, grooming twice at the stables, a night, the forge again.
     @{ Name = "test_fix_forge"; Script = "res://tests/life/test_fix_forge.gd" },
     # Audit 2 item 6 (cloud X): a lesson takes its hour and is one a day, refused with when, saved, planted faults (about 3 min).
@@ -513,8 +523,11 @@ $godotSuites = @(
     # Cloud W craft: forging, cooking and alchemy at the town's forge, yard kitchen and wise-woman's bench from New
     # Journey (simple / standard / deep, materials from the purse's goods, the item in the ledger, saved, bounded sales).
     @{ Name = "test_w_craft_live"; Script = "res://scenes/valley/tests/test_w_craft_live.gd" },
+    @{ Name = "test_w_ledger_goods"; Script = "res://tests/w_ledger/test_w_ledger_goods.gd" },
     # Audit 1 round 2 (cloud W): the forge's honest worth, its hours and its day bound, played from New Journey.
     @{ Name = "test_w_fix_forge_live"; Script = "res://tests/w_travel/test_w_fix_forge_live.gd" },
+    # Cloud W ledger: the craft lane's gathered herbs and mushrooms are ItemLedger goods (glade + forage -> ledger, bench takes them, F5/F9, old-save migration).
+    @{ Name = "test_w_ledger_herbs"; Script = "res://tests/w_ledger/test_w_ledger_herbs.gd" },
     # polish-r4 (+ cloud W craft's kitchen and bench: 16): the grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
     @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
@@ -593,6 +606,7 @@ $godotSuites = @(
     # lane N land: the strip, the race, the quarry, the wood, the pen and the produce buyer (unit; e2e from New Journey, ~2 min).
     @{ Name = "test_n_land_unit"; Script = "res://scenes/valley/n/tests/test_n_land_unit.gd" },
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
+    @{ Name = "test_w_ledger_land"; Script = "res://tests/w_ledger/test_w_ledger_land.gd" },
     # lane N needs: player.needs = full in the walked valley (docs/cloud/n/reach/needs.md; the e2e ~2 min).
     @{ Name = "test_n_needs_unit"; Script = "res://scenes/valley/n/tests/test_n_needs_unit.gd" },
     @{ Name = "test_n_needs_e2e"; Script = "res://scenes/valley/n/tests/test_n_needs_e2e.gd" },
@@ -615,6 +629,22 @@ $godotSuites = @(
     @{ Name = "test_n_healer_e2e"; Script = "res://scenes/valley/n/tests/test_n_healer_e2e.gd" }
     # lane N time (QA audit 1 item 8): the wait key, the Flagon asks first, one sleep a night, no lost day; by keys from New Journey (~3 min).
     @{ Name = "test_n_time_e2e"; Script = "res://scenes/valley/n/tests/test_n_time_e2e.gd" }
+    # lane N review item 26: a besieged town looks and acts besieged (bunting down, stalls packed, people in, the watch out) and is itself when it lifts; by keys and the ` console's `siege` from New Journey.
+    @{ Name = "test_n_siege_look_e2e"; Script = "res://scenes/valley/n/tests/test_n_siege_look_e2e.gd" }
+    # lane N cards (play review items 12, 13, 15, 29, 30): keepers' hours close the trades, time on the buttons, the buyer's facts from the pack, prompts say what E does, no sword at the oars or in the lock-up; by keys from New Journey (~3 min).
+    @{ Name = "test_n_cards_e2e"; Script = "res://scenes/valley/n/tests/test_n_cards_e2e.gd" }
+    # lane N review, words (play review items 17, 18, 28, 25): gossip comes, a thief is told where they stand, the verdict on the court's card, the plots page in pages (~5 min each).
+    @{ Name = "test_n_rv_words_e2e"; Script = "res://scenes/valley/n/tests/test_n_rv_words_e2e.gd" }
+    @{ Name = "test_n_rv_plots_e2e"; Script = "res://scenes/valley/n/tests/test_n_rv_plots_e2e.gd" }
+    # lane N review (band): followers behind and aside from the one met, no follower's E in a fight, the band in words, wild places found in view, cleared, a way from the road (~6 min).
+    @{ Name = "test_n_band_e2e"; Script = "res://scenes/valley/n/tests/test_n_band_e2e.gd" }
+    # lane N QA audit 2: the healer by day in a default journey, the barrel's hour played out; by keys from New Journey (~2 min).
+    @{ Name = "test_n_audit2_e2e"; Script = "res://scenes/valley/n/tests/test_n_audit2_e2e.gd" }
+    # lane N play review, fair fights (INBOX_Z items 7, 10, 22-23, 24): no blows while a card is open, the chief's truce,
+    # the camp's card at its fire, careful wins / careless falls, one story for a fall, one fight is not three levels (~11 min).
+    @{ Name = "test_n_fights_e2e"; Script = "res://scenes/valley/n/tests/test_n_fights_e2e.gd" }
+    # lane N: what lies in the water (a dropped sword, a boat) is used before the drink at the wader's feet (~1 min).
+    @{ Name = "test_n_wading_e2e"; Script = "res://scenes/valley/n/tests/test_n_wading_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

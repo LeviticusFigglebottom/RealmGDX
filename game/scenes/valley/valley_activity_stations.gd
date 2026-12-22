@@ -50,6 +50,8 @@ const DECREE_PREFIX := "decree_"
 const PLOTS_OPEN := "realm_plots"
 const PLOTS_BACK := "plots_back"
 const PLOT_PREFIX := "plot_"
+const PLOTS_PAGE := "plots_page:"     # play review item 25: claimant | court | blow
+const PLOTS_COURT_EACH := 3          # the court's page: the three most willing to persuade, and to take a gift
 
 const STATION_ORDER: Array[String] = [
 	"sparring_ring",
@@ -259,6 +261,8 @@ var retinue_sim: CompanionRetinueSim = null
 var wildlife_sim: WildlifeEcologySim = null
 
 ## Optional scene bindings (never static / singleton).
+## Play review item 25: which page of the plots page each slot reads (claimant | court | blow); presentation, not saved.
+var _plot_page: Dictionary = {}
 var _session: ValleySession = null
 var _sound_bank: SoundBank = null
 var _audio_bridge: WorldAudioBridge = null
@@ -1767,6 +1771,11 @@ func _on_card_choice(choice_id: String) -> void:
 		return
 	if choice_id == PLOTS_OPEN or choice_id == PLOTS_BACK:       # §20.12: the map-table's plots page
 		ensure_slot_initialized(_active_slot_id)["plot_mode"] = choice_id == PLOTS_OPEN
+		_plot_page[_active_slot_id] = "claimant"
+		_refresh_modal()
+		return
+	if choice_id.begins_with(PLOTS_PAGE):                         # play review item 25: the plots page's pages
+		_plot_page[_active_slot_id] = choice_id.trim_prefix(PLOTS_PAGE)
 		_refresh_modal()
 		return
 	perform_station_action(_active_station_id, choice_id, _active_slot_id)
@@ -1905,10 +1914,40 @@ func _refresh_modal() -> void:
 	var leads_nobody := _active_station_id == "war_council_table" and band_size(_active_slot_id) == 0
 	var pdesk := _plot_desk() if _active_station_id == "war_council_table" else null
 	if pdesk != null and bool(slot_rec.get("plot_mode", false)):
+		# Play review item 25: the plot's acts in three pages, the claimant, then the court, then the blow (17 choices
+		# in one list before), and once a claimant has agreed to stand the others are no longer asked.
+		var pages := {"claimant": [], "court": [], "blow": []}
+		var standing := pdesk.state(_active_slot_id)
+		var claimant := int(standing.get("claimant", 0))
 		for o: Dictionary in pdesk.options(_active_slot_id):
+			var oid := String(o["id"])
 			var on := bool(o["enabled"])
-			choices.append({"id": PLOT_PREFIX + String(o["id"]), "text": String(o["label"]),
-				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
+			var row := {"id": PLOT_PREFIX + oid, "text": String(o["label"]), "hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on}
+			if oid.begins_with("back:"):
+				if claimant != 0:
+					continue
+				pages["claimant"].append(row)
+			elif oid.begins_with("win_"):
+				var kind := oid.get_slice(":", 0)       # the three most willing of each kind (PlotDesk lists them so)
+				if (pages["court"] as Array).filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with(PLOT_PREFIX + kind + ":")).size() < PLOTS_COURT_EACH:
+					pages["court"].append(row)
+			elif oid in ["strike", "revolt"]:
+				pages["blow"].append(row)
+			elif oid in ["start", "join"]:
+				(pages["claimant"] as Array).push_front(row)
+			else:
+				pages["blow"].append(row)
+		if claimant != 0:
+			var cn := String(standing.get("claimant_name", ""))
+			pages["claimant"].append({"id": PLOTS_PAGE + "stands", "text": pdesk.text("plot.page.claimant_stands", {"name": cn}),
+				"hint": pdesk.text("plot.page.claimant_stands.hint", {"name": cn}), "enabled": false})
+		var page := String(_plot_page.get(_active_slot_id, "claimant"))
+		if not pages.has(page) or (pages[page] as Array).is_empty():
+			page = "claimant"
+		choices.append_array(pages[page])
+		for pg: String in ["claimant", "court", "blow"]:
+			if pg != page and not (pages[pg] as Array).is_empty():
+				choices.append({"id": PLOTS_PAGE + pg, "text": pdesk.text("plot.page." + pg), "hint": pdesk.text("plot.page.%s.hint" % pg), "enabled": true})
 		choices.append({"id": PLOTS_BACK, "text": pdesk.text("plot.page.back"), "hint": "", "enabled": true})
 	elif desk != null and bool(slot_rec.get("decree_mode", false)):
 		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])

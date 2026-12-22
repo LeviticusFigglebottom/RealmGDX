@@ -93,5 +93,39 @@
       "fact_purse": "Your purse",
       "leave": "Not now"
     }
+  },
+  "band": {
+    "doc": "Lane N review (INBOX_Z 03:00 ET; ValleyBandView, docs/cloud/n/reach/review_band.md): the companions' panel in words, shown when it matters (a change, a fight, an order key), and where followers stand. Counts: 'count' up to twelve, then the number.",
+    "show_s": 6.0,
+    "hurt_frac": 0.45,
+    "count": ["Nobody", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"],
+    "words": {
+      "with_you": "{count} with you",
+      "order_follow": "following",
+      "order_hold": "holding where you left them",
+      "order_charge": "charging",
+      "order_fall_back": "falling back to you",
+      "morale_steady": "in good heart",
+      "morale_shaken": "shaken",
+      "morale_wavering": "wavering",
+      "morale_routed": "running for their lives",
+      "line": "{with}, {order}; {morale}.",
+      "down": "{name} is down.",
+      "two_down": "{a} and {b} are down.",
+      "many_down": "{n} of them are down.",
+      "hurt": "{name} is hurt.",
+      "owed": "They are owed {cp|money}.",
+      "wages": "Their wages are {cp|money} a day.",
+      "contract": "Sworn to you with {company} until day {day}."
+    },
+    "place": {
+      "doc": "Follow: members stand behind and to the side, side_m or more out from the hero's line, never in it. When the hero has stood still still_s with a prompt offered, or a card is open, the band turns its places to the one met: back_m behind the hero, aside_m and more to either side, each place kept clear_m off the lines camera -> the one met and hero -> the one met.",
+      "side_m": 1.6,
+      "still_s": 0.4,
+      "still_speed": 0.6,
+      "back_m": 1.4,
+      "aside_m": 2.6,
+      "clear_m": 1.4
+    }
   }
 }

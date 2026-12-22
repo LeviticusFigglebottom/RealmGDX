@@ -300,6 +300,7 @@ func _run() -> void:
 	p0 = purse()
 	await key(KEY_E)
 	await _frames(8)
+	var at_door := "HUD '%s', card %s" % [hud_prompt(), str(card_ids())]
 	if card_ids().has("sleep"):
 		await press_card("sleep")
 	await _frames(10)
@@ -307,7 +308,7 @@ func _run() -> void:
 	t1 = tick()
 	var want := t0 - posmod(t0, 1440) + 1440 + 7 * 60
 	_ok("TM08", "a sleep at %s (Chronicle %s) wakes at 07:00 the next morning" % [hm(t0), hm(c_before)], t1 == want and t1 - t0 <= 8 * 60,
-		"woke %s (+%d), want %s" % [hm(t1), t1 - t0, hm(want)])
+		"woke %s (+%d), want %s; %s" % [hm(t1), t1 - t0, hm(want), at_door])
 	_ok("TM_PLANT", "planted fault: the old arithmetic on this state wakes elsewhere, so TM08 catches it", plant_target != want,
 		"old target %s, Chronicle then %s, want %s" % [hm(plant_target), hm(c_before), hm(want)])
 

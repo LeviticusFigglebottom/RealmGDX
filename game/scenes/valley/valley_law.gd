@@ -67,6 +67,12 @@ const DISGUISE_PRICE_CP := 150
 const DISGUISE_WEAR := 0.25
 const DISGUISE_TORN := 0.45      # DisguiseSim's own "torn disguise" line
 const GOODS_VALUE_CP := 30
+## Lifted wares are goods in the one inventory (cloud W ledger): ItemLedger stacks of GOODS_ID, `stolen` marked, src
+## GOODS_SRC. They are alike (one kind, one value, no name or wear of their own), so a stack, not an item each.
+const GOODS_ID := "stall_wares"
+const GOODS_SRC := "x_law"
+const GOODS_NAME := "wares"
+const GOODS_NOTORIETY := 0.35    # UnderworldSim.register_item's own default for stolen goods
 const JOB_REWARD_MIN_CP := 20
 const JOB_REWARD_MAX_CP := 40
 const JURISDICTION := "crown_watch"
@@ -149,7 +155,40 @@ func cc(slot: int) -> CcSession:
 	if (c == null or not (c as CcSession).is_slot_active(slot)) and s.has_method(&"ensure_hub_models"):
 		s.call(&"ensure_hub_models", slot)
 		c = s.get(&"hub_cc")
+	if c is CcSession:
+		_adopt_old_goods(slot, c as CcSession)
 	return c as CcSession
+
+
+## The one inventory (session.m9_world.item_ledger) when the slot is in it, else null.
+func ledger(slot: int) -> ItemLedger:
+	var s := session
+	var m9: Variant = s.get(&"m9_world") if s != null else null
+	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
+	return led if led != null and led.is_slot_active(slot) else null
+
+
+## Binds the Crime page's underworld to the one inventory, and moves anything still in the old place (a save from
+## before cloud W: UnderworldSim items_by_slot; a fence's laundered good collected through the command lane) into
+## the ledger once, as GOODS_ID stacks with their stolen mark. The old place is emptied. Returns the count moved.
+func _adopt_old_goods(slot: int, c: CcSession) -> int:
+	var led := ledger(slot)
+	if led == null or c.underworld == null:
+		return 0
+	if c.underworld.item_ledger != led:
+		c.underworld.item_ledger = led
+	var items: Dictionary = c.underworld.items_by_slot.get(slot, {})
+	if items.is_empty():
+		return 0
+	var ids: Array = items.keys()
+	ids.sort()
+	var moved := 0
+	for iid: Variant in ids:
+		var it: Variant = items[iid]
+		if it is Dictionary:
+			moved += led.add_goods(slot, GOODS_ID, 1, {"stolen": bool((it as Dictionary).get("stolen", false)), "src": GOODS_SRC})
+	items.clear()
+	return moved
 
 
 func deeds() -> Object:
@@ -652,6 +691,8 @@ func charge_known(slot: int) -> int:
 			continue
 		if not Judge.is_crime(StringName(String(rec.get("kind", "")))) or not s.events.has(ev):
 			continue
+		if not PeopleSim._is_crime_event(s.events[ev], s):
+			continue                             # lane N: an outlaw's fall or self-defence is no charge (the watch's own rule)
 		if _remembered_by_others(s, ev) and post_bounty(slot, ev) >= 0:
 			known[ev] = true
 			n += 1
@@ -947,21 +988,27 @@ func start_sentence(slot: int, hours: int, reason: String, cause: int = 0) -> Di
 		var pv: Variant = s.get(&"purse")
 		if pv is ValleyPurse:
 			(pv as ValleyPurse).reconcile(slot)
-	var held_items: Array = []
 	var c := cc(slot)
 	if c != null:
-		var items: Dictionary = c.underworld.items_by_slot.get(slot, {})
-		var ids: Array = items.keys()
-		ids.sort()
-		for iid: Variant in ids:
-			held_items.append((items[iid] as Dictionary).duplicate(true))
-		items.clear()
 		c.disguise.clear_disguise(slot)
+	# The wares go out of the one inventory into the watch's keeping (goods rows, marks kept) until the release.
+	var held_goods: Array = []
+	var led := ledger(slot)
+	if led != null:
+		held_goods.assign(led.take_goods(slot, GOODS_ID, led.goods_count(slot, GOODS_ID)))
 	var now := now_tick()
 	_st(slot)["sentence"] = {"start_tick": now, "release_tick": now + hours * 60, "hours": hours, "reason": reason,
-		"cause": cause, "held_inv": held_inv, "held_items": held_items}
+		"cause": cause, "held_inv": held_inv, "held_goods": held_goods}
 	_journal(slot, "Locked up", "You were locked up for %d hours, %s. The watch holds your pack until you are let out." % [hours, reason])
-	return {"ok": true, "hours": hours, "held_inv": held_inv.duplicate(), "held_items": held_items.size()}
+	return {"ok": true, "hours": hours, "held_inv": held_inv.duplicate(), "held_items": held_count(slot)}
+
+
+## How many wares the watch holds for the slot (0 when not serving).
+func held_count(slot: int) -> int:
+	var n := 0
+	for r: Variant in ((_st(slot)["sentence"] as Dictionary).get("held_goods", []) as Array):
+		n += int((r as Dictionary).get("count", 0)) if r is Dictionary else 0
+	return n
 
 
 ## Lets the slot out when the time is served (or `force`): the held goods and wares come back. {} when not due.
@@ -979,16 +1026,10 @@ func release(slot: int, force := false) -> Dictionary:
 		var pv: Variant = s.get(&"purse")
 		if pv is ValleyPurse:
 			(pv as ValleyPurse).reconcile(slot)
-	var c := cc(slot)
 	var back := 0
-	if c != null:
-		c.underworld.ensure_slot(slot)
-		var items: Dictionary = c.underworld.items_by_slot[slot]
-		for it_v: Variant in (sn.get("held_items", []) as Array):
-			var it := _clean_item(it_v as Dictionary)
-			if not it.is_empty():
-				items[String(it.item_id)] = it
-				back += 1
+	var led := ledger(slot)
+	if led != null:
+		back = led.put_goods_rows(slot, sn.get("held_goods", []) as Array)
 	var stp: Object = store()
 	var d := deeds()
 	var pid := int(d.call(&"person_of", slot)) if d != null else 0
@@ -1002,43 +1043,83 @@ func release(slot: int, force := false) -> Dictionary:
 	return {"ok": true, "held_inv": held_inv.duplicate(), "items_back": back, "hours": int(sn.get("hours", 0))}
 
 
-## An item dictionary as UnderworldSim keeps it (ints and floats restored after a JSON round trip).
-static func _clean_item(it: Dictionary) -> Dictionary:
-	if String(it.get("item_id", "")) == "":
+## A save from before cloud W kept the watch's hold as UnderworldSim item dictionaries (`held_items`): each becomes
+## one GOODS_ID goods row with its stolen mark.
+static func _held_rows_of_items(items: Array) -> Array:
+	var n_st := 0
+	var n_ok := 0
+	for it_v: Variant in items:
+		if it_v is Dictionary and String((it_v as Dictionary).get("item_id", "")) != "":
+			if bool((it_v as Dictionary).get("stolen", false)):
+				n_st += 1
+			else:
+				n_ok += 1
+	var rows: Array = []
+	if n_ok > 0:
+		rows.append(_goods_row(n_ok, false))
+	if n_st > 0:
+		rows.append(_goods_row(n_st, true))
+	return rows
+
+
+static func _goods_row(n: int, stolen: bool) -> Dictionary:
+	var r := {"id": GOODS_ID, "count": n, "freshness_state": "fresh", "quality_band": "common",
+		"unit_kg": ItemLedger.GOODS_DEFAULT_UNIT_KG, "src": GOODS_SRC}
+	if stolen:
+		r["stolen"] = true
+	return r
+
+
+## A saved goods row restored (ints after a JSON round trip; only the keys a goods row has).
+static func _clean_row(r: Dictionary) -> Dictionary:
+	if String(r.get("id", "")) == "" or int(r.get("count", 0)) <= 0:
 		return {}
-	return {"item_id": String(it.item_id), "name": String(it.get("name", it.item_id)),
-		"base_value_cp": int(it.get("base_value_cp", 1)), "stolen": bool(it.get("stolen", false)),
-		"stolen_from": String(it.get("stolen_from", "")), "stolen_tick": int(it.get("stolen_tick", 0)),
-		"notoriety": float(it.get("notoriety", 0.0)), "laundered": bool(it.get("laundered", false)),
-		"provenance_hidden": (it.get("provenance_hidden", {}) as Dictionary).duplicate(true) if it.get("provenance_hidden") is Dictionary else {},
-		"history": (it.get("history", []) as Array).duplicate() if it.get("history") is Array else []}
+	var out := {"id": String(r.id), "count": int(r.count), "freshness_state": String(r.get("freshness_state", "fresh")),
+		"quality_band": String(r.get("quality_band", "common")), "unit_kg": float(r.get("unit_kg", ItemLedger.GOODS_DEFAULT_UNIT_KG))}
+	if bool(r.get("stolen", false)):
+		out["stolen"] = true
+	if r.has("fresh_tick"):
+		out["fresh_tick"] = int(r.fresh_tick)
+	if r.has("src"):
+		out["src"] = String(r.src)
+	return out
 
 
 # ------------------------------------------------------------------ goods, the fence and the disguise
 
-## The wares lifted with a stall's coin: one item in the pack, marked stolen (UnderworldSim.register_item).
+## The wares lifted with a stall's coin: one GOODS_ID good in the one inventory, marked stolen (src GOODS_SRC).
 func lift_goods(slot: int, from_name: String) -> Dictionary:
 	var c := cc(slot)
-	if c == null:
+	var led := ledger(slot)
+	if c == null or led == null:
 		return {}
 	var st := _st(slot)
 	st["goods_seq"] = int(st["goods_seq"]) + 1
-	var r: Dictionary = c.underworld.register_item(slot, {"item_id": "lifted_%d" % int(st["goods_seq"]),
-		"name": "wares from %s's stall" % from_name, "base_value_cp": GOODS_VALUE_CP, "stolen": true,
-		"stolen_from": from_name, "stolen_tick": now_tick()})
-	return r.get("item", {})
+	if led.add_goods(slot, GOODS_ID, 1, {"stolen": true, "src": GOODS_SRC}) <= 0:
+		return {}
+	var u := _unit(true)
+	u["stolen_from"] = from_name
+	u["stolen_tick"] = now_tick()
+	return u
 
 
+## One good as the fence and the honest stall (UnderworldSim legal_merchant_goods / fence_goods) are offered it.
+static func _unit(stolen: bool) -> Dictionary:
+	return {"item_id": GOODS_ID, "name": GOODS_NAME, "base_value_cp": GOODS_VALUE_CP, "stolen": stolen,
+		"notoriety": GOODS_NOTORIETY if stolen else 0.0, "laundered": false}
+
+
+## The wares carried, one entry a good (honest ones first), read from the one inventory.
 func pack_goods(slot: int) -> Array:
-	var c := cc(slot)
 	var out: Array = []
-	if c == null:
+	cc(slot)
+	var led := ledger(slot)
+	if led == null:
 		return out
-	var items: Dictionary = c.underworld.items_by_slot.get(slot, {})
-	var ids: Array = items.keys()
-	ids.sort()
-	for iid: Variant in ids:
-		out.append((items[iid] as Dictionary).duplicate(true))
+	for r: Dictionary in led.goods_rows(slot):
+		if String(r.get("id", "")) == GOODS_ID:
+			for _i in int(r.get("count", 0)):
+				out.append(_unit(bool(r.get("stolen", false))))
 	return out
 
 
@@ -1046,13 +1127,17 @@ func stolen_goods(slot: int) -> Array:
 	return pack_goods(slot).filter(func(it: Dictionary) -> bool: return bool(it.get("stolen", false)))
 
 
-## An honest stall is offered the first goods in the pack: clean goods sell, stolen ones are refused.
+## An honest stall is offered the first goods in the pack: clean goods sell, stolen ones are refused (the stall reads
+## the mark on the ledger's stack).
 func offer_to_stall(slot: int, keeper_name: String) -> Dictionary:
 	var goods := pack_goods(slot)
 	if goods.is_empty():
 		return {"ok": false, "error": "nothing", "line": "You have nothing to sell."}
 	var it: Dictionary = goods[0]
-	var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.sell_to_legal_merchant(slot, String(it.item_id), "market_stall", now_tick()))
+	var led := ledger(slot)
+	var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.legal_merchant_goods(slot, it, "market_stall", now_tick()))
+	if bool(r.get("ok", false)) and led.take_goods(slot, GOODS_ID, 1, "", 0).is_empty():
+		r = {"ok": false, "error": "item_not_owned"}   # cannot happen: the honest good was just read from the ledger
 	if String(r.get("error", "")) == "stolen_goods_rejected":
 		r["line"] = "%s turns the %s over, sees whose marks they bear, and pushes them back. \"Not at my stall.\"" % [keeper_name, String(it.name)]
 	elif bool(r.get("ok", false)):
@@ -1074,12 +1159,12 @@ func fence_quote(slot: int) -> int:
 	if c == null:
 		return 0
 	for it: Dictionary in stolen_goods(slot):
-		var q: Dictionary = c.underworld.quote_fence(slot, SYNDICATE, String(it.item_id))
+		var q: Dictionary = c.underworld.quote_fence_value(slot, SYNDICATE, int(it.base_value_cp), float(it.notoriety))
 		total += int(q.get("buy_payout_cp", 0))
 	return fence_pay(slot, total)   # cloud SK: roguery.fence_pay_mult
 
 
-## The fence buys every stolen thing in the pack at his cut (UnderworldSim.sell_to_fence). Refused under lockdown.
+## The fence buys every stolen thing in the pack at his cut (UnderworldSim.fence_goods). Refused under lockdown.
 func fence_sell(slot: int) -> Dictionary:
 	var goods := stolen_goods(slot)
 	if goods.is_empty():
@@ -1087,8 +1172,12 @@ func fence_sell(slot: int) -> Dictionary:
 	var paid := 0
 	var sold := 0
 	var err := ""
+	var led := ledger(slot)
 	for it: Dictionary in goods:
-		var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.sell_to_fence(slot, SYNDICATE, String(it.item_id), now_tick()))
+		var taken: Array[Dictionary] = led.take_goods(slot, GOODS_ID, 1, "", 1)   # out of the ledger, back if he balks
+		var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.fence_goods(slot, SYNDICATE, it, now_tick()))
+		if not bool(r.get("ok", false)):
+			led.put_goods_rows(slot, taken)
 		if bool(r.get("ok", false)):
 			paid += int(r.get("payout_cp", 0))
 			sold += 1
@@ -1106,6 +1195,49 @@ func fence_sell(slot: int) -> Dictionary:
 		return {"ok": false, "error": err, "line": why}
 	return {"ok": true, "sold": sold, "paid": paid,
 		"line": "He weighs the goods, counts out %s and the goods vanish under his coat." % VoiceWords.money(paid)}
+
+
+## The fence takes one stolen good to have its marks taken off (UnderworldSim laundering: his fee from the purse,
+## his cooldown). While he works it is his (the job holds it), not in the pack. Refused under lockdown or when broke.
+func launder_start(slot: int) -> Dictionary:
+	var c := cc(slot)
+	var led := ledger(slot)
+	if c == null or led == null or led.goods_count(slot, GOODS_ID, "", 1) <= 0:
+		return {"ok": false, "error": "nothing_stolen"}
+	var st := _st(slot)
+	st["goods_seq"] = int(st["goods_seq"]) + 1
+	var spec := _unit(true)
+	spec["item_id"] = "%s_%d" % [GOODS_ID, int(st["goods_seq"])]
+	# The purse is carried into the model first (as _uw_call does); nothing between here and the job may sweep the
+	# old store, so the reconcile that follows waits until the good is in the job (or back in the ledger).
+	reconcile(slot)
+	var taken: Array[Dictionary] = led.take_goods(slot, GOODS_ID, 1, "", 1)
+	# The model's laundering takes a good it holds: the good passes through items_by_slot into the job at once.
+	var reg: Dictionary = c.underworld.register_item(slot, spec)
+	var r: Dictionary = {"ok": false, "error": String(reg.get("error", ""))}
+	if bool(reg.get("ok", false)):
+		r = c.underworld.start_launder_item(slot, SYNDICATE, String(spec.item_id), now_tick())
+	if not bool(r.get("ok", false)):
+		(c.underworld.items_by_slot.get(slot, {}) as Dictionary).erase(String(spec.item_id))
+		led.put_goods_rows(slot, taken)
+	reconcile(slot)
+	return r
+
+
+## Collects every good the fence has finished with: it comes back into the pack as honest wares (the mark is gone).
+func launder_collect(slot: int) -> Dictionary:
+	var c := cc(slot)
+	if c == null:
+		return {"ok": false, "error": "no_crime_models"}
+	var jobs: Array = (c.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).keys()
+	jobs.sort()
+	var back := 0
+	for iid: Variant in jobs:
+		var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.collect_laundered_item(slot, SYNDICATE, String(iid), now_tick()))
+		if bool(r.get("ok", false)):
+			back += 1
+	_adopt_old_goods(slot, c)
+	return {"ok": back > 0, "back": back}
 
 
 ## Buys the fence's disguise (DisguiseSim garb: a hood and a plain townsman's coat) and puts it on. Refused when the
@@ -1391,6 +1523,19 @@ func to_dict(slot: int = -1) -> Dictionary:
 		"unnamed": int(st["unnamed"]), "trials": int(st["trials"]), "answered": (st["answered"] as Array).duplicate()}
 
 
+## The watch's hold in a saved sentence: goods rows (`held_goods`), or a pre-cloud-W save's `held_items` converted once.
+static func _load_held(sn: Dictionary) -> Array:
+	var rows: Array = []
+	if sn.get("held_goods") is Array:
+		for r_v: Variant in (sn.held_goods as Array):
+			var r := _clean_row(r_v as Dictionary) if r_v is Dictionary else {}
+			if not r.is_empty():
+				rows.append(r)
+	if sn.get("held_items") is Array:
+		rows.append_array(_held_rows_of_items(sn.held_items as Array))
+	return rows
+
+
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	if not (slot is int):
 		return {"ok": false, "error": "PLYR.valley_law needs a slot"}
@@ -1413,7 +1558,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 			hi[String(g)] = int(sn.held_inv[g])
 		sn = {"start_tick": int(sn.get("start_tick", 0)), "release_tick": int(sn.get("release_tick", 0)),
 			"hours": int(sn.get("hours", 0)), "reason": String(sn.get("reason", "")), "cause": int(sn.get("cause", 0)),
-			"held_inv": hi, "held_items": (sn.get("held_items", []) as Array).duplicate(true)}
+			"held_inv": hi, "held_goods": _load_held(sn)}
 	var jb: Dictionary = (dd.get("job", {}) as Dictionary).duplicate(true) if dd.get("job") is Dictionary else {}
 	if not jb.is_empty():
 		jb = {"contract_id": int(jb.get("contract_id", 0)), "stage": String(jb.get("stage", "")), "reward": int(jb.get("reward", 0)),

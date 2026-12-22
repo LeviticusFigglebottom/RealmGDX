@@ -10,6 +10,7 @@ extends SceneTree
 ##                 without the keeper's markup), not the realm's base price.
 ##   F2  WORTH     the piece's worth is measured against that cost (0.35x botched .. 1.6x masterwork), and the
 ##                 smith's offer for it is that worth (less glut), so a good piece can pay and a poor one loses.
+##   F5  KITCHEN   a dish at the Flagon's yard kitchen takes its hour the same way.
 ##   F3  TIME      making the piece runs the walked clock on by its hours (the forge two).
 ##   F4  BOUNDED   rounds of buy, make, sell: the offers sag with each sale, the smith's day purse and three sales a day
 ##                 bound what he pays, and once he takes no more work today he sells no more stock today.
@@ -131,6 +132,22 @@ func _run() -> void:
 	_gate("F4", offers.size() >= 2 and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
 		"BOUNDED: offers sag with each sale, the purse moves within the day's bounds, and once the smith takes no more work he sells no more stock today",
 		"purse %d -> %d, buy now %s" % [start_purse, p.purse(), str(buy3)])
+	# F5: the Flagon's kitchen keeps the same rule (QA audit 2 top-ten, PLAY_2 #14).
+	await p.close_all()
+	var kp: Array = p.find(["prop:flagon_kitchen"])
+	var k_min := -1
+	var k_line := "not found"
+	if not kp.is_empty():
+		await _open_forge(kp[0])
+		await p.click_choice(["buy"])
+		await p.close_all()
+		await _open_forge(kp[0])
+		var kt := p.fine_tick()
+		k_line = await p.click_choice(["make"])
+		k_min = p.fine_tick() - kt
+		k_line += " " + String(p.read_card().get("body", "")) + " " + String(p.read_card().get("notice", ""))
+		await p.close_all()
+	_gate("F5", k_min >= 55 and k_min <= 75, "KITCHEN: a dish at the Flagon's kitchen takes its hour on the walked clock", "%d min; %s" % [k_min, k_line])
 	_finish()
 
 

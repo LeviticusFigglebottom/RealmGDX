@@ -13,6 +13,8 @@ extends SceneTree
 ##       brings back the band and every decree in force.
 ##   R6  A declared war calls the realm's host up at once (the treasury pays), the muster card offers the march with
 ##       it, and at war the ruler may still muster the levies and seek peace.
+##   R7  Those the levy took are missed: a shut stall names its keepers who march; the forge says its smith is away and
+##       buys from half a purse.
 ##   R5  The map table's prompt says what it is for, and the card opens on its own page, not the page last left.
 ##   godot --headless --path game --script res://tests/w_ruler/test_w_fix_ruler_live.gd
 
@@ -235,6 +237,27 @@ func _run() -> void:
 	_gate("R4", n0 == 3 and _band().size() == 3, "a quick load with no quick save on disk keeps the war band", "band %d -> %d %s; toasts %s" % [n0, _band().size(), _band_names(), str(t9)])
 	await p.sleep_flagon()
 	_gate("R4", _band().size() == 3, "a night at the Flagon keeps the war band", "%s at %s" % [_band_names(), p.clock()])
+	# ---------------------------------------------------------------- R7: those the levy took are missed (QA R3-L8)
+	var rw: RealmWatch = p.v.session.realm_watch
+	var gone: Array = rw.absent_keys.keys().filter(func(k: String) -> bool: return String(rw.absent_keys[k]) == "levy")
+	# The keepers by the residents' own keys, not by the function under test ("maelis_coin" -> "Maelis").
+	var keepers := gone.filter(func(k: String) -> bool: return k in ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"])
+	var stall := p.v._deeds_presenter().stall_line_now(600)
+	var stall_ok := stall.contains("with the levy") == (not keepers.is_empty()) \
+		and keepers.all(func(k: String) -> bool: return stall.contains(k.get_slice("_", 0).capitalize()))
+	var sc := StationCraft.of(p.v.session)
+	var forge_purse := sc.buyer_purse(p.v.session, "forge")
+	var facts := str(ValleyCraftStations.of(p.v).facts("forge"))
+	var smith_gone := gone.has("orin_forge")
+	rw.absent_keys["orin_forge"] = "levy"
+	var half := sc.buyer_purse(p.v.session, "forge")
+	rw.absent_keys.erase("orin_forge")
+	var full := sc.buyer_purse(p.v.session, "forge")
+	if smith_gone:
+		rw.absent_keys["orin_forge"] = "levy"
+	_gate("R7", not gone.is_empty() and stall_ok, "a shut stall names the keepers who march with the levy", "gone %s; %s" % [str(gone), stall])
+	_gate("R7", absi(half * 2 - full) <= 1 and full > 0 and forge_purse == (half if smith_gone else full) and facts.contains("Away with the levy") == smith_gone,
+		"the forge says when the smith marches, and its buyer has half a purse meanwhile", "smith gone %s; purse %d (whole %d); %s" % [str(smith_gone), forge_purse, full, facts.left(200)])
 	var purse0 := p.purse()
 	var paid := await p.visit(["side:warband_muster"], [["pay_ahead"]], "muster: wages")
 	var wb := WarBandSave.band_of(p.v.session)

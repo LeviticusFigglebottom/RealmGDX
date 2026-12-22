@@ -45,6 +45,16 @@ const WOUND_TEXT := {
 }
 
 
+## Play review 23 (lane N fights): a fall in a road fight is this same defeat, told once. `lead` says who did it and
+## where (wild_encounters.json words.fight_lost, "The toll-takers beat you down on the mill road."); the plan's own
+## words say what came of it. The road's journal and the wake's toast carry this one text.
+static func told_by(plan: Dictionary, lead: String) -> String:
+	var rest := String(plan.get("text", WAKE_TEXT[&"none"]))
+	if lead.strip_edges() == "":
+		return rest
+	return "%s %s" % [lead.strip_edges(), rest]
+
+
 ## The journey's enabled outcomes (combat.defeat_outcomes, else the schema default list).
 static func enabled_outcomes(ov: Dictionary) -> Array:
 	if ov.get("combat.defeat_outcomes") is Array:

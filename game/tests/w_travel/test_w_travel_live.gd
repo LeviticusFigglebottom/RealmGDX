@@ -100,6 +100,17 @@ func _wizard_journey(launcher: RealmLauncher, preset: String, seed_val: int, ros
 
 # ------------------------------------------------------------------ the player's means
 
+## Esc until no card or panel is open (Esc is bound to ui_cancel, menu_back and dialogue_close).
+func _esc_out(v: LivingValley) -> void:
+	for _i in 6:
+		if not v._is_any_modal_open():
+			return
+		for act: StringName in [&"dialogue_close", &"ui_cancel"]:
+			await _press_action(act)
+			if not v._is_any_modal_open():
+				return
+
+
 func _press_action(action: StringName) -> void:
 	var ev := InputEventAction.new()
 	ev.action = action
@@ -385,6 +396,9 @@ func _run() -> void:
 		await _trip_via_waystone(v, tgt)
 		rt.close_card()
 		await _frames(2)
+	# A player leaves whatever card is still open with Esc before walking to the counting house (cloud W 12:45 UTC: an
+	# open waystone card took the interact key here).
+	await _esc_out(v)
 	var branch_a := s.active_settlement_id
 	_set_purse(v, 600)
 	var tp := rt.ensure_places()

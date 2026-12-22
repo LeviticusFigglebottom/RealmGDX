@@ -6,7 +6,8 @@
   "full_days": 10,
   "breach_sev": 0.1,
   "max_breaches": 3,
-  "suspend_after_days": 3,
+  "suspend_after_days": 0,
+  "suspend_after_days_doc": "lane N item 26 (play review: a besieged town kept its market open): the stalls are packed away from the siege's first day; a truce opens them. It was 3 (W); the shortage's prices still climb by severity and are paid under a truce.",
   "food_goods": ["grain", "meat_fish"],
   "food_price_max_mult": 2.5,
   "other_price_max_mult": 1.4,
@@ -39,5 +40,17 @@
     "sneak_ok": "You slip back through the lines with grain for %s.",
     "sneak_caught": "A picket catches you in the ditch: the coin is gone and they hold you till morning.",
     "truce": "The captain takes %d copper: no assault and carts through the lines for %d days."
+  },
+  "look": {
+    "doc": "What a besieged town looks like and how its people act (game/scenes/valley/valley_siege_look.gd, ValleySiegeLook; lane N item 26).",
+    "words": {
+      "stall_shut": "The stall is packed away: the awning down, the stock crated. Nobody sells in a town under siege.",
+      "console_help": "Lay siege to the walked town now (the nearest host of an enemy realm; at peace, of any other realm), or 'siege lift' to lift it.",
+      "console_laid": "Siege laid (host %d).",
+      "console_lifted": "Siege lifted.",
+      "console_none": "The town is not under siege.",
+      "console_already": "The town is already under siege.",
+      "console_no_host": "No host of another realm is in the field to lay siege here."
+    }
   }
 }

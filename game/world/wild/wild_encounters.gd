@@ -26,6 +26,7 @@ extends RefCounted
 
 const _E := preload("res://people/people_enums.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+const _Defeat := preload("res://scenes/valley/valley_defeat.gd")
 
 const PROVIDER := "wild"
 const ID_PREFIX := "wild:"
@@ -74,6 +75,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var e: Dictionary = _live.get(_slot(lv), {})
 	if e.is_empty() or ID_PREFIX + str(int(e["id"])) != String(t.get("id", "")) or String(e["state"]) != "waiting":
 		return false
+	e["seen"] = true      # met: only then is their leaving told (AUDIT_2 PLAY_1 B7: within 35 m was still "never met")
 	open_card(lv)
 	return true
 
@@ -763,7 +765,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	out["text"] = text
 	out["rumour"] = rum
 	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
-	_toast(lv, text)
+	if not bool(eff.get("quiet", false)):
+		_toast(lv, text)
 	_notify_hook(lv, e, choice_id, out)
 	e["state"] = "done"
 	e["done_min"] = now_min(lv)
@@ -879,12 +882,25 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 	var ep: Vector3 = e["pos"]
 	var hero := lv.get(&"player_actor") as RigActor
 	if standing > 0 and hero != null and is_instance_valid(hero) and hero.is_down():
-		# Beaten: they take what they came for and go, and nobody stands over the one who gets up (ValleyDefeat has the rest).
+		# Beaten: they take what they came for and go, and nobody stands over the one who gets up. Play review 23 (lane
+		# N fights): one story. ValleyDefeat's plan (robbed, captured, rescued...) is what happens; the road only says
+		# who did it ("The toll-takers beat you down on ..."), in the plan's own words, told once when he wakes (the
+		# valley's toast) and the same words in the journal. No toast of the road's own at the fall.
 		for fid: Variant in e["fighters"]:
 			if not dead.has(fid):
 				ce.call(&"remove_battle_fighter", String(fid))
-		var eff3 := {"outcome": String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("fight_lost", "")), "trace": "beaten"}
-		_finish(lv, slot, e, String(e["fight_choice"]), eff3, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size()})
+		var lead := WildEncounterDirector.fill(String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("fight_lost", "")), e["vars"])
+		var plan_v: Variant = lv.get(&"defeat_plan")
+		if (not (plan_v is Dictionary) or (plan_v as Dictionary).is_empty()) and lv.has_method(&"_plan_defeat"):
+			lv.call(&"_plan_defeat")
+			plan_v = lv.get(&"defeat_plan")
+		var plan: Dictionary = plan_v if plan_v is Dictionary else {}
+		var story := _Defeat.told_by(plan, lead)
+		if not plan.is_empty():
+			plan["text"] = story                # the wake's toast (LivingValley._wake_from_defeat) tells this
+		var eff3 := {"outcome": story, "trace": "beaten", "quiet": true}
+		_finish(lv, slot, e, String(e["fight_choice"]), eff3, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size(),
+			"money_delta": -int(plan.get("coin_taken", 0)), "defeat": String(plan.get("outcome", ""))})  # theme-lint: ok (ValleyDefeat plan key)
 		return
 	if standing == 0:
 		var won: Dictionary = e.get("fight_won", {})

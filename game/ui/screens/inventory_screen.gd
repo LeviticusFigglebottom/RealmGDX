@@ -1113,7 +1113,7 @@ func _render_bag_list() -> void:
 			var k := _socket("goods:" + String(c.get("id", "good")), 56.0)
 			k.icon_key = "tools" if not String(c.get("id", "")) in ["grain", "meat_fish"] else ("bread" if String(c["id"]) == "grain" else "meat")
 			k.count = int(c.get("count", 0))
-			k.tooltip_text = "%s, %d, %.1f kg in bulk" % [Page.plain_name(String(c.get("id", "good"))), k.count, float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]
+			k.tooltip_text = "%s%s, %d, %.1f kg in bulk" % [Page.plain_name(String(c.get("id", "good"))), " (stolen)" if bool(c.get("stolen", false)) else "", k.count, float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]
 			_bag_list.add_child(k)
 	_mark_chosen()
 
