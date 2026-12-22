@@ -31,6 +31,11 @@ const LOT_SIZES := {
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
 }
 
+## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
+const WALL_SIZES := {
+	&"wall_ashlar": Vector3i(128, 100, 40), &"gate_ashlar": Vector3i(128, 176, 112), &"tower_square": Vector3i(84, 168, 84),
+}
+
 var vol: VoxelVolume
 var pal: VoxelPalette
 var sd := 1
@@ -44,14 +49,14 @@ var door := []                        # [x, y, z, w, h] in the form's own frame 
 
 
 static func has_type(t: StringName) -> bool:
-	return LOT_SIZES.has(t)
+	return LOT_SIZES.has(t) or WALL_SIZES.has(t)
 
 
 static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var f := CultureForms.new()
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
-	var lot: Vector3i = LOT_SIZES[t]
+	var lot: Vector3i = LOT_SIZES[t] if LOT_SIZES.has(t) else WALL_SIZES[t]
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
@@ -1697,3 +1702,133 @@ func _hat_house() -> void:
 	box(cx - 11, 0, z + 28, cx + 11, 0, z + 42, &"cobble")
 	put(cx + 12, 30, z + 34, &"lamp")
 	furnish(cx, 1, z, 19, &"rug")
+
+
+# ------------------------------------------------------------------ the imperial wall: dressed stone in long courses, three courses of
+# brick through it every man's height, broad merlons; square towers and a gate of one great arch under a storey of windows
+
+## Dressed stone with its brick bands, over y0..y1.
+func _ashlar_face(x0: int, z0: int, x1: int, z1: int, y0: int, y1: int, thick := 99) -> void:
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var rim := mini(mini(ix - x0, x1 - ix), mini(iz - z0, z1 - iz))
+			if rim >= thick:
+				continue
+			for y in range(y0, y1 + 1):
+				if rim > 2 and y < y1 - 2:
+					put(ix, y, iz, &"found")
+				elif y > 10 and posmod(y - 11, 30) < 6:
+					stone(ix, y, iz, &"brick", ix + iz, 2, 7)
+				else:
+					stone(ix, y, iz, &"ashlar", ix + iz, 8, 22)
+
+
+func _merlons(x0: int, z0: int, x1: int, z1: int, y: int) -> void:
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var on_x := iz <= z0 + 3 or iz >= z1 - 3
+			var on_z := ix <= x0 + 3 or ix >= x1 - 3
+			if not (on_x or on_z):
+				continue
+			var a := ix - x0 if on_x else iz - z0
+			var tall := posmod(a, 20) < 13
+			for yy in range(y, y + (15 if tall else 6)):
+				stone(ix, yy, iz, &"ashlar", ix + iz, 8, 13)
+			put(ix, y + (15 if tall else 6), iz, &"whitewash")
+
+
+## Eight metres of wall, end to end, so that runs meet; its outer face to +z.
+func _wall_ashlar() -> void:
+	_ashlar_face(0, 9, w - 1, 30, -8, 74)
+	for iz in range(6, 33):                                    # the plinth, battered
+		var up := 12 - 4 * maxi(maxi(9 - iz, iz - 30), 0)
+		for ix in w:
+			for y in range(-8, up):
+				if iz < 9 or iz > 30:
+					stone(ix, y, iz, &"ashlar", ix, 6, 26)
+	box(0, 72, 8, w - 1, 74, 32, &"whitewash")                  # a string course under the walk
+	for ix2 in w:                                               # merlons outward, a low wall in
+		var tall := posmod(ix2, 16) < 10
+		for y2 in range(75, 90 if tall else 81):
+			for iz2 in range(27, 32):
+				stone(ix2, y2, iz2, &"ashlar", ix2, 8, 10)
+		for iz3 in range(27, 32):
+			put(ix2, 90 if tall else 81, iz3, &"whitewash")
+		for y3 in range(75, 80):
+			for iz4 in range(8, 10):
+				stone(ix2, y3, iz4, &"ashlar", ix2, 8, 16)
+	for sx: int in [32, 96]:                                     # loops, splayed
+		clear(sx - 1, 34, 24, sx + 1, 50, 30)
+		clear(sx - 3, 40, 29, sx + 3, 43, 30)
+	door = [cx, 1, 30, 12, 30]
+
+
+func _tower_square() -> void:
+	_ashlar_face(10, 10, w - 11, d - 11, -8, 120)
+	for k in 3:
+		box(8 + k, -8, 8 + k, w - 9 - k, 9 + k * 3, d - 9 - k, &"ashlar")
+	for q: Vector2i in [Vector2i(10, 10), Vector2i(w - 17, 10), Vector2i(10, d - 17), Vector2i(w - 17, d - 17)]:
+		for y in range(10, 121):                                 # quoins, proud and pale
+			var long := posmod(y / 8, 2) == 0
+			box(q.x - (1 if q.x < cx else 0), y, q.y - (1 if q.y < cz else 0), q.x + (7 if q.x < cx or long else 7), y, q.y + 7, &"whitewash" if posmod(y, 8) != 0 else &"ashlar")
+	box(7, 118, 7, w - 8, 121, d - 8, &"whitewash")
+	_merlons(8, 8, w - 9, d - 9, 122)
+	for iz in range(14, d - 14):                                 # a low tiled roof within the merlons
+		for ix in range(14, w - 14):
+			var up := mini(mini(ix - 14, w - 15 - ix), mini(iz - 14, d - 15 - iz)) / 2
+			for y2 in range(122, 124 + up):
+				shade(ix, y2, iz, &"tile", 2 if posmod(ix + iz, 5) < 2 else 0)
+	for y4: int in [56, 92]:
+		for s: int in [-14, 14]:
+			for face: int in [d - 13, 10]:
+				clear(cx + s - 3, y4, face, cx + s + 3, y4 + 13, face + 2)
+				box(cx + s - 3, y4, face + (0 if face > cz else 2), cx + s + 3, y4 + 13, face + (0 if face > cz else 2), &"char")
+				box(cx + s - 4, y4 - 2, face, cx + s + 4, y4 - 1, face + 3, &"whitewash")
+	box(cx - 5, 62, d - 10, cx + 5, 86, d - 9, &"rpaint")        # a standard, hung straight
+	box(cx - 6, 86, d - 10, cx + 6, 87, d - 8, &"ochre")
+	door = [cx, 1, d - 11, 12, 30]
+
+
+func _gate_ashlar() -> void:
+	# two square towers, between them one arch 3.2 m wide, a storey of little arched windows over it
+	_ashlar_face(4, 26, 40, 84, -8, 112)
+	_ashlar_face(w - 41, 26, w - 5, 84, -8, 112)
+	_ashlar_face(38, 32, w - 39, 78, -8, 98)
+	for iz in range(26, 85):
+		for ix in range(cx - 26, cx + 26):
+			var q := (float(ix - cx) + 0.5) / 26.0
+			var crown := 40 + int(round(sqrt(maxf(1.0 - q * q, 0.0)) * 25.0))
+			for y in range(0, crown):
+				gone(ix, y, iz)
+			if iz in [32, 33, 77, 78, 79]:                         # the arch's own ring of long stones
+				for y2 in range(crown, crown + 7):
+					shade(ix, y2, iz, &"whitewash", posmod(int((atan2(float(y2 - 40), float(ix - cx)) + PI) * 9.0), 2))
+	for z0: int in [80, 30]:                                      # a cornice under the storey, and one over it
+		box(38, 70, z0, w - 39, 73, z0 + 1, &"whitewash")
+		box(38, 96, z0, w - 39, 99, z0 + 1, &"whitewash")
+	for k in 5:
+		var wx := 46 + k * 9
+		for face: int in [77, 32]:
+			clear(wx - 2, 78, face, wx + 2, 90, face + 1)
+			clear(wx - 1, 91, face, wx + 1, 91, face + 1)
+			box(wx - 2, 78, face + (0 if face > cz else 1), wx + 2, 90, face + (0 if face > cz else 1), &"char")
+	_merlons(38, 32, w - 39, 78, 100)
+	for x0: int in [4, w - 41]:
+		box(x0 - 2, 110, 24, x0 + 38, 113, 86, &"whitewash")
+		_merlons(x0 - 1, 25, x0 + 37, 85, 114)
+		for iz2 in range(31, 80):
+			for ix2 in range(x0 + 5, x0 + 32):
+				var up := mini(mini(ix2 - x0 - 5, x0 + 31 - ix2), mini(iz2 - 31, 79 - iz2)) / 2
+				for y3 in range(114, 117 + up):
+					shade(ix2, y3, iz2, &"tile", 2 if posmod(ix2 + iz2, 5) < 2 else 0)
+		var mid := x0 + 18
+		box(mid - 6, 58, 85, mid + 6, 92, 86, &"rpaint")
+		box(mid - 7, 92, 85, mid + 7, 93, 87, &"ochre")
+		box(mid - 6, 58, 86, mid + 6, 60, 86, &"ochre")
+		clear(mid - 2, 28, 80, mid + 2, 42, 84)
+	for az in range(6, d - 4):                                    # the paving through it, a step proud of the road's end
+		var hi := mini(mini(az - 6, d - 5 - az), 2)
+		for ax in range(cx - 25, cx + 25):
+			for y4 in range(-3, hi + 1):
+				stone(ax, y4, az, &"slab", ax, 99, 12) if posmod(az, 14) != 0 else put(ax, y4, az, &"found")
+	door = [cx, 1, 84, 40, 60]

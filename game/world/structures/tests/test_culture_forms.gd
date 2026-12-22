@@ -47,6 +47,15 @@ func _run() -> void:
 		_ok(CultureForms.loose_runs(v, CultureForms.Y0).is_empty(), "%s: nothing afloat" % t)
 		if t in [&"yurt", &"villa"]:
 			_ok(CultureForms.grow(t, 101, {"wealth": 2})["vol"].get_data() == v.get_data(), "%s: the same twice" % t)
+	for wt: StringName in CultureForms.WALL_SIZES:                # a wall's pieces: no home behind their doors, but nothing afloat
+		var wg := CultureForms.grow(wt, 101, {})
+		_ok(int(wg["meta"]["pruned"]) < 260 and CultureForms.loose_runs(wg["vol"], CultureForms.Y0).is_empty(), "%s: stands in one piece (%d loose voxels trimmed)" % [wt, int(wg["meta"]["pruned"])])
+	var gate: VoxelVolume = CultureForms.grow(&"gate_ashlar", 101, {})["vol"]
+	var way := true
+	for gz in range(20, 90, 5):
+		for gx in range(64 - 22, 64 + 22, 4):
+			way = way and gate.get_voxel(gx, CultureForms.Y0 + 30, gz) == 0 and gate.get_voxel(gx, CultureForms.Y0 + 5, gz) == 0
+	_ok(way, "a rider passes under the imperial gate's arch")
 	var bad := CultureForms.grow(&"yurt", 101, {})
 	var fd: Array = bad["meta"]["front_door"]
 	(bad["vol"] as VoxelVolume).fill_box(Vector3i(int(fd[0]) - 8, int(fd[1]), int(fd[2]) - 1), Vector3i(int(fd[0]) + 8, int(fd[1]) + 20, int(fd[2])), 5)

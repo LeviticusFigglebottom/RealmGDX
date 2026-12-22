@@ -1,0 +1,8 @@
+{
+  "format": "realm-country-bridge/1",
+  "doc": "Colours of the country's bridges (game/world/region/region_bridge.gd): planks and caps, posts and rails and beams, the stones of the piers, the flat stone on a corner post. Looks only.",
+  "planks": ["#7a6043", "#6f573c", "#846a4c", "#665037", "#8a7253"],
+  "rails": ["#5f4a33", "#57432e", "#6a5339"],
+  "stones": ["#8d8779", "#7f796c", "#979182", "#746f63", "#858073"],
+  "cap": "#a19b8c"
+}
