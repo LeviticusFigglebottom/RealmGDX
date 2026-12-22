@@ -2,6 +2,10 @@
 
 ## Now
 
+**Voice (INBOX 08:15 ET): in progress on `claude/cloud-x-voice`** from `cloud-z-all` `c43a2c12`. Style sheet `docs/cloud/x/VOICE.md` and `VoiceWords` (one money word, read from the theme's lexicon: the copper) pushed at `b7233447`. Parts running in parallel: voice lint, names, repeated lines, the text pass. Not READY.
+
+### Repairs after QA audit 1 (all READY, merged or with Z)
+
 **Repairs after QA audit 1 (AUDIT1_ORDERS items 4, 7, 9, round 2 #2/#3/#8/#10): all five READY for Z (forge already merged by Z in `a4d441fb`).** Base `origin/claude/cloud-z-all` `7e1c3003`.
 Each repair is its own branch; none is READY yet.
 
@@ -71,3 +75,4 @@ calls `action_rest_tavern()` after walking to the Flagon's rest point instead of
 - **2026-12-22 ~14:40 UTC:** fix-defeat READY (`da7665e2`). Its clock checks skip with their numbers until N's clock path is merged (sky 2 min vs Chronicle 120 min on this tree: the R2 #8 drift, N's fix).
 - **2026-12-22 ~15:00 UTC:** Z merged fix-forge (`a4d441fb`). fix-factions done: the game was right, the test stale. P's soak capped routine watch standing at 450 (`ROUTINE_STANDING_CEILING`, WORLD_VITALITY P2 S14, on purpose), so 14 watches no longer make an Elder. The test now earns the rest by helping on the road (E, 'help'; `travel.encounter_rate` 3 for the walk, as Y's wild-encounter test does), rests by a real E at the Flagon, and saves/loads by F5/F9 key events. SIGABRT not reproduced in 4 runs. Found for Z: E rests 3-8 m from the Flagon door with no or wrong words (table above).
 - **2026-12-22 ~16:00 UTC:** fix-factions READY (`6d1da4cb`). Every X repair from audit 1 and round 2 is READY. Open, not X's: the Flagon E range (Z, item 3); the defeat's clock (N's `cloud-n-fix-time`); wolves robbing (victor kinds); striking townsfolk (owner decision).
+- **2026-12-22 ~13:20 UTC:** New session. INBOX_X 08:15 ET read: next job the game's voice on `claude/cloud-x-voice` (from `cloud-z-all` `c43a2c12`). VOICE.md and `VoiceWords` pushed (`b7233447`); fantasy lexicon currency now copper/coppers (was crown/penny, which the character creator showed). CT's hide list (`data/ui/out_of_play.json`) is on `cloud-ct-ledger`, not yet in `cloud-z-all`: the lint reads it when present. Toolchain building.
