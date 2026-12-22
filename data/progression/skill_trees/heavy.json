@@ -1,0 +1,330 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Axes, maces and hammers: weight that breaks guards and stances. Cloud SK part might.",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:heavy": {
+      "skill": "heavy",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted blow in this family (WeaponSkills.use_recorded: the anti-cheese rules hold: a post teaches little, a live foe most)"
+    },
+    "spar_won:heavy": {
+      "skill": "heavy",
+      "xp": 30,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_might.gd",
+      "doc": "a won spar (the sparring partner yields) with this family in hand; at most 3 a day (sk_hooks_might)"
+    },
+    "parry:heavy": {
+      "skill": "heavy",
+      "xp": 4.0,
+      "max_per_use": 4.0,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_might.gd",
+      "doc": "a timed parry of a real blow with this family in hand; at most 25 a day (sk_hooks_might)"
+    }
+  },
+  "effect_keys": {
+    "heavy.band_damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.4,
+      "min_step": 0.08,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "token": "\".band_damage_mult\"",
+      "doc": "damage of a war band member's blow when the member fights with this family (ValleyWarBand._resolve_swing)"
+    },
+    "heavy.damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".damage_mult\"",
+      "doc": "damage of the hero's own melee blow with this family in hand (apply_player_melee_hit, any family)"
+    },
+    "heavy.kill_stamina": {
+      "op": "add",
+      "min": 0.0,
+      "max": 40.0,
+      "min_step": 8.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".kill_stamina\"",
+      "doc": "stamina given back when the hero's blow fells a foe"
+    },
+    "heavy.shove_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.9,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".shove_m\"",
+      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)"
+    },
+    "heavy.stagger_add_s": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.8,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".stagger_add_s\"",
+      "doc": "seconds added to a stagger the hero's blow causes (guard broken or poise broken)"
+    }
+  },
+  "perks": [
+    {
+      "id": "heavy_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "heavy_25",
+      "effects": []
+    },
+    {
+      "id": "heavy_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.stagger_add_s",
+          "value": 0.35,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "heavy_50",
+      "effects": []
+    },
+    {
+      "id": "heavy_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.kill_stamina",
+          "value": 15.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "heavy_75",
+      "effects": []
+    },
+    {
+      "id": "heavy_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.damage_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "heavy_100",
+      "effects": []
+    },
+    {
+      "id": "heavy_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.shove_m",
+          "value": 0.5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "heavy.stamina_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.band_damage_mult",
+          "value": 1.15,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "heavy_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "heavy.poise_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.kill_stamina",
+          "value": 12.0,
+          "scope": "self"
+        },
+        {
+          "key": "heavy.shove_m",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "heavy.damage_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.stagger_add_s",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "heavy.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.band_damage_mult",
+          "value": 1.12,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "heavy_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "heavy.reach_add_m",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        },
+        {
+          "key": "heavy.poise_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "heavy.damage_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "heavy_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "heavy.kill_stamina",
+          "value": 20.0,
+          "scope": "self"
+        },
+        {
+          "key": "heavy.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

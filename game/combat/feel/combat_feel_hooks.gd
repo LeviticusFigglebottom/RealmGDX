@@ -27,6 +27,8 @@ var _knocks: Array[Dictionary] = []   # {id, dir, left, speed}
 var _prev_state: Dictionary = {}      # target id -> last state seen (wind-up and strike edges)
 var _riposte_until := 0.0             # clock time the hero's parry riposte window closes
 var _riposte_on := ""                 # whom the parry opened (the window is for that attacker only)
+## cloud SK: the length of the last parry's riposte window (the rule's, plus the tree's riposte_window_add_s).
+var last_riposte_window_s := 0.0
 var _anim_ids: Dictionary = {}        # target id -> true once its body's P2 `anim_event` drives the tell and whoosh
 var _rows_by_id: Dictionary = {}      # target id -> the last candidate row (for anim_event lookups)
 
@@ -201,9 +203,12 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 	var vfx_ok := vfx != null and is_instance_valid(vfx)
 	if kind == "parry":
 		var rule := CombatImpactFeel.riposte_rule()
-		_riposte_until = clock + float(rule.get("riposte_window_s", 1.25))
+		# cloud SK: <family>.riposte_window_add_s (the weapon in hand's tree) holds the door open longer.
+		var sk_add := SkWeaponFx.fx(host, slot, ".riposte_window_add_s")
+		last_riposte_window_s = float(rule.get("riposte_window_s", 1.25)) + sk_add
+		_riposte_until = clock + last_riposte_window_s
 		_riposte_on = attacker
-		_open(attacker, float(rule.get("opening_s", 1.25)))
+		_open(attacker, float(rule.get("opening_s", 1.25)) + sk_add)
 		if vfx_ok:
 			var vd: Dictionary = CombatImpactFeel.doc().get("vfx", {})
 			var rr: Dictionary = vd.get("riposte_ring", {})

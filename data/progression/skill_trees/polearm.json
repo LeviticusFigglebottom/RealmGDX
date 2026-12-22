@@ -1,0 +1,366 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Spears and staff weapons: reach, the point that keeps foes off, the line held together. Cloud SK part might.",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:polearm": {
+      "skill": "polearm",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted blow in this family (WeaponSkills.use_recorded: the anti-cheese rules hold: a post teaches little, a live foe most)"
+    },
+    "spar_won:polearm": {
+      "skill": "polearm",
+      "xp": 30,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_might.gd",
+      "doc": "a won spar (the sparring partner yields) with this family in hand; at most 3 a day (sk_hooks_might)"
+    },
+    "parry:polearm": {
+      "skill": "polearm",
+      "xp": 4.0,
+      "max_per_use": 4.0,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_might.gd",
+      "doc": "a timed parry of a real blow with this family in hand; at most 25 a day (sk_hooks_might)"
+    }
+  },
+  "effect_keys": {
+    "polearm.band_damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.4,
+      "min_step": 0.08,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "token": "\".band_damage_mult\"",
+      "doc": "damage of a war band member's blow when the member fights with this family (ValleyWarBand._resolve_swing)"
+    },
+    "polearm.close_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.15,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/dungeon_fight.gd",
+      "token": "\".close_add\"",
+      "doc": "added to the point-blank damage multiplier of a long weapon (profiles.json point_blank; 0.5 -> up to 1.0)"
+    },
+    "polearm.damage_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".damage_mult\"",
+      "doc": "damage of the hero's own melee blow with this family in hand (apply_player_melee_hit, any family)"
+    },
+    "polearm.guard_break": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "min_step": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".guard_break\"",
+      "doc": "1 = a heavy attack breaks a raised guard (as an axe's does)"
+    },
+    "polearm.kill_stamina": {
+      "op": "add",
+      "min": 0.0,
+      "max": 40.0,
+      "min_step": 8.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".kill_stamina\"",
+      "doc": "stamina given back when the hero's blow fells a foe"
+    },
+    "polearm.riposte_window_add_s": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.8,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/feel/combat_feel_hooks.gd",
+      "token": "\".riposte_window_add_s\"",
+      "doc": "seconds added to the riposte window a parry opens (and to the attacker's opening marker)"
+    },
+    "polearm.shove_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.9,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".shove_m\"",
+      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)"
+    },
+    "polearm.stagger_add_s": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.8,
+      "min_step": 0.2,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_combat_encounters.gd",
+      "token": "\".stagger_add_s\"",
+      "doc": "seconds added to a stagger the hero's blow causes (guard broken or poise broken)"
+    }
+  },
+  "perks": [
+    {
+      "id": "polearm_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "polearm_25",
+      "effects": []
+    },
+    {
+      "id": "polearm_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.shove_m",
+          "value": 0.45,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "polearm_50",
+      "effects": []
+    },
+    {
+      "id": "polearm_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.close_add",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "polearm_75",
+      "effects": []
+    },
+    {
+      "id": "polearm_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.reach_add_m",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "polearm_100",
+      "effects": []
+    },
+    {
+      "id": "polearm_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.band_damage_mult",
+          "value": 1.15,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "polearm_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "polearm.stamina_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.damage_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "polearm.stagger_add_s",
+          "value": 0.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.riposte_window_add_s",
+          "value": 0.35,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "polearm.shove_m",
+          "value": 0.3,
+          "scope": "self"
+        },
+        {
+          "key": "polearm.reach_add_m",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.close_add",
+          "value": 0.2,
+          "scope": "self"
+        },
+        {
+          "key": "polearm.poise_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "polearm.band_damage_mult",
+          "value": 1.12,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "polearm_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.kill_stamina",
+          "value": 15.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "polearm.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.guard_break",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "polearm.damage_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "polearm.reach_add_m",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "polearm_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "polearm.band_damage_mult",
+          "value": 1.2,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

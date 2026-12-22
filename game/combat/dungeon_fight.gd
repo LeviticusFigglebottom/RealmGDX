@@ -233,6 +233,12 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 		"reach": reach, "arc_cos": arc_cos}
 
 
+## cloud SK: a long weapon's point-blank damage multiplier (profiles.json point_blank) eased by the tree's
+## "<family>.close_add" for the weapon in hand (e.g. polearm Short Grip), never past 1.
+static func point_blank_mult(p_host: Object, slot: int, base_mult: float) -> float:
+	return minf(1.0, base_mult + SkWeaponFx.fx(p_host, slot, ".close_add"))
+
+
 ## A swing's second half: the blow lands on `row` (a lock-on candidate; {} = air) with the edge at `contact`.
 func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) -> Dictionary:
 	if row.is_empty():
@@ -265,13 +271,17 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	if extras.has("point_blank"):
 		var pb: Dictionary = extras["point_blank"]
 		if dist < float(pb.get("within_m", 1.0)):
-			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(pb.get("damage_mult", 0.5))
+			# cloud SK: <family>.close_add (e.g. polearm Short Grip) eases the point-blank penalty, never past 1.
+			var pb_mult := point_blank_mult(host, slot, float(pb.get("damage_mult", 0.5)))
+			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * pb_mult
+			last["point_blank_mult"] = pb_mult
 	if tuned.has("poise"):
 		swing_mv["poise_damage"] = float((tuned["poise"] as Dictionary).get(kind, 14)) / 18.0
 	# P3: a blow on a reeling enemy (parried, guard broken, poise broken) or inside the parry's riposte window is a
 	# riposte: it hits harder and breaks more poise (data/combat/impact_feel.json riposte).
 	var feel_ctx := feel.riposte_context(row) if feel != null else {}
 	if bool(feel_ctx.get("riposte", false)):
+		swing_mv["riposte"] = true                 # cloud SK: the foes read it (<family>.riposte_through_guard)
 		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(feel_ctx.get("damage_mult", 1.0))
 		swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(feel_ctx.get("poise_mult", 1.0))
 	swing_mv["hit_stop_ms"] = hit_stop_ms

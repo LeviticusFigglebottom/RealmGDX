@@ -704,8 +704,11 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 		return
 	var actor := bd["actor"] as EncounterActor
 	var yaw := float(bd["yaw"])
+	# cloud SK: the leader's drill for this member's weapon family ("<family>.band_damage_mult", scope band; any family).
+	var drill := band_drill_mult(host, slot, String(actor.family))
+	bd["drill_mult"] = drill
 	var res := enc.apply_ally_melee_hit(tid, {
-		"damage": float(m["attack_damage"]), "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
+		"damage": float(m["attack_damage"]) * drill, "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
 		"guard_break": actor.family == &"heavy", "heavy": actor.family == &"heavy",
 		"from": bd["pos"], "dir": Vector3(sin(yaw), 0.0, cos(yaw)),
 		"reach_m": actor.reach_m() + WarBandData.fight_f("reach_slack_m", 0.35), "arc_deg": WarBandData.fight_f("arc_deg", 110.0),
@@ -713,6 +716,12 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 		"credit": {"slot": slot, "member": String(m["id"]), "name": String(m["name"]), "source": String(m["source"])},
 	})
 	bd["last_result"] = res
+
+
+## cloud SK: how much harder the leader's drill makes a band member fighting with `kit_family` (WeaponKit family:
+## blade, heavy, blunt, polearm, short, ...) hit: SkillBook.fx("<skill family>.band_damage_mult", "band"). 1 = none.
+static func band_drill_mult(p_host: Object, slot: int, kit_family: String) -> float:
+	return SkWeaponFx.family_fx(p_host, slot, SkWeaponFx.family_of(p_host, kit_family), ".band_damage_mult", "band")
 
 
 func _overlay(state: String) -> Dictionary:
