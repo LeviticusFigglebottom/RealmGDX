@@ -15,15 +15,27 @@ const SHADER_PATH := "res://rig/rig_voxel.gdshader"
 
 static var _material: ShaderMaterial
 static var _weights := PackedFloat32Array()
+static var _lock := Mutex.new()           # figures are baked on workers, several at once
 
 
 ## The one material every baked rig and gear mesh uses.
 static func material() -> ShaderMaterial:
-	if not is_instance_valid(_material):
-		_material = ShaderMaterial.new()
-		_material.shader = load(SHADER_PATH) as Shader
-		_material.resource_name = "RigVoxel"
-	return _material
+	_lock.lock()
+	var m := _material
+	_lock.unlock()
+	if is_instance_valid(m):
+		return m
+	# Made outside the lock (a worker's word to the renderer may wait for the main thread); the first one made is everybody's.
+	m = ShaderMaterial.new()
+	m.shader = load(SHADER_PATH) as Shader
+	m.resource_name = "RigVoxel"
+	_lock.lock()
+	if is_instance_valid(_material):
+		m = _material
+	else:
+		_material = m
+	_lock.unlock()
+	return m
 
 
 ## parts: [{mesh: ArrayMesh, bone: int (optional, -1 = unskinned)}]. Returns one single-surface ArrayMesh
@@ -87,6 +99,7 @@ static func merge(parts: Array, skinned := false) -> ArrayMesh:
 
 ## 1, 0, 0, 0 per vertex (rigid skinning: the first listed bone owns the vertex).
 static func _unit_weights(n: int) -> PackedFloat32Array:
+	_lock.lock()
 	if _weights.size() < n * 4:
 		var from := _weights.size() / 4
 		_weights.resize(n * 4)
@@ -95,7 +108,9 @@ static func _unit_weights(n: int) -> PackedFloat32Array:
 			_weights[i * 4 + 1] = 0.0
 			_weights[i * 4 + 2] = 0.0
 			_weights[i * 4 + 3] = 0.0
-	return _weights.slice(0, n * 4)
+	var out := _weights.slice(0, n * 4)
+	_lock.unlock()
+	return out
 
 
 ## Triangles in a mesh (all surfaces).
