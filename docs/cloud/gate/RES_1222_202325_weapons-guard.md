@@ -1,4 +1,4 @@
-# Result 1222_202325_weapons-guard (part, 21:07 UTC)
+# Result 1222_202325_weapons-guard (part, 21:08 UTC)
 - branch: claude/fix-playtest2-fights @ b7e024ed (AFTER), 7913eaf7 (BEFORE); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 10 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 9 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
