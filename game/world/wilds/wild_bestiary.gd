@@ -60,6 +60,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 			if c is GeometryInstance3D:
 				(c as GeometryInstance3D).visibility_range_end = DRAW_M
 				(c as GeometryInstance3D).layers = 1
+		if lair != "road" and not occupants.is_empty() and LairDress.wanted(String(occupants[0].figure)):      # met on the road it is far from home
+			add_child(LairDress.make(p_world, p_centre, String(occupants[0].figure), p_seed, int(occupants[0].get("coat", 0))))
 
 
 ## The nearest place to stand on the column of `c`, or (-1, -1, -1): the world's ground, unless it is water, a cliff or

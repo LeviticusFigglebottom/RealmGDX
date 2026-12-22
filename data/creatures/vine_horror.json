@@ -152,6 +152,7 @@
   },
   "life": {"body": "body", "head": "head", "points": {"head": {"bone": "head", "at": [0, 15, 3]}}},
   "look": {"rim": 0.3},
+  "sheds": "#4f7f36",
   "stature": {"height": 1.56, "radius": 0.36, "length": 3.99, "clear": 0.05},
   "impact": "wood",
   "voice": {"kin": "wood", "pitch": 0.9},

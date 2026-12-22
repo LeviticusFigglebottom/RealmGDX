@@ -211,6 +211,10 @@ func _strip(j: Array) -> void:
 			var what: Array = STRIPS[r]
 			var f := _figure(w, "stand" if what[0] in ["fight", "moment"] else String(what[0]), 0.0)
 			f.rotation.y = deg_to_rad(52.0)
+			var stood := f.transform                    # (a person's own size goes on top of this: handed back, it would grow)
+			if _folk.has(f) and what[0] == "dead":     # one first seen dead lies there already: let him stand first
+				for i in 6:
+					(_folk[f] as PersonFoe).show(stood, "stand", 0.0, 0.58, 0.1, 0.0, 1, Vector3.ZERO, 5.0)
 			var t := 0.0
 			for c in n:
 				if f is CreatureCrowd:
@@ -230,7 +234,7 @@ func _strip(j: Array) -> void:
 					else:
 						_show(f, String(what[0]), minf(1.0, float(c) / (n - 1)))
 				else:
-					(_folk[f] as PersonFoe).show(f.transform, "rear" if what[0] == "fight" and c < 5 else ("strike" if what[0] == "fight" else ("stand" if what[0] == "moment" else String(what[0]))),
+					(_folk[f] as PersonFoe).show(stood, "rear" if what[0] == "fight" and c < 5 else ("strike" if what[0] == "fight" else ("stand" if what[0] == "moment" else String(what[0]))),
 						(c / 4.0 if c < 5 else (c - 5) / 4.0) if what[0] == "fight" else float(c) / (n - 1), 0.58, float(what[1]), float(what[2]), 1, Vector3.ZERO, 5.0)
 				await create_timer(float(what[1])).timeout
 				var im := await _grab()

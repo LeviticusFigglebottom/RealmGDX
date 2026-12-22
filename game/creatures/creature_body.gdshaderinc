@@ -105,6 +105,8 @@ vec3 stir(vec3 p, vec3 n, int k, float l, float o) {
 		return vec3(a * 0.10, 0.0, cos(t * 1.9) * 0.06) * w;
 	} else if (k == 14) {                           // the web of a wing: a drum skin in the wind
 		return n * sin(t * 4.0 + p.x * 3.0 / big + p.y * 2.0) * 0.045 * w;
+	} else if (k == 5 || k == 6 || k == 15 || k >= 17) {   // eyes, embers, shell, crystal, stone stay where they are set
+		return vec3(0.0);                           // (an ember's looseness is how it burns toward its tip)
 	}
 	// cloth, fur, hair, hide: a breath of wind running along it
 	float gust = 0.55 + 0.45 * sin(t * 0.37 + p.x * 0.3);

@@ -27,6 +27,68 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## WILD-14: a giant's step shakes the lens of a player near it, by the way a player is really attached; WILD-15: not one far
+## off, not under motion reduction, and a small thing not at all; WILD-16: a leshy sheds.
+func _felt() -> void:
+	var hero := RigActor.new()
+	root.add_child(hero)
+	var pc := PlayerController.new()
+	root.add_child(pc)
+	pc.cameras = false                      # no lens is drawn here: the shake is read off the controller
+	pc.attach(hero, null, 0, {})
+	var air := MonsterPresence.new()
+	root.add_child(air)
+	var walk := func(uid: int, id: String, at: Vector3) -> float:
+		pc._shake = 0.0
+		for i in 40:
+			air.feel(uid, id, "walk", fposmod(i * 0.05, 1.0), at, 0.0, 1.0, 0.05, [hero])
+			air.settle(0.05)
+		return pc._shake
+	hero.global_position = Vector3.ZERO
+	pc.motion_reduction = false
+	var near: float = walk.call(1, "stone_giant", Vector3(4, 0, 0))
+	var steps := air.thuds
+	_ok("WILD-14 a giant's steps shake the ground under him", near > 0.02 and steps in [3, 4], "%.2f, %d steps in two strides" % [near, steps])
+	var far: float = walk.call(2, "stone_giant", Vector3(36, 0, 0))
+	var small: float = walk.call(3, "goblin_tribe", Vector3(2, 0, 0))
+	pc.motion_reduction = true
+	var still: float = walk.call(4, "stone_giant", Vector3(4, 0, 0))
+	_ok("WILD-15 not from afar, not by a goblin, not under motion reduction", far <= 0.0 and small <= 0.0 and still <= 0.0, "%.2f %.2f %.2f" % [far, small, still])
+	var before := air.leaves
+	for i in 200:
+		air.feel(5, "leshy", "stand", 0.0, Vector3(3, 0, 0), 0.0, 1.0, 0.05, [hero])
+		air.settle(0.05)
+	_ok("WILD-16 a leshy sheds leaves", air.leaves - before >= 4, "%d in ten seconds" % (air.leaves - before))
+	air.free()
+	pc.free()
+	hero.free()
+
+
+## WILD-17: a great beast keeps a roost: a ring wider than itself, nothing in it too high to step over but the ribs, in its
+## own coat's colour, the same every time; a small one keeps none.
+func _roost(on: Node3D) -> void:
+	var a := LairDress.make(on, Vector3(40, 2, 60), "river_drake", 9, 0)
+	var b := LairDress.make(on, Vector3(40, 2, 60), "river_drake", 9, 0)
+	var other := LairDress.make(on, Vector3(40, 2, 60), "river_drake", 9, 1)
+	var high := 0.0
+	var wide := 0.0
+	var same := true
+	for i in a.laid.size():
+		var t := a.laid[i][0] as Transform3D
+		high = maxf(high, t.origin.y + absf(t.basis.y.y) * 0.5)
+		wide = maxf(wide, Vector2(t.origin.x, t.origin.z).length())
+		same = same and t.is_equal_approx(b.laid[i][0] as Transform3D)
+	for i in 26:                                           # the trunks lie along the ring, not across it
+		var t := a.laid[i][0] as Transform3D
+		var flat := Vector2(t.basis.y.x, t.basis.y.z).normalized()
+		same = same and absf(flat.dot(Vector2(t.origin.x, t.origin.z).normalized())) < 0.45
+	var hue: bool = (a.laid.back() as Array)[1] != (other.laid.back() as Array)[1] and a.laid.size() == LairDress.PIECES
+	_ok("WILD-17 a dragon keeps a roost and a wolf none", LairDress.wanted("river_drake") and not LairDress.wanted("goblin_tribe") and high > 0.2 and high < 1.0 and wide > 9.0 and wide < 16.0 and same and hue,
+		"%.1f m across, %.2f m high, same %s, its own colour %s" % [wide * 2.0, high, same, hue])
+	for d: LairDress in [a, b, other]:
+		d.free()
+
+
 func _ok(name: String, ok: bool, more := "") -> void:
 	print("%s %s%s" % ["PASS:" if ok else "FAIL:", name, "" if more == "" else "  (" + more + ")"])
 	if ok:
@@ -210,6 +272,8 @@ func _run() -> void:
 				if String(rec3.id) == killed and bool(rec3.alive):
 					dead_still = false
 		_ok("WILD-10 let go when he leaves; whom he killed does not get up again", gone and dead_still)
+	_felt()
+	_roost(world)
 	for w: WildMonsters in [a, again, off, none]:
 		w.free()
 	world.region = null

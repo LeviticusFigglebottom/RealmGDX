@@ -161,7 +161,7 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 		kind = "road"
 	for t in TRIES:
 		var at := Vector2((float(cx) + cur.next_range(0.12, 0.88)) * cell, (float(cz) + cur.next_range(0.12, 0.88)) * cell)
-		if _fits(ds, at, kind):
+		if _fits(ds, at, kind, LairDress.ring_m(DungeonBestiary.creature_of(String(row["species"]))) if LairDress.wanted(DungeonBestiary.creature_of(String(row["species"]))) else 5.0):
 			var res := _data().resolve_species(String(row["species"]))
 			var size := String(res.get("size", "large"))
 			var g: Array = (_doc["group"] as Dictionary).get(size, [1, 2])
@@ -174,7 +174,8 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 	return {}
 
 
-func _fits(ds: RegionDesign, p: Vector2, kind: String) -> bool:
+## `room`: how far out from the middle its ground must be near enough level.
+func _fits(ds: RegionDesign, p: Vector2, kind: String, room := 5.0) -> bool:
 	if not (world.get(&"world_bounds") as Rect2).grow(-20.0).has_point(p) or p.length() < float(_doc["hub_radius_m"]):
 		return false
 	for t: Dictionary in _towns:
@@ -198,11 +199,11 @@ func _fits(ds: RegionDesign, p: Vector2, kind: String) -> bool:
 				return false
 	var lo := INF
 	var hi := -INF
-	for o: Vector2 in [Vector2.ZERO, Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
+	for o: Vector2 in [Vector2.ZERO, Vector2(room, 0), Vector2(-room, 0), Vector2(0, room), Vector2(0, -room)]:
 		var h := ds.sample_height(p.x + o.x, p.y + o.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
-	return hi - lo < 4.0
+	return hi - lo < (4.0 if room <= 5.0 else 5.5)
 
 
 func _rows(biome: String) -> Array:
