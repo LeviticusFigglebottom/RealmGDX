@@ -563,7 +563,7 @@ static func warm(roster: Array) -> void:
 			looks = [["plain", [], "", false]]
 		for v: Array in looks:
 			var m := CreatureLibrary.get_model(cid, v[1] as Array)
-			if m != null:
+			if is_instance_valid(m):
 				m.crowd_mesh()
 
 

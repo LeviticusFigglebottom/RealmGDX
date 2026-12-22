@@ -1,0 +1,2399 @@
+{
+ "classes": [
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "create",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "create_with",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_error",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "get_rule_report",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "set_threads",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "save_snapshot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "load_snapshot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "advance_days",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "run_years",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "run_to_tick",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_tick",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_year",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_date",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "get_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "state_hash",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "hash_line",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "get_realms",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_settlements",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_provinces",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_notables",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_parties",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "event_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "events_since",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "why",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "why_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "worldline",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_summary",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "view",
+     "return_value": {
+      "type": "ChronicleView"
+     }
+    },
+    {
+     "name": "animal",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "animals_at",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "name": "animals_in_settlement",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "name": "animal_head_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_settlement_prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_active_caravans",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "party",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "parties_near",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_active_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_all_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "situation",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "schedule_of",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "submit_deed",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "map_size",
+     "return_value": {
+      "type": "Vector2i"
+     }
+    },
+    {
+     "name": "world_size_vox",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "cell_vox",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "render_map",
+     "return_value": {
+      "type": "Image"
+     }
+    },
+    {
+     "name": "biome_raster",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "name": "province_raster",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "map_layers",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "cell_at",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "nudge",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "debug_ignite",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_site_descriptor",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_site_descriptor_json",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "get_site_plan_json",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "player_join",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "player_leave",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "submit",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "set_focus_province",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "request_compression",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "players",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "region_provinces",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "name": "compression_factor",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "submit_directive",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "directive_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_directives",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_realm_policy",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "directive_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "directive_kinds",
+     "return_value": {
+      "type": "PackedStringArray"
+     }
+    },
+    {
+     "name": "submit_battle",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "battle_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_sites",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "war_targets",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "submit_tax",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "tax_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "realm_standing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    }
+   ],
+   "name": "Chronicle",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "animal",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "animals_at",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "name": "animals_in_settlement",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "name": "animal_head_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_settlement_prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_active_caravans",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "party",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "parties_near",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_active_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_all_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "situation",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "schedule_of",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "why",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "why_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "worldline",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "site_descriptor",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_site_descriptor",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_site_descriptor_json",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "get_sites",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
+     }
+    }
+   ],
+   "name": "ChronicleView",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "set_materials",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_joints",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_scales",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "sculpt",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "bake",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "set_relax",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "bone_box",
+     "return_value": {
+      "type": "AABB"
+     }
+    },
+    {
+     "name": "surface_at",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "look",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "cell_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "digest",
+     "return_value": {
+      "type": "int"
+     }
+    }
+   ],
+   "name": "FigureSculptor",
+   "properties": []
+  },
+  {
+   "constants": [
+    {
+     "name": "KIND_VOXEL"
+    },
+    {
+     "name": "KIND_FLUID"
+    },
+    {
+     "name": "BUILD_MESH"
+    },
+    {
+     "name": "BUILD_COLLISION"
+    },
+    {
+     "name": "BUILD_LIQUID"
+    },
+    {
+     "name": "BUILD_GAS"
+    },
+    {
+     "name": "BUILD_ALL"
+    }
+   ],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "take_chunks",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "pending",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "build",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "set_threads",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_last_timing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "set_commit_on_workers",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_incremental",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "invalidate_cache",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "MatterRemesher",
+   "properties": []
+  },
+  {
+   "constants": [
+    {
+     "name": "PHASE_SOLID"
+    },
+    {
+     "name": "PHASE_POWDER"
+    },
+    {
+     "name": "PHASE_LIQUID"
+    },
+    {
+     "name": "PHASE_GAS"
+    },
+    {
+     "name": "FIELD_TEMPERATURE"
+    },
+    {
+     "name": "FIELD_CHARGE"
+    },
+    {
+     "name": "FIELD_SOAK"
+    },
+    {
+     "name": "FIELD_INTEGRITY"
+    },
+    {
+     "name": "FIELD_ACTIVITY"
+    }
+   ],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "create",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_size",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "name": "set_ambient",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_ambient",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "define_material",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "link_materials",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_material_id",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_material_name",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "get_material_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_material",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "set_hot_shades",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "import_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_target",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "paint",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "paint_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_cell",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_cell",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "add_heat",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_temperature",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "discharge",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_temperature",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "get_charge",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "sample",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "probe",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "set_focus",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_step_rate",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "step",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "step_once",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_busy_bricks",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "start_step",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "finish_step",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "take_dirty_chunks",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "take_fluid_chunks",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "take_dirty_chunks_budget",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "get_dirty_chunk_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_chunk_grid",
+     "return_value": {
+      "type": "Vector2i"
+     }
+    },
+    {
+     "name": "build_liquid_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "build_gas_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "build_field_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "get_arcs",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "name": "get_lights",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "set_op_blame",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_op_blame",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_blame",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "blame_histogram",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "count_box_phases",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "remap_blame",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "set_focus_points",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_focus_points",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    }
+   ],
+   "name": "MatterSim",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "make_key",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "set_dir",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "put",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "fetch",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "name": "has_key",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "clear",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "PrefabCache",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "Object",
+   "methods": [
+    {
+     "name": "cpu_info",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "prefer_performance",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "pin_efficiency_cores",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "reset_thread",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "process_no_throttle",
+     "return_value": {
+      "type": "bool"
+     }
+    }
+   ],
+   "name": "RealmThreads",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "heights",
+     "return_value": {
+      "type": "PackedFloat64Array"
+     }
+    },
+    {
+     "name": "node_values",
+     "return_value": {
+      "type": "PackedFloat64Array"
+     }
+    },
+    {
+     "name": "height_at",
+     "return_value": {
+      "type": "float"
+     }
+    }
+   ],
+   "name": "RegionDesignKernel",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "design_begin",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "design_rows",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "design_end",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "abi",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "find_bumps",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "cells",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "cells_padded",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "mesh_tiles",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "node_heights",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    },
+    {
+     "name": "vnoise",
+     "return_value": {
+      "type": "float"
+     }
+    }
+   ],
+   "name": "RegionKernel",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "set_map",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "configure",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_option",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "clear",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_focus_points",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "remove_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "update",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "collision_ready",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "collision_reach",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "ground_height",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "biome_at",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "biome_index_at",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "biome_counts",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "is_settled",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_state",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_metrics",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_last_frame_profile",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "check_seams",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "start_seam_audit",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "poll_seam_audit",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "map_hash",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "place_prefab",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "place_prefab_volume",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "prefab_count",
+     "return_value": {
+      "type": "int"
+     }
+    }
+   ],
+   "name": "TerrainStreamer",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "start",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "is_done",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_progress",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "wait",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "take_results",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "get_timing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    }
+   ],
+   "name": "VoxelCollisionJob",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_water_levels",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "step",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_rates",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "add_wetness",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_wetness",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "get_size",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "name": "get_cell",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_texture",
+     "return_value": {
+      "type": "ImageTexture3D"
+     }
+    }
+   ],
+   "name": "VoxelConditions",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "build_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    }
+   ],
+   "name": "VoxelLiquid",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "configure",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "move_batch",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "overlaps",
+     "return_value": {
+      "type": "bool"
+     }
+    }
+   ],
+   "name": "VoxelMover",
+   "properties": []
+  },
+  {
+   "constants": [
+    {
+     "name": "OPEN"
+    },
+    {
+     "name": "CLOSED"
+    },
+    {
+     "name": "LOCKED"
+    }
+   ],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_non_walkable_materials",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "load_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "load_world",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "build",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "update_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "update_world",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_solid",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_nostand",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "add_no_stand_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "rebuild_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "add_door",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_door_state",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_door_state",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "remove_door",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "remove_doors_in_box",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "add_stair",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "remove_stair",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "add_ladder",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "remove_ladder",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_ladder",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "find_path",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "find_paths",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "is_stand",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "nearest_stand",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "name": "flood",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "name": "capsule_clear",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "get_graph_hash",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "set_fault",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "VoxelNav",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "create",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_size",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "name": "set_voxel",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_voxel",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "fill_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "fill_column",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_column_top",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "set_palette_entry",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_palette_surface",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_data",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "name": "set_data",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "fill_blob",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "fill_taper",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "fill_cone",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "build_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "build_mesh_merged",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "set_merged_all_borders",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_merged_all_borders",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "bake_sky",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "build_collision",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "name": "build_height_image",
+     "return_value": {
+      "type": "Image"
+     }
+    },
+    {
+     "name": "build_chunks",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "hash3",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "value_noise",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "fbm",
+     "return_value": {
+      "type": "float"
+     }
+    }
+   ],
+   "name": "VoxelVolume",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "name": "set_material",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "register_volume_palette",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "name": "get_material_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "set_mesh_params",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "import_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "bake_all_sky",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "build_all_meshes",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "build_section_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "build_section_collision",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "name": "build_mesh_like_volume",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "name": "compare_with_volume",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "set_legacy_collision_winding",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_voxel",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "set_voxel",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "process_sky",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "sky_pending",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "save_deltas",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "name": "load_deltas",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "configure_streaming",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_terrain_heightfield",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_terrain_structures",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_focus",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "remove_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_focus_points",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_focus_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "extract_volume",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "write_back_volume",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_column_top",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "update",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "poll",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "jobs_inflight",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "outputs_pending",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "name": "take_mesh_times",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    }
+   ],
+   "name": "VoxelWorld",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "Control",
+   "methods": [
+    {
+     "name": "set_url",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_url",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "set_transparent",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "is_transparent",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "set_backdrop_selector",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_backdrop_selector",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "set_backdrop_blur",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_backdrop_blur",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "set_effects_enabled",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "is_effects_enabled",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "set_curvature",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_curvature",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "set_content_offset",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_content_offset",
+     "return_value": {
+      "type": "Vector2"
+     }
+    },
+    {
+     "name": "set_content_rotation",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_content_rotation",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "name": "set_content_scale",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "get_content_scale",
+     "return_value": {
+      "type": "Vector2"
+     }
+    },
+    {
+     "name": "load_html",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "reload",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "eval_js",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "name": "send_message",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "query_layout",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "name": "is_page_ready",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "play_fx",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "set_world_anchor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "clear_anchor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "is_available",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "name": "publish_texture",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "name": "unpublish_texture",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "WebView",
+   "properties": [
+    {
+     "name": "url",
+     "type": "String"
+    },
+    {
+     "name": "transparent",
+     "type": "bool"
+    },
+    {
+     "name": "backdrop_selector",
+     "type": "String"
+    },
+    {
+     "name": "backdrop_blur",
+     "type": "float"
+    },
+    {
+     "name": "effects_enabled",
+     "type": "bool"
+    },
+    {
+     "name": "curvature",
+     "type": "float"
+    },
+    {
+     "name": "content_offset",
+     "type": "Vector2"
+    },
+    {
+     "name": "content_rotation",
+     "type": "float"
+    },
+    {
+     "name": "content_scale",
+     "type": "Vector2"
+    }
+   ]
+  }
+ ]
+}

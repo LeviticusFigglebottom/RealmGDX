@@ -242,7 +242,7 @@ static func build_moot_hall(st: M7StructureBuilder.BuildState) -> void:
 	# Re-carve clean doorway passage & steps inside arcade so arcade slab never blocks entry!
 	var d0: Dictionary = cb.anchors.doors[0]
 	for y in range(g_y, g_y + 34):
-		for x in range(d0.at.x - 6, d0.at.x + 7):
+		for x in range((d0.at as Vector3i).x - 6, (d0.at as Vector3i).x + 7):
 			for z in range(cb.z1 - 1, cb.z1 + 14):
 				st.put_w(Vector3i(x, y, z), 0)
 	M7StructureBuilder.build_exterior_steps(st, d0.at.x, st.origin.y, g_y, cb.z1, 7)
@@ -354,7 +354,7 @@ static func build_courthouse(st: M7StructureBuilder.BuildState) -> void:
 	]
 	st.add_slot(&"work", &"courthouse_magistrate", Vector3i(cb.x1 - 24, g_y, cb.z0 + 41), &"ground", &"courtroom", Vector3i(1, 0, 0), &"magistrate_bench")
 	st.add_slot(&"court", &"courthouse_dock", Vector3i(cb.x0 + 38, g_y, cb.z0 + 41), &"ground", &"courtroom", Vector3i(1, 0, 0), &"dock_rail")
-	st.add_slot(&"guard", &"courthouse_bailiff", Vector3i(d0.at.x + 12, g_y, cb.z1 - 12), &"ground", &"guardroom", Vector3i(0, 0, -1))
+	st.add_slot(&"guard", &"courthouse_bailiff", Vector3i((d0.at as Vector3i).x + 12, g_y, cb.z1 - 12), &"ground", &"guardroom", Vector3i(0, 0, -1))
 	st.add_slot(&"work", &"courthouse_clerk_2f", Vector3i(cb.x0 + 64, u_y, cb.rz1 - 18), &"upper", &"counting_room", Vector3i(-1, 0, 0))
 	st.anchors[&"stair"] = stair
 
@@ -656,8 +656,8 @@ static func build_temple(st: M7StructureBuilder.BuildState) -> void:
 	var g_y_rel := 4
 	var wall_top_rel := 54
 	var sg: StringName = st.mats.stone
-	var roof_g: StringName = st.mats.roof if st.mats.roof != &"drock" else &"slate"
-	var fl_g: StringName = &"marble" if (not st.prof.is_underground and st.pal.groups.has(&"marble")) else st.mats.cobble
+	var roof_g: StringName = st.mats.roof if str(st.mats.roof) != "drock" else &"slate"
+	var fl_g: StringName = &"marble" if (not bool(st.prof.is_underground) and st.pal.groups.has(&"marble")) else st.mats.cobble
 
 	# Monumental stone temple nave walls & floor (lx = 44..134, lz = 22..86, wall height 50 -> H1 >= 44!)
 	for y in range(-4, wall_top_rel + 1):

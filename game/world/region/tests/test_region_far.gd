@@ -159,7 +159,16 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var bits := PackedInt32Array([run.slot])
 	var a1 := rg.sites_kit.far_arrays([st], bits)
 	var a2 := rg.sites_kit.far_arrays([st], bits)
-	_ok(_sha(a1) == _sha(a2) and (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == fv, "the stand-in is the same made twice (%s)" % _sha(a1))
+	# The page's other sites (the region's set pieces: standing stones, a watchtower ... on the farmstead's page) share
+	# its stand-in mesh: alone, the farmstead's arrays are the whole mesh; with company, a part of it.
+	var others := 0
+	for s2: Dictionary in design.sites:
+		var b2 := rg.block_at((s2["pos"] as Vector2).x, (s2["pos"] as Vector2).y)
+		if b2 != null and b2.page.id == owner.page.id and String(s2["id"]) != String(st["id"]):
+			others += 1
+	var own_v := (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	_ok(_sha(a1) == _sha(a2) and (own_v == fv if others == 0 else (own_v > 0 and own_v < fv)),
+		"the stand-in is the same made twice (%s; %d of the page's %d vertices, %d other site(s) on the page)" % [_sha(a1), own_v, fv, others])
 	var views := _views(rg, st)
 	var far_views := _count_views(rg.get_parent(), views, ["far 450 m", "far 1.2 km"])
 	print("     counted, block not live (total, sites {live, far, smoke}, shadow passes): %s" % str(far_views))
@@ -200,7 +209,9 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var sname := NodePath("Site_%s" % String(st["id"]))
 	while Time.get_ticks_msec() - t0 < 600000 and run.state != RegionPager.LIVE:
 		await process_frame
-		var live := owner.root != null and owner.root.get_node_or_null(sname) != null
+		# Drawn, not merely in the tree: its node stands there hidden while its parts are placed (_step_site_place).
+		var node := owner.root.get_node_or_null(sname) as Node3D if owner.root != null else null
+		var live := node != null and node.visible
 		var shown: bool = fs.visible and not folded.call(fmat)
 		both += 1 if live and shown else 0
 		none += 1 if not live and not shown else 0
@@ -212,8 +223,8 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var want_draws := 2 if rg.merge_sites else d_old
 	_ok(owner.state == RegionPager.LIVE and sn != null and _site_draws(sn) <= want_draws and not sd.is_empty() and (int(sd[-1]) > 0) == rg.merge_sites,
 		"the live farmstead (live %d ms after it was asked for) draws %d call(s) (%s; per site task %s, negative: not merged)" % [t_site, _site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
-	_ok(both == 0 and none == 0 and folded.call(fmat) and not fs.visible,
-		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
+	_ok(both == 0 and none == 0 and folded.call(fmat) and (not fs.visible or others > 0),
+		"while it is live its stand-in is folded away (hidden too when it is the only site of its page; %d other(s)): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [others, both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
 	if sn == null:
 		return
 	# The views close by, counted with the site merged and again with it as before (each part its own mesh).
@@ -244,6 +255,54 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	while Time.get_ticks_msec() - t0 < 120000 and (rg._all_blocks.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.IDLE) or not rg._commit.is_empty()):
 		await process_frame
 	_ok(owner.state == RegionPager.IDLE and fs.visible and not folded.call(fmat), "let go: the stand-in is back (visible %s, mask %s)" % [fs.visible, str(fmat.get_shader_parameter(&"live_mask"))])
+
+
+## Fine flora (world/nature/flora_field.gd): a tree changes level by its own distance, in the shader. No tree undrawn: the
+## near set reaches past where the middle mesh folds away, the middle set past where the far one does, each by more than
+## a lens goes between refills. And every tree of a live block is in its quad's far MultiMesh and in the field's cells.
+func _fine_trees(rg: RegionPager, at: Vector3) -> void:
+	_ok(FloraField.NEAR_M - FloraField.REFRESH_M > FloraField.NEAR_HIDE and FloraField.MID_M - FloraField.REFRESH_M > FloraField.FAR_HIDE,
+		"levels overlap by more than a refill: near to %.0f m (middle from %.0f), middle to %.0f m (far from %.0f), a refill each %.0f m" % [FloraField.NEAR_M, FloraField.NEAR_HIDE, FloraField.MID_M, FloraField.FAR_HIDE, FloraField.REFRESH_M])
+	var field_n := 0
+	var hash_n := 0
+	var missing := 0
+	var ff := rg.overworld.field_nodes
+	for b: RegionPager.Block in rg._all_blocks:
+		if b.state != RegionPager.LIVE:
+			continue
+		for v: String in b.packs:
+			if not rg.overworld.bank.is_tree(v):
+				continue
+			for ck: Vector2i in b.packs[v]:
+				field_n += (b.packs[v][ck] as PackedFloat32Array).size() / FloraField.STRIDE
+				if not ((ff._cells.get(v, {}) as Dictionary).get(ck, []) as Array).has(b.packs[v][ck]):
+					missing += 1
+		for v2: String in b.trees:
+			for ck2: Vector2i in b.trees[v2]:
+				hash_n += (b.trees[v2][ck2] as Array).size()
+	_ok(field_n > 0 and field_n == hash_n and missing == 0, "every tree of the live blocks stands in the field (%d, the blocks' own count %d, %d cells missing)" % [field_n, hash_n, missing])
+	var quads := 0
+	var far_n := 0
+	for q: RegionPager.Quad in rg._quads:
+		if q.state != RegionPager.LIVE:
+			continue
+		quads += 1
+		for sp: String in q.far:
+			far_n += (q.far[sp] as PackedFloat32Array).size() / FloraField.STRIDE
+	var t := Time.get_ticks_msec()
+	while not (ff._far_dirty.is_empty() and ff._far_out.is_empty() and ff._far_task < 0) and Time.get_ticks_msec() - t < 20000:
+		await process_frame
+	var drawn := 0
+	var bad := 0
+	for sp2: String in ff._far:                          # Belorgard's own trees are in the same sets, under the key (0, 0)
+		far_n += ((ff._far[sp2] as Dictionary).get(Vector2i.ZERO, PackedFloat32Array()) as PackedFloat32Array).size() / FloraField.STRIDE
+	for id: String in ff._far_nodes:
+		var mi: MultiMeshInstance3D = ff._far_nodes[id]
+		drawn += mi.multimesh.instance_count
+		if mi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
+			bad += 1
+	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one an outline: %s), each tree folding away inside %.0f m (%d do not)" % [
+		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), ff._far_nodes.keys(), FloraField.FAR_HIDE, bad])
 
 
 func _run() -> void:
@@ -277,6 +336,17 @@ func _run() -> void:
 	var ext := design.extent()
 	var rb := ring.get_aabb() if ring != null else AABB()
 	_ok(ring != null and absf(rb.position.x + ext.end.x + 768.0) < 0.01 and absf(rb.end.x - ext.end.x - 768.0) < 0.01, "the far ring runs from the open pages' edge (%.0f m) to %.0f m and stands up to %.0f m high" % [ext.end.x, rb.end.x, rb.end.y])
+	# The closing rim over every eye inside the unseen wall (PLAN_WORLD.md section 5f): the ring's ground in its full
+	# rim, as drawn (4 m steps), stands over the highest ground a player can stand on plus a rider's eye.
+	var rim_lo := INF
+	for back: float in [D.RIM_FULL_M + 4.0, 766.0]:
+		var e := ext.end.x + back
+		var t := -e
+		while t < e:
+			for xz: Vector2 in [Vector2(t, -e), Vector2(e, t), Vector2(-t, e), Vector2(-e, -t)]:
+				rim_lo = minf(rim_lo, roundf(design.sample_vista_height(xz.x, xz.y) / VoxelOverworld.RING_STEP) * VoxelOverworld.RING_STEP)
+			t += 8.0
+	_ok(rim_lo >= design.top_y + 2.6, "the ring's full rim stands %.1f m at the lowest, over the highest ground inside the unseen wall (%.1f m) and a rider's eye: no sight line from where a player stands passes under the horizon past the ring's end" % [rim_lo, design.top_y])
 
 	# ---- the sites: a stand-in from afar, few draw calls when live (PADS.md section 9)
 	await _sites(rg, at)
@@ -369,6 +439,7 @@ func _run() -> void:
 			worst = minf(worst, gap)
 			sum += gap
 		pg.field = null
+		pg.ready = false                     # or the pager would hand out the field it makes next while it is half made
 		worst_all = minf(worst_all, worst)
 		var info := Vector2(design._query_road_info(worst_at.x, worst_at.y).x, design._query_river_info(worst_at.x, worst_at.y).x)
 		_ok(worst >= 0.0, "page %s: every far cell lies under the lowest of the %d field cells it covers (the nearest comes within %.2f m, at (%.0f, %.0f), %.0f m from a road and %.0f m from the river; %.2f m under on average)" % [p, per * per, worst, worst_at.x, worst_at.y, info.x, info.y, sum / float(tops.size())])
@@ -386,6 +457,8 @@ func _run() -> void:
 				done = false
 		if done:
 			break
+	if VoxelOverworld.Bank.Fine.on():
+		await _fine_trees(rg, at[0])
 	var quads := 0
 	var trees_q := 0
 	var trees_b := 0
@@ -466,7 +539,7 @@ func _run() -> void:
 			if q2.state == RegionPager.LIVE and q2.rect.encloses(b2.rect):
 				in_live_quad = true
 		for c2 in b2.root.get_children():
-			if c2 is MultiMeshInstance3D and String(c2.name) in VoxelOverworld.Bank.TREES and in_live_quad:
+			if c2 is MultiMeshInstance3D and rg.overworld.bank.is_tree(String(c2.name)) and in_live_quad:
 				trees_b += (c2 as MultiMeshInstance3D).multimesh.instance_count
 			if c2 is MultiMeshInstance3D and String(c2.name).ends_with("_far"):
 				block_far += 1
@@ -484,10 +557,11 @@ func _run() -> void:
 			var blk := rg.block_at(bc.x, bc.z)
 			if blk != null and blk.state == RegionPager.LIVE:
 				trees_q_live += (c3 as MultiMeshInstance3D).multimesh.instance_count
-	_ok(quads > 0 and trees_q_live == trees_b and trees_b > 0, "round (300, 0): %d quads of far trees in %d ms (slowest job %.0f ms); over the live blocks they hold %d trees, the blocks' near MultiMeshes %d" % [
-		quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
-	_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
-	_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
+	if not VoxelOverworld.Bank.Fine.on():              # the voxel plants (REALM_FINE_FLORA=0): levels by block and quad
+		_ok(quads > 0 and trees_q_live == trees_b and trees_b > 0, "round (300, 0): %d quads of far trees in %d ms (slowest job %.0f ms); over the live blocks they hold %d trees, the blocks' near MultiMeshes %d" % [
+			quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
+		_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
+		_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
 
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()

@@ -90,7 +90,7 @@ static func known(part: Dictionary, kit: Object = null) -> Dictionary:
 	_mutex.unlock()
 	if hit is Dictionary:
 		return hit
-	if kit == null or not is_instance_valid(kit):
+	if not is_instance_valid(kit) or not is_instance_valid(kit):
 		return {}
 	var m: Variant = kit.get(&"_mutex")
 	var all: Variant = kit.get(&"_prefabs")
@@ -148,7 +148,7 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 ## Every building's door of settlement record `rec`. `kit`: the region's RegionSites (RegionPager.sites_kit) or null.
 static func doors_of(design: Object, rec: Dictionary, kit: Object = null) -> Array:
 	var parts := {}
-	if design != null:
+	if is_instance_valid(design):
 		for st: Dictionary in design.get(&"sites"):
 			if String(st.get("settlement", "")) != String(rec["id"]):
 				continue

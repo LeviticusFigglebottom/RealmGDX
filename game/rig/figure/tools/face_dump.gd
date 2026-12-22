@@ -45,6 +45,9 @@ static func skin(arr: Array, xf: Dictionary) -> PackedFloat32Array:
 	return out
 
 
+var _soft := false
+
+
 ## The body as the animator has it: anim=walk:<m/s>:<moment> or sit, idle:<seconds of manners>; the skirts as the rig hangs them.
 func _played(rd: Dictionary, xf: Dictionary, what: String) -> void:
 	rd = rd.duplicate()
@@ -66,8 +69,9 @@ func _played(rd: Dictionary, xf: Dictionary, what: String) -> void:
 			IdleManners.apply(pose, rd.look, float(what.get_slice(":", 1)))
 		rig.set_pose(pose)
 		rig.sync_skin(1.0 / 60.0)
-	for i in rig._skin_last.size():
-		xf[i] = rig._skin_last[i]
+	_soft = rig._soft
+	for i in RigParts.BONES.size():
+		xf[i] = rig.drawn_bone(i)
 	for e in FigureOps.EXTRA.size():
 		xf[15 + e] = xf[FigureOps.bone_index(FigureSculpt.parent_of(FigureOps.EXTRA[e]))]
 	if rig._cloth != null:
@@ -194,7 +198,7 @@ func _run() -> void:
 			for e in FigureOps.FACE_BONES:
 				xf[15 + e] = (xf.get(2, Transform3D.IDENTITY) as Transform3D) * fb[e]
 			for e in range(12, FigureOps.EXTRA.size()):
-				if String(FigureOps.EXTRA[e]).begins_with("hand_") and not String(FigureOps.EXTRA[e]).ends_with("_open"):
+				if String(FigureOps.EXTRA[e]).begins_with("hand_") and not String(FigureOps.EXTRA[e]).ends_with("_bow" if _soft else "_open"):
 					xf[15 + e] = FigureModel.GONE
 			var tris := skin(arr, xf)
 			f.store_32(tris.size())

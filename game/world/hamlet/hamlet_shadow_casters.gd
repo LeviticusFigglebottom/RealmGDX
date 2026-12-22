@@ -176,6 +176,28 @@ static func _hurt_full(a: Node3D, full: bool) -> void:
 
 
 ## The resident's body in or out of the physics world (its own layer and mask kept in metas while out).
+## Somebody takes hold of a resident who walked the day without a body (a talk opens): its body is there from this moment,
+## not from the next look round, or it brakes as one in the air does and slides on for a quarter of a second.
+static func wake(a: Node3D) -> void:
+	a.set("full_sim", true)
+	_collide(a, true)
+	var body := a as CharacterBody3D
+	if body != null:
+		# who walks without a body walks through people: while he is held he makes room for none of them, or the first who
+		# stands in him throws him a foot and more aside
+		if not body.has_meta(&"held_mask"):
+			body.set_meta(&"held_mask", body.collision_mask)
+			body.collision_mask &= ~RigActor.ACTOR_LAYER
+		body.apply_floor_snap()
+
+
+## Let go again (every hold is over).
+static func let_go(a: Node3D) -> void:
+	if a is CollisionObject3D and a.has_meta(&"held_mask"):
+		(a as CollisionObject3D).collision_mask = int(a.get_meta(&"held_mask"))
+		a.remove_meta(&"held_mask")
+
+
 static func _collide(a: Node3D, on: bool) -> void:
 	if not (a is CollisionObject3D) or bool(a.get_meta(&"lod_collides", true)) == on:
 		return

@@ -1,0 +1,208 @@
+extends SceneTree
+## Gates for the region's biome looks (docs/cloud/l/LOOKS.md, RegionBiomeLook):
+##   data: every listed biome has a look, 3-6 shades per class, valid hex, no two biomes share a turf ramp;
+##   determinism: the same seed gives the same ground map bytes, another seed a different map;
+##   transition: across a border between two biomes the ground colour changes over >= 20 m, near monotone, no big
+##     single-metre jump in the blend, and patchy (the grain dither makes clumps, not a gradient);
+##   region off: Belorgard's terrain and water materials keep the look path off, and the page material is a copy;
+##   the map builds on workers (time recorded), and the viewer queries answer.
+## godot --headless --path game --script res://world/region/tests/test_biome_looks.gd
+
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const LISTED: Array[String] = ["temperate_meadow", "mixed_forest", "birch_hills", "taiga", "pine_upland", "highland_moor",
+	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces", "laurel_forest", "cactus_scrub",
+	"blossom_vale", "chalk_downs", "karst", "savanna", "redrock_canyon", "tundra", "glacier", "crystal_barrens", "obsidian_fields", "fungal_forest",
+	"necropolis_plain", "river_delta", "salt_marsh", "mangrove", "archipelago", "warscar", "oasis", "blighted_land", "skyshard_reach"]
+## Looks whose registry file is being added on another lane (checked only when present).
+const REGISTRY_PENDING: Array[String] = []
+
+var fails := 0
+var passes := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	if c:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+static func design_for(bel: ValleyLandscapeBuilder, seed_v: int, overrides := {}) -> RegionDesign:
+	var d := RegionDesign.new()
+	d.setup(bel, seed_v, RegionDesign.make_plan(seed_v, [], 0, overrides), true)
+	return d
+
+
+static func _dist(a: Color, b: Color) -> float:
+	var ca := a.linear_to_srgb()
+	var cb := b.linear_to_srgb()
+	return Vector3(ca.r - cb.r, ca.g - cb.g, ca.b - cb.b).length()
+
+
+func _run() -> void:
+	# ---- data
+	var looks := RegionBiomeLook.load_looks()
+	var bl: Dictionary = looks.get("biomes", {})
+	var missing: Array = []
+	var bad_ramps: Array = []
+	var turf := {}
+	for id in LISTED:
+		if not bl.has(id):
+			missing.append(id)
+			continue
+		var g: Dictionary = (bl[id] as Dictionary)["ground"]
+		for cls: String in RegionBiomeLook.CLASS_MATS:
+			var hx: Array = g.get(cls, [])
+			var good := hx.size() >= 3 and hx.size() <= 6
+			for h: Variant in hx:
+				good = good and Color.html_is_valid(String(h))
+			if not good:
+				bad_ramps.append("%s.%s" % [id, cls])
+		turf[str([g["meadow"], g["lush"], g["dry"], g["verge"]])] = id
+		if DataRoot.load_json(DataRoot.biomes_dir().path_join(id + ".json")) == null:
+			if id in REGISTRY_PENDING:
+				print("     %s: no registry file in this branch yet (look only; sounds, fauna, weather odds come when it lands)" % id)
+			else:
+				missing.append(id + " (registry)")
+	_ok(missing.is_empty(), "every listed biome (%d) has a look and a registry file %s" % [LISTED.size(), str(missing)])
+	_ok(bad_ramps.is_empty(), "every class ramp has 3-6 valid sRGB shades %s" % str(bad_ramps))
+	_ok(turf.size() == bl.size(), "no two biomes share a turf ramp (%d distinct of %d)" % [turf.size(), bl.size()])
+	var meadows := {}
+	for id: String in bl:
+		meadows[str((bl[id] as Dictionary)["ground"]["meadow"])] = id
+	_ok(meadows.size() == bl.size(), "no two biomes share even the meadow class (%d of %d)" % [meadows.size(), bl.size()])
+	# Earthy strata: badlands' bands keep to reds, ochres, buff and grey-mauve (no purple, nothing near full saturation).
+	var loud: Array = []
+	for h: Variant in ((bl.get("badlands", {}) as Dictionary).get("strata", {}) as Dictionary).get("hex", []):
+		var c := Color(String(h))
+		if c.s > 0.6 or (c.s > 0.12 and c.h > 0.68 and c.h < 0.95):
+			loud.append(String(h))
+	_ok(loud.is_empty(), "badlands strata are earthy: no purple, saturation <= 0.6 %s" % str(loud))
+	# ---- a design and its look
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(1, &"temperate_meadow", false)
+	var d1 := design_for(bel, 1)
+	print("     seed 1 biomes %s, extent %s" % [str(d1.biome_ids), d1.extent()])
+	var t0 := Time.get_ticks_usec()
+	var lk := RegionBiomeLook.new()
+	lk.start(d1)
+	var start_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	lk.wait()
+	print("     map %d x %d texels at %.1f m, start (main thread) %.1f ms, worker build %.0f ms" % [lk.map_n, lk.map_n, lk.map_cell, start_ms, lk.map_ms])
+	_ok(start_ms < 100.0, "the main-thread part of start() stays under 100 ms (%.1f ms)" % start_ms)
+	_ok(lk.map_ms < 20000.0, "the map builds on workers in %.0f ms" % lk.map_ms)
+	# ---- determinism
+	var lk2 := RegionBiomeLook.new()
+	lk2.start(d1, true)
+	_ok(lk.map_bytes() == lk2.map_bytes(), "same seed, same map bytes (%d bytes)" % lk.map_bytes().size())
+	var d2 := design_for(bel, 2)
+	var lk3 := RegionBiomeLook.new()
+	lk3.start(d2, true)
+	_ok(lk3.map_bytes() != lk.map_bytes(), "another seed, another map")
+	# ---- transition across a border
+	_transition(lk)
+	# ---- region off: Belorgard's materials
+	var ow := VoxelOverworld.new()
+	var base := ow.terrain_material()
+	var water := VoxelOverworld.water_material(-1.6)
+	var page := lk.page_material(base)
+	var pw := lk.water_material(water)
+	_ok(base.get_shader_parameter(&"region_look") in [null, false] and water.get_shader_parameter(&"region_look") in [null, false],
+		"Belorgard's terrain and water materials keep the look path off")
+	_ok(page != base and bool(page.get_shader_parameter(&"region_look")) and bool(pw.get_shader_parameter(&"region_look")) and page.shader == base.shader,
+		"the page materials are copies with the path on (same shader)")
+	ow.free()
+	# ---- viewer queries
+	var far := Vector3(900.0, 0.0, -700.0)
+	var at := lk.atmosphere_at(far)
+	var am := lk.ambience_at(far)
+	var fa := lk.fauna_at(far)
+	var wo := lk.weather_odds_at(far)
+	print("     at %s: %s" % [far, str(at)])
+	print("     ambience %s" % str(am))
+	print("     fauna %s" % str(fa))
+	print("     weather %s" % str(wo))
+	_ok(Color.html_is_valid(String(at["sky_tint"])) and float(at["fog_density"]) > 0.0 and String(at["biome"]) != "", "atmosphere_at answers (%s)" % at["biome"])
+	_ok(not (am["day"] as Dictionary).is_empty() and not (fa["critters"] as Dictionary).is_empty() and (wo["fronts"] as Dictionary).size() == 6, "ambience_at, fauna_at and weather_odds_at answer")
+	var snap := lk.tint_snapshot({"weather_state": "clear", "sky_tint": "#9cc8ee"}, far)
+	_ok(snap.has("biome_fog_density") and String(snap["sky_tint"]) == String(at["sky_tint"]), "tint_snapshot carries the blended tints")
+	print("%s: %d passed, %d failed" % ["PASS" if fails == 0 else "FAIL", passes, fails])
+	quit(1 if fails > 0 else 0)
+
+
+## A line across a border between two biomes that both have looks: the blend (no grain) changes over >= 20 m and has
+## no jump over 25 % of the whole change in one metre; the grain makes it patchy.
+func _transition(lk: RegionBiomeLook) -> void:
+	var d := lk.design
+	var ms := F.Mat.MEADOW * 4 + 1
+	var found_n := 0
+	var tries := 0
+	for a_i in 64:
+		var ang := float(a_i) * 0.7
+		var dir := Vector2(cos(ang), sin(ang))
+		for r_i in range(6, 30):
+			var p := dir * float(r_i) * 40.0
+			if maxf(absf(p.x), absf(p.y)) < 420.0 or not d.extent().grow(-120.0).has_point(p):
+				continue
+			var ida := lk.biome_at(Vector3(p.x, 0, p.y))
+			var q := p + dir * 40.0
+			var idb := lk.biome_at(Vector3(q.x, 0, q.y))
+			if ida == idb or not lk.has_look[lk.slot_ids.find(ida)] or not lk.has_look[lk.slot_ids.find(idb)]:
+				continue
+			tries += 1
+			var c := (p + q) * 0.5
+			var smooth: Array[Color] = []
+			var grain: Array[Color] = []
+			for k in 201:
+				var s := c + dir * (float(k) - 100.0)
+				smooth.append(lk.ground_colour(s.x, 0.0, s.y, ms, false, false))
+				grain.append(lk.ground_colour(s.x, 0.0, s.y, ms, true, false))
+			var total := _dist(smooth[0], smooth[200])
+			if total < 0.06:
+				continue
+			# Projection of each sample onto the start->end colour line, 0..1.
+			var c0 := smooth[0].linear_to_srgb()
+			var c1 := smooth[200].linear_to_srgb()
+			var axis := Vector3(c1.r - c0.r, c1.g - c0.g, c1.b - c0.b)
+			var proj := PackedFloat32Array()
+			for col in smooth:
+				var cs := col.linear_to_srgb()
+				proj.append(Vector3(cs.r - c0.r, cs.g - c0.g, cs.b - c0.b).dot(axis) / axis.length_squared())
+			var i10 := -1
+			var i90 := -1
+			for k in 201:
+				if i10 < 0 and proj[k] > 0.1:
+					i10 = k
+				if proj[k] < 0.9:
+					i90 = k + 1
+			var width := i90 - i10
+			var jump := 0.0
+			var back := 0.0
+			var peak := -INF
+			for k in 200:
+				jump = maxf(jump, _dist(smooth[k], smooth[k + 1]) / total)
+				peak = maxf(peak, proj[k])
+				back = maxf(back, peak - proj[k])
+			# Patchy: the grain dither pulls single metres well off the smooth blend inside the transition.
+			var patch := 0
+			for k in 201:
+				var cg := grain[k].linear_to_srgb()
+				var pg := Vector3(cg.r - c0.r, cg.g - c0.g, cg.b - c0.b).dot(axis) / axis.length_squared()
+				if absf(pg - proj[k]) > 0.15:
+					patch += 1
+			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch])
+			_ok(width >= 20, "border %s/%s: the colour changes over >= 20 m (%d m)" % [ida, idb, width])
+			_ok(jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
+			_ok(back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])
+			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
+			found_n += 1
+			break
+		if found_n >= 4:
+			break
+	var found := found_n > 0
+	_ok(found, "a border between two looked biomes was found and sampled (%d sampled of %d candidates)" % [found_n, tries])

@@ -581,7 +581,12 @@
         0.3,
         2.5
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.province_scale",
@@ -758,7 +763,12 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.quirk_intensity",
@@ -1219,7 +1229,13 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "culture.count",
@@ -1257,7 +1273,13 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "culture.biome_adaptation",
@@ -1274,7 +1296,13 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "economy.goods_set",
@@ -3175,7 +3203,13 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "content.flora_density",
@@ -3196,7 +3230,12 @@
         0.25,
         1.75
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "content.clutter",
@@ -3212,7 +3251,13 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "content.age_bias",
@@ -3228,7 +3273,13 @@
         -1.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "content.storeys_max",
@@ -3248,7 +3299,13 @@
         1,
         2
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "content.ruin_frequency",
@@ -5117,7 +5174,8 @@
       "doc": "First-person great-helm view slit (combat feel).",
       "live": true,
       "scope": "player",
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "a closed helm the hero can put on: PlayerController draws the slit for one (HelmView, tests/config_live/test_config_live_look_knobs.gd), no kit, shop or smith gives him one yet"
     },
     {
       "key": "monsters.migration_rate",
@@ -5266,7 +5324,13 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region: the country round Belorgard reads it, and New Journey builds that only with the region on",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd",
+        "res://tests/config_live/test_config_live_look_knobs.gd"
+      ]
     },
     {
       "key": "settlement.seat_grandeur",

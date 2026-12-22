@@ -31,6 +31,9 @@ func _orphan_count() -> int:
 	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
 
+const BARROW_VIEW_MAX := 40             # pieces of the barrow in one view: measured 35 of its 36, from the reliquary back to the entrance (28 from the entrance)
+
+
 func _settle(frames := 3) -> void:
 	for _i in frames:
 		await physics_frame
@@ -48,9 +51,13 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 	var confetti_cubes := 0
 	var unranged_multimeshes := 0
 	var shadow_sets := 0
+	var hidden: Array[StringName] = []
 	var stack: Array[Node] = [root_node]
 	while not stack.is_empty():
 		var cur := stack.pop_back() as Node
+		if cur is Node3D and not (cur as Node3D).visible:
+			hidden.append(cur.name)              # nothing under it is drawn
+			continue
 		if cur is MeshInstance3D:
 			var mi := cur as MeshInstance3D
 			if mi.visible and mi.mesh != null:
@@ -69,6 +76,8 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 				# no range by design; everything drawn has one.
 				if mmi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 					shadow_sets += 1
+				elif mmi.get_parent() is FloraField or mmi.get_parent() is GroundCarpet:
+					pass                       # world/nature: every plant has its own range, kept by its shader
 				elif mmi.visibility_range_end <= 0.0 and mmi.visibility_range_begin <= 0.0:
 					unranged_multimeshes += 1
 					print("  unranged: %s (%d)" % [mmi.get_path() if mmi.is_inside_tree() else mmi.name, mmi.multimesh.instance_count])
@@ -91,7 +100,29 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 		"confetti_cubes": confetti_cubes,
 		"unranged_multimeshes": unranged_multimeshes,
 		"shadow_sets": shadow_sets,
+		"hidden": hidden,
 	}
+
+
+## The barrow's drawn pieces as the lens at `from`, looking at `to`, has them: {shown: not hidden, seen: also in its view}.
+func _pieces(vw: ValleyWorld, cam: Camera3D, from: Vector3, to: Vector3) -> Dictionary:
+	cam.global_position = from
+	cam.look_at(to)
+	await _settle(2)
+	var out := {"shown": 0, "seen": 0, "all": 0}
+	for vis: Node in vw.find_children("DungeonVisuals", "Node3D", true, false):
+		for mi: Node in vis.find_children("*", "MeshInstance3D", true, false):
+			out.all += 1
+			if not (mi as MeshInstance3D).is_visible_in_tree():
+				continue
+			out.shown += 1
+			var box := (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			var inside := true
+			for pl: Plane in cam.get_frustum():
+				var near := box.position + Vector3(0.0 if pl.normal.x > 0.0 else box.size.x, 0.0 if pl.normal.y > 0.0 else box.size.y, 0.0 if pl.normal.z > 0.0 else box.size.z)
+				inside = inside and not pl.is_point_over(near)
+			out.seen += int(inside)
+	return out
 
 
 func _build_full_valley_world(seed_val: int) -> Dictionary:
@@ -305,6 +336,50 @@ func _run() -> void:
 			int(bare["cells"]), int(bare["bare"]), int(bare["least"]),
 		],
 		"ms=%d|omni=%d|trees=%d|bare=%d" % [mesh_surfaces, int(metrics["omni_total"]), int(fs.get("trees", 0)), int(bare["bare"])])
+
+	# P4-06b: the barrow is drawn in pieces (one a room's breadth, so that a lens inside draws only what it faces). They
+	# count for nothing outside: no piece is shown while nobody is in the level. Inside, what one view holds has a limit.
+	var cam := Camera3D.new()
+	cam.fov = 75.0
+	cam.far = 4000.0
+	root.add_child(cam)
+	cam.make_current()
+	var up := Vector3(0.0, 1.7, 0.0)
+	var out_of := (p_barrow - p_vil) * Vector3(1, 0, 1)
+	var outside := {
+		"square": await _pieces(vw, cam, p_vil + up, p_barrow + up),
+		"mill": await _pieces(vw, cam, p_mill + up, p_barrow + up),
+		"mouth, away": await _pieces(vw, cam, p_barrow + up - out_of.normalized() * 3.0, p_vil + up),
+		"mouth, in": await _pieces(vw, cam, p_barrow + up - out_of.normalized() * 3.0, p_barrow + up),
+	}
+	var in_at: Vector3 = vw.dungeon_entrance_world() + up
+	var hero_at: Vector3 = vw.dungeon_hero_world() + up
+	var inside := {
+		"entrance": await _pieces(vw, cam, in_at, hero_at),
+		"reliquary": await _pieces(vw, cam, hero_at, in_at),
+		"reliquary, away": await _pieces(vw, cam, hero_at, hero_at * 2.0 - in_at),
+	}
+	var gone: Dictionary = await _pieces(vw, cam, p_vil + up, p_barrow + up)      # and he is out again
+	# Planted: with nothing hiding them they are shown outside (so the gate can fail), and what the far plane alone did.
+	for vis: Node in vw.find_children("DungeonVisuals", "Node3D", true, false):
+		(vis as Node3D).visible = true
+	vw.set_process(false)
+	var bare_out: Dictionary = await _pieces(vw, cam, p_barrow + up, p_barrow + up + Vector3(50.0, 0.0, 0.0))
+	vw.set_process(true)
+	await _settle(2)
+	cam.queue_free()
+	var shown_out := int(gone.shown)
+	for k: String in outside:
+		shown_out += int(outside[k].shown)
+	var most_in := 0
+	var least_in := 1 << 30
+	for k2: String in inside:
+		most_in = maxi(most_in, int(inside[k2].seen))
+		least_in = mini(least_in, int(inside[k2].shown))
+	_gate("P4-06b", int(gone.all) > 20 and shown_out == 0 and least_in == int(gone.all) and most_in <= BARROW_VIEW_MAX and int(bare_out.shown) == int(gone.all),
+		"The barrow's pieces: none shown from the square, the mill or its mouth; all there inside, at most %d in one view" % BARROW_VIEW_MAX,
+		"outside=%s inside=%s after=%s planted=%s" % [outside, inside, gone, bare_out],
+		"%d|%d|%d" % [int(gone.all), shown_out, most_in])
 
 	# P4-07: 2 km Ringed Mountain Vista Extends >= 900 m on ALL 4 Cardinal Directions!
 	var vista_mi := vw.find_child("MountainHorizonVista2km", true, false) as MeshInstance3D

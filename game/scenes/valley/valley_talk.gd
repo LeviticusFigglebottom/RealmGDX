@@ -178,7 +178,6 @@ func _maud_menu(menu: Array) -> Array:
 func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := ValleyOpening.of(host).enrich(player_slot, resp)
 	var npc := int(out.get("npc", 0))
-	_speak(npc, out.get("lines", []))
 	if npc == 0 or bool(out.get("closed", false)):
 		return out
 	if _is_maud(npc):
@@ -224,26 +223,12 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	resp["lines"] = lines
 
 
-## The resident's face says the line: the mouth moves as long as it would take to say, and the brow follows how they
-## feel about the player's company.
-func _speak(npc: int, lines: Array) -> void:
+func _speaker_rig(npc: int) -> VoxelRig:
+	if _is_maud(npc) and _mounts() != null:
+		return _mounts().master_rig as VoxelRig
 	var r := _residents()
-	var a := r.agent(_resident_key(npc)) if r != null and npc != 0 else null
-	if a == null or a.rig == null or not is_instance_valid(a.rig):
-		return
-	var said := 0.0
-	var words := ""
-	for l: Dictionary in lines:
-		if int(l.get("who", 0)) == npc:
-			said += VoxelRig.speech_secs(String(l.get("text", "")))
-			words = String(l.get("text", ""))          # the last thing said is what the face stays with
-	var rig := a.rig as VoxelRig
-	rig.talk(minf(said, 9.0))
-	var mood := int((_store().call(&"person", npc) as Dictionary).get("mood", 0)) if _store().has_method(&"person") else 0
-	rig.set_mood(FacePlay.mood_of(words, mood), said + 2.0)
-	var hero := _player_body()
-	if hero != null:
-		rig.glance(hero.global_position + Vector3.UP * 1.6, said + 2.0)
+	var a := r.agent(_resident_key(npc)) if r != null else null
+	return a.rig as VoxelRig if a != null and a.rig != null and is_instance_valid(a.rig) else null
 
 
 func _is_giver(npc: int) -> bool:
