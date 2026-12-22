@@ -3076,6 +3076,11 @@
    "collections": []
   },
   {
+   "id": "combat.sellswords",
+   "match": "combat/sellswords.json",
+   "collections": []
+  },
+  {
    "id": "progression.manor_live",
    "match": "progression/manor_live.json",
    "collections": [

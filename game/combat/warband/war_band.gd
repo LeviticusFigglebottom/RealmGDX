@@ -20,6 +20,8 @@ signal order_given(slot: int, order: String, rec: Dictionary)
 signal member_joined(slot: int, member: Dictionary)
 signal member_left(slot: int, member: Dictionary, why: String)
 signal morale_changed(slot: int, state: String, milli: int)
+## A sellsword contract was signed, served, broken or paid off (SellswordContract): rec {event, company, line, ...}.
+signal contract_event(slot: int, rec: Dictionary)
 
 const SCHEMA_VERSION := 1
 const HARD_CAP := 20
@@ -27,7 +29,9 @@ const KNOB := "player.warband_cap"
 const ROW_BASE := 100000          # ValleyCombatEncounters target-row slot of a member: ROW_BASE + slot * 1000 + num
 const STREAM := RealmRng.STREAM_CNT_TEXT
 const STREAM_FIGHT := RealmRng.STREAM_MON_RESPONSE
-const OPS := [&"warband_order", &"warband_hire", &"warband_muster", &"warband_dismiss", &"warband_pay"]
+const OPS := [&"warband_order", &"warband_hire", &"warband_muster", &"warband_dismiss", &"warband_pay", &"warband_contract",
+	&"warband_break", &"warband_merc_pay"]
+const PRICE_KNOB := "player.sellsword_price_mult"
 
 var world_seed := 1
 ## () -> int: the live cap (the valley: a host override, else the data). Defaults to the data.
@@ -46,6 +50,9 @@ var companions_fn: Callable = Callable()
 var wage_mult_fn: Callable = Callable()
 ## () -> int: today's day number (the valley: Chronicle tick / 1440). Invalid: wages wait for the first settle_days.
 var today_fn: Callable = Callable()
+## () -> float: the live sellsword price multiplier (the valley: a host's `player.sellsword_price_mult` override, else
+## data/combat/sellswords.json `price_mult`; 0 = no contracts). Invalid: the data's.
+var contract_price_mult_fn: Callable = Callable()
 var retinue: CompanionRetinueSim = null
 var _slots: Dictionary = {}       # slot -> state (see _new_state)
 var command_log: Array = []       # {slot, op, args, ok, error}
@@ -58,6 +65,9 @@ static func _ops_registered() -> bool:
 	ok = CommandOps.register(&"warband_muster", CommandOps.Route.BUBBLE, []) and ok
 	ok = CommandOps.register(&"warband_dismiss", CommandOps.Route.BUBBLE, ["member"]) and ok
 	ok = CommandOps.register(&"warband_pay", CommandOps.Route.BUBBLE, []) and ok
+	ok = CommandOps.register(&"warband_contract", CommandOps.Route.BUBBLE, ["company", "days"]) and ok
+	ok = CommandOps.register(&"warband_break", CommandOps.Route.BUBBLE, []) and ok
+	ok = CommandOps.register(&"warband_merc_pay", CommandOps.Route.BUBBLE, ["company"]) and ok
 	return ok
 
 
@@ -102,7 +112,8 @@ func max_size() -> int:
 
 func _new_state(slot: int) -> Dictionary:
 	return {"slot": slot, "order": "follow", "hold": [0, 0, 0], "hold_yaw_mrad": 0, "next_num": 1, "members": [],
-		"shouts": 0, "hires": 0, "kills": 0, "losses": 0, "rally_t": -1000.0, "wage_day": -1, "wages_paid": 0, "deserted": 0}
+		"shouts": 0, "hires": 0, "kills": 0, "losses": 0, "rally_t": -1000.0, "wage_day": -1, "wages_paid": 0, "deserted": 0,
+		"contract": {}, "merc": {}, "march_army": 0}
 
 
 func ensure_slot(slot: int) -> Dictionary:
@@ -228,9 +239,18 @@ func execute(cmd: GameCommand) -> Dictionary:
 			&"warband_muster":
 				res = _muster(cmd.slot)
 			&"warband_dismiss":
-				res = _dismiss(cmd.slot, String(cmd.args["member"]), "dismissed")
+				if String(member(cmd.slot, String(cmd.args["member"])).get("source", "")) == SellswordContract.SOURCE:
+					res = {"ok": false, "error": "under contract"}      # a company leaves whole: break the contract at its camp
+				else:
+					res = _dismiss(cmd.slot, String(cmd.args["member"]), "dismissed")
 			&"warband_pay":
 				res = _pay_arrears(cmd.slot)
+			&"warband_contract":
+				res = SellswordContract.sign(self, cmd.slot, String(cmd.args["company"]), int(cmd.args["days"]))
+			&"warband_break":
+				res = SellswordContract.break_contract(self, cmd.slot)
+			&"warband_merc_pay":
+				res = SellswordContract.pay_debt(self, cmd.slot, String(cmd.args["company"]))
 	command_log.append({"slot": cmd.slot, "op": String(cmd.op), "ok": bool(res.get("ok", false)), "error": String(res.get("error", ""))})
 	if command_log.size() > 256:
 		command_log = command_log.slice(128)
@@ -391,6 +411,14 @@ func wage_mult() -> float:
 	return clampf(float(wages_doc().get("mult", 1.0)), 0.0, 10.0)
 
 
+func contract_price_mult() -> float:
+	if contract_price_mult_fn.is_valid():
+		var v: Variant = contract_price_mult_fn.call()
+		if (v is int or v is float) and not (v is bool):
+			return clampf(float(v), 0.0, 10.0)
+	return clampf(float(SellswordContract.doc().get("price_mult", 1.0)), 0.0, 10.0)
+
+
 func wage_for_kind(kd: Dictionary) -> int:
 	return maxi(0, roundi(float(kd.get("wage_cp_day", 0)) * wage_mult()))
 
@@ -454,12 +482,15 @@ func settle_days(slot: int, today: int) -> Dictionary:
 	if short_days > 0:
 		_morale_delta(slot, -int(wd.get("unpaid_morale_milli", 12000)) * short_days)
 	var gone: Array = []
+	var gone_m: Array = []
 	var after := maxi(1, int(wd.get("desert_after_days", 3)))
 	for m: Dictionary in living(slot).duplicate():
 		if int(m.get("unpaid_days", 0)) >= after:
 			_dismiss(slot, String(m["id"]), "deserted")
 			st["deserted"] = int(st.get("deserted", 0)) + 1
 			gone.append(String(m["name"]))
+			gone_m.append(m)
+	var cr := SellswordContract.on_dawn(self, slot, today, gone_m)     # a sellsword contract served, walked or broken
 	var caps: Dictionary = wd.get("captions", {})
 	var line := ""
 	if not gone.is_empty():
@@ -468,7 +499,9 @@ func settle_days(slot: int, today: int) -> Dictionary:
 		line = String(caps.get("short", "You owe %d copper in wages.")) % owed(slot)
 	elif paid > 0:
 		line = String(caps.get("paid", "Wages paid: %d copper.")) % paid
-	return {"days": days, "paid": paid, "short": short, "deserted": gone, "owed": owed(slot), "line": line}
+	if String(cr.get("line", "")) != "":
+		line = String(cr.line) if line == "" else "%s %s" % [line, String(cr.line)]
+	return {"days": days, "paid": paid, "short": short, "deserted": gone, "owed": owed(slot), "line": line, "contract": cr}
 
 
 ## warband_pay: pays every member what he is owed, in hire order, while the purse holds it.
@@ -570,7 +603,8 @@ func slot_to_dict(slot: int) -> Dictionary:
 		"hold_yaw_mrad": int(st["hold_yaw_mrad"]), "next_num": int(st["next_num"]), "members": ms,
 		"shouts": int(st["shouts"]), "hires": int(st["hires"]), "kills": int(st.get("kills", 0)), "losses": int(st.get("losses", 0)),
 		"morale_milli": morale_milli(slot), "wage_day": int(st.get("wage_day", -1)), "wages_paid": int(st.get("wages_paid", 0)),
-		"deserted": int(st.get("deserted", 0))}
+		"deserted": int(st.get("deserted", 0)), "contract": SellswordContract.to_save(st.get("contract", {}) as Dictionary),
+		"merc": (st.get("merc", {}) as Dictionary).duplicate(true), "march_army": int(st.get("march_army", 0))}
 
 
 static func validate(d: Dictionary) -> String:
@@ -593,7 +627,7 @@ static func validate(d: Dictionary) -> String:
 		if id == "" or seen.has(id):
 			return "a member has no id or a duplicate id"
 		seen[id] = true
-		if not (String(m.get("source", "")) in ["retainer", "companion"]):
+		if not (String(m.get("source", "")) in ["retainer", "companion", SellswordContract.SOURCE]):
 			return "member %s: unknown source" % id
 		for k: String in ["num", "hp_x10", "max_hp_x10"]:
 			if not (m.get(k) is int or (m.get(k) is float and float(m[k]) == floorf(float(m[k])))):
@@ -603,6 +637,9 @@ static func validate(d: Dictionary) -> String:
 		for k: String in ["wage_cp", "owed_cp", "unpaid_days"]:
 			if m.has(k) and (not (m[k] is int or (m[k] is float and float(m[k]) == floorf(float(m[k])))) or int(m[k]) < 0):
 				return "member %s: %s must be a whole number >= 0" % [id, k]
+	var cv := SellswordContract.validate(d.get("contract", {}), d.get("merc", {}))
+	if cv != "":
+		return cv
 	var mm: Variant = d.get("morale_milli", 0)
 	if not (mm is int or mm is float) or int(mm) < CompanionRetinueSim.MORALE_MIN or int(mm) > CompanionRetinueSim.MORALE_MAX:
 		return "morale_milli out of range"
@@ -628,6 +665,9 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 	st["wage_day"] = int(d.get("wage_day", -1))
 	st["wages_paid"] = int(d.get("wages_paid", 0))
 	st["deserted"] = int(d.get("deserted", 0))
+	st["contract"] = SellswordContract.from_save(d.get("contract", {}))
+	st["merc"] = SellswordContract.merc_from_save(d.get("merc", {}))
+	st["march_army"] = int(d.get("march_army", 0))
 	var ms: Array = []
 	for m_v: Variant in (d["members"] as Array):
 		var r: Dictionary = (m_v as Dictionary).duplicate(true)
@@ -645,6 +685,10 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 		r["kills"] = int(r.get("kills", 0))
 		r["alive"] = bool(r.get("alive", true))
 		r["down"] = bool(r.get("down", false))
+		if String(r.get("source", "")) == SellswordContract.SOURCE:
+			r["wage_cp"] = int(r.get("wage_cp", 0))
+			r["owed_cp"] = int(r.get("owed_cp", 0))
+			r["unpaid_days"] = int(r.get("unpaid_days", 0))
 		if String(r.get("source", "")) == "retainer":
 			r["wage_cp"] = int(r.get("wage_cp", wage_for_kind(WarBandData.retainer_kind(String(r.get("kind", ""))))))
 			r["owed_cp"] = int(r.get("owed_cp", 0))

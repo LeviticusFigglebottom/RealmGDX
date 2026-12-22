@@ -392,13 +392,17 @@ func _run() -> void:
 	var gs := s.game_session
 	_set_purse(lv, slot, 5)            # setup: the purse is nearly empty
 	var m0 := b.morale_milli(slot)
+	var cap0 := wb.caption_log.size()
 	var live0 := b.living(slot).size()
 	await _wait_hours(lv, 24)
 	await _frames(2)
 	var owed1 := b.owed(slot)
 	_ok("WAGES", "short of coin the day's wages are owed and morale falls", owed1 >= 6 * live0 - 5 and b.morale_milli(slot) < m0,
 		"owed %d, morale %d -> %d" % [owed1, m0, b.morale_milli(slot)])
-	_ok("WAGES", "the caption strip says so", wb.caption_log.size() > 0 and String(wb.caption_log.back()).contains("owe"), String(wb.caption_log.back()) if wb.caption_log.size() > 0 else "")
+	# The wages line, wherever it falls among the day's captions (a band whose morale was low after the battle may rout
+	# on the same dawn, and the rout's caption comes after it).
+	var said := wb.caption_log.slice(cap0).filter(func(c: Variant) -> bool: return String(c).contains("owe"))
+	_ok("WAGES", "the caption strip says so", not said.is_empty(), str(wb.caption_log.slice(cap0)))
 	# Save and load keep what is owed.
 	lv.quick_save_base = _tmp_root.path_join("qs").path_join("war.rlmsav")
 	DirAccess.make_dir_recursive_absolute(_tmp_root.path_join("qs"))
