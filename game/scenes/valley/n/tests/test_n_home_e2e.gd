@@ -126,6 +126,34 @@ func _stand(lv: LivingValley, p: Vector3, look_at: Vector3) -> void:
 
 
 ## A row of the open card, pressed as its button is (the presenter's choice signal).
+## Lane N time (QA audit 1 item 8): beds are for the night. Until dusk, the wait key (rest_wait through
+## Input.parse_input_event) and the wait card's "until dusk" (or an hour at a time) pass the day first.
+func _wait_for_night(lv: LivingValley) -> void:
+	var guard := 0
+	while not ValleyOrientation.may_sleep(lv) and guard < 14:
+		guard += 1
+		if lv._is_any_modal_open():
+			for down: bool in [true, false]:
+				var esc := InputEventKey.new()
+				esc.keycode = KEY_ESCAPE
+				esc.physical_keycode = KEY_ESCAPE
+				esc.pressed = down
+				Input.parse_input_event(esc)
+				await _frames(2)
+			continue
+		for pressed: bool in [true, false]:
+			var ev := InputEventAction.new()
+			ev.action = &"rest_wait"
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+			await _frames(2)
+		var rest := ValleyRest.of(lv)
+		if not rest.card_open():
+			break
+		rest._card.choice_selected.emit("wait_dusk" if rest.choice_ids().has("wait_dusk") else "wait_hour")
+		await _frames(2)
+
+
 func _pick(hs: ValleyHomestead, id: String) -> void:
 	hs._card.choice_selected.emit(id)
 	await _frames(1)
@@ -154,8 +182,12 @@ func _coin(lv: LivingValley) -> int:
 ## Shifts at the forge until the purse holds `want` (the interact key, standing 4 m from the anvil).
 func _earn(lv: LivingValley, want: int) -> int:
 	var sm := lv.world.smithy_pos
-	var spot := sm + Vector3(4.0, 0.0, 0.0)
-	await _stand(lv, spot, sm)
+	# Where the HUD offers the shift (one rule for E: QA audit 1 item 3; the craft forge and the farrier stand close by).
+	for k in 16:
+		var a := TAU * float(k) / 16.0
+		await _stand(lv, sm + Vector3(sin(a), 0.0, cos(a)) * 4.0, sm)
+		if lv.hud != null and lv.hud.prompt_text().contains("Work at the Smithy"):
+			break
 	var shifts := 0
 	while _coin(lv) < want and shifts < 80:
 		var c0 := _coin(lv)
@@ -178,6 +210,7 @@ func _camp_until_day(lv: LivingValley, hs: ValleyHomestead, slot: int) -> int:
 	var d0 := hs.days_seen
 	var n := 0
 	while hs.days_seen == d0 and n < 4:
+		await _wait_for_night(lv)
 		await _stand(lv, hs.sites[hs.site_of(slot)]["table"] + Vector3(0.0, 0.0, 1.4), hs.sites[hs.site_of(slot)]["table"])
 		await _press_interact()
 		if not hs.card_open():
@@ -402,7 +435,8 @@ func _section_play() -> void:
 		guard += 1
 	await _pick(hs, "leave")
 
-	# a night in your own bed: the day of trade
+	# a night in your own bed: the day of trade (beds by night: wait for dusk first)
+	await _wait_for_night(lv)
 	await _stand(lv, door + (door - pos).normalized() * 0.6, door)
 	await _press_interact()
 	var rest0 := int(lv.session.surfaces.player_state(slot).get("rest_count", 0))

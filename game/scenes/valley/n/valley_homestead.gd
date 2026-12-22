@@ -645,7 +645,7 @@ func table_choices(slot: int) -> Array:
 						parts.append("%d %s" % [int(bill[g2]), word(g2)])
 				out.append({"id": "plan:" + pid, "text": word("plan_choice", {"name": word(pid), "fee": int(pd.get("fee", 0))}),
 					"enabled": have >= int(pd.get("fee", 0)), "hint": word("plan_hint", {"bill": ", ".join(parts), "labour": wage, "days": days})})
-			out.append({"id": "camp", "text": word("camp"), "enabled": true, "hint": word("camp_hint")})
+			out.append({"id": "camp", "text": word("camp"), "enabled": _night(), "hint": word("camp_hint") if _night() else word("sleep_hint_day")})
 		"building":
 			var st: Dictionary = state[slot]
 			var plan_id := String(st["plan"])
@@ -668,7 +668,7 @@ func table_choices(slot: int) -> Array:
 				var wage := stage_wage(plan_id, stg)
 				out.append({"id": "hire", "text": word("hire", {"next": word("next_stage_%d" % (stg + 1)), "wage": wage}),
 					"enabled": have >= wage, "hint": word("hire_hint")})
-			out.append({"id": "camp", "text": word("camp"), "enabled": true, "hint": word("camp_hint")})
+			out.append({"id": "camp", "text": word("camp"), "enabled": _night(), "hint": word("camp_hint") if _night() else word("sleep_hint_day")})
 		"home":
 			var biz := business(slot)
 			if not biz.is_empty():
@@ -703,7 +703,7 @@ func door_choices(slot: int) -> Array:
 	var h := home(slot)
 	var furn: Dictionary = h.get("furnishings", {})
 	var has_bed := String(furn.get("bed", "")) != ""
-	out.append({"id": "sleep", "text": word("sleep"), "enabled": has_bed, "hint": word("sleep_hint_ok" if has_bed else "sleep_hint_none")})
+	out.append({"id": "sleep", "text": word("sleep"), "enabled": has_bed and _night(), "hint": word("sleep_hint_none") if not has_bed else (word("sleep_hint_ok") if _night() else word("sleep_hint_day"))})
 	var have := _coin(slot)
 	var fmap: Dictionary = cfg().get("furnish", {})
 	for sk: Variant in furn.keys():
@@ -914,6 +914,11 @@ func _add_pile(slot: int, good: String, n: int) -> void:
 	pile[good] = int(pile.get(good, 0)) + n
 
 
+## Lane N time (QA audit 1 item 8): beds are for the night (ValleyOrientation.may_sleep); true without a valley.
+func _night() -> bool:
+	return host == null or ValleyOrientation.may_sleep(host)
+
+
 ## A night in the slot's own bed: the &"rest" outcome without an inn's lease (ValleySurfaces.rest_at_home), then the
 ## living clock runs to first light (ValleyOrientation.after_rest), as the Flagon's rest does, and the journey saves.
 ## `camp` true: a night rolled in a blanket on the slot's own plot while it is being built (no bed needed).
@@ -926,6 +931,8 @@ func sleep_at_home(slot: int, camp := false) -> Dictionary:
 		return {"ok": false, "error": "no_plot"}
 	if not camp and (phase(slot) != "home" or String(furn.get("bed", "")) == ""):
 		return {"ok": false, "error": "no_bed"}
+	if host != null and slot == _slot() and not _night():
+		return {"ok": false, "error": "not_night", "line": word("sleep_hint_day")}
 	var before := int(s.surfaces.player_state(slot).get("rest_count", 0))
 	var r: Dictionary = s.surfaces.rest_at_home(slot, &"plot" if camp else &"homestead", 8)
 	if not bool(r.get("ok", false)):

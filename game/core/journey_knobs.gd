@@ -30,6 +30,7 @@ const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "com
 ## Camera View pref, which LivingValley._starting_view reads; untouched, the slot keeps its own Settings view.
 const PLAYER_PREFS := {
 	"combat.style": "gameplay.combat_style",
+	"combat.directional_assist": "gameplay.directional_assist",
 	"content.gore": "gameplay.gore",
 	"camera.default": "camera.perspective",
 }

@@ -617,21 +617,24 @@ func visit(words: Array, plan: Array = [], label := "") -> Dictionary:
 	return {"ok": true, "id": String(p.id), "card": c, "clicked": clicked, "before": before, "after": state()}
 
 
-## Sleeps: the Flagon's room by its door (the key a few steps out, as test_z_long_play does). Returns minutes slept.
+## Sleeps: the Flagon's room by its door, the key pressed where the HUD offers the rest (E does nothing where the HUD
+## shows no words: QA audit 1 item 3, test_z_e_rule). Returns minutes slept.
 func sleep_flagon() -> int:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := tick()
 	var b0 := state()
-	for dist: float in [5.0, 6.5, 4.0]:
+	var pr := ""
+	for dist: float in [2.0, 1.5, 2.6, 1.0]:
 		await run_to(door + od * dist)
 		LJ.face(v, door + od * (dist + 4.0))
-		await frames(1)
-		if v.interact_target().is_empty():
+		await frames(2)
+		pr = v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position) if v.hud.has_method(&"_resolve_parent_proximity_prompt") else ""
+		if pr.contains("Rest at the Tavern"):
 			break
-	var pr := v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position) if v.hud.has_method(&"_resolve_parent_proximity_prompt") else ""
 	await press(&"interact")
+	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 	await frames(6)
 	var ms := modal_state()
 	var c := read_card()

@@ -33,6 +33,7 @@
     "why_not_for_sale": "The house is not for sale.",
     "why_other": "The sale is refused: {error}.",
     "locked": "The door is locked. It is someone else's home.",
+    "not_night": "It is no time for bed. Beds are for the night, from dusk (18:00); wait with the rest key.",
     "home_title": "{label}",
     "home_body": "Your own door, your own hearth.",
     "home_body_lodger": "Your own door, your own hearth. {lodger} has the spare room.",

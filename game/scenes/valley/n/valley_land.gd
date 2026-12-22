@@ -369,33 +369,12 @@ func now_minutes() -> int:
 	return _tick_now() + owed
 
 
-## Moves the valley's time on by `minutes` the way sleeping does (ValleyOrientation.sleep_until_morning): through the
-## living clock, so the same refresh runs and the same signals fire; the sky follows, and what the Chronicle's whole
-## hours do not take stays owed on the clock (its carry), so short work adds up.
+## Moves the valley's time on by `minutes` the way sleeping does: the one way time is passed on purpose
+## (ValleyOrientation.pass_minutes: the living clock, the sky with it, the Chronicle's carry owed on the clock).
 func pass_time(minutes: int) -> void:
 	if minutes <= 0 or host == null:
 		return
-	var s := _session()
-	if s == null or s.chronicle == null:
-		return
-	var t0 := _tick_now()
-	var target := now_minutes() + minutes
-	var clock: Variant = host.get(&"living_clock")
-	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
-	if lc != null:
-		lc.advance_minutes(target - t0)
-		lc.flush_jobs()
-	else:
-		s.chronicle.call(&"run_to_tick", target)
-		s.sync_all()
-	var t1 := _tick_now()
-	var rig: Variant = host.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
-		r.acknowledge_tick(t1)
-	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+	ValleyOrientation.pass_minutes(host, minutes)
 	_catch_up()
 
 

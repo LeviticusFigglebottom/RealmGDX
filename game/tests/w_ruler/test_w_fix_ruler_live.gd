@@ -210,6 +210,8 @@ func _run() -> void:
 	var hire := await p.visit(["side:warband_muster"], [["hire:yard_sword"]], "muster: hire")
 	var march: Array = ((hire.get("card", {}) as Dictionary).get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return String(c.id).begins_with("march:") and bool(c.on))
 	_gate("R6", not march.is_empty(), "the muster card offers to march with the realm's host", str(march))
+	# Lane X (QA audit 1 item 7): a companion is earned; Bram asks for a lesson at the drill ring first.
+	await p.visit(["skills:drill_master"], [["lesson_"]], "a lesson at the drill ring")
 	await p.visit(["comp:ask:comp_bram"], [["join"]], "Bram")
 	await p.visit(["comp:ask:comp_maren"], [["join"]], "Maren")
 	var n0 := _band().size()

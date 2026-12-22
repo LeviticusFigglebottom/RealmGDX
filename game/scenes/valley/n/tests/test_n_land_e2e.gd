@@ -336,9 +336,13 @@ func _play(lv: LivingValley) -> void:
 	if s.surfaces.goods_of(slot, &"meat_fish") > 0 and await _open(lv, land, "buyer"):
 		var j0 := (s.surfaces.player_state(slot).get("journal", []) as Array).size()
 		r = await _press(land, "sell:meat_fish")
-		_ok("MARKET", "a second sale past the mark: the buyer answers with the glut and the journal records the prices",
-			bool(r.get("ok", false)) and String(r.get("line", "")).find("Half the square") >= 0 and (s.surfaces.player_state(slot).get("journal", []) as Array).size() > j0,
-			"glut=%d %s" % [land.glut_bp(&"meat_fish"), String(r.get("line", ""))])
+		# The hunt's meat varies with the hour it is stalked (2 or 3 for one kill), so the second sale may stop just short
+		# of the mark: the rule checked is that the buyer speaks of the glut exactly when the glut is past the mark.
+		var past := land.glut_bp(&"meat_fish") >= int(ValleyLand.cfg("market").get("notice_at_bp", 1200))
+		var told := String(r.get("line", "")).find("Half the square") >= 0
+		_ok("MARKET", "a second sale: the buyer answers with the glut exactly when it is past the mark; the journal records the prices",
+			bool(r.get("ok", false)) and told == past and (s.surfaces.player_state(slot).get("journal", []) as Array).size() > j0,
+			"glut=%d past=%s %s" % [land.glut_bp(&"meat_fish"), str(past), String(r.get("line", ""))])
 		await _leave(land)
 		glut_after_sale = land.glut_bp(&"meat_fish")
 

@@ -3,7 +3,7 @@ extends SceneTree
 ## (`docs/BACKLOG.md` lines 38-44, `data/biomes/_pois.json`, `game/world/pois/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST (Windows PowerShell 5.1):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://world/pois/tests/test_backlog_pois_integrated.gd
+##   godot --headless --path game --script res://world/pois/tests/test_backlog_pois_integrated.gd
 
 const VOX := 1.0 / 16.0
 const LOT_MARGIN := 12

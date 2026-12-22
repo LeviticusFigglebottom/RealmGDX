@@ -101,7 +101,7 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 					var r: Dictionary = L.rooms[rid]
 					if _overlap(blo, bhi, r.lo, r.hi, 2):
 						v.append("EDGE_CUTS_ROOM:%s:%s" % [e.id, rid])
-			if int(e.w) < 20 or int(e.h) < 32:
+			if int(e.w) < (DungeonSpace.CRAWL_W if String(e.kind) == "crawl" or int(e.w) == DungeonSpace.CRAWL_W else (DungeonSpace.MAIN_W if bool(e.get("main", false)) else DungeonSpace.SIDE_W)) or int(e.h) < 32:
 				v.append("EDGE_TOO_SMALL:%s:%dx%d" % [e.id, int(e.w), int(e.h)])
 		# corridors of different edges keep (w_a + w_b) / 2 + min_rock apart but where both end at one room's wall
 		var rects := {}

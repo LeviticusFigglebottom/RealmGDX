@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud Z: a long play of the merged game. New Journey with every system on (ZJ: needs full, crafting deep; politics
 ## and economy living), then 30 days in Belorgard by player commands only: each morning a drink at the well and a
 ## forge shift at the smithy, the notice board and the wanted post read in turn, every night a room at the Sunken
-## Flagon (the interact key a few steps out from its door), as often as the day needs. Every fifth day the quick-save key, then the quick-load
+## Flagon (the interact key by its door, under the rest's words), as often as the day needs. Every fifth day the quick-save key, then the quick-load
 ## key, and the game must come back as it was saved. Each day the walked valley is sampled with the P soak's own
 ## measures (tests/world/valley_soak.gd sample/save_sizes/check_bands) and the cost of a frame's logic is read.
 ##   LP1  thirty days pass by sleeping at the Flagon; every sleep moves the clock 1-14 hours (never none, never twice)
@@ -135,7 +135,7 @@ func _shift() -> int:
 	return purse() - p0
 
 
-## A night at the Flagon: a few steps out from its door, nothing else in view, the interact key.
+## A night at the Flagon: by its door where the HUD offers the rest, the interact key.
 func _rest() -> int:
 	var rate := int(v.session.surfaces.room_rate(&"sunken_flagon"))
 	for _i in 8:
@@ -146,13 +146,14 @@ func _rest() -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := tick()
-	for dist: float in [5.0, 6.5, 4.0]:
+	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
 		await _run_to(door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(1)
-		if v.interact_target().is_empty():
+		await _frames(2)
+		if v.hud.prompt_text().contains("Rest at the Tavern"):
 			break
 	await LJ.press(self, v, &"interact")
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(4)
 	return tick() - t0
 
