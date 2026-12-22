@@ -18,6 +18,8 @@
   "vantages": [
    {"id": "switchback_lookout", "xz": [-66.0, 151.0], "reach_m": 9.0, "bias_deg": -15.0, "title": "the lookout on the switchback", "prompt": "Look out over the valley", "reveal_m": 230.0}
   ],
+  "sight_doc": "No place is found while out of sight (WildSight): within sight_m, inside the cone the player faces (cone_deg either side), and with a clear line from the eye (eye_h above the feet) to one of the post's heights (post_h) over the ground and through walls; within near_m it is found whatever the way you face.",
+  "sight": {"sight_m": 16.0, "near_m": 3.0, "cone_deg": 75.0, "eye_h": 1.6, "step_m": 1.5, "clear_m": 0.25, "post_h": [0.8, 1.6, 2.6]},
   "max_places": 14,
   "max_chronicle_places": 4,
   "km_to_valley_m": 22.0,
@@ -163,6 +165,29 @@
    "Watchtower Crag & Sunken Barrow": "chalk_downs",
    "Belorgard Valley": "temperate_meadow"
   }
+ },
+ "country": {
+  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country'): the wild places of the wide country beyond Belorgard's page, planned by game/world/wild/places/wild_country.gd on the region's design (never a loaded page) and the seed. One place every road_step_m along each region road (the first at road_first_m plus a seeded shift of up to half a step), beside it within roadside_m of its edge for a roadside kind, else off_road_m; one on a ring hamlet_ring_m past each outlying hamlet's pad; one in each open page with nothing within page_empty_m of its middle (40 m to page_reach_m from it); the region's farmstead is a place of its own, called from the lane where its track meets the road (`site:farmstead` in nature_acts.json). Never on Belorgard's page (plus basin_margin_m), within a hamlet's radius plus town_clear_m, near a dungeon mouth or the farmstead (keep_out_m), on water (river_clear_m), a site's pad, slopes over max_slope, or within edge_m of the playable edge. Kinds drawn by the biome there (data/biomes/<biome>.json pois, weighted), none of skip_templates (nests are WildNests', bridges want a river crossing, entrances would ape the real dungeon mouths); the same kind never twice within repeat_m; every place spacing_m from the next. At most max_places. A country place is seen from further off than a valley one (sight_m) and its prompt reaches reach_bonus_m further (a rider on the road).",
+  "max_places": 40,
+  "road_step_m": 320.0,
+  "road_first_m": 120.0,
+  "roadside_m": [3.0, 8.0],
+  "off_road_m": [8.0, 18.0],
+  "reach_bonus_m": 3.0,
+  "hamlet_ring_m": [70.0, 120.0],
+  "page_empty_m": 260.0,
+  "page_reach_m": 200.0,
+  "basin_margin_m": 24.0,
+  "town_clear_m": 70.0,
+  "keep_out_m": {"entrance": 60.0, "farmstead": 45.0},
+  "river_clear_m": 4.0,
+  "max_slope": 0.6,
+  "edge_m": 40.0,
+  "repeat_m": 650.0,
+  "spacing_m": 150.0,
+  "skip_templates": ["nest", "bridge", "entrance"],
+  "default_biome": "temperate_meadow",
+  "sight_m": 32.0
  },
  "rules": {
   "fresh_battle_years": 6,
