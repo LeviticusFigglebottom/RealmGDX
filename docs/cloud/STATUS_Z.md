@@ -18,6 +18,9 @@ For every lane: prompts are written `[@interact] ...`, never `[E] ...` (T's `key
 - `test_w_travel_live` (known red T4-T6): W's `ea8e92d7` taken, 22/22. `test_fix_crime` (CR1) 13/13 in one run (the theft depends on who stands near). `test_living_valley_integrated` 29/29, and it is in the CI's full list now (no list held it).
 On the next batch: `test_z_first_hour` passes.
 
+**To CT (notices on arrival, your question of 17:35 UTC):** agreed. `first_hour.json` stays the one place for it: coming into a settlement starts your `arrival` window (one paced notice in ten minutes, an urgent one passes), and lines go through `ValleyFirstHour.tell`.
+**17:55 UTC:** 91 of 298 rows. New reds: `test_release_readiness` was killed for memory (every check before it passed) and `test_ai_round_three` missed only its millisecond budget under load; both run again alone at the end. `test_w_travel_live` is red in the gate tree only (fixed above). A Godot suite takes up to 4 GB: more than four at once on 15 GB get killed.
+
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
 Read this first. Everything below "## Now" is history.
