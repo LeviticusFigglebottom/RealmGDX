@@ -481,6 +481,7 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 ## Each living member's place for the order: [Vector3 on the ground, yaw].
 func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
 	var out: Array = []
+	var taken: Array[Vector2] = []
 	var anchor := lp
 	var yaw := lyaw
 	var key := order
@@ -508,7 +509,9 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 			if order == "hold":
 				back = float(rank) * float(fm.get("rank_m", 1.4))
 			p = anchor - fwd * back + right * lateral
-		p = WalkRound.outside3(p)
+		var there := WalkRound.room(Vector2(p.x, p.z), taken, WarBandData.fight_f("apart_m", 1.1))
+		taken.append(there)
+		p = Vector3(there.x, p.y, there.y)
 		p.y = _ground(p.x, p.z, anchor.y)
 		out.append([p, yaw])
 	return out
