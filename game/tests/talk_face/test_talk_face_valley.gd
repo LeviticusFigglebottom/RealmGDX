@@ -52,6 +52,8 @@ func _walker(res: ValleyResidents, skip: Array, away_from: Vector3, apart: float
 	for a: ValleyResidents.Agent in res.agents:
 		if a.phase != ValleyResidents.PH_WALK or a.key in skip or res.external_hold.has(a.eid):
 			continue
+		if a.speed_now < 0.5:
+			continue                     # only just setting off: people ease into their walk (ai/path_walk.gd)
 		if away_from != Vector3.INF and a.pos.distance_to(away_from) < apart:
 			continue
 		var left := 0.0
