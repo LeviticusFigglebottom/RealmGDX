@@ -300,6 +300,7 @@ func _fight_site(e: Dictionary) -> void:
 	var swings := 0
 	var hits := 0
 	var known_answers := 0
+	var waited := 0
 	for _round in 400:
 		if not bool(rec.alive):
 			break
@@ -325,10 +326,16 @@ func _fight_site(e: Dictionary) -> void:
 		lv._hitstop_t = 0.0
 		if lv.player_actor.fsm != null:
 			lv.player_actor.fsm.hitstop = 0.0
-		var r := lv.action_perform_melee_swing(true)
-		swings += 1
-		if bool(r.get("hit", false)) and String(r.get("target_id", "")) == live.boss_id:
-			hits += 1
+		# In the last phase, hold the blows until a signature wind-up has been seen (at most 60 rounds): the check
+		# is that its tell is told, not that it happens to come before the last of about a dozen blows.
+		var hold := tells == 0 and int(live.fight.phase) == (c.def.phases as Array).size() - 1 and waited < 60
+		if hold:
+			waited += 1
+		else:
+			var r := lv.action_perform_melee_swing(true)
+			swings += 1
+			if bool(r.get("hit", false)) and String(r.get("target_id", "")) == live.boss_id:
+				hits += 1
 		# the boss's answer: a few frames of the valley's combat frame
 		for _k in 6:
 			_tick(0.05)
