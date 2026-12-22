@@ -2662,6 +2662,11 @@ func hamlet_index_for(settlement_id: int) -> int:
 func action_rest_tavern() -> Dictionary:
 	if session == null:
 		return {"ok": false}
+	var law := ValleyLaw.of(session)
+	if law != null and law.refuses_rest(local_slot):  # AUDIT_1 item 9: no quiet night while the watch holds a warrant
+		if hud != null:
+			hud.show_toast("The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"")
+		return {"ok": false, "error": "wanted"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
