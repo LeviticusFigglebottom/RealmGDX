@@ -189,12 +189,41 @@ func _fight(v: LivingValley, tree: Array, i: int) -> void:
 				await _frames(3)
 				await _save("72_fight_%d_%s%s_%s" % [i, view, "_steep" if pitch < -0.4 else "", "cut" if on else "whole"],
 					"cut %.2f, foes %d, tree (%.1f, %.1f)" % [v.world.canopy_fade.cut, v.world.canopy_fade.foes.size(), t.x, t.z])
+	if i == 1:
+		await _strip(v, f, at, d, from)
 	var t0 := Time.get_ticks_usec()
 	for k in 200:
 		v.world.call("_clear_fight", 0.06)
 	print("CROWN one look for foes: %.1f us (20 a second) with %d foes in reach" % [(Time.get_ticks_usec() - t0) / 200.0, v.world.canopy_fade.foes.size()])
 	v.player_ctrl.set_view(&"tp")
 	v.combat_encounters.remove_battle_fighter(id)
+
+
+## The foe runs out of the crowns' reach and comes back while a second one keeps the fight on: six frames of each, 0.08 s
+## apart, to see the leaves close and open.
+func _strip(v: LivingValley, f: Dictionary, at: Vector3, d: Vector3, from: Vector3) -> void:
+	v.player_ctrl.set_view(&"tp")
+	await _stand(v, from, from + d * 9.0, -0.55, 0.6)
+	var other: Dictionary = v.combat_encounters.spawn_battle_fighter({"id": "crown_foe_b", "brain_id": "bandit_skirmisher", "display_name": "Bandit", "kind": "soldier", "faction": "bandits",
+		"role": &"guard", "archetype": "arming_sword", "pos": from - d * 5.0, "gear_kit": &"outlaw", "move_speed": 0.0, "hp": 500.0, "side": "b", "hostile": true})
+	other["aggro"] = true
+	var home: Vector3 = from - d * 5.0
+	home.y = v.world.ground_y_at(home.x, home.z)
+	Engine.time_scale = 0.1                      # writing a picture takes longer than the gap takes to close
+	for way: String in ["goes", "comes"]:
+		var t0 := Time.get_ticks_msec()
+		var shot := 0
+		while shot < 6:
+			var t := float(Time.get_ticks_msec() - t0) / 1000.0 * Engine.time_scale
+			f["aggro"] = way == "comes"               # he forgets him, and sees him again: his gap alone closes and opens
+			f["pos"] = at
+			other["pos"] = home
+			if t >= 0.08 * float(shot):
+				await _save("77_soft_%s_%d" % [way, shot], "t %.2f, open %s" % [t, v.world.canopy_fade.open])
+				shot += 1
+			await process_frame
+	Engine.time_scale = 1.0
+	v.combat_encounters.remove_battle_fighter("crown_foe_b")
 
 
 ## A camp's own bandit and the wolves, met as a player meets them: how many foes the crowns make way for.

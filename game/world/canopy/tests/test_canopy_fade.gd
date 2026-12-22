@@ -5,6 +5,7 @@ extends SceneTree
 ##   TRUNK   no wood within 2 m of the tree's foot, however it stands; a leaf there is cut
 ##   PACK    the four nearest foes are cut to, nearest first; one far off is not
 ##   EASE    the cut comes in a quarter of a second and goes when the fight is over; whole crowns cost nothing
+##   SOFT    each foe has his own gap, which opens, glides after him and closes: nothing jumps
 ##   GRAIN   a half-cut point drops about half its dither cells, in InteriorView's grain
 ##   KNOWS   a foe who has seen him counts whatever his row's state says; one at rest, dead or yielded does not
 ##   SHADER  the include holds the same numbers and never cuts in the shadow pass
@@ -72,6 +73,26 @@ func _initialize() -> void:
 	_ok("EASE", "it goes when nobody is left to cut to, and when the fight is over", going < 1.0 and f.cut == 0.0, "%.2f, %.2f" % [going, f.cut])
 	_ok("EASE", "while they close, they close over the last foes, and then nobody is kept", over == 4 and f.foes.is_empty(), "%d, then %d" % [over, f.foes.size()])
 	_ok("EASE", "with the cut at 0 nothing is dropped anywhere", not CanopyFade.dropped(mid, 0.0, lens, hero, foes, 0.0, Vector2(3, 3)))
+
+	# A foe steps into reach of a fight that is on, walks 8 m across it, and out again: no point of the crown may jump.
+	var g := CanopyFade.new()
+	var one := Vector3(4, 0, 0)
+	for _i in 60:
+		g.follow([], Vector3.ZERO, [one], true, 1.0 / 60.0)
+	var jump := 0.0
+	var most := 0.0
+	var eye := Vector3(0, 3, 6)
+	var spots: Array[Vector3] = [eye.lerp(Vector3(-5, 1, -4), 0.5), eye.lerp(Vector3(-1, 1, -4), 0.5), eye.lerp(Vector3(3, 1, -4), 0.5)]
+	var had := [0.0, 0.0, 0.0]
+	for k in 150:
+		var at := Vector3(-5.0 + 8.0 * clampf(float(int((k - 30) / 3.0) * 3) / 60.0, 0.0, 1.0), 0, -4)        # twenty looks a second, 8 m/s
+		g.follow([], Vector3.ZERO, [one, at] if k < 110 else [one], true, 1.0 / 60.0)
+		for q in 3:
+			var a := CanopyFade.amount(spots[q], -10.0, eye, Vector3(0, 1, 0), g.foes, g.cut, true, g.open)
+			jump = maxf(jump, absf(a - float(had[q]))) if k > 0 else jump
+			most = maxf(most, a)
+			had[q] = a
+	_ok("SOFT", "a foe who comes into reach, runs through it and leaves opens and closes his gap over many frames", jump < 0.35 and most > 0.95 and g.foes.size() == 1, "the largest step in one frame %.2f, fully open %.2f, %d foe left" % [jump, most, g.foes.size()])
 
 	var awake := {"id": "a", "valid": true, "hostile": true, "aggro": true, "state": "idle"}      # behind a crown, waiting his turn
 	_ok("KNOWS", "a foe who has seen him counts while his row says idle or patrol", CombatReadiness.knows_of_him(awake) and CombatReadiness.knows_of_him(awake.merged({"state": "patrol"}, true)))
