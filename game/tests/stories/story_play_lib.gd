@@ -416,8 +416,8 @@ func _by_the_streets(to: Vector3, stop: float) -> float:
 				var q := pos()
 				var ahead := Vector2(at.x - q.x, at.z - q.z).normalized()
 				var said := prompt()
-				if said.contains("Talk to") or said.contains("Ask ") or said.contains("Speak with"):
-					# somebody stands in the way, not a wall: round them
+				if _bump % 3 != 2 and (said.contains("Talk to") or said.contains("Ask ") or said.contains("Speak with")):
+					# somebody stands in the way, not a wall: round them; twice in vain, and it is as good as a wall
 					var aside: StringName = &"move_right" if _bump % 2 == 0 else &"move_left"
 					Input.action_press(aside)
 					Input.action_press(&"move_forward")

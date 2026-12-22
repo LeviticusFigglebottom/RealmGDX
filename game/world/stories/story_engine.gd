@@ -554,7 +554,27 @@ func args_of(s: int, run: Dictionary) -> Dictionary:
 func fmt(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> String:
 	var a := args_of(s, run)
 	a.merge(extra, true)
-	return text.format(a)
+	return begin_well(text, a).format(a)
+
+
+## `text` with each name that opens a sentence written large: "Levy's called. {enemy} wants the road" must not read
+## "Levy's called. the Empire wants the road" (realms and places are cast as "the ...").
+static func begin_well(text: String, args: Dictionary) -> String:
+	var i := text.find("{")
+	while i >= 0:
+		var j := text.find("}", i)
+		if j < 0:
+			break
+		var nm := String(args.get(text.substr(i + 1, j - i - 1), ""))
+		var before := text.substr(0, i).rstrip("\"'")                 # an opening quote belongs to the sentence
+		var opens := before.strip_edges() == "" or (before.ends_with(" ") or before.ends_with("\n")) and before.strip_edges().right(1) in [".", "!", "?"] \
+			or (before.ends_with(" ") and before.strip_edges().right(2) in [".\"", "?\"", "!\"", ".'", "?'", "!'"])
+		if nm != "" and opens and nm.left(1) != nm.left(1).to_upper():
+			var big := nm.left(1).to_upper() + nm.substr(1)
+			text = text.substr(0, i) + big + text.substr(j + 1)
+			j = i + big.length() - 1
+		i = text.find("{", j)
+	return text
 
 
 # ------------------------------------------------------------------ casting and the world each run watches

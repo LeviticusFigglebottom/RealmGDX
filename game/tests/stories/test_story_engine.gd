@@ -110,6 +110,12 @@ func _run() -> void:
 	var pip := String((e.cast_line(snap, "guilds")["pip"] as Dictionary)["name"])
 	_gate("SE1c", pip in own and not (pip in (StoryEngine.words()["figures"]["townsfolk"] as Array)), "a role cast as a figure takes its own kind's names (the cutpurse is a child, not \"Old Tobin\")", pip)
 
+	var nm := {"r": "the Free City", "w": "Hild"}
+	var caps := ["{r} wants it.", "Called. {r} wants it, says {w}.", "\"No!\" {r} again.", "So {r} came.", "\"{r}, they say.\"", "He said, \"{r} wants it.\"", "{w} and {r}."].map(
+		func(t: String) -> String: return StoryEngine.begin_well(t, nm).format(nm))
+	_gate("SE1d", caps == ["The Free City wants it.", "Called. The Free City wants it, says Hild.", "\"No!\" The Free City again.", "So the Free City came.", "\"The Free City, they say.\"",
+		"He said, \"the Free City wants it.\"", "Hild and the Free City."], "a realm's name that opens a sentence is written large, elsewhere not", caps)
+
 	# ---- SE2 one lead at a time
 	var ms := e.meetings(0)
 	var leads := 0
