@@ -104,9 +104,9 @@ static func situation_kind(token: StringName) -> int:
 ## Pole strength for a pole name given the 8 traits (positive pole = t, negative pole = -t).
 static func pole(traits: Array, name: StringName) -> int:
 	for i in TRAIT_POLES.size():
-		if TRAIT_POLES[i][0] == name:
+		if StringName(TRAIT_POLES[i][0]) == name:
 			return int(traits[i])
-		if TRAIT_POLES[i][1] == name:
+		if StringName(TRAIT_POLES[i][1]) == name:
 			return -int(traits[i])
 	return 0
 
