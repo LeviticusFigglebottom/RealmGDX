@@ -5,7 +5,7 @@
  "frontage": true,
  "districts": ["craft", "works"],
  "tier_min": "hamlet",
- "rarity": 0.1,
+ "rarity": 0.3,
  "needs": {},
  "why": "Nothing in {town} gets built, shod or mended without the forge.",
  "words": {

@@ -133,7 +133,10 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 	for f: String in (nd.get("facts", []) as Array):
 		if not bool(facts.get(f, false)):
 			return false
-	var rare := float(k.get("rarity", 0.0))
+	var tiers: Dictionary = TownCatalog.top().get("tiers", {}) as Dictionary
+	var rs: Array = tiers.get("rarity_scale", []) as Array
+	var ti := TownCatalog.tier_index(String(town.get("tier", "village")))
+	var rare := float(k.get("rarity", 0.0)) * (float(rs[clampi(ti, 0, rs.size() - 1)]) if not rs.is_empty() and ti >= 0 else 1.0)
 	if rare > 0.0:
 		var ent := int(town.get("entity", 0))
 		# Mixed through the string hash: neighbouring settlement ids draw close numbers on the raw entity.

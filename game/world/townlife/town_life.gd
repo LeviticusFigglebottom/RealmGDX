@@ -52,6 +52,12 @@ func towns(lv: Node) -> Array:
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
 	for t: Dictionary in region_towns(lv):
 		_towns.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
+	# Towns laid in by a tool or a test (session meta `town_life_extra_towns`, town records): the walked world has no
+	# city of its own until the towns lane builds one, so the city walk lays a planned city's records on open ground.
+	if s != null and s.has_meta(&"town_life_extra_towns"):
+		for t_v: Variant in (s.get_meta(&"town_life_extra_towns") as Array):
+			if t_v is Dictionary:
+				_towns.append({"town": t_v, "businesses": TownModel.plan_town(seed, t_v as Dictionary)})
 	for hn: String in handlers.keys():   # a part's own businesses (one the player founded)
 		var h: Object = handlers[hn]
 		if h.has_method(&"extra_businesses"):
