@@ -73,6 +73,7 @@ var _ignored: Dictionary = {}       # dweller id -> true: no way to it (until a 
 var _chase: Array = []
 var _chase_goal := Vector3i(-999, -999, -999)
 var _chase_at := -99.0
+var _tries: Dictionary = {}         # room -> walks that ended short of it
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -115,7 +116,7 @@ func _blank_result() -> Dictionary:
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
-		kills = 0, swings = 0, swing_hits = 0, ended = "", notes = []}
+		kills = 0, weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", notes = []}
 
 
 # ------------------------------------------------------------------ the run
@@ -198,8 +199,19 @@ func _spawn_hero() -> void:
 	hero.set_physics_process(false)
 	var wcfg: Dictionary = cfg.get("weapon", {})
 	loadout = WeaponLoadoutController.new(pslot)
-	loadout.equip_slot(1, _arch(), String(wcfg.get("tier", "")), "")
-	loadout.select_slot(1)
+	# what the journey gave him (the one ItemLedger: his quick cells, what he wears turns blows as ValleyGear has it);
+	# a melee weapon from bots.json `weapon` when he has none in hand (a bow, bare hands)
+	var gear := PlayerGear.of(session, pslot)
+	if gear != null and gear.active():
+		gear.sync_loadout(loadout)
+		out.armoured = true
+		hero.armour_turn = func(zone: StringName, dtype: String) -> float:
+			return gear.turned({&"head": "head", &"arm": "arms", &"leg": "legs"}.get(zone, "torso"), dtype)
+	var arch := String(loadout.get_active_loadout().get("archetype", WeaponLoadoutController.UNARMED))
+	if not loadout.is_armed() or arch in (cfg.get("not_melee", []) as Array) or arch == WeaponLoadoutController.UNARMED:
+		loadout.equip_slot(1, String(wcfg.get("archetype", "")), String(wcfg.get("tier", "")), "")
+		loadout.select_slot(1)
+	out.weapon = _arch()
 	var fam := SceneGear.family_of(loadout)
 	if fam != &"":
 		hero.family = fam
@@ -250,7 +262,7 @@ func fight_hitstop(_s: int, _sec: float) -> void:
 
 ## The weapon he carries (bots.json `weapon`: an archetype of WeaponKit).
 func _arch() -> String:
-	return String((cfg.get("weapon", {}) as Dictionary).get("archetype", ""))
+	return String(loadout.get_active_loadout().get("archetype", (cfg.get("weapon", {}) as Dictionary).get("archetype", "")))
 
 
 func _best() -> DungeonBestiary:
@@ -941,9 +953,14 @@ func _walk_to(room: String, fl: Dictionary) -> void:
 			inner = k
 	if inner != bk:
 		path = _path_to(fl, inner)
+	if path.is_empty() and _key_of(hero.global_position) != inner:
+		(mem[level].peeked as Dictionary)[room] = true     # no way in: do not try forever
+		return
 	_walk_path(path)
-	if not (mem[level].visited as Dictionary).has(room):
-		(mem[level].peeked as Dictionary)[room] = true     # could not get in after all: do not try forever
+	if not hero.is_down() and not (mem[level].visited as Dictionary).has(room):
+		_tries[room] = int(_tries.get(room, 0)) + 1
+		if int(_tries[room]) >= 3:
+			(mem[level].peeked as Dictionary)[room] = true # walked there three times and never in: let it be
 
 
 ## A link to another level with work left (packs standing or rooms not seen), the deeper one first.
