@@ -28,18 +28,18 @@ craft buyers' day purses (the town's side). `test_z_long_play` LP3: never negati
 
 ## One inventory: routing the lanes' goods through `ItemLedger` (INBOX_Z 23:45 ET)
 
-The items lane owns the inventory (`ItemLedger`; the K sheet's `CharacterInventoryModel` reads it). Its one-inventory
-change ("one ItemLedger inventory, gear by who you are") is being gated now, so the routing below is written against
-it and is the next Z step once it lands. Today these stores are outside it and not on the K sheet:
+Done by W on `claude/cloud-w-ledger` (2026-12-22). `ItemLedger` goods stacks hold every lane's goods, in one key
+`id|freshness|quality[|stolen][|dated]`, with optional `stolen`, `fresh_tick` and `src` saved only when set. Proved in one
+played life by `game/tests/w_ledger/test_w_one_ledger_journey.gd` (buy, steal, gather, fish, chest, sleep, save, sell).
 
-| Store | Lane | Where | Route |
+| Store | Lane | Now | Test |
 | --- | --- | --- | --- |
-| Goods in the pack after a theft, the fence's wares | X law | `CcSession.underworld.items_by_slot` (`ValleyLaw.pack_goods`, `offer_to_stall`) | ItemLedger items with a `stolen` flag; the honest stall reads the flag |
-| Goods bartered at the theme's places | T B5 | `ThemeSitesLedger.inventory` (PLYR `theme_sites`) | ItemLedger commodity stacks by good id |
-| Herbs and mushrooms for brewing | W craft | taken from the gather sim's records (`StationCraft._take`) | ItemLedger stacks, gathered into it at the gather |
-| The creel (fish and its freshness), rod, tools, the pen's lease | N land | `FarmingFishingSim`, `valley_land` | ItemLedger items (freshness is already an ItemLedger notion: `compute_item_freshness`) |
-| Building materials on site | N home | `valley_homestead` | stay with the site (they are the building, not the pack); shown on the site's card |
-| Goods in the house chest | X property | `PropertyDeeds` stash | a container in ItemLedger owned by the house (moving goods is a transfer, not a copy) |
+| Goods in the pack after a theft, the fence's wares | X law | stacks `stall_wares` marked `stolen` (src `x_law`); an honest stall refuses the mark, the watch holds the rows | `test_w_ledger_law` |
+| Goods bartered at the theme's places | T B5 | stacks by the theme's good id (src `t_theme`); a part of a unit waits in `ThemeSitesLedger.fraction` | `test_w_ledger_barter` |
+| Herbs and mushrooms | W craft | stacks `herbs`, `herb.*`, ... (src `w_gather`); the glade's satchel keeps potency only (`HerbalismSim.trim_to_ledger`) | `test_w_ledger_herbs` |
+| The creel, rod, pick and bow | N land | `meat_fish` stacks with `fresh_tick`; the tools are items; the lease stays with the land (a right, not a thing) | `test_w_ledger_land` |
+| Building materials on site | N home | stay with the site | - |
+| Goods, money and items in the house chest | X property | the AWAY container `storage_chest_id`; every good and item goes in and out by the card | `test_w_ledger_chest` |
 
 ## Open, for the PC and the owner
 
