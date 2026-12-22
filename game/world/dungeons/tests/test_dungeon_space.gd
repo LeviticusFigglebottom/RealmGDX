@@ -81,6 +81,10 @@ func _run() -> void:
 				least[k2] = mini(int(least[k2]), int(r.rooms[id].clear))
 			for v: String in r.violations:
 				var t := v.get_slice(":", 0)
+				if t == "FIGHT_ROOM_TIGHT" and OS.get_cmdline_user_args().has("--why"):
+					var rr: Dictionary = jobs[j][0].levels[int(jobs[j][1])].rooms[v.get_slice(":", 1)]
+					var fs: Array = (rr.features as Array).map(func(f: Dictionary) -> String: return String(f.id))
+					print("    why ", kind, " ", rr.shape, " ", rr.role, " ", rr.purpose, " ", fs, " box ", (rr.hi as Vector3i) - (rr.lo as Vector3i), " ", v, " ", r.rooms[v.get_slice(":", 1)].why)
 				tally[t] = int(tally.get(t, 0)) + 1
 				if bad.size() < 6:
 					bad.append("s%d:%s" % [int((jobs[j][0] as Dictionary).seed), v])

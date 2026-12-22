@@ -561,6 +561,11 @@ class Lay extends RefCounted:
 			return
 		var r: Dictionary = by_id[boss]
 		_crop()
+		# walled in: a dead-end room beside it gives way (never the way in, the way down or a deliberate piece)
+		if (r.block as Rect2i).get_area() < 4:
+			for id: String in neighbours(boss):
+				if not _boss_fits(r) and degree(id) == 1 and not has_edge(id, boss) and id != entry and id != exit_down:
+					_drop_room(id)
 		for ax: int in [0, 1]:
 			var b: Rect2i = r.block
 			if (b.size.x if ax == 0 else b.size.y) > 1:
@@ -585,6 +590,31 @@ class Lay extends RefCounted:
 						cell[Vector2i(x, y)] = boss
 				_crop()
 				break
+
+	## True when the boss's room can be two cells deep both ways where it stands.
+	func _boss_fits(r: Dictionary) -> bool:
+		var b: Rect2i = r.block
+		for ox: int in ([0, -1] if b.size.x < 2 else [0]):
+			for oy: int in ([0, -1] if b.size.y < 2 else [0]):
+				var nb := Rect2i(b.position + Vector2i(ox, oy), Vector2i(maxi(2, b.size.x), maxi(2, b.size.y)))
+				var ok := (nb.position.x >= 0 and nb.end.x <= cols) or cols < max_cells
+				ok = ok and ((nb.position.y >= 0 and nb.end.y <= rows) or rows < max_cells)
+				for y in range(nb.position.y, nb.end.y):
+					for x in range(nb.position.x, nb.end.x):
+						if cell.has(Vector2i(x, y)) and cell[Vector2i(x, y)] != boss:
+							ok = false
+				if ok:
+					return true
+		return false
+
+	func _drop_room(id: String) -> void:
+		var b: Rect2i = by_id[id].block
+		for y in range(b.position.y, b.end.y):
+			for x in range(b.position.x, b.end.x):
+				cell.erase(Vector2i(x, y))
+		rooms = rooms.filter(func(o: Dictionary) -> bool: return String(o.id) != id)
+		edges = edges.filter(func(e: Dictionary) -> bool: return String(e.a) != id and String(e.b) != id)
+		by_id.erase(id)
 
 	## Which edges are the main way (from the entry to the boss, and to the way down), and how wide each edge is. A
 	## crawl is a rare thing off that way: one a level, never to the boss.
@@ -648,6 +678,9 @@ class Lay extends RefCounted:
 				if String(r.role) == "boss":
 					hx = mini(hx, maxi(R.ir(boss_rng), half_rng[1]))
 					hz = mini(hz, maxi(R.ir(boss_rng), half_rng[1]))
+			if String(r.shape) in ["chasm", "cistern"] or (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["lake", "lava", "chasm_edge", "chasm_bridge", "sunken_pool"]):
+				hx = hx_max                   # room for the fight and for what lies round it
+				hz = hz_max
 			if String(r.shape) in ["round", "octagon", "tower"] and b.size.x != b.size.y:
 				r.shape = "rect"          # a long block keeps its length: a round room in it would be a closet
 			if String(r.shape) in ["round", "octagon", "tower"]:

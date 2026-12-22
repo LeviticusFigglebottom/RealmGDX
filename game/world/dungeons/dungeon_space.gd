@@ -72,7 +72,7 @@ static func check(built: Dictionary, plan: Dictionary, level: int) -> Dictionary
 		var f: Dictionary = fought[rid]
 		var need := need_radius(int(f.n), bool(f.boss))
 		var got := clear_disc(d, sol, size, L.rooms[rid])
-		rooms[rid] = {need = need, clear = int(got.r), bodies = int(f.n), boss = bool(f.boss), at = got.at}
+		rooms[rid] = {need = need, clear = int(got.r), bodies = int(f.n), boss = bool(f.boss), at = got.at, why = got.why}
 		if int(got.r) < need:
 			v.append("FIGHT_ROOM_TIGHT:%s:%d<%d" % [rid, int(got.r), need])
 	var ways := {}
@@ -134,6 +134,8 @@ static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i,
 	var nx := maxi(1, (hi.x - lo.x) / 2)
 	var nz := maxi(1, (hi.z - lo.z) / 2)
 	var lay := size.x * size.z
+	var why := {hole = 0, low = 0, thing = 0}        # what closes the middle of the room: no floor, a low roof, a thing on the floor
+	var mid := Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)
 	var dist := PackedInt32Array()
 	dist.resize((nx + 2) * (nz + 2))
 	var sx := nx + 2
@@ -146,14 +148,18 @@ static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i,
 			for y in range(maxi(1, fy - STEP), fy + STEP):
 				if sol[d[col + lay * y]] != 0:
 					ground = true
+			var at_y := 0
 			if not ground:
 				open = false
 			else:
 				for y in range(fy + STEP, mini(fy + FIGHT_H, size.y), 3):
 					if sol[d[col + lay * y]] != 0:
 						open = false
+						at_y = y
 						break
 			dist[(i + 1) + sx * (j + 1)] = 1 << 20 if open else 0
+			if not open and Vector2i(lo.x + i * 2, lo.z + j * 2).distance_squared_to(mid) < FIGHT_R * FIGHT_R:
+				why["hole" if not ground else ("low" if at_y > fy + 28 else "thing")] += 1
 	for j in range(1, nz + 1):
 		for i in range(1, nx + 1):
 			var k := i + sx * j
@@ -169,7 +175,7 @@ static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i,
 				if dist[k] > best:
 					best = dist[k]
 					at = Vector2i(lo.x + (i - 1) * 2, lo.z + (j - 1) * 2)
-	return {r = best * 2 / 3, at = at}
+	return {r = best * 2 / 3, at = at, why = why}
 
 
 ## The least clear width and height along a way: {w, h, at, at_h}. Across the path at every fourth voxel: from the middle

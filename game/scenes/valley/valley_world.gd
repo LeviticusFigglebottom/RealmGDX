@@ -1351,6 +1351,30 @@ func hamlet_containing(pos: Vector3) -> int:
 	return int(RegionPlaces.containing(others, pos.x, pos.z).get("idx", -1))
 
 
+## True when a body fits at `pos` in the level that stands in its dungeon slot: open for its height and width, with floor
+## within a step under it.
+func dungeon_stand_ok(pos: Vector3) -> bool:
+	var slot := dungeon_slot_at(pos)
+	var st: Dictionary = site_dungeons.state(slot) if slot > 0 and site_dungeons != null else {}
+	var built: Dictionary = st.get("built", {}) if slot > 0 else dungeon_built
+	if built.is_empty():
+		return false
+	var vol: VoxelVolume = built.volume
+	var size := vol.get_size()
+	var off: Vector3 = st.get("local_off", Vector3.ZERO) if slot > 0 else ValleySiteDungeons.local_off_of(size)
+	var c := Vector3i(((pos - dungeon_origin(slot)) / S - off).floor())
+	if c.x < 6 or c.z < 6 or c.y < 2 or c.x >= size.x - 6 or c.z >= size.z - 6 or c.y >= size.y - 28:
+		return false
+	for d: Vector2i in [Vector2i(0, 0), Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, 4), Vector2i(0, -4)]:
+		for y in range(c.y + 5, c.y + 26, 4):
+			if vol.get_voxel(c.x + d.x, y, c.z + d.y) != 0:
+				return false
+	for y in range(c.y + 1, maxi(0, c.y - 14), -1):
+		if vol.get_voxel(c.x, y, c.z) != 0:
+			return true
+	return false
+
+
 ## Where a loaded player record (ValleyEconomySave, already migrated) puts its player in this world.
 ## `host_hamlet_idx` is the hamlet the scene holds as current. Returns {ok, pos, in_dungeon, why}: not ok means the
 ## player keeps the arrival spawn. The world position is the truth; `hamlet_idx` only says which valley an old
@@ -1364,6 +1388,8 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
 		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
+		if not dungeon_stand_ok(pos):             # saved where the level had floor before it changed its shape
+			return {"ok": true, "pos": dungeon_entry(dungeon_slot_at(pos)).origin, "in_dungeon": true, "why": "the level has changed there: at its entrance"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))

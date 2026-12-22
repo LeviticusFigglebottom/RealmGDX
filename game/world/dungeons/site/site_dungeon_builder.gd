@@ -539,7 +539,8 @@ class _B extends RefCounted:
 			"octagon":
 				return absf(dx) / hx + absf(dz) / hz <= 1.42
 			"cross":
-				return absf(dz) <= maxf(hz * 0.5, 14.0) or absf(dx) <= maxf(hx * 0.5, 14.0)
+				var arm := minf(float(int(rm.clear) * 3 / 4), minf(hx, hz))
+				return absf(dz) <= maxf(hz * 0.5, maxf(14.0, arm)) or absf(dx) <= maxf(hx * 0.5, maxf(14.0, arm))
 		return true
 
 	func _carve_room(rm: Dictionary) -> void:
@@ -562,15 +563,16 @@ class _B extends RefCounted:
 					carve(Vector3i(x, fy, z0), Vector3i(x + 1, hi.y, z1 + 1))
 		elif shape == "cross":
 			var c: Vector2i = rm.c
-			var az := maxi(int(rm.hz) / 2, 14)
-			var ax := maxi(int(rm.hx) / 2, 14)
+			var arm := mini(int(rm.clear) * 3 / 4, mini(int(rm.hx), int(rm.hz)))      # the crossing holds the fight's disc
+			var az := maxi(int(rm.hz) / 2, maxi(14, arm))
+			var ax := maxi(int(rm.hx) / 2, maxi(14, arm))
 			carve(Vector3i(lo.x, fy, c.y - az), Vector3i(hi.x, hi.y, c.y + az))
 			carve(Vector3i(c.x - ax, fy, lo.z), Vector3i(c.x + ax, hi.y, hi.z))
 		else:
 			# rect, hall, cistern, a built chasm: a box, under a barrel vault on vaulted cultures and styles
 			var vh := 0
 			if not natural and (arch in ["round", "pointed", "horseshoe", "corbelled"] or style in ["channel_grid", "axial", "lattice"]) and ch >= 50:
-				vh = mini(14, ch - 40)
+				vh = clampi(ch - DungeonSpace.FIGHT_H - 3, 0, 14)
 			rm.vault = vh
 			carve(Vector3i(lo.x, fy, lo.z), Vector3i(hi.x, hi.y - vh, hi.z))
 			if vh > 0:
@@ -614,6 +616,7 @@ class _B extends RefCounted:
 			var rad: Vector2 = lb[1]
 			var ry := float(ch) * float(lb[2])
 			vol.fill_blob(Vector3(c.x + o.x, float(hi.y) - ry, c.y + o.y), Vector3(rad.x, ry, rad.y), PackedInt32Array([0]), 0.3, seed, false)
+		_fight_dome(rm, ch)
 		# a flat floor (everything below it inside the box is rock again) and no floor under a low overhang:
 		# a column with less than 32 clear over the floor becomes wall
 		fill(Vector3i(lo.x - 4, 0, lo.z - 4), Vector3i(hi.x + 4, fy, hi.z + 4), rock_id)
@@ -622,6 +625,29 @@ class _B extends RefCounted:
 			for x in range(lo.x - 3, hi.x + 3):
 				if air(x, fy, z) and not air(x, fy + MIN_HEAD + 1, z):
 					vol.fill_column(x, z, fy, fy + MIN_HEAD + 1, wid)
+
+	## However the rock swells, the floor a cave is fought on stands open: a low dome over it, higher in the middle.
+	func _fight_dome(rm: Dictionary, ch: int) -> void:
+		var cr := int(rm.clear)
+		if cr <= 0:
+			return
+		var c: Vector2i = rm.c
+		var fy := int(rm.fy)
+		var rise := maxi(0, ch - DungeonSpace.FIGHT_H - 6)
+		for dz in range(-cr - 5, cr + 6):
+			for dx in range(-cr - 5, cr + 6):
+				# the rim wanders a few voxels outward, never in
+				var d := sqrt(float(dx * dx + dz * dz))
+				if d > float(cr) + 5.0 * VoxelVolume.value_noise((c.x + dx) / 9.0, (c.y + dz) / 9.0, 23):
+					continue
+				var up := DungeonSpace.FIGHT_H + 1 + int(float(rise) * maxf(0.0, 1.0 - d * d / float(cr * cr)) * 0.8 + 4.0 * VoxelVolume.value_noise((c.x + dx) / 6.0, (c.y + dz) / 6.0, 29))
+				carve(Vector3i(c.x + dx, fy, c.y + dz), Vector3i(c.x + dx + 1, fy + up, c.y + dz + 1))
+
+	## On the floor a room is fought on (rm.clear about its middle).
+	func _on_fight(rm: Dictionary, x: int, z: int) -> bool:
+		var cr := int(rm.clear)
+		var c: Vector2i = rm.c
+		return cr > 0 and (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) < cr * cr
 
 	## The onion-shell stones of a blob room: the wall rock with flowstone, a second rock and the room's own tint
 	## mixed in (fill_blob picks by noise along the list, so the mix reads as patches and bands).
@@ -1693,7 +1719,7 @@ class _B extends RefCounted:
 				y += 1
 			if y >= size.y - 2:
 				continue
-			var ln := mini(4 + R.i(0, 10), y - fy - HEAD - 5)
+			var ln := mini(4 + R.i(0, 10), y - fy - (DungeonSpace.FIGHT_H + 3 if _on_fight(rm, x, z) else HEAD + 5))
 			if ln < 3:
 				continue
 			vol.fill_taper(Vector3(x + 0.5, y + 1, z + 0.5), Vector3(x + 0.5, y - ln, z + 0.5), 2.5, 0.4, ids(wall_g if wall_g != &"ddirt" else rock_g), x + z, true)
@@ -2012,7 +2038,7 @@ class _B extends RefCounted:
 		elif shape == "cistern":
 			_basin(rm, 9, 12, "water", false)
 		elif f.has("sunken_pool"):
-			_basin(rm, maxi(8, mini(int(rm.hx), int(rm.hz)) / 3), 6, "water", false)
+			_basin(rm, maxi(8, mini(int(rm.hx), int(rm.hz)) / 3), 6 if int(rm.clear) == 0 else DungeonSpace.STEP - 1, "water", false)
 		elif f.has("pool"):
 			_pool(rm)
 		if f.has("chasm_bridge") or f.has("chasm_edge"):
@@ -2037,7 +2063,7 @@ class _B extends RefCounted:
 			for x in range(lo.x + m, hi.x - m):
 				if not inside(rm, x, z) or not air(x, fy, z):
 					continue
-				var on_lane := false
+				var on_lane := depth >= DungeonSpace.STEP and _on_fight(rm, x, z)      # the fight has an island; knee-deep water is floor
 				for ln: Rect2i in lanes:
 					if ln.has_point(Vector2i(x, z)):
 						on_lane = true
@@ -2089,6 +2115,12 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var along_x := int(rm.hx) < int(rm.hz)
 		var c: Vector2i = rm.c
+		if int(rm.clear) > 0:                    # beside the floor that is fought on, where the room is long enough
+			var off := int(rm.clear) + 10
+			if off + 12 > (int(rm.hz) if along_x else int(rm.hx)):
+				return
+			off *= 1 if VoxelVolume.hash3(c.x, c.y, 61) < 0.5 else -1
+			c += Vector2i(0, off) if along_x else Vector2i(off, 0)
 		for z in range(lo.z + 2, hi.z - 2):
 			for x in range(lo.x + 2, hi.x - 2):
 				var d := absi(z - c.y) if along_x else absi(x - c.x)
