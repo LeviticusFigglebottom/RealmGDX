@@ -1,0 +1,359 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Working metal at the forge: making, mending and selling. Cloud SK part grit.",
+  "skill": {
+    "kind": "craft"
+  },
+  "sources": {
+    "smithing:shift": {
+      "skill": "smithing",
+      "xp": 40.0,
+      "max_per_use": 40,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "a shift at the smithy's forge (ValleySurfaces day_labour, workplace smithy; two counted a day)"
+    },
+    "smithing:craft": {
+      "skill": "smithing",
+      "xp": 20.0,
+      "max_per_use": 60,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "a piece made at the forge (StationCraft station_craft; amount 1 + its quality x2; eight counted a day)"
+    }
+  },
+  "effect_keys": {
+    "smithing.hands_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 25.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "token": "smithing.hands_add",
+      "doc": "points of hand (0..100) the forge works with (StationCraft.hand_of -> _make): the quality and worth of what you make"
+    },
+    "smithing.thrift_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 2.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "token": "smithing.thrift_add",
+      "doc": "fuel saved per piece at the forge (StationCraft.forge_need: timber taken less this, never below one)"
+    },
+    "smithing.sale_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.35,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "token": "smithing.sale_mult",
+      "doc": "what the forge's buyer pays for your work (StationCraft.quote, forge only)"
+    },
+    "smithing.sales_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 3.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "token": "smithing.sales_add",
+      "doc": "pieces more a day the forge's buyer takes from you (StationCraft.sales_cap)"
+    },
+    "smithing.shift_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 8.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_skills_life.gd",
+      "token": "smithing.shift_add",
+      "doc": "copper more a forge shift pays (ValleySkillsLife._on_command_applied, on top of TradeSkills' skilled-hand bonus)"
+    },
+    "smithing.strikes_add": {
+      "op": "add",
+      "min": -2.0,
+      "max": 0.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "token": "smithing.strikes_add",
+      "doc": "hammer strikes a piece worked by hand needs (StationCraft._deep: target_strikes 5 + this)"
+    }
+  },
+  "perks": [
+    {
+      "id": "smithing_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.hands_add",
+          "value": 6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.shift_add",
+          "value": 3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.thrift_add",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.sale_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.strikes_add",
+          "value": -1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.sales_add",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.hands_add",
+          "value": 8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.sale_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.shift_add",
+          "value": 3,
+          "scope": "self"
+        },
+        {
+          "key": "smithing.hands_add",
+          "value": 4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.strikes_add",
+          "value": -1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.sales_add",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.thrift_add",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.sale_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.hands_add",
+          "value": 8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.strikes_add",
+          "value": -1,
+          "scope": "self"
+        },
+        {
+          "key": "smithing.hands_add",
+          "value": 4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.shift_add",
+          "value": 4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.thrift_add",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "key": "smithing.sale_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.sales_add",
+          "value": 1,
+          "scope": "self"
+        },
+        {
+          "key": "smithing.shift_add",
+          "value": 3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "smithing.hands_add",
+          "value": 10,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "smithing_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "smithing.sale_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "smithing.sales_add",
+          "value": 1,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

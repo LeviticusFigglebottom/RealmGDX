@@ -47,6 +47,8 @@
 #                                       docs/cloud/db/LOOT.md)
 #  (25) interior_blueprints tests + check  settlement room blueprints (docs/cloud/s/INTERIORS.md): rules I01-I12,
 #                                       planted faults, and the GDScript parity fixture is current
+#  (26) skill_trees_lint tests + check  cloud SK: six attributes, twenty skills, ten paired tiers; every key bounded and
+#                                       read by its consumer, every skill learned by doing, both themes' words
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -291,6 +293,8 @@ gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite t
 gate "dungeon_loot lint (no showers of junk; docs/cloud/db/LOOT.md)" $PY -I -B tools/dungeon_loot/loot_lint.py --root "$ROOT" --report "$OUT/dungeon_loot.md"
 gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
 gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
+gate "skill_trees_lint tests (planted faults)"                    pytest_suite tools/skill_trees/tests
+gate "skill_trees_lint (cloud SK: every perk wired, bounded, a real choice)" $PY -I -B tools/skill_trees/skill_trees_lint.py
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests

@@ -1,0 +1,609 @@
+{
+  "schema": "realm-skill-trees/1",
+  "version": 1,
+  "doc": "Cloud SK skill trees: six attributes over twenty skills; one file per skill beside this one (sources, effect keys, perks). Words are the theme's (data/themes/<theme>/progression/skill_trees/). See docs/cloud/sk/DESIGN.md.",
+  "rules": {
+    "doc_curves": "xp step L->L+1 = base + per_level*L + per_level2*L*L. Limit = base + per_attr*A + per_focus*F (x limit_scale), capped. Rate = (base + per_attr*A) * (1 + per_focus*F) * taper * skill_speed; taper = room/taper_band clamped to [taper_floor, 1]; 0 at the limit. Tuned by test_sk_bots (docs/cloud/sk/CURVES.md). Below novice_level the rate is x novice_mult (the first tier in about an hour of the path's own activity).",
+    "level_cap": 300,
+    "tier_step": 25,
+    "tiers": 10,
+    "attr_start": 2,
+    "attr_max": 10,
+    "focus_max": 5,
+    "limit": {
+      "base": 25,
+      "per_attr": 20,
+      "per_focus": 30,
+      "cap": 300
+    },
+    "rate": {
+      "base": 0.4,
+      "per_attr": 0.15,
+      "per_focus": 0.25,
+      "taper_band": 10,
+      "taper_floor": 0.1,
+      "novice_level": 25,
+      "novice_mult": 2.0
+    },
+    "xp_step": {
+      "base": 30,
+      "per_level": 3,
+      "per_level2": 0.05
+    },
+    "char_level": {
+      "xp_base": 1000,
+      "xp_per_level": 600,
+      "focus_per_level": 1,
+      "attr_every": 3,
+      "max": 60
+    },
+    "unpick": {
+      "doc": "A teacher unpicks one tier's choice: price = base + per_tier*tier copper, and it costs a day of practice in that skill (xp loss = day_xp).",
+      "base_cp": 40,
+      "per_tier_cp": 30,
+      "day_xp": 120
+    },
+    "archetypes": {
+      "doc": "Companions and notables (rule P8): skill weights times a level hint; lean a/b or by id parity.",
+      "warrior": {
+        "skills": {
+          "blade": 1.0,
+          "heavy": 0.6,
+          "athletics": 0.6,
+          "leadership": 0.3
+        }
+      },
+      "archer": {
+        "skills": {
+          "ranged": 1.0,
+          "scouting": 0.7,
+          "athletics": 0.5,
+          "short": 0.4
+        }
+      },
+      "rogue": {
+        "skills": {
+          "roguery": 1.0,
+          "short": 0.8,
+          "charm": 0.5,
+          "scouting": 0.4
+        }
+      },
+      "merchant": {
+        "skills": {
+          "trade": 1.0,
+          "charm": 0.7,
+          "stewardship": 0.5
+        }
+      },
+      "healer": {
+        "skills": {
+          "medicine": 1.0,
+          "mysteries": 0.5,
+          "charm": 0.4
+        }
+      },
+      "mage": {
+        "skills": {
+          "elements": 1.0,
+          "mysteries": 0.7,
+          "medicine": 0.3
+        }
+      },
+      "lord": {
+        "skills": {
+          "leadership": 1.0,
+          "tactics": 0.8,
+          "stewardship": 0.7,
+          "riding": 0.6,
+          "blade": 0.5
+        }
+      },
+      "crafter": {
+        "skills": {
+          "smithing": 1.0,
+          "engineering": 0.7,
+          "trade": 0.4
+        }
+      },
+      "rider": {
+        "skills": {
+          "riding": 1.0,
+          "polearm": 0.8,
+          "ranged": 0.4
+        }
+      },
+      "brawler": {
+        "skills": {
+          "unarmed": 1.0,
+          "athletics": 0.8,
+          "heavy": 0.4
+        }
+      }
+    },
+    "books": {
+      "doc": "Books a person can read once: XP in one skill, for a reader whose attribute reaches min. Where they are found is the places' data (a shelf, a seller, a tome in loot).",
+      "drill_manual": {
+        "skill": "blade",
+        "xp": 400,
+        "attr": "wits",
+        "min": 2
+      },
+      "ledger_primer": {
+        "skill": "trade",
+        "xp": 400,
+        "attr": "wits",
+        "min": 2
+      },
+      "herbal": {
+        "skill": "medicine",
+        "xp": 400,
+        "attr": "lore",
+        "min": 2
+      },
+      "estate_rolls": {
+        "skill": "stewardship",
+        "xp": 400,
+        "attr": "lore",
+        "min": 3
+      },
+      "field_manual": {
+        "skill": "tactics",
+        "xp": 400,
+        "attr": "wits",
+        "min": 3
+      },
+      "rune_primer": {
+        "skill": "elements",
+        "xp": 400,
+        "attr": "lore",
+        "min": 3
+      }
+    },
+    "takeover_level": 60,
+    "takeover_default": "warrior",
+    "takeover_roles_doc": "A taken-over person (journey.adopt_person) starts with their trade's tree: the first word found in their journey picks the archetype; levels = archetype weight x takeover_level.",
+    "takeover_roles": [
+      [
+        "smith",
+        "crafter"
+      ],
+      [
+        "mason",
+        "crafter"
+      ],
+      [
+        "carpenter",
+        "crafter"
+      ],
+      [
+        "merchant",
+        "merchant"
+      ],
+      [
+        "trader",
+        "merchant"
+      ],
+      [
+        "innkeeper",
+        "merchant"
+      ],
+      [
+        "healer",
+        "healer"
+      ],
+      [
+        "priest",
+        "healer"
+      ],
+      [
+        "herbal",
+        "healer"
+      ],
+      [
+        "guard",
+        "warrior"
+      ],
+      [
+        "soldier",
+        "warrior"
+      ],
+      [
+        "captain",
+        "lord"
+      ],
+      [
+        "lord",
+        "lord"
+      ],
+      [
+        "lady",
+        "lord"
+      ],
+      [
+        "ruler",
+        "lord"
+      ],
+      [
+        "hunter",
+        "archer"
+      ],
+      [
+        "thief",
+        "rogue"
+      ],
+      [
+        "smuggler",
+        "rogue"
+      ],
+      [
+        "mage",
+        "mage"
+      ],
+      [
+        "witch",
+        "mage"
+      ],
+      [
+        "scholar",
+        "mage"
+      ],
+      [
+        "drover",
+        "rider"
+      ],
+      [
+        "herder",
+        "rider"
+      ]
+    ]
+  },
+  "attributes": [
+    {
+      "id": "might",
+      "skills": [
+        "blade",
+        "heavy",
+        "polearm"
+      ]
+    },
+    {
+      "id": "finesse",
+      "skills": [
+        "short",
+        "ranged",
+        "riding"
+      ]
+    },
+    {
+      "id": "grit",
+      "skills": [
+        "unarmed",
+        "athletics",
+        "smithing"
+      ]
+    },
+    {
+      "id": "wits",
+      "skills": [
+        "roguery",
+        "scouting",
+        "tactics",
+        "engineering"
+      ]
+    },
+    {
+      "id": "presence",
+      "skills": [
+        "charm",
+        "leadership",
+        "trade"
+      ]
+    },
+    {
+      "id": "lore",
+      "skills": [
+        "medicine",
+        "stewardship",
+        "elements",
+        "mysteries"
+      ]
+    }
+  ],
+  "effect_keys": {
+    "blade.stamina_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".stamina_mult\"",
+      "doc": "stamina a swing or draw costs, weapon in hand (felt numbers, FELT_CAPS)"
+    },
+    "blade.poise_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".poise_mult\"",
+      "doc": "poise a blow breaks"
+    },
+    "blade.pierce_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".pierce_add\"",
+      "doc": "armour pierce added to a blow"
+    },
+    "blade.reach_add_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".reach_add_m\"",
+      "doc": "metres of reach"
+    },
+    "short.stamina_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".stamina_mult\"",
+      "doc": "stamina a swing or draw costs, weapon in hand (felt numbers, FELT_CAPS)"
+    },
+    "short.poise_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".poise_mult\"",
+      "doc": "poise a blow breaks"
+    },
+    "short.pierce_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".pierce_add\"",
+      "doc": "armour pierce added to a blow"
+    },
+    "short.reach_add_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".reach_add_m\"",
+      "doc": "metres of reach"
+    },
+    "heavy.stamina_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".stamina_mult\"",
+      "doc": "stamina a swing or draw costs, weapon in hand (felt numbers, FELT_CAPS)"
+    },
+    "heavy.poise_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".poise_mult\"",
+      "doc": "poise a blow breaks"
+    },
+    "heavy.pierce_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".pierce_add\"",
+      "doc": "armour pierce added to a blow"
+    },
+    "heavy.reach_add_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".reach_add_m\"",
+      "doc": "metres of reach"
+    },
+    "polearm.stamina_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".stamina_mult\"",
+      "doc": "stamina a swing or draw costs, weapon in hand (felt numbers, FELT_CAPS)"
+    },
+    "polearm.poise_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".poise_mult\"",
+      "doc": "poise a blow breaks"
+    },
+    "polearm.pierce_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".pierce_add\"",
+      "doc": "armour pierce added to a blow"
+    },
+    "polearm.reach_add_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".reach_add_m\"",
+      "doc": "metres of reach"
+    },
+    "ranged.stamina_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".stamina_mult\"",
+      "doc": "stamina a swing or draw costs, weapon in hand (felt numbers, FELT_CAPS)"
+    },
+    "ranged.poise_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".poise_mult\"",
+      "doc": "poise a blow breaks"
+    },
+    "ranged.pierce_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".pierce_add\"",
+      "doc": "armour pierce added to a blow"
+    },
+    "ranged.reach_add_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".reach_add_m\"",
+      "doc": "metres of reach"
+    },
+    "unarmed.stamina_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".stamina_mult\"",
+      "doc": "stamina a swing or draw costs, weapon in hand (felt numbers, FELT_CAPS)"
+    },
+    "unarmed.poise_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.8,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".poise_mult\"",
+      "doc": "poise a blow breaks"
+    },
+    "unarmed.pierce_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.4,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".pierce_add\"",
+      "doc": "armour pierce added to a blow"
+    },
+    "unarmed.reach_add_m": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.5,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".reach_add_m\"",
+      "doc": "metres of reach"
+    },
+    "ranged.draw_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.6,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "\".draw_mult\"",
+      "doc": "bow draw speed"
+    }
+  },
+  "effect_keys_doc": "Shared keys (the weapon in hand's felt numbers). Each skill file registers its own keys beside its perks. A key: op add|mul, min, max (the bound), min_step (smallest change worth a perk; default 0.10 for mul, 10% of range for add), scopes (self|party|band|town), consumer (the file that reads it), token (the text the consumer must contain; default the key)."
+}

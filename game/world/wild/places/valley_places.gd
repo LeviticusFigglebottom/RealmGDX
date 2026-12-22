@@ -389,8 +389,9 @@ func _discover(lv: Node) -> void:
 	if actor == null or not is_instance_valid(actor) or st == null:
 		return
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])))["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
@@ -452,6 +453,13 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 		return false
 	var hp: Vector3 = hit["position"]
 	return Vector2(hp.x - to.x, hp.z - to.z).length() > 2.5
+
+
+## From how far the local slot finds a place at the least: DISCOVER_M + scouting.find_m_add (cloud SK).
+static func discover_m(lv: Node) -> float:
+	var s: Object = lv.get(&"session") as Object if lv != null else null
+	var bk := SkillBook.of(s) if s != null else null
+	return DISCOVER_M + (bk.fx(_slot(lv), "scouting.find_m_add") if bk != null else 0.0)
 
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.

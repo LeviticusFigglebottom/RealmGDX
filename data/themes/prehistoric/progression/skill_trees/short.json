@@ -1,0 +1,26 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Knife",
+    "doc": "The flint knife: close, quick, and cruel from behind.",
+    "work": "knife work"
+  },
+  "perks": {
+    "short_1a": {
+      "name": "Quick Hand"
+    },
+    "short_3a": {
+      "name": "Between the Ribs"
+    },
+    "short_4a": {
+      "name": "Bone Point"
+    },
+    "short_9a": {
+      "name": "Stalker's Breath"
+    },
+    "short_10b": {
+      "name": "Band of Knives"
+    }
+  }
+}
