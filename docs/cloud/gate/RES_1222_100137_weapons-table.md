@@ -12,3 +12,11 @@ SUMMARY {"arm":"wpn.blade.great","enc":"bandits","enemy_swings_per_fight":11.1,"
 SUMMARY {"arm":"great_dane_axe","enc":"bandits","enemy_swings_per_fight":10.4,"guard_breaks_per_fight":0.0,"hits_per_fight":8.5,"hits_taken_per_fight":3.8,"mean_hp_left":0.37,"mean_time_s":27.7,"mean_win_s":27.4,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":1.8,"runs":30,"staggers_per_fight":4.7,"win_rate":0.9}
 SUMMARY {"arm":"wpn.heavy.axe+heater_shield","enc":"bandits","enemy_swings_per_fight":13.7,"guard_breaks_per_fight":0.0,"hits_per_fight":9.5,"hits_taken_per_fight":3.7,"mean_hp_left":0.4,"mean_time_s":32.3,"mean_win_s":33.7,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":4.0,"win_rate":0.9}
 ```
+
+## Part 2 (11:58 UTC): bandits, group 3 — exit 0, 1962 s, all four arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"wpn.short.knife","enc":"bandits","enemy_swings_per_fight":18.2,"guard_breaks_per_fight":0.0,"hits_per_fight":15.3,"hits_taken_per_fight":5.9,"mean_hp_left":0.04,"mean_time_s":30.5,"mean_win_s":50.0,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":0.7,"runs":30,"staggers_per_fight":1.6,"win_rate":0.13}
+SUMMARY {"arm":"wpn.short.dagger","enc":"bandits","enemy_swings_per_fight":17.4,"guard_breaks_per_fight":0.0,"hits_per_fight":16.3,"hits_taken_per_fight":4.9,"mean_hp_left":0.25,"mean_time_s":35.3,"mean_win_s":41.4,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":0.9,"runs":30,"staggers_per_fight":2.0,"win_rate":0.63}
+SUMMARY {"arm":"wpn.short.stiletto","enc":"bandits","enemy_swings_per_fight":17.5,"guard_breaks_per_fight":0.0,"hits_per_fight":13.8,"hits_taken_per_fight":4.9,"mean_hp_left":0.21,"mean_time_s":33.2,"mean_win_s":40.0,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":0.1,"runs":30,"staggers_per_fight":0.4,"win_rate":0.57}
+SUMMARY {"arm":"wpn.short.sickle","enc":"bandits","enemy_swings_per_fight":18.4,"guard_breaks_per_fight":0.0,"hits_per_fight":14.7,"hits_taken_per_fight":6.4,"mean_hp_left":0.03,"mean_time_s":31.2,"mean_win_s":52.2,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.8,"runs":30,"staggers_per_fight":1.7,"win_rate":0.17}
+```
