@@ -3,7 +3,7 @@
 One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle: `chronicle/` is unchanged on PT since the merge base b2389d7a
 (checked with `git diff`), so the cloud's is taken whole; PT changed `gdx/` (region) and `gdx_figure/` (sculptor): the DLLs of both are PT's sources.
 
-- **E above ground**: the cloud's one rule (`LivingValley.key_use`: the HUD's words and the key's act from one place; `test_z_e_rule` walks from New Journey and has a planted fault). From PT: nothing on the ground (`is_down`), `test_key_as_told`. The forge's row stands before the barrow's stair (cloud).
+- **E above ground**: the cloud's one rule (`LivingValley.key_use`: the HUD's words and the key's act from one place; `test_z_e_rule` walks from New Journey and has a planted fault). From PT: nothing while he lies on the ground (`is_down`, asked by the HUD and by the key's act, not by `key_use`: `test_bout_and_guard` reads what the words would be), `test_key_as_told`. The forge's row stands before the barrow's stair (cloud).
 - **E below ground**: PT's `dungeon_prompt` (the HUD names the way out). It ends the cloud's silent way out at a site level's entry.
 - **A place's chest, clue or person** (PT's `PoiHooks`, country on) had no words on the HUD: it is one more row in the one rule now, so the key still never acts unnamed.
 - **The Flagon's room**: the cloud's card (`ValleyRest`: by night only, waiting by day, the watch's warrant); PT's own card is out. Both tests stay; `test_esc_takes_the_top` opens the cloud's card.

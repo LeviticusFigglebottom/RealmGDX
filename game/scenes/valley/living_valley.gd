@@ -3210,7 +3210,7 @@ func interact_prompt() -> String:
 ##   {"words": String, "pick": Dictionary}   E uses the pick (use_interact_target)
 ##   {"words": String, "act": StringName}    E does an old use (&"rest", &"forge", &"barrow")
 func key_use() -> Dictionary:
-	if player_actor == null or world == null or _in_dungeon or player_actor.is_down():
+	if player_actor == null or world == null or _in_dungeon:
 		return {}
 	var t := interact_target()
 	var w := pick_words(t)
