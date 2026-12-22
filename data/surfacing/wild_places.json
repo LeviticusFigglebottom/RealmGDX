@@ -9,7 +9,7 @@
     "places": {"windmill": "windmill", "fairy_ring": "fairy_ring", "fishing_weir": "reed_hide", "gibbet_cage": "gibbet", "gallows_hill": "gibbet", "hanging_tree": "gibbet", "pirate_gibbets": "gibbet", "execution_block": "gibbet", "haunted_manor": "tower_stump", "necromancer_tower": "tower_stump"},
     "nests": {"deepwood_wolf_den": "den", "alder_boar_wallow": "wallow", "stag_hollow": "waycairn", "east_warren": "warren", "millpond_reeds": "reed_hide"}, "people": {"work": {"look": {"role": "farmer"}, "holds": "hoe"}, "dweller": {"look": {"role": "commoner", "age_band": "elder"}, "holds": "staff"}, "windmill": {"look": {"role": "baker", "sex": "m"}, "holds": "sack"}, "fishing_weir": {"look": {"role": "fisher"}, "holds": "pail"}, "woodcutters_camp": {"look": {"role": "woodcutter"}, "holds": "staff"}, "witch_hut": {"look": {"role": "healer", "sex": "f", "age_band": "elder"}, "holds": "basket"}, "hunting_lodge": {"look": {"role": "hunter"}, "holds": "spear"}, "bandit_camp": {"look": {"role": "guard", "gear_kit": "outlaw"}, "holds": "spear"}},
     "scale": {"windmill": 2.0},
-    "open": ["fairy_ring", "wallow", "old_spears", "reed_hide"]
+    "open": ["fairy_ring", "reed_hide"]
   },
   "doc": "The walked valley's countryside (valley_landscape_builder.gd, 512 m square round Belorgard). Spacing: a POI's min_spacing_km scales to valley metres by km_to_valley_m and never falls under min_spacing_m. Anchors put a place where the valley already has its landmark (no marker prop is built there).",
   "reach_doc": "How far from a place's own point its prompt is offered (metres, flat): a place is an area, not a post. By the place's POI id, else its template, else default. Nests and grounds carry their own reach_m in wild_nests.json.",

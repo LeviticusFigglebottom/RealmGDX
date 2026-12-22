@@ -1206,6 +1206,4 @@ func _stand_prop(si: StandIns, w: Object, model: String, at: Vector3) -> void:
 	if sz.x > 2.2:
 		face = _clear_side(w, at, face, sz)
 	var back := Vector3(sin(face), 0.0, cos(face)) * (sz.z * 0.5 + 0.7 if sz.x > 2.2 else 0.0)
-	var n := si.prop(model, StandIns.low_ground(w, at - back, maxf(sz.x, sz.z) * 0.38), face, not (props.get("open", []) as Array).has(model))
-	if n != null and k != 1.0:
-		n.scale = Vector3.ONE * k
+	si.prop(model, StandIns.low_ground(w, at - back, maxf(sz.x, sz.z) * 0.38), face, not (props.get("open", []) as Array).has(model), k)
