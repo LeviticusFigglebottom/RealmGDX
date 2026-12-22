@@ -206,6 +206,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
+	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	return ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 

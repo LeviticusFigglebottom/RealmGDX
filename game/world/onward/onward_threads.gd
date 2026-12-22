@@ -1,0 +1,243 @@
+class_name OnwardThreads
+extends RefCounted
+## Cloud Y, the land calls him onward (docs/cloud/y/ONWARD.md): the short threads of data/surfacing/onward.json, pure.
+## What a thread's state is, when the next one begins, when one lapses, what a choice needs and leads to, and what is
+## wrong with the data. Nothing here reads the scene or the Chronicle; ValleyOnward plays it, OnwardLog keeps it.
+##
+## A run (per slot): {state: offer | open | done | lapsed, day, end, end_day, vars, ...}. At most one run is live (offer or
+## open) and at most one begins a day.
+
+const DATA_REL := "surfacing/onward.json"
+const LIVE_STATES: Array[String] = ["offer", "open"]
+const RESERVED: Array[String] = ["home", "place", "Place", "dir", "dist", "road", "next", "title", "who", "sign", "lead"]
+const EFF_KEYS: Array[String] = ["money", "hp", "minutes", "standing", "standing_mag", "law", "law_report", "law_mag", "goods", "boon", "reveal", "foe", "calm"]
+const MIN_CHOICES := 2
+
+static var _doc: Dictionary = {}
+
+
+static func doc() -> Dictionary:
+	if _doc.is_empty():
+		var raw: Variant = DataRoot.load_json(DATA_REL)
+		_doc = raw if raw is Dictionary else {}
+	return _doc
+
+
+static func pacing(key: String, dflt: float) -> float:
+	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
+
+
+static func span(key: String, dflt: Vector2) -> Vector2:
+	var a: Variant = (doc().get("pacing", {}) as Dictionary).get(key)
+	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() == 2 else dflt
+
+
+static func word(key: String) -> String:
+	return String((doc().get("words", {}) as Dictionary).get(key, ""))
+
+
+static func thread(id: String) -> Dictionary:
+	return (doc().get("threads", {}) as Dictionary).get(id, {})
+
+
+## The threads in the order this world tells them: the file's order, begun at another one by the world's seed.
+static func order(seed_v: int) -> Array[String]:
+	var ids: Array = (doc().get("threads", {}) as Dictionary).keys()
+	var out: Array[String] = []
+	var n := ids.size()
+	for i in n:
+		out.append(String(ids[posmod(i + (RealmRng.hash_string("onward:%d" % seed_v) & 0x7FFFFFFF), n)]))
+	return out
+
+
+## The names a run is told with, drawn once from the thread's lists by the world's seed.
+static func names_of(id: String, seed_v: int) -> Dictionary:
+	var out := {}
+	var ns: Dictionary = thread(id).get("names", {})
+	for k: Variant in ns.keys():
+		var l: Array = ns[k]
+		out[String(k)] = String(l[posmod(RealmRng.hash_string("onward:%s:%s:%d" % [id, String(k), seed_v]) & 0x7FFFFFFF, l.size())])
+	return out
+
+
+static func live_id(runs: Dictionary) -> String:
+	for id: Variant in runs.keys():
+		if String((runs[id] as Dictionary).get("state", "")) in LIVE_STATES:
+			return String(id)
+	return ""
+
+
+## The thread that would be told next: the first of the order not told yet ("" when all are).
+static func next_id(runs: Dictionary, seed_v: int) -> String:
+	for id: String in order(seed_v):
+		if not runs.has(id):
+			return id
+	return ""
+
+
+## May a new thread begin today? The first day is his own; one a day; never two at once.
+static func may_begin(st: Dictionary, day: int, seed_v: int) -> bool:
+	return int(st.get("first_day", -1)) >= 0 and day - int(st["first_day"]) >= int(pacing("first_day", 1.0)) and day > int(st.get("begin_day", -1)) \
+		and live_id(st["runs"]) == "" and next_id(st["runs"], seed_v) != ""
+
+
+## Which ending a live run falls to today by being left alone ("" while it still holds).
+static func lapse_of(id: String, run: Dictionary, day: int) -> String:
+	var l: Dictionary = thread(id).get("lapse", {})
+	var st := String(run.get("state", ""))
+	if st == "offer" and day - int(run["day"]) >= int(pacing("offer_days", 3.0)):
+		return String(l.get("offer", ""))
+	if st == "open" and day - int(run["open_day"]) >= int(pacing("open_days", 4.0)):
+		return String(l.get("open", ""))
+	return ""
+
+
+## The card a run shows now: the start's, the place's or the later one's.
+static func node_of(id: String, run: Dictionary, later: bool) -> Dictionary:
+	var t := thread(id)
+	if later:
+		return end_of(id, String(run.get("end", ""))).get("later", {})
+	return t.get("start" if String(run.get("state", "")) == "offer" else "node", {})
+
+
+static func end_of(id: String, end: String) -> Dictionary:
+	var t := thread(id)
+	return (t.get("ends", {}) as Dictionary).get(end, (t.get("lapsed", {}) as Dictionary).get(end, {}))
+
+
+## A node's words by the hour: after dark its `night` part takes over what it names.
+static func at_hour(node: Dictionary, night: bool) -> Dictionary:
+	if not night or not (node.get("night") is Dictionary):
+		return node
+	var out := node.duplicate()
+	out.merge(node["night"], true)
+	return out
+
+
+## Why a choice cannot be taken: "" | "hidden" (it needs something he did not do, or did) | "money".
+static func barred(c: Dictionary, vars: Dictionary, money: int) -> String:
+	var need: Dictionary = c.get("needs", {})
+	if need.has("var") and int(vars.get(String(need["var"]), 0)) == 0:
+		return "hidden"
+	if need.has("not_var") and int(vars.get(String(need["not_var"]), 0)) != 0:
+		return "hidden"
+	return "money" if money < int(need.get("money", 0)) else ""
+
+
+static func choice(node: Dictionary, id: String) -> Dictionary:
+	for c: Variant in node.get("choices", []):
+		if c is Dictionary and String((c as Dictionary).get("id", "")) == id:
+			return c
+	return {}
+
+
+static func slots_in(text: String) -> Array[String]:
+	var out: Array[String] = []
+	for m: RegExMatch in RegEx.create_from_string("\\{([^}]*)\\}").search_all(text):
+		out.append(m.get_string(1))
+	return out
+
+
+# ------------------------------------------------------------------ what is wrong with the data
+
+## Every fault of a document, as sentences ([] when it is sound): the card a player opens has two ways or more, a road out
+## of every one, an end for each and somebody to tell of it, no word left unfilled, and no money made from nothing.
+static func faults(d: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var threads: Dictionary = d.get("threads", {})
+	if threads.size() < 3:
+		out.append("fewer than three threads")
+	var said := {}
+	for id_v: Variant in threads.keys():
+		var id := String(id_v)
+		var t: Dictionary = threads[id]
+		var names: Dictionary = t.get("names", {})
+		var ends: Dictionary = t.get("ends", {})
+		var reached := {}
+		var vars := {}
+		for part: String in ["start", "node"]:
+			for c: Dictionary in (t.get(part, {}) as Dictionary).get("choices", []):
+				for v: Variant in (c.get("set", {}) as Dictionary).keys():
+					vars[String(v)] = true
+		var spots: Array = [["start", t.get("start", {})], ["node", t.get("node", {})]]
+		for e: Variant in ends.keys():
+			spots.append(["end %s" % e, (ends[e] as Dictionary).get("later", {})])
+			for k: String in ["note", "talk"]:
+				if String((ends[e] as Dictionary).get(k, "")) == "":
+					out.append("%s: end %s has no %s" % [id, e, k])
+			var who := String(((ends[e] as Dictionary).get("later", {}) as Dictionary).get("who", ""))
+			if not names.has(who):
+				out.append("%s: end %s is told by nobody" % [id, e])
+			_eff_faults(out, "%s end %s" % [id, e], (ends[e] as Dictionary).get("eff", {}))
+		for sp: Array in spots:
+			var at := "%s %s" % [id, sp[0]]
+			var node: Dictionary = sp[1]
+			var later := String(sp[0]).begins_with("end")
+			for k: String in ["title", "body"] + ([] if later else ["prompt", "sign"]):
+				if String(node.get(k, "")) == "":
+					out.append("%s: no %s" % [at, k])
+			var free := 0
+			for c: Dictionary in node.get("choices", []):
+				var ca := "%s/%s" % [at, String(c.get("id", "?"))]
+				if String(c.get("label", "")) == "" or String(c.get("outcome", "")) == "":
+					out.append("%s: no label or no outcome" % ca)
+				if (c.get("needs", {}) as Dictionary).is_empty():
+					free += 1
+				for v: String in ["var", "not_var"]:
+					var nv := String((c.get("needs", {}) as Dictionary).get(v, ""))
+					if nv != "" and not vars.has(nv):
+						out.append("%s: needs %s, which nothing sets" % [ca, nv])
+				var eff: Dictionary = c.get("eff", {})
+				_eff_faults(out, ca, eff)
+				if int(eff.get("money", 0)) < 0 and int((c.get("needs", {}) as Dictionary).get("money", 0)) < -int(eff["money"]):
+					out.append("%s: takes money it does not ask for" % ca)
+				var go := String(c.get("go", ""))
+				if later:
+					if go != "":
+						out.append("%s: a later talk leads on" % ca)
+				elif go.begins_with("end:"):
+					reached[go.trim_prefix("end:")] = true
+					if not ends.has(go.trim_prefix("end:")):
+						out.append("%s: goes to no end (%s)" % [ca, go])
+				elif go != "place" or String(sp[0]) != "start":
+					out.append("%s: goes nowhere (%s)" % [ca, go])
+			if (node.get("choices", []) as Array).size() < MIN_CHOICES:
+				out.append("%s: no choice to make" % at)
+			if free == 0:
+				out.append("%s: a man with nothing has no way out of it" % at)
+		for e: Variant in ends.keys():
+			if not reached.has(String(e)):
+				out.append("%s: end %s is never reached" % [id, e])
+		for k: String in ["offer", "open"]:
+			if not (t.get("lapsed", {}) as Dictionary).has(String((t.get("lapse", {}) as Dictionary).get(k, ""))):
+				out.append("%s: left alone (%s), nothing happens" % [id, k])
+		if (t.get("place", []) as Array).is_empty():
+			out.append("%s: leads to no place" % id)
+		_word_faults(out, id, t, names, said)
+	return out
+
+
+static func _eff_faults(out: Array[String], at: String, eff: Dictionary) -> void:
+	for k: Variant in eff.keys():
+		if not (String(k) in EFF_KEYS):
+			out.append("%s: unknown effect %s" % [at, k])
+	if int(eff.get("money", 0)) > 40:
+		out.append("%s: pays too much" % at)
+
+
+static func _word_faults(out: Array[String], id: String, v: Variant, names: Dictionary, said: Dictionary, key := "") -> void:
+	if v is Dictionary:
+		for k: Variant in (v as Dictionary).keys():
+			if not (String(k) in ["names", "stand", "lapse", "place", "eff", "needs", "set"]):
+				_word_faults(out, id, v[k], names, said, String(k))
+	elif v is Array:
+		for x: Variant in v:
+			_word_faults(out, id, x, names, said, key)
+	elif v is String:
+		for w: String in slots_in(v):
+			if not names.has(w) and not (w in RESERVED):
+				out.append("%s: {%s} is never filled" % [id, w])
+		if key in ["body", "talk", "outcome", "note"]:
+			if said.has(v):
+				out.append("%s: a line told twice: %s" % [id, String(v).left(40)])
+			said[v] = true

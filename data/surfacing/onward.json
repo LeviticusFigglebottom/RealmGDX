@@ -1,0 +1,368 @@
+{
+  "format": "realm-onward/1",
+  "schema_version": 1,
+  "doc": "Cloud Y, the land calls him onward (docs/cloud/y/ONWARD.md): short threads for days two to four and after. OnwardThreads reads this file, ValleyOnward (the ValleyLife provider 'onward') plays it. A thread: a start by a road near the player, a choice, a place not seen yet, a choice, an end that changes something, and the day after somebody in town who says so and points on. Node: prompt, title, body, body_if {var: extra words}, night {prompt, title, body, stand} after dark, stand {person | beast | prop}, choices. Choice: id, label, hint, needs {money, var, not_var}, set {var: 1}, eff (what WildEncounters.apply_effects takes: money, hp, minutes, standing, law, law_report; and boon {id, days}, reveal n, foe {kind, weight, days}), outcome, go ('place', 'end:<id>', 'close'). Texts fill the thread's names and {home}, {place}, {dir}, {dist}, {road}, {next}.",
+  "pacing": {
+    "doc": "first_day: days after the journey began before the first thread. One new thread a day at most, never two open. A start nobody has seen moves with him once he is move_m away; unseen or untouched for offer_days it is over; an open thread for open_days. quiet_s: seconds of play the road stays quiet after a start is seen. later_days: the one who tells of it waits that long. talk_days: townsfolk speak of it that long, one line a day.",
+    "first_day": 1, "offer_days": 3, "open_days": 4, "later_wait_days": 1, "later_days": 6, "talk_days": 5, "quiet_s": 120.0,
+    "near_m": [22.0, 75.0], "move_m": 85.0, "sight_m": 26.0, "reach_m": 3.2, "town_m": [46.0, 205.0],
+    "roadside_m": 2.4, "clear_m": 9.0, "place_from_m": [55.0, 320.0], "place_ring_m": [4.0, 9.0], "nest_clear_m": 45.0, "bias_deg": 30.0
+  },
+  "words": {
+    "pin_start": "{title}",
+    "pin_place": "{title}: {place}",
+    "objective": "{lead} {Place} is about {dist} m {dir} of where it began.",
+    "later_prompt": "[E] Speak with {who}",
+    "road": "the road",
+    "leave": "Not now",
+    "farewell": "Go",
+    "fact_money": "Your purse",
+    "dirs": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+  },
+  "later_spots": ["green", "fountain", "cottage", "singer", "granary"],
+  "threads": {
+    "strap": {
+      "title": "The Cut Strap",
+      "names": {
+        "courier": ["Ansa Pell", "Merrin Coy", "Jossy Tarrant", "Tilda Rook"],
+        "brother": ["Rafe Dunnock", "Colm Ashwell", "Ned Farrier", "Lew Sparrow"]
+      },
+      "place": ["ruin", "wonder", "work", "bridge", "grave", "dweller", "shrine", "spring", "haunt"],
+      "tease": "And there's a satchel lying in the ditch by {road}. It was there last night too. Nobody likes to touch it.",
+      "start": {
+        "sign": "A satchel lies on the bank, its strap cut through.",
+        "prompt": "Look at the satchel",
+        "title": "A cut strap",
+        "body": "A courier's satchel, the strap cut in one pull. Inside: a letter shut with red wax, and eighteen copper knotted in a child's mitten. One set of small boot prints leaves the road here, running, {dir}.",
+        "stand": {"prop": "sack"},
+        "choices": [
+          {"id": "follow", "label": "Leave the wax whole and follow the prints", "hint": "They run toward {place}, about {dist} m {dir}.",
+            "outcome": "You knot the strap and sling the bag. The prints run {dir}.", "go": "place"},
+          {"id": "read", "label": "Break the wax and read it", "hint": "You will know what it says. So will anyone who sees the wax.", "set": {"read": 1},
+            "outcome": "\"The debt is paid to the last copper. Let {brother} come home.\" It is signed with a cross. The prints run {dir}.", "go": "place"},
+          {"id": "take", "label": "Take the copper and walk on", "hint": "Eighteen copper. The letter stays in the ditch.", "eff": {"money": 18},
+            "outcome": "You shake the mitten out into your hand and drop it. The letter goes back in the mud.", "go": "end:robbed"}
+        ]
+      },
+      "lead": "A cut satchel, a sealed letter, and boot prints that ran for their life.",
+      "node": {
+        "sign": "Somebody small is sitting there with one boot off and a stone in her hand.",
+        "prompt": "Show {courier} the satchel",
+        "title": "The girl with the stone",
+        "body": "{courier} has an ankle like a turnip and has been here all night. She looks at the bag before she looks at you. \"Two men wanted that. Did they get it? Say they didn't get it.\"",
+        "body_if": {"read": "She turns the letter over and finds the broken wax. She says nothing about it. That is worse."},
+        "stand": {"person": {"look": {"role": "commoner", "sex": "f", "wealth": "poor"}, "holds": ""}},
+        "choices": [
+          {"id": "carry", "label": "Give it back, and walk her in on your arm", "hint": "An hour and a half of your day.", "eff": {"minutes": 90, "standing": "help_poor"},
+            "outcome": "She weighs nothing, and she talks the whole way so as not to scream. At the first houses she lets go of your arm and hops the rest, so nobody will say a courier was carried.", "go": "end:kept"},
+          {"id": "alone", "label": "Take the letter in yourself, quickly", "hint": "Half an hour. She stays here with her stone until somebody comes.", "eff": {"minutes": 30},
+            "outcome": "\"Tell them where I am,\" she says. You tell the first door you come to. The letter goes in before noon.", "go": "end:alone"},
+          {"id": "sell", "label": "Name a price for saying nothing about the wax", "hint": "Nobody hires a courier whose letters come open.", "needs": {"var": "read"}, "eff": {"money": 30, "standing": "steal"},
+            "outcome": "She counts thirty copper out of her stocking. It is most of a year. She does not look up until you have gone.", "go": "end:sold"}
+        ]
+      },
+      "ends": {
+        "kept": {"note": "{courier} brought her letter in on her own feet, nearly. {brother} can come home.",
+          "eff": {"reveal": 2},
+          "talk": "{brother} walked in at first light, thin as a rake. It was that letter. They say you gave {courier} your arm the whole way.",
+          "later": {"who": "brother", "stand": {"person": {"look": {"role": "commoner", "sex": "m", "wealth": "poor"}, "holds": ""}},
+            "title": "Home by red wax", "body": "\"Fourteen months in a cellar for my father's debt,\" says {brother}. \"I'd got used to the rats having names. Then a girl with one boot hits the door with a letter.\" He has a knotted cloth in his hand. \"It's not much. It's all of it.\" {next}",
+            "choices": [
+              {"id": "accept", "label": "Take it", "hint": "Twenty-two copper.", "eff": {"money": 22}, "outcome": "He looks lighter for it, as people do who hate to owe."},
+              {"id": "refuse", "label": "Buy yourself a dinner", "hint": "{home} will hear of it.", "eff": {"standing": "help_poor"}, "outcome": "He tries to say something, and goes to buy a dinner instead."}
+            ]}},
+        "alone": {"note": "The letter reached {home}. {courier} was fetched in at dusk on a hurdle.",
+          "eff": {},
+          "talk": "{brother} is out of the debtors' cellar. The letter came. The girl who should have carried it lay out there till dusk, mind.",
+          "later": {"who": "courier", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "wealth": "poor"}, "holds": "staff"}},
+            "title": "A courier on a stick", "body": "\"They gave my round to a boy,\" says {courier}. She leans on a stick that is too long for her. \"You brought it in. I don't say you didn't. But a courier who doesn't bring the letter isn't one.\" {next}",
+            "choices": [
+              {"id": "speak", "label": "Tell them whose letter it was", "hint": "An hour at the post-house, being believed.", "eff": {"minutes": 60, "standing": "civic_service"}, "outcome": "It takes an hour and some shouting. She has her round back from the first of the month."},
+              {"id": "shrug", "label": "The letter came. That was the job.", "outcome": "\"That was my job,\" she says."}
+            ]}},
+        "sold": {"note": "{courier} paid you to be quiet about the wax. Her letter was not believed.",
+          "eff": {"boon": {"id": "ill_omen", "days": 2}},
+          "talk": "{brother} is still in the debtors' cellar. The letter came with the wax broken, so they say it's forged. Somebody had thirty copper off that girl, too.",
+          "later": {"who": "courier", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "wealth": "poor"}, "holds": ""}},
+            "title": "Broken wax", "body": "{courier} sees you and stands where you must go round her. \"They held it up to the window. Broken, they said, so who knows what was in it. You know what was in it.\" {next}",
+            "choices": [
+              {"id": "swear", "label": "Go and swear to it, and give the thirty back", "hint": "Thirty copper and your name on it.", "needs": {"money": 30}, "eff": {"money": -30, "minutes": 60, "standing": "civic_service"}, "outcome": "You say it aloud before a clerk who writes it down. {brother} will be out by the end of the week."},
+              {"id": "round", "label": "Go round her", "outcome": "She lets you. She will tell it, though, on every road she walks."}
+            ]}},
+        "robbed": {"note": "You emptied the mitten and left the letter in the ditch.",
+          "eff": {"boon": {"id": "ill_omen", "days": 2}},
+          "talk": "Somebody robbed a courier's bag on the road. {brother}'s people had that debt saved to the last copper. He's still in the cellar for it.",
+          "later": {"who": "courier", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "wealth": "poor"}, "holds": "staff"}},
+            "title": "A child's mitten", "body": "{courier} goes from door to door on a stick, holding up a wet mitten. \"Eighteen copper, it had in it. Knotted, here. Did you see who?\" {next}",
+            "choices": [
+              {"id": "return", "label": "Put eighteen copper in the mitten", "hint": "You need not say why.", "needs": {"money": 18}, "eff": {"money": -18, "standing": "help_poor"}, "outcome": "She looks at the coins, and at you, and knots the mitten shut. She does not say thank you. She knows."},
+              {"id": "lie", "label": "No. I saw nobody.", "outcome": "\"No,\" she says. \"Nobody did.\" And goes on to the next door."}
+            ]}}
+      },
+      "lapse": {"offer": "robbed_other", "open": "late"},
+      "lapsed": {
+        "robbed_other": {"note": "Somebody else found the satchel.", "talk": "Somebody robbed a courier's bag by the road. It lay there for days with folk walking past it."},
+        "late": {"note": "The prints were rained out before you followed them.", "talk": "They brought a courier girl in off the hill, half dead of cold. She'd sat there two nights waiting for somebody to come."}
+      }
+    },
+    "wire": {
+      "title": "The Dog in the Wire",
+      "names": {
+        "man": ["Osk Hallam", "Perrin Dale", "Wat Limmer", "Joss Barley"],
+        "dog": ["Brindle", "Moss", "Tinker", "Bell"]
+      },
+      "place": ["wonder", "shrine", "grave", "work", "ruin", "bridge", "spring", "dweller", "haunt"],
+      "tease": "And there's a man sitting out by {road} with blood in his shoe. Says he's waiting for his dog.",
+      "start": {
+        "sign": "A man sits on the bank with a belt round his calf and blood in his shoe.",
+        "prompt": "Ask the man about his leg",
+        "title": "Bitten by his own dog",
+        "body": "\"Don't look like that,\" says {man}. \"It was my own dog. Nine years, and never so much as a growl. Somebody had a wire out for hares. He was in it to the neck, and I put my hand in the wrong place.\" He nods {dir}. \"He tore loose and took the wire with him.\"",
+        "stand": {"person": {"look": {"role": "herder", "sex": "m", "wealth": "poor"}, "holds": ""}},
+        "choices": [
+          {"id": "bind", "label": "Bind the leg, and ask how he calls the dog", "hint": "Half an hour. A dog comes to a call he knows.", "set": {"call": 1}, "eff": {"minutes": 30},
+            "outcome": "He whistles it for you through his teeth: two notes, the second one lower. \"{dog},\" he says. \"He'll come to that if there's any of him left.\"", "go": "place"},
+          {"id": "pay", "label": "Give him 8 copper for a healer, and go now", "hint": "He will keep the leg. You will not know the call.", "needs": {"money": 8}, "eff": {"money": -8},
+            "outcome": "\"{dog}, he's called,\" he shouts after you. \"Mind his mouth.\"", "go": "place"},
+          {"id": "walk", "label": "A dog that bites once bites again. Walk on.", "hint": "The dog is loose with a wire on, and it is afraid.",
+            "outcome": "\"Not this one,\" he says to your back.", "go": "end:walked"}
+        ]
+      },
+      "lead": "A man bitten by his own old dog, and the dog gone off with a snare round its neck.",
+      "node": {
+        "sign": "Something brindled is lying there, and it is shaking.",
+        "prompt": "Go up to {dog}",
+        "title": "The wire",
+        "body": "{dog} is grey round the mouth. The wire goes round the neck and through one foreleg, and every pull has set it deeper. The lip comes up at you. There is no hate in that eye, only the hurt.",
+        "body_if": {"call": "Two notes, the second one lower. The ears move."},
+        "stand": {"beast": "dog"},
+        "choices": [
+          {"id": "call", "label": "Whistle the two notes and cut the wire", "hint": "He knows the call. Go slowly.", "needs": {"var": "call"}, "eff": {"minutes": 20},
+            "outcome": "He puts his whole grey head in your armpit so as not to see. The wire comes out in four pieces. He walks home a yard behind you, and then a yard in front.", "go": "end:freed"},
+          {"id": "grab", "label": "Hold him down and cut the wire", "hint": "He does not know you. He will bite.", "needs": {"not_var": "call"}, "eff": {"hp": -14, "minutes": 20},
+            "outcome": "He has your forearm to the bone before the last strand parts. Then he lets go, and licks it, and is ashamed.", "go": "end:freed"},
+          {"id": "end", "label": "End it quickly", "hint": "One cut. It would stop the shaking.",
+            "outcome": "It is quick. You take the collar off him, because somebody will want it.", "go": "end:killed"},
+          {"id": "drive", "label": "Throw stones until he runs for the hills", "hint": "He will live or not, and he will be hungry.",
+            "outcome": "He looks back once, as if there had been some mistake.", "go": "end:wild"}
+        ]
+      },
+      "ends": {
+        "freed": {"note": "{dog} is out of the wire and home.",
+          "eff": {"boon": {"id": "safe_passage", "days": 3}, "standing": "help_poor"},
+          "talk": "{man}'s old dog has the run of the road again. He goes ahead of the carts and barks at what's in the ditch. They say you cut him loose.",
+          "later": {"who": "man", "stand": {"person": {"look": {"role": "herder", "sex": "m", "wealth": "poor"}, "holds": "staff"}, "beast": "dog"},
+            "title": "A dog that remembers", "body": "{dog} gets to you before {man} does and leans on your leg with his whole weight. \"He doesn't do that,\" says {man}. \"I had to be ill before he did that.\" He has something in a cloth. \"I found out whose wire it was. He gave me this not to say.\" {next}",
+            "choices": [
+              {"id": "share", "label": "Take half of it", "hint": "Fifteen copper.", "eff": {"money": 15}, "outcome": "Half each. {dog} gets the cloth, which had cheese in it."},
+              {"id": "name", "label": "Say it. Say whose wire it was.", "hint": "The watch will want to know. So will the man with the wire.", "eff": {"law": "Inform", "law_report": "torwald_reed", "law_mag": 0.5}, "outcome": "\"You're right,\" says {man}, and goes to find the watch, with the dog in front. There will be fewer wires this winter."}
+            ]}},
+        "killed": {"note": "You ended it for {dog}, and kept the collar.",
+          "eff": {},
+          "talk": "{man} buried his old dog by the wall. Nine years he'd had him. He says you were quick about it, and that's all he says.",
+          "later": {"who": "man", "stand": {"person": {"look": {"role": "herder", "sex": "m", "wealth": "poor"}, "holds": "staff"}},
+            "title": "The collar", "body": "{man} turns the collar over and over. \"The wire'd got him by the time you came, had it? He was gone already?\" He is looking at your hands. {next}",
+            "choices": [
+              {"id": "truth", "label": "No. I ended it. He was suffering.", "hint": "He asked.", "eff": {"standing": "civic_service"}, "outcome": "He breathes out. \"Good. I'd have stood there and not been able to.\" He gives you the hand that isn't on the stick."},
+              {"id": "kind", "label": "Yes. He was already gone.", "outcome": "\"Ah,\" he says. \"That's all right, then.\" You both know, and he puts the collar in his coat."}
+            ]}},
+        "wild": {"note": "{dog} went up into the hills with the wire still on him.",
+          "eff": {"foe": {"kind": "beast_on_kill", "weight": 2.0, "days": 3}},
+          "talk": "Something had two lambs off the top field. Something with a wire on it, the boy says. You could hear it ring.",
+          "later": {"who": "man", "stand": {"person": {"look": {"role": "herder", "sex": "m", "wealth": "poor"}, "holds": "staff"}},
+            "title": "Two lambs", "body": "\"They want eleven copper of me for the lambs,\" says {man}. \"It's my dog, see. Was.\" His leg is bound with a flour sack. \"Up there with that thing on his neck. You saw him last. Was he bad?\" {next}",
+            "choices": [
+              {"id": "pay", "label": "Pay for the lambs", "hint": "Eleven copper.", "needs": {"money": 11}, "eff": {"money": -11, "standing": "help_poor"}, "outcome": "He nods for a while. At night he goes out to the top field and whistles two notes."},
+              {"id": "tell", "label": "He was running well when I saw him", "outcome": "\"Running,\" says {man}. \"Well. He always liked that.\""}
+            ]}},
+        "walked": {"note": "You left {man} on the bank.",
+          "eff": {"foe": {"kind": "beast_on_kill", "weight": 1.6, "days": 2}},
+          "talk": "They took {man}'s leg off below the knee. He lay out by the road with it till the carter came. Plenty walked past, he says.",
+          "later": {"who": "man", "stand": {"person": {"look": {"role": "herder", "sex": "m", "wealth": "poor"}, "holds": "staff"}},
+            "title": "One boot", "body": "{man} is learning to use a crutch. He knows you. \"You were right,\" he says. \"It bites once, it bites again. Got me in the end, didn't it.\" He has one boot to sell. {next}",
+            "choices": [
+              {"id": "buy", "label": "Buy the boot", "hint": "Ten copper. It does not fit.", "needs": {"money": 10}, "eff": {"money": -10, "standing": "help_poor"}, "outcome": "\"It's a good boot,\" he says, and holds on to it a moment too long."},
+              {"id": "pass", "label": "Say you are sorry, and go", "outcome": "\"So's the dog,\" he says."}
+            ]}}
+      },
+      "lapse": {"offer": "gone", "open": "late"},
+      "lapsed": {
+        "gone": {"note": "The man by the road is gone.", "talk": "A carter brought {man} in with a dog bite gone bad. He'd sat by the road three days. Nobody stopped."},
+        "late": {"note": "The dog lay in the wire too long.", "talk": "A boy found {man}'s old dog up there in a snare. Too late for it. He'd chewed the wire half through."}
+      }
+    },
+    "barefoot": {
+      "title": "Small Bare Feet",
+      "names": {
+        "kid": ["Pim", "Dot", "Wick", "Nan"],
+        "soldier": ["Tam Oakley", "Jory Finch", "Bran Colley", "Hal Mudge"]
+      },
+      "place": ["ruin", "haunt", "grave", "work", "bridge", "wonder", "spring", "dweller", "shrine"],
+      "tease": "And some child has been up and down by {road} in the night, barefoot, in this weather. With a sack.",
+      "start": {
+        "sign": "Small bare footprints cross the road, and something heavy was dragged beside them.",
+        "prompt": "Look at the footprints",
+        "title": "Bare feet in the mud",
+        "body": "A child's feet, no shoes, and the drag of a sack too heavy for whoever pulled it. Crumbs. The prints go out {dir} and come back again, four nights of them, one on top of the other.",
+        "stand": {"prop": "basket"},
+        "choices": [
+          {"id": "follow", "label": "Follow them out", "hint": "Toward {place}, about {dist} m {dir}. You leave prints of your own.",
+            "outcome": "The crumbs go on for a while, and then there are only the feet.", "go": "place"},
+          {"id": "wipe", "label": "Scuff the prints out as you follow", "hint": "Twenty minutes more. Whoever it is, nobody else will find them by this.", "set": {"hid": 1}, "eff": {"minutes": 20},
+            "outcome": "You drag a branch behind you like a fool. When you look back there is only road.", "go": "place"},
+          {"id": "watch", "label": "Fetch the watch to look at them", "hint": "Somebody is hiding. There may be money in it.", "eff": {"money": 15, "minutes": 30, "law": "Inform", "law_report": "torwald_reed", "law_mag": 0.5},
+            "outcome": "The sergeant looks at the size of the feet for a long time. Then he pays you and sends two men {dir}.", "go": "end:taken"}
+        ]
+      },
+      "lead": "Four nights of a child's bare feet, carrying food out to somebody and coming back without it.",
+      "node": {
+        "sign": "Somebody small is standing guard there with a bread knife.",
+        "prompt": "Put your hands where {kid} can see them",
+        "title": "He didn't run",
+        "body": "{kid} is nine or so and has the bread knife in both hands. Behind, under a cloak cut for a bigger man, {soldier} is asleep with his eyes half open. Seventeen, perhaps. Fever. The badge has been picked off the cloak. \"He didn't run,\" says {kid}. \"He just stopped.\"",
+        "body_if": {"hid": "You say that nobody will find the road here now. The knife goes down a little."},
+        "stand": {"person": {"look": {"role": "commoner", "age_band": "child", "wealth": "poor"}, "holds": ""}},
+        "choices": [
+          {"id": "home", "label": "Carry him in after dark, as a cousin with a cough", "hint": "Two hours. Nobody can follow where he lay.", "needs": {"var": "hid"}, "eff": {"minutes": 120},
+            "outcome": "He is all elbows. {kid} walks in front with the knife, and says \"cousin\" to a cat, to practise.", "go": "end:home"},
+          {"id": "risk", "label": "Carry him in after dark, and trust to luck", "hint": "Two hours. The prints still lead here, and yours are beside them.", "needs": {"not_var": "hid"}, "eff": {"minutes": 120},
+            "outcome": "You get him in. In the morning the watch is out by the road, looking at three sets of feet.", "go": "end:risked"},
+          {"id": "road", "label": "Give them 6 copper and the back way south", "hint": "He may live. {kid} will not see him again.", "needs": {"money": 6}, "eff": {"money": -6, "minutes": 40},
+            "outcome": "{soldier} can stand, if he does not have to do anything else. {kid} gives him the knife, then the loaf, then nothing, because that is all there was.", "go": "end:away"},
+          {"id": "tell", "label": "Go back and tell the watch where he is", "hint": "Thirty copper for a deserter. {kid} will know who told.", "eff": {"money": 30, "minutes": 40, "law": "Inform", "law_report": "torwald_reed", "law_mag": 0.8},
+            "outcome": "\"You said,\" says {kid}. You had not said anything. That was what {kid} meant.", "go": "end:taken"}
+        ]
+      },
+      "ends": {
+        "home": {"note": "{soldier} lies in a loft in {home}, and is somebody's cousin.",
+          "eff": {"standing": "help_poor"},
+          "talk": "There's a cousin come to stay in the back lane. Bad chest. Never seen a cousin eat like it. Nobody's asking, and nor should you.",
+          "later": {"who": "kid", "stand": {"person": {"look": {"role": "commoner", "age_band": "child", "wealth": "poor"}, "holds": ""}},
+            "title": "A cousin", "body": "{kid} has shoes on. They are far too big. \"He sat up,\" {kid} says, very low. \"He had soup. He says when he's well he'll dig our whole field.\" A look both ways. \"He says to give you this. It's off his cloak. He says you'll know what it's for.\" {next}",
+            "choices": [
+              {"id": "bury", "label": "Take the badge and lose it in the river", "hint": "Then there is nothing left to find.", "eff": {"boon": {"id": "humble_heart", "days": 3}, "standing": "help_poor"}, "outcome": "It is a small thing and it goes in without a sound."},
+              {"id": "keep", "label": "Take the badge, and sell the silver", "hint": "Twelve copper, and one smith who will wonder.", "eff": {"money": 12}, "outcome": "The smith turns it over twice before he pays. He does not ask. He does look at you."}
+            ]}},
+        "risked": {"note": "{soldier} is in {home}, and the watch is counting footprints.",
+          "eff": {},
+          "talk": "The watch has been along the back lane twice, asking about a cousin with a cough. Somebody left tracks a blind man could follow.",
+          "later": {"who": "kid", "stand": {"person": {"look": {"role": "commoner", "age_band": "child", "wealth": "poor"}, "holds": ""}},
+            "title": "Three sets of feet", "body": "\"They come again tonight,\" says {kid}. \"The sergeant says he can count to three.\" {kid} has the bread knife under an apron. \"There's a man at the gate who doesn't look, if you give him twenty.\" {next}",
+            "choices": [
+              {"id": "bribe", "label": "Give the man at the gate his twenty", "hint": "Twenty copper.", "needs": {"money": 20}, "eff": {"money": -20, "standing": "help_poor"}, "outcome": "At midnight the man at the gate takes a great interest in the moon. A cousin goes out under a load of hay."},
+              {"id": "cannot", "label": "I have done what I can", "outcome": "{kid} nods. The sergeant does come. He can count to three. Then there are two."}
+            ]}},
+        "away": {"note": "{soldier} went south by the back way with a loaf and a bread knife.",
+          "eff": {"standing": "help_poor"},
+          "talk": "The watch found a bed of leaves up there and nobody in it. A child's been crying in the back lane, and won't say what for.",
+          "later": {"who": "kid", "stand": {"person": {"look": {"role": "commoner", "age_band": "child", "wealth": "poor"}, "holds": ""}},
+            "title": "A mark on a post", "body": "\"He said he'd cut a mark on the last post, if he got that far,\" says {kid}. \"I went and looked. There's a mark. It might be a cow did it.\" {kid} holds out something in a fist. \"It's a mark, though, isn't it?\" {next}",
+            "choices": [
+              {"id": "yes", "label": "It's his mark. Cows can't cut.", "eff": {"reveal": 1}, "hint": "{kid} has been all over those hills, and will tell you.", "outcome": "The fist opens: a button, for you. Then, all in one breath, every good hiding place within a mile."},
+              {"id": "maybe", "label": "It might be. You can hope so.", "outcome": "{kid} thinks about it. \"I'll go and look again tomorrow,\" {kid} says."}
+            ]}},
+        "taken": {"note": "The watch has {soldier}.",
+          "eff": {"standing": "defend_town"},
+          "talk": "They took a deserter out of the hills. A boy, with a fever on him. A child ran behind the cart all the way to the gate. You did your duty, I suppose.",
+          "later": {"who": "kid", "stand": {"person": {"look": {"role": "commoner", "age_band": "child", "wealth": "poor"}, "holds": ""}},
+            "title": "What it cost", "body": "{kid} does not have the knife any more. They took that too. \"How much was it?\" says {kid}. \"I only want to know how much.\" {next}",
+            "choices": [
+              {"id": "give", "label": "Give {kid} all of it", "hint": "Thirty copper. They say a fine will do, for a sick one.", "needs": {"money": 30}, "eff": {"money": -30, "standing": "help_poor"}, "outcome": "{kid} counts it, twice, and runs. It is the right amount. {soldier} is let out on it, to be ill at home."},
+              {"id": "law", "label": "He took the oath, and he ran", "outcome": "\"He stopped,\" says {kid}. \"I told you he stopped.\""}
+            ]}}
+      },
+      "lapse": {"offer": "washed", "open": "late"},
+      "lapsed": {
+        "washed": {"note": "Rain took the footprints.", "talk": "That child's stopped going out at night. Has a black ribbon on, and won't say who it's for."},
+        "late": {"note": "You were too slow for {soldier}.", "talk": "They found a boy soldier dead up there, laid out straight, with a loaf beside him. Somebody had closed his eyes. Somebody small."}
+      }
+    },
+    "lamp": {
+      "title": "The Lamp on the Hill",
+      "names": {
+        "woman": ["Old Sefa", "Mother Brann", "Hesper Low", "Old Ruda"],
+        "son": ["Corin", "Aldo", "Matthy", "Evan"]
+      },
+      "place": ["grave", "wonder", "ruin", "shrine", "haunt", "bridge", "spring", "work", "dweller"],
+      "tease": "And there's a light on the high ground again, out past {road}. Ask anyone who can't sleep.",
+      "start": {
+        "sign": "Lamp oil on the stones by the road, still wet, and a scorched rag.",
+        "prompt": "Look at the oil on the stones",
+        "title": "Somebody carries oil",
+        "body": "Drops of lamp oil on the stones, and more further up, {dir}, away from every house. Old drops under new ones. Somebody carries oil that way every evening, and spills because their hands shake.",
+        "night": {"sign": "There is a light on the high ground, {dir}, where there is no house.", "prompt": "Watch the light on the hill", "title": "A light where there is no house",
+          "body": "It burns, goes dark while you count to ten, and comes back. {dir} of here, on the high ground, where there is no house. There is fresh lamp oil on the stones at your feet."},
+        "stand": {"prop": "lantern"},
+        "choices": [
+          {"id": "go", "label": "Go up to it", "hint": "Toward {place}, about {dist} m {dir}. By day or by night.",
+            "outcome": "You go by the drops of oil.", "go": "place"},
+          {"id": "ask", "label": "Wait for a carter, and ask first", "hint": "Half an hour. Carters know what the road knows.", "set": {"asked": 1}, "eff": {"minutes": 30},
+            "outcome": "\"That's {woman}. Her {son} went to the war, and she keeps a lamp so he'll find the road.\" The carter looks at the reins. \"Trouble is, it's a good lamp. The riders steer by it too.\"", "go": "place"},
+          {"id": "leave", "label": "Somebody else's lamp. Leave it.", "hint": "It has burned there a long time.",
+            "outcome": "You walk on. Behind you it goes dark, and comes back.", "go": "end:left"}
+        ]
+      },
+      "lead": "Lamp oil on the stones, and a light on the high ground where there is no house.",
+      "node": {
+        "sign": "An old woman is sitting there with a cold lamp between her feet.",
+        "prompt": "Sit down by {woman}",
+        "title": "Trimming the wick",
+        "body": "{woman} is trimming a wick by feel. \"You'll have come about the lamp,\" she says. \"They all come about the lamp. {son} went down that road in the wet, and he never could tell one hill from another. So.\" It was eleven years ago. She tells you that as if it were a price.",
+        "night": {"sign": "An old woman is holding a cloth over a lamp, and counting.", "body": "{woman} holds a cloth in front of the lamp and counts to ten, and takes it away. \"So he knows it's not just any light,\" she says. \"{son} never could tell one hill from another.\" It was eleven years ago. She tells you that as if it were a price."},
+        "body_if": {"asked": "Below, on the road, there are hoof prints in a line as straight as a rule, coming in by the light."},
+        "stand": {"person": {"look": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"}, "holds": ""}},
+        "choices": [
+          {"id": "hood", "label": "Build a hood, so it shows only to the road", "hint": "An hour of stones and mud. The riders come over the hill, not by the road.", "needs": {"var": "asked"}, "eff": {"minutes": 60, "standing": "civic_service"},
+            "outcome": "It looks like a small stone oven. She walks down to the road to see, and comes back up out of breath. \"Better,\" she says. \"That's better than it was.\"", "go": "end:hooded"},
+          {"id": "oil", "label": "Give her 5 copper for oil", "hint": "It will burn higher. Everyone who steers by it will be glad.", "needs": {"money": 5}, "eff": {"money": -5},
+            "outcome": "\"I'll fill it right up,\" she says. That night you can see it from the green.", "go": "end:lit"},
+          {"id": "out", "label": "Tell her he is not coming, and put it out", "hint": "It has to be said by somebody. The riders will have no light.", "eff": {"minutes": 30},
+            "outcome": "She does not argue. She asks you to be the one to blow it out, because she has never done it, and does not know how.", "go": "end:dark"}
+        ]
+      },
+      "ends": {
+        "hooded": {"note": "{woman}'s lamp shines on the road, and on nothing else.",
+          "eff": {"boon": {"id": "wayfarers_grace", "days": 4}, "reveal": 1},
+          "talk": "You can see the bend at night now, coming in. Two carts would have gone in the ditch. That's {woman}'s lamp, with your hood on it.",
+          "later": {"who": "woman", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"}, "holds": "basket"}},
+            "title": "Eleven carters", "body": "\"Eleven of them came up to say thank you,\" says {woman}. \"Eleven! One had a pie.\" She has brought you some of the pie. \"I looked at every one of them, mind. In case.\" {next}",
+            "choices": [
+              {"id": "pie", "label": "Eat the pie with her", "hint": "Half an hour, and a good one.", "eff": {"minutes": 30, "hp": 12, "boon": {"id": "warm_bones", "days": 2}}, "outcome": "She tells you about {son}, who was afraid of geese. It is a long story and a good pie."},
+              {"id": "oil", "label": "Ask the carters to pay for the oil", "hint": "{home} will see to it.", "eff": {"standing": "civic_service", "minutes": 20}, "outcome": "A copper a cart, in a tin by the bend. By evening the tin is heavy."}
+            ]}},
+        "lit": {"note": "{woman}'s lamp burns higher than ever, for everyone.",
+          "eff": {"foe": {"kind": "highwaymen", "weight": 2.2, "days": 3}, "reveal": 2},
+          "talk": "That lamp on the hill's so bright now you could read by it. The riders can, any road. They came in by it straight as a string and had a carter's purse.",
+          "later": {"who": "woman", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"}, "holds": "basket"}},
+            "title": "Who comes by the light", "body": "\"A man came up in the night,\" says {woman}. \"I heard the horse and I thought.\" She stops. \"He gave me four copper to keep it burning. I don't think he was a good man. Was he?\" {next}",
+            "choices": [
+              {"id": "hood", "label": "No. Come, we'll build it a hood", "hint": "An hour and a half. The riders lose their light.", "eff": {"minutes": 90, "standing": "defend_town", "calm": 1}, "outcome": "She holds the stones and you set them. After dark there is one light on the road and none on the hill."},
+              {"id": "burn", "label": "Keep it burning. {son} may yet see it.", "outcome": "\"That's what I thought,\" she says, much comforted."}
+            ]}},
+        "dark": {"note": "There is no light on the hill any more.",
+          "eff": {"boon": {"id": "wayfarers_grace", "days": 5}},
+          "talk": "The hill's dark. Riders went clean past in the night, they say, and into the bog. And {woman} sits in her doorway with her hands in her lap. I don't know. I'd got used to it.",
+          "later": {"who": "woman", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"}, "holds": ""}},
+            "title": "Hands with nothing in them", "body": "{woman} is on a bench in the sun. \"I slept,\" she says. \"First time in eleven years. I woke up and I'd nothing to carry.\" She looks at her hands. \"What do people do, in the evening?\" {next}",
+            "choices": [
+              {"id": "stay", "label": "Sit with her until the evening", "hint": "Two hours.", "eff": {"minutes": 120, "standing": "help_poor"}, "outcome": "People talk, it turns out, in the evening. By the end there are four on the bench, and one of them has cards."},
+              {"id": "lamp", "label": "Light one in the window, here in {home}", "hint": "Three copper for a small lamp.", "needs": {"money": 3}, "eff": {"money": -3}, "outcome": "It can only be seen from the lane. She counts to ten in front of it, once, and laughs, and lets it burn."}
+            ]}},
+        "left": {"note": "You left the light on the hill alone.",
+          "eff": {"foe": {"kind": "highwaymen", "weight": 1.6, "days": 2}},
+          "talk": "Riders came in by that light on the hill again. Took a mule. Everybody's seen the light, and nobody ever goes up.",
+          "later": {"who": "woman", "stand": {"person": {"look": {"role": "commoner", "sex": "f", "age_band": "elder", "wealth": "poor"}, "holds": "basket"}},
+            "title": "Down for oil", "body": "An old woman is counting out copper for a jar of lamp oil, and is two short. \"It's for my {son}, so he can see the road,\" {woman} tells you, as if you had asked. {next}",
+            "choices": [
+              {"id": "two", "label": "Put down the two copper", "needs": {"money": 2}, "eff": {"money": -2, "standing": "help_poor"}, "outcome": "\"There,\" she says to the jar. \"I told you.\""},
+              {"id": "warn", "label": "Tell her the riders use it", "eff": {"calm": 1}, "outcome": "She is quiet a good while. \"I could turn it to the road,\" she says. \"He'd come by the road. He was brought up properly.\""}
+            ]}}
+      },
+      "lapse": {"offer": "left_alone", "open": "late"},
+      "lapsed": {
+        "left_alone": {"note": "The light on the hill burns on.", "talk": "Still that light on the hill at night. My gran said it was a dead man looking for his hat."},
+        "late": {"note": "The lamp went out before you went up.", "talk": "The light on the hill's gone out. They found old {woman} up there in the morning with the cloth still in her hand. Peaceful, they say."}
+      }
+    }
+  }
+}
