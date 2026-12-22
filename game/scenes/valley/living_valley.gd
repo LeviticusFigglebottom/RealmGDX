@@ -1426,7 +1426,7 @@ func _refresh_orchestrator_context() -> void:
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
 		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
-		if world != null and world.region != null:      # PLACES.md: the journey's pins and the waypoint, drawn
+		if world != null:      # PLACES.md: the journey's pins and the waypoint, drawn (cloud U part 5: and the map's knowledge, region on or off)
 			var wpins := _map_world_pins()
 			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins))
 		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
@@ -1454,6 +1454,8 @@ func _map_world_pins() -> Array:
 		for pin: Dictionary in (session.surfaces.player_state(local_slot).get("map_pins", []) as Array):
 			var pv: Vector2i = pin.get("pos", Vector2i.ZERO)
 			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "kind": "pin"})
+	for mp: Dictionary in MapKnowledge.of(session).world_pins(local_slot, int(session.chronicle.call(&"get_tick")) if session.chronicle != null else 0):  # cloud U part 5
+		out.append({"label": String(mp["label"]), "pos": to_chart.call(float(mp["x"]), float(mp["z"])), "kind": String(mp["kind"])})
 	var wp := SettlementReasons.waypoint(session, local_slot)
 	if not wp.is_empty():
 		var p: Vector3 = wp["pos"]
