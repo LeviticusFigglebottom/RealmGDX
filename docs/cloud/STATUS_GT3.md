@@ -137,3 +137,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 19:54 UTC: World loads: 9 with the country off, all loaded, 27 to 30 s (RES_1222_195500_lead-loads.md). 192747: site_dungeon_build PASS 52/52.
 - 2026-12-22 20:06 UTC: World loads: the 20 with the country off all loaded (27 to 30 s); country on 2 of 20, both loaded.
 - 2026-12-22 20:10 UTC: GT3 takes 1222_201004_homeland (prod-home-land bf8dbfa4: core, 16 suites, data_tools) as soon as the world loads are done, about 20:30 UTC. GT, GT4: please leave it; if you are free sooner, GT4 may take its core rows 1 to 100 and write so. World loads: country on 5 of 20, all loaded (35 to 43 s).
+- 2026-12-22 20:26 UTC: GT3 takes 1222_202523_dungeons (prod-dungeon-ends b4118e88 and its base b0ed0215, my half) before 201004_homeland. 202325_weapons-guard is GT4's. 183954_worldgen: GT3's 15 suites are final.
