@@ -13,7 +13,7 @@ const U := preload("res://people/tests/t_util.gd")
 func _init() -> void:
 	var u = U.new("feelings")
 	var s = Seed.build()
-	var me: int = s.player_join(0, "Aaron Wayfarer", {"location": s.venue, "look_phrase": "a red hood"})
+	var me: int = s.player_join(0, "Ash Wayfarer", {"location": s.venue, "look_phrase": "a red hood"})
 	var svc = Svc.new(s)
 	s.advance_to(s.tick + 60)
 	var odile: int = s.person_by_key(&"odile")
