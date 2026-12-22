@@ -1,6 +1,6 @@
 # Bosses of the site dungeons (cloud DB item 2)
 
-23 bosses, each a fight on the occupants' own live bestiary (the bodies of the PC monsters lane), with two or three
+25 bosses of the site dungeons (and the Sunken Vault's Warden, whose fight stands in his own scene), each a fight on the occupants' own live bestiary (the bodies of the PC monsters lane), with two or three
 phases, readable tells, a room that takes part, a weakness that can be learnt before the fight, and, for most, another
 way out. Data: `data/dungeons/db/bosses.json` (rules and bosses, theme-neutral numbers keyed by kind, faction and body
 id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dungeons/db/`.
@@ -13,8 +13,8 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   every faction of today's 13 kinds have a boss (BU2); the 12 new kinds' ids are keyed now and their bosses take any
   body (`any_body`) until the kinds part settles their factions.
 - **The fight** (`DbBossLive`, one per mounted level): the boss body (`site_<pack key>#0`) is renamed, its health
-  multiplied (`hp_k`, x2.5 to x4), its poise set. Its escort waits in the walls (held, idle pose) when a phase calls
-  them out. Each wind-up the bestiary starts is re-timed by `DbBossFight.windup`: every 3rd is the phase's signature
+  multiplied (`hp_k`) and then kept in the site tier's band (`rules.body_band`), its blow and poise too. Its escort
+  waits in the walls (held, idle pose): every boss is met alone first. Each wind-up the bestiary starts is re-timed by `DbBossFight.windup`: every 3rd is the phase's signature
   (`heavy` x1.7 tell, x1.8 blow; `sweep` x1.5 tell, breaks the guard; `gaze` x1.6 tell, hurts whoever faces it when it
   ends, never the one who turned away), bounded to 0.45-2.6 s. A blow on the boss moves its phase by its health; a new
   phase staggers it 1.4 s, says its line, emits its cue and starts its room actions.
@@ -27,7 +27,7 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   a scene outside the site plans (`vault_warden`: the Sunken Vault).
 - **The room**: `adds` (the held escort steps out), `dark` (the boss room's lights drop to 12% for 12 s in 26, tells
   0.1 s quicker), `collapse` (dust warns 1.8 s, three stones in a ring 1.5-5.5 m round the middle; 16 hurt to whoever
-  stands under one, 8% of the boss's health if it does: lure it), `flood` (3 hurt every 2 s except within 2.6 m of the
+  stands under one, 8% of the boss's health if it does: lure it), `flood` (3 hurt every 3 s except within 2.6 m of the
   dais), `fire` (three patches, warned 1.2 s, burn 5 every 0.5 s for 8 s), `ward` (the boss takes x0.2 until its
   anchors round the room, 3, or 2 when the weakness is known, are broken by the interact key). No room action and no
   gaze takes the last breath (like the site's traps).
@@ -64,6 +64,29 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   cloth (x1.14 on its raid day, one in 7; cap x1.15, at most 3 towns), its people talk of it and of its raids; a
   tribute leaves x1.04 and the talk of tribute; slain, the prices return, its news goes in the journal and the deed
   feed, and the town says so (`DbBossRegion`, BU10 with a planted runaway factor).
+
+## Reading a boss: parry, dodge, guard
+
+- Every signature and named stroke says what it asks (`read`), in the words of its tell and in the colour of its
+  wind-up: **parry** (`heavy`: a guard holds it at a price, a parry opens the boss 2.2 times as long), **dodge**
+  (`sweep`: no guard and no parry holds it; shown in the telegraph's "heavy" colour), **turn** (`gaze`). Lint refuses a
+  boss without a parry stroke or without a dodge stroke (`no_parry_read`, `no_dodge_read`). A phase's `sig2` takes
+  turns with its `sig`.
+- The place decides how hard the fight is, not the body's own scale (`body_band`): before, health ran from 11 (a
+  gloom moth) to 9600 (a great wyrm). `band_k` adjusts one boss.
+- His household comes later and is weaker (`escort`): when a phase calls it (`adds`), else with the first later phase
+  that leaves the room alone.
+- A boss's blow that finds nobody leaves him open, as a guarded one does; a raised guard takes `guard_k` of his weight.
+- No kind shares its boss any more: `house_founder` (crypt) and `forge_thrall` (delve hold) are new.
+
+### Duels
+
+`game/world/dungeons/db/tests/test_db_boss_duels.gd` (registered in CI): each of the 25 is fought in its own room at
+tier 2 by the same hero four times. Three readers know the weakness and heed the tells, one by parry, one by dodge, one
+by guard (all three dodge what is shown as unguardable); each must win. A stranger who reads nothing and never raises a
+guard must lose. It also checks that a won fight passed through every phase, showed a signature, used its room or
+offered another way out, and lasted 15 to 240 s. Two planted faults. `-- --only=<ids>` and `--tier=N` narrow it.
+These are bots on a sim clock, not a person's hands: they prove the answers work, not that the fight feels right.
 
 ## Bodies
 
