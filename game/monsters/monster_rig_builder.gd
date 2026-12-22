@@ -60,7 +60,12 @@ func build(species_id: String, variant_seed: int = 1, status: StringName = &"non
 			hover_y = 0.14
 			_build_restless_ghost(variant_seed)
 		_:
-			return {"ok": false, "error": "unsupported_rig_species:" + species_id}
+			var made: Dictionary = MonsterForms.make(self, species_id, variant_seed) if MonsterForms.has(species_id) else {}
+			if made.is_empty() or _parts.is_empty():
+				return {"ok": false, "error": "unsupported_rig_species:" + species_id}
+			vox_size = float(made.voxel)
+			plan_id = String(made.plan)
+			hover_y = float(made.hover)
 
 	if status != &"none":
 		_apply_status_overlay(status, variant_seed)
@@ -408,6 +413,8 @@ func _begin(part_name: StringName, parent_name: StringName, pivot: Vector3, lo: 
 
 
 func _px(x: int, y: int, z: int, gname: StringName, shade: int) -> void:
+	if shade < 0:                    # a painter left this voxel as it was
+		return
 	var p := Vector3i(x, y, z) - _lo
 	var s := _v.get_size()
 	if p.x >= 0 and p.y >= 0 and p.z >= 0 and p.x < s.x and p.y < s.y and p.z < s.z:

@@ -32,6 +32,31 @@ static func sculpted(rd: Dictionary) -> FigureSculpt:
 	return f
 
 
+## What is wrong with this person's closed hand ("" = nothing). HandMesh draws the hands, the sculptor's grip bone is
+## empty, so the drawn hand is what is looked at: skin or glove on every side of the grip's centre, across the palm
+## and along it, within a hand's thickness, and nothing of it inside the handle.
+static func grip_fault(f: FigureSculpt, right: bool, shape := &"grip") -> String:
+	var m := FigureModel.new()
+	m.sculpt = f
+	var arr := m.hand_arrays(shape, right)
+	if arr.is_empty():
+		return "is not there"
+	var fist := Vector3(0, -VoxelRig.FIST_DROP / 16.0, 0)
+	var sides := {}
+	var h: Dictionary = (HandMesh.SHAPES[&"grip"] as Dictionary).handle
+	for v: Vector3 in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		var d := v - fist
+		if absf(d.z) > 0.05:
+			continue
+		if Vector2(d.x, d.y).length() < minf(h.hx, h.hy) * 0.6 and absf(d.z) < 0.01:
+			return "stands in its own handle"
+		if absf(d.x) < 0.06 and absf(d.y) < 0.02:
+			sides["back" if d.x > 0.0 else "front"] = true
+		if absf(d.y) < 0.06 and absf(d.x) < 0.03:
+			sides["over" if d.y > 0.0 else "under"] = true
+	return "" if sides.size() == 4 else "does not close round the grip (only %s)" % [sides.keys()]
+
+
 func _run() -> void:
 	check(FigureSculpt.available(), "the FigureSculptor extension is loaded")
 	if not FigureSculpt.available():
@@ -71,12 +96,15 @@ func _run() -> void:
 		for b in RigParts.BONES.size():
 			if (f.sculptor.call(&"bone_box", b) as AABB).size == Vector3.ZERO and not RigParts.BONES[b] in [&"hand_r", &"hand_l"]:
 				bad.append("%s: %s is empty" % [k[0], RigParts.BONES[b]])
-		for s: StringName in [&"hand_r", &"hand_l"]:
-			var hb: AABB = f.sculptor.call(&"bone_box", FigureOps.bone_index(StringName(String(s) + "_grip")))
-			var fist := Vector3(0, -VoxelRig.FIST_DROP, 0)          # boxes are measured from the joint
-			if not hb.grow(0.3).has_point(fist):
-				bad.append("%s: %s does not close round the grip" % [k[0], s])
+		for right: bool in [true, false]:
+			var why := grip_fault(f, right)
+			if why != "":
+				bad.append("%s: %s hand %s" % [k[0], "right" if right else "left", why])
 	check(bad.is_empty(), "%d kinds of person: every bone filled, both fists on their grip %s" % [kinds.size(), bad.slice(0, 6)])
+	var plant := sculpted(look(31))
+	check(grip_fault(plant, true, &"open") != "", "a planted open hand is not taken for a fist")
+	plant.spec.wounds["lost_hand"] = true
+	check(grip_fault(plant, true) != "", "a planted missing hand is not taken for a fist")
 	# ---------- one draw, and the far mesh ----------
 	var rig := VoxelRig.new()
 	var rd0 := look(7)

@@ -117,6 +117,9 @@ func _run() -> void:
 		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
 		await _coarse_ab(lv, world, rider, cam, c, radius, rec["arrival"], snap)
 		snap["hour"] = _hour
+		if OS.get_cmdline_user_args().has("rides=0"):         # the pictures only
+			quit()
+			return
 	await _ride("before", lv, world, rider, cam, path)
 	# The copies: sites built on a worker as the pager builds a block's sites, then added on the main thread.
 	var holder := Node3D.new()
@@ -217,7 +220,6 @@ func _run() -> void:
 ## from the edge of the town at eye height, from above, and from the road 120 and 160 m short of its arrival point at a
 ## rider's height, at noon and at dusk (most of the houses are then past RegionSites.COARSE_M).
 func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, arr: Vector2, snap: Dictionary) -> void:
-	var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)
 	var vr := root.get_viewport_rid()
 	var out_d := (arr - c).normalized()
 	for v: Array in [["street_12", Vector2(-radius * 1.1, 6.0), 1.7, 12], ["above_12", Vector2(-radius * 1.4, -radius), 40.0, 12],
@@ -233,8 +235,13 @@ func _coarse_ab(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c:
 		cam.look_at(Vector3(tgt.x, world.ground_y_at(c.x, c.y) + 3.0, tgt.y))
 		cam.make_current()
 		await _seconds(4.0)
+		await _until(func() -> bool: return sites_live(world.region, c, radius + 60.0), 60.0)
+		var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)      # afresh: blocks come and go
 		for coarse: bool in [true, false]:
-			for l: MultiMeshInstance3D in layers:
+			for ln: Variant in layers:
+				if not is_instance_valid(ln):
+					continue
+				var l := ln as MultiMeshInstance3D
 				if l.visibility_range_begin > 0.0 or (l.has_meta(&"far") and coarse):
 					l.set_meta(&"far", true)
 					l.visible = coarse
