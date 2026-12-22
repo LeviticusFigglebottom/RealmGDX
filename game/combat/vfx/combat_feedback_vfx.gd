@@ -445,6 +445,9 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	var size := float(spec.get("size_vox", 1.5)) * (1.0 if scale <= 1.0 else 1.34)
 	var grav := float(spec.get("gravity", 9.8))
 	var start := _cubes.size()
+	# Thrown the way the blade goes, not straight back at whoever cut.
+	if streak_dir.length_squared() > 0.0001:
+		normal = (normal.normalized() * 0.6 + streak_dir.normalized()).normalized()
 	# Split the count over the class's colours, in order: the first colour is the hottest / brightest.
 	var per := maxi(1, ceili(float(count) / float(maxi(cols.size(), 1))))
 	var left := count
@@ -479,6 +482,7 @@ func _streak(at: Vector3, dir: Vector3, streak: Dictionary) -> int:
 	var length := float(streak.get("length_m", 0.5))
 	var life := float(streak.get("life_s", 0.09))
 	var col := Color.html(String(streak.get("color", "#fff8e8")))
+	var side := dir.cross(Vector3.UP if absf(dir.y) < 0.9 else Vector3.RIGHT).normalized()
 	var made := 0
 	for i in n:
 		if _cubes.size() >= MAX_BURST_CUBES:
@@ -486,8 +490,12 @@ func _streak(at: Vector3, dir: Vector3, streak: Dictionary) -> int:
 		var t := (float(i) / maxf(float(n - 1), 1.0) - 0.5) * length
 		# The middle of the streak is the thickest.
 		var sz := 2.0 if absi(i * 2 - (n - 1)) <= 1 else 1.0
-		_cubes.append({"pos": at + dir * t, "vel": dir * 1.5, "life": life, "max_life": life, "size": sz * VOXEL,
-			"color": col, "hang": 1.0, "grav": 0.0})
+		# Slivers along the cut, the foremost fastest and each off to its own side, under a mote's cap on the screen
+		# (a contact flash's, and all on one line, made of them a level row of blocks before the lens).
+		var off := side.rotated(dir, 2.4 * float(i))
+		var ahead := float(i) / maxf(float(n - 1), 1.0)
+		_cubes.append({"pos": at + dir * t + off * 0.05, "vel": dir * (2.0 + 3.0 * ahead) + off * (0.8 + 1.2 * ahead), "life": life, "max_life": life,
+			"size": sz * VOXEL, "color": col, "hang": 0.0, "grav": 0.0, "streak": true})
 		made += 1
 	return made
 
