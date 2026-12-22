@@ -151,7 +151,22 @@ func _run() -> void:
 	_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 600.0 and h1 >= 6.5 and h1 < 9.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, h1])
 	var used: Dictionary = {}
 	var shut_seen: Array = []
-	for round_i in 2:
+	for round_i in 3:
+		if round_i == 2 and not inn.is_empty():   # what was shut all day: another night at the inn, and back in the morning
+			await _go(v, inn)
+			await LJ.press(self, v, &"interact")
+			LJ.press_card(v, "buy")
+			await process_frame
+			for cid: String in LJ.card_ids(v):
+				var r2 := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}
+				if (r2.get("use", {}) as Dictionary).has("sleep") and LJ.press_card(v, cid):
+					break
+			await process_frame
+			LJ.press_card(v, "back")
+			await process_frame
+			LJ.press_card(v, "leave")
+			await process_frame
+			print("  a second night: woke at %.1f h" % TownLife.hour_of(v))
 		for b: Dictionary in biz:
 			if used.has(String(b["kind"])):
 				continue

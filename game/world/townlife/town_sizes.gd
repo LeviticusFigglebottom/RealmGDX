@@ -12,7 +12,7 @@ extends RefCounted
 
 const _ThemeData = preload("res://themes/theme_data.gd")
 const DATA_SUB := "towns/sizes.json"
-const KEY_SYNTH := 0x7300
+const SALT_SYNTH := 0x7300
 const N_SIZES := 0x32
 
 static var _doc: Dictionary = {}
@@ -197,7 +197,7 @@ static func synth(seed: int, tier: String, i: int, opts: Dictionary = {}) -> Dic
 	var sy: Dictionary = doc().get("synth", {}) as Dictionary
 	var td: Dictionary = (sy.get("tiers", {}) as Dictionary).get(tier, {}) as Dictionary
 	var ent := 1000 + TownCatalog.tier_index(tier) * 1000 + i
-	var key := KEY_SYNTH
+	var key := SALT_SYNTH
 	var bs: Array = []
 	var dists: Array = (td.get("districts", []) as Array).duplicate()
 	var add := func(t: String, dist: String) -> void:
@@ -238,7 +238,7 @@ static func synth(seed: int, tier: String, i: int, opts: Dictionary = {}) -> Dic
 ## The Chronicle's row to go with a synthesised settlement: prosperity from its wealth, a little unrest, at peace.
 static func synth_chronicle(seed: int, rec: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var ent := int(rec.get("settlement_id", 0))
-	var p := clampf(0.15 + 0.25 * float(int(rec.get("wealth", 1))) + 0.1 * RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, KEY_SYNTH + 7, N_SIZES), 0.0, 1.0)
+	var p := clampf(0.15 + 0.25 * float(int(rec.get("wealth", 1))) + 0.1 * RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT_SYNTH + 7, N_SIZES), 0.0, 1.0)
 	return {"prosperity": float(opts.get("prosperity", p)), "unrest": float(opts.get("unrest", 0.1)), "at_war": bool(opts.get("at_war", false))}
 
 

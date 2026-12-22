@@ -12,9 +12,9 @@ extends RefCounted
 const _ThemeData = preload("res://themes/theme_data.gd")
 const DATA_SUB := "towns/rhythm.json"
 const PART := "rhythm"
-const KEY_MARKET := 0x7201
-const KEY_OBS := 0x7210
-const KEY_STALL := 0x7230
+const SALT_MARKET := 0x7201
+const SALT_OBS := 0x7210
+const SALT_STALL := 0x7230
 const N_RHYTHM := 0x31
 const FX_PAY := "coin"  # theme-lint: ok (TownLife effect key, TownCatalog.EFFECT_KEYS)
 
@@ -163,7 +163,7 @@ static func market_offset(seed: int, town: Dictionary) -> int:
 		var ck := _clock()
 		if int(ck.get("market_day_every_days", every)) == every:
 			return posmod(int(ck.get("market_day_offset", 0)), every)
-	return RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, KEY_MARKET, N_RHYTHM, 0, every - 1)
+	return RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, SALT_MARKET, N_RHYTHM, 0, every - 1)
 
 
 ## The feast at the town on `day` ({id, name, from: holiday|observance} or {}): the culture's calendar holidays whose
@@ -203,7 +203,7 @@ static func feast_of(seed: int, town: Dictionary, cid: String, day: int, doy: in
 		if float(weights.get(oid, 0)) <= 0.0:
 			continue
 		var n := maxi(1, int(cyc.get(oid, 14)))
-		var off := RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, KEY_OBS + i, N_RHYTHM, 0, n - 1)
+		var off := RealmRng.draw_int_range(seed, int(town.get("entity", 0)), RealmRng.STREAM_TWN_LIFE, SALT_OBS + i, N_RHYTHM, 0, n - 1)
 		if posmod(day, n) == off:
 			return {"id": oid, "name": _obs_name(oid, cid), "from": "observance"}
 	return {}
@@ -408,7 +408,7 @@ static func act_effects(seed: int, slot: int, biz: Dictionary, what: String, day
 		var md: Dictionary = (d.get("market", {}) as Dictionary).get("act", {}) as Dictionary
 		var cr: Array = md.get("takings", [1, 1]) as Array
 		var ent := absi(("%d:%s" % [slot, String(biz.get("bid", ""))]).hash())
-		var coin := RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, KEY_STALL, posmod(day, 1 << 20), int(cr[0]), int(cr[1]))
+		var coin := RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT_STALL, posmod(day, 1 << 20), int(cr[0]), int(cr[1]))
 		eff.append({FX_PAY: coin})
 		for k: String in ["tire", "friend", "fame"]:
 			if md.has(k):
