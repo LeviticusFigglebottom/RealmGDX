@@ -14,3 +14,16 @@
 [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 164.3 us, idle 6.5 us, live average 222.3 us
 ```
 - PERF is known to go over its limit whenever four jobs run here (198 us on prod-home-land an hour ago, 100 to 320 us on other branches). It is repeated with nothing beside it, here and on b0ed0215.
+
+## GT4 ran it too
+- branch: claude/fix-playtest2-fights @ bc192bdf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
+- 6 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs, 244 objects in 1 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+
+| suite | verdict | seconds | peak GB | notes |
+|---|---|---|---|---|
+| test_bout_and_guard | PASS | 106 | 2.5 |  |
+| test_hud_layout | PASS | 24 | 1.3 |  |
+| test_orientation_live | PASS | 160 | 4.1 |  |
+| test_valley_interact_pick | PASS | 66 | 2.5 |  |
+| test_valley_mounts | PASS | 134 | 2.8 |  |
+| test_valley_spell_hud | PASS | 24 | 1.3 |  |
