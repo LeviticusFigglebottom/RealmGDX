@@ -304,12 +304,22 @@ func _run() -> void:
 	var n10 := life.spoken.size()
 	var card10 := await _open_card(v, cid10, "dismiss")
 	LJ.press_card(v, "dismiss")
-	await _frames(40)
+	# Timing, not a fixed frame count: the walking-off body is counted a few frames after the press (it is freed after
+	# LEAVE_WALK_S of valley time, which a run of long headless frames can pass within 40 frames), and the waiting body
+	# is put back by the next candidate sync (every SYNC_S of valley time, which a run of short frames may not reach in
+	# 40 frames). Both are bounded: 300 frames at most.
+	await _frames(3)
+	var leaving10 := life.leaving_count()
+	for _w in 300:
+		if life.candidate_body(cid10) != null:
+			break
+		await process_frame
 	var bye := _spoken_since(n10, ["dismissed"])
 	_gate("LC10", card10 and not bye.is_empty() and not (cid10 in _party_ids(v)) and ValleyWarBand.of(v).band().member(slot, cid10).is_empty()
-		and life.leaving_count() >= 1 and life.candidate_body(cid10) != null,
+		and leaving10 >= 1 and life.candidate_body(cid10) != null,
 		"parting ways: they say goodbye, walk off, leave the band and wait at their place again",
-		String(bye[0]["line"]) if not bye.is_empty() else "-")
+		"%s | card=%s in_party=%s in_band=%s leaving=%d waiting_body=%s" % [String(bye[0]["line"]) if not bye.is_empty() else "-", card10,
+			cid10 in _party_ids(v), not ValleyWarBand.of(v).band().member(slot, cid10).is_empty(), leaving10, life.candidate_body(cid10) != null])
 
 	await _end(j, base_orphans)
 
