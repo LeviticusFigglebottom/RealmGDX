@@ -148,8 +148,8 @@ var _up_task := -1                    # the last frame's uploads, at work on a w
 const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_place", &"_step_site_commit"]
 const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 # Steps that end the frame's steps: reading a prefab's surface back makes the GPU wait for everything before it
-# (a stall on a real card, a copy headless), so one a frame and nothing after it.
-const _LAST: Array[StringName] = [&"_step_site_read"]
+# (a stall on a real card, a copy headless), so one a frame and nothing after it; and a page's far ground, one a frame.
+const _LAST: Array[StringName] = [&"_step_site_read", &"_step_far_ground"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _unhung: Array[Node] = []         # nodes out of the tree, to be freed on a worker (_free_unhung)
 var _unhung_vals: Array = []          # big values let go (a block's tree hash, its finished task's output), dropped on a worker
