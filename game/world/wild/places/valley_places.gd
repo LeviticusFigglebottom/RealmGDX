@@ -336,13 +336,13 @@ func interact_prompt(_lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
-		return "[E] " + String(vt.get("prompt", ""))
+		return "[@interact] " + String(vt.get("prompt", ""))
 	var p := place_by_id(id)
 	if not p.is_empty():
-		return "[E] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
+		return "[@interact] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
 	var r := wn.rec(id)
 	if not r.is_empty():
-		return "[E] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
+		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
 	return ""
 
 

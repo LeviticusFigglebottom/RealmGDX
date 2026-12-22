@@ -441,7 +441,7 @@ func _build() -> void:
 
 	var foot := Label.new()
 	foot.name = "PauseFooter"
-	foot.text = "Esc resumes. F1 in game lists the controls."
+	InputPrompt.live(foot, "[@menu_back] resumes. [@toggle_help] in game lists the controls.")
 	foot.theme_type_variation = "SubtitleLabel"
 	v.add_child(foot)
 

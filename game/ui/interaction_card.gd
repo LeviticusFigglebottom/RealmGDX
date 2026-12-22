@@ -347,12 +347,19 @@ func _rebuild_choices(choices: Array) -> void:
 	choice_box.visible = not _choice_buttons.is_empty()
 
 
+## The mark a choice that cannot be taken now carries besides its greyed face (UiPanelModel's "blocked" mark).
+const SHUT_MARK := "✕ "
+
+
 func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
 	if b == null or not is_instance_valid(b):
 		return
 	b.text = PlainWords.line(String(c.get("text", String(c.get("id", "")))))
 	b.tooltip_text = String(c.get("hint", ""))
 	b.disabled = not bool(c.get("enabled", true))
+	# Colour is never the only sign (CONTROLS_WORDS.md): a choice that cannot be taken now also carries the shut mark.
+	if b.disabled and not b.text.begins_with(SHUT_MARK):
+		b.text = SHUT_MARK + b.text
 	if hint != null and is_instance_valid(hint):
 		hint.text = PlainWords.line(String(c.get("hint", "")))
 		hint.visible = hint.text.strip_edges() != ""

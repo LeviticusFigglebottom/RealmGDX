@@ -80,16 +80,16 @@ const SCREEN_MATERIALS := {
 }
 
 const TAB_SPECS: Array[Dictionary] = [
-	{"id": &"journal", "tier": 1, "label": "Journal", "hotkey": "J", "action": &"open_journal", "aliases": [&"ui_journal"]},
-	{"id": &"inventory", "tier": 1, "label": "Inventory", "hotkey": "I", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
-	{"id": &"map", "tier": 1, "label": "Map", "hotkey": "M", "action": &"open_map", "aliases": [&"ui_map"]},
-	{"id": &"market", "tier": 1, "label": "Market", "hotkey": "B", "action": &"open_market", "aliases": [&"ui_market"]},
-	{"id": &"crafting", "tier": 1, "label": "Crafting", "hotkey": "C", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
-	{"id": &"chronicle", "tier": 1, "label": "Chronicle", "hotkey": "L", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
-	{"id": &"character", "tier": 2, "label": "Character", "hotkey": "K", "action": &"open_character", "aliases": [&"ui_character"]},
-	{"id": &"companions", "tier": 2, "label": "Companions", "hotkey": "P", "action": &"open_companions", "aliases": [&"ui_companions"]},
-	{"id": &"council", "tier": 2, "label": "Council", "hotkey": "O", "action": &"open_council", "aliases": [&"ui_council"]},
-	{"id": &"crime", "tier": 2, "label": "Crime", "hotkey": "U", "action": &"open_crime", "aliases": [&"ui_crime"]},
+	{"id": &"journal", "tier": 1, "label": "Journal", "action": &"open_journal", "aliases": [&"ui_journal"]},
+	{"id": &"inventory", "tier": 1, "label": "Inventory", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
+	{"id": &"map", "tier": 1, "label": "Map", "action": &"open_map", "aliases": [&"ui_map"]},
+	{"id": &"market", "tier": 1, "label": "Market", "action": &"open_market", "aliases": [&"ui_market"]},
+	{"id": &"crafting", "tier": 1, "label": "Crafting", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
+	{"id": &"chronicle", "tier": 1, "label": "Chronicle", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
+	{"id": &"character", "tier": 2, "label": "Character", "action": &"open_character", "aliases": [&"ui_character"]},
+	{"id": &"companions", "tier": 2, "label": "Companions", "action": &"open_companions", "aliases": [&"ui_companions"]},
+	{"id": &"council", "tier": 2, "label": "Council", "action": &"open_council", "aliases": [&"ui_council"]},
+	{"id": &"crime", "tier": 2, "label": "Crime", "action": &"open_crime", "aliases": [&"ui_crime"]},
 ]
 
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
@@ -185,6 +185,8 @@ var _seq_provider: Callable = Callable()
 
 var _win: UiWindow
 var _hint_lbl: Label
+var _tab_glyphs: int = -1
+const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
@@ -867,9 +869,9 @@ func get_hotkey_map() -> Dictionary:
 		var sid: StringName = spec["id"]
 		if sid in active_ids:
 			out[sid] = _resolved_hotkey_label(spec)
-	out[&"close"] = _resolved_action_label(&"menu_back", "ESC")
-	out[&"prev_tab"] = _resolved_action_label(&"menu_tab_prev", "[")
-	out[&"next_tab"] = _resolved_action_label(&"menu_tab_next", "]")
+	out[&"close"] = _resolved_action_label(&"menu_back", "")
+	out[&"prev_tab"] = _resolved_action_label(&"menu_tab_prev", "")
+	out[&"next_tab"] = _resolved_action_label(&"menu_tab_next", "")
 	return out
 
 
@@ -1034,6 +1036,9 @@ func _any_action_pressed(event: InputEvent, actions: Array[StringName]) -> bool:
 
 
 func _resolved_action_label(action_id: StringName, fallback: String) -> String:
+	# The key or pad button the player has now (InputPrompt: InputMap + this slot's device); "(unbound: ...)" if none.
+	if InputMap.has_action(action_id):
+		return InputPrompt.key_for(action_id, player_slot)
 	if _input_binder != null and _input_binder.has_action(String(action_id)):
 		var eff: Dictionary = _input_binder.get_effective_binding(player_slot, String(action_id))
 		var keys: Array = eff.get("keys", [])
@@ -1041,12 +1046,20 @@ func _resolved_action_label(action_id: StringName, fallback: String) -> String:
 			var lbl: String = InputBinder.human_label(String(keys[0])).to_upper()
 			if lbl != "":
 				return lbl
-	return fallback
+	return fallback if fallback != "" else InputPrompt.cap_text(action_id, false)
+
+
+## The tab hint names the device in use: the pad's buttons (LB / RB) on a pad, else the bound keys.
+func _device_action_label(action_id: StringName, fallback: String) -> String:
+	if UiKeyCapGlyphs.pad_connected(player_slot):
+		var t: String = UiKeyCapGlyphs.action_text(action_id, true)
+		if t != "":
+			return t
+	return _resolved_action_label(action_id, fallback)
 
 
 func _resolved_hotkey_label(spec: Dictionary) -> String:
-	var fallback: String = String(spec["hotkey"])
-	return _resolved_action_label(spec["action"] as StringName, fallback)
+	return _resolved_action_label(spec["action"] as StringName, "")
 
 
 func _format_tab_text(spec: Dictionary) -> String:
@@ -1247,9 +1260,10 @@ func _sync_tab_bar() -> void:
 			else "Character, Companions, Council, Crime"
 		_group_btn.add_theme_font_size_override(&"font_size", tab_px)
 	_win.select_tab(String(shown), false)
-	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "ESC")
+	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "")
+	_tab_glyphs = UiKeyCapGlyphs.glyph_stamp()
 	if _hint_lbl != null:
-		_hint_lbl.text = "%s / %s  Pages" % [_resolved_action_label(&"menu_tab_prev", "["), _resolved_action_label(&"menu_tab_next", "]")]
+		_hint_lbl.text = "%s / %s  Pages" % [_device_action_label(&"menu_tab_prev", ""), _device_action_label(&"menu_tab_next", "")]
 		_hint_lbl.tooltip_text = "Previous page / next page"
 	if _book_btn != null:
 		_book_btn.visible = not chronicle_book_requested.get_connections().is_empty()
@@ -1291,6 +1305,8 @@ func _process(_dt: float) -> void:
 			_pb_frames = -1
 	if not _open:
 		return
+	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
+		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
 	if _floor_dirty:
 		_floor_dirty = false

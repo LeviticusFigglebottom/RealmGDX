@@ -533,7 +533,7 @@ func _push_toast_card(item: Dictionary) -> void:
 
 	var body := Label.new()
 	body.name = "ToastBody"
-	body.text = PlayerWordsT.our_names(text)
+	body.text = InputPrompt.fill(PlayerWordsT.our_names(text), player_slot)   # "[@action]" reads as the key bound now
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.max_lines_visible = 3
 	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -576,7 +576,7 @@ func _update_active_toast(seq: int, new_count: int, new_text: String) -> bool:
 				rec["text"] = new_text
 				var body_lbl: Label = rec["body_lbl"]
 				if is_instance_valid(body_lbl):
-					body_lbl.text = PlayerWordsT.our_names(new_text)
+					body_lbl.text = InputPrompt.fill(PlayerWordsT.our_names(new_text), player_slot)
 				_layout()
 			return true
 	return false

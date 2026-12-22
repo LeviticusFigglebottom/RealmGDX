@@ -59,7 +59,11 @@ Every action entry in `actions[]` declares:
   `UiKeyCap` draws it as "Ctrl+F1". A plain-key action (F1) still matches a chord press unless matched exactly, so a
   scene checks the chord action first (`living_valley._unhandled_input`). Chords are for developer shortcuts.
 - `gamepad` — Godot 4 `JOY_BUTTON_*` / `JOY_AXIS_*` token (using `_NEG` / `_POS` suffixes for signed stick directions),
-  or `null` when accessed on gamepad via radial menu or modal tabs.
+  a layered chord `"<JOY_BUTTON_* modifier>+<base>"` (hold LB / RB / View, press the base; docs/CONTROLS.md "Layers"),
+  or `null` (debug actions; or an action reached through others, named in `pad_route`).
+- `pad_route` (optional) — the actions a pad player reaches this one through (the dialogue's number picks are reached
+  by `dialogue_prev` / `dialogue_next` and `dialogue_confirm`). input_lint E11 requires every non-debug action to have
+  a standard-pad route: its own token, or a `pad_route` whose actions all have one.
 - `mode` — `"press"` (edge-triggered), `"hold"` (continuous state / timed charge), or `"toggle"` (flips state on press).
 - `allow_toggle` — `bool`; `true` only on `mode: "hold"` actions that expose a hold-vs-toggle accessibility preference
   in `client_prefs.json` (`JOB-032`).

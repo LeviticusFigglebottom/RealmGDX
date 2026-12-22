@@ -205,7 +205,7 @@ func _refresh() -> void:
 
 
 func _refresh_keys() -> void:
-	var pad := _KeyCap.pad_connected()
+	var pad := _KeyCap.pad_connected(player_slot)
 	var texts := PackedStringArray()
 	for a: StringName in ACTIONS:
 		texts.append(cap_of(a, pad))

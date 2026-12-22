@@ -1229,7 +1229,7 @@ func _build_archery_butts_visual(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ArcheryButtsLabel3D"
-		lbl.text = "Archery Butts\n" + _KeyCapKit.prompt_line(&"interact", "3-Arrow Fair Shoot")
+		InputPrompt.live(lbl, "Archery Butts\n[@interact] 3-Arrow Fair Shoot")
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1364,7 +1364,7 @@ func _build_crier_actor_visual() -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "TownCrierLabel3D"
-		lbl.text = "Town Crier\n" + _KeyCapKit.prompt_line(&"interact", "Proclamations & Fair News")
+		InputPrompt.live(lbl, "Town Crier\n[@interact] Proclamations & Fair News")
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1642,7 +1642,7 @@ func update_proximity(world_pos: Vector3, suppressed: bool = false) -> Dictionar
 		var show_prompt := (not suppressed) and (not _modal_open) and (_nearest_event_id != "") and not _is_pause_open()
 		_prompt_panel.visible = show_prompt
 		if show_prompt and _prompt_label != null:
-			_prompt_label.text = _KeyCapKit.prompt_line(&"interact", "%s · %s" % [String(near["short_label"]), String(near["prompt_verb"])])
+			_prompt_label.text = InputPrompt.fill("[@interact] %s · %s" % [String(near["short_label"]), String(near["prompt_verb"])])
 	return near
 
 
@@ -2593,7 +2593,7 @@ func _refresh_modal() -> void:
 			_modal_action_ids[i] = ""
 			abtn.visible = false
 
-	_modal_footer_label.text = "Fair actions: %d · [%s] Close" % [int(st["actions_taken"]), _KeyCapKit.action_text(&"menu_back")]
+	InputPrompt.live(_modal_footer_label, "Fair actions: %d · [@menu_back] Close" % int(st["actions_taken"]))
 	if ModalCard.active():
 		var choices: Array = []
 		for i in mini(_modal_action_buttons.size(), acts.size()):

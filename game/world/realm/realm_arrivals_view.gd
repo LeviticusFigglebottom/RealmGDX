@@ -456,10 +456,10 @@ func interact_candidates(pos: Vector3) -> Array:
 static func prompt_for(t: Dictionary) -> String:
 	match String(t.get("role", "")):
 		"collector":
-			return "[E] Speak with %s (the realm's tax)" % String(t.get("name", "the collector"))
+			return "[@interact] Speak with %s (the realm's tax)" % String(t.get("name", "the collector"))
 		"toll_keeper":
-			return "[E] Ask %s about the toll" % String(t.get("name", "the warden"))
-	return "[E] Talk to %s" % String(t.get("name", "them"))
+			return "[@interact] Ask %s about the toll" % String(t.get("name", "the warden"))
+	return "[@interact] Talk to %s" % String(t.get("name", "them"))
 
 
 ## Opens the walker's card. True when one was opened.

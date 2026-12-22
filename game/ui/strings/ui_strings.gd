@@ -980,7 +980,8 @@ func _render_resolved_template(key: String, template: String, params: Dictionary
 			"key": key,
 			"missing": missing,
 		})
-	return String(formatted["text"])
+	# An action marker ("[@interact]") reads as the present key or pad button (InputPrompt).
+	return InputPrompt.fill(String(formatted["text"]))
 
 
 func _resolve_missing_output(key: String, params: Dictionary, fallback: String) -> String:
@@ -1142,7 +1143,8 @@ static func _find_bbcode_tag_end(text: String, open_idx: int) -> int:
 		inside = inside.substr(1)
 	var eq_idx := inside.find("=")
 	var tag_name := inside.substr(0, eq_idx) if eq_idx >= 0 else inside
-	if BBCODE_TAGS.has(tag_name.to_lower()):
+	# An action marker ("[@interact]", InputPrompt) is kept whole like a tag: it is replaced by a key when drawn.
+	if BBCODE_TAGS.has(tag_name.to_lower()) or (inside.begins_with("@") and inside.length() > 1):
 		return close_idx
 	return -1
 

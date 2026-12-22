@@ -22,6 +22,8 @@ const MoreBelow := preload("res://ui/kit/more_below.gd")
 ## Cards of a section lie two to a row (a page of full-width slips read as a table of records); a single card, and any
 ## section that asks for it with cols = 1, takes the whole leaf.
 const COLS := 2
+## From this text size the cards stand one a row (two columns break long names at 1.75x on a 1280-wide canvas).
+const LARGE_TEXT := 1.5
 
 var spec: Dictionary = {}
 var model: Object = null
@@ -157,6 +159,8 @@ func refresh() -> void:
 				var grid := GridContainer.new()
 				grid.name = "Cards%d" % si
 				grid.columns = 1 if cards.size() == 1 else clampi(int(sec.get("cols", COLS)), 1, COLS)
+				if text_scale >= LARGE_TEXT:
+					grid.columns = 1   # larger text: one card a row, so a name is never broken in two (CONTROLS_WORDS.md)
 				grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid.add_theme_constant_override(&"h_separation", 10)
 				grid.add_theme_constant_override(&"v_separation", 8)

@@ -2,8 +2,8 @@
   "schema": "realm-stories-words/1",
   "_doc": "Cloud MQ: the story engine's shared words, anchors and figures (game/world/stories/story_engine.gd). Lines live in data/stories/lines/<id>.json. Text keys are paths into this file (StoryEngine.word).",
   "you": "you",
-  "prompt": "[E] Speak with {who}",
-  "prompt_custom": "[E] {text}",
+  "prompt": "[@interact] Speak with {who}",
+  "prompt_custom": "[@interact] {text}",
   "leave": "Go",
   "later": "Not now",
   "put_aside": "Put this business aside",
@@ -43,7 +43,7 @@
   },
   "singer": {
     "name": "the singer",
-    "prompt": "[E] Listen to the singer",
+    "prompt": "[@interact] Listen to the singer",
     "title": "What they sing at the Flagon",
     "subtitle": "Songs of {home}",
     "none": "Old songs, about old wars. Nobody has made a new one in years."

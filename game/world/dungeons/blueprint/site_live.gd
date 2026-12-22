@@ -61,10 +61,10 @@ static func points(plan: Dictionary, level: int) -> Dictionary:
 
 static func prompt(p: Dictionary, solved := false) -> String:
 	match String(p.get("kind", "")):
-		"clue", "mark": return "[E] Look closer"
-		"lore": return "[E] Read it"
-		"puzzle": return "[E] Look at the mechanism" if not solved else "[E] Look at it (solved)"
-	return "[E] Use"
+		"clue", "mark": return "[@interact] Look closer"
+		"lore": return "[@interact] Read it"
+		"puzzle": return "[@interact] Look at the mechanism" if not solved else "[@interact] Look at it (solved)"
+	return "[@interact] Use"
 
 
 static func puzzle_of(plan: Dictionary, pid: String) -> Dictionary:

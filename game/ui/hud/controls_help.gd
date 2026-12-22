@@ -46,6 +46,7 @@ var _title: Label
 var _hint: Label
 var _cols: HBoxContainer
 var _row_count: int = 0
+var _glyphs: int = -1
 
 
 var _syncing := false
@@ -225,8 +226,15 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 	return rows
 
 
+## Pad <-> keys, or new bindings: the list is drawn again for the device in use, within a frame.
+func _process(_dt: float) -> void:
+	if visible and _glyphs != _KeyCapT.glyph_stamp():
+		rebuild()
+
+
 func rebuild() -> void:
-	_pad = _KeyCapT.pad_connected()
+	_glyphs = _KeyCapT.glyph_stamp()
+	_pad = _KeyCapT.pad_connected(player_slot)
 	for c in _cols.get_children():
 		_cols.remove_child(c)
 		c.queue_free()

@@ -166,7 +166,31 @@ $godotSuites = @(
     @{ Name = "test_accessibility_live_reach"; Script = "res://tests/ui/test_accessibility_live_reach.gd" },
     # B9 (cloud T): the in-world screens (pause menu, every hub tab, Chronicle Book, Worldline) fully pad reachable (LivingValley, ~2 min).
     @{ Name = "test_pad_reach_in_world"; Script = "res://tests/ui/test_pad_reach_in_world.gd" },
+    # Controls remap (cloud T): Settings > Controls on the Title by real key / pad events: capture, its three ways out,
+    # clash Swap / Replace / Cancel, chords, locked rows, hold / toggle, Default and Reset All, the left-hand presets
+    # (planted clash and locked-action presets refused), saved per slot (planted: an unsaved page is caught), the
+    # clash probe (planted: a capture that ignores the clash). About 30 s.
+    @{ Name = "test_controls_remap_page"; Script = "res://tests/ui/test_controls_remap_page.gd" },
+    # Controls remap (cloud T): every world action remapped by keys on the Title, New Journey, the first hour played
+    # with only the new keys (old keys dead), sprint toggled from the pause menu obeyed in the world, saved per slot
+    # (LivingValley, ~2-3 min).
+    @{ Name = "test_controls_remap_journey"; Script = "res://tests/ui/test_controls_remap_journey.gd" },
+    # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
+    @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
+    # Controls words (cloud T): at text 1.75 and UI 2.0 (2560x1440 -> 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
+    @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
+    # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
+    @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
+    # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
+    @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
+    # Controls pad (cloud T): the default pad layout reaches every non-debug action (direct, LB/RB/View layer chord,
+    # pad_route), chord tokens parse/conflict/persist, layers and taps live, prompts flip pad <-> keys (planted faults).
+    @{ Name = "test_pad_layout_routes"; Script = "res://tests/ui/test_pad_layout_routes.gd" },
+    # Controls pad (cloud T): the first hour by pad events alone: Title -> New Journey -> road choice -> walk -> talk ->
+    # trade -> fight (both styles, heavy, guard, dodge) -> cast and a quick slot -> call and ride the horse -> map,
+    # satchel, journal -> quick save and load (real launcher and valley, ~4 min).
+    @{ Name = "test_pad_first_hour"; Script = "res://tests/ui/test_pad_first_hour.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
     # Lane b-combat-sys: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers to block/dodge.

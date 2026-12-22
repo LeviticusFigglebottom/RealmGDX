@@ -45,7 +45,7 @@
     "overthrown": "overthrown"
   },
   "board": {
-    "prompt": "[E] Read the wanted notices",
+    "prompt": "[@interact] Read the wanted notices",
     "title": "Wanted",
     "subtitle": "The notice board of {home}",
     "empty": "No one is wanted today. The board says the roads are quiet.",
@@ -63,7 +63,7 @@
     "leave": "Leave the board"
   },
   "hold": {
-    "prompt": "[E] Parley with {name}",
+    "prompt": "[@interact] Parley with {name}",
     "title": "{name}",
     "subtitle": "{title} of {band}",
     "body": "{name} sits among {band}. They want to {goal}.",
@@ -89,7 +89,7 @@
     "fight_result": "{name} draws steel."
   },
   "patrol": {
-    "prompt": "[E] Face the ruler's patrol",
+    "prompt": "[@interact] Face the ruler's patrol",
     "title": "The ruler's patrol",
     "subtitle": "{ruler}'s men on the road",
     "body": "{ruler} wants a levy of {cost} from everyone on this road. The townsfolk keep their eyes down.",
@@ -103,7 +103,7 @@
     "refuse_result": "You refuse. The sergeant writes your name down for {ruler}."
   },
   "resistance": {
-    "prompt": "[E] Speak with the quiet man by the well",
+    "prompt": "[@interact] Speak with the quiet man by the well",
     "title": "A quiet word",
     "subtitle": "Those who would see {ruler} fall",
     "body": "Under {ruler}, the town pays and fears. A few meet at night. They have {support} of what they need to rise.",

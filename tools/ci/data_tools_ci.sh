@@ -302,6 +302,7 @@ gate "ai_props check"                                             $PY -I -B tool
 gate "ai_props export --check"                                    $PY -I -B tools/ai_props/ai_props.py export --check
 gate "mouse_capture_lint check"                                   $PY -I -B tools/input_lint/mouse_capture_lint.py check
 gate "shortcut_clash_lint check"                                  $PY -I -B tools/input_lint/shortcut_clash_lint.py check
+gate "key_text_lint check (no key name in a player sentence: [@action])" $PY -I -B tools/input_lint/key_text_lint.py check
 gate "camera_framing tests"                                       pytest_suite tools/camera_framing/tests
 gate "camera_framing check"                                       $PY -I -B tools/camera_framing/framing.py check
 gate "determinism_lint tests"                                     pytest_suite tools/determinism_lint/tests

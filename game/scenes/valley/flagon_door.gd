@@ -210,7 +210,7 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 		if valley.get("world") == null:
 			return ""
 		door = of(valley)
-	return "[E] Enter the Sunken Flagon" if door.at_door(player_pos) else ""
+	return "[@interact] Enter the Sunken Flagon" if door.at_door(player_pos) else ""
 
 
 # ------------------------------------------------------------------ in through the door

@@ -144,13 +144,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	match String(t.get("what", "")):
 		"cell":
-			return "[E] The lock-up door"
+			return "[@interact] The lock-up door"
 		"court":
-			return "[E] Go before the assize"
+			return "[@interact] Go before the assize"
 		"fence":
-			return "[E] Speak to the hooded man" if fence_here(lv) else "[E] Look down the alley"
+			return "[@interact] Speak to the hooded man" if fence_here(lv) else "[@interact] Look down the alley"
 		"drop":
-			return "[E] Leave the parcel"
+			return "[@interact] Leave the parcel"
 	return ""
 
 

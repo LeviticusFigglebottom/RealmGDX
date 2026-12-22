@@ -603,7 +603,7 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## The HUD's words for a candidate of ours.
 static func prompt_for(t: Dictionary) -> String:
-	return "[E] %s" % String(t.get("label", "Look"))
+	return "[@interact] %s" % String(t.get("label", "Look"))
 
 
 ## The interact key on a candidate of ours: the place's card.
