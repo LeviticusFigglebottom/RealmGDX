@@ -29,7 +29,7 @@ boss casts: `data/dungeons/db/boss_casts.json`. Tests: `game/tests/sk/test_sk_ma
 
 **The bone lich.** One spell, a cold bolt, every 9 s or so between his blows, never while another of the room is at one.
 1.9 s of tell (his line, the cue `cast_cold`, the lock-on row, the light at the hand), 8 m/s, 26 damage before armour. He
-commits to its line 0.5 s before it flies, so it is stepped out of even from 2 m. A blow of 24 or a broken poise breaks
+commits to its line 0.5 s before it flies, so it is stepped out of even at arm's length. A blow of 34 or a broken poise breaks
 it and he reels 1.8 s; a ward turns it; stone stops it. Every other boss is untouched.
 
 ## Not here

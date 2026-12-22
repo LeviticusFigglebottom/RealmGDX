@@ -408,7 +408,7 @@ func _boss() -> void:
 	(rec.ai as MonsterAI).hp = 1500.0
 	var home := Vector3(rec.cell)
 	var stand := best.cell_to_world(Vector3(spot))
-	var near_at := best.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(rec.cell), 2.1, 3.0, 2.4)))
+	var near_at := best.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(rec.cell), 1.5, 2.6, 1.8)))
 	var evs: Array = []
 	best.enemy_attack_resolved.connect(func(e: Dictionary) -> void: evs.append(e))
 	# One cast from its first moment: he is put back to 7 m and made ready. `mid`: called once half-way through the tell.
@@ -434,6 +434,7 @@ func _boss() -> void:
 		var side := Vector3.ZERO
 		var s := 0.0
 		var done := false
+		live.step()                                         # at arm's length his next blow would come first: the spell begins now
 		while t < 6.0 and (b.last == "" or b.last == "flying"):
 			t += DT
 			best.tick_combat(DT, Rig.rows(who))
@@ -464,7 +465,7 @@ func _boss() -> void:
 	var close: Dictionary = cast.call(Callable(), 0.0, true)
 	var stepped: Dictionary = cast.call(Callable(), RigActor.WALK, true)
 	_gate("FK11b", walked.last == "missed" and float(walked.hp_lost) == 0.0 and close.last == "hit" and stepped.last == "missed" and float(stepped.hp_lost) == 0.0,
-		"one who steps out of its line as he commits is clear, 7 m off and 2.4 m off (planted: standing there he is not)", "%s / %s / %s" % [str(walked), str(close), str(stepped)])
+		"one who steps out of its line as he commits is clear, 7 m off and 1.8 m off (planted: standing there he is not)", "%s / %s / %s" % [str(walked), str(close), str(stepped)])
 	var light: Dictionary = cast.call(func() -> void: best._damage_occupant(rec, 12.0, "cut", 0, Vector3.FORWARD, 60, "melee", 4.0), 0.0)
 	var heavy: Dictionary = cast.call(func() -> void: best._damage_occupant(rec, 40.0, "crush", 0, Vector3.FORWARD, 60, "melee", 4.0), 0.0)
 	_gate("FK11c", light.last == "hit" and heavy.last == "broken" and float(heavy.hp_lost) == 0.0 and heavy.kind == "staggered" and heavy.reel > 1.5 and b.bolts.is_empty(),
