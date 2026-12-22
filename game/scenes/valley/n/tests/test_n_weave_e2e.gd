@@ -17,7 +17,7 @@ extends SceneTree
 ##            the family moves in (toast and notice name the house), the door card greets the player with the spouse
 ##   SHOP     the shop at the finished house stocked with the player's own harvested grain from the pack
 ##   SAVE     save -> title -> Continue: the spouse still lives in the house, the move is not told twice, the door
-##            greets as before
+##            greets as before; the day's remark bounds come back (no resident repeats today's line; planted fault)
 ##   ORPHANS  0 orphan nodes after the launcher is freed
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_weave_e2e.gd
 
@@ -603,6 +603,9 @@ func _play(lv: LivingValley) -> void:
 		await _earn(lv, 260)
 		var sa := vm.stable_anchor()
 		await _stand(lv, sa + Vector3(1.0, 0.0, 0.0), sa)
+		# lane N clock: the residents' clock follows the sky every half second; right after the night it may still read
+		# the evening (Maud asleep) on a loaded machine, so wait for her to be up as a player would.
+		await _until(func() -> bool: return vm.master_awake(), 10.0)
 		await _press(&"interact")
 		_ok("GEAR", "interact at the rail opens Harrow's Stable", vm._card != null and vm._card.is_open())
 		vm._on_card_choice("buy")
@@ -720,6 +723,9 @@ func _play(lv: LivingValley) -> void:
 
 	# ---- SAVE -> title -> Continue
 	var moved_day := int(sp.get("home_moved_day", -1))
+	var said0 := w.said_of(slot)  # lane N clock: the remark bounds ride in the land's save
+	var fresh0 := w.fresh_of(slot)
+	var today0 := w.day()
 	var sv: Dictionary = lv.action_quick_save(true)
 	await _frames(2)
 	_ok("SAVE", "the journey saves", bool(sv.get("ok", false)), str(sv.get("error", "")))
@@ -739,3 +745,14 @@ func _play(lv: LivingValley) -> void:
 	_ok("SAVE", "the move's day came back in the spouse's record and is not told again",
 		int((vf2.state(slot).get("spouse", {}) as Dictionary).get("home_moved_day", -2)) == moved_day and w2.moved_in == 0, "moved=%d" % w2.moved_in)
 	_ok("SAVE", "the door still greets the player", String(hs2.card_spec(slot, "door")["body"]).contains(greet))
+	# lane N clock: the day's remark bounds came back, so no resident says today's line again after a load; the planted
+	# fault (the bounds forgotten, as before they were saved) would have a resident repeat one of today's kinds.
+	var said_today: Array = said0.keys().filter(func(k: Variant) -> bool: return int(said0[k]) == today0)
+	var due2 := w2.due_kind(slot) if w2.day() == today0 else ""
+	var order: Array = rc.get("order", []) as Array
+	var forgot := ValleyWeave.pick_kind(order, fresh0, w2.standing(slot), {}, today0, int(rc.get("fresh_days", 1)), int(rc.get("max_per_day", 6)))
+	_ok("SAVE", "the day's remark bounds came back: no resident repeats today's line after the load",
+		w2.said_of(slot) == said0 and w2.fresh_of(slot) == fresh0 and not said_today.is_empty() and not (due2 in said_today),
+		"said=%s today=%d due_after_load=%s" % [str(said0), today0, due2])
+	_ok("SAVE", "planted fault: with the bounds forgotten a resident would say one of today's lines again", forgot in said_today,
+		"forgotten bounds pick %s" % forgot)

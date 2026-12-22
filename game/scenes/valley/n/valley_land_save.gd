@@ -5,7 +5,9 @@ extends RefCounted
 ## whole numbers only (no var_to_bytes), so Continue gives back the same bytes.
 ##   shared (section 255): {schema_version, day, stock {fishing, quarry, hunt}, glut {good: bp}, base_bp {good: bp}}
 ##   per slot:             {schema_version, tools {rod, pick, bow}, rent_until, hens, goats, fed_day, eggs, milk,
-##                          caught, dug, hunted, harvested, sold {good: qty}}
+##                          caught, dug, hunted, harvested, sold {good: qty},
+##                          remark_said {kind: day}, remark_fresh {kind: day}}  (lane N clock: ValleyWeave's remark
+##                          bounds, so a load does not let a resident say today's line again)
 ## The strip's crop, the creel and its freshness are FarmingFishingSim's, saved with the livelihoods (ECON).
 ## The live capture is ValleyLand.capture_slot / capture_shared (set while the valley runs); a load stages what it
 ## read until the valley's world is ready (ValleyLand.build, from ValleyEconomyBinding.after_world_ready).
@@ -14,6 +16,7 @@ const SCHEMA_VERSION := 1
 const SLOT_INTS := ["rent_until", "hens", "goats", "fed_day", "eggs", "milk", "caught", "dug", "hunted", "harvested"]
 const TOOLS := ["rod", "pick", "bow"]
 const STOCKS := ["fishing", "quarry", "hunt"]
+const REMARK_MAPS := ["remark_said", "remark_fresh"]   # lane N clock: ValleyWeave's {kind: Chronicle day}
 
 
 class Adapter extends RefCounted:
@@ -113,6 +116,8 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 			tools[t] = 1
 	out["tools"] = tools
 	out["sold"] = _int_map(rec.get("sold", {}))
+	for m: String in REMARK_MAPS:
+		out[m] = _int_map(rec.get(m, {}))
 	return out
 
 
@@ -126,6 +131,8 @@ static func read_slot(d: Dictionary) -> Dictionary:
 			tools[t] = true
 	out["tools"] = tools
 	out["sold"] = _int_map(d.get("sold", {}))
+	for m: String in REMARK_MAPS:
+		out[m] = _int_map(d.get(m, {}))
 	return out
 
 
@@ -150,7 +157,7 @@ static func validate_slot(d: Dictionary) -> String:
 	for k: String in SLOT_INTS:
 		if d.has(k) and not _whole(d[k]):
 			return "%s must be a whole number" % k
-	for m: String in ["tools", "sold"]:
+	for m: String in ["tools", "sold"] + REMARK_MAPS:
 		if d.has(m):
 			if not (d[m] is Dictionary):
 				return "%s must be a Dictionary" % m

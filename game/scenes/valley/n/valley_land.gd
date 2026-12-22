@@ -1178,7 +1178,12 @@ func _process(dt: float) -> void:
 func capture_slot(slot: int) -> Dictionary:
 	if not slots.has(slot):
 		return {}
-	return ValleyLandSave.make_slot(slots[slot] as Dictionary)
+	var rec := (slots[slot] as Dictionary).duplicate()
+	var vw := ValleyWeave.find(host)  # lane N clock: the weave's remark bounds ride in the slot's record
+	if vw != null:
+		rec["remark_said"] = vw.said_of(slot)
+		rec["remark_fresh"] = vw.fresh_of(slot)
+	return ValleyLandSave.make_slot(rec)
 
 
 func capture_shared() -> Dictionary:
@@ -1204,4 +1209,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 	slots.erase(slot)
 	if not d.is_empty():
 		slots[slot] = ValleyLandSave.read_slot(d)
+	var vw := ValleyWeave.find(host)  # lane N clock: a weave already up takes the loaded remark bounds now
+	if vw != null:
+		vw.restore_remarks(slot, (slots.get(slot, {}) as Dictionary).get("remark_said", {}), (slots.get(slot, {}) as Dictionary).get("remark_fresh", {}))
 	restored_echo[slot] = capture_slot(slot)

@@ -18,9 +18,10 @@ extends Node
 ##            game minutes it took (ValleyNeeds.note_work), and so does rowing (ValleyNeeds.exertion_now ->
 ##            `rowing`). Eating your own catch, eggs or crop is the land's eat path (ValleyLand: eat, eat:<good>).
 ##
-## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Keeps no save state of its
-## own: the remark bounds are a day's (a load may let a resident say today's line again), the house and the family
-## are their parts' saves. Per player slot; no raw RNG; no input.
+## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Keeps no save section of
+## its own: the remark bounds ({kind: day said}, {kind: day it happened}) ride in the land's slot record
+## (ValleyLandSave remark_said / remark_fresh, lane N clock), so a load does not let a resident say today's line
+## again; the house and the family are their parts' saves. Per player slot; no raw RNG; no input.
 
 const NODE_NAME := "ValleyWeave"
 const DOC := "valley_weave"
@@ -40,6 +41,7 @@ var _cool: Dictionary = {}           # slot -> seconds before the next remark
 var _t := 0.0                        # seconds this node has run (the log's clock)
 var _accum := 0.0
 var _land: ValleyLand = null
+var _seen_load := -1                 # lane N clock: the land save's load_seq whose remark bounds were taken
 
 
 static func find(p_host: Node) -> ValleyWeave:
@@ -203,6 +205,34 @@ func build(p_world: ValleyWorld) -> void:
 	_land = land
 	if _land != null and not _land.worked.is_connected(_on_land_worked):
 		_land.worked.connect(_on_land_worked)
+	var ad := ValleyLandSave.adapter_of(_session()) if _session() != null else null
+	if _land != null and ad != null and ad.load_seq != _seen_load:  # lane N clock: a loaded journey's remark bounds
+		_seen_load = ad.load_seq
+		for sl: Variant in _land.slots.keys():
+			var rec := _land.slots[sl] as Dictionary
+			if rec.has("remark_said") or rec.has("remark_fresh"):
+				restore_remarks(int(sl), rec.get("remark_said", {}) as Dictionary, rec.get("remark_fresh", {}) as Dictionary)
+
+
+## Lane N clock: the remark bounds for the save ({kind: Chronicle day}; ValleyLand.capture_slot).
+func said_of(slot: int) -> Dictionary:
+	return (_said.get(slot, {}) as Dictionary).duplicate()
+
+
+func fresh_of(slot: int) -> Dictionary:
+	return (_fresh.get(slot, {}) as Dictionary).duplicate()
+
+
+## Lane N clock: a loaded journey's remark bounds (ValleyLand.apply_restored, or `build` after a load).
+func restore_remarks(slot: int, said: Dictionary, fresh: Dictionary) -> void:
+	var s_out := {}
+	for k: Variant in said.keys():
+		s_out[String(k)] = int(said[k])
+	var f_out := {}
+	for k: Variant in fresh.keys():
+		f_out[String(k)] = int(fresh[k])
+	_said[slot] = s_out
+	_fresh[slot] = f_out
 
 
 func _exit_tree() -> void:
