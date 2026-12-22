@@ -2,6 +2,17 @@
 
 **2026-12-22 17:45 UTC: new session started.** Handoff shas checked against the repository.
 
+### This session, now (2026-12-22 ~19:05 UTC)
+
+| Part | Branch | State |
+| --- | --- | --- |
+| Crime (QA audit 2 #4) | `claude/cloud-x-crime2` | WIP: `test_crime_seen` 9/9, data_tools 80/80; `test_life_law` and `test_fix_crime` being re-run after test fits |
+| Defeat frame | `claude/cloud-x-defeat-frame` | WIP: the lost hours pass a step a frame behind the card; its suites are running |
+| Lessons + AUDIT_2 #9 words | `claude/cloud-x-lessons` | WIP: `test_fix_lessons` 9/9; wider suites running |
+| Voice | `claude/cloud-x-voice` `aa5df794` | already contains `cloud-z-all` `fbef1350`; the two red suites are being run on the plain base |
+
+All three parts are based on `cloud-x-voice` `aa5df794`.
+
 ## Handoff
 
 Written 2026-12-22 ~17:45 UTC at the lead's HANDOFF order (INBOX 10:40 ET). A stranger can go on from here.
