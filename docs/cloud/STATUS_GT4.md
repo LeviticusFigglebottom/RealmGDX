@@ -3,18 +3,13 @@
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| runner | - | - | toolchain built; at most 4 jobs, reckoned against the 13.4 GB the shells have; own XDG_DATA_HOME each | - | - |
-| closed | claude/prod-weapons | 0fe2778b, b8e3e3d3 | 163847_weapons-duelcrash: 40 of 40 fights on each tree, no death | - | - |
-| answered | claude/prod-nature | a305a120 | 153727_nature_final: test_nature N9 red, rest green | - | - |
-| answered | claude/prod-creatures-2 | 85b04ad6 | 170355_creatures: suites green, data_tools reds all from trial/s4b | op_lint 61 functions on trial/s4b | - |
-| answered | claude/fix-foes-come | 44db9e7e | 170854_dungeons: P4-06 red (trees 3793 of 8000), 8 suites green; base run of P4 going | - | - |
-| left to GT | claude/prod-weapons | 2e18254d | 173008_weapons: GT runs the suites; GT4 did data_tools | audio_bus_lint, op_lint red | - |
-| answered | claude/trial-s4b | 1625c8ad, 12539b2e | 174225_lead: core rows 1 to 139 without a new red, data_tools green, six ratios | - | test_ai_round_three timing on Windows |
-| answered | claude/trial-s4b | b10a31ee | 185839_lead: 10 of 10 green, and the repeats of the valley and dungeon suites green | - | - |
-| running | claude/prod-weapons-saddle-alone | 4a778655 | 185020_weapons-saddle-alone | - | - |
-| running | claude/prod-worldgen2 | 531507db | 183954_worldgen: set=5 green, data_tools green, test_house_room red | - | - |
+| runner | - | - | at most 4 jobs, 13.4 GB, own XDG_DATA_HOME each; GT4's lanes: weapons, motion, people, worldgen, lead | - | - |
+| running | claude/prod-worldgen2 | 6743e2e0 | 233014_worldgen | - | - |
+| answered | claude/fix-bare-foes | 47e62627 | 232220_weapons-barewall2: 33/33 and 6/6, EF4/EF5 red only with loose foes | - | a caster in the pack gets no spell off |
+| answered | claude/trial-s4b | b0ed0215 | 193734_lead: 15 of 15, but 122 objects leak a world: SoundBank.warm() (f24d5a31) | - | - |
+| open finding | claude/trial-s4b | b0ed0215 and before | `settlement_crowd.gd:883` appends to a copy: streets are never joined to each other | - | townsfolk's ways in a town |
 
-GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
+Everything else GT4 answered stands in the RES files and in the log below.
 
 ## Log
 - 2026-12-22 16:35 UTC (about): GT4 session started; first line pushed.
@@ -82,3 +77,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 23:25 UTC: GT4 takes 232220_weapons-barewall2, before everything; 231926 stopped.
 - 2026-12-22 23:29 UTC: **for the lead: claude/fix-bare-foes 47e62627: bare_foes_aim 33/33, every_foe_hurts 6/6 (foes held).** With the foes loose a caster in the pack is staggered and gets no bolt off in five tries; nobody is unhurtable. The rest is running.
 - 2026-12-22 23:31 UTC: GT4 takes 233014_worldgen (6743e2e0), set=5 first.
+- 2026-12-22 23:34 UTC: **232220_weapons-barewall2 final: the build need not wait for it any longer** (47e62627 green but for EF4/EF5 with loose foes, explained in the RES). 233014_worldgen is running.
