@@ -56,6 +56,10 @@ func _walker(res: ValleyResidents, skip: Array, away_from: Vector3, apart: float
 			continue                     # only just setting off: people ease into their walk (ai/path_walk.gd)
 		if away_from != Vector3.INF and a.pos.distance_to(away_from) < apart:
 			continue
+		var spot := _beside(a)               # the talk goes to whoever is nearest the player: nobody else may be
+		if res.agents.any(func(o: ValleyResidents.Agent) -> bool:
+				return o != a and (o.phase == ValleyResidents.PH_WALK or o.phase == ValleyResidents.PH_AT) and o.pos.distance_to(spot) < 2.5):
+			continue
 		var left := 0.0
 		var here := Vector2(a.pos.x, a.pos.z)
 		for i in range(a.path_i, a.path.size()):
@@ -113,7 +117,7 @@ func _run() -> void:
 
 	# ---- V1: a walking resident stops when the talk opens.
 	var a: ValleyResidents.Agent = null
-	for _i in 120:
+	for _i in 1200:
 		a = _walker(res, [], Vector3.INF, 0.0)
 		if a != null:
 			break
@@ -215,7 +219,7 @@ func _run() -> void:
 	talk1.mount(1, null, null, "hearthfolk")
 	var b0: ValleyResidents.Agent = null
 	var b1: ValleyResidents.Agent = null
-	for _i in 120:
+	for _i in 1200:
 		b0 = _walker(res, [], Vector3.INF, 0.0)
 		b1 = _walker(res, [b0.key] if b0 != null else [], b0.pos if b0 != null else Vector3.INF, 8.0)
 		if b0 != null and b1 != null:
@@ -225,6 +229,10 @@ func _run() -> void:
 	if b0 != null and b1 != null:
 		_stand(lv, lv.player_actor, _beside(b0), b0.pos)
 		_stand(lv, p1, _beside(b1), b1.pos)
+		var near1 := []
+		for o: ValleyResidents.Agent in res.agents:
+			if o != b1 and (o.phase == ValleyResidents.PH_WALK or o.phase == ValleyResidents.PH_AT) and o.pos.distance_to(p1.global_position) < 3.0:
+				near1.append("%s %.2f m (theirs %.2f m)" % [o.key, o.pos.distance_to(p1.global_position), b1.pos.distance_to(p1.global_position)])
 		var o0 := talk.interact_from_player()
 		var o1 := talk1.try_interact(p1.global_position, Vector3(sin(p1.face_yaw), 0.0, cos(p1.face_yaw)))
 		var q0 := lv.player_actor.global_position
@@ -236,7 +244,8 @@ func _run() -> void:
 		var e1 := _face_err_deg(b1, q1)
 		u.check(o0 and o1 and talk.held_key == b0.key and talk1.held_key == b1.key and b0.speed_now == 0.0 and b1.speed_now == 0.0
 			and e0 <= FACE_DEG and e1 <= FACE_DEG,
-			"V5 two players talk to two residents: each is held and faces their own player", "%.1f / %.1f deg" % [e0, e1])
+			"V5 two players talk to two residents: each is held and faces their own player", "%.1f / %.1f deg, opened %s %s, holding %s, %s; others near the second: %s" % [e0, e1, o0, o1, talk.held_key, talk1.held_key,
+			str(near1)])
 		await _close(talk)
 		for _i in RESUME_FRAMES:
 			await process_frame
@@ -247,7 +256,7 @@ func _run() -> void:
 
 		# ---- V6: two slots, one resident.
 		var c: ValleyResidents.Agent = null
-		for _i in 120:
+		for _i in 1200:
 			c = _walker(res, [], Vector3.INF, 0.0)
 			if c != null:
 				break
