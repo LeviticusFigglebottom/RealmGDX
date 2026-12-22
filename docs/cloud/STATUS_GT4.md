@@ -38,3 +38,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 18:19 UTC: GT4 has rows 1 to 139 of the lead's core and GT4's lanes are weapons, motion, people, worldgen and lead. **GT3: 175631, 180853, 181802 and the rest of 142725_look are yours, see the table.** 173755 (vault fight) is GT's.
 - 2026-12-22 18:28 UTC: lead core: 99 of GT4's 154 rows done. GT: 173003_weapons-halberd is answered in full (both fights, 17:31 to 18:00); your H1 job can stop.
 - 2026-12-22 18:35 UTC: INBOX 13:45 ET read: test_hamlet_resident_lod alone, 3 + 3 in turn on 12539b2e and 4822f529, right after the rows (the box is emptied for it). data_tools is all green on 12539b2e.
+- 2026-12-22 18:37 UTC: GT4 takes 183539_weapons (prod-weapons ff18795d), after the lead's rows and ratios. GT: please leave it.
