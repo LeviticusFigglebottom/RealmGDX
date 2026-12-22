@@ -20,8 +20,8 @@ const _ThemeData = preload("res://themes/theme_data.gd")
 const DATA_SUB := "towns/matters.json"
 const PART := "matter"
 const BP := 10000
-const KEY_PICK := 0x7400      # STREAM_TWN_LIFE keys (this file's namespace)
-const KEY_END := 0x7401       # STREAM_TWN_ACT
+const LOT_PICK := 0x7400      # STREAM_TWN_LIFE keys (this file's namespace)
+const LOT_END := 0x7401       # STREAM_TWN_ACT
 const N_LOT := 3.0            # the lot's weight beside a matter's particularity
 
 static var _doc: Dictionary = {}
@@ -165,7 +165,7 @@ static func pick(seed: int, town: Dictionary, bs: Array, near: Dictionary, near_
 			var h := hosts(m, bs, near_bs)
 			if h.is_empty():
 				continue
-			var s := float(sc) + N_LOT * RealmRng.draw_f01(seed, absi(("%s:%s" % [String(town.get("sid", "")), id]).hash()), RealmRng.STREAM_TWN_LIFE, KEY_PICK, n)
+			var s := float(sc) + N_LOT * RealmRng.draw_f01(seed, absi(("%s:%s" % [String(town.get("sid", "")), id]).hash()), RealmRng.STREAM_TWN_LIFE, LOT_PICK, n)
 			if s > best_s:
 				best_s = s
 				best = h
@@ -241,7 +241,7 @@ static func outcome(seed: int, slot: int, sid: String, rec: Dictionary) -> Dicti
 		return {}
 	var p := clampf(float(o.get("p", 0.5)) + float((o.get("p_side", {}) as Dictionary).get(String(rec.get("side", "")), 0.0)), 0.05, 0.95)
 	var ent := absi(("%d:%s:%s" % [slot, sid, String(rec["id"])]).hash())
-	var won := RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_ACT, KEY_END, int(rec.get("n", 0))) < p
+	var won := RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_ACT, LOT_END, int(rec.get("n", 0))) < p
 	var r: Dictionary = o["win" if won else "lose"]
 	return {"won": won, "text": String(r.get("text", "")), "effects": (r.get("effects", []) as Array).duplicate(true), "mark": (r.get("mark", {}) as Dictionary).duplicate(true)}
 
