@@ -96,6 +96,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
 static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
+	SiteLive.site(plan)   # cloud DB: the rooms' furnishing, clues and puzzles, made here on the worker, not on the frame that first asks
 	var cleared := {}
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
@@ -518,6 +519,7 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	best.pre_planned = prep.get("best_pre", {})
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
+	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
 

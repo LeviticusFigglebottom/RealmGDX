@@ -1,7 +1,7 @@
 # Cloud DB play, item 4: loot over ten dungeons
 
 A New Journey hero clears ten site dungeons in a row through the live loot path, and the run is judged by the gear's
-own numbers against his kit, the smith and the towns' prices. Code: `game/world/dungeons/db/site_loot_ten.gd`
+own numbers against his kit, the smith and the towns' prices. Code: `game/world/dungeons/db/tools/site_loot_ten.gd`
 (`SiteLootTen`); test: `game/world/dungeons/db/tests/test_db_loot_ten.gd` (registered in
 `tools/ci/run_godot_headless_ci.ps1`, ~12 s, headless, no scene).
 

@@ -11,6 +11,11 @@ const PROPS_SUB := "dungeons/props.json"
 const BP_DIR_SUB := "dungeons/blueprints"
 ## The file of shared blueprints beside one file per kind of the theme's kinds.json.
 const SHARED_FILE := "shared"
+## The shipped blueprints' proofs: {id: proof_of()} of every blueprint that passed validate(), written by
+## tools/write_blueprint_sums.gd and held fresh by test_room_blueprints. The geometry rules take about 0.1 s a blueprint
+## (45 s for the library, on the frame a player first stood in a room): a blueprint that is, with its props and the play
+## space, exactly what was proved is not proved again. A pack's new or changed one still is.
+const SUMS_SUB := "dungeons/blueprint_sums.json"
 const SIDES := ["n", "s", "e", "w"]
 const FACINGS := ["n", "s", "e", "w", "in", "out", "door"]
 ## Tolerance (metres, and grid cells) both validators use, so float32 positions here judge as Python's floats do.
@@ -53,7 +58,8 @@ static func _load_files() -> Dictionary:
 			files[f] = v
 	var play_v: Variant = DataRoot.load_json(PLAY_REL)
 	var props_v: Variant = ThemeData.load_json(PROPS_SUB)
-	return {files = files, play = play_v if play_v is Dictionary else {}, props = (props_v as Dictionary).get("props", {}) if props_v is Dictionary else {}}
+	var sums_v: Variant = ThemeData.load_json(SUMS_SUB)
+	return {sums = (sums_v as Dictionary).get("sums", {}) if sums_v is Dictionary else {}, files = files, play = play_v if play_v is Dictionary else {}, props = (props_v as Dictionary).get("props", {}) if props_v is Dictionary else {}}
 
 
 ## Builds the library from loaded documents {files: {name: doc}, play, props} (tests plant faults through this).
@@ -64,6 +70,8 @@ static func build_library(src: Dictionary) -> Dictionary:
 	names.sort()
 	for n: Variant in names:
 		props.merge((files[n] as Dictionary).get("props", {}), true)
+	var sums: Dictionary = src.get("sums", {})
+	var play_s := JSON.stringify(src.get("play", {})) if not sums.is_empty() else ""
 	var lib := {play = src.get("play", {}), props = props, blueprints = [], by_id = {}, programmes = {}, invalid = {}, files = names}
 	for n: Variant in names:
 		var doc: Dictionary = files[n]
@@ -73,7 +81,10 @@ static func build_library(src: Dictionary) -> Dictionary:
 			if not (bp_v is Dictionary):
 				continue
 			var bp: Dictionary = bp_v
-			var errs := validate(bp, props, lib.play)
+			var proved := String(sums.get(String(bp.get("id", "")), ""))
+			var errs: Array[String] = []
+			if proved == "" or proved != proof_of(bp, props, play_s):
+				errs = validate(bp, props, lib.play)
 			if lib.by_id.has(String(bp.get("id", ""))):
 				errs.append("B01 id repeats")
 			if errs.is_empty():
@@ -82,6 +93,31 @@ static func build_library(src: Dictionary) -> Dictionary:
 			else:
 				lib.invalid[String(bp.get("id", "?"))] = errs
 	return lib
+
+
+## {id: proof} of every blueprint of the active theme that passes validate(), each proved now (the kept proofs unread).
+static func prove_all() -> Dictionary:
+	var src := _load_files()
+	src["sums"] = {}
+	var lib := build_library(src)
+	var play_s := JSON.stringify(src.get("play", {}))
+	var out := {}
+	var ids: Array = (lib.by_id as Dictionary).keys()
+	ids.sort()
+	for id: Variant in ids:
+		out[String(id)] = proof_of(lib.by_id[id], lib.props, play_s)
+	return out
+
+
+## What validate() judges of `bp`, as one digest: the blueprint, the props it places and the play space (`play_s`: its
+## JSON text).
+static func proof_of(bp: Dictionary, props: Dictionary, play_s: String) -> String:
+	var used := {}
+	if bp.get("props") is Array and bp.get("variants") is Array and bp.get("change") is Dictionary:
+		for p_v: Variant in _all_props(bp):
+			if p_v is Dictionary:
+				used[pname(p_v)] = props.get(pname(p_v), null)
+	return (JSON.stringify(bp) + JSON.stringify(used) + play_s).sha256_text().left(16)
 
 
 # ------------------------------------------------------------------ validate

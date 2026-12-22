@@ -154,13 +154,17 @@ static func _fill(s: String, vals: Dictionary) -> String:
 	return out
 
 
-## How a body of species `species` fights as the boss of a site of `site_tier` (rules.tier_fit): a body of a higher tier
-## than its site is a lesser one of its kind. {over: tiers above the site, hp_k, damage_k} (1.0 when it is not above).
-static func tier_fit(species: String, site_tier: int, R: Dictionary = {}) -> Dictionary:
-	var F: Dictionary = (R if not R.is_empty() else rules()).get("tier_fit", {})
-	var over := maxi(0, SiteDungeonPlanner.species_tier(species) - maxi(1, site_tier))
-	var lo := float(F.get("floor", 0.3))
-	return {over = over, hp_k = maxf(lo, pow(float(F.get("hp_k", 1.0)), over)), damage_k = maxf(lo, pow(float(F.get("damage_k", 1.0)), over))}
+## What a body of `health` (already x hp_k) and plain blow `damage` brings to the boss fight of a site of `site_tier`:
+## {health, damage} kept inside rules.body_band, so a rat's body is a fight and a wyrm's can be won.
+static func body_band(health: float, damage: float, site_tier: int, R: Dictionary = {}) -> Dictionary:
+	var B: Dictionary = (R if not R.is_empty() else rules()).get("body_band", {})
+	var out := {health = health, damage = damage}
+	for k: String in ["health", "damage"]:
+		var rows: Array = B.get(k, [])
+		if not rows.is_empty():
+			var row: Array = rows[clampi(site_tier, 1, rows.size()) - 1]
+			out[k] = clampf(float(out[k]), float(row[0]), float(row[1]))
+	return out
 
 
 # ------------------------------------------------------------------ fair arena

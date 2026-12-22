@@ -111,3 +111,22 @@ static func bodies_top(plan: Dictionary, level := -1) -> int:
 		if String(pk.get("role", "")) == "boss":
 			n += int((pk.get("escort", [0, 0]) as Array)[1])
 	return n
+
+
+## No dweller of a site is past all steel: the share of a cut, a thrust or a crushing blow that reaches a body is at
+## least site_rules tier_rules.weapon_floor. A body it changes gets its own copy of the species' matter.
+static func weapon_floor(occupants: Array, floor_k := -1.0) -> int:
+	var k := floor_k if floor_k >= 0.0 else float((SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("weapon_floor", 0.0))
+	var n := 0
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.get("ai", null)
+		if ai == null:
+			continue
+		var low: Array = ["cut", "pierce", "crush"].filter(func(dt: String) -> bool: return ai.damage_multiplier(dt) < k)
+		if low.is_empty():
+			continue
+		ai.species_data = ai.species_data.duplicate(true)
+		for dt: String in low:
+			((ai.species_data["matter"] as Dictionary)["resist"] as Dictionary)[dt] = k
+		n += 1
+	return n

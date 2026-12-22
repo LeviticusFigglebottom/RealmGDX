@@ -145,7 +145,7 @@ static func _own_boss(plan: Dictionary, r: Dictionary, TH: Dictionary) -> void:
 	if pool.is_empty():
 		pool = bodies.duplicate()
 	# no boss further above the site than site_rules lets one stand there (tier_rules.species_tier.boss_over); when
-	# every body of this boss is, its weakest stays, and DbBossBook.tier_fit makes it a lesser one of its kind
+	# every body of this boss is, its weakest stays, and DbBossBook.body_band keeps its fight to the site's tier
 	var gate: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("species_tier", {})
 	if gate.has("boss_over"):
 		pool = SiteDungeonPlanner.species_within(pool, int(plan.get("tier", 1)) + int(gate["boss_over"]))

@@ -68,6 +68,7 @@ static func _alone(p: Dictionary) -> Dictionary:
 
 ## One duel. {won, seconds, hp, phase, phases, sigs, rooms, ends, ended}
 static func duel(world: DelveBotWorld, plan0: Dictionary, reader: bool, cfg: Dictionary, seed_v: int) -> Dictionary:
+	var w0 := Time.get_ticks_msec()
 	var plan := plan0.duplicate(true)
 	plan.site_id = "%s_%s" % [String(plan0.site_id), "reader" if reader else "stranger"]
 	world.set_sites([{site_id = plan.site_id, plan = plan, slot = 1 if reader else 2}])
@@ -105,12 +106,19 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, reader: bool, cfg: Dic
 	bot._dirty = true
 	bot._refresh()
 	bot._force_id = bl.boss_id
-	bl.said.connect(func(_s: String) -> void: pass)
+	var w1 := Time.get_ticks_msec()
 	var t0 := bot.t
 	for _round in 12:
 		if bot.hero.is_down() or bl.finished:
 			break
 		bot._ignored.clear()
+		# a wide hall: he walks up to it when it has not come to him
+		var dt := float((cfg.get("pace", {}) as Dictionary).get("fight_dt", 0.05))
+		var walk_until := bot.t + 20.0
+		while bot._foes().is_empty() and not bl.finished and not bot.hero.is_down() and bot.t < walk_until:
+			if not bot._close_in(bl.best.cell_to_world(bl.boss_rec().cell), float((cfg.pace as Dictionary).get("walk_mps", 2.6)) * 1.6 * dt):
+				break
+			bot._tick(dt)
 		bot._fight()
 		if not is_instance_valid(bl) or bot.level != lv or int(bot.out.retreats) > 0:
 			break
@@ -133,6 +141,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, reader: bool, cfg: Dic
 	out["used"] = int(bot.out.supplies_used)
 	out["hits"] = int(bot.out.swing_hits)
 	out["taken"] = int(bot.out.blows_taken)
+	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
+		print("    %s %s: %d ms, mount+refresh %d ms, %s" % [String(plan.site_id), String(out.ended), Time.get_ticks_msec() - w0, w1 - w0, str(bot.prof)])
 	bot._teardown()
 	return out
 

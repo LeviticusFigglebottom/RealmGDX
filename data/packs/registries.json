@@ -3026,6 +3026,21 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.blueprint_sums",
+   "match": "themes/*/dungeons/blueprint_sums.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.judge",
+   "match": "themes/*/dungeons/judge.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.bots",
+   "match": "dungeons/db/bots.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.loot",
    "match": "themes/*/dungeons/loot.json",
    "collections": []

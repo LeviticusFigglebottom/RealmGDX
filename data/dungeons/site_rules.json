@@ -426,6 +426,8 @@
  "tier_rules": {
   "hard_floor": 1,
   "hard_ceiling": 6,
+  "weapon_floor": 0.35,
+  "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
   "species_tier": {
    "doc": "Who may stand in a site of a tier (cloud DB bots, docs/cloud/db/BOTS.md): a pack's species is at most <role>_over tiers above the site's tier (the species' tier in data/monsters/species.json, else its archetype's); a faction whose every choice is stronger keeps its weakest. Read by SiteDungeonPlanner._occupants.",
    "guard_over": 1,

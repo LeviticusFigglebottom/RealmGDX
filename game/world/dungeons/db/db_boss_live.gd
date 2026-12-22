@@ -117,15 +117,16 @@ func _take_body() -> void:
 	var def: Dictionary = card.def
 	var ai: MonsterAI = rec.ai
 	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
-	var fit := DbBossBook.tier_fit(String(card.species), int(plan.get("tier", 1)))
-	k *= float(fit.hp_k)
-	fight.fit_damage_k = float(fit.damage_k)
-	if sealed:
-		k *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	body_hp = ai.max_hp
-	ai.max_hp = ai.max_hp * k
+	var stats: Dictionary = ai.species_data.get("stats", {})
+	var fit := DbBossBook.body_band(ai.max_hp * k, float(stats.get("damage", 12.0)), int(plan.get("tier", 1)))
+	ai.species_data = ai.species_data.duplicate(true)      # its own: its kin keep their blows
+	(ai.species_data["stats"] as Dictionary)["damage"] = float(fit.damage)
+	ai.max_hp = float(fit.health)
+	if sealed:
+		ai.max_hp *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	ai.hp = ai.max_hp
-	rec.max_poise = float(def.get("poise", rec.max_poise))
+	rec.max_poise = maxf(float(def.get("poise", rec.max_poise)), float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("poise_min", 0.0)))
 	rec.poise = rec.max_poise
 	rec.display_name = String(card.name)
 	rec["db_boss"] = String(card.id)
@@ -542,7 +543,17 @@ static func _antechamber(rooms: Dictionary, boss_room: String, entry: String) ->
 
 ## A stand cell (absolute) in room `rid` nearest its middle and at least `clear` voxels from every cell of `avoid`
 ## (Vector3i(-9999...) when it has none).
+## A cramped room gets it closer to its other things (half the clearance, then a quarter) rather than none: what teaches
+## the weakness must be there to be found.
 func _cell_in(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3i, avoid: Array[Vector3i], clear: float) -> Vector3i:
+	for k: float in [1.0, 0.5, 0.25]:
+		var c := _cell_clear(cells, rid, rooms, origin, avoid, clear * k)
+		if c.x > -9999:
+			return c
+	return Vector3i(-9999, -9999, -9999)
+
+
+func _cell_clear(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3i, avoid: Array[Vector3i], clear: float) -> Vector3i:
 	var pool: Array = cells.get(rid, [])
 	var mid: Vector3 = Vector3(((rooms.get(rid, {}) as Dictionary).get("centre", Vector3i.ZERO) as Vector3i) - origin)
 	var best_c := Vector3i(-9999, -9999, -9999)
