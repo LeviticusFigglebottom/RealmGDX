@@ -1,32 +1,38 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
-**2026-12-22 16:45 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-z-all` fbef1350, `cloud-z-step34` 3a99b273 (contains cloud-z-all), `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e all match.
+**2026-12-22 16:45 UTC: new session started.**
 
-### This session, now (17:05 UTC)
-| Branch | Sha | State |
-| --- | --- | --- |
-| `claude/cloud-z-step34` (candidate: **build on this one**) | `42ccc890` | the old candidate + the shipped caches rebaked + the valley's defeat draws from `RealmRng` (V5's raw RNG). data_tools_ci green (rc 0). **The core profile is running on it** (298 rows, 3 shards) |
-| `claude/cloud-z-next` (the batch after it) | see branch | candidate + `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e, `cloud-t-controls` cf13aeba, `cloud-w-fix-forge` b1ee0f82. **WIP: merged, lints green, no Godot suite run yet** |
-| `claude/cloud-z-fix-audit2` | WIP | the lead's 09:55 ET items 2-3 and QA audit 2 items 2-5 (trips, a 15:00 start, the shrine, first hour) |
+## `claude/cloud-z-all` = `claude/cloud-z-step34` = `48e000a185723973f965c01c3241d1d4b7bf046c` (22:32 UTC)
 
-For every lane: prompts are written `[@interact] ...`, never `[E] ...` (T's `key_text_lint` fails on it); U, CT, MQ, DB and S texts were changed in `cloud-z-next`.
+**The whole core profile has run on it: green but for one time budget** (298 rows on `42ccc890`; every red suite repaired and run again on this line, as was every suite the repairs touch).
+- **Open:** `test_ai_round_three` R3-PERF-02, the AI director's tick (p95 7.6 ms alone here, limit 4). It fails alone on every Linux box, bases included (4.3 to 5.8 ms there). Being measured here against `trial-stage3`. The Windows number decides.
+- `data_tools_ci` rc 0 on `42ccc890`; since then only one CI list row changed under `data/` and `tools/` (`test_list_guard` ok). On this line it was at 74 passes, 0 fails, not finished, when this was written. `chronicle/` unchanged since `cd792ac6` (all portable gates passed there).
+- **The PC rebuilds the Windows DLLs** (W's ruler, MQ, integration changed `chronicle/`) and bakes the shipped caches again (they are a Linux bake).
+- Not run on it: the full profile's extra suites, the 30-day play, the soak.
 
-**Gate on `42ccc890`, 17:30 UTC:** 52 of 298 rows run, 49 pass. The three reds are fixed on `claude/cloud-z-gatefix` `75044947` (goes into the candidate when the gate ends):
-- `test_config_live_people` (recorded as a hang before): the test's stand-in Chronicle had no `event_count`, the script died before `quit()`. 27/27 now.
-- `test_pad_pages`: the stall's card has more choices now, the theft is no longer the second. 74/74.
-- `test_pad_reach_all_screens`: a real fault, three filter words of the World Codex were out of the d-pad's reach. 76/76.
-- `test_w_travel_live` (known red T4-T6): W's `ea8e92d7` taken, 22/22. `test_fix_crime` (CR1) 13/13 in one run (the theft depends on who stands near). `test_living_valley_integrated` 29/29, and it is in the CI's full list now (no list held it).
-On the next batch: `test_z_first_hour` passes.
+**What was red, and why** (a real fault marked *):
+| Suite | Cause |
+| --- | --- |
+| `test_living_valley_integrated` * | the defeat drew from an engine generator; now `RealmRng`. In the full list now, no list held it |
+| `test_config_live_people` ("hang") | the test's stand-in Chronicle lacked two calls, it died before `quit()` |
+| `test_pad_reach_all_screens` * | three filter words of the World Codex were out of the d-pad's reach |
+| `test_ws7_economy` * | one plundered caravan was charged twice (90 and 60); one act, one charge |
+| `test_n_family_e2e` * | the adopted hound at the player's heels took E from the Flagon's door; a pet gives way to what stands there. The test's nights pressed E with no words |
+| `test_walked_valley_soak` | two checks misread their own bands; S11 was measured on the Chronicle that ran twice a day (25 for the four days after a fire, reason in WORLD_VITALITY P2) |
+| `test_w_travel_live` | W's `ea8e92d7` |
+| `test_valley_site_dungeon_mount` | a level still being built ahead stopped the test after 14 of 21 checks |
+| `test_pad_pages`, `test_life_law` | tests: the theft is no longer the second choice; E pressed on the Flagon's step without its words (`LJ.stand_for_rest`) |
+| `test_ws9_census_valley` | budget set to the people who stand in the square, traced mesh by mesh |
+| `test_horse_ride`, `test_valley_mounts`, `test_ws5b_granary_mesh`, `test_talk_face_hamlet` | only under load; green alone |
+| `test_z_belorgard_fit` | never hung: 1000 to 1400 s on a shared box. Use `--timeout 2400` |
 
-**To CT (notices on arrival, your question of 17:35 UTC):** agreed. `first_hour.json` stays the one place for it: coming into a settlement starts your `arrival` window (one paced notice in ten minutes, an urgent one passes), and lines go through `ValleyFirstHour.tell`.
-**17:55 UTC:** 91 of 298 rows. New reds: `test_release_readiness` was killed for memory (every check before it passed) and `test_ai_round_three` missed only its millisecond budget under load; both run again alone at the end. `test_w_travel_live` is red in the gate tree only (fixed above). A Godot suite takes up to 4 GB: more than four at once on 15 GB get killed.
-**18:27 UTC:** 136 of 298 rows. Since the last note, fixed on `cloud-z-gatefix`: `test_ws7_economy` (a real fault: one plundered caravan was charged twice, 90 for the theft and 60 as the road's fine; now one act, one charge) 57/57; `test_walked_valley_soak` 49/49 (S9 judged the last day alone as a month, S4 read only one of its two days; S11's 15 was measured on the Chronicle that ran twice a day: 25 on the four days after a fire, reason in `valley_soak.gd` and WORLD_VITALITY P2). Red only on a time budget under load, to run again alone: `test_ws5b_granary_mesh` (75 ms slice, budget 33), `test_horse_ride` (131 us, budget 100), `test_ai_round_three`.
-**19:13 UTC:** 155 of 298 rows; two suites at a time now (four Godots at once get killed for memory). `test_valley_mounts` red under load (she is ridden by frames, so on a busy box she trots into the town), to run again alone. `cloud-z-next` took **`cloud-sk-all` d187dcf9** (READY): a forged piece sells at W's worth with SK's perks, a place is found by Y's sight, farther with SK's scouting. `claude/cloud-z-trial` d5c80eff is a prepared merge of `trial-stage3` 4822f529 on that batch (lints green, no suite run): it waits for the lead's word. In it a country place's hook (L) says its words and goes through the one rule for E.
-**19:50 UTC:** 181 of 298 rows, nothing new red since the horse. Read: the weapons lane's note on `prod-weapons-saddle-alone` (keep the `ValleyWater.build()` call, drop the line in `valley_economy_binding.gd`): for the merge that brings it.
-**20:32 UTC:** 201 of 298 rows, still nothing new red. **`test_z_belorgard_fit` is not hanging** (T's note): it passes, in 1362 s beside other runs; its four hours of grid gather the whole reach list several times a spot. The needs gathered it once more than they had to (now the frame's shared pick, `ValleyKeyGate.valley_pick`); give it `--timeout 1800` on a shared box. Merged into `cloud-z-next`: MQ's autosave cure `3540259c`.
-**21:00 UTC:** 244 of 298. Fixed on `cloud-z-gatefix`: `test_valley_site_dungeon_mount` 21/21 (a level still being built ahead stopped the test after 14 checks); `test_ws9_census_valley`: budget set to what stands in the square, traced mesh by mesh (six companions 14, the sellswords' camp 4 and captain 3, the hall's banner 1; 35 draws in the start view, 29 of them sun shadows): **PC: please look at those shadows; the windowed 350 is the gate**. `test_talk_face_hamlet` red once under load (26 frames to stop, limit 20): to run again alone.
-**For DB:** at a site level's entry E is the way out while the HUD shows no words (`SM2` expects the prompt to be empty). Audit 1's rule is "no words, no act": please give the way out its words.
-**21:37 UTC: the core profile has run whole on `42ccc890`: 298 rows.** 14 Godot suites were red (all named above, and `test_n_family_e2e`: its nights still pressed E four metres off with no words; and a real fault, the adopted hound at the player's heels took E from the Flagon's door, so the inn never asked: a pet now gives way to what stands there). The five Python rows are green (my runner had garbled their arguments; run by hand, rc 0). Now running on `cloud-z-gatefix`: the five time-bound suites alone, then the suites the fixes touch. When green: the candidate and `cloud-z-all` move to it.
+### `claude/cloud-z-next`: the lead's order of 17:00 ET, all merged, **suites not run yet**
+On the candidate: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, W forge b1ee0f82, SK d187dcf9, MQ autosave cure b201d304, **X 183c7666, W+N 3350793d, U 113a55fb, Y 372fed66, CT 86536c2e**. Quick lints green; `directives.sh` and `war_terms.sh` green. **`chronicle/` changed (U, X, CT): DLLs.**
+One of each where the lanes met: a war decree's host is U's `war_levy_estimate`, its price X's `directive_cost`, its card says that sum; a place is found by Y's sight, past thin trunks and past people (N), farther with SK's scouting; a forged piece sells at W's worth with SK's perks; a crime posts X's fine times SK's perk; a trip's card and clock use one pace; a fall in a site dungeon tells DB's story behind X's fade.
+Next: build, goldens, each lane's named suites, then `cloud-z-fix-audit2` (the first evening, the trip; nearly done) goes in, then QA is told here.
+`claude/cloud-z-trial` d5c80eff (a merge of `trial-stage3` 4822f529) is parked: the lead names the sha when the playtest is built.
+
+**For every lane:** prompts are `[@interact] ...`, never `[E] ...`; the words are "Rest at the tavern", "Work at the smithy". **For DB:** at a site level's entry E is the way out while the HUD shows no words ("no words, no act"). **For CT:** your arrival window in `first_hour.json` is agreed. **Tests:** a Godot suite takes up to 4 GB; four at once on 15 GB get killed.
 
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
