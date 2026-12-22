@@ -147,11 +147,18 @@ func _decrees_page() -> void:
 
 func _pledge() -> String:
 	var cands := p.find(["side:warband_muster"])
-	if cands.is_empty():
-		return ""
-	await p.go_to_point(cands[0])
+	var wb := ValleyWarBand.of(v)
+	if not cands.is_empty():
+		await p.go_to_point(cands[0])
+	else:                                      # the rail reads the interact key itself: walk to it, wait for its words
+		await _walk(wb._yard_pos() + Vector3(1.0, 0.0, 0.0), 0.0)
+	for _i in 240:
+		await _frames(1)
+		if wb.last_prompt != "":
+			break
 	await _press(&"interact")
 	await _frames(3)
+	print("  muster: %d surveyed points, prompt '%s', card %s" % [cands.size(), wb.last_prompt, str(_card_ids())])
 	var got := await _click("march:")
 	await _close_cards()
 	return got
@@ -264,9 +271,13 @@ func _declare(gate: String) -> Dictionary:
 
 func _run() -> void:
 	print("== a declared war that happens: march and win, stay and win, stay and lose ==")
-	await _journey_march()
-	await _journey_stay()
-	await _journey_lose()
+	var only := OS.get_environment("U_WAR_ONLY")        # a single journey while debugging: march | stay | lose
+	if only == "" or only == "march":
+		await _journey_march()
+	if only == "" or only == "stay":
+		await _journey_stay()
+	if only == "" or only == "lose":
+		await _journey_lose()
 	print("war_campaign_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 

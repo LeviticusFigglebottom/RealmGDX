@@ -42,6 +42,18 @@ var _card_key := ""
 var _march_wait := 0               # frames between two marching hours (ValleyBattle reads each hour)
 
 
+static var _words: Dictionary = {}
+
+
+## A word of the war that belongs to the theme (data/themes/<active>/realm/war_words.json): its money, its crown.
+static func words(key: String) -> String:
+	if _words.is_empty():
+		var d: Variant = ThemeData.load_json("realm/war_words.json")
+		if d is Dictionary:
+			_words = ((d as Dictionary).get("words", {}) as Dictionary).duplicate()
+	return String(_words.get(key, key))
+
+
 static func of(p_host: Node) -> ValleyWarCampaign:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyWarCampaign:
@@ -201,7 +213,7 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	if not _told(slot, "decl|" + key):
 		_mark(slot, "decl|" + key)
 		if bool(war.decree):
-			_tell(slot, "declared", "War with %s. The host of %s musters at %s: %d men, and %s calls out %d. It marches in the morning (08:00); the war costs %d coin a day while it lasts." % [
+			_tell(slot, "declared", words("declared") % [
 				vars.enemy, vars.realm, vars.capital, vars.men, vars.enemy, vars.their_men, vars.a_day])
 		else:
 			_tell(slot, "declared", "War with %s. The host of %s is %s." % [vars.enemy, vars.realm,
@@ -271,7 +283,7 @@ func _peace_step(slot: int, w: Dictionary) -> void:
 		for r: Dictionary in _ch().call(&"get_realms"):
 			if int(r.id) == eid:
 				ename = String(r.get("name", ename))
-		_tell(slot, "peace", "Peace with %s. From the declaration to the peace the treasury of %s went from %d to %d coin (%s%d). The levy comes home." % [
+		_tell(slot, "peace", words("peace") % [
 			ename, String(w.realm_name), int(w.treasury) + spent, int(w.treasury), "-" if spent >= 0 else "+", absi(spent)])
 
 
@@ -289,10 +301,10 @@ func _maybe_ask_march(slot: int, key: String, vars: Dictionary, toward: String, 
 		"subtitle": "%s against %s" % [String(vars.realm), String(vars.enemy)],
 		"body": "The levy falls in behind the banners on the road toward %s. You said you would march with it: the hours pass on the road until the hosts meet, and you and your band stand in its line. Or stay, and hear the news here." % toward,
 		"facts": [{"k": "Our host", "v": "%d men" % int(vars.men)}, {"k": "Theirs", "v": "%d men" % int(vars.their_men)},
-			{"k": "The war costs", "v": "%d coin a day" % int(vars.a_day)}],
+			{"k": "The war costs", "v": words("a_day") % int(vars.a_day)}],
 		"choices": [{"id": "march_now", "text": "March with the host now", "hint": "Up to %d hours on the road" % MARCH_CAP_H, "enabled": true},
 			{"id": "march_stay", "text": "Stay in the valley", "hint": "The host marches without you", "enabled": true}],
-		"show_hints": true, "realm_material": "forge_iron"}})
+		"show_hints": true, "realm_material": words("card_material")}})
 
 
 ## Begins the march: the slot stands at the muster field's edge with the levy; the hours pass in _step_march.
@@ -387,15 +399,14 @@ func _offer_terms(slot: int, w: Dictionary, war: Dictionary, key: String) -> voi
 	var choices: Array = []
 	for o: Dictionary in rows:
 		choices.append({"id": String(o.id), "text": String(o.label), "hint": String(o.hint).get_slice(". Price:", 1).strip_edges().trim_prefix(" "), "enabled": true})
-	choices.append({"id": "fight_on", "text": "Fight on", "hint": "The war goes on at %d coin a day; terms again after a day or the next battle" % int(war.upkeep_day), "enabled": true})
+	choices.append({"id": "fight_on", "text": "Fight on", "hint": words("fight_on.hint") % int(war.upkeep_day), "enabled": true})
 	_queue.append({"slot": slot, "kind": "terms", "key": String(war.key), "spec": {
 		"title": "%s %s" % [String(war.enemy_name), "sues for peace" if won else "names its terms"],
 		"subtitle": "Terms of peace",
-		"body": ("Their envoy comes under a white branch: %s has had enough of the war and will pay to end it." if won else
-			"Their herald comes with a demand: %s will make peace for a price.") % String(war.enemy_name),
+		"body": words("terms_body_won" if won else "terms_body_lost") % String(war.enemy_name),
 		"facts": [{"k": "The war", "v": "%d won, %d lost (score %d)" % [int(war.won), int(war.lost), int(war.score)]},
-			{"k": "The treasury", "v": "%d coin" % int(w.treasury)}, {"k": "It costs", "v": "%d coin a day" % int(war.upkeep_day)}],
-		"choices": choices, "show_hints": true, "realm_material": "forge_iron"}})
+			{"k": "The treasury", "v": words("treasury") % int(w.treasury)}, {"k": "It costs", "v": words("a_day") % int(war.upkeep_day)}],
+		"choices": choices, "show_hints": true, "realm_material": words("card_material")}})
 
 
 func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictionary:
@@ -420,7 +431,7 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 		var r := desk.issue(slot, choice_id) if desk != null else {"ok": false}
 		if bool(r.get("ok", false)):
 			var pol := desk.realm_state(slot)
-			_tell(slot, "terms", "%s The treasury holds %d coin." % [String(r.get("text", "Peace is made.")), int(float(pol.get("treasury", 0.0)))])
+			_tell(slot, "terms", words("terms_done") % [String(r.get("text", "Peace is made.")), int(float(pol.get("treasury", 0.0)))])
 			poll()
 		else:
 			_tell(slot, "terms_refused", String(r.get("reason_text", "The terms are not taken.")))

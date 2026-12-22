@@ -82,12 +82,12 @@ const REASONS := {
 ## Terms of peace (cloud U, AUDIT_2 #1): Chronicle directive kinds 7-11, applied at once (players.cpp terms_check
 ## decides by the war's score: battles won less lost, and two for each town taken). One choice per open term and war,
 ## "terms_<token>:<enemy town>"; the label says the price.
-const TERMS: Array[Dictionary] = [
-	{"id": "terms_take_tribute", "kind": 8, "label": "Make peace with %s: they pay %d coin", "price": "the court is pleased; theirs is shamed"},
-	{"id": "terms_take_town", "kind": 10, "label": "Make peace with %s: they give up %s", "price": "the town is yours; the crown's name grows"},
+static var TERMS: Array[Dictionary] = [
+	{"id": "terms_take_tribute", "kind": 8, "label": ValleyWarCampaign.words("terms_take_tribute.label"), "price": "the court is pleased; theirs is shamed"},
+	{"id": "terms_take_town", "kind": 10, "label": "Make peace with %s: they give up %s", "price": ValleyWarCampaign.words("terms_take_town.price")},
 	{"id": "terms_white", "kind": 7, "label": "Make peace with %s; nothing changes hands", "price": "the war ends; its cost is not repaid"},
-	{"id": "terms_pay_tribute", "kind": 9, "label": "Buy peace from %s for %d coin", "price": "the treasury pays; the court thinks less of the crown"},
-	{"id": "terms_cede_town", "kind": 11, "label": "Buy peace from %s with the town of %s", "price": "the town is lost; the crown's name suffers"},
+	{"id": "terms_pay_tribute", "kind": 9, "label": ValleyWarCampaign.words("terms_pay_tribute.label"), "price": ValleyWarCampaign.words("terms_pay_tribute.price")},
+	{"id": "terms_cede_town", "kind": 11, "label": "Buy peace from %s with the town of %s", "price": ValleyWarCampaign.words("terms_cede_town.price")},
 ]
 
 var session: Object = null              # ValleySession (duck-typed: chronicle, game_session, progression, slot_locations)
@@ -247,7 +247,7 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			row["reason"] = r
 			row["reason_text"] = _reason_with_days(r, WAR_ID, decrees_in_force(player_slot) if r == "active" else [], int(t.get("settlement", 0)))
 			if r == "cant_feed":
-				row["reason_text"] = "The treasury cannot keep another host: a second war needs %d coin (a season's upkeep for every war); it holds %d." % [
+				row["reason_text"] = ValleyWarCampaign.words("cant_feed") % [
 					int(t.get("feed_need", 0)), int(t.get("treasury", 0))]
 			row["target"] = int(t.get("settlement", 0))
 			row["realm_name"] = String(t.get("realm_name", ""))
@@ -276,7 +276,7 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 		if String(k["id"]) == kind_of(directive_id):
 			kind_row = k
 	for k: Dictionary in KINDS:
-		if String(k["id"]) == directive_id or (war_town != 0 and String(k["id"]) == WAR_ID):
+		if String(k["id"]) == directive_id or (directive_id.begins_with(WAR_ID + ":") and String(k["id"]) == WAR_ID):
 			kind_row = k
 	if kind_row.is_empty():
 		return _fail(player_slot, "bad_kind")
@@ -374,11 +374,11 @@ static func _body(text: String, tick: int) -> String:
 ## The declare-war row's hint in numbers: "Price: 366 coin now (183 men at 2 a man), about 1281 a week while it
 ## lasts; Corobrook calls out about 56 men. The treasury holds 25830."
 static func war_price_text(t: Dictionary) -> String:
-	var txt := "%s borders your realm. Price: %d coin now (%d men at 2 a man), about %d a week while the war lasts; %s calls out about %d men. The treasury holds %d." % [
+	var txt := ValleyWarCampaign.words("war_price") % [
 		String(t.get("town", "")), int(t.get("cost_now", 0)), int(t.get("levy", 0)), int(t.get("upkeep_week", 0)),
 		String(t.get("realm_name", "their realm")), int(t.get("enemy_levy", 0)), int(t.get("treasury", 0))]
 	if int(t.get("wars", 0)) > 0:
-		txt += " A second war needs %d coin in the treasury." % int(t.get("feed_need", 0))
+		txt += ValleyWarCampaign.words("war_price_second") % int(t.get("feed_need", 0))
 	return txt
 
 
@@ -426,6 +426,6 @@ func terms_options(player_slot: int) -> Array[Dictionary]:
 
 
 static func _score_text(w: Dictionary) -> String:
-	return "%d days of war with %s: %d battles won, %d lost, %d towns taken, %d lost; it costs %d coin a day" % [
+	return ValleyWarCampaign.words("score") % [
 		int(w.get("days", 0)), String(w.get("realm_name", "them")), int(w.get("won", 0)), int(w.get("lost", 0)),
 		int(w.get("took", 0)), int(w.get("gave", 0)), int(w.get("upkeep_day", 0))]
