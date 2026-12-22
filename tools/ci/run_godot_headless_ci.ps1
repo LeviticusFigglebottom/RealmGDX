@@ -392,6 +392,10 @@ $godotSuites = @(
     @{ Name = "test_wild_country_places"; Script = "res://tests/wild/test_wild_country_places.gd" },
     # Cloud Y: REALM_REGION=1 set by the test; by keys out of Belorgard to one of the country's own dens or hunting grounds: found in sight, its card changes something, kept by a save (about 10 min).
     @{ Name = "test_wild_country_nests"; Script = "res://tests/wild/test_wild_country_nests.gd" },
+    # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
+    @{ Name = "test_onward_data"; Script = "res://tests/wild/test_onward_data.gd" },
+    # The same as a player meets them: New Journey by clicks, keys and card buttons, a load in the middle (minutes).
+    @{ Name = "test_onward_journey"; Script = "res://tests/wild/test_onward_journey.gd" },
     # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
