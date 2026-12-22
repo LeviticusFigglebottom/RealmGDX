@@ -1512,6 +1512,7 @@ func _ensure_proxy() -> void:
 		wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = &"hearthfolk", wealth = &"common", variety = 0.0, gore = "off"})
 	var a := RigActor.new()
 	a.name = "TargetStandIn"
+	a.between_ticks = false
 	a.standalone = false
 	a.slot = 0
 	_encounters_root.add_child(a)

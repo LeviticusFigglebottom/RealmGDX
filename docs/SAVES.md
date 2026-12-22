@@ -486,6 +486,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
+| `game/tools/ui_plates/dump_models.gd` | `none:tooling` | - | ui lane: the models and pages the plate engraver draws from, written as JSON under its out= folder; no player data |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
 | `spikes/cottages/tools/gates.gd` | `none:tooling` | - | |

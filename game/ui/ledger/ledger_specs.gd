@@ -40,6 +40,7 @@ const HomesteadFamilyModelT := preload("res://ui/models/homestead_family_model.g
 const StealthHeistModelT := preload("res://ui/models/stealth_heist_model.gd")
 const DepthRealmModelT := preload("res://ui/models/depth_realm_model.gd")
 const CourtPoliticsFaithModelT := preload("res://ui/models/court_politics_faith_model.gd")
+const WhoMay := preload("res://ui/ledger/who_may.gd")
 const TacticalCombatModelT := preload("res://ui/models/tactical_combat_model.gd")
 
 ## Chapters (the window's tabs) in order, and the pages of each in order. The order never changes with the skin.
@@ -538,7 +539,7 @@ static func _hub(id: StringName, prefix: String, raw_key: String, cats: Array, r
 	var dyn := func(m, c) -> Array: return _hub_verbs(m, c, raw_key)
 	if cats.is_empty():
 		var fn := func(m): return _hub_cards(m, m.institution_cards() if prefix == "institutions" else m.enterprise_cards(), prefix)
-		secs.append(_sec("ledger.section.houses.all", fn, [], {"dyn_verbs": dyn}))
+		secs.append(_sec("ledger.section.houses.all", func(m): return _offered(fn.call(m), false), [], {"dyn_verbs": dyn}))
 	else:
 		for cat_v: Variant in cats:
 			var cat := String(cat_v)
@@ -547,7 +548,15 @@ static func _hub(id: StringName, prefix: String, raw_key: String, cats: Array, r
 				fn = func(m): return _hub_cards(m, m.system_cards(cat), prefix)
 			else:
 				fn = func(m): return _hub_cards(m, m.cards(cat), prefix)
-			secs.append(_sec("panel.%s.category.%s" % [prefix, cat], fn, [], {"dyn_verbs": dyn}))
+			secs.append(_sec("panel.%s.category.%s" % [prefix, cat], func(m): return _offered(fn.call(m), false), [], {"dyn_verbs": dyn}))
+	# What this person may do comes first; the houses that would turn them away are named last, each with who may enter.
+	var every := func(m) -> Array:
+		var out: Array = []
+		for cat_v: Variant in (cats if not cats.is_empty() else [""]):
+			var list: Array = m.institution_cards() if prefix == "institutions" else m.enterprise_cards() if prefix == "enterprise" else m.system_cards(String(cat_v)) if prefix == "civic_martial" else m.cards(String(cat_v))
+			out.append_array(_hub_cards(m, list, prefix))
+		return _offered(out, true)
+	secs.append(_sec("ledger.section.houses.closed", every, [], {"hide_empty": true}))
 	return _page(id, mat, secs)
 
 
@@ -562,7 +571,13 @@ static func _hub_cards(m: Object, cards: Array, prefix: String) -> Array:
 		c["lines"] = (c.get("lines", []) as Array).filter(func(l: Variant) -> bool:
 			return String(l) != hint and not String(l).begins_with(verbs_lead))
 		out.append(c)
-	return out
+	var holds: Dictionary = WhoMay.standing(m.session, m.player_slot)
+	return out.map(func(c: Dictionary) -> Dictionary: return WhoMay.offer(m, c, holds))
+
+
+## The house cards with at least one verb open to this person, or (`closed`) those with none.
+static func _offered(cards: Array, closed: bool) -> Array:
+	return cards.filter(func(c: Dictionary) -> bool: return bool(c.get("closed", false)) == closed)
 
 
 static func _hub_verbs(m: Object, c: Dictionary, raw_key: String) -> Array:

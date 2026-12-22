@@ -10,6 +10,7 @@ The 12 weapons, 3 shields, the arrow and the quiver of `docs/VOXEL_GEAR_SPEC.md`
 | `tools/gear_grids/gear_facets.py` | The same ops as faceted geometry: ground blades, axe bits, turned hafts, bow limbs, curved shield boards with texel paint. |
 | `tools/gear_grids/gear_grids.py` | `check`, `export`, `render`. |
 | `docs/gear-grids/contact_sheet.png` | Preview of every item at steel tier; `contact_sheet_masterwork_gilt.png` the same at the gilt tier. |
+| `docs/gear-grids/armoury_*.jpg` | The 35 items of 2026-12-21 in the game itself (`game/tools/visual_audit/new_gear_sheet.gd`): steel, then iron beside gilt. The two contact sheets above predate them. |
 
 ```
 pip install -r tools/gear_grids/requirements.txt
@@ -27,7 +28,7 @@ Centimetres. Weapons: z runs up the weapon from the butt, -y is the striking edg
 
 An item that hangs from the fist (sling, net, flask) has its pivot high and its body below. A crossbow's handle runs along z like any other and its tiller along -y, so it shoots where the fist points; its `Fore` marker is where the left hand belongs, for a pose to come.
 
-Item fields that `voxel_gear.gd` reads for items the weapon catalogue does not name: `family`, `hands`, `hand_shape` (a `HandMesh` shape), `butt` (true: `butt_m`, a long haft that can stand on the ground). `family` must be there for any of them to be exported.
+Item fields that `game/items/item_models.gd` reads for items the weapon catalogue does not name: `family`, `hands`, `hand_shape` (a `HandMesh` shape), `butt` (true: `butt_m`, a long haft that can stand on the ground), `hang` (true: cord, not a stick; it hangs plumb from the fist whatever the hand does). `family` must be there for any of them to be exported.
 
 ## Voxels or facets
 

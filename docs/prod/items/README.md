@@ -18,6 +18,7 @@ the home chest and what was laid on the ground. Everything else reads it:
 | `loot_body.gd` | the fallen, a dungeon chest, the player's chest |
 | `worn_look.gd`, `data/items.json` | clothes and armour as the figure sculptor's kit: seen on the body in both views |
 | `valley_gear.gd` | the Living Valley's side: ledger revision -> hands, body, HUD; eating; wear and breaking; heaps; chests; shops |
+| `item_models.gd` | a weapon by its own model: long hafts stand, cord hangs, each bow its own draw (VoxelGear itself is unchanged) |
 | `scene_gear.gd` | the same person's things in the hamlet, vault and inn scenes |
 | `quick_bar.gd`, `gear_icon.gd` | cells and pictures for every HUD and page |
 
@@ -45,3 +46,12 @@ Pages: `game/ui/screens/inventory_screen.gd`, `game/ui/items/` (socket, card, do
 ## Tests
 `game/items/tests/test_start_gear.gd`, `test_item_loop.gd`; `test_items_valley_live.gd` plays the loop in the real valley by
 key and pad events (fists, a search, the quick bar, the page, armour on the body, drop, shop, quick save and load); `arms_for_tests.gd` gives tests and films a known rack.
+
+## Pictures
+`docs/prod/items/frames/` (items_frames.gd, Vulkan, 2026-12-21); the new gear: `docs/gear-grids/armoury_*.jpg`.
+
+## Not done
+- The doll's shield touches the frame's right edge. The guests' chest is only seen in part, behind the quest card.
+- Bare hands: nothing is drawn in first person, the punch is an open hand, the guard hangs (weapons lane asked).
+- Crossbow, sling and thrown weapons borrow other stances; the flail's chain is rigid.
+- Spells put on the bar stay there when the staff is gone. Composed spells cannot be put on it.

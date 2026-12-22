@@ -1,0 +1,218 @@
+extends SceneTree
+## Lane creatures: the monsters of the open country (WildMonsters, WildBestiary). A stand-in world of level ground with
+## a real region design: lairs come from the biomes' own rows, the same on every visit, off towns and roads; the bodies
+## stand on the ground, live, sleep, wake, fight and stay dead.
+##   godot --headless --path game --script res://ai/tests/test_wild_monsters.gd
+
+const D := preload("res://world/region/region_design.gd")
+
+var _pass := 0
+var _fail := 0
+
+
+class FakeRegion extends RefCounted:
+	var design: RegionDesign = null
+
+
+class FakeWorld extends Node3D:
+	var region: Variant = null
+	var world_bounds := Rect2(-3000, -3000, 6000, 6000)
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 2.0
+	func is_walkable(p: Vector3) -> bool:
+		return not (absf(p.x - 1000.0) < 1.0)          # a wall along x = 1000
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(name: String, ok: bool, more := "") -> void:
+	print("%s %s%s" % ["PASS:" if ok else "FAIL:", name, "" if more == "" else "  (" + more + ")"])
+	if ok:
+		_pass += 1
+	else:
+		_fail += 1
+
+
+func _run() -> void:
+	var md := MonsterData.new()
+	md.load_all()
+	# WILD-01: every species a biome fields on dry land has a figure of its own, with the clips a monster answers to
+	var doc := DataRoot.load_json("monsters/wilds.json") as Dictionary
+	var missing: Array = []
+	var fielded := {}
+	for f in DirAccess.get_files_at(DataRoot.dir().path_join("biomes")):
+		if f.begins_with("_") or not f.ends_with(".json"):
+			continue
+		for m: Dictionary in (DataRoot.load_json("biomes/" + f) as Dictionary).get("monsters", []):
+			fielded[String(m["species"])] = true
+	for sid: String in fielded:
+		var cid := DungeonBestiary.creature_of(sid)
+		if not MonsterLook.has(cid):
+			missing.append(sid)
+			continue
+		if MonsterLook.stature(cid).is_empty():
+			continue                                       # the wolf, the spider, the skeleton: their own rules
+		for c: String in ["stand", "walk", "run", "notice", "rear", "strike", "rear2", "strike2", "hurt", "dead", "rest", "feed"]:
+			if not MonsterLook.clips(cid).has(c):
+				missing.append("%s.%s" % [sid, c])
+	_ok("WILD-01 every biome's monsters have a figure and all twelve clips", missing.is_empty(), "%d species%s" % [fielded.size(), "" if missing.is_empty() else ", missing " + str(missing)])
+	# WILD-11: they are drawn where they fight (they were not: a lair's node stood at the world's middle, its bodies with
+	# it, and every rule passed), and none hangs from a ceiling there is not
+	var far_off: Array = []
+	for sid: String in ["hedge_goblin", "ettercap", "crow_murder", "bandit", "leshy"]:
+		var w11 := FakeWorld.new()
+		root.add_child(w11)
+		var b11 := WildBestiary.new()
+		root.add_child(b11)
+		b11.setup_wild(w11, "d_" + sid, [{"species": sid, "pos": Vector3(500, 2, 500), "yaw": 0.0, "leads": false}, {"species": sid, "pos": Vector3(503, 2, 500), "yaw": 0.0, "leads": false}], Vector3(501, 2, 500), 7, true, md)
+		b11._sync_visuals(0.016)
+		var shown := 0
+		for c: Node in b11.get_children():
+			if c is CreatureCrowd and (c as CreatureCrowd).visible:
+				var box := (c as CreatureCrowd).global_transform * (c as CreatureCrowd).custom_aabb
+				for rec: Dictionary in b11.occupants:
+					shown += 1 if box.has_point(b11.cell_to_world(rec.cell)) and box.size.length() < 60.0 else 0
+		if shown < b11.occupants.size() or b11.occupants.any(func(r: Dictionary) -> bool: return bool(r.lurk) or absf(b11._visual_pos(r).y - 2.0) > 0.2):
+			far_off.append("%s %d of %d" % [sid, shown, b11.occupants.size()])
+		b11.free()
+		w11.free()
+	_ok("WILD-11 they are drawn where they fight, on the ground", far_off.is_empty(), str(far_off))
+	# WILD-02: a lair of one species on open ground
+	var world := FakeWorld.new()
+	root.add_child(world)
+	var b := WildBestiary.new()
+	root.add_child(b)
+	var bodies: Array = []
+	for i in 6:
+		bodies.append({"species": "hedge_goblin", "pos": Vector3(500.0 + float(i) * 2.0, 2.0, 500.0), "yaw": 0.0, "leads": true})
+	b.setup_wild(world, "t", bodies, Vector3(505, 2, 500), 7, false, md)
+	_ok("WILD-02 they stand where they were put, on the ground", b.occupants.size() == 6 and absf(b.cell_to_world(b.occupants[0].cell).x - 500.0) < 0.1 and absf(b.cell_to_world(b.occupants[0].cell).y - 2.0) < 0.1)
+	# WILD-03: they live: after two minutes alone some have moved, nobody has gone far, sleepers have not stirred
+	var start: Array = []
+	for rec: Dictionary in b.occupants:
+		start.append(b.cell_to_world(rec.cell))
+	var moved := 0
+	var far := 0.0
+	var slept := true
+	var walked := {}
+	for k in 1200:
+		b.tick_combat(0.1, [])
+		for i in b.occupants.size():
+			var d := b.cell_to_world(b.occupants[i].cell).distance_to(start[i])
+			far = maxf(far, d)
+			if d > 0.5:
+				walked[i] = true
+	moved = walked.size()
+	for i in b.occupants.size():
+		if posmod(int(b.occupants[i].uid), 3) == 0 and walked.has(i):
+			slept = false
+	_ok("WILD-03 awake ones amble, sleepers lie, nobody strays", moved >= 3 and far < 8.0 and slept, "%d moved, farthest %.1f m" % [moved, far])
+	# WILD-04: the walk is held by the ground: nobody crosses a wall
+	var b2 := WildBestiary.new()
+	root.add_child(b2)
+	b2.setup_wild(world, "w", [{"species": "moor_hound", "pos": Vector3(995, 2, 500), "yaw": 0.0, "leads": false}], Vector3(995, 2, 500), 9, false, md)
+	var rec2: Dictionary = b2.occupants[0]
+	for k in 60:
+		b2._walk(rec2, Vector3(rec2.cell), Vector3(rec2.cell) + Vector3(2.4, 0, 0))
+	_ok("WILD-04 a fast one is stopped by a wall like a slow one", b2.cell_to_world(rec2.cell).x < 1000.0, "at x %.2f" % b2.cell_to_world(rec2.cell).x)
+	# WILD-05: looks: a band is mixed, its leader wears the leader's coat, and only he does
+	var lead := MonsterLook.coat("goblin_tribe", 1, true)
+	var others := {}
+	for u in 12:
+		others[MonsterLook.coat("goblin_tribe", u, false)] = true
+	_ok("WILD-05 a band's looks are mixed and its leader is alone in his", others.size() >= 3 and not others.has(lead))
+	# WILD-06: the pace is the kind's own
+	var pace := {}
+	for sid: String in ["moor_hound", "hill_troll", "ooze"]:
+		var bb := WildBestiary.new()
+		root.add_child(bb)
+		bb.setup_wild(world, sid, [{"species": sid, "pos": Vector3(200, 2, 200), "yaw": 0.0, "leads": false}], Vector3(200, 2, 200), 3, false, md)
+		pace[sid] = float(bb.occupants[0].pace)
+		bb.free()
+	_ok("WILD-06 a hound is quicker than a troll, a troll than an ooze", float(pace.moor_hound) > float(pace.hill_troll) and float(pace.hill_troll) > float(pace.ooze), str(pace))
+	# WILD-07: a real region: lairs lie where they should, the same twice, none with the knobs off
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(1)
+	var design := RegionDesign.new()
+	design.setup(bel, 1, D.make_plan(1, [], 0, {}), true)
+	var fr := FakeRegion.new()
+	fr.design = design
+	world.region = fr
+	var towns: Array = []
+	for h: Dictionary in design.settlement_recs:
+		towns.append(WildlifeHerds.town_ring(h, h["pos"] as Vector2, float(h.get("radius", 30.0)), {}))
+	var a := _wilds(world, {"monsters.pressure": "normal"}, towns)
+	var again := _wilds(world, {"monsters.pressure": "normal"}, towns)
+	var kinds := {}
+	var bad: Array = []
+	var n := 0
+	for cz in range(-9, 10):
+		for cx in range(-9, 10):
+			var pl := a.plan(cx, cz)
+			if str(pl) != str(again.plan(cx, cz)):
+				bad.append("differs %d,%d" % [cx, cz])
+			if pl.is_empty():
+				continue
+			n += 1
+			kinds[pl.species] = int(kinds.get(pl.species, 0)) + 1
+			for t: Dictionary in towns:
+				if (pl.at as Vector2).distance_to(t["c"] as Vector2) < float(t["r"]) + 40.0:
+					bad.append("%s in a town" % pl.species)
+			if (pl.at as Vector2).length() < 299.0:
+				bad.append("%s in Belorgard" % pl.species)
+	print("  lairs in 361 cells: %d of %d kinds: %s" % [n, kinds.size(), str(kinds)])
+	_ok("WILD-07 lairs from the land's own rows, off the towns, the same on every visit", n > 20 and kinds.size() >= 4 and bad.is_empty(), "%d lairs, %d kinds %s" % [n, kinds.size(), str(bad.slice(0, 4))])
+	var off := _wilds(world, {"systems.monsters": false}, towns)
+	var none := _wilds(world, {"monsters.pressure": "off"}, towns)
+	_ok("WILD-07b none with systems.monsters or monsters.pressure off", not off.enabled() and not none.enabled() and a.enabled())
+	# WILD-09: they stand up as a player comes near, one lair a look, and go when he leaves; the dead stay dead
+	var spot := Vector2.INF
+	for id: int in a.plans:
+		if not (a.plans[id] as Dictionary).is_empty() and not bool((a.plans[id] as Dictionary).night_only):
+			spot = (a.plans[id] as Dictionary).at
+			break
+	for k in 40:
+		a.tick(0.6, [Vector3(spot.x, 2.0, spot.y)])
+	var lair := a.foes_at(Vector3(spot.x, 2.0, spot.y), 20.0)
+	_ok("WILD-09 a lair stands up round its own ground", lair != null and lair.alive_count() > 0, "%d lairs near" % a.lairs.size())
+	if lair != null:
+		var killed := String(lair.occupants[0].id)
+		lair.occupants[0].alive = false
+		for k in 6:
+			a.tick(0.6, [Vector3(spot.x + 900.0, 2.0, spot.y)])
+		var gone := a.foes_at(Vector3(spot.x, 2.0, spot.y), 20.0) == null
+		for k in 40:
+			a.tick(0.6, [Vector3(spot.x, 2.0, spot.y)])
+		var dead_still := true
+		for w: Variant in a.all():
+			for rec3: Dictionary in (w as WildBestiary).occupants:
+				if String(rec3.id) == killed and bool(rec3.alive):
+					dead_still = false
+		_ok("WILD-10 let go when he leaves; whom he killed does not get up again", gone and dead_still)
+	for w: WildMonsters in [a, again, off, none]:
+		w.free()
+	world.region = null
+	_ok("WILD-08 no lair without a region", not _off(world))
+	b.free()
+	b2.free()
+	world.free()
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
+	quit(0 if _fail == 0 else 1)
+
+
+func _wilds(world: Object, knobs: Dictionary, towns: Array) -> WildMonsters:
+	var w := WildMonsters.new()
+	root.add_child(w)
+	w.setup(world, {"world_seed": 1, "visuals": false, "knobs": knobs, "towns": towns})
+	return w
+
+
+func _off(world: Object) -> bool:
+	var w := WildMonsters.new()
+	root.add_child(w)
+	w.setup(world, {"world_seed": 1})
+	var on := w.enabled()
+	w.free()
+	return on

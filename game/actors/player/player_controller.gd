@@ -1510,7 +1510,7 @@ func update_camera(dt: float = -1.0) -> void:
 		# and every swing would pass a hand's width from the lens and fill the screen.
 		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
-		var eye := head.global_transform * FP_EYE
+		var eye := head.get_global_transform_interpolated() * FP_EYE
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
 		# Bow drawn past 60%: a short zoom (spec 2.6).
@@ -1746,7 +1746,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if own_view_t > 0.0:
 		var k := smoothstep(0.0, 1.0, own_view_t)
 		var head_b: Node3D = actor.rig.bones[&"head"]
-		var eye_b := head_b.global_transform * FP_EYE
+		var eye_b := head_b.get_global_transform_interpolated() * FP_EYE
 		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
 		if vm != null and vm.visible and not motion_reduction:
 			cb_own = cb_own * Basis.from_euler(vm.view_sway())

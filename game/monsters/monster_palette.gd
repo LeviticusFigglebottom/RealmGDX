@@ -41,9 +41,6 @@ const MONSTER_DATA_GROUPS: Array[String] = [
 
 var groups: Dictionary = {}
 var _entries: Array = [null] # index 0 = air; entries = [Color linear, sway, glow, surface]
-var _data: Dictionary = {}   # the species' own groups (data/monsters/palette.json), added when a body asks (ensure)
-var _base := 0               # entries of the shared groups; what a body added is dropped before the next (reset_added)
-var _added: Array[StringName] = []
 
 
 func _init(data_palette_groups: Dictionary = {}) -> void:
@@ -140,8 +137,6 @@ func _init(data_palette_groups: Dictionary = {}) -> void:
 	if not groups.has(&"ember"):
 		_add(&"ember", ["#ffb040", "#ff7424", "#c2400e"], 0.0, true, Surface.MATTE)
 
-	_data = data_palette_groups
-	_base = _entries.size()
 	assert(_entries.size() <= 256, "MonsterPalette exceeded 8-bit 255-entry cap (%d)" % (_entries.size() - 1))
 
 
@@ -160,29 +155,6 @@ func _add(gname: StringName, hexes: Array, sway := 0.0, glow := false, surf := S
 		ids.append(_entries.size() - 1)
 	if not ids.is_empty():
 		groups[gname] = ids
-
-
-## Drops the groups earlier bodies added: a volume keeps the colours it was given (apply_to copies them).
-func reset_added() -> void:
-	for g: StringName in _added:
-		groups.erase(g)
-	_added.clear()
-	_entries.resize(_base)
-
-
-## Makes group `gname` one of this palette's, from the species data or from `hexes` when it has none. False: unknown.
-func ensure(gname: StringName, hexes: Array = []) -> bool:
-	if groups.has(gname):
-		return true
-	var row: Variant = _data.get(String(gname), null)
-	if row is Dictionary:
-		_add(gname, (row as Dictionary).get("hex", []), 0.0, bool((row as Dictionary).get("glow", false)),
-			int(SURFACE_BY_NAME.get(String((row as Dictionary).get("surface", "MATTE")), Surface.MATTE)))
-	else:
-		_add(gname, hexes)
-	if groups.has(gname):
-		_added.append(gname)
-	return groups.has(gname)
 
 
 func entry_count() -> int:

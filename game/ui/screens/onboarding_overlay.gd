@@ -43,7 +43,7 @@ const MAX_SLOT := 254
 const ARRIVAL_BEATS: Array[Dictionary] = [
 	{
 		"id": "arrival_hearth",
-		"eyebrow": "FIRST EVENING · ARRIVAL",
+		"eyebrow": "First evening · arrival",
 		"title": "A Warm Door Before the Holiday",
 		"body": "Dusk settles over the yard, and the common room is already loud with dice, song, and hearth-smoke. Watch a moment — folk here tell you who they are before you ask.",
 		"hint_template": "◆ Walk the room ({move}) and listen to the tables.",
@@ -51,7 +51,7 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 	},
 	{
 		"id": "personal_tie",
-		"eyebrow": "FIRST EVENING · PERSONAL TIE",
+		"eyebrow": "First evening · personal tie",
 		"title": "Someone Knows Your Face",
 		"body": "One soul in this hall already carries a thread from your past — a kin-name, an unpaid tally, or a brass compass glinting on a table. Speak before the night turns.",
 		"hint_template": "◆ Approach a notable and speak ({interact}).",
@@ -59,7 +59,7 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 	},
 	{
 		"id": "boiling_situation",
-		"eyebrow": "FIRST EVENING · THINGS OWED",
+		"eyebrow": "First evening · things owed",
 		"title": "Trouble Turns on a Clock",
 		"body": "Drink runs dear because the east road has gone quiet. Every promise and rumour you gather stays in your journal — and every trouble keeps ticking whether you answer it or not.",
 		"hint_template": "◆ Check your Journal ({open_journal}) or Satchel ({open_inventory}).",
@@ -67,7 +67,7 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 	},
 	{
 		"id": "dark_poi_world",
-		"eyebrow": "FIRST EVENING · THE REALM",
+		"eyebrow": "First evening · the realm",
 		"title": "Cold Iron on the Hill",
 		"body": "Beyond the warm thatch and well-yard stands the gibbet on the ridge, where cold light keeps a grimmer ledger. Fire catches dry straw, water quenches flame, and the realm remembers.",
 		"hint_template": "◆ Inspect the Map ({open_map}) or Chronicle ({open_chronicle}).",
@@ -75,7 +75,7 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 	},
 	{
 		"id": "first_deed",
-		"eyebrow": "FIRST EVENING · TOMORROW'S TALK",
+		"eyebrow": "First evening · tomorrow's talk",
 		"title": "Give the Town Something to Remember",
 		"body": "Forge a blade, strike a wager, answer an errand, or test an unguarded purse. Whatever you dare under watchful eyes becomes a deed — by tomorrow's dusk, strangers will name you for it.",
 		"hint_template": "◆ Forge ({craft}) or commit one deed, then rest ({rest_wait}) to hear the aftermath.",
@@ -87,35 +87,35 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 const CONTEXTUAL_HINTS: Dictionary = {
 	"first_fire": {
 		"id": "first_fire",
-		"eyebrow": "MATTER & HEARTH · NOTE",
+		"eyebrow": "Matter and hearth · note",
 		"title": "Fire Spreads by Material",
 		"body": "Dry thatch, oil, and timber catch quickly; water or cold stone stops a blaze. Watchers remember who struck the spark.",
 		"hint": "◆ Flame leaves scorch and blame — douse with water or step back.",
 	},
 	"first_theft": {
 		"id": "first_theft",
-		"eyebrow": "WITNESS & LAW · NOTE",
+		"eyebrow": "Witness and law · note",
 		"title": "Eyes in the Room",
 		"body": "Owned purses and strongboxes carry their holder's mark. Anyone with a line of sight carries word of a theft to the watch by morning.",
 		"hint": "◆ Crouch ({crouch}) out of sight; honest traders refuse stolen marks.",
 	},
 	"first_locked_door": {
 		"id": "first_locked_door",
-		"eyebrow": "LOCKS & KEYS · NOTE",
+		"eyebrow": "Locks and keys · note",
 		"title": "Iron Has Two Answers",
 		"body": "Every locked chest or door belongs to someone nearby who carries its key. Picks work quietly; breaking timber draws the whole street.",
 		"hint": "◆ Find the holder's key, pick the tumbler, or seek another way in.",
 	},
 	"first_craft": {
 		"id": "first_craft",
-		"eyebrow": "BENCH & ANVIL · NOTE",
+		"eyebrow": "Bench and anvil · note",
 		"title": "Metal Remembers the Heat",
 		"body": "Material purity, forge heat, quench medium, and culture style shape weight, edge, and quirks — and stamp your Maker's Tag for good.",
 		"hint": "◆ Every forged piece carries its full provenance into your satchel.",
 	},
 	"first_dark_place": {
 		"id": "first_dark_place",
-		"eyebrow": "COLD LIGHT · NOTE",
+		"eyebrow": "Cold light · note",
 		"title": "Beyond the Hearth's Glow",
 		"body": "Crypts, gallows, and blighted hollows answer to cold iron rather than warm vellum. Bring light, mind your footing, and watch for traps.",
 		"hint": "◆ Dark places override local custom — tread softly.",

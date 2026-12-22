@@ -268,7 +268,7 @@ static func model_of(weapon_id: String, archetype: String) -> String:
 static func build_item(model: String, archetype: String, material_tier: String = "steel") -> Node3D:
 	if model == "" or model == archetype or not VoxelGear.has_item(model):
 		return build_weapon(archetype, material_tier)
-	var n := VoxelGear.build_weapon(model, normalize_material_tier(material_tier))
+	var n := ItemModels.build(model, normalize_material_tier(material_tier))
 	n.set_meta(&"model", model)
 	n.set_meta(&"archetype", archetype)
 	n.set_meta(&"family", ARCHETYPE_FAMILY.get(archetype, &"blade"))

@@ -1677,9 +1677,13 @@ func toggle_realm_ledger(session: ValleySession, page_id: StringName = &"") -> b
 	close_all_overlays()
 	if was_open or session == null:
 		return false
+	if _realm_host != null and not is_equal_approx(_realm_host.text_scale, text_scale):
+		_realm_host.queue_free()           # its pages are set in one size; a new size is a new book
+		_realm_host = null
 	if _realm_host == null:
 		var layer := get_node_or_null("HudWindows")
 		_realm_host = RealmLedgerHost.new()
+		_realm_host.text_scale = text_scale
 		_realm_host.player_slot = active_slot
 		_realm_host.manage_mouse_mode = false
 		(layer if layer != null else self).add_child(_realm_host)
