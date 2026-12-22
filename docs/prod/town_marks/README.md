@@ -48,6 +48,15 @@ m.set_town(settlement_id, &"besieged", true, day, {...})   # a state of the whol
   named house when a player is within 70 m, and hangs the smoke.
 - `ValleyResidents.house_state`: a burnt-out household lodges at the tavern.
 
+## A fire's time
+
+A live fire is counted in its site's steps, 30 to a second of play, and so is everything that judges it: out after 15 s
+without a flame, or after 40 s in which it took nothing more. `ValleySpellCaster` takes the steps it owes in batches, so a
+house burns the same at 20 and at 100 frames a second (`test_fire_course`: 1200 steps and 13 % gone at both; with the
+former rule, one step a frame at most, 801 steps and 6 %). A burning house is stepped whole, at the full rate, wherever its
+watchers stand up to 90 m. A machine that cannot compute 30 steps a second burns it more slowly on the clock, down to half
+speed on the ladder's last rung, and leaves the same ruin.
+
 ## Not there yet
 
 - Generated towns: a marked house is laid burnt when the country is laid (`RegionDesign.variant_of`). A page that already
@@ -56,6 +65,9 @@ m.set_town(settlement_id, &"besieged", true, day, {...})   # a state of the whol
 - What rebuilding costs was checked in twin worlds of eight seeds (7 to 56 in sevens): in 14 and 28 the difference in stock
   is not the house's price (7.45 stone; 2.57 stone and 200 timber the other way). The towns' trade had probably drifted
   apart; that was not followed up (lead, 12-22).
+- A save older than the kept lay (RegionLay) has no record of how its country was laid. The first opening lays it with
+  today's planner: the same settlements in the same places and tiers, but other houses. After that it stays as it is
+  (`test_save_old_towns`).
 - Nobody speaks of it in words yet; only the mood changes.
 - Buildings of stone, earth or felt (hold house, yurt, court house) hardly change when burnt: there is little in them the
   pass can take.
@@ -63,5 +75,5 @@ m.set_town(settlement_id, &"besieged", true, day, {...})   # a state of the whol
 ## Tests
 
 `test_town_marks` (the record with a real Chronicle), `test_town_marks_stock` (what the rebuilding costs), `test_house_state`
-(every people's homes), `test_valley_town_marks` (the drawn town), `test_burnt_household`, `test_spell_burns_house` (a real
+(every people's homes), `test_valley_town_marks` (the drawn town), `test_burnt_household`, `test_fire_course`, `test_spell_burns_house` (a real
 spell to the end). Pictures: `game/tools/visual_audit/burnt_house_frames.gd`.
