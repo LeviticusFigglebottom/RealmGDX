@@ -444,6 +444,7 @@ func sleep_flagon(why := "") -> int:
 	var pr := prompt()
 	await key(KEY_E)
 	await frames(10)
+	await _answer_inn()
 	var took := chron() - t0
 	if took <= 0 and purse() < 24:
 		await work_forge()                             # no room without the coin: a shift at the forge, then the night
@@ -452,10 +453,53 @@ func sleep_flagon(why := "") -> int:
 		await frames(3)
 		await key(KEY_E)
 		await frames(10)
+		await _answer_inn()
 		took = chron() - t0
+	if took <= 0:
+		# the forecourt offered no room (a townsman on the spot, or the inn's hours): the wait key passes the time
+		await close_all()
+		var w := await wait_key()
+		took = chron() - t0
+		why += " (wait key: %s)" % w
 	step("sleep at the Flagon (E on the forecourt) " + why, "HUD said '%s'; clock +%d min; %s" % [pr, took, v.hud.get(&"_status_toast_lbl").text.left(120) if v.hud.get(&"_status_toast_lbl") != null else ""])
 	await close_all()
 	return took
+
+
+## Passes time by the wait key (lane N, `rest_wait`, N by default): opens the wait card anywhere out of a fight and
+## clicks the longest wait offered (first light, dusk, midday, an hour). Returns the chosen id ("" if none).
+func wait_key() -> String:
+	await key(KEY_N)
+	await frames(8)
+	return await _press_rest(["wait_dawn", "wait_dusk", "wait_midday", "wait_hour"])
+
+
+## The inn asks first (lane N, ValleyRest): by night a room until first light, by day a wait in the common room
+## until dusk. Clicks the room when it is offered and enabled; by day waits until dusk, then asks again for the room.
+func _answer_inn() -> void:
+	for _round in 2:
+		var chose := await _press_rest(["sleep", "wait_dusk"])
+		if chose != "wait_dusk":
+			return
+		await frames(6)
+		await key(KEY_E)
+		await frames(10)
+
+
+func _press_rest(ids: Array) -> String:
+	var r := ValleyRest.of(v)
+	var c: Object = r.get(&"_card") if r != null else null
+	if c == null or not bool(c.call(&"is_open")):
+		return ""
+	for id: String in ids:
+		for i in 12:
+			var b: Button = c.call(&"choice_button_at", i) as Button
+			if b != null and b.visible and not b.disabled and String(b.get_meta(&"choice_id", "")) == id:
+				keys_used["click"] = int(keys_used.get("click", 0)) + 1
+				b.pressed.emit()
+				await frames(10)
+				return id
+	return ""
 
 
 func quick_save_load() -> bool:
