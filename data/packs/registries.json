@@ -351,6 +351,33 @@
    ]
   },
   {
+   "id": "themes.stories.lines",
+   "match": "themes/*/stories/lines/*.json",
+   "collections": [
+    {
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.stories.words",
+   "match": "themes/*/stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "themes.cultures.culture",
    "match": "themes/*/cultures/*.json",
    "underscore": "exclude",

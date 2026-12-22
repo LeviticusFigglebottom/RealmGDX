@@ -99,9 +99,10 @@ static func of(p_session: Object) -> StoryEngine:
 # ------------------------------------------------------------------ data
 
 static func words() -> Dictionary:
+	_theme_fresh()
 	if _words.is_empty():
 		var raw: Variant = DataRoot.load_json(WORDS_PATH)
-		_words = raw if raw is Dictionary else {}
+		_words = themed(raw, WORDS_PATH) if raw is Dictionary else {}
 	return _words
 
 
@@ -123,6 +124,7 @@ static func reload() -> void:
 ## Every line in data/stories/lines, by id. A file that does not parse or has the wrong schema is skipped here and
 ## reported by validate_all().
 static func lines() -> Dictionary:
+	_theme_fresh()
 	if _lines.is_empty():
 		var dir := DataRoot.path(LINES_DIR)
 		var files: Array[String] = []
@@ -137,9 +139,59 @@ static func lines() -> Dictionary:
 			if raw is Dictionary and String((raw as Dictionary).get("schema", "")) == LINE_SCHEMA:
 				var id := String((raw as Dictionary).get("id", ""))
 				if id != "" and not _lines.has(id):
-					_lines[id] = raw
+					_lines[id] = themed(raw, LINES_DIR.path_join(f))
 					_line_order.append(id)
 	return _lines
+
+
+# ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
+
+## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
+const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note"]
+
+static var _words_theme := ""
+
+
+## The cached words and lines follow the active theme: a theme change drops them so they are read again.
+static func _theme_fresh() -> void:
+	if _words_theme != ThemeData.active_id():
+		reload()
+		_words_theme = ThemeData.active_id()
+
+
+## `base` (stories.json or a line, at `sub` under data/) with the active theme's words over it: the theme's copy at
+## data/themes/<active>/<sub> holds only words, keyed like the base (choices, effects and adapt rules by id, index
+## and "when"); a word it leaves out stays the base's. The default theme, or a theme with no such file: `base`.
+static func themed(base: Dictionary, sub: String) -> Dictionary:
+	if ThemeData.active_id() == ThemeData.DEFAULT_ID:
+		return base
+	var top: Variant = DataRoot.load_json(ThemeData.rel(sub))
+	return over_words(base, top, "", sub == WORDS_PATH) if top is Dictionary else base
+
+
+## `top`'s words over `base` (new containers where something changed). In a line only strings under WORD_FIELDS keys
+## and "args" change; in the shared words (`free`) any string or name list does. Structure is never taken from `top`.
+static func over_words(base: Variant, top: Variant, key: String, free: bool) -> Variant:
+	if base is Dictionary and top is Dictionary:
+		var d: Dictionary = (base as Dictionary).duplicate()
+		for k: Variant in top:
+			if d.has(k):
+				d[k] = over_words(d[k], top[k], String(k), free or String(k) == "args")
+		return d
+	if base is Array and top is Dictionary:
+		var a: Array = (base as Array).duplicate()
+		for i in a.size():
+			var ek := str(i)
+			if a[i] is Dictionary:
+				ek = String((a[i] as Dictionary).get("id", (a[i] as Dictionary).get("when", ek)))
+			if (top as Dictionary).has(ek):
+				a[i] = over_words(a[i], top[ek], key, free)
+		return a
+	if free and base is Array and top is Array and not (top as Array).is_empty() and (top as Array).all(func(x: Variant) -> bool: return x is String):
+		return (top as Array).duplicate()
+	if base is String and top is String and (free or key in WORD_FIELDS):
+		return top
+	return base
 
 
 ## Tests only: adds (or replaces) a line definition in memory, as if it were a data file.
