@@ -1,7 +1,7 @@
 extends SceneTree
 ## Redraws swing keys (RigStances) by trying small changes and playing the whole blow each time, judged by the gates' own
 ## measures: wrists (test_hand_grip), edge, meet, thrust line, ground and shield (test_weapon_fit), arms out of the chest
-## (test_arm_clear) and, with face=1, off the face in the wind-up (test_windup_pose_face). A change costs a little by itself,
+## (test_arm_clear), both hands on a two-handed haft (test_hand_grip) and, with face=1, off the face in the wind-up (test_windup_pose_face). A change costs a little by itself,
 ## so the drawing stays where it was drawn unless a measure needs it. Prints the keys to paste; it writes nothing. What
 ## it finds must still be looked at: it knows nothing of how a pose reads.
 ## Args: runs=<arch>[+<shield>]:<dir>:<0|1>,...  keys=<key>[:r|l|rl|b],...  iter=300  seed=1  step=1.0  face=1  hold=0.15 (the cost of moving)
@@ -200,6 +200,9 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 	var line := 0.0
 	var skin := 0.0
 	var faced := 0
+	var off_haft := 0.0             # worst, m
+	var off_sum := 0.0
+	var two := int(item.get_meta(&"hands", 1)) == 2 and item.get_node_or_null("GripL") != null and arch != "spell_staff"
 	for i in 240:
 		_tick(actor)
 		var st := actor.fsm.state
@@ -215,6 +218,11 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 			if b > float(bend[s]):
 				bend[s] = b
 				bend_at[s] = "%s %.2f" % [ActionFSM.State.keys()[st], actor.fsm.clip_t]
+		if two:
+			var lf := item.global_transform.affine_inverse() * ((actor.rig.bones[&"hand_l"] as Node3D).global_transform * Vector3(0, -HandMesh.FIST, 0))
+			var o := Vector2(lf.x, lf.z).length()
+			off_haft = maxf(off_haft, o)
+			off_sum += maxf(0.0, o - 0.015)
 		if st == ActionFSM.State.ACTIVE:
 			var bs := item.global_transform.basis.orthonormalized()
 			if not best.has("vel") or v.length() > (best.vel as Vector3).length():
@@ -246,9 +254,10 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 	if not _base.has(run_):
 		_base[run_] = best.get("at", Vector3.ZERO)
 	var off := (best.get("at", Vector3.ZERO) as Vector3).distance_to(_base[run_])
-	said.append("%s wrist r %.0f (%s) l %.0f (%s), cross %d, edge %.0f, low %.0f cm, chest %.2f/%.2f, face %d, meets %.0f cm off" % [run_, bend[0], bend_at[0], bend[1], bend_at[1], crossed, edge, low * 100.0, line, skin, faced, off * 100.0])
+	said.append("%s wrist r %.0f (%s) l %.0f (%s), cross %d, edge %.0f, low %.0f cm, chest %.2f/%.2f, face %d, meets %.0f cm off, left hand %.1f cm off the haft" % [run_, bend[0], bend_at[0], bend[1], bend_at[1], crossed, edge, low * 100.0, line, skin, faced, off * 100.0, off_haft * 100.0])
 	return maxf(0.0, float(bend[0]) - 78.0) * 0.15 + maxf(0.0, float(bend[1]) - 78.0) * 0.15 + over + crossed * 0.3 + through * 5.0 + maxf(0.0, edge - 21.0) * 0.1 \
-			+ maxf(0.0, -0.012 - low) * 60.0 + maxf(0.0, line - 0.9) * 5.0 + maxf(0.0, skin - 1.5) * 8.0 + faced * 0.4 + maxf(0.0, off - 0.03) * 6.0
+			+ maxf(0.0, -0.012 - low) * 60.0 + maxf(0.0, line - 0.9) * 5.0 + maxf(0.0, skin - 1.5) * 8.0 + faced * 0.4 + maxf(0.0, off - 0.03) * 6.0 \
+			+ maxf(0.0, off_haft - 0.015) * 20.0 + off_sum * 2.0
 
 
 ## How far inside the board's outline (m) the part of the weapon that stands in it is: what a change can work down.

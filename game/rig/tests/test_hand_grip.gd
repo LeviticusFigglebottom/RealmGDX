@@ -9,6 +9,7 @@ extends SceneTree
 ##           from its forearm
 ##   eyes    the same limits for the first-person arms: the sleeve as it is drawn against the hand as it is drawn, every tick
 ##   planted every measure is shown a fault made on purpose and must see it
+##   held    through every tick of every two-handed blow, wind-up to recovery, the left fist is on the haft (it may slide along it)
 ##   close   standing, walking and on guard the fists of a two-hander are both on the haft and APART_CM apart or more
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_hand_grip.gd [-- only=<item> all=1 table=<csv>: every tick]
 
@@ -224,7 +225,39 @@ func _wrists(stage: Node3D) -> void:
 					if actor.fsm.state == ActionFSM.State.IDLE:
 						break
 				_report(_label, by, WRIST_DEG)
+				if _two(item, arch):
+					_held(_label, by)
+	if _only in ["", "great_dane_axe"]:
+		_plant_let_go(actor)
 	actor.queue_free()
+
+
+static func _two(item: Node3D, arch: String) -> bool:
+	return int(item.get_meta(&"hands", 1)) == 2 and item.get_node_or_null("GripL") != null and arch != "spell_staff"
+
+
+func _held(label: String, m: Dictionary) -> void:
+	_check(m.has("off") and float(m.off) <= HOLD_CM, "held %s: the left fist %.1f cm off the haft at %s (limit %.1f)" % [label, float(m.get("off", INF)), m.get("off_at", "no tick"), HOLD_CM])
+
+
+## The fault this gate was made for: a wind-up that lets the haft go and takes it again as the blow falls.
+func _plant_let_go(actor: RigActor) -> void:
+	var item := WeaponKit.make_archetype("great_dane_axe")
+	actor.set_weapon_stance(&"heavy_2h")
+	actor.rig.hold(&"weapon_r", item)
+	actor.weapon = item
+	actor.anim.ready = true
+	RigStances.let_go[&"heavy_overhead_wind"] = 1.0
+	_tick(actor, 60, {})
+	actor.vitals.stamina = actor.vitals.max_stamina
+	actor.fsm.begin_attack(&"overhead", true, false)
+	var by := {}
+	for i in 240:
+		_tick(actor, 1, by)
+		if actor.fsm.state == ActionFSM.State.IDLE:
+			break
+	RigStances.let_go.clear()
+	_fault("a left hand that lets the axe go at the top", func() -> void: _held("planted", by))
 
 
 func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
@@ -251,6 +284,13 @@ func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
 				m[side + "_at"] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
 		if m.is_empty():
 			continue
+		var main := actor.rig.held(&"weapon_r")
+		if main != null and int(main.get_meta(&"hands", 1)) == 2:
+			var lf := main.global_transform.affine_inverse() * ((actor.rig.bones[&"hand_l"] as Node3D).global_transform * Vector3(0, -HandMesh.FIST, 0))
+			var off := Vector2(lf.x, lf.z).length() * 100.0
+			if off > float(m.get("off", -1.0)):
+				m["off"] = off
+				m["off_at"] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
 		m.n = int(m.get("n", 0)) + 1
 		if _table != null and _label != "":
 			_table.store_line("%s,%d,%s,%.3f,%.0f,%.0f" % [_label, m.n, ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t, both[0], both[1]])

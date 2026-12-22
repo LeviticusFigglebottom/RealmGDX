@@ -219,12 +219,14 @@ func _circle(tag: String, foe: Dictionary, teleport: Callable) -> void:
 				var k := tan(deg_to_rad(cam.fov) * 0.5)
 				return absf(l.y / -l.z) < k * 0.96 and absf(l.x / -l.z) < k * vp.x / vp.y * 0.96
 			var chest := p + Vector3(0, 1.15, 0)
-			var in_both: bool = seen.call(chest) and seen.call(at)
+			# In his own view (a wall at his back) there is no hero to see: the foe alone counts.
+			var see_foe: bool = seen.call(at)
+			var in_both: bool = see_foe and (_pc.own_view_t > 0.5 or bool(seen.call(chest)))
 			both += 1 if in_both else 0
 			var wall := _a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(chest, cam.global_position, 1, [_a.get_rid()]))
 			clear += 1 if wall.is_empty() else 0
 			if not in_both or not wall.is_empty() or not _pc.is_locked():
-				print("LOCK_ORBIT   %s r %.1f sample %d: locked %s, both in frame %s, lens clear %s, boom %.2f, own view %.2f" % [tag, rad, samples, str(_pc.is_locked()), str(in_both), str(wall.is_empty()),
+				print("LOCK_ORBIT   %s r %.1f sample %d: locked %s, both in frame %s, foe in frame %s, lens clear %s, boom %.2f, own view %.2f" % [tag, rad, samples, str(_pc.is_locked()), str(in_both), str(see_foe), str(wall.is_empty()),
 					cam.global_position.distance_to(chest), _pc.own_view_t])
 			if _out != "" and DisplayServer.get_name() != "headless" and i % 48 == 0:
 				await RenderingServer.frame_post_draw

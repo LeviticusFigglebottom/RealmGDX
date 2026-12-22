@@ -493,6 +493,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"max_poise": float(rec.max_poise),
 			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
 			"windup_sec": _cur_windup(rec),
+			"swing": String(rec.get("side", "")) if winding else "",
 			"heavy": false,
 			"hostile": true,
 			"aggro": bool(rec.awake),
@@ -880,6 +881,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	var st := String(res.get("state", "idle"))
 	if st == "telegraph":
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
+		rec["blows"] = int(rec.get("blows", 0)) + 1
+		rec["side"] = OccupantBody.side_of(rec, int(rec.blows))      # bones and goblins cut from a side (&"" the others)
 		rec.windup_at = sim_time
 		# b-combat-sys: a monster that saw the player roll early holds its wind-up longer (ai_reactions delay).
 		rec.hold_t = float(rec.hold_t) + float(ai.pending_reaction.get("delay_f", 0)) / float(CombatSysData.tick_hz())
@@ -1020,6 +1023,10 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		riposte = false, clip_t = 0.0, counter = counter > 1.0,
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 	}
+	var side := StringName(String(rec.get("side", "")))
+	if side != &"":
+		info["swing"] = side
+		info["sided"] = true
 	var hp_before := target.hp
 	var result := target.receive_hit(info)
 	base["result"] = String(result)

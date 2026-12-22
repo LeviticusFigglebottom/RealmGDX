@@ -57,7 +57,9 @@ const BODY := {
 	&"thrust": {
 		# The thrust drives along the point: little pitch or sink (a trunk bowing over swings a long point down
 		# across its own line; test_weapon_fit "thrust").
-		coil = {yaw = -4.0, pitch = -1.0, roll = -1.0, x = 0.0, y = -0.2, z = -1.3, lunge = -6.0},
+		# (Stage four, round five: a held heavy stood 24 cm behind its own feet, leaning away like a man hauling a rope: the
+		# weight goes onto the back foot and down, not out behind it. It was pitch -1, y -0.2, z -1.3.)
+		coil = {yaw = -4.0, pitch = 2.0, roll = -1.0, x = 0.0, y = -0.45, z = -0.55, lunge = -4.0},
 		drive = {yaw = 3.0, pitch = 3.0, roll = 1.0, x = 0.0, y = -0.3, z = 2.0, lunge = 18.0},
 		follow = {yaw = 3.0, pitch = 3.0, roll = 0.0, x = 0.0, y = -0.2, z = 0.4, lunge = 0.0},
 	},

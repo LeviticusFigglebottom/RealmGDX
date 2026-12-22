@@ -57,7 +57,9 @@ const _L_WARD := {wrist = Vector3(4.8, 5.2, 5.6), out = Vector3(0.6, 0.2, 0.8), 
 ## Round fifteen: palm out and fingers up is a hand bent back at the wrist (`cock`, RigPoseKit), the back of the hand up
 ## before the bend; the forearm rises only about 15 degrees before the belly (aim offline: an upright forearm puts the
 ## elbow into the hip).
-const _L_WARD_LOW := {wrist = Vector3(5.0, 3.2, 4.6), out = Vector3(0.0, 1.0, 0.0), cock = 68.0, pole = Vector3(0.34, -1.0, 0.53)}
+## Stage four, round five (the lead: the hand still lay against the chest): out before him by 14 cm more and a little wider, the
+## elbow opened, so that daylight shows between hand and breast from the foe's side and from the lens behind him.
+const _L_WARD_LOW := {wrist = Vector3(6.2, 3.4, 6.8), out = Vector3(0.0, 1.0, 0.0), cock = 68.0, pole = Vector3(0.50, -1.0, 0.10)}
 ## Round eleven (the lead: the lone sword's fist sat on the hip at the ready): the fist forward of the right hip, the elbow
 ## in by the side, the point out at the foe's belly, a little down.
 ## Round thirteen (the lead: from the front the blade angled down and out to his right): the point turned in at the foe's
@@ -453,17 +455,12 @@ const ATTACKS := {
 		r = {fist = Vector3(-3.0, 4.2, 5.4), fwd = Vector3(0.90, 0.15, 0.40), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_end": {hips = Vector3(0, -12, 0), torso = Vector3(8, -40, 0), head = Vector3(-6, 36, 0),
 		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.90, -0.08, 0.43), up = Vector3(-0.3, 0.0, -0.95)}},
-	# A two-handed overhead is hoisted over the right shoulder in the rear hand, the axe behind the head, the off
-	# hand off the haft and out for balance (free_l: no gear IK); it takes the haft again as the blow comes down.
-	# With arms this short no two-handed grip can be raised clear of the face (combat-anim; the old key held the
-	# fists before the chin and crossed the face from the left three-quarter).
-	&"heavy_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
-		r = {fist = Vector3(-9.06, 8.64, -3.25), fwd = Vector3(-0.43, 0.81, 0.39), up = Vector3(-0.25, -0.52, 0.82), pole = Vector3(-1.51, -0.64, 0.00)},
-		# Round thirteen (test_arm_clear: the Dane axe's and hammer's free hand, taking the haft again on the way down, grazed
-		# the left of the chest from its place by the hip): the free hand waits further out to the side.
-		# (Forward of the hip, as the spear's, its way off the haft at port arms passed before the face: windup face.)
-		# Was wrist (9.4, 0.6, 2.8).
-		l = {wrist = Vector3(9.57, 0.50, 4.23), out = Vector3(0.98, 0.02, 0.22), pole = Vector3(0.67, -0.06, 1.02)}},
+	# A two-handed overhead is wound up in BOTH hands (stage four, round five; the lead: "the left hand has let go and reaches
+	# forward"): the fists by the right shoulder below the chin, the haft standing up past the right ear with the head high and
+	# back, the trunk wound to the right and leaning away, so that the left arm reaches. With arms this short the fists
+	# cannot go above the head without crossing the face; the weapon goes up instead.
+	&"heavy_overhead_wind": {hips = Vector3(0, -14, 0), torso = Vector3(-12, -34, 0), head = Vector3(8, 40, 0),
+		r = {fist = Vector3(-4.60, 5.40, 6.20), fwd = Vector3(-0.20, 0.92, -0.34), up = Vector3(0.05, -0.33, -0.94), pole = Vector3(-1.20, -0.50, 0.00)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-2.01, 3.95, 5.73), fwd = Vector3(0.76, 0.54, 0.35), up = Vector3(-0.46, 0.07, -0.88), pole = Vector3(-0.99, -0.79, -0.01)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
@@ -567,12 +564,9 @@ const CLASS_ATTACKS := {
 		r = {fist = Vector3(-1.54, 5.57, 5.94), fwd = Vector3(-0.26, 0.08, 0.96), up = Vector3(-0.57, -0.81, -0.10), pole = Vector3(-0.28, -0.62, -0.41)}},
 	&"great_left_end": {hips = Vector3(0, -20, 0), torso = Vector3(10, -34, 0), head = Vector3(-6, 40, 0), hips_offset = Vector3(0, -0.35, 1.0), feet = Vector3(0.4, 3.8, 0),
 		r = {fist = Vector3(-3.4, 3.8, 5.6), fwd = Vector3(-0.81, -0.3, 0.51), up = Vector3(-0.58, 0.3, -0.75)}},
-	&"great_overhead_wind": {hips = Vector3(0, -12, 0), torso = Vector3(-10, -14, 0), head = Vector3(8, 20, 0), hips_offset = Vector3(0, -0.2, -0.5), feet = Vector3(0, -1.0, 0),
-		# Stage four (the wrist stood at 120 in the way up and the fists before the face): hoisted in the rear hand beside the
-		# head, the point high and back over the right shoulder, the off hand out for balance as the long hafts' (free_l: the
-		# family's key); it takes the grip again as the blow falls.
-		r = {fist = Vector3(-9.64, 8.95, -0.53), fwd = Vector3(-0.27, 0.85, -0.45), up = Vector3(-0.41, -0.52, -0.75), pole = Vector3(-1.06, -0.58, -0.13)},
-		l = {wrist = Vector3(8.66, 1.63, 4.80), out = Vector3(0.96, -0.02, 0.29), pole = Vector3(-0.57, -1.23, 1.12)}},
+	&"great_overhead_wind": {hips = Vector3(0, -16, 0), torso = Vector3(-12, -32, 0), head = Vector3(8, 42, 0), hips_offset = Vector3(0, -0.2, -0.5), feet = Vector3(0, -1.0, 0),
+		# Both hands by the right shoulder, the blade high beside the head and leaning back (see heavy_overhead_wind).
+		r = {fist = Vector3(-4.80, 5.40, 6.60), fwd = Vector3(-0.22, 0.92, -0.33), up = Vector3(0.05, -0.33, -0.94), pole = Vector3(-1.30, -0.30, 0.10)}},
 	&"great_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(6, -6, 0), head = Vector3(-4, 8, 0), hips_offset = Vector3(0, -0.25, 0.8), feet = Vector3(0.2, 3.0, 0),
 		r = {fist = Vector3(-1.69, 6.69, 6.49), fwd = Vector3(0.37, 0.37, 0.85), up = Vector3(-0.72, 0.70, 0.01), pole = Vector3(-0.50, -0.59, -0.97)}},
 	&"great_overhead_end": {hips = Vector3(0, -6, 0), torso = Vector3(6, -6, 0), head = Vector3(-10, 8, 0), hips_offset = Vector3(0, -0.35, 1.0), feet = Vector3(0.4, 3.8, 0),
@@ -583,12 +577,9 @@ const CLASS_ATTACKS := {
 		r = {fist = Vector3(-2.26, 4.51, 6.33), fwd = Vector3(0.38, 0.17, 0.91), up = Vector3(-0.32, 0.95, -0.04)}},
 	&"great_thrust_end": {grip = "thrust", hips = Vector3(0, -26, 0), torso = Vector3(2, -12, 0), head = Vector3(-4, 36, 0), hips_offset = Vector3(0, -0.35, 1.4), feet = Vector3(0.3, 4.2, 0),
 		r = {fist = Vector3(-1.69, 4.76, 7.69), fwd = Vector3(0.38, 0.17, 0.91), up = Vector3(-0.25, 0.97, -0.08), pole = Vector3(-1.00, -0.10, -0.20)}},
-	# Round eleven (test_arm_clear: from the couch the free hand let go of the haft before the belly and swept through the
-	# chest to its place out by the left hip): the spear's own overhead hoist, as heavy_overhead_wind but the free hand goes
-	# out FORWARD of the left hip (z 5.2, was 2.8), so its way from the couched haft stays before the chest.
-	&"spear_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
-		r = {fist = Vector3(-11.0, 9.0, -2.0), fwd = Vector3(-0.45, 0.85, 0.27), up = Vector3(-0.28, -0.42, 0.86), pole = Vector3(-1.00, -0.50, 0.00)},
-		l = {wrist = Vector3(7.26, -1.16, 4.72), out = Vector3(0.53, -0.38, -0.76), pole = Vector3(1.20, -0.84, -0.30)}},
+	# The spear's and halberd's overhead, both hands on the haft as heavy_overhead_wind.
+	&"spear_overhead_wind": {hips = Vector3(0, -14, 0), torso = Vector3(-12, -34, 0), head = Vector3(8, 40, 0),
+		r = {fist = Vector3(-4.60, 5.00, 6.20), fwd = Vector3(-0.20, 0.92, -0.34), up = Vector3(0.05, -0.33, -0.94), pole = Vector3(-1.20, -0.50, 0.00)}},
 	# Round thirteen: the overhead's way home. From the chop's end, low and to the left, the haft is hauled back onto the
 	# guard's line with the point low at the foe's knees, then rises to the guard (it swept up across the body before).
 	&"spear_overhead_back": {hips = Vector3(0, -34, 0), torso = Vector3(0, -20, 0), head = Vector3(0, 50, 0), hips_offset = Vector3(0, -0.45, 0.3), feet = Vector3(0.1, 2.0, 0),
@@ -599,7 +590,7 @@ const CLASS_ATTACKS := {
 	# along the line with the trunk wound and the weight back, driven along it with the trunk squaring up and a long step,
 	# held out at full stretch, and drawn back along the line to the guard. The rear fist stays right of the centre line
 	# (the old thrust ran it across the belly and the haft hand into it, test_arm_clear).
-	&"spear_thrust_wind": {grip = "thrust", hips = Vector3(0, -44, 0), torso = Vector3(0, -26, 0), head = Vector3(0, 66, 0), hips_offset = Vector3(0, -0.45, -0.9), feet = Vector3(0, -1.0, 0),
+	&"spear_thrust_wind": {grip = "thrust", hips = Vector3(0, -44, 0), torso = Vector3(0, -26, 0), head = Vector3(0, 66, 0), hips_offset = Vector3(0, -0.55, -0.4), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(-2.56, 2.15, 3.80), fwd = Vector3(0.97, 0.18, 0.17), up = Vector3(-0.16, 0.98, -0.10), pole = Vector3(-1.00, -0.50, 0.00)}},
 	&"spear_thrust_mid": {grip = "thrust", hips = Vector3(0, -32, 0), torso = Vector3(2, -16, 0), head = Vector3(-2, 46, 0), hips_offset = Vector3(0, -0.45, 1.4), feet = Vector3(0.2, 4.0, 0),
 		r = {fist = Vector3(0.61, 2.91, 3.75), fwd = Vector3(0.82, 0.18, 0.54), up = Vector3(-0.44, 0.81, 0.40), pole = Vector3(-1.00, -0.50, 0.00)}},
@@ -611,6 +602,7 @@ const CLASS_ATTACKS := {
 }
 
 static var _cache := {}
+static var let_go := {}          # key name -> 0..1: test_hand_grip plants its fault here (a key's own `free_l` otherwise; none uses it now)
 
 
 ## The solved pose (Euler degrees + shoulders, see RigPoseKit.pose) of a stance layer:

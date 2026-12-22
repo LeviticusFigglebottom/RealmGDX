@@ -4,6 +4,7 @@ extends SceneTree
 ##   circle  at rest, in the hand and relaxed, nothing is inside a circle of 0.12 of the view's height round the aim point
 ##   cover   at rest the view model covers at most REST of the screen, REST_SHIELD with a shield
 ##   aim     on guard and at full draw the aim point itself is clear: the sight line stays open over the rim
+##   foe     on guard behind a strapped shield the chest and arms of a man two metres ahead are clear (FOE_BOX)
 ##   seen    it is on the screen at all
 ##   edge    the fist is at or under the bottom edge of the view or in its lowest quarter, never in the middle distance
 ## Poses the kit's frames and rasterises the real triangles with ViewModel.coverage(). Headless:
@@ -12,6 +13,9 @@ extends SceneTree
 const REST := 0.25
 const REST_SHIELD := 0.45
 const CIRCLE := 0.12
+## His chest and arms from the shoulders to the belt, two metres off, in fractions of the view (he stands 1.8 m, the eye at 1.55).
+const FOE_BOX := Rect2(0.42, 0.44, 0.16, 0.21)
+const FOE_COVER := 0.08         # as much of it as may be hidden
 const GRID := Vector2i(160, 90)
 
 var _fail := 0
@@ -76,6 +80,12 @@ func _run() -> void:
 				rows.append(_judge(vm, "%s%s" % [arch, " + " + board if board != "" else ""], state, board != ""))
 				if rows.size() == 1:
 					_planted(vm, w)
+				if state == &"block" and board == "heater_shield" and arch == "arming_sword":
+					var was := vm.shield.position
+					vm.shield.position.y += 0.10
+					vm.shield.position.x += 0.10
+					_check(_faults(vm, &"block", "arming_sword + heater_shield") > 0, "planted fault not seen: a board raised over the foe's chest")
+					vm.shield.position = was
 			vm.queue_free()
 			await process_frame
 	if out != "":
@@ -112,6 +122,15 @@ func _judge(vm: ViewModel, what: String, state: StringName, shielded: bool) -> D
 		print("  %-44s kit %-9s cover %5.1f%%  in the circle %3d cells  aim point %s" % [label, vm.fp_kit, frac * 100.0, mid, "clear" if aim else "COVERED"])
 	_check(frac > 0.01, "%s: the view model is on screen (%.1f%%)" % [label, frac * 100.0])
 	_check(aim, "%s: the aim point is clear" % label)
+	if state == &"block" and what.contains("_shield"):
+		var hid := 0
+		var of := 0
+		for gy in GRID.y:
+			for gx in GRID.x:
+				if FOE_BOX.has_point(Vector2((gx + 0.5) / GRID.x, 1.0 - (gy + 0.5) / GRID.y)):
+					of += 1
+					hid += cells[gy * GRID.x + gx]
+		_check(float(hid) / of <= FOE_COVER, "%s: %.0f%% of the foe's chest and arms hidden (limit %.0f%%)" % [label, 100.0 * hid / of, FOE_COVER * 100.0])
 	if rest:
 		var limit := REST_SHIELD if shielded else REST
 		_check(frac <= limit, "%s: covers %.1f%% (limit %.0f%%)" % [label, frac * 100.0, limit * 100.0])
@@ -142,10 +161,10 @@ func _planted(vm: ViewModel, w: Node3D) -> void:
 	_check(none >= 1, "planted fault not seen: nothing on the screen (%d checks fell)" % none)
 
 
-func _faults(vm: ViewModel) -> int:
+func _faults(vm: ViewModel, state := &"ready", what := "planted") -> int:
 	_planting = true
 	_seen = 0
-	_judge(vm, "planted", &"ready", false)
+	_judge(vm, what, state, what.contains("+"))
 	_planting = false
 	return _seen
 

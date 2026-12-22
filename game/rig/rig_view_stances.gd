@@ -124,7 +124,9 @@ const SWINGS := {
 		&"right_wind": {fist = [0.98, 0.46, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
 		&"right_mid": {fist = [0.74, 0.78, 0.50], blade = Vector3(-0.64, 0.38, -0.67), fore = Vector3(0.45, -0.70, 0.55)},
 		&"right_end": {fist = [0.05, 0.90, 0.50], blade = Vector3(-0.90, -0.10, -0.42), fore = Vector3(0.50, -0.70, 0.50)},
-		&"left_wind": {fist = [0.03, 0.52, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+		&"left_wind": {fist = [0.11, 0.86, 0.58], blade = Vector3(-0.30, 0.88, 0.36), fore = Vector3(0.74, -0.60, 0.30)},
+		# (^ stage four, round five: at half height the forearm stood in the view's left edge like a post. The fist is cocked low
+		# at the left, the arm comes to it across the bottom from his right shoulder, the blade leans back past the left edge.)
 		&"left_mid": {fist = [0.34, 0.80, 0.50], blade = Vector3(0.62, 0.38, -0.69), fore = Vector3(0.35, -0.75, 0.56)},
 		&"left_end": {fist = [0.95, 0.90, 0.50], blade = Vector3(0.90, -0.10, -0.42), fore = Vector3(0.35, -0.75, 0.56)},
 		# (round 8 film: raised to the top edge the coil showed a fist and a pommel and no blade, the held heavy for half a
@@ -144,7 +146,7 @@ const SWINGS := {
 		&"right_mid": {fist = [0.68, 0.84, 0.46], blade = Vector3(-0.58, 0.46, -0.67), fore = Vector3(0.40, -0.80, 0.45)},
 		# the head carries on out past the side edge, near, instead of coming to rest small at the bottom corner
 		&"right_end": {fist = [0.12, 0.95, 0.46], blade = Vector3(-0.92, -0.05, -0.38), fore = Vector3(0.45, -0.75, 0.48)},
-		&"left_wind": {fist = [0.14, 0.34, 0.50], blade = Vector3(-0.50, 0.80, 0.34), fore = Vector3(0.40, -0.75, 0.52)},
+		&"left_wind": {fist = [0.17, 0.78, 0.56], blade = Vector3(-0.36, 0.86, 0.36), fore = Vector3(0.74, -0.60, 0.30)},
 		&"left_mid": {fist = [0.38, 0.84, 0.46], blade = Vector3(0.56, 0.46, -0.69), fore = Vector3(0.35, -0.82, 0.45)},
 		&"left_end": {fist = [0.90, 0.95, 0.46], blade = Vector3(0.92, -0.05, -0.38), fore = Vector3(0.35, -0.78, 0.52)},
 		&"overhead_wind": {fist = [0.70, 0.18, 0.46], blade = Vector3(0.30, 0.70, 0.64), fore = Vector3(0.26, -0.86, 0.44)},
@@ -180,7 +182,7 @@ const FROM_THE_RIGHT := {
 ## A dagger is too short to reach into the view from a fist beyond its edge, as a sword does: its fist stays in view.
 const SHORT := {
 		&"right_wind": {fist = [0.93, 0.44, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
-		&"left_wind": {fist = [0.09, 0.50, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+		&"left_wind": {fist = [0.14, 0.82, 0.54], blade = Vector3(-0.34, 0.92, 0.18), fore = Vector3(0.74, -0.60, 0.30)},
 		# The ends stay up in the view with the blade across and the forearm running in behind the fist: a dagger's end
 		# pointed away from the eye left only a pommel and a knuckle floating at the bottom edge.
 		&"right_end": {fist = [0.14, 0.80, 0.48], blade = Vector3(-0.85, 0.05, -0.52), fore = Vector3(0.60, -0.55, 0.58)},
@@ -224,18 +226,20 @@ const OFF := {
 }
 
 ## Shields, seen almost flat from behind: the board's right end near the middle of the view, its left and bottom outside.
+## Raised, a strapped board is a wall across the lower left whose rim falls away to the right, so that a foe two metres off is
+## read down to his belt (test_viewmodel_coverage "foe"; it hid everything below his helmet).
 const SHIELDS := {
 	&"heater_shield": {
 		ready = {centre = [0.16, 1.43, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
 		relaxed = {centre = [0.13, 1.53, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
-		block = {centre = [0.36, 1.47, 0.34], roll = 2.0, pitch = -4.0, yaw = 0.0},
+		block = {centre = [0.31, 1.60, 0.34], roll = 7.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.11, 1.52, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.18, 1.68, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"kite_shield": {
 		ready = {centre = [0.12, 1.56, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
 		relaxed = {centre = [0.10, 1.68, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
-		block = {centre = [0.36, 1.75, 0.36], roll = 2.0, pitch = -4.0, yaw = 0.0},
+		block = {centre = [0.28, 1.84, 0.36], roll = 7.0, pitch = -4.0, yaw = 3.0},
 		swing = {centre = [0.07, 1.63, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.10, 1.70, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},

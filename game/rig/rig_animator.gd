@@ -1005,7 +1005,7 @@ func _key_thrust_grip(name: StringName) -> float:
 
 ## 1 when a swing key lets go of the haft with the off hand (RigStances.ATTACKS free_l).
 func _key_free_l(name: StringName) -> float:
-	return float((RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0))
+	return float(RigStances.let_go.get(name, (RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0)))
 
 
 ## A one-handed cut follows the eyes down: looking at the feet swings the arc about the shoulder toward

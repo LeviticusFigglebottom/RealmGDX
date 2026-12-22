@@ -4003,7 +4003,15 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 	var near := 5.0
 	for row: Dictionary in rows:
 		var foe: Variant = row.get("node", null)
-		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+		if String(row.get("state", "")) != "windup":
+			continue
+		if String(row.get("swing", "")) != "":           # the barrow's bones and goblins: no body of their own
+			var gap := (row.get("feet", row.get("point", Vector3.INF)) as Vector3).distance_to(player_actor.global_position)
+			if gap < near:
+				near = gap
+				theirs = CombatRules.guard_side(StringName(String(row["swing"])))
+			continue
+		if not (foe is RigActor) or not is_instance_valid(foe):
 			continue
 		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
 		if d < near and (foe as RigActor).fsm.is_attack():

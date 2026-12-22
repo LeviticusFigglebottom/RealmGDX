@@ -94,6 +94,7 @@ var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
 var sitting := &""
 var carrier: Node = null      # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
+var guard_assist := -1.0        # directional: how often a guard on the wrong side turns to the blow (prefs op); below 0 the journey's knob
 var block_dir := &""          # the guarded direction (directional blocks); &"" = any
 var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
@@ -333,6 +334,7 @@ func execute(cmd: GameCommand) -> void:
 				set_family(StringName(a.get("family", &"")))
 		&"prefs":
 			input_style = StringName(a.get("style", input_style))
+			guard_assist = float(a.get("assist", guard_assist))
 		&"yield":
 			yield_to(int(a.get("to", 0)))
 		&"spare":
@@ -1579,11 +1581,11 @@ func receive_hit(info: Dictionary) -> StringName:
 		# Directional rules apply when the defending player chose them, or an NPC faces a directional player.
 		var needs_match: bool = (input_style == &"directional") if is_player() else (info.get("style", &"simple") == &"directional")
 		# An arrow or a beast's leap has no side to match: a raised guard meets it.
-		var sided: bool = info.kind != &"arrow" and info.get("family", &"") != &"fist"
+		var sided: bool = info.kind != &"arrow" and (info.get("family", &"") != &"fist" or bool(info.get("sided", false)))
 		var matched: bool = block_dir == &"" or not sided or block_dir == (CombatRules.guard_side(info.swing) if is_player() else info.swing)
 		var mode := &"simple" if not needs_match else &"directional"
 		if needs_match and not matched and is_player():
-			var assist := float(config.get("combat.directional_assist", 0.5))
+			var assist := guard_assist if guard_assist >= 0.0 else float(config.get("combat.directional_assist", 0.5))
 			if rng.randf() < assist:
 				matched = true
 				mode = &"assist"

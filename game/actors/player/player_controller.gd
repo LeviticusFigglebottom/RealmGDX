@@ -89,6 +89,7 @@ var _was_dodging := false
 var _dodge_recentre_t := 0.0
 const LOCK_ROOM_YAW_RATE := 2.4           # rad/s: in a small room the view walks round, it never whips
 const LOCK_ROOM_FOV_ADD := 9.0
+const LOCK_KEEP_K := 0.74                 # the locked foe is kept inside this much of the half frame
 const LOCK_ROOM_PIVOT_ADD := 0.22          # ... and looks over his head, not through it
 const LOCK_PITCH_MIN := -0.60
 const LOCK_PITCH_MAX := 0.35
@@ -116,6 +117,7 @@ var source: CommandSource
 var slot := 0
 var view := &"fp"                 # &"fp" | &"tp"
 var combat: CombatInput
+var _assist_pref := -1.0      # gameplay.directional_assist as last sent
 var _style_pref := &""        # gameplay.combat_style as last read from the store
 var input_binder: InputBinder
 var prefs_store: ClientPrefsStore
@@ -293,6 +295,10 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 		combat.style = style_pref
 		_send(&"prefs", {"style": style_pref})
 	_style_pref = style_pref
+	var assist := float(prefs_store.get_pref(slot, "gameplay.directional_assist")) if prefs_store.has_pref("gameplay.directional_assist") else -1.0
+	if not is_equal_approx(assist, _assist_pref):
+		_assist_pref = assist
+		_send(&"prefs", {"assist": assist})
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -1212,8 +1218,24 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	_find_lock_room(body_origin, flat / dist, dist, eff_dt)
 	var look := (flat / dist).rotated(Vector3.UP, _lock_angle * _lock_side)
 	var want_yaw := atan2(-look.x, -look.z)
+	# Stage four, round five: whatever the room made of the view, the foe stays in it. The lens as it stands now is asked where
+	# he is; the view may not turn further from him than LOCK_KEEP_K of the half frame, and once he is past it the room view's
+	# hold is let go and the camera follows at the open-air rate (a spider was circled for 2 s outside the frame: the hold
+	# asked only whether there was still room behind the hero).
+	var lost := false
+	if cam != null and eff_dt > 0.0:
+		var from := tp_pt - cam.global_position
+		if Vector2(from.x, from.z).length() > 0.5:
+			var foe_yaw := atan2(-from.x, -from.z)
+			var lim := _lock_half_h() * LOCK_KEEP_K
+			var want_off := wrapf(want_yaw - foe_yaw, -PI, PI)
+			if absf(want_off) > lim:
+				want_yaw = foe_yaw + signf(want_off) * lim
+			lost = absf(wrapf(cam_yaw - foe_yaw, -PI, PI)) > lim
+			if lost:
+				_lock_held_s = LOCK_ROOM_HOLD_S
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
-	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0) else LOCK_YAW_RATE) * eff_dt
+	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0 and not lost) else LOCK_YAW_RATE) * eff_dt
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1384,7 +1406,7 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	# Round eleven (lead, Dark Souls): the foe is in the frame at every range. Turned far round off the line with a wall
 	# behind him (a lens 100 degrees round), the view looked along the wall and the foe was off its edge: a lens that
 	# keeps the foe inside the middle of the frame wins, if it has to come in for it.
-	var half_h := atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
+	var half_h := _lock_half_h()
 	var off_axis := (-cb.z).angle_to(foe - lens)
 	# (Stage four: 4 was less than a long boom could win. From a corner of the cistern the lens stood 3.4 m off, square to the
 	# line, with the locked spider out of the picture: nothing outweighs losing the foe now, his own view included.)
@@ -1397,6 +1419,11 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 		var hit := space.intersect_ray(q)
 		open += 3.0 if hit.is_empty() else lens.distance_to(hit["position"] as Vector3)
 	return score + open / 12.0 * 2.0
+
+
+## Half the width of the locked view (rad).
+func _lock_half_h() -> float:
+	return atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
 
 
 func _lock_aspect() -> float:

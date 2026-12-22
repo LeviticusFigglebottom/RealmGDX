@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode unshaded;
 // The glowing cells of occupant_body.gdshader (eyes, embers): the same vertex motion, unshaded. Keep the two in step.
 // CUSTOM0 = (joint of the part in rig space, part code: 0 trunk, 1 head, 2 arm_l, 3 arm_r, 4 leg_l, 5 leg_r,
-// 6 a spider's abdomen, 11..18 its legs). INSTANCE_CUSTOM = (weapon arm rad, trunk twist rad, leg swing rad, fall 0..1).
+// 6 a spider's abdomen, 11..18 its legs). INSTANCE_CUSTOM = (weapon arm rad, trunk twist rad, leg swing rad, fall 0..1;
+// below 0 it stands and -1 - w is how far the weapon arm is lifted out from the body, rad).
 // Baked by occupant_body.gd, which also computes the pose.
 
 uniform int plan = 1;            // 0 bones (they come apart), 1 flesh on two legs, 2 spider
@@ -18,7 +19,8 @@ void vertex() {
 	float arm = INSTANCE_CUSTOM.x;
 	float twist = INSTANCE_CUSTOM.y;
 	float swing = INSTANCE_CUSTOM.z;
-	float fall = INSTANCE_CUSTOM.w;
+	float arm_out = INSTANCE_CUSTOM.w < 0.0 ? -1.0 - INSTANCE_CUSTOM.w : 0.0;
+	float fall = max(INSTANCE_CUSTOM.w, 0.0);
 	mat3 r = mat3(1.0);
 	mat3 trunk = ry(twist);
 	if (plan == 2) {
@@ -37,7 +39,7 @@ void vertex() {
 	} else {
 		if (part == 4) { r = rx(swing); trunk = mat3(1.0); }
 		else if (part == 5) { r = rx(-swing); trunk = mat3(1.0); }
-		else if (part == 3) r = rx(arm) * rz(-0.10 * arm);
+		else if (part == 3) r = rx(arm) * rz(-0.10 * arm + arm_out);
 		else if (part == 2) r = rx(arm * 0.22 + swing * 0.6);
 		else if (part == 1) r = ry(-twist * 0.75);
 		if (plan == 1) {
