@@ -228,6 +228,11 @@ func has_player_hud() -> bool:
 	return vault_player_hud != null and is_instance_valid(vault_player_hud)
 
 
+## The altar, the traps, the Warden, the alcove shut on the back key before the pause arch opens.
+func _vault_panel_open() -> bool:
+	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
+
+
 ## Lane scenes: the player's HUD, the pause arch and the slot's prefs and keys; the journey starts on foot at the
 ## entrance tunnel.
 func _mount_player_hud() -> void:
@@ -258,8 +263,7 @@ func _mount_player_hud() -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
-	host.on_back_taken = func() -> bool:      # the altar, the traps, the Warden, the alcove shut on the back key first
-		return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
+	host.on_back_taken = _vault_panel_open
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
