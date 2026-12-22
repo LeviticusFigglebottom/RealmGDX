@@ -25,7 +25,8 @@ const BURNT_DAYS := 5
 const SCAFFOLD_DAYS := 5
 const SCORCHED_DAYS := 8
 const SMOKE_DAYS := 1
-const BURNT_FROM := 45                 # percent of the house lost: from here it is a ruin, under it only scorched
+const BURNT_FROM := 33                 # percent of the house lost: from here it is a ruin, under it only scorched (a
+                                       # cottage burnt right out loses 47: its stone and its floors do not burn)
 const DWELLINGS: Array[String] = ["cottage", "farmstead"]
 const MAX_HOUSES := 64                 # marks kept a town
 

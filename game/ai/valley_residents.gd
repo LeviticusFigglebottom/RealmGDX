@@ -51,6 +51,8 @@ class Agent extends RefCounted:
 	var act: Dictionary = {}
 	var phase: StringName = &"indoors"
 	var final_phase: StringName = &"at"
+	var perch: Dictionary = {}           # a ladder he works at the top of: {foot: Vector3, top: Vector3}
+	var climb := 0.0                     # how far up it he is, 0..1
 	var path := PackedVector2Array()
 	var path_i := 0
 	var target := Vector2.ZERO
@@ -285,6 +287,9 @@ const RAISING_HOURS := Vector2i(8 * 60, 17 * 60)     # ... between these minutes
 ## What has befallen a house (TownMarks.variant_of bound to the town): (home: String) -> StringName. Unset: all stand.
 var house_state := Callable()
 const LODGING := "sunken_flagon_tavern"
+const CLIMB_S := 3.0
+## The scaffold's ladder at a house, for the first of its hands: (home: String) -> {foot, top} in world metres, or {}.
+var house_ladder := Callable()
 
 
 ## The house a resident sleeps in and sits before: his own, or the tavern while his own is a ruin.
@@ -306,7 +311,7 @@ func plan_of(a: Agent, minute: int, market: bool) -> Dictionary:
 		if String(b.person.get("home", "")) != own or String(b.person.get("role", "")) in ["child", "noble"]:
 			continue
 		if b == a:
-			return {"zone": "homes", "activity": RAISING, "source": "raising"}
+			return {"zone": "homes", "activity": RAISING, "source": "raising", "hand": n}
 		n += 1
 		if n >= RAISING_HANDS:
 			break
@@ -441,9 +446,18 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 		var side := home["side"] as Vector2
 		var out2 := home["out"] as Vector2
 		var k := int(a.person.get("index", 0))
+		if activity == RAISING:                      # beside the door, a step from the wall
+			k = 0
 		target = (home["door"] as Vector2) + out2 * (1.6 + 0.9 * float(k)) + side * (-1.4 + 2.2 * float(k))
 		a.target_yaw = atan2(out2.x, out2.y) + (PI if bool(a.act.get("face_house", false)) else 0.0)
 		a.face_yaw_set = true
+		var lad: Dictionary = house_ladder.call(String(a.person.get("home", ""))) if activity == RAISING and int(plan.get("hand", 1)) == 0 and house_ladder.is_valid() else {}
+		if not lad.is_empty():
+			a.perch = lad
+			var foot: Vector3 = lad.foot
+			var in2: Vector3 = (lad.top as Vector3) - foot
+			target = Vector2(foot.x, foot.z)
+			a.target_yaw = atan2(in2.x, in2.z)
 	else:
 		var an := String(a.act.get("anchor", "stand"))
 		var cnt2 := maxi(1, places.anchor_count(zone, an))
@@ -737,6 +751,8 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.aside.at = Vector2.ZERO
 		a.aside.v = Vector2.ZERO
 		a.put = a.pos
+	if _on_ladder(a, dt):
+		return
 	var was := Vector2(a.pos.x, a.pos.z)
 	_live(a, dt)
 	if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
@@ -754,6 +770,33 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.speed_now = a.vel.length()
 		if a.speed_now < 0.03:
 			a.speed_now = 0.0
+
+
+## Up the ladder when he has come to his work, down before he goes anywhere else. True while it has him.
+func _on_ladder(a: Agent, dt: float) -> bool:
+	if a.perch.is_empty():
+		return false
+	var up := a.activity == RAISING and a.phase == PH_AT
+	if not up and a.climb <= 0.0:
+		if a.activity != RAISING:
+			a.perch = {}
+		return false
+	a.climb = move_toward(a.climb, 1.0 if up else 0.0, dt / CLIMB_S)
+	var foot: Vector3 = places.ground(Vector2(a.perch.foot.x, a.perch.foot.z))
+	var top: Vector3 = a.perch.top
+	# the rungs first, then the step in onto the planks
+	var f := a.climb
+	a.pos = foot.lerp(Vector3(foot.x, top.y, foot.z), minf(1.0, f / 0.8)).lerp(top, clampf((f - 0.8) / 0.2, 0.0, 1.0))
+	a.yaw = a.target_yaw if up else a.yaw
+	a.put = a.pos
+	a.base = Vector2(a.pos.x, a.pos.z)
+	if f <= 0.0:
+		a.pos = foot
+		a.put = foot
+		a.base = Vector2(foot.x, foot.z)
+		if not up and a.phase == PH_WALK:
+			_route(a, a.target)
+	return true
 
 
 ## A holder (the bucket crew) walks a held resident by saying where to be and how fast; the body goes there smoothly.

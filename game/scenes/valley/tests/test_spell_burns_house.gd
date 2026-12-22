@@ -6,6 +6,7 @@ extends SceneTree
 ##   SB3  burnt: the Chronicle marks a dwelling burned and counts one ruin more, answering to his deed
 ##   SB4  the live fire's site is dropped (he walks away): the house is still to be drawn burnt
 ##   SB5  the town's own fire (debug_ignite) burns for real in the house the record names when he is near
+##   SB6  he walks away from it: it burns down without him, no live fire stands still for ever
 ## godot --headless --path game --script res://scenes/valley/tests/test_spell_burns_house.gd [-- secs=300]
 
 var _p := 0
@@ -51,7 +52,9 @@ func _go() -> void:
 	var id := "cottage_nw"
 	var at := tm.house_pos(id)
 	lv.action_equip_weapon_in_slot(1, "spell_staff")
-	lv.world.teleport_player(lv.player_actor, at + Vector3(0.0, 0.3, 9.0))
+	# before the front door, where the wall is plaster and timber (behind stands the stone chimney, which does not burn)
+	var out2: Vector2 = lv.ai_director.residents.places.home(id)["out"]
+	lv.world.teleport_player(lv.player_actor, at + Vector3(out2.x, 0.0, out2.y) * 9.0 + Vector3(0.0, 0.3, 0.0))
 	var site: ValleyMatterSite = null
 	for i in 1200:
 		site = sp.ensure_site_near(at)
@@ -64,28 +67,25 @@ func _go() -> void:
 		return
 	var ruins0 := _ruined(town)
 	lv.set_live_weather("clear")
-	var eye := lv.player_actor.global_position + Vector3(0, 1.4, 0)
-	var thatch := _thatch_seen(site, eye)
-	print("    %d points of thatch in his sight" % thatch.size())
-	var roof: Vector3 = thatch[0] if not thatch.is_empty() else at + Vector3(0, 2.9, 0)
 	lv.action_select_spell(0)
 	var lit := false
 	var t0 := Time.get_ticks_msec()
 	while not lit and Time.get_ticks_msec() - t0 < 60000:
-		sp.cast(lv.local_slot, lv.player_actor.global_position + Vector3(0, 1.4, 0), roof)
-		await _frames(45)
+		await _cast_at(sp, at + Vector3(0.0, 2.9, 0.0))
 		lit = String(m.house(town, id).get("state", "")) == "burning"
 	_ok("SB1", lit and String(m.house(town, id).by) == "player", "the thatch is alight and the record says who (%s)" % str(m.house(town, id)))
-	for k in range(1, mini(7, thatch.size())):          # he means it: along the whole roof
-		sp.will_of(int(sp.players[lv.local_slot].actor)).cur = 74.0       # (rested between casts)
-		sp.cast(lv.local_slot, eye, thatch[k])
-		await _frames(50)
+	for k in 4:                                       # he means it
+		await _cast_at(sp, at + Vector3(0.0, 2.9, 0.0))
+	var said := -1
 	t0 = Time.get_ticks_msec()
 	while String(m.house(town, id).get("state", "")) == "burning" and Time.get_ticks_msec() - t0 < int(secs * 1000.0):
 		await _frames(10)
+		if (Time.get_ticks_msec() - t0) / 20000 != said:
+			said = (Time.get_ticks_msec() - t0) / 20000
+			print("    %d s: %d%% gone, %d fires" % [said * 20, ValleyTownMarks._lost(site), site.watch.fires.size()])
 	var st := String(m.house(town, id).get("state", ""))
 	var lost := ValleyTownMarks._lost(site)
-	_ok("SB2", st == "burnt" and lost >= TownMarks.BURNT_FROM and site.watch.fires.is_empty(),
+	_ok("SB2", st == "burnt" and lost >= TownMarks.BURNT_FROM,
 		"out after %d s of play: %s, %d%% of it gone" % [(Time.get_ticks_msec() - t0) / 1000, st, lost])
 	lv.session.chronicle.call(&"run_to_tick", tm.tick() + 120)
 	var by_him := false
@@ -115,6 +115,13 @@ func _go() -> void:
 		for s: ValleyMatterSite in sp.sites:
 			burns = burns or (s.site_id == seen and not s.watch.fires.is_empty())
 	_ok("SB5", seen != "" and seen != id and burns, "the town's fire is in %s, and it burns before him" % seen)
+	# ... and he walks away from it
+	lv.world.teleport_player(lv.player_actor, tm.house_pos(seen) + Vector3(0.0, 0.3, 130.0))
+	t0 = Time.get_ticks_msec()
+	while tm._live(seen) and Time.get_ticks_msec() - t0 < 20000:
+		tm.step()
+		await _frames(1)
+	_ok("SB6", burns and not tm._live(seen) and int(m.house(town, seen).get("live", 0)) >= TownMarks.BURNT_FROM and m.variant_of(town, seen) == &"burnt", "left alone it burns down: its live site is gone, and it is to be drawn burnt")
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -122,34 +129,21 @@ func _go() -> void:
 	quit(1 if _f > 0 else 0)
 
 
-## Points of the roof's thatch that a straight line from `eye` meets first, spread along the house.
-static func _thatch_seen(site: ValleyMatterSite, eye: Vector3) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	var f: Dictionary = site.footprint
-	var from := site.region.world_to_cell(site.to_local(eye))
-	for k in 24:
-		for up in 10:
-			var to := Vector3(lerpf(f.from.x, f.to.x, 0.08 + 0.84 * k / 23.0), lerpf(f.from.y, f.to.y, 0.45 + 0.05 * up), lerpf(f.from.z, f.to.z, 0.5))
-			var d := to - from
-			var n := int(d.length())
-			var hit := ""
-			var at := Vector3.ZERO
-			for q in n:
-				var c := from + d * (float(q) / n)
-				if not site.region.inside_cell(Vector3i(c)):
-					continue
-				var id: int = site.region.sim.get_cell(Vector3i(c))
-				if id != 0 and site.region.phase_of[id] == 0:
-					hit = String(site.region.sim.get_material_name(id))
-					at = c
-					break
-			if hit == "thatch":
-				out.append(site.to_world(site.region.cell_to_world(at)))
-				break
-	var spread: Array[Vector3] = []
-	for q in mini(7, out.size()):
-		spread.append(out[q * out.size() / mini(7, out.size())])
-	return spread
+## As a player does it: he looks at the place and lets the staff go (LivingValley.action_cast_spell).
+func _cast_at(sp: ValleySpellCaster, p: Vector3) -> void:
+	sp.will_of(int(sp.players[lv.local_slot].actor)).cur = 74.0       # (rested between casts)
+	var pc := lv.player_ctrl
+	for i in 6:
+		var d := p - pc.cam.global_position
+		pc.cam_yaw = atan2(-d.x, -d.z)
+		lv.player_actor.face_yaw = atan2(d.x, d.z)
+		pc.cam_pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2)
+		await _frames(2)
+	print("    aims at %s, gets %s" % [p, lv._solve_shot(34.0, 0.0, 0.4)["aim_point"]])
+	var res := lv.action_cast_spell(1.0)
+	if not bool(res.get("ok", false)):
+		print("    cast: ", res)
+	await _frames(55)
 
 
 func _ruined(town: int) -> int:

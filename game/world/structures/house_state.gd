@@ -92,11 +92,13 @@ static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: 
 					heap = heap * 1.2 - 0.62
 			if y < 0 or heap <= 0.0:
 				continue
-			for k in 1 + int(heap * 9.0):
+			for k in 1 + int(heap * 9.0 + VoxelVolume.hash3(x, 7, z) * 1.6):
 				if y + k >= sz.y or data[c + layer * (y + k)] != 0:
 					break
-				var h := FireDamagePass._h(c + layer * (y + k), seed)
-				data[c + layer * (y + k)] = int(chr[h % chr.size()]) if (h >> 9) % 5 < 2 else int(ash[h % ash.size()])
+				# (by place, in lumps of two: a hash of the running index striped the heaps like tread plate)
+				var h := VoxelVolume.hash3(x / 2, y + k, z / 2 + seed % 1000)
+				var h2 := VoxelVolume.hash3(z, x, y + k + 31)
+				data[c + layer * (y + k)] = int(chr[int(h2 * 0.999 * chr.size())]) if h < 0.38 else int(ash[int(h2 * 0.999 * ash.size())])
 				n += 1
 	var lo: Vector3i = sp.lo
 	var hi: Vector3i = sp.hi
@@ -125,8 +127,9 @@ static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: 
 	return n
 
 
-## The builders' yard: a ladder up to the first planks, and a stack of sawn timber at the foot of the wall.
-static func _yard(vol: VoxelVolume, sp: Dictionary, y0: int, pole: int, fresh: Array, x0: int, x1: int, z0: int, z1: int, seed: int) -> void:
+## The builders' yard: a ladder up to the first planks, and a stack of sawn timber at the foot of the wall. Returns the
+## ladder for whoever climbs it: [x, y, z at its foot, x, y, z on the planks], voxels of the volume.
+static func _yard(vol: VoxelVolume, sp: Dictionary, y0: int, pole: int, fresh: Array, x0: int, x1: int, _z0: int, z1: int, seed: int) -> Array:
 	var sz := vol.get_size()
 	var wall_lo := int(sp.wall_lo)
 	var put := func(x: int, y: int, z: int, id: int) -> void:
@@ -143,12 +146,13 @@ static func _yard(vol: VoxelVolume, sp: Dictionary, y0: int, pole: int, fresh: A
 		if (y - y0) % 5 == 3:
 			for r in range(2, 9):
 				put.call(lx + r, y, z, int(fresh[0]))
-	var sx := x0 + 4
+	var sx := x0 + 4 if lx > (x0 + x1) / 2 else x1 - 40      # beside the ladder, not under it
 	for row in 4:
 		for k in 5 - row:
 			for a in 34:
 				for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-					put.call(sx + a, y0 + row * 3 + q.y, z0 + row + k * 3 + q.x, int(fresh[(row + k) % fresh.size()]))
+					put.call(sx + a, y0 + row * 3 + q.y, z1 + 3 - row - k * 3 - q.x, int(fresh[(row + k) % fresh.size()]))
+	return [lx + 5, y0, mini(z1 + 6, sz.z - 1), lx + 16, deck + 1, z1 - 4]
 
 
 ## Saved in time: smoke has licked up the walls in broad tongues, a hole is burnt in the thatch, its rim charred. It is
@@ -194,6 +198,7 @@ static func _scorched(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 		data[i] = int((soot if c == FireDamagePass.C_PLASTER else chr)[FireDamagePass._h(i, seed) % (soot.size() if c == FireDamagePass.C_PLASTER else chr.size())])
 		res["sooted" if c == FireDamagePass.C_PLASTER else "charred"] += 1
 	vol.set_data(data)
+	res["loose"] = _settle(vol, int(sp.wall_lo), [], seed)      # no flake of the roof hangs in the air over the hole
 	return res
 
 
@@ -384,5 +389,5 @@ static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 					put.call(a if ax else w + inw, y, w + inw if ax else a, plank)
 	vol.set_data(data)
 	res["loose"] = _settle(vol, wall_lo, [], seed)
-	_yard(vol, sp, y_ground if y_ground >= 0 else maxi(0, wall_lo - 8), pole, fresh, x0, x1, z0, z1, seed)
+	res["ladder"] = _yard(vol, sp, y_ground if y_ground >= 0 else maxi(0, wall_lo - 8), pole, fresh, x0, x1, z0, z1, seed)
 	return res

@@ -2,17 +2,17 @@ shader_type spatial;
 // Additive MatterSim gas (build_gas_mesh surface "add": fire, ember motes). See matter_gas.gdshader.
 // A burning house was a flat yellow glow: every cell's square added to the ones behind it until all were the same
 // yellow. A flame now covers part of what is behind it (premultiplied), so red tips stand before orange before the
-// bright foot; one cell in four throws a tall tongue that sways and is torn off at its tip, and one in twelve an ember
+// bright foot; two cells in five throw a tall tongue that sways and is torn off at its tip, and one in twelve an ember
 // that is carried up over the roof and falls out of the draught.
 render_mode blend_premul_alpha, depth_draw_never, cull_disabled, unshaded, shadows_disabled;
 
-uniform float brightness = 0.95;
+uniform float brightness = 0.85;
 uniform float cube = 0.045;         // m: a flame is built of squares this wide, stepped in four heats, as VoxelFlame's are cubes
 varying vec2 v_q;
 varying float v_hash;
 varying float v_half;               // half the billboard, m
-uniform float cover = 0.55;        // how much of what is behind it a flame hides
-uniform float tongue_h = 2.1;      // x its own size: how tall a tongue stands
+uniform float cover = 0.78;        // how much of what is behind it a flame hides
+uniform float tongue_h = 3.0;      // x its own size: how tall a tongue stands
 uniform float ember_m = 4.5;       // m an ember is carried
 varying flat float v_kind;         // 0 a lick, 1 a tongue, 2 an ember
 varying float v_loop;               // 0 let go .. 1 burnt out
@@ -36,7 +36,7 @@ void vertex() {
 	v_half = size * 0.5 * grow;
 	v_loop = loop_t;
 	float h4 = fract(h1 * 71.7 + h3 * 13.3);
-	v_kind = h4 < 0.083 ? 2.0 : (h4 < 0.33 ? 1.0 : 0.0);
+	v_kind = h4 < 0.083 ? 2.0 : (h4 < 0.46 ? 1.0 : 0.0);
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	vec4 world = MODEL_MATRIX * vec4(VERTEX, 1.0);
@@ -88,7 +88,7 @@ void fragment() {
 		heat = clamp((m.y * 0.5 + 0.5) * 0.85 + d * 0.35 - 0.12, 0.0, 1.0);        // bright at the foot, red at the tip
 	}
 	heat = floor(heat * 5.0) / 4.0;
-	vec3 core = mix(COLOR.rgb, vec3(1.0, 0.80, 0.42), 0.65);
+	vec3 core = mix(COLOR.rgb, vec3(1.0, 0.62, 0.16), 0.7);      // (a paler heart washed out to cream against the evening sky)
 	vec3 col = heat < 0.5 ? mix(core, COLOR.rgb, heat * 2.0) : mix(COLOR.rgb, COLOR.rgb * vec3(0.55, 0.16, 0.06), heat * 2.0 - 1.0);
 	float flick = 0.85 + 0.15 * sin(TIME * 17.0 + v_hash * 60.0);
 	float a = clamp(COLOR.a, 0.0, 1.0);

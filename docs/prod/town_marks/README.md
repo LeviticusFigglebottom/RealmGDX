@@ -10,7 +10,7 @@ lamps, its household and the town's mood read it, so what people feel and what t
 | House state | What it means | What is seen |
 |---|---|---|
 | `burning` | on fire, by a spell (`by: player`) or the town's own fire (`by: town`) | the live fire, if its site is awake; else the ruin and its smoke |
-| `burnt` | at least 45 % of it is gone | charred frame, blackened lower walls, the roof down at one end, no lamps; smoke for a day |
+| `burnt` | at least a third of it is gone (a cottage burnt right out loses 47 %: stone and floors do not burn) | charred frame, blackened lower walls, the roof down at one end, no lamps; smoke for a day |
 | `scorched` | less is gone: it was saved | soot up the walls, a hole in the thatch; lived in; mended in 8 days |
 | `scaffold` | the town has paid for it | new timber, poles and planks, no roof yet; two of the household at work by day |
 | (no mark) | whole | as built, to the last voxel |

@@ -98,6 +98,10 @@ func _watch(site: ValleyMatterSite) -> void:
 
 const OUT_AFTER_S := 15.0              # a fire dies down and flares up again: it is out when nothing has burned this long
 var _other := 0
+const EMBERS_S := 40.0                 # ... or when it has eaten nothing more of the house this long, though embers glow
+const LEFT_M := 90.0                   # every player farther than this: the house is left to burn
+var _looked := 0
+var _eaten := {}                       # house -> [percent lost, msec when that last grew]
 var _quiet := {}                       # house with a live site -> msec since when nothing burns there (-1: it burns)
 
 
@@ -105,10 +109,25 @@ func _watch_out() -> void:
 	if _caster == null or not is_instance_valid(_caster):
 		return
 	var now := Time.get_ticks_msec()
+	if now - _looked < 1000:
+		return
+	_looked = now
 	for site: ValleyMatterSite in _caster.sites:
 		if not _quiet.has(site.site_id) or String(marks.house(town, site.site_id).get("state", "")) != "burning":
 			continue
-		if not site.watch.fires.is_empty() or site.region.hot_spots(1).size() > 0:
+		var lost := _lost(site)
+		if lost > int(_eaten.get(site.site_id, [-1, 0])[0]):
+			_eaten[site.site_id] = [lost, now]
+		var alight := not site.watch.fires.is_empty() or site.region.hot_spots(1).size() > 0
+		if alight and _far(site):
+			# Left to itself: a site nobody is near does not step, so its fire would stand still for ever. It burns down.
+			marks.set_burning(town, site.site_id, 100, String(marks.house(town, site.site_id).by), tick())
+			_out(site, true, true)
+			_caster.remove_site(site)
+			return
+		if alight and now - int(_eaten[site.site_id][1]) > int(EMBERS_S * 1000.0) and lost > 0:
+			_out(site, true)                          # only embers are left: it takes nothing more
+		elif alight:
 			_quiet[site.site_id] = -1
 		elif int(_quiet[site.site_id]) < 0:
 			_quiet[site.site_id] = now
@@ -120,6 +139,13 @@ func _watch_out() -> void:
 const LIGHT_M := 70.0                  # the town's fire burns for real when a player is this near
 var caster_of := Callable()            # () -> ValleySpellCaster, made on first use
 var _lit := {}                         # house -> the day its live fire was lit
+
+
+func _far(site: ValleyMatterSite) -> bool:
+	for a: Variant in world.get(&"players"):
+		if is_instance_valid(a) and (a as Node3D).global_position.distance_to(site.xf.origin) < LEFT_M:
+			return false
+	return true
 
 
 ## The town's own fire, seen: the house the record names burns in the thatch as any house does, so that the bucket chain
@@ -163,11 +189,11 @@ static func _lost(site: ValleyMatterSite) -> int:
 	return clampi(100 - 100 * int(site.region.count_box(f.from, f.to, int(f.stride)).solid) / base, 0, 100)
 
 
-func _out(site: ValleyMatterSite, going: bool) -> void:
+func _out(site: ValleyMatterSite, going: bool, all_of_it := false) -> void:
 	if marks == null or String(marks.house(town, site.site_id).get("state", "")) != "burning" or (not going and not site.watch.fires.is_empty()):
 		return
 	if String(marks.house(town, site.site_id).by) == "town":
-		marks.live_fire_out(town, site.site_id, _lost(site))       # the town's fire goes on in the ledger; this house is decided
+		marks.live_fire_out(town, site.site_id, 100 if all_of_it else _lost(site))       # the town's fire goes on in the ledger; this house is decided
 		return
 	marks.set_burning(town, site.site_id, _lost(site), "player", tick())
 	marks.burnt_out(town, site.site_id, tick(), int(world.get(&"local_slot")) if world.get(&"local_slot") != null else 0)
@@ -182,6 +208,7 @@ func bind_residents(r: ValleyResidents) -> void:
 	if r == null or r == _residents or marks == null:
 		return
 	_residents = r
+	r.house_ladder = ladder_of
 	r.house_state = func(home: String) -> StringName: return marks.variant_of(town, home)
 	if not marks.changed.is_connected(_on_changed):
 		marks.changed.connect(_on_changed)
@@ -222,6 +249,8 @@ func step(block := false) -> void:
 			return
 		last[_patch_for] = {"state": String(drawn.get(_patch_for, "")), "timings": _patch.timings.duplicate(), "result": _patch.result.duplicate(), "error": _patch.error}
 		_patch = null
+		if marks.variant_of(town, _patch_for) == &"scaffold" and _residents != null and is_instance_valid(_residents):
+			_residents.house_changed(_patch_for)          # the ladder stands: up with him
 	for id: String in houses():
 		var want := marks.variant_of(town, id)
 		if want != &"" and _live(id):
@@ -232,6 +261,33 @@ func step(block := false) -> void:
 				step(true)
 			return
 	_smokes(t)
+
+
+var _made := {}                        # house -> what its last redrawing left word of ({ladder, off}; written on the worker)
+var _ladders := {}                     # house -> {foot, top}, world metres
+
+
+## The scaffold's ladder at house `id` in the world ({} without one).
+func ladder_of(id: String) -> Dictionary:
+	if marks.variant_of(town, id) != &"scaffold" or (_patch != null and _patch_for == id):
+		return {}
+	if not _ladders.has(id):
+		var made: Dictionary = _made.get(id, {})
+		var l: Array = made.get("ladder", [])
+		var ow: Node3D = world.get(&"overworld")
+		if l.size() < 6 or ow == null:
+			return {}
+		var xf: Transform3D = ow.global_transform * (((ow.get(&"dress") as Dictionary)["xf"] as Array)[CraftCellPatch.site_index(ow, id)] as Transform3D)
+		var off: Vector3 = made.off
+		_ladders[id] = {foot = xf * (Vector3(l[0], l[1], l[2]) / 16.0 + off), top = xf * (Vector3(l[3], l[4], l[5]) / 16.0 + off)}
+	return _ladders[id]
+
+
+## A prefab's own offset from its volume's corner, metres (VoxelCraft.finish_structure).
+static func _prefab_off(meta: Dictionary) -> Vector3:
+	if int(meta.get("m", 2)) == 1:
+		return Vector3(-float(int(meta.lot[0]) + 4) * 0.5, -float(meta.gy), -float(int(meta.lot[2]) + 4) * 0.5) / 16.0
+	return Vector3(-float(int(meta.lo[0]) + int(meta.hi[0]) + 1) * 0.5, -float(meta.y0), -float(int(meta.lo[2]) + int(meta.hi[2]) + 1) * 0.5) / 16.0
 
 
 func _live(id: String) -> bool:
@@ -250,9 +306,13 @@ func _draw(id: String, want: StringName) -> void:
 		return
 	var sd := int((((ow.get(&"dress") as Dictionary)["sites"] as Array)[si] as Dictionary)["seed"])
 	var mats: Dictionary = (M4BiomeData.profile(&"temperate_meadow", &"hearthfolk").get("materials", {}) as Dictionary).duplicate(true)
+	var made := {}
+	_ladders.erase(id)
+	_made[id] = made
 	_patch = CraftCellPatch.replace_site(ow, id, func(vol: VoxelVolume, meta: Dictionary) -> void:
 		var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else null
-		HouseState.apply(vol, pal, mats, want, sd, int(meta.get("y0", meta.get("gy", -1)))))
+		made["ladder"] = (HouseState.apply(vol, pal, mats, want, sd, int(meta.get("y0", meta.get("gy", -1)))) as Dictionary).get("ladder", [])
+		made["off"] = _prefab_off(meta))
 	_patch.light_scale = 0.0 if marks.empty_house(town, id) else 0.4
 
 

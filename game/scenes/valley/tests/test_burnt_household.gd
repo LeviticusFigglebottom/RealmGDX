@@ -3,6 +3,7 @@ extends SceneTree
 ##   BH1  before: at two in the night the household of cottage_nw sleeps in its own house
 ##   BH2  its house a ruin: they all sleep at the tavern, no one else has moved
 ##   BH3  raised again: at noon two of them are at work on their own house, facing it; they still sleep at the tavern
+##   BH7  with a ladder at the scaffold the first of them is up on the planks, and climbs down before he walks away
 ##   BH4  whole: they are home again, nobody hammers
 ##   BH5  the town's reasons say ruins as long as the burnt house stands before their eyes, and not after (nor before)
 ##   BH6  planted: with the record unbound the ruin changes nobody's bed
@@ -69,6 +70,28 @@ func _go() -> void:
 		at_it = at_it and to.length() < 5.0 and Vector2(sin(a.yaw), cos(a.yaw)).dot(-(h["out"] as Vector2)) > 0.9 and a.pose_kind == &"hammer"
 	_ok("BH3", hands.size() == ValleyResidents.RAISING_HANDS and at_it and folk.all(func(a: Variant) -> bool: return String(r.plan_of(a, 23 * 60, false).activity) != ValleyResidents.RAISING and r.lodging_of(a) == ValleyResidents.LODGING),
 		"%d of them hammer at their own house at noon, and still lodge at the tavern" % hands.size())
+	var hh: Dictionary = r.places.home(HOUSE)
+	var by: Vector2 = (hh["door"] as Vector2) + (hh["out"] as Vector2) * 1.2 + (hh["side"] as Vector2) * 2.5
+	var foot := r.places.ground(by)
+	var top := foot + Vector3(-hh["out"].x, 0.0, -hh["out"].y) * 0.6 + Vector3(0.0, 2.1, 0.0)
+	r.house_ladder = func(home: String) -> Dictionary: return {foot = foot, top = top} if home == HOUSE else {}
+	var w: Variant = hands[0]
+	r._begin(w, r.plan_of(w, 12 * 60, false), true)
+	for i in 300:
+		r._tick_agent(w, 1.0 / 60.0)
+	var on_top: float = w.pos.distance_to(top)
+	r._begin(w, r.plan_of(w, 20 * 60, false), false)
+	r._tick_agent(w, 1.0 / 60.0)
+	var not_at_once: float = w.pos.y - foot.y
+	var flew := 0.0
+	for i in 420:
+		var was: Vector3 = w.pos
+		r._tick_agent(w, 1.0 / 60.0)
+		if was.y - r.places.ground(Vector2(was.x, was.z)).y > 0.3:       # in the air he only goes down, he does not walk off
+			flew = maxf(flew, Vector2(w.pos.x - foot.x, w.pos.z - foot.z).length())
+	_ok("BH7", on_top < 0.05 and not_at_once > 1.5 and flew < 0.75 and w.climb <= 0.0 and w.pos.distance_to(foot) > 0.5 and absf(w.pos.y - r.places.ground(Vector2(w.pos.x, w.pos.z)).y) < 0.05,
+		"the first of them works on the planks (%.2f m from the spot), climbs down before he goes, and never walks on air (%.2f m)" % [on_top, flew])
+	r.house_ladder = Callable()
 	var keep: Callable = r.house_state
 	r.house_state = Callable()
 	_ok("BH6", folk.all(func(a: Variant) -> bool: return r.lodging_of(a) == HOUSE), "planted: without the record they would sleep in the ruin")
