@@ -1084,7 +1084,7 @@ func _on_menu_quit_requested() -> void:
 ## Validates a `.rlmsav` file via SaveGame and transitions into the target world scene with load metadata.
 func load_world_from_save(save_path: String, header: Dictionary = {}, scene_override: String = "") -> Dictionary:
 	ensure_core_initialized()
-	var vr := SaveGame.validate_file(save_path)
+	var vr := SaveGame.validate_or_backup(save_path)
 	if not bool(vr.get("ok", false)):
 		var msg := String(vr.get("error", "invalid save file"))
 		route_error.emit("invalid_save", msg)
