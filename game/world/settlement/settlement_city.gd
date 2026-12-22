@@ -1560,6 +1560,11 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 		if String(corners[bi][1]) == "" and to_a.normalized().dot(to_c.normalized()) > -0.1:
 			blunt.append([here + to_a.normalized() * minf(6.0, to_a.length() * 0.4), ""])
 			blunt.append([here + to_c.normalized() * minf(6.0, to_c.length() * 0.4), ""])
+		elif String(corners[bi][1]) == "w" and to_a.normalized().dot(to_c.normalized()) > -0.1:
+			# The end of a gate's own run: cut the same on both sides, what is left of the run still stands in the gate's line.
+			var cut := minf(6.0, minf(to_a.length(), to_c.length()) * 0.4)
+			blunt.append([here + to_a.normalized() * cut, "w"])
+			blunt.append([here + to_c.normalized() * cut, "w"])
 		else:
 			blunt.append(corners[bi])
 	return [blunt, gates]

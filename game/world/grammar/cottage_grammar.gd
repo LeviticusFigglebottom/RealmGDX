@@ -625,9 +625,9 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 				trace.append("rebuilt: roof %s (ladder step %d), fresh timber, %s band from h %d" % [nr, step, band_d.infill, band_d.h])
 	if bool(ctx.get("fresh", false)) and cond == &"new":
 		# content.age_bias below 0: a house just raised, its oak not yet silvered and its straw still yellow.
-		if not p.materials.timber in STONE_INFILL and not monolithic:
+		if not STONE_INFILL.has(p.materials.timber) and not monolithic:
 			p.materials.timber = &"freshoak"
-		if p.materials.thatch in [&"straw", &"thatch", &"hay"]:
+		if [&"straw", &"thatch", &"hay"].has(p.materials.thatch):
 			p.materials.thatch = &"freshthatch"
 	var c_raw: Variant = b.get("condition", 255)
 	var wear_val: float = 1.0 - clampf(float(c_raw) / 255.0, 0.0, 1.0) if (c_raw is int or c_raw is float) else 0.4
@@ -791,7 +791,7 @@ static func _facing(b: Dictionary, ctx: Dictionary) -> StringName:
 
 const REGION_BAY := 24           # voxels: 1.5 m
 const REGION_CLEAR := 48         # the main room's open floor, 3 by 3 m
-const REGION_WAY := 16           # the way from the door to the hearth, the beds and the stairs, 1 m (at 18 the furniture is pushed onto the stair foot)
+const REGION_WAY := 16           # the way from the door to the hearth, the beds and the stairs, 1 m
 
 
 static func _lot(b: Dictionary) -> Rect2i:

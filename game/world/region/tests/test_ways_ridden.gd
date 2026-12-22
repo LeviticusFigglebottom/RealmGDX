@@ -3,14 +3,17 @@ extends SceneTree
 ## every gate of its towns and over every bridge, nothing stands up more than LIP_M, no slope is steeper than a cart climbs, and
 ## nothing bars the way. The country is built as the game builds it, without pictures; rays go down on three tracks every ten
 ## centimetres and feel what a hoof would meet.
-##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..4] [only=gates]
+##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..6] [only=gates]
 ## A horse's own bulk goes along the middle too (a rail or a leaf that stands too near). A set is a seed and three places; the first four
-## hold all ten peoples. No way ends short of a dungeon's mouth or of a square's middle: both stand beside it. Belorgard's own bridge has a test of its own (test_hub_bridge_ridden). Planted: a sill laid across a way, and a step in it.
+## hold all ten peoples. No way ends short of a dungeon's mouth or of a square's middle: both stand beside it. Belorgard's own bridge has a test of its own (test_hub_bridge_ridden). Through every
+## gate, both ways, goes a cart's box and a horse with her rider, whether or not a way was felt there.
+## Planted: a sill laid across a way, a step in it, and in a gate a rail at a horse's chest and a beam at the rider's head.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const SETS := [[1, "town:hearthfolk", "town:fjordfolk", "village:clanfolk"], [2, "town:fenfolk", "city:imperial", "village:hedgefolk"],
 	[3, "town:wellfolk", "town:steppe_riders", "village:hearthfolk"], [4, "town:forgefolk", "town:canopy_kin", "village:imperial"],
-	[1, "village:clanfolk", "village:clanfolk", "village:clanfolk"]]            # the lead's ride of 2026-12-22
+	[1, "village:clanfolk", "village:clanfolk", "village:clanfolk"],            # the lead's ride of 2026-12-22
+	[1], [3]]                                                                  # New Journeys' own countries, no towns set into them: the first is what a player gets who touches nothing (Fenothas)
 const LIP_M := 0.10
 const GRADE := 0.32                  # over a metre: the lanes are laid at 1 in 4 at most, and a little for the cells
 const STEP_M := 0.1
@@ -72,6 +75,44 @@ static func bulk(space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y
 	return "%s %s %s, %.1f m off" % [String(co.name).left(34), sh.get_class(), str((sh as BoxShape3D).size.snappedf(0.1)) if sh is BoxShape3D else "", Vector2(c.origin.x, c.origin.z).distance_to(p)]
 
 
+## What stops a horse and her rider, or a cart, in the gate at `pos` that faces `dir`: they go in, and they go out. The horse feels
+## ahead as HorseBody does, a ray from her chest 1.7 m on; the cart is 1.9 m wide, the rider's head 2.7 m up.
+static func gate_bars(space: PhysicsDirectSpaceState3D, pos: Vector2, dir: Vector2, y0: float) -> Array:
+	var out: Array = []
+	for on: Vector2 in [-dir, dir]:
+		var n := Vector2(-on.y, on.x)
+		var said := {}
+		var y := y0
+		for i in 51:
+			var p := pos + on * (float(i) * 0.2 - 5.0)
+			var g := ground(space, p, y)
+			if is_inf(g):
+				if not said.has("ground"):
+					out.append([p, "no ground in the gate"])
+				said["ground"] = true
+				continue
+			y = g
+			var turned := Basis(Vector3(on.x, 0, on.y), Vector3.UP, Vector3(-on.y, 0, on.x))
+			for of: Array in [["a cart", Vector3(2.2, 1.4, 1.9), 0.65], ["a rider's head", Vector3(0.5, 1.0, 0.6), 1.7]]:
+				var shape := BoxShape3D.new()
+				shape.size = of[1]
+				var q := PhysicsShapeQueryParameters3D.new()
+				q.shape = shape
+				q.collision_mask = 1
+				q.transform = Transform3D(turned, Vector3(p.x, g + float(of[2]) + shape.size.y * 0.5, p.y))
+				var hit := space.intersect_shape(q, 1)
+				if not hit.is_empty() and not said.has(of[0]):
+					said[of[0]] = true
+					out.append([p, "%s strikes %s" % [of[0], String((hit[0]["collider"] as Node).name).left(34)]])
+			for side: float in [0.0, 0.5, -0.5]:
+				var from := Vector3(p.x + n.x * side, g + HorseBody.WALL_RAY_Y, p.y + n.y * side)
+				var ray := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3(on.x, 0, on.y) * (HorseBody.BODY_HALF + 0.6), 1))
+				if not ray.is_empty() and not said.has("horse"):
+					said["horse"] = true
+					out.append([p, "a horse refuses %s, %.2f m over the ground at %s" % [String((ray["collider"] as Node).name).left(34), (ray["position"] as Vector3).y - g, str((ray["position"] as Vector3).snappedf(0.1))]])
+	return out
+
+
 ## Faults along a stretch of heights taken STEP_M apart: [[metres along, what]].
 static func judge(hs: PackedFloat64Array) -> Array:
 	var out: Array = []
@@ -116,7 +157,11 @@ func _ride(set_i: int, only: String) -> void:
 	SettlementPlanner.tool_facts = spec.slice(1).map(func(p: String) -> Dictionary: return Lab.facts_of(p))
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
-	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false, "seed": int(spec[0])})
+	var journey: ValleySession = null
+	if spec.size() == 1:                              # as a New Journey has it: its towns from the world's own past
+		journey = ValleySession.new()
+		journey.boot({"seed": int(spec[0]), "player_slots": [0], "jump_in_year": 2})        # LivingValley.jump_in_year
+	vw.build_valley(journey, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false, "seed": int(spec[0])})
 	SettlementPlanner.tool_facts = []
 	var rg: RegionPager = vw.region
 	_ok(rg != null, "set %d: a country opened, seed %d" % [set_i, rg.design.seed_val if rg != null else -1])
@@ -133,7 +178,7 @@ func _ride(set_i: int, only: String) -> void:
 	for rec: Dictionary in d.settlement_recs:
 		for w: Dictionary in rec.get("walls", []):
 			if bool(w["gate"]):
-				gates.append([w["pos"], "%s %s %s" % [rec["culture"], rec["tier"], rec["hamlet_id"]]])
+				gates.append([w["pos"], "%s %s %s" % [rec["culture"], rec["tier"], rec["hamlet_id"]], w["dir"]])
 	print("       %s; %d gates, %d bridges" % [str(spec.slice(1)), gates.size(), d.bridges.size()])
 	# ---- the ways: every road, and every town's main streets
 	var ways: Array = []
@@ -149,6 +194,7 @@ func _ride(set_i: int, only: String) -> void:
 	var plant_at := Vector2.INF
 	var barred := Vector2.INF
 	var late := 0
+	var gate_planted := false
 	for way: Array in ways:
 		var pts: PackedVector2Array = way[1]
 		var L := SettlementPlanner.poly_len(pts)
@@ -203,6 +249,43 @@ func _ride(set_i: int, only: String) -> void:
 				await _planted(vw, space, p, pa[1], y)
 			k += STEP_M
 		_close(hs, faults, way, L, d, gates)
+	# ---- through every gate, in and out
+	var through := 0
+	for gt: Array in gates:
+		var gp: Vector2 = gt[0]
+		var gd: Vector2 = (gt[2] as Vector2).normalized()
+		at[0] = Vector3(gp.x, 5, gp.y)
+		var t2 := Time.get_ticks_msec()
+		while not [gp, gp + gd * 7.0, gp - gd * 7.0].all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)) and Time.get_ticks_msec() - t2 < 60000:
+			await process_frame
+		await physics_frame
+		await physics_frame
+		var bars := gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
+		while bars.any(func(b0: Array) -> bool: return String(b0[1]).contains("SiteFence")) and Time.get_ticks_msec() - t2 < 180000:      # the pager's own barrier, till the site's walls are in
+			await physics_frame
+			bars = gate_bars(space, gp, gd, rg.ground_y(gp.x, gp.y))
+		through += 1
+		for b1: Array in bars:
+			(faults.get_or_add("gate", []) as Array).append("%s at (%.1f, %.1f), %s, gate at (%.1f, %.1f)" % [b1[1], (b1[0] as Vector2).x, (b1[0] as Vector2).y, gt[1], gp.x, gp.y])
+		if bars.is_empty() and through > 0 and not gate_planted:
+			gate_planted = true
+			var gy := ground(space, gp, rg.ground_y(gp.x, gp.y))
+			for beam: Array in [["a rail at a horse's chest", 0.9, "a horse"], ["a beam at the rider's head", 2.4, "a rider's head"]]:
+				var body := StaticBody3D.new()
+				var cs := CollisionShape3D.new()
+				var bx := BoxShape3D.new()
+				bx.size = Vector3(0.2, 0.2, 6.0)
+				cs.shape = bx
+				body.add_child(cs)
+				vw.add_child(body)
+				body.global_transform = Transform3D(Basis(Vector3(gd.x, 0, gd.y), Vector3.UP, Vector3(-gd.y, 0, gd.x)), Vector3(gp.x, gy + float(beam[1]), gp.y))
+				await physics_frame
+				await physics_frame
+				var felt := gate_bars(space, gp, gd, gy).filter(func(b2: Array) -> bool: return String(b2[1]).begins_with(String(beam[2])))
+				_ok(felt.size() == 2, "%s across a gate stops them going in and going out" % beam[0])
+				body.free()
+				await physics_frame
+	_ok(gates.is_empty() or gate_planted, "a gate stood clear for the planted beams (%d gates gone through)" % through)
 	var n_bad := 0
 	for kind: String in faults:
 		n_bad += (faults[kind] as Array).size()

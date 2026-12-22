@@ -3,7 +3,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 ## Chronicle places (site_plans.json) and the culture asked, as town_lab.gd does, then photographs. GPU:
 ##
 ##   REALM_REGION=1 godot --path game --script res://world/settlement/tools/tier_frames.gd -- out=<dir> --saves-root=<dir> \
-##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=10] [views=road,gate,square,street,above]
+##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=12,19] [eye=1.7] [views=road,gate,square,street,above]
 ##
 ## Views (tier_<n>_<culture>_<tier>_<view>.png): road 95 m out along the arrival road, gate before the first gate, square
 ## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
@@ -18,7 +18,7 @@ func _run() -> void:
 	var args := {}
 	for a: String in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
-	var hour := String(args.get("hour", "10")).to_int()
+	var hours: PackedStringArray = String(args.get("hour", "10")).split(",", false)      # hour=12,19: every view at noon and at dusk
 	var only: PackedStringArray = String(args.get("only", "")).split(",", false)
 	var vw: PackedStringArray = String(args.get("views", "road,ride1,ride2,ride3,ride4,ride5,gate,square,street,quarter,compound,wall,bridge,bank,slope,slope2,mouth,above")).split(",", false)
 	var facts: Array = []
@@ -146,7 +146,6 @@ func _run() -> void:
 			str(top.slice(0, 9).map(func(x: String) -> String: return "%s %d x %.1f s" % [x, int(per[x][0]), int(per[x][2]) / 1000000.0]))])
 		var crowd: Array = lv.find_children("*", "SettlementCrowd", true, false)
 		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
-		snap["hour"] = hour
 		snap["minute"] = 0
 		for v: Array in views_of(rg.design, rec):
 			if not vw.has(String(v[0])):
@@ -154,23 +153,27 @@ func _run() -> void:
 			var at: Vector2 = v[1]
 			var tgt: Vector2 = v[2]
 			var up := float(v[3])
+			if up < 5.0 and args.has("eye"):
+				up = String(args["eye"]).to_float()
 			var d := (tgt - at).normalized()
 			var stand := at - d * 3.0 if up < 5.0 else c
 			world.teleport_player(rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
 			rider.set("face_yaw", atan2(d.x, d.y))
 			await _until(func() -> bool: return rg.collision_live(at.x, at.y) or up > 5.0, 60.0)
 			await _seconds(2.0)
-			lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
-				"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
-			cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + up, at.y)
-			cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + float(v[4]), tgt.y))
-			cam.make_current()
-			rider.visible = up > 5.0
-			await _seconds(3.0)                       # the crowd finds who is near
-			await _save("%s_%s" % [tag, v[0]])
-			if not crowd.is_empty():
-				print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
-			print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
+			for hr: String in hours:
+				snap["hour"] = hr.to_int()
+				lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
+					"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+				cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + up, at.y)
+				cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + float(v[4]), tgt.y))
+				cam.make_current()
+				rider.visible = up > 5.0
+				await _seconds(3.0)                       # the crowd finds who is near
+				await _save("%s_%s%s" % [tag, v[0], "" if hours.size() == 1 else "_h" + hr])
+				if not crowd.is_empty():
+					print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
+				print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
 	OS.kill(OS.get_process_id())
 
 
