@@ -119,6 +119,7 @@ func _run() -> void:
 	await physics_frame
 	var shifts1 := int(lv.session.surfaces.player_state(lv.local_slot).get("shifts_worked", 0))
 	shown.append(["smithy", _toast(lv) if shifts1 == shifts0 + 1 else ""])
+	TestArms.give(lv)
 	lv.action_select_weapon_slot(4)
 	lv.action_select_spell(1)
 	await physics_frame

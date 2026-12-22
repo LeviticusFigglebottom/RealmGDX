@@ -39,6 +39,8 @@
 #  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
+#  (24) skill_trees_lint tests + check  cloud SK: six attributes, twenty skills, ten paired tiers; every key bounded and
+#                                       read by its consumer, every skill learned by doing, both themes' words
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -273,6 +275,8 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "skill_trees_lint tests (planted faults)"                    pytest_suite tools/skill_trees/tests
+gate "skill_trees_lint (cloud SK: every perk wired, bounded, a real choice)" $PY -I -B tools/skill_trees/skill_trees_lint.py
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests

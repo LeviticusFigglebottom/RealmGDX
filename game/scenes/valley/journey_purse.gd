@@ -129,9 +129,9 @@ static func kit_stack_key(id: String) -> String:
 
 
 ## Applies the wizard background's starting coin and kit to `slot` once, on a fresh journey: the purse becomes
-## `starting_coin` crowns in copper pennies (replacing the default starting purse), and each `starting_gear` entry
-## goes into the satchel as one `kit.*` stack. Returns the record kept in `journey["background_start"]`; empty
-## when the background carries neither.
+## `starting_coin` crowns in copper pennies (replacing the default starting purse). The `starting_gear` is in the ledger
+## already, as real items (StartGear). Returns the record kept in `journey["background_start"]`; empty when the background
+## carries neither.
 static func apply_background_start(session: Object, slot: int, bg: Dictionary) -> Dictionary:
 	if session == null or bg.is_empty() or session.get("purse") == null or session.get("surfaces") == null:
 		return {}
@@ -153,17 +153,11 @@ static func apply_background_start(session: Object, slot: int, bg: Dictionary) -
 	var kit: Array = []
 	var led := _ledger(session)
 	if led != null and led.is_slot_active(slot):
-		var comms: Dictionary = led.slot_state(slot).get("commodities", {})
+		# Items lane: the things themselves came with the person (StartGear, as the slot joined); this keeps their names.
 		for g: Variant in gear:
 			var id := kit_id(String(g))
-			if id == "":
-				continue
-			var key := kit_stack_key(id)
-			if comms.get(key) is Dictionary:
-				(comms[key] as Dictionary)["count"] = int((comms[key] as Dictionary).get("count", 0)) + 1
-			else:
-				comms[key] = {"id": id, "count": 1, "freshness_state": KIT_FRESHNESS, "quality_band": KIT_QUALITY, "unit_kg": KIT_UNIT_KG}
-			kit.append(id)
+			if id != "":
+				kit.append(id)
 		if led.has_method(&"_recompute_encumbrance"):
 			led.call(&"_recompute_encumbrance", led.slot_state(slot))
 	purse.adopt(slot)

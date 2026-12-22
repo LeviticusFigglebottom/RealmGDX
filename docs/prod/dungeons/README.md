@@ -16,8 +16,8 @@ A level is built as before (plan, builder, walk lint). This lane added what the 
   mushrooms, trophy poles, roots. Flooded: broken columns, boats, lit weed. Lava: falls, obsidian, fissures. Lair: ribs, skulls.
 - **Motion** (`valley_site_dungeon_fx.gd`): flames in one MultiMesh, flicker, beams, falling water, sparks, motes.
 - **Foes**: every pack stands in the room it was planned for (`ValleySiteDungeons.layout_of`; the barrow's placer had put each species
-  in one room) and has a body. `MonsterForms` (`data/monsters/forms.json`, 48 species) builds the ones without a hand-made rig: before
-  it bandits, wights, cults, trolls and golems fought **unseen**, because the bestiary skips a species whose rig does not build.
+  in one room) and has a body: the creature kit's (`data/creatures/<id>.json`, docs/prod/creatures/README.md), one draw call a species.
+  Before it bandits, wights, cults, trolls and golems fought **unseen**. (This lane's own stand-ins, `MonsterForms`, are gone.)
 - **Traps bite** (`LivingValley.SITE_TRAPS`): a tread springs the plate; the interact key makes it safe. Open lava burns. Neither kills.
 - The level is drawn in 128-voxel pieces of merged mesh: about half the vertices, what is behind the lens is not drawn, and an opened
   lock redraws one piece.
@@ -37,14 +37,14 @@ Its skeletons were finished but only tools and tests mounted them. They are now 
 
 ## Tools (all under `game/tools/visual_audit/`)
 `dungeon_kind_frames.gd` (every kind in the living valley; `walk=<s>` walks a level by real input, `kinds=home` the barrow),
-`spell_form_frames.gd`, `s10_spell_frames.gd`, `monster_forms_sheet.gd`, `scenes_lane_frames.gd playthrough play_s=<s>`.
+`spell_form_frames.gd`, `s10_spell_frames.gd`, `scenes_lane_frames.gd playthrough play_s=<s>`.
 
 ## Release check
 The exported flow probe has a `player_keys` step: no developer key on Controls, F12 silent.
 
 ## Pictures
 `frames/`: `kinds_a.jpg`, `kinds_b.jpg` (the thirteen kinds), `spell_forms_moving.jpg`, `spell_forms_standing.jpg` (columns: the seven
-schools), `s10_sheet.jpg` (the burning house and the composed casts), `walk_barrow_and_home.jpg`, `vault_playthrough.jpg`, `monster_forms.jpg`.
+schools), `s10_sheet.jpg` (the burning house and the composed casts), `walk_barrow_and_home.jpg`, `vault_playthrough.jpg`.
 
 ## Known wrong
 - Burnt remains fall into large striped heaps (MatterSim keeps their volume).

@@ -315,6 +315,10 @@ $godotSuites = @(
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
     # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
+    # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
+    @{ Name = "test_sk_book"; Script = "res://tests/sk/test_sk_book.gd" },
+    # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
+    @{ Name = "test_sk_trees_live"; Script = "res://tests/sk/test_sk_trees_live.gd" },
     # Cloud SK part grit: brawling, athletics and smithing trees learned and felt from New Journey (player input; minutes).
     @{ Name = "test_sk_grit"; Script = "res://tests/sk/test_sk_grit.gd" },
     # Cloud SK part grit: every grit effect key at its consumer, perk vs the other side (headless, seconds).
@@ -470,6 +474,8 @@ if ($Profile -eq "full") {
         # Cloud U part 6: the measured ride, 20 km in each of the six presets (about 30 min on Linux; bands in the test).
         @{ Name = "test_measured_ride"; Script = "res://tests/ride/test_measured_ride.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
+        # Motion: everybody who walks, measured as drawn, at 30, 60 and 144 fps (starts itself once a rate; about 6 minutes).
+        @{ Name = "test_walk_smooth"; Script = "res://tests/motion/test_walk_smooth.gd" },
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
         @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },

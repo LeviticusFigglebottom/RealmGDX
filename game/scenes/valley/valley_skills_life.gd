@@ -335,6 +335,7 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 			"hint": "About one level of drill. Past level %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
 			"enabled": not at_cap,
 		})
+	choices.append_array(ValleySkillBookLife.trainer_choices(lv))  # cloud SK: unlearn a chosen weapon perk
 	choices.append({"id": "leave", "text": "Thank him and go", "hint": "", "enabled": true})
 	_card.present({
 		"title": "The Drill-Master",
@@ -355,6 +356,12 @@ func _present_card(lv: Node, notice: Dictionary) -> void:
 func _on_card_choice(choice_id: String) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv):
+		return
+	if choice_id.begins_with("sk:"):  # cloud SK: the drill-master's retraining
+		var sk := ValleySkillBookLife.of(lv)
+		var n := sk.trainer_choice(lv, choice_id) if sk != null else {}
+		apply_felt_mods(lv)
+		_present_card(lv, n)
 		return
 	if not choice_id.begins_with("lesson_"):
 		_card.dismiss()
