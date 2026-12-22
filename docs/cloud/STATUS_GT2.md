@@ -7,8 +7,10 @@
 | answered | claude/trial-stage3 | b033b701 | RES_1222_075632_lead_core.md: 188/193, 3 fail also on base ae62fb98 (crime_chain, phase_r0_ui_triage, ai_round_three timing), 2 load-flaky (rig fp_view, valley_site_dungeon_mount SM8) | 0 SCRIPT ERROR | test_ai_round_three R3-PERF-02 numbers on Windows |
 | answered | claude/trial-stage3 | 295bef01 | RES_1222_094000_lead_core.md: 186/194; NEW config_validator G01 pin (prod-weapons pref); base failures as before; valley_mounts + ai_round_three timing; valley_site_dungeon_mount SM8 flaky | 0 SCRIPT ERROR | valley_mounts ridden-horse tick and ai_round_three numbers on Windows |
 | answered | claude/trial-stage3 | d6028e77 | RES_1222_110734_lead_core.md: 192/194, only ai_round_three and valley_mounts timing budgets (base too) | 0 SCRIPT ERROR | those two numbers on Windows |
-| running | claude/prod-look | 5f16e72f | core + overhaul of REQ_1222_110443_look (083226 and 100958 superseded) | - | - |
+| running | claude/prod-look | d488a9fb | core + overhaul of REQ_1222_122929_look (083226, 100958, 110443, 114147 superseded) | - | - |
+| left | claude/trial-stage3 | - | core of 123958_lead: left per INBOX 07:45 ET (combined tree coming) | - | - |
 | queued | claude/prod-perf-graphics | ca4b03e9 | core of REQ_1222_100708_perf-town2 | - | - |
+| queued | claude/prod-nature | a215626b | core of REQ_1222_124642_nature_d | - | - |
 | answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
 ## Log
@@ -38,3 +40,5 @@
 - heartbeat 2026-12-22 12:50 UTC
 - 2026-12-22 12:59 UTC: 110443_look core 40/194; test_landmarks_dry fails (watermill approach under water), pushed early
 - heartbeat 2026-12-22 12:59 UTC
+- 2026-12-22 13:09 UTC: INBOX 07:45 ET read. Stopped 5f16e72f core at 75/194 (only test_landmarks_dry failed); started core of 122929_look on d488a9fb. 110443 and 114147 answered as superseded. 123958_lead core left per INBOX. Queue after: 100708_perf-town2, 124642_nature_d.
+- heartbeat 2026-12-22 13:09 UTC
