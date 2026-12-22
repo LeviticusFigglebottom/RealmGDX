@@ -153,7 +153,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 p = UV;
+	vec2 p = clamp(UV, 0.0, 1.0);      // (at a multisampled edge UV lies a little outside: pow() of it is no number, and the glow makes a white blot of that)
 	float a = 0.0;
 	vec3 col = c1;
 	float body = 0.0;                 // 1: covers what is behind, 0: only adds light
@@ -169,8 +169,8 @@ void fragment() {
 		col *= boost;
 		body = 0.35;
 	} else if (kind == 6) {
-		float x = abs(UV.x - 0.5) * 2.0;
-		a = pow(1.0 - x, 1.6) * pow(UV.y, 1.3) * (0.75 + 0.25 * vn(vec2(UV.x * 5.0 + v_seed, UV.y * 2.0 - TIME * 0.7)));
+		float x = min(abs(p.x - 0.5) * 2.0, 1.0);
+		a = pow(1.0 - x, 1.6) * pow(p.y, 1.3) * (0.75 + 0.25 * vn(vec2(UV.x * 5.0 + v_seed, UV.y * 2.0 - TIME * 0.7)));
 		a *= smoothstep(0.0, 0.25, v_u) * (1.0 - smoothstep(0.55, 1.0, v_u));
 		col = mix(c1, c0, 1.0 - x) * boost * 0.7;
 	} else if (kind == 7) {

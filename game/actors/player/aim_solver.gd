@@ -41,10 +41,11 @@ static func launch_velocity(muzzle: Vector3, target: Vector3, speed: float, grav
 	return RangedArrowProjectile.solve_launch(muzzle, target, speed, gravity)["velocity"] as Vector3
 
 
-## A muzzle the shot can leave from: `wanted` (the bow hand, the staff tip) unless world collision stands
-## between the shooter's chest and it, in which case the chest itself.
+## A muzzle the shot can leave from: `wanted` (the bow hand, the staff tip) unless the world or a body stands
+## between the shooter's chest and it, in which case the chest itself (a shot begun inside a body would miss it).
 static func clear_muzzle(space: PhysicsDirectSpaceState3D, chest: Vector3, wanted: Vector3, exclude: Array[RID]) -> Vector3:
 	if space == null:
 		return wanted
-	var q := PhysicsRayQueryParameters3D.create(chest, wanted, 1, exclude)
+	var q := PhysicsRayQueryParameters3D.create(chest, wanted, AIM_MASK, exclude)
+	q.collide_with_areas = true
 	return chest if not space.intersect_ray(q).is_empty() else wanted
