@@ -138,9 +138,9 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
-	# A sculpted person of the crowd brings the two coarse parts anybody still measures (the trunk, for what is slung on
-	# it), made on the worker; the other thirteen were made here, on the main thread, and never drawn.
-	var made: Dictionary = d.get("coarse", {}) if d.get("figure_model") != null else {}
+	# A sculpted person of the crowd brings the boxes of the two coarse parts anybody still measures (the trunk, for what
+	# is slung on it), found on the worker; the fifteen part meshes were made here, on the main thread, and never drawn.
+	var boxes: Dictionary = d.get("coarse", {}) if d.get("figure_model") != null else {}
 	for b: StringName in RigParts.BONES:
 		var n := Node3D.new()
 		n.name = String(b)
@@ -150,10 +150,10 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		rest[b] = n.position
 		(_body if parent == &"" else bones[parent] as Node3D).add_child(n)
 		bones[b] = n
-		if (d.parts as Dictionary).has(b) and (made.is_empty() or made.has(b)):
+		if (d.parts as Dictionary).has(b) and boxes.is_empty():
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
-			mi.mesh = made[b] if made.has(b) else RigPhysique.part_mesh(d.parts[b])
+			mi.mesh = RigPhysique.part_mesh(d.parts[b])
 			mi.visible = false               # a source for the bake and a box for tools; never drawn
 			n.add_child(mi)
 			meshes[b] = mi
@@ -177,7 +177,7 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		sh.basis = VoxelGear.FOREARM_FRAME
 		(bones[&"lower_arm_l"] as Node3D).add_child(sh)
 		sockets[&"shield_l"] = sh
-	_make_sling_sockets()
+	_make_sling_sockets(boxes)
 	eye_local = ((d.eye as Vector3) - (joints[&"head"] as Vector3)) * S
 	for b: StringName in RigParts.BONES:
 		_bone_list.append(bones[b] as Node3D)
@@ -897,19 +897,21 @@ func _pose_script(pose: Dictionary, far: bool) -> void:
 ## The two sling places, from the drawn parts' boxes: "shield_back", the top of the back's middle, item +Z (the
 ## face) out behind him, a little across along the strap; "buckler_belt", the left of the belt, a little behind the
 ## hip, out of the swing of the left arm, the face out to his left.
-func _make_sling_sockets() -> void:
-	var torso := meshes.get(&"torso") as MeshInstance3D
-	var hips := meshes.get(&"hips") as MeshInstance3D
-	if torso != null and torso.mesh != null and not sockets.has(&"shield_back"):
-		var tb := torso.mesh.get_aabb()
+func _make_sling_sockets(boxes: Dictionary) -> void:
+	for b: StringName in [&"torso", &"hips"]:
+		var mi := meshes.get(b) as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			boxes = boxes.merged({b: mi.mesh.get_aabb()}, true)
+	if boxes.has(&"torso") and not sockets.has(&"shield_back"):
+		var tb: AABB = boxes[&"torso"]
 		var sb := Node3D.new()
 		sb.name = "shield_back"
 		sb.position = Vector3(tb.get_center().x, tb.end.y - SLING_DROP * S, tb.position.z - SLING_GAP * S)
 		sb.basis = Basis(Vector3.UP, PI)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
-	if hips != null and hips.mesh != null and not sockets.has(&"buckler_belt"):
-		var hb := hips.mesh.get_aabb()
+	if boxes.has(&"hips") and not sockets.has(&"buckler_belt"):
+		var hb: AABB = boxes[&"hips"]
 		var bb := Node3D.new()
 		bb.name = "buckler_belt"
 		bb.position = Vector3(hb.end.x + SLING_GAP * S, hb.get_center().y, hb.position.z + hb.size.z * 0.3)

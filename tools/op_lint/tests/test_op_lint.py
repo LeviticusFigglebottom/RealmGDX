@@ -145,6 +145,54 @@ def test_match_on_a_name_is_open_whatever_its_type(tmp_path):
         assert run().returncode == code, pattern
 
 
+ASKS = {
+    "a mesh's arrays": "func f(m: ArrayMesh) -> void:\n\tvar a := m.surface_get_arrays(0)",
+    "a mesh of no known type": "func f(d: Dictionary) -> void:\n\tvar a: Array = d[1].surface_get_arrays(0)",
+    "through another function": "func g(m: Mesh) -> PackedVector3Array:\n\treturn m.get_faces()\nfunc f(m: Mesh) -> void:\n\tvar a := g(m)",
+    "a shape from a mesh": "func f(m: BoxMesh) -> void:\n\tvar s := m.create_trimesh_shape()",
+    "a body from an instance": "func f(m: MeshInstance3D) -> void:\n\tm.create_trimesh_collision()",
+    "a mesh into a surface tool": "func f(m: Mesh) -> void:\n\tvar s := SurfaceTool.new()\n\ts.append_from(m, 0, Transform3D())",
+    "a texture's image": "func f(t: ImageTexture) -> void:\n\tvar i := t.get_image()",
+    "a multimesh's row": "func f(m: MultiMesh) -> void:\n\tvar x := m.get_instance_transform(0)",
+    "a multimesh's rows": "func f(m: MultiMesh) -> void:\n\tvar x := m.buffer",
+    "the server itself": "func f(r: RID) -> void:\n\tvar x := RenderingServer.mesh_get_surface(r, 0)",
+    "the server's texture": "func f(r: RID) -> void:\n\tvar x := RenderingServer.texture_2d_get(r)",
+}
+SILENT = {
+    "making a mesh": "func f(a: Array) -> void:\n\tvar m := ArrayMesh.new()\n\tm.add_surface_from_arrays(3, a)\n\tvar b := m.get_aabb()",
+    "a shape's own faces": "func f(s: ConcavePolygonShape3D) -> void:\n\tvar a := s.get_faces()",
+    "an image's bytes": "func f(i: Image) -> void:\n\tvar a := i.get_data()",
+    "a multimesh filled": "func f(m: MultiMesh, b: PackedFloat32Array) -> void:\n\tm.buffer = b\n\tm.set_instance_transform(0, Transform3D())",
+    "the arrays of a box": "func f(b: BoxMesh) -> void:\n\tvar a := b.get_mesh_arrays()",
+    "the layout of a format": "func f(n: int) -> void:\n\tvar a := RenderingServer.mesh_surface_get_format_index_stride(n, n)",
+    "making things on the server": "func f() -> void:\n\tvar r := RenderingServer.mesh_create()\n\tRenderingServer.free_rid(r)",
+}
+
+
+def lint(root, body, start="f"):
+    (root / "a.gd").write_text("extends Node\n%s\nfunc go() -> void:\n\tvar id := WorkerThreadPool.add_task(%s)\n" % (body, start), encoding="utf-8")
+    return subprocess.run([sys.executable, TOOL, "--root", str(root), "--baseline", str(root / "none.json")], capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("name", ASKS)
+def test_a_worker_asks_the_renderer(tmp_path, name):
+    """The main thread alone answers; it hung for ever when it was waiting for that worker (test_person_foe, 2026-12-22)."""
+    r = lint(tmp_path, ASKS[name])
+    assert r.returncode == 1 and "READS BACK  a.gd:" in r.stdout
+    assert "READS BACK" not in lint(tmp_path, ASKS[name] + "\nfunc idle() -> void:\n\tpass", "idle").stdout      # on the main thread it may
+
+
+@pytest.mark.parametrize("name", SILENT)
+def test_a_worker_asks_nothing(tmp_path, name):
+    assert "READS BACK" not in lint(tmp_path, SILENT[name]).stdout
+
+
+def test_a_job_made_from_another(tmp_path):
+    """The task is the parent's run; the one that runs may be the child's (FigureModel.ArmJob)."""
+    body = "class Job extends RefCounted:\n\tfunc run() -> void:\n\t\tpass\nclass Arms extends Job:\n\tvar m: Mesh\n\tfunc run() -> void:\n\t\tvar a := m.surface_get_arrays(0)\nvar j: Job"
+    assert "READS BACK  a.gd:8" in lint(tmp_path, body, "j.run").stdout
+
+
 def test_a_task_nobody_keeps_the_id_of(tmp_path):
     g = tmp_path / "g"
     (g / "tests").mkdir(parents=True)
