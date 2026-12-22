@@ -16,3 +16,8 @@ AUDIT_1 on accessibility: no way to remap keys, no pad binding for 58 actions, "
 3. **No key's name in any sentence**: prompts and texts ask for the action and get its present key or glyph; a lint that catches the next one.
 4. Holds and toggles, larger text without cut words on every page, colour is never the only sign.
 Prove it as a player does: one first hour by pad events alone, one with every key remapped.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_T.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

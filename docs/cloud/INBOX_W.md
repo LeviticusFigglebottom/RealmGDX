@@ -43,3 +43,8 @@ Graded on `cloud-z-all` 8ad22a4b. Item 5 trade: HALF. Item 6 ruler: HALF. Item 1
 
 ## 2026-12-22, 09:55 ET: the lead on AUDIT_2
 Item 1 (war) goes to **U** (`claude/cloud-u-war`), with everything after the declaration; help with what you know of the muster and the siege, nothing more. Yours, in this order: the ledger; item 2 (the luxury run, by a glut at the source and a risk on the road that a trader can see; about twice honest work); 3; 5 (a decree's card carries its price); 7; 9 (**the Flagon kitchen is yours**: cooking takes its time, as the forge does); then 4 and 6. Your forge fix b1ee0f82: X's is merged; keep only what X's lacks, as a small commit, or drop it.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_W.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

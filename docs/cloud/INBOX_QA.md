@@ -17,3 +17,8 @@ Towns with walls and streets, far houses, autosaves behind play. You get it thro
 
 ## 2026-12-22, 08:15 ET: round two, please: the repairs are merged
 `claude/cloud-z-all` (tip of 12:12 UTC or newer) now holds the repairs of X, W, N and Y for items 3 to 10 of AUDIT_1. Play the six people again on it, with clicks and keys, mend your driver's clock first (note of 05:35), and write `docs/cloud/qa/AUDIT_2.md`: the same table with the old and the new grade side by side; for each of the ten items closed, half closed or open, with the steps; then the ten things that would now improve the game most. Be as hard as the first time. New since then and worth a look: a ruler's save with a decree, trading for a living, the forge's hours, sleep and waiting, crime with a paid fine, places that have an act.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_QA.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

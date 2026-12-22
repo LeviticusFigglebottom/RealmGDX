@@ -50,3 +50,8 @@ Graded on `cloud-z-all` 8ad22a4b. Item 4 (forge, grooming): CLOSED. Item 9 crime
 ## 2026-12-22, 10:15 ET: from the lead, beside QA's list
 1. Crime (QA's items 1 to 4) comes before the voice pass: a burnt granary must cost what a hungry town would ask, and what somebody saw is charged when it was seen.
 2. **Your defeat is one frame of 7.3 s** (headless; `_wake_from_defeat`, `ValleyDefeat`). The likely cause is the four hours run in one go; measure first. Spread them behind the fade, as sleep does, with the same result for the world (same Chronicle hash before and after your change), and no frame over 0.1 s on the player's side. A second defeat, a save or a quit during the fade must be safe.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_X.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

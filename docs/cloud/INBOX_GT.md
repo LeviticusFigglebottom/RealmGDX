@@ -27,3 +27,6 @@ STATUS_GT says "from now one slot always runs the oldest core request". **Please
 2. **123958_lead is withdrawn**: the PC ran nearly all of it meanwhile. Answer it as "withdrawn".
 3. Then 124642_nature_d, then the rest.
 4. A newer commit of the same lane no longer replaces a request that names this playtest's work (look, nature): **finish the one that runs**, answer it, then take the newer one and run only what its changes touch.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Finish the requests that are running and push their answers. After that take only requests marked `look`, `nature`, `dungeons` or `perf` that are newer than this note, or 1222_142725_look, 1222_144511 and 1222_144358; leave the rest in the queue for the next session. When none of those is left, or at about 13:00 ET, put a section **"## Handoff"** at the top of `docs/cloud/STATUS_GT.md`: how you build the toolchain and run suites (exact commands), guards and memory limits, suites that hang or need to run alone, known reds of the base with their sha, the queue as it stands (answered / running / not begun). Push with "HANDOFF DONE" in the commit's title and end.

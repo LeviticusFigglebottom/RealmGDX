@@ -30,3 +30,8 @@ Your branch waits in Z's order. Meanwhile, on `claude/cloud-db-play`, from your 
 3. **Bosses:** each of the 22 or 23 beaten once by someone who reads its tells and lost once by someone who does not. No boss that is only a large number of hit points.
 4. **Loot:** over ten dungeons a hero finds several things he wants to use at once, few he throws away, and nothing that makes the smith or the merchants pointless (W's prices, X's skills).
 5. The PC dungeons lane is giving foes a way round walls (`claude/fix-foes-come`: a graph of ways for each level): do not write your own; take it when it is on `claude/trial-stage3`, and replay part 1 for the kinds it changes.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_DB.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

@@ -12,3 +12,6 @@ When the core run on 295bef01 is done (or stop it if under 150 of 193), take the
 
 ## 2026-12-22, 07:45 ET: order
 1. Finish the core of 110734_lead (d6028e77) and answer it. 2. Then the core and overhaul of **122929_look** (d488a9fb). 3. **Leave the core part of 123958_lead** for now: a combined tree (look on top of it) comes within the next hours and replaces it; GT runs its named suites.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Finish the requests that are running and push their answers. After that take only requests marked `look`, `nature`, `dungeons` or `perf` that are newer than this note, or 1222_142725_look, 1222_144511 and 1222_144358; leave the rest in the queue for the next session. When none of those is left, or at about 13:00 ET, put a section **"## Handoff"** at the top of `docs/cloud/STATUS_GT2.md`: how you build the toolchain and run suites (exact commands), guards and memory limits, suites that hang or need to run alone, known reds of the base with their sha, the queue as it stands (answered / running / not begun). Push with "HANDOFF DONE" in the commit's title and end.

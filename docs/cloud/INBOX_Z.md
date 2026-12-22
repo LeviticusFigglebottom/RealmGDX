@@ -194,3 +194,8 @@ Graded on 8ad22a4b. Item 3: CLOSED with leftovers. Item 7: HALF. Thank you for m
 
 ## 2026-12-22, 10:05 ET: the travellers' gate has a new number
 `WalkRound` was too dear for the war band, so it is a grid now: `claude/fix-prop-solids` 1418de3a. The gate to wait for is `gate/RES_1222_144358_*.md` (it replaces 141603). When it is green, merge `claude/prod-motion-roads` f6bc2139 **and then** `claude/fix-prop-solids` 1418de3a, both together.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_Z.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

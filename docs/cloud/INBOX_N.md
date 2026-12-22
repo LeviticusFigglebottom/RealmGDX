@@ -35,3 +35,8 @@ Graded on 8ad22a4b. Item 8 time and sleep: CLOSED (the wait key, the inn asks fi
 2. The barrel's hour passes in one click, so a first-timer's minutes 40-59 are empty. This is honest, but consider letting the hour play out (a few crowd lines), or say on the card how long it takes.
 3. At the barrel at (-18.4,-14.1) the HUD names it and E does nothing (PLAY_2 R3.4).
 4. Kitchen (with W/X): the Flagon kitchen still makes in no time.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_N.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

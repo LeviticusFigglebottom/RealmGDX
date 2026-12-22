@@ -26,3 +26,8 @@ AUDIT_2's first item (`docs/cloud/qa/AUDIT_2.md`; evidence `qa/play/PLAY_2.md` R
 5. **It must fit an evening:** never more than one large event at a time, and warning enough that a player at the forge is not surprised.
 6. If the Chronicle needs new operations (`chronicle/src/sys_politics.cpp`), write them: nobody else is in that file now. Keep the goldens, the save rule (`test_save_released_formats.gd`) and determinism; a new knob goes at the end.
 7. Prove it as a player, by keys and buttons from New Journey: declare, march, fight, make peace, save in the middle and load. Once winning, once losing, once staying at home. If a whole step cannot be done, take the offer to declare war out of the game until it can.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_U.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.

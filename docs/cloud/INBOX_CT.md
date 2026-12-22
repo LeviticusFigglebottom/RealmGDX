@@ -26,3 +26,8 @@ AUDIT_2 (`docs/cloud/qa/AUDIT_2.md`, item 2): "The other towns are Belorgard ren
 4. **Only what is near lives at full cost:** a town out of sight runs on the Chronicle; you arrive and it is as the hours have left it.
 5. **Quiet:** arriving shows at most two notices; a market square is not twenty prompts.
 Prove it as a player, by keys, with the country on: walk from Belorgard into two towns and a village of different cultures, do three pieces of business in each, sleep there, come back the next day, save and load inside a town.
+
+## 2026-12-22, 10:40 ET: HANDOFF, please read at once
+The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
+Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_CT.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
+Push, write "HANDOFF DONE" in the commit's title, and end.
