@@ -75,6 +75,7 @@ var _chase_goal := Vector3i(-999, -999, -999)
 var _chase_at := -99.0
 var _tries: Dictionary = {}         # room -> walks that ended short of it
 var _epoch := 0                    # grid rebuilds (a path planned before one is stale)
+var _read_room: Dictionary = {}     # stone, patch, gaze or ward -> read or not (_reads)
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -357,6 +358,73 @@ func _best() -> DungeonBestiary:
 	return b as DungeonBestiary if b is DungeonBestiary and is_instance_valid(b) else null
 
 
+## The boss fight of the level he is on (DbBossLive), null when there is none.
+func boss_live() -> DbBossLive:
+	var v: Variant = sd.state(slot).get("boss", null)
+	return v as DbBossLive if v is DbBossLive and is_instance_valid(v) else null
+
+
+## What a boss's room asks of him beyond blow and guard, when he reads it (the skill's read_tell, drawn once for each
+## stone, patch, gaze and ward): out from under the dust and off the fire, up to the dais when the water rises, his
+## face turned from a gaze, the anchors broken while the ward holds. True when it took this tick.
+func _boss_moves(dt: float) -> bool:
+	var bl := boss_live()
+	if bl == null or bl.fight == null or not bl.engaged or bl.finished:
+		return false
+	var by := float(pace.get("walk_mps", 2.6)) * 1.6 * dt
+	var here := hero.global_position
+	for h: Dictionary in bl.hazards:
+		var at: Vector3 = h.at
+		if Vector2(at.x - here.x, at.z - here.z).length() > 1.9 or not _reads("%s@%.2f,%.2f,%.2f" % [String(h.kind), float(h.lands), at.x, at.z]):
+			continue
+		var away := Vector3(here.x - at.x, 0.0, here.z - at.z)
+		away = away.normalized() if away.length() > 0.05 else Vector3(1.0, 0.0, 0.0)
+		for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+			var goal := here + away.rotated(Vector3.UP, turn) * 2.4
+			if _can_reach(goal) and _close_in(goal, by):
+				return true
+	if bl.fight.warded and _reads("ward"):
+		var near_id := ""
+		var nd := INF
+		var pts := bl.use_points()
+		for id: String in pts:
+			if id.begins_with("anchor:") and (pts[id] as Vector3).distance_to(here) < nd:
+				nd = (pts[id] as Vector3).distance_to(here)
+				near_id = id
+		if near_id != "":
+			if nd <= DbBossLive.POINT_REACH_M:
+				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
+				return true
+			return _close_in(pts[near_id], by)
+	return false
+
+
+## A gaze about to land that he reads: he turns his back to it. True while he stands turned.
+func _turn_from_gaze() -> bool:
+	var bl := boss_live()
+	if bl == null or bl.fight == null or bl.finished or bl._gaze_at <= 0.0 or bl._gaze_at - t_fight() > 0.6 or not _reads("gaze@%.2f" % bl._gaze_at):
+		return false
+	var foe := bl.boss_rec()
+	if foe.is_empty():
+		return false
+	var to := bl.best.cell_to_world(foe.cell) - hero.global_position
+	hero.face_yaw = atan2(-to.x, -to.z)
+	hero.rotation.y = hero.face_yaw
+	return true
+
+
+func t_fight() -> float:
+	var b := _best()
+	return b.sim_time if b != null else 0.0
+
+
+## Whether he reads the thing `key`: drawn once, by the skill's read_tell.
+func _reads(key: String) -> bool:
+	if not _read_room.has(key):
+		_read_room[key] = R.chance(float(skill.get("read_tell", 0.5)))
+	return bool(_read_room[key])
+
+
 func _hook_best() -> void:
 	var b := _best()
 	if b == null or _best_hooked.has(b.get_instance_id()):
@@ -395,6 +463,9 @@ func _tick_now(dt: float) -> void:
 			if DungeonBestiary.telegraph_shown(row) and float(row.get("windup_sec", 0.0)) >= CombatProfiles.telegraph_min_sec() - 0.001:
 				_seen_tell[String(row.id)] = t
 		b.tick_combat(dt, [{"slot": pslot, "actor": hero, "untouchable": false}])
+		var bl := boss_live()
+		if bl != null:
+			bl.step()                             # what its _process does each frame of play: no frame runs in here
 	var keep := hero.global_position
 	var yaw := hero.face_yaw
 	hero.tick(dt)
@@ -1260,12 +1331,19 @@ func _fight() -> void:
 				tgt = row
 		if tgt.is_empty():
 			break                                 # only a lurker above: he walks on, it drops when it will
+		if _turn_from_gaze():
+			_tick(dt)
+			continue
 		var incoming := _incoming(foes, pw)
 		if incoming != "":
 			_defend(incoming)
 		elif _blocking:
 			hero.command(&"block", {"on": false, "dir": &""})
 			_blocking = false
+		if incoming == "" and not _blocking and _boss_moves(dt):
+			_last_exchange = maxf(_last_exchange, t - 20.0)
+			_tick(dt)
+			continue
 		if incoming == "" and not _blocking:
 			if _frac() < float(skill.get("drink_at", 0.0)) and _drink():
 				continue

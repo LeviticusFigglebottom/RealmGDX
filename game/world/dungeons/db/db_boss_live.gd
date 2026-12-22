@@ -61,6 +61,7 @@ var _dark_until := -1.0
 var _lights: Array = []               # [OmniLight3D, energy]
 var _rng: SiteRng = null
 var _burn_acc := 0.0
+var _burn_at := -1.0
 
 
 ## The fight for the level of `prep` (ValleySiteDungeons.prepare) standing in `slot`, or null when the plan has no boss.
@@ -366,7 +367,8 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 	# stones fall and fire burns
 	var keep: Array = []
 	var said_fire := false
-	_burn_acc += get_process_delta_time() if is_inside_tree() else 0.0
+	_burn_acc += clampf(now - _burn_at, 0.0, 0.25) if _burn_at >= 0.0 else 0.0   # the fight's own clock, not the frame's
+	_burn_at = now
 	var burn_now := false
 	var fr: Dictionary = R.get("fire", {})
 	if _burn_acc >= float(fr.get("burn_every_s", 0.5)):

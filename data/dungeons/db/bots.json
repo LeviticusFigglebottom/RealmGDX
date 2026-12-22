@@ -46,6 +46,21 @@
    "swing_gap_s": 0.2
   }
  },
+ "duels": {
+  "doc": "Every boss fought twice by the same hero (game/world/dungeons/db/tests/test_db_boss_duels.gd, docs/cloud/db/BOSSES.md): the reader, who knows its weakness, reads its tells and answers them, wins; the stranger, who reads nothing and never raises his guard, loses. tier: the site's tier unless tiers names another for that boss; seconds: how long a won fight may last.",
+  "seed": 7,
+  "tier": 2,
+  "tiers": {},
+  "seconds": [15, 240],
+  "reader": {
+   "read_tell": 0.95, "parry_share": 0.3, "choose_weapon": 1.0, "dodge_share": 0.15, "react_jitter_s": 0.08,
+   "drink_at": 0.4, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.25
+  },
+  "stranger": {
+   "read_tell": 0.0, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.25,
+   "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.45
+  }
+ },
  "sizes_fallback": {
   "doc": "Size bands while site_rules.json has no size_bands: a band is a span of depth tiers.",
   "order": ["hold", "delve", "deep_delve"],

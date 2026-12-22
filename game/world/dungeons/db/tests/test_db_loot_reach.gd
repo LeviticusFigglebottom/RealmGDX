@@ -239,6 +239,7 @@ func _run() -> void:
 			kitem = int(f.item_id)
 	var pr := SiteLootBook.promises(save, ps_slot)
 	var prom: Dictionary = pr.get(kid, {})
+	print("     out %s in %s link '%s' level %d want room %s point '%s' nearest '%s' used %s" % [out_ok, in2, link, int(sd.state(kslot).level), keep.room, kpid, kl.get("nearest", "?"), kl.get("used", "?")])
 	print("     toast: " + " ".join(PackedStringArray((kl.loot as Dictionary).get("lines", []))))
 	_ok(out_ok and in2 and on1 and kid != "" and led.get_item(ps_slot, kitem) != null and String(prom.get("state", "")) == "open" and String(prom.get("name", "")) != "",
 		"DL5 out by the mouth, into slot %d, down its stair: %s found; %s is promised it in the save" % [kslot, cat.row("keepsakes", kid).get("name", kid), prom.get("name", "?")])
