@@ -56,6 +56,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 @export var prefs_dir := ""
 ## Enable host AutosaveManager rotating ring (disabled automatically in --test-sweep / --check-boot).
 @export var enable_autosave := true
+## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
+## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
+var autosave_behind_play := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -704,6 +707,7 @@ func prepare_for_teardown() -> void:
 	if is_inside_tree() and get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 
+	AutosaveManager.settle_all()          # P1 perf: a save being written behind play is on disk before this valley goes
 	if autosave_manager != null and autosave_manager.autosave_completed.is_connected(_on_autosave_completed):
 		autosave_manager.autosave_completed.disconnect(_on_autosave_completed)
 
@@ -1721,6 +1725,7 @@ func _process(dt: float) -> void:
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
 			autosave_manager.flush_pending(session.game_session, {
 				"label": "%s (Autosave)" % session.settlement_name(),
+				"background": autosave_behind_play,
 			})
 
 	_hud_accum += dt
@@ -2202,6 +2207,7 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
 	var fl_opts := opts.duplicate(true)
+	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
 	return autosave_manager.flush_pending(session.game_session, fl_opts)
