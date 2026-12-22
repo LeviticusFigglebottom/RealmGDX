@@ -324,9 +324,9 @@
  "props": {
   "orrery_machine": {
    "size": [
-    4.0,
-    4.0,
-    3.5
+    2.6,
+    2.6,
+    3.0
    ],
    "blocks": true,
    "cover": "high",
@@ -336,8 +336,8 @@
   },
   "star_telescope": {
    "size": [
-    1.4,
-    2.6,
+    1.0,
+    2.4,
     2.6
    ],
    "blocks": true,
@@ -348,8 +348,8 @@
   },
   "spiral_stair": {
    "size": [
-    3.6,
-    3.6,
+    2.6,
+    2.6,
     4.0
    ],
    "blocks": true,
@@ -422,16 +422,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     6,
-     9
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -492,16 +492,18 @@
     },
     {
      "at": [
-      0.12,
-      0.88
+      0.08,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     },
     {
      "at": [
-      0.88,
-      0.88
+      0.92,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     },
     {
@@ -524,16 +526,16 @@
    "lights": [
     {
      "at": [
-      0.12,
-      0.88
+      0.08,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
     },
     {
      "at": [
-      0.88,
-      0.88
+      0.92,
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -631,10 +633,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -673,6 +677,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -681,16 +686,20 @@
       "add": [
        {
         "at": [
-         0.2,
-         0.12
+         0.17,
+         0.0
         ],
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": [
-         0.8,
-         0.12
+         0.83,
+         0.0
         ],
+        "anchor": "wall:n",
+        "min_side": 11.0,
         "prop": "construct_frame"
        }
       ]
@@ -699,7 +708,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -724,6 +741,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "crate"
       }
      ]
@@ -746,16 +764,16 @@
    "fight": true,
    "size": {
     "w": [
-     11,
-     14
+     9,
+     12
     ],
     "d": [
-     11,
-     14
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -777,17 +795,16 @@
    "props": [
     {
      "at": [
-      1.0,
-      0.3
+      0.17,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "anchor": "wall:n",
      "prop": "table"
     },
     {
      "at": [
-      0.8,
-      0.3
+      0.17,
+      0.14
      ],
      "prop": "chair"
     },
@@ -802,34 +819,35 @@
     {
      "at": [
       0.0,
-      0.15
+      0.85
      ],
-     "facing": "e",
      "anchor": "wall:w",
      "prop": "bunk"
     },
     {
      "at": [
-      1.0,
-      0.75
+      0.85,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "chest"
+     "anchor": "wall:n",
+     "prop": "brazier"
     },
     {
      "at": [
-      0.85,
-      0.06
+      1.0,
+      0.3
      ],
-     "prop": "brazier"
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "chest"
     }
    ],
    "lights": [
     {
      "at": [
       0.85,
-      0.06
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -850,8 +868,8 @@
    "cover": [
     {
      "at": [
-      0.92,
-      0.3
+      0.17,
+      0.05
      ],
      "kind": "low"
     }
@@ -874,7 +892,7 @@
     {
      "at": [
       0.06,
-      0.88
+      0.6
      ],
      "kind": "corner"
     }
@@ -882,8 +900,8 @@
    "loot": [
     {
      "at": [
-      0.95,
-      0.75
+      0.2,
+      0.1
      ],
      "kind": "chest"
     }
@@ -891,8 +909,8 @@
    "clue_spots": [
     {
      "at": [
-      0.92,
-      0.3
+      0.17,
+      0.05
      ],
      "kind": "watch_log"
     }
@@ -905,10 +923,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -947,6 +967,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -955,10 +976,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -967,7 +990,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -988,11 +1019,11 @@
      "add": [
       {
        "at": [
-        0.0,
-        0.85
+        1.0,
+        0.7
        ],
-       "facing": "e",
-       "anchor": "wall:w",
+       "anchor": "wall:e",
+       "min_side": 10.5,
        "prop": "bunk"
       }
      ]
@@ -1014,16 +1045,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     20
+     9,
+     14
     ],
     "d": [
-     18,
-     22
+     9,
+     14
     ],
     "h": [
-     12,
-     20
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1050,24 +1081,8 @@
    "props": [
     {
      "at": [
-      0.56,
-      0.38
-     ],
-     "facing": "s",
-     "repeat": {
-      "along": "u",
-      "n": [
-       4,
-       4
-      ],
-      "span": 0.6
-     },
-     "prop": "walkway_rail"
-    },
-    {
-     "at": [
       0.0,
-      0.2
+      0.25
      ],
      "facing": "n",
      "anchor": "wall:w",
@@ -1075,57 +1090,77 @@
     },
     {
      "at": [
-      0.0,
-      0.5
+      0.1,
+      0.0
      ],
-     "anchor": "wall:w",
-     "prop": "statue"
-    },
-    {
-     "at": [
-      0.9,
-      0.45
-     ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     },
     {
      "at": [
-      0.25,
-      0.45
+      0.9,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     },
     {
      "at": [
       1.0,
-      0.9
+      0.85
      ],
      "facing": "w",
      "anchor": "wall:e",
      "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "facing": "s",
+     "repeat": {
+      "along": "u",
+      "n": [
+       3,
+       3
+      ],
+      "span": 0.6
+     },
+     "min_side": 11.0,
+     "prop": "walkway_rail"
     }
    ],
    "lights": [
     {
      "at": [
+      0.1,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
       0.9,
-      0.45
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
     },
     {
      "at": [
-      0.25,
-      0.45
-     ],
-     "kind": "lantern",
-     "h": 2.0
-    },
-    {
-     "at": [
-      0.55,
-      0.15
+      0.5,
+      0.5
      ],
      "kind": "well_glow_below",
      "h": 0.0
@@ -1156,8 +1191,8 @@
    "cover": [
     {
      "at": [
-      0.56,
-      0.38
+      0.5,
+      0.1
      ],
      "kind": "low"
     }
@@ -1176,8 +1211,8 @@
      0.6
     ],
     [
-     0.08,
-     0.15
+     0.5,
+     0.25
     ]
    ],
    "ambush": [
@@ -1201,8 +1236,8 @@
    "clue_spots": [
     {
      "at": [
-      0.56,
-      0.38
+      0.5,
+      0.1
      ],
      "kind": "rail_marks"
     },
@@ -1223,10 +1258,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -1265,6 +1302,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1273,10 +1311,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -1285,7 +1325,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1310,7 +1358,7 @@
       {
        "at": [
         0.66,
-        0.38
+        0.1
        ],
        "facing": "s",
        "repeat": {
@@ -1321,12 +1369,13 @@
         ],
         "span": 0.3
        },
+       "min_side": 11.0,
        "prop": "walkway_rail"
       }
      ]
     }
    ],
-   "doc": "The stair well: a gallery round the open well of the tower, a rail across and the drop beyond it; you look down storeys, and the stair hugs the wall."
+   "doc": "The stair well: the open well of the tower in the middle of the floor, the stair hugging the wall; where it is wide a rail along the far gallery, and you look down storeys."
   },
   {
    "id": "spire_library",
@@ -1342,16 +1391,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     6,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -1442,13 +1491,6 @@
     },
     {
      "at": [
-      0.5,
-      0.12
-     ],
-     "prop": "lectern"
-    },
-    {
-     "at": [
       0.35,
       0.02
      ],
@@ -1460,6 +1502,14 @@
       0.18
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "min_side": 11.0,
+     "prop": "lectern"
     }
    ],
    "lights": [
@@ -1477,7 +1527,7 @@
       0.5
      ],
      "kind": "floating_light",
-     "h": 4.0
+     "h": 3.5
     }
    ],
    "sight": [
@@ -1496,7 +1546,7 @@
     {
      "at": [
       0.5,
-      0.12
+      0.1
      ],
      "kind": "low"
     }
@@ -1567,12 +1617,12 @@
      ],
      "add": [
       {
-       "at": "wall",
+       "at": [
+        0.12,
+        0.9
+       ],
+       "min_side": 11.0,
        "prop": "rubble"
-      },
-      {
-       "at": "wall",
-       "prop": "web_mass"
       }
      ]
     },
@@ -1602,7 +1652,11 @@
         "prop": "ritual_circle"
        },
        {
-        "at": "wall",
+        "at": [
+         0.12,
+         0.9
+        ],
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1611,10 +1665,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -1622,7 +1678,11 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.12,
+         0.9
+        ],
+        "min_side": 11.0,
         "prop": "bone_pile"
        },
        {
@@ -1648,11 +1708,12 @@
      "add": [
       {
        "at": [
-        0.2,
+        0.75,
         1.0
        ],
        "facing": "n",
        "anchor": "wall:s",
+       "min_side": 10.5,
        "prop": "table"
       }
      ],
@@ -1664,10 +1725,10 @@
      "add": [
       {
        "at": [
-        0.25,
-        0.4
+        0.3,
+        0.12
        ],
-       "facing": "e",
+       "min_side": 12.0,
        "prop": "collapsed_beam"
       }
      ]
@@ -1689,16 +1750,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -1720,7 +1781,7 @@
    "props": [
     {
      "at": [
-      0.3,
+      0.18,
       0.0
      ],
      "anchor": "wall:n",
@@ -1728,7 +1789,7 @@
     },
     {
      "at": [
-      0.7,
+      0.82,
       0.0
      ],
      "anchor": "wall:n",
@@ -1736,34 +1797,26 @@
     },
     {
      "at": [
-      1.0,
-      0.3
+      0.5,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "workbench"
-    },
-    {
-     "at": [
-      1.0,
-      0.65
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "anchor": "wall:n",
      "prop": "jar_shelf"
     },
     {
      "at": [
-      0.08,
-      0.15
+      0.0,
+      0.2
      ],
+     "anchor": "wall:w",
      "prop": "cauldron"
     },
     {
      "at": [
-      0.08,
-      0.28
+      0.0,
+      0.32
      ],
+     "anchor": "wall:w",
      "prop": "brazier"
     },
     {
@@ -1781,12 +1834,22 @@
       0.45
      ],
      "prop": "drain_grate"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "workbench"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
+      0.18,
       0.04
      ],
      "kind": "burners",
@@ -1794,7 +1857,7 @@
     },
     {
      "at": [
-      0.7,
+      0.82,
       0.04
      ],
      "kind": "burners",
@@ -1802,8 +1865,8 @@
     },
     {
      "at": [
-      0.08,
-      0.28
+      0.04,
+      0.32
      ],
      "kind": "brazier",
      "h": 1.0
@@ -1824,8 +1887,8 @@
    "cover": [
     {
      "at": [
-      0.94,
-      0.3
+      0.05,
+      0.2
      ],
      "kind": "low"
     }
@@ -1856,15 +1919,15 @@
    "loot": [
     {
      "at": [
-      0.94,
-      0.65
+      0.5,
+      0.06
      ],
      "kind": "jars"
     },
     {
      "at": [
-      0.3,
-      0.06
+      0.18,
+      0.08
      ],
      "kind": "reagents"
     }
@@ -1872,8 +1935,8 @@
    "clue_spots": [
     {
      "at": [
-      0.94,
-      0.3
+      0.82,
+      0.04
      ],
      "kind": "notes"
     },
@@ -1893,10 +1956,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -1917,6 +1982,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1940,6 +2006,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -1948,17 +2015,21 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": [
-         0.3,
-         0.75
+         0.25,
+         1.0
         ],
+        "anchor": "wall:s",
+        "min_side": 10.5,
         "prop": "anvil"
        }
       ]
@@ -1967,7 +2038,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1991,14 +2070,16 @@
      "add": [
       {
        "at": [
-        0.3,
-        0.08
+        0.18,
+        0.0
        ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": [
-        0.7,
+        0.82,
         0.0
        ],
        "anchor": "wall:n",
@@ -2007,7 +2088,7 @@
      ]
     }
    ],
-   "doc": "The laboratory: glass stills on the far wall, a cauldron over a brazier in one corner, jars of reagents along the other wall, a drain in the floor for the spills."
+   "doc": "The laboratory: glass stills on the far wall, a cauldron over a brazier in one corner, jars of reagents between, a drain in the floor for the spills."
   },
   {
    "id": "spire_observatory",
@@ -2023,16 +2104,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     8,
-     12
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -2054,20 +2135,12 @@
    "props": [
     {
      "at": [
-      0.5,
+      0.14,
       0.0
      ],
+     "facing": "e",
      "anchor": "wall:n",
      "prop": "star_telescope"
-    },
-    {
-     "at": [
-      0.0,
-      0.3
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "map_table"
     },
     {
      "at": [
@@ -2080,41 +2153,50 @@
     },
     {
      "at": [
-      1.0,
-      0.2
+      0.8,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "anchor": "wall:n",
      "prop": "desk"
     },
     {
      "at": [
-      0.88,
-      0.2
+      0.8,
+      0.14
      ],
      "prop": "chair"
     },
     {
      "at": [
-      0.08,
-      0.3
+      0.3,
+      0.12
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "map_table"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
-      0.1
+      0.14,
+      0.05
      ],
      "kind": "starlight_slot",
-     "h": 9.0
+     "h": 4.0
     },
     {
      "at": [
-      0.08,
-      0.3
+      0.3,
+      0.12
      ],
      "kind": "candles",
      "h": 1.0
@@ -2133,11 +2215,11 @@
     ],
     [
      [
-      0.5,
+      0.14,
       0.2
      ],
      [
-      0.5,
+      0.14,
       0.0
      ]
     ]
@@ -2145,8 +2227,8 @@
    "cover": [
     {
      "at": [
-      0.08,
-      0.3
+      0.14,
+      0.05
      ],
      "kind": "low"
     }
@@ -2168,7 +2250,7 @@
    "ambush": [
     {
      "at": [
-      0.88,
+      0.94,
       0.06
      ],
      "kind": "behind_telescope"
@@ -2177,8 +2259,8 @@
    "loot": [
     {
      "at": [
-      0.94,
-      0.2
+      0.8,
+      0.08
      ],
      "kind": "star_charts"
     }
@@ -2186,14 +2268,14 @@
    "clue_spots": [
     {
      "at": [
-      0.08,
+      0.06,
       0.3
      ],
      "kind": "chart"
     },
     {
      "at": [
-      0.5,
+      0.14,
       0.0
      ],
      "kind": "dome_slot"
@@ -2207,10 +2289,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -2249,6 +2333,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -2257,10 +2342,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -2269,7 +2356,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2290,10 +2385,12 @@
      "add": [
       {
        "at": [
-        0.2,
+        0.5,
         0.0
        ],
+       "facing": "e",
        "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "star_telescope"
       }
      ]
@@ -2305,9 +2402,10 @@
       {
        "at": [
         1.0,
-        0.75
+        0.25
        ],
        "anchor": "wall:e",
+       "min_side": 10.5,
        "prop": "plinth"
       }
      ]
@@ -2329,16 +2427,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     16
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     6,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -2362,38 +2460,19 @@
     },
     {
      "at": [
-      0.08,
-      0.08
+      0.06,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.92,
-      0.08
+      0.94,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
-    },
-    {
-     "at": [
-      0.08,
-      0.8
-     ],
-     "prop": "brazier"
-    },
-    {
-     "at": [
-      0.92,
-      0.8
-     ],
-     "prop": "brazier"
-    },
-    {
-     "at": [
-      0.5,
-      0.82
-     ],
-     "prop": "lectern"
     },
     {
      "at": [
@@ -2404,35 +2483,62 @@
     },
     {
      "at": [
-      0.0,
-      0.45
-     ],
-     "anchor": "wall:w",
-     "prop": "cage"
-    },
-    {
-     "at": [
       1.0,
       0.45
      ],
      "facing": "w",
      "anchor": "wall:e",
      "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.06,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.94,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "min_side": 10.5,
+     "prop": "lectern"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
+     "prop": "cage"
     }
    ],
    "lights": [
     {
      "at": [
-      0.08,
-      0.08
+      0.06,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.92,
-      0.08
+      0.94,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
@@ -2493,7 +2599,7 @@
    "loot": [
     {
      "at": [
-      0.5,
+      0.3,
       0.86
      ],
      "kind": "grimoire"
@@ -2516,8 +2622,8 @@
     },
     {
      "at": [
-      0.5,
-      0.82
+      0.3,
+      0.9
      ],
      "kind": "grimoire"
     }
@@ -2530,10 +2636,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -2558,6 +2666,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        },
        {
@@ -2569,6 +2678,7 @@
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
        }
       ]
@@ -2577,10 +2687,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -2589,7 +2701,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2626,7 +2746,7 @@
      ]
     }
    ],
-   "doc": "The summoning room: a circle in the floor between four braziers, a cage for what came through, the grimoire on its lectern facing the circle."
+   "doc": "The summoning room: a circle in the floor between braziers, a cage for what came through where there is room, the grimoire on its lectern facing the circle."
   },
   {
    "id": "spire_bedchamber",
@@ -2642,16 +2762,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5,
-     7
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -2673,19 +2793,18 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.0
+      0.0,
+      0.12
      ],
-     "anchor": "wall:n",
+     "anchor": "wall:w",
      "prop": "bed"
     },
     {
      "at": [
-      1.0,
-      0.25
+      0.8,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "anchor": "wall:n",
      "prop": "wizard_wardrobe"
     },
     {
@@ -2698,17 +2817,8 @@
     },
     {
      "at": [
-      1.0,
-      0.65
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "desk"
-    },
-    {
-     "at": [
       0.0,
-      0.2
+      0.8
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -2717,7 +2827,7 @@
     {
      "at": [
       0.0,
-      0.8
+      0.65
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -2725,16 +2835,26 @@
     },
     {
      "at": [
-      0.7,
+      0.55,
       0.05
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "desk"
     }
    ],
    "lights": [
     {
      "at": [
-      0.7,
+      0.55,
       0.05
      ],
      "kind": "candles",
@@ -2756,8 +2876,8 @@
    "cover": [
     {
      "at": [
-      0.5,
-      0.06
+      0.06,
+      0.12
      ],
      "kind": "low"
     }
@@ -2812,7 +2932,7 @@
     {
      "at": [
       0.0,
-      0.2
+      0.8
      ],
      "kind": "mirror"
     }
@@ -2825,10 +2945,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -2867,6 +2989,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -2875,10 +2998,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -2887,7 +3012,7 @@
       "add": [
        {
         "at": [
-         0.5,
+         0.15,
          0.12
         ],
         "prop": "bones_named"
@@ -2915,7 +3040,7 @@
      "add": [
       {
        "at": [
-        0.25,
+        0.15,
         0.0
        ],
        "anchor": "wall:n",
@@ -2924,15 +3049,17 @@
       {
        "at": [
         1.0,
-        0.88
+        0.25
        ],
+       "facing": "w",
        "anchor": "wall:e",
+       "min_side": 10.5,
        "prop": "bath"
       }
      ]
     }
    ],
-   "doc": "The master's bedchamber: the bed against the far wall, a wardrobe of robes, a desk of letters, a mirror that should not be looked into."
+   "doc": "The master's bedchamber: the bed in the far corner, a wardrobe of robes, a desk of letters, a mirror that should not be looked into."
   },
   {
    "id": "spire_specimen_room",
@@ -2948,16 +3075,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     5,
-     7
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -2979,30 +3106,6 @@
    "props": [
     {
      "at": [
-      0.2,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "cage"
-    },
-    {
-     "at": [
-      0.5,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "cage"
-    },
-    {
-     "at": [
-      0.8,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "cage"
-    },
-    {
-     "at": [
       0.0,
       0.35
      ],
@@ -3021,18 +3124,10 @@
     },
     {
      "at": [
-      1.0,
-      0.25
+      0.5,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "embalming_slab"
-    },
-    {
-     "at": [
-      0.9,
-      0.85
-     ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     },
     {
@@ -3041,13 +3136,47 @@
       0.25
      ],
      "prop": "chains"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "embalming_slab"
     }
    ],
    "lights": [
     {
      "at": [
-      0.9,
-      0.85
+      0.5,
+      0.04
      ],
      "kind": "lantern",
      "h": 2.0
@@ -3068,7 +3197,7 @@
    "cover": [
     {
      "at": [
-      0.2,
+      0.1,
       0.08
      ],
      "kind": "high"
@@ -3092,7 +3221,7 @@
     {
      "at": [
       0.06,
-      0.12
+      0.2
      ],
      "kind": "behind_cage"
     }
@@ -3108,7 +3237,7 @@
     {
      "at": [
       0.92,
-      0.25
+      0.75
      ],
      "kind": "slab"
     }
@@ -3130,10 +3259,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -3172,6 +3303,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -3180,6 +3312,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        }
       ]
@@ -3188,10 +3321,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
        },
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
        }
       ]
@@ -3212,20 +3347,26 @@
      "add": [
       {
        "at": [
-        0.2,
+        0.1,
         0.0
        ],
        "anchor": "wall:n",
+       "min_side": 10.5,
        "prop": "cage"
       },
       {
-       "at": "wall",
+       "at": [
+        0.9,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The specimen room: cages along the far wall, jars of things in fluid, a dissecting slab; one cage is bent open."
+   "doc": "The specimen room: cages in the far corners, jars of things in fluid, a dissecting slab; one cage is bent open."
   },
   {
    "id": "spire_closet",
@@ -3415,6 +3556,13 @@
        {
         "at": "wall",
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3702,6 +3850,13 @@
        {
         "at": "wall",
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3960,6 +4115,13 @@
        {
         "at": "wall",
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4004,16 +4166,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     15
+     9,
+     12
     ],
     "d": [
-     12,
-     15
+     9,
+     12
     ],
     "h": [
-     4,
-     6
+     3.5,
+     5
     ]
    },
    "mirror": true,
@@ -4036,24 +4198,22 @@
     {
      "at": [
       0.0,
-      0.2
+      0.14
      ],
-     "facing": "e",
      "anchor": "wall:w",
      "prop": "cot"
     },
     {
      "at": [
       0.0,
-      0.45
+      0.86
      ],
-     "facing": "e",
      "anchor": "wall:w",
      "prop": "cot"
     },
     {
      "at": [
-      0.4,
+      0.2,
       0.0
      ],
      "anchor": "wall:n",
@@ -4061,7 +4221,7 @@
     },
     {
      "at": [
-      0.7,
+      0.8,
       0.0
      ],
      "anchor": "wall:n",
@@ -4069,44 +4229,53 @@
     },
     {
      "at": [
-      1.0,
-      0.2
+      0.5,
+      0.0
      ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "anchor": "wall:n",
      "prop": "bookcase"
     },
     {
      "at": [
-      0.0,
-      0.8
+      0.335,
+      0.0
      ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "target_butt"
-    },
-    {
-     "at": [
-      1.0,
-      0.8
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
+     "anchor": "wall:n",
      "prop": "chest"
     },
     {
      "at": [
       0.55,
-      0.06
+      0.08
      ],
      "prop": "candles"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "target_butt"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bookcase"
     }
    ],
    "lights": [
     {
      "at": [
       0.55,
-      0.06
+      0.08
      ],
      "kind": "candles",
      "h": 0.9
@@ -4127,8 +4296,8 @@
    "cover": [
     {
      "at": [
-      0.94,
-      0.8
+      0.335,
+      0.04
      ],
      "kind": "low"
     }
@@ -4159,15 +4328,15 @@
    "loot": [
     {
      "at": [
-      0.94,
-      0.8
+      0.335,
+      0.08
      ],
      "kind": "key_chest"
     },
     {
      "at": [
-      0.4,
-      0.06
+      0.2,
+      0.08
      ],
      "kind": "desk"
     }
@@ -4175,14 +4344,14 @@
    "clue_spots": [
     {
      "at": [
-      0.7,
+      0.8,
       0.04
      ],
      "kind": "lesson_notes"
     },
     {
      "at": [
-      0.06,
+      0.94,
       0.8
      ],
      "kind": "scorched_target"
@@ -4196,10 +4365,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -4238,6 +4409,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -4246,10 +4418,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -4258,7 +4432,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4280,10 +4462,10 @@
       {
        "at": [
         0.0,
-        0.62
+        0.5
        ],
-       "facing": "e",
        "anchor": "wall:w",
+       "min_side": 11.0,
        "prop": "cot"
       }
      ]
@@ -4305,16 +4487,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     17
+     9,
+     12
     ],
     "d": [
-     15,
-     18
+     9,
+     12
     ],
     "h": [
-     7,
-     10
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4336,14 +4518,6 @@
    "props": [
     {
      "at": [
-      0.5,
-      0.0
-     ],
-     "anchor": "wall:n",
-     "prop": "orrery_machine"
-    },
-    {
-     "at": [
       0.2,
       0.05
      ],
@@ -4355,15 +4529,6 @@
       0.05
      ],
      "prop": "lever"
-    },
-    {
-     "at": [
-      1.0,
-      0.35
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "winding_drum"
     },
     {
      "at": [
@@ -4380,12 +4545,39 @@
       0.2
      ],
      "prop": "chains"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "orrery_machine"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "winding_drum"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
+      0.12,
       0.15
      ],
      "kind": "orrery_lamps",
@@ -4407,7 +4599,7 @@
    "cover": [
     {
      "at": [
-      0.5,
+      0.12,
       0.12
      ],
      "kind": "high"
@@ -4469,10 +4661,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -4511,6 +4705,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -4519,6 +4714,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
@@ -4534,7 +4730,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4555,16 +4759,17 @@
      "add": [
       {
        "at": [
-        0.25,
-        0.3
+        0.12,
+        0.6
        ],
        "facing": "e",
+       "min_side": 12.0,
        "prop": "collapsed_beam"
       }
      ]
     }
    ],
-   "doc": "The orrery room: a brass orrery geared to the spire's wards against the far wall; set the planets right and a seal opens."
+   "doc": "The orrery room: the star positions cut on the far wall and the levers that set them; where the room is wide a brass orrery geared to the spire's wards in the corner. Set the planets right and a seal opens."
   },
   {
    "id": "spire_orrery_hall",
@@ -4580,16 +4785,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     24
+     9,
+     14
     ],
     "d": [
-     22,
-     26
+     9,
+     14
     ],
     "h": [
-     12,
-     18
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4617,58 +4822,14 @@
     {
      "at": [
       0.5,
-      0.25
-     ],
-     "prop": "orrery_machine"
-    },
-    {
-     "at": [
-      0.5,
-      0.25
+      0.5
      ],
      "prop": "glyph_ward"
     },
     {
      "at": [
-      0.08,
-      0.1
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.92,
-      0.1
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.08,
-      0.9
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.92,
-      0.9
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.0,
-      0.5
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "star_telescope"
-    },
-    {
-     "at": [
       1.0,
-      0.3
+      0.2
      ],
      "facing": "w",
      "anchor": "wall:e",
@@ -4683,39 +4844,84 @@
     },
     {
      "at": [
-      0.25,
+      0.0,
+      0.3
+     ],
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
       0.7
      ],
+     "anchor": "wall:w",
      "prop": "lantern_post"
     },
     {
      "at": [
       0.75,
-      0.7
+      0.0
      ],
-     "prop": "lantern_post"
+     "facing": "e",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "star_telescope"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "orrery_machine"
+    },
+    {
+     "at": [
+      0.965,
+      0.035
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.035,
+      0.965
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.965,
+      0.965
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
-      0.25
+      0.12,
+      0.1
      ],
      "kind": "orrery_lamps",
      "h": 4.0
     },
     {
      "at": [
-      0.25,
-      0.7
+      0.04,
+      0.3
      ],
      "kind": "lantern",
      "h": 2.0
     },
     {
      "at": [
-      0.75,
+      0.04,
       0.7
      ],
      "kind": "lantern",
@@ -4747,15 +4953,15 @@
    "cover": [
     {
      "at": [
-      0.5,
-      0.25
+      0.12,
+      0.1
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.08,
-      0.9
+      0.035,
+      0.965
      ],
      "kind": "high"
     }
@@ -4781,15 +4987,15 @@
    "ambush": [
     {
      "at": [
-      0.5,
-      0.1
+      0.25,
+      0.08
      ],
      "kind": "behind_orrery"
     },
     {
      "at": [
-      0.04,
-      0.95
+      0.06,
+      0.92
      ],
      "kind": "behind_pillar"
     }
@@ -4798,14 +5004,14 @@
     {
      "at": [
       0.94,
-      0.3
+      0.2
      ],
      "kind": "shelf"
     },
     {
      "at": [
-      0.5,
-      0.4
+      0.12,
+      0.25
      ],
      "kind": "orrery_base"
     }
@@ -4814,7 +5020,7 @@
     {
      "at": [
       0.5,
-      0.25
+      0.5
      ],
      "kind": "missing_planet"
     }
@@ -4827,10 +5033,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -4869,6 +5077,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -4877,10 +5086,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -4889,7 +5100,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4910,15 +5129,16 @@
      "add": [
       {
        "at": [
-        0.8,
-        0.5
+        0.83,
+        0.83
        ],
+       "min_side": 12.0,
        "prop": "boulder"
       }
      ]
     }
    ],
-   "doc": "The orrery hall: a great orrery turning under the roof in a ring of glyphs, the heavens slowly moving; the floor round it is wide and open."
+   "doc": "The orrery hall: a ring of glyphs in the floor under the turning heavens, the great orrery in its corner and the telescope along the far wall as the hall grows; the floor is wide and open."
   },
   {
    "id": "spire_ritual_circle",
@@ -4934,16 +5154,16 @@
    "fight": true,
    "size": {
     "w": [
-     20,
-     24
+     9,
+     14
     ],
     "d": [
-     20,
-     24
+     9,
+     14
     ],
     "h": [
-     10,
-     14
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -4979,59 +5199,19 @@
     },
     {
      "at": [
-      0.12,
-      0.12
+      0.2,
+      0.0
      ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.88,
-      0.12
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.12,
-      0.88
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.88,
-      0.88
-     ],
-     "prop": "pillar"
-    },
-    {
-     "at": [
-      0.5,
-      0.15
-     ],
+     "anchor": "wall:n",
      "prop": "brazier"
     },
     {
      "at": [
-      0.15,
-      0.5
+      0.8,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "brazier"
-    },
-    {
-     "at": [
-      0.85,
-      0.5
-     ],
-     "prop": "brazier"
-    },
-    {
-     "at": [
-      0.5,
-      0.78
-     ],
-     "prop": "lectern"
     },
     {
      "at": [
@@ -5050,28 +5230,77 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "min_side": 10.5,
+     "prop": "lectern"
+    },
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.12
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.88
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.88
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
     }
    ],
    "lights": [
     {
      "at": [
-      0.5,
-      0.15
+      0.2,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.15,
-      0.5
+      0.8,
+      0.04
      ],
      "kind": "brazier",
      "h": 1.0
     },
     {
      "at": [
-      0.85,
+      0.04,
       0.5
      ],
      "kind": "brazier",
@@ -5154,8 +5383,8 @@
    "loot": [
     {
      "at": [
-      0.5,
-      0.82
+      0.3,
+      0.86
      ],
      "kind": "grimoire"
     }
@@ -5184,10 +5413,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -5212,6 +5443,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        },
        {
@@ -5234,10 +5466,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -5246,7 +5480,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5264,28 +5506,30 @@
     {
      "id": "broken_circle",
      "weight": 1,
+     "remove": [
+      "glyph_ward"
+     ],
      "add": [
       {
        "at": [
-        0.3,
-        0.7
+        0.7,
+        0.9
        ],
+       "min_side": 12.0,
        "prop": "rubble"
       },
       {
        "at": [
-        0.65,
-        0.4
+        0.7,
+        0.12
        ],
+       "min_side": 13.0,
        "prop": "lava_vent"
       }
-     ],
-     "remove": [
-      "glyph_ward"
      ]
     }
    ],
-   "doc": "The great circle: a ritual ring filling the floor between four pillars and three braziers, mirrors to turn what is called; the master's greatest working."
+   "doc": "The great circle: a ritual ring filling the floor between braziers, mirrors to turn what is called, pillars round it where the hall is wide; the master's greatest working."
   },
   {
    "id": "spire_sanctum",
@@ -5301,16 +5545,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     26
+     13,
+     16
     ],
     "d": [
-     22,
-     26
+     13,
+     17
     ],
     "h": [
-     9,
-     14
+     5.5,
+     6
     ]
    },
    "mirror": true,
@@ -5343,10 +5587,9 @@
     {
      "at": [
       0.5,
-      0.0
+      0.04
      ],
-     "anchor": "wall:n",
-     "prop": "throne"
+     "prop": "chair"
     },
     {
      "at": [
@@ -5365,38 +5608,6 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "bookcase"
-    },
-    {
-     "at": [
-      0.0,
-      0.55
-     ],
-     "facing": "e",
-     "anchor": "wall:w",
-     "prop": "alembic_bench"
-    },
-    {
-     "at": [
-      1.0,
-      0.55
-     ],
-     "facing": "w",
-     "anchor": "wall:e",
-     "prop": "star_telescope"
-    },
-    {
-     "at": [
-      0.06,
-      0.92
-     ],
-     "prop": "crystal_cluster"
-    },
-    {
-     "at": [
-      0.94,
-      0.92
-     ],
-     "prop": "crystal_cluster"
     },
     {
      "at": [
@@ -5413,6 +5624,52 @@
      ],
      "anchor": "wall:n",
      "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.0,
+     "prop": "alembic_bench"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "anchor": "wall:e",
+     "min_side": 14.0,
+     "prop": "star_telescope"
+    },
+    {
+     "at": [
+      0.06,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 14.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.94,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 14.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "throne"
     }
    ],
    "lights": [
@@ -5427,7 +5684,7 @@
     {
      "at": [
       0.06,
-      0.92
+      0.94
      ],
      "kind": "crystal",
      "h": 1.0
@@ -5435,7 +5692,7 @@
     {
      "at": [
       0.94,
-      0.92
+      0.94
      ],
      "kind": "crystal",
      "h": 1.0
@@ -5456,15 +5713,15 @@
    "cover": [
     {
      "at": [
-      0.06,
-      0.92
+      0.25,
+      0.03
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.94,
-      0.92
+      0.75,
+      0.03
      ],
      "kind": "low"
     }
@@ -5528,12 +5785,22 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble"
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "web_mass"
       },
       {
-       "at": "wall",
-       "prop": "web_mass"
+       "at": [
+        0.15,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.5,
+       "prop": "rubble"
       }
      ]
     },
@@ -5558,19 +5825,16 @@
        {
         "at": [
          0.5,
-         0.5
-        ],
-        "prop": "ritual_circle"
-       },
-       {
-        "at": [
-         0.5,
          0.3
         ],
         "prop": "candles"
        },
        {
-        "at": "wall",
+        "at": [
+         0.12,
+         0.0
+        ],
+        "anchor": "wall:n",
         "prop": "idol"
        }
       ]
@@ -5579,16 +5843,20 @@
       "add": [
        {
         "at": [
-         0.3,
-         0.12
+         0.12,
+         0.0
         ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
         "prop": "construct_frame"
        },
        {
         "at": [
-         0.7,
-         0.12
+         0.88,
+         0.0
         ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
         "prop": "construct_frame"
        }
       ]
@@ -5596,7 +5864,19 @@
      "restless_dead": {
       "add": [
        {
-        "at": "wall",
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.88,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
         "prop": "bone_pile"
        }
       ],
@@ -5620,15 +5900,22 @@
      ],
      "add": [
       {
-       "at": "wall",
-       "prop": "rubble"
+       "at": [
+        0.4,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.0,
+       "prop": "crystal_cluster"
       },
       {
        "at": [
-        0.2,
-        0.3
+        0.62,
+        0.0
        ],
-       "prop": "crystal_cluster"
+       "anchor": "wall:n",
+       "min_side": 15.0,
+       "prop": "rubble"
       }
      ]
     }
@@ -5651,16 +5938,16 @@
    "fight": true,
    "size": {
     "w": [
-     12,
-     14
+     9,
+     12
     ],
     "d": [
-     12,
-     14
+     9,
+     12
     ],
     "h": [
-     5,
-     8
+     4,
+     6
     ]
    },
    "mirror": true,
@@ -5682,11 +5969,18 @@
    "props": [
     {
      "at": [
-      0.0,
-      0.15
+      0.12,
+      0.12
      ],
-     "anchor": "wall:w",
-     "prop": "spiral_stair"
+     "prop": "trapdoor"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
      "at": [
@@ -5699,8 +5993,9 @@
     {
      "at": [
       0.4,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "lantern_post"
     },
     {
@@ -5711,13 +6006,22 @@
      "facing": "w",
      "anchor": "wall:e",
      "prop": "bench"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "spiral_stair"
     }
    ],
    "lights": [
     {
      "at": [
       0.4,
-      0.06
+      0.03
      ],
      "kind": "lantern",
      "h": 2.0
@@ -5748,8 +6052,8 @@
    "cover": [
     {
      "at": [
-      0.15,
-      0.15
+      0.12,
+      0.12
      ],
      "kind": "high"
     }
@@ -5803,10 +6107,12 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       },
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "web_mass"
       }
      ]
@@ -5845,6 +6151,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "idol"
        }
       ]
@@ -5853,10 +6160,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "construct_frame"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "plinth"
        }
       ]
@@ -5865,7 +6174,15 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5887,14 +6204,15 @@
       {
        "at": [
         0.88,
-        0.12
+        0.0
        ],
+       "anchor": "wall:n",
        "prop": "lantern_post"
       }
      ]
     }
    ],
-   "doc": "A landing at the spiral stair: the newel in a corner winding up and down, a tapestry, a bench to catch your breath."
+   "doc": "A landing at the stair: a hatch and ladder in a corner, the stone newel winding up and down there where the tower is wide, a tapestry, a bench to catch your breath."
   }
  ]
 }
