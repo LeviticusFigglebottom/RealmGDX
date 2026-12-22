@@ -114,6 +114,8 @@ static func _draw(list: Array, u: float) -> String:
 	return ks[ks.size() - 1]
 
 
+const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]
 
 
@@ -204,6 +206,7 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	if nature != null:
 		# The wood's own plan: open floors and deer paths a rider can take, windows on the view along a road, room
 		# round every grown tree, close dark places between.
+		var close := bool(e.get("close", false))               # a deep wood: its crowns shut
 		var open := nature.wood_open(x, z)
 		if open <= 0.0 and not waterside:
 			return [""]
@@ -211,9 +214,9 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		old = nature.age(x, z)
 		p_tree *= open
 		if road < 46.0 and road > 2.0:
-			p_tree *= lerpf(0.10, 1.0, smoothstep(0.40, 0.56, ValleyLandscapeBuilder._vnoise(x * 0.0085 + 21.0, z * 0.0085 - 14.0, design.seed_val + 8701)))
+			p_tree *= lerpf(0.50 if close else 0.10, 1.0, smoothstep(0.40, 0.56, ValleyLandscapeBuilder._vnoise(x * 0.0085 + 21.0, z * 0.0085 - 14.0, design.seed_val + 8701)))
 		var mine := _h2(gi, gj, s + 501)
-		for o: Vector2i in ([Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] if thick > 0.35 else AROUND):
+		for o: Vector2i in (CLOSE if close else (CROSS if thick > 0.35 or String(e.get("cluster", "")) == "forest" else AROUND)):
 			if _h2(gi + o.x, gj + o.y, s + 501) > mine and _h2(gi + o.x, gj + o.y, s + 3) < p_tree:
 				crowded = true
 				break

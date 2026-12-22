@@ -217,6 +217,7 @@ func fine_levels(v: String) -> Array:
 		groups["moss"] = mc
 	var p: Dictionary = (spec.get("p", {}) as Dictionary).duplicate()
 	p.merge(spec.get("fine", {}), true)
+	p["turns"] = (data.get("turns", []) as Array).has(v)      # whose leaves turn with the year
 	var out: Array = []
 	for lev in (3 if is_tree_spec(spec) else 2):
 		out.append(Fine.build(String(spec["form"]), int(spec.get("seed", 1)), p, groups, glows, lev))

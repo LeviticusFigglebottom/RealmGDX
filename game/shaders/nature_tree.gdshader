@@ -87,11 +87,12 @@ void vertex() {
 		vec3 warm = cc * vec3(1.30, 1.10, 0.72);
 		vec3 cool = cc * vec3(0.78, 0.94, 1.02);
 		cc = mix(cool, warm, h0) * (0.84 + 0.32 * h1);
-		float turning = clamp(season * 1.7 - h1 * 0.7, 0.0, 1.0);
+		float turning = clamp(season * 1.7 - h1 * 0.7, 0.0, 1.0) * step(kind, 1.1);
 		if (turning > 0.0) {
 			float l = dot(cc, vec3(0.3, 0.6, 0.1));
-			vec3 gold = mix(vec3(1.9, 1.05, 0.22), vec3(1.7, 0.42, 0.16), h0) * l * 1.35;
-			cc = mix(cc, gold, turning * step(cc.b, cc.g));
+			// From butter through amber to scarlet, a tree one colour, its leaves a little off it.
+			vec3 gold = h0 < 0.45 ? mix(vec3(2.05, 1.42, 0.20), vec3(2.25, 1.02, 0.14), h0 / 0.45) : mix(vec3(2.25, 1.02, 0.14), vec3(2.10, 0.36, 0.16), (h0 - 0.45) / 0.55);
+			cc = mix(cc, gold * l * 1.55, turning * step(cc.b, cc.g));
 		}
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;

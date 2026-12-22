@@ -71,12 +71,17 @@ static func build(form: String, seed_v: int, params: Dictionary, groups: Diction
 	m.set(&"p", params)
 	m.set(&"lod", level)
 	m.set(&"glow", glows)
+	m.set(&"leaf_kind", LEAF if bool(params.get("turns", false)) else EVER)
 	m.call(&"set_groups", groups)
 	m.call(&"grow", form)
 	return m.call(&"result")
 
 
 func grow(form: String) -> void:
+	if form == "snag":
+		bark_gain = 0.62 if not has("ember") else 1.5       # bleached wood stands in the open sun
+	elif form == "birch":
+		bark_gain = 0.92
 	match form:
 		"round", "oak", "twisted": _broad()
 		"birch": _birch()
@@ -262,8 +267,9 @@ func _spire() -> void:
 			var u := Vector3(cos(a), 0, sin(a))
 			var side := Vector3(-u.z, 0, u.x)
 			var l := q * rr(0.82, 1.16)
-			var root_p := o + Vector3(0, 0.10 * l, 0)
-			var tip := o + u * l + Vector3(0, -0.16 * droop * l, 0)
+			var up := rr(-0.20, 0.20)                       # fronds of a whorl leave the bole at their own heights
+			var root_p := o + Vector3(0, 0.16 * l + up, 0)
+			var tip := o + u * l + Vector3(0, up - (0.16 + 0.17 * droop) * l, 0)
 			tip.y = maxf(tip.y, 1.92)
 			var nm := (u * 0.55 + Vector3(0, 1.0, 0)).normalized()
 			var hh := r()

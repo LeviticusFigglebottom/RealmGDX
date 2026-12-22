@@ -65,7 +65,7 @@ func _block(ce: Vector3, size: Vector3, yaw: float, role := "stone", moss := 0.3
 		var nm := (b * (f[4] as Vector3)).normalized()
 		var hh := r()
 		var mossy := has("moss") and hh < moss * (1.4 if nm.y > 0.5 else (0.7 if nm.z < 0.0 else 0.3))
-		var cc := col("moss" if mossy else role, r(), tone * (1.12 if nm.y > 0.5 else 0.95))
+		var cc := col("moss" if mossy else role, r(), tone * (1.05 if nm.y > 0.5 else 0.92) * (0.62 if mossy else 1.0))
 		cc.a = 0.95 if nm.y > 0.5 else 0.8
 		tri(p8[f[0]], p8[f[1]], p8[f[2]], nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2.ZERO)
 		tri(p8[f[0]], p8[f[2]], p8[f[3]], nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2.ZERO)
@@ -171,13 +171,21 @@ func _fallen_giant() -> void:
 	for i in 8:
 		var q := pts[i].lerp(pts[i + 1], 0.5)
 		_solid(q, Vector3(l / 8.0, rs[i] * 1.8, rs[i] * 1.7))
-	for i in 13:                                       # the root plate: a wheel of torn roots and earth
-		var a := TAU * (float(i) + rr(-0.3, 0.3)) / 13.0
-		var u := Vector3(rr(-0.45, 0.05), cos(a), sin(a))
-		var to := pts[0] + u * rad * rr(2.1, 3.3)
+	for i in 24:                                       # the root plate: a torn wheel of roots with the earth still in it
+		var a := TAU * (float(i) + rr(-0.4, 0.4)) / 24.0
+		var l2 := rad * (rr(2.3, 3.4) if i % 3 == 0 else rr(1.5, 2.2))
+		var bend := rr(-0.5, 0.5)
+		var u := Vector3(0, cos(a), sin(a))
+		var u2 := Vector3(rr(-0.35, 0.15), cos(a + bend), sin(a + bend))
+		var mid := pts[0] + u * l2 * 0.55 + Vector3(rr(-0.12, 0.05), 0, 0)
+		var to := mid + u2 * l2 * 0.5
+		mid.y = maxf(mid.y, 0.05)
 		to.y = maxf(to.y, -0.1)
-		bough(pts[0], to, rad * 0.30, 0.03, "bark", 5, rr(-0.1, 0.1), 3, 0.7)
-	mass(pts[0] + Vector3(-0.15, 0, 0), Vector3(0.45, rad * 1.7, rad * 1.7), "earth", 0.35, 1.0, 0.0, 0.8, STONE)
+		var q := rad * (0.24 if i % 3 == 0 else 0.13)
+		limb(PackedVector3Array([pts[0], mid, to]), PackedFloat32Array([q, q * 0.6, 0.012]), "bark", 5, 0.3, 0.3)
+	for i in 5:
+		var a2 := TAU * float(i) / 5.0 + 0.4
+		mass(pts[0] + Vector3(-0.10, cos(a2) * rad * 0.95, sin(a2) * rad * 0.95), Vector3(0.20, rad * rr(0.7, 1.0), rad * rr(0.7, 1.0)), "earth", 0.55, rr(0.7, 1.0), 0.0, 0.8, STONE, -1.0, "moss", 0.5)
 	_solid(pts[0], Vector3(0.9, rad * 3.6, rad * 3.6))
 	for i in 5:
 		var f := along(pts, rr(0.4, 0.95))

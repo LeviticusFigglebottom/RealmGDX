@@ -179,8 +179,21 @@ func far_scale(v: String) -> float:
 	return float((fa as Array)[1]) if fa is Array else 1.0
 
 
+## Whose near mesh throws the shade of `v`, and at what size: its look-alike's (data `far_as`, `shade_as`), so twenty
+## species near a player are a handful of draws in each of the sun's cascades. [] for soft growth nobody can bump into.
+func shade_of(v: String) -> Array:
+	if not is_tree(v) and boxes_for(v).is_empty():
+		return []
+	if region != null:
+		var d: Dictionary = region.get(&"data")
+		var e: Variant = (d.get("far_as", {}) as Dictionary).get(v, (d.get("shade_as", {}) as Dictionary).get(v))
+		if e is Array and mesh_of(String((e as Array)[0])) != null:
+			return e
+	return [v, 1.0]
+
+
 func mesh_of(v: String) -> Mesh:
-	return meshes[v] if meshes.has(v) else (region.get(&"meshes") as Dictionary).get(v) as Mesh
+	return meshes[v] if meshes.has(v) else ((region.get(&"meshes") as Dictionary).get(v) as Mesh if region != null else null)
 
 
 ## The mesh a shadow set draws: the near mesh of a fine plant, else the variant without its glow surface.

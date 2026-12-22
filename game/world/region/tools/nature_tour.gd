@@ -1,7 +1,7 @@
 extends "res://world/region/tools/region_tour.gd"
 ## The nature lane's tour: for every biome of the plan the same spots each time (from the design alone, so a change of
 ## plants or trees never moves them): the road from a walker's eye and a rider's, a forest's edge, its inside, a meadow
-## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=road,edge` those views.
+## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,inside,meadow,clearing` those views.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/nature_tour.gd -- out=<dir> nature=1 ...
 
 const EYE_WALK := 1.7
@@ -23,11 +23,25 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			ids = a.substr(4).split(",", false)
 		elif a.begins_with("kinds="):
 			kinds = a.substr(6).split(",", false)
+	if kinds.is_empty():
+		kinds = ["ride", "edge", "inside", "meadow"]        # some 9 minutes for six biomes; also walk and clearing
 	var out: Array = []
 	for s: Dictionary in nature_shots(d):
 		if (ids.is_empty() or ids.has(String(s["biome"]))) and (kinds.is_empty() or kinds.has(String(s["kind"]))):
 			out.append(s)
 	return out
+
+
+## With every picture, what its draw calls are made of.
+func _save(shot: String) -> void:
+	var rid := root.get_viewport_rid()
+	var row: Array = []
+	for t: int in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+		row.append([RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
+	var gc := root.find_child("GroundCarpet", true, false)
+	var ff := root.find_child("FloraField", true, false)
+	print("nature_tour: %s view %s shadow %s fps %.0f carpet %s field %s" % [shot, row[0], row[1], Engine.get_frames_per_second(), gc.get(&"stats") if gc != null else {}, ff.get(&"stats") if ff != null else {}])
+	await super._save(shot)
 
 
 static func nature_shots(d: RegionDesign) -> Array:
@@ -111,9 +125,11 @@ static func nature_shots(d: RegionDesign) -> Array:
 			"note": "score %.2f" % float(b[0])}
 		if kind == "road":
 			row["name"] = "%s_road_walk" % id
+			row["kind"] = "walk"
 			out.append(row)
 			row = row.duplicate()
 			row["name"] = "%s_road_ride" % id
+			row["kind"] = "ride"
 			row["h"] = EYE_RIDE
 		out.append(row)
 	return out

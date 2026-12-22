@@ -6,6 +6,7 @@ extends RefCounted
 ## UV.x sway, UV.y surface kind (1 leaf, 2 stone, 3 wood), UV2 the leaf's own middle (x, z) so that it moves as one.
 
 const LEAF := 1.0
+const EVER := 1.25                    # a leaf that keeps its colour all year (LEAF turns with the season)
 const STONE := 2.0
 const WOOD := 3.0
 const NEAR := 0
@@ -24,6 +25,8 @@ var lod := NEAR
 var sd := 1
 var p := {}
 var g := {}                           # role -> Array of linear Colors
+var leaf_kind := EVER
+var bark_gain := 1.35                 # bark is lifted this much over its data shade (trunks stand in their own shadow)
 var glow := {}                        # role -> true
 var org := Vector3.ZERO               # added to every vertex: where the piece being built stands (NaturePieces)
 var turn_y := 0.0                     # ... and how it is turned
@@ -188,12 +191,12 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			if nm.dot(mid - axis) < 0.0:
 				nm = -nm
 			var h := VoxelVolume.hash3(s * 7 + _stream, i * 11 + 3, sd + 5)
-			var cc := col(role, h, 1.35 + 0.35 * VoxelVolume.hash3(s, i + 40, sd))
+			var cc := col(role, h, bark_gain * (1.0 + 0.26 * VoxelVolume.hash3(s, i + 40, sd)))
 			if moss > 0.0 and has("moss"):
 				# Moss on the shaded side and on whatever lies level.
-				var m := clampf(moss * (0.35 + nm.y * 1.2 + (0.5 if nm.z < -0.2 else 0.0)) - maxf(mid.y - 1.1, 0.0) * 0.35, 0.0, 1.0)
+				var m := clampf(moss * (0.20 + nm.y * 1.1 + (0.45 if nm.z < -0.2 else 0.0)) - maxf(mid.y - 0.8, 0.0) * 0.45, 0.0, 1.0)
 				if h < m:
-					cc = col("moss", VoxelVolume.hash3(s, i, sd + 9), 1.15)
+					cc = cc.lerp(col("moss", VoxelVolume.hash3(s, i, sd + 9), 0.62), 0.45 + 0.4 * h / maxf(m, 0.01))
 			var top := Color(cc.r, cc.g, cc.b, open)
 			var foot := Color(cc.r * 0.72, cc.g * 0.72, cc.b * 0.72, open * 0.8) if i == 0 and pts[0].y < 0.1 else top
 			var m2 := Vector2(mid.x, mid.z)
@@ -237,8 +240,8 @@ func leaf(at_p: Vector3, dir: Vector3, length: float, w: float, crown_n: Vector3
 	var a1 := Color(c1.r, c1.g, c1.b, open)
 	var am := Color((c0.r + c1.r) * 0.5, (c0.g + c1.g) * 0.5, (c0.b + c1.b) * 0.5, open)
 	var mid := Vector2(belly.x, belly.z)
-	tri(at_p, l, tip, n1, a0, am, a1, Vector3(sway * 0.8, sway, sway * 1.15), LEAF, mid, true, lit)
-	tri(at_p, tip, q, n2, a0, a1, am, Vector3(sway * 0.8, sway * 1.15, sway), LEAF, mid, true, lit)
+	tri(at_p, l, tip, n1, a0, am, a1, Vector3(sway * 0.8, sway, sway * 1.15), leaf_kind, mid, true, lit)
+	tri(at_p, tip, q, n2, a0, a1, am, Vector3(sway * 0.8, sway * 1.15, sway), leaf_kind, mid, true, lit)
 
 
 ## A mass of leaves over an ellipsoid. `dens` leaves a square metre at the near level, `size` a leaf's length.
@@ -248,10 +251,10 @@ func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, dr
 		mass(ce, rad * 1.02, role, 0.20, tone, sway * 0.5)
 		return
 	var area := 4.0 * PI * pow((pow(rad.x * rad.y, 1.6) + pow(rad.x * rad.z, 1.6) + pow(rad.y * rad.z, 1.6)) / 3.0, 1.0 / 1.6)
-	var count := int(area * dens * (1.0 if lod == NEAR else 0.27))
-	var sz := size * (1.0 if lod == NEAR else 1.95)
+	var count := int(area * dens * (1.30 if lod == NEAR else 0.36))
+	var sz := size * (1.18 if lod == NEAR else 2.15)
 	# A darker heart, so a crown is deep and not a shell; gaps between the masses still let the sky through.
-	mass(ce - Vector3(0, rad.y * 0.05, 0), rad * 0.70, role, 0.28, tone * 0.50, sway * 0.5, 0.35)
+	mass(ce - Vector3(0, rad.y * 0.05, 0), rad * 0.54, role, 0.34, tone * 0.58, sway * 0.5, 0.35)
 	var gold := PI * (3.0 - sqrt(5.0))
 	var turn := r() * TAU
 	var keep := _k
@@ -261,7 +264,7 @@ func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, dr
 		var a := gold * float(i) + turn
 		var d := Vector3(cos(a) * q, y, sin(a) * q)
 		var lump := 0.86 + 0.24 * VoxelVolume.hash3(int((d.x + 1.0) * 2.6), int((d.y + 1.0) * 2.6), int((d.z + 1.0) * 2.6) + sd)
-		var depth := rr(0.80, 1.06) * lump
+		var depth := (rr(0.80, 1.06) if i % 3 != 0 else rr(0.52, 0.80)) * lump      # a third fill the crown behind its face
 		var pos := ce + Vector3(d.x * rad.x, d.y * rad.y, d.z * rad.z) * depth
 		var nm := Vector3(d.x / rad.x, d.y / rad.y, d.z / rad.z).normalized()
 		var tw := r() * TAU
@@ -280,6 +283,8 @@ func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, dr
 ## up more than `cap_t`.
 func mass(ce: Vector3, rad: Vector3, role: String, rough: float, tone := 1.0, sway := 0.0, open := 0.9, kind := LEAF, cut := -1.0, cap_role := "", cap_t := 2.0) -> void:
 	const T := 1.618034
+	if kind == LEAF:
+		kind = leaf_kind
 	var base := [Vector3(-1, T, 0), Vector3(1, T, 0), Vector3(-1, -T, 0), Vector3(1, -T, 0), Vector3(0, -1, T), Vector3(0, 1, T), Vector3(0, -1, -T), Vector3(0, 1, -T),
 		Vector3(T, 0, -1), Vector3(T, 0, 1), Vector3(-T, 0, -1), Vector3(-T, 0, 1)]
 	var salt := sd * 3 + _stream * 17 + int(ce.x * 91.0) + int(ce.y * 57.0) + int(ce.z * 37.0)
@@ -322,7 +327,8 @@ func mass(ce: Vector3, rad: Vector3, role: String, rough: float, tone := 1.0, sw
 			var h2 := VoxelVolume.hash3(int(mid.x * 53.0), int(mid.y * 47.0) + salt, int(mid.z * 59.0))
 			var cc := col(role, h2, tone * lerpf(0.72, 1.14, clampf(nm.y * 0.5 + 0.5, 0.0, 1.0)))
 			if cap_role != "" and has(cap_role) and nm.y + (h2 - 0.5) * 0.5 > cap_t:
-				cc = col(cap_role, h2, 1.1)
+				var lying := col(cap_role, h2, 1.0)            # snow lies bright, whatever grows there is darker than turf
+				cc = cc.lerp(lying if lying.get_luminance() > 0.5 else Color(lying.r * 0.68, lying.g * 0.68, lying.b * 0.68), 0.88)
 			cc.a = open * lerpf(0.55, 1.0, clampf(nm.y * 0.6 + 0.5, 0.0, 1.0))
 			tri(q0, q1, q2, nm, cc, cc, cc, Vector3(sway, sway, sway), kind, Vector2(ce.x, ce.z))
 

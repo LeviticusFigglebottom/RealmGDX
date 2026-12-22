@@ -30,7 +30,7 @@ const PUSH_RANGE := 34.0
 const HALF_B := 256.0
 ## The small life of the air, in the shader's order of styles; data `air` says how many a cell holds, by biome.
 const FLIERS := ["fly_butterfly", "fly_bee", "fly_dragonfly", "fly_moth", "fly_firefly", "fly_down", "fly_petal", "fly_leaf", "fly_wisp", "fly_spark"]
-const AUTUMN := [0.0, 0.0, 0.72, 0.85]      # how far the broadleaves have turned, by season (spring, summer, autumn, winter)
+const AUTUMN := [0.0, 0.0, 0.52, 0.85]      # how far the broadleaves have turned, by season (spring, summer, autumn, winter)
 const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rain": 0.08, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "sandstorm": 0.0}
 
 var overworld: VoxelOverworld = null
@@ -501,7 +501,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			circles.append(kc)
 	var bare: Array = region.places.bare(rect) if not home and region != null and region.places != null else []
 	var s := seed_val
-	var step := {"near": 0.42, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
+	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
 	var n := int(ceil(CELL / step))
 	step = CELL / float(n)
 	var design: RegionDesign = region.design if region != null else null
@@ -531,6 +531,14 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade]
 	if ring == "mid":
 		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and region != null and region.places != null else [])
+	# Round houses the geese and the goats keep the grass down.
+	var grazed := false
+	if not home and design != null:
+		for rec: Dictionary in design.settlement_recs:
+			if (rec["pos"] as Vector2).distance_to(rect.get_center()) < float(rec.get("radius", 40.0)) + 6.0:
+				grazed = true
+	elif home:
+		grazed = rect.get_center().length() < F.TOWN_R + 6.0
 	var gx0 := c.x * n
 	var gz0 := c.y * n
 	for j in n:
@@ -609,7 +617,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					high *= 0.55
 					fill *= 0.45 if path2 > 0.5 else 0.18
 				if road < 1.4:
-					high *= 0.72
+					high *= 0.80
+				if hab == "verge":
+					fill = maxf(fill, 0.97)
 				if ring == "near" and hab != "rock":
 					# The litter of the floor lies between the blades.
 					var small: Array = hb2[hab]
@@ -626,6 +636,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					if roll > fill:
 						continue
 					var tall := float(g["tall"]) * smoothstep(0.42, 0.72, wide) * 2.0
+					if grazed:
+						high *= 0.55
+						tall = 0.0
 					if road < 1.8 or hab == "forest":
 						tall *= 0.25
 					var is_tall := NatureDesign.h2(gi, gj, sal + 5) < tall
@@ -648,11 +661,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			# The foot stands on the lowest ground under it; over a real step the plant keeps back and small.
 			var hr := fld.height_range(x, z, 0.14, 0.14)
 			if hr.y - hr.x > 0.3:
-				if ring == "mid":
+				hr.x = fld.height_at(x, z)                  # on a terrace's lip it leans out over the edge
+				if ring == "mid" and hr.y - hr.x > 0.2:
 					continue
-				sc *= 0.6
-				sy *= 0.7
-				hr.x = fld.height_at(x, z)
 			var tints: Dictionary = sub[3]
 			if not tints.has(mat):
 				var base: Color = M.top_color(mat * 4 + 1)

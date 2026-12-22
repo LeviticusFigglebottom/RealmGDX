@@ -1,7 +1,7 @@
 class_name FloraField
 extends Node3D
 ## Every tree, shrub and stone near the players as whole-world MultiMeshes: per variant one of its near mesh (every
-## leaf, casting shadows, within NEAR_M of a lens) and one of its middle mesh (to MID_M). Each plant changes level by
+## leaf, within NEAR_M of a lens) and one of its middle mesh (to MID_M), and per kind of outline one that throws the shade. Each plant changes level by
 ## its own distance in nature_tree.gdshader (`lod_hide`), so a level is one draw call a variant wherever the players
 ## stand, and no block of the ground changes as a whole. Far trees are the pager's quads' and Belorgard's own.
 ##
@@ -14,6 +14,7 @@ const MID_M := 152.0
 const FAR_HIDE := 128.0               # ... and the far mesh inside this
 const REFRESH_M := 6.0
 const CELL_M := 32.0
+const SHADE := "~shade"                # a shadows-only node: one near mesh throws the shade of every look-alike (data `far_as`)
 const STRIDE := 12
 
 var bank: RefCounted = null
@@ -125,7 +126,7 @@ func _process(_dt: float) -> void:
 				mid.append_array(mine[k])
 				if d < NEAR_M + half:
 					near.append_array(mine[k])
-		jobs.append([v, mid, near])
+		jobs.append([v, mid, near, bank.call(&"shade_of", v)])
 	_out = {}
 	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), _out), true, "flora field")
 
@@ -146,22 +147,38 @@ func _fill(jobs: Array, at: Array[Vector3], out: Dictionary) -> void:
 						near.append_array(b2.slice(o, o + STRIDE))
 						break
 		out[j[0]] = [near, mid]
+		var sh: Array = j[3]                       # [caster, size]; [] casts none
+		if not sh.is_empty() and not near.is_empty():
+			var k := float(sh[1])
+			var cast := near.duplicate()
+			if not is_equal_approx(k, 1.0):
+				for o2 in range(0, cast.size(), STRIDE):
+					for c in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+						cast[o2 + c] *= k
+			var key: String = String(sh[0]) + SHADE
+			if not out.has(key):
+				out[key] = [PackedFloat32Array()]
+			out[key][0].append_array(cast)
 	stats["job_us"] = Time.get_ticks_usec() - t0
 
 
 func _show() -> void:
 	var sums := [0, 0]
+	for v0: String in _nodes:                  # a caster nobody near needs any more
+		if v0.ends_with(SHADE) and not _out.has(v0):
+			(_nodes[v0][0]["mi"] as Node3D).visible = false
 	for v: String in _out:
 		if not _nodes.has(v):
-			if bank.call(&"mesh_of", v) == null:
+			if bank.call(&"mesh_of", v.trim_suffix(SHADE)) == null:
 				continue
-			_nodes[v] = [_node(v, 0), _node(v, 1)]
-		for lev in 2:
+			_nodes[v] = [_node(v, 0)] if v.ends_with(SHADE) else [_node(v, 0), _node(v, 1)]
+		for lev in (_out[v] as Array).size():
 			var row: Dictionary = _nodes[v][lev]
 			var buf: PackedFloat32Array = _out[v][lev]
 			var n := buf.size() / STRIDE
 			var mi: MultiMeshInstance3D = row["mi"]
-			sums[lev] += n
+			if not v.ends_with(SHADE):
+				sums[lev] += n
 			if n == 0:
 				mi.visible = false
 				continue
@@ -170,6 +187,7 @@ func _show() -> void:
 			if int(row["cap"][side]) < n:
 				row["cap"][side] = (n + n / 3 + 31) / 32 * 32
 				mm.instance_count = row["cap"][side]
+			mm.custom_aabb = _box(NEAR_M + 12.0 if lev == 0 else MID_M + CELL_M + 12.0)
 			buf.resize(mm.instance_count * STRIDE)
 			mm.visible_instance_count = n
 			mm.buffer = buf
@@ -183,21 +201,31 @@ func _show() -> void:
 
 
 func _node(v: String, lev: int) -> Dictionary:
-	var tree := bool(bank.call(&"is_tree", v))
-	var mesh: Mesh = bank.call(&"shadow_mesh_of", v) if lev == 0 else bank.call(&"mesh_of", v)
+	var shade := v.ends_with(SHADE)
+	var sp := v.trim_suffix(SHADE)
+	var tree := bool(bank.call(&"is_tree", sp))
+	var mesh: Mesh = bank.call(&"shadow_mesh_of", sp) if lev == 0 else bank.call(&"mesh_of", sp)
 	var mms: Array = []
 	for k in 2:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
-		mm.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 1200, 8000))
 		mms.append(mm)
 	var mi := MultiMeshInstance3D.new()
-	mi.name = "%s_%s" % [v, "near" if lev == 0 else "mid"]
+	mi.name = v.replace("~", "_") if shade else "%s_%s" % [v, "near" if lev == 0 else "mid"]
 	mi.multimesh = mms[0]
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lev == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	mi.set_instance_shader_parameter(&"tree_like", 1.0 if tree else 0.0)
 	if lev == 1:
 		mi.set_instance_shader_parameter(&"lod_hide", Vector2(NEAR_HIDE, 0.0))
 	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
+
+
+## The box of what a level holds: about the lenses, so a cascade or a view that sees none of it does not draw it.
+func _box(reach: float) -> AABB:
+	var out := AABB()
+	for i in _at.size():
+		var b := AABB(_at[i] - Vector3(reach, 90.0, reach), Vector3(reach * 2.0, 180.0, reach * 2.0))
+		out = b if i == 0 else out.merge(b)
+	return out
