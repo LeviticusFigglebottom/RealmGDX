@@ -66,7 +66,7 @@ func _go() -> void:
 			if al.called.has(eid) and StringName(sp.resident_state(eid).get("state", &"idle")) in [&"fetch", &"throw"]:
 				crew[eid] = true
 	var during := _talk(at)
-	_ok("FA3", al.burns() and _ordinary(during) == 0 and _cried(during) > 0, "while it burns: %d ordinary lines, %d about the fire, as %s" % [_ordinary(during), _cried(during), str(during.slice(0, 4))])
+	_ok("FA3", al.burns() and _ordinary(during) == 0 and _cried(during) >= 10, "while it burns: %d ordinary lines, %d about the fire, as %s" % [_ordinary(during), _cried(during), str(during.slice(0, 4))])
 	res.alarm = null
 	var deaf := _talk(at)
 	res.alarm = al
@@ -105,6 +105,8 @@ func _talk(at: Vector3) -> Array:
 		var a: ValleyResidents.Agent = near[int(float(i) / 20.0) % near.size()]
 		var n := res.gate.shown
 		res.gate.now_s += 1.0
+		for b: ValleyResidents.Agent in near:
+			b.t += 1.0                    # (the draw for a line is by the speaker's own time)
 		res.tick_barks(1.0, a.pos + Vector3(1.0, 0.0, 0.0), Vector3.ZERO)
 		if res.gate.shown > n:
 			said.append(String(res.gate.last_record.text))
