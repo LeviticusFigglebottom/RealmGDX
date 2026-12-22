@@ -82,6 +82,11 @@ func _stand_at(c: Vector3) -> Vector3i:
 	return Vector3i(col.x, y, col.y)
 
 
+func floor_under(p: Vector3) -> float:
+	var y := float(wild.call(&"ground_y_at", p.x, p.z))
+	return y if is_finite(y) and absf(y - p.y) < 1.2 else INF
+
+
 func wake_radius(rec: Dictionary, row: Dictionary) -> float:
 	var sees := maxf(wake_m, float(rec.front_m) * 3.0)       # a great one sees him from further off
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"

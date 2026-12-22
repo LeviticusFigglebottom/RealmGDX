@@ -59,9 +59,91 @@ func _felt() -> void:
 		air.feel(5, "leshy", "stand", 0.0, Vector3(3, 0, 0), 0.0, 1.0, 0.05, [hero])
 		air.settle(0.05)
 	_ok("WILD-16 a leshy sheds leaves", air.leaves - before >= 4, "%d in ten seconds" % (air.leaves - before))
+	# WILD-20: a great body coming down is felt on the beats its fall was made with, each once; a man's raises dust and shakes
+	# nobody; one that was dead already when he came does neither
+	pc.motion_reduction = false
+	var bad: Array = []
+	for id: String in ["frost_wyrm", "river_drake", "stone_giant", "kelpie", "bandit"]:
+		var beats := MonsterPresence.falls_of(id)
+		air.thuds = 0
+		pc._shake = 0.0
+		var most := 0.0
+		air.feel(20, id, "hurt", 0.5, Vector3(3, 0, 0), 0.0, 1.0, 0.05, [hero])
+		for i in 60:
+			air.feel(20, id, "dead", minf(1.0, i * 0.02), Vector3(3, 0, 0), 0.0, 1.0, 0.05, [hero])
+			most = maxf(most, pc._shake)
+		var big := float(MonsterLook.stature(id).height) >= MonsterPresence.HEAVY_M
+		if beats.is_empty() or air.thuds != beats.size() or (most > 0.02) != big:
+			bad.append("%s: %d of %d, %.2f" % [id, air.thuds, beats.size(), most])
+	air.thuds = 0
+	for i in 20:
+		air.feel(21, "stone_giant", "dead", 1.0, Vector3(3, 0, 0), 0.0, 1.0, 0.05, [hero])
+	_ok("WILD-20 a great body coming down is felt on its beats, a man's is only dust, one long dead is nothing", bad.is_empty() and air.thuds == 0, str(bad))
 	air.free()
 	pc.free()
 	hero.free()
+
+
+## WILD-21: what leaves no body leaves something, in every such species, and one planted without is seen; WILD-22: killed, it
+## lies on the ground where the thing died, one node for the lot, as long as a body would, and goes with it; WILD-23: a leshy
+## goes with the year.
+func _left(md: MonsterData) -> void:
+	var bad: Array = []
+	var n := 0
+	for f in DirAccess.get_files_at(DataRoot.dir().path_join("creatures")):
+		if not f.ends_with(".json"):
+			continue
+		var id := f.get_basename()
+		var spec := CreatureLibrary.spec_of(id)
+		n += 1 if bool(spec.get("sinks", false)) else 0
+		var said := MonsterRemains.fault(spec)
+		if said != "":
+			bad.append("%s %s" % [id, said])
+	_ok("WILD-21 nothing dies without a trace", bad.is_empty() and n >= 12, "%d without a body%s" % [n, "" if bad.is_empty() else ": " + str(bad)])
+	_ok("WILD-21 planted: one that leaves nothing, and one that leaves what nobody describes, are seen", MonsterRemains.fault({"sinks": true}) != "" and MonsterRemains.fault({"sinks": true, "remains": "nought"}) != "")
+	var w := FakeWorld.new()
+	root.add_child(w)
+	bad.clear()
+	for sid: String in ["fire_elemental", "flood_spirit", "wind_elemental", "djinn", "ooze", "will_o_wisp", "restless_ghost", "shard_wraith", "crow_murder", "bat_swarm"]:
+		var b := WildBestiary.new()
+		root.add_child(b)
+		b.setup_wild(w, "l_" + sid, [{"species": sid, "pos": Vector3(500, 2, 500), "yaw": 0.0, "leads": false}, {"species": sid, "pos": Vector3(505, 2, 500), "yaw": 0.0, "leads": false}], Vector3(502, 2, 500), 7, true, md)
+		b._sync_visuals(0.05)
+		var before := b.remains != null
+		for rec: Dictionary in b.occupants:
+			rec.alive = false
+			rec.corpse_t = 0.0
+		for i in 80:
+			b._sync_visuals(0.05)
+		var lying := 0
+		var off := 0
+		if b.remains != null:
+			for rec: Dictionary in b.occupants:
+				for q: Dictionary in b.remains.pieces(int(rec.uid)):
+					lying += 1
+					off += 1 if absf((q.at as Vector3).y - 2.0) > 0.45 or (q.at as Vector3).distance_to(b.cell_to_world(rec.cell)) > 2.6 else 0
+		var shown := b.remains != null and b.remains.visible and b.remains.multimesh.visible_instance_count == lying
+		for rec: Dictionary in b.occupants:
+			rec.corpse_t = DungeonBestiary.CORPSE_S + 1.0
+		b._sync_visuals(0.05)
+		if before or lying < 20 or off > 0 or not shown or b.remains.visible:
+			bad.append("%s: %d pieces, %d off the ground, early %s, shown %s" % [sid, lying, off, before, shown])
+		b.free()
+	_ok("WILD-22 what is left lies on the ground where it died, and goes when a body would", bad.is_empty(), str(bad))
+	var wilds := WildMonsters.new()
+	root.add_child(wilds)
+	wilds.setup(w, {"world_seed": 5, "visuals": false})
+	var pack := wilds.raise_at("leshy", 2, Vector3(40, 2, 60), 78)
+	var names: Array = (CreatureLibrary.spec_of("leshy").get("coats", {}) as Dictionary).keys()
+	var worn: Array = []
+	for s in 4:
+		wilds.turn_of_year(s)
+		worn.append(names[int(pack.occupants[0].coat)])
+	var late := names[MonsterLook.coat("leshy", 1, false)] == "winter"
+	wilds.turn_of_year(-1)
+	_ok("WILD-23 a leshy goes with the year, one met and one still to come", String(worn[0]) in ["summer", "birch"] and String(worn[1]) in ["summer", "birch"] and worn[2] == "autumn" and worn[3] == "winter" and late, str(worn))
+	wilds.free()
+	w.free()
 
 
 ## WILD-17: a great beast keeps a roost: a ring wider than itself, nothing in it too high to step over but the ribs, in its
@@ -344,6 +426,7 @@ func _run() -> void:
 					dead_still = false
 		_ok("WILD-10 let go when he leaves; whom he killed does not get up again", gone and dead_still)
 	_felt()
+	_left(md)
 	_roost(world)
 	_moments(world, md)
 	for w: WildMonsters in [a, again, off, none]:

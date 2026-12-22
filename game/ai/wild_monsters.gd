@@ -36,6 +36,17 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 	_towns = opts.get("towns", []) as Array
 
 
+## The year has turned (0 spring .. 3 winter): whatever goes with it changes its coat.
+func turn_of_year(season: int) -> void:
+	if season == MonsterLook.season:
+		return
+	MonsterLook.season = season
+	for w: Variant in all():
+		for rec: Dictionary in (w as WildBestiary).occupants:
+			if CreatureLibrary.spec_of(String(rec.figure)).has("seasons") and bool(rec.alive):
+				rec.coat = MonsterLook.coat(String(rec.figure), int(rec.uid), bool(rec.leads))
+
+
 func enabled() -> bool:
 	return not _torn and world != null and is_instance_valid(world) and _design() != null and not _doc.is_empty() \
 		and bool(knobs.get("systems.monsters", true)) and chance() > 0.0

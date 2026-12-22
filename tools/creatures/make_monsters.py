@@ -20,6 +20,9 @@ OUT = os.path.join(HERE, "..", "..", "data", "creatures")
 SURFACE = dict({q: "bone" for q in ("bone_dragon", "wendigo", "ash_ghoul")}, **{q: "stone" for q in ("stone_giant", "chalk_giant", "crystal_golem", "obsidian_golem", "kurgan_guardian", "magma_wyrm", "vault_warden", "vault_warden_bare", "vault_warden_shield")},
                **{q: "wood" for q in ("leshy", "green_man", "rot_hulk", "vine_horror", "scarecrow_thing", "mimic", "shrieker", "myconid")}, **{q: "metal" for q in ("barrow_wight", "draugr", "revenant_soldier")})
 # whose voice it has (data/ai/animal_voices.json `kin`) and how deep: big throats are slow and low
+REMAINS = {"fire_elemental": "ash", "flood_spirit": "wet", "wind_elemental": "leaves", "djinn": "lamp", "will_o_wisp": "glass", "arcane_wisp": "glass",
+           "restless_ghost": "shroud", "echo_spirit": "shroud", "shard_wraith": "shards", "ooze": "slime", "bat_swarm": "bats", "crow_murder": "crows"}
+SEASONS = {"leshy": [["summer", "birch"], ["summer", "birch"], ["autumn"], ["winter"]]}      # which looks it has in spring, summer, autumn, winter
 VOICE = {}
 for kin, who in {
         "goblin": "goblin_tribe:1.1 hedge_goblin:1.4 redcap:.95", "brute": "hill_troll:.8 cave_troll:.75 yeti:.85 woodwose:1.15 stone_giant:.55 frost_giant:.58 chalk_giant:.52 rot_hulk:.6",
@@ -52,7 +55,12 @@ def one(sid):
     mk.soften_fall(d)
     import stuffs
     d = mk.describe(d, stuffs.dress(d.spec()), SURFACE.get(sid, "flesh"), VOICE.get(sid))
-    return mk.dump(d)
+    if d.get("sinks"):
+        d["remains"] = REMAINS[sid]                       # no body: then something of it stays (data/monsters/remains.json)
+    if sid in SEASONS:
+        d["seasons"] = SEASONS[sid]
+    import falls
+    return mk.dump(falls.dress(d))
 
 
 def main():

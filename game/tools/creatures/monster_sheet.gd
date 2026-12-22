@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane creatures: monsters of one group in a line beside a man of the game's own people, all at one scale, under the
 ## valley's kind of daylight; then the same line as black shapes against the sky; then what they do. For judging looks.
 ##   godot --path game --script res://tools/creatures/monster_sheet.gd -- out=<dir> job=<name>:<species[:coat]>,<...> [job=...]
-##       [mode=line,shape,acts,face,strip,felt] [baked=1] [size=1920x1080] [dark=0] [people=1]
+##       [mode=line,shape,acts,face,strip,felt,deaths] [baked=1] [size=1920x1080] [dark=0] [people=1]
 ## A species may say its age (salamander_drake:slag@young). Human foes are drawn as the game draws them near: the people's
 ## figures (PersonFoe); people=0 shows the crowd bodies that stand in for them far off.
 ## Writes <dir>/<name>_<mode>.png.
@@ -84,6 +84,8 @@ func _run() -> void:
 					await _strip(j)
 				"felt":
 					await _felt(j)
+				"deaths":
+					await _deaths(j)
 				_:
 					ground.visible = m != "shape"
 					await _line(j, m)
@@ -274,7 +276,7 @@ func _felt(j: Array) -> void:
 			var air := MonsterPresence.new()
 			_world.add_child(air)
 			var cyc := float(((f as CreatureCrowd).motion_clips[clip] as Dictionary)["cycle_s"]) if clip != "walk" else 1.6
-			var lands: float = {"walk": 0.5, "strike": MonsterPresence.LANDS, "signature": 0.62, "dead": MonsterPresence.FALLS}[clip]
+			var lands: float = {"walk": 0.5, "strike": MonsterPresence.LANDS, "signature": 0.62, "dead": float((MonsterPresence.falls_of(sp) + [[0.7]])[0][0])}[clip]
 			if clip == "strike":
 				cyc = 0.36
 			var stop: float = lands * cyc + float(whens[c][1])
@@ -296,6 +298,68 @@ func _felt(j: Array) -> void:
 	_vp.size = was
 	sheet.save_jpg(String(_a["out"]).path_join("%s_felt.jpg" % j[0]), 0.92)
 	print("saved %s_felt" % j[0])
+
+
+## How each dies, with the dust and with what it leaves: five moments, above from the side with a man by, below from the
+## eyes of who killed it, four metres before it. A picture a species. One without a body is shown long after as well.
+func _deaths(j: Array) -> void:
+	var cell := Vector2i(640, 420)
+	var was := _vp.size
+	var fov := _cam.fov
+	for w: String in j[1]:
+		var sp := w.get_slice("@", 0).get_slice(":", 0)
+		var spec := CreatureLibrary.spec_of(sp)
+		var st := MonsterLook.stature(sp)
+		var k := _size_of(w)
+		var h := float(st.get("height", 1.4)) * k
+		var front := maxf(float(st.get("length", 0.8)) * 0.5, float(st.get("radius", 0.4))) * k
+		var takes := float((MonsterLook.clips(sp)["dead"] as Dictionary).get("cycle_s", 1.2))
+		var whens: Array = [0.1, 0.34, 0.54, 0.72, 1.6] if not bool(spec.get("sinks", false)) else [0.1, 0.5, 0.9, 2.0, 24.0 / takes]
+		var sheet := Image.create_empty(cell.x * 5, cell.y * 2, false, Image.FORMAT_RGB8)
+		_vp.size = cell
+		for r in 2:
+			for c in 5:
+				var man := _man() if r == 0 else Node3D.new()
+				if r == 1:
+					_world.add_child(man)
+				man.position = Vector3(front * 1.1 + 1.0, 0.0, -0.6) if r == 0 else Vector3(0.0, 0.0, front + 4.0)
+				var span := maxf(maxf(h * 1.25, 2.2), (front * 2.0 + 4.2) / (float(cell.x) / cell.y))
+				_cam.fov = 24.0 if r == 0 else 70.0
+				if r == 0:
+					_cam.position = Vector3(0.4, span * 0.62, span * 0.5 / tan(deg_to_rad(12.0)) + 1.0)
+					_cam.look_at(Vector3(0.4, span * 0.36, 0.0))
+				else:
+					_cam.position = Vector3(0.0, 1.68, front + 4.0)
+					_cam.look_at(Vector3(0.0, 0.9 if c > 1 else minf(h * 0.6, 3.0), 0.0))
+				var f := _figure(w, "hurt", 0.4)
+				f.rotation.y = PI * 0.5 if r == 0 else 0.0
+				var air := MonsterPresence.new()
+				_world.add_child(air)
+				var left := MonsterRemains.new()
+				_world.add_child(left)
+				if MonsterRemains.kind_of(sp) != "":
+					left.leave(1, sp, Vector3.ZERO, h, 5, func(_p: Vector3) -> float: return 0.0, takes)
+				air.feel(1, sp, "hurt", 0.9, Vector3.ZERO, f.rotation.y, k, 0.02, [man])
+				var ph := 0.0
+				for i in int(float(whens[c]) * takes / 0.02) + 1:
+					ph = minf(1.0, i * 0.02 / takes)
+					air.feel(1, sp, "dead", ph, Vector3.ZERO, f.rotation.y, k, 0.02, [man])
+					air.settle(0.02)
+					left.settle(0.02, {1: 0.0})
+				_show(f, "dead", ph)
+				var im := await _grab()
+				im.convert(Image.FORMAT_RGB8)
+				sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * cell.x, r * cell.y))
+				_drop(f)
+				_drop(man)
+				_world.remove_child(air)
+				air.free()
+				_world.remove_child(left)
+				left.free()
+		sheet.save_jpg(String(_a["out"]).path_join("death_%s.jpg" % w.replace(":", "_").replace("@", "_")), 0.92)
+		print("saved death_%s" % w)
+	_vp.size = was
+	_cam.fov = fov
 
 
 ## All in a row, a man at the left end, one scale.

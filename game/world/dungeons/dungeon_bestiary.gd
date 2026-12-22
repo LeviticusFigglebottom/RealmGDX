@@ -75,6 +75,7 @@ const BURN_EVERY_S := 0.5            # a body standing in a burning lair takes B
 const BURN_DMG := 6.0
 
 var world_seed: int = 1
+var remains: MonsterRemains = null       # what the ones without a body leave where they died
 var presence: MonsterPresence = null     # dust, shake and leaves, made when first there is somebody to feel them
 var world_base := Vector3.ZERO          # world position of the dungeon root (ValleyWorld.DUNGEON_WORLD_OFFSET)
 var _walls: VoxelVolume = null          # the level's stone, for what stands between two bodies (wall_between)
@@ -2626,6 +2627,7 @@ func _sync_crowds(dt: float) -> void:
 		var who := row.get("actor") as Node3D
 		if who != null and is_instance_valid(who):
 			ears.append(who)
+	var lie := {}                                        # uid -> how far what it left has sunk away
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).begin()
 	for rec: Dictionary in occupants:
@@ -2666,6 +2668,13 @@ func _sync_crowds(dt: float) -> void:
 			if float(rec.corpse_t) > CORPSE_S:
 				continue
 			clip = "dead"
+			if kit and MonsterRemains.kind_of(String(rec.figure)) != "":
+				if remains == null:
+					remains = MonsterRemains.new()
+					add_child(remains)
+				lie[int(rec.uid)] = clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0)
+				remains.leave(int(rec.uid), String(rec.figure), world_base + pos, float(rec.height_m), world_seed, floor_under,
+					float((MonsterLook.clips(String(rec.figure)).get("dead", {}) as Dictionary).get("cycle_s", 1.2)), float(rec.corpse_t))
 			at.y -= clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0) * 0.5
 		elif mends and float(rec.rise_anim_t) >= 0.0:
 			clip = "reassemble" if bool(rec.get("risen", false)) else "rise"
@@ -2738,7 +2747,7 @@ func _sync_crowds(dt: float) -> void:
 			if presence == null:
 				presence = MonsterPresence.new()
 				add_child(presence)
-			presence.feel(int(rec.uid), String(rec.figure), clip, play.phase, world_base + at, float(rec.drawn_yaw), float(rec.size_k), dt, ears)
+			presence.feel(int(rec.uid), String(rec.figure), clip, play.phase, world_base + at, float(rec.drawn_yaw), float(rec.size_k), dt, ears, int(rec.coat))
 		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
 			continue
 		var solid := 1.0 - _ghost(rec, world_base + at, dt)
@@ -2747,6 +2756,14 @@ func _sync_crowds(dt: float) -> void:
 		(_crowds[sid] as CreatureCrowd).finish()
 	if presence != null:
 		presence.settle(dt)
+	if remains != null:
+		remains.settle(dt, lie)
+
+
+## The floor under a point near its own height, in the world; INF where a body could not stand.
+func floor_under(p: Vector3) -> float:
+	var c := _stand_at(world_to_cell(p))
+	return cell_to_world(Vector3(c)).y if c.y >= 0 else INF
 
 
 ## How far this body is faded: one that stands between a third-person lens and its hero hid the fight (the fader of the

@@ -8,7 +8,7 @@ const NEAR_M := 42.0
 const HEAVY_M := 3.0                   # as tall as this and on its feet, it is felt
 const GRAINS := 160
 const LANDS := 0.58
-const FALLS := 0.72                    # of `dead`: the body meets the ground
+const FALLS_M := 1.2                   # from this height on the ground takes note of a body that comes down on it
 const LEAF_EVERY_S := 0.9
 
 var thuds := 0                         # (tests count them)
@@ -31,22 +31,32 @@ func _kind(creature: String) -> Dictionary:
 		var spec := CreatureLibrary.spec_of(creature)
 		var st := spec.get("stature", {}) as Dictionary
 		var leaf := String(spec.get("sheds", ""))
-		_kinds[creature] = {"h": float(st.get("height", 0.0)), "up": bool(spec.get("hovers", false)), "leaf": Color(leaf) if leaf != "" else Color.TRANSPARENT,
+		var looks: Array = []                       # a leaf has the colour of the coat it came off
+		for c: Variant in (spec.get("coats", {}) as Dictionary).values():
+			looks.append(Color(String(((c as Dictionary).get("colors", {}) as Dictionary).get("leaf", leaf))) if leaf != "" else Color.TRANSPARENT)
+		_kinds[creature] = {"falls": falls_of(creature), "leaves": looks, "h": float(st.get("height", 0.0)), "up": bool(spec.get("hovers", false)), "leaf": Color(leaf) if leaf != "" else Color.TRANSPARENT,
 			"walks": ((spec.get("clips", {}) as Dictionary).get("walk", {}) as Dictionary).has("legs")}
 	return _kinds[creature]
 
 
+## When its body strikes the ground on the way down: [[phase of `dead`, how much of it (1: all), metres ahead of its feet]...].
+## Written with the clip itself (tools/creatures/falls.py).
+static func falls_of(creature: String) -> Array:
+	return CreatureLibrary.spec_of(creature).get("falls", []) as Array
+
+
 ## One body as it was just drawn. `at` in the world, `size` its size over the grown one's, `ears` the players about.
-func feel(uid: int, creature: String, clip: String, phase: float, at: Vector3, yaw: float, size: float, dt: float, ears: Array) -> void:
+func feel(uid: int, creature: String, clip: String, phase: float, at: Vector3, yaw: float, size: float, dt: float, ears: Array, coat := 0) -> void:
 	var kind := _kind(creature)
 	var h := float(kind.h) * size
 	var heavy := h >= HEAVY_M and not bool(kind.up)
 	var sheds := (kind.leaf as Color).a > 0.0
-	if not heavy and not sheds or not _near(at, ears):
+	var base := clip.trim_suffix("2")
+	var comes_down := base == "dead" and h >= FALLS_M and not (kind.falls as Array).is_empty()
+	if not heavy and not sheds and not comes_down or not _near(at, ears):
 		_seen.erase(uid)
 		return
 	var was: Dictionary = _seen.get(uid, {"clip": "", "phase": 0.0, "foot": -1, "due": 0.5})
-	var base := clip.trim_suffix("2")
 	var on := String(was.clip) == clip
 	var before := float(was.phase) if on else 0.0
 	var ahead := Vector3(sin(yaw), 0.0, cos(yaw))
@@ -61,15 +71,18 @@ func feel(uid: int, creature: String, clip: String, phase: float, at: Vector3, y
 			_thud(at + ahead * h * 0.4, much, h, ears)
 		elif base == "signature" and before < 0.62 and phase >= 0.62:
 			_thud(at + ahead * h * 0.2, much * 0.8, h, ears)
-		elif base == "dead" and on and before < FALLS and phase >= FALLS:
-			_thud(at, minf(1.0, much * 1.3), h, ears)
+	if comes_down and on:
+		for f: Array in kind.falls:
+			if before < float(f[0]) and phase >= float(f[0]):
+				_thud(at + ahead * float(f[2]) * size, minf(1.0, clampf(h / 10.0, 0.12, 1.0) * 1.3) * float(f[1]), h, ears, heavy)
 	var due := float(was.due)
 	if sheds:
 		due -= dt * (9.0 if base in ["signature", "hurt"] else (3.0 if base == "strike" else 1.0))
 		if due <= 0.0 and base != "dead":
 			due = LEAF_EVERY_S * _rng.randf_range(0.5, 1.5)
 			leaves += 1
-			var tint := (kind.leaf as Color).lerp(LairDress.color_of("leaf_old"), _rng.randf() * 0.6)
+			var worn := kind.leaves as Array
+			var tint := (worn[coat] as Color if coat >= 0 and coat < worn.size() else kind.leaf as Color).lerp(LairDress.color_of("leaf_old"), _rng.randf() * 0.6)
 			_grain(at + Vector3(_rng.randf_range(-0.2, 0.2) * h, h * _rng.randf_range(0.6, 0.95), _rng.randf_range(-0.2, 0.2) * h), Vector3(_rng.randf_range(-0.4, 0.4), -0.2, _rng.randf_range(-0.4, 0.4)), 5.0, 0.06, tint, at.y, true)
 	_seen[uid] = {"clip": clip, "phase": phase, "foot": foot, "due": due}
 
@@ -81,11 +94,11 @@ func _near(at: Vector3, ears: Array) -> bool:
 	return false
 
 
-func _thud(at: Vector3, much: float, h: float, ears: Array) -> void:
+func _thud(at: Vector3, much: float, h: float, ears: Array, felt := true) -> void:
 	thuds += 1
 	for a: Node3D in ears:
 		var near := 1.0 - a.global_position.distance_to(at) / (6.0 + h * 2.5)
-		if near <= 0.0 or not a.has_meta(&"controller"):
+		if not felt or near <= 0.0 or not a.has_meta(&"controller"):
 			continue
 		var pc: Variant = a.get_meta(&"controller")
 		if is_instance_valid(pc) and pc is PlayerController:

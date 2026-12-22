@@ -12,6 +12,63 @@ import monster_kit as mk                                              # noqa: E4
 import pymodel as pm                                                 # noqa: E402
 
 
+def lies(spec, mo, v, b):
+    """The dead have bent limbs and lie where they fell: no straight leg, no long body turned round. [faults]"""
+    out = []
+    M = mo.pose("dead", 1)
+    if spec["id"] != "skeleton_risen":
+        for q in mo.legs:
+            at = [M[i][:, 3] for i in q["ids"]]
+            whole = sum(float(np.linalg.norm(b - a)) for a, b in zip(at, at[1:]))
+            if len(q["ids"]) < 5 and float(np.linalg.norm(at[-1] - at[0])) > .955 * whole:
+                out.append("STRAIGHT dead: %s is %.0f%% stretched" % (q["name"], 100 * float(np.linalg.norm(at[-1] - at[0])) / whole))
+    names = [b[0] for b in mo.bones]
+    ends = [n for n in names if n.startswith("tail")]
+    if not mo.legs and len(ends) > 3 and "head" in names:
+        one, two = names.index("head"), names.index(ends[-1])
+        w = []
+        for X in (mo.pose("stand", 0), M):
+            d = X[one][[0, 2], 3] - X[two][[0, 2], 3]
+            w.append(d / np.linalg.norm(d))
+        turn = np.degrees(np.arccos(np.clip(float(w[0] @ w[1]), -1, 1)))
+        if turn > 25:
+            out.append("TURNED dead: it lies %.0f degrees from how it stood" % turn)
+    if spec["clips"]["dead"].get("even"):
+        # and nothing flicks out and back on the way down: way there and way back, less the way made, in body heights
+        ends = [np.array([0, 0, 0.0]) if not (b == i).any() else v[b == i][(v[b == i] ** 2).sum(1).argmax()] for i in range(len(mo.bones))]
+        P = np.array([[X[i][:, :3] @ e + X[i][:, 3] for i, e in enumerate(ends)] for X in (mo.pose("dead", k / 48) for k in range(49))])
+        s = np.linalg.norm(P[:-4] - P[2:-2], axis=2) + np.linalg.norm(P[2:-2] - P[4:], axis=2) - np.linalg.norm(P[:-4] - P[4:], axis=2)
+        k, i = np.unravel_index(s.argmax(), s.shape)
+        X = mo.pose("stand", 0)
+        tall = float(((X[b][:, 1, :3] * v).sum(1) + X[b][:, 1, 3]).max())
+        if s[k, i] > .7 * tall:
+            out.append("FLICK dead: %s @%.2f %.2f m out and back" % (names[i], (k + 2) / 48, s[k, i]))
+    return out
+
+
+def planted():
+    """The dead that must be refused: a leg made straight, a long one turned round, an arm that flicks."""
+    import copy
+    bad = []
+    for sid, word in (("wolf", "STRAIGHT"), ("frost_wyrm", "TURNED"), ("stone_giant", "FLICK")):
+        spec = copy.deepcopy(pm.load(sid))
+        a = pm.Mesh(spec).arrays()
+        v, b = a["v"], a["bk"][:, 0].astype(int)
+        keys = spec["clips"]["dead"]["keys"]
+        if lies(spec, pm.Motion(spec), v, b):
+            bad.append("%s is refused as it is" % sid)
+        if word == "STRAIGHT":
+            for q in keys[-1]["feet"].values():
+                q[1] -= 30
+        elif word == "TURNED":
+            keys[-1]["pose"]["body"][1] += 60
+        else:
+            keys[14]["pose"]["upper_arm_l"][0] += 170
+        if not any(x.startswith(word) for x in lies(spec, pm.Motion(spec), v, b)):
+            bad.append("%s: planted %s was not seen" % (sid, word))
+    return bad
+
+
 def check(sid):
     spec = pm.load(sid)
     if "stature" not in spec:
@@ -77,6 +134,7 @@ def check(sid):
                 up = max((float(y[b == i].min()), n) for i, n in enumerate(names) if n.startswith(("tail", "neck", "body")) and (b == i).any())
                 if up[0] > .25:
                     out.append("FLOAT dead: %s %.0f mm up" % (up[1], up[0] * 1000))
+            out += lies(spec, mo, v, b)
         if d.get("legs") and d.get("stride"):
             short = 0
             for i in range(48):
@@ -98,6 +156,10 @@ def main():
             for t in res:
                 print("%s  %s" % (i, t))
                 bad += 1
+    if not sys.argv[1:]:
+        for t in planted():
+            print("PLANTED  " + t)
+            bad += 1
     print("%d faults in %d" % (bad, len(ids)))
     return 1 if bad else 0
 

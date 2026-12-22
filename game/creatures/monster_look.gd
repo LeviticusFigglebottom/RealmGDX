@@ -8,6 +8,9 @@ extends RefCounted
 const DEFAULT := {"height": 1.4, "radius": 0.36, "length": 0.8, "clear": 0.0}
 
 
+static var season := -1                # 0 spring .. 3 winter, set by the world's director; -1: nobody has said
+
+
 static func has(creature: String) -> bool:
 	return creature != "" and CreatureLibrary.has(creature)
 
@@ -49,9 +52,14 @@ static func stand_in(species: String, uid := 0, leads := false) -> Array:
 
 ## Which coat a body wears: a leader its leader's look, the rest the others in turn, so a band is mixed and its head
 ## can be picked out. `uid` any number of its own.
+## In a kind that goes with the year (`seasons`) it is one of the looks it has now.
 static func coat(creature: String, uid: int, leads: bool) -> int:
 	var spec := CreatureLibrary.spec_of(creature)
 	var names: Array = (spec.get("coats", {"plain": {}}) as Dictionary).keys()
+	var year := spec.get("seasons", []) as Array
+	if season >= 0 and season < year.size():
+		var now := year[season] as Array
+		return maxi(0, names.find(String(now[posmod(uid, now.size())])))
 	var head := names.find(String(spec.get("leader", "")))
 	if head >= 0 and leads:
 		return head

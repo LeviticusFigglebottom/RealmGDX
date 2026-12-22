@@ -188,6 +188,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	_bind_sound_clock(true)
 
 
+var _season_wait := 0.0
+
+
 ## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
 func _fauna_weather() -> Dictionary:
 	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
@@ -341,6 +344,7 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	MonsterLook.season = -1
 	teardown()
 
 
@@ -419,6 +423,10 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.tick(dt, threats)
 	if wild != null:
 		wild.hour = clock.hour_f() if clock != null else 12.0
+		_season_wait -= dt
+		if _season_wait <= 0.0:
+			_season_wait = 5.0
+			wild.turn_of_year(int(_fauna_weather().get("season", -1)))
 		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)
