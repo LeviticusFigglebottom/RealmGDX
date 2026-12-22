@@ -27,3 +27,6 @@ data_tools  FAILED tools/mod_lint/tests/test_mod_lint.py::test_spec_covers_every
 - test_region_valley_build: the last line before the kill was `round the crossroads: 36 blocks live in 54358 ms; 73 meshes (10178507 vertices), 1318 MultiMeshes (132341 instances)`: ~10 M vertices held at once. Killed at 256 s beside 3 other jobs and again at 123 s with ~7 GB free. On the owner's 32 GB PC this may pass, but it is a memory finding: GT will run it alone (nothing else on the box) and append the result and peak memory here.
 
 - SCRIPT ERROR: 0; engine orphans: none reported
+
+## test_region_valley_build run alone (11:20 UTC)
+PASS (REGION VALLEY BUILD: PASS), 241 s, peak RSS 4786 MB (sampled every 2 s). It needs ~5 GB on its own, which is why it was killed beside three other jobs on this 15 GB box; on the 32 GB PC it is fine, but two of it at once plus a game window would be tight.
