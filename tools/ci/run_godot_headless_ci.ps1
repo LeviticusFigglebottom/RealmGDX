@@ -466,6 +466,8 @@ $godotSuites = @(
     @{ Name = "test_n_weave_e2e"; Script = "res://scenes/valley/n/tests/test_n_weave_e2e.gd" },
     # lane N healer (QA audit 1 round 2): Matron Edyth dresses wounds; the needs' places are in the valley's one pick (~2 min).
     @{ Name = "test_n_healer_e2e"; Script = "res://scenes/valley/n/tests/test_n_healer_e2e.gd" }
+    # lane N time (QA audit 1 item 8): the wait key, the Flagon asks first, one sleep a night, no lost day; by keys from New Journey (~3 min).
+    @{ Name = "test_n_time_e2e"; Script = "res://scenes/valley/n/tests/test_n_time_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

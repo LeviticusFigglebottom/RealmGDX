@@ -139,7 +139,11 @@ static func apply(plan: Dictionary, actor: Object, session: Object, slot: int, c
 			if session.has_method(&"reconcile_purses"):
 				session.call(&"reconcile_purses")
 	var hours := int(plan.get("hours", 0))
-	if hours > 0 and clock != null and clock.has_method(&"advance_minutes"):
+	if hours > 0 and clock is Node and not clock.has_method(&"advance_minutes"):
+		# Lane N (QA audit 1 item 8): `clock` is the valley; the hours pass where the player sees them (the sky with
+		# the Chronicle). Moving the Chronicle alone said "Hours have passed" while the sky moved 4 minutes.
+		ValleyOrientation.pass_minutes(clock as Node, hours * 60)
+	elif hours > 0 and clock != null and clock.has_method(&"advance_minutes"):
 		clock.call(&"advance_minutes", hours * 60)
 	if session != null and session.get(&"journey") is Dictionary:
 		var j: Dictionary = session.get(&"journey")

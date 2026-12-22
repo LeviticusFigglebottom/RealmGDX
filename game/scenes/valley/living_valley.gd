@@ -1601,7 +1601,7 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
 	defeat_plan = {}
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
@@ -3197,7 +3197,7 @@ func action_context_interact() -> void:
 			SettlementEntrances.from_save(self, null)   # Belorgard's own stair: no region mouth's way back is kept
 			action_toggle_dungeon()
 		&"rest":
-			action_rest_tavern()
+			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
 			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
 
@@ -3338,6 +3338,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
 		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state
 		_bind_hud_orchestrator()
+		ValleyOrientation.sky_to_chronicle(self)  # lane N time (QA audit 1 round 2): the sky is the saved hour again
 		apply_live_weather_to_scene()
 		if hud != null:
 			hud.show_toast("Journey restored.")
