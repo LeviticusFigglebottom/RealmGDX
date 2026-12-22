@@ -998,6 +998,10 @@ func _render_quick_bar() -> void:
 			refresh()
 			inventory_changed.emit(player_slot))
 		_spell_row.add_child(k)
+		var nm := Label.new()                   # its name beside the picture: three pictures alone told a newcomer nothing (QA)
+		nm.text = sp
+		nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_spell_row.add_child(nm)
 	for c in range(1, ItemLedger.QUICK_CELLS + 1):
 		var info := QuickBar.cell(gear, c)
 		var k := _socket("cell:%d" % c, 52.0)

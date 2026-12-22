@@ -127,6 +127,10 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)
 	BodyMarks.of(lv).tick(lv, dt)
+	if String(lv.call(&"_active_archetype")) == "spell_staff":
+		var c := craft(lv)
+		if c != null:
+			c.lay_spells(int(lv.get(&"local_slot")), _gear(lv))
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:

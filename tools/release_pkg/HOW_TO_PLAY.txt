@@ -244,8 +244,8 @@ Settings > Controls, and a gamepad works too.
 
   MAGIC
     G                   Cast (staff in hand; a touch up close)
-    5 6 7               The spells you know, if you began as a caster
-    Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
+    5 6 7               Flame, Tide, Storm, once you have a staff
+    Tab                 Next spell, your written ones too
 
   THE WORLD
     E                   Use, talk, open, take
@@ -272,7 +272,7 @@ Settings > Controls, and a gamepad works too.
     F1                  Show the keys on the screen
     F5                  Quick save
     F9                  Load your quick save
-    Tab                 Photo mode in the valley; Esc to leave it
+    -                   Photo mode; Esc to leave it
     Esc                 Pause: Resume, Journal & Map, Settings,
                         Save Journey, Return to Title, Quit to Desktop
 

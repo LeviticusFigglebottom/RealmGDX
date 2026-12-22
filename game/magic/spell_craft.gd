@@ -260,6 +260,19 @@ func write(slot: int, school: String, form: String, mods: Array = []) -> Diction
 
 # ------------------------------------------------------------------ a staff
 
+## The first staff in a hand lays the known spells on the free ones of the quick keys (QA: 6 and 7 were empty and nobody said
+## why). Once: a key the player clears afterwards stays clear. True when it laid something.
+func lay_spells(slot: int, gear: PlayerGear) -> bool:
+	if gear == null or bool(_st(slot).get("laid", false)) or gear.spells().is_empty():
+		return false
+	_st(slot)["laid"] = true
+	var put := false
+	for sp: String in gear.spells():
+		var had := range(1, ItemLedger.QUICK_CELLS + 1).any(func(c: int) -> bool: return String(gear.quick(c).get("name", "")) == sp)
+		put = (not had and gear.quick_spell(sp) != 0) or put
+	return put
+
+
 func staff_price() -> int:
 	return int((rules().get("staff", {}) as Dictionary).get("price_cp", 0))
 
@@ -372,6 +385,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 	var st := _st(slot)
 	var out := {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
 		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"]), "casts": int(st["casts"]), "warned": bool(st["warned"])}
+	if bool(st.get("laid", false)):
+		out["laid"] = true
 	if not now.is_empty():
 		out["now"] = now
 	return out
@@ -391,6 +406,8 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
 	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
 		"casts": maxi(0, int(dd.get("casts", 0))), "warned": bool(dd.get("warned", false))}
+	if bool(dd.get("laid", false)):
+		st["laid"] = true
 	if dd.get("now") is Dictionary:
 		st["now"] = (dd["now"] as Dictionary).duplicate(true)
 	for kind: String in KINDS:
