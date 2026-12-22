@@ -170,6 +170,25 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 - Relic and boss: the Cantor's Bell (its note holds the drowned still for a breath); the hag in the choir stalls, who takes the voices you left.
 
 ## Now
+**Updated 2026-12-22 (new session). `claude/cloud-db-play` @ `6b3a55803e54018583130531d37c0d09cb51d62b`: WIP, not READY.** It holds `cloud-db-bots`,
+`-play-judge`, `-play-econ`, `prod-dungeons-strokes` and `cloud-z-all` @ `fbef1350`. The older text below is history.
+
+| Item | State |
+|---|---|
+| Judge live test; econ DL5/DL6 | green: 6/6; loot_reach 8/8 (a keepsake now lies in most sites) |
+| DB e2e | kinds 8/8, bosses 10/10, delve 22/22, after 22/22, loot 8/8; lane X's test_fix_defeat 19/19 |
+| Bosses by parry, dodge, guard | last full run of test_db_boss_duels: 74 of 75 reader duels won, stranger lost all 25; the one loss (deep serpent, dodge) retuned and won since, the full run is to be repeated |
+| Bots, tier 1 (dens and holds, 25 kinds) | steady clears 49/50 (8 deaths; cult_shrine hold fails); expert 46/46 before the last softening of tier 1 |
+| Bots, delves; other settings; deep delves | delves running; the rest not run |
+| data_tools_ci | 82/84, then save_audit's two repaired and rerun alone; a full rerun is to do |
+| `--only site`, chronicle_ci, test_db_bots | not run on this branch yet |
+| Six dungeons by hand | in work on `claude/cloud-db-handmade` |
+
+For other lanes: (1) PC look: dungeon foes' telegraphs now use the "heavy" colour for a stroke no guard holds.
+(2) `living_valley._wake_clear_of_foes` (lane X): a fall in a site dungeon stays at its mouth, as its story says.
+(3) Combat lane: a shield on the arm changes nothing in `RigActor.receive_hit` (only the weapon's `block_eff` counts).
+(4) Foes still walk through shut doors here: waiting for `fix-foes-come` in trial.
+
 Updated 2026-12-22 20:40 UTC. **READY: `claude/cloud-db-all` @ `a8d88b7b`** (parts 1-5). It holds `cloud-u-all`,
 `cloud-z-all` (with integration `b033b701`), `overhaul-integration` (nothing newer), `cloud-s-blueprints`, the five
 parts, and the PC's `5d8c2219` (cherry-picked as asked). Gates on that head, all green, 0 SCRIPT ERROR:
