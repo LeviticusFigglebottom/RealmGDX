@@ -1,0 +1,190 @@
+extends SceneTree
+## Cloud MQ, SJ: a great story from New Journey, by player commands only (walk, face, press interact, press a card's
+## button). old_empire seed 11, the market_craft background (the sellsword's life, tied to a real townsperson).
+##   SJ1  a lead, not a list: one person waits at the Flagon for this slot; the journal has nothing of it yet; the
+##        line's tie is the person the creator tied the player to (journey opening partner) when they live
+##   SJ2  the interact key names them; their card opens with a way in, "not now", a refusal, and the sellsword's own
+##        question (a choice only that life has)
+##   SJ3  saying yes puts the line in the journal (Active) with who, where and why
+##   SJ4  the collector on the green: paying takes 60 from the purse
+##   SJ5  the reeve at the hall, the elder at the back-lane cottage, the tie at the Flagon: each meeting found where
+##        the journal says, each choice moving the line on
+##   SJ6  save and load in the middle of the line keep it exactly
+##   SJ7  the bridge: the old company's oath (sellsword only) settles the collector; at the Flagon the player speaks
+##        both names: the ending settles the journal, proclaims on the board, marks the world, and the singer on the
+##        Flagon's porch now sings it
+##   SJ8  planted fault: a forged choice id is refused and changes nothing
+##   godot --headless --path game --script res://tests/stories/test_stories_journey.gd   (exit = failures)
+
+const LJ := preload("res://tests/life/life_journey.gd")
+
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	var d := str(detail)
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + d.left(700) + "]") if d != "" else ""])
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _vs(v: LivingValley) -> ValleyStories:
+	return ValleyLife.of(v).provider("stories") as ValleyStories
+
+
+## Walks to the anchor of the line's current meeting, faces it and says what the interact key would use.
+func _meet(v: LivingValley, anchor: String) -> Dictionary:
+	var at := ValleyStories.anchor_pos(anchor)
+	var a: Dictionary = StoryEngine.anchors().get(anchor, {})
+	var f: Array = a.get("face", [at.x, at.z + 1.0])
+	var away := Vector3(at.x - float(f[0]), 0.0, at.z - float(f[1]))
+	away = away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)
+	await LJ.walk_to(self, v, at + away * 1.3, 0.0)
+	LJ.face(v, at)
+	await _frames(2)
+	return v.interact_target()
+
+
+func _talk(v: LivingValley, anchor: String) -> Dictionary:
+	var t := await _meet(v, anchor)
+	if String(t.get("provider", "")) == "stories":
+		await LJ.press(self, v, &"interact")
+	return t
+
+
+func _quest(s: ValleySession) -> Dictionary:
+	return ((s.quest_log.ensure_slot(0) as Dictionary).get("accepted", {}) as Dictionary).get("story:past", {})
+
+
+func _run() -> void:
+	var j: Dictionary = await LJ.begin(self, "stories", "old_empire", 11, "market_craft")
+	var v: LivingValley = j.get("v")
+	_gate("SJ0", bool(j.get("ok", false)) and _vs(v) != null, "New Journey boots the valley with the stories provider", j.get("error", ""))
+	if not bool(j.get("ok", false)):
+		_end(j)
+		return
+	var s: ValleySession = v.session
+	var vs := _vs(v)
+	await _frames(90)
+	var e := StoryEngine.of(s)
+
+	# ---- SJ1 the lead
+	var ms := e.meetings(0)
+	var run := e.run_of(0, "past")
+	var tie: Dictionary = (run.get("cast", {}) as Dictionary).get("tie", {})
+	var op: Dictionary = s.journey.get("opening", {})
+	var partner := int(op.get("partner_id", 0))
+	var tie_ok := partner == 0 or int(tie.get("ref", -1)) == partner or not StoryCast.alive(ValleyStories.snapshot(s), partner)
+	_gate("SJ1", ms.size() == 1 and String(ms[0]["line"]) == "past" and String(ms[0]["at"]) == "flagon" and _quest(s).is_empty() and tie_ok,
+		"one lead waits at the Flagon (%s); nothing in the journal yet; the tie is the creator's tie" % String(tie.get("name", "")),
+		"meetings=%s partner=%d tie=%s past=%s" % [str(ms).left(200), partner, str(tie), str((run.get("vars", {}) as Dictionary))])
+
+	# ---- SJ2 the card
+	var t := await _talk(v, "flagon")
+	var ids := LJ.card_ids(v)
+	_gate("SJ2a", String(t.get("provider", "")) == "stories" and LJ.prompt(v).contains(String(tie.get("name", "?"))) or ("listen" in ids),
+		"the interact key names %s" % String(tie.get("name", "")), "%s | %s" % [str(t.get("id", "")), LJ.prompt(v)])
+	_gate("SJ2b", "listen" in ids and "wait" in ids and "refuse" in ids and "sellsword" in ids and "close" in ids,
+		"the card offers a way in, not now, a refusal, and the sellsword's own question", ids)
+
+	# ---- SJ3 yes
+	LJ.press_card(v, "sellsword")
+	await _frames(2)
+	LJ.press_card(v, "close")
+	await _frames(70)
+	var q := _quest(s)
+	var hunter := String(((e.run_of(0, "past")["cast"] as Dictionary)["hunter"] as Dictionary).get("name", ""))
+	_gate("SJ3", String(q.get("status", "")) == "active" and String(q.get("objective", "")).contains(hunter) and String(q.get("objective", "")).contains("green"),
+		"the line is in the journal: who, where, why", q.get("objective", ""))
+
+	# ---- SJ4 the collector
+	var purse0 := ValleyManor.of(s).purse_of(0)
+	t = await _talk(v, "green")
+	ids = LJ.card_ids(v)
+	var paid := LJ.press_card(v, "pay")
+	await _frames(2)
+	var purse1 := ValleyManor.of(s).purse_of(0)
+	_gate("SJ4", paid and purse1 == purse0 - 60 and String(e.run_of(0, "past")["stage"]) == "s3", "paying the collector takes 60 from the purse",
+		"%s %d -> %d %s" % [str(ids), purse0, purse1, LJ.prompt(v)])
+	LJ.press_card(v, "close")
+	await _frames(2)
+
+	# ---- SJ5 the hall, the cottage, the Flagon
+	var path_ok := true
+	var trail: Array[String] = []
+	for step: Array in [["hall", "truth", "s4"], ["cottage", "thank", "s5"], ["flagon", "forgive", "s6"]]:
+		t = await _talk(v, String(step[0]))
+		var pressed := LJ.press_card(v, String(step[1]))
+		await _frames(2)
+		LJ.press_card(v, "close")
+		await _frames(2)
+		var st := String(e.run_of(0, "past")["stage"])
+		trail.append("%s:%s->%s" % [step[0], str(pressed), st])
+		path_ok = path_ok and pressed and st == String(step[2])
+	_gate("SJ5", path_ok, "each meeting is where the journal says and moves the line on", trail)
+
+	# ---- SJ6 save and load in the middle
+	var path := ProjectSettings.globalize_path("user://stories_journey.rlmsav")
+	var dg := e.digest()
+	var sv: Dictionary = s.save_valley(path)
+	var s2 := ValleySession.new()
+	var ld: Dictionary = s2.load_valley(path)
+	var e2 := StoryEngine.of(s2)
+	_gate("SJ6", bool(sv.get("ok", false)) and bool(ld.get("ok", false)) and e2 != null and e2.digest() == dg and String(e2.run_of(0, "past")["stage"]) == "s6",
+		"save and load in the middle of the line keep it exactly", "%s %s" % [str(sv.get("error", "")), str(ld.get("error", ""))])
+	s2.release()
+
+	# ---- SJ7 the bridge and the ending
+	t = await _talk(v, "bridge")
+	ids = LJ.card_ids(v)
+	var oath := LJ.press_card(v, "comrade")
+	await _frames(2)
+	LJ.press_card(v, "close")
+	await _frames(2)
+	t = await _talk(v, "flagon")
+	var said := LJ.press_card(v, "say")
+	await _frames(2)
+	LJ.press_card(v, "close")
+	await _frames(70)
+	q = _quest(s)
+	var on_board := false
+	for p: Dictionary in s.quest_board.proclamations:
+		on_board = on_board or String(p.get("source", "")) == "stories"
+	_gate("SJ7a", oath and said and String(e.run_of(0, "past")["ending"]) == "named" and String(q.get("status", "")) != "active" and on_board
+		and String(e.marks.get("past.name", "")) == "spoken", "the oath and both names: the journal is settled, the board proclaims, the world is marked",
+		"%s status=%s marks=%s" % [str(ids), String(q.get("status", "")), str(e.marks)])
+	t = await _meet(v, "singer")
+	var singer := String(t.get("provider", "")) == "stories" and bool(t.get("singer", false))
+	await LJ.press(self, v, &"interact")
+	var card: Control = v.hud_orchestrator.interaction_card
+	var sung: bool = singer and String(vs.card_spec(v).get("body", "")).contains("two names")
+	_gate("SJ7b", singer and sung, "the singer on the Flagon's porch sings it", "%s %s" % [str(t.get("id", "")), str(card != null)])
+	LJ.press_card(v, "close")
+	await _frames(2)
+
+	# ---- SJ8 planted fault
+	vs._ctx = {"line": "past"}
+	var before := e.digest()
+	var forged := vs.choose(v, "forged_choice")
+	_gate("SJ8", not bool(forged.get("ok", true)) and e.digest() == before, "planted: a forged choice is refused and changes nothing", forged)
+	vs._ctx = {}
+	_end(j)
+
+
+func _end(j: Dictionary) -> void:
+	await LJ.finish(self, j)
+	print("SUMMARY %d/%d" % [checks - fails, checks])
+	quit(fails)

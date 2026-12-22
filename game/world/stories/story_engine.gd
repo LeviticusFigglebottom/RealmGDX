@@ -941,6 +941,8 @@ func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) ->
 		var p := odds(run, chk)
 		var h := RealmRng.hash_string("%s:%s:%s" % [line_id, stage_id, choice_id]) & 0x7fffffff
 		var won := RealmRng.draw_chance(seed_v, h, RealmRng.STREAM_QST_TWIST, d, s, p)
+		if ctx.has("force_check"):        # bots and tests only: play a chosen side of the draw
+			won = bool(ctx["force_check"])
 		target = String(chk["win"] if won else chk["lose"])
 		res["won"] = won
 		res["odds"] = p

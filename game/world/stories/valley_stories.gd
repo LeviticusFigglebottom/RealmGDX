@@ -71,6 +71,18 @@ static func snapshot(session: Object) -> Dictionary:
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
 
+## The stories' lasting price term (StoryEngine.price_bp, within +-25%) on every good of the town's price board, after
+## the Chronicle's prices and a siege's are set (ValleySession._sync_market_prices_from_chronicle).
+static func apply_market(session: Object) -> void:
+	var e := StoryEngine.of(session)
+	var surf: Variant = session.get(&"surfaces") if session != null else null
+	if e == null or e.price_bp == 0 or not (surf is Object) or surf == null:
+		return
+	var m: Dictionary = (surf as Object).get(&"market").price_mult_bp
+	for g: Variant in m.keys():
+		m[g] = clampi(int(m[g]) * (ValleySurfaces.BP + e.price_bp) / ValleySurfaces.BP, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+
+
 static func _engine(lv: Node) -> StoryEngine:
 	var s: Variant = lv.get(&"session") if lv != null else null
 	return StoryEngine.of(s as Object) if s is Object else null

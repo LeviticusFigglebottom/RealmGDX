@@ -2322,6 +2322,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
