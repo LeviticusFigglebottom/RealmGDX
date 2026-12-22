@@ -67,5 +67,11 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	print("ASK   the two frames after it %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+	var worst := 0.0
+	for i in 240:
+		t0 = Time.get_ticks_usec()
+		await process_frame
+		worst = maxf(worst, (Time.get_ticks_usec() - t0) / 1000.0)
+	print("ASK   the longest of the next 240 frames %.1f ms (the quests of the other places among them)" % worst)
 	print("ASK done")
 	OS.kill(OS.get_process_id())

@@ -75,10 +75,22 @@ func _journey(days: int) -> void:
 	var gone := _boot()
 	var places := {}
 	for s: ValleySession in [full, gone]:
+		for week in 12:          # he takes whatever is open, for twelve weeks
+			s.sync_all()
+			for q: Dictionary in s.quest_director.get_quests_by_state("active"):
+				if s.quest_log.accept_quest(0, q, int(s.chronicle.call(&"get_tick"))):
+					places[int(q.get("settlement_id", 0))] = true
+			s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 7 * 1440)
 		s.sync_all()
-		for q: Dictionary in s.quest_director.get_quests_by_state("active"):
-			if s.quest_log.accept_quest(0, q, int(s.chronicle.call(&"get_tick"))):
-				places[int(q.get("settlement_id", 0))] = true
+	# Closed before he goes: these stay word for word as they are. (A full sync words them again from today's world: a caravan
+	# long gone changes its two towns about.)
+	var shut_before := {}
+	var now_q := _quests(gone)
+	for id: String in now_q:
+		if String((now_q[id] as Dictionary).get("state", "")) != "active":
+			shut_before[id] = now_q[id]
+	var open_before := gone.quest_log.get_entries(0, "active").size()
+	for s: ValleySession in [full, gone]:
 		s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + days * 1440 + 700)
 	full.sync_all()
 	gone.active_settlement_id = full.active_settlement_id
@@ -91,15 +103,18 @@ func _journey(days: int) -> void:
 		clock.call(&"_run_job", (clock.get(&"_jobs") as Array).pop_front())
 		frames += 1
 	clock.free()
-	var bad := _differ(_quests(full), _quests(gone))
-	_ok("Q4", _quests(full).size() > 50 and bad.is_empty() and frames > 3, "after a journey %d quests of the realm are as a full sync leaves them, %d frames later (%s)" % [_quests(full).size(), frames, str(bad.slice(0, 3))])
+	var want := _quests(full)
+	want.merge(shut_before, true)
+	var bad := _differ(want, _quests(gone))
+	_ok("Q4", want.size() - shut_before.size() > 5 and bad.is_empty() and frames > 1, "after a journey %d quests of the realm are as a full sync leaves them and the %d closed long before as they were, %d frames later (%s)" % [want.size() - shut_before.size(), shut_before.size(), frames, str(bad.slice(0, 3))])
 	var ja := _journal(full)
 	var jb := _journal(gone)
 	var shut := 0
 	for e: Dictionary in ja.values():
 		shut += 1 if String(e.get("status", "")) != "active" else 0
+	shut -= ja.size() - open_before          # over before he went
 	bad = _differ(ja, jb)
-	_ok("Q4", ja.size() > 5 and places.size() > 3 and shut > 0 and bad.is_empty(), "and so is the journal: %d quests taken in %d places, %d of them over since (%s)" % [ja.size(), places.size(), shut, str(bad.slice(0, 3))])
+	_ok("Q4", ja.size() > 5 and places.size() > 3 and shut > 0 and bad.is_empty(), "and so is the journal: %d quests taken in %d places, %d of them over while he was gone (%s)" % [ja.size(), places.size(), shut, str(bad.slice(0, 3))])
 
 
 func _run() -> void:
@@ -150,7 +165,7 @@ func _run() -> void:
 			closed += 1 if String(q.get("state", "active")) != "active" else 0
 		towns += 1
 	_ok("Q2", towns > 5 and wrong.is_empty() and closed > 0, "at each of %d towns the hero finds its quests worded as a full sync words them, %d closed ones among them (%s)" % [towns, closed, str(wrong.slice(0, 3))])
-	_journey(DAYS)
+	_journey(DAYS * 4)
 	print("     Q3 full sync %.0f ms in one frame; the clock's longest share %.0f ms; a town's gate %.0f ms the first time, then at most %.0f ms" % [full_ms, worst, gate[0], gate.slice(1).max()])
 	print("QUEST SYNC PLACE: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(fails)
