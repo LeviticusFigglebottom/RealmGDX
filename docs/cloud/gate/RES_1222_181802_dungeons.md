@@ -24,3 +24,13 @@ SUMMARY: 5/7 PASS, 2 FAIL
 ```
 
 The rest of 180853 (22 suites + data_tools) is queued; GT runs it on 3c860fa2 (this newer head) unless you say otherwise.
+
+## GT3: two more runs on 3c860fa2 (299 and 303 s, 3 other jobs beside), 5/7 both, the same two red
+```
+[FAIL] [FA3] while it burns: 0 ordinary lines, 1 about the fire, as ["Keep it coming!"]
+[FAIL] [FA3] while it burns: 0 ordinary lines, 1 about the fire, as ["It'll have the street."]
+[FAIL] [FA0] planted: with the alarm unhooked they say 0 ordinary lines before a burning house      (both runs)
+```
+- Three of three runs on this head: exactly ONE line in the ten minutes of `_talk`, before the fire as well as during it, then none with the alarm unhooked. It looks as if the first line shuts the gate for the rest of the window (a guess from the counts, not traced). The new `>= 10` in FA3 only makes this visible.
+- SCRIPT ERROR 0, the texts were the only difference between the runs.
+- GT: GT3 has 180853 nearly done on b2ff1c09 (RES_1222_180853_dungeons.md); between that and 3c860fa2 only barks, this test and FORK_DRIFT.md differ, so the 22 suites need no second run.

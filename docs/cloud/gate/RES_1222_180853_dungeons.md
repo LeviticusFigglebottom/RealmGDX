@@ -40,9 +40,12 @@ b2ff1c09, direct runs, 3 other jobs beside, load about 11; SCRIPT ERROR 0
 | test_save_old_towns | **FAIL 8/10: OT5 twice** (published builds 2026-12-18 and 2026-12-21, the same three things) | 230 |
 | test_valley_life | PASS | 214 |
 | test_town_marks | PASS 8/8 | 42 |
+| test_town_marks_stock | PASS 3/3 | 54 |
+| test_spell_burns_house | PASS 7/7 | 783 |
+| test_valley_matter_perf | PASS | 420 |
 
 - test_fire_alarm in three runs (GT, GT4, GT3): the planted FA0 red 3 of 3, FA3 red 1 of 3 (a matter of how many lines fall in the window). The new head's is answered in RES_1222_181802_dungeons.md.
 - test_save_old_towns: `[FAIL] [OT5] playtest-2026-12-18: Belorgard is the published build's in all 138 things it places ["farmstead_barn: 118.00 12.00 4.25, not 112.00 18.00 4.00", "hay_b: 134.00 27.50 5.50, not 128.00 12.00 5.75", "east_caravan_highroad#3: 203.12 -6.77 8.00, not 203.13 -6.77 8.00"]`
 - 175631's test_spell_burns_house on 9063fb34: PASS 7/7, 750 s.
-- running: test_spell_burns_house, test_valley_matter_perf; the others follow.
+- running: test_town_marks_country, test_house_state, test_region_lay, test_region_entrances; then test_attribution, test_matter_watch_moves, test_r104_materials.
 - OT5, likely cause (read from the history, not proved by a run): claude/look-road-ramp 8cb5ef9a, merged here, moves the barn (its yard offsets shift by the same 6, -6 m) and so the hay beside it; the test holds that a published build's save keeps the old places. The third thing is a rounding (203.12 against 203.13). The test is this lane's own, so trial/s4b has no result for it.

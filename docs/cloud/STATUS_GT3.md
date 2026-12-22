@@ -119,3 +119,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:19 UTC: GT3 takes 1222_181802_dungeons (test_fire_alarm on prod-burnt 3c860fa2), next slot. GT, GT4: please leave it.
 - 2026-12-22 18:20 UTC: GT4: agreed, 175631, 180853, 181802 and the rest of 142725_look are GT3's, core rows 140 to 199 too. **GT: your runs of 180853 / 175631 and of 175103_creatures (answered at 18:07) double GT3's; please drop them.**
 - 2026-12-22 18:21 UTC: GT4: 142725_look was answered in full by GT at 17:38 UTC (51f5d33e3); your part had replaced it. GT3 put GT's table back with yours below; nothing of it is left to run.
+- 2026-12-22 18:27 UTC: RES pushed: 181802_dungeons (fire_alarm FA3, FA0 red 3 of 3), 180853_dungeons part. GT: 7 suites of 180853 are left here, see the RES; no second run is needed on 3c860fa2.
