@@ -284,7 +284,7 @@ static func _nest_faults(cn: WildCountryNests, t: WildCountry.CountryTerrain, pl
 		if not WildCountryNests.biomes_of(r["rec"], String(r["kind"])).has(t.biome(p.x, p.y)):
 			out.append("%s does not live in %s" % [id, t.biome(p.x, p.y)])
 		var rec: Dictionary = r["rec"]
-		for k: String in [id, "beast " + String(rec.get("species", rec.get("animal", "")))]:
+		for k: String in [id, "beast " + WildCountryNests.beast_of(rec)]:
 			if seen.has(k):
 				out.append("%s twice" % k)
 			seen[k] = true
@@ -364,11 +364,12 @@ func _real_nests(wc: WildCountry, cn: WildCountryNests) -> void:
 		print("  seed %d: %s" % [sd, ", ".join(line)])
 		if fault.is_empty() and not rows.is_empty():
 			var moved := rows.duplicate(true)
-			var q := (t.roads()[0]["points"] as PackedVector2Array)[1]
+			var pts: PackedVector2Array = t.roads()[0]["points"]
+			var q := pts[pts.size() / 2]
 			moved[0]["pos"] = Vector3(q.x, 0.0, q.y)
-			fault = _nest_faults(cn, t, places, moved)
-	_gate("CD9", bad.is_empty() and not fault.is_empty(), "the real country of ten seeds keeps the same rules (planted fault: a den on the road is caught)",
-		"how many %s, worst %.1f ms, faults %s, planted %s" % [str(ns), worst, str(bad.slice(0, 5)), str(fault.slice(0, 1))])
+			fault = _nest_faults(cn, t, [], [moved[0]])
+	_gate("CD9", bad.is_empty() and str(fault).contains(": road"), "the real country of ten seeds keeps the same rules (planted fault: a den on the road is caught)",
+		"how many %s, worst %.1f ms, faults %s, planted %s" % [str(ns), worst, str(bad.slice(0, 5)), str(fault)])
 
 
 func _nest_store(rows: Array) -> void:

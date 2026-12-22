@@ -212,7 +212,7 @@ static func _data_faults(d: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var species: Dictionary = WildPlaces.load_json("monsters/species.json")["species"]
 	var names: Dictionary = WildPlaces.load_json(WildPlaces.DATA_REL)["items"]
-	var props: Dictionary = WildPlaces.load_json("ai/voxel_props.json")["assemblies"]
+	var props: Dictionary = WildPlaces.load_json("ai/voxel_props.json")["models"]
 	var said := {}
 	for list: String in ["nests", "grounds"]:
 		var kind := "nest" if list == "nests" else "ground"

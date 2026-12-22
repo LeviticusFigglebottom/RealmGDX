@@ -6,14 +6,15 @@ extends RefCounted
 ## rules as the basin's five (data/surfacing/wild_nests.json `country`).
 ##
 ## How many    count = [lo, hi], drawn by the seed: a small fixed set (COUNT_BAND), never one a page.
-## Where       off_road_m from a region road's edge: near enough to be come upon, never on the road; when the roads
-##             cannot hold the least count, the empty middles of pages (page_reach_m). Never where WildCountry would
+## Where       off_road_m from a region road's edge: near enough to be come upon, never on the road; those
+##             the roads have no room for stand out in the pages' middles (page_reach_m), for whoever leaves them. Never where WildCountry would
 ##             not put a place (town, basin, dungeon mouth, water, pad, slope, edge), further from towns
 ##             (town_extra_m), apart_m from each other, place_clear_m from a country place, lair_clear_m from a live
 ##             lair of the open country (WildMonsters).
 ## What        a kind whose species lives in that biome (data/monsters/species.json habitat / suggest_biomes for a
 ##             nest; data/biomes/<biome>.json fauna for a ground) and whose `fit` the ground has (waterside, high).
-##             Each kind and each species at most once a country, per_biome_max to a biome, kind_max nests and grounds.
+##             Each kind and each species at most once a country, per_biome_max to a biome, kind_max nests and grounds. Two kinds
+##             of one beast (`like`: the great boars and the wild ones) count as one.
 ## Its id is `country_<kind>`, not its position: what a save knows of it holds if a planner rule moves it a little.
 
 const STREAM_PLACE := RealmRng.STREAM_WG_LAIRS
@@ -94,25 +95,39 @@ func fits(t: WildCountry.CountryTerrain, fit: String, p: Vector2) -> bool:
 	return true
 
 
+## The beast of a kind, for "each at most once".
+static func beast_of(rec: Dictionary) -> String:
+	return String(rec.get("like", rec.get("species", rec.get("animal", ""))))
+
+
 ## Why (x, z) may not hold a den or a ground ("" = it may). `road`: metres to the nearest road's edge.
 func spot_fault(t: WildCountry.CountryTerrain, p: Vector2, road: float, places: Array, rows: Array) -> String:
-	var why := wc.ground_ok(t, p.x, p.y)
-	if why != "":
-		return why
-	if road < float((_r("off_road_m", [25.0, 45.0]) as Array)[0]):
-		return "road"
-	for tw: Dictionary in t.towns():
-		if p.distance_to(tw["pos"] as Vector2) < float(tw["radius"]) + float(wc.rules.get("town_clear_m", 70.0)) + float(_r("town_extra_m", 60.0)):
-			return "town"
+	var why := crowd_fault(p, places, rows)
+	return why if why != "" else ground_fault(t, p, road)
+
+
+## What already stands too near.
+func crowd_fault(p: Vector2, places: Array, rows: Array) -> String:
 	for r: Dictionary in rows:
 		if p.distance_to(Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)) < float(_r("apart_m", 380.0)):
 			return "crowded"
 	for r: Dictionary in places:
 		if p.distance_to(Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)) < float(_r("place_clear_m", 80.0)):
 			return "place"
-	if t.lair_dist(p) < float(_r("lair_clear_m", 60.0)):
-		return "lair"
 	return ""
+
+
+## What the land itself says; the same whatever else is planned.
+func ground_fault(t: WildCountry.CountryTerrain, p: Vector2, road: float) -> String:
+	if road < float((_r("off_road_m", [25.0, 45.0]) as Array)[0]):
+		return "road"
+	for tw: Dictionary in t.towns():
+		if p.distance_to(tw["pos"] as Vector2) < float(tw["radius"]) + float(wc.rules.get("town_clear_m", 70.0)) + float(_r("town_extra_m", 60.0)):
+			return "town"
+	var why := wc.ground_ok(t, p.x, p.y)
+	if why != "":
+		return why
+	return "lair" if t.lair_dist(p) < float(_r("lair_clear_m", 60.0)) else ""
 
 
 ## The kinds that may stand at p now: not used, its species not used, its cap not reached, its ground there.
@@ -123,7 +138,7 @@ func _deck(t: WildCountry.CountryTerrain, p: Vector2, biome: String, want: Strin
 	for r: Dictionary in rows:
 		var rec: Dictionary = r["rec"]
 		used[String(r["kind_id"])] = true
-		used["beast:" + String(rec.get("species", rec.get("animal", "")))] = true
+		used["beast:" + beast_of(rec)] = true
 		n[String(r["kind"])] = int(n[String(r["kind"])]) + 1
 		if String(r["biome"]) == biome:
 			here += 1
@@ -133,7 +148,7 @@ func _deck(t: WildCountry.CountryTerrain, p: Vector2, biome: String, want: Strin
 	for k: Dictionary in kinds:
 		var rec: Dictionary = k["rec"]
 		if (want != "" and String(k["kind"]) != want) or not (k["at"] as Dictionary).has(biome) or used.has(String(k["id"])) \
-				or used.has("beast:" + String(rec.get("species", rec.get("animal", "")))) or int(n[String(k["kind"])]) >= int(_r("kind_max", 4)):
+				or used.has("beast:" + beast_of(rec)) or int(n[String(k["kind"])]) >= int(_r("kind_max", 4)):
 			continue
 		if fits(t, String(rec.get("fit", "")), p):
 			out.append(k)
@@ -166,7 +181,7 @@ func _road_spots(world_seed: int, t: WildCountry.CountryTerrain) -> Array:
 	return out
 
 
-## The empty middles of the country's pages, for a country whose roads cannot hold the least count.
+## Out in the country's pages, away from the roads: for those the roads have no room for.
 func _page_spots(world_seed: int, t: WildCountry.CountryTerrain) -> Array:
 	var out: Array = []
 	var n := 0
@@ -192,39 +207,47 @@ func plan(world_seed: int, t: WildCountry.CountryTerrain, places: Array) -> Arra
 		return rows
 	var roads := t.roads()
 	var turn := "nest" if RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, 2) < 0.5 else "ground"
-	# First by the roads, nests and grounds by turns; then whichever kind fits; then, only to the least count, off them.
+	# First by the roads, nests and grounds by turns; then whichever kind fits there; then out in the pages.
+	var by_road := _in_order(world_seed, _road_spots(world_seed, t))
 	for pass_no in 3:
-		var goal := want if pass_no < 2 else mini(want, int(count[0]))
-		if rows.size() >= goal:
+		if rows.size() >= want:
 			break
-		var spots := _road_spots(world_seed, t) if pass_no < 2 else _page_spots(world_seed, t)
-		for s: Dictionary in spots:
-			s["o"] = RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, int(s["key"]), 3)
-		spots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			return float(a["o"]) < float(b["o"]) or (float(a["o"]) == float(b["o"]) and int(a["key"]) < int(b["key"])))
-		for s: Dictionary in spots:
-			if rows.size() >= goal:
+		for s: Dictionary in (by_road if pass_no < 2 else _in_order(world_seed, _page_spots(world_seed, t))):
+			if rows.size() >= want:
 				break
 			var p: Vector2 = s["p"]
-			var biome := t.biome(p.x, p.y)
-			stats["tried"] = int(stats["tried"]) + 1
+			if s.has("no") or crowd_fault(p, places, rows) != "":
+				continue
+			if not s.has("biome"):                     # the land's own answer, asked once a spot
+				stats["tried"] = int(stats["tried"]) + 1
+				s["biome"] = t.biome(p.x, p.y)
+				s["road"] = road_dist(roads, p)
+				if ground_fault(t, p, float(s["road"])) != "" \
+						or String(s["how"]) == "road" and float(s["road"]) > float((_r("off_road_m", [25.0, 45.0]) as Array)[1]) + BEND_M:
+					s["no"] = true
+					continue
+			var biome := String(s["biome"])
 			var deck := _deck(t, p, biome, turn if pass_no == 0 else "", rows)
 			if deck.is_empty():
-				continue
-			var road := road_dist(roads, p)
-			if spot_fault(t, p, road, places, rows) != "":
-				continue
-			if String(s["how"]) == "road" and road > float((_r("off_road_m", [25.0, 45.0]) as Array)[1]) + BEND_M:
 				continue
 			var ws: Array = []
 			for k: Dictionary in deck:
 				ws.append(float((k["at"] as Dictionary)[biome]))
 			var k: Dictionary = deck[RealmRng.pick_weighted_index(ws, world_seed, ENTITY, STREAM_PLACE, int(s["key"]), 4)]
-			rows.append(_row(k, Vector3(p.x, t.height(p.x, p.y), p.y), biome, String(s["how"]), road))
+			rows.append(_row(k, Vector3(p.x, t.height(p.x, p.y), p.y), biome, String(s["how"]), float(s["road"])))
 			(stats["by_how"] as Dictionary)[String(s["how"])] = int((stats["by_how"] as Dictionary).get(String(s["how"]), 0)) + 1
 			turn = "ground" if turn == "nest" else "nest"
 	stats["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return rows
+
+
+## The spots in the seed's own order.
+static func _in_order(world_seed: int, spots: Array) -> Array:
+	for s: Dictionary in spots:
+		s["o"] = RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, int(s["key"]), 3)
+	spots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["o"]) < float(b["o"]) or (float(a["o"]) == float(b["o"]) and int(a["key"]) < int(b["key"])))
+	return spots
 
 
 static func _row(k: Dictionary, at: Vector3, biome: String, how: String, road: float) -> Dictionary:
