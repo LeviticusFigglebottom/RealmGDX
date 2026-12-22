@@ -151,6 +151,7 @@ const STREAM_PLR_GAMBLE := 0x0F04
 const STREAM_TWN_LIFE := 0x1001        # cloud CT: a town's businesses (who keeps them, their names and quirks)
 const STREAM_TWN_ACT := 0x1002         # cloud CT: the outcome of a thing done at a business (a game of dice, a theft)
 const STREAM_TWN_ARENA := 0x1003       # cloud CT: arena bouts, fighters and the crowd
+const STREAM_PLR_DEFEAT := 0x1101      # what becomes of a fallen hero in the walked valley (outcome, wound, how bad)
 
 ## Exact SIM_CONTRACT §4.3 / chronicle/src/streams.h symbol table.
 const CONTRACT_STREAMS := {

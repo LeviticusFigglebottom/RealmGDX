@@ -52,6 +52,16 @@ static func enabled_outcomes(ov: Dictionary) -> Array:
 	return (CombatData.knob_defaults().get("combat.defeat_outcomes", []) as Array).duplicate()
 
 
+const DRAW_OUTCOME := 1
+const DRAW_WOUND := 2
+const DRAW_SEVERITY := 3
+
+
+## One draw of the defeat keyed by `seed`: the shared counter stream, never an engine generator.
+static func _draw(seed: int, which: int) -> float:
+	return RealmRng.draw_f01(seed, 0, RealmRng.STREAM_PLR_DEFEAT, which)
+
+
 ## The plan for one defeat. `coin` is the purse (copper) when the hero fell; `seed` a deterministic draw key.
 static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary, coin: int, seed: int) -> Dictionary:
 	var vk := victor_kind if victor_kind != &"" else &"bandit"
@@ -68,14 +78,12 @@ static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary,
 	var w := spared.duplicate()
 	if mercy < 1.0 and base_total > 0.0:
 		w[&"left"] = base_total * (1.0 - mercy)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([seed, "valley_defeat"])
 	var total := 0.0
 	for k: Variant in w:
 		total += float(w[k])
 	var outcome := &""
 	if total > 0.0:
-		var r := rng.randf() * total
+		var r := _draw(seed, DRAW_OUTCOME) * total
 		var keys := w.keys()
 		keys.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
 		for k: Variant in keys:
@@ -92,14 +100,14 @@ static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary,
 	if mercy > 1.0:
 		chance /= mercy
 	var wound := &""
-	if rng.randf() < chance:
+	if _draw(seed, DRAW_WOUND) < chance:
 		var sev := {&"minor": 6.0, &"moderate": 3.0, &"major": 1.0}
 		if DefeatRulesT.harsh_wounds_enabled(ov):
 			sev[&"maimed"] = 0.5
 		var st := 0.0
 		for k: Variant in sev:
 			st += float(sev[k])
-		var r2 := rng.randf() * st
+		var r2 := _draw(seed, DRAW_SEVERITY) * st
 		for k: StringName in [&"minor", &"moderate", &"major", &"maimed"]:
 			if not sev.has(k):
 				continue
