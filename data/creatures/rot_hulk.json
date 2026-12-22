@@ -45,8 +45,8 @@
     {"name": "shelf5", "mat": "fungus", "bone": "spine", "c": 1.092, "dir": -90, "rings": [{"s": -20.484, "x": -5.4, "v": 2.0, "w": 1.82, "h": 1.612}, {"s": -19.884, "x": -5.4, "v": 2.0, "w": 2.6, "h": 2.34}, {"s": -19.334, "x": -5.4, "v": 2.0, "w": 1.82, "h": 1.56}], "lopsided": true},
     {"name": "shelf6", "mat": "fungus", "bone": "body", "c": 1.092, "dir": -90, "rings": [{"s": -16.66, "x": 4.8, "v": -3.0, "w": 1.82, "h": 1.612}, {"s": -16.06, "x": 4.8, "v": -3.0, "w": 2.6, "h": 2.34}, {"s": -15.51, "x": 4.8, "v": -3.0, "w": 1.82, "h": 1.56}], "lopsided": true},
     {"name": "stumparm", "mat": "skin", "bone": "lower_arm_r", "c": 1.0, "dir": -90, "rings": [{"s": -20.36, "x": -9.28, "v": 2.84, "w": 2.2, "h": 2.3}, {"s": -8.68, "x": -9.8, "v": 4.12, "w": 2.9, "h": 3.0}, {"s": -5.08, "x": -9.8, "v": 4.52, "w": 2.6, "h": 2.7}], "lopsided": true},
-    {"name": "mossback", "mat": "moss", "bone": "chest", "c": 1.28, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -32.64, "x": 0.0, "v": 1.8, "w": 4.0, "h": 3.2, "bone": "chest"}, {"s": -18.184, "x": 0.0, "v": -1.2, "w": 8.0, "h": 6.2, "bone": "spine"}]},
-    {"name": "mosship", "mat": "moss", "bone": "body", "c": 1.92, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -16.96, "x": 0.0, "v": 0.2, "w": 5.8, "h": 4.8, "bone": "body"}, {"s": -7.96, "x": 0.0, "v": 0.0, "w": 6.6, "h": 5.4, "bone": "body"}]}
+    {"name": "mossback", "mat": "moss", "bone": "chest", "c": 1.28, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -32.64, "x": 0.0, "v": 1.8, "w": 4.0, "h": 3.2, "bone": "chest"}, {"s": -18.184, "x": 0.0, "v": -1.2, "w": 8.0, "h": 6.2, "bone": "spine"}], "loose": [0.8, 0.0]},
+    {"name": "mosship", "mat": "moss", "bone": "body", "c": 1.92, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -16.96, "x": 0.0, "v": 0.2, "w": 5.8, "h": 4.8, "bone": "body"}, {"s": -7.96, "x": 0.0, "v": 0.0, "w": 6.6, "h": 5.4, "bone": "body"}], "loose": [0.0, 0.8]}
   ],
   "mats": {
     "skin": {"kind": "matte", "color": "skin"},
@@ -56,9 +56,9 @@
     "claw": {"kind": "matte", "color": "claw"},
     "eye": {"kind": "eye", "color": "eye"},
     "moss": {"kind": "hair", "color": "moss"},
-    "leaf": {"kind": "matte", "color": "leaf"},
+    "leaf": {"kind": "leaf", "color": "leaf"},
     "lamp": {"kind": "glow", "color": "lamp"},
-    "fungus": {"kind": "matte", "color": "fungus"},
+    "fungus": {"kind": "leaf", "color": "fungus"},
     "void": {"kind": "matte", "color": "void"}
   },
   "finish": {

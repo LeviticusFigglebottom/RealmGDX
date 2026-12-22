@@ -60,8 +60,8 @@
     {"name": "spine3", "mat": "skin", "bone": "chest", "at": [0.0, 18.01, -0.23], "rot": [-30, 0, 0], "rings": [{"s": -0.34, "w": 0.3, "h": 0.4}, {"s": 0.34, "w": 0.12, "h": 0.16}], "lopsided": true},
     {"name": "spine4", "mat": "skin", "bone": "spine", "at": [0.0, 16.835, -0.79], "rot": [-30, 0, 0], "rings": [{"s": -0.34, "w": 0.3, "h": 0.4}, {"s": 0.34, "w": 0.12, "h": 0.16}], "lopsided": true},
     {"name": "spine5", "mat": "skin", "bone": "spine", "at": [0.0, 15.659, -1.35], "rot": [-30, 0, 0], "rings": [{"s": -0.34, "w": 0.3, "h": 0.4}, {"s": 0.34, "w": 0.12, "h": 0.16}], "lopsided": true},
-    {"name": "loin", "mat": "rag", "bone": "body", "c": 0.62, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -13.725, "x": 0.0, "v": 0.0, "w": 2.3, "h": 1.55, "bone": "body"}, {"s": -9.325, "x": 0.0, "v": 0.0, "w": 2.4, "h": 1.8, "bone": "sway"}]},
-    {"name": "shroud", "mat": "rag", "bone": "chest", "c": 0.9, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -21.788, "x": 0.0, "v": 2.88, "w": 2.7, "h": 1.75, "bone": "chest"}, {"s": -20.438, "x": 0.0, "v": 2.56, "w": 3.675, "h": 2.135, "bone": "chest"}, {"s": -15.359, "x": 0.0, "v": 0.15, "w": 2.31, "h": 1.68, "bone": "spine"}, {"s": -12.925, "x": 0.0, "v": 0.05, "w": 2.58, "h": 1.82, "bone": "body"}, {"s": -8.425, "x": 0.0, "v": 0.0, "w": 2.902, "h": 2.24, "bone": "sway"}]},
+    {"name": "loin", "mat": "rag", "bone": "body", "c": 0.62, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -13.725, "x": 0.0, "v": 0.0, "w": 2.3, "h": 1.55, "bone": "body"}, {"s": -9.325, "x": 0.0, "v": 0.0, "w": 2.4, "h": 1.8, "bone": "sway"}], "loose": [0.0, 0.6]},
+    {"name": "shroud", "mat": "rag", "bone": "chest", "c": 0.9, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -21.788, "x": 0.0, "v": 2.88, "w": 2.7, "h": 1.75, "bone": "chest"}, {"s": -20.438, "x": 0.0, "v": 2.56, "w": 3.675, "h": 2.135, "bone": "chest"}, {"s": -15.359, "x": 0.0, "v": 0.15, "w": 2.31, "h": 1.68, "bone": "spine"}, {"s": -12.925, "x": 0.0, "v": 0.05, "w": 2.58, "h": 1.82, "bone": "body"}, {"s": -8.425, "x": 0.0, "v": 0.0, "w": 2.902, "h": 2.24, "bone": "sway"}], "loose": [0.75, 0.0]},
     {"name": "paunch", "mat": "skin", "bone": "spine", "c": 0.8, "dir": -90, "rings": [{"s": -17.959, "x": 0.0, "v": 1.0, "w": 1.7, "h": 1.2}, {"s": -15.959, "x": 0.0, "v": 1.25, "w": 2.4, "h": 2.1}, {"s": -13.959, "x": 0.0, "v": 1.0, "w": 2.0, "h": 1.7}]}
   ],
   "mats": {
@@ -71,7 +71,7 @@
     "tooth": {"kind": "matte", "color": "tooth"},
     "claw": {"kind": "matte", "color": "claw"},
     "eye": {"kind": "eye", "color": "eye"},
-    "rag": {"kind": "matte", "color": "rag"},
+    "rag": {"kind": "cloth", "color": "rag"},
     "hide": {"kind": "leather", "color": "hide"},
     "iron": {"kind": "metal", "color": "iron"},
     "mail": {"kind": "metal", "color": "mail"},

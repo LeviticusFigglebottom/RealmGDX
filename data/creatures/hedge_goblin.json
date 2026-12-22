@@ -75,7 +75,7 @@
     "tooth": {"kind": "matte", "color": "tooth"},
     "claw": {"kind": "matte", "color": "claw"},
     "eye": {"kind": "eye", "color": "eye"},
-    "tunic": {"kind": "matte", "color": "tunic"},
+    "tunic": {"kind": "cloth", "color": "tunic"},
     "hide": {"kind": "leather", "color": "hide"},
     "iron": {"kind": "metal", "color": "iron"},
     "wood": {"kind": "matte", "color": "wood"},

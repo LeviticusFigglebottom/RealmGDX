@@ -65,8 +65,8 @@
   ],
   "mats": {
     "rock": {"kind": "matte", "color": "rock"},
-    "crystal": {"kind": "metal", "color": "crystal"},
-    "core": {"kind": "glow", "color": "core"}
+    "crystal": {"kind": "crystal", "color": "crystal"},
+    "core": {"kind": "ember", "color": "core"}
   },
   "finish": {
     "all": {"grain": 0.09, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},

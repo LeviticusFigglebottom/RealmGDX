@@ -67,7 +67,7 @@ func _species(id: String) -> void:
 		var key := CreatureLibrary.key_of(id, outfits)
 		# A monster's mesh carries every look's own pieces (a band's hoods, helms and weapons), one draw for them all.
 		var monster := spec.has("stature")
-		_ok("BUILD", "%s builds" % key, tris > 60 and tris < (4200 if monster else 3000) and cm.size <= (448 if monster else 384) and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
+		_ok("BUILD", "%s builds" % key, tris > 60 and tris < ((24000 if bool(spec.get("grand", false)) else (14000 if cm.is_fine() else 4200)) if monster else 3000) and cm.size <= ((896 if bool(spec.get("grand", false)) else 448) if monster else 384) and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
 			"%d triangles, %d bones, atlas %d, %d clips, %.2f m high" % [tris, cm.bones.size(), cm.size, mo.clip_list.size(), cm.bounds().end.y])
 		_mirror(key, cm, spec)
 		_tack(key, cm, spec)
@@ -370,7 +370,7 @@ static func _held_vertices(spec: Dictionary, parts: Dictionary) -> Dictionary:
 	var out := {}
 	var at := 0
 	for st in CreatureMesh.new(spec).strips:
-		var n := ((st["a"] as PackedVector3Array).size() - 1) * 4 * (2 if bool(st["two"]) else 1)
+		var n := CreatureMesh.vertices_of(st)
 		if parts.has(st["part"]) or parts.has(CreatureSpec.other(String(st["part"]))):
 			for i in n:
 				out[at + i] = true

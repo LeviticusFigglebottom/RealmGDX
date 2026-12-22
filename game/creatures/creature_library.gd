@@ -4,10 +4,12 @@ extends RefCounted
 ## still matching its data loads in a millisecond or two; anything else (a mod pack's species, data being edited) is
 ## built here from its JSON. `warm()` builds or loads on a worker thread ahead of need.
 
-const VERSION := 5
+const VERSION := 6
 const SAMPLES := 32
 const BAKED := "res://creatures/baked"
-const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6}
+const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6, "cloth": 7, "veil": 8, "slime": 9, "flame": 10,
+	"water": 11, "leaf": 12, "scale": 13, "membrane": 14, "chitin": 15, "air": 16, "ember": 17, "crystal": 18, "stone": 19}
+const VEILS := {"veil": true, "slime": true, "water": true, "air": true}      # one sees through these: a surface of their own
 const MAX_CLIPS := 16
 
 static var use_baked := true
@@ -88,7 +90,11 @@ static func build(k: String, spec: Dictionary) -> CreatureModel:
 	var out := CreatureModel.new()
 	out.key = k
 	var cm := CreatureMesh.new(spec)
-	out.arrays = cm.arrays(KINDS)
+	out.arrays = cm.arrays(KINDS, 0)
+	out.veil = cm.arrays(KINDS, 1)
+	if out.arrays.is_empty():                 # nothing solid in it at all
+		out.arrays = out.veil
+		out.veil = []
 	out.size = cm.size
 	out.bounds = cm.bounds()
 	out.bone_count = cm.bones.size()

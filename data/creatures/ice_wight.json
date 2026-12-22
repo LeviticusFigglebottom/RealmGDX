@@ -55,7 +55,7 @@
     {"name": "spike5", "mat": "ice", "bone": "chest", "tube": [[3.6, 22.585, 1.0, 0.55, 0.55], [5.4, 24.385, 0.7, 0.385, 0.385], [7.2, 26.185, 0.4, 0.04, 0.04]], "lopsided": true},
     {"name": "spike6", "mat": "ice", "bone": "chest", "tube": [[-3.6, 22.585, 1.0, 0.5, 0.5], [-5.8, 23.885, 0.6, 0.35, 0.35], [-8.0, 25.185, 0.2, 0.04, 0.04]], "lopsided": true},
     {"name": "blade", "mat": "ice", "bone": "lower_arm_r", "tube": [[-4.709, 15.455, 1.075, 0.9, 0.8], [-4.609, 11.455, 1.675, 1.0, 0.95], [-4.409, 6.955, 2.775, 0.6, 0.75], [-4.409, 2.455, 3.675, 0.04, 0.05]], "lopsided": true},
-    {"name": "loin", "mat": "rag", "bone": "body", "c": 0.64, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -14.63, "x": 0.0, "v": 0.0, "w": 2.4, "h": 1.6, "bone": "body"}, {"s": -6.63, "x": 0.0, "v": 0.0, "w": 2.9, "h": 2.1, "bone": "sway"}]},
+    {"name": "loin", "mat": "rag", "bone": "body", "c": 0.64, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -14.63, "x": 0.0, "v": 0.0, "w": 2.4, "h": 1.6, "bone": "body"}, {"s": -6.63, "x": 0.0, "v": 0.0, "w": 2.9, "h": 2.1, "bone": "sway"}], "loose": [0.0, 0.6]},
     {"name": "cowl", "mat": "rag", "bone": "chest", "c": 0.9, "two_sided": true, "caps": [false, false], "dir": -90, "rings": [{"s": -24.334, "x": 0.0, "v": 1.1, "w": 1.9, "h": 1.8}, {"s": -18.585, "x": 0.0, "v": 0.4, "w": 4.3, "h": 2.5}]},
     {"name": "cowl_hood", "mat": "rag", "bone": "head", "c": 0.6, "two_sided": true, "caps": [true, false], "dir": -90, "rings": [{"s": -29.512, "x": 0.0, "v": 1.66, "w": 0.972, "h": 1.08}, {"s": -28.385, "x": 0.0, "v": 2.05, "w": 1.944, "h": 2.07}, {"s": -25.105, "x": 0.0, "v": 1.8, "w": 2.025, "h": 1.98}]}
   ],
@@ -66,7 +66,7 @@
     "tooth": {"kind": "matte", "color": "tooth"},
     "claw": {"kind": "matte", "color": "claw"},
     "eye": {"kind": "eye", "color": "eye"},
-    "rag": {"kind": "matte", "color": "rag"},
+    "rag": {"kind": "cloth", "color": "rag"},
     "hide": {"kind": "leather", "color": "hide"},
     "iron": {"kind": "metal", "color": "iron"},
     "mail": {"kind": "metal", "color": "mail"},
@@ -77,7 +77,7 @@
     "hair": {"kind": "hair", "color": "hair"},
     "rope": {"kind": "matte", "color": "rope"},
     "glow": {"kind": "glow", "color": "glow"},
-    "ice": {"kind": "metal", "color": "ice"}
+    "ice": {"kind": "crystal", "color": "ice"}
   },
   "finish": {
     "all": {"grain": 0.09, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},
