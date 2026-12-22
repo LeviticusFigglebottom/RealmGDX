@@ -348,6 +348,31 @@ func _run() -> void:
 				if not end_hit.has(lid + "|" + en):
 					end_hit[lid + "|" + en] = []
 				(end_hit[lid + "|" + en] as Array).append(String(pr[0]))
+			# a plan the living world cut short (a ruler changed, a war, a death between meetings: "passed" and the like)
+			# is played again, at most twice a plan and 12 times a line, so each choice is still met somewhere
+			var retries := 0
+			for k in range(plans(StoryEngine.line(lid)).size()):
+				var plan: Array = plans(StoryEngine.line(lid))[k]
+				for _again in 2:
+					var open := false
+					for st_v: Variant in plan:
+						var st_a: Array = st_v
+						if String(st_a[1]) != "__clock" and not edge_hit.has("%s|%s|%s|%s" % [lid, String(st_a[0]), String(st_a[1]), String(st_a[2])]):
+							open = true
+					if not open or retries >= 12:
+						break
+					retries += 1
+					var r := _play(s, host, e, lid, plan, stat, {})
+					n += 1
+					stat["plays"] = int(stat["plays"]) + 1
+					stat["retries"] = int(stat.get("retries", 0)) + 1
+					if not (String(r["state"]) in ["done", "refused", "left"]):
+						stat["stuck"] = int(stat["stuck"]) + 1
+					var en := String(r["ending"])
+					ends[en] = int(ends.get(en, 0)) + 1
+					if not end_hit.has(lid + "|" + en):
+						end_hit[lid + "|" + en] = []
+					(end_hit[lid + "|" + en] as Array).append(String(pr[0]))
 			# the world's answers: every "dead:<role>" rule of the line, met once (the role killed after the first meeting)
 			for a: Dictionary in StoryEngine.line(lid).get("adapt", []):
 				var w := String(a.get("when", ""))
