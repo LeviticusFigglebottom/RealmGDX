@@ -180,7 +180,7 @@
    ],
    "props": [
     {
-     "id": "crate_stack",
+     "prop": "crate_stack",
      "at": [
       0.133,
       0.133
@@ -190,7 +190,7 @@
      "purpose": "store"
     },
     {
-     "id": "sack_pile",
+     "prop": "sack_pile",
      "by": {
       "of": 0,
       "side": "e",
@@ -200,7 +200,7 @@
      "purpose": "store"
     },
     {
-     "id": "barrel",
+     "prop": "barrel",
      "by": {
       "of": 0,
       "side": "s"
@@ -209,7 +209,7 @@
      "purpose": "store"
     },
     {
-     "id": "chest",
+     "prop": "chest",
      "by": {
       "of": 1,
       "side": "e",
@@ -284,7 +284,7 @@
      ],
      "add": [
       {
-       "id": "ash_heap",
+       "prop": "ash_heap",
        "at": [
         0.533,
         0.7
@@ -292,7 +292,7 @@
        "facing": "s"
       },
       {
-       "id": "soot_marks",
+       "prop": "soot_marks",
        "at": [
         0.5,
         0.167
@@ -310,7 +310,7 @@
      ],
      "add": [
       {
-       "id": "debris",
+       "prop": "debris",
        "at": [
         0.533,
         0.7
@@ -318,7 +318,7 @@
        "facing": "s"
       },
       {
-       "id": "cobwebs",
+       "prop": "cobwebs",
        "at": [
         0.867,
         0.133
@@ -335,7 +335,7 @@
      "remove": [],
      "add": [
       {
-       "id": "bundle",
+       "prop": "bundle",
        "at": [
         0.533,
         0.7
@@ -351,7 +351,7 @@
     "siege": {
      "add": [
       {
-       "id": "water_bucket",
+       "prop": "water_bucket",
        "at": [
         0.533,
         0.7
@@ -359,7 +359,7 @@
        "facing": "s"
       },
       {
-       "id": "ration_tally",
+       "prop": "ration_tally",
        "at": [
         0.5,
         0.167
@@ -376,7 +376,7 @@
      ],
      "add": [
       {
-       "id": "empty_sacks",
+       "prop": "empty_sacks",
        "at": [
         0.533,
         0.7

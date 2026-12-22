@@ -67,13 +67,13 @@ Blueprint keys (required in bold):
 | **`id`**, **`purposes`**, **`buildings`** (programme ids or `*`), **`wealth`** (tiers or `*`), `trades` | what it serves; `trades` is a preference (`pick` takes a trade's own blueprints first) |
 | **`size`** | `{w, d, h}` ranges in metres |
 | **`entrances`** | `[{side, at, w, kind: front/back/internal/stair/hatch, main, leaves, leaf}]`; exactly one `main` |
-| **`props`** | `[{id, at / by, facing, anchor, purpose, repeat}]`; `purpose` is a short word (cook, sleep, store, sell, worship, ...) |
+| **`props`** | `[{prop, at / by, facing, anchor, purpose, repeat}]`; `prop` is the prop id (the readers also take `id`, the dungeon blueprint key, but `id` in a list of records is a definition to datalint U201, which fails on a room with two benches); `purpose` is a short word (cook, sleep, store, sell, worship, ...) |
 | **`lights`** | `[{kind, at / of, h}]` |
 | `sight` | `[[[u, v], [u, v]]]`: lines from the door a player sees along |
 | **`work`**, `sleep`, **`loot`** | NPC work spots and sleep spots (standing points), loot / stash spots (`kind`: chest, strongbox, stash, hidden, shelf, loose, till, offering) |
 | `public`, `customer` | a public room (shop, taproom) and its customer path from the street door past the counter |
 | `store` | a store room: the lower clear-floor band applies |
-| **`variants`** | `[{id, weight, add, remove, swap}]`, at least 2 |
+| **`variants`** | `[{id, weight, add, remove, swap}]` (`add` holds piece records as `props`), at least 2 |
 | **`change`** | one block per `vocab.changes`: `poverty`, `fire`, `abandoned`, `new_owner`, `siege`, `famine`; each `{add, remove, swap, note}` plus flags the dresser reads (`char`, `dust`, `loot: hidden`, `empty_stores`) |
 | `doc` | one line on the room |
 

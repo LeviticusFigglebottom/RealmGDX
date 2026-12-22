@@ -343,11 +343,17 @@ static func _main_entrance(bp: Dictionary) -> Dictionary:
 	return ents[0] if not ents.is_empty() else {"side": "s", "at": 0.5, "w": 1.0}
 
 
+## A placed piece names its prop by `prop` (`id` is read too: the dungeon blueprint shape).
+static func pid(p: Dictionary) -> String:
+	return String(p.get("prop", p.get("id", "")))
+
+
 static func _raw_props(bp: Dictionary) -> Array:
 	var out: Array = []
 	var k := 0
 	for p: Dictionary in bp.get("props", []):
 		var q := p.duplicate(true)
+		q["id"] = pid(p)
 		q["_k"] = "p%d" % k
 		if q.has("by") and ((q.by as Dictionary).get("of") is int or (q.by as Dictionary).get("of") is float):
 			q.by["of"] = "p%d" % int(q.by.of)
@@ -375,6 +381,7 @@ static func _apply_mods(props: Array, mods: Dictionary, tag: String) -> Array:
 	var j := 0
 	for a: Dictionary in mods.get("add", []):
 		var q := a.duplicate(true)
+		q["id"] = pid(a)
 		q["_k"] = "add:%s:%d" % [tag, j]
 		j += 1
 		if q.has("by") and ((q.by as Dictionary).get("of") is int or (q.by as Dictionary).get("of") is float):
@@ -916,8 +923,8 @@ class _Lint:
 				var where := String(wl[0])
 				var k := 0
 				for p: Dictionary in wl[1]:
-					if not vocab.has(String(p.get("id", ""))):
-						f("I01", bid, "%s: unknown prop %s" % [where, p.get("id", "")])
+					if not vocab.has(InteriorBlueprints.pid(p)):
+						f("I01", bid, "%s: unknown prop %s" % [where, InteriorBlueprints.pid(p)])
 					if not (String(p.get("facing", "s")) in FACINGS):
 						f("I01", bid, "%s: bad facing %s" % [where, p.get("facing")])
 					var anc := String(p.get("anchor", ""))
@@ -930,7 +937,7 @@ class _Lint:
 							f("I01", bid, "%s: bad by %s" % [where, p.by])
 							ok = false
 					elif not _is_pair(p.get("at")):
-						f("I01", bid, "%s: prop %s has neither at nor by" % [where, p.get("id", "")])
+						f("I01", bid, "%s: prop %s has neither at nor by" % [where, InteriorBlueprints.pid(p)])
 						ok = false
 					k += 1
 			for key: String in ["lights", "work", "sleep", "loot"]:
@@ -966,17 +973,17 @@ class _Lint:
 		var pts: Array = []
 		for p: Dictionary in bp.props:
 			if p.has("at"):
-				pts.append(["prop " + String(p.id), p.at])
+				pts.append(["prop " + InteriorBlueprints.pid(p), p.at])
 		for v: Dictionary in bp.variants:
 			for p: Dictionary in v.get("add", []):
 				if p.has("at"):
-					pts.append(["variant prop " + String(p.id), p.at])
+					pts.append(["variant prop " + InteriorBlueprints.pid(p), p.at])
 		for c: String in changes:
 			var cv: Variant = (bp.change as Dictionary).get(c)
 			if cv is Dictionary:
 				for p: Dictionary in (cv as Dictionary).get("add", []):
 					if p.has("at"):
-						pts.append(["change prop " + String(p.id), p.at])
+						pts.append(["change prop " + InteriorBlueprints.pid(p), p.at])
 		for key: String in ["lights", "work", "sleep", "loot"]:
 			for s: Dictionary in bp.get(key, []):
 				if not s.has("of"):
@@ -1006,9 +1013,9 @@ class _Lint:
 		for v: Dictionary in bp.variants:
 			allp.append_array(v.get("add", []))
 		for p: Dictionary in allp:
-			var rec: Dictionary = vocab.get(String(p.get("id", "")), {})
+			var rec: Dictionary = vocab.get(InteriorBlueprints.pid(p), {})
 			if not rec.is_empty() and not bool(rec.get("through", false)) and float(rec.size[2]) > hmin - 0.1 + EPS:
-				f("I03", bid, "prop %s %.2f m tall under a %.2f m ceiling" % [p.id, float(rec.size[2]), hmin])
+				f("I03", bid, "prop %s %.2f m tall under a %.2f m ceiling" % [InteriorBlueprints.pid(p), float(rec.size[2]), hmin])
 
 	func spots(bp: Dictionary) -> void:
 		var bid := String(bp.id)

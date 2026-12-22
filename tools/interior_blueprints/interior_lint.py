@@ -136,6 +136,11 @@ def main_entrance(bp):
     return ents[0] if ents else {"side": "s", "at": 0.5, "w": 1.0}
 
 
+def pid(p):
+    """A placed piece names its prop by `prop` (`id` is read too: the dungeon blueprint shape)."""
+    return p.get("prop", p.get("id"))
+
+
 def apply_mods(props, mods):
     """props: list of raw prop records (with _k keys). mods: {remove: [ids], add: [records]}"""
     removed = set(mods.get("remove", []) or [])
@@ -152,6 +157,7 @@ def apply_mods(props, mods):
     base_n = len(props)
     for j, a in enumerate(mods.get("add", []) or []):
         q = dict(a)
+        q["id"] = pid(a)
         q["_k"] = "add:%s:%d" % (mods.get("_tag", ""), j)
         if q.get("by") and isinstance(q["by"].get("of"), int):
             q["by"] = dict(q["by"])
@@ -166,6 +172,7 @@ def raw_props(bp):
     out = []
     for k, p in enumerate(bp.get("props", [])):
         q = dict(p)
+        q["id"] = pid(p)
         q["_k"] = "p%d" % k
         if q.get("by") and isinstance(q["by"].get("of"), int):
             q["by"] = dict(q["by"])
@@ -520,8 +527,8 @@ class Lint:
                     lists.append(("change " + c, bp["change"][c].get("add", [])))
             for where, lst in lists:
                 for k, p in enumerate(lst):
-                    if p.get("id") not in self.vocab:
-                        self.f("I01", bid, "%s: unknown prop %s" % (where, p.get("id")))
+                    if pid(p) not in self.vocab:
+                        self.f("I01", bid, "%s: unknown prop %s" % (where, pid(p)))
                     if p.get("facing", "s") not in FACINGS:
                         self.f("I01", bid, "%s: bad facing %s" % (where, p.get("facing")))
                     a = p.get("anchor", "")
@@ -534,7 +541,7 @@ class Lint:
                             self.f("I01", bid, "%s: bad by %s" % (where, p["by"]))
                             ok = False
                     elif not (isinstance(p.get("at"), list) and len(p["at"]) == 2):
-                        self.f("I01", bid, "%s: prop %s has neither at nor by" % (where, p.get("id")))
+                        self.f("I01", bid, "%s: prop %s has neither at nor by" % (where, pid(p)))
                         ok = False
             for key in ("lights", "work", "sleep", "loot"):
                 for sp in bp.get(key, []):
@@ -562,15 +569,15 @@ class Lint:
         pts = []
         for p in bp["props"]:
             if "at" in p:
-                pts.append(("prop " + p["id"], p["at"]))
+                pts.append(("prop " + str(pid(p)), p["at"]))
         for v in bp["variants"]:
             for p in v.get("add", []):
                 if "at" in p:
-                    pts.append(("variant prop " + p["id"], p["at"]))
+                    pts.append(("variant prop " + str(pid(p)), p["at"]))
         for c in self.changes:
             for p in (bp["change"].get(c) or {}).get("add", []):
                 if "at" in p:
-                    pts.append(("change prop " + p["id"], p["at"]))
+                    pts.append(("change prop " + str(pid(p)), p["at"]))
         for key in ("lights", "work", "sleep", "loot"):
             for s in bp.get(key, []):
                 if "of" not in s:
@@ -597,9 +604,9 @@ class Lint:
                 self.f("I03", bid, "hung lamp at %.2f m: bottom under %.2f m or over the ceiling" % (float(l.get("h", 0)), b["lamp"]))
         allp = list(bp["props"]) + [p for v in bp["variants"] for p in v.get("add", [])]
         for p in allp:
-            rec = self.vocab.get(p.get("id"))
+            rec = self.vocab.get(pid(p))
             if rec and not rec.get("through") and float(rec["size"][2]) > hmin - 0.1 + EPS:
-                self.f("I03", bid, "prop %s %.2f m tall under a %.2f m ceiling" % (p["id"], float(rec["size"][2]), hmin))
+                self.f("I03", bid, "prop %s %.2f m tall under a %.2f m ceiling" % (pid(p), float(rec["size"][2]), hmin))
 
     def configs(self, bp):
         sz = bp["size"]
