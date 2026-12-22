@@ -104,19 +104,35 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	return res
 
 
+## The minute of the day the player sees: the sky's, else the Chronicle's.
+static func _minute_now(valley: Node, tick: int) -> int:
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		return clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
+	return posmod(tick, 1440)
+
+
+## How long a sleep begun at `minute` lasts: to the next WAKE_HOUR when that is at most 14 hours off, else 8 hours.
+static func sleep_minutes(minute: int) -> int:
+	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
+	return 8 * 60 if to_wake == 0 or to_wake > 14 * 60 else to_wake
+
+
+## The hour a sleep begun now ends, as the clock shows it ("07:00").
+static func wake_text(valley: Node) -> String:
+	var now := _minute_now(valley, int((valley.get(&"session").get(&"chronicle") as Object).call(&"get_tick")))
+	var m := posmod(now + sleep_minutes(now), 1440)
+	return "%02d:%02d" % [m / 60, m % 60]
+
+
 ## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep).
 static func sleep_until_morning(valley: Node) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object
 	var ch: Object = s.get(&"chronicle")
 	var t0 := int(ch.call(&"get_tick"))
-	var minute := posmod(t0, 1440)
 	var rig: Variant = valley.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		minute = clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
-	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
-	if to_wake == 0 or to_wake > 14 * 60:
-		to_wake = 8 * 60
-	var target := t0 - posmod(t0, 1440) + minute + to_wake
+	var minute := _minute_now(valley, t0)
+	var target := t0 - posmod(t0, 1440) + minute + sleep_minutes(minute)
 	if target <= t0:
 		return {"ok": true, "advanced_min": 0}
 	var clock: Variant = valley.get(&"living_clock")
