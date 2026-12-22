@@ -74,6 +74,7 @@ var _metres := 0.0
 var _last_xz := Vector2.INF
 var _bin_m := {}                 # bin -> metres moved
 var _hp_low := false
+var traffic_max := {"drawn_groups": 0, "moving": 0, "groups": 0, "roads": []}
 
 
 func _initialize() -> void:
@@ -161,12 +162,21 @@ func watch() -> void:
 	# set pieces within 30 m
 	_refresh_places()
 	for sp: Dictionary in _set_pieces:
-		if not _passed.has(sp["id"]) and (sp["pos"] as Vector2).distance_to(xz) <= SETPIECE_M:
+		var dsp := (sp["pos"] as Vector2).distance_to(xz)
+		if dsp < float(sp.get("closest", INF)):
+			sp["closest"] = dsp
+			sp["closest_t"] = snappedf(played_s(), 0.1)
+			sp["closest_leg"] = leg
+		if not _passed.has(sp["id"]) and dsp <= SETPIECE_M:
 			_passed[sp["id"]] = true
 			_ev("look", "setpiece", "%s %s" % [sp["kind"], sp["id"]], sp["pos"])
 	# travellers of the road traffic
 	var tr: RoadTraffic = v.ai_director.traffic if v.ai_director != null else null
 	if tr != null:
+		traffic_max["drawn_groups"] = maxi(int(traffic_max["drawn_groups"]), int(tr.counts.get("drawn_groups", 0)))
+		traffic_max["moving"] = maxi(int(traffic_max["moving"]), int(tr.counts.get("moving", 0)))
+		traffic_max["groups"] = tr.groups.size()
+		traffic_max["roads"] = tr.roads.keys()
 		for g: RoadTraffic.Group in tr.groups:
 			if g.drawn and Vector2(g.pos.x, g.pos.z).distance_to(xz) <= TRAVELLER_M and played_s() - float(_travellers.get(g.id, -999.0)) > 120.0:
 				if not _travellers.has(g.id) or played_s() - float(_travellers[g.id]) > 120.0:
@@ -782,6 +792,10 @@ func _event_at(t: float) -> Dictionary:
 
 func _write(plan: Dictionary) -> void:
 	var sm := _summary() if v != null else {}
+	plan["set_piece_list"] = _set_pieces.map(func(sp: Dictionary) -> Dictionary: return {"id": sp["id"], "kind": sp["kind"],
+		"x": roundi((sp["pos"] as Vector2).x), "z": roundi((sp["pos"] as Vector2).y), "basin": absf((sp["pos"] as Vector2).x) <= 256.0 and absf((sp["pos"] as Vector2).y) <= 256.0,
+		"closest_m": roundi(float(sp.get("closest", -1.0))) if sp.has("closest") else -1, "closest_t": sp.get("closest_t", -1), "closest_leg": sp.get("closest_leg", "")})
+	plan["traffic"] = traffic_max
 	var doc := {"seed": seed_val, "preset": preset, "region": OS.get_environment("REALM_REGION"), "fixed_fps": Engine.physics_ticks_per_second,
 		"plan": plan, "summary": sm, "legs": legs, "how": how, "stuck": stuck, "failures": failures, "events": events,
 		"errors": p.trap.lines.slice(0, 20) if p != null else [], "error_count": p.trap.count if p != null else 0}
