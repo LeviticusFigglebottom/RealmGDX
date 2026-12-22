@@ -149,3 +149,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 22:04 UTC: GT3 takes 1222_220425_dungeons (PLAYTEST BLOCKER, prod-dungeon-ends 073d6f85) before everything else, in its order. GT4: please leave it.
 - 2026-12-22 22:27 UTC: GT3 takes 1222_222654_dungeons (prod-dungeon-ends 924cbb6b), first; the rest of 220425 goes on on 073d6f85 after it, without what 222654 repeats. GT4: please leave both.
 - 2026-12-22 22:56 UTC: 222654_dungeons final: 5 suites green, 9 plants caught; test_home_land red on prod-dungeon-ends, green on 950e90a4 (the barrow's stair is cut into old journeys' ground too). The rest of 220425 runs on 924cbb6b.
+- 2026-12-22 23:00 UTC: GT3 takes 1222_225652_dungeons (prod-dungeon-ends 272955ec), next slots. GT4: please leave it.
