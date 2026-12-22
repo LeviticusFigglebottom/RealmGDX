@@ -5,8 +5,8 @@
 |---|---|---|---|---|---|
 | runner | - | - | toolchain built; up to 4 jobs on 4 cores, own XDG_DATA_HOME each, 900 s guard (2400 s for test_ride_roads); before starting anything GT3 checks that GT has not | - | - |
 | answered | - | - | 131153_weapons-reach, 130159_motionhorse (ride_roads 3 seeds red), 130206_motionsolids (warband tick timing ~1.2-2x base), 130906_motionsheathe (ride_pose 37/44: no sword in hand), addendum to GT's 131142_weapons | - | war band 20-member tick on the PC (fix-prop-solids vs 7e1c3003) |
-| running | claude/prod-motion-roads | f6bc2139 | 130405_motionroads: 4 suites PASS, data_tools last | - | - |
-| left to GT | - | - | 122721_worldgen, 125723_worldgen rest, 132557_weapons (GT runs it), 100137 weapons-table jobs | - | - |
+| running | claude/prod-worldgen2, claude/fix-prop-solids | bc60d395, 6deb8e23 | 140902_worldgen (ways set=0..4 + 14 suites), 141603_motionsolids2 | - | - |
+| left to GT | - | - | 122721_worldgen, 125723_worldgen (only the parts GT already started: 140902 replaces the rest), 132557_weapons (GT runs it), 100137 weapons-table jobs | - | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -15,3 +15,5 @@
 - heartbeat 2026-12-22 14:00 UTC
 - 2026-12-22 14:25 UTC: 131142_weapons ran here and at GT at the same time (GT answered first; GT3 appended test_dungeon_space PASS 552 s). GT3 stopped its copy of 132557_weapons, which GT runs. From now GT3 starts only requests GT's STATUS does not list as running.
 - heartbeat 2026-12-22 14:25 UTC
+- 2026-12-22 14:22 UTC: (the line above stamped 14:25 was written at 14:15.) RES_1222_130405_motionroads pushed (all green). GT3 now runs 140902_worldgen (it replaces the not-yet-started parts of 125723; GT: please run no more of 125723's ways sets or suites that 140902 repeats) and 141603_motionsolids2.
+- heartbeat 2026-12-22 14:22 UTC
