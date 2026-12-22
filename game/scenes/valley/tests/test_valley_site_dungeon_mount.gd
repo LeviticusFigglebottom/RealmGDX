@@ -363,12 +363,31 @@ func _region_on() -> void:
 	await _frames(5)
 	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
 		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
+	# Every node of the mounted site levels, taken before the unmount: each must be freed or still in the tree after
+	# it (an orphan of ours). The global orphan monitor also moves with the rest of the live valley in that frame
+	# (its baseline swung 28..390 between runs and failed SM8 by chance), so it is reported, not gated (cloud T).
+	var site_nodes: Array = []
+	var stack: Array = []
+	if barrow_root != null:
+		for c: Node in barrow_root.get_children():
+			if c.has_meta(&"site_id"):
+				stack.append(c)
+	while not stack.is_empty():
+		var nd: Node = stack.pop_back()
+		site_nodes.append(weakref(nd))
+		stack.append_array(nd.get_children())
 	var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	sd.clear()
 	await process_frame
 	var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	_ok(sd.slots.is_empty() and o1 <= o0 and _site_kids(barrow_root) == 0,
-		"SM8 unmounting every level leaves no site node and no orphan (%d -> %d)" % [o0, o1])
+	var left := 0
+	for w: WeakRef in site_nodes:
+		var nd2: Variant = w.get_ref()
+		if nd2 != null and is_instance_valid(nd2) and not (nd2 as Node).is_inside_tree():
+			left += 1
+	_ok(sd.slots.is_empty() and not site_nodes.is_empty() and left == 0 and _site_kids(barrow_root) == 0,
+		"SM8 unmounting every level leaves no site node and no orphan (%d site nodes, %d left out of the tree; valley-wide orphans %d -> %d)" % [
+			site_nodes.size(), left, o0, o1])
 	await _drop(lv)
 
 
