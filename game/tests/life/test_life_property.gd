@@ -191,18 +191,20 @@ func _run() -> void:
 	await _card(v, "chest_back")
 	await _card(v, "home_leave")
 
-	# PR13: a week of nights at home.
+	# PR13: a week of nights at home. Cloud Z: a night at home now sleeps as the Flagon's room does (to first light
+	# from the evening, eight hours when taken in the day: ValleyOrientation.after_rest), so a week is counted in days
+	# and may take more than seven rests.
 	var weeks0 := int(homes.to_dict(slot).get("weeks_done", 0))
 	var p13 := homes.purse_of(slot)
 	var nights := 0
 	var day0 := homes.today()
-	while int(homes.to_dict(slot).get("weeks_done", 0)) == weeks0 and nights < 9:
+	while int(homes.to_dict(slot).get("weeks_done", 0)) == weeks0 and nights < 24:
 		await _use(v)
 		await _card(v, "home_rest")
 		nights += 1
 	await _frames(3)
 	var upkeep := homes.upkeep_of(bid)
-	_gate("PR13", int(homes.to_dict(slot).get("weeks_done", 0)) == weeks0 + 1 and nights <= 7 and homes.purse_of(slot) == p13 + 16 - upkeep
+	_gate("PR13", int(homes.to_dict(slot).get("weeks_done", 0)) == weeks0 + 1 and homes.today() - day0 <= 7 and homes.purse_of(slot) == p13 + 16 - upkeep
 		and String(homes.deed(bid).get("tax_status", "")) == "current",
 		"a week of nights: rent received, upkeep charged (player.property_upkeep)",
 		"nights=%d days=%d purse %d -> %d (rent 16, upkeep %d)" % [nights, homes.today() - day0, p13, homes.purse_of(slot), upkeep])
