@@ -2390,6 +2390,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.town",
+   "match": "themes/*/dialogue/town.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.barks",
    "match": "themes/*/magic/barks.json",
    "collections": [

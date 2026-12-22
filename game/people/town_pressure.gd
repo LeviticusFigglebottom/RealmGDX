@@ -58,6 +58,28 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 	return {"value": clampi(v, MIN, MAX), "reasons": reasons}
 
 
+## What the town sees coming before it is here (the "it is coming" stage of TownStory): a realm at war whose town is
+## not yet besieged fears a siege; a larder below FOOD_SAFE that is not yet a famine fears one; a larder close above
+## FOOD_SAFE fears hunger; unrest just under UNREST_CALM fears trouble. Tokens are the same as from_settlement's.
+const LOOM_HUNGER := 0.12    # food_security within this above FOOD_SAFE: hunger is coming
+const LOOM_UNREST := 0.06    # unrest within this under UNREST_CALM: trouble is coming
+
+
+static func looming(row: Dictionary, at_war: bool) -> Array:
+	var out: Array = []
+	if at_war and not bool(row.get("besieged", false)):
+		out.append("siege")
+	var fs := float(row.get("food_security", 1.0))
+	if fs < FOOD_SAFE and not bool(row.get("famine", false)):
+		out.append("famine")
+	elif fs >= FOOD_SAFE and fs < FOOD_SAFE + LOOM_HUNGER:
+		out.append("hunger")
+	var un := float(row.get("unrest", 0.0))
+	if un <= UNREST_CALM and un > UNREST_CALM - LOOM_UNREST:
+		out.append("unrest")
+	return out
+
+
 ## One hour's step of the town's felt mood toward `target`, both in tenths of a mood point (PersonStore.town_mood
 ## keeps tenths so a slow recovery does not round away): falls fast (1/12 of the gap an hour, about a day), recovers
 ## slowly (1/96 of the gap an hour, at least 0.2: most of the way back in about a week).

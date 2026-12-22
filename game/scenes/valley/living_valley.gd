@@ -3073,6 +3073,11 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
+	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
+	if ai_director.residents != null and session != null and session.deeds != null:
+		var dl: ValleyDeeds = session.deeds
+		var sl := local_slot
+		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String: return dl.town_bark(sl, key, max_chars)
 
 
 ## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).

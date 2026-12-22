@@ -20,6 +20,8 @@ const Judge := preload("res://people/deed_judge.gd")
 const Ctx := preload("res://dialogue/dialogue_context.gd")
 const Mem := preload("res://dialogue/dialogue_memory.gd")
 const Grammar := preload("res://dialogue/text_grammar.gd")
+const Town := preload("res://dialogue/town_talk.gd")
+const TownStory := preload("res://people/town_story.gd")
 
 var store: Object
 var grammar: Object
@@ -165,6 +167,15 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		return _arrest_open(player_id, npc, sess, goal)
 	_line(lines, npc, _say(c, "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting}), "greet")
 	var hostile := int(c.rel.opinion) <= -70
+	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
+	if _town_troubled():
+		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
+		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
+			_line(lines, npc, String(tl.text), "town")
+			if String(tl.deed) != "":
+				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
+				if int(dd.get("event", 0)) != 0:
+					mem.mark_told(npc, int(dd.event))
 	# At most one deed hook (DIALOGUE §6 mention rules).
 	if not hostile:
 		var hook := _deed_hook(player_id, npc, c)
@@ -389,6 +400,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
 		if not _wanted_situation(npc).is_empty():
 			m.append({"id": "topic:work", "label": _label(c, "menu.work", "Work")})
+		if _town_troubled():
+			m.append({"id": "topic:town", "label": _label(c, "menu.town", "How are things here?")})
 	if not _about_player_rows(player_id, npc).is_empty():
 		m.append({"id": "topic:your_deeds", "label": _label(c, "menu.deeds", "What do folk say of me?")})
 	if not (sess.get("last_fact", {}) as Dictionary).is_empty() and int(sess.last_fact.get("cause_event", 0)) != 0:
@@ -438,6 +451,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_work(player_id, npc, c, lines)
 				"why":
 					_topic_why(player_id, npc, c, sess, lines)
+				"town":
+					_topic_town(player_id, npc, lines)
 		"people":
 			_topic_person(player_id, npc, int(arg), c, lines)
 		"attitude":
@@ -563,7 +578,32 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 		memory(player_id).mark_told(npc, int(r.event))
 
 
+## True when the town has a trouble to talk of (TownStory.live_matters: coming, here, easing or lately over).
+func _town_troubled() -> bool:
+	var st: Variant = store.get(&"town_story")
+	return st is Dictionary and not TownStory.live_matters(st, int(store.tick)).is_empty()
+
+
+## "How are things here?": the matter this speaker cares most about, then what they know the player did about it.
+func _topic_town(player_id: int, npc: int, lines: Array) -> void:
+	var mem := memory(player_id)
+	var ov := overrides_for(player_id)
+	var tl: Dictionary = Town.line(store, grammar, npc, player_id, "talk", _seed(npc, "town_talk", int(store.tick) / 60), mem, ov)
+	if tl.is_empty():
+		return
+	_line(lines, npc, String(tl.text), "topic")
+	var dl: Dictionary = Town.deed_line(store, grammar, npc, player_id, {"reason": String(tl.reason), "stage": String(tl.stage)},
+		_seed(npc, "town_deed", player_id), mem, ov)
+	if not dl.is_empty():
+		_line(lines, npc, String(dl.text), "town")
+
+
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	# A shopkeeper first says what the town's trouble does to prices (TownTalk town.price.<reason>).
+	if _town_troubled():
+		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "prices", _seed(npc, "town_prices", int(store.tick) / 60), memory(player_id), overrides_for(player_id))
+		if not tl.is_empty() and String(tl.symbol) != "town.price.quiet":
+			_line(lines, npc, String(tl.text), "topic")
 	var live: Dictionary = price_board_fn.call() if price_board_fn.is_valid() else {}
 	if not live.is_empty() and not (live.get("goods", []) as Array).is_empty():
 		_topic_prices_live(player_id, npc, c, lines, live)

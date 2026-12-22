@@ -95,6 +95,10 @@ var places: BelorgardPlaces = null
 var nav: TownNav = null
 var table: ResidentScheduleTable = null
 var gate: AmbientBarkGate = null
+## The town's own talk (cloud P): Callable(resident key: String, max_chars: int) -> String, a line about the town's
+## troubles (or its quiet) that this resident would say now, "" to fall back to the gate's activity lines. The valley
+## sets it to ValleyDeeds.town_bark; unset, nothing changes.
+var town_line_fn: Callable = Callable()
 var world: Object = null
 var world_seed := 1
 var visuals := true
@@ -1015,7 +1019,11 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 				a.bark_t = 0.0
 				fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, (int(a.t) & 0xFFFF) + 7, float(rule.get("chance", 0.12)))
 		if fire:
-			var line := gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)
+			var line := ""
+			if town_line_fn.is_valid():
+				line = String(town_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
+			if line == "":
+				line = gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)
 			if line != "":
 				gate.say(a.speaker, line, {
 					"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
