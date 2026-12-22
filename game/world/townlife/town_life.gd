@@ -1,0 +1,736 @@
+class_name TownLife
+extends RefCounted
+## Cloud CT: the businesses of the walked world's towns as one ValleyLife provider ("townlife"): walk to a shop's,
+## an inn's, a bank's door, press interact, and its card opens: who keeps it, whether it is open, what it sells at
+## today's prices, what it buys, and the things to do there (TownModel's acts: a haggle, a game, a bath, a job), with
+## what a thief, the town's lord or a friend of the keeper can do. Everything is bought through the one purse
+## (ValleySurfaces credit_coin / credit_goods), eaten through the needs (needs_consume), slept through the one rest
+## (ValleyOrientation.sleep_until_morning), reported to the law (ValleyDeeds.record) and the realm (dispatch_deed).
+##
+## Where the businesses stand: Belorgard's from town_life.json `valley.places` at its landmarks; with the region on,
+## every outlying settlement's from its planned buildings' types (SettlementPlanner records, design.settlement_recs).
+## Parts register handlers by name (arena, bank, own: `handler` acts) so they live in their own files.
+## Per player slot (lv.local_slot), state in TownLifeLog (PLYR `town_life`). No singletons.
+
+const ID_PREFIX := "town:"
+const VALLEY_SID := "valley"
+
+var last_card: Dictionary = {}
+var last_outcome: Dictionary = {}
+var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
+var _towns: Array = []             # [{town, businesses}]
+var _towns_key := ""
+var _card: InteractionCardPresenter = null
+var _talk: Dictionary = {}         # the business whose card is open
+var _page := "main"
+var _lv: Node = null
+
+
+func _init() -> void:
+	pass
+
+
+## A part's handler (arena, bank, own): an Object with `handle(tl, lv, biz, act, ctx) -> {ok, text, effects}`.
+func add_handler(name: String, h: Object) -> void:
+	if h != null and name != "":
+		handlers[name] = h
+
+
+# ------------------------------------------------------------------ the towns in the world
+
+## [{town, businesses}] for the walked world: Belorgard's, then the region's settlements when it is on.
+func towns(lv: Node) -> Array:
+	var key := _towns_key_of(lv)
+	if key == _towns_key and not _towns.is_empty():
+		return _towns
+	_towns.clear()
+	_towns_key = key
+	var s: Object = lv.get(&"session")
+	var seed := _seed(s)
+	var vt := valley_town(lv)
+	if not vt.is_empty():
+		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
+	for t: Dictionary in region_towns(lv):
+		_towns.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
+	return _towns
+
+
+func _towns_key_of(lv: Node) -> String:
+	var d := SettlementServices.design_of(lv)
+	return "%d:%d" % [_seed(lv.get(&"session")), d.get_instance_id() if d != null else 0]
+
+
+## Belorgard as a town record: its tier and wealth from town_life.json, its places at the live landmarks.
+func valley_town(lv: Node) -> Dictionary:
+	var top := TownCatalog.top()
+	var vd: Dictionary = top.get("valley", {}) as Dictionary
+	var w: Object = lv.get(&"world")
+	if w == null or not w.has_method(&"get_landmarks"):
+		return {}
+	var lm: Dictionary = w.call(&"get_landmarks") as Dictionary
+	var places: Array = []
+	for p_v: Variant in (vd.get("places", []) as Array):
+		var p: Dictionary = p_v
+		var at: Variant = lm.get(String(p.get("door", "")), lm.get(String(p.get("landmark", "")), null))
+		if not (at is Vector3):
+			continue
+		var off: Array = p.get("off", [0.0, 0.0]) as Array
+		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
+		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
+	var s: Object = lv.get(&"session")
+	var name := String(s.call(&"display_town_name")) if s != null and s.has_method(&"display_town_name") else ""
+	return {"sid": VALLEY_SID, "entity": 1, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
+		"culture": "", "family": "", "trades": [], "facts": {}, "buildings": [], "places": places}
+
+
+## The region's settlements as town records (region on only): each settlement record's buildings by type.
+func region_towns(lv: Node) -> Array:
+	var d := SettlementServices.design_of(lv)
+	if d == null:
+		return []
+	var out: Array = []
+	var recs: Variant = d.get(&"settlement_recs")
+	if not (recs is Array):
+		return out
+	var names := TownCatalog.top().get("wealth_names", []) as Array
+	for r_v: Variant in (recs as Array):
+		if not (r_v is Dictionary):
+			continue
+		var r: Dictionary = r_v
+		var bs: Array = []
+		for b_v: Variant in (r.get("buildings", []) as Array):
+			var b: Dictionary = b_v
+			var door: Variant = b.get("door", b.get("pos", null))
+			var pos := Vector3.ZERO
+			if door is Vector3:
+				pos = door
+			elif door is Vector2:
+				pos = Vector3((door as Vector2).x, float(r.get("ground_y", 0.0)), (door as Vector2).y)
+			bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos, "district": String(b.get("district", ""))})
+		var wealth_v: Variant = r.get("wealth", 1)
+		var wi := int(wealth_v) if (wealth_v is int or wealth_v is float) else maxi(0, names.find(String(wealth_v)))
+		var trades: Array = []
+		if r.get("trade", null) != null:
+			trades.append(String(r.get("trade", "")))
+		out.append({"sid": "s%d" % int(r.get("settlement_id", r.get("id", 0))), "entity": int(r.get("settlement_id", r.get("id", 0))) + 7,
+			"name": String(r.get("name", "")), "tier": String(r.get("tier", "hamlet")), "wealth": wi, "culture": String(r.get("culture", "")),
+			"family": "", "trades": trades, "facts": {}, "buildings": bs, "places": []})
+	return out
+
+
+## Every business in the world: [biz].
+func businesses(lv: Node) -> Array:
+	var out: Array = []
+	for t: Dictionary in towns(lv):
+		out.append_array(t["businesses"] as Array)
+	return out
+
+
+func business(lv: Node, bid: String) -> Dictionary:
+	for b: Dictionary in businesses(lv):
+		if String(b["bid"]) == bid:
+			return b
+	return {}
+
+
+func town_of(lv: Node, sid: String) -> Dictionary:
+	for t: Dictionary in towns(lv):
+		if String((t["town"] as Dictionary)["sid"]) == sid:
+			return t["town"]
+	return {}
+
+
+# ------------------------------------------------------------------ the world's state at a business
+
+## The crises at a town now: Belorgard's from the town's reasons (ValleyDeeds' TownPressure) and the fever; a
+## region town's from the Chronicle's settlement row when the journey has one.
+func crises_at(lv: Node, sid: String) -> Array:
+	var out: Array = []
+	var s: Object = lv.get(&"session")
+	if s == null:
+		return out
+	if sid == VALLEY_SID:
+		var dl: Object = s.get(&"deeds")
+		var store: Variant = dl.get(&"store") if dl != null else null
+		var rs: Array = []
+		if store is Object and store != null:
+			var r_v: Variant = (store as Object).get(&"town_reasons")
+			if r_v is Array:
+				rs = r_v
+		for r: Variant in rs:
+			match String(r):
+				"siege": out.append("siege")
+				"famine": out.append("famine")
+				"fire", "ruins":
+					if not ("fire" in out):
+						out.append("fire")
+				"war": out.append("war")
+				"unrest": out.append("unrest")
+		var nd: Variant = lv.get_node_or_null("ValleyNeeds") if lv.has_method(&"get_node_or_null") else null
+		if nd is Object and nd != null and (nd as Object).get(&"outbreak") is Object:
+			var ob: Object = (nd as Object).get(&"outbreak")
+			if ob.has_method(&"is_active") and bool(ob.call(&"is_active")):
+				out.append("plague")
+	var forced: Variant = s.get_meta(&"town_life_crises", {}) if s.has_meta(&"town_life_crises") else {}
+	if forced is Dictionary:
+		for c: Variant in ((forced as Dictionary).get(sid, []) as Array):
+			if not (String(c) in out):
+				out.append(String(c))
+	return out
+
+
+## The slot's state at `biz`, brought up to today (restocked toward the mean since the last visit).
+func state_of(lv: Node, biz: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var log := TownLifeLog.of(s)
+	var slot := _slot(lv)
+	var day := today(lv)
+	var crises := crises_at(lv, String(biz["sid"]))
+	var st := log.biz(slot, String(biz["bid"]))
+	if st.is_empty():
+		st = TownModel.fresh_state(_seed(s), biz, day, crises)
+	else:
+		TownModel.restock(_seed(s), biz, st, day, crises)
+	log.set_biz(slot, String(biz["bid"]), st)
+	return st
+
+
+func is_open_now(lv: Node, biz: Dictionary) -> bool:
+	return TownModel.is_open(biz, hour_of(lv), crises_at(lv, String(biz["sid"])), rhythm_at(lv, String(biz["sid"])))
+
+
+## The town's rhythm today (market day, feast, curfew: TownRhythm when the part is in), {} without it.
+func rhythm_at(lv: Node, sid: String) -> Dictionary:
+	var h: Object = handlers.get("rhythm", null)
+	if h != null and h.has_method(&"rhythm_at"):
+		return h.call(&"rhythm_at", self, lv, sid) as Dictionary
+	return {}
+
+
+func banned(st: Dictionary) -> bool:
+	return int(st.get("friend", 0)) < int((TownCatalog.top().get("friend", {}) as Dictionary).get("banned_below", -40))
+
+
+# ------------------------------------------------------------------ ValleyLife provider
+
+func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var out: Array = []
+	var reach := float(TownCatalog.top().get("reach_m", 3.2))
+	for b: Dictionary in businesses(lv):
+		var bp: Vector3 = b["pos"]
+		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach:
+			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": bp, "reach": reach, "fixed": true})
+	return out
+
+
+func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var b := _biz_of_target(lv, t)
+	if b.is_empty():
+		return ""
+	var v := vars_of(lv, b)
+	return TownModel.fill(TownCatalog.word("prompt_open" if is_open_now(lv, b) else "prompt_closed"), v)
+
+
+func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var b := _biz_of_target(lv, t)
+	if b.is_empty():
+		return false
+	open_card(lv, b)
+	return true
+
+
+func _biz_of_target(lv: Node, t: Dictionary) -> Dictionary:
+	var id := String(t.get("id", ""))
+	if not id.begins_with(ID_PREFIX):
+		return {}
+	return business(lv, id.substr(ID_PREFIX.length()))
+
+
+## The words a card or prompt fills in for `b`.
+func vars_of(lv: Node, b: Dictionary) -> Dictionary:
+	var k := TownCatalog.kind(String(b["kind"]))
+	var kw: Dictionary = k.get("words", {}) as Dictionary
+	var h := TownModel.hours_of(b, crises_at(lv, String(b["sid"])), rhythm_at(lv, String(b["sid"])))
+	return {"name": String(b["name"]), "keeper": String(b["keeper"]), "noun": String(kw.get("noun", "")), "verb": String(kw.get("verb", "")),
+		"open": _clock_words(int(h.get("open", 0))), "close": _clock_words(int(h.get("close", 24))), "town": String(b.get("town", "")),
+		"money": String(TownCatalog.top().get("money_word", ""))}
+
+
+static func _clock_words(h: int) -> String:
+	return "%02d:00" % posmod(h, 24)
+
+
+# ------------------------------------------------------------------ the card
+
+func open_card(lv: Node, b: Dictionary) -> Dictionary:
+	_lv = lv
+	_talk = b
+	_page = "main"
+	return _present_main(lv, "")
+
+
+func card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+func _present_main(lv: Node, extra: String) -> Dictionary:
+	var b := _talk
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var v := vars_of(lv, b)
+	var open := is_open_now(lv, b)
+	var crises := crises_at(lv, String(b["sid"]))
+	var body := ""
+	var choices: Array = []
+	if banned(st):
+		body = TownModel.fill(TownCatalog.word("banned_body"), v)
+	elif not open:
+		body = TownModel.fill(TownCatalog.word("closed_body"), v)
+	else:
+		body = TownModel.greeting(b, crises, today(lv))
+	if extra != "":
+		body = extra + ("\n\n" + body if body != "" else "")
+	var money := money_of(s, slot)
+	if open and not banned(st):
+		if not TownModel.rows_of(b, crises).is_empty():
+			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
+		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
+			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
+	if not banned(st):
+		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money}
+		for e: Dictionary in TownModel.acts_for(b, ctx):
+			var a: Dictionary = e["act"]
+			var cost := int(a.get("cost", 0))
+			var label := String(a.get("label", ""))
+			if cost > 0:
+				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
+			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": String(a.get("hint", ""))})
+	choices.append({"id": "leave", "text": TownCatalog.word("leave"), "enabled": true, "hint": ""})
+	var state_w := TownCatalog.word("state_banned" if banned(st) else ("state_open" if open else "state_closed"))
+	var hv := v.duplicate()
+	hv["state"] = state_w
+	var h := TownModel.hours_of(b, crises, rhythm_at(lv, String(b["sid"])))
+	var hours_w := TownCatalog.word("always_open") if int(h.get("open", 0)) == int(h.get("close", 24)) or (int(h.get("open", 0)) <= 0 and int(h.get("close", 24)) >= 24) \
+		else TownModel.fill(TownCatalog.word("hours_fmt"), v)
+	var facts: Array = [
+		{"k": TownCatalog.word("fact_keeper"), "v": String(b["keeper"])},
+		{"k": TownCatalog.word("fact_hours"), "v": hours_w},
+		{"k": TownCatalog.word("fact_friend"), "v": TownModel.friend_words(int(st.get("friend", 0)))},
+		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},
+	]
+	_page = "main"
+	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v), "subtitle": TownModel.fill(TownCatalog.word("subtitle"), hv), "body": body,
+		"facts": facts, "choices": choices, "show_hints": true})
+
+
+func _present_buy(lv: Node, extra: String) -> Dictionary:
+	var b := _talk
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var crises := crises_at(lv, String(b["sid"]))
+	var buffs := TownLifeLog.of(s).buffs_at(slot, now_min(lv))
+	var money := money_of(s, slot)
+	var choices: Array = []
+	for r: Dictionary in TownModel.rows_of(b, crises):
+		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
+		var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), buffs)
+		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
+		choices.append({"id": "buy:" + String(r["id"]), "text": TownModel.fill(TownCatalog.word("buy_row"), v), "enabled": left > 0 and money >= price,
+			"hint": TownModel.fill(TownCatalog.word("buy_row_hint"), v)})
+	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
+	_page = "buy"
+	var v2 := vars_of(lv, b)
+	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v2), "subtitle": String(b["keeper"]), "body": extra,
+		"facts": [{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]}],
+		"choices": choices, "show_hints": true})
+
+
+func _present_sell(lv: Node, extra: String) -> Dictionary:
+	var b := _talk
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	var choices: Array = []
+	for g_v: Variant in (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array):
+		var g := String(g_v)
+		var have := int(sf.call(&"goods_of", slot, StringName(g))) if sf != null else 0
+		if have <= 0:
+			continue
+		var price := sell_price(lv, b, g)
+		var v := {"item": _good_words(lv, g), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "have": have}
+		choices.append({"id": "sell:" + g, "text": TownModel.fill(TownCatalog.word("sell_row"), v), "enabled": int(st.get("till", 0)) >= price,
+			"hint": TownModel.fill(TownCatalog.word("sell_row_hint"), v)})
+	var body := extra
+	if choices.is_empty():
+		body = (extra + "\n\n" if extra != "" else "") + TownModel.fill(TownCatalog.word("nothing_to_sell"), vars_of(lv, b))
+	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
+	_page = "sell"
+	var v2 := vars_of(lv, b)
+	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v2), "subtitle": String(b["keeper"]), "body": body,
+		"facts": [{"k": TownCatalog.word("fact_till"), "v": "%d %s" % [int(st.get("till", 0)), String(TownCatalog.top().get("money_word", ""))]}],
+		"choices": choices, "show_hints": true})
+
+
+func _show(lv: Node, spec: Dictionary) -> Dictionary:
+	var slot := _slot(lv)
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "TownLifeCard"
+		lv.add_child(_card)
+		_card.choice_selected.connect(func(id: String) -> void: choose(_lv, id))
+	_card.bind(lv.get(&"hud_orchestrator"), slot)
+	spec["realm_material"] = "manuscript"
+	last_card = spec
+	return _card.present(spec)
+
+
+## The player's answer on the card. Returns the outcome {ok, choice, text, ...}.
+func choose(lv: Node, id: String) -> Dictionary:
+	if lv == null or _talk.is_empty():
+		return {"ok": false}
+	var out: Dictionary = {"ok": true, "choice": id, "text": ""}
+	if id == "leave":
+		_talk = {}
+		if card_open():
+			_card.dismiss()
+	elif id == "back":
+		_present_main(lv, "")
+	elif id == "buy":
+		_present_buy(lv, "")
+	elif id == "sell":
+		_present_sell(lv, "")
+	elif id.begins_with("buy:"):
+		out = buy(lv, _talk, id.substr(4))
+		_present_buy(lv, String(out.get("text", "")))
+	elif id.begins_with("sell:"):
+		out = sell(lv, _talk, id.substr(5))
+		_present_sell(lv, String(out.get("text", "")))
+	elif id.begins_with("act:"):
+		out = do_act(lv, _talk, id.substr(4))
+		if not _talk.is_empty() and (_page == "main" or not card_open()):
+			_present_main(lv, String(out.get("text", "")))
+	else:
+		var h: Object = _handler_for_choice(id)
+		if h != null:
+			out = h.call(&"choose", self, lv, _talk, id) as Dictionary
+	out["choice"] = id
+	last_outcome = out
+	return out
+
+
+func _handler_for_choice(id: String) -> Object:
+	var i := id.find(":")
+	return handlers.get(id.substr(0, i), null) if i > 0 else null
+
+
+## Shows a part's own page (a handler's rows), keeping the card's frame.
+func show_page(lv: Node, page: String, spec: Dictionary) -> Dictionary:
+	_page = page
+	return _show(lv, spec)
+
+
+# ------------------------------------------------------------------ buying, selling, doing
+
+func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var crises := crises_at(lv, String(b["sid"]))
+	var r := TownModel.row_of(b, row_id, crises)
+	var mw := String(TownCatalog.top().get("money_word", ""))
+	if r.is_empty() or not is_open_now(lv, b) or banned(st):
+		return {"ok": false, "text": ""}
+	var left := int((st["stock"] as Dictionary).get(row_id, 0))
+	if left <= 0:
+		return {"ok": false, "text": TownCatalog.word("sold_out")}
+	var price := TownModel.price_of(b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(s).buffs_at(slot, now_min(lv)))
+	if money_of(s, slot) < price:
+		return {"ok": false, "text": TownModel.fill(TownCatalog.word("short"), {"price": price, "money": mw})}
+	pay(lv, -price)
+	(st["stock"] as Dictionary)[row_id] = left - 1
+	st["till"] = int(st.get("till", 0)) + price
+	var fr := TownCatalog.top().get("friend", {}) as Dictionary
+	_friend(st, int(fr.get("per_buy", 1)))
+	var applied := apply_effects(lv, b, st, _use_effects(r.get("use", {})))
+	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	var text := TownModel.fill(TownCatalog.word("bought"), {"item": String(r["words"]), "price": price, "money": mw})
+	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied}
+
+
+## A stock row's `use` (an object of effect keys) as an effect list.
+static func _use_effects(use_v: Variant) -> Array:
+	var out: Array = []
+	if use_v is Dictionary:
+		for k: String in (use_v as Dictionary).keys():
+			out.append({k: (use_v as Dictionary)[k]})
+	return out
+
+
+func sell_price(lv: Node, b: Dictionary, good: String) -> int:
+	var s: Object = lv.get(&"session")
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	var base := int(sf.call(&"sell_price", StringName(good))) if sf != null and sf.has_method(&"sell_price") else 5
+	var bp := int((TownCatalog.kind(String(b["kind"])).get("buy_bp", 9000)))
+	return maxi(1, (base * bp) / TownModel.BP)
+
+
+func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if sf == null or not (good in (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array)) or not is_open_now(lv, b) or banned(st):
+		return {"ok": false, "text": ""}
+	if int(sf.call(&"goods_of", slot, StringName(good))) <= 0:
+		return {"ok": false, "text": ""}
+	var price := sell_price(lv, b, good)
+	if int(st.get("till", 0)) < price:
+		return {"ok": false, "text": TownModel.fill(TownCatalog.word("till_short"), vars_of(lv, b))}
+	sf.call(&"credit_goods", slot, StringName(good), -1)
+	pay(lv, price)
+	st["till"] = int(st.get("till", 0)) - price
+	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	return {"ok": true, "text": TownModel.fill(TownCatalog.word("sold"), {"item": _good_words(lv, good), "price": price,
+		"money": String(TownCatalog.top().get("money_word", ""))}), "price": price}
+
+
+func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var st := state_of(lv, b)
+	var e := TownModel.act_by_id(b, aid)
+	if e.is_empty() or banned(st):
+		return {"ok": false, "text": ""}
+	var open := is_open_now(lv, b)
+	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot)}
+	var listed := TownModel.acts_for(b, ctx)
+	var ok := false
+	for x: Dictionary in listed:
+		if String((x["act"] as Dictionary)["id"]) == aid and bool(x["enabled"]):
+			ok = true
+	if not ok:
+		return {"ok": false, "text": ""}
+	var act: Dictionary = e["act"]
+	var role := String(e["role"])
+	var res: Dictionary
+	if String(act.get("handler", "")) != "" and handlers.has(String(act["handler"])):
+		res = (handlers[String(act["handler"])] as Object).call(&"handle", self, lv, b, act, ctx) as Dictionary
+	else:
+		var busy := clampf(float(int(hour_of(lv)) in [11, 12, 13, 17, 18]) * 1.0, 0.0, 1.0)
+		res = TownModel.resolve(b, act, {"seed": _seed(s), "slot": slot, "serial": int(st.get("serial", 0)), "friend": int(st.get("friend", 0)), "busy": busy})
+	st["serial"] = int(st.get("serial", 0)) + 1
+	if bool(act.get("once_per_day", false)):
+		(st["done"] as Dictionary)[aid] = today(lv)
+	if role == "acts":
+		_friend(st, int((TownCatalog.top().get("friend", {}) as Dictionary).get("per_act", 2)))
+	var applied := apply_effects(lv, b, st, res.get("effects", []) as Array)
+	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	var text := String(res.get("text", ""))
+	if role == "thief" and res.get("won", null) == false:
+		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
+	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
+
+
+# ------------------------------------------------------------------ effects
+
+## Applies an effect list for the local slot at business `b` (state `st`, saved by the caller). Returns what was done:
+## [{key, value, ok}].
+func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Array:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := TownLifeLog.of(s)
+	var done: Array = []
+	for e_v: Variant in effs:
+		if not (e_v is Dictionary) or (e_v as Dictionary).is_empty():
+			continue
+		var k := String((e_v as Dictionary).keys()[0])
+		var v: Variant = (e_v as Dictionary)[k]
+		var ok := true
+		match k:
+			"coin":
+				pay(lv, int(v))
+			"good":
+				var g: Array = v as Array
+				if int(g[1]) != 0:
+					var sf: Object = s.get(&"surfaces")
+					ok = sf != null and int(sf.call(&"credit_goods", slot, StringName(String(g[0])), int(g[1]))) >= 0
+			"keep":
+				log.add_bag(slot, String(v), 1)
+			"eat":
+				ok = _needs(lv, slot, {"kind": "food", "nutrition": float((v as Dictionary).get("nutrition", 30.0))}.merged(_buff_arg(v as Dictionary)))
+			"drink":
+				ok = _needs(lv, slot, {"kind": "drink", "amount": float(v)})
+			"tire":
+				var nd: Object = ValleyNeeds.of(lv) if lv is Node else null
+				if nd != null and nd.has_method(&"note_work"):
+					nd.call(&"note_work", slot, 0.6, float(v))
+			"sleep":
+				ok = bool(ValleyOrientation.sleep_until_morning(lv).get("ok", false)) if lv.has_method(&"get_node") else false
+			"cure":
+				var r: Variant = s.call(&"submit_sim_command", slot, &"cure_disease", {"remedy_id": String(v)}) if s.has_method(&"submit_sim_command") else {}
+				ok = r is Dictionary and bool((r as Dictionary).get("ok", false))
+			"heal":
+				ok = _heal(lv, float(v))
+			"buff":
+				var bd: Dictionary = v
+				log.add_buff(slot, String(bd.get("id", "")), String(bd.get("label", "")), now_min(lv) + float(bd.get("hours", 1)) * 60.0)
+			"friend":
+				_friend(st, int(v))
+			"fame":
+				log.add_fame(slot, String(b["sid"]), int(v))
+			"debt":
+				st["debt"] = int(st.get("debt", 0)) + int(v)
+			"till_take":
+				var take := roundi(float(int(st.get("till", 0))) * clampf(float(v), 0.0, 1.0))
+				st["till"] = int(st.get("till", 0)) - take
+				pay(lv, take)
+			"steal":
+				var rows := TownModel.rows_of(b, crises_at(lv, String(b["sid"])))
+				var stock: Dictionary = st["stock"]
+				var got := ""
+				for r: Dictionary in rows:
+					if int(stock.get(String(r["id"]), 0)) > 0:
+						got = String(r["id"])
+						stock[got] = int(stock[got]) - 1
+						apply_effects(lv, b, st, _use_effects(r.get("use", {})))
+						break
+				ok = got != ""
+			"standing", "law":
+				ok = _deed(lv, slot, b, k, String(v))
+			"rumour":
+				ok = _rumour(lv, slot)
+			"toast":
+				_toast(lv, String(v))
+			"handler":
+				pass
+		done.append({"key": k, "value": v, "ok": ok})
+	return done
+
+
+static func _buff_arg(v: Dictionary) -> Dictionary:
+	if v.get("buff", null) is Dictionary:
+		var bd: Dictionary = v["buff"]
+		return {"cooked_buff": {"id": String(bd.get("id", "")), "label": String(bd.get("label", "")), "stamina_bonus": float(bd.get("stamina", 0.05)),
+			"warmth_bonus": float(bd.get("warmth", 0.05)), "remaining_hours": float(bd.get("hours", 4.0))}}
+	return {}
+
+
+func _friend(st: Dictionary, n: int) -> void:
+	var fr := TownCatalog.top().get("friend", {}) as Dictionary
+	st["friend"] = clampi(int(st.get("friend", 0)) + n, int(fr.get("min", -100)), int(fr.get("max", 100)))
+
+
+func _needs(lv: Node, slot: int, args: Dictionary) -> bool:
+	var s: Object = lv.get(&"session")
+	if s == null or not s.has_method(&"submit_sim_command"):
+		return false
+	var nd: Object = ValleyNeeds.of(lv) if lv is Node else null
+	if nd != null and nd.has_method(&"drain_to_now"):
+		nd.call(&"drain_to_now", slot, false)
+	var r: Variant = s.call(&"submit_sim_command", slot, &"needs_consume", args)
+	return r is Dictionary and bool((r as Dictionary).get("ok", false))
+
+
+func _heal(lv: Node, frac: float) -> bool:
+	var pa: Variant = lv.get(&"player_actor")
+	if not (pa is Object) or pa == null:
+		return false
+	var hp: Variant = (pa as Object).get(&"hp")
+	var mx: Variant = (pa as Object).get(&"max_hp")
+	if hp == null or mx == null:
+		return false
+	(pa as Object).set(&"hp", minf(float(mx), float(hp) + float(mx) * clampf(frac, 0.0, 1.0)))
+	return true
+
+
+func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
+	var s: Object = lv.get(&"session")
+	if k == "standing":
+		var prog: Variant = s.get(&"progression")
+		if prog is Object and prog != null and bool((prog as Object).call(&"has_slot", slot)):
+			var fid := ValleyRankVerbs.of(s).home_faction(slot) if s is ValleySession else ""
+			if fid != "":
+				(prog as Object).call(&"dispatch_deed", slot, fid, kind, 0, 1.0)
+				return true
+		return false
+	var dl: Object = s.get(&"deeds")
+	if dl == null:
+		return false
+	var rec: Dictionary = dl.call(&"record", slot, StringName(kind), {"pos": b.get("pos", Vector3.ZERO), "observers": [], "magnitude": 1.0,
+		"subkind": "town_" + String(b["kind"]), "flags": 0}) as Dictionary
+	return bool(rec.get("ok", false))
+
+
+func _rumour(lv: Node, slot: int) -> bool:
+	var vl := ValleyLife.of(lv)
+	var ru: Object = vl.provider("rumours") if vl != null else null
+	if ru != null and ru.has_method(&"tell"):
+		var r: Variant = ru.call(&"tell", lv, slot)
+		return r != null
+	return false
+
+
+func _toast(lv: Node, text: String) -> void:
+	var hud: Variant = lv.get(&"hud")
+	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", text)
+
+
+func _good_words(lv: Node, good: String) -> String:
+	var s: Object = lv.get(&"session")
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	return String(sf.call(&"display_name", StringName(good))) if sf != null and sf.has_method(&"display_name") else good
+
+
+# ------------------------------------------------------------------ the one purse, the clock
+
+## Moves `delta` copper into (or out of) the local slot's purse, keeping the purse's copies equal.
+func pay(lv: Node, delta: int) -> int:
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if sf == null or not bool(sf.call(&"has_player", slot)) or delta == 0:
+		return 0
+	var before := int(sf.call(&"coin_of", slot))  # theme-lint: ok (existing one-purse API name)
+	var after := int(sf.call(&"credit_coin", slot, delta))  # theme-lint: ok (existing one-purse API name)
+	var mirror: Variant = s.get(&"purse")  # theme-lint: ok (existing one-purse API name)
+	if mirror is Object and mirror != null:
+		(mirror as Object).call(&"reconcile", slot)
+	var dl: Object = s.get(&"deeds")
+	if dl != null and dl.get(&"store") != null:
+		dl.call(&"adopt_purse", slot)  # theme-lint: ok (existing one-purse API name)
+	return after - before
+
+
+func rank_of(lv: Node) -> int:
+	var s: Object = lv.get(&"session")
+	if not (s is ValleySession):
+		return 0
+	return int(ValleyRankVerbs.of(s).rep(_slot(lv)).get("rank_index", 0))
+
+
+static func money_of(s: Object, slot: int) -> int:
+	return WildEncounters.money_of(s, slot)
+
+
+static func now_min(lv: Node) -> float:
+	return WildEncounters.now_min(lv)
+
+
+static func hour_of(lv: Node) -> float:
+	return WildEncounters.hour_of(lv)
+
+
+static func today(lv: Node) -> int:
+	return int(floor(now_min(lv) / 1440.0))
+
+
+static func _seed(s: Object) -> int:
+	return int(s.get(&"world_seed")) if s != null else 1
+
+
+static func _slot(lv: Node) -> int:
+	return int(lv.get(&"local_slot")) if lv != null else 0
