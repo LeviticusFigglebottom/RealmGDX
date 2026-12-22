@@ -27,3 +27,13 @@ test_barrow_end    [PASS] BE8 BE5
 - **BM4 is the one a player would meet:** he saves below, loads, comes up, and the horse is 92.94 m from where he left her (limit 0.5 m), the same number three times of three.
 - BE7: one thing is taken out, but nothing goes back in: the chest holds 5 where the check wants 6 (`left.items.size() == inside`). The test looks for a `healing_draught` among his things to put in; either he has none here or `put` refuses it. After the load the 5 are kept.
 - BE6: `tried > 0` fails: this barrow has no way into water at the four corners of a pool, so nothing was tested (no pool, or all corners dry).
+
+## Part 3 (22:15 UTC): the plants of test_barrow_end; every one is seen, but two of them only by a number, since the check is red anyway
+| plant | what it turns | without the plant |
+|---|---|---|
+| aloft | **BE8 red**: he stands 40.00 m from floor that leads to the stair | BE8 green |
+| forget | **BE4 and BE5 red**: 2 blades, 2 Fordkeeper | both green |
+| afloat | BE1: the whole figure at 1.31 m, not only the head | BE1 red already, the head alone |
+| leak | BE7: 4 things after the load, not 5 | BE7 red already |
+
+BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
