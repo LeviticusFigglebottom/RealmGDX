@@ -156,7 +156,8 @@ func _remap_all(page: Control) -> void:
 				swaps += 1
 				swap_ok = ib.get_effective_binding(0, "look_up")["keys"] == ["KEY_W"]
 			else:
-				await u.tap("KEY_RIGHT")
+				if u.fname() == "PromptSwap":               # no Swap when this action has no key left to give
+					await u.tap("KEY_RIGHT")
 				await u.tap("KEY_ENTER")                    # Replace
 				replaces += 1
 		if ib.key_in_slot(0, aid, 1) != "":

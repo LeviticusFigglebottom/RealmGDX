@@ -256,7 +256,10 @@ whole game can also be played with a gamepad (section 5).
   MAGIC
     G                   Cast (staff in hand; a touch up close)
     5 6 7               Flame, Tide, Storm (in the Sunken Flagon)
-    Tab                 Next spell (in the Sunken Flagon)
+    Tab                 Next spell (in the Sunken Flagon). In the valley Tab
+                        is photo mode: to step through your spells there,
+                        give "Spell & Belt Radial / Cycle" a second key in
+                        Settings > Controls
 
   THE WORLD
     E                   Use, talk, open, take
