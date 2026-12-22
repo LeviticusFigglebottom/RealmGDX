@@ -29,7 +29,8 @@
    "results": ["gone", "slain", "sealed"],
    "starve_days": 3,
    "sealed_hp_k": 0.55,
-   "cost_cp_max": 400
+   "cost_cp_max": 400,
+   "deed": {"bargain": "Trade", "rest": "Consecrate", "trick": "Defeat", "starve": "Defeat", "spare": "Spared", "free": "Free", "leave": "Spared"}
   },
   "region": {
    "doc": "A boss with `region` (the dragon): while it lives and no ending settled it, the town nearest its roost pays more for food and stock (price_k, capped by price_k_max), talks of it, and loses beasts to a raid one day in raid_every_days; a bargain leaves tribute_k on prices; slaying it is news in every town of the roster.",
@@ -254,7 +255,7 @@
    "endings": [{"id": "return_the_ring", "kind": "rest", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "rime_wight", "kinds": ["ice_cavern"], "factions": [], "bodies": ["ice_wight", "frost_giant", "yeti", "wendigo", "frost_wyrm"], "any_body": true,
+   "id": "rime_wight", "kinds": ["ice_cavern"], "factions": ["great_beast", "beasts"], "bodies": ["ice_wight", "frost_giant", "yeti", "wendigo", "frost_wyrm"], "any_body": true,
    "named": false, "hp_k": 2.2, "poise": 80,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},

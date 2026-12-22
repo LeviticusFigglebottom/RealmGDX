@@ -429,6 +429,11 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = best, water_field = wf,
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
+	var boss := DbBossLive.make(self, slot, prep, site, best, world.get(&"session"))
+	if boss != null:
+		n.add_child(boss)
+		slots[slot]["boss"] = boss
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -629,6 +634,17 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
+	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"
+	var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
+	if bl is DbBossLive and is_instance_valid(bl):
+		var bps := (bl as DbBossLive).use_points()
+		var bids := bps.keys()
+		bids.sort()
+		for id: Variant in bids:
+			var d := (bps[id] as Vector3).distance_to(w)
+			if d <= POINT_REACH_M and d < bd:
+				bd = d
+				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -686,6 +702,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
+		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
@@ -747,6 +765,11 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
 	if not slots.has(slot):
 		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	if point_id.begins_with("b|"):   # cloud DB: the boss's book, survivor, anchors and other ways out
+		var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
+		if bl is DbBossLive and is_instance_valid(bl):
+			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
+		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).

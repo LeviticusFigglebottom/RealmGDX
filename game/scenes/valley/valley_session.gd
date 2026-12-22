@@ -3421,6 +3421,10 @@ func record_site_dungeon_progress(
 			res = save.read_clue(player_slot, site_id, String(arg))
 		"solve_puzzle", "skip_puzzle":   # cloud S: a puzzle solved, or skipped at its price (SiteLive)
 			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
+		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player
+			res = save.learn_boss(player_slot, site_id, String(arg))
+		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
+			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3449,6 +3453,8 @@ func record_site_dungeon_progress(
 				hooks_fired += _emit_site_dungeon_hook_records(player_slot, deeds_map[deed_key], site_id, ev_salt)
 			ev_salt += 1
 
+	if bool(res.get("ok", false)):
+		hooks_fired += DbBossEnd.on_events(self, player_slot, site_id, res.get("events", []), plan, near)   # cloud DB
 	var out_sd := {
 		"ok": bool(res.get("ok", false)),
 		"first": bool(res.get("first", false)),
@@ -3457,6 +3463,8 @@ func record_site_dungeon_progress(
 		"site_id": site_id,
 		"action": action,
 	}
+	if res.has("why"):
+		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
 	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
 	if not (sd_rip.get("ripples", []) as Array).is_empty():
 		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()
