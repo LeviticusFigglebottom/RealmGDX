@@ -866,6 +866,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		join_slot(sl, active_settlement_id, coin, adopt_person)
 
 	journey = {}
+	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
 		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a

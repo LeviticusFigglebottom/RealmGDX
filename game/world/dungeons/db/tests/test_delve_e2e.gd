@@ -302,8 +302,8 @@ func _section(lv: LivingValley, vw: ValleyWorld) -> void:
 	_ok("SAVE", "the fall comes back, for him and for the place", DelveRecord.falls(save2, lv2.local_slot, sid) == 1 and DelveRecord.place_falls(save2, sid) == 1,
 		str(save2.slot_state(lv2.local_slot, sid).get("delve_marks", [])))
 	_ok("SAVE", "the supplies found come back (not found twice)", DelveRecord.has_supply(save2, lv2.local_slot, sid, 0))
-	_ok("SAVE", "the journey keeps its setting", String(preload("res://core/journey_knobs.gd").overrides_of(lv2.session).get(DelveSettings.KNOB, "")) == SETTING,
-		str(preload("res://core/journey_knobs.gd").overrides_of(lv2.session).get(DelveSettings.KNOB, "")))
+	_ok("SAVE", "the journey keeps its setting (its journey record: a loaded session has no overrides)", String(DelveLive.setting_of(lv2.session).id) == SETTING,
+		"%s; journey %s" % [str(DelveLive.setting_of(lv2.session).id), str(lv2.session.journey.get(DelveSettings.JOURNEY_KEY, ""))])
 
 
 func _finish() -> void:

@@ -17,10 +17,16 @@ const _VD := preload("res://scenes/valley/valley_defeat.gd")
 ## The journey's delve profile with `players`: the player slots of the session (they go down together), 1..4.
 static func profile_for_world(world: Object) -> Dictionary:
 	var session: Variant = world.get(&"session") if world != null else null
-	var ov := _JK.overrides_of(session as Object) if session is Object else {}
-	var p := DelveSettings.for_overrides(ov)
+	var p := setting_of(session as Object if session is Object else null)
 	p["players"] = players_of(session as Object if session is Object else null)
 	return p
+
+
+## The journey's delve profile (its overrides, else its saved journey record: a Continued journey keeps it).
+static func setting_of(session: Object) -> Dictionary:
+	var ov := _JK.overrides_of(session) if session != null else {}
+	var j: Variant = session.get(&"journey") if session != null else null
+	return DelveSettings.profile(DelveSettings.id_of_session(ov, j))
 
 
 static func players_of(session: Object) -> int:
@@ -208,7 +214,7 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 	var plans: Dictionary = (roster as Dictionary).get("plans_by_site_id", {})
 	var ids := nears.keys()
 	ids.sort()
-	var prof := DelveSettings.for_overrides(_JK.overrides_of(session))
+	var prof := setting_of(session)
 	var players := players_of(session)
 	var skill := skill_of(session, slot)
 	var ch: Variant = session.get(&"chronicle")

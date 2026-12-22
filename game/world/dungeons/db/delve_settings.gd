@@ -76,6 +76,26 @@ static func for_overrides(ov: Dictionary) -> Dictionary:
 	return profile(id_of(ov))
 
 
+## A loaded journey has no overrides (GameSession keeps them only for the session that began it), so the setting is
+## kept in the journey record the valley saves (TRVL valley_state `journey.delve_setting`), written only when the
+## journey chose one: an untouched journey's save is unchanged.
+const JOURNEY_KEY := "delve_setting"
+
+
+static func stamp_journey(journey: Dictionary, ov: Dictionary) -> void:
+	if ov.has(KNOB) and (doc().get("settings", {}) as Dictionary).has(String(ov[KNOB])):
+		journey[JOURNEY_KEY] = String(ov[KNOB])
+
+
+## The setting of a session: its overrides' when it has them, else what its journey record kept, else the default.
+static func id_of_session(ov: Dictionary, journey: Variant) -> String:
+	if ov.has(KNOB):
+		return id_of(ov)
+	if journey is Dictionary and (journey as Dictionary).has(JOURNEY_KEY):
+		return id_of({KNOB: (journey as Dictionary)[JOURNEY_KEY]})
+	return default_id()
+
+
 ## The player's name for a setting ("Old blood"), else the id in words.
 static func name_of(id: String) -> String:
 	var row: Dictionary = (text().get("settings", {}) as Dictionary).get(id, {})
