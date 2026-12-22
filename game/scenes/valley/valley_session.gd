@@ -1167,6 +1167,8 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		hub_cc.attach_notice_feed(notice_feed)
 		hub_cc.bind_chronicle(chronicle)
 		ValleyPeopleSave.apply_hub(self)  # WS5b: a loaded journey's Crime page
+	if hub_cc != null and hub_cc.underworld != null and m9_world != null:
+		hub_cc.underworld.item_ledger = m9_world.item_ledger   # cloud W: a slot's goods live in the one inventory
 	if hub_cc != null and not hub_cc.is_slot_active(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,

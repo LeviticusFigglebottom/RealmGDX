@@ -222,7 +222,7 @@ func open_cell(lv: Node) -> Dictionary:
 	var left := lw.minutes_left(slot)
 	var sn := lw.sentence(slot)
 	var held: Dictionary = sn.get("held_inv", {})
-	var held_n := (sn.get("held_items", []) as Array).size()
+	var held_n := lw.held_count(slot)
 	for g: Variant in held.keys():
 		held_n += int(held[g])
 	return _present(lv, "cell", {"title": "The Lock-up", "subtitle": "The road watch's checkpoint",
