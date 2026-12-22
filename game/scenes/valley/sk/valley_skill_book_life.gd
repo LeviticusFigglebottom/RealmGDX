@@ -182,7 +182,20 @@ func seed_start(lv: Node) -> void:
 	for i in mini(3, ranked.size()):
 		if int(opts["levels"][ranked[i]]) > 0:
 			opts["focus"][String(ranked[i])] = 1
+	# A taken-over person (journey.adopt_person) comes with a life already lived: their trade's tree (rule P8 archetype).
+	if s != null and s.get(&"journey") is Dictionary and int((s.journey as Dictionary).get("adopt_person", 0)) > 0:
+		var arch := takeover_archetype(b, str(s.journey).to_lower())
+		var tree := b.npc_tree(arch, int(b.rules.get("takeover_level", 60)), int(s.journey["adopt_person"]))
+		for k: Variant in (tree["levels"] as Dictionary):
+			opts["levels"][String(k)] = maxi(int(opts["levels"].get(String(k), 0)), int(tree["levels"][k]))
+		opts["takeover"] = arch
 	b.seed_slot(_slot, opts)
+	if opts.has("takeover"):
+		var tree2 := b.npc_tree(String(opts["takeover"]), int(b.rules.get("takeover_level", 60)), int(s.journey["adopt_person"]))
+		for pid_v: Variant in tree2["perks"]:
+			var pp: Dictionary = b.perks.get(String(pid_v), {})
+			if not pp.is_empty():
+				b.choose(_slot, String(pp["skill"]), int(pp["tier"]), String(pid_v))
 	# An older save's weapon perks were earned: keep them as the tree's choice at those tiers.
 	if ws != null and ws.has_slot(_slot):
 		for fam: String in WeaponSkills.CANONICAL_FAMILIES:
@@ -191,6 +204,15 @@ func seed_start(lv: Node) -> void:
 				if tp != "":
 					b.choose(_slot, String(b.perks[tp]["skill"]), int(b.perks[tp]["tier"]), tp)
 	b.mark_seeded(_slot)
+
+
+## A take-over's archetype: the first word of rules `takeover_roles` ([[word, archetype], ...]) found in their journey.
+static func takeover_archetype(b: SkillBook, text: String) -> String:
+	for row_v: Variant in b.rules.get("takeover_roles", []):
+		var row: Array = row_v
+		if text.contains(String(row[0])):
+			return String(row[1])
+	return String(b.rules.get("takeover_default", "warrior"))
 
 
 # ------------------------------------------------------------------ (b) learning by doing
@@ -416,3 +438,53 @@ func _on_card_dismissed() -> void:
 	last_card["open"] = false
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ the drill-master retrains (a teacher's unpicking)
+
+## Choices the drill-master's card adds: set aside the highest chosen tier of each weapon skill, for a price and a
+## day of practice. ids "sk:unpick:<skill>:<tier>".
+static func trainer_choices(lv: Node) -> Array:
+	var me := of(lv)
+	if me == null or me.ensure(lv) == null:
+		return []
+	var b := me.book()
+	var s := _session(lv)
+	var coin := int(s.surfaces.coin_of(me.slot())) if s != null and s.surfaces != null else 0
+	var out: Array = []
+	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+		if not b.skills.has(fam):
+			continue
+		for t in range(b.tier_count(), 0, -1):
+			var pid := b.chosen(me.slot(), fam, t)
+			if pid == "":
+				continue
+			var price := b.unpick_price(t)
+			out.append({"id": "sk:unpick:%s:%d" % [fam, t],
+				"text": "Unlearn %s: %d copper" % [b.word("perks", pid), price],
+				"hint": "He drills the habit out of you. It costs a day of practice; you choose again by the fire.",
+				"enabled": coin >= price})
+			break
+	return out
+
+
+## The drill-master's answer to an "sk:" choice: {title, text} for the card's notice.
+func trainer_choice(lv: Node, choice_id: String) -> Dictionary:
+	var parts := choice_id.split(":")
+	if parts.size() != 4 or parts[1] != "unpick" or ensure(lv) == null:
+		return {"title": "Not Now", "text": "He shakes his head."}
+	var skill := parts[2]
+	var tier := int(parts[3])
+	var s := _session(lv)
+	var price := _book.unpick_price(tier)
+	if s == null or s.surfaces == null or int(s.surfaces.coin_of(_slot)) < price:
+		return {"title": "No Pay, No Lesson", "text": "Unlearning is %d copper and your purse will not cover it." % price}
+	var was := _book.chosen(_slot, skill, tier)
+	var res := _book.retrain(_slot, skill, tier)
+	if not bool(res.get("ok", false)):
+		return {"title": "Not Now", "text": "There is nothing there to unlearn."}
+	s.surfaces.credit_coin(_slot, -price)
+	if s.purse != null:
+		s.purse.reconcile(_slot)
+	last_card["unpicked"] = was
+	return {"title": "Old Habits", "text": "A long day of drills. %s is gone from your hands; by the fire you can choose again." % _book.word("perks", was)}
