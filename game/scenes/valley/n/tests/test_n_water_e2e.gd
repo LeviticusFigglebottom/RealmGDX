@@ -447,14 +447,14 @@ func _saddle(lv: LivingValley) -> void:
 	# west, then gallop back at him: a couched lance.
 	var man := enc.spawn_battle_fighter({"id": "lane_man", "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit", "gear_kit": &"outlaw",
 		"archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 900.0, "poise": 900.0, "attack_damage": 0.1, "attack_poise": 0.1,
-		"windup_sec": 0.6, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(dpos.x - 6.0, lane_z) if lv.world.has_method(&"ground_point") else Vector3(dpos.x - 6.0, float(lv.world.ground_y_at(dpos.x - 6.0, lane_z)), lane_z),
-		"patrol_points": [Vector3(dpos.x - 6.0, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
+		"windup_sec": 0.6, "active_sec": 0.15, "recover_sec": 0.6, "guard_break": false, "move_speed": 0.0, "hostile": false, "pos": lv.world.ground_point(dpos.x - 12.0, lane_z) if lv.world.has_method(&"ground_point") else Vector3(dpos.x - 12.0, float(lv.world.ground_y_at(dpos.x - 12.0, lane_z)), lane_z),
+		"patrol_points": [Vector3(dpos.x - 12.0, dpos.y, lane_z)], "person_seed": 77, "loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": "bandit_skirmisher"})
 	_ok("SADDLE", "a man stands in the lane", not man.is_empty())
 	dpos = man["pos"]
 	_man = man
 	Input.action_press(&"move_forward")
 	t = 0.0
-	while t < 20.0 and hb.global_position.x > dpos.x - 30.0:
+	while t < 40.0 and hb.global_position.x > dpos.x - 34.0:
 		_look(lv, Vector2(hb.global_position.x - 8.0, lane_z) - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.1)
 		t += 0.1
@@ -472,7 +472,7 @@ func _saddle(lv: LivingValley) -> void:
 	while t < 20.0 and vs.strikes == strikes0:
 		dpos = man["pos"]
 		# Past him a metre off, on his right hand.
-		var aim := Vector2(dpos.x + 3.0, dpos.z - 0.95)
+		var aim := Vector2(dpos.x + 3.0, dpos.z - 0.85)
 		_look(lv, aim - Vector2(hb.global_position.x, hb.global_position.z))
 		await _seconds(0.05)
 		t += 0.05
@@ -480,6 +480,8 @@ func _saddle(lv: LivingValley) -> void:
 		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
 		if _film_name == "" and to.length() < 14.0:
 			_film_at(dpos, "lance")
+		if to.length() < 9.0 or int(t * 20.0) % 8 == 0:
+			_trace(lv, hb, "charge")
 		if to.length() < 5.5 and to.x > 0.6:
 			Input.action_press(&"attack")
 			await _frames(2)
@@ -560,34 +562,50 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 	_t = 0.0
 	Input.action_press(&"move_forward")
 	Input.action_press(&"crouch")      # collected: she walks
-	while _t < 60.0 and not _hit:
+	var pass_by := false
+	while _t < 90.0 and not _hit:
+		var at := Vector2(hb.global_position.x, hb.global_position.z)
 		him = Vector2((_man["pos"] as Vector3).x, (_man["pos"] as Vector3).z)
-		# out to eight metres from him, then past him
-		var out := him + (Vector2(hb.global_position.x, hb.global_position.z) - him).normalized() * 9.0
-		var to := func(at: Vector2, near: float, cut: bool) -> void:
-			while _t < 60.0 and Vector2(hb.global_position.x, hb.global_position.z).distance_to(at) > near and not _hit:
-				_look(lv, at - Vector2(hb.global_position.x, hb.global_position.z))
-				var d := him - Vector2(hb.global_position.x, hb.global_position.z)
-				var ahead := d.dot(Vector2(sin(hb.heading), cos(hb.heading)))
-				if cut and ahead > 0.0 and ahead < 1.9:
-					if _film_name == "":
-						_film_at(dpos, "%s_%s" % [String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")), "right" if side < 0.0 else "left"])
-					Input.action_press(&"attack")
-					await _frames(2)
-					Input.action_release(&"attack")
-					await _seconds(1.2)
-					_t += 1.2
-					_hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
-				await _seconds(0.1)
-				_t += 0.1
-		await to.call(out, 1.5, false)
-		var way := (him - Vector2(hb.global_position.x, hb.global_position.z)).normalized()
-		# (with x east and z south, his left hand is at (way.y, -way.x))
-		await to.call(him + Vector2(way.y, -way.x) * -side * 1.15 + way * 4.0, 1.5, true)
+		var off := him - at
+		var way := off.normalized()
+		var ahead := off.dot(Vector2(sin(hb.heading), cos(hb.heading)))
+		# Out to nine metres from him, then to a place beside him, looked for anew at every step (with x east and z south his
+		# left hand is at (way.y, -way.x)).
+		if not pass_by:
+			pass_by = off.length() > 9.0
+			_look(lv, -off)
+		else:
+			_look(lv, him + Vector2(way.y, -way.x) * -side * 1.05 - at)
+			if ahead > 0.0 and off.length() < 2.4:
+				if _film_name == "":
+					_film_at(dpos, "%s_%s" % [String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")), "right" if side < 0.0 else "left"])
+				_trace(lv, hb, "cut")
+				Input.action_press(&"attack")
+				await _frames(2)
+				Input.action_release(&"attack")
+				for k in 12:
+					await _seconds(0.1)
+					_trace(lv, hb, "  ..")
+				_t += 1.2
+				_hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
+				pass_by = false
+		await _seconds(0.1)
+		_t += 0.1
 	_release_keys()
 	await _frames(4)
 	_film_at(dpos, "")
 	return _hit
+
+
+## N_WATER_TRACE=1: where the man is from her (x + left, z + ahead), her speed, and what the rider's arm is doing.
+func _trace(lv: LivingValley, hb: HorseBody, what: String) -> void:
+	if OS.get_environment("N_WATER_TRACE") == "":
+		return
+	var a := lv.player_actor
+	var q := Basis(Vector3.UP, hb.heading).inverse() * ((_man["pos"] as Vector3) - hb.global_position)
+	print("    T %s him(%.2f,%.2f) v=%.1f st=%d dir=%s saddle=%s side=%s refusal=%s run=%.1f down=%.2f brace=%.2f fight=%s" % [what, q.x, q.z, hb.speed, a.fsm.state, a.fsm.dir, a.saddle != null,
+		a.saddle.side if a.saddle != null else &"", hb.refusal, a.saddle.run_up if a.saddle != null else 0.0, a.saddle.lance_down if a.saddle != null else 0.0, a.saddle.brace_t if a.saddle != null else 0.0,
+		str(lv.dungeon_fight().last_of(lv.local_slot)).left(170)])
 
 
 ## The spear and the sword are lent to him: the yard's rack belongs to the smith now, and his card stayed open over the whistle.
