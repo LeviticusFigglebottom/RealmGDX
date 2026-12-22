@@ -12,6 +12,8 @@
    "fixture": "m3-0.1_chronicle_f2_c0.4.sav.gz", "prefs_fixture": "m2_prefs_0.cfg", "made_with": "same command", "status": "loads since B9 (the knob table of its day lacks the knobs appended since; contract 0.4 saves used to be refused with 'knob table does not round-trip')"},
   {"tag": "playtest-2026-12-18", "date": "2026-12-18", "writer": "ValleySession.save_valley -> GameSession.save_to_file -> SaveGame.save_chronicle_v3 (RLMSAVE format 3, TLV header, Chronicle chunks + LDGR PLYR QDIR DUNG NOTB CRIM PROG TRVL ECON)", "player_save": true, "prefs": "user://prefs_<slot>.cfg + user://host_prefs.cfg (ClientPrefsStore)",
    "fixture": "playtest-2026-12-18_valley_f3.rlmsav.gz", "prefs_fixture": "playtest-2026-12-18_prefs_0.cfg", "host_prefs_fixture": "playtest-2026-12-18_host_prefs.cfg", "expect": "playtest-2026-12-18_expect.json",
-   "made_with": "tools/save_audit/released/gen_playtest_fixture.gd run inside a checkout of the tag with that tag's GDExtensions (tools/ci/cloud_linux_toolchain.sh --repo <checkout>)", "status": "loads since B9 (same knob-table cause as m3-0.1), plays on"}
+   "made_with": "tools/save_audit/released/gen_playtest_fixture.gd run inside a checkout of the tag with that tag's GDExtensions (tools/ci/cloud_linux_toolchain.sh --repo <checkout>)", "status": "loads since B9 (same knob-table cause as m3-0.1), plays on"},
+  {"tag": "playtest-2026-12-21", "date": "2026-12-21", "writer": "ValleySession.save_valley (RLMSAVE format 3)", "player_save": true, "prefs": "user://prefs_<slot>.cfg + user://host_prefs.cfg",
+   "fixture": "playtest-2026-12-21_valley_f3.rlmsav.gz", "expect": "playtest-2026-12-21_expect.json", "made_with": "gen_playtest_fixture.gd (dates replaced) inside a checkout of the tag, Windows", "status": "loads, plays on"}
  ]
 }
