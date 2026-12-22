@@ -1,10 +1,23 @@
-# Result 1222_202325_weapons-guard (part, 21:05 UTC)
+# Result 1222_202325_weapons-guard (part, 21:07 UTC)
 - branch: claude/fix-playtest2-fights @ b7e024ed (AFTER), 7913eaf7 (BEFORE); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 10 pass, 0 red; SCRIPT ERROR 0; leaks at exit: fights_careless_AFTER: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_careless_BEFORE: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_guard_AFTER: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_guard_BEFORE: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_skilled_AFTER: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_skilled_BEFORE: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; pt_fights only=crag: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; pt_fights only=wolves: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; pt_fights only=yard: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+- 10 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 9 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - The suites of this request run on 996f4ee5: RES_1222_203833_weapons-guard2.md. data_tools ran on b7e024ed before that note came.
 
-Fights, arming sword and heater, 10 runs each (BEFORE = 7913eaf7, AFTER = b7e024ed):
+Fights, arming sword and heater, 10 runs each, BEFORE (7913eaf7) -> AFTER (b7e024ed). Ten runs is little: a win_rate moves by 0.1 with one fight.
+
+| policy | enc | win_rate | mean_time_s | mean_hp_left | guard_breaks_per_fight |
+|---|---|---|---|---|---|
+| careless | aldric | 0.2 -> 0.2 | 8.4 -> 8.4 | 0.2 -> 0.2 | 0.0 -> 0.0 |
+| careless | bandits | 0.7 -> 0.7 | 21.8 -> 21.8 | 0.28 -> 0.28 | 0.0 -> 0.0 |
+| careless | spider | 0.4 -> 0.4 | 7.6 -> 7.6 | 0.06 -> 0.06 | 0.0 -> 0.0 |
+| guard | aldric | 1.0 -> 1.0 | 20.3 -> 20.3 | 1.0 -> 1.0 | 0.0 -> 0.0 |
+| guard | bandits | 0.5 -> 0.9 | 54.5 -> 50.1 | 0.16 -> 0.41 | 1.3 -> 1.2 |
+| guard | spider | 0.4 -> 0.2 | 12.8 -> 11.1 | 0.13 -> 0.1 | 0.0 -> 0.0 |
+| skilled | aldric | 1.0 -> 1.0 | 15.2 -> 15.5 | 1.0 -> 1.0 | 0.0 -> 0.0 |
+| skilled | bandits | 0.7 -> 0.8 | 29.8 -> 35.7 | 0.29 -> 0.43 | 0.0 -> 0.0 |
+| skilled | spider | 0.7 -> 0.7 | 9.9 -> 11.2 | 0.3 -> 0.42 | 0.0 -> 0.0 |
+
 ```
 AFTER_careless
 SUMMARY {"arm":"arming_sword+heater_shield","enc":"aldric","enemy_swings_per_fight":3.4,"guard_breaks_per_fight":0.0,"hits_per_fight":8.9,"hits_taken_per_fight":2.8,"mean_hp_left":0.2,"mean_time_s":8.4,"mean_win_s":10.3,"parries_per_fight":0.0,"policy":"careless","ripostes_per_fight":1.0,"runs":10,"staggers_per_fight":1.3,"win_rate":0.2}
@@ -43,11 +56,6 @@ pt_fights_only_crag (DUELS block to the end):
 DUELS
   guard vs the crag's outlaws (start) | 38 s | hp 100 -> 82 | swings 26, hits 11, foe hp -233, kills 3 | tells 12, hurt 5 times | guards 7 dodges 0 | staggered 3 | met { "guard_break": 1, "hit": 2, "blocked": 3 }
 errors 0 warnings 0 []
-QA_JSON_BEGIN fights_crag
-{"tag":"fights_crag","rows":[{"t":"d1 18:10","played":10,"place":"(-6,52) Belorgard Village","via":"","action":"(ten-minute mark)","result":"doing: to the crag | GOAL '(no goal line in this build)'","prompt":"","hud_prompt":"","panel":"","changed":"","errors":0,"purse":150,"hp":100,"needs":"","quest
-QA_JSON_END fights_crag
-WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 
 pt_fights_only_wolves (DUELS block to the end):
@@ -56,11 +64,6 @@ DUELS
   mash vs wolves (start) | 60 s | hp 100 -> 69 | swings 23, hits 3, foe hp -99, kills 2 | tells 4, hurt 4 times | guards 0 dodges 0 | staggered 0 | met { "hit": 4 }
   guard vs wolves (start) | 6 s | hp 69 -> 69 | swings 6, hits 2, foe hp -68, kills 1 | tells 0, hurt 0 times | guards 0 dodges 0 | staggered 0 | met { "hit": 1 }
 errors 0 warnings 0 []
-QA_JSON_BEGIN fights_wolves
-{"tag":"fights_wolves","rows":[{"t":"d1 18:00","played":0,"place":"(5,16) Belorgard Village","via":"","action":"wolves on the list","result":"[\"wolf_alpha (98.0, 6.0, 130.0)\", \"wolf_stalker (114.0, 9.0, 142.0)\", \"wolf_runner (106.0, 7.5, 152.0)\"]","prompt":"","hud_prompt":"","panel":"","change
-QA_JSON_END fights_wolves
-WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 
 pt_fights_only_yard (DUELS block to the end):
@@ -71,11 +74,6 @@ DUELS
   parry vs Ser Aldric (start) | 21 s | hp 100 -> 100 | swings 23, hits 6, foe hp -200, kills 1 | tells 7, hurt 0 times | guards 7 dodges 0 | staggered 7 | met { "blocked": 1, "parried": 7 }
   dodge vs Ser Aldric (start) | 23 s | hp 100 -> 100 | swings 38, hits 14, foe hp -187, kills 1 | tells 9, hurt 1 times | guards 0 dodges 8 | staggered 1 | met { "parried": 1, "hit": 1 }
 errors 0 warnings 0 []
-QA_JSON_BEGIN fights_yard
-{"tag":"fights_yard","rows":[{"t":"d1 18:10","played":10,"place":"(-17,-6) Belorgard Village","via":"","action":"(ten-minute mark)","result":"doing:  | GOAL '(no goal line in this build)'","prompt":"","hud_prompt":"","panel":"","changed":"","errors":0,"purse":150,"hp":100,"needs":"","quests":1,"mark
-QA_JSON_END fights_yard
-WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 
 | suite | verdict | seconds | peak GB | notes |
