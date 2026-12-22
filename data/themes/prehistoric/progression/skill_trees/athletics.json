@@ -1,0 +1,23 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Running",
+    "doc": "Running, swimming, climbing; the long trail on foot.",
+    "work": "running"
+  },
+  "perks": {
+    "athletics_3b": {
+      "name": "Long Trek"
+    },
+    "athletics_6b": {
+      "name": "Herd Pace"
+    },
+    "athletics_10b": {
+      "name": "Trail Leader"
+    },
+    "athletics_3a": {
+      "name": "Trail Legs"
+    }
+  }
+}

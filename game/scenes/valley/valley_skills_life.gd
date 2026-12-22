@@ -276,6 +276,9 @@ func _on_command_applied(rec: Dictionary) -> void:
 	if not bool(res.get("ok", false)):
 		return
 	var bonus := TradeSkills.shift_bonus_cp(before)
+	var sk_book := SkillBook.of(s)
+	if wp == "smithy" and sk_book != null:
+		bonus += int(sk_book.fx(slot, "smithing.shift_add"))  # cloud SK: the smithing tree's shift pay
 	if bonus > 0:
 		s.surfaces.credit_coin(slot, bonus)
 		if s.purse != null:
@@ -288,6 +291,11 @@ func _on_command_applied(rec: Dictionary) -> void:
 		line = "Your smithing improves: level %d. The smith adds %d copper for a skilled hand." % [int(floor(after)), bonus]
 	elif after <= before:
 		line = "Smithing %d. Plain shifts have taught you all they can; the rest is in the crafting." % int(floor(after))
+	if sk_book != null and sk_book.has_slot(slot):
+		# cloud SK: the skill tree owns the smithing level the player sees (and toasts its rise itself).
+		var tl := sk_book.level(slot, "smithing")
+		line = ("Smithing %d. The smith adds %d copper for a skilled hand." % [tl, bonus]) if bonus > 0 \
+			else ("Smithing %d. The smith watches your hammer and says nothing." % tl)
 	_queue_toast("trade:" + skill, "trade", line)
 
 
