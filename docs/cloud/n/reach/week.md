@@ -51,6 +51,22 @@ Only journeys with Needs: full had the drink at all.
 - Kitchen: W's own repair (`cloud-w-fix-forge` b1ee0f82) passes the hours, so lane N's second clock step was taken out.
   Lane N keeps the time on the button, read from the same `StationCraft.WORK_MINUTES` (KITCHEN).
 
+## 4. Found while gating, and cured
+
+- **A fight in self-defence was a crime.** Two toll-takers set upon a traveller, he won, and "Captain Torwald Reed of the
+  watch is asking after you": the arrest card then opened over the fight at the outlaws' camp. `PeopleSim._is_crime_event`
+  excused only blows against Persons marked as outlaws, and the road's outlaws are no Persons. It now reads the deed's own
+  self-defence flag; `ValleyLaw.charge_known` uses the same rule; `ValleyDeedsPresenter` keeps the arrest card back while
+  the player is in combat. Gate: `test_n_fights_e2e` LAWFUL (planted: the same deeds without the flag are crimes).
+- The travellers' toast said "beast_on_kill" (an id); it has words now (`road_life.json` `danger_words`).
+- The careful fighter of `test_n_fights_e2e` let his guard down as the wind-up ended, so every guarded blow landed in
+  full. He holds it until the blow has gone by. The fighters' numbers are unchanged.
+- `test_n_family_e2e` was red on the base as well (its nights never answered the inn's card, its set was not waited for);
+  `test_n_weave_e2e` had been red since the forge went to one shift a day. Both green.
+
+Red on the base too, lane X's: `test_life_law` LW10, LW16, LW17 (base `42ccc890`: 17/22; this branch: 19/22).
+`test_ws7_economy` CARAV (one of 57): Z has the cure on `cloud-z-gatefix`.
+
 ## For the PC to photograph
 
 1. Belorgard's millpond, 10:00, Needs: full: drop the sword while swimming off the jetty; the prompt over the water.
