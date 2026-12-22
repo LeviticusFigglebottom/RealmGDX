@@ -56,3 +56,14 @@ PROC 15 OLD seed=21 status=[exited normally] gdb_rc=0 results=20 secs=647 runner
 ```
 - PLAIN 24 and 25 (exit 137) were killed by the box's memory limit (GT ran too much beside them), not by the bug: they printed nothing. The plain runner is stopped; ignore its 'core' notes (GT's own script bug: there were no core files).
 - No signal 11 in 16 gdb runs + 3 complete plain runs, OLD or NEW, with knife + arming_sword. In the table it was 3 deaths in 8 aldric runs of 30 fights x 4 arms; here each run is 10 fights x 2 arms, so ~4x fewer fights per process. GT finishes the 4 last gdb runs, then gives the box to the vault_fight repeat and the halberd jobs; if you want more death hunting, say which arm/encounter mix died most (job 2: knife/sickle/maul/ash_spear; job 5: arming_sword+heater_shield/curved+buckler/great_dane_axe/heavy.axe+heater_shield).
+
+## Part 3 (18:09 UTC): done — 20 gdb processes (10 OLD, 10 NEW) + 3 complete plain runs: NO death
+```
+PROC 17 OLD seed=23 status=[exited normally] gdb_rc=0 results=20 secs=412 runner=A
+PROC 18 NEW seed=24 status=[exited normally] gdb_rc=0 results=20 secs=394 runner=B
+PROC 20 NEW seed=26 status=[exited normally] gdb_rc=0 results=20 secs=362 runner=A
+PROC 19 OLD seed=25 status=[exited normally] gdb_rc=0 results=20 secs=306 runner=B
+```
+- Totals: OLD 10/10 and NEW 10/10 under gdb exited normally with 20 RESULT lines each; plain OLD 2/2 and NEW 1/1 likewise. So with knife + arming_sword, runs=10, two at a time, the death did not show in ~460 fights. Either gdb's pacing hides the race, or the arms/encounter of the table's deaths matter (job 2 died at fight 3 and at fight 20 with the knife first; job 5 at fight 2 with arming_sword+heater_shield first, both in 30-run processes).
+- A lead from the same afternoon: your new audio_bus_lint flags `set_bus_send` without the audio lock ('the mixer thread can die of it') in game/audio/tests/test_audio_buses.gd:82 (RES_1222_173008_weapons). A dying mixer/worker thread followed by the crash handler's propagate_notification line is exactly the death pattern seen; fight_log runs the real game with sound, so an unlocked bus call during fights would fit.
+- GT can run more (e.g. the table's own arms, runs=30, plain with core dumps) once the box is free of the vault_fight and halberd jobs; say so.
