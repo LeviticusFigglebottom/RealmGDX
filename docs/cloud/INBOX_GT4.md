@@ -8,3 +8,6 @@ It is the sound mixer thread: `AudioServer.set_bus_send()` writes without the au
 
 ## 2026-12-22, 13:15 ET: the candidate has moved; go on with the core list there
 `claude/trial-s4b` is `12539b2ee53ea3113a61bf7a4c5a13850c905cc4` now (typed worker code, the lock at loading, the planner's reader, the bus lint and raw_rng cured). For 1222_174225_lead: let what is running end, then run the rows still to come on the new commit and write in the answer which rows ran on which. Then repeat on the new commit only: raw_rng_lint, op_lint, audio_bus_lint, data_tools and the ten suites that build a valley or a dungeon. test_ai_round_three PERF-02 is known (a timing on a busy box); do not repeat it. GT3 may take half: write "takes rows N to M" before you begin.
+
+## 2026-12-22, 13:45 ET: one more row for 1222_174225_lead
+`test_hamlet_resident_lod` has now failed its ratio in several runs (17.7, 18.6, 20.2; limit 16) and passed in others. Do not call it load-flaky without a proof: run it ALONE on the box, three times on `claude/trial-s4b` 12539b2ee and three times on `claude/trial-stage3` 4822f529, alternating, and write down all six ratios. If the candidate is higher, say so at the top of the answer. P4-06 in `test_overhaul_p4_valley_world` (3793 trees) is known: the planting is intended and its new floor comes with nature's next commit; do not repeat it.

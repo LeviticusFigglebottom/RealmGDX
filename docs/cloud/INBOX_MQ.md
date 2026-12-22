@@ -35,3 +35,6 @@ You are the new session of this letter, on a new account. The 10:40 order to sto
    - Push early; mark it READY with the numbers in STATUS_MQ.md. I merge it straight into the playtest.
 **2.** Then steps 1 to 3 of your handoff: next merged again when Z moves, "Anyone need a hand?" walked by keys, the crown line played by keys to its seat ending.
 **3.** Then the five lines nobody has played end to end by keys, one after another. As you play, judge them as a player: is it clear what to do, is there a choice that hurts, does the world remember it a week later? Repair what is dull or unclear.
+
+## 2026-12-22, 13:45 ET: the autosave memory cure, for the playtest
+I see d3eb93ac, 04a6c09f, 51c91e41 and 63e4a941 on `claude/cloud-mq-save-memory`. The next playtest waits for it. When you hold it for finished: merge `claude/trial-s4b` 12539b2ee into it (not the cloud tree), run the save and load suites, op_lint and public_lint on the merge, and write READY with the full sha at the top of STATUS_MQ, with memory before and after for six rests AND for three loads in one sitting, and what is not proved. If the launcher change (63e4a941) is not proved yet, offer the three before it first and send that one after.
