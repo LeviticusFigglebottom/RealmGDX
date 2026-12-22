@@ -1,7 +1,6 @@
 extends SceneTree
 ## Gates for settlements above the hamlet (docs/slice/b1/SETTLEMENTS.md 20, SettlementTown):
-##   1 hamlets stand as they did: a classic plan's hamlets raised to village plan the same (digest), and a tier
-##     without rules takes no town layer;
+##   1 hamlets are laid out by the same plan with a hamlet's rules: homes, no wall, no ward;
 ##   2 towns, cities and metropolises of a classic plan (tiers raised as town_plans.gd does), seeds 1 to 4: the same
 ##     seed twice gives the same plan; every place is sound (footprints apart, off roads and lanes, doors to their
 ##     street, pads allowed, sites within reach); it holds most of its homes; its heart is not thinner than three
@@ -169,7 +168,7 @@ static func _density_split(rec: Dictionary) -> Vector2:
 			n_in += 1
 		else:
 			n_out += 1
-	var sq := float(SettlementTown.tier_rules(SettlementPlanner.rules(), String(rec["tier"]), {"tier_name": rec["tier"]}).get("square_m", 0.0))
+	var sq := float(SettlementTown.tier_rules(SettlementPlanner.rules(), String(rec["tier"])).get("square_m", 0.0))
 	var a_in := maxf(PI * far * far * 0.25 - PI * sq * sq, 1.0)
 	var a_out := PI * far * far * 0.75
 	return Vector2(float(n_in) / a_in * 1000.0, float(n_out) / a_out * 1000.0)
@@ -209,14 +208,16 @@ static func _ring_shape(rec: Dictionary) -> Vector2:
 
 func _run() -> void:
 	var t_all := Time.get_ticks_msec()
-	# ---- 1 hamlets as they were
+	# ---- 1 hamlets by the same plan as towns, with a hamlet's rules
 	var base := _design(1, [0, 0, 0])
-	var vill := _design(1, [1, 1, 1])
-	_ok(TP.digest(base) == TP.digest(vill), "a classic plan's villages are planned as its hamlets (digest %s)" % TP.digest(base))
-	var any_town := false
+	var small_ok := 0
 	for rec: Dictionary in base.settlement_recs:
-		any_town = any_town or rec.has("tier")
-	_ok(not any_town, "a hamlet takes no town layer")
+		var nh := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b["role"]) == "home").size()
+		print("       %s: %s, %d buildings, %d homes, centre %s, misses %s" % [rec["hamlet_id"], rec["tier"], (rec["buildings"] as Array).size(), nh, rec["centre"], str(rec["misses"])])
+		if String(rec["tier"]) == "hamlet" and nh >= 4 and (rec["walls"] as Array).is_empty() and (rec["compounds"] as Array).is_empty():
+			small_ok += 1
+	_ok(small_ok == base.settlement_recs.size(), "a hamlet has its homes, no wall and no ward (%d of %d)" % [small_ok, base.settlement_recs.size()])
+	_ok(_sound(base, "hamlets") == 0, "the hamlets of seed 1 are sound")
 	# ---- 2 towns of classic plans, seeds 1 to 4
 	var bad := 0
 	var homes_short := 0

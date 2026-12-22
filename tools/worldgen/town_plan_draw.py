@@ -47,7 +47,11 @@ def main():
                 col = DIST.get(b.get("district", ""), col)
             if b.get("quarter") == "burned_district" and b["role"] == "home":
                 col = (214, 120, 110)
-            g.rectangle([q((x - h[0], y - h[1])), q((x + h[0], y + h[1]))], fill=col, outline=(60, 50, 40))
+            if "dir" in b:
+                (hx, hy), (fx, fy) = b["half_l"], b["dir"]
+                g.polygon([q((x + fy * hx * i + fx * hy * j, y - fx * hx * i + fy * hy * j)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=col, outline=(60, 50, 40))
+            else:
+                g.rectangle([q((x - h[0], y - h[1])), q((x + h[0], y + h[1]))], fill=col, outline=(60, 50, 40))
             dx, dy = q(b["door"])
             g.ellipse([dx - 2, dy - 2, dx + 2, dy + 2], fill=(20, 20, 20))
             if b["role"] not in ("home", "ruin"):

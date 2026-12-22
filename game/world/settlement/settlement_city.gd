@@ -600,7 +600,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var trade: Dictionary = pf["trade_rec"]
 	var plots: Dictionary = r["plots"]
 	var lanes: Dictionary = r["lanes"]
-	var is_town := tier != "village"
+	var is_town := not ["farmstead", "hamlet", "village"].has(tier)
+	var small := ["farmstead", "hamlet"].has(tier)
 	r = SettlementPlanner.with_footprints(r, _types_used(r, tr, cr))
 	cx.r = r
 	var g := Ground.new()
@@ -624,7 +625,15 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var work: Array = _works(r, tr, cplan, pwork, pf, tier, wealth, s, ent)
 	var hr: Array = SettlementPlanner.PLAN_HOMES.get(tier, [16, 34])
 	var homes_n := SettlementPlanner.plan_homes(cplan) if not cplan.is_empty() else int(round((float(hr[0]) + float(hr[1])) * 0.5))
-	homes_n = maxi(6, int(round(float(homes_n) * size_k)))
+	if small and cplan.is_empty():
+		# A classic world's hamlet: by its wealth (plots.count, its works among them) and its people.
+		var counts: Array = plots["count"]
+		homes_n = int(counts[mini(wealth, counts.size() - 1)])
+		var pop := int(hm.get("population", 0))
+		if pop > 0:
+			homes_n = int(round(float(homes_n) * clampf(float(pop) / 100.0, 0.6, 1.4)))
+		homes_n = maxi(homes_n - work.size(), 4)
+	homes_n = maxi(4 if small else 6, int(round(float(homes_n) * size_k)))
 	var target := homes_n + work.size()
 	# ---- the layout and its style
 	var cl: Dictionary = (SettlementPlanner.culture_rec(culture).get("settlement", {}) as Dictionary).get("layout", {})
@@ -636,6 +645,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		first = (SettlementPlanner.poly_at(arms[0]["points"], 30.0)[0] - c).normalized()
 	var reach_k := clampf(float(knobs.get("_town_reach_k", 1.0)), 1.0, 2.0)
 	var sq: Array = tr.get("square", [12.0, 10.0])
+	if small:
+		var cr0 := float((r["centres"][String(pf["centre"])] as Dictionary).get("radius", 9.0))
+		sq = [cr0, cr0 * 0.8]                      # its green, well or yard, as large as what stands on it
 	var comp := _compounds(r, tr, cplan, work, cr, tier, homes_n)
 	var area := float(target) * float(tr.get("lot_m2", 260.0)) * float(style.get("lot", 1.0)) * spread * spread * reach_k * reach_k + float(sq[0]) * float(sq[1]) * 4.0
 	for cp: Dictionary in comp:
@@ -657,7 +669,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var sqh := Vector2(float(sq[0]), float(sq[1])) if (crot & 1) == 0 else Vector2(float(sq[1]), float(sq[0]))
 	var sq_rect := Rect2(c - sqh, sqh * 2.0)
 	var cen: Dictionary = r["centres"][String(pf["centre"])]
-	var sq_mat := String(cr.get("square_ground", cen.get("ground", "")))
+	var sq_mat := String(cen.get("ground", "")) if small else String(cr.get("square_ground", cen.get("ground", "")))
 	if sq_mat == "" and is_town:
 		sq_mat = "COBBLE"
 	var cmat := int(F.Mat.get(sq_mat, -1)) if sq_mat != "" else -1
@@ -712,7 +724,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for si in streets.size():
 		g.add_street(streets[si], si)
 	cx.streets = streets
-	var pieces: Array = _square(b, cr, crot, sqh, gy, is_town)
+	var pieces: Array = _square(b, cr, crot, sqh, gy, is_town, cen["pieces"] if small else [])
 	b.streets = streets
 	b.reach = maxf(reach, 1.0)
 	cx.streets = streets
@@ -721,9 +733,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		b.compound(cp4)
 	# ---- the looks of the place, and its quarters by age
 	b.setup_looks(pf, tr, cplan, s, ent)
+	b.few = small
 	var arrival := SettlementPlanner._arrival(design, hm, c, streets.filter(func(x: Dictionary) -> bool: return bool(x["real"])))
 	# ---- works first, each on its district's frontage
 	var first_on: Array = tr.get("on_square", [])       # the halls and the inn choose their places on the square first
+	if small or tier == "village":
+		b.sight_from = arrival                     # what is worth the ride is seen from where the road comes in
 	var in_order: Array = work.filter(func(x: Dictionary) -> bool: return first_on.has(String(x["type"])))
 	in_order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return first_on.find(String(x["type"])) < first_on.find(String(y["type"])))
 	in_order.append_array(work.filter(func(x: Dictionary) -> bool: return not first_on.has(String(x["type"]))))
@@ -949,21 +964,25 @@ static func _near_pt(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
 ## The square: the people's own piece in its middle (a well, a fountain, a fire), seats turned to it, two rows of stalls along
 ## its long sides with their counters to the market between them, the notice board on its edge, a lamp in each corner. What
 ## would stand in a main street's way through it is left out.
-static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: float, is_town: bool) -> Array:
+static func _square(b: Build, cr: Dictionary, crot: int, half: Vector2, gy: float, is_town: bool, own: Array = []) -> Array:
 	var cx := b.g.cx
 	var lh := half if (crot & 1) == 0 else Vector2(half.y, half.x)
 	var rows: Array = [[String(cr.get("square_centre", "village_well")), 0.0, 0.0, 0, true]]
 	for pr: Array in cr.get("square_round", []):
 		rows.append([String(pr[0]), float(pr[1]), float(pr[2]), int(pr[3]) if pr.size() > 3 else 0, true])
-	var n := int(floor((lh.x - 3.0) / 4.6))
+	if not own.is_empty():
+		# a hamlet's middle is its trade's: a green, a fold, a forge yard (rules "centres"), each piece with its own turn
+		rows = own.map(func(pc: Array) -> Array: return [String(pc[0]), float(pc[1]), float(pc[2]), int(pc[3]) if pc.size() > 3 else 0, absf(float(pc[1])) + absf(float(pc[2])) < 3.5])
+	var n := int(floor((lh.x - 3.0) / 4.6)) if own.is_empty() else -1
 	for side: float in [1.0, -1.0]:
 		for k in range(-n, n + 1):
 			if is_town or absi(k) == n:
 				if RealmRng.draw_f01(cx.s, cx.ent, C_PLACE, 200 + k * 2 + int(side)) < float(cr.get("stalls", 0.6)) + (0.0 if is_town else 0.3):
 					rows.append(["market_stall", float(k) * 4.6, side * (lh.y - 2.0), 2 if side > 0.0 else 0, false])
-	rows.append(["notice_board", lh.x - 1.0, lh.y * 0.35, 3, false])
+	if own.is_empty():
+		rows.append(["notice_board", lh.x - 1.0, lh.y * 0.35, 3, false])
 	var lamp := String(cr.get("lamp", "lamp_post"))
-	for q: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+	for q: Vector2 in ([Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)] if own.is_empty() else []):
 		rows.append([lamp, q.x * (lh.x - 0.75), q.y * (lh.y - 0.75), 3 if q.x > 0.0 else 1, false])
 	var pieces: Array = []
 	var stood: Array[Rect2] = []
@@ -1340,10 +1359,14 @@ class Build:
 			# A recent sack still shows: shells among the rebuilt houses, fewer as the years go.
 			ash_p = clampf(0.3 - 0.012 * float(int(cplan.get("year", 0)) - burned_since), 0.0, 0.3)
 
+	var few := false                      # a hamlet: its houses take the looks in turn, no street of a kind
+
 	## A house's look: the oldest looks at the heart, the newest at the rim; a share strays, as people rebuild.
 	func look_at(p: Vector2, n: int) -> Dictionary:
 		if looks.is_empty():
 			return {}
+		if few:
+			return looks[n % looks.size()]
 		var t := clampf(p.distance_to(g.c) / reach, 0.0, 0.999)
 		var stray := RealmRng.draw_f01(g.cx.s, g.cx.ent, C_LOOK, n)
 		var k := int(floor(t * float(looks.size())))
@@ -1384,7 +1407,15 @@ class Build:
 		var wh := Vector2(absf(tg.x) * hl.x + absf(nrm.x) * hl.y, absf(tg.y) * hl.x + absf(nrm.y) * hl.y)
 		return {"pos": pos, "rot": SitePlan.quarter(-nrm), "dir": -nrm, "half": wh, "half_l": hl, "edge": p0 + nrm * hw, "nrm": nrm, "tg": tg, "across": hl.x, "e": hl.y, "setback": setback, "street": si, "k": k}
 
+	var sight_from := Vector2(INF, INF)
+	var sight_to: Array[Vector2] = []
+
 	func fits(sp: Dictionary, gap: float, any_where := false) -> bool:
+		for tgt: Vector2 in sight_to:
+			var w0: Vector2 = sp["half"]
+			if SettlementCity.rect_seg_dist(Rect2((sp["pos"] as Vector2) - w0, w0 * 2.0), sight_from, tgt) < 1.0:
+				g.cx.miss("sight")
+				return false
 		var wh: Vector2 = sp["half"]
 		var foot := Rect2((sp["pos"] as Vector2) - wh, wh * 2.0)
 		var cx := g.cx
@@ -1403,7 +1434,7 @@ class Build:
 		if not cx.dry(foot):
 			cx.miss("wet")
 			return false
-		var y: Variant = cx.level(foot.grow(1.0), 3.0)
+		var y: Variant = cx.level(foot.grow(1.0) if maxf(absf(dir.x), absf(dir.y)) > 0.999 else foot.grow(-0.6), 3.0)
 		if y == null:
 			cx.miss("relief")
 			return false
@@ -1709,6 +1740,8 @@ class Build:
 					extra["since"] = int(w["since"])
 					extra["fate"] = w.get("fate", [])
 				raise(sp, type, role, model, 0.6, extra)
+				if sight_from.is_finite() and role != "work":
+					sight_to.append(sp["pos"])
 				return true
 			if tries > 900:
 				break
@@ -1783,7 +1816,7 @@ class Build:
 			var t := clampf(p0.distance_to(g.c) / maxf(g.radius_at(p0), 1.0), 0.0, 1.0)
 			var d := district_at(p0)
 			var model := home_model(d, n)
-			var gap := lerpf(float(gaps[0]), float(gaps[1]), t) * spread + maxf(spread - 1.0, 0.0) * 4.0
+			var gap := lerpf(float(gaps[0]), float(gaps[1]), t) * spread + maxf(spread - 1.0, 0.0) * 8.0
 			var back := lerpf(float(backs[0]), float(backs[1]), t) * spread * (0.6 + 0.8 * RealmRng.draw_f01(cx.s, cx.ent, C_HOME, 40000 + n))
 			if streets[int(qq[0])]["real"]:
 				back = maxf(back, 0.9)               # the region's own road keeps its verge

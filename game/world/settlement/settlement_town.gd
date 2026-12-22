@@ -41,20 +41,11 @@ static func tier_of(hm: Dictionary, plan: Dictionary) -> String:
 	return String(TIER_BY_INDEX[clampi(int(hm.get("tier", 0)), 0, TIER_BY_INDEX.size() - 1)])
 
 
-## The rules of a tier ({} for a hamlet or any tier without "tiers" rules: the hamlet path). The classic path
-## (no Chronicle plan) takes the layer only from `classic_from` up, so the hamlets and villages of a classic world
-## stand as they did.
-static func tier_rules(r: Dictionary, tier: String, plan: Dictionary) -> Dictionary:
+## The rules of a tier (settlement_rules.json "tiers": "common", then the tier's own over it).
+static func tier_rules(r: Dictionary, tier: String) -> Dictionary:
 	var tiers: Dictionary = r.get("tiers", {})
-	var own: Variant = tiers.get(tier, {})
-	if not (own is Dictionary) or (own as Dictionary).is_empty() or tier == "common":
-		return {}
-	if plan.is_empty():
-		var order: Array = tiers.get("order", TIER_BY_INDEX)
-		if order.find(tier) < order.find(String(tiers.get("classic_from", "town"))):
-			return {}
 	var tr: Dictionary = (tiers.get("common", {}) as Dictionary).duplicate()
-	tr.merge(own, true)
+	tr.merge(tiers.get(tier, tiers.get("hamlet", {})) as Dictionary, true)
 	return tr
 
 

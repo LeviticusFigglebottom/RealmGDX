@@ -508,56 +508,10 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 
 ## A trade builds in its own materials; the inn in its own; no house model more than twice.
 static func _styles(cx: _Cx, summary: Dictionary) -> void:
-	if cx.rec.has("plan") or cx.rec.has("tier"):
-		# A place the Chronicle knows, and any town, is built as its own people build: the planner's looks are its culture's
-		# (rules town_cultures), and a trade's borrowed styles below would make every fishing town the same town.
-		for b0: Dictionary in cx.rec["buildings"]:
-			(summary["styles"] as Dictionary)[String(b0["id"])] = "%s|%s|%s" % [String(b0["type"]), String(cx.rec.get("culture", "")), String(cx.rec.get("biome", ""))]
-		return
-	var parts := {}
-	for st: Dictionary in cx.sites:
-		for p: Dictionary in st["parts"]:
-			parts[String(p["id"])] = p
-	var homes: Array = cx.tr.get("homes", [])
-	var alts: Array = homes.duplicate()
-	if alts.is_empty():
-		for bio: String in [String(cx.rec.get("biome", "")), "mixed_forest", "pine_upland"]:
-			alts.append([String(cx.rec.get("culture", "")), bio])
-	var used := {}
-	var start := int(cx.f() * float(alts.size()))
-	var hn := 0
-	for b: Dictionary in cx.rec["buildings"]:
-		var p2: Dictionary = parts.get(String(b["id"]), {})
-		if p2.is_empty() or not p2.has("style"):
-			continue
-		var pair: Array = []
-		match String(b["role"]):
-			"inn": pair = cx.tr.get("inn", [])
-			"work": pair = cx.tr.get("work", [])
-			"home":
-				var best := -1
-				var best_n := 99
-				for q in alts.size():
-					var qi := (start + hn + q) % alts.size()
-					var key := "%s|%s|%s" % [String(b["type"]), String(alts[qi][0]), String(alts[qi][1])]
-					var n := int(used.get(key, 0))
-					if n < best_n:
-						best_n = n
-						best = qi
-					if n == 0:
-						break
-				pair = alts[best]
-				var key2 := "%s|%s|%s" % [String(b["type"]), String(pair[0]), String(pair[1])]
-				used[key2] = int(used.get(key2, 0)) + 1
-				if int(used[key2]) > 2:
-					summary["repeats"] = int(summary["repeats"]) + 1
-				hn += 1
-		if pair.size() == 2:
-			var sty: Dictionary = (p2["style"] as Dictionary).duplicate()
-			sty["culture"] = String(pair[0])
-			sty["biome"] = String(pair[1])
-			p2["look"] = sty          # the planner's own `style` stays (its tests read it); RegionSites.prefab builds the look
-			(summary["styles"] as Dictionary)[String(b["id"])] = "%s|%s|%s" % [String(b["type"]), String(pair[0]), String(pair[1])]
+	# A place is built as its own people build: the planner's forms and looks are its culture's (rules town_cultures). The
+	# trade's borrowed styles that stood here made every fishing town the same town.
+	for b0: Dictionary in cx.rec["buildings"]:
+		(summary["styles"] as Dictionary)[String(b0["id"])] = "%s|%s|%s" % [String(b0["model"]), String(cx.rec.get("culture", "")), String(cx.rec.get("biome", ""))]
 
 
 ## The name board and its lantern, beside the road where a traveller comes in.
@@ -1405,16 +1359,6 @@ static func audit(design: RegionDesign) -> Array:
 			var paddock := bool(sum.get("inn_pen", false))
 			if String(b2["role"]) == "inn" and int(sum.get("rails", 0)) < 1 and not paddock:
 				out.append("%s: the inn %s has no hitching rail" % [id, String(b2["id"])])
-		var models := {}
-		for bid: String in sum.get("styles", {}):
-			var m := String(sum["styles"][bid])
-			models[m] = int(models.get(m, 0)) + 1
-		for b3: Dictionary in rec["buildings"]:
-			if String(b3["role"]) == "home":
-				var m2 := String((sum.get("styles", {}) as Dictionary).get(String(b3["id"]), ""))
-				if int(models.get(m2, 0)) > 2:
-					out.append("%s: the house model %s stands %d times" % [id, m2, int(models[m2])])
-					models[m2] = 0
 		if (sum.get("entrance", Vector2.INF) as Vector2) == Vector2.INF:
 			out.append("%s: no name board at the road" % id)
 	return out
