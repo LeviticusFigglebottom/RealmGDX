@@ -10,6 +10,230 @@ evening. Each run records the other jobs (`ctx.txt`) and the total CPU load samp
 compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
 like, but every fps figure is a lower bound for a quiet PC.
 
+## Stage 4 (December 21): towns as variants, site dungeons without a hitch
+
+Base: `trial/stage3` merged (beabb5fb). `region_sites.gd` was the one conflict: the variants now sit on the pager's shared
+surfaces and its budgeted uploads.
+
+**Towns: capped variants, on by default** (`SettlementPlanner.assign_variants`, `settlement_rules.json` `tiers.variants`).
+- Only a place with a town layer (`rec.tier`) takes them. Hamlets keep one prefab a house: each is unique already.
+- The houses of one (type, culture, wealth, look) take at most `per_type` prefabs, and the whole place at most
+  `prefabs_max` (22 to 42 by tier). A house never takes the variant of the house planned before it.
+- The biome left the group: with an explicit look it only shades a few boards, and half of a city's "different" houses
+  were the same mesh grown twice.
+- Decision: the caps are lower than the spec's first guess (10 a type alone gave 48 prefabs for 48 houses, which saves
+  nothing). Each prefab costs 1 to 5 s to grow the first time and about 13 MB.
+- The runs, towers and corners of a town wall are instances too: three prefabs for up to 92 pieces.
+- Each house carries `tint` (value 6 %, warmth 3 %) and `wear`. `voxel.gdshader` draws wear as rain-splash up the
+  first metre and a half of the walls (`grime`; 0 for every mesh without custom data).
+- A variant is one draw a pass a site: its solid and swaying surfaces are joined, its lit panes go into the site's glow mesh.
+- `REALM_NO_VARIANTS=1` batches everything as before (for the A/B photographs).
+
+**Also fixed on the way.**
+- Wall towers and gatehouses smoked like chimneys (their caps looked like chimney tops). Wall parts carry `wall` ("run" or "gate") and never smoke.
+- The dressing read every prop's mesh back from the renderer once a prop, a wait for the main thread each time. Once a mesh now.
+- The dressing's own mesh skipped the pager's upload budget. It goes through it now.
+- `growers`: prefab growths in flight follow the machine (1 on 4 to 8 threads, 4 on 24), so a city stands sooner.
+- A waking town lays its street graph on a worker and brings its residents in at 0.8 ms a frame (`SettlementCrowd._wake_some`).
+- A town's sites are 60 m cells instead of 40 m: fewer draws, still within the 64 m reach.
+
+**Site dungeons: no build in the frame** (`ValleySiteDungeons`, `SiteDescent`).
+- `prepare` (worker) makes everything but nodes; `advance` assembles the nodes off the tree in steps, 1.5 ms a frame;
+  `_commit` puts the finished level in the tree in one short step.
+- Levels a stair away are prefetched from 14 m (`prefetch_links`).
+- A player who is there first waits behind the loading card, with the level finished at 8 ms a frame (`SiteDescent`).
+- An opened lock remeshes the level on a worker (it was the whole level's mesh in the frame of the click).
+- Measured headless (test_valley_site_dungeon_mount, SM12, nothing prefetched): the call takes 1.4 ms, the hold is 0.8 s,
+  the longest main-thread step is 3.5 ms.
+
+## Where I stopped (round eleven, December 18, kept current after every push)
+
+The lead accepted round ten. Its rulings and the work items, in order:
+
+**(a) `.import` files: done** (commit 217feade).
+- 284 `.import` files are tracked: 161 sounds and 123 UI textures. They hold import settings only, and none is
+  under reference/ or refs.
+- An empty `.gdignore` is in each of the 118 `tests/results` folders. The round ten proposal said 14 folders; the
+  real count is 118, holding 133 PNGs plus 5 json/md files. Tests write there with FileAccess, and nothing loads
+  them as resources.
+- The stray-file rule (`git ls-files -o ... | grep .import`) no longer touches these files, since they are tracked.
+
+**(b) Variants plus instancing: spec written, perf side built.**
+- The spec is in `requests/worldgen.md` ("From perf, 2026-12-18"). It covers:
+  - the cap per type, culture, wealth and look;
+  - `variant` and `prefab_seed` on a part;
+  - per-instance `tint` and `wear`.
+- `VoxelCraft.instance_layer` draws repeats of one prefab as a MultiMeshInstance3D of its one shared mesh. The tint
+  is the instance colour; the wear is custom data `.r`, which waits for a material hook.
+- `RegionSites.build` instances any part with `variant` and keys a prefab by `prefab_seed`. This is data-gated:
+  nothing carries those keys until the planner emits them, so nothing changes today.
+- **Measured (ts5, `REALM_MERGED_CRAFT=1 ... copies=8 variants=1`).** The copies' buildings are variants of the
+  original's prefabs, while their yard dressing is still batched.
+
+  | | Video memory growth, 8 copies | Worker build per copy | Draw calls p50 after | Frame p99 after | Frames >100 ms |
+  |---|---|---|---|---|---|
+  | Batched, mesher off (ts3) | +1938 MB | 1.75 s | 401 | 33.7 ms | 0 |
+  | Batched, merged mesher (ts4) | +1402 MB | 1.5 s | 406 | 34.0 ms | 0 |
+  | Variants, instanced (ts5) | **+533 MB** | **0.6 s** | 530 | 26.7 ms | 0 |
+
+  - What is left per copy is the yard dressing, about 1.0 M vertices, still unique per plot.
+  - Instancing costs about 125 more draw calls for 72 buildings: one draw per prefab per site, plus shadows. That
+    is fine on this GPU. If a capital's count grows too high, group one prefab's instances per settlement instead
+    of per site.
+  - One finding about the tool's tally: the Variants nodes are named `@Variants@N` after the first in a site, so
+    its `variant_instances` count only sees the first per site.
+  - Not yet looked at: the instance tint. Run `shots=1` next time; that build had no shots.
+- **The native batching helper was tried and dropped. It saves nothing.**
+  - A native `MeshBatch` (C++, std::vector buffers) gave arrays identical to Kit.Batch, but four adds of a
+    townhouse plus the commit took 322 ms against Kit.Batch's 324 ms.
+  - The cost is Godot's own GPU read-back (`surface_get_arrays`, about 20 ms a house) and the upload and
+    compression in `add_surface_from_arrays`, not GDScript.
+  - The C++ and the DLLs were reverted. `craft_merge_probe.gd batch=1` keeps the comparison, which runs only if a
+    `MeshBatch` class exists.
+  - The real fixes are variants (above), which skip the work, or keeping CPU arrays of prefabs, which costs RAM.
+
+**Next steps, in the lead's order:**
+1. **Picture comparison: done. The merged mesher is now ON by default** (`REALM_MERGED_CRAFT=0` or
+   `REALM_NO_MERGED_MESH=1` turns it off).
+   - I ran `town_ab_photos.sh ab1 only=hamlet_2 hours=12` on Ithenholt, with the views entrance, square and inn.
+     Frames are kept in `frames/r11_town_ab_{b_square,c_inn}_off_on.png` (off on the left, on on the right).
+   - **Square:** 0.99% of pixels differ by more than 8.
+   - **Inn:** 1.59% differ. In both, the differences are all moving things: smoke, horses, people, a dog and
+     foliage sway.
+   - The building faces and edges are the same. I opened both pairs and the diff images.
+   - One difference was not motion: the pale rubble patches at the landmark tower's foot have a different shape.
+     That is a z-fight between the prefab's footing and the terrain, which is there both ways; the mesher only
+     changes where it lands. It is a pre-existing art issue (coplanar footing), not caused by this change. I am
+     reporting it to the lead.
+   - **Entrance:** 23% differs, because the whole frame is shifted by a sub-pixel camera or time difference
+     between runs (the edges light up everywhere, the player included). It is not usable as a diff, but side by
+     side it looks the same.
+   - Earlier plan, kept for the record:
+   - Run `bash tools/perf/town_ab_photos.sh ab1 only=hamlet_2 hours=12`. It photographs the settlement with the
+     merged mesher off and on.
+   - Open the pairs and diff them. People, smoke and sway differ between runs anyway; look at the buildings'
+     faces and edges.
+   - If clean, change `merged_on()` in `game/world/grammar/voxel_craft.gd` to default on, keeping
+     `REALM_NO_MERGED_MESH=1` as the off switch.
+   - Then re-run the inn suites, test_region_valley_build and test_valley_site_draw (they count vertices).
+   - Then rebake the shipped cache if `test_shipped_cache_fresh` fails. The craft cache holds volumes, not meshes,
+     so it should not.
+2. **Native batching helper: tried, no gain, dropped** (see above). Earlier plan, kept for the record: `Kit.Batch.add_mesh`
+   costs about 80 ms a house.
+   - The plan is a small native `MeshBatch` (RefCounted, std::vector buffers reserved once):
+     - `add_arrays(arrays, xf, glow)` transforms positions, normals and UV2 and offsets the indices in C++;
+     - `commit(mat, glow_mat)` returns the ArrayMesh.
+   - Kit.Batch calls it when `ClassDB.class_exists("MeshBatch")`.
+   - Build it with the hymn DLL build (see round nine: `gdxbuild.sh` from the session scratchpad, which is now
+     shared between lanes. Copy it into the worktree first).
+3. **24 copies:** `town_stress.sh ts6 copies=24` (with and without `variants=1`).
+4. **The residents' wake:** the tool prints `TOWN_STRESS wake one town (N residents): X ms`. If that is long for
+   a city-sized cast, spread `SettlementCrowd._wake` over frames: the graph first, then residents in chunks,
+   `tw.live` once all are in.
+
+## Where I stopped (round ten, December 18, superseded by round eleven above)
+
+Branch `claude/prod-perf`. The last merged integration is 4881c47a (merge commit c0be7c8b). The round ten commit sits
+on top of that. Whoever picks this lane up: the lead's round ten has three items. Their state:
+
+1. **The two 104–105 ms frames in `inn.people` after Continue: done.** `InnEvening` now builds the local player's
+   body in `inn.people` and the controller, camera and arrival view a frame later in a new step,
+   `inn.people_control` (`_blp_join_body` / `_blp_join_control`; a member flag makes control run once).
+   - Measured over three `-m` door runs (r11a, r11b, r11c) on a loaded PC: `inn.people` is now about 49 ms, of
+     which `bubble.join_player` (the rig build) is 39 ms, and `inn.people_control` is 22 ms.
+   - No frame over 100 ms falls in either step. The frames still over 100 ms after a load are the "done" frames,
+     whose time goes on draw waits rather than process time, and one `inn.matter_stream` frame. They are
+     loaded-PC noise.
+   - `door_perf.gd` now prints `door_perf: TRACE_END {spans}` (the LoadTrace spans of the last walk).
+   - Suites run with this change: flagon_door 12/12, journey_continuity 18/18, valley_load_stress 6/6,
+     ws9 census_inn 11/11.
+2. **Town stress scene: built, but only half measured.** The tool is `game/tools/perf/town_stress.gd`.
+   - What it does:
+     - Boots New Journey with REALM_REGION=1.
+     - Takes the largest planned settlement; today that is 8 buildings, and the planner caps at 24 (`clampi(...,4,24)`).
+     - Rides a camera through it.
+     - Then builds `copies=N` (up to 24) more copies of its sites round it on a worker, as the pager does, and
+       adds them as extra towns of the SettlementCrowd.
+     - Rides again and prints TOWN_STRESS lines and town_stress.json.
+   - The run script is `tools/perf/town_stress.sh <name> copies=8` (from the worktree root; `TS_ENV="REALM_MERGED_CRAFT=1"` to pass an env var), which wraps
+     `gdrun.sh -m ... REALM_REGION=1 godot --path game --script res://tools/perf/town_stress.gd -- out=...`.
+   - First "before" ride, one 8-building town (Ithenholt):
+     - frame p50 12.7 ms, p99 39.8 ms, max 68 ms, no frames over 100 ms;
+     - draw calls p50 265, max 308;
+     - one town's sites: 40 nodes, 10 meshes, 5 shadow casters, 18 omni lights, 5 multimeshes,
+       **5.0 M mesh vertices**.
+   - The first "after" attempt hung: a group task of `RegionSites.build` waited on from the main thread starved
+     the pool. The tool now uses one worker task and polls. The second run (ts2) crashed in native code during
+     New Journey, before the tool's own code ran. That was with the merged craft mesher (below) on.
+   - **Measured (ts3: mesher off; ts4: `REALM_MERGED_CRAFT=1`; 8 copies, so 9 towns, 72 buildings and 149
+     residents, ridden at 6 m/s on the High preset on a loaded PC):**
+
+     | Run | Ride | p50 ms | p99 ms | max ms | >100 ms frames | Draw calls p50 | Video memory |
+     |---|---|---|---|---|---|---|---|
+     | ts3 | before | 13.5 | 38.8 | 79 | 0 | 267 | 4593 MB |
+     | ts3 | after | 14.2 | 33.7 | 60 | 0 | 401 | 6531 MB |
+     | ts4 | before | 12.3 | 29.1 | 53 | 0 | 271 | 4088 MB |
+     | ts4 | after | 14.8 | 34.0 | 89 | 0 | 406 | 5490 MB |
+
+     - Frame time and draw calls scale fine.
+     - Main-thread add per copy is 0.4–0.9 ms. The crowd drew at most 6 residents (tier caps).
+     - **Video memory does not scale: about 240 MB per 8-building town (30 MB a building).** One town is
+       5.0 M vertices with the mesher off: "Structures" 3.5 M (about 440 k a house) and "Dress" 1.5 M. With
+       the merged mesher on it is 3.4 M, and growth falls to 175 MB a town (-28%). ts4 also ran a New Journey
+       with the mesher on without a crash, so the ts2 crash looks like the old intermittent native fault.
+     - **Worker build per copy is 1.5–1.75 s, with prefabs already grown.** That is mostly `Kit.Batch.add_mesh`:
+       about 80 ms per house. Of that, the read-back (`surface_get_arrays`) is 25 ms, transforms 5 ms, the index
+       loop 9 ms, and the rest is append growth. `commit` adds 113 ms per 1.8 M vertices. A 100-building city
+       would be about 20 s of worker time before it shows.
+       - Fixes, not yet done:
+         - batch from the prefab's CPU arrays (`pf["surfaces"]`, already kept for the overworld) instead of
+           reading back from the GPU. I tried and reverted keeping every read-back on RegionSites: it holds
+           CPU copies of every prefab for the session (about 17 MB a house), which is too much RAM. Only cache
+           hits from disk already carry `surfaces`. A native batch helper avoids both;
+         - pre-size the packed arrays once per site;
+         - or a native batch helper.
+     - **The structural fix, for the worldgen lane to decide:** cap unique prefab variants per settlement (for
+       example 8 to 12 per type and culture) and draw repeats as instances of one mesh. Memory and build time
+       would then grow with variants, not buildings.
+     - **Next:**
+       - Make the merged craft mesher the default after a frame A/B of a town (mesh_ab_frames-style).
+       - Do the batch read-back fix.
+       - Rerun `copies=24`. The tool now also prints `wake one town ... ms` (SettlementCrowd._wake).
+   - What already scales (read from the code):
+     - Sites are spatial groups. A centre of radius 34 m, otherwise 44 m along a street, with reach at most 56 m.
+     - Each dressed site batches its buildings into one "Structures" mesh, its small props into one dress mesh
+       and its hedge into one mesh, so the draw calls grow with sites, not buildings.
+     - Omni lights fade at 46–56 m.
+     - The crowd caps the drawn rigs (tier A 12, tier B 16) and the shadow casters (3).
+   - What does not scale:
+     - Vertices per building: about 600 k per house, from the face-per-voxel prefab mesher.
+     - Possibly `_wake`, as above.
+3. **The `.import` proposal: written to `requests/perf.md` (round ten, item 3).** It asks to commit the 284 shipped
+   assets' .import files (161 sounds and 123 UI textures) and to put `.gdignore` in the 14 `tests/results` folders
+   (133 PNGs). Nothing is committed; the lead decides.
+
+**The merged craft mesher (part of item 2, opt-in, not verified).** `VoxelCraft.mesh_of` routes every craft prefab
+(buildings, props, mill wheel) through `VoxelVolume.build_mesh_merged`, the dungeon's round eight and nine mesher.
+It is the same picture with far fewer vertices.
+- It is off unless `REALM_MERGED_CRAFT=1`.
+- `PF_VERSION` is now 2, and the prefab cache key carries "m" when the mesher is on.
+- **The probe is clean (run after the push, on the main thread).**
+  - It meshed 68 prefabs: every M4/M5 type and the six cottage types, two seeds each.
+  - Vertices fell from 20.53 M to 13.99 M (68%). Houses come to 69–76% of their old count; dungeon-like
+    structures to 48–59%.
+  - Total meshing time fell from 3.55 s to 2.99 s.
+  - Every prefab kept the same bounds, and there was no crash.
+  - What is left is the threaded game path and frames.
+- To repeat the check, run `tools/perf/craft_merge_probe.gd` headless. It grows every M4/M5/cottage type and meshes each
+  both ways on the main thread, printing vertex counts, times and whether the bounds agree. A crash there names
+  the prefab in the line before it.
+- If it is clean, run `tstress.sh` with `REALM_MERGED_CRAFT=1` against a run without it, then mesh_ab_frames-style
+  frames of a town both ways.
+- If the ts2 crash reproduces only with the mesher on, suspect the merged mesher being called from many pool
+  workers at once: each call starts up to 8 std::threads, and the masks are thread_local. Try running it
+  sequentially when a call is already on a worker, or below a size.
+- Make it the default only after that.
+
 ## Shipped caches: when to raise CONTENT_VERSION, and how to rebake
 
 Raise `CONTENT_VERSION` in `game/core/shipped_cache.gd` whenever the voxel field, a craft prefab or the inn's

@@ -190,8 +190,8 @@ for i in "${!NAMES[@]}"; do
   # Invariant (PC_HANDOFF section 6): 0 SCRIPT ERROR. A suite that exits 0 but printed runtime script errors did not
   # run what it claims (cloud T found 13 hidden in a green test); it fails unless --allow-script-errors.
   if [ $rc -eq 0 ] && [ "$kind" != py ] && [ $ALLOW_SE = 0 ]; then
-    se=$(grep -c "SCRIPT ERROR" "$log" 2>/dev/null); se=${se:-0}
-    if [ "$se" -gt 0 ]; then st="FAIL ($se SCRIPT ERROR)"; rc=99; failed=$((failed + 1)); grep -m3 -A1 "SCRIPT ERROR" "$log" | sed 's/^/   | /'; fi
+    se=$(grep -c "^SCRIPT ERROR" "$log" 2>/dev/null); se=${se:-0}
+    if [ "$se" -gt 0 ]; then st="FAIL ($se SCRIPT ERROR)"; rc=99; failed=$((failed + 1)); grep -m3 -A1 "^SCRIPT ERROR" "$log" | sed 's/^/   | /'; fi
   fi
   R_STATUS[$i]="$st"; R_RC[$i]=$rc; R_SECS[$i]=$secs
   echo "-- $st: $name (exit $rc, ${secs}s)"

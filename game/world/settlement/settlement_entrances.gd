@@ -258,5 +258,6 @@ func enter(e: Dictionary) -> bool:
 	back[_slot(host)] = {"id": String(e["id"]), "pos": exit_point(e, w as Object if w is Object else null),
 		"yaw": atan2(out_dir.x, out_dir.y), "place": place, "slot": int(e.get("slot", 0)), "site": site_name(e), "near": near_name(host, e)}
 	last = {"id": String(e["id"]), "plan_site": String(e["plan_site"]), "poi": String(e.get("poi", "")), "slot": int(e.get("slot", 0)), "place": place}
-	host.call(&"action_toggle_dungeon")
+	# The level usually stands by already (it builds while they walk up); else the card holds the door until it does.
+	SiteDescent.go(host, int(e.get("slot", 0)), -1, site_name(e), func() -> void: host.call(&"action_toggle_dungeon"))
 	return true

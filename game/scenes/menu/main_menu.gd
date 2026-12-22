@@ -1143,6 +1143,7 @@ static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
 	var d := DirAccess.open(root_dir)
 	if d == null:
 		return found
+	SaveGame.heal(root_dir)
 	d.list_dir_begin()
 	var item := d.get_next()
 	while item != "":
@@ -1155,6 +1156,7 @@ static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
 			item = d.get_next()
 			continue
 		if d.current_is_dir():
+			SaveGame.heal(full)
 			var sub := DirAccess.open(full)
 			if sub != null:
 				sub.list_dir_begin()

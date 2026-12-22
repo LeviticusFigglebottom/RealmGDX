@@ -68,6 +68,16 @@ func _war(d: Dictionary) -> void:
 	((bad["kinds"]["deserters"] as Dictionary)["weight"] as Dictionary)["need"] = []
 	((bad["kinds"]["deserters"] as Dictionary)["weight"] as Dictionary)["base"] = 0.4
 	_fault("WD1", float(D.weights(bad, peace)["deserters"]) > 0.0, "a table that lets deserters walk in peace is seen")
+	# A ward boon on the slot (ValleyPlaces' scaling hook) makes highwaymen rarer and is never the hook staged.
+	var ward := [{"kind": "highwaymen", "mult": 0.35, "weight": 0.0, "source": "places", "ref": "boon"},
+		{"kind": "highwaymen", "weight": 0.5, "source": "villains", "ref": "chief"}]
+	var w0 := D.weights(d, peace, [ward[1]])
+	var w1 := D.weights(d, peace, ward)
+	_gate("WD1w", float(w0["highwaymen"]) > 0.0 and is_equal_approx(float(w1["highwaymen"]), float(w0["highwaymen"]) * 0.35)
+		and String(D.hook_for("highwaymen", ward).get("source", "")) == "villains",
+		"a ward boon scales the road's hostile kinds after every add; the scaling hook is never staged", "%.2f -> %.2f" % [w0["highwaymen"], w1["highwaymen"]])
+	_fault("WD1w", not is_equal_approx(float(D.weights(d, peace, [ward[1], {"kind": "highwaymen", "weight": 0.0, "source": "places"}])["highwaymen"]), float(w1["highwaymen"])),
+		"a ward that only adds (no mult) would leave highwaymen as likely")
 
 
 func _famine(d: Dictionary) -> void:

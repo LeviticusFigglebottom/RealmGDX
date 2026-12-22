@@ -4,7 +4,7 @@ extends SceneTree
 ## Verifies every Full-Slice Playable Release deliverable end-to-end with strict determinism,
 ## zero raw keys/RNG/player singletons, zero orphan leaks, and exact Ambience bus cleanup:
 ##   1. RealmLauncher boot -> MainMenu tooltips (all 4 realms + core nav), optional SoundBank foley,
-##      Settings, and default 6-chapter World Codex (507 entries)
+##      Settings, and default 6-chapter World Codex (508 entries)
 ##   2. LivingValley launch -> the one-column gilt ValleyPauseMenu (spec S05) fits BOTH 1600x900 & 1280x720
 ##      (including text_scale=1.50!) with 0 clipping/overflow and all canonical button names intact
 ##   3. Wave 6 Interactive RPG Pillars wired into DevConsole (>= 76 live subsystems across >= 7 domains)
@@ -200,8 +200,8 @@ func _run() -> void:
 		"foley=%d->%d settings_widgets=%d" % [foley_before, foley_after, menu.settings_widget_registry.size()]
 	)
 	_ok(
-		menu_codex_cnt == 507 and menu_codex_chs == 6 and menu.codex_screen == null,
-		"SR-05 MainMenu default World Codex preserves exact Wave 3 6-chapter 507-entry contract & tears down cleanly",
+		menu_codex_cnt == 508 and menu_codex_chs == 6 and menu.codex_screen == null,
+		"SR-05 MainMenu default World Codex keeps its 6 chapters and 508 entries (the 507 of Wave 3 and the tyrant guard of the creatures lane) & tears down cleanly",
 		"entries=%d chapters=%d" % [menu_codex_cnt, menu_codex_chs]
 	)
 

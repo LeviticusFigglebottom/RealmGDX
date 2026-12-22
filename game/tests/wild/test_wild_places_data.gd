@@ -9,6 +9,9 @@ extends SceneTree
 ##   WD6  a battlefield's looters: searching is refused while they are there, driving them off clears it
 ##   WD7  the planner: bounded, spaced, outside the town, deterministic; a Chronicle battle near the valley appears
 ##   WD8  planted fault: a planner without the spacing rule would crowd places (the spacing check fails)
+##   WD9  every place has, at every hour, a free act with a consequence (QA audit 1 #10)
+##   WD10 planted fault: a shrine whose prayer only talks is caught
+##   WD11 a prayer points you on (reveal); a boon's result says what it does
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_places_data.gd
 
@@ -134,6 +137,20 @@ func _run() -> void:
 	if crowd.size() >= 2:
 		(crowd[1] as Dictionary)["pos"] = (crowd[0] as Dictionary)["pos"] + Vector3(4.0, 0.0, 0.0)
 	_gate("WD8", not _spacing_ok(wp, crowd), "planted fault: two places 4 m apart fail the spacing check")
+
+	# QA audit 1 #10: every place has a free act with a consequence at every hour; lore alone is not one.
+	var gaps := wp.consequence_gaps(ids)
+	_gate("WD9", gaps.is_empty(), "every place, at night, dawn, noon and dusk, has a free act that changes something", str(gaps.slice(0, 6)))
+	var mute: Dictionary = wp.data.duplicate(true)
+	for c_v: Variant in (mute["templates"]["shrine"] as Dictionary)["choices"]:
+		((c_v as Dictionary).get("effect", {}) as Dictionary).erase("reveal")       # a prayer that only talks
+	var gaps2 := WildPlaces.new(mute).consequence_gaps(ids)
+	_gate("WD10", gaps2.has("wayshrine@2") and gaps2.has("wayshrine@12") and gaps.size() + 12 == gaps2.size(),
+		"planted fault: a shrine whose prayer only talks is caught", str(gaps2.slice(0, 4)))
+	var r9 := wp.resolve("wayshrine", "pray", {"day": 10, "hour": 9.0, "money": 0, "st": {}, "slot_st": {"used": {}}, "facts": {"prosperity": 0.5}})
+	var r10 := wp.resolve("ruined_tower", "view", {"day": 10, "hour": 9.0, "money": 0, "st": {}, "slot_st": {"used": {}}, "facts": {"prosperity": 0.5}})
+	_gate("WD11", bool(r9.ok) and bool(r9.get("reveal", false)) and bool(r10.ok) and String(r10.boon) == "far_sight" and String(r10.text).contains("Far sight:"),
+		"a prayer points you on (reveal); a boon says what it does", "%s | %s" % [str(r9.get("reveal")), String(r10.text)])
 
 
 func _spacing_ok(wp: WildPlaces, ps: Array) -> bool:

@@ -483,6 +483,23 @@ func _headroom(c: Vector3i) -> float:
 	return float(HEADROOM_MAX) * S
 
 
+## The creature models a roster will be drawn with, made and kept by the library (which holds a lock): on a worker, before
+## setup asks for them on the main thread.
+static func warm(roster: Array) -> void:
+	for line: Dictionary in roster:
+		var sid := String(line.get("species", ""))
+		var cid := creature_of(sid)
+		if not CreatureLibrary.has(cid):
+			continue
+		var looks: Array = [] if MonsterLook.has(cid) else variants_of(sid)
+		if looks.is_empty():
+			looks = [["plain", [], "", false]]
+		for v: Array in looks:
+			var m := CreatureLibrary.get_model(cid, v[1] as Array)
+			if m != null:
+				m.crowd_mesh()
+
+
 func _build_visuals(pal: MonsterPalette) -> void:
 	var rb := MonsterRigBuilder.new(pal)
 	var count_by: Dictionary = {}

@@ -320,7 +320,11 @@ func _run() -> void:
 	var cur_trip := trip
 	while legs < 10:
 		var enc := String(cur_trip.get("encounter", "none"))
-		if enc != "none":
+		# Cloud Z: the wild director (lane Y) chooses who is met; the road stages its scene for that kind
+		# (director_stage, e.g. refugees -> pilgrim_news). A kind with no scene gives the News on Arrival card instead.
+		var staged := String(cur_trip.get("stage", ""))
+		if enc != "none" and staged != "":
+			enc = staged
 			var party := rt.party_of(slot)
 			var kind := String(party.get("kind", ""))
 			var card_ids := _card_ids(v)
