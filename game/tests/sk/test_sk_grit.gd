@@ -235,13 +235,16 @@ func _run() -> void:
 	var card_opened := life.card_open()
 	var chosen: Array[String] = []
 	var guard := 0
-	while life.card_open() and guard < 40:
+	while life.card_open() and life.last_card.has("skill") and guard < 40:
 		guard += 1
 		var c := life.last_card
 		var k := "%s:%d" % [String(c["skill"]), int(c["tier"])]
 		var pid := String(c[String(want.get(k, "a"))])
 		life.choose_on_card("perk:" + pid)
 		chosen.append(pid)
+		await _frames(1)
+	if life.card_open():
+		life.choose_on_card("later")   # the points card after the perks: decide later
 		await _frames(1)
 	var all_in := true
 	for k: String in want:
