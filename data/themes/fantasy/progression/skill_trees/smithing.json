@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Smithing",
+    "doc": "Working metal at the forge: making, mending and selling what you make.",
+    "work": "smithing"
+  },
+  "perks": {
+    "smithing_1a": {
+      "name": "Steady Hand",
+      "doc": "Your work at the forge comes out better: 6 more points of hand on every piece."
+    },
+    "smithing_1b": {
+      "name": "Hired Hand",
+      "doc": "A shift at the smithy pays 3 copper more."
+    },
+    "smithing_2a": {
+      "name": "Charcoal Thrift",
+      "doc": "A piece at the forge takes one sack of charcoal (timber) less, never less than one."
+    },
+    "smithing_2b": {
+      "name": "Smith's Word",
+      "doc": "The forge's buyer pays an eighth more for what you made."
+    },
+    "smithing_3a": {
+      "name": "Fewer Heats",
+      "doc": "A piece worked by hand needs one hammer strike fewer."
+    },
+    "smithing_3b": {
+      "name": "Regular Customer",
+      "doc": "The forge's buyer takes one more of your pieces a day."
+    },
+    "smithing_4a": {
+      "name": "True Eye",
+      "doc": "8 more points of hand on every piece."
+    },
+    "smithing_4b": {
+      "name": "Good Name",
+      "doc": "The forge's buyer pays an eighth more."
+    },
+    "smithing_5a": {
+      "name": "Foreman",
+      "doc": "A shift pays 3 copper more and your hand is a little surer."
+    },
+    "smithing_5b": {
+      "name": "Quick Shaping",
+      "doc": "A piece worked by hand needs one strike fewer."
+    },
+    "smithing_6a": {
+      "name": "Trusted Supplier",
+      "doc": "The forge's buyer takes one more piece a day."
+    },
+    "smithing_6b": {
+      "name": "Banked Fire",
+      "doc": "One sack of charcoal less a piece."
+    },
+    "smithing_7a": {
+      "name": "Known Mark",
+      "doc": "The forge's buyer pays an eighth more."
+    },
+    "smithing_7b": {
+      "name": "Fine Work",
+      "doc": "8 more points of hand."
+    },
+    "smithing_8a": {
+      "name": "Sure Strokes",
+      "doc": "One strike fewer and a surer hand."
+    },
+    "smithing_8b": {
+      "name": "Head of the Shop",
+      "doc": "A shift pays 4 copper more."
+    },
+    "smithing_9a": {
+      "name": "Waste Nothing",
+      "doc": "Less charcoal a piece, and the buyer pays a tenth more."
+    },
+    "smithing_9b": {
+      "name": "Busy Forge",
+      "doc": "One more piece a day to the buyer and better shift pay."
+    },
+    "smithing_10a": {
+      "name": "Master's Hand",
+      "doc": "10 more points of hand: your plain work reads as fine."
+    },
+    "smithing_10b": {
+      "name": "Famous Smith",
+      "doc": "The buyer pays more and takes one more piece a day."
+    }
+  }
+}

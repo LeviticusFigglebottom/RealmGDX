@@ -323,6 +323,10 @@ $godotSuites = @(
     @{ Name = "test_sk_presence_keys"; Script = "res://tests/sk/test_sk_presence_keys.gd" },
     # Cloud SK part presence: from New Journey, talk, the muster and the stall teach; a rest's card; perks felt; save (minutes).
     @{ Name = "test_sk_presence"; Script = "res://tests/sk/test_sk_presence.gd" },
+    # Cloud SK part grit: brawling, athletics and smithing trees learned and felt from New Journey (player input; minutes).
+    @{ Name = "test_sk_grit"; Script = "res://tests/sk/test_sk_grit.gd" },
+    # Cloud SK part grit: every grit effect key at its consumer, perk vs the other side (headless, seconds).
+    @{ Name = "test_sk_grit_keys"; Script = "res://tests/sk/test_sk_grit_keys.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.

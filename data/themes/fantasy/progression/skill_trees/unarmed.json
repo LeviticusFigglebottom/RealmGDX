@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Brawling",
+    "doc": "Fists, elbows, knees and holds: fighting with nothing in your hands.",
+    "work": "brawling"
+  },
+  "perks": {
+    "unarmed_1a": {
+      "name": "Dirty Boxing",
+      "doc": "Kick a foe who is down, and scoop dirt from soft ground to throw in their eyes."
+    },
+    "unarmed_1b": {
+      "name": "Heavy Hands",
+      "doc": "Your punches rock them: a fifth more poise broken a blow."
+    },
+    "unarmed_2a": {
+      "name": "Strip the Weapon",
+      "doc": "A grapple that takes their weapon puts it straight into your hand."
+    },
+    "unarmed_2b": {
+      "name": "Light on the Feet",
+      "doc": "Brawling tires you less: an eighth less stamina a punch."
+    },
+    "unarmed_3a": {
+      "name": "Catch the Edge",
+      "doc": "In gauntlets, a parry grabs the blade and holds the attacker a second."
+    },
+    "unarmed_3b": {
+      "name": "Long Jab",
+      "doc": "You hit from farther out: 0.12 m more reach."
+    },
+    "unarmed_4a": {
+      "name": "Into the Fire",
+      "doc": "Throws and shoves fling twice as far, and they cannot catch themselves in the air."
+    },
+    "unarmed_4b": {
+      "name": "Knuckles Through",
+      "doc": "Your blows find the soft places under what they wear: +0.1 armour pierce."
+    },
+    "unarmed_5a": {
+      "name": "Long Bout",
+      "doc": "Fight round after round: an eighth less stamina a punch."
+    },
+    "unarmed_5b": {
+      "name": "Shoulder Charge",
+      "doc": "Crowd them and knock them off their feet: a quarter more poise broken."
+    },
+    "unarmed_6a": {
+      "name": "Body Blows",
+      "doc": "Work the ribs: a fifth more poise broken and +0.08 pierce."
+    },
+    "unarmed_6b": {
+      "name": "Stick and Move",
+      "doc": "Stay at arm's length: 0.12 m more reach and a tenth less stamina."
+    },
+    "unarmed_7a": {
+      "name": "Reach Like a Bear",
+      "doc": "0.15 m more reach."
+    },
+    "unarmed_7b": {
+      "name": "Iron Lungs",
+      "doc": "A seventh less stamina a punch."
+    },
+    "unarmed_8a": {
+      "name": "Bone Breaker",
+      "doc": "+0.12 armour pierce."
+    },
+    "unarmed_8b": {
+      "name": "Bull Rush",
+      "doc": "A fifth more poise broken and 0.1 m more reach."
+    },
+    "unarmed_9a": {
+      "name": "Grinder",
+      "doc": "A tenth less stamina and +0.08 pierce."
+    },
+    "unarmed_9b": {
+      "name": "Hammer Fists",
+      "doc": "Three tenths more poise broken."
+    },
+    "unarmed_10a": {
+      "name": "Felling Blow",
+      "doc": "Half again the poise broken: one clean punch drops a stance."
+    },
+    "unarmed_10b": {
+      "name": "Never Tired",
+      "doc": "A fifth less stamina a punch and 0.1 m more reach."
+    }
+  }
+}

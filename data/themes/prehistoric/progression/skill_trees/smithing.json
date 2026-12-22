@@ -1,0 +1,44 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Toolmaking",
+    "doc": "Shaping stone, bone and wood into tools and blades.",
+    "work": "toolmaking"
+  },
+  "perks": {
+    "smithing_1b": {
+      "name": "Fire Tender"
+    },
+    "smithing_2a": {
+      "name": "Spare Kindling"
+    },
+    "smithing_2b": {
+      "name": "Trader's Word"
+    },
+    "smithing_3a": {
+      "name": "Fewer Blows"
+    },
+    "smithing_6b": {
+      "name": "Banked Embers"
+    },
+    "smithing_8b": {
+      "name": "Head of the Fire"
+    },
+    "smithing_9b": {
+      "name": "Busy Hearth"
+    },
+    "smithing_10a": {
+      "name": "Master Knapper"
+    },
+    "smithing_10b": {
+      "name": "Famous Toolmaker"
+    },
+    "smithing_4b": {
+      "name": "Good Name"
+    },
+    "smithing_7a": {
+      "name": "Known Mark"
+    }
+  }
+}

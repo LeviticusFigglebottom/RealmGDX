@@ -1,0 +1,387 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Running, swimming, climbing and the long road. Cloud SK part grit.",
+  "skill": {
+    "kind": "body"
+  },
+  "sources": {
+    "stride:walk": {
+      "skill": "athletics",
+      "xp": 0.01,
+      "max_per_use": 2,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "metres walked on foot (zero risk: little; capped a day in the hook)"
+    },
+    "stride:run": {
+      "skill": "athletics",
+      "xp": 0.04,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "metres run at a sprint on foot (capped a day)"
+    },
+    "stride:swim": {
+      "skill": "athletics",
+      "xp": 0.08,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "metres swum (capped a day)"
+    },
+    "stride:climb": {
+      "skill": "athletics",
+      "xp": 1.0,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "a ledge climbed or mantled (RigActor ground_steps/air_steps; capped a day)"
+    },
+    "stride:fall": {
+      "skill": "athletics",
+      "xp": 4.0,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "doc": "a hard landing walked away from (RigActor.landed, faster than a jump lands; capped a day)"
+    }
+  },
+  "effect_keys": {
+    "athletics.sprint_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.25,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/actors/player/rig_actor.gd",
+      "token": "\"sprint_mult\"",
+      "doc": "top running speed on foot (RigActor._move: SPRINT x this); put on the body by the grit hook"
+    },
+    "athletics.wind_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.6,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/actors/player/rig_actor.gd",
+      "token": "\"wind_mult\"",
+      "doc": "how fast stamina comes back (RigActor.tick: Vitals regen x this)"
+    },
+    "athletics.swim_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/actors/player/rig_actor.gd",
+      "token": "\"swim_mult\"",
+      "doc": "swimming speed (RigActor._move: the stroke SwimController.step_actor gets x this)"
+    },
+    "athletics.land_mult": {
+      "op": "mul",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/actors/player/rig_actor.gd",
+      "token": "\"land_mult\"",
+      "doc": "how much a hard landing checks your stride (RigActor._move landing absorb x this; 0 = none)"
+    },
+    "athletics.breath_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 2.5,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "token": "athletics.breath_mult",
+      "doc": "breath held under water (SwimController max_breath, kept by the grit hook's body_mods)"
+    },
+    "athletics.road_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.35,
+      "min_step": 0.08,
+      "scopes": [
+        "self",
+        "band"
+      ],
+      "consumer": "game/scenes/valley/valley_road_travel.gd",
+      "token": "athletics.road_mult",
+      "doc": "pace on the walked roads on foot (ValleyRoadTravel.travel: the trip's minutes / this); band: when you lead a war band, its pace"
+    }
+  },
+  "perks": [
+    {
+      "id": "athletics_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.sprint_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.wind_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.swim_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.land_mult",
+          "value": 0.4,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.road_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.road_mult",
+          "value": 1.12,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "athletics_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.breath_mult",
+          "value": 1.6,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.sprint_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.wind_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.swim_mult",
+          "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.breath_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.land_mult",
+          "value": 0.5,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.sprint_mult",
+          "value": 1.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.road_mult",
+          "value": 1.12,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "athletics_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.road_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.wind_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.sprint_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.land_mult",
+          "value": 0.5,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.swim_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.breath_mult",
+          "value": 1.5,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.wind_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.road_mult",
+          "value": 1.1,
+          "scope": "band"
+        },
+        {
+          "key": "athletics.road_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "athletics.sprint_mult",
+          "value": 1.12,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.wind_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "athletics_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "athletics.road_mult",
+          "value": 1.15,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

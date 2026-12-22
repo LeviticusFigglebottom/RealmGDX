@@ -1,0 +1,9 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Wrestling",
+    "doc": "Fists, holds and throws: fighting with empty hands.",
+    "work": "wrestling"
+  }
+}

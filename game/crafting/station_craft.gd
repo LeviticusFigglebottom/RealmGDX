@@ -193,6 +193,38 @@ func skill_of(slot: int, station: String) -> int:
 	return int((skill_by_slot.get(slot, {}) as Dictionary).get(station, SKILL_START))
 
 
+## Cloud SK: a smithing perk's value for the slot (SkillBook.fx at the forge; identity with no book).
+static func sk_fx(session: Object, slot: int, key: String) -> float:
+	var b := SkillBook.of(session) if session != null else null
+	return b.fx(slot, key) if b != null else (1.0 if key.ends_with("_mult") else 0.0)
+
+
+## The hand (0..100) a piece is worked with: the station's practice, plus the smithing tree's at the forge (cloud SK).
+func hand_of(session: Object, slot: int, station: String) -> float:
+	var h := float(skill_of(slot, station))
+	if station == "forge":
+		h += sk_fx(session, slot, "smithing.hands_add")
+	return clampf(h, 0.0, 100.0)
+
+
+## What a piece really takes from the slot: at the forge the smithing tree may save fuel (timber), never below one
+## (cloud SK). Elsewhere `need` as it is.
+static func forge_need(session: Object, slot: int, station: String, need: Dictionary) -> Dictionary:
+	var save := int(sk_fx(session, slot, "smithing.thrift_add")) if station == "forge" else 0
+	var goods: Dictionary = need.get("goods", {})
+	if save <= 0 or int(goods.get("timber", 0)) <= 1:
+		return need
+	var out := need.duplicate(true)
+	out["goods"]["timber"] = maxi(1, int(goods["timber"]) - save)
+	return out
+
+
+## Pieces a day the station's buyer takes from the slot (the forge's buyer more for a known smith; cloud SK).
+static func sales_cap(session: Object, slot: int, station: String) -> int:
+	# cloud SK: the trade tree's extra sales at any buyer (sales_cap_for) plus the smithing tree's at the forge
+	return sales_cap_for(_sk_book(session), slot) + (int(sk_fx(session, slot, "smithing.sales_add")) if station == "forge" else 0)
+
+
 func deep_state(slot: int) -> Dictionary:
 	return (deep_by_slot.get(slot, {}) as Dictionary).duplicate(true)
 
@@ -284,11 +316,11 @@ func quote(session: Object, slot: int, station: String, item: ItemModel) -> Dict
 	var tf := town_factor(session, station)
 	var bk := _sk_book(session)   # cloud SK: the slot's trade perks
 	var gf := glut_factor(glut_seen(bk, slot, int(b["glut"])))
-	var price := maxi(1, int(round(float(fair) * tf * gf)))
+	var price := maxi(1, int(round(float(fair) * tf * gf * (sk_fx(session, slot, "smithing.sale_mult") if station == "forge" else 1.0))))  # cloud SK
 	return {"fair": fair, "town": snappedf(tf, 0.001), "glut": int(b["glut"]), "glut_factor": snappedf(gf, 0.001), "price": price,
 		"purse_left": buyer_purse(session, station) - int(b["spent_cp"]),
 		"sold_today": int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0)),
-		"sales_cap": sales_cap_for(bk, slot)}
+		"sales_cap": sales_cap(session, slot, station)}
 
 
 ## Cloud SK: the session's skill book if the valley registered one (never creates it: a session without the trees
@@ -400,7 +432,8 @@ func _cmd_craft(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if mode == "deep":
 		return _deep(session, slot, station, recipe_id, material_id, a)
 	var need := needs(station, recipe_id, material_id)
-	var short := shortfall(session, slot, need)
+	var take := forge_need(session, slot, station, need)   # cloud SK: fuel saved
+	var short := shortfall(session, slot, take)
 	if not short.is_empty():
 		return {"ok": false, "error": "short", "short": short, "station": station}
 	var proc_id := String(a.get("process", String((PROCESS_CHOICES[station] as Array)[0]["id"])))
@@ -411,7 +444,7 @@ func _cmd_craft(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	var made := _make(session, slot, station, recipe_id, material_id, proc_id, mode, {"timing": timing})
 	if not bool(made.get("ok", false)):
 		return made
-	_take(session, slot, need)
+	_take(session, slot, take)
 	return _finish_made(session, slot, station, made, cost, mode, recipe_id, material_id)
 
 
@@ -423,7 +456,7 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	var r := recipe_of(station, recipe_id)
 	var m := material_of(station, material_id)
 	var p := process_of(station, proc_id)
-	var skill := float(skill_of(slot, station))
+	var skill := hand_of(session, slot, station)   # cloud SK: the smithing tree's hand at the forge
 	if mode == "standard":
 		skill = 0.5 * skill + 0.5 * 100.0 * float(hands.get("timing", 0.75))
 	if hands.has("skill_override"):
@@ -551,7 +584,8 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 		if not d.is_empty():
 			return {"ok": false, "error": "already working", "deep": d.duplicate(true)}
 		var need := needs(station, recipe_id, material_id)
-		var short := shortfall(session, slot, need)
+		var take := forge_need(session, slot, station, need)   # cloud SK: fuel saved
+		var short := shortfall(session, slot, take)
 		if not short.is_empty():
 			return {"ok": false, "error": "short", "short": short, "station": station}
 		var cost := base_cost(need)
@@ -565,7 +599,8 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 				var r := recipe_of(station, recipe_id)
 				var st := cc.craft.start_forge_session(slot, {"material_id": String((m["inputs"] as Array)[0][0]), "base_id": String(r["base"]),
 					"station_id": "st.forge", "heat_source_id": "hs.charcoal", "quench_id": "q.oil", "temper_id": "t.straw",
-					"skill": float(skill_of(slot, station)), "tool_q": 0.5, "bellows": true, "target_strikes": 5}, _tick(session))
+					"skill": hand_of(session, slot, station), "tool_q": 0.5, "bellows": true,
+					"target_strikes": 5 + int(sk_fx(session, slot, "smithing.strikes_add"))}, _tick(session))  # cloud SK
 				if not bool(st.get("ok", false)):
 					cc.craft.forge_sessions_by_slot.erase(slot)
 					return st
@@ -593,7 +628,7 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 				d["temp_c"] = 20.0
 				d["stirs"] = 0
 				d["good_stirs"] = 0
-		_take(session, slot, need)
+		_take(session, slot, take)
 		deep_by_slot[slot] = d
 		_reconcile(session, slot)
 		return {"ok": true, "step": "begin", "deep": d.duplicate(true), "telemetry": _telemetry(session, slot)}
@@ -629,7 +664,7 @@ func _deep_forge(session: Object, slot: int, d: Dictionary, step: String) -> Dic
 			var res_item: Dictionary = q["item"]
 			# The hammer loop's precision becomes the hands that made the ledger item (40 % practice, 60 % hammer).
 			var hp := float(res_item.get("hammer_precision_score", 0.0))
-			var eff := clampf(100.0 * (0.4 * float(skill_of(slot, "forge")) / 100.0 + 0.6 * hp), 0.0, 100.0)
+			var eff := clampf(100.0 * (0.4 * hand_of(session, slot, "forge") / 100.0 + 0.6 * hp), 0.0, 100.0)
 			var made := _make(session, slot, "forge", String(d["recipe"]), String(d["material"]), "oil", "deep", {"skill_override": eff})
 			deep_by_slot.erase(slot)
 			if not bool(made.get("ok", false)):
@@ -770,7 +805,7 @@ func _cmd_sell(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if it.is_stolen():
 		return {"ok": false, "error": "stolen"}
 	var q := quote(session, slot, station, it)
-	if int(q["sold_today"]) >= int(q.get("sales_cap", SALES_PER_DAY)):   # cloud SK
+	if int(q["sold_today"]) >= sales_cap(session, slot, station):  # cloud SK: SALES_PER_DAY + the trade and smithing trees'
 		return {"ok": false, "error": "day cap", "quote": q}
 	if int(q["price"]) > int(q["purse_left"]):
 		return {"ok": false, "error": "buyer purse", "quote": q}
