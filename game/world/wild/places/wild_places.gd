@@ -588,7 +588,13 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	var e: Dictionary = places.get(poi, {})
 	var vars := vars_of(poi, states)
 	var out: Array = []
-	for c_v: Variant in (templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []):
+	var rows: Array = ((templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []) as Array).duplicate()
+	for own: Variant in e.get("more_choices", []):          # the place's own, before the way out
+		var at := rows.size()
+		if at > 0 and String((rows[at - 1] as Dictionary).get("id", "")) == "leave":
+			at -= 1
+		rows.insert(at, own)
+	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
 		var eff: Dictionary = c.get("effect", {})
 		for k: Variant in eff.keys():
@@ -683,6 +689,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["drink"] = float(eff.get("drink", 0.0))          # nature_acts.json: thirst quenched (ValleyNeeds)
 	out["risk"] = (eff.get("risk", {}) as Dictionary).duplicate()   # drawn by the caller (RealmRng)
 	out["trace"] = bool(eff.get("trace", false))         # who camped here: a hook for the road director
+	out["sky"] = bool(eff.get("sky", false))             # the moon and the stars: the caller reads them (ValleyWildernessSites.read_sky)
 	out["used_key"] = used_key if bool(eff.get("once_per_day", false)) else ""
 	var setd: Dictionary = out["set"]
 	if eff.has("tend_days"):
@@ -700,5 +707,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	var does := String((w.get("does", {}) as Dictionary).get(String((data.get("boons", {}).get(String(out["boon"]), {}) as Dictionary).get("does", "")), ""))
 	if String(vars["boon_text"]) != "" and does != "":
 		vars["boon_text"] = "%s (%s: %s.)" % [String(vars["boon_text"]), boon_name(String(out["boon"])), does]
+	if bool(out["sky"]):
+		vars["sky_text"] = String(ctx.get("sky_text", ""))
 	out["text"] = fill(String(c.get("result", "")), vars).strip_edges()
 	return out

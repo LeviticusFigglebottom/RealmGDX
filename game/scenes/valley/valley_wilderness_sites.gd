@@ -1139,6 +1139,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 		"botanical_notes_logged": 0,
 		"botanical_cursor": 0,
 		"alignments_read": 0,
+		"sky_read_day": 0,
 		"candles_lit": 0,
 		"blessings_invoked": 0,
 		"omen_cursor": 0,
@@ -1432,6 +1433,33 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {"ok": false, "error": "unknown_herbalist_action:" + act_id}
 
 
+const SKY_READ_TODAY := "You have read tonight's sky. It will be the same until tomorrow."
+const MOON_WORDS := {
+	"new_moon": "There is no moon tonight.", "waxing_crescent": "The moon is a thin sickle, and growing.",
+	"first_quarter": "The moon is half full, and growing.", "waxing_gibbous": "The moon is nearly full.",
+	"full_moon": "The moon is full.", "waning_gibbous": "The moon is just past full.",
+	"last_quarter": "The moon is half full, and shrinking.", "waning_crescent": "The moon is a thin sickle, and fading.",
+}
+
+
+## What a reading of the sky says, in plain words: the moon, and the star shape learnt ("" when he knows them all).
+static func sky_words(phase: String, star_shape: String) -> String:
+	var moon := String(MOON_WORDS.get(phase, "The moon keeps behind the haze."))
+	if star_shape == "":
+		return moon + " You know every star shape over this road by now."
+	var shape := "the " + star_shape.substr(4) if star_shape.begins_with("The ") else star_shape
+	return "%s You make out %s among the stars, and will know it again." % [moon, shape]
+
+
+## The wayside shrine's reading of the sky for the slot (ValleyPlaces "wayshrine", choice "stars"): the moon and one
+## star shape learnt, once a day. The words only: the card says them, so no notice is sent as well.
+func read_sky(slot_id: int = -1) -> String:
+	_ensure_simulators()
+	var sid := default_slot if slot_id < 0 else clampi(slot_id, 0, MAX_SLOT_ID)
+	var r := _exec_shrine_action(sid, register_slot(sid), "read_celestial_alignment", {})
+	return String(r.get("notice_line", r.get("text", "")))
+
+
 func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var wsim := _active_weather_sim()
 	var wsnap := wsim.get_snapshot() if wsim != null else {"weather_state": "clear", "ambient_temp_dc": 150, "season": "Spring", "wind_speed_dkts": 80}
@@ -1443,6 +1471,11 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 
 	match act_id:
 		"read_celestial_alignment":
+			# The same sky all day: one reading a day (QA audit 2: four presses, four star shapes learnt for nothing).
+			var today := cur_tick / AstronomyOmensSim.TICKS_PER_DAY
+			if int(slot_rec.get("sky_read_day", 0)) == today:
+				return {"ok": false, "error": "once_a_day", "text": SKY_READ_TODAY}
+			slot_rec["sky_read_day"] = today
 			var eph := astronomy_sim.get_current_ephemeris()
 			var pred := astronomy_sim.predict_eclipse(sid, 180)
 			var a_st := astronomy_sim.get_slot_state(sid)
@@ -1469,7 +1502,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				charted_name = String(chart_res.get("cultural_lore_name", pick_cid))
 			else:
 				astronomy_sim.read_tide_table(sid, 7)
-				charted_name = "All 8 Constellations Charted"
+				charted_name = ""
 
 			slot_rec["alignments_read"] = int(slot_rec["alignments_read"]) + 1
 			slot_rec["last_lunar_phase"] = String(eph.get("lunar_phase", "new_moon"))
@@ -1479,7 +1512,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			var detail := "Moon: %s (%d%%) · Charted: %s · Sky: %s · 180d Omens: %d Blood / %d Eclipse / %d Comet" % [
 				String(slot_rec["last_lunar_phase"]).replace("_", " ").capitalize(),
 				illum_pct,
-				charted_name,
+				charted_name if charted_name != "" else "all eight",
 				w_state.capitalize(),
 				int(pred_d.get("blood_moon_count", 0)),
 				int(pred_d.get("solar_eclipse_count", 0)),
@@ -1490,9 +1523,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				"audio_cue": "ui_notice_chime",
 				"badge": "ALIGNMENT READ · %s" % String(slot_rec["last_lunar_phase"]).to_upper(),
 				"detail": detail,
-				"notice_line": "Elder Moss Wayshrine: Read %s alignment & charted %s." % [
-					String(slot_rec["last_lunar_phase"]).replace("_", " "), charted_name
-				],
+				"notice_line": sky_words(String(slot_rec["last_lunar_phase"]), charted_name),
 				"sim_result": {
 					"ephemeris": eph,
 					"prediction": pred_d,
@@ -2343,7 +2374,7 @@ func import_state_dict(state: Dictionary) -> bool:
 			for ik: String in [
 				"person_id", "moonwort_patch_id", "comfrey_patch_id", "thyme_patch_id",
 				"quarry_claim_id", "herbs_gathered", "poultices_brewed", "botanical_notes_logged",
-				"botanical_cursor", "alignments_read", "candles_lit", "blessings_invoked",
+				"botanical_cursor", "alignments_read", "sky_read_day", "candles_lit", "blessings_invoked",
 				"omen_cursor", "morale_points", "warmth_bonus", "spoor_inspected",
 				"spoor_cursor", "scent_checks", "scent_cursor", "last_scent_mm",
 				"census_submissions", "ore_chipped_tons", "assays_completed",

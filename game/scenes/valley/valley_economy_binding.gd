@@ -25,11 +25,12 @@ const BANDIT_HOARD := "camp_loot"
 
 ## Q5: legacy mechanics re-hosted on grounded voxel props that already stand in the valley.
 ## anchor: "smithy" = the forge (ValleyWorld.smithy_pos), "campfire" = the nearest roadside campfire,
-## "shrine" = the wayside shrine vignette (shrine_pos), "quarry" = the old quarry (quarry_pos).
+## "quarry" = the old quarry (quarry_pos).
 const REHOSTS: Array[Dictionary] = [
 	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil", "prompt": "See the farrier"},
 	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire", "prompt": "Sit by the travellers' fire"},
-	{"kind": "site", "id": "standing_stone_shrine", "anchor": "shrine", "prop": "the wayside shrine", "prompt": "Look over the old shrine"},
+	# The wayside shrine is not here: it is a wild place with its own words and card (cloud Y's ValleyPlaces, "wayshrine"),
+	# and the reading of the sky is on that card. Two prompts for one stone was QA audit 2 #7.
 	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face", "prompt": "Look over the old quarry"},
 	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
 	# "prop:<id>" = that prop's use point).
@@ -572,8 +573,6 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	match anchor:
 		"smithy":
 			return world.smithy_pos
-		"shrine":
-			return world.shrine_pos
 		"quarry":
 			return world.quarry_pos
 		"campfire":
