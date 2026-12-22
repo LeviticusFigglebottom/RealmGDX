@@ -75,3 +75,18 @@ x a landed blow's star from 0.95 to 2 m before the lens is at most 10.2% of the 
 ```
 - That check is new on this branch: trial-s4b 12539b2e and trial-stage3 4822f529 have 29 checks, all green. Not a matter of load.
 - test_foes_come on the older 171f16e8 (from 184104): PASS, 378 s.
+
+## Part 2: the suites (cdecf02b)
+| suite | verdict | seconds | notes |
+|---|---|---|---|
+| test_audio_bank | PASS | 8 | |
+| test_audio_buses | PASS, leaks at exit | 29 | `WARNING: 8 ObjectDB instances were leaked at exit` |
+| test_combat_feedback_vfx | **FAIL 29/30** | 1 | `x a landed blow's star from 0.95 to 2 m before the lens is at most 10.2% of the screen height across (limit 10%; planted, as it was: 14.5%)` |
+| test_combat_impact_feel | PASS | 3 | direct |
+| test_character_creator | PASS, **leaks at exit** | 89 | direct; `WARNING: 122 ObjectDB instances were leaked at exit` |
+| test_ws8c_lurk_lock | PASS | 17 | |
+| test_vault_fight | PASS | 39 | direct |
+| test_overhaul_p6b_live_combat | PASS | 90 | ends with an engine cleanup warning |
+| test_foes_come | PASS, **leaks at exit** | 329 | `WARNING: 122 ObjectDB instances were leaked at exit` (none on prod-weapons ff18795d) |
+
+- SCRIPT ERROR: 0
