@@ -1036,6 +1036,27 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 ## A swing key's targets. "<family>_ready" is the stance being stood in; a stance may bring its own swing
 ## (RigStances.STANCE_SWINGS: the staff is swung one-handed, whatever its family says).
 func _key_spec(name: StringName) -> Dictionary:
+	var sp := _key_spec_flat(name)
+	if not (_last_weapon_stance in TWO_HAND_STANCES) or not String(name).ends_with("_overhead_wind"):
+		return sp
+	# The heavy overhead is hoisted over the head; the light one is wound up at the shoulder. A blow that is held goes up as it
+	# is held (RigStances *_overhead_high).
+	var w := _high_w()
+	if w <= 0.0:
+		return sp
+	var high := RigStances.attack_spec(StringName(String(RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy")) + "_overhead_high"))
+	return RigPoseKit.mix(sp, high if not high.is_empty() else RigStances.attack_spec(&"heavy_overhead_high"), w)
+
+
+func _high_w() -> float:
+	if fsm == null:
+		return 0.0
+	if fsm.heavy or (telegraph and telegraph_heavy):
+		return 1.0
+	return smoothstep(0.0, ActionFSM.HOLD_T * 1.7, fsm.hold) if fsm.charging else 0.0
+
+
+func _key_spec_flat(name: StringName) -> Dictionary:
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		var rk := _stance_arms.duplicate()

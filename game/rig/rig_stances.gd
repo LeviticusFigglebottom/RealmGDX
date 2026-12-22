@@ -457,8 +457,13 @@ const ATTACKS := {
 	# back, the trunk wound to the right and leaning away, so that the left arm reaches; the forward hand slides down the haft to
 	# the other as it is hoisted (`slide_l`) and up again as the blow falls. With arms this short the fists cannot go above
 	# the head without crossing the face; the weapon goes up instead.
-	&"heavy_overhead_wind": {slide_l = 1.0, hips = Vector3(0, -20, 0), torso = Vector3(-9, -37, 0), head = Vector3(8, 52, 0),
-		r = {fist = Vector3(-7.20, 4.00, 4.65), fwd = Vector3(-0.32, 0.85, -0.41), up = Vector3(0.11, -0.40, -0.91), pole = Vector3(-1.16, -0.28, -0.22)}},
+	&"heavy_overhead_wind": {slide_l = 1.0, hips = Vector3(0, -16, 0), torso = Vector3(-9, -31, 0), head = Vector3(9, 41, 0),
+		r = {fist = Vector3(-7.50, 3.60, 4.50), fwd = Vector3(-0.10, 0.97, -0.20), up = Vector3(0.02, -0.20, -0.98), pole = Vector3(-1.16, -0.22, -0.28)}},
+	# The heavy overhead at its top (the lead: "hands above the helmet, the head of the weapon high and behind, chest open, weight on
+	# the back foot"): the body stands nearly side-on to the foe, so that both arms reach up before the chest and beside the face,
+	# not across it; the weapon's head hangs high behind him.
+	&"heavy_overhead_high": {slide_l = 1.0, hips = Vector3(0, -44, 0), torso = Vector3(-10, -33, 0), head = Vector3(10, 70, 0), hips_offset = Vector3(0, -0.5, -0.6),
+		r = {fist = Vector3(-3.37, 8.71, 5.87), fwd = Vector3(-0.37, 0.89, -0.28), up = Vector3(-0.13, -0.35, -0.93), pole = Vector3(-1.07, -0.42, -0.82)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-2.01, 3.95, 5.73), fwd = Vector3(0.76, 0.54, 0.35), up = Vector3(-0.46, 0.07, -0.88), pole = Vector3(-0.99, -0.79, -0.01)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
@@ -564,7 +569,7 @@ const CLASS_ATTACKS := {
 		r = {fist = Vector3(-3.4, 3.8, 5.6), fwd = Vector3(-0.81, -0.3, 0.51), up = Vector3(-0.58, 0.3, -0.75)}},
 	&"great_overhead_wind": {hips = Vector3(0, -16, 0), torso = Vector3(-8, -33, 0), head = Vector3(8, 42, 0), hips_offset = Vector3(0, -0.2, -0.5), feet = Vector3(0, -1.0, 0),
 		# Both hands by the right shoulder, the blade high beside the head and leaning back (see heavy_overhead_wind).
-		r = {fist = Vector3(-6.91, 3.97, 5.63), fwd = Vector3(-0.21, 0.88, -0.42), up = Vector3(0.20, -0.38, -0.90), pole = Vector3(-1.25, -0.30, -0.22)}},
+		r = {fist = Vector3(-6.91, 4.10, 5.60), fwd = Vector3(-0.19, 0.90, -0.39), up = Vector3(0.17, -0.36, -0.92), pole = Vector3(-1.25, -0.30, -0.22)}},
 	&"great_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(6, -6, 0), head = Vector3(-4, 8, 0), hips_offset = Vector3(0, -0.25, 0.8), feet = Vector3(0.2, 3.0, 0),
 		r = {fist = Vector3(-1.69, 6.69, 6.49), fwd = Vector3(0.37, 0.37, 0.85), up = Vector3(-0.72, 0.70, 0.01), pole = Vector3(-0.50, -0.59, -0.97)}},
 	&"great_overhead_end": {hips = Vector3(0, -6, 0), torso = Vector3(6, -6, 0), head = Vector3(-10, 8, 0), hips_offset = Vector3(0, -0.35, 1.0), feet = Vector3(0.4, 3.8, 0),
