@@ -97,3 +97,26 @@ market_day, feast, curfew, bells}`.
 - Friendship: -100..100; custom raises it a little, theft and a lord's levy drop it; below `banned_below` the door is
   shut to you (it rises back only through a friend's word or time: future).
 - A crisis is read from the walked town's reasons (TownPressure) and the fever; it lasts as long as its cause.
+
+## 6. Parts in the lane (registered in `town_parts.gd`)
+
+| part | file | data | what |
+|---|---|---|---|
+| `arena` | `parts/town_arena.gd` | `kinds/arena.json` (`arena` object) | the day's bill (classes, team fights, beasts, unarmed nights, title nights), odds with a margin, bets, a round-by-round duel, prizes, sponsor, the named champion |
+| `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
+| `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
+| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings, a buyer after a bad run |
+| `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
+| (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
+
+## 7. How a town gets its businesses (`TownModel.plan_town`)
+
+1. Fixed places first (Belorgard's `valley.places`).
+2. The kinds the town may have: tier, wealth, trades, facts (the world's reasons), then a seeded rarity draw scaled by
+   the tier (`tiers.rarity_scale`: a city lacks few kinds, a village many).
+3. Past the tier's cap (`tiers.kinds_max`), the always-kinds first, then the rest by order plus a seeded lot.
+4. Three passes over the buildings: a kind at a building of its first-named type, then any of its types, then a free
+   frontage (`frontage_types`, preferring its `districts`).
+
+Towns come from Belorgard, the region's settlement records (`REALM_REGION=1`), and a session meta
+`town_life_extra_towns` (records laid in by a tool or a test).

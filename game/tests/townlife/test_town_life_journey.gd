@@ -95,7 +95,7 @@ func _run() -> void:
 			LJ.press_card(v, "buy")
 			await process_frame
 			for id: String in LJ.card_ids(v):
-				if id.begins_with("buy:") and (id.contains("bed") or id.contains("room")):
+				if id.begins_with("buy:") and (TownModel.row_of(inn, id.substr(4)).get("use", {}) as Dictionary).has("sleep"):
 					slept = LJ.press_card(v, id)
 					break
 		await process_frame

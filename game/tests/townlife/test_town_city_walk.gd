@@ -89,11 +89,14 @@ func _use(v: LivingValley, tl: TownLife, b: Dictionary) -> bool:
 					break
 		LJ.press_card(v, "back")
 		await process_frame
-	if not did:
+	if not did:   # a part's act (the bank's counter, the arena's bill): it opens the part's own page
 		for cid: String in LJ.card_ids(v):
-			if not did and cid.begins_with("act:") and LJ.press_card(v, cid):
+			var e2 := TownModel.act_by_id(b, cid.substr(4)) if cid.begins_with("act:") else {}
+			if did or String(e2.get("role", "")) != "acts" or String((e2.get("act", {}) as Dictionary).get("handler", "")) == "":
+				continue
+			if LJ.press_card(v, cid):
 				await process_frame
-				did = bool(tl.last_outcome.get("ok", false)) or tl.card_open()
+				did = bool(tl.last_outcome.get("ok", false)) and LJ.card_ids(v).has("back")
 				if LJ.card_ids(v).has("back"):
 					LJ.press_card(v, "back")
 					await process_frame
@@ -122,7 +125,30 @@ func _run() -> void:
 	for b: Dictionary in biz:
 		kinds[String(b["kind"])] = true
 	_gate("CW1", kinds.size() >= 30, "a planned city keeps %d kinds of business" % kinds.size(), str(kinds.keys()))
-	# ---- two rounds: by day, then after a night at the city's inn, every door that was shut before
+	# ---- the player arrives at dusk: a bed at the city's inn first, then the city by day, then again for the doors
+	# that were shut the first time (the theatre and the gaming house open late)
+	var inn: Dictionary = {}
+	for b: Dictionary in biz:
+		if String(b["kind"]) == "inn":
+			inn = b
+	var h0 := TownLife.hour_of(v)
+	var t0 := TownLife.now_min(v)
+	if not inn.is_empty():
+		await _go(v, inn)
+		await LJ.press(self, v, &"interact")
+		LJ.press_card(v, "buy")
+		await process_frame
+		for cid: String in LJ.card_ids(v):   # the first row on the board that is a night's sleep
+			var r := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}
+			if (r.get("use", {}) as Dictionary).has("sleep") and LJ.press_card(v, cid):
+				break
+		await process_frame
+		LJ.press_card(v, "back")
+		await process_frame
+		LJ.press_card(v, "leave")
+		await process_frame
+	var h1 := TownLife.hour_of(v)
+	_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 600.0 and h1 >= 6.5 and h1 < 9.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, h1])
 	var used: Dictionary = {}
 	var shut_seen: Array = []
 	for round_i in 2:
@@ -135,31 +161,10 @@ func _run() -> void:
 				print("  note: at %s the HUD says '%s'" % [String(b["name"]), pr])
 				continue
 			if not tl.is_open_now(v, b):
-				shut_seen.append(String(b["kind"]))
+				shut_seen.append("%s@%.0f" % [String(b["kind"]), TownLife.hour_of(v)])
 			if await _use(v, tl, b):
 				used[String(b["kind"])] = true
-				print("  %5.2f h %s (%s): %s" % [TownLife.hour_of(v), String(b["name"]), String(b["kind"]), String(tl.last_outcome.get("text", "")).left(110)])
-		if round_i == 0:
-			var inn: Dictionary = {}
-			for b: Dictionary in biz:
-				if String(b["kind"]) == "inn":
-					inn = b
-			var h0 := TownLife.hour_of(v)
-			var t0 := TownLife.now_min(v)
-			if not inn.is_empty():
-				await _go(v, inn)
-				await LJ.press(self, v, &"interact")
-				LJ.press_card(v, "buy")
-				await process_frame
-				for cid: String in LJ.card_ids(v):
-					if cid.begins_with("buy:") and cid.contains("bed") and LJ.press_card(v, cid):
-						break
-				await process_frame
-				LJ.press_card(v, "back")
-				await process_frame
-				LJ.press_card(v, "leave")
-				await process_frame
-			_gate("CW2", not inn.is_empty() and TownLife.now_min(v) > t0 + 240.0, "a bed at the city's inn: slept from %.1f h to %.1f h" % [h0, TownLife.hour_of(v)])
+				print("  %5.2f h %s (%s)" % [TownLife.hour_of(v), String(b["name"]), String(b["kind"])])
 	var missing: Array = kinds.keys().filter(func(k: String) -> bool: return not used.has(k))
 	_gate("CW3", used.size() >= 30, "walking door to door, the player uses %d kinds of business" % used.size(), "not used: %s; shut when first met: %s" % [str(missing), str(shut_seen)])
 	# ---- save inside a business and load

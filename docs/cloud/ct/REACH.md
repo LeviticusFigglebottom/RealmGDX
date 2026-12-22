@@ -43,29 +43,32 @@ two to four acts that are fun by themselves, a thief's act (caught: the town's b
 lord's act (rank 3 in the home realm), a friend's favour (friendship 50), four wealth rows, culture variants, six
 crisis rows with what the keeper says.
 
-| Kind | Belorgard | Region town/city | Proof |
+| Kind | Belorgard (village, region off) | A town or city | Proof |
 | --- | --- | --- | --- |
-| general shop | W (by the market cross) | W (region on: a frontage building) | TJ3-TJ18 |
-| inn | W (the Flagon's taproom) when kinds batch 1 lands | W (region on) | kinds1 |
-| smith | W (the smithy yard) when kinds batch 1 lands | W (region on) | kinds1 |
-| bakery | W (by the granary) when kinds batch 1 lands | W (region on) | kinds1 |
-| stable | W (by the barn) when kinds batch 1 lands | W (region on) | kinds1 |
-| temple | W (by the wayside shrine) | W (region on) | test_town_kinds2, TJ17 |
-| guard tower | W (by the training yard) | W (region on) | test_town_kinds3, TJ17 |
-| courthouse, gaol, barracks, gatehouse, town hall, warehouse, wharf, shipyard | - (a village has none) | W (region on, town tier and up, by the world's facts: walls, water, coast, trades) | test_town_kinds3, test_town_sizes |
-| hospital, bathhouse, gaming house, library, academy, guildhall, theatre, noble house, slum lodging | - | W (region on) | test_town_kinds2 |
-| bank, money changer | - | W (region on) | test_town_bank (deposit, loan, letter of credit, the vault) |
-| arena | - | W (region on) when the arena part lands | arena part |
-| tavern, cookshop, apothecary, alchemist (with a bench), armourer, bowyer, tailor, brewery, pawnbroker, market hall | - | W (region on) when kinds batch 1 lands | kinds1 |
-| A town's rhythm: market days, rest days, feasts, curfew, bells, the watch | W (bells on the HUD, market-day hours, feast and stall choices) | W | test_town_sizes |
-| Towns by size: a hamlet a few, a city thirty or more, nothing in every town, reasons from the world | W (Belorgard's seven) | W | test_town_sizes |
-| Own a business: buy, found, staff, rival, levy | W (any business's card, when the keeper will sell) | W | test_town_own, test_town_own_card |
-| Save inside, come back | W (PLYR `town_life`; a bed's sleep autosaves) | W | TJ15 |
+| general shop, inn, smith, bakery, stable, temple, guard tower | W: Belorgard's seven, at its landmarks (PHOTOS.md) | W | test_town_life_journey TJ17 (each walked to, opened, used) |
+| tavern, cookshop, apothecary, alchemist (rents the bench, brews through StationCraft), armourer, bowyer, tailor, brewery, pawnbroker, market hall | - (a village keeps few) | W* | test_town_kinds1 (367), test_town_brew_live (a real brew from New Journey), test_town_city_walk |
+| hospital, bathhouse, gaming house, library, academy, guildhall, theatre, noble house, slum lodging | - | W* | test_town_kinds2 (528), test_town_city_walk |
+| courthouse, gaol, barracks, gatehouse, town hall, warehouse, wharf, shipyard | - | W* (by the world's facts: walls, water, coast, trades) | test_town_kinds3 (202), test_town_city_walk |
+| bank and money changer: deposit, interest, loan and default, letter of credit, the vault's robbery and the guarantee, marks between towns, the weighing game | - | W* | test_town_bank (94), test_town_city_walk |
+| arena: the day's bill, betting with a margin, team and beast bouts, unarmed nights, the named champion, a round-by-round duel, prizes, sponsor, title | - | W* | test_town_arena (56) |
+| A town's rhythm: market days, rest days, feasts, curfew, bells, the watch | W (bells on the HUD; market-day hours; feast and stall choices) | W* | test_town_sizes |
+| Towns by size, nothing in every town, reasons from the world | W (seven in Belorgard) | W* (a city 30+ of 37) | test_town_sizes (30 towns a tier), test_town_city_walk CW1 |
+| Own a business: buy, found, staff, rival, levy | W | W* | test_town_own (50), test_town_own_card (17) |
+| Save inside, come back after a siege | W | W* | TJ15, CW4-CW6 |
+| No two of a kind alike in ten | - | H | CW7 |
+
+W*: reached by walking and the card in a town or city; the walked world has none yet (see below), so the city walk
+lays a planned city's records on open ground beside Belorgard (`town_life_extra_towns`) and walks it by player
+commands; with `REALM_REGION=1` any region settlement's buildings take businesses the same way (`region_towns`).
 
 ## Open (honest)
 
-- The 30-kind city walk (brief item 6) needs a walked city: with the region off by default, the walked world is
-  Belorgard, a village (seven kinds). The region-on walk is not yet driven end to end in this lane's journey test.
+- **No walked city exists yet.** Region off (the default) the walked world is Belorgard, a village; region on at
+  seed 11 it adds three hamlets (Halafell, Belunford, Beliawyn: two businesses each). Towns and cities to walk are the
+  PC towns lane's (`claude/prod-worldgen2`). When a town's settlement record lands with building types, its businesses
+  appear with no change here. Until then the 30-kind walk (CW) lays a planned city's records into the live valley.
+- A siege in the city walk is set through `town_life_crises` (scaffolding); Belorgard's own crises come from the
+  Chronicle's town reasons (TownPressure), proven in the model tests, not yet by a real siege in a journey.
 - Interiors: a business is used at its door (or, in Belorgard, at a spot inside the Flagon and the yards). Rooms to
   walk into are cloud S's blueprints and the PC's to build; the card is the counter.
 - Buffs this lane gives (`haggled`, `drilled`, `blessed`, `inspired`...) are read by this lane's own parts (prices,
