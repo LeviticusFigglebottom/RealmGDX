@@ -897,7 +897,7 @@ static func _archetype_spec(arch: String) -> Dictionary:
 		UNARMED:
 			return {
 				"family": "unarmed",
-				"stance_id": "",
+				"stance_id": "fists",
 				"primary_dir": "right",
 				"dmg_mode": "swing",
 				"fallback_windup": 0.12, "fallback_active": 0.08, "fallback_recover": 0.18,

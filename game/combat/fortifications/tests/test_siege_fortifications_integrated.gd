@@ -4,7 +4,7 @@ extends SceneTree
 ## (`game/combat/fortifications/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 FORTIFICATION_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://combat/fortifications/tests/test_siege_fortifications_integrated.gd
+##   godot --headless --path game -s res://combat/fortifications/tests/test_siege_fortifications_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 8901890189018901  # > 2^52, exercises lossless $i64 encoding

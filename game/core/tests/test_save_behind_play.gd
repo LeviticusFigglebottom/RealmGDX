@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_behind_play()
 	_copy()
 	_ironman()
+	_power_cut()
 	_killed()
 	print("SAVE BEHIND PLAY: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
 	quit(0 if failures == 0 else 1)
@@ -266,6 +267,54 @@ func _ironman() -> void:
 	_ok(bool(dead2["ok"]) and SaveGame.list_saves(dir.path_join("iron2"), true).is_empty() and (it2[2] as AutosaveManager).is_ironman_closed("iron2"), "S7 Ironman: a leftover of a killed write does not outlive him")
 
 
+## The newest save after a power cut: there by name, but empty, cut short, or as long as it was and all zeros.
+func _power_cut() -> void:
+	for kind: String in ["ring", "iron", "quick"]:
+		var wrong: Array = []
+		for hurt: String in ["empty", "cut short", "zeros", "one byte"]:
+			var dir := _dir("cut_%s_%s" % [kind, hurt.replace(" ", "_")])
+			var it := _fresh(dir, "killed", kind == "iron")
+			var last := ""
+			for n in range(1, 6):
+				last = String(_save(it, n, kind, false)["path"])
+			var bak_was := FileAccess.get_file_as_bytes(last + SaveGame.BAK_SUFFIX) if FileAccess.file_exists(last + SaveGame.BAK_SUFFIX) else PackedByteArray()
+			var b := FileAccess.get_file_as_bytes(last)
+			if hurt == "empty":
+				b.clear()
+			elif hurt == "cut short":
+				b = b.slice(0, b.size() * 2 / 3)
+			elif hurt == "zeros":
+				b.fill(0)
+			else:
+				b[b.size() / 2] ^= 0x10
+			var f := FileAccess.open(last, FileAccess.WRITE)
+			f.store_buffer(b)
+			f.close()
+			# the title: the save before it, in plain words
+			var menu: Node = (load("res://scenes/menu/main_menu.gd") as GDScript).new()
+			menu.set("saves_root", dir)
+			menu.call("refresh_save_discovery")
+			var lt: Dictionary = menu.get("latest_valid_save")
+			var said := String(menu.get("save_notice"))
+			var title_n := int(lt.get("serial", 0))
+			menu.free()
+			var got := _after(dir, kind)
+			if got != Vector2i(4, 1) or title_n != 4 or not said.contains("damaged"):
+				wrong.append([hurt, got, title_n, said])
+			if FileAccess.file_exists(last + SaveGame.BAK_SUFFIX) and not bak_was.is_empty() and FileAccess.get_file_as_bytes(last + SaveGame.BAK_SUFFIX) != bak_was:
+				wrong.append([hurt, "a damaged save took the good .bak's place"])
+		_ok(wrong.is_empty(), "S10 %s: the newest save empty, cut short, zeros or one byte wrong: the fourth loads, the title offers it and says so %s" % [kind, str(wrong)])
+	var dir2 := _dir("cut_none")
+	var it2 := _fresh(dir2, "killed", true)
+	var p := String(_save(it2, 1, "iron", false)["path"])
+	FileAccess.open(p, FileAccess.WRITE).close()
+	var menu2: Node = (load("res://scenes/menu/main_menu.gd") as GDScript).new()
+	menu2.set("saves_root", dir2)
+	menu2.call("refresh_save_discovery")
+	_ok((menu2.get("latest_valid_save") as Dictionary).is_empty() and (menu2.get("discovered_saves") as Array).size() == 1 and FileAccess.file_exists(p), "S10 the only save damaged: nothing to continue, the file is listed and left alone")
+	menu2.free()
+
+
 var _step := 0
 
 
@@ -309,7 +358,7 @@ func _killed() -> void:
 			if got.x < 4 or got.y != 1:
 				lost.append([at, got])
 			if at == "":
-				_ok(got.x == 5 and steps.size() >= 4 and (kind == "ring" or steps.size() == 6), "S8 %s: left alone it writes the fifth save (%d steps)" % [kind, steps.size()])
+				_ok(got.x == 5 and steps.size() == (4 if kind == "ring" else 5), "S8 %s: left alone it writes the fifth save (%d steps)" % [kind, steps.size()])
 				break
 		_ok(lost.is_empty(), "S8 %s: killed at each of %s: the fourth save or the fifth loads, and the next save is written %s" % [kind, str(steps), str(lost)])
 	var rng := RandomNumberGenerator.new()
@@ -363,7 +412,7 @@ func _newest(dir: String) -> int:
 func _after(dir: String, kind: String) -> Vector2i:
 	var listed := false
 	for p: String in load("res://scenes/menu/main_menu.gd").call("_collect_rlmsav_files", dir):
-		listed = listed or bool(SaveGame.validate_file(p)["ok"])
+		listed = listed or bool(SaveGame.validate_or_backup(p)["ok"])
 	var it := _fresh(dir, "killed", kind == "iron")
 	var am: AutosaveManager = it[2]
 	var lr := am.load_quicksave(it[0], "killed") if kind == "quick" else am.load_latest_good(it[0], "killed")

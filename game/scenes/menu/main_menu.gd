@@ -137,6 +137,9 @@ var coop_dev_details_open: bool = false
 
 var discovered_saves: Array[Dictionary] = []
 var latest_valid_save: Dictionary = {}
+## Said under Continue when the newest save was damaged (a power cut, a full disk) and an earlier one is used; "" otherwise.
+var save_notice := ""
+const SAVE_FELL_BACK := "Your last save was damaged. This is the one before it."
 var credits_text_loaded: String = ""
 var credits_source_path: String = ""
 
@@ -1032,7 +1035,7 @@ func trigger_continue() -> Dictionary:
 
 func trigger_load_save(save_path: String) -> Dictionary:
 	ensure_initialized()
-	var vr := SaveGame.validate_file(save_path)
+	var vr := SaveGame.validate_or_backup(save_path)
 	if not bool(vr.get("ok", false)):
 		return {"ok": false, "error": String(vr.get("error", "corrupt save")), "code": String(vr.get("code", ""))}
 	var env: Dictionary = vr.get("envelope", {})
@@ -1060,7 +1063,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 	var valid_list: Array[Dictionary] = []
 
 	for path: String in candidates:
-		var vr := SaveGame.validate_file(path)
+		var vr := SaveGame.validate_or_backup(path)
 		var ok := bool(vr.get("ok", false))
 		var hdr: Dictionary = {}
 		var player_count := 0
@@ -1080,6 +1083,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 			"path": path,
 			"filename": path.get_file(),
 			"ok": ok,
+			"recovered": bool(vr.get("recovered", false)),
 			"code": str(vr.get("code", "")),
 			"error": str(vr.get("error", "")),
 			"mtime": int(vr.get("mtime", 0)),
@@ -1100,6 +1104,13 @@ func refresh_save_discovery() -> Array[Dictionary]:
 		if ok:
 			valid_list.append(entry)
 
+	# A .bak's date is the day it became one: where the same journey has a later save, it goes behind that.
+	for r: Dictionary in valid_list:
+		if bool(r["recovered"]):
+			for v: Dictionary in valid_list:
+				if String(v["world_id"]) == String(r["world_id"]) and int(v["serial"]) > int(r["serial"]):
+					r["mtime"] = mini(int(r["mtime"]), int(v["mtime"]) - 1)
+
 	discovered_saves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a["ok"]) != bool(b["ok"]):
 			return bool(a["ok"])
@@ -1118,6 +1129,15 @@ func refresh_save_discovery() -> Array[Dictionary]:
 	)
 	if not valid_list.is_empty():
 		latest_valid_save = valid_list[0]
+	save_notice = ""
+	if not latest_valid_save.is_empty():
+		var fell_back := bool(latest_valid_save["recovered"])
+		for e: Dictionary in discovered_saves:           # a later save of the same journey's folder that cannot be read
+			fell_back = fell_back or (String(e["path"]) != String(latest_valid_save["path"]) and (not bool(e["ok"]) or bool(e["recovered"])) \
+				and not String(e["code"]) in SaveGame.NOT_DAMAGE and String(e["path"]).get_base_dir() == String(latest_valid_save["path"]).get_base_dir() \
+				and FileAccess.get_modified_time(String(e["path"])) >= int(latest_valid_save["mtime"]))
+		if fell_back:
+			save_notice = SAVE_FELL_BACK
 	_discovery_stamp = _saves_stamp(candidates)
 
 	_refresh_title_continue_state()
@@ -1959,6 +1979,8 @@ func _refresh_title_continue_state() -> void:
 				_continue_sub_lbl.text = "%s · Day %d" % [lbl, day_num]
 			else:
 				_continue_sub_lbl.text = "%s · %s" % [lbl, MenuFormat.format_calendar_tick(tick_v)]
+			if save_notice != "":
+				_continue_sub_lbl.text += "\n" + save_notice
 		else:
 			_continue_sub_lbl.text = ""
 	if _load_btn != null:
@@ -2960,6 +2982,8 @@ func _rebuild_load_list_ui() -> void:
 			var when := _format_saved_when(int(e.get("mtime", 0)))
 			if when != "":
 				cvb.add_child(_label("Saved %s" % when, &"SubtitleLabel"))
+			if bool(e.get("recovered", false)):
+				cvb.add_child(_label(SAVE_FELL_BACK, &"", true, _fs(16, Metrics.FLOOR_BODY)))
 			var pick := _card_toggle(path == _load_selected_path, title_s)
 			pick.name = "Choose"
 			pick.pressed.connect(func() -> void:

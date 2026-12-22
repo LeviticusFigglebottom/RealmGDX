@@ -13,5 +13,9 @@ else:
 sources = Glob("src/*.cpp") + Glob("src/world/*.cpp") + Glob("src/stream/*.cpp")
 sources += Glob("src/nav/*.cpp")
 sources += Glob("src/region/*.cpp")
+# The one file that catches (thread_start.h): a refused thread start must not close the game.
+catching = env.Clone()
+catching.Append(CXXFLAGS=["/EHsc"] if env.get("is_msvc", False) else ["-fexceptions"])
+sources = [s for s in sources if os.path.basename(str(s)) != "thread_start.cpp"] + [catching.SharedObject("src/thread_start.cpp")]
 lib = env.SharedLibrary("../game_bin/realm_voxel{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), source=sources)
 Default(lib)

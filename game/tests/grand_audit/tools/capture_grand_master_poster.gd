@@ -14,7 +14,7 @@ extends SceneTree
 ##   6. Illuminated UiSkin System Health Plaque -- Live Telemetry from grand_audit_scorecard.json
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://tests/grand_audit/tools/capture_grand_master_poster.gd
+##   godot --path game --fixed-fps 30 --script res://tests/grand_audit/tools/capture_grand_master_poster.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1920
