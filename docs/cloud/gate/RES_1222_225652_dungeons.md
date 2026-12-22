@@ -46,7 +46,7 @@ FAIL saved on the passage's floor: the hero stands on the stair (0.31 m over it,
 FAIL saved at its wall: the hero stands on the stair (-1.68 m over it, 14.00 m from its middle, 1.57 m from where he was)
 FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0))
 ```
-- The third is the one a player would feel: saved at the wall of the passage, he stands 1.68 m UNDER the ground after the load.
+- **Do not take the last three for the game's:** the test's own lambda (test_home_land.gd:112) loses its world once a journey has been freed and loaded (`Lambda capture at index 0 was freed`, then `'barrow_pos' on a base object of type 'Nil'`), so the places after that are measured from nothing. Whether the hero stands right after such a load is still open.
 - The same five lines with the plant `cell`. The plant `stay` had not come to its own check yet.
 - test_way_back runs on to its end here (it differs from 924cbb6b only by its repaired list).
 
