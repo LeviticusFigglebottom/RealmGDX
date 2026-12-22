@@ -3556,6 +3556,179 @@
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
    "collections": []
+  },
+  {
+   "id": "dungeons.db.bosses",
+   "match": "dungeons/db/bosses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_text",
+   "match": "themes/*/dungeons/boss_text.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.loot_rules",
+   "match": "dungeons/db/loot_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.loot",
+   "match": "themes/*/dungeons/loot.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.play_space",
+   "match": "dungeons/play_space.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.puzzle_rules",
+   "match": "dungeons/puzzle_rules.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.delve_settings",
+   "match": "dungeons/db/delve_settings.json",
+   "collections": [
+    {
+     "path": "settings",
+     "kind": "map",
+     "required": [
+      "wits",
+      "numbers",
+      "damage",
+      "tells",
+      "supplies"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dungeons.db.after_rules",
+   "match": "dungeons/db/after_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.after",
+   "match": "themes/*/dungeons/after.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.delve_text",
+   "match": "themes/*/dungeons/delve_text.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.props",
+   "match": "themes/*/dungeons/props.json",
+   "collections": [
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.blueprints",
+   "match": "themes/*/dungeons/blueprints/*.json",
+   "collections": [
+    {
+     "path": "blueprints",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kinds",
+      "purposes",
+      "roles",
+      "size",
+      "entrances",
+      "props",
+      "lights",
+      "patrol",
+      "change",
+      "variants"
+     ]
+    },
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.puzzles",
+   "match": "themes/*/dungeons/puzzles.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.furnish_text",
+   "match": "themes/*/dungeons/furnish_text.json",
+   "collections": []
+  },
+  {
+   "id": "themes.interiors.blueprints",
+   "match": "themes/*/interiors/blueprints.json",
+   "collections": [
+    {
+     "path": "blueprints",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "purposes",
+      "buildings",
+      "wealth",
+      "size",
+      "entrances",
+      "props"
+     ]
+    },
+    {
+     "path": "buildings",
+     "kind": "map",
+     "required": [
+      "types",
+      "wealth",
+      "rooms"
+     ]
+    },
+    {
+     "path": "trades",
+     "kind": "map",
+     "required": [
+      "roles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.interiors.props",
+   "match": "themes/*/interiors/props.json",
+   "collections": [
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    },
+    {
+     "path": "extend",
+     "kind": "map",
+     "required": []
+    }
+   ]
   }
  ]
 }

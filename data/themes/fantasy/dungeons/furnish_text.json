@@ -1,0 +1,107 @@
+{
+ "format": "realm-dungeon-furnish-text",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Words of the furnish layer (game/world/dungeons/blueprint/site_furnish.gd): the generated one-line story of a site dungeon and the names of programme purposes that site_text.json does not name. docs/cloud/s/BLUEPRINTS.md.",
+ "story": {
+  "built": "built by {who} {years} years ago for {built_for}",
+  "now": "now {faction} live here",
+  "reuse": ", who use the {purpose} as {use}",
+  "join": "; ",
+  "end": "."
+ },
+ "cultures": {
+  "": "hands nobody remembers",
+  "canopy_kin": "the canopy kin",
+  "clanfolk": "the clanfolk",
+  "fenfolk": "the fenfolk",
+  "fjordfolk": "the fjordfolk",
+  "forgefolk": "the forgefolk",
+  "hearthfolk": "the hearthfolk",
+  "hedgefolk": "the hedgefolk",
+  "imperial": "the old empire",
+  "steppe_riders": "the steppe riders",
+  "wellfolk": "the wellfolk"
+ },
+ "breach": {
+  "delving": "later delvers dug through it",
+  "collapse": "part of it fell in",
+  "flood": "a flood came through it",
+  "rebuild": "squatters walled parts of it anew"
+ },
+ "factions": {
+  "restless_dead": "the restless dead",
+  "grave_robbers": "grave robbers",
+  "cult": "a hidden cult",
+  "vermin": "vermin",
+  "beasts": "wild beasts",
+  "goblins": "goblins",
+  "bandits": "bandits",
+  "drowned": "the drowned",
+  "constructs": "old constructs",
+  "smugglers": "smugglers",
+  "elementals": "fire spirits",
+  "great_beast": "a great beast",
+  "house_dead": "the house's own dead",
+  "dragon_brood": "a dragon and its brood",
+  "wild_pack": "a hunting pack",
+  "swarm": "a swarm",
+  "gaolers": "gaolers for hire",
+  "forgotten": "the forgotten prisoners",
+  "sea_raiders": "sea raiders",
+  "haunting": "the haunting household",
+  "frost_folk": "the frost-folk",
+  "fey_court": "the fey court",
+  "siege_dead": "the siege dead",
+  "wardens": "the order's wardens"
+ },
+ "purposes": {},
+ "secrets": {
+  "tell": {
+   "draught": "A cold draught comes through the joints of this wall.",
+   "odd_brick": "One brick here is newer than the rest, and set proud of the wall.",
+   "scratches": "Scrape marks on the floor fan out from the foot of this wall, as if something heavy swung through it.",
+   "bones": "Bones are heaped against this wall, as if someone tried to hide what is behind them.",
+   "cache": "The floor is scuffed here, and the dust has been swept away in an arc.",
+   "": "Something about this wall is not right."
+  },
+  "plan": {
+   "": "A torn plan of these halls, the ink faded: it marks a room nobody drew a door to, behind the {side} wall of the {room}."
+  },
+  "rumour": {
+   "": "In the nearest village they say the builders hid a room off the {room}, and that {tell} gives it away."
+  },
+  "shortcut": {
+   "": "A door barred from the other side. Whoever comes back this way can open it.",
+   "lift": "A lift cage hangs here on its chain; from the deep end it can be wound up to this room.",
+   "rope": "A rope end hangs down a shaft here; someone who climbs out from the deep end can let it down.",
+   "lift_near": "Chain marks on the stone and a shaft beside the way in: a lift comes up here from the deep end, if someone winds it.",
+   "rope_near": "A shaft opens beside the way in, its lip worn by rope: whoever climbs out from the deep end can let one down."
+  },
+  "lore": {
+   "history": [
+    "A worn inscription: this place was made by {who} {years} years ago, for {built_for}.",
+    "A journal, the last pages water-stained: the writer counts the years since {who} left, and names what they made it for: {built_for}.",
+    "Names cut over a lintel, and under them a line of thanks to {who}, who made this place for {built_for}."
+   ],
+   "reveals": "Beneath it someone has scratched a small mark and an arrow, pointing to what they hid.",
+   "history_unknown": [
+    "A worn inscription, most of it chipped away: only a count of years survives, {years} of them.",
+    "Scratched tallies on the wall, rows of them, kept by someone who waited here a long time."
+   ]
+  },
+  "sides": {
+   "n": "north",
+   "s": "south",
+   "e": "east",
+   "w": "west"
+  },
+  "tell_word": {
+   "draught": "a cold draught",
+   "odd_brick": "one brick newer than the rest",
+   "scratches": "scrapes on the floor",
+   "bones": "a heap of bones",
+   "": "something odd about the wall"
+  }
+ }
+}

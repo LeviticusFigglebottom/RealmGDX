@@ -1014,6 +1014,8 @@ func _vault_playthrough(w: Node) -> void:
 	if al != null:
 		stops.append(["alcove", al.call("get_station_position", "alchemy_bench") as Vector3, 2.4])
 	stops.append(["seals", w.call("get_reliquary_altar_position") as Vector3, 1.6])
+	if hw != null and hw.has_method(&"get_warden_position"):
+		stops.append(["warden", hw.call("get_warden_position") as Vector3, 2.3])
 	for n: Node in w.find_children("*", "", true, false):
 		if n is RealmTravelWaypost3D:
 			stops.append(["way_out", (n as Node3D).global_position, 1.6])
@@ -1032,6 +1034,21 @@ func _vault_playthrough(w: Node) -> void:
 				await _save("play_stop_%02d_trap_caption" % si)
 				await _seconds(3.0)            # (the hurt line follows the trap's own sound caption)
 				await _save("play_stop_%02d_trap_caption_b" % si)
+			"warden":
+				# face to face with him from the lens behind, then what the key opens
+				var to := (st[1] as Vector3) - hero.global_position
+				hero.set("face_yaw", atan2(to.x, to.z))
+				hpc.call(&"set_view", &"tp")
+				hpc.set("cam_yaw", wrapf(atan2(to.x, to.z) + PI, -PI, PI))
+				await _seconds(1.0)
+				await _save("play_stop_%02d_warden" % si)
+				var lens: Camera3D = hpc.get("cam")
+				if lens != null:
+					print("LENS vault warden: %.2f m from his shoulders" % lens.global_position.distance_to(hero.global_position + Vector3.UP * 1.4))
+				w.call("action_open_warden_duel")
+				await _seconds(1.0)
+				await _save("play_stop_%02d_warden_duel" % si)
+				w.call("action_close_hazards_panel")
 			"loot":
 				await _key(&"interact")
 				await _seconds(1.0)

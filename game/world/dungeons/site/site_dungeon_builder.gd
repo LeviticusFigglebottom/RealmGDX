@@ -419,15 +419,24 @@ class _B extends RefCounted:
 		_tick("_materials")
 		vol.fill_box(Vector3i.ZERO, size - Vector3i.ONE, rock_id)
 		_tick("fill_box")
+		var fought := DungeonSpace.fought_rooms(plan, level)
 		room_ids = (L.rooms as Dictionary).keys()
 		room_ids.sort()
 		for id: String in room_ids:
 			rooms[id] = _rm(L.rooms[id])
+			var f: Dictionary = fought.get(id, {})
+			rooms[id]["clear"] = 0 if f.is_empty() else DungeonSpace.need_radius(int(f.n), bool(f.boss)) + 6
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
 		_tick("carve_rooms")
+		for id: String in room_ids:
+			_lay_room(rooms[id])                 # square rooms, whole stones at a time, before the ways are cut through them
+		_tick("lay_rooms")
+		if not natural and style != "stack":
+			SiteDressingRooms.raise_roofs(self, 0.45)
+			_tick("raise_roofs")
 		for e: Dictionary in edges:
 			_carve_edge(e)
 		_tick("carve_edges")
@@ -536,7 +545,8 @@ class _B extends RefCounted:
 			"octagon":
 				return absf(dx) / hx + absf(dz) / hz <= 1.42
 			"cross":
-				return absf(dz) <= maxf(hz * 0.5, 14.0) or absf(dx) <= maxf(hx * 0.5, 14.0)
+				var arm := minf(float(int(rm.clear) * 3 / 4), minf(hx, hz))
+				return absf(dz) <= maxf(hz * 0.5, maxf(14.0, arm)) or absf(dx) <= maxf(hx * 0.5, maxf(14.0, arm))
 		return true
 
 	func _carve_room(rm: Dictionary) -> void:
@@ -559,15 +569,16 @@ class _B extends RefCounted:
 					carve(Vector3i(x, fy, z0), Vector3i(x + 1, hi.y, z1 + 1))
 		elif shape == "cross":
 			var c: Vector2i = rm.c
-			var az := maxi(int(rm.hz) / 2, 14)
-			var ax := maxi(int(rm.hx) / 2, 14)
+			var arm := mini(int(rm.clear) * 3 / 4, mini(int(rm.hx), int(rm.hz)))      # the crossing holds the fight's disc
+			var az := maxi(int(rm.hz) / 2, maxi(14, arm))
+			var ax := maxi(int(rm.hx) / 2, maxi(14, arm))
 			carve(Vector3i(lo.x, fy, c.y - az), Vector3i(hi.x, hi.y, c.y + az))
 			carve(Vector3i(c.x - ax, fy, lo.z), Vector3i(c.x + ax, hi.y, hi.z))
 		else:
 			# rect, hall, cistern, a built chasm: a box, under a barrel vault on vaulted cultures and styles
 			var vh := 0
 			if not natural and (arch in ["round", "pointed", "horseshoe", "corbelled"] or style in ["channel_grid", "axial", "lattice"]) and ch >= 50:
-				vh = mini(14, ch - 40)
+				vh = clampi(ch - DungeonSpace.FIGHT_H - 3, 0, 14)
 			rm.vault = vh
 			carve(Vector3i(lo.x, fy, lo.z), Vector3i(hi.x, hi.y - vh, hi.z))
 			if vh > 0:
@@ -595,7 +606,7 @@ class _B extends RefCounted:
 		var hz := float(rm.hz)
 		var seed := int(VoxelVolume.hash3(c.x, fy, c.y) * 100000.0)
 		var lobes: Array = [[Vector2(0, 0), Vector2(hx * 0.98, hz * 0.98), 0.68]]
-		var nl := 2 if hx * hz < 1600.0 else 4
+		var nl := 2 if hx * hz < 1600.0 or hx * hz > 14000.0 else 4      # (a chamber 25 m across has its shape from its isles)
 		for i in nl:
 			var ox := (R.f() * 2.0 - 1.0) * 0.4
 			var oz := (R.f() * 2.0 - 1.0) * 0.4
@@ -611,14 +622,44 @@ class _B extends RefCounted:
 			var rad: Vector2 = lb[1]
 			var ry := float(ch) * float(lb[2])
 			vol.fill_blob(Vector3(c.x + o.x, float(hi.y) - ry, c.y + o.y), Vector3(rad.x, ry, rad.y), PackedInt32Array([0]), 0.3, seed, false)
+		_fight_dome(rm, ch)
 		# a flat floor (everything below it inside the box is rock again) and no floor under a low overhang:
 		# a column with less than 32 clear over the floor becomes wall
 		fill(Vector3i(lo.x - 4, 0, lo.z - 4), Vector3i(hi.x + 4, fy, hi.z + 4), rock_id)
 		var wid := gid(wall_g, 1)
-		for z in range(lo.z - 3, hi.z + 3):
-			for x in range(lo.x - 3, hi.x + 3):
-				if air(x, fy, z) and not air(x, fy + MIN_HEAD + 1, z):
+		var d := vol.get_data()                   # read once as bytes: a call a voxel was a third of a great cavern's build
+		var sx := size.x
+		var lay := size.x * size.z
+		var a0 := lay * fy
+		var a1 := lay * mini(fy + MIN_HEAD + 1, size.y - 1)
+		for z in range(maxi(lo.z - 3, 0), mini(hi.z + 3, size.z)):
+			var row := sx * z
+			for x in range(maxi(lo.x - 3, 0), mini(hi.x + 3, sx)):
+				if d[a0 + row + x] == 0 and d[a1 + row + x] != 0:
 					vol.fill_column(x, z, fy, fy + MIN_HEAD + 1, wid)
+
+	## However the rock swells, the floor a cave is fought on stands open: a low dome over it, higher in the middle.
+	func _fight_dome(rm: Dictionary, ch: int) -> void:
+		var cr := int(rm.clear)
+		if cr <= 0:
+			return
+		var c: Vector2i = rm.c
+		var fy := int(rm.fy)
+		var rise := maxi(0, ch - DungeonSpace.FIGHT_H - 6)
+		for dz in range(-cr - 5, cr + 6, 2):
+			for dx in range(-cr - 5, cr + 6, 2):
+				# the rim wanders a few voxels outward, never in
+				var d := sqrt(float(dx * dx + dz * dz))
+				if d > float(cr) + 5.0 * VoxelVolume.value_noise((c.x + dx) / 9.0, (c.y + dz) / 9.0, 23):
+					continue
+				var up := DungeonSpace.FIGHT_H + 1 + int(float(rise) * maxf(0.0, 1.0 - d * d / float(cr * cr)) * 0.8 + 4.0 * VoxelVolume.value_noise((c.x + dx) / 6.0, (c.y + dz) / 6.0, 29))
+				carve(Vector3i(c.x + dx, fy, c.y + dz), Vector3i(c.x + dx + 2, fy + up, c.y + dz + 2))
+
+	## On the floor a room is fought on (rm.clear about its middle).
+	func _on_fight(rm: Dictionary, x: int, z: int) -> bool:
+		var cr := int(rm.clear)
+		var c: Vector2i = rm.c
+		return cr > 0 and (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y) < cr * cr
 
 	## The onion-shell stones of a blob room: the wall rock with flowstone, a second rock and the room's own tint
 	## mixed in (fill_blob picks by noise along the list, so the mix reads as patches and bands).
@@ -890,18 +931,106 @@ class _B extends RefCounted:
 				return pal.ppick(&"ddirt", x, y, z, 6.0)
 		return pal.ppick(rock_g, x, y, z, 5.0)
 
-	func _skin_room(rm: Dictionary) -> void:
+	func _room_stone(rm: Dictionary) -> void:
+		rm.wall_g = wall_g
+		rm.wall_pat = wall_pat
+		# a breach level keeps the builder's masonry where it met the old work (its entry room)
+		if layer == "breach" and int((rm.r as Dictionary).get("depth", 9)) <= 0:
+			rm.wall_g = builder_wall_g
+			rm.wall_pat = builder_pat
+
+	## A square room's floor, walls and roof, laid in one native fill a stone (a voxel at a time this was most of a level's
+	## build). Only before the ways are cut: it paints without asking what is there.
+	func _lay_room(rm: Dictionary) -> void:
+		if bool(rm.blobby) or String(rm.shape) in ["round", "octagon", "tower", "cross"]:
+			return
+		_room_stone(rm)
+		rm["laid"] = true
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
-		var wg := wall_g
-		var wp := wall_pat
-		# a breach level keeps the builder's masonry where it met the old work (its entry room)
-		if layer == "breach" and int((rm.r as Dictionary).get("depth", 9)) <= 0:
-			wg = builder_wall_g
-			wp = builder_pat
-		rm.wall_g = wg
-		rm.wall_pat = wp
+		lay_floor(lo.x, hi.x, lo.z, hi.z, fy)
+		for side in 4:
+			var along_x := side < 2
+			var w: int = [lo.z - 1, hi.z, lo.x - 1, hi.x][side]
+			lay_wall(along_x, w, (lo.x if along_x else lo.z) - 1, (hi.x if along_x else hi.z) + 1, fy, hi.y + 1, rm.wall_g, rm.wall_pat)
+		var vh := int(rm.vault)
+		var long_x := (hi.x - lo.x) >= (hi.z - lo.z)
+		var n := (hi.z - lo.z) if long_x else (hi.x - lo.x)
+		var prev := hi.y - vh
+		for a in n:
+			var t := (float(a) + 0.5) / float(n) * 2.0 - 1.0
+			var y := hi.y - vh + (int(round(float(vh) * sqrt(maxf(0.0, 1.0 - t * t)))) if vh > 0 else 0)
+			lay_roof(long_x, (lo.z if long_x else lo.x) + a, lo.x if long_x else lo.z, hi.x if long_x else hi.z, mini(prev, y), y + 1, rm)
+			prev = y
+
+	## One course of roof, a voxel wide, from a0 to a1, painted y0 .. y1 (the step to its neighbour's height shows too).
+	func lay_roof(along_x: bool, at: int, a0: int, a1: int, y0: int, y1: int, rm: Dictionary) -> void:
+		var g: StringName = ceil_g if natural else rm.wall_g
+		var a := a0
+		while a < a1:
+			var e := mini(a + 3, a1)
+			var id := pal.ppick(g, a / 3 * 3 if along_x else at, y0, at if along_x else a / 3 * 3, 4.0)
+			fill(Vector3i(a, y0, at) if along_x else Vector3i(at, y0, a), Vector3i(e, y1, at + 1) if along_x else Vector3i(at + 1, y1, e), id)
+			a = e
+
+	func lay_floor(x0: int, x1: int, z0: int, z1: int, y: int) -> void:
+		match floor_pat:
+			"flag":
+				fill(Vector3i(x0, y - 1, z0), Vector3i(x1, y, z1), gid(&"dmortar", 1))
+				for tx in range(floori(x0 / 9.0), floori((x1 - 1) / 9.0) + 1):
+					var shift := posmod(tx, 2) * 4
+					for tz in range(floori((z0 + shift) / 9.0), floori((z1 - 1 + shift) / 9.0) + 1):
+						var a := Vector3i(maxi(x0, tx * 9 + 1), y - 1, maxi(z0, tz * 9 - shift + 1))
+						var b := Vector3i(mini(x1, tx * 9 + 9), y, mini(z1, tz * 9 - shift + 9))
+						if b.x > a.x and b.z > a.z:
+							fill(a, b, gid(&"dflag", int(VoxelVolume.hash3(tx, tz, y) * 3.99)))
+			"plank":
+				fill(Vector3i(x0, y - 1, z0), Vector3i(x1, y, z1), gid(&"dplank", 0))
+				for board in range(floori(z0 / 5.0), floori((z1 - 1) / 5.0) + 1):
+					var off := posmod(board, 3) * 11
+					for k in range(floori((x0 + off) / 29.0), floori((x1 - 1 + off) / 29.0) + 1):
+						var a := Vector3i(maxi(x0, k * 29 - off + 1), y - 1, maxi(z0, board * 5 + 1))
+						var b := Vector3i(mini(x1, k * 29 - off + 29), y, mini(z1, board * 5 + 5))
+						if b.x > a.x and b.z > a.z:
+							fill(a, b, gid(&"dplank", 1 + int(VoxelVolume.hash3(board, k, 3) * 2.9)))
+			_:
+				for z in range(z0, z1, 2):
+					for x in range(x0, x1, 2):
+						fill(Vector3i(x, y - 1, z), Vector3i(mini(x + 2, x1), y, mini(z + 2, z1)), floor_id(x, z, y))
+
+	## A wall's face (one voxel deep, in plane w), a0 .. a1 along it, y0 .. y1 up.
+	func lay_wall(along_x: bool, w: int, a0: int, a1: int, y0: int, y1: int, g: StringName, pat: String) -> void:
+		if pat in ["ashlar", "brick"]:
+			var cs := course if pat == "ashlar" else 3
+			var bl := block if pat == "ashlar" else 6
+			var bd := bond if pat == "ashlar" else 3
+			_wall_box(along_x, w, a0, a1, y0, y1, gid(&"dmortar", 0 if pat == "ashlar" else 1))
+			var shades: Array = pal.groups[g]
+			for row in range(floori(float(y0) / cs), floori(float(y1 - 1) / cs) + 1):
+				var off := posmod(row, 2) * bd
+				for k in range(floori(float(a0 + off) / bl), floori(float(a1 - 1 + off) / bl) + 1):
+					_wall_box(along_x, w, maxi(a0, k * bl - off + 1), mini(a1, k * bl - off + bl), maxi(y0, row * cs + 1), mini(y1, row * cs + cs),
+						int(shades[mini(shades.size() - 1, int(VoxelVolume.hash3(k, row, 7) * shades.size()))]))
+			return
+		for y in range(y0, y1, 2):
+			for a in range(a0, a1, 2):
+				_wall_box(along_x, w, a, mini(a + 2, a1), y, mini(y + 2, y1), wall_id(a if along_x else w, y, w if along_x else a, a, g, pat))
+
+	func _wall_box(along_x: bool, w: int, a0: int, a1: int, y0: int, y1: int, id: int) -> void:
+		if a1 <= a0 or y1 <= y0:
+			return
+		fill(Vector3i(a0, y0, w) if along_x else Vector3i(w, y0, a0), Vector3i(a1, y1, w + 1) if along_x else Vector3i(w + 1, y1, a1), id)
+
+	func _skin_room(rm: Dictionary) -> void:
+		if rm.has("laid"):
+			return
+		_room_stone(rm)
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var fy := int(rm.fy)
+		var wg: StringName = rm.wall_g
+		var wp: String = rm.wall_pat
 		for z in range(lo.z - 1, hi.z + 1):
 			for x in range(lo.x - 1, hi.x + 1):
 				if air(x, fy, z) and solid(x, fy - 1, z):
@@ -999,7 +1128,15 @@ class _B extends RefCounted:
 
 	# ------------------------------------------------------------------------------------------ placement helpers
 
+	## Nothing stands on a room's lanes, on another prop, or on the floor it is fought on (rm.clear, DungeonSpace).
 	func _rect_free(rm: Dictionary, r: Rect2i) -> bool:
+		var cr := int(rm.get("clear", 0))
+		if cr > 0:
+			var c: Vector2i = rm.c
+			var dx := maxi(0, maxi(r.position.x - c.x, c.x - (r.end.x - 1)))
+			var dz := maxi(0, maxi(r.position.y - c.y, c.y - (r.end.y - 1)))
+			if dx * dx + dz * dz < cr * cr:
+				return false
 		for ln: Rect2i in rm.lanes:
 			if ln.intersects(r):
 				return false
@@ -1193,8 +1330,7 @@ class _B extends RefCounted:
 			_:
 				_marker(pt, &"dmortar")
 		rm.erase("_annex")
-		if not in_annex:
-			_lane_to_centre(rm, access, 14)
+		_lane_to_centre(rm, access, 14)           # (an annex's throat runs from its middle, not from the stair's foot)
 		return pt
 
 	## Records a lane from p to the centre and carves its air (a prop-free, rock-free way at floor height), never
@@ -1202,13 +1338,27 @@ class _B extends RefCounted:
 	func _lane_to_centre(rm: Dictionary, p: Vector3i, w: int) -> void:
 		var c: Vector2i = rm.c
 		var lanes: Array = rm.lanes
-		lanes.append(Rect2i(mini(p.x, c.x) - w / 2, p.z - w / 2, absi(p.x - c.x) + w, w))
-		lanes.append(Rect2i(c.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w))
+		# by the wall first or straight out first: the one that does not run back through what stands there
+		var legs := [Rect2i(mini(p.x, c.x) - w / 2, p.z - w / 2, absi(p.x - c.x) + w, w), Rect2i(c.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w)]
+		var other := [Rect2i(p.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w), Rect2i(mini(p.x, c.x) - w / 2, c.y - w / 2, absi(p.x - c.x) + w, w)]
+		var hits := [0, 0]
+		for pr: Rect2i in rm.props:
+			for k in 2:
+				for leg: Rect2i in ([legs, other][k] as Array):
+					hits[k] += int(leg.grow(-2).intersects(pr))
+		var turned := int(hits[1]) < int(hits[0])
+		if turned:
+			legs = other
+		lanes.append_array(legs)
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))
+		if turned:
+			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
+			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
+			return
 		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
 		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
 
@@ -1682,7 +1832,7 @@ class _B extends RefCounted:
 				y += 1
 			if y >= size.y - 2:
 				continue
-			var ln := mini(4 + R.i(0, 10), y - fy - HEAD - 5)
+			var ln := mini(4 + R.i(0, 10), y - fy - (DungeonSpace.FIGHT_H + 3 if _on_fight(rm, x, z) else HEAD + 5))
 			if ln < 3:
 				continue
 			vol.fill_taper(Vector3(x + 0.5, y + 1, z + 0.5), Vector3(x + 0.5, y - ln, z + 0.5), 2.5, 0.4, ids(wall_g if wall_g != &"ddirt" else rock_g), x + z, true)
@@ -1700,7 +1850,7 @@ class _B extends RefCounted:
 		for cb: Dictionary in corr_boxes:
 			if bool(cb.stair):
 				continue
-			_frames(cb.lo, cb.hi, int(cb.ax), 16)
+			_frames(cb.lo, cb.hi, int(cb.ax), 16, {}, corr_boxes.filter(func(o: Dictionary) -> bool: return String(o.edge) == String(cb.edge) and int(o.ax) != int(cb.ax)))
 			var lo: Vector3i = cb.lo
 			var hi: Vector3i = cb.hi
 			if maxi(hi.x - lo.x, hi.z - lo.z) > 40:
@@ -1711,7 +1861,8 @@ class _B extends RefCounted:
 				var ax := 0 if int(rm.hx) >= int(rm.hz) else 2
 				_frames(rm.lo, Vector3i(rm.hi.x, mini(int(rm.hi.y), int(rm.fy) + 44), rm.hi.z), ax, 20, rm)
 
-	func _frames(lo: Vector3i, hi: Vector3i, ax: int, bay: int, rm: Dictionary = {}) -> void:
+	## `bends`: the same way's runs across this one; where they meet no frame stands (its posts would close the other).
+	func _frames(lo: Vector3i, hi: Vector3i, ax: int, bay: int, rm: Dictionary = {}, bends: Array = []) -> void:
 		var len := (hi.x - lo.x) if ax == 0 else (hi.z - lo.z)
 		var a := bay / 2
 		var fy := lo.y
@@ -1722,7 +1873,8 @@ class _B extends RefCounted:
 			var cm := (c0 + c1) / 2
 			var px := u if ax == 0 else cm
 			var pz := cm if ax == 0 else u
-			if not air(px, fy, pz):
+			var in_bend := bends.any(func(o: Dictionary) -> bool: return px >= int(o.lo.x) - 2 and px < int(o.hi.x) + 2 and pz >= int(o.lo.z) - 2 and pz < int(o.hi.z) + 2)
+			if in_bend or not air(px, fy, pz):
 				a += bay
 				continue
 			var top := fy
@@ -1733,13 +1885,16 @@ class _B extends RefCounted:
 				continue
 			# find the walls across at this bay
 			# in a room the posts stand inside its own walls (never out in a doorway's corridor)
-			var reach := 0 if not rm.is_empty() else 6
+			var reach := 0 if not rm.is_empty() else 3
 			var w0 := cm
 			while w0 > c0 - reach and air(u if ax == 0 else w0 - 1, fy + 2, w0 - 1 if ax == 0 else u):
 				w0 -= 1
 			var w1 := cm
 			while w1 < c1 + reach and air(u if ax == 0 else w1 + 1, fy + 2, w1 + 1 if ax == 0 else u):
 				w1 += 1
+			if rm.is_empty() and w1 - w0 < c1 - c0:      # a bend, where another frame's post stands across: none here
+				a += bay
+				continue
 			for t in 2:
 				for side: int in [w0, w0 + 1, w1 - 1, w1]:
 					var x := (u + t) if ax == 0 else side
@@ -1822,7 +1977,7 @@ class _B extends RefCounted:
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
 			if int(rm.hx) >= 22 and int(rm.hz) >= 22:
-				_colonnade(rm, 8, 12)
+				_colonnade(rm, 8, 26)               # a body and its shoulders pass between two columns (they stood as a fence)
 			_tile_band(rm)
 
 	func _colonnade(rm: Dictionary, inset: int, pitch: int) -> void:
@@ -1929,7 +2084,7 @@ class _B extends RefCounted:
 		while a <= half - 10:
 			for s: int in [-1, 1]:
 				_pillar(rm, Vector2i(c.x + a, c.y + s * across) if along_x else Vector2i(c.x + s * across, c.y + a), 3)
-			a += 16
+			a += 30
 
 	## Tower: a plinth course round every storey and buttress ribs in the round rooms.
 	func _style_stack() -> void:
@@ -2001,7 +2156,7 @@ class _B extends RefCounted:
 		elif shape == "cistern":
 			_basin(rm, 9, 12, "water", false)
 		elif f.has("sunken_pool"):
-			_basin(rm, maxi(8, mini(int(rm.hx), int(rm.hz)) / 3), 6, "water", false)
+			_basin(rm, maxi(8, mini(int(rm.hx), int(rm.hz)) / 3), 6 if int(rm.clear) == 0 else DungeonSpace.STEP - 1, "water", false)
 		elif f.has("pool"):
 			_pool(rm)
 		if f.has("chasm_bridge") or f.has("chasm_edge"):
@@ -2022,16 +2177,24 @@ class _B extends RefCounted:
 			lanes.append(ln.grow(2))
 		for pr: Rect2i in rm.props:
 			lanes.append(pr.grow(3))
+		var isle := depth >= DungeonSpace.STEP and int(rm.clear) > 0      # the fight has an island; knee-deep water is floor
+		var cr2 := int(rm.clear) * int(rm.clear)
+		var mid: Vector2i = rm.c
 		for z in range(lo.z + m, hi.z - m):
+			# the row's dry stretches first, then only the wet columns are asked about
+			var dry: Array = []
+			for ln: Rect2i in lanes:
+				if z >= ln.position.y and z < ln.end.y:
+					dry.append(ln)
 			for x in range(lo.x + m, hi.x - m):
-				if not inside(rm, x, z) or not air(x, fy, z):
+				if isle and (x - mid.x) * (x - mid.x) + (z - mid.y) * (z - mid.y) < cr2:
 					continue
 				var on_lane := false
-				for ln: Rect2i in lanes:
-					if ln.has_point(Vector2i(x, z)):
+				for ln: Rect2i in dry:
+					if x >= ln.position.x and x < ln.end.x:
 						on_lane = true
 						break
-				if on_lane:
+				if on_lane or not inside(rm, x, z) or not air(x, fy, z):
 					continue
 				if islands and VoxelVolume.value_noise(x / 11.0, z / 11.0, int(rm.c.x)) > 0.74:
 					continue
@@ -2078,6 +2241,12 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var along_x := int(rm.hx) < int(rm.hz)
 		var c: Vector2i = rm.c
+		if int(rm.clear) > 0:                    # beside the floor that is fought on, where the room is long enough
+			var off := int(rm.clear) + 10
+			if off + 12 > (int(rm.hz) if along_x else int(rm.hx)):
+				return
+			off *= 1 if VoxelVolume.hash3(c.x, c.y, 61) < 0.5 else -1
+			c += Vector2i(0, off) if along_x else Vector2i(off, 0)
 		for z in range(lo.z + 2, hi.z - 2):
 			for x in range(lo.x + 2, hi.x - 2):
 				var d := absi(z - c.y) if along_x else absi(x - c.x)
@@ -2609,7 +2778,7 @@ class _B extends RefCounted:
 				var p: Vector3i = d.p
 				var n: Vector3i = d.n
 				var w := int(d.w)
-				var h := mini(int(d.h), HEAD + 6)
+				var h := mini(int(d.h), HEAD + 14)
 				var side := Vector3i(absi(n.z), 0, absi(n.x))
 				doors.append({id = "%s:%s" % [String(d.edge), id], base = p + n, n = n, w = w, h = h, depth = 3, room = id, edge = String(d.edge)})
 				if natural or bool(rm.blobby):
@@ -3036,7 +3205,7 @@ class _B extends RefCounted:
 			return
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			var n := 1 + int(rm.hx) * int(rm.hz) / 900
+			var n := mini(9, 1 + int(rm.hx) * int(rm.hz) / 900)
 			for i in n:
 				match R.pick_w(ops):
 					"camp":
@@ -3084,13 +3253,8 @@ class _B extends RefCounted:
 		var cx := lo.x if west else hi.x - 1
 		var cz := lo.z if north else hi.z - 1
 		var y0 := fy + HEAD + 2
-		for k in 12:
-			for t in 12:
-				var x := cx + (t if west else -t)
-				var z := cz + (k if north else -k)
-				var y := y0 + (24 - t - k) / 3
-				if air(x, y, z) and VoxelVolume.hash3(x, y, z) < 0.5:
-					put(x, y, z, &"sweb")
+		SiteDressingKit.soft(self, "nets", {pos = Vector3(cx + (0.0 if west else 1.0), y0 + 6 + R.i(0, 8), cz + (0.0 if north else 1.0)),
+			x = 1.0 if west else -1.0, z = 1.0 if north else -1.0})
 		(anchors.webs as Array).append(Vector3(cx, y0 + 4, cz))
 
 	func _scorch(rm: Dictionary, g: StringName, n: int) -> void:
@@ -3115,6 +3279,15 @@ class _B extends RefCounted:
 	# ------------------------------------------------------------------------------------------ light + life + gore
 
 	func _lights() -> void:
+		var ways: Array = []                     # a passage has a little light of its own, as a room has
+		for cb: Dictionary in corr_boxes:
+			var lo: Vector3i = cb.lo
+			var hi: Vector3i = cb.hi
+			var ln := maxi(hi.x - lo.x, hi.z - lo.z)
+			if ln < 28 or String(cb.kind) == "crawl":
+				continue
+			ways.append(Vector3((lo.x + hi.x) * 0.5, hi.y - 14, (lo.z + hi.z) * 0.5))
+		anchors["way"] = ways
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
 			if natural:
@@ -3201,7 +3374,7 @@ class _B extends RefCounted:
 					continue
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
-				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - HEAD - 2)
+				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
 				for k in range(1, ln):
 					put(x, y - k, z, g)
 

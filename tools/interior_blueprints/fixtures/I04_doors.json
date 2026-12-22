@@ -1,0 +1,384 @@
+{
+ "format": "realm-interior-blueprints",
+ "schema_version": 1,
+ "doc": "Planted fault (I04_doors): a 0.6 m doorway",
+ "wealth": {
+  "order": [
+   "poor",
+   "common",
+   "well_off",
+   "rich"
+  ],
+  "aliases": {
+   "0": "poor",
+   "1": "common",
+   "2": "well_off",
+   "3": "rich",
+   "modest": "common",
+   "middling": "common",
+   "wealthy": "well_off",
+   "well-off": "well_off"
+  }
+ },
+ "vocab": {
+  "changes": [
+   "poverty",
+   "fire",
+   "abandoned",
+   "new_owner",
+   "siege",
+   "famine"
+  ],
+  "door_kinds": [
+   "front",
+   "back",
+   "internal",
+   "stair",
+   "hatch"
+  ],
+  "light_kinds": [
+   "hearth",
+   "candle",
+   "lamp_hung",
+   "sconce",
+   "window",
+   "brazier",
+   "oven",
+   "forge",
+   "lantern"
+  ],
+  "hung_light": "lamp_hung",
+  "loot_kinds": [
+   "chest",
+   "strongbox",
+   "stash",
+   "hidden",
+   "shelf",
+   "loose",
+   "till",
+   "offering"
+  ]
+ },
+ "sleep_purposes": [
+  "home_room",
+  "bedroom",
+  "loft",
+  "guest_room",
+  "dormitory",
+  "servants_room",
+  "priest_cell",
+  "sick_ward"
+ ],
+ "work_purposes": [
+  "forge",
+  "bakehouse",
+  "weaving_room",
+  "tailor_room",
+  "joinery",
+  "cooperage",
+  "tan_shed",
+  "brewhouse",
+  "pottery",
+  "stillroom",
+  "fish_shed",
+  "barn_floor",
+  "byre",
+  "larder",
+  "wood_shed",
+  "goldsmith_shop",
+  "shop_floor",
+  "bake_shop",
+  "cloth_shop",
+  "apothecary_shop",
+  "taproom",
+  "kitchen",
+  "nave",
+  "sanctum",
+  "counting_room",
+  "assembly_hall",
+  "guild_hall",
+  "great_hall",
+  "home_room",
+  "hall",
+  "sick_ward"
+ ],
+ "coverage": {
+  "blueprints_min": 1,
+  "home_wealth": [],
+  "kinds": [
+   "store"
+  ]
+ },
+ "trades": {},
+ "buildings": {
+  "stores": {
+   "kind": "store",
+   "home": false,
+   "types": [
+    "warehouse"
+   ],
+   "wealth": [
+    "poor",
+    "common",
+    "well_off",
+    "rich"
+   ],
+   "trades": [
+    "*"
+   ],
+   "rooms": [
+    {
+     "purpose": "store",
+     "count": [
+      1,
+      2
+     ],
+     "storey": "ground",
+     "required": true
+    }
+   ],
+   "near": [],
+   "far": []
+  }
+ },
+ "blueprints": [
+  {
+   "id": "store_room",
+   "purposes": [
+    "store"
+   ],
+   "buildings": [
+    "stores"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     3.0,
+     6.0
+    ],
+    "d": [
+     3.0,
+     5.0
+    ],
+    "h": [
+     2.4,
+     3.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 0.6,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crate_stack",
+     "at": [
+      0.133,
+      0.133
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "store"
+    },
+    {
+     "prop": "sack_pile",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": 0.2
+     },
+     "facing": "e",
+     "purpose": "store"
+    },
+    {
+     "prop": "barrel",
+     "by": {
+      "of": 0,
+      "side": "s"
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "prop": "chest",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": -0.4
+     },
+     "facing": "s",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.6,
+     "at": [
+      0.5,
+      0.667
+     ]
+    }
+   ],
+   "sight": [],
+   "work": [],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "stash",
+     "of": 1,
+     "off": 0.3,
+     "side": "s",
+     "along": -0.2
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "crates",
+     "weight": 1,
+     "swap": {
+      "sack_pile": "crate"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "chest"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "sack_pile",
+      "crate_stack"
+     ],
+     "add": [
+      {
+       "prop": "ash_heap",
+       "at": [
+        0.533,
+        0.7
+       ],
+       "facing": "s"
+      },
+      {
+       "prop": "soot_marks",
+       "at": [
+        0.5,
+        0.167
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "prop": "debris",
+       "at": [
+        0.533,
+        0.7
+       ],
+       "facing": "s"
+      },
+      {
+       "prop": "cobwebs",
+       "at": [
+        0.867,
+        0.133
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "prop": "bundle",
+       "at": [
+        0.533,
+        0.7
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "barrel": "water_butt"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "prop": "water_bucket",
+       "at": [
+        0.533,
+        0.7
+       ],
+       "facing": "s"
+      },
+      {
+       "prop": "ration_tally",
+       "at": [
+        0.5,
+        0.167
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "prop": "empty_sacks",
+       "at": [
+        0.533,
+        0.7
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A store: crates stacked in the corner, sacks beside them, a barrel, the chest with the tally in the far corner.",
+   "store": true
+  }
+ ]
+}

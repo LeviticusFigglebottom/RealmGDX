@@ -1,0 +1,3814 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "haunted_manor",
+ "props": {
+  "manor_portrait": {
+   "size": [
+    1.4,
+    0.1,
+    1.8
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "manor_dust_sheet": {
+   "size": [
+    1.6,
+    1.0,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "manor_harpsichord": {
+   "size": [
+    1.0,
+    2.0,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "manor_cradle": {
+   "size": [
+    0.8,
+    1.2,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "manor_grand_bed": {
+   "size": [
+    2.0,
+    2.4,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a family's house, to live in: a long gallery for its portraits, a nursery, servants below stairs, until one night went wrong",
+  "rooms": [
+   {
+    "purpose": "entrance_hall",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "long_gallery",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall"
+    ]
+   },
+   {
+    "purpose": "drawing_room",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "dining_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "nursery",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "servants_hall",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "manor_library",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "wine_cellar",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "maids_room",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "family_strongroom",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "stewards_office",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "dumbwaiter",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "master_bedchamber",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "priest_hole",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "grand_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "cellar_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "ballroom",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "dining_hall",
+    "servants_hall"
+   ],
+   [
+    "stewards_office",
+    "entrance_hall"
+   ],
+   [
+    "nursery",
+    "master_bedchamber"
+   ],
+   [
+    "family_strongroom",
+    "master_bedchamber"
+   ]
+  ],
+  "far": [
+   [
+    "master_bedchamber",
+    "entrance_hall"
+   ],
+   [
+    "priest_hole",
+    "servants_hall"
+   ]
+  ],
+  "reuse": {
+   "grave_robbers": {
+    "family_strongroom": "plunder_store",
+    "dining_hall": "robbers_camp"
+   },
+   "cult": {
+    "ballroom": "rite_hall",
+    "manor_library": "forbidden_reading"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "manor_entrance_hall",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "entrance_hall"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "manor_dust_sheet",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "candles",
+     "h": 1.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "stopped_clock"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The entrance hall: a stopped clock, hats on the pegs, a coat over a chair as if its owner stepped out a moment ago."
+  },
+  {
+   "id": "manor_long_gallery",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "long_gallery"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    },
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    },
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    },
+    {
+     "prop": "bench",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "turned_portraits"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The long gallery: portraits of the family the whole length of it, every one turned to face the wall but one."
+  },
+  {
+   "id": "manor_drawing_room",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "drawing_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "hearth",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "manor_dust_sheet",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "card_hand"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A drawing room: chairs round a cold hearth, a card game laid out, one hand thrown down."
+  },
+  {
+   "id": "manor_dining_hall",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "dining_hall"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "long_table",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "poisoned_cup"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The dining hall: a long table laid for a feast that rotted where it stood, one chair knocked back."
+  },
+  {
+   "id": "manor_nursery",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "nursery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "manor_cradle",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bed",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "chest",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "nursery_rhyme"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The nursery: a cradle that rocks, a rocking horse, a song you almost hear."
+  },
+  {
+   "id": "manor_servants_hall",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "servants_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "long_table",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "bench",
+     "at": "wall"
+    },
+    {
+     "prop": "manor_dust_sheet",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "bell_board"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The servants' hall below stairs: a long table, a row of bells on the wall, one still swinging."
+  },
+  {
+   "id": "manor_library",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "manor_library"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "bookcase",
+     "at": "wall"
+    },
+    {
+     "prop": "desk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "open_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The library: shelves to the ceiling, a ladder on its rail, the old lord's chair with the book still open on it."
+  },
+  {
+   "id": "manor_wine_cellar",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "wine_cellar"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "barrel_rack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "barrel_rack",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "barrel",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "swung_rack"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The wine cellar: racks of dusty bottles, one rack swung out from the wall."
+  },
+  {
+   "id": "manor_maids_room",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "maids_room"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cot",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "maids_letter"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "unsent_letter"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A maid's room under the eaves: a narrow bed, a chest, a letter she never sent."
+  },
+  {
+   "id": "manor_family_strongroom",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "family_strongroom"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "family_plate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "deed_box"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The family strongroom: the plate, the deeds, the jewels the lady was buried without."
+  },
+  {
+   "id": "manor_stewards_office",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "stewards_office"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall"
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "stewards_ledger"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The steward's office: ledgers to the ceiling and the house's keys in a locked case, the case open."
+  },
+  {
+   "id": "manor_dumbwaiter",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "dumbwaiter"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "winch",
+     "at": "wall"
+    },
+    {
+     "prop": "shelf",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "dumbwaiter_rope"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The dumbwaiter's shaft and its rope; haul it and something comes up from below that should not."
+  },
+  {
+   "id": "manor_master_bedchamber",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "master_bedchamber"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "manor_grand_bed",
+     "at": "wall",
+     "min_side": 17.0
+    },
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall",
+     "min_side": 13.5
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "lords_signet"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "the_crime"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 14.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 14.0
+      }
+     ]
+    }
+   ],
+   "doc": "The master bedchamber, where it happened: the great bed, the curtains drawn, and whoever did it, still there."
+  },
+  {
+   "id": "manor_priest_hole",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "priest_hole"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "confession"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "hollow_panel"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A priest hole behind the panelling: room for one man, a candle, and a confession written in a hurry."
+  },
+  {
+   "id": "manor_stairs",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "grand_stair",
+    "cellar_stair"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    },
+    {
+     "prop": "banner",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "footsteps"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A stair of the house: the grand one with its carpet runner, or the cellar stair worn by servants' feet."
+  },
+  {
+   "id": "manor_ballroom",
+   "kinds": [
+    "haunted_manor"
+   ],
+   "purposes": [
+    "ballroom"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "manor_harpsichord",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "manor_portrait",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "dance_card"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "manor_portrait"
+     ],
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "tapestry"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "manor_portrait",
+      "bookcase",
+      "bed"
+     ]
+    },
+    "occupant": {
+     "haunting": {
+      "add": [
+       {
+        "prop": "manor_portrait",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       },
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "manor_dust_sheet",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The ballroom, where the dancers still turn on some nights, a harpsichord in the corner playing itself."
+  }
+ ]
+}

@@ -1,0 +1,5002 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "warren",
+ "props": {
+  "warren_bedding": {
+   "size": [
+    2.0,
+    1.5,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "warren_junk": {
+   "size": [
+    1.8,
+    1.2,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "warren_junk_throne": {
+   "size": [
+    2.4,
+    1.8,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "warren_spit": {
+   "size": [
+    2.0,
+    0.8,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "warren_trophy_pole": {
+   "size": [
+    0.5,
+    0.5,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "warren_war_drum": {
+   "size": [
+    1.4,
+    1.4,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "warren_mushroom_bed": {
+   "size": [
+    3.0,
+    1.2,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": true
+  },
+  "warren_pen_fence": {
+   "size": [
+    3.0,
+    0.3,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "warren_crawl_hole": {
+   "size": [
+    1.0,
+    0.3,
+    1.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a goblin tribe's burrows, dug a family at a time with no plan, to sleep, breed, hoard and raid from",
+  "rooms": [
+   {
+    "purpose": "warren_hole",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "sentry_nook",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "entry",
+    "roles": [
+     "side",
+     "junction"
+    ]
+   },
+   {
+    "purpose": "crawl",
+    "count": [
+     0,
+     8
+    ],
+    "zone": "any",
+    "roles": [
+     "side",
+     "junction"
+    ]
+   },
+   {
+    "purpose": "sleeping_burrow",
+    "count": [
+     1,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "cook_pit",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "midden",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "dung_pit",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "fungus_farm",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "pen",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "wolf_kennel",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "trophy_den",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "war_drum_den",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "dead_burrow",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "shiny_hoard",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward",
+     "secret"
+    ]
+   },
+   {
+    "purpose": "shaman_den",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "drop_gate",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "escape_hole",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "up_burrow",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "down_burrow",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "mushroom_court",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece",
+     "room"
+    ]
+   },
+   {
+    "purpose": "slave_pen",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "boss_den",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "cook_pit",
+    "midden"
+   ],
+   [
+    "cook_pit",
+    "pen"
+   ],
+   [
+    "fungus_farm",
+    "midden"
+   ],
+   [
+    "sentry_nook",
+    "warren_hole"
+   ],
+   [
+    "wolf_kennel",
+    "warren_hole"
+   ],
+   [
+    "shiny_hoard",
+    "boss_den"
+   ],
+   [
+    "escape_hole",
+    "boss_den"
+   ],
+   [
+    "slave_pen",
+    "dead_burrow"
+   ],
+   [
+    "trophy_den",
+    "boss_den"
+   ],
+   [
+    "sleeping_burrow",
+    "cook_pit"
+   ]
+  ],
+  "far": [
+   [
+    "sleeping_burrow",
+    "warren_hole"
+   ],
+   [
+    "shiny_hoard",
+    "warren_hole"
+   ],
+   [
+    "boss_den",
+    "warren_hole"
+   ],
+   [
+    "shaman_den",
+    "midden"
+   ],
+   [
+    "slave_pen",
+    "warren_hole"
+   ]
+  ],
+  "reuse": {
+   "goblins": {
+    "trophy_den": "chief_hall",
+    "slave_pen": "fighting_pit",
+    "shaman_den": "totem_den",
+    "dead_burrow": "dung_hole",
+    "sleeping_burrow": "sleeping_burrow"
+   },
+   "vermin": {
+    "sleeping_burrow": "rat_nest",
+    "midden": "feeding_ground",
+    "pen": "nest",
+    "fungus_farm": "gnawed_farm",
+    "boss_den": "rat_king_den"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "warren_hole_mouth",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "warren_hole"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.2,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.0
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 1.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "palisade"
+    },
+    {
+     "at": [
+      0.82,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "palisade"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "anchor": "wall:w",
+     "prop": "warren_trophy_pole"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "warren_junk"
+    },
+    {
+     "at": [
+      0.98,
+      0.6
+     ],
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.98,
+      0.6
+     ],
+     "kind": "sconce",
+     "h": 1.8
+    },
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "daylight_mouth",
+     "h": 2.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.18,
+      0.97
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.82,
+      0.97
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.25,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.3
+     ],
+     "kind": "crawl"
+    },
+    {
+     "at": [
+      0.08,
+      0.9
+     ],
+     "kind": "behind_palisade"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.1,
+      0.25
+     ],
+     "kind": "junk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.02,
+      0.6
+     ],
+     "kind": "skulls"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "staked",
+     "weight": 3
+    },
+    {
+     "id": "drum_post",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "warren_war_drum"
+      }
+     ]
+    },
+    {
+     "id": "bare",
+     "weight": 1,
+     "remove": [
+      "palisade"
+     ]
+    }
+   ],
+   "doc": "The hole in the hillside: a stick palisade either side of the mouth, a skull pole to warn, a sentry crawl off one side."
+  },
+  {
+   "id": "warren_sleeping_heap",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "sleeping_burrow"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.0,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 1.2
+    },
+    {
+     "side": "n",
+     "at": 0.75,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       3
+      ],
+      "span": 0.5
+     },
+     "prop": "warren_bedding"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       3
+      ],
+      "span": 0.5
+     },
+     "prop": "warren_bedding"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "warren_bedding"
+    },
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "chest"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "embers",
+     "h": 0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.3,
+     0.75
+    ],
+    [
+     0.7,
+     0.75
+    ],
+    [
+     0.7,
+     0.3
+    ],
+    [
+     0.3,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "bedding"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.08,
+      0.3
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.05,
+      0.6
+     ],
+     "kind": "bedding"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "kind": "scratched_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.0,
+        "prop": "nest"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "warren_bedding"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_fire",
+     "weight": 3
+    },
+    {
+     "id": "cold",
+     "weight": 1,
+     "remove": [
+      "hearth_fire"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "sack_pile"
+      }
+     ]
+    },
+    {
+     "id": "crowded",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.7,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "warren_bedding"
+      }
+     ]
+    }
+   ],
+   "doc": "Where a goblin family sleeps in a heap: straw and furs round the walls, one fire by the back wall, a chest of stolen things."
+  },
+  {
+   "id": "warren_midden_pit",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "midden",
+    "dung_pit"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.08
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.35,
+      0.2
+     ],
+     "prop": "horse_bones"
+    },
+    {
+     "at": [
+      0.07,
+      0.07
+     ],
+     "min_side": 10.5,
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "bone_midden"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 12.0,
+     "prop": "spoil_heap"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.2
+     ],
+     "kind": "rot_glow",
+     "h": 0.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.1
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ],
+    [
+     0.75,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.75,
+      0.15
+     ],
+     "kind": "under_heap"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.18
+     ],
+     "kind": "midden_dig"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.35,
+      0.2
+     ],
+     "kind": "bones"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "heaped",
+     "weight": 3
+    },
+    {
+     "id": "dug_over",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The tribe's rubbish: bone and dung heaped against the far wall, gnawed, stinking, and full of what the tribe threw away."
+  },
+  {
+   "id": "warren_fungus_farm",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "fungus_farm"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": 2,
+      "span": 0.4
+     },
+     "min_side": 11.0,
+     "prop": "warren_mushroom_bed"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": 2,
+      "span": 0.4
+     },
+     "min_side": 11.0,
+     "prop": "warren_mushroom_bed"
+    },
+    {
+     "at": [
+      0.75,
+      0.04
+     ],
+     "anchor": "wall:n",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.55,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "tool_rack"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "glowcap",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.94,
+      0.5
+     ],
+     "kind": "glowcap",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.08,
+      0.5
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "among_caps"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.1
+     ],
+     "kind": "barrel"
+    }
+   ],
+   "clue_spots": [],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "beds",
+     "weight": 3
+    },
+    {
+     "id": "overgrown",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    }
+   ],
+   "doc": "Dung-fed mushroom beds down both walls, glowing faintly; a water barrel and the tribe's digging sticks."
+  },
+  {
+   "id": "warren_trophy_den",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "trophy_den",
+    "war_drum_den"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.2,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.4,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.15,
+      0.06
+     ],
+     "prop": "warren_trophy_pole"
+    },
+    {
+     "at": [
+      0.85,
+      0.06
+     ],
+     "prop": "warren_trophy_pole"
+    },
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "warren_war_drum"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.7,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.06
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.1
+     ],
+     "kind": "behind_pole"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.08,
+      0.5
+     ],
+     "kind": "weapon_rack"
+    },
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "drum_offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "kind": "banner"
+    },
+    {
+     "at": [
+      0.08,
+      0.5
+     ],
+     "kind": "trophy"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "skull_poles",
+     "weight": 3
+    },
+    {
+     "id": "armour_trophies",
+     "weight": 2,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 9.5,
+       "prop": "armour_stand"
+      },
+      {
+       "at": "wall",
+       "min_side": 9.5,
+       "prop": "armour_stand"
+      }
+     ]
+    }
+   ],
+   "doc": "The tribe's pride: skull poles, a war drum under the banner when there is room for it, the weapons of beaten foes on a rack."
+  },
+  {
+   "id": "warren_cook_pit",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "cook_pit"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.2,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.7,
+     "w": 1.4
+    },
+    {
+     "side": "n",
+     "at": 0.2,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.85,
+      0.06
+     ],
+     "anchor": "wall:n",
+     "prop": "warren_spit"
+    },
+    {
+     "at": [
+      0.85,
+      0.14
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      1.0,
+      0.9
+     ],
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "meat_hooks"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.0,
+     "prop": "butcher_block"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "cauldron"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.14
+     ],
+     "kind": "fire",
+     "h": 0.4
+    },
+    {
+     "at": [
+      0.95,
+      0.25
+     ],
+     "kind": "cauldron_glow",
+     "h": 0.9
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.75,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "smoke"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.5
+     ],
+     "kind": "block"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "hooks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "hearth_fire"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "spit",
+     "weight": 3
+    },
+    {
+     "id": "stewpot",
+     "weight": 2,
+     "remove": [
+      "warren_spit"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "cauldron"
+      }
+     ]
+    }
+   ],
+   "doc": "A fire pit in the corner under a roasting spit, the stewpot, hooks of meat no one should ask about."
+  },
+  {
+   "id": "warren_pen",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "pen",
+    "wolf_kennel"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     13
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.0,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 1.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.2
+     ],
+     "facing": "s",
+     "min_side": 12.0,
+     "prop": "warren_pen_fence"
+    },
+    {
+     "at": [
+      0.8,
+      0.2
+     ],
+     "facing": "s",
+     "min_side": 12.0,
+     "prop": "warren_pen_fence"
+    },
+    {
+     "at": [
+      0.2,
+      0.07
+     ],
+     "prop": "straw_pile"
+    },
+    {
+     "at": [
+      0.8,
+      0.02
+     ],
+     "anchor": "wall:n",
+     "prop": "quench_trough"
+    },
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "prop": "chains"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "torch",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.18
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.8,
+      0.18
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.2,
+      0.06
+     ],
+     "kind": "pen"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "kind": "feed_sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "chain"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.0,
+        "prop": "nest"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "warren_bedding"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_pens",
+     "weight": 3
+    },
+    {
+     "id": "open_pen",
+     "weight": 1,
+     "remove": [
+      "warren_pen_fence"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "bone_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "Pens along the back wall for wolves, boars or worse, fenced with lashed sticks in a bigger burrow; a trough, a stake and its chain."
+  },
+  {
+   "id": "warren_dead_burrow",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "dead_burrow",
+    "crawl"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     7
+    ],
+    "d": [
+     7,
+     9
+    ],
+    "h": [
+     3.0,
+     3.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "warren_crawl_hole"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "crawl"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.55
+     ],
+     "kind": "bones"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.85,
+      0.55
+     ],
+     "kind": "bones"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bone_pile"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "dug_out",
+     "weight": 2
+    },
+    {
+     "id": "rooted",
+     "weight": 2,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "root_mass"
+      }
+     ]
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "A burrow given up when it fell in or something died in it: rubble, old bones, a crawl hole on into the dark."
+  },
+  {
+   "id": "warren_sentry_nook",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "sentry_nook",
+    "crawl"
+   ],
+   "roles": [
+    "side",
+    "junction"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     4,
+     6
+    ],
+    "d": [
+     4,
+     6
+    ],
+    "h": [
+     3.0,
+     3.2
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 1.2
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "warren_bedding"
+    },
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "sconce",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.15
+     ],
+     "kind": "nook"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "bedding"
+    }
+   ],
+   "clue_spots": [],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "spyhole",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.5
+       ],
+       "prop": "murder_hole"
+      }
+     ]
+    }
+   ],
+   "doc": "A scraped nook where one goblin is meant to keep watch and usually sleeps."
+  },
+  {
+   "id": "warren_shiny_hoard",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "shiny_hoard"
+   ],
+   "roles": [
+    "reward",
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     8
+    ],
+    "d": [
+     6,
+     9
+    ],
+    "h": [
+     3.0,
+     3.4
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "warren_junk"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "kind": "stolen_candles",
+     "h": 0.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "hoard"
+    },
+    {
+     "at": [
+      0.1,
+      0.4
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.9,
+      0.45
+     ],
+     "kind": "junk"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "heap",
+     "weight": 3
+    },
+    {
+     "id": "trapped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.55
+       ],
+       "prop": "pressure_plate"
+      }
+     ]
+    }
+   ],
+   "doc": "Everything shiny the tribe ever stole, heaped in a hole only the chief may enter: coins, buckles, a bent crown."
+  },
+  {
+   "id": "warren_shaman_den",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "shaman_den"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.25,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.08
+     ],
+     "anchor": "wall:e",
+     "prop": "cauldron"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "jar_shelf"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "warren_bedding"
+    },
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "idol"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.88,
+      0.88
+     ],
+     "min_side": 10.5,
+     "prop": "bone_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.94,
+      0.08
+     ],
+     "kind": "cauldron_glow",
+     "h": 0.9
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "kind": "candles",
+     "h": 0.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.2
+     ],
+     "kind": "behind_idol"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.4
+     ],
+     "kind": "jar"
+    },
+    {
+     "at": [
+      0.12,
+      0.18
+     ],
+     "kind": "idol_offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.1,
+      0.06
+     ],
+     "kind": "idol"
+    },
+    {
+     "at": [
+      0.9,
+      0.4
+     ],
+     "kind": "jar"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "warren_trophy_pole"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "stewing",
+     "weight": 3
+    },
+    {
+     "id": "bone_reader",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.55
+       ],
+       "prop": "ritual_circle"
+      }
+     ]
+    }
+   ],
+   "doc": "The shaman's den: a bubbling pot in the corner, jars of things, a crude idol; the shaman keeps the key to the chief's door on a thong."
+  },
+  {
+   "id": "warren_drop_gate",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "drop_gate"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4.0,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.08,
+      0.08
+     ],
+     "min_side": 10.5,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.95,
+      0.3
+     ],
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.08,
+      0.3
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "rubble"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.9,
+      0.9
+     ],
+     "kind": "torch",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.2
+     ],
+     "kind": "winch"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.08,
+      0.3
+     ],
+     "kind": "rope_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "rock_gate",
+     "weight": 3
+    },
+    {
+     "id": "log_gate",
+     "weight": 2,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 9.5,
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "The rock on a rope that drops to shut the deep tunnel; a winch to haul it up, a lever to let it fall."
+  },
+  {
+   "id": "warren_escape_hole",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "escape_hole"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     4,
+     6
+    ],
+    "d": [
+     6,
+     9
+    ],
+    "h": [
+     3.0,
+     3.2
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 1.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "root_mass"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "ladder"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.2
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.12,
+      0.4
+     ],
+     "kind": "escape_sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "propped",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "timber_prop"
+      }
+     ]
+    }
+   ],
+   "doc": "The chief's bolt-hole: a tight crawl behind a hanging of roots, a sack packed for running, a ladder up to daylight."
+  },
+  {
+   "id": "warren_up_burrow",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "up_burrow",
+    "down_burrow"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     9
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      0.95,
+      0.2
+     ],
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.95,
+      0.75
+     ],
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.6,
+     0.85
+    ],
+    [
+     0.6,
+     0.2
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.05
+     ],
+     "kind": "top_of_ramp"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.6,
+      0.5
+     ],
+     "kind": "dropped"
+    }
+   ],
+   "clue_spots": [],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "ramp",
+     "weight": 3
+    },
+    {
+     "id": "ladder_pit",
+     "weight": 2,
+     "remove": [
+      "stair_flight"
+     ],
+     "add": [
+      {
+       "at": [
+        0.1,
+        0.4
+       ],
+       "prop": "ladder"
+      }
+     ]
+    }
+   ],
+   "doc": "A steep scraped ramp up or down to the next layer of burrows, shored with stolen timber."
+  },
+  {
+   "id": "warren_tangle_burrow",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "crawl",
+    "sentry_nook"
+   ],
+   "roles": [
+    "side",
+    "junction"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     9
+    ],
+    "d": [
+     7,
+     9
+    ],
+    "h": [
+     3.0,
+     3.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.3,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 1.2
+    },
+    {
+     "side": "n",
+     "at": 0.7,
+     "w": 1.2
+    },
+    {
+     "side": "w",
+     "at": 0.7,
+     "w": 1.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "root_mass"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "warren_junk"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.3,
+      1.0
+     ],
+     [
+      0.7,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.4,
+     0.6
+    ],
+    [
+     0.6,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.45
+     ],
+     "kind": "roots"
+    },
+    {
+     "at": [
+      0.85,
+      0.55
+     ],
+     "kind": "junk"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.8
+     ],
+     "kind": "junk"
+    }
+   ],
+   "clue_spots": [],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "dripping",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "fungus_cluster"
+      }
+     ]
+    }
+   ],
+   "doc": "Four burrows meeting at odd angles round a knot of roots; a goblin could come from anywhere."
+  },
+  {
+   "id": "warren_mushroom_court",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "mushroom_court"
+   ],
+   "roles": [
+    "set_piece",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 1.4
+    },
+    {
+     "side": "w",
+     "at": 0.6,
+     "w": 1.4
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.36
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "warren_mushroom_bed"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "warren_mushroom_bed"
+    },
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "min_side": 12.0,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "min_side": 12.0,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      0.3,
+      0.06
+     ],
+     "min_side": 13.0,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      0.7,
+      0.94
+     ],
+     "min_side": 13.0,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      0.15,
+      0.15
+     ],
+     "min_side": 11.0,
+     "prop": "warren_war_drum"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "hearth_fire"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "bonfire",
+     "h": 0.4
+    },
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "glowcap",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "glowcap",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.3
+     ],
+     [
+      1.0,
+      0.3
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     0.5,
+     0.2
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.3,
+      0.12
+     ],
+     "kind": "behind_cap"
+    },
+    {
+     "at": [
+      0.7,
+      0.88
+     ],
+     "kind": "behind_cap"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.2
+     ],
+     "kind": "under_cap"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "daub"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "torch_sconce"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "torch_sconce"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "giant_caps",
+     "weight": 3
+    },
+    {
+     "id": "feast_night",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "table"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "warren_spit"
+      }
+     ]
+    }
+   ],
+   "doc": "A natural hollow the burrows broke into, grown over with giant glowing caps round its edge: the tribe's court, its dance floor round a fire you can stamp through."
+  },
+  {
+   "id": "warren_slave_pen",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "slave_pen"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     13
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.85,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "stocks"
+    },
+    {
+     "at": [
+      0.6,
+      0.05
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.0,
+      0.28
+     ],
+     "anchor": "wall:w",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.0,
+      0.88
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "butcher_block"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.04,
+      0.28
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.1,
+      0.08
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.9,
+      0.08
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.75,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.18
+     ],
+     "kind": "cage"
+    },
+    {
+     "at": [
+      0.85,
+      0.88
+     ],
+     "kind": "stocks"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "scratched_names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "palisade"
+       }
+      ],
+      "remove": [
+       "stocks"
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.0,
+        "prop": "nest"
+       }
+      ],
+      "remove": [
+       "campfire",
+       "hearth_fire",
+       "warren_bedding"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cages",
+     "weight": 3
+    },
+    {
+     "id": "pit",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.55
+       ],
+       "prop": "trapdoor"
+      }
+     ]
+    }
+   ],
+   "doc": "Captives in cages and stocks, made to dig: the warren grows on their backs. Freeing them is a reason to come."
+  },
+  {
+   "id": "warren_boss_den",
+   "kinds": [
+    "warren"
+   ],
+   "purposes": [
+    "boss_den"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     17
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     5.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.2,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 15.75,
+     "prop": "warren_junk_throne"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "anchor": "wall:w",
+     "prop": "warren_trophy_pole"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "anchor": "wall:e",
+     "prop": "warren_trophy_pole"
+    },
+    {
+     "at": [
+      0.05,
+      0.75
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.95,
+      0.75
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "anchor": "wall:e",
+     "min_side": 15.0,
+     "prop": "warren_war_drum"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.05,
+      0.75
+     ],
+     "kind": "fire",
+     "h": 0.4
+    },
+    {
+     "at": [
+      0.95,
+      0.75
+     ],
+     "kind": "fire",
+     "h": 0.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.08,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.04,
+      0.05
+     ],
+     "kind": "behind_pole"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "hoard"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "throne"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "throne_carving"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 15.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.35,
+     "remove": [
+      "campfire",
+      "hearth_fire",
+      "warren_bedding"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 14.5,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "warren_bedding",
+      "warren_mushroom_bed",
+      "fungus_cluster"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 14.5,
+        "prop": "warren_junk"
+       },
+       {
+        "at": "wall",
+        "prop": "banner"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "straw_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 16.5,
+        "prop": "rat_heap"
+       }
+      ],
+      "remove": [
+       "hearth_fire"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "junk_throne",
+     "weight": 3
+    },
+    {
+     "id": "troll_seat",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 16.0,
+       "prop": "bone_midden"
+      }
+     ]
+    }
+   ],
+   "doc": "The chief's den, dug out of a hollow tall enough for his troll: a dais of junk (a throne on it when the hollow is wide), chests of loot either side, and room to die in."
+  }
+ ]
+}
