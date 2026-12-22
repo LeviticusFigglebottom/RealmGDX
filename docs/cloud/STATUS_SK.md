@@ -62,3 +62,13 @@ Headless Linux only: nothing here is GPU-verified.
   tree files are registered for data packs (`data/packs/registries.json`; mod_lint 176/176, datalint 0, parity
   fixture current). `data_tools_ci` 77/78 before that fix (only mod_lint's coverage test, now green). Full SK
   sequence re-running on this tip.
+- 16:30 UTC: the parts' live tests now drive the game the player's way on the merged tip (keys through
+  `Input.parse_input_event`, card and board buttons clicked; where a test still tops up the purse or seeds a level it
+  says so in its header). Two changes to keep the first hour quiet (audit item 7) and keys never held: after a night
+  the card opens only when a perk waits (points follow the perk in the same card), and a start comes with the tiers
+  its starting levels open already chosen (no card on the first night; a teacher unlearns them). With these,
+  `test_life_skills` (X's, with its once-a-day forge) is 13/13. A repair teaches engineering only. On `0d5a66812` the
+  base merged 62 more z-all commits (resolved: X's arrest fine in DialogueService beside the charm keys, the
+  homestead's camp now only at night beside the engineering plan fee, the stall's till-share theft beside the
+  roguery lift key). **The base changes `chronicle/`** (z-all's, not SK's): Linux toolchain rebuilding now, then
+  the full SK sequence; the PC rebuilds DLLs for that base anyway. SK itself touches no `chronicle/`, `gdx*` or schema.
