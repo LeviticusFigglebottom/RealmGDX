@@ -858,8 +858,14 @@ func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	if not bool(plyr_res["ok"]):
 		return plyr_res
 
-	# 5. Snapshot subsystems and apply subsystem chunks (roll back subsystems if any reject)
+	# 5. Snapshot subsystems and apply subsystem chunks (roll back subsystems if any reject). `before_apply` (a
+	# Callable in opts) runs here, after the snapshot and only once the file has been read and checked: a caller that
+	# empties live state ahead of the chunks (a save without a war band leaves none) must not do it while the file
+	# may still be refused, or a failed load would keep the emptied state (QA audit 1, round 2 #1).
 	var sub_snaps := _snapshot_subsystems()
+	var before_apply: Variant = opts.get("before_apply", null)
+	if before_apply is Callable and (before_apply as Callable).is_valid():
+		(before_apply as Callable).call()
 	var sub_res := _apply_subsystem_chunks(env)
 	if not bool(sub_res["ok"]):
 		_restore_subsystems(sub_snaps)

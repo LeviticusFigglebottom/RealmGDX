@@ -83,7 +83,8 @@ static func register(session: Object) -> void:
 		(gs as Object).call(&"register_subsystem", "valley_warband", adapter_of(session))
 
 
-## ValleySession.load_valley, before anything is read: a save without a band leaves none.
+## ValleySession.load_valley (its _begin_subsystem_loads), once the file has been read and checked and GameSession has
+## taken its snapshot: a save without a band leaves none, and a refused file leaves the band as it was.
 static func begin_load(session: Object) -> void:
 	var a := adapter_of(session)
 	if a != null:

@@ -2897,19 +2897,11 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 	}
 
 
-## Loads a single-file `.rlmsav` save atomically into this session via GameSession + SaveGame.
-## Transactional: corrupt envelopes, CRC mismatches, bad chunk schemas, or malformed TRVL/ECON payloads
-## are rejected BEFORE committing and roll back all subsystems so the live session stays untouched.
-func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
-	if not ClassDB.class_exists(&"Chronicle"):
-		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
-	if not quest_data.loaded:
-		quest_data.load_all()
-	flush_p5_day()  # the day in progress belongs to the journey being left
-	var save_path := normalize_save_path(path)
-	if save_path == "":
-		return {"ok": false, "error": "load path must not be empty"}
-
+## Empties every valley subsystem's staging (and the live state a save fully replaces: the war band, the siege, the
+## court) for the chunks of a save being loaded. GameSession.load_from_file calls it (opts.before_apply) after the
+## file has been read and checked and after its subsystem snapshot, so a refused file never reaches it and a chunk
+## refused later is rolled back from that snapshot.
+func _begin_subsystem_loads() -> void:
 	_econ_adapter.begin_staged_load()
 	_valley_adapter.begin_staged_load()
 	player_save.begin_staged_load()
@@ -2925,6 +2917,25 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyHomesteadSave.begin_load(self)  # lane N home
+
+
+## Loads a single-file `.rlmsav` save atomically into this session via GameSession + SaveGame.
+## Transactional: corrupt envelopes, CRC mismatches, bad chunk schemas, or malformed TRVL/ECON payloads
+## are rejected BEFORE committing and roll back all subsystems so the live session stays untouched.
+func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
+	if not ClassDB.class_exists(&"Chronicle"):
+		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
+	if not quest_data.loaded:
+		quest_data.load_all()
+	flush_p5_day()  # the day in progress belongs to the journey being left
+	var save_path := normalize_save_path(path)
+	if save_path == "":
+		return {"ok": false, "error": "load path must not be empty"}
+
+	# The subsystems are emptied for the save's chunks only once GameSession has read and checked the whole file
+	# (opts.before_apply, after its own snapshot): a truncated or refused quick save leaves the war band, the siege,
+	# the court and the rest as they were (QA audit 1, round 2 #1: they used to be emptied here, before the file was
+	# opened, and the rollback below never put them back).
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
@@ -2975,6 +2986,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if not load_opts.has("schema_path"):
 		load_opts["schema_path"] = _DataRoot.schema_path()
 	load_opts["load_chronicle"] = true
+	load_opts["before_apply"] = _begin_subsystem_loads
 
 	var abs_target := ProjectSettings.globalize_path(save_path) if (save_path.begins_with("res://") or save_path.begins_with("user://")) else save_path
 	var res: Dictionary
