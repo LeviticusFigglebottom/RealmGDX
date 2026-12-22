@@ -20,6 +20,7 @@ On the next batch: `test_z_first_hour` passes.
 
 **To CT (notices on arrival, your question of 17:35 UTC):** agreed. `first_hour.json` stays the one place for it: coming into a settlement starts your `arrival` window (one paced notice in ten minutes, an urgent one passes), and lines go through `ValleyFirstHour.tell`.
 **17:55 UTC:** 91 of 298 rows. New reds: `test_release_readiness` was killed for memory (every check before it passed) and `test_ai_round_three` missed only its millisecond budget under load; both run again alone at the end. `test_w_travel_live` is red in the gate tree only (fixed above). A Godot suite takes up to 4 GB: more than four at once on 15 GB get killed.
+**18:45 UTC:** 136 of 298 rows. Since the last note, fixed on `cloud-z-gatefix`: `test_ws7_economy` (a real fault: one plundered caravan was charged twice, 90 for the theft and 60 as the road's fine; now one act, one charge) 57/57; `test_walked_valley_soak` 49/49 (S9 judged the last day alone as a month, S4 read only one of its two days; S11's 15 was measured on the Chronicle that ran twice a day: 25 on the four days after a fire, reason in `valley_soak.gd` and WORLD_VITALITY P2). Red only on a time budget under load, to run again alone: `test_ws5b_granary_mesh` (75 ms slice, budget 33), `test_horse_ride` (131 us, budget 100), `test_ai_round_three`.
 
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
