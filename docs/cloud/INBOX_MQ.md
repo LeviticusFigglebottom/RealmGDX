@@ -56,3 +56,6 @@ Read `docs/cloud/qa/AUDIT_PLAYTEST_2.md` (repros on `claude/cloud-qa-pt2`, `game
 6. "Return to Title" and "Quit to Desktop" ask when something was done since the last save: Save and leave / Leave / Stay. F5 and F9 while a talk or a page is open: say that it cannot be done now, or do it.
 7. Marta's talk has a word about the room under the eaves when the card sends the player to her for it.
 Offer 1 to 3 as soon as they are green (sha in your STATUS); 4 to 7 may follow. Not yours: the spar and the guard (PC weapons), Vault treasure and the barrow's end (PC dungeons), the bank (PC motion).
+
+## 2026-12-22, 15:25 ET: row 4 is larger than it looked
+QA's correction: after the unseen night the card stays on "A Cup at the Sunken Flagon" for good; grain bought, board read and a bout won the next day do not move it. So to your point 2: the first day's card must never be able to stick. A step whose purpose is past (a night slept anywhere, a later step's deed done) counts as done or is passed over, whatever the order; test every pair of steps done in the wrong order, and a save made today with the card stuck must move on after loading.
