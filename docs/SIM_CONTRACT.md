@@ -1860,7 +1860,9 @@ target settlement of `build_wall`.
 living realm with a capital; the issuer is **sworn** to it (`liege == faction`) and is an **officer**: its ruler or
 heir, an office holder (`Person.office`), a ruler/heir/noble/official by role, or a sworn member with
 `fame >= politics.directive_min_fame`. A player is an ordinary Person, so an adopted noble or official directs at once
-and a newcomer earns it by fame. One active directive per realm. `make_peace` needs a war, `muster` coin, `build_wall`
+and a newcomer earns it by fame. One active directive of each kind per realm (per target town for `build_wall` and
+`declare_war`), so several measures hold in a season; enacting `raise_taxes` repeals a `lower_taxes` in force and the
+reverse (`PolicyRepealed`, caused by the new enactment); the `DIRV` table is sorted by faction, kind, target. `make_peace` needs a war, `muster` coin, `build_wall`
 an own settlement below `politics.directive_wall_max` and `politics.directive_wall_cost` in the treasury. A refusal is
 logged in diagnostics as `{tick, slot, seq, 100 + DirectiveReject}` (`no_actor 1, bad_kind 2, bad_realm 3, not_sworn 4,
 not_officer 5, active 6, at_peace 7, treasury 8, bad_settlement 9, walls_max 10`).

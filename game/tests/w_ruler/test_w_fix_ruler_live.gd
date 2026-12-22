@@ -150,7 +150,10 @@ func _run() -> void:
 		"Lower the taxes undoes the raise (the muster still holds)", "tax %.4f -> %.4f, in force %s" % [tax1, tax2, str(_in_force())])
 
 	# ---------------------------------------------------------------- R5b: the card opens on its own page
-	await _open_table()
+	var first := await _open_table()
+	for back: String in ["decrees_back", "plots_back"]:     # a card left on another page: back to the table's own
+		if not _choice(first, back).is_empty():
+			first = await _click(back)
 	await _click("realm_plots")
 	var plots := p.read_card()
 	await p.close_all()
@@ -162,7 +165,7 @@ func _run() -> void:
 	# ---------------------------------------------------------------- R3: no plot against the ruler's own seat
 	var me := String(b.get("who", "")).get_slice(" (", 0)
 	var plot_texts: Array = (plots.get("choices", []) as Array).map(func(c: Dictionary) -> String: return String(c.text))
-	_gate("R3", not plot_texts.is_empty() and not plot_texts.any(func(t: String) -> bool: return t.contains(me) or t.contains("for the seat")),
+	_gate("R3", not _choice(plots, "plots_back").is_empty() and not plot_texts.is_empty() and not plot_texts.any(func(t: String) -> bool: return t.contains(me) or t.contains("for the seat")),
 		"the plots page offers no plot against %s and no claimant for their seat" % me, str(plot_texts))
 
 	# ---------------------------------------------------------------- R2: known at the hall; the treasury
