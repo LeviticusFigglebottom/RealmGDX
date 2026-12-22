@@ -51,6 +51,20 @@ declared at 18:10 is fought by about 10:00 the next morning and can be ended at 
   knob at its default is not in the KNOB chunk, so the goldens do not move and no bless is needed.
 - **AI-only worlds are unchanged:** every new rule needs a decree war or a player on a throne.
 
+**Played from New Journey, seed 11, the beset crown (no test setup; `WALLS` and `FALL` in the journey test):** the Kingdom of
+Corobrook, 40 men, declares war on the Empire next door, 183 men. The battle is lost on the first morning. "Fight on": after 7
+nights the Empire stands under the walls and takes the town of Ulengard and 295 coin; the crown stays. Four more wars take
+183, 105 and 50 coin, then nothing is left: on the 28th night after the first peace the realm falls, and the player sleeps,
+wakes and walks on as a subject.
+
+**Two faults this play found, fixed:** a decree given after a battle made the decree desk and the realm battle call each other
+until the stack ran out, and every later command was lost (`CommandBus.sink_has`, `test_sink_chain`); a decree given mid-hour
+could stay "on its way to the court".
+
+**Balance, for the lead:** in The Old Empire almost every realm but the empire calls out the floor of 40 men, so the middling
+crown is outweighed as much as the beset one (`CROWNS.md`). Neighbours seldom attack by themselves (1 of 5 seeds in two years):
+a small crown mostly loses the wars it begins.
+
 ## The Chronicle (`chronicle/` changed: the PC rebuilds the DLLs)
 
 - `players.cpp`, section "a ruler's war":
@@ -134,7 +148,21 @@ declared at 18:10 is fought by about 10:00 the next morning and can be ended at 
 - The look of the marching host on the road (banners, column) is road life's army party (TRAFFIC.md). PC: photograph
   it.
 
+## Planted faults of the journey test (each in its own copy of the game, 2026-12-22)
+
+| Fault | Caught by |
+| --- | --- |
+| The campaign never asks to march | MARCH, BATTLE, TERMS, PEACE (10 checks) |
+| Terms never offered | STAY: the terms card, "Fight on" |
+| The war row's price in words only | PRICE |
+| A pledge opens the battle wherever the player is | ASLEEP (since the pledged player closes the march card at the inn; the older 07:00 check could not see it) |
+| `sink_has` always false | `test_sink_chain` CHAIN (stack overflow) |
+
 ## Photograph (PC, GPU)
+
+0. Losing: New Journey, seed 11, "Rule a Realm", "A Beset Crown", Quick Begin. Declare war on the Empire at the map table,
+   sleep, wait past 08:00; "Fight on"; sleep a week at the Flagon: the card "A peace under the walls". With the great crown:
+   declare war on Corobrook, wait an hour: the card "The neighbours stand together".
 
 1. New Journey, "Rule a Realm", seed 11, Quick Begin. At the map table, open Realm decrees: the war rows' hints with
    their numbers. Declare war on Corobrook.
