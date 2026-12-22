@@ -117,13 +117,13 @@ static func validate(bp: Dictionary, props: Dictionary, play: Dictionary) -> Arr
 			errs.append("B01 change.%s" % c)
 	for p_v: Variant in _all_props(bp):
 		var p: Dictionary = p_v
-		if not props.has(String(p.get("id", ""))):
-			errs.append("B01 unknown prop %s" % String(p.get("id", "")))
+		if not props.has(pname(p)):
+			errs.append("B01 unknown prop %s" % pname(p))
 		elif not FACINGS.has(String(p.get("facing", "n"))):
 			errs.append("B01 facing")
 		var at: Variant = p.get("at", [0.5, 0.5])
 		if not (at is String and String(at) == "wall") and not _in01(at):
-			errs.append("B02 prop %s outside" % String(p.get("id", "")))
+			errs.append("B02 prop %s outside" % pname(p))
 	for key: String in ["lights", "loot", "ambush", "cover", "clue_spots"]:
 		for r_v: Variant in bp.get(key, []):
 			if not _in01((r_v as Dictionary).get("at")):
@@ -186,6 +186,12 @@ static func validate(bp: Dictionary, props: Dictionary, play: Dictionary) -> Arr
 	return errs
 
 
+## A placement's prop id: "prop" (data packs merge list rows by "id", and a room places one prop many times);
+## "id" is read too.
+static func pname(p: Dictionary) -> String:
+	return String(p.get("prop", p.get("id", "")))
+
+
 static func _in01(p: Variant) -> bool:
 	return p is Array and (p as Array).size() == 2 and float(p[0]) >= 0.0 and float(p[0]) <= 1.0 and float(p[1]) >= 0.0 and float(p[1]) <= 1.0
 
@@ -239,7 +245,7 @@ static func apply_change(base: Array, variant: Dictionary, changes: Array) -> Ar
 		var rem: Array = c.get("remove", [])
 		var keep: Array = []
 		for p: Dictionary in cur:
-			if not rem.has(String(p.get("id", ""))):
+			if not rem.has(pname(p)):
 				keep.append(p)
 		for p: Variant in c.get("add", []):
 			keep.append((p as Dictionary).duplicate())
@@ -273,7 +279,7 @@ static func place_props(plist: Array, props: Dictionary, w: float, d: float, ent
 	var free: Array = []
 	for pr_v: Variant in plist:
 		var pr: Dictionary = pr_v
-		var pid := String(pr.get("id", ""))
+		var pid := pname(pr)
 		if not props.has(pid):
 			continue
 		var at: Variant = pr.get("at", [0.5, 0.5])
@@ -309,7 +315,7 @@ static func place_props(plist: Array, props: Dictionary, w: float, d: float, ent
 
 
 static func _place_on_wall(pr: Dictionary, props: Dictionary, w: float, d: float, placed: Array, entrances: Array, keep: float, k: int) -> Dictionary:
-	var pid := String(pr.id)
+	var pid := pname(pr)
 	var P: Dictionary = props[pid]
 	var blk := bool(pr.get("blocks", P.get("blocks", true)))
 	var order := ["n", "e", "w", "s"]

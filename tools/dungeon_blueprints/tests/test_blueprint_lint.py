@@ -33,7 +33,7 @@ def test_b01_missing_key_and_unknown_prop():
     del bp(d, "catacomb_family_vault")["variants"]
     assert "B01" in rules_for(d, "catacomb_family_vault")
     d = base_docs()
-    bp(d, "catacomb_priest_cell")["props"].append({"id": "no_such_prop", "at": [0.5, 0.5]})
+    bp(d, "catacomb_priest_cell")["props"].append({"prop": "no_such_prop", "at": [0.5, 0.5]})
     assert "B01" in rules_for(d, "catacomb_priest_cell")
 
 
@@ -54,29 +54,29 @@ def test_b03_low_ceiling_and_narrow_door():
 
 def test_b04_fight_square_lost():
     d = base_docs()
-    bp(d, "catacomb_ossuary_stacks")["props"].append({"id": "sarcophagus", "at": [0.5, 0.5], "facing": "s"})
+    bp(d, "catacomb_ossuary_stacks")["props"].append({"prop": "sarcophagus", "at": [0.5, 0.5], "facing": "s"})
     assert "B04" in rules_for(d, "catacomb_ossuary_stacks")
 
 
 def test_b05_entrance_walled_off():
     d = base_docs()
     b = bp(d, "catacomb_bell_room")  # a palisade across the room cuts the west door off from the main door
-    b["props"] += [{"id": "palisade", "at": [x / 10, 0.62]} for x in range(0, 11, 2)]
+    b["props"] += [{"prop": "palisade", "at": [x / 10, 0.62]} for x in range(0, 11, 2)]
     assert "B05" in rules_for(d, "catacomb_bell_room")
 
 
 def test_b06_prop_in_doorway():
     d = base_docs()
-    bp(d, "catacomb_priest_cell")["props"].append({"id": "crate", "at": [0.5, 0.95]})
+    bp(d, "catacomb_priest_cell")["props"].append({"prop": "crate", "at": [0.5, 0.95]})
     assert "B06" in rules_for(d, "catacomb_priest_cell")
 
 
 def test_b07_overlap_and_wall():
     d = base_docs()
-    bp(d, "catacomb_embalmers")["props"].append({"id": "crate", "at": [0.5, 0.1]})
+    bp(d, "catacomb_embalmers")["props"].append({"prop": "crate", "at": [0.5, 0.1]})
     assert "B07" in rules_for(d, "catacomb_embalmers")
     d = base_docs()
-    bp(d, "catacomb_embalmers")["props"].append({"id": "long_table", "at": [0.99, 0.5], "facing": "s"})
+    bp(d, "catacomb_embalmers")["props"].append({"prop": "long_table", "at": [0.99, 0.5], "facing": "s"})
     assert "B07" in rules_for(d, "catacomb_embalmers")
 
 
@@ -103,7 +103,7 @@ def test_b10_cramped_boss():
 
 def test_wall_slot_no_room():
     d = base_docs()
-    bp(d, "catacomb_priest_cell")["change"]["age"]["add"] = [{"id": "headframe", "at": "wall"}] * 3
+    bp(d, "catacomb_priest_cell")["change"]["age"]["add"] = [{"prop": "headframe", "at": "wall"}] * 3
     assert "B07" in rules_for(d, "catacomb_priest_cell")
 
 

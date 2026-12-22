@@ -386,5 +386,7 @@ doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
               "constructs": {"great_forge": "foundry_of_guardians", "bridge_winch": "warded_machine", "hold_vault": "warded_vault"}}},
   "props": PROPS,
   "blueprints": B}
-json.dump(doc, sys.stdout, indent=1)
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from _placements import placements  # noqa: E402
+json.dump(placements(doc), sys.stdout, indent=1)
 print()

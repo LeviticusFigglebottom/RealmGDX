@@ -303,5 +303,7 @@ doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, 
               "vermin": {"sleeping_burrow": "rat_nest", "midden": "feeding_ground", "pen": "nest", "fungus_farm": "gnawed_farm",
                          "boss_den": "rat_king_den"}}},
   "blueprints": B}
-json.dump(doc, sys.stdout, indent=1)
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from _placements import placements  # noqa: E402
+json.dump(placements(doc), sys.stdout, indent=1)
 print()

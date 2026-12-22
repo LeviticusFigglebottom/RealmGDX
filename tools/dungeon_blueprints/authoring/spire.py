@@ -323,5 +323,7 @@ doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
               "restless_dead": {"bedchamber": "masters_tomb", "apprentice_room": "haunted_dormitory", "library": "ghost_reading_room", "specimen_room": "risen_specimens"}}},
   "props": PROPS,
   "blueprints": B}
-json.dump(doc, sys.stdout, indent=1)
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from _placements import placements  # noqa: E402
+json.dump(placements(doc), sys.stdout, indent=1)
 print()

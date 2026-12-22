@@ -86,6 +86,8 @@ def load_docs(root: str, theme: str, extra: list[str]):
         tgt["blueprints"] = [r for r in tgt.get("blueprints", []) if r is not None]
         if "programme" in doc:
             tgt["programme"] = doc["programme"]
+        if "props" in doc:
+            tgt.setdefault("props", {}).update(doc["props"])
     clashes = []
     for name, doc in files.items():
         for pid, rec in doc.get("props", {}).items():
@@ -97,6 +99,11 @@ def load_docs(root: str, theme: str, extra: list[str]):
 
 
 # ---------------------------------------------------------------- geometry
+
+def pname(p) -> str:
+    """A placement's prop id: "prop" (data packs merge list rows by "id", so placements do not use it); "id" read too."""
+    return p.get("prop", p.get("id")) if isinstance(p, dict) else None
+
 
 def is_pair(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)
@@ -124,7 +131,7 @@ def expand_props(plist, props_vocab, w, d, rep_max=True, entrances=None, keep=1.
     out = []
     free = []
     for pr in plist:
-        pid = pr.get("id")
+        pid = pname(pr)
         if pid not in props_vocab:
             continue
         at = pr.get("at", [0.5, 0.5])
@@ -174,7 +181,7 @@ def wall_slots(w, d, k):
 def place_on_wall(pr, props_vocab, w, d, placed, entrances, keep, k):
     """A prop with "at": "wall" goes to the first wall slot where it fits: inside the walls, clear of the blocking
     props already placed and of every entrance's keep-clear box. No slot: it is reported at [-1, -1] (B07)."""
-    pid = pr["id"]
+    pid = pname(pr)
     blk = bool(pr.get("blocks", props_vocab[pid]["blocks"]))
     for side, t in wall_slots(w, d, k):
         fac = {"n": "s", "s": "n", "e": "w", "w": "e"}[side]
@@ -216,10 +223,10 @@ def apply_change(base_props, variant, change):
     plist = [dict(p) for p in base_props]
     if variant:
         rem = set(variant.get("remove", []))
-        plist = [p for p in plist if p.get("id") not in rem] + [dict(p) for p in variant.get("add", [])]
+        plist = [p for p in plist if pname(p) not in rem] + [dict(p) for p in variant.get("add", [])]
     if change:
         rem = set(change.get("remove", []))
-        plist = [p for p in plist if p.get("id") not in rem] + [dict(p) for p in change.get("add", [])]
+        plist = [p for p in plist if pname(p) not in rem] + [dict(p) for p in change.get("add", [])]
     return plist
 
 
@@ -370,8 +377,10 @@ def check_schema(ctx: Ctx, bp: dict, where: str, kind_names) -> bool:
                 if isinstance(sub, dict):
                     allp += sub.get("add", [])
     for pr in allp:
-        if pr.get("id") not in ctx.props:
-            ctx.err("B01", where, f"unknown prop '{pr.get('id')}'")
+        if "id" in pr:
+            ctx.err("B01", where, f"placement of '{pname(pr)}' keys its prop by 'id': use 'prop' (packs merge rows by id)")
+        if pname(pr) not in ctx.props:
+            ctx.err("B01", where, f"unknown prop '{pname(pr)}'")
         if pr.get("facing", "n") not in FACINGS:
             ctx.err("B01", where, f"prop {pr.get('id')}: bad facing '{pr.get('facing')}'")
         a = pr.get("anchor", "")

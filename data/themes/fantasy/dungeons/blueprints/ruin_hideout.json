@@ -394,76 +394,76 @@
    ],
    "props": [
     {
-     "id": "palisade",
      "at": [
       0.0,
       0.35
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "palisade"
     },
     {
-     "id": "palisade",
      "at": [
       0.0,
       0.72
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "palisade"
     },
     {
-     "id": "palisade",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "palisade"
     },
     {
-     "id": "rubble_heap",
      "at": [
       0.15,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
     },
     {
-     "id": "campfire",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "campfire"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.85,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.15,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "lantern_post"
     },
     {
-     "id": "banner",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     }
    ],
    "lights": [
@@ -577,12 +577,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -606,36 +606,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -645,12 +645,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -673,8 +673,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -735,94 +735,94 @@
    ],
    "props": [
     {
-     "id": "training_dummy",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "training_dummy"
     },
     {
-     "id": "target_butt",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "target_butt"
     },
     {
-     "id": "well",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "well"
     },
     {
-     "id": "cage",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cage"
     },
     {
-     "id": "stocks",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "stocks"
     },
     {
-     "id": "campfire",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "campfire"
     },
     {
-     "id": "palisade",
      "at": [
       0.12,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "palisade"
     },
     {
-     "id": "cart",
      "at": [
       0.0,
       0.9
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cart"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.9
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     },
     {
-     "id": "banner",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     }
    ],
    "lights": [
@@ -949,12 +949,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -978,36 +978,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -1017,12 +1017,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -1042,22 +1042,22 @@
      "weight": 1,
      "add": [
       {
-       "id": "training_dummy",
        "at": [
         0.0,
         0.45
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "training_dummy"
       },
       {
-       "id": "weapon_rack",
        "at": [
         0.2,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "weapon_rack"
       }
      ]
     },
@@ -1066,12 +1066,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "root_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "root_mass"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -1117,7 +1117,6 @@
    ],
    "props": [
     {
-     "id": "bunk",
      "at": [
       0.0,
       0.5
@@ -1131,10 +1130,10 @@
        3
       ],
       "span": 0.55
-     }
+     },
+     "prop": "bunk"
     },
     {
-     "id": "bunk",
      "at": [
       1.0,
       0.5
@@ -1148,34 +1147,35 @@
        3
       ],
       "span": 0.55
-     }
+     },
+     "prop": "bunk"
     },
     {
-     "id": "chest",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -1269,12 +1269,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -1298,36 +1298,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -1337,12 +1337,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "straw_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "straw_pile"
        }
       ],
       "remove": [
@@ -1364,7 +1364,6 @@
      ],
      "add": [
       {
-       "id": "bedroll",
        "at": [
         0.0,
         0.5
@@ -1378,10 +1377,10 @@
          4
         ],
         "span": 0.6
-       }
+       },
+       "prop": "bedroll"
       },
       {
-       "id": "bedroll",
        "at": [
         1.0,
         0.5
@@ -1395,7 +1394,8 @@
          4
         ],
         "span": 0.6
-       }
+       },
+       "prop": "bedroll"
       }
      ]
     }
@@ -1446,76 +1446,76 @@
    ],
    "props": [
     {
-     "id": "long_table",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "long_table"
     },
     {
-     "id": "long_table",
      "at": [
       0.72,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "long_table"
     },
     {
-     "id": "bench",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bench"
     },
     {
-     "id": "bench",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bench"
     },
     {
-     "id": "bench",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bench"
     },
     {
-     "id": "bench",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bench"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.15
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.0,
       0.15
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -1602,12 +1602,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -1631,36 +1631,36 @@
      "bandits": {
       "add": [
        {
-        "id": "barrel",
-        "at": "wall"
+        "at": "wall",
+        "prop": "barrel"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -1670,12 +1670,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -1698,12 +1698,12 @@
      ],
      "add": [
       {
-       "id": "table",
-       "at": "wall"
+       "at": "wall",
+       "prop": "table"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -1754,111 +1754,111 @@
    ],
    "props": [
     {
-     "id": "dais",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "dais"
     },
     {
-     "id": "throne",
      "at": [
       0.5,
       0.04
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "throne"
     },
     {
-     "id": "long_table",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "long_table"
     },
     {
-     "id": "long_table",
      "at": [
       0.0,
       0.72
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "long_table"
     },
     {
-     "id": "long_table",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "long_table"
     },
     {
-     "id": "long_table",
      "at": [
       1.0,
       0.72
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "long_table"
     },
     {
-     "id": "banner",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     },
     {
-     "id": "banner",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     },
     {
-     "id": "brazier",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "brazier"
     },
     {
-     "id": "brazier",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "brazier"
     },
     {
-     "id": "hearth",
      "at": [
       0.2,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "hearth"
     },
     {
-     "id": "barrel_rack",
      "at": [
       0.8,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "barrel_rack"
     }
    ],
    "lights": [
@@ -1976,12 +1976,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2005,36 +2005,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -2045,12 +2045,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -2073,12 +2073,12 @@
      ],
      "add": [
       {
-       "id": "bone_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bone_pile"
       },
       {
-       "id": "barrel",
-       "at": "wall"
+       "at": "wall",
+       "prop": "barrel"
       }
      ]
     }
@@ -2129,76 +2129,76 @@
    ],
    "props": [
     {
-     "id": "hearth",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "hearth"
     },
     {
-     "id": "cauldron",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cauldron"
     },
     {
-     "id": "oven",
      "at": [
       0.72,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "oven"
     },
     {
-     "id": "butcher_block",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "butcher_block"
     },
     {
-     "id": "meat_hooks",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "meat_hooks"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "shelf",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shelf"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.2,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "sack_pile"
     }
    ],
    "lights": [
@@ -2293,12 +2293,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2322,36 +2322,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -2361,12 +2361,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -2386,17 +2386,17 @@
      "weight": 1,
      "add": [
       {
-       "id": "barrel",
        "at": [
         1.0,
         0.15
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "barrel"
       },
       {
-       "id": "crate",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crate"
       }
      ]
     }
@@ -2442,76 +2442,76 @@
    ],
    "props": [
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "armour_stand",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "armour_stand"
     },
     {
-     "id": "armour_stand",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "armour_stand"
     },
     {
-     "id": "armour_stand",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "armour_stand"
     },
     {
-     "id": "chest",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "anvil",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "anvil"
     },
     {
-     "id": "workbench",
      "at": [
       0.72,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "workbench"
     }
    ],
    "lights": [
@@ -2598,12 +2598,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2627,12 +2627,12 @@
      "bandits": {
       "add": [
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ],
       "remove": [
@@ -2642,20 +2642,20 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -2665,12 +2665,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -2693,8 +2693,8 @@
      ],
      "add": [
       {
-       "id": "crate",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crate"
       }
      ]
     }
@@ -2742,76 +2742,76 @@
    ],
    "props": [
     {
-     "id": "crate_stack",
      "at": [
       0.15,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "crate_stack"
     },
     {
-     "id": "crate_stack",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "crate_stack"
     },
     {
-     "id": "barrel_rack",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "sack_pile"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "sack_pile"
     },
     {
-     "id": "crate",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "crate"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.85
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2898,12 +2898,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2927,36 +2927,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -2966,12 +2966,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ],
       "remove": [
@@ -2990,12 +2990,12 @@
      "weight": 2,
      "add": [
       {
-       "id": "loot_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "loot_pile"
       },
       {
-       "id": "chest",
-       "at": "wall"
+       "at": "wall",
+       "prop": "chest"
       }
      ]
     }
@@ -3041,67 +3041,67 @@
    ],
    "props": [
     {
-     "id": "cage",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cage"
     },
     {
-     "id": "cage",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cage"
     },
     {
-     "id": "cage",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cage"
     },
     {
-     "id": "feed_trough",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "feed_trough"
     },
     {
-     "id": "bone_pile",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bone_pile"
     },
     {
-     "id": "meat_hooks",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "meat_hooks"
     },
     {
-     "id": "straw_pile",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "straw_pile"
     }
    ],
    "lights": [
@@ -3181,12 +3181,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3210,36 +3210,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -3249,12 +3249,12 @@
      "goblins": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ]
      }
@@ -3273,17 +3273,17 @@
      ],
      "add": [
       {
-       "id": "feed_trough",
        "at": [
         0.0,
         0.5
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "feed_trough"
       },
       {
-       "id": "straw_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "straw_pile"
       }
      ]
     }
@@ -3336,84 +3336,84 @@
    ],
    "props": [
     {
-     "id": "winch",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "winch"
     },
     {
-     "id": "counterweight",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "counterweight"
     },
     {
-     "id": "lever",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lever"
     },
     {
-     "id": "chains",
      "at": [
       0.35,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chains"
     },
     {
-     "id": "ladder",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ladder"
     },
     {
-     "id": "murder_hole",
      "at": [
       0.5,
       0.45
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "murder_hole"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     },
     {
-     "id": "weapon_rack",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
     },
     {
-     "id": "barrel",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "barrel"
     }
    ],
    "lights": [
@@ -3504,12 +3504,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3533,36 +3533,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -3572,12 +3572,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -3597,22 +3597,22 @@
      "weight": 1,
      "add": [
       {
-       "id": "table",
        "at": [
         0.2,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "table"
       },
       {
-       "id": "chair",
        "at": [
         0.35,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "chair"
       }
      ]
     }
@@ -3658,7 +3658,6 @@
    ],
    "props": [
     {
-     "id": "cell_bars",
      "at": [
       0.0,
       0.5
@@ -3672,10 +3671,10 @@
        3
       ],
       "span": 0.6
-     }
+     },
+     "prop": "cell_bars"
     },
     {
-     "id": "cell_bars",
      "at": [
       1.0,
       0.5
@@ -3689,52 +3688,53 @@
        3
       ],
       "span": 0.6
-     }
+     },
+     "prop": "cell_bars"
     },
     {
-     "id": "chains",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chains"
     },
     {
-     "id": "chains",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chains"
     },
     {
-     "id": "stocks",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "stocks"
     },
     {
-     "id": "desk",
      "at": [
       0.2,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "desk"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.8,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3806,12 +3806,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3835,44 +3835,44 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "cage",
-        "at": "wall"
+        "at": "wall",
+        "prop": "cage"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -3892,17 +3892,17 @@
      "weight": 1,
      "add": [
       {
-       "id": "bones_named",
        "at": [
         0.15,
         0.0
        ],
        "facing": "s",
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "bones_named"
       },
       {
-       "id": "straw_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "straw_pile"
       }
      ]
     }
@@ -3953,94 +3953,94 @@
    ],
    "props": [
     {
-     "id": "cage",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cage"
     },
     {
-     "id": "cage",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cage"
     },
     {
-     "id": "cage",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cage"
     },
     {
-     "id": "cell_bars",
      "at": [
       1.0,
       0.35
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cell_bars"
     },
     {
-     "id": "cell_bars",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cell_bars"
     },
     {
-     "id": "stocks",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "stocks"
     },
     {
-     "id": "table",
      "at": [
       0.2,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "table"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.85
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "campfire",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "campfire"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.8,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -4146,12 +4146,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4175,48 +4175,48 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -4236,17 +4236,17 @@
      "weight": 1,
      "add": [
       {
-       "id": "bed",
        "at": [
         1.0,
         0.9
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "bed"
       },
       {
-       "id": "tapestry",
-       "at": "wall"
+       "at": "wall",
+       "prop": "tapestry"
       }
      ]
     }
@@ -4297,40 +4297,40 @@
    ],
    "props": [
     {
-     "id": "rubble_heap",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
     },
     {
-     "id": "collapsed_beam",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
     },
     {
-     "id": "root_mass",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "root_mass"
     },
     {
-     "id": "rubble",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "rubble"
     }
    ],
    "lights": [
@@ -4397,13 +4397,13 @@
     "age": {
      "add": [
       {
-       "id": "rubble",
        "at": [
         0.15,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "rubble"
       }
      ]
     },
@@ -4427,28 +4427,28 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      }
@@ -4467,8 +4467,8 @@
      ],
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -4514,76 +4514,76 @@
    ],
    "props": [
     {
-     "id": "bed",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bed"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "desk",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "desk"
     },
     {
-     "id": "chair",
      "at": [
       0.65,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chair"
     },
     {
-     "id": "map_table",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "map_table"
     },
     {
-     "id": "weapon_rack",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
     },
     {
-     "id": "tapestry",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "tapestry"
     },
     {
-     "id": "candles",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -4677,12 +4677,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4706,36 +4706,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -4745,12 +4745,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -4770,8 +4770,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "loot_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "loot_pile"
       }
      ]
     }
@@ -4817,143 +4817,143 @@
    ],
    "props": [
     {
-     "id": "dais",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "dais"
     },
     {
-     "id": "throne",
      "at": [
       0.5,
       0.04
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "throne"
     },
     {
-     "id": "loot_pile",
      "at": [
       0.22,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "loot_pile"
     },
     {
-     "id": "loot_pile",
      "at": [
       0.78,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "loot_pile"
     },
     {
-     "id": "brazier",
      "at": [
       0.35,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "brazier"
     },
     {
-     "id": "brazier",
      "at": [
       0.65,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "brazier"
     },
     {
-     "id": "banner",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "banner"
     },
     {
-     "id": "banner",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "banner"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "weapon_rack",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
     },
     {
-     "id": "cage",
      "at": [
       0.15,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "cage"
     },
     {
-     "id": "chest",
      "at": [
       0.85,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "chest"
     },
     {
-     "id": "pillar",
      "at": [
       0.1,
       0.3
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.9,
       0.3
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.1,
       0.7
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.9,
       0.7
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pillar"
     }
    ],
    "lights": [
@@ -5080,12 +5080,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -5109,36 +5109,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -5148,12 +5148,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -5176,8 +5176,8 @@
      ],
      "add": [
       {
-       "id": "palisade",
-       "at": "wall"
+       "at": "wall",
+       "prop": "palisade"
       }
      ]
     }
@@ -5230,49 +5230,49 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.0,
       0.5
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "stair_flight"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "barrel_rack",
      "at": [
       1.0,
       0.72
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel_rack"
     },
     {
-     "id": "torch_sconce",
      "at": [
       1.0,
       0.05
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -5342,8 +5342,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5367,28 +5367,28 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      }
@@ -5404,13 +5404,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "web_mass",
        "at": [
         0.85,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "web_mass"
       }
      ]
     }
@@ -5461,49 +5461,49 @@
    ],
    "props": [
     {
-     "id": "crate",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "crate"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "sack_pile"
     },
     {
-     "id": "ladder",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -5580,8 +5580,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5605,28 +5605,28 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      }
@@ -5645,13 +5645,13 @@
      ],
      "add": [
       {
-       "id": "bones_named",
        "at": [
         0.0,
         0.8
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "bones_named"
       }
      ]
     }
@@ -5703,67 +5703,67 @@
    ],
    "props": [
     {
-     "id": "well",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "well"
     },
     {
-     "id": "chains",
      "at": [
       0.35,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chains"
     },
     {
-     "id": "basin",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "basin"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.35
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "barrel",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel"
     },
     {
-     "id": "feed_trough",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "feed_trough"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -5843,12 +5843,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -5872,36 +5872,36 @@
      "bandits": {
       "add": [
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
         ],
-        "facing": "n"
+        "facing": "n",
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ],
       "remove": [
@@ -5911,12 +5911,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -5936,8 +5936,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "bone_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bone_pile"
       }
      ],
      "remove": [

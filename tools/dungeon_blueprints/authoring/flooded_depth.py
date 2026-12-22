@@ -293,5 +293,7 @@ doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, 
               "cult": {"drowned_shrine": "drowning_altar", "deep_pool": "offering_pool", "waterfall": "baptism_falls",
                        "ledge": "watch_ledge"}}},
   "blueprints": B}
-json.dump(doc, sys.stdout, indent=1)
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from _placements import placements  # noqa: E402
+json.dump(placements(doc), sys.stdout, indent=1)
 print()

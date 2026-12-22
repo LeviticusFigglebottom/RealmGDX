@@ -418,25 +418,24 @@
    ],
    "props": [
     {
-     "id": "timber_frame",
      "at": [
       0.5,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "timber_frame"
     },
     {
-     "id": "timber_frame",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "timber_frame"
     },
     {
-     "id": "rails",
      "at": [
       0.5,
       0.5
@@ -449,52 +448,53 @@
        3
       ],
       "span": 0.5
-     }
+     },
+     "prop": "rails"
     },
     {
-     "id": "cart",
      "at": [
       1.0,
       0.3
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cart"
     },
     {
-     "id": "ore_pile",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ore_pile"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lantern_post"
     },
     {
-     "id": "tally_board",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tally_board"
     },
     {
-     "id": "crate_stack",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "crate_stack"
     }
    ],
    "lights": [
@@ -587,12 +587,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -613,12 +613,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -628,12 +628,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -643,36 +643,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -691,36 +691,36 @@
      "weight": 2,
      "add": [
       {
-       "id": "timber_prop",
        "at": [
         0.08,
         0.12
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.92,
         0.12
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.08,
         0.88
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.92,
         0.88
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       }
      ]
     },
@@ -729,8 +729,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "spoil_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "spoil_heap"
       }
      ]
     }
@@ -784,76 +784,76 @@
    ],
    "props": [
     {
-     "id": "headframe",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "headframe"
     },
     {
-     "id": "winding_drum",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "winding_drum"
     },
     {
-     "id": "ladder",
      "at": [
       0.72,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
-     "id": "rails",
      "at": [
       1.0,
       0.5
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "rails"
     },
     {
-     "id": "cart",
      "at": [
       1.0,
       0.75
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cart"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "barrel",
      "at": [
       0.15,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "barrel"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.0,
       0.85
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -957,12 +957,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -983,12 +983,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -998,12 +998,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1013,36 +1013,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1061,13 +1061,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "workbench",
        "at": [
         1.0,
         0.55
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "workbench"
       }
      ]
     }
@@ -1128,55 +1128,55 @@
    ],
    "props": [
     {
-     "id": "timber_frame",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "timber_frame"
     },
     {
-     "id": "timber_frame",
      "at": [
       0.5,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "timber_frame"
     },
     {
-     "id": "rails",
      "at": [
       0.5,
       0.5
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "rails"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.08,
       0.08
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "timber_prop"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.92,
       0.92
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "timber_prop"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.0,
       0.15
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -1256,12 +1256,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
        "at": [
         0.85,
         0.2
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "rubble"
       }
      ]
     },
@@ -1282,40 +1282,40 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      },
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1334,12 +1334,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "rails",
        "at": [
         0.5,
         0.5
        ],
-       "facing": "e"
+       "facing": "e",
+       "prop": "rails"
       }
      ]
     }
@@ -1392,76 +1392,76 @@
    ],
    "props": [
     {
-     "id": "winding_drum",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "winding_drum"
     },
     {
-     "id": "counterweight",
      "at": [
       0.15,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "counterweight"
     },
     {
-     "id": "lever",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lever"
     },
     {
-     "id": "ladder",
      "at": [
       1.0,
       0.15
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "ladder"
     },
     {
-     "id": "chains",
      "at": [
       0.65,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chains"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.65
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     },
     {
-     "id": "tally_board",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tally_board"
     }
    ],
    "lights": [
@@ -1543,12 +1543,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -1569,12 +1569,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -1584,12 +1584,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1599,36 +1599,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1647,13 +1647,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "winch",
        "at": [
         0.0,
         0.35
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "winch"
       }
      ]
     }
@@ -1704,76 +1704,76 @@
    ],
    "props": [
     {
-     "id": "forge",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "forge"
     },
     {
-     "id": "bellows",
      "at": [
       0.55,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bellows"
     },
     {
-     "id": "anvil",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "anvil"
     },
     {
-     "id": "quench_trough",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "quench_trough"
     },
     {
-     "id": "tool_rack",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tool_rack"
     },
     {
-     "id": "workbench",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "workbench"
     },
     {
-     "id": "barrel",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "barrel"
     },
     {
-     "id": "ore_pile",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ore_pile"
     }
    ],
    "lights": [
@@ -1858,12 +1858,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -1884,24 +1884,24 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "weapon_rack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "weapon_rack"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1911,36 +1911,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1959,12 +1959,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "crate",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crate"
       },
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     }
@@ -2011,67 +2011,67 @@
    ],
    "props": [
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "tool_rack",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tool_rack"
     },
     {
-     "id": "crate_stack",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "crate_stack"
     },
     {
-     "id": "crate",
      "at": [
       0.4,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "crate"
     },
     {
-     "id": "cart",
      "at": [
       1.0,
       0.75
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cart"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2149,12 +2149,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2175,12 +2175,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -2190,12 +2190,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2205,36 +2205,36 @@
      "bandits": {
       "add": [
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "strongbox",
-        "at": "wall"
+        "at": "wall",
+        "prop": "strongbox"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2253,8 +2253,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -2301,58 +2301,58 @@
    ],
    "props": [
     {
-     "id": "barrel_rack",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
     },
     {
-     "id": "barrel_rack",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
     },
     {
-     "id": "powder_keg_stack",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "powder_keg_stack"
     },
     {
-     "id": "powder_keg_stack",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "powder_keg_stack"
     },
     {
-     "id": "crate",
      "at": [
       0.0,
       0.65
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "crate"
     },
     {
-     "id": "shelf",
      "at": [
       1.0,
       0.65
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shelf"
     }
    ],
    "lights": [
@@ -2430,12 +2430,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2453,8 +2453,8 @@
      ],
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       }
      ]
     },
@@ -2462,12 +2462,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -2477,12 +2477,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2492,36 +2492,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2543,8 +2543,8 @@
      ],
      "add": [
       {
-       "id": "barrel",
-       "at": "wall"
+       "at": "wall",
+       "prop": "barrel"
       }
      ]
     }
@@ -2590,7 +2590,6 @@
    ],
    "props": [
     {
-     "id": "bunk",
      "at": [
       0.0,
       0.5
@@ -2604,10 +2603,10 @@
        3
       ],
       "span": 0.5
-     }
+     },
+     "prop": "bunk"
     },
     {
-     "id": "bunk",
      "at": [
       1.0,
       0.5
@@ -2621,43 +2620,44 @@
        3
       ],
       "span": 0.5
-     }
+     },
+     "prop": "bunk"
     },
     {
-     "id": "hearth",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "hearth"
     },
     {
-     "id": "table",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "table"
     },
     {
-     "id": "chest",
      "at": [
       0.82,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.2,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2750,12 +2750,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -2776,12 +2776,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ],
       "remove": [
@@ -2791,12 +2791,12 @@
      "beasts": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2806,36 +2806,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2857,7 +2857,6 @@
      ],
      "add": [
       {
-       "id": "cot",
        "at": [
         0.0,
         0.4
@@ -2871,7 +2870,8 @@
          3
         ],
         "span": 0.5
-       }
+       },
+       "prop": "cot"
       }
      ]
     }
@@ -2918,67 +2918,67 @@
    ],
    "props": [
     {
-     "id": "desk",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "desk"
     },
     {
-     "id": "map_table",
      "at": [
       1.0,
       0.35
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "map_table"
     },
     {
-     "id": "strongbox",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "shelf",
      "at": [
       0.0,
       0.35
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "shelf"
     },
     {
-     "id": "tally_board",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tally_board"
     },
     {
-     "id": "chair",
      "at": [
       0.45,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chair"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3054,12 +3054,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3080,12 +3080,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -3095,12 +3095,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -3110,12 +3110,12 @@
      "bandits": {
       "add": [
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        },
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ],
       "remove": [
@@ -3125,24 +3125,24 @@
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -3161,13 +3161,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "cot",
        "at": [
         0.2,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "cot"
       }
      ]
     }
@@ -3215,75 +3215,75 @@
    ],
    "props": [
     {
-     "id": "ore_pile",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ore_pile"
     },
     {
-     "id": "spoil_heap",
      "at": [
       0.72,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "spoil_heap"
     },
     {
-     "id": "ladder",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ladder"
     },
     {
-     "id": "timber_frame",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "timber_frame"
     },
     {
-     "id": "timber_frame",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "timber_frame"
     },
     {
-     "id": "cart",
      "at": [
       1.0,
       0.25
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cart"
     },
     {
-     "id": "rails",
      "at": [
       0.5,
       0.75
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "rails"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.0,
       0.85
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3372,12 +3372,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3398,12 +3398,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -3413,48 +3413,48 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ]
      },
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -3473,36 +3473,36 @@
      "weight": 2,
      "add": [
       {
-       "id": "timber_prop",
        "at": [
         0.08,
         0.12
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.92,
         0.12
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.08,
         0.88
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.92,
         0.88
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       }
      ]
     },
@@ -3515,12 +3515,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "spoil_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "spoil_heap"
       }
      ]
     }
@@ -3571,34 +3571,33 @@
    ],
    "props": [
     {
-     "id": "ore_chute_mouth",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ore_chute_mouth"
     },
     {
-     "id": "ladder",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
-     "id": "cart",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cart"
     },
     {
-     "id": "rails",
      "at": [
       0.5,
       0.55
@@ -3611,34 +3610,35 @@
        2
       ],
       "span": 0.4
-     }
+     },
+     "prop": "rails"
     },
     {
-     "id": "ore_pile",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ore_pile"
     },
     {
-     "id": "tool_rack",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tool_rack"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.0,
       0.85
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3716,12 +3716,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -3742,12 +3742,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -3757,12 +3757,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -3772,36 +3772,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -3820,8 +3820,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -3873,75 +3873,75 @@
    ],
    "props": [
     {
-     "id": "pump_rods",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "pump_rods"
     },
     {
-     "id": "sluice",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sluice"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
     },
     {
-     "id": "lever",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lever"
     },
     {
-     "id": "pool",
      "at": [
       0.5,
       0.35
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pool"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "drain_grate"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -4023,12 +4023,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4050,12 +4050,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -4065,12 +4065,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -4080,36 +4080,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -4131,8 +4131,8 @@
      ],
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -4180,49 +4180,49 @@
    ],
    "props": [
     {
-     "id": "strongbox",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "ore_pile",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ore_pile"
     },
     {
-     "id": "crate",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "crate"
     },
     {
-     "id": "sack_pile",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "sack_pile"
     },
     {
-     "id": "candles",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -4291,12 +4291,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4317,40 +4317,40 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      },
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4369,13 +4369,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "bones_named",
        "at": [
         0.2,
         1.0
        ],
        "facing": "n",
-       "anchor": "wall:s"
+       "anchor": "wall:s",
+       "prop": "bones_named"
       }
      ]
     }
@@ -4428,67 +4428,67 @@
    ],
    "props": [
     {
-     "id": "ladder",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
-     "id": "counterweight",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "counterweight"
     },
     {
-     "id": "winch",
      "at": [
       0.0,
       0.35
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "winch"
     },
     {
-     "id": "rails",
      "at": [
       1.0,
       0.5
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "rails"
     },
     {
-     "id": "cart",
      "at": [
       1.0,
       0.2
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cart"
     },
     {
-     "id": "timber_frame",
      "at": [
       0.5,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "timber_frame"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -4566,12 +4566,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4592,12 +4592,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -4607,12 +4607,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -4622,36 +4622,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -4670,12 +4670,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "drain_grate",
        "at": [
         0.5,
         0.4
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "drain_grate"
       }
      ]
     }
@@ -4731,52 +4731,51 @@
    ],
    "props": [
     {
-     "id": "rubble_heap",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
     },
     {
-     "id": "rubble_heap",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
     },
     {
-     "id": "collapsed_beam",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
     },
     {
-     "id": "collapsed_beam",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "collapsed_beam"
     },
     {
-     "id": "cart",
      "at": [
       1.0,
       0.25
      ],
      "facing": "s",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cart"
     },
     {
-     "id": "rails",
      "at": [
       0.5,
       0.6
@@ -4789,41 +4788,42 @@
        3
       ],
       "span": 0.5
-     }
+     },
+     "prop": "rails"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.2,
       0.5
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "timber_prop"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.8,
       0.5
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "timber_prop"
     },
     {
-     "id": "spoil_heap",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "spoil_heap"
     },
     {
-     "id": "lantern_post",
      "at": [
       1.0,
       0.85
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -4947,12 +4947,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -4973,12 +4973,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -4988,12 +4988,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -5003,36 +5003,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -5054,8 +5054,8 @@
      ],
      "add": [
       {
-       "id": "root_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "root_mass"
       }
      ]
     }
@@ -5108,58 +5108,58 @@
    ],
    "props": [
     {
-     "id": "rubble_heap",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
     },
     {
-     "id": "collapsed_beam",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
     },
     {
-     "id": "timber_frame",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "timber_frame"
     },
     {
-     "id": "ore_pile",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "ore_pile"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "bones_named",
      "at": [
       0.15,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bones_named"
     }
    ],
    "lights": [
@@ -5244,12 +5244,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -5270,12 +5270,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -5285,12 +5285,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -5300,36 +5300,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -5345,8 +5345,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "spoil_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "spoil_heap"
       }
      ]
     }
@@ -5397,100 +5397,100 @@
    ],
    "props": [
     {
-     "id": "pool",
      "at": [
       0.3,
       0.35
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pool"
     },
     {
-     "id": "pool",
      "at": [
       0.7,
       0.35
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pool"
     },
     {
-     "id": "pool",
      "at": [
       0.5,
       0.6
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "pool"
     },
     {
-     "id": "sluice",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sluice"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
     },
     {
-     "id": "walkway_rail",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
     },
     {
-     "id": "pump_rods",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "pump_rods"
     },
     {
-     "id": "valve_wheel",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "valve_wheel"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.0,
       0.72
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "timber_prop"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.0,
       0.85
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lantern_post"
     },
     {
-     "id": "cart",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cart"
     }
    ],
    "lights": [
@@ -5579,12 +5579,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -5605,12 +5605,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -5620,12 +5620,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -5635,36 +5635,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -5686,8 +5686,8 @@
      ],
      "add": [
       {
-       "id": "ore_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ore_pile"
       }
      ]
     }
@@ -5738,106 +5738,105 @@
    ],
    "props": [
     {
-     "id": "ore_pile",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ore_pile"
     },
     {
-     "id": "ore_pile",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ore_pile"
     },
     {
-     "id": "crystal_cluster",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "crystal_cluster"
     },
     {
-     "id": "crystal_cluster",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "crystal_cluster"
     },
     {
-     "id": "crystal_cluster",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "crystal_cluster"
     },
     {
-     "id": "timber_frame",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "timber_frame"
     },
     {
-     "id": "timber_frame",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "timber_frame"
     },
     {
-     "id": "cart",
      "at": [
       0.0,
       0.8
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cart"
     },
     {
-     "id": "winch",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "winch"
     },
     {
-     "id": "spoil_heap",
      "at": [
       0.1,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "spoil_heap"
     },
     {
-     "id": "brazier",
      "at": [
       0.9,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "brazier"
     },
     {
-     "id": "rails",
      "at": [
       0.5,
       0.7
@@ -5850,7 +5849,8 @@
        3
       ],
       "span": 0.4
-     }
+     },
+     "prop": "rails"
     }
    ],
    "lights": [
@@ -5961,12 +5961,12 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -5987,12 +5987,12 @@
      "goblins": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ],
       "remove": [
@@ -6002,12 +6002,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -6017,36 +6017,36 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -6065,36 +6065,36 @@
      "weight": 1,
      "add": [
       {
-       "id": "timber_prop",
        "at": [
         0.12,
         0.2
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.88,
         0.2
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.12,
         0.9
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       },
       {
-       "id": "timber_prop",
        "at": [
         0.88,
         0.9
        ],
-       "facing": "n"
+       "facing": "n",
+       "prop": "timber_prop"
       }
      ]
     }

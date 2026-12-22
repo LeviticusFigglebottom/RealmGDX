@@ -258,5 +258,7 @@ doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, 
                               "dead_hunters_camp": "trophy_heap"},
               "beasts": {"whelp_den": "pack_den", "gnawing_cave": "web_cave", "wallow": "watering_hole", "great_den": "pack_den"}}},
   "blueprints": B}
-json.dump(doc, sys.stdout, indent=1)
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from _placements import placements  # noqa: E402
+json.dump(placements(doc), sys.stdout, indent=1)
 print()

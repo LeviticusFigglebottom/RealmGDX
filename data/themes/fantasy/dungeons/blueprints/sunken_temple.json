@@ -445,79 +445,79 @@
    ],
    "props": [
     {
-     "id": "pillar",
      "at": [
       0.1,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.3,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.7,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.9,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "statue",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "font",
      "at": [
       0.0,
       0.4
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "font"
     },
     {
-     "id": "water_spout",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "water_spout"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.35,
       0.06
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.65,
       0.06
-     ]
+     ],
+     "prop": "fire_bowl"
     }
    ],
    "lights": [
@@ -640,15 +640,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -659,8 +659,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -675,37 +675,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -717,8 +717,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -740,26 +740,26 @@
      ],
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.1,
         0.8
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.9,
         0.8
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "collapsed_beam",
        "at": [
         0.3,
         0.68
        ],
-       "facing": "e"
+       "facing": "e",
+       "prop": "collapsed_beam"
       }
      ]
     },
@@ -768,12 +768,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "font",
        "at": [
         1.0,
         0.2
        ],
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "font"
       }
      ]
     }
@@ -825,67 +825,67 @@
    ],
    "props": [
     {
-     "id": "stepped_pool",
      "at": [
       0.5,
       0.42
-     ]
+     ],
+     "prop": "stepped_pool"
     },
     {
-     "id": "basin",
      "at": [
       0.0,
       0.2
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "basin"
     },
     {
-     "id": "basin",
      "at": [
       0.0,
       0.45
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "basin"
     },
     {
-     "id": "basin",
      "at": [
       0.0,
       0.7
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "basin"
     },
     {
-     "id": "bath",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bath"
     },
     {
-     "id": "water_spout",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "water_spout"
     },
     {
-     "id": "bench",
      "at": [
       1.0,
       0.85
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bench"
     },
     {
-     "id": "candles",
      "at": [
       0.85,
       0.1
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -975,15 +975,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -995,8 +995,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -1011,37 +1011,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "egg_clutch",
         "at": [
          0.85,
          0.6
-        ]
+        ],
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1051,8 +1051,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -1071,13 +1071,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "bath",
        "at": [
         1.0,
         0.35
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "bath"
       }
      ]
     }
@@ -1130,72 +1130,72 @@
    ],
    "props": [
     {
-     "id": "cot",
      "at": [
       1.0,
       0.15
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cot"
     },
     {
-     "id": "cot",
      "at": [
       1.0,
       0.35
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cot"
     },
     {
-     "id": "cot",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cot"
     },
     {
-     "id": "cot",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cot"
     },
     {
-     "id": "chest",
      "at": [
       0.3,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "desk",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "desk"
     },
     {
-     "id": "shrine_niche",
      "at": [
       0.6,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shrine_niche"
     },
     {
-     "id": "candles",
      "at": [
       0.6,
       0.06
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -1284,15 +1284,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1304,8 +1304,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -1320,37 +1320,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -1362,8 +1362,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -1382,13 +1382,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "tapestry",
        "at": [
         0.0,
         0.8
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "tapestry"
       }
      ]
     }
@@ -1440,67 +1440,67 @@
    ],
    "props": [
     {
-     "id": "altar",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "altar"
     },
     {
-     "id": "offering_bowl",
      "at": [
       0.3,
       0.06
-     ]
+     ],
+     "prop": "offering_bowl"
     },
     {
-     "id": "offering_bowl",
      "at": [
       0.7,
       0.06
-     ]
+     ],
+     "prop": "offering_bowl"
     },
     {
-     "id": "shelf",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "shelf"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "tapestry",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tapestry"
     },
     {
-     "id": "candles",
      "at": [
       0.4,
       0.12
-     ]
+     ],
+     "prop": "candles"
     },
     {
-     "id": "candles",
      "at": [
       0.6,
       0.12
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -1597,15 +1597,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1617,8 +1617,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -1633,37 +1633,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -1675,8 +1675,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -1695,11 +1695,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "loot_pile",
        "at": [
         0.88,
         0.85
-       ]
+       ],
+       "prop": "loot_pile"
       }
      ]
     }
@@ -1745,76 +1745,76 @@
    ],
    "props": [
     {
-     "id": "plinth",
-     "at": [
-      0.5,
-      0.0
-     ],
-     "anchor": "wall:n"
-    },
-    {
-     "id": "idol",
      "at": [
       0.5,
       0.0
      ],
      "anchor": "wall:n",
-     "blocks": false
+     "prop": "plinth"
     },
     {
-     "id": "statue",
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "blocks": false,
+     "prop": "idol"
+    },
+    {
      "at": [
       0.0,
       0.1
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       1.0,
       0.1
      ],
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "statue"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.3,
       0.08
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.7,
       0.08
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "carved_relief",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "carved_relief"
     },
     {
-     "id": "carved_relief",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "carved_relief"
     },
     {
-     "id": "offering_bowl",
      "at": [
       0.5,
       0.12
-     ]
+     ],
+     "prop": "offering_bowl"
     }
    ],
    "lights": [
@@ -1914,15 +1914,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1934,8 +1934,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -1950,37 +1950,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.35
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -1992,8 +1992,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -2015,11 +2015,11 @@
      ],
      "add": [
       {
-       "id": "rubble",
        "at": [
         0.5,
         0.2
-       ]
+       ],
+       "prop": "rubble"
       }
      ]
     }
@@ -2070,70 +2070,70 @@
    ],
    "props": [
     {
-     "id": "desk",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "desk"
     },
     {
-     "id": "desk",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "desk"
     },
     {
-     "id": "desk",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "desk"
     },
     {
-     "id": "scroll_rack",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "scroll_rack"
     },
     {
-     "id": "scroll_rack",
      "at": [
       0.55,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "scroll_rack"
     },
     {
-     "id": "lectern",
      "at": [
       0.85,
       0.06
-     ]
+     ],
+     "prop": "lectern"
     },
     {
-     "id": "bookcase",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bookcase"
     },
     {
-     "id": "candles",
      "at": [
       0.9,
       0.3
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -2237,15 +2237,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2257,11 +2257,11 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.5
-       ]
+       ],
+       "prop": "silt_drift"
       }
      ]
     },
@@ -2276,37 +2276,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -2318,8 +2318,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -2338,13 +2338,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "table",
        "at": [
         0.0,
         0.7
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "table"
       }
      ]
     }
@@ -2395,59 +2395,59 @@
    ],
    "props": [
     {
-     "id": "long_table",
      "at": [
       0.0,
       0.45
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "long_table"
     },
     {
-     "id": "bench",
      "at": [
       0.15,
       0.45
      ],
-     "facing": "w"
+     "facing": "w",
+     "prop": "bench"
     },
     {
-     "id": "hearth",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "hearth"
     },
     {
-     "id": "cauldron",
      "at": [
       0.8,
       0.06
-     ]
+     ],
+     "prop": "cauldron"
     },
     {
-     "id": "shelf",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shelf"
     },
     {
-     "id": "barrel",
      "at": [
       0.94,
       0.85
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "lectern",
      "at": [
       0.9,
       0.75
-     ]
+     ],
+     "prop": "lectern"
     }
    ],
    "lights": [
@@ -2529,15 +2529,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2549,8 +2549,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -2565,37 +2565,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -2607,12 +2607,12 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        },
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -2635,13 +2635,13 @@
      ],
      "add": [
       {
-       "id": "long_table",
        "at": [
         1.0,
         0.25
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "long_table"
       }
      ]
     }
@@ -2688,35 +2688,35 @@
    ],
    "props": [
     {
-     "id": "cot",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cot"
     },
     {
-     "id": "chains",
      "at": [
       0.9,
       0.2
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "shrine_niche",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shrine_niche"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.6,
       0.55
-     ]
+     ],
+     "prop": "drain_grate"
     }
    ],
    "lights": [
@@ -2794,15 +2794,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2823,26 +2823,26 @@
      "cult": {
       "add": [
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -2854,11 +2854,11 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
         "at": [
          0.85,
          0.75
-        ]
+        ],
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -2877,12 +2877,12 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
        "at": [
         0.0,
         0.3
        ],
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "kelp_mass"
       }
      ]
     }
@@ -2928,52 +2928,52 @@
    ],
    "props": [
     {
-     "id": "strongbox",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "strongbox",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "plinth",
      "at": [
       0.5,
       0.35
-     ]
+     ],
+     "prop": "plinth"
     },
     {
-     "id": "shelf",
      "at": [
       1.0,
       0.45
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shelf"
     },
     {
-     "id": "candles",
      "at": [
       0.5,
       0.05
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -3065,15 +3065,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3085,8 +3085,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -3101,37 +3101,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -3143,8 +3143,8 @@
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      }
@@ -3160,11 +3160,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "loot_pile",
        "at": [
         0.9,
         0.85
-       ]
+       ],
+       "prop": "loot_pile"
       }
      ]
     }
@@ -3210,28 +3210,28 @@
    ],
    "props": [
     {
-     "id": "idol",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "idol"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "candles",
      "at": [
       0.85,
       0.15
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -3316,15 +3316,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3336,8 +3336,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -3352,41 +3352,41 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "silt_drift",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      }
@@ -3402,12 +3402,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "statue",
        "at": [
         1.0,
         0.5
        ],
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "statue"
       }
      ]
     }
@@ -3458,69 +3458,69 @@
    ],
    "props": [
     {
-     "id": "bed",
      "at": [
       0.0,
       0.15
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bed"
     },
     {
-     "id": "desk",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "desk"
     },
     {
-     "id": "chair",
      "at": [
       0.5,
       0.12
-     ]
+     ],
+     "prop": "chair"
     },
     {
-     "id": "bookcase",
      "at": [
       0.8,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bookcase"
     },
     {
-     "id": "strongbox",
      "at": [
       0.0,
       0.45
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "strongbox"
     },
     {
-     "id": "tapestry",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tapestry"
     },
     {
-     "id": "basin",
      "at": [
       1.0,
       0.85
      ],
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "basin"
     },
     {
-     "id": "candles",
      "at": [
       0.35,
       0.05
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -3616,15 +3616,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3636,8 +3636,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -3652,37 +3652,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -3694,8 +3694,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -3714,20 +3714,20 @@
      "weight": 1,
      "add": [
       {
-       "id": "shrine_niche",
        "at": [
         1.0,
         0.35
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "shrine_niche"
       },
       {
-       "id": "candles",
        "at": [
         0.94,
         0.35
-       ]
+       ],
+       "prop": "candles"
       }
      ]
     }
@@ -3778,66 +3778,66 @@
    ],
    "props": [
     {
-     "id": "sluice",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sluice"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.2
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "counterweight",
      "at": [
       1.0,
       0.3
      ],
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "counterweight"
     },
     {
-     "id": "water_spout",
      "at": [
       1.0,
       0.65
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "water_spout"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.08,
       0.85
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3922,15 +3922,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3951,37 +3951,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -3993,8 +3993,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -4013,12 +4013,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "kelp_mass",
        "at": [
         1.0,
         0.85
        ],
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "kelp_mass"
       }
      ]
     }
@@ -4080,92 +4080,92 @@
    ],
    "props": [
     {
-     "id": "stepped_pool",
      "at": [
       0.5,
       0.45
-     ]
+     ],
+     "prop": "stepped_pool"
     },
     {
-     "id": "pillar",
      "at": [
       0.12,
       0.15
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.88,
       0.15
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.12,
       0.4
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.88,
       0.4
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.12,
       0.6
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.88,
       0.6
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "altar",
      "at": [
       0.3,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "altar"
     },
     {
-     "id": "statue",
      "at": [
       0.7,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.3,
       0.9
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.7,
       0.9
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "water_spout",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "water_spout"
     }
    ],
    "lights": [
@@ -4305,15 +4305,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4324,8 +4324,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -4340,37 +4340,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -4382,8 +4382,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -4402,18 +4402,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.45
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
        "at": [
         0.12,
         0.85
-       ]
+       ],
+       "prop": "rubble"
       }
      ]
     },
@@ -4425,12 +4425,12 @@
      ],
      "add": [
       {
-       "id": "altar",
        "at": [
         0.7,
         0.0
        ],
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "altar"
       }
      ]
     }
@@ -4476,103 +4476,103 @@
    ],
    "props": [
     {
-     "id": "dais",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "dais"
     },
     {
-     "id": "altar",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "altar"
     },
     {
-     "id": "stepped_pool",
      "at": [
       0.5,
       0.55
-     ]
+     ],
+     "prop": "stepped_pool"
     },
     {
-     "id": "pillar",
      "at": [
       0.06,
       0.2
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.94,
       0.2
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.06,
       0.5
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.94,
       0.5
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.06,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.94,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "statue",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "water_spout",
      "at": [
       0.0,
       0.35
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "water_spout"
     },
     {
-     "id": "water_spout",
      "at": [
       1.0,
       0.35
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "water_spout"
     }
    ],
    "lights": [
@@ -4687,15 +4687,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4704,8 +4704,8 @@
      "remove": [],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -4720,37 +4720,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -4762,8 +4762,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -4782,16 +4782,16 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       },
       {
-       "id": "collapsed_beam",
        "at": [
         0.2,
         0.3
        ],
-       "facing": "e"
+       "facing": "e",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -4844,50 +4844,50 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.0,
       0.3
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "stair_flight"
     },
     {
-     "id": "pillar",
      "at": [
       0.3,
       0.15
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.3,
       0.45
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "statue",
      "at": [
       0.8,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "font",
      "at": [
       1.0,
       0.25
      ],
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "font"
     },
     {
-     "id": "candles",
      "at": [
       0.6,
       0.05
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -4987,15 +4987,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5007,8 +5007,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -5023,37 +5023,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -5065,8 +5065,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -5085,11 +5085,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.3,
         0.75
-       ]
+       ],
+       "prop": "pillar"
       }
      ]
     }
@@ -5140,88 +5140,88 @@
    ],
    "props": [
     {
-     "id": "pool",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "stepped_pool",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "stepped_pool"
     },
     {
-     "id": "mirror_stand",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
     },
     {
-     "id": "mirror_stand",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
     },
     {
-     "id": "mirror_stand",
      "at": [
       0.0,
       0.8
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
     },
     {
-     "id": "mirror_stand",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "mirror_stand"
     },
     {
-     "id": "mirror_stand",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "mirror_stand"
     },
     {
-     "id": "mirror_stand",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "mirror_stand"
     },
     {
-     "id": "statue",
      "at": [
       0.2,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.8,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     }
    ],
    "lights": [
@@ -5346,15 +5346,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5366,8 +5366,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -5381,34 +5381,34 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        }
       ],
       "remove": []
@@ -5416,8 +5416,8 @@
      "beasts": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -5439,17 +5439,17 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "mirror_stand",
        "at": [
         0.0,
         0.5
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "mirror_stand"
       }
      ]
     }
@@ -5512,7 +5512,6 @@
    ],
    "props": [
     {
-     "id": "pillar",
      "at": [
       0.16,
       0.5
@@ -5524,10 +5523,10 @@
        6
       ],
       "span": 0.76
-     }
+     },
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.84,
       0.5
@@ -5539,39 +5538,40 @@
        6
       ],
       "span": 0.76
-     }
+     },
+     "prop": "pillar"
     },
     {
-     "id": "statue",
      "at": [
       0.0,
       0.25
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       1.0,
       0.75
      ],
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "statue"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.5,
       0.06
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "water_spout",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "water_spout"
     }
    ],
    "lights": [
@@ -5696,15 +5696,15 @@
      ],
      "add": [
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "silt_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5716,8 +5716,8 @@
      ],
      "add": [
       {
-       "id": "kelp_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "kelp_mass"
       }
      ]
     },
@@ -5732,37 +5732,37 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.25
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "drowned": {
       "add": [
        {
-        "id": "kelp_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "kelp_mass"
        },
        {
-        "id": "silt_drift",
         "at": [
          0.45,
          0.6
-        ]
+        ],
+        "prop": "silt_drift"
        }
       ],
       "remove": [
@@ -5774,15 +5774,15 @@
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        },
        {
-        "id": "egg_clutch",
         "at": [
          0.3,
          0.15
-        ]
+        ],
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -5801,15 +5801,15 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       },
       {
-       "id": "silt_drift",
        "at": [
         0.5,
         0.6
-       ]
+       ],
+       "prop": "silt_drift"
       }
      ]
     }

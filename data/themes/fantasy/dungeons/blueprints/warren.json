@@ -490,45 +490,45 @@
    ],
    "props": [
     {
-     "id": "palisade",
      "at": [
       0.14,
       0.97
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "palisade"
     },
     {
-     "id": "palisade",
      "at": [
       0.86,
       0.97
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "palisade"
     },
     {
-     "id": "warren_trophy_pole",
      "at": [
       0.04,
       0.6
-     ]
+     ],
+     "prop": "warren_trophy_pole"
     },
     {
-     "id": "warren_junk",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "warren_junk"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.98,
       0.6
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -633,8 +633,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -646,8 +646,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -663,20 +663,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -696,8 +696,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "warren_war_drum",
-       "at": "wall"
+       "at": "wall",
+       "prop": "warren_war_drum"
       }
      ]
     },
@@ -761,7 +761,6 @@
    ],
    "props": [
     {
-     "id": "warren_bedding",
      "at": [
       0.0,
       0.5
@@ -775,10 +774,10 @@
        3
       ],
       "span": 0.5
-     }
+     },
+     "prop": "warren_bedding"
     },
     {
-     "id": "warren_bedding",
      "at": [
       1.0,
       0.5
@@ -792,32 +791,33 @@
        3
       ],
       "span": 0.5
-     }
+     },
+     "prop": "warren_bedding"
     },
     {
-     "id": "warren_bedding",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "warren_bedding"
     },
     {
-     "id": "campfire",
      "at": [
       0.5,
       0.1
-     ]
+     ],
+     "prop": "campfire"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     }
    ],
    "lights": [
@@ -903,8 +903,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -916,8 +916,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -933,20 +933,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -969,8 +969,8 @@
      ],
      "add": [
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     },
@@ -979,13 +979,13 @@
      "weight": 2,
      "add": [
       {
-       "id": "warren_bedding",
        "at": [
         0.7,
         0.0
        ],
        "facing": "s",
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "warren_bedding"
       }
      ]
     }
@@ -1038,40 +1038,40 @@
    ],
    "props": [
     {
-     "id": "bone_midden",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bone_midden"
     },
     {
-     "id": "bone_midden",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bone_midden"
     },
     {
-     "id": "spoil_heap",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "spoil_heap"
     },
     {
-     "id": "sack_pile",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "sack_pile"
     }
    ],
    "lights": [
@@ -1154,8 +1154,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1167,8 +1167,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -1184,20 +1184,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -1213,13 +1213,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
        "at": [
         0.5,
         0.0
        ],
        "facing": "s",
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "rubble"
       }
      ]
     }
@@ -1270,7 +1270,6 @@
    ],
    "props": [
     {
-     "id": "warren_mushroom_bed",
      "at": [
       0.0,
       0.5
@@ -1284,10 +1283,10 @@
        3
       ],
       "span": 0.55
-     }
+     },
+     "prop": "warren_mushroom_bed"
     },
     {
-     "id": "warren_mushroom_bed",
      "at": [
       1.0,
       0.5
@@ -1301,24 +1300,25 @@
        3
       ],
       "span": 0.55
-     }
+     },
+     "prop": "warren_mushroom_bed"
     },
     {
-     "id": "barrel",
      "at": [
       0.75,
       0.04
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "barrel"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.55,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "tool_rack"
     }
    ],
    "lights": [
@@ -1405,8 +1405,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1418,8 +1418,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -1435,20 +1435,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1468,12 +1468,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       },
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     }
@@ -1525,50 +1525,50 @@
    ],
    "props": [
     {
-     "id": "warren_trophy_pole",
      "at": [
       0.15,
       0.1
-     ]
+     ],
+     "prop": "warren_trophy_pole"
     },
     {
-     "id": "warren_trophy_pole",
      "at": [
       0.85,
       0.1
-     ]
+     ],
+     "prop": "warren_trophy_pole"
     },
     {
-     "id": "warren_war_drum",
      "at": [
       0.5,
       0.06
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "warren_war_drum"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "banner",
      "at": [
       0.3,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     },
     {
-     "id": "brazier",
      "at": [
       0.7,
       0.07
-     ]
+     ],
+     "prop": "brazier"
     }
    ],
    "lights": [
@@ -1665,8 +1665,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1678,8 +1678,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -1695,20 +1695,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1728,12 +1728,12 @@
      "weight": 2,
      "add": [
       {
-       "id": "armour_stand",
-       "at": "wall"
+       "at": "wall",
+       "prop": "armour_stand"
       },
       {
-       "id": "armour_stand",
-       "at": "wall"
+       "at": "wall",
+       "prop": "armour_stand"
       }
      ]
     }
@@ -1790,51 +1790,51 @@
    ],
    "props": [
     {
-     "id": "warren_spit",
      "at": [
       0.5,
       0.06
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "warren_spit"
     },
     {
-     "id": "campfire",
      "at": [
       0.5,
       0.17
-     ]
+     ],
+     "prop": "campfire"
     },
     {
-     "id": "cauldron",
      "at": [
       0.9,
       0.12
-     ]
+     ],
+     "prop": "cauldron"
     },
     {
-     "id": "butcher_block",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "butcher_block"
     },
     {
-     "id": "meat_hooks",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "meat_hooks"
     },
     {
-     "id": "barrel",
      "at": [
       0.95,
       0.88
-     ]
+     ],
+     "prop": "barrel"
     }
    ],
    "lights": [
@@ -1917,8 +1917,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1930,8 +1930,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -1947,20 +1947,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ],
       "remove": [
@@ -1982,8 +1982,8 @@
      ],
      "add": [
       {
-       "id": "cauldron",
-       "at": "wall"
+       "at": "wall",
+       "prop": "cauldron"
       }
      ]
     }
@@ -2036,43 +2036,43 @@
    ],
    "props": [
     {
-     "id": "warren_pen_fence",
      "at": [
       0.2,
       0.3
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "warren_pen_fence"
     },
     {
-     "id": "warren_pen_fence",
      "at": [
       0.8,
       0.3
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "warren_pen_fence"
     },
     {
-     "id": "nest",
      "at": [
       0.2,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "nest"
     },
     {
-     "id": "quench_trough",
      "at": [
       0.8,
       0.02
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "quench_trough"
     },
     {
-     "id": "chains",
      "at": [
       0.5,
       0.04
-     ]
+     ],
+     "prop": "chains"
     }
    ],
    "lights": [
@@ -2162,8 +2162,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2175,8 +2175,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -2192,20 +2192,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -2228,8 +2228,8 @@
      ],
      "add": [
       {
-       "id": "bone_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bone_pile"
       }
      ]
     }
@@ -2282,30 +2282,30 @@
    ],
    "props": [
     {
-     "id": "rubble",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "rubble"
     },
     {
-     "id": "bone_pile",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bone_pile"
     },
     {
-     "id": "warren_crawl_hole",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "warren_crawl_hole"
     }
    ],
    "lights": [],
@@ -2363,8 +2363,8 @@
     "age": {
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2381,20 +2381,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2414,8 +2414,8 @@
      "weight": 2,
      "add": [
       {
-       "id": "root_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "root_mass"
       }
      ]
     },
@@ -2424,8 +2424,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -2484,20 +2484,20 @@
    ],
    "props": [
     {
-     "id": "warren_bedding",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "warren_bedding"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.9,
       0.1
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -2560,8 +2560,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2573,8 +2573,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -2590,20 +2590,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2623,11 +2623,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "murder_hole",
        "at": [
         0.5,
         0.5
-       ]
+       ],
+       "prop": "murder_hole"
       }
      ]
     }
@@ -2674,38 +2674,38 @@
    ],
    "props": [
     {
-     "id": "loot_pile",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "loot_pile"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "warren_junk",
      "at": [
       1.0,
       0.45
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "warren_junk"
     },
     {
-     "id": "candles",
      "at": [
       0.3,
       0.1
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -2775,8 +2775,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2788,8 +2788,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -2805,20 +2805,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2838,11 +2838,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "pressure_plate",
        "at": [
         0.5,
         0.55
-       ]
+       ],
+       "prop": "pressure_plate"
       }
      ]
     }
@@ -2895,50 +2895,50 @@
    ],
    "props": [
     {
-     "id": "cauldron",
      "at": [
       0.5,
       0.12
-     ]
+     ],
+     "prop": "cauldron"
     },
     {
-     "id": "jar_shelf",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "jar_shelf"
     },
     {
-     "id": "warren_bedding",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "warren_bedding"
     },
     {
-     "id": "idol",
      "at": [
       0.12,
       0.08
-     ]
+     ],
+     "prop": "idol"
     },
     {
-     "id": "candles",
      "at": [
       0.3,
       0.1
-     ]
+     ],
+     "prop": "candles"
     },
     {
-     "id": "bone_pile",
      "at": [
       0.88,
       0.85
-     ]
+     ],
+     "prop": "bone_pile"
     }
    ],
    "lights": [
@@ -3031,8 +3031,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3044,8 +3044,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -3061,23 +3061,23 @@
      "goblins": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "warren_trophy_pole",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_trophy_pole"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3097,11 +3097,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "ritual_circle",
        "at": [
         0.5,
         0.55
-       ]
+       ],
+       "prop": "ritual_circle"
       }
      ]
     }
@@ -3152,41 +3152,41 @@
    ],
    "props": [
     {
-     "id": "counterweight",
      "at": [
       0.08,
       0.08
-     ]
+     ],
+     "prop": "counterweight"
     },
     {
-     "id": "winch",
      "at": [
       0.9,
       0.08
-     ]
+     ],
+     "prop": "winch"
     },
     {
-     "id": "lever",
      "at": [
       0.95,
       0.3
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "chains",
      "at": [
       0.08,
       0.3
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "rubble",
      "at": [
       0.0,
       0.85
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "rubble"
     }
    ],
    "lights": [
@@ -3257,8 +3257,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3270,8 +3270,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -3287,20 +3287,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3320,8 +3320,8 @@
      "weight": 2,
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -3372,30 +3372,30 @@
    ],
    "props": [
     {
-     "id": "sack_pile",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "sack_pile"
     },
     {
-     "id": "root_mass",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "root_mass"
     },
     {
-     "id": "ladder",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     }
    ],
    "lights": [],
@@ -3449,8 +3449,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3462,8 +3462,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -3479,20 +3479,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3512,8 +3512,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "timber_prop",
-       "at": "wall"
+       "at": "wall",
+       "prop": "timber_prop"
       }
      ]
     }
@@ -3566,34 +3566,34 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.0,
       0.45
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "stair_flight"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.95,
       0.2
-     ]
+     ],
+     "prop": "timber_prop"
     },
     {
-     "id": "timber_prop",
      "at": [
       0.95,
       0.75
-     ]
+     ],
+     "prop": "timber_prop"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.95,
       0.5
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -3656,8 +3656,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3669,8 +3669,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -3686,20 +3686,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3722,11 +3722,11 @@
      ],
      "add": [
       {
-       "id": "ladder",
        "at": [
         0.1,
         0.4
-       ]
+       ],
+       "prop": "ladder"
       }
      ]
     }
@@ -3790,22 +3790,22 @@
    ],
    "props": [
     {
-     "id": "root_mass",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "root_mass"
     },
     {
-     "id": "warren_junk",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "warren_junk"
     }
    ],
    "lights": [],
@@ -3866,8 +3866,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3879,8 +3879,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -3896,20 +3896,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3929,8 +3929,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     }
@@ -3992,64 +3992,64 @@
    ],
    "props": [
     {
-     "id": "warren_mushroom_bed",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "warren_mushroom_bed"
     },
     {
-     "id": "warren_mushroom_bed",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "warren_mushroom_bed"
     },
     {
-     "id": "fungus_cluster",
      "at": [
       0.15,
       0.85
-     ]
+     ],
+     "prop": "fungus_cluster"
     },
     {
-     "id": "fungus_cluster",
      "at": [
       0.85,
       0.15
-     ]
+     ],
+     "prop": "fungus_cluster"
     },
     {
-     "id": "fungus_cluster",
      "at": [
       0.3,
       0.1
-     ]
+     ],
+     "prop": "fungus_cluster"
     },
     {
-     "id": "fungus_cluster",
      "at": [
       0.7,
       0.9
-     ]
+     ],
+     "prop": "fungus_cluster"
     },
     {
-     "id": "warren_war_drum",
      "at": [
       0.15,
       0.15
-     ]
+     ],
+     "prop": "warren_war_drum"
     },
     {
-     "id": "campfire",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "campfire"
     }
    ],
    "lights": [
@@ -4176,8 +4176,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4189,8 +4189,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -4206,20 +4206,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "torch_sconce",
-        "at": "wall"
+        "at": "wall",
+        "prop": "torch_sconce"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4239,12 +4239,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "long_table",
-       "at": "wall"
+       "at": "wall",
+       "prop": "long_table"
       },
       {
-       "id": "warren_spit",
-       "at": "wall"
+       "at": "wall",
+       "prop": "warren_spit"
       }
      ]
     }
@@ -4295,66 +4295,66 @@
    ],
    "props": [
     {
-     "id": "cage",
      "at": [
       0.12,
       0.08
-     ]
+     ],
+     "prop": "cage"
     },
     {
-     "id": "cage",
      "at": [
       0.32,
       0.08
-     ]
+     ],
+     "prop": "cage"
     },
     {
-     "id": "cage",
      "at": [
       0.88,
       0.08
-     ]
+     ],
+     "prop": "cage"
     },
     {
-     "id": "cell_bars",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cell_bars"
     },
     {
-     "id": "stocks",
      "at": [
       1.0,
       0.65
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "stocks"
     },
     {
-     "id": "chains",
      "at": [
       0.6,
       0.05
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "brazier",
      "at": [
       0.6,
       0.12
-     ]
+     ],
+     "prop": "brazier"
     },
     {
-     "id": "butcher_block",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "butcher_block"
     }
    ],
    "lights": [
@@ -4451,8 +4451,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4464,8 +4464,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -4481,8 +4481,8 @@
      "goblins": {
       "add": [
        {
-        "id": "palisade",
-        "at": "wall"
+        "at": "wall",
+        "prop": "palisade"
        }
       ],
       "remove": [
@@ -4492,8 +4492,8 @@
      "vermin": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -4513,11 +4513,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "trapdoor",
        "at": [
         0.5,
         0.55
-       ]
+       ],
+       "prop": "trapdoor"
       }
      ]
     }
@@ -4569,66 +4569,66 @@
    ],
    "props": [
     {
-     "id": "warren_junk_throne",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "warren_junk_throne"
     },
     {
-     "id": "loot_pile",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "loot_pile"
     },
     {
-     "id": "loot_pile",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "loot_pile"
     },
     {
-     "id": "warren_trophy_pole",
      "at": [
       0.04,
       0.3
-     ]
+     ],
+     "prop": "warren_trophy_pole"
     },
     {
-     "id": "warren_trophy_pole",
      "at": [
       0.96,
       0.3
-     ]
+     ],
+     "prop": "warren_trophy_pole"
     },
     {
-     "id": "campfire",
      "at": [
       0.04,
       0.75
-     ]
+     ],
+     "prop": "campfire"
     },
     {
-     "id": "campfire",
      "at": [
       0.96,
       0.75
-     ]
+     ],
+     "prop": "campfire"
     },
     {
-     "id": "warren_war_drum",
      "at": [
       0.96,
       0.05
-     ]
+     ],
+     "prop": "warren_war_drum"
     }
    ],
    "lights": [
@@ -4726,8 +4726,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4739,8 +4739,8 @@
      ],
      "add": [
       {
-       "id": "fungus_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "fungus_cluster"
       }
      ]
     },
@@ -4756,20 +4756,20 @@
      "goblins": {
       "add": [
        {
-        "id": "warren_junk",
-        "at": "wall"
+        "at": "wall",
+        "prop": "warren_junk"
        },
        {
-        "id": "banner",
-        "at": "wall"
+        "at": "wall",
+        "prop": "banner"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "nest",
-        "at": "wall"
+        "at": "wall",
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -4788,8 +4788,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "bone_midden",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bone_midden"
       }
      ]
     }

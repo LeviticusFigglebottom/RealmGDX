@@ -2981,6 +2981,72 @@
    ]
   },
   {
+   "id": "dungeons.play_space",
+   "match": "dungeons/play_space.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.puzzle_rules",
+   "match": "dungeons/puzzle_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.props",
+   "match": "themes/*/dungeons/props.json",
+   "collections": [
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.blueprints",
+   "match": "themes/*/dungeons/blueprints/*.json",
+   "collections": [
+    {
+     "path": "blueprints",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kinds",
+      "purposes",
+      "roles",
+      "size",
+      "entrances",
+      "props",
+      "lights",
+      "patrol",
+      "change",
+      "variants"
+     ]
+    },
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.puzzles",
+   "match": "themes/*/dungeons/puzzles.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.furnish_text",
+   "match": "themes/*/dungeons/furnish_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.kinds",
    "match": "themes/*/dungeons/kinds.json",
    "collections": [

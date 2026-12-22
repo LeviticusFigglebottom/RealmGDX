@@ -492,36 +492,36 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       1.0,
       0.5
      ],
      "facing": "n",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "stair_flight"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.08,
       0.08
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "ash_drift",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ash_drift"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.05,
       0.94
-     ]
+     ],
+     "prop": "basalt_column"
     }
    ],
    "lights": [
@@ -604,12 +604,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -622,8 +622,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -636,8 +636,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -645,8 +645,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -657,23 +657,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -683,12 +683,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -707,11 +707,11 @@
      ],
      "add": [
       {
-       "id": "ladder",
        "at": [
         0.92,
         0.5
-       ]
+       ],
+       "prop": "ladder"
       }
      ]
     }
@@ -774,57 +774,57 @@
    ],
    "props": [
     {
-     "id": "lava_lake",
      "at": [
       0.0,
       0.32
      ],
      "facing": "s",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lava_lake"
     },
     {
-     "id": "lava_lake",
      "at": [
       1.0,
       0.32
      ],
      "facing": "s",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "lava_lake"
     },
     {
-     "id": "bridge_deck",
      "at": [
       0.5,
       0.32
-     ]
+     ],
+     "prop": "bridge_deck"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.04,
       0.7
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.96,
       0.7
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.42,
       0.6
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.58,
       0.04
-     ]
+     ],
+     "prop": "fire_bowl"
     }
    ],
    "lights": [
@@ -963,12 +963,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -979,12 +979,12 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       },
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -997,8 +997,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -1006,8 +1006,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -1018,23 +1018,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1044,12 +1044,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -1065,18 +1065,18 @@
      "weight": 2,
      "add": [
       {
-       "id": "chains",
        "at": [
         0.45,
         0.2
-       ]
+       ],
+       "prop": "chains"
       },
       {
-       "id": "chains",
        "at": [
         0.55,
         0.45
-       ]
+       ],
+       "prop": "chains"
       }
      ]
     },
@@ -1085,11 +1085,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
        "at": [
         0.5,
         0.55
-       ]
+       ],
+       "prop": "rubble"
       }
      ]
     }
@@ -1147,55 +1147,55 @@
    ],
    "props": [
     {
-     "id": "lava_lake",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_lake"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.06,
       0.1
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.94,
       0.1
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.06,
       0.4
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.94,
       0.4
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.2,
       0.92
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.5,
       0.45
-     ]
+     ],
+     "prop": "chasm_rail"
     }
    ],
    "lights": [
@@ -1317,12 +1317,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1335,8 +1335,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -1349,8 +1349,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -1358,8 +1358,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -1370,23 +1370,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1396,12 +1396,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -1420,8 +1420,8 @@
      ],
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       }
      ]
     }
@@ -1480,41 +1480,41 @@
    ],
    "props": [
     {
-     "id": "lava_drop",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_drop"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.3,
       0.25
-     ]
+     ],
+     "prop": "chasm_rail"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.7,
       0.25
-     ]
+     ],
+     "prop": "chasm_rail"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.06,
       0.9
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.94,
       0.9
-     ]
+     ],
+     "prop": "obsidian_spire"
     }
    ],
    "lights": [
@@ -1607,12 +1607,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1625,8 +1625,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -1639,8 +1639,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -1648,8 +1648,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -1660,23 +1660,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1686,12 +1686,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -1714,12 +1714,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "basalt_column",
-       "at": "wall"
+       "at": "wall",
+       "prop": "basalt_column"
       },
       {
-       "id": "basalt_column",
-       "at": "wall"
+       "at": "wall",
+       "prop": "basalt_column"
       }
      ]
     }
@@ -1776,7 +1776,6 @@
    ],
    "props": [
     {
-     "id": "lava_ingot_rack",
      "at": [
       0.0,
       0.5
@@ -1790,39 +1789,40 @@
        3
       ],
       "span": 0.6
-     }
+     },
+     "prop": "lava_ingot_rack"
     },
     {
-     "id": "quench_trough",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "quench_trough"
     },
     {
-     "id": "lava_channel",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_channel"
     },
     {
-     "id": "cart",
      "at": [
       0.94,
       0.9
-     ]
+     ],
+     "prop": "cart"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.75,
       0.05
-     ]
+     ],
+     "prop": "fire_bowl"
     }
    ],
    "lights": [
@@ -1920,12 +1920,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1938,8 +1938,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -1952,8 +1952,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -1961,8 +1961,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -1973,23 +1973,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1999,12 +1999,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -2020,12 +2020,12 @@
      "weight": 2,
      "add": [
       {
-       "id": "workbench",
-       "at": "wall"
+       "at": "wall",
+       "prop": "workbench"
       },
       {
-       "id": "anvil",
-       "at": "wall"
+       "at": "wall",
+       "prop": "anvil"
       }
      ]
     }
@@ -2082,46 +2082,46 @@
    ],
    "props": [
     {
-     "id": "obsidian_spire",
      "at": [
       0.05,
       0.05
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.95,
       0.05
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.95,
       0.6
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.05,
       0.92
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "crystal_cluster",
      "at": [
       0.3,
       0.04
-     ]
+     ],
+     "prop": "crystal_cluster"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.94,
       0.9
-     ]
+     ],
+     "prop": "lava_vent"
     }
    ],
    "lights": [
@@ -2219,12 +2219,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2237,8 +2237,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -2251,8 +2251,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -2260,8 +2260,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -2272,23 +2272,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2298,12 +2298,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -2319,8 +2319,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     }
@@ -2371,54 +2371,54 @@
    ],
    "props": [
     {
-     "id": "lava_slag_mound",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_slag_mound"
     },
     {
-     "id": "lava_slag_mound",
      "at": [
       0.6,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_slag_mound"
     },
     {
-     "id": "lava_slag_mound",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lava_slag_mound"
     },
     {
-     "id": "rails",
      "at": [
       0.8,
       0.6
-     ]
+     ],
+     "prop": "rails"
     },
     {
-     "id": "cart",
      "at": [
       0.8,
       0.25
-     ]
+     ],
+     "prop": "cart"
     },
     {
-     "id": "tool_rack",
      "at": [
       1.0,
       0.85
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tool_rack"
     }
    ],
    "lights": [
@@ -2515,12 +2515,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2533,8 +2533,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -2547,8 +2547,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -2556,8 +2556,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -2568,23 +2568,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2594,12 +2594,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "workbench",
-        "at": "wall"
+        "at": "wall",
+        "prop": "workbench"
        }
       ]
      }
@@ -2615,8 +2615,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "lava_vent",
-       "at": "wall"
+       "at": "wall",
+       "prop": "lava_vent"
       }
      ]
     }
@@ -2672,41 +2672,41 @@
    ],
    "props": [
     {
-     "id": "lava_vent",
      "at": [
       0.08,
       0.08
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.92,
       0.65
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.08,
       0.7
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.94,
       0.06
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "ash_drift",
      "at": [
       0.25,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "ash_drift"
     }
    ],
    "lights": [
@@ -2809,12 +2809,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2827,8 +2827,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -2841,8 +2841,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -2850,8 +2850,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -2862,23 +2862,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2888,12 +2888,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -2909,11 +2909,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "pressure_plate",
        "at": [
         0.5,
         0.5
-       ]
+       ],
+       "prop": "pressure_plate"
       }
      ]
     }
@@ -2965,29 +2965,29 @@
    ],
    "props": [
     {
-     "id": "ash_drift",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "ash_drift"
     },
     {
-     "id": "ash_drift",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "ash_drift"
     },
     {
-     "id": "bones_named",
      "at": [
       0.75,
       0.2
-     ]
+     ],
+     "prop": "bones_named"
     }
    ],
    "lights": [],
@@ -3037,8 +3037,8 @@
     "age": {
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -3051,8 +3051,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -3065,8 +3065,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -3074,8 +3074,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -3086,23 +3086,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3112,12 +3112,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -3133,8 +3133,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -3181,36 +3181,36 @@
    ],
    "props": [
     {
-     "id": "strongbox",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "armour_stand",
      "at": [
       0.92,
       0.3
-     ]
+     ],
+     "prop": "armour_stand"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.25,
       0.08
-     ]
+     ],
+     "prop": "fire_bowl"
     }
    ],
    "lights": [
@@ -3280,12 +3280,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3298,8 +3298,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -3312,8 +3312,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -3321,8 +3321,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -3333,23 +3333,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3359,12 +3359,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -3383,8 +3383,8 @@
      ],
      "add": [
       {
-       "id": "lava_ingot_rack",
-       "at": "wall"
+       "at": "wall",
+       "prop": "lava_ingot_rack"
       }
      ]
     }
@@ -3437,48 +3437,48 @@
    ],
    "props": [
     {
-     "id": "lava_slag_idol",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_slag_idol"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.3,
       0.06
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.7,
       0.06
-     ]
+     ],
+     "prop": "fire_bowl"
     },
     {
-     "id": "offering_bowl",
      "at": [
       0.5,
       0.15
-     ]
+     ],
+     "prop": "offering_bowl"
     },
     {
-     "id": "anvil",
      "at": [
       0.06,
       0.4
-     ]
+     ],
+     "prop": "anvil"
     },
     {
-     "id": "anvil",
      "at": [
       0.94,
       0.4
-     ]
+     ],
+     "prop": "anvil"
     }
    ],
    "lights": [
@@ -3579,12 +3579,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3597,8 +3597,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -3611,8 +3611,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -3620,8 +3620,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -3632,23 +3632,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "altar",
-        "at": "wall"
+        "at": "wall",
+        "prop": "altar"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3658,12 +3658,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -3679,8 +3679,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -3731,52 +3731,52 @@
    ],
    "props": [
     {
-     "id": "lava_channel",
      "at": [
       0.55,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_channel"
     },
     {
-     "id": "sluice",
      "at": [
       0.85,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sluice"
     },
     {
-     "id": "winch",
      "at": [
       1.0,
       0.45
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "winch"
     },
     {
-     "id": "counterweight",
      "at": [
       0.06,
       0.55
-     ]
+     ],
+     "prop": "counterweight"
     },
     {
-     "id": "lever",
      "at": [
       0.94,
       0.75
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "chains",
      "at": [
       0.35,
       0.04
-     ]
+     ],
+     "prop": "chains"
     }
    ],
    "lights": [
@@ -3847,12 +3847,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3865,8 +3865,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -3879,8 +3879,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -3888,8 +3888,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -3900,23 +3900,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3926,12 +3926,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -3947,8 +3947,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -4000,55 +4000,55 @@
    ],
    "props": [
     {
-     "id": "lava_lake",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_lake"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.04,
       0.3
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.96,
       0.3
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.06,
       0.94
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "lava_vent",
      "at": [
       0.94,
       0.94
-     ]
+     ],
+     "prop": "lava_vent"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.06,
       0.06
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.94,
       0.06
-     ]
+     ],
+     "prop": "obsidian_spire"
     }
    ],
    "lights": [
@@ -4161,12 +4161,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4179,8 +4179,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -4193,8 +4193,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -4202,8 +4202,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -4214,23 +4214,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.7
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "altar",
-        "at": "wall"
+        "at": "wall",
+        "prop": "altar"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4240,12 +4240,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -4261,18 +4261,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "lava_crust",
        "at": [
         0.4,
         0.15
-       ]
+       ],
+       "prop": "lava_crust"
       },
       {
-       "id": "lava_crust",
        "at": [
         0.6,
         0.2
-       ]
+       ],
+       "prop": "lava_crust"
       }
      ]
     }
@@ -4318,34 +4318,34 @@
    ],
    "props": [
     {
-     "id": "crystal_cluster",
      "at": [
       0.08,
       0.1
-     ]
+     ],
+     "prop": "crystal_cluster"
     },
     {
-     "id": "crystal_cluster",
      "at": [
       0.92,
       0.5
-     ]
+     ],
+     "prop": "crystal_cluster"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.9,
       0.1
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     }
    ],
    "lights": [
@@ -4423,12 +4423,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4441,8 +4441,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -4455,8 +4455,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -4464,8 +4464,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -4476,23 +4476,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4502,12 +4502,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -4523,8 +4523,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "crystal_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crystal_cluster"
       }
      ]
     }
@@ -4577,36 +4577,36 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.75,
       0.45
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "stair_flight"
     },
     {
-     "id": "lava_drop",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "lava_drop"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.36,
       0.5
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "chasm_rail"
     },
     {
-     "id": "fire_bowl",
      "at": [
       0.95,
       0.9
-     ]
+     ],
+     "prop": "fire_bowl"
     }
    ],
    "lights": [
@@ -4677,12 +4677,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4695,8 +4695,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -4709,8 +4709,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -4718,8 +4718,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -4730,23 +4730,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4756,12 +4756,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -4780,11 +4780,11 @@
      ],
      "add": [
       {
-       "id": "ladder",
        "at": [
         0.9,
         0.3
-       ]
+       ],
+       "prop": "ladder"
       }
      ]
     }
@@ -4840,50 +4840,50 @@
    ],
    "props": [
     {
-     "id": "lava_curtain",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_curtain"
     },
     {
-     "id": "lava_lake",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_lake"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.1,
       0.12
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "basalt_column",
      "at": [
       0.9,
       0.12
-     ]
+     ],
+     "prop": "basalt_column"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.04,
       0.6
-     ]
+     ],
+     "prop": "obsidian_spire"
     },
     {
-     "id": "obsidian_spire",
      "at": [
       0.96,
       0.6
-     ]
+     ],
+     "prop": "obsidian_spire"
     }
    ],
    "lights": [
@@ -4973,12 +4973,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4991,8 +4991,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -5005,8 +5005,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -5014,8 +5014,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -5026,23 +5026,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -5052,12 +5052,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -5073,11 +5073,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "lava_crust",
        "at": [
         0.3,
         0.3
-       ]
+       ],
+       "prop": "lava_crust"
       }
      ]
     }
@@ -5134,75 +5134,75 @@
    ],
    "props": [
     {
-     "id": "forge",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "forge"
     },
     {
-     "id": "lava_channel",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "lava_channel"
     },
     {
-     "id": "bellows",
      "at": [
       0.7,
       0.04
-     ]
+     ],
+     "prop": "bellows"
     },
     {
-     "id": "anvil",
      "at": [
       0.5,
       0.18
-     ]
+     ],
+     "prop": "anvil"
     },
     {
-     "id": "statue",
      "at": [
       0.05,
       0.75
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.95,
       0.75
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "quench_trough",
      "at": [
       0.85,
       0.02
-     ]
+     ],
+     "prop": "quench_trough"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "tool_rack",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tool_rack"
     }
    ],
    "lights": [
@@ -5314,12 +5314,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5332,8 +5332,8 @@
      ],
      "add": [
       {
-       "id": "obsidian_spire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "obsidian_spire"
       }
      ]
     },
@@ -5346,8 +5346,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -5355,8 +5355,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -5366,23 +5366,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -5392,12 +5392,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "workbench",
-        "at": "wall"
+        "at": "wall",
+        "prop": "workbench"
        }
       ],
       "remove": [
@@ -5416,11 +5416,11 @@
      "weight": 2,
      "add": [
       {
-       "id": "anvil",
        "at": [
         0.3,
         0.12
-       ]
+       ],
+       "prop": "anvil"
       }
      ]
     }
@@ -5473,34 +5473,34 @@
    ],
    "props": [
     {
-     "id": "cistern_lip",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cistern_lip"
     },
     {
-     "id": "pool",
      "at": [
       0.5,
       0.25
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "barrel",
      "at": [
       0.06,
       0.5
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.94,
       0.1
-     ]
+     ],
+     "prop": "valve_wheel"
     }
    ],
    "lights": [
@@ -5563,12 +5563,12 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5587,8 +5587,8 @@
      ],
      "add": [
       {
-       "id": "ash_drift",
-       "at": "wall"
+       "at": "wall",
+       "prop": "ash_drift"
       }
      ]
     },
@@ -5596,8 +5596,8 @@
      "elementals": {
       "add": [
        {
-        "id": "lava_vent",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lava_vent"
        }
       ],
       "remove": [
@@ -5608,23 +5608,23 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "fire_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "fire_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -5634,12 +5634,12 @@
      "goblins": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      }
@@ -5655,8 +5655,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "lava_vent",
-       "at": "wall"
+       "at": "wall",
+       "prop": "lava_vent"
       }
      ]
     }

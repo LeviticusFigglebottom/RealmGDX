@@ -305,29 +305,29 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.15,
       0.5
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "stair_flight"
     },
     {
-     "id": "shrine_niche",
      "at": [
       0.95,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shrine_niche"
     },
     {
-     "id": "candles",
      "at": [
       0.85,
       0.5
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -405,8 +405,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -426,26 +426,26 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -464,18 +464,18 @@
      "weight": 2,
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.45,
         0.2
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.75,
         0.2
-       ]
+       ],
+       "prop": "pillar"
       }
      ]
     }
@@ -540,29 +540,29 @@
    ],
    "props": [
     {
-     "id": "shrine_niche",
      "at": [
       0.12,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shrine_niche"
     },
     {
-     "id": "shrine_niche",
      "at": [
       0.88,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "shrine_niche"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.02,
       0.15
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -642,11 +642,11 @@
      ],
      "add": [
       {
-       "id": "bone_pile",
        "at": [
         0.88,
         0.88
-       ]
+       ],
+       "prop": "bone_pile"
       }
      ]
     },
@@ -666,19 +666,19 @@
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
         "at": [
          0.12,
          0.88
-        ]
+        ],
+        "prop": "egg_clutch"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -697,11 +697,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "bones_named",
        "at": [
         0.75,
         0.25
-       ]
+       ],
+       "prop": "bones_named"
       }
      ]
     }
@@ -754,7 +754,6 @@
    ],
    "props": [
     {
-     "id": "bone_shelf",
      "at": [
       0.0,
       0.5
@@ -768,10 +767,10 @@
        3
       ],
       "span": 0.6
-     }
+     },
+     "prop": "bone_shelf"
     },
     {
-     "id": "bone_shelf",
      "at": [
       1.0,
       0.5
@@ -785,14 +784,15 @@
        3
       ],
       "span": 0.6
-     }
+     },
+     "prop": "bone_shelf"
     },
     {
-     "id": "candles",
      "at": [
       0.5,
       0.06
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -870,8 +870,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -891,8 +891,8 @@
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -902,34 +902,34 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -945,18 +945,18 @@
      "weight": 2,
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.3,
         0.08
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.7,
         0.08
-       ]
+       ],
+       "prop": "pillar"
       }
      ]
     },
@@ -965,8 +965,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "bone_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bone_pile"
       }
      ]
     }
@@ -1019,22 +1019,21 @@
    ],
    "props": [
     {
-     "id": "altar",
      "at": [
       0.5,
       0.08
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "altar"
     },
     {
-     "id": "dais",
      "at": [
       0.5,
       0.1
-     ]
+     ],
+     "prop": "dais"
     },
     {
-     "id": "pew",
      "at": [
       0.14,
       0.75
@@ -1047,10 +1046,10 @@
        3
       ],
       "span": 0.2
-     }
+     },
+     "prop": "pew"
     },
     {
-     "id": "pew",
      "at": [
       0.86,
       0.75
@@ -1063,29 +1062,30 @@
        3
       ],
       "span": 0.2
-     }
+     },
+     "prop": "pew"
     },
     {
-     "id": "candles",
      "at": [
       0.35,
       0.06
-     ]
+     ],
+     "prop": "candles"
     },
     {
-     "id": "candles",
      "at": [
       0.65,
       0.06
-     ]
+     ],
+     "prop": "candles"
     },
     {
-     "id": "carved_relief",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "carved_relief"
     }
    ],
    "lights": [
@@ -1178,8 +1178,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1199,8 +1199,8 @@
      "cult": {
       "add": [
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ],
       "remove": [
@@ -1210,8 +1210,8 @@
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1221,8 +1221,8 @@
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -1241,32 +1241,32 @@
      "weight": 2,
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.05,
         0.4
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.95,
         0.4
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.05,
         0.55
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.95,
         0.55
-       ]
+       ],
+       "prop": "pillar"
       }
      ]
     },
@@ -1275,22 +1275,22 @@
      "weight": 1,
      "add": [
       {
-       "id": "bone_shelf",
        "at": [
         0.0,
         0.5
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "bone_shelf"
       },
       {
-       "id": "bone_shelf",
        "at": [
         1.0,
         0.5
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "bone_shelf"
       }
      ]
     }
@@ -1338,45 +1338,45 @@
    ],
    "props": [
     {
-     "id": "embalming_slab",
      "at": [
       0.5,
       0.1
      ],
      "facing": "e",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "embalming_slab"
     },
     {
-     "id": "jar_shelf",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "jar_shelf"
     },
     {
-     "id": "basin",
      "at": [
       0.92,
       0.12
-     ]
+     ],
+     "prop": "basin"
     },
     {
-     "id": "desk",
      "at": [
       0.88,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "desk"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.3,
       0.1
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -1465,8 +1465,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1486,34 +1486,34 @@
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1532,13 +1532,13 @@
      "weight": 2,
      "add": [
       {
-       "id": "embalming_slab",
        "at": [
         0.25,
         0.1
        ],
        "facing": "e",
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "embalming_slab"
       }
      ]
     }
@@ -1588,44 +1588,44 @@
    ],
    "props": [
     {
-     "id": "sarcophagus",
      "at": [
       0.5,
       0.25
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "sarcophagus"
     },
     {
-     "id": "niche_wall",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "niche_wall"
     },
     {
-     "id": "niche_wall",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "niche_wall"
     },
     {
-     "id": "bones_named",
      "at": [
       0.5,
       0.05
-     ]
+     ],
+     "prop": "bones_named"
     },
     {
-     "id": "candles",
      "at": [
       0.2,
       0.08
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -1702,8 +1702,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1723,8 +1723,8 @@
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -1734,8 +1734,8 @@
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1745,26 +1745,26 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ]
      }
@@ -1780,11 +1780,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "bones_named",
        "at": [
         0.5,
         0.6
-       ]
+       ],
+       "prop": "bones_named"
       }
      ]
     }
@@ -1835,25 +1835,25 @@
    ],
    "props": [
     {
-     "id": "bell",
      "at": [
       0.5,
       0.12
-     ]
+     ],
+     "prop": "bell"
     },
     {
-     "id": "lever",
      "at": [
       0.9,
       0.1
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "chains",
      "at": [
       0.5,
       0.25
-     ]
+     ],
+     "prop": "chains"
     }
    ],
    "lights": [
@@ -1923,8 +1923,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1944,26 +1944,26 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -1985,8 +1985,8 @@
      ],
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       }
      ]
     }
@@ -2034,61 +2034,61 @@
    ],
    "props": [
     {
-     "id": "sarcophagus",
      "at": [
       0.5,
       0.08
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "sarcophagus"
     },
     {
-     "id": "dais",
      "at": [
       0.5,
       0.1
-     ]
+     ],
+     "prop": "dais"
     },
     {
-     "id": "pillar",
      "at": [
       0.1,
       0.2
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.9,
       0.2
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.1,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.9,
       0.8
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "brazier",
      "at": [
       0.3,
       0.12
-     ]
+     ],
+     "prop": "brazier"
     },
     {
-     "id": "brazier",
      "at": [
       0.7,
       0.12
-     ]
+     ],
+     "prop": "brazier"
     }
    ],
    "lights": [
@@ -2185,8 +2185,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2206,19 +2206,19 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        }
       ],
       "remove": [
@@ -2228,8 +2228,8 @@
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -2251,8 +2251,8 @@
      ],
      "add": [
       {
-       "id": "statue",
-       "at": "wall"
+       "at": "wall",
+       "prop": "statue"
       }
      ]
     }
@@ -2300,36 +2300,36 @@
    ],
    "props": [
     {
-     "id": "cot",
      "at": [
       0.1,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cot"
     },
     {
-     "id": "desk",
      "at": [
       0.85,
       0.12
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "desk"
     },
     {
-     "id": "shrine_niche",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shrine_niche"
     },
     {
-     "id": "candles",
      "at": [
       0.85,
       0.3
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -2391,8 +2391,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2412,26 +2412,26 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "candles"
        }
       ]
      },
      "grave_robbers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ],
       "remove": [
@@ -2450,13 +2450,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "bookcase",
        "at": [
         1.0,
         0.6
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "bookcase"
       }
      ]
     }

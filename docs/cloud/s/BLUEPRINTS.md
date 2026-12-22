@@ -78,8 +78,8 @@ with `{"blueprints": [{"id": "my_room", ...}]}` adds a blueprint; the validator 
     {"side": "n", "at": 0.5, "w": 2.2, "optional": true}
   ],
   "props": [
-    {"id": "bone_shelf", "at": [0.08, 0.5], "facing": "e", "anchor": "wall:w", "repeat": {"along": "v", "n": [2, 4]}},
-    {"id": "sarcophagus", "at": [0.5, 0.35], "facing": "s", "cover": "low"}
+    {"prop": "bone_shelf", "at": [0.08, 0.5], "facing": "e", "anchor": "wall:w", "repeat": {"along": "v", "n": [2, 4]}},
+    {"prop": "sarcophagus", "at": [0.5, 0.35], "facing": "s", "cover": "low"}
   ],
   "lights": [{"at": [0.5, 0.15], "kind": "candles", "h": 1.2}],
   "sight": [[[0.5, 1.0], [0.5, 0.0]]],
@@ -88,14 +88,14 @@ with `{"blueprints": [{"id": "my_room", ...}]}` adds a blueprint; the validator 
   "ambush": [{"at": [0.1, 0.1], "kind": "corner"}],
   "loot": [{"at": [0.5, 0.05], "kind": "niche"}],
   "change": {
-    "age": {"remove": ["candles"], "add": [{"id": "rubble", "at": [0.8, 0.2]}]},
+    "age": {"remove": ["candles"], "add": [{"prop": "rubble", "at": [0.8, 0.2]}]},
     "flood": {"water": 0.4, "remove": ["bone_pile"]},
     "fire": {"char": true, "remove": ["shroud"]},
-    "occupant": {"cult": {"add": [{"id": "ritual_circle", "at": [0.5, 0.55]}]}}
+    "occupant": {"cult": {"add": [{"prop": "ritual_circle", "at": [0.5, 0.55]}]}}
   },
   "variants": [
     {"id": "plain", "weight": 3},
-    {"id": "pillared", "weight": 2, "add": [{"id": "pillar", "at": [0.33, 0.5]}, {"id": "pillar", "at": [0.67, 0.5]}]}
+    {"id": "pillared", "weight": 2, "add": [{"prop": "pillar", "at": [0.33, 0.5]}, {"prop": "pillar", "at": [0.67, 0.5]}]}
   ],
   "clue_spots": [{"at": [0.95, 0.5], "kind": "wall"}],
   "doc": "Shelves of skulls along both long walls, a sarcophagus on the axis."
@@ -107,6 +107,9 @@ checks the highest n. A prop id defined twice with different records (props.json
 kinds' blocks) is a B01 fault: prop ids are shared by every file. `change.occupant` keys are factions of kinds.json or
 `"*"` (B09). Not modelled yet (for the realizer): water and lava floors, drops beside rails and bridges; a pool or a
 bridge deck is a flat prop the validator counts as floor.
+
+A placement names its prop with `prop`, never `id` (data packs merge list rows by `id`, and a room places one
+prop many times; B01).
 
 A prop's `at` may be `"wall"` instead of `[u, v]`: it then goes to the first wall slot where it fits (inside the walls,
 clear of blocking props and of every entrance's keep-clear), facing into the room, in a fixed slot order (walls n, e,

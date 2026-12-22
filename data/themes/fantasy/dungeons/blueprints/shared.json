@@ -92,25 +92,25 @@
    ],
    "props": [
     {
-     "id": "torch_sconce",
      "at": [
       0.02,
       0.12
-     ]
+     ],
+     "prop": "torch_sconce"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.98,
       0.88
-     ]
+     ],
+     "prop": "torch_sconce"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "drain_grate"
     }
    ],
    "lights": [
@@ -195,8 +195,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -224,36 +224,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -267,16 +267,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -292,18 +292,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.1,
         0.1
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.9,
         0.9
-       ]
+       ],
+       "prop": "pillar"
       }
      ]
     }
@@ -356,20 +356,20 @@
    ],
    "props": [
     {
-     "id": "torch_sconce",
      "at": [
       0.02,
       0.5
-     ]
+     ],
+     "prop": "torch_sconce"
     },
     {
-     "id": "rubble",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "rubble"
     }
    ],
    "lights": [
@@ -442,8 +442,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -471,36 +471,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -514,16 +514,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -539,12 +539,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "shrine_niche",
        "at": [
         0.5,
         0.0
        ],
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "shrine_niche"
       }
      ]
     }
@@ -601,27 +601,27 @@
    ],
    "props": [
     {
-     "id": "statue",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "statue"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.25,
       0.02
-     ]
+     ],
+     "prop": "torch_sconce"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.75,
       0.02
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -696,8 +696,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -725,36 +725,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -768,16 +768,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -796,12 +796,12 @@
      ],
      "add": [
       {
-       "id": "carved_relief",
        "at": [
         0.5,
         0.0
        ],
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "carved_relief"
       }
      ]
     }
@@ -853,39 +853,39 @@
    ],
    "props": [
     {
-     "id": "pressure_plate",
      "at": [
       0.5,
       0.3
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "pressure_plate",
      "at": [
       0.5,
       0.55
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "pressure_plate",
      "at": [
       0.5,
       0.75
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "murder_hole",
      "at": [
       0.5,
       0.42
-     ]
+     ],
+     "prop": "murder_hole"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.05,
       0.9
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -955,8 +955,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -984,36 +984,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1027,16 +1027,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -1052,11 +1052,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "chains",
        "at": [
         0.1,
         0.5
-       ]
+       ],
+       "prop": "chains"
       }
      ]
     }
@@ -1108,18 +1108,18 @@
    ],
    "props": [
     {
-     "id": "chains",
      "at": [
       0.1,
       0.5
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "candles",
      "at": [
       0.8,
       0.2
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -1182,8 +1182,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -1211,36 +1211,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1254,16 +1254,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -1279,11 +1279,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "murder_hole",
        "at": [
         0.5,
         0.3
-       ]
+       ],
+       "prop": "murder_hole"
       }
      ]
     }
@@ -1335,36 +1335,36 @@
    ],
    "props": [
     {
-     "id": "shared_shaft",
      "at": [
       0.0,
       0.5
      ],
      "facing": "s",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "shared_shaft"
     },
     {
-     "id": "shared_shaft",
      "at": [
       1.0,
       0.5
      ],
      "facing": "s",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shared_shaft"
     },
     {
-     "id": "bridge_deck",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "bridge_deck"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.5,
       0.02
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -1447,8 +1447,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -1476,36 +1476,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1519,16 +1519,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -1544,18 +1544,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "chains",
        "at": [
         0.36,
         0.3
-       ]
+       ],
+       "prop": "chains"
       },
       {
-       "id": "chains",
        "at": [
         0.64,
         0.7
-       ]
+       ],
+       "prop": "chains"
       }
      ]
     }
@@ -1607,27 +1607,27 @@
    ],
    "props": [
     {
-     "id": "pool",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.15
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "rubble",
      "at": [
       0.0,
       0.8
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "rubble"
     }
    ],
    "lights": [],
@@ -1691,8 +1691,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1714,36 +1714,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -1757,16 +1757,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -1782,8 +1782,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     }
@@ -1842,35 +1842,35 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.0,
       0.4
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "stair_flight"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.3,
       0.75
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "walkway_rail"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.98,
       0.3
-     ]
+     ],
+     "prop": "torch_sconce"
     },
     {
-     "id": "statue",
      "at": [
       0.92,
       0.1
-     ]
+     ],
+     "prop": "statue"
     }
    ],
    "lights": [
@@ -1955,8 +1955,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1984,40 +1984,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2031,20 +2031,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -2060,8 +2060,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "bench",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bench"
       }
      ]
     }
@@ -2120,47 +2120,47 @@
    ],
    "props": [
     {
-     "id": "table",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "table"
     },
     {
-     "id": "bench",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bench"
     },
     {
-     "id": "weapon_rack",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
     },
     {
-     "id": "brazier",
      "at": [
       0.92,
       0.85
-     ]
+     ],
+     "prop": "brazier"
     },
     {
-     "id": "gong",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "gong"
     }
    ],
    "lights": [
@@ -2252,8 +2252,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2281,40 +2281,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2328,20 +2328,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -2357,8 +2357,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "palisade",
-       "at": "wall"
+       "at": "wall",
+       "prop": "palisade"
       }
      ]
     }
@@ -2411,50 +2411,50 @@
    ],
    "props": [
     {
-     "id": "winch",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "winch"
     },
     {
-     "id": "lever",
      "at": [
       0.05,
       0.4
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "murder_hole",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "murder_hole"
     },
     {
-     "id": "murder_hole",
      "at": [
       0.5,
       0.7
-     ]
+     ],
+     "prop": "murder_hole"
     },
     {
-     "id": "weapon_rack",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
     },
     {
-     "id": "brazier",
      "at": [
       0.92,
       0.12
-     ]
+     ],
+     "prop": "brazier"
     }
    ],
    "lights": [
@@ -2534,8 +2534,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2563,40 +2563,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2610,20 +2610,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -2639,11 +2639,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "chains",
        "at": [
         0.5,
         0.05
-       ]
+       ],
+       "prop": "chains"
       }
      ]
     }
@@ -2694,7 +2694,6 @@
    ],
    "props": [
     {
-     "id": "bunk",
      "at": [
       0.0,
       0.5
@@ -2708,10 +2707,10 @@
        4
       ],
       "span": 0.7
-     }
+     },
+     "prop": "bunk"
     },
     {
-     "id": "bunk",
      "at": [
       1.0,
       0.5
@@ -2725,32 +2724,33 @@
        4
       ],
       "span": 0.7
-     }
+     },
+     "prop": "bunk"
     },
     {
-     "id": "chest",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "chest",
      "at": [
       0.75,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.2,
       0.95
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2853,8 +2853,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2882,40 +2882,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -2929,20 +2929,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -2958,12 +2958,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "training_dummy",
-       "at": "wall"
+       "at": "wall",
+       "prop": "training_dummy"
       },
       {
-       "id": "weapon_rack",
-       "at": "wall"
+       "at": "wall",
+       "prop": "weapon_rack"
       }
      ]
     }
@@ -3010,59 +3010,59 @@
    ],
    "props": [
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "weapon_rack",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
     },
     {
-     "id": "armour_stand",
      "at": [
       0.3,
       0.05
-     ]
+     ],
+     "prop": "armour_stand"
     },
     {
-     "id": "armour_stand",
      "at": [
       0.5,
       0.05
-     ]
+     ],
+     "prop": "armour_stand"
     },
     {
-     "id": "armour_stand",
      "at": [
       0.7,
       0.05
-     ]
+     ],
+     "prop": "armour_stand"
     },
     {
-     "id": "workbench",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "workbench"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.98,
       0.8
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -3142,8 +3142,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3171,40 +3171,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3218,20 +3218,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -3250,8 +3250,8 @@
      ],
      "add": [
       {
-       "id": "crate",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crate"
       }
      ]
     }
@@ -3303,50 +3303,50 @@
    ],
    "props": [
     {
-     "id": "statue",
      "at": [
       0.25,
       0.08
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.75,
       0.08
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "brazier",
      "at": [
       0.06,
       0.3
-     ]
+     ],
+     "prop": "brazier"
     },
     {
-     "id": "brazier",
      "at": [
       0.94,
       0.3
-     ]
+     ],
+     "prop": "brazier"
     },
     {
-     "id": "carved_relief",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "carved_relief"
     },
     {
-     "id": "bench",
      "at": [
       1.0,
       0.65
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bench"
     }
    ],
    "lights": [
@@ -3449,8 +3449,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3478,40 +3478,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3525,20 +3525,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -3554,11 +3554,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "ritual_circle",
        "at": [
         0.5,
         0.5
-       ]
+       ],
+       "prop": "ritual_circle"
       }
      ]
     }
@@ -3611,52 +3611,52 @@
    ],
    "props": [
     {
-     "id": "crate_stack",
      "at": [
       0.06,
       0.06
-     ]
+     ],
+     "prop": "crate_stack"
     },
     {
-     "id": "crate",
      "at": [
       0.16,
       0.06
-     ]
+     ],
+     "prop": "crate"
     },
     {
-     "id": "barrel_rack",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
     },
     {
-     "id": "shelf",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "shelf"
     },
     {
-     "id": "sack_pile",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "sack_pile"
     },
     {
-     "id": "barrel",
      "at": [
       0.94,
       0.94
-     ]
+     ],
+     "prop": "barrel"
     }
    ],
    "lights": [
@@ -3748,8 +3748,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3777,40 +3777,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -3824,20 +3824,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -3857,8 +3857,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -3906,29 +3906,29 @@
    ],
    "props": [
     {
-     "id": "crate",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "crate"
     },
     {
-     "id": "barrel",
      "at": [
       0.9,
       0.15
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "shelf",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shelf"
     }
    ],
    "lights": [],
@@ -3989,8 +3989,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -4018,36 +4018,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4061,16 +4061,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -4086,8 +4086,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     }
@@ -4135,27 +4135,27 @@
    ],
    "props": [
     {
-     "id": "chest",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "bones_named",
      "at": [
       0.3,
       0.5
-     ]
+     ],
+     "prop": "bones_named"
     },
     {
-     "id": "candles",
      "at": [
       0.8,
       0.2
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -4218,8 +4218,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -4247,36 +4247,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4290,16 +4290,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -4318,12 +4318,12 @@
      ],
      "add": [
       {
-       "id": "strongbox",
        "at": [
         0.5,
         0.0
        ],
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "strongbox"
       }
      ]
     }
@@ -4370,54 +4370,54 @@
    ],
    "props": [
     {
-     "id": "strongbox",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "strongbox",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "strongbox"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "chest",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "chest"
     },
     {
-     "id": "pressure_plate",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "plinth",
      "at": [
       0.5,
       0.15
-     ]
+     ],
+     "prop": "plinth"
     }
    ],
    "lights": [],
@@ -4487,8 +4487,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4516,40 +4516,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4563,20 +4563,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -4592,11 +4592,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "pressure_plate",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "pressure_plate"
       }
      ]
     }
@@ -4647,63 +4647,63 @@
    ],
    "props": [
     {
-     "id": "hearth",
      "at": [
       0.4,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "hearth"
     },
     {
-     "id": "oven",
      "at": [
       0.8,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "oven"
     },
     {
-     "id": "table",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "table"
     },
     {
-     "id": "butcher_block",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "butcher_block"
     },
     {
-     "id": "barrel",
      "at": [
       0.94,
       0.4
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "meat_hooks",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "meat_hooks"
     },
     {
-     "id": "cauldron",
      "at": [
       0.12,
       0.08
-     ]
+     ],
+     "prop": "cauldron"
     }
    ],
    "lights": [
@@ -4803,8 +4803,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4832,40 +4832,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -4879,20 +4879,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -4908,12 +4908,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "shelf",
-       "at": "wall"
+       "at": "wall",
+       "prop": "shelf"
       },
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     }
@@ -4970,53 +4970,53 @@
    ],
    "props": [
     {
-     "id": "long_table",
      "at": [
       0.2,
       0.5
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "long_table"
     },
     {
-     "id": "long_table",
      "at": [
       0.8,
       0.5
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "long_table"
     },
     {
-     "id": "bench",
      "at": [
       0.12,
       0.5
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "bench"
     },
     {
-     "id": "bench",
      "at": [
       0.88,
       0.5
      ],
-     "facing": "w"
+     "facing": "w",
+     "prop": "bench"
     },
     {
-     "id": "hearth",
      "at": [
       0.25,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "hearth"
     },
     {
-     "id": "banner",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     }
    ],
    "lights": [
@@ -5112,8 +5112,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5141,40 +5141,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5188,20 +5188,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -5217,8 +5217,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -5269,52 +5269,52 @@
    ],
    "props": [
     {
-     "id": "workbench",
      "at": [
       0.3,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "workbench"
     },
     {
-     "id": "workbench",
      "at": [
       0.7,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "workbench"
     },
     {
-     "id": "tool_rack",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "tool_rack"
     },
     {
-     "id": "forge",
      "at": [
       0.9,
       0.85
-     ]
+     ],
+     "prop": "forge"
     },
     {
-     "id": "anvil",
      "at": [
       0.75,
       0.88
-     ]
+     ],
+     "prop": "anvil"
     },
     {
-     "id": "crate",
      "at": [
       0.06,
       0.15
-     ]
+     ],
+     "prop": "crate"
     }
    ],
    "lights": [
@@ -5406,8 +5406,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5435,40 +5435,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5482,20 +5482,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -5515,8 +5515,8 @@
      ],
      "add": [
       {
-       "id": "loom",
-       "at": "wall"
+       "at": "wall",
+       "prop": "loom"
       }
      ]
     }
@@ -5563,54 +5563,54 @@
    ],
    "props": [
     {
-     "id": "cot",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cot"
     },
     {
-     "id": "cot",
      "at": [
       0.0,
       0.65
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "cot"
     },
     {
-     "id": "cot",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cot"
     },
     {
-     "id": "jar_shelf",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "jar_shelf"
     },
     {
-     "id": "basin",
      "at": [
       0.9,
       0.8
-     ]
+     ],
+     "prop": "basin"
     },
     {
-     "id": "candles",
      "at": [
       0.25,
       0.05
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -5683,8 +5683,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5712,40 +5712,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5759,20 +5759,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -5788,8 +5788,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "table",
-       "at": "wall"
+       "at": "wall",
+       "prop": "table"
       }
      ]
     }
@@ -5835,20 +5835,20 @@
    ],
    "props": [
     {
-     "id": "latrine",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "latrine"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "prop": "drain_grate"
     }
    ],
    "lights": [],
@@ -5902,8 +5902,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -5931,36 +5931,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -5974,16 +5974,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -6002,11 +6002,11 @@
      ],
      "add": [
       {
-       "id": "trapdoor",
        "at": [
         0.5,
         0.15
-       ]
+       ],
+       "prop": "trapdoor"
       }
      ]
     }
@@ -6059,36 +6059,36 @@
    ],
    "props": [
     {
-     "id": "well",
      "at": [
       0.5,
       0.35
-     ]
+     ],
+     "prop": "well"
     },
     {
-     "id": "winch",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "winch"
     },
     {
-     "id": "barrel",
      "at": [
       0.08,
       0.1
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "basin",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "basin"
     }
    ],
    "lights": [
@@ -6165,8 +6165,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -6191,40 +6191,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -6238,20 +6238,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -6267,8 +6267,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -6324,48 +6324,48 @@
    ],
    "props": [
     {
-     "id": "shared_basin_water",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shared_basin_water"
     },
     {
-     "id": "cistern_lip",
      "at": [
       0.25,
       0.28
-     ]
+     ],
+     "prop": "cistern_lip"
     },
     {
-     "id": "cistern_lip",
      "at": [
       0.75,
       0.28
-     ]
+     ],
+     "prop": "cistern_lip"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.06,
       0.5
-     ]
+     ],
+     "prop": "valve_wheel"
     },
     {
-     "id": "pillar",
      "at": [
       0.06,
       0.9
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.94,
       0.5
-     ]
+     ],
+     "prop": "pillar"
     }
    ],
    "lights": [
@@ -6450,8 +6450,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -6473,40 +6473,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -6520,20 +6520,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -6552,11 +6552,11 @@
      ],
      "add": [
       {
-       "id": "drain_grate",
        "at": [
         0.5,
         0.12
-       ]
+       ],
+       "prop": "drain_grate"
       }
      ]
     }
@@ -6609,76 +6609,76 @@
    ],
    "props": [
     {
-     "id": "cell_bars",
      "at": [
       0.2,
       0.22
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "cell_bars"
     },
     {
-     "id": "cell_bars",
      "at": [
       0.5,
       0.22
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "cell_bars"
     },
     {
-     "id": "cell_bars",
      "at": [
       0.8,
       0.22
      ],
-     "facing": "s"
+     "facing": "s",
+     "prop": "cell_bars"
     },
     {
-     "id": "cot",
      "at": [
       0.1,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "cot"
     },
     {
-     "id": "chains",
      "at": [
       0.5,
       0.05
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "bones_named",
      "at": [
       0.8,
       0.08
-     ]
+     ],
+     "prop": "bones_named"
     },
     {
-     "id": "desk",
      "at": [
       0.0,
       0.7
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "desk"
     },
     {
-     "id": "stocks",
      "at": [
       1.0,
       0.55
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "stocks"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.02,
       0.5
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -6770,8 +6770,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -6799,40 +6799,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -6846,20 +6846,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -6875,8 +6875,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "cage",
-       "at": "wall"
+       "at": "wall",
+       "prop": "cage"
       }
      ]
     }
@@ -6923,45 +6923,45 @@
    ],
    "props": [
     {
-     "id": "bench",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bench"
     },
     {
-     "id": "bedroll",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bedroll"
     },
     {
-     "id": "basin",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "basin"
     },
     {
-     "id": "shrine_niche",
      "at": [
       0.2,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shrine_niche"
     },
     {
-     "id": "candles",
      "at": [
       0.8,
       0.1
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -7032,8 +7032,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -7061,36 +7061,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -7104,16 +7104,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -7129,11 +7129,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "campfire",
        "at": [
         0.5,
         0.5
-       ]
+       ],
+       "prop": "campfire"
       }
      ]
     }
@@ -7180,43 +7180,43 @@
    ],
    "props": [
     {
-     "id": "altar",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "altar"
     },
     {
-     "id": "candles",
      "at": [
       0.2,
       0.08
-     ]
+     ],
+     "prop": "candles"
     },
     {
-     "id": "candles",
      "at": [
       0.8,
       0.08
-     ]
+     ],
+     "prop": "candles"
     },
     {
-     "id": "offering_bowl",
      "at": [
       0.5,
       0.25
-     ]
+     ],
+     "prop": "offering_bowl"
     },
     {
-     "id": "tapestry",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tapestry"
     }
    ],
    "lights": [
@@ -7289,8 +7289,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -7318,24 +7318,24 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ],
       "remove": [
@@ -7345,8 +7345,8 @@
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -7360,16 +7360,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -7385,11 +7385,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "statue",
        "at": [
         0.85,
         0.35
-       ]
+       ],
+       "prop": "statue"
       }
      ]
     }
@@ -7443,53 +7443,53 @@
    ],
    "props": [
     {
-     "id": "carved_relief",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "carved_relief"
     },
     {
-     "id": "carved_relief",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "carved_relief"
     },
     {
-     "id": "carved_relief",
      "at": [
       1.0,
       0.35
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "carved_relief"
     },
     {
-     "id": "lectern",
      "at": [
       0.5,
       0.2
-     ]
+     ],
+     "prop": "lectern"
     },
     {
-     "id": "scroll_rack",
      "at": [
       0.0,
       0.8
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "scroll_rack"
     },
     {
-     "id": "candles",
      "at": [
       0.6,
       0.2
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -7582,8 +7582,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -7611,40 +7611,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -7658,20 +7658,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -7687,12 +7687,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "bookcase",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bookcase"
       },
       {
-       "id": "desk",
-       "at": "wall"
+       "at": "wall",
+       "prop": "desk"
       }
      ]
     }
@@ -7744,36 +7744,36 @@
    ],
    "props": [
     {
-     "id": "rubble_heap",
      "at": [
       0.2,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
     },
     {
-     "id": "collapsed_beam",
      "at": [
       0.0,
       0.55
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
     },
     {
-     "id": "rubble",
      "at": [
       0.92,
       0.3
-     ]
+     ],
+     "prop": "rubble"
     },
     {
-     "id": "rubble",
      "at": [
       0.92,
       0.88
-     ]
+     ],
+     "prop": "rubble"
     }
    ],
    "lights": [
@@ -7859,12 +7859,12 @@
     "age": {
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       },
       {
-       "id": "root_mass",
-       "at": "wall"
+       "at": "wall",
+       "prop": "root_mass"
       }
      ]
     },
@@ -7892,40 +7892,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -7939,20 +7939,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -7968,11 +7968,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "trapdoor",
        "at": [
         0.5,
         0.5
-       ]
+       ],
+       "prop": "trapdoor"
       }
      ]
     }
@@ -8024,45 +8024,45 @@
    ],
    "props": [
     {
-     "id": "collapsed_beam",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "collapsed_beam"
     },
     {
-     "id": "table",
      "at": [
       1.0,
       0.4
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "table"
     },
     {
-     "id": "bones_named",
      "at": [
       0.3,
       0.6
-     ]
+     ],
+     "prop": "bones_named"
     },
     {
-     "id": "rubble",
      "at": [
       0.92,
       0.85
-     ]
+     ],
+     "prop": "rubble"
     },
     {
-     "id": "shelf",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "shelf"
     }
    ],
    "lights": [],
@@ -8140,8 +8140,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -8164,40 +8164,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -8211,20 +8211,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -8240,8 +8240,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "campfire",
-       "at": "wall"
+       "at": "wall",
+       "prop": "campfire"
       }
      ]
     }
@@ -8294,80 +8294,80 @@
    ],
    "props": [
     {
-     "id": "pressure_plate",
      "at": [
       0.35,
       0.35
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "pressure_plate",
      "at": [
       0.65,
       0.35
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "pressure_plate",
      "at": [
       0.35,
       0.65
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "pressure_plate",
      "at": [
       0.65,
       0.65
-     ]
+     ],
+     "prop": "pressure_plate"
     },
     {
-     "id": "mirror_stand",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
     },
     {
-     "id": "mirror_stand",
      "at": [
       1.0,
       0.7
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "mirror_stand"
     },
     {
-     "id": "lever",
      "at": [
       0.06,
       0.85
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "lever",
      "at": [
       0.94,
       0.15
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "seal_stone",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "seal_stone"
     },
     {
-     "id": "carved_relief",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "carved_relief"
     }
    ],
    "lights": [
@@ -8457,8 +8457,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -8486,40 +8486,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -8533,20 +8533,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -8562,18 +8562,18 @@
      "weight": 2,
      "add": [
       {
-       "id": "statue",
        "at": [
         0.08,
         0.08
-       ]
+       ],
+       "prop": "statue"
       },
       {
-       "id": "statue",
        "at": [
         0.92,
         0.92
-       ]
+       ],
+       "prop": "statue"
       }
      ]
     }
@@ -8625,46 +8625,46 @@
    ],
    "props": [
     {
-     "id": "lever",
      "at": [
       0.3,
       0.05
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "lever",
      "at": [
       0.5,
       0.05
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "lever",
      "at": [
       0.7,
       0.05
-     ]
+     ],
+     "prop": "lever"
     },
     {
-     "id": "counterweight",
      "at": [
       0.08,
       0.3
-     ]
+     ],
+     "prop": "counterweight"
     },
     {
-     "id": "chains",
      "at": [
       0.08,
       0.6
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.98,
       0.2
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -8737,8 +8737,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -8766,40 +8766,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -8813,20 +8813,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -8845,11 +8845,11 @@
      ],
      "add": [
       {
-       "id": "valve_wheel",
        "at": [
         0.5,
         0.05
-       ]
+       ],
+       "prop": "valve_wheel"
       }
      ]
     }
@@ -8907,43 +8907,43 @@
    ],
    "props": [
     {
-     "id": "shared_drop",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "shared_drop"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.25,
       0.36
-     ]
+     ],
+     "prop": "walkway_rail"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.75,
       0.36
-     ]
+     ],
+     "prop": "walkway_rail"
     },
     {
-     "id": "bench",
      "at": [
       0.25,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "bench"
     },
     {
-     "id": "torch_sconce",
      "at": [
       0.98,
       0.9
-     ]
+     ],
+     "prop": "torch_sconce"
     }
    ],
    "lights": [
@@ -9053,8 +9053,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -9082,40 +9082,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -9129,20 +9129,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -9161,8 +9161,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -9224,83 +9224,83 @@
    ],
    "props": [
     {
-     "id": "pillar",
      "at": [
       0.15,
       0.2
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.15,
       0.4
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.15,
       0.62
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.15,
       0.82
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.85,
       0.2
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.85,
       0.4
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.85,
       0.62
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.85,
       0.82
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "brazier",
      "at": [
       0.3,
       0.06
-     ]
+     ],
+     "prop": "brazier"
     },
     {
-     "id": "banner",
      "at": [
       0.3,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     },
     {
-     "id": "banner",
      "at": [
       0.7,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "banner"
     }
    ],
    "lights": [
@@ -9413,8 +9413,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -9442,40 +9442,40 @@
      "*": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "campfire",
-        "at": "wall"
+        "at": "wall",
+        "prop": "campfire"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -9489,20 +9489,20 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        },
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      }
@@ -9518,8 +9518,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -9567,31 +9567,31 @@
    ],
    "props": [
     {
-     "id": "bone_pile",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bone_pile"
     },
     {
-     "id": "bedroll",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "bedroll"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sack_pile"
     }
    ],
    "lights": [],
@@ -9653,8 +9653,8 @@
      ],
      "add": [
       {
-       "id": "bones_named",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bones_named"
       }
      ]
     },
@@ -9682,36 +9682,36 @@
      "*": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "goblins": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
-        "at": "wall"
+        "at": "wall",
+        "prop": "offering_bowl"
        }
       ]
      },
      "restless_dead": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ],
       "remove": [
@@ -9725,16 +9725,16 @@
      "bandits": {
       "add": [
        {
-        "id": "bedroll",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bedroll"
        }
       ]
      },
      "vermin": {
       "add": [
        {
-        "id": "bones_named",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bones_named"
        }
       ]
      }
@@ -9750,8 +9750,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "egg_clutch",
-       "at": "wall"
+       "at": "wall",
+       "prop": "egg_clutch"
       }
      ]
     }

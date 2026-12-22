@@ -310,5 +310,7 @@ doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, 
               "beasts": {"obsidian_cave": "lair", "ash_pocket": "nest", "basalt_ledge": "basking_ledge"},
               "goblins": {"slag_heap": "scrap_pile", "cooling_hall": "camp", "ancient_forge": "goblin_smithy"}}},
   "blueprints": B}
-json.dump(doc, sys.stdout, indent=1)
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from _placements import placements  # noqa: E402
+json.dump(placements(doc), sys.stdout, indent=1)
 print()

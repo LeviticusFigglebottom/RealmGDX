@@ -458,49 +458,49 @@
    ],
    "props": [
     {
-     "id": "ladder",
      "at": [
       0.3,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.3,
       0.1
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.8,
       0.5
-     ]
+     ],
+     "prop": "channel_trough"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       0.8,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
     },
     {
-     "id": "crate",
      "at": [
       0.0,
       0.7
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "crate"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.06,
       0.25
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -607,15 +607,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -638,12 +638,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -653,53 +653,53 @@
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -718,13 +718,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "ladder",
        "at": [
         0.0,
         0.4
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "ladder"
       }
      ]
     }
@@ -785,48 +785,48 @@
    ],
    "props": [
     {
-     "id": "channel_trough",
-     "at": [
-      0.5,
-      0.5
-     ]
-    },
-    {
-     "id": "channel_trough",
      "at": [
       0.5,
       0.5
      ],
-     "facing": "e"
+     "prop": "channel_trough"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.5
-     ]
+     ],
+     "facing": "e",
+     "prop": "channel_trough"
     },
     {
-     "id": "torch_sconce",
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "drain_grate"
+    },
+    {
      "at": [
       0.0,
       0.15
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
     },
     {
-     "id": "pillar",
      "at": [
       0.08,
       0.08
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.92,
       0.92
-     ]
+     ],
+     "prop": "pillar"
     }
    ],
    "lights": [
@@ -925,11 +925,11 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.3,
         0.3
-       ]
+       ],
+       "prop": "silt_bank"
       }
      ]
     },
@@ -952,53 +952,53 @@
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "lantern_post",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lantern_post"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      }
@@ -1017,20 +1017,20 @@
      ],
      "add": [
       {
-       "id": "channel_trough",
        "at": [
         0.5,
         0.5
        ],
-       "facing": "e"
+       "facing": "e",
+       "prop": "channel_trough"
       },
       {
-       "id": "channel_trough",
        "at": [
         0.5,
         0.0
        ],
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "channel_trough"
       }
      ]
     },
@@ -1039,18 +1039,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "pillar",
        "at": [
         0.92,
         0.08
-       ]
+       ],
+       "prop": "pillar"
       },
       {
-       "id": "pillar",
        "at": [
         0.08,
         0.92
-       ]
+       ],
+       "prop": "pillar"
       }
      ]
     }
@@ -1101,65 +1101,65 @@
    ],
    "props": [
     {
-     "id": "cistern_lip",
      "at": [
       0.25,
       0.32
-     ]
+     ],
+     "prop": "cistern_lip"
     },
     {
-     "id": "cistern_lip",
      "at": [
       0.5,
       0.32
-     ]
+     ],
+     "prop": "cistern_lip"
     },
     {
-     "id": "cistern_lip",
      "at": [
       0.75,
       0.32
-     ]
+     ],
+     "prop": "cistern_lip"
     },
     {
-     "id": "pool",
      "at": [
       0.3,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "pool"
     },
     {
-     "id": "pool",
      "at": [
       0.7,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "pool"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
     },
     {
-     "id": "valve_wheel",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "valve_wheel"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.9,
       0.9
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -1249,15 +1249,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1278,12 +1278,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1293,52 +1293,52 @@
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "nest",
         "at": [
          0.2,
          0.75
-        ]
+        ],
+        "prop": "nest"
        }
       ],
       "remove": [
@@ -1357,13 +1357,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "stair_flight",
        "at": [
         0.0,
         0.15
        ],
        "facing": "n",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "stair_flight"
       }
      ]
     }
@@ -1414,58 +1414,58 @@
    ],
    "props": [
     {
-     "id": "sewer_gate",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sewer_gate"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.5,
       0.45
-     ]
+     ],
+     "prop": "channel_trough"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       0.2,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       0.8,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.0,
       0.4
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
     },
     {
-     "id": "mooring_post",
      "at": [
       0.88,
       0.2
-     ]
+     ],
+     "prop": "mooring_post"
     },
     {
-     "id": "silt_bank",
      "at": [
       0.25,
       0.75
-     ]
+     ],
+     "prop": "silt_bank"
     }
    ],
    "lights": [
@@ -1554,15 +1554,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1583,12 +1583,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1598,56 +1598,56 @@
      "smugglers": {
       "add": [
        {
-        "id": "skiff",
         "at": [
          0.5,
          0.15
-        ]
+        ],
+        "prop": "skiff"
        },
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "lantern_post",
         "at": [
          0.15,
          0.85
-        ]
+        ],
+        "prop": "lantern_post"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -1669,8 +1669,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -1723,60 +1723,60 @@
    ],
    "props": [
     {
-     "id": "workbench",
      "at": [
       0.4,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "workbench"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     },
     {
-     "id": "barrel",
      "at": [
       0.9,
       0.08
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "crate",
      "at": [
       0.75,
       0.06
-     ]
+     ],
+     "prop": "crate"
     },
     {
-     "id": "ladder",
      "at": [
       1.0,
       0.85
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "ladder"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.06,
       0.9
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -1865,15 +1865,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -1896,54 +1896,54 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "table",
-        "at": "wall"
+        "at": "wall",
+        "prop": "table"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -1962,12 +1962,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "crate",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crate"
       },
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     }
@@ -2024,56 +2024,56 @@
    ],
    "props": [
     {
-     "id": "weir",
      "at": [
       0.75,
       0.3
-     ]
+     ],
+     "prop": "weir"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.75,
       0.55
-     ]
+     ],
+     "prop": "channel_trough"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "outfall_pipe"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.3,
       0.5
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.3,
       0.75
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "walkway_rail",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.06,
       0.85
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2173,15 +2173,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2202,12 +2202,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2217,53 +2217,53 @@
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.3,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.3,
          0.4
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -2282,20 +2282,20 @@
      "weight": 1,
      "add": [
       {
-       "id": "outfall_pipe",
        "at": [
         0.0,
         0.25
        ],
        "facing": "e",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "outfall_pipe"
       },
       {
-       "id": "silt_bank",
        "at": [
         0.3,
         0.3
-       ]
+       ],
+       "prop": "silt_bank"
       }
      ]
     }
@@ -2341,27 +2341,27 @@
    ],
    "props": [
     {
-     "id": "silt_bank",
      "at": [
       0.5,
       0.25
-     ]
+     ],
+     "prop": "silt_bank"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.6
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tool_rack"
     }
    ],
    "lights": [
@@ -2439,15 +2439,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2470,46 +2470,46 @@
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      }
@@ -2525,11 +2525,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.55
-       ]
+       ],
+       "prop": "silt_bank"
       }
      ],
      "remove": [
@@ -2578,56 +2578,56 @@
    ],
    "props": [
     {
-     "id": "crate_stack",
      "at": [
       0.07,
       0.08
-     ]
+     ],
+     "prop": "crate_stack"
     },
     {
-     "id": "crate_stack",
      "at": [
       0.21,
       0.08
-     ]
+     ],
+     "prop": "crate_stack"
     },
     {
-     "id": "barrel",
      "at": [
       0.92,
       0.08
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "barrel",
      "at": [
       0.92,
       0.2
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "chest",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "sack_pile"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.9,
       0.7
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2712,15 +2712,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -2743,12 +2743,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2758,50 +2758,50 @@
      "smugglers": {
       "add": [
        {
-        "id": "bedroll",
         "at": [
          0.4,
          0.5
-        ]
+        ],
+        "prop": "bedroll"
        },
        {
-        "id": "table",
         "at": [
          1.0,
          0.45
         ],
         "facing": "w",
-        "anchor": "wall:e"
+        "anchor": "wall:e",
+        "prop": "table"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      }
@@ -2817,12 +2817,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "strongbox",
        "at": [
         0.7,
         0.0
        ],
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "strongbox"
       }
      ]
     }
@@ -2875,70 +2875,70 @@
    ],
    "props": [
     {
-     "id": "desk",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "desk"
     },
     {
-     "id": "chair",
      "at": [
       0.5,
       0.12
-     ]
+     ],
+     "prop": "chair"
     },
     {
-     "id": "cot",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "cot"
     },
     {
-     "id": "map_table",
      "at": [
       1.0,
       0.65
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "map_table"
     },
     {
-     "id": "tally_board",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "tally_board"
     },
     {
-     "id": "chest",
      "at": [
       0.0,
       0.8
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "chest"
     },
     {
-     "id": "hearth",
      "at": [
       0.2,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "hearth"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.8,
       0.06
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3042,15 +3042,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3073,12 +3073,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3088,46 +3088,46 @@
      "smugglers": {
       "add": [
        {
-        "id": "crate",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate"
        },
        {
-        "id": "lantern_post",
-        "at": "wall"
+        "at": "wall",
+        "prop": "lantern_post"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -3146,13 +3146,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "cot",
        "at": [
         1.0,
         0.4
        ],
        "facing": "w",
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "cot"
       }
      ],
      "remove": [
@@ -3206,62 +3206,62 @@
    ],
    "props": [
     {
-     "id": "sluice",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sluice"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.5,
       0.35
-     ]
+     ],
+     "prop": "channel_trough"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.25,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.75,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
     },
     {
-     "id": "winch",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "winch"
     },
     {
-     "id": "counterweight",
      "at": [
       0.0,
       0.6
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "counterweight"
     },
     {
-     "id": "walkway_rail",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
     }
    ],
    "lights": [
@@ -3343,15 +3343,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3369,61 +3369,61 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -3442,18 +3442,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.1
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
        "at": [
         0.85,
         0.85
-       ]
+       ],
+       "prop": "rubble"
       }
      ]
     }
@@ -3505,7 +3505,6 @@
    ],
    "props": [
     {
-     "id": "pillar",
      "at": [
       0.08,
       0.5
@@ -3517,10 +3516,10 @@
        5
       ],
       "span": 0.8
-     }
+     },
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.92,
       0.5
@@ -3532,68 +3531,69 @@
        5
       ],
       "span": 0.8
-     }
+     },
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.3,
       0.06
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.7,
       0.06
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pool",
      "at": [
       0.35,
       0.45
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "pool",
      "at": [
       0.65,
       0.45
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "pool",
      "at": [
       0.5,
       0.6
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.5,
       0.85
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "channel_trough"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       0.0,
       0.25
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "outfall_pipe"
     },
     {
-     "id": "outfall_pipe",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "outfall_pipe"
     }
    ],
    "lights": [
@@ -3725,15 +3725,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -3752,75 +3752,75 @@
      "vermin": {
       "add": [
        {
-        "id": "rat_heap",
         "at": [
          0.5,
          0.1
-        ]
+        ],
+        "prop": "rat_heap"
        },
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "loot_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "loot_pile"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "nest",
         "at": [
          0.5,
          0.2
-        ]
+        ],
+        "prop": "nest"
        },
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        }
       ]
      }
@@ -3836,16 +3836,16 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       },
       {
-       "id": "collapsed_beam",
        "at": [
         0.75,
         0.2
        ],
-       "facing": "e"
+       "facing": "e",
+       "prop": "collapsed_beam"
       }
      ]
     }
@@ -3891,42 +3891,42 @@
    ],
    "props": [
     {
-     "id": "rubble",
      "at": [
       0.2,
       0.85
-     ]
+     ],
+     "prop": "rubble"
     },
     {
-     "id": "sarcophagus",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sarcophagus"
     },
     {
-     "id": "niche_wall",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "niche_wall"
     },
     {
-     "id": "bones_named",
      "at": [
       0.8,
       0.3
-     ]
+     ],
+     "prop": "bones_named"
     },
     {
-     "id": "candles",
      "at": [
       0.25,
       0.1
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -4018,15 +4018,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4049,42 +4049,42 @@
      "vermin": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "candles",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "offering_bowl",
         "at": [
          0.75,
          0.6
-        ]
+        ],
+        "prop": "offering_bowl"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ]
      }
@@ -4100,12 +4100,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "sarcophagus",
        "at": [
         1.0,
         0.5
        ],
-       "anchor": "wall:e"
+       "anchor": "wall:e",
+       "prop": "sarcophagus"
       }
      ]
     }
@@ -4158,41 +4158,41 @@
    ],
    "props": [
     {
-     "id": "ladder",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "ladder"
     },
     {
-     "id": "trapdoor",
      "at": [
       0.8,
       0.15
-     ]
+     ],
+     "prop": "trapdoor"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.85,
       0.55
-     ]
+     ],
+     "prop": "channel_trough"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.85,
       0.2
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "winch",
      "at": [
       0.2,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "winch"
     }
    ],
    "lights": [
@@ -4284,15 +4284,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4315,12 +4315,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4330,53 +4330,53 @@
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -4398,13 +4398,13 @@
      ],
      "add": [
       {
-       "id": "stair_flight",
        "at": [
         0.0,
         0.3
        ],
        "facing": "n",
-       "anchor": "wall:w"
+       "anchor": "wall:w",
+       "prop": "stair_flight"
       }
      ]
     }
@@ -4460,82 +4460,82 @@
    ],
    "props": [
     {
-     "id": "rat_heap",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "rat_heap"
     },
     {
-     "id": "bone_midden",
      "at": [
       0.15,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bone_midden"
     },
     {
-     "id": "bone_midden",
      "at": [
       0.85,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "bone_midden"
     },
     {
-     "id": "loot_pile",
      "at": [
       0.0,
       0.2
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "loot_pile"
     },
     {
-     "id": "loot_pile",
      "at": [
       1.0,
       0.2
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "loot_pile"
     },
     {
-     "id": "channel_trough",
      "at": [
       0.5,
       0.6
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "channel_trough"
     },
     {
-     "id": "egg_clutch",
      "at": [
       0.06,
       0.88
-     ]
+     ],
+     "prop": "egg_clutch"
     },
     {
-     "id": "pillar",
      "at": [
       0.25,
       0.3
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "pillar",
      "at": [
       0.75,
       0.3
-     ]
+     ],
+     "prop": "pillar"
     },
     {
-     "id": "candles",
      "at": [
       0.38,
       0.06
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -4660,15 +4660,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -4691,68 +4691,68 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "nest",
         "at": [
          0.8,
          0.8
-        ]
+        ],
+        "prop": "nest"
        }
       ]
      },
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -4771,11 +4771,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "pool",
        "at": [
         0.5,
         0.75
-       ]
+       ],
+       "prop": "pool"
       }
      ],
      "remove": [
@@ -4834,93 +4834,93 @@
    ],
    "props": [
     {
-     "id": "dock_basin",
      "at": [
       0.0,
       0.55
      ],
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "dock_basin"
     },
     {
-     "id": "skiff",
      "at": [
       0.08,
       0.4
-     ]
+     ],
+     "prop": "skiff"
     },
     {
-     "id": "skiff",
      "at": [
       0.08,
       0.7
-     ]
+     ],
+     "prop": "skiff"
     },
     {
-     "id": "mooring_post",
      "at": [
       0.3,
       0.35
-     ]
+     ],
+     "prop": "mooring_post"
     },
     {
-     "id": "mooring_post",
      "at": [
       0.3,
       0.75
-     ]
+     ],
+     "prop": "mooring_post"
     },
     {
-     "id": "crate_stack",
      "at": [
       0.95,
       0.06
-     ]
+     ],
+     "prop": "crate_stack"
     },
     {
-     "id": "crate_stack",
      "at": [
       0.89,
       0.06
-     ]
+     ],
+     "prop": "crate_stack"
     },
     {
-     "id": "crate",
      "at": [
       0.95,
       0.14
-     ]
+     ],
+     "prop": "crate"
     },
     {
-     "id": "barrel_rack",
      "at": [
       1.0,
       0.8
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "barrel_rack"
     },
     {
-     "id": "winch",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "winch"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.35,
       0.55
-     ]
+     ],
+     "prop": "lantern_post"
     },
     {
-     "id": "table",
      "at": [
       0.7,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "table"
     }
    ],
    "lights": [
@@ -5052,15 +5052,15 @@
      ],
      "add": [
       {
-       "id": "silt_bank",
        "at": [
         0.5,
         0.7
-       ]
+       ],
+       "prop": "silt_bank"
       },
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     },
@@ -5081,12 +5081,12 @@
      "vermin": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -5096,53 +5096,53 @@
      "smugglers": {
       "add": [
        {
-        "id": "crate_stack",
-        "at": "wall"
+        "at": "wall",
+        "prop": "crate_stack"
        },
        {
-        "id": "sack_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "sack_pile"
        },
        {
-        "id": "bedroll",
         "at": [
          0.3,
          0.3
-        ]
+        ],
+        "prop": "bedroll"
        }
       ]
      },
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.5
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
         "at": [
          0.5,
          0.3
-        ]
+        ],
+        "prop": "candles"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ]
      },
      "beasts": {
       "add": [
        {
-        "id": "bone_midden",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_midden"
        },
        {
-        "id": "web_mass",
-        "at": "wall"
+        "at": "wall",
+        "prop": "web_mass"
        }
       ],
       "remove": [
@@ -5164,15 +5164,15 @@
      ],
      "add": [
       {
-       "id": "skiff",
        "at": [
         0.08,
         0.55
-       ]
+       ],
+       "prop": "skiff"
       },
       {
-       "id": "sack_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "sack_pile"
       }
      ]
     }

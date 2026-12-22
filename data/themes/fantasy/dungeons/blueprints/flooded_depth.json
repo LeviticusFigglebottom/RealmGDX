@@ -458,43 +458,43 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.0,
       0.5
      ],
      "facing": "n",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "stair_flight"
     },
     {
-     "id": "pool",
      "at": [
       0.75,
       0.25
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.95,
       0.05
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "flood_weed",
      "at": [
       1.0,
       0.45
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "flood_weed"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.25,
       0.92
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -577,8 +577,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -591,8 +591,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -607,12 +607,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -624,8 +624,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -636,15 +636,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -663,11 +663,11 @@
      ],
      "add": [
       {
-       "id": "ladder",
        "at": [
         0.1,
         0.5
-       ]
+       ],
+       "prop": "ladder"
       }
      ]
     }
@@ -730,53 +730,53 @@
    ],
    "props": [
     {
-     "id": "flood_lake",
      "at": [
       0.2,
       0.3
-     ]
+     ],
+     "prop": "flood_lake"
     },
     {
-     "id": "flood_lake",
      "at": [
       0.8,
       0.3
-     ]
+     ],
+     "prop": "flood_lake"
     },
     {
-     "id": "bridge_deck",
      "at": [
       0.5,
       0.3
-     ]
+     ],
+     "prop": "bridge_deck"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.06,
       0.9
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.94,
       0.9
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.45,
       0.55
-     ]
+     ],
+     "prop": "lantern_post"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.55,
       0.05
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -917,8 +917,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -940,12 +940,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -957,8 +957,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -969,15 +969,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -993,18 +993,18 @@
      "weight": 2,
      "add": [
       {
-       "id": "flood_island",
        "at": [
         0.2,
         0.3
-       ]
+       ],
+       "prop": "flood_island"
       },
       {
-       "id": "flood_island",
        "at": [
         0.8,
         0.3
-       ]
+       ],
+       "prop": "flood_island"
       }
      ]
     },
@@ -1016,11 +1016,11 @@
      ],
      "add": [
       {
-       "id": "rubble",
        "at": [
         0.5,
         0.45
-       ]
+       ],
+       "prop": "rubble"
       }
      ]
     }
@@ -1078,58 +1078,58 @@
    ],
    "props": [
     {
-     "id": "flood_lake",
      "at": [
       1.0,
       0.25
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "flood_lake"
     },
     {
-     "id": "flood_lake",
      "at": [
       1.0,
       0.75
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "flood_lake"
     },
     {
-     "id": "flood_island",
      "at": [
       0.8,
       0.5
-     ]
+     ],
+     "prop": "flood_island"
     },
     {
-     "id": "flood_boat",
      "at": [
       0.55,
       0.5
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "flood_boat"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.04,
       0.15
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.04,
       0.85
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.5,
       0.05
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -1241,8 +1241,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -1264,12 +1264,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -1281,8 +1281,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1293,15 +1293,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -1317,12 +1317,12 @@
      "weight": 1,
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       },
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     }
@@ -1381,43 +1381,43 @@
    ],
    "props": [
     {
-     "id": "flood_drop",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "flood_drop"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.3,
       0.25
-     ]
+     ],
+     "prop": "chasm_rail"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.7,
       0.25
-     ]
+     ],
+     "prop": "chasm_rail"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.04,
       0.9
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "sack_pile",
      "at": [
       1.0,
       0.85
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "sack_pile"
     }
    ],
    "lights": [
@@ -1510,8 +1510,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -1524,8 +1524,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -1540,12 +1540,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -1557,8 +1557,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1569,15 +1569,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -1600,8 +1600,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "bench",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bench"
       }
      ]
     }
@@ -1658,41 +1658,41 @@
    ],
    "props": [
     {
-     "id": "pool",
      "at": [
       0.75,
       0.2
-     ]
+     ],
+     "prop": "pool"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.06,
       0.06
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.94,
       0.94
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "crystal_cluster",
      "at": [
       0.06,
       0.6
-     ]
+     ],
+     "prop": "crystal_cluster"
     },
     {
-     "id": "flood_weed",
      "at": [
       1.0,
       0.6
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "flood_weed"
     }
    ],
    "lights": [
@@ -1790,8 +1790,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -1804,8 +1804,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -1820,12 +1820,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -1837,8 +1837,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -1849,15 +1849,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -1873,12 +1873,12 @@
      "weight": 2,
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       },
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     }
@@ -1929,52 +1929,52 @@
    ],
    "props": [
     {
-     "id": "shelf",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "shelf"
     },
     {
-     "id": "barrel",
      "at": [
       0.9,
       0.7
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "barrel",
      "at": [
       0.95,
       0.8
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "table",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "table"
     },
     {
-     "id": "drain_grate",
      "at": [
       0.5,
       0.55
-     ]
+     ],
+     "prop": "drain_grate"
     },
     {
-     "id": "flood_weed",
      "at": [
       0.0,
       0.8
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "flood_weed"
     }
    ],
    "lights": [
@@ -2056,8 +2056,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -2070,8 +2070,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -2086,12 +2086,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -2103,8 +2103,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2115,15 +2115,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -2139,12 +2139,12 @@
      "weight": 2,
      "add": [
       {
-       "id": "bed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bed"
       },
       {
-       "id": "chest",
-       "at": "wall"
+       "at": "wall",
+       "prop": "chest"
       }
      ]
     }
@@ -2200,7 +2200,6 @@
    ],
    "props": [
     {
-     "id": "flood_pump",
      "at": [
       0.5,
       0.0
@@ -2214,37 +2213,38 @@
        4
       ],
       "span": 0.7
-     }
+     },
+     "prop": "flood_pump"
     },
     {
-     "id": "walkway_rail",
      "at": [
       0.5,
       0.25
-     ]
+     ],
+     "prop": "walkway_rail"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.06,
       0.12
-     ]
+     ],
+     "prop": "valve_wheel"
     },
     {
-     "id": "tool_rack",
      "at": [
       0.25,
       1.0
      ],
      "facing": "n",
-     "anchor": "wall:s"
+     "anchor": "wall:s",
+     "prop": "tool_rack"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.94,
       0.9
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -2334,8 +2334,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -2348,8 +2348,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -2364,12 +2364,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -2381,8 +2381,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2393,15 +2393,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -2417,8 +2417,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -2464,29 +2464,29 @@
    ],
    "props": [
     {
-     "id": "flood_deep_water",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "flood_deep_water"
     },
     {
-     "id": "bone_pile",
      "at": [
       0.0,
       0.75
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bone_pile"
     },
     {
-     "id": "bones_named",
      "at": [
       0.7,
       0.75
-     ]
+     ],
+     "prop": "bones_named"
     }
    ],
    "lights": [],
@@ -2540,8 +2540,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -2562,12 +2562,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -2579,8 +2579,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2591,15 +2591,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -2615,8 +2615,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "crystal_cluster",
-       "at": "wall"
+       "at": "wall",
+       "prop": "crystal_cluster"
       }
      ]
     }
@@ -2663,38 +2663,38 @@
    ],
    "props": [
     {
-     "id": "chest",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "chest"
     },
     {
-     "id": "strongbox",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "strongbox"
     },
     {
-     "id": "flood_boat",
      "at": [
       1.0,
       0.5
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "flood_boat"
     },
     {
-     "id": "pool",
      "at": [
       0.45,
       0.55
-     ]
+     ],
+     "prop": "pool"
     }
    ],
    "lights": [
@@ -2771,8 +2771,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -2785,8 +2785,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -2801,12 +2801,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -2818,8 +2818,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -2830,15 +2830,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -2857,8 +2857,8 @@
      ],
      "add": [
       {
-       "id": "loot_pile",
-       "at": "wall"
+       "at": "wall",
+       "prop": "loot_pile"
       }
      ]
     }
@@ -2911,56 +2911,56 @@
    ],
    "props": [
     {
-     "id": "altar",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "altar"
     },
     {
-     "id": "basin",
      "at": [
       0.25,
       0.06
-     ]
+     ],
+     "prop": "basin"
     },
     {
-     "id": "statue",
      "at": [
       0.06,
       0.4
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.94,
       0.4
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "carved_relief",
      "at": [
       0.5,
       0.0
      ],
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "carved_relief"
     },
     {
-     "id": "offering_bowl",
      "at": [
       0.65,
       0.12
-     ]
+     ],
+     "prop": "offering_bowl"
     },
     {
-     "id": "candles",
      "at": [
       0.35,
       0.12
-     ]
+     ],
+     "prop": "candles"
     }
    ],
    "lights": [
@@ -3053,8 +3053,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -3067,8 +3067,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -3083,12 +3083,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -3100,8 +3100,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3112,15 +3112,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.55
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "idol",
-        "at": "wall"
+        "at": "wall",
+        "prop": "idol"
        }
       ],
       "remove": [
@@ -3142,8 +3142,8 @@
      ],
      "add": [
       {
-       "id": "rubble",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble"
       }
      ]
     }
@@ -3194,50 +3194,50 @@
    ],
    "props": [
     {
-     "id": "sluice",
      "at": [
       0.6,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sluice"
     },
     {
-     "id": "valve_wheel",
      "at": [
       0.85,
       0.04
-     ]
+     ],
+     "prop": "valve_wheel"
     },
     {
-     "id": "winch",
      "at": [
       1.0,
       0.45
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "winch"
     },
     {
-     "id": "counterweight",
      "at": [
       0.06,
       0.6
-     ]
+     ],
+     "prop": "counterweight"
     },
     {
-     "id": "chains",
      "at": [
       0.4,
       0.04
-     ]
+     ],
+     "prop": "chains"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.06,
       0.9
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3308,8 +3308,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -3322,8 +3322,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -3338,12 +3338,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -3355,8 +3355,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3367,15 +3367,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -3391,11 +3391,11 @@
      "weight": 1,
      "add": [
       {
-       "id": "lever",
        "at": [
         0.3,
         0.05
-       ]
+       ],
+       "prop": "lever"
       }
      ]
     }
@@ -3447,48 +3447,48 @@
    ],
    "props": [
     {
-     "id": "flood_lake",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "flood_lake"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.04,
       0.5
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.96,
       0.5
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "statue",
      "at": [
       0.05,
       0.06
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "statue",
      "at": [
       0.95,
       0.06
-     ]
+     ],
+     "prop": "statue"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.04,
       0.95
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -3593,8 +3593,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -3607,8 +3607,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -3623,12 +3623,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -3640,8 +3640,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3652,15 +3652,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.65
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "altar",
-        "at": "wall"
+        "at": "wall",
+        "prop": "altar"
        }
       ]
      }
@@ -3676,18 +3676,18 @@
      "weight": 1,
      "add": [
       {
-       "id": "flood_island",
        "at": [
         0.4,
         0.15
-       ]
+       ],
+       "prop": "flood_island"
       },
       {
-       "id": "flood_island",
        "at": [
         0.6,
         0.2
-       ]
+       ],
+       "prop": "flood_island"
       }
      ]
     }
@@ -3733,38 +3733,38 @@
    ],
    "props": [
     {
-     "id": "bedroll",
      "at": [
       0.0,
       0.3
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "bedroll"
     },
     {
-     "id": "campfire",
      "at": [
       0.5,
       0.35
-     ]
+     ],
+     "prop": "campfire"
     },
     {
-     "id": "chest",
      "at": [
       1.0,
       0.3
      ],
      "facing": "w",
-     "anchor": "wall:e"
+     "anchor": "wall:e",
+     "prop": "chest"
     },
     {
-     "id": "sack_pile",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "sack_pile"
     }
    ],
    "lights": [
@@ -3834,8 +3834,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -3848,8 +3848,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -3864,12 +3864,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -3881,8 +3881,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -3893,15 +3893,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -3917,8 +3917,8 @@
      "weight": 1,
      "add": [
       {
-       "id": "bookcase",
-       "at": "wall"
+       "at": "wall",
+       "prop": "bookcase"
       }
      ]
     }
@@ -3971,36 +3971,36 @@
    ],
    "props": [
     {
-     "id": "stair_flight",
      "at": [
       0.75,
       0.45
      ],
-     "facing": "n"
+     "facing": "n",
+     "prop": "stair_flight"
     },
     {
-     "id": "flood_drop",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "flood_drop"
     },
     {
-     "id": "chasm_rail",
      "at": [
       0.36,
       0.5
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "chasm_rail"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.95,
       0.9
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -4063,8 +4063,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -4077,8 +4077,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -4093,12 +4093,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -4110,8 +4110,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4122,15 +4122,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -4149,11 +4149,11 @@
      ],
      "add": [
       {
-       "id": "ladder",
        "at": [
         0.9,
         0.3
-       ]
+       ],
+       "prop": "ladder"
       }
      ]
     }
@@ -4209,50 +4209,50 @@
    ],
    "props": [
     {
-     "id": "flood_waterfall",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "flood_waterfall"
     },
     {
-     "id": "flood_lake",
      "at": [
       0.5,
       0.0
      ],
      "facing": "s",
-     "anchor": "wall:n"
+     "anchor": "wall:n",
+     "prop": "flood_lake"
     },
     {
-     "id": "boulder",
      "at": [
       0.1,
       0.12
-     ]
+     ],
+     "prop": "boulder"
     },
     {
-     "id": "boulder",
      "at": [
       0.9,
       0.12
-     ]
+     ],
+     "prop": "boulder"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.04,
       0.6
-     ]
+     ],
+     "prop": "stalagmite"
     },
     {
-     "id": "stalagmite",
      "at": [
       0.96,
       0.6
-     ]
+     ],
+     "prop": "stalagmite"
     }
    ],
    "lights": [
@@ -4342,8 +4342,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -4356,8 +4356,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -4372,12 +4372,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -4389,8 +4389,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4401,15 +4401,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -4425,13 +4425,13 @@
      "weight": 1,
      "add": [
       {
-       "id": "chest",
        "at": [
         0.12,
         0.0
        ],
        "facing": "s",
-       "anchor": "wall:n"
+       "anchor": "wall:n",
+       "prop": "chest"
       }
      ]
     }
@@ -4487,54 +4487,54 @@
    ],
    "props": [
     {
-     "id": "flood_drowned_hut",
      "at": [
       0.12,
       0.12
-     ]
+     ],
+     "prop": "flood_drowned_hut"
     },
     {
-     "id": "flood_drowned_hut",
      "at": [
       0.88,
       0.12
-     ]
+     ],
+     "prop": "flood_drowned_hut"
     },
     {
-     "id": "flood_drowned_hut",
      "at": [
       0.12,
       0.6
-     ]
+     ],
+     "prop": "flood_drowned_hut"
     },
     {
-     "id": "flood_drowned_hut",
      "at": [
       0.88,
       0.75
-     ]
+     ],
+     "prop": "flood_drowned_hut"
     },
     {
-     "id": "well",
      "at": [
       0.5,
       0.25
-     ]
+     ],
+     "prop": "well"
     },
     {
-     "id": "flood_boat",
      "at": [
       0.3,
       0.9
      ],
-     "facing": "e"
+     "facing": "e",
+     "prop": "flood_boat"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.65,
       0.25
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -4659,8 +4659,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -4673,8 +4673,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -4689,12 +4689,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -4706,8 +4706,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4718,15 +4718,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -4745,8 +4745,8 @@
      ],
      "add": [
       {
-       "id": "rubble_heap",
-       "at": "wall"
+       "at": "wall",
+       "prop": "rubble_heap"
       }
      ]
     }
@@ -4804,41 +4804,41 @@
    ],
    "props": [
     {
-     "id": "flood_deep_water",
      "at": [
       0.0,
       0.5
      ],
      "facing": "e",
-     "anchor": "wall:w"
+     "anchor": "wall:w",
+     "prop": "flood_deep_water"
     },
     {
-     "id": "flood_boat",
      "at": [
       0.36,
       0.15
-     ]
+     ],
+     "prop": "flood_boat"
     },
     {
-     "id": "barrel",
      "at": [
       0.94,
       0.1
-     ]
+     ],
+     "prop": "barrel"
     },
     {
-     "id": "crate",
      "at": [
       0.94,
       0.9
-     ]
+     ],
+     "prop": "crate"
     },
     {
-     "id": "lantern_post",
      "at": [
       0.94,
       0.35
-     ]
+     ],
+     "prop": "lantern_post"
     }
    ],
    "lights": [
@@ -4928,8 +4928,8 @@
      ],
      "add": [
       {
-       "id": "stalagmite",
-       "at": "wall"
+       "at": "wall",
+       "prop": "stalagmite"
       }
      ]
     },
@@ -4942,8 +4942,8 @@
      ],
      "add": [
       {
-       "id": "flood_weed",
-       "at": "wall"
+       "at": "wall",
+       "prop": "flood_weed"
       }
      ]
     },
@@ -4958,12 +4958,12 @@
      "drowned": {
       "add": [
        {
-        "id": "bone_pile",
-        "at": "wall"
+        "at": "wall",
+        "prop": "bone_pile"
        },
        {
-        "id": "flood_weed",
-        "at": "wall"
+        "at": "wall",
+        "prop": "flood_weed"
        }
       ],
       "remove": [
@@ -4975,8 +4975,8 @@
      "beasts": {
       "add": [
        {
-        "id": "egg_clutch",
-        "at": "wall"
+        "at": "wall",
+        "prop": "egg_clutch"
        }
       ],
       "remove": [
@@ -4987,15 +4987,15 @@
      "cult": {
       "add": [
        {
-        "id": "ritual_circle",
         "at": [
          0.5,
          0.6
-        ]
+        ],
+        "prop": "ritual_circle"
        },
        {
-        "id": "candles",
-        "at": "wall"
+        "at": "wall",
+        "prop": "candles"
        }
       ]
      }
@@ -5014,8 +5014,8 @@
      ],
      "add": [
       {
-       "id": "collapsed_beam",
-       "at": "wall"
+       "at": "wall",
+       "prop": "collapsed_beam"
       }
      ]
     }

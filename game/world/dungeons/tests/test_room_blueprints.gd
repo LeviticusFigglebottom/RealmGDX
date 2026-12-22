@@ -57,8 +57,8 @@ func _run() -> void:
 			"B01": func(b: Dictionary) -> void: b.erase("variants"),
 			"B02": func(b: Dictionary) -> void: (b.loot as Array).append({at = [1.4, 0.5], kind = "x"}),
 			"B03": func(b: Dictionary) -> void: b.size = {w = b.size.w, d = b.size.d, h = [2.2, 2.6]},
-			"B06": func(b: Dictionary) -> void: (b.props as Array).append({id = "crate", at = [0.5, 0.95]}),
-			"B07": func(b: Dictionary) -> void: (b.props as Array).append({id = "long_table", at = [0.99, 0.5], facing = "s"}),
+			"B06": func(b: Dictionary) -> void: (b.props as Array).append({prop = "crate", at = [0.5, 0.95]}),
+			"B07": func(b: Dictionary) -> void: (b.props as Array).append({prop = "long_table", at = [0.99, 0.5], facing = "s"}),
 		}
 		for rule: String in faults:
 			var b: Dictionary = base.duplicate(true)
@@ -66,11 +66,11 @@ func _run() -> void:
 			var errs := RoomBlueprints.validate(b, lib.props, lib.play)
 			_ok("F:%s" % rule, _has_rule(errs, rule), "planted %s fault caught" % rule, str(errs.slice(0, 3)))
 		var f4: Dictionary = fight.duplicate(true)
-		(f4.props as Array).append({id = "sarcophagus", at = [0.5, 0.5], facing = "s"})
+		(f4.props as Array).append({prop = "sarcophagus", at = [0.5, 0.5], facing = "s"})
 		_ok("F:B04", _has_rule(RoomBlueprints.validate(f4, lib.props, lib.play), "B04"), "planted B04 fault caught (fight square lost)")
 		var f5: Dictionary = (lib.by_id as Dictionary).get("catacomb_bell_room", {}).duplicate(true)
 		for x in range(0, 11, 2):
-			(f5.props as Array).append({id = "palisade", at = [x / 10.0, 0.62]})
+			(f5.props as Array).append({prop = "palisade", at = [x / 10.0, 0.62]})
 		_ok("F:B05", _has_rule(RoomBlueprints.validate(f5, lib.props, lib.play), "B05"), "planted B05 fault caught (a door walled off)")
 		var f10: Dictionary = boss.duplicate(true)
 		f10.size = {w = [12, 14], d = [12, 14], h = [4, 5]}
