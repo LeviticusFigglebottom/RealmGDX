@@ -1864,25 +1864,50 @@ func _draw_valley_map() -> void:
 	var font := ThemeDB.fallback_font
 	_map_canvas.draw_string(font, Vector2(14, 24), "", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.62))
 
+	# Colour is never the only sign (CONTROLS_WORDS.md): a hamlet in trouble carries a cross and says why, a dungeon
+	# is a diamond where other places are squares, a caravan a triangle.
 	for h: Dictionary in vm.hamlets:
 		var pt: Vector2 = to_px.call(h["pos_m"])
-		var fam := bool(h["famine"])
-		var burn := bool(h["burned_granary"])
-		var col := Color(0.92, 0.28, 0.22) if (fam or burn) else Color(0.38, 0.78, 0.44)
-		_map_canvas.draw_circle(pt, 11.0, col)
+		var hm := map_hamlet_mark(h)
+		_map_canvas.draw_circle(pt, 11.0, hm["color"])
 		_map_canvas.draw_circle(pt, 11.0, Color(0.96, 0.90, 0.74), false, 2.0)
+		if String(hm["shape"]) == "cross":
+			var ink := Color(0.98, 0.95, 0.86)
+			_map_canvas.draw_line(pt + Vector2(-5, -5), pt + Vector2(5, 5), ink, 2.5)
+			_map_canvas.draw_line(pt + Vector2(5, -5), pt + Vector2(-5, 5), ink, 2.5)
 		var lbl := "%s (%s)" % [String(h["name"]), String(h["biome"]).replace("_", " ").capitalize()]
+		if String(hm["word"]) != "":
+			lbl += " · " + String(hm["word"])
 		_map_canvas.draw_string(font, pt + Vector2(-58, -16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.94, 0.86))
 
 	for z: Dictionary in vm.zones:
 		var pt: Vector2 = to_px.call(z["pos_m"])
-		var zcol := Color(0.66, 0.42, 0.88) if String(z["kind"]) == "dungeon" else Color(0.28, 0.76, 0.62)
-		_map_canvas.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), zcol)
+		var zm := map_zone_mark(z)
+		if String(zm["shape"]) == "diamond":
+			_map_canvas.draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -10), pt + Vector2(10, 0), pt + Vector2(0, 10), pt + Vector2(-10, 0)]), zm["color"])
+		else:
+			_map_canvas.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), zm["color"])
 		_map_canvas.draw_string(font, pt + Vector2(-48, 22), String(z["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.84, 0.88, 0.96))
 
 	for c: Dictionary in vm.active_road_caravans(8):
 		var pt: Vector2 = to_px.call(c["pos_m"])
-		_map_canvas.draw_circle(pt, 5.5, Color(0.98, 0.82, 0.26))
+		_map_canvas.draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -6.5), pt + Vector2(6, 5), pt + Vector2(-6, 5)]), Color(0.98, 0.82, 0.26))
+
+
+## A hamlet's mark on the valley map: {color, shape ("ring" | "cross"), word ("" | why it is in trouble)}.
+static func map_hamlet_mark(h: Dictionary) -> Dictionary:
+	var fam := bool(h.get("famine", false))
+	var burn := bool(h.get("burned_granary", false))
+	if fam or burn:
+		return {"color": Color(0.92, 0.28, 0.22), "shape": "cross", "word": "famine" if fam else "granary burned"}
+	return {"color": Color(0.38, 0.78, 0.44), "shape": "ring", "word": ""}
+
+
+## A zone's mark on the valley map: {color, shape ("diamond" for a dungeon | "square")}.
+static func map_zone_mark(z: Dictionary) -> Dictionary:
+	if String(z.get("kind", "")) == "dungeon":
+		return {"color": Color(0.66, 0.42, 0.88), "shape": "diamond"}
+	return {"color": Color(0.28, 0.76, 0.62), "shape": "square"}
 
 
 
