@@ -23,12 +23,12 @@ headless; static = the engine's count, process = VmRSS; video 0 headless; `tests
 | --- | --- | --- | --- | --- |
 | home valley, before (`trial-s4b`) | static / process MB | 1162 / 2390 | 1274 / 2756 | 1323 / 2891 |
 | home valley, after | static / process MB | 1162 / 2343 | **1165 / 2382** | 1196 / 2695 |
-| A Land at War, before (`trial-stage3`, 2 rests, saves not behind play) | static / process MB | 1291 / 2621 | 2766 / 5820 after two; 7.3 GB in the third, stopped by me | not run |
+| A Land at War, before (`trial-s4b`, the same mode) | static / process MB | 1364 / 2602 | after two: 2833 / 5615, stopped there by me (the machine has 16 GB for all) | not run |
 | A Land at War, after | static / process MB | 1364 / 2596 | **1369 / 2794** (flat from the first) | 1759 / 4387 |
 
 Ten saves by the clock and ten minutes standing still at home, after: 1088 -> 1091 -> 1094 MB static, process flat at 2236.
 The main thread is held no longer (home 0.2 to 0.5 s headless, as before; at war 1.5 to 5 s, where a save not behind play held it 46 and 63 s).
-The two war rows are not like for like (see the end); a like run of "before" is going now and will be added here.
+On `trial-stage3` with saves not behind play the old build passed 7.3 GB in its third rest.
 
 **Proof on the merge:** `test_save_memory` 6/6 (new, in CI: seven autosaves add at most 8 MB, with three F5 at most 40; planted: one
 save kept decoded = 87 MB; after F9 nothing of the old world is left, planted: a call that keeps its Chronicle),
@@ -47,7 +47,7 @@ sometimes hanging for good; cured (0 of 40).
 - The check after a write (and of the ring and the `.bak`) now reads every length, flag, version and CRC but **no longer decodes the
   JSON**; a load still does. It would no longer notice our own encoder writing bad JSON (28 encoder checks guard that).
 - A load at war still adds 160 to 390 MB (once, not per load) and passes 4.4 GB for the process.
-- "before" at war was measured on `trial-stage3`, not on `trial-s4b`.
+- "before" at war: two rests only, and no loads (memory); the static figure had stopped growing after the second save in every other run.
 - `test_playable_world_wiring` fails 1 of 24 (the hamlet's name on the calendar) without my commits too (measured on `trial-stage3` and on my branch before the merge; not run again on the merge).
 - `save_audit --check` names 3 rows (`face_dump.gd`, `region_tour.gd`, `head_stage.gd`), none mine.
 - For the perf lane: the player screens are never built behind play (`_sync_visibility` stops `_process` while they are
