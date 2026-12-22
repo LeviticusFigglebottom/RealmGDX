@@ -7,6 +7,7 @@ extends Control
 
 const Words := preload("res://ui/codex/codex_words.gd")
 const Plates := preload("res://ui/codex/codex_plates.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const PadNav := preload("res://ui/kit/pad_nav.gd")
 const GRAIN := "res://ui/textures/detail/vellum.png"
@@ -263,6 +264,7 @@ func _label(du: float, font: String, role: String, wrap := false) -> Label:
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		WholeWords.keep(l)
 	return l
 
 
@@ -866,7 +868,7 @@ func _add_index_row(entry: Dictionary) -> void:
 	var on := eid == selected_entry_id
 	var b := Button.new()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.text = ("★ " if bool(entry.get("bookmarked", false)) else "") + String(Words.page(entry, disc)["title"])
 	b.tooltip_text = "Written down" if disc else "Only heard of"

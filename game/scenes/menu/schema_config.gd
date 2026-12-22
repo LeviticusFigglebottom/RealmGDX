@@ -1093,6 +1093,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	# 4. Scrollable Schema Knob List (100% of knobs in `knobs_ordered` rendered dynamically!)
 	var scroll := ScrollContainer.new()
 	scroll.name = "KnobScroll"
+	scroll.custom_minimum_size.y = 170.0     # some rules stay in view on a low screen; the page around it scrolls
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

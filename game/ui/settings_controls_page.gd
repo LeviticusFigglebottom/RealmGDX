@@ -67,11 +67,11 @@ var _swallow_release := ""            # the token whose release is eaten after i
 var _timer: Timer = null
 var _prompt: PanelContainer = null
 var _prompt_text: Label = null
-var _prompt_buttons: HBoxContainer = null
+var _prompt_buttons: Container = null
 var _prompt_kind := ""               # "capture" | "clash" | "locked" | "reset_all" | "preset"
 var _prompt_ctx: Dictionary = {}
 var _prompt_return: Control = null
-var _top: HBoxContainer = null
+var _top: Container = null
 var last_message := ""
 
 
@@ -163,9 +163,9 @@ func _build() -> void:
 	_add_note("Each action can have two keys and one controller button; signs and prompts name the first key. "
 		+ "Press a binding, then the key, mouse button or controller button you want. Esc (or Start on the "
 		+ "controller) stops without changing it.")
-	_top = HBoxContainer.new()
+	_top = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container      # the presets wrap on a narrow page
 	_top.name = "ControlsTopRow"
-	_top.add_theme_constant_override(&"separation", 12)
+	_top.set(&"separation", 12)
 	add_child(_top)
 	for pid: String in InputBinder.preset_ids():
 		var pre := InputBinder.load_preset(pid)
@@ -250,6 +250,7 @@ func _build_row(a: Dictionary) -> void:
 		var fixed := Label.new()
 		fixed.name = "Fixed_" + aid
 		fixed.custom_minimum_size = Vector2(380, 0)
+		fixed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		fixed.add_theme_color_override(&"font_color", Art.accent("menu_gilt"))
 		row.add_child(fixed)
 		var lock := Label.new()
@@ -366,9 +367,9 @@ func _build_prompt() -> void:
 	_prompt_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt_text.custom_minimum_size = Vector2(240, 0)
 	v.add_child(_prompt_text)
-	_prompt_buttons = HBoxContainer.new()
+	_prompt_buttons = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container
 	_prompt_buttons.name = "PromptButtons"
-	_prompt_buttons.add_theme_constant_override(&"separation", 12)
+	_prompt_buttons.set(&"separation", 12)
 	v.add_child(_prompt_buttons)
 	add_child(_prompt)
 
