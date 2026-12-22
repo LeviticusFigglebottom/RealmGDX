@@ -14,10 +14,10 @@
 # 3 seeds, 3 min each, under CPU contention) and the walkability + editor gates pass.
 set -e
 if [ -z "${GODOT:-}" ]; then
-  if [ -f "/c/Users/Aaron/Tools/godot-4.8-beta5/Godot_v4.8-beta5_win64_console.exe" ]; then
-    G="/c/Users/Aaron/Tools/godot-4.8-beta5/Godot_v4.8-beta5_win64_console.exe"
+  if [ -f "/c/Users/${USERNAME:-$USER}/Tools/godot-4.8-beta5/Godot_v4.8-beta5_win64_console.exe" ]; then
+    G="/c/Users/${USERNAME:-$USER}/Tools/godot-4.8-beta5/Godot_v4.8-beta5_win64_console.exe"
   else
-    G="/mnt/c/Users/Aaron/Tools/godot-4.8-beta5/Godot_v4.8-beta5_win64_console.exe"
+    G="/mnt/c/Users/${USERNAME:-$USER}/Tools/godot-4.8-beta5/Godot_v4.8-beta5_win64_console.exe"
   fi
 else
   G="$GODOT"

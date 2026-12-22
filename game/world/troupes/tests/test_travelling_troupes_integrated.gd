@@ -3,7 +3,7 @@ extends SceneTree
 ## Puppet Theatres, Patronage Rivalries & Living Chronicle Ballad Spread (`game/world/troupes/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://world/troupes/tests/test_travelling_troupes_integrated.gd
+##   godot --headless --path game --script res://world/troupes/tests/test_travelling_troupes_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 6464646464646464  # > 2^52, exercises lossless $i64!

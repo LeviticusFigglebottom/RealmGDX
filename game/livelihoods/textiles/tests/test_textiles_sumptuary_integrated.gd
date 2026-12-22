@@ -4,7 +4,7 @@ extends SceneTree
 ## natively inside `game/livelihoods/textiles/`.
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://livelihoods/textiles/tests/test_textiles_sumptuary_integrated.gd
+##   godot --headless --path game --script res://livelihoods/textiles/tests/test_textiles_sumptuary_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 9393939393939393  # > 2^52, exercises lossless $i64 JSON encoding
