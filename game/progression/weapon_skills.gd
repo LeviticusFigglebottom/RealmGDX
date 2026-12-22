@@ -532,7 +532,9 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 
 	var synced := _sync_family_perks(fstate, fam)
 	# With a tree gate the tree tells of a perk when it is chosen; this model's own level unlocks nothing to tell.
-	var newly_unlocked: Array[String] = [] if perk_gate.is_valid() else synced
+	var newly_unlocked: Array[String] = []
+	if not perk_gate.is_valid():
+		newly_unlocked = synced
 	var new_perks_only: Array[String] = []
 	for pid: String in newly_unlocked:
 		if not prev_perks.has(pid):
