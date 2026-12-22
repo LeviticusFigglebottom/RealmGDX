@@ -81,6 +81,8 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
 var boss_done_at := -1.0           # sim time the boss fell or was settled
+var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
+var _flee_until := -1.0
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -378,16 +380,25 @@ func _boss_moves(dt: float) -> bool:
 		return false
 	var by := float(pace.get("walk_mps", 2.6)) * 1.6 * dt
 	var here := hero.global_position
+	if t < _flee_until and _flee_to.distance_to(here) > 0.15 and _close_in(_flee_to, by) and hero.global_position.distance_to(here) > 0.01:
+		return true                                # on his way out from under it already
+	_flee_until = -1.0
 	for h: Dictionary in bl.hazards:
 		var at: Vector3 = h.at
-		if Vector2(at.x - here.x, at.z - here.z).length() > 1.9 or not _reads("%s@%.2f,%.2f,%.2f" % [String(h.kind), float(h.lands), at.x, at.z]):
+		var burns := String(h.kind) == "fire" and t_fight() >= float(h.lands)      # felt, not read
+		if Vector2(at.x - here.x, at.z - here.z).length() > 1.9 or (not burns and not _reads("%s@%.2f,%.2f,%.2f" % [String(h.kind), float(h.lands), at.x, at.z])):
 			continue
 		var away := Vector3(here.x - at.x, 0.0, here.z - at.z)
 		away = away.normalized() if away.length() > 0.05 else Vector3(1.0, 0.0, 0.0)
-		for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
-			var goal := here + away.rotated(Vector3.UP, turn) * 2.4
-			if _can_reach(goal) and _close_in(goal, by):
-				return true
+		for far: float in [2.4, 1.5]:
+			for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+				var goal := here + away.rotated(Vector3.UP, turn) * far
+				if _can_reach(goal) and _close_in(goal, by) and hero.global_position.distance_to(here) > 0.01:
+					_flee_to = goal
+					_flee_until = t + 1.2
+					return true
+		if _step_straight(here + away * 3.0, by):
+			return true
 	if bl.fight.warded and _reads("ward"):
 		var near_id := ""
 		var nd := INF
@@ -401,6 +412,18 @@ func _boss_moves(dt: float) -> bool:
 				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
 				return true
 			return _close_in(pts[near_id], by)
+	return false
+
+
+## Is he standing in a patch that burns now?
+func _burning_underfoot() -> bool:
+	var bl := boss_live()
+	if bl == null or bl.finished:
+		return false
+	var here := hero.global_position
+	for h: Dictionary in bl.hazards:
+		if String(h.kind) == "fire" and t_fight() >= float(h.lands) and Vector2((h.at as Vector3).x - here.x, (h.at as Vector3).z - here.z).length() <= 1.4:
+			return true
 	return false
 
 
@@ -495,7 +518,7 @@ func _tick_now(dt: float) -> void:
 			continue
 		explained += lost
 		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
-			print("     blow t=%.1f %s %s lost %.0f of %.0f" % [t, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
+			print("     blow t=%.1f hp %.0f %s %s lost %.0f of %.0f" % [t, hero.hp, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -507,6 +530,8 @@ func _tick_now(dt: float) -> void:
 			_last_down_untold = not told
 	var lost_all := maxf(0.0, hp0 - hero.hp)
 	if lost_all > explained + 0.01:
+		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
+			print("     other t=%.1f hp %.0f lost %.1f, %s" % [t, hero.hp, lost_all - explained, str(boss_live().hazards.map(func(h: Dictionary) -> String: return "%s@%.1f in %.1f" % [String(h.kind), (h.at as Vector3).distance_to(hero.global_position), float(h.lands) - t_fight()])) if boss_live() != null else "-"])
 		out.unexplained_hp = float(out.unexplained_hp) + (lost_all - explained)
 
 
@@ -1350,7 +1375,19 @@ func _fight() -> void:
 			_tick(dt)
 			continue
 		var incoming := _incoming(foes, pw)
+		if _threat_s > 0.35 and _burning_underfoot() and _boss_moves(dt):
+			if _blocking:                             # nobody stands in fire to hold a guard
+				hero.command(&"block", {"on": false, "dir": &""})
+				_blocking = false
+			_tick(dt)
+			continue
 		if incoming != "":
+			for row: Dictionary in foes:              # he turns to the one whose blow is coming
+				if String(row.id) == incoming:
+					var at := (row.feet as Vector3) - hero.global_position
+					if Vector2(at.x, at.z).length() > 0.05:
+						hero.face_yaw = atan2(at.x, at.z)
+						hero.rotation.y = hero.face_yaw
 			_defend(incoming)
 		elif _blocking:
 			hero.command(&"block", {"on": false, "dir": &""})

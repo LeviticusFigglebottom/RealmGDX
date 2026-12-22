@@ -16,7 +16,7 @@
    "escort": {"health": 0.3, "damage": 0.8},
    "poise_min": 60,
    "guard_doc": "guard_k: the share of a boss's blow that a raised guard has to take (its cost and what comes through); a stroke no guard holds is not lessened.",
-   "guard_k": 0.4
+   "guard_k": 0.33
   },
   "hp_k_max": 4.5,
   "adds_max": 4,
@@ -151,7 +151,7 @@
    ]
   },
   {
-   "id": "forge_thrall",
+   "id": "forge_thrall", "band_k": 0.9,
    "kinds": [
     "delve_hold"
    ],
@@ -268,7 +268,7 @@
    "endings": [{"id": "leave_her_be", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "deep_serpent", "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
+   "id": "deep_serpent", "band_k": 0.8, "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
    "named": false, "hp_k": 2.9, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
@@ -355,7 +355,7 @@
    "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 120, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "hive_queen", "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
+   "id": "hive_queen", "band_k": 0.7, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["adds"]},
@@ -398,7 +398,7 @@
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "thorn_queen", "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
+   "id": "thorn_queen", "band_k": 0.85, "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
    "named": true, "hp_k": 2.9, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},
