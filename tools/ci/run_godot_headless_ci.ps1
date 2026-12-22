@@ -66,6 +66,7 @@ function Resolve-GodotConsole {
 $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
+    @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
@@ -116,6 +117,7 @@ $godotSuites = @(
     @{ Name = "test_config_live_wave10_culture_biomes_world"; Script = "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd" },
     @{ Name = "test_config_live_wave12_rng_salts"; Script = "res://tests/config_live/test_config_live_wave12_rng_salts.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
+    @{ Name = "test_audio_buses"; Script = "res://audio/tests/test_audio_buses.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
@@ -352,6 +354,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_hamlet_integration"; Script = "res://scenes/hamlet/tests/test_hamlet_integration.gd" },
         @{ Name = "test_valley_polish"; Script = "res://scenes/valley/tests/test_valley_polish.gd" },
         @{ Name = "test_save_behind_play"; Script = "res://core/tests/test_save_behind_play.gd" },
+        @{ Name = "test_save_memory"; Script = "res://tests/saves/test_save_memory.gd" },
         @{ Name = "test_save_released_formats"; Script = "res://tests/saves/test_save_released_formats.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
         @{ Name = "test_overhaul_p1_ui_detox"; Script = "res://tests/test_overhaul_p1_ui_detox.gd" },

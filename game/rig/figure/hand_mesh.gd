@@ -617,9 +617,8 @@ static func _sleeve_r(y: float) -> float:
 	return lerpf(0.0480, 0.0540, clampf((y - 0.29) / 1.01, 0.0, 1.0))
 
 
-## What the sculpted forearm wears, read from its own mesh: the tone and surface that cover most of it.
-static func sleeve_of(arm: ArrayMesh) -> Dictionary:
-	var a := arm.surface_get_arrays(0)
+## What the sculpted forearm wears, read from its own arrays (FigureModel.bone_arrays): the tone and surface that cover most of it.
+static func sleeve_of(a: Array) -> Dictionary:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var col: PackedColorArray = a[Mesh.ARRAY_COLOR]
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]

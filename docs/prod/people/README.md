@@ -173,6 +173,12 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Gates
 
+**A worker never asks the renderer anything (22 December).** `test_person_foe` hung in every run once a foe's body brought its two coarse part
+meshes from the worker (round six): a scaled part mesh is read back (`surface_get_arrays`), only the main thread answers that, and the main thread
+was waiting for the worker. Now the worker brings the two boxes, the first-person arms work from arrays, and a foe let go in mid-cut is let go:
+the wait is at the end of the game only (`FigureModel.settle_at_the_end`). Gates: `test_worker_readback.gd` (a main thread that stands still on
+purpose; each kind of body job must end all the same), PF3b to PF3d of `test_person_foe`, and `READS BACK` in `tools/op_lint`.
+
 Round six, on the last code (3 lines of script later: cover, figures, figure_sculpt and body_rules run again): `test_cover` 1113 / 0,
 figure_bones 56 / 0, skirts 27 / 0, figures 95 / 0, body_rules 3368 / 0, figure_sculpt 21 / 0, soles 136 / 0, shoulder_attach 302 / 0, arm_clear 604 / 0,
 talk_face hamlet 14 / 0 and valley 15 / 0, feelings 6 / 0, creator_pregens 11 / 11. On 1173bab0 or the same code before its commit: `test_cover -- all`

@@ -1,6 +1,7 @@
 {
   "format": "realm-item-sources/1",
-  "doc": "Items lane. Where things come from, so every weapon the combat data defines can be found by someone who looks in the right place (ItemSources). `keepers`: who sells what: how many of each kind by the size of the place, and the weights within a kind (a country's own arms weigh more: data/combat/loadouts.json culture_biome_tags). `foes`: what a fighter carries by the way he fights, and what else is on him. `hoards`: what an old weapon or a dead man's things in a lair turn out to be. `tier` 0 common .. 2 rare: a hamlet's smith has 0, a town's 0-1, a city's all.",
+  "doc": "Items lane. Where things come from, so every weapon the combat data defines can be found by someone who looks in the right place (ItemSources). `keepers`: who sells what: how many of each kind by the size of the place, and the weights within a kind (a country's own arms weigh more: data/combat/loadouts.json culture_biome_tags). `foes`: what a fighter carries by the way he fights, and what else is on him. `hoards`: what an old weapon or a dead man's things in a lair turn out to be. `tier` 0 common .. 2 rare: a hamlet's smith has 0, a town's 0-1, a city's all. `held_back`: nobody sells, carries or starts with these until they do what they are for (a net must hold, a flask must break); whoever owns one keeps it. Take an id off this list to bring it back.",
+  "held_back": ["wpn.thrown.net", "wpn.thrown.flask"],
   "size": {"hamlet": {"max_pop": 220, "tier": 0, "mult": 1.0}, "town": {"max_pop": 1400, "tier": 1, "mult": 1.6}, "city": {"max_pop": 1000000000, "tier": 2, "mult": 2.4}},
   "keepers": {
     "smith": {"title": "the smith's rack", "says": "Good iron, honestly priced. Try the weight of it.",

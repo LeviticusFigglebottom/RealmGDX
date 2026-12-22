@@ -185,7 +185,7 @@ static func along(knots: Array, y: float) -> float:
 	return lerpf(a[1], b[1], (y - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.001))
 
 
-## The mesh of one part in its bone's space, metres.
+## The mesh of one part in its bone's space, metres. Main thread only: a scaled part is read back from the renderer.
 static func part_mesh(part: Dictionary, cell := S) -> ArrayMesh:
 	var v: VoxelVolume = part.volume
 	var sz := v.get_size()
@@ -204,6 +204,19 @@ static func part_mesh(part: Dictionary, cell := S) -> ArrayMesh:
 		out.surface_set_name(i, m.surface_get_name(i))
 		out.surface_set_material(i, m.surface_get_material(i))
 	return out
+
+
+## The box of part_mesh(), without reading anything back from the renderer: workers may ask.
+static func mesh_box(part: Dictionary) -> AABB:
+	var v: VoxelVolume = part.volume
+	var sz: Vector3i = v.get_size()
+	var m: ArrayMesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, part.offset)
+	if not is_instance_valid(m):
+		return AABB()
+	var box: AABB = m.get_aabb()
+	var sc: Vector3 = part.get("scale", Vector3.ONE)
+	var a: Vector3 = _scaled(box.position, sc)
+	return AABB(a, _scaled(box.end, sc) - a)
 
 
 ## A box given in a part's own voxels (the whole part by default, without its empty bottom layer), in metres in bone space.

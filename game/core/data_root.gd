@@ -21,15 +21,20 @@ const CORE_FILES := [
 
 static var _override := ""
 static var _cached := ""
+## Workers ask for the folder too, and at a load all of them at once, as its first callers. A String written by several threads
+## without a lock is freed twice (crash in dir(), 3 of 5 loads of the plants), so _cached is only touched under this.
+static var _cached_lock := Mutex.new()
 
 
 static func reset(override_dir := "") -> void:
 	_override = override_dir.strip_edges()
-	_cached = ""
+	clear_cache()
 
 
 static func clear_cache() -> void:
+	_cached_lock.lock()
 	_cached = ""
+	_cached_lock.unlock()
 
 
 static func has_override() -> bool:
@@ -64,23 +69,35 @@ static func dir() -> String:
 	var env_dir := OS.get_environment("REALM_DATA_DIR").strip_edges()
 	if env_dir != "":
 		return env_dir.simplify_path()
-	if _cached != "":
-		return _cached
+	_cached_lock.lock()
+	if _cached == "":
+		_cached = _find_dir()
+	var found := _cached
+	_cached_lock.unlock()
+	return found if found != "" else _fallback_dir()
 
+
+static func _candidates() -> Array[String]:
 	var is_tmpl := OS.has_feature("template")
 	var exe_p := OS.get_executable_path()
 	var res_abs := "" if is_tmpl else ProjectSettings.globalize_path("res://")
-	var cands := candidate_dirs(is_tmpl, exe_p, res_abs)
-	for cand: String in cands:
+	return candidate_dirs(is_tmpl, exe_p, res_abs)
+
+
+## The first candidate that is there, or "" (then nothing is kept, and the next call looks again).
+static func _find_dir() -> String:
+	for cand: String in _candidates():
 		if cand == "res://data":
 			if _dir_exists(cand) or FileAccess.file_exists("res://data/config/schema.json"):
-				_cached = cand
-				return _cached
+				return cand
 		elif _dir_exists(cand):
-			_cached = cand
-			return _cached
+			return cand
+	return ""
 
-	if is_tmpl:
+
+static func _fallback_dir() -> String:
+	var cands := _candidates()
+	if OS.has_feature("template"):
 		return cands[0]
 	return cands[1] if cands.size() > 2 else cands[0]
 
@@ -154,7 +171,7 @@ static func _with_country(rel: String, doc: Variant) -> Variant:
 			out["biomes"] = list
 			return out
 		return doc
-	if doc == null and not p.get_file().begins_with("_"):
+	if typeof(doc) == TYPE_NIL and not p.get_file().begins_with("_"):
 		return load_json("world/region_biomes/" + p.get_file())      # layered like any other: a pack changes them there
 	return doc
 
