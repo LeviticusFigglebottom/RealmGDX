@@ -130,7 +130,7 @@ file was touched. No saved state was added.
 | Gate | Result |
 | --- | --- |
 | `skill_trees_lint.py --only roguery,scouting,tactics,engineering` | 0 findings |
-| `test_sk_wits` (live, New Journey) | 13/13 (WITS1-WITS12, WITS1b), exit 0, 0 script errors, 0 orphans |
+| `test_sk_wits` (live, New Journey) | 13/13 (WITS1-WITS12, WITS1b) on `claude/cloud-sk-all` 18346e948, exit 0, 0 script errors, 0 orphans. Keys through `Input.parse_input_event`, card buttons by their pressed; the choice card opens at the next quiet moment after a night camped on the player's own plot (the table's "camp": the purse is too light for the Flagon by then); another skill's waiting tier (smithing) is answered on the same card |
 | `test_sk_wits_keys` (pure) | 31/31 |
 | `test_sk_book` | 9/10: BK1 (six attributes over about twenty skills) waits for all six parts to merge, as expected |
 | nearest suites: `test_n_home_unit` 22/22, `test_n_home_e2e` 60/60, `test_m_battle_live` 29/29, `test_walked_siege_journey` 18/18, `test_wild_director` 35/35, `test_wild_encounters_journey` 22/22, `test_wild_places_journey` 13/13, `test_rumours_journey` 12/12, `test_valley_deeds_live` ok | all exit 0, 0 script errors |

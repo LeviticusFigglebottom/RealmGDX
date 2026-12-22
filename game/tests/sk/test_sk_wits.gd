@@ -12,7 +12,8 @@ extends SceneTree
 ##   WITS4  (a) engineering: buying a plot and choosing a plan at its table raises engineering (build_plan)
 ##   WITS5  (a) tactics: a battle on the field, closed when the player leaves it, raises tactics (battle_fought); with no
 ##          perk the battle's lines break at half
-##   WITS6  (b) levels seeded to 25: a night at the Flagon opens the choice card; choose_on_card picks the four perks
+##   WITS6  (b) levels seeded to 25: a night camped on the player's own plot (its table's "camp") opens the choice card at the next
+##          quiet moment; its buttons pick the four perks (another skill's waiting tier takes its side a)
 ##   WITS7  (c) roguery_1b: the fence's quote and the coppers he pays are his cut x 1.2; (d) planted fault: with
 ##          roguery_1a (the other side) chosen instead the quote is his plain cut
 ##   WITS8  (c) scouting_1a: the map clears 46.8 m round the walker (36 x 1.3); (d) with scouting_1b: 36 m
@@ -109,38 +110,108 @@ func _answer_watch() -> void:
 		await _press_card("wait_out")
 
 
-## The skill choice card, if a rest opened it with something waiting: "decide later".
+## One press and release of an action, as the player's key sends it (through the viewport: Input.parse_input_event).
+func _press(action: StringName) -> void:
+	Input.parse_input_event(LJ.action_event(action, true))
+	await process_frame
+	Input.parse_input_event(LJ.action_event(action, false))
+	await _frames(2)
+
+
+## The skill choice card, if a rest opened it with something waiting: "decide later" (its button).
 func _later() -> void:
-	if sbl() != null and sbl().card_open():
-		sbl().choose_on_card("later")
-		await _frames(2)
+	for _i in 4:
+		if sbl() == null or not sbl().card_open():
+			return
+		if not LJ.press_card(v, "later"):
+			sbl().choose_on_card("later")
+		await _frames(3)
+
+
+## Waits up to `n` frames for the skill card to open (it waits for a quiet moment after the night).
+func _wait_card(n := 240) -> bool:
+	for _i in n:
+		if sbl().card_open():
+			return true
+		await _frames(1)
+	return sbl().card_open()
+
+
+## Answers the skill card by its buttons: a tier of one of `picks` takes that pick; another skill's waiting tier takes
+## its side a; the points part, or anything else, "later". Returns how many of `picks` were pressed.
+func _answer_card(picks: Array) -> int:
+	var got := 0
+	for _i in 24:
+		if not sbl().card_open():
+			break
+		var ids := LJ.card_ids(v)
+		var pick := ""
+		for p: Variant in picks:
+			if ids.has("perk:" + String(p)):
+				pick = "perk:" + String(p)
+		var other_a := String(sbl().last_card.get("a", ""))
+		if pick == "" and other_a != "" and ids.has("perk:" + other_a):
+			pick = "perk:" + other_a
+		if pick == "":
+			pick = "later"
+		if not LJ.press_card(v, pick):
+			sbl().choose_on_card(pick)
+		if pick.trim_prefix("perk:") in picks:
+			got += 1
+		await _frames(4)
+		if pick == "later":
+			break
+	return got
 
 
 func _shift() -> void:
+	await _answer_watch()
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
-	await LJ.press(self, v, &"interact")
+	await _press(&"interact")
 	await _frames(2)
 
 
 ## A night at the Sunken Flagon (test_life_law's way): forge shifts first if the room cannot be paid.
 func _rest() -> int:
+	await _answer_watch()
 	var rate := int(v.session.surfaces.room_rate(&"sunken_flagon"))
 	for _i in 8:
 		if purse() >= rate:
 			break
 		await _shift()
-	var e := FlagonDoor.of(v).entry()
-	var door: Vector3 = e["door"]
-	var od: Vector3 = e["out_dir"]
+	# The rest spot by the Flagon's door is where the HUD's prompt says "Rest" (test_sk_reach_player's way).
+	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	var t0 := tick()
-	for dist: float in [5.0, 6.5, 4.0]:
-		await LJ.walk_to(self, v, door + od * dist, 0.0)
-		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(1)
-		if v.interact_target().is_empty():
+	await LJ.walk_to(self, v, door, 0.5)
+	var found := false
+	for r: float in [2.5, 3.5, 4.5, 5.5]:
+		for k in 12:
+			var a := TAU * float(k) / 12.0
+			LJ.stand(v, door + Vector3(cos(a) * r, 0.0, sin(a) * r), door)
+			await _frames(2)
+			if v.interact_prompt().to_lower().contains("rest"):
+				found = true
+				break
+		if found:
 			break
-	await LJ.press(self, v, &"interact")
+	if not found:
+		# no "Rest" on the HUD's prompt here: the old way, a few steps out from the door, facing away from it
+		var e := FlagonDoor.of(v).entry()
+		var dr: Vector3 = e["door"]
+		var od: Vector3 = e["out_dir"]
+		for dist: float in [5.0, 6.5, 4.0]:
+			await LJ.walk_to(self, v, dr + od * dist, 0.0)
+			LJ.face(v, dr + od * (dist + 4.0))
+			await _frames(1)
+			if v.interact_target().is_empty():
+				break
+	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
+	var prompt := v.interact_prompt()
+	await _press(&"interact")
 	await _frames(6)
+	print("  rest: found=%s prompt '%s' rests %d->%d purse %d offered %s card %s modal %s ids %s" % [str(found), prompt, rc0,
+		int(v.session.surfaces.player_state(slot).get("rest_count", 0)), purse(), str(book().state(slot).get("offered_rest", "-")),
+		str(sbl().card_open()), str(sbl()._modal_busy(v)), str(LJ.card_ids(v))])
 	return tick() - t0
 
 
@@ -149,7 +220,7 @@ func _walk_use(at: Vector3, stop := 1.0) -> String:
 	await LJ.walk_to(self, v, at, stop)
 	await _frames(1)
 	var p := LJ.prompt(v)
-	await LJ.press(self, v, &"interact")
+	await _press(&"interact")
 	await _frames(2)
 	return p
 
@@ -196,7 +267,7 @@ func _steal(st: Dictionary) -> Dictionary:
 	LJ.face(v, kp)
 	await _frames(1)
 	var n0: int = v.session.deeds.log.size()
-	await LJ.press(self, v, &"interact")
+	await _press(&"interact")
 	await _frames(1)
 	if not ("steal" in LJ.card_ids(v)):
 		dp().close_card()
@@ -209,7 +280,7 @@ func _hs() -> ValleyHomestead:
 	return ValleyHomestead.of(v)
 
 
-## The homestead's table: walk to it and press interact (the homestead reads the key itself: try_interact).
+## The homestead's table: walk to it and press interact (through the viewport; the homestead reads the key itself).
 func _at_table() -> bool:
 	var hs := _hs()
 	var site: Dictionary = hs.sites.get(hs.site_of(slot), {})
@@ -220,9 +291,22 @@ func _at_table() -> bool:
 		return false
 	await LJ.walk_to(self, v, site.table, 1.0)
 	await _frames(2)
-	var ok := hs.try_interact(slot)
-	await _frames(2)
-	return ok and hs.card_open()
+	await _press(&"interact")
+	if not hs.card_open():
+		hs.try_interact(slot)              # the key went to a nearer pick of the valley's: the table's own answer
+		await _frames(2)
+	return hs.card_open()
+
+
+## A night rolled in a blanket on the player's own plot while it is built (the table's "camp"): a rest that costs
+## nothing, as a player with a light purse would take it.
+func _camp() -> void:
+	await _answer_watch()
+	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
+	if await _at_table():
+		await _press_card("camp")
+	await _frames(6)
+	print("  camp: rests %d->%d card %s ids %s" % [rc0, int(v.session.surfaces.player_state(slot).get("rest_count", 0)), str(sbl().card_open()), str(LJ.card_ids(v))])
 
 
 func _wait_hook_tick() -> void:
@@ -354,20 +438,23 @@ func _run() -> void:
 		levels[s_id] = maxi(b.level(slot, s_id), 25)
 	b.seed_slot(slot, {"levels": levels})
 	var hire_base := ValleyHomestead.build_wage(v.session, slot, "plot_cottage", 0)
-	await _rest()
-	for _i in 120:
-		if sbl().card_open():
+	await _answer_watch()
+	await _camp()
+	var opened := await _wait_card()
+	var picks: Array = PICKS.values()
+	var pressed := await _answer_card(picks)
+	for _round in 3:
+		if pressed >= picks.size():
 			break
-		await _frames(1)
-	var opened := sbl().card_open()
-	for s_id: String in SKILLS:
-		sbl().choose_on_card("perk:" + String(PICKS[s_id]))
-		await _frames(1)
+		# a tier still waiting after "later": the card comes back after the next night
+		await _camp()
+		if await _wait_card():
+			pressed += await _answer_card(picks)
 	var all_chosen := true
 	for s_id: String in SKILLS:
 		all_chosen = all_chosen and b.has_perk(slot, String(PICKS[s_id]))
 	_gate("WITS6", opened and all_chosen, "(b) a rest opens the choice card and the four perks are chosen on it",
-		"opened=%s chosen=%s pending=%d" % [str(opened), str(b.chosen_perks(slot)), b.pending(slot).size()])
+		"opened=%s pressed=%d chosen=%s pending=%d" % [str(opened), pressed, str(b.chosen_perks(slot)), b.pending(slot).size()])
 	await _later()
 
 	# ---- WITS7: roguery at the fence ----
@@ -450,10 +537,10 @@ func _run() -> void:
 	var saved := {"levels": {}, "chosen": b.chosen_perks(slot)}
 	for s_id: String in SKILLS:
 		saved["levels"][s_id] = b.level(slot, s_id)
-	await LJ.press(self, v, &"quick_save")
+	await _press(&"quick_save")
 	await _frames(4)
 	_swap("roguery", "a")
-	await LJ.press(self, v, &"quick_load")
+	await _press(&"quick_load")
 	await _frames(30)
 	var b2 := book()
 	var back := {"levels": {}, "chosen": b2.chosen_perks(slot)}
