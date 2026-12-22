@@ -1,0 +1,295 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Short blades and daggers. Cloud SK part finesse.",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:short": {
+      "skill": "short",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted blow with a short blade (WeaponSkills.use_recorded: the anti-cheese rules hold)"
+    }
+  },
+  "effect_keys": {
+    "short.backstab_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.75,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/dungeon_fight.gd",
+      "doc": "multiplies a short blade's stab in the back (profiles.json backstab damage_mult, x2 by default)"
+    },
+    "short.backstab_arc_deg": {
+      "op": "add",
+      "min": 0.0,
+      "max": 60.0,
+      "min_step": 10.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/dungeon_fight.gd",
+      "doc": "degrees added to the cone behind a foe that counts as his back (60 by default: 90 takes in his flank)"
+    },
+    "short.finish_frac": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.3,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/dungeon_fight.gd",
+      "doc": "a short-blade blow on a living foe at or below this share of his health is a finishing stroke (x3 damage)"
+    },
+    "short.band_flank_rate": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "min_step": 0.1,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "doc": "how much sooner a war band member strikes again at a foe who is turned on you, the leader (ValleyWarBand._begin_swing: the cooldown is divided by it)"
+    }
+  },
+  "perks": [
+    {
+      "id": "short_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "short_25",
+      "effects": []
+    },
+    {
+      "id": "short_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.backstab_arc_deg",
+          "value": 30.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "short_50",
+      "effects": []
+    },
+    {
+      "id": "short_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.finish_frac",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "short_75",
+      "effects": []
+    },
+    {
+      "id": "short_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.backstab_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "short_100",
+      "effects": []
+    },
+    {
+      "id": "short_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.stamina_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "short.band_flank_rate",
+          "value": 1.25,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "short_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.poise_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "short.backstab_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.stamina_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "short.finish_frac",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "short.backstab_arc_deg",
+          "value": 20.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.pierce_add",
+          "value": 0.1,
+          "scope": "self"
+        },
+        {
+          "key": "short.reach_add_m",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "short.stamina_mult",
+          "value": 0.88,
+          "scope": "self"
+        },
+        {
+          "key": "short.backstab_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.finish_frac",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "short.backstab_mult",
+          "value": 1.3,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "short_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "short.band_flank_rate",
+          "value": 1.2,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

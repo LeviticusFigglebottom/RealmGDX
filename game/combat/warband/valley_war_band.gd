@@ -634,6 +634,8 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		# They keep pace with their place in the line: its own speed and what they are short of it, eased. (At one set
 		# speed until they were there, and then none, they stopped and started behind a walking leader.)
 		var most := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > WarBandData.fight_f("catch_up_m", 6.0) else 1.0)
+		var lead := leader(slot)                 # cloud SK: riding.band_pace_mult, the band closes up on a rider
+		most *= band_pace(_sk_book(), slot, lead != null and is_instance_valid(lead.carrier) and lead.carrier is HorseBody)
 		var sv: Vector3 = bd.get("spot_v", Vector3.ZERO)
 		var sw: Vector3 = bd.get("spot_was", spot_p)
 		if dt > 0.0:
@@ -706,6 +708,10 @@ func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
 	var c := RealmRng.draw_float_range(b.world_seed, slot * 1000 + int(m["num"]) + 1, WarBand.STREAM_FIGHT, n, 0, float(cd[0]), float(cd[1]))
 	if b.morale_state(slot) == "wavering":
 		c *= float(WarBandData.morale().get("wavering_cooldown_mult", 1.5))
+	# cloud SK: the leader's cutthroats strike sooner at a foe turned on him (short.band_flank_rate, scope band).
+	var enc := _enc()
+	var t_slot := int(enc.get_target_status(String(bd.get("target_id", ""))).get("target_slot", -1)) if enc != null else -1
+	c /= flank_rate(_sk_book(), slot, t_slot)
 	bd["cooldown"] = c + float(spec["windup_s"])
 
 
@@ -1406,3 +1412,25 @@ func _on_card_choice(choice_id: String) -> void:
 func _on_card_dismissed() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ cloud SK: the leader's finesse
+
+func _sk_book() -> SkillBook:
+	var s := _session()
+	return SkillBook.of(s) if s != null else null
+
+
+## How much sooner a member strikes again at a foe whose target is the leader (`target_slot` == `slot`):
+## short.band_flank_rate at scope band; 1 otherwise, or with no book.
+static func flank_rate(b: SkillBook, slot: int, target_slot: int) -> float:
+	if b == null or target_slot != slot:
+		return 1.0
+	return maxf(1.0, b.fx(slot, "short.band_flank_rate", "band"))
+
+
+## The band's follow pace while the leader rides: riding.band_pace_mult at scope band; 1 on foot, or with no book.
+static func band_pace(b: SkillBook, slot: int, leader_riding: bool) -> float:
+	if b == null or not leader_riding:
+		return 1.0
+	return maxf(1.0, b.fx(slot, "riding.band_pace_mult", "band"))

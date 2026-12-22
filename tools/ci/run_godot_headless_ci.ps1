@@ -335,6 +335,10 @@ $godotSuites = @(
     @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
     # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
+    # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
+    @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
+    # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).
+    @{ Name = "test_sk_finesse_keys"; Script = "res://tests/sk/test_sk_finesse_keys.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.

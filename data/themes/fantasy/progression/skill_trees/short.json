@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Short Blades",
+    "doc": "Knives and daggers: close, quick, and cruel from behind.",
+    "work": "short-blade work"
+  },
+  "perks": {
+    "short_1a": {
+      "name": "Quick Hands",
+      "doc": "Your dagger work is quicker: each swing costs 6% less stamina."
+    },
+    "short_1b": {
+      "name": "From the Flank",
+      "doc": "His side is as good as his back: a stab counts as from behind 30 degrees farther round."
+    },
+    "short_2a": {
+      "name": "Shoulder Check",
+      "doc": "Your quick blows rock him: +0.15 poise broken, and 4% less stamina a swing."
+    },
+    "short_2b": {
+      "name": "Mercy Stroke",
+      "doc": "A foe down to 15% of his health or less is finished: your short-blade blow does triple damage."
+    },
+    "short_3a": {
+      "name": "Through the Gaps",
+      "doc": "Your point finds the gaps: +0.2 armour pierce and 0.1 m more reach with a short blade."
+    },
+    "short_3b": {
+      "name": "Deep Cut",
+      "doc": "A stab in the back goes deeper: 30% more than a stab in the back already does."
+    },
+    "short_4a": {
+      "name": "Last Breath",
+      "doc": "Your point goes through plate: +0.25 armour pierce with a short blade."
+    },
+    "short_4b": {
+      "name": "Light Hands",
+      "doc": "A flurry is cheap: each dagger swing costs 15% less stamina."
+    },
+    "short_5a": {
+      "name": "Cutthroats",
+      "doc": "Leader's way: your band strikes sooner at any foe who has turned on you (a fifth less wait between their blows)."
+    },
+    "short_5b": {
+      "name": "Pommel and Edge",
+      "doc": "Your quick blows rock him: a quarter more poise broken."
+    },
+    "short_6a": {
+      "name": "Knife in the Dark",
+      "doc": "A stab in the back does a quarter more again."
+    },
+    "short_6b": {
+      "name": "Tireless Wrist",
+      "doc": "Another 15% less stamina a dagger swing: you can keep cutting long after him."
+    },
+    "short_7a": {
+      "name": "Coup de Grace",
+      "doc": "The finishing stroke reaches 10% more of his health."
+    },
+    "short_7b": {
+      "name": "Needle Point",
+      "doc": "Your point slips through mail: +0.12 armour pierce with a short blade."
+    },
+    "short_8a": {
+      "name": "Wide Shadow",
+      "doc": "Another 20 degrees of his flank count as his back."
+    },
+    "short_8b": {
+      "name": "Reaching Point",
+      "doc": "+0.1 armour pierce and 0.1 m more reach with a short blade."
+    },
+    "short_9a": {
+      "name": "Assassin's Breath",
+      "doc": "An eighth less stamina a swing and a stab in the back 15% deeper."
+    },
+    "short_9b": {
+      "name": "No Second Chances",
+      "doc": "The finishing stroke reaches another 12% of his health."
+    },
+    "short_10a": {
+      "name": "One Clean Stroke",
+      "doc": "A stab in the back does 30% more again (the deepest it can go)."
+    },
+    "short_10b": {
+      "name": "Band of Knives",
+      "doc": "Leader's way: your band strikes a fifth sooner again at a foe who has turned on you."
+    }
+  }
+}
