@@ -1,7 +1,7 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
 ## Now
-Updated 2026-12-22 11:40 UTC. Session started; base merged and pushed.
+Updated 2026-12-22 12:45 UTC. Session started; base merged and pushed.
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -25,6 +25,13 @@ Updated 2026-12-22 11:40 UTC. Session started; base merged and pushed.
   player or the pager's blocks are not freed or parented when the test counts orphans. DB does not loosen SM8.
 
 ## Log
+- 2026-12-22 12:45 UTC: gates on `claude/cloud-db-all` @ its head (parts 2-5 merged, before kinds): all nine DB test files
+  green (bosses 21/21 + 10/10, after 36/36 + 22/22, delve 65/65 + 22/22, loot 15/15 + 15/15 + 8/8; 0 SCRIPT ERROR);
+  `--only site` all PASS (mount 19/19 this run: SM8 is intermittent, the PC's `claude/prod-dungeons` fix awaited);
+  data_tools_ci 81/82 -> mod_lint missed life after's two files, registered, green; overhaul_checks_ci OK. INBOX
+  04:10 ET answered: re-clear bounty gated; BOSSES.md says what BossEncounterSim still does (the ledger's tactics card
+  is the one place a boss can still be fought twice: proposal for the PC UI lane to drop its two fight verbs); one name
+  for one place goes in with the kinds merge (the prompt takes the plan's title).
 - 2026-12-22 11:40 UTC: part 2 (bosses) done and merged: 23 bosses keyed by kind/faction/body (`data/dungeons/db/bosses.json`),
   2-3 phases each with tells and room actions (adds, dark, collapse, flood, fire, ward), a weakness learnt from a rumour,
   a book (loot's `book_teaches`), a survivor or a record in the level; other ways out (bargain, spare, leave, seal and
