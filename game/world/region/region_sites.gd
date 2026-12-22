@@ -769,7 +769,7 @@ static func instance_buffer(items: Array) -> PackedFloat32Array:
 	return buf
 
 
-## A town prefab's outside as one shared mesh. The sites that need it hand its buffers over in their uploads (the first
+## A town prefab's outside ("<key>|shell", or a wall's "<key>|coarse") as one shared mesh. The sites that need it hand its buffers over in their uploads (the first
 ## fills it, `_shell_up`); it goes when no site or RegionTown holds it.
 func shell_mesh(key: String) -> ArrayMesh:
 	_mutex.lock()
@@ -785,7 +785,10 @@ func shell_mesh(key: String) -> ArrayMesh:
 ## Worker: a town prefab whole, rooms and lit surfaces and all, on the card (RegionTown._load).
 func whole_mesh(key: String, mat: Material, glow_mat: Material) -> ArrayMesh:
 	var m := ArrayMesh.new()
-	var forms := _variant_arrays(key, {})
+	_mutex.lock()
+	var pf: Dictionary = _prefabs.get(key, {})
+	_mutex.unlock()
+	var forms := _variant_arrays(key, pf)
 	for g in 2:
 		if forms[g] != null:
 			Kit.put_surface(m, forms[g] as Array)
@@ -1138,13 +1141,15 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			# P1 perf: a town's houses and walls are drawn for the whole place by RegionTown, as instances of their
 			# prefab's shared meshes. What belongs to the site: their panes, their far form, their shadow.
 			var ik := part_key(p)
-			var it := [ik, xf, p.get("tint", Color.WHITE), float(p.get("wear", 0.0))]
+			var it := [ik, xf, p.get("tint", Color.WHITE), float(p.get("wear", 0.0)), p.has("wall")]
 			town_items.append(it)
-			town_keys[ik] = true
+			town_keys[ik] = p.has("wall")
 			for sf0: Array in _surfaces(ik + "|shell"):
 				if bool(sf0[1]):
 					pbatch.add_arrays(sf0[0] as Array, xf, true)
 			for sf1: Array in _surfaces(ik + "|coarse"):
+				if p.has("wall") and not bool(sf1[1]):
+					continue                        # a wall's few prefabs stand by the dozen: instances from far off too
 				fbatch.add_arrays(Kit.tinted(sf1[0] as Array, it[2] as Color) if not bool(sf1[1]) else sf1[0] as Array, xf, bool(sf1[1]))
 			for sf2: Array in _surfaces(ik + "|shade"):
 				shades.append([sf2[0], xf])
@@ -1191,15 +1196,16 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			box = box.expand(Vector2(tp.x, tp.z))
 		town["rect"] = box.grow(5.0)
 		for tk: String in town_keys:
-			var sm := shell_mesh(tk)
-			(town["shells"] as Array).append(sm)        # held here: the town may not have drawn it yet
-			for sf3: Array in _surfaces(tk + "|shell"):
-				if not bool(sf3[1]):
-					var up := [sm, [sf3[0]], mat, RegionPager.arrays_bytes(sf3[0] as Array)]
-					if ups == null:
-						RegionPager.upload(up)
-					else:
-						(ups as Array).append(up)
+			for form: String in (["|shell", "|coarse"] if bool(town_keys[tk]) else ["|shell"]):
+				var sm := shell_mesh(tk + form)
+				(town["shells"] as Array).append(sm)    # held here: the town may not have drawn it yet
+				for sf3: Array in _surfaces(tk + form):
+					if not bool(sf3[1]):
+						var up := [sm, [sf3[0]], mat, RegionPager.arrays_bytes(sf3[0] as Array)]
+						if ups == null:
+							RegionPager.upload(up)
+						else:
+							(ups as Array).append(up)
 		for tb: Array in [[pbatch, "Panes", "near"], [fbatch, "FarHouses", "far"]]:
 			if (tb[0] as Kit.Batch).is_empty():
 				continue

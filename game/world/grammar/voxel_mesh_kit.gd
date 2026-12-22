@@ -405,9 +405,9 @@ class Batch:
 		return mesh
 
 	## Adds a surface to `mesh` with its attributes packed (16-bit positions inside the surface's own box, 24 bytes a vertex
-	## for 36) when the box is small enough that a step of it is under a millimetre; whole otherwise. Nothing that is read
+	## for 36) when the box is small enough that a step of it is two millimetres at most (a 128 m block); whole otherwise. Nothing that is read
 	## back (RegionSites.raw_decodable) may be stored so.
-	const PACK_MAX_M := 65.0
+	const PACK_MAX_M := 130.0
 
 	static func put_surface(mesh: ArrayMesh, a: Array) -> void:
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]

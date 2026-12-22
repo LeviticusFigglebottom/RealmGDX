@@ -6,7 +6,7 @@ extends Node3D
 ##   whole   rooms and all, within WHOLE_M of a player; its mesh is loaded when a player comes near the first house that
 ##           needs it and let go when none has for a while;
 ##   shell   the same outside with the rooms closed off (HouseShell), 45 % fewer faces: every other house of the sites near;
-##   far     a site whose nearest edge is past FAR_M from every player: its houses as one mesh in voxels twice the size.
+##   far     a site whose nearest edge is past FAR_M from every player: its houses as one mesh in voxels twice the size (its wall runs as instances of such).
 ## Shadows are cast by neither: each site has a plain mesh of its outside faces for that (RegionSites, "ShadowShell").
 ## Any number of players: a house takes the form its nearest player needs.
 
@@ -20,7 +20,7 @@ const LET_GO_MS := 8000
 var kit: RegionSites = null
 var mat: Material = null
 var glow_mat: Material = null
-var sites := {}                      # site id -> {items: [[key, Transform3D, tint, wear]], rect: Rect2, near: [Node3D], far: [Node3D], is_far}
+var sites := {}                      # site id -> {items: [[key, Transform3D, tint, wear, is wall]], rect: Rect2, near: [Node3D], far: [Node3D], is_far}
 var _layers := {}                    # prefab key -> {shell: MultiMeshInstance3D, whole: the same or null}
 var _whole := {}                     # prefab key -> {mesh: ArrayMesh, used: ms} once it is on the card
 var _load_key := ""
@@ -109,10 +109,13 @@ func _look() -> void:
 				nn.visible = not far
 			for fn: Node3D in s["far"]:
 				fn.visible = far
+		var items: Array = s["items"]
 		if far:
 			n_far += 1
+			for wi: Array in items:
+				if bool(wi[4]):                # the walls: a few prefabs by the dozen, instances in coarse voxels
+					(want.get_or_add(String(wi[0]) + "|coarse", [[], []])[0] as Array).append(wi)
 			continue
-		var items: Array = s["items"]
 		for i in items.size():
 			var it: Array = items[i]
 			var key: String = it[0]
@@ -169,7 +172,7 @@ func _write(want: Dictionary) -> void:
 		if mark == int(lay["mark"]):
 			continue
 		lay["mark"] = mark
-		lay["shell"] = _fill(lay["shell"], w[0], kit.shell_mesh(key2), "TownShell_")
+		lay["shell"] = _fill(lay["shell"], w[0], kit.shell_mesh(key2 if key2.ends_with("|coarse") else key2 + "|shell"), "TownShell_")
 		lay["whole"] = _fill(lay["whole"], w[1], (_whole[key2]["mesh"] as ArrayMesh) if _whole.has(key2) else null, "TownWhole_")
 
 

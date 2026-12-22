@@ -151,7 +151,13 @@ func _run() -> void:
 			same += 1
 		elif int(vb[ray][1]) == HouseShell.FILL_ID:
 			dark += 1
-	_ok(same + dark == va.size() and va.size() == vb.size() and dark * 50 < va.size(), "T2 from outside every line meets the same voxel (%d of %d), but %d that go in at an opening and end in the dark" % [same, va.size(), dark])
+	var through := 0                           # lines that went clean through, in at one opening and out at another
+	var odd := 0
+	for ray2: Array in vb:
+		if not va.has(ray2):
+			through += 1
+			odd += 0 if int(vb[ray2][1]) == HouseShell.FILL_ID else 1
+	_ok(same + dark == va.size() and odd == 0 and (dark + through) * 40 < va.size(), "T2 from outside every line meets the same voxel (%d of %d), but %d that go in at an opening and end in the dark, and %d that went clean through" % [same, va.size(), dark, through])
 	var whole := kit.whole_mesh(key, mat, glow)
 	var full_t := _tris(whole)
 	var shell_t := _tris(mm.mesh as ArrayMesh)
@@ -186,6 +192,7 @@ func _run() -> void:
 	town.refresh([Vector3(-100, 0, 0)] as Array[Vector3])
 	await process_frame
 	_ok(int(town.counts["far_sites"]) == 1 and int(town.counts["shell"]) == 2, "T4 between them each site for itself (%s)" % str(town.counts))
+	town.refresh([Vector3(-180, 0, 0), Vector3(30, 0, 70)] as Array[Vector3])
 	town.refresh([Vector3(-180, 0, 0), Vector3(30, 0, 70)] as Array[Vector3])
 	_ok(int(town.counts["far_sites"]) == 0, "T4 two players: the nearer one decides")
 

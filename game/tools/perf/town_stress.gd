@@ -116,7 +116,7 @@ func _run() -> void:
 		c + Vector2(-reach, spacing * 0.25)])
 	if OS.get_cmdline_user_args().has("shots=1"):          # before the copies: these want the town alone
 		await load("res://tools/perf/descent_perf.gd").call("run", self, lv, world, rider)
-		await _views(lv, world, rider, cam, c, radius, snap)
+		await _town_views(lv, world, rider, cam, c, radius, snap)
 		snap["hour"] = _hour
 		if OS.get_cmdline_user_args().has("rides=0"):         # the pictures only
 			quit()
@@ -230,7 +230,7 @@ func _run() -> void:
 
 
 ## The town from its edge, from above and from 170 m off over the woods, at noon, dusk and night; pictures, GPU time and draws.
-func _views(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, snap: Dictionary) -> void:
+func _town_views(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float, snap: Dictionary) -> void:
 	var vr := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vr, true)
 	for v: Array in [["street_12", Vector2(-radius * 0.5, 6.0), 1.7, 12], ["street_19", Vector2(-radius * 0.5, 6.0), 1.7, 19], ["edge_12", Vector2(-radius * 1.1, 6.0), 1.7, 12],
