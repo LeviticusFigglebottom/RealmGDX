@@ -1,7 +1,7 @@
 // Player directives (P5 leader verbs: OP_P_DIRECTIVE, the DIRV table, PolicyEnacted/PolicyRepealed).
 //   [1] hash neutrality: a world with no directive has no DIRV in its hash, save or delta, and its KNOB holds
 //       no staged politics.directive_* line (a non-default staged knob does enter KNOB);
-//   [2] validation: not sworn, not an officer, one active directive per realm, at peace, bad settlement,
+//   [2] validation: not sworn, not an officer, one decree of each kind per realm (raise repeals lower), at peace, bad settlement,
 //       treasury; rejections reach diagnostics as 100 + DirectiveReject;
 //   [3] effects on the same seed vs a twin without the directive: raise_taxes lifts treasury and unrest,
 //       lower_taxes lowers both; muster raises the host at once in peace and keeps it; build_wall pays and
@@ -127,8 +127,23 @@ int main() {
         check(en && en->actors[0].id == pid && en->actors[1].id == fid && en->subkind == DIR_LOWER_TAXES &&
               en->base_importance >= FXR(1, 2) && en->place == w.faction(fid).capital && (en->flags & EF_PLAYER),
               "valid.policy_enacted_event");
-        directive(ch, pid, 3, fid, DIR_RAISE_TAXES);
-        check(w.directives.size() == 1 && last_reject(w) == 100 + DR_ACTIVE, "valid.one_active_per_realm");
+        directive(ch, pid, 3, fid, DIR_LOWER_TAXES);
+        check(w.directives.size() == 1 && last_reject(w) == 100 + DR_ACTIVE, "valid.one_active_per_kind");
+        // Several measures in a season: a muster beside the tax decree; raising the taxes repeals the lowering.
+        directive(ch, pid, 4, fid, DIR_MUSTER);
+        check(w.directives.size() == 2 && w.directive_of(fid, DIR_MUSTER) && w.directive_of(fid, DIR_LOWER_TAXES),
+              "valid.two_kinds_hold_together");
+        const size_t ev_before = w.events.size();
+        directive(ch, pid, 5, fid, DIR_RAISE_TAXES);
+        bool repealed = false;
+        for (size_t i = ev_before; i < w.events.size(); ++i)
+            if (w.events[i].kind == EK_POLICY_REPEALED && w.events[i].subkind == DIR_LOWER_TAXES) repealed = true;
+        check(w.directives.size() == 2 && w.directive_of(fid, DIR_RAISE_TAXES) && !w.directive_of(fid, DIR_LOWER_TAXES) &&
+              repealed, "valid.raise_repeals_lower");
+        bool sorted = true;
+        for (size_t i = 1; i < w.directives.size(); ++i)
+            if (w.directives[i - 1].faction == w.directives[i].faction && w.directives[i - 1].kind >= w.directives[i].kind) sorted = false;
+        check(sorted, "valid.table_sorted_by_kind");
     }
     // ---------------------------------------------------------------- [3] effects vs a twin (same seed, same player)
     {

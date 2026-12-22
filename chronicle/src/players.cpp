@@ -708,7 +708,9 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
     if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM || !valid_settlement_id(w, f.capital)) return DR_BAD_REALM;
     if (p->liege != fid) return DR_NOT_SWORN;
     if (!directive_officer(w, issuer, fid)) return DR_NOT_OFFICER;
-    if (w.directive_of(fid)) return DR_ACTIVE;                       // one active directive per realm
+    for (const Directive& d : w.directives)                          // one decree of each kind holds at a time
+        if (d.faction == fid && d.kind == kind && !((kind == DIR_BUILD_WALL || kind == DIR_DECLARE_WAR) && d.target != target))
+            return DR_ACTIVE;                                        // (walls and wars: one per town)
     if (kind == DIR_MAKE_PEACE && f.wars.empty()) return DR_AT_PEACE;
     if (kind == DIR_MUSTER && f.treasury <= 0) return DR_TREASURY;
     if (kind == DIR_DECLARE_WAR) {                                    // only the crown declares war, on a neighbour
@@ -751,9 +753,25 @@ void apply_directive(World& w, const Command& c) {
     EventId ev = w.emit(EK_POLICY_ENACTED, place, {{c.issuer, AR_AGENT}, {fid, AR_BENEFICIARY}, {enemy ? enemy : target, AR_TARGET}},
                         0, 0, FX_ONE, F(6, 10), (i64)kind, (i64)until, fl, fl ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
     w.events.back().subkind = kind;
+    // Raising the taxes ends a decree that lowered them, and lowering ends a raise: the old one is repealed now.
+    const u8 undo = kind == DIR_RAISE_TAXES ? (u8)DIR_LOWER_TAXES : kind == DIR_LOWER_TAXES ? (u8)DIR_RAISE_TAXES : (u8)DIR_NONE;
+    for (size_t i = 0; undo && i < w.directives.size(); ++i) {
+        const Directive o = w.directives[i];
+        if (o.faction != fid || o.kind != undo) continue;
+        w.directives.erase(w.directives.begin() + (long)i);
+        const u16 ofl = w.is_player(o.issuer) ? (u16)EF_PLAYER : (u16)0;
+        w.emit(EK_POLICY_REPEALED, f.capital, {{o.issuer, AR_AGENT}, {o.faction, AR_BENEFICIARY}, {o.target, AR_TARGET}},
+               ev, 0, FX_ONE, F(35, 100), (i64)o.kind, (i64)o.since, ofl);
+        w.events.back().subkind = o.kind;
+        break;
+    }
     Directive d;
     d.faction = fid; d.kind = kind; d.issuer = c.issuer; d.since = w.tick; d.until = until; d.target = target; d.event = ev;
-    auto it = std::lower_bound(w.directives.begin(), w.directives.end(), fid, [](const Directive& x, EntityId v) { return x.faction < v; });
+    auto it = std::lower_bound(w.directives.begin(), w.directives.end(), d, [](const Directive& x, const Directive& v) {
+        if (x.faction != v.faction) return x.faction < v.faction;
+        if (x.kind != v.kind) return x.kind < v.kind;
+        return x.target < v.target;
+    });
     w.directives.insert(it, d);
     w.witness(ev);
     if (alive_person(w, c.issuer)) w.learn(w.person(c.issuer), w.event(ev), 0, 200);
