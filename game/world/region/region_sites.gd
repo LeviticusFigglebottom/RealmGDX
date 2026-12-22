@@ -328,6 +328,7 @@ static func _paving_last(design: RegionDesign, ground: PackedVector2Array) -> vo
 const MOUTH_RELIEF_M := 8.0            # most the ground under a mouth's pad may rise and fall before a calmer spot is sought
 const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is sought
 const MOUTH_SEEK_STEP_M := 2.0
+const MOUTH_WALK_M := 4.0              # and its forecourt likes a walk of about this length, so that who stands there is not in the road
 const MOUTH_OFF_M := 1.5               # its ground keeps this far from a road's edge
 
 
@@ -469,7 +470,7 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	var apron := maxf(3.0, (hi - lo) * 0.75)
 	var pads := PackedFloat64Array()
 	if not near.is_empty():
-		cost += gap * 0.4 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
+		cost += absf(float(near[1]) - MOUTH_WALK_M) * 0.8 + maxf(absf(y - bed) - gap * TRACK_GRADE, 0.0) * 8.0
 		var steps := int(ceil(gap))
 		for k in range(steps, 0, -1):                       # the walk: an even slope from the road to the forecourt
 			var t := float(k) / float(steps)

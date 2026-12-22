@@ -81,7 +81,8 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 			if FACES_IN.has(type) and pos.distance_to(c) > 2.0:
 				# to the middle, or across the market to the row opposite
 				var v := c - pos
-				if front.dot(v) < 0.5:
+				var heart: Vector2 = (rec["centre_pieces"] as Array)[0]["pos"] if not (rec["centre_pieces"] as Array).is_empty() else c
+				if front.dot(v) < 0.5 and (heart.distance_to(pos) > 7.0 or front.dot(heart - pos) < 0.5):      # nor on the well it stands by
 					out.append("square %s turns its back on the market" % said)
 		elif of == "street":
 			var best := INF
