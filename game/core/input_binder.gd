@@ -937,7 +937,8 @@ func load_slot(slot: int) -> Dictionary:
 				if not seen.has(kt):
 					seen[kt] = true
 					clean_keys.append(kt)
-			if valid_all and not clean_keys.is_empty():
+			# An empty list is kept: the player unbound the keys (a clash answered "Replace" on the Controls page).
+			if valid_all and (not clean_keys.is_empty() or (kv as Array).is_empty()):
 				var cur := get_effective_binding(slot, aid)
 				staged[aid] = {"keys": clean_keys, "gamepad": cur["gamepad"]}
 				loaded += 1
@@ -979,3 +980,212 @@ func slot_snapshot(slot: int) -> Dictionary:
 		"toggle_active": (_slot_toggle_active[slot] as Dictionary).duplicate(true),
 		"bindings": bindings_out,
 	}
+
+
+# ---- Controls page helpers (Settings > Controls remapping; docs/cloud/t/CONTROLS_REMAP.md) ----
+# Appended for the remapping page: exact key lists (a clash answered "Replace" may leave an action with no key),
+# clash resolution by taking a binding off the other action, per-row default test, and the left-hand presets in
+# data/input/presets/*.json (format realm-input-preset/1).
+
+const PRESETS_REL_DIR := "input/presets"
+const PRESET_FORMAT := "realm-input-preset/1"
+## Pad buttons a player may hold as a layer while pressing another to record a chord ("LB+X"). The chord is only kept
+## when the gamepad token grammar accepts it (is_valid_gamepad_token); otherwise the second button binds alone.
+const PAD_CHORD_LAYERS := ["JOY_BUTTON_LEFT_SHOULDER", "JOY_BUTTON_RIGHT_SHOULDER"]
+
+
+## Sets the keyboard/mouse list of (slot, action_id) exactly; an empty list unbinds the keys. No clash check: the
+## caller resolves clashes first (rebind_keys_replace / rebind_keys with allow_swap).
+func set_keys_exact(slot: int, action_id: String, key_tokens: Array, apply_now: bool = true) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "code": "invalid_slot", "error": "invalid player slot %d" % slot}
+	if not actions_by_id.has(action_id):
+		return {"ok": false, "code": "unknown_action", "error": "unknown action '%s'" % action_id}
+	if not bool((actions_by_id[action_id] as Dictionary)["remappable"]):
+		return {"ok": false, "code": "not_remappable", "error": "action '%s' is not remappable" % action_id}
+	var clean: Array[String] = []
+	for kt_v in key_tokens:
+		var kt := String(kt_v).strip_edges()
+		if not is_valid_key_token(kt):
+			return {"ok": false, "code": "invalid_token", "error": "invalid key/mouse token '%s'" % kt}
+		if not (kt in clean):
+			clean.append(kt)
+	_ensure_slot(slot)
+	var cur := get_effective_binding(slot, action_id)
+	(_slot_bindings[slot] as Dictionary)[action_id] = {"keys": clean, "gamepad": cur["gamepad"]}
+	if apply_now and slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "code": "", "error": "", "keys": clean}
+
+
+## The "Replace" answer to a clash: every same-context action holding one of `key_tokens` loses it (and may be left
+## with no key), then (slot, action_id) takes exactly `key_tokens`. Fails without change when a holder is locked.
+func rebind_keys_replace(slot: int, action_id: String, key_tokens: Array) -> Dictionary:
+	if not is_valid_slot(slot) or not actions_by_id.has(action_id):
+		return {"ok": false, "code": "unknown_action", "error": "unknown action '%s'" % action_id}
+	var taken: Array[String] = []
+	for kt_v in key_tokens:
+		var kt := String(kt_v).strip_edges()
+		for _guard in actions_ordered.size():
+			var other := find_key_conflict(slot, action_id, [kt])
+			if other == "":
+				break
+			if not bool((actions_by_id[other] as Dictionary)["remappable"]):
+				return {"ok": false, "code": "conflict_locked", "conflict_action": other,
+					"error": "Cannot take a key from locked action '%s'" % String((actions_by_id[other] as Dictionary)["label"])}
+			var left: Array = []
+			for k_v in (get_effective_binding(slot, other)["keys"] as Array):
+				if String(k_v) != kt:
+					left.append(String(k_v))
+			set_keys_exact(slot, other, left, false)
+			if not (other in taken):
+				taken.append(other)
+	var res := set_keys_exact(slot, action_id, key_tokens, true)
+	res["replaced"] = taken
+	return res
+
+
+## The "Replace" answer for a pad clash: the other same-context action loses its pad binding.
+func rebind_gamepad_replace(slot: int, action_id: String, gamepad_token: Variant) -> Dictionary:
+	if not is_valid_slot(slot) or not actions_by_id.has(action_id):
+		return {"ok": false, "code": "unknown_action", "error": "unknown action '%s'" % action_id}
+	var taken: Array[String] = []
+	for _guard in actions_ordered.size():
+		var other := find_gamepad_conflict(slot, action_id, gamepad_token)
+		if other == "":
+			break
+		if not bool((actions_by_id[other] as Dictionary)["remappable"]):
+			return {"ok": false, "code": "conflict_locked", "conflict_action": other,
+				"error": "Cannot take a button from locked action '%s'" % String((actions_by_id[other] as Dictionary)["label"])}
+		_ensure_slot(slot)
+		var o_cur := get_effective_binding(slot, other)
+		(_slot_bindings[slot] as Dictionary)[other] = {"keys": (o_cur["keys"] as Array).duplicate(), "gamepad": null}
+		taken.append(other)
+	var res := rebind_gamepad(slot, action_id, gamepad_token, false)
+	res["replaced"] = taken
+	return res
+
+
+## True when (slot, action_id) has its data defaults on both keys and pad.
+func is_default_binding(slot: int, action_id: String) -> bool:
+	if not actions_by_id.has(action_id):
+		return true
+	var rec: Dictionary = actions_by_id[action_id]
+	var eff := get_effective_binding(slot, action_id)
+	var dk: Array = []
+	for k_v in (rec["default_keys"] as Array):
+		dk.append(String(k_v))
+	var ek: Array = []
+	for k_v in (eff["keys"] as Array):
+		ek.append(String(k_v))
+	return dk == ek and str(rec["gamepad"]) == str(eff["gamepad"])
+
+
+## The key-capture token for a pad button pressed while `layer` (a PAD_CHORD_LAYERS token, or "") is held: the chord
+## "LAYER+BUTTON" when the gamepad grammar accepts it, else the button alone.
+static func pad_capture_token(layer: String, button_token: String) -> String:
+	if layer != "" and layer != button_token:
+		var chord := "%s+%s" % [layer, button_token]
+		if gamepad_token_to_event(chord) != null:
+			return chord
+	return button_token
+
+
+## Preset ids (file stems) in data/input/presets/, sorted.
+static func preset_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	var d := DataRoot.path(PRESETS_REL_DIR)
+	if not DirAccess.dir_exists_absolute(d):
+		return out
+	for f: String in DirAccess.get_files_at(d):
+		if f.ends_with(".json"):
+			out.append(f.get_basename())
+	out.sort()
+	return out
+
+
+static func load_preset(preset_id: String) -> Dictionary:
+	var v: Variant = DataRoot.load_json("%s/%s.json" % [PRESETS_REL_DIR, preset_id])
+	return (v as Dictionary) if v is Dictionary else {}
+
+
+## Every fault in a preset against this binder's actions: wrong format, unknown or locked action, bad token, and any
+## two actions whose contexts overlap ending up on the same key or pad button (defaults filled in for the actions the
+## preset leaves alone). Empty when the preset is sound.
+func validate_preset(preset: Dictionary) -> PackedStringArray:
+	var errs := PackedStringArray()
+	if String(preset.get("format", "")) != PRESET_FORMAT:
+		errs.append("format is '%s', want '%s'" % [String(preset.get("format", "")), PRESET_FORMAT])
+	var pk: Dictionary = preset.get("keys", {}) if preset.get("keys") is Dictionary else {}
+	var pg: Dictionary = preset.get("gamepad", {}) if preset.get("gamepad") is Dictionary else {}
+	if pk.is_empty() and pg.is_empty():
+		errs.append("preset binds nothing")
+	for sect: Dictionary in [pk, pg]:
+		for aid_v in sect.keys():
+			var aid := String(aid_v)
+			if not actions_by_id.has(aid):
+				errs.append("unknown action '%s'" % aid)
+			elif not bool((actions_by_id[aid] as Dictionary)["remappable"]):
+				errs.append("locked action '%s' cannot be in a preset" % aid)
+	for aid_v in pk.keys():
+		if not (pk[aid_v] is Array):
+			errs.append("keys of '%s' must be a list" % String(aid_v))
+			continue
+		for t in (pk[aid_v] as Array):
+			if not is_valid_key_token(String(t)):
+				errs.append("bad key token '%s' on '%s'" % [String(t), String(aid_v)])
+	for aid_v in pg.keys():
+		if not is_valid_gamepad_token(pg[aid_v]):
+			errs.append("bad pad token '%s' on '%s'" % [str(pg[aid_v]), String(aid_v)])
+	if not errs.is_empty():
+		return errs
+	var eff := {}
+	for rec: Dictionary in actions_ordered:
+		var aid := String(rec["id"])
+		var keys: Array = (pk[aid] as Array).duplicate() if pk.has(aid) else (rec["default_keys"] as Array).duplicate()
+		var gp: Variant = pg[aid] if pg.has(aid) else rec["gamepad"]
+		eff[aid] = {"keys": keys, "gamepad": gp, "contexts": rec["contexts"]}
+	for i in actions_ordered.size():
+		var a := String(actions_ordered[i]["id"])
+		for j in range(i + 1, actions_ordered.size()):
+			var b := String(actions_ordered[j]["id"])
+			if not _contexts_overlap(eff[a]["contexts"], eff[b]["contexts"]):
+				continue
+			if not (pk.has(a) or pk.has(b) or pg.has(a) or pg.has(b)):
+				continue    # two untouched defaults: actions.json's own lint answers for those
+			for k in (eff[a]["keys"] as Array):
+				if String(k) in (eff[b]["keys"] as Array):
+					errs.append("key %s on both '%s' and '%s'" % [String(k), a, b])
+			var ga: Variant = eff[a]["gamepad"]
+			if ga != null and String(ga) != "" and str(ga) == str(eff[b]["gamepad"]):
+				errs.append("pad %s on both '%s' and '%s'" % [String(ga), a, b])
+	return errs
+
+
+## Applies a preset to `slot`: the slot goes back to defaults, then takes the preset's keys and pad buttons. Refused
+## (nothing changes) when validate_preset finds a fault.
+func apply_preset(slot: int, preset: Dictionary) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	var errs := validate_preset(preset)
+	if not errs.is_empty():
+		return {"ok": false, "error": "; ".join(errs), "errors": errs}
+	_ensure_slot(slot)
+	_slot_bindings[slot] = {}
+	var pk: Dictionary = preset.get("keys", {}) if preset.get("keys") is Dictionary else {}
+	var pg: Dictionary = preset.get("gamepad", {}) if preset.get("gamepad") is Dictionary else {}
+	for rec: Dictionary in actions_ordered:
+		var aid := String(rec["id"])
+		if not (pk.has(aid) or pg.has(aid)):
+			continue
+		var cur := get_effective_binding(slot, aid)
+		var keys: Array[String] = []
+		for k in ((pk[aid] as Array) if pk.has(aid) else (cur["keys"] as Array)):
+			keys.append(String(k))
+		var gp: Variant = pg[aid] if pg.has(aid) else cur["gamepad"]
+		if gp != null and String(gp).strip_edges() == "":
+			gp = null
+		(_slot_bindings[slot] as Dictionary)[aid] = {"keys": keys, "gamepad": gp}
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "error": "", "id": String(preset.get("id", ""))}
