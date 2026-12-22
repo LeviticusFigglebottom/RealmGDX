@@ -802,7 +802,9 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 		var who := String(t["label"]).get_slice(" (", 0).get_slice(", ", 0).replace(" asks for you", "").strip_edges()
 		var pr := await find_prompt(t["pos"], who)
 		step("walk to %s" % String(t["label"]), "%s; %.1f m short; HUD prompt '%s'" % [String(t["why"]), left, pr])
-		if pr.contains(who):
+		# a meeting with no person in it ("the den in the hills, at dusk"): the pin names a place, the HUD what to do there
+		var a_place := who.begins_with("the ") and pr.begins_with("[") and not (pr.contains("Speak with") or pr.contains("Talk to"))
+		if pr.contains(who) or a_place:
 			await key(KEY_E)
 			await frames(8)
 			if card_open():
@@ -996,13 +998,18 @@ func ask_innkeeper() -> String:
 	step("in at the Flagon's door; E on Marta; click 'Anyone need a hand?'", "talk open %s, row %s; she says: %s" % [str(panel != null), str(clicked), said])
 	var out_at: Vector3 = inn.call(&"vpos", preload("res://scenes/inn/inn_evening.gd").SPAWN_V)
 	var at_door := func() -> bool: return String((inn.call(&"interaction") as Dictionary).get("kind", "")) == "flagon_exit"
-	await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - out_at.x, pc.actor.global_position.z - out_at.z).length() < 0.8, func() -> void: _face_in(pc, out_at), 25.0)
-	for turn in 8:
+	for attempt in 5:                                  # somebody in the way, or at his elbow: he tries again, as anyone would
+		await _hold_w(func() -> bool: return Vector2(pc.actor.global_position.x - out_at.x, pc.actor.global_position.z - out_at.z).length() < 0.8, func() -> void: _face_in(pc, out_at), 25.0)
+		for turn in 8:
+			if bool(at_door.call()):
+				break
+			pc.cam_yaw = TAU * float(turn) / 8.0           # turns about at the threshold
+			await frames(6)
 		if bool(at_door.call()):
+			await key(KEY_E)
 			break
-		pc.cam_yaw = TAU * float(turn) / 8.0           # turns about at the threshold
-		await frames(6)
-	await key(KEY_E)
+		print("  INN no way out yet (try %d): %.1f m from the door, HUD kind '%s'" % [attempt + 1, _flat(pc.actor.global_position, out_at), String((inn.call(&"interaction") as Dictionary).get("kind", ""))])
+		await idle(1.0)
 	t0 = Time.get_ticks_msec()
 	while String(launcher.get(&"active_scene_id")) != "valley" and Time.get_ticks_msec() - t0 < 60000:
 		await frames(1)

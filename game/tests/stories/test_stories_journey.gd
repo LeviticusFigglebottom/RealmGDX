@@ -181,6 +181,30 @@ func _run() -> void:
 	var forged := vs.choose(v, "forged_choice")
 	_gate("SJ8", not bool(forged.get("ok", true)) and e.digest() == before, "planted: a forged choice is refused and changes nothing", forged)
 	vs._ctx = {}
+
+	# ---- SJ9 a meeting waited for is told when it comes, once; one that is due at once was told by its card
+	var stage := ""
+	var stages: Dictionary = StoryEngine.line("wild")["stages"]
+	for k: String in stages:
+		if String((stages[k] as Dictionary).get("hours", "")) == "" and stage == "":
+			stage = k
+	var run := {"line": "wild", "stage": stage, "state": "active", "stage_day": e.day - 9, "cast": {}}
+	var row := {"who": "Goodman Tull", "where": "the terraces", "title": "The Wild"}
+	var fh := ValleyFirstHour.of(v)
+	var told := func() -> int:
+		var n := 0
+		for q0: Dictionary in fh.queue:
+			n += int(String(q0["text"]).contains("Goodman Tull is waiting for you now"))
+		return n + int(String(v.hud._status_toast_lbl.text).contains("Goodman Tull is waiting for you now"))
+	vs._tell_when_due(v, e, run, row)
+	var at_once: int = told.call()
+	run["stage_day"] = e.day + 2
+	vs._tell_when_due(v, e, run, row)
+	var early: int = told.call()
+	run["stage_day"] = e.day - 9
+	vs._tell_when_due(v, e, run, row)
+	vs._tell_when_due(v, e, run, row)
+	_gate("SJ9", stage != "" and at_once == 0 and early == 0 and int(told.call()) == 1, "a meeting he waited for is told when its day comes, once", [stage, at_once, early, told.call()])
 	_end(j)
 
 

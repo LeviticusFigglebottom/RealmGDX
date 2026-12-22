@@ -149,7 +149,7 @@
     "g8": {
       "act": 2, "at": "highroad", "who": "reeve",
       "title": "The Lock-Up",
-      "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not a bad man. I'm a tired one. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
+      "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not wicked. I'm tired. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
       "journal": "{reeve} has you in the lock-up, and a copy of the ledger that pays the reeve.",
       "choices": [
         {"id": "bribe", "text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the reeve's copy in your hand.", "cost": 60,

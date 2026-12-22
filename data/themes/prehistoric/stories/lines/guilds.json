@@ -121,7 +121,7 @@
     },
     "g8": {
       "title": "The Pit",
-      "body": "The holding pit behind the trail watch smells of old bracken. {reeve} sits on the poles over your head on an upturned basket. \"I'm not a bad man. I'm a tired one. My roof leaks. My daughter needs a bride-gift.\" A sigh. \"Everyone feeds me. The Ring at new moon, the Knife the day after. I keep a copy of both tallies, for when they turn on me.\" A look at your pouch. \"You could feed me on the third day.\"",
+      "body": "The holding pit behind the trail watch smells of old bracken. {reeve} sits on the poles over your head on an upturned basket. \"I'm not wicked. I'm tired. My roof leaks. My daughter needs a bride-gift.\" A sigh. \"Everyone feeds me. The Ring at new moon, the Knife the day after. I keep a copy of both tallies, for when they turn on me.\" A look at your pouch. \"You could feed me on the third day.\"",
       "journal": "{reeve} has you in the pit, and a copy of the tallies that feed the watch-elder.",
       "choices": {
         "bribe": {"text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the watch-elder's copy in your hand.",

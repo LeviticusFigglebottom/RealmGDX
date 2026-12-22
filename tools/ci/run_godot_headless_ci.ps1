@@ -401,6 +401,14 @@ $godotSuites = @(
     @{ Name = "test_story_play_war"; Script = "res://tests/stories/test_story_play_war.gd" },
     # Cloud MQ play: "What You Left Behind" as a first-timer plays it from New Journey beside the guided road, to an ending, F5/F9 (minutes).
     @{ Name = "test_story_play_past"; Script = "res://tests/stories/test_story_play_past.gd" },
+    # Cloud MQ: every meeting place of every line can be walked to in the town as it stands (minutes).
+    @{ Name = "test_story_anchor_reach"; Script = "res://tests/stories/test_story_anchor_reach.gd" },
+    # Cloud MQ play: the other five lines from New Journey by keys and clicks, asked for at the Flagon, autosaves on, to an ending and its echo a week later (each 15 to 25 minutes, about 4 GB).
+    @{ Name = "test_story_play_crown"; Script = "res://tests/stories/test_story_play_crown.gd" },
+    @{ Name = "test_story_play_below"; Script = "res://tests/stories/test_story_play_below.gd" },
+    @{ Name = "test_story_play_faith"; Script = "res://tests/stories/test_story_play_faith.gd" },
+    @{ Name = "test_story_play_guilds"; Script = "res://tests/stories/test_story_play_guilds.gd" },
+    @{ Name = "test_story_play_wild"; Script = "res://tests/stories/test_story_play_wild.gd" },
     # Cloud U parts 2/3: life beside the road and animals crossing it, pure model (mean, hour, season, war, fair, bounds; seconds).
     @{ Name = "test_wayside_model"; Script = "res://tests/wayside/test_wayside_model.gd" },
     # Cloud U parts 2/3: from New Journey, walk every road, ask, rest, a hanging, war, animals crossing and fleeing, save (about 3 min).

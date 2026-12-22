@@ -31,6 +31,7 @@
     "subtitle": "{title} - a week on"
   },
   "lead_told": "{who} is asking for you: {where}.",
+  "due_told": "{title}: {who} is waiting for you now: {where}.",
   "where_when": "{where}, {when}",
   "hours": {
     "_doc": "Spans of the day a stage may keep (a line's stage \"hours\": key). from/to are game hours (to < from wraps midnight); when is said on the card and in the journal. Kept to the sky clock's phases (AtmosphereRig.time_of_day_label_for_hour).",

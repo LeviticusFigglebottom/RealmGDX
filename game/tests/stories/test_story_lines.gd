@@ -93,6 +93,8 @@ func _run() -> void:
 		d["stages"]["s9"]["choices"][1]["next"] = "end:two", "endings (want")
 	_caught("SL4f", "a placeholder that is not a role", func(d: Dictionary) -> void:
 		d["stages"]["s5"]["body"] = "{nobody} waits", "{nobody}")
+	_caught("SL4l", "an article before a realm's name", func(d: Dictionary) -> void:
+		d["stages"]["s5"]["body"] = "They say the {enemy} lot eat worse.", "brings its own")
 	_caught("SL4g", "a speaker that is not a role", func(d: Dictionary) -> void:
 		d["stages"]["s6"]["who"] = "ghost", "speaker ghost")
 	_caught("SL4h", "an unknown anchor", func(d: Dictionary) -> void:

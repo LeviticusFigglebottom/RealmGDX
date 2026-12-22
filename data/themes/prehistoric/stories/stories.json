@@ -31,6 +31,7 @@
     "subtitle": "{title} - seven sleeps on"
   },
   "lead_told": "{who} is asking for you: {where}.",
+  "due_told": "{title}: {who} is waiting for you now: {where}.",
   "proclaim_title": "By the camp's word",
   "why": {
     "purse": "(not enough shells)",

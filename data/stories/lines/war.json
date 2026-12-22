@@ -50,7 +50,7 @@
     "camp": {
       "act": 1, "at": "yard", "hours": "day", "who": "recruit", "wait_days": 1,
       "title": "Camp Bread",
-      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say the {enemy} lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
+      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
       "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
       "choices": [
         {"id": "drill", "text": "Drill at dusk with the sergeant.",
@@ -77,7 +77,7 @@
          "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
          "result": "You take the door last. The woman watches the whole time. She never once puts the hayfork down.",
          "next": "eve", "set": {"hard": 1},
-         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm on the east highroad was stripped to the walls by the {realm} levy. They took the door."}]},
+         "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm on the east highroad was stripped to the walls by {realm}'s levy. They took the door."}]},
         {"id": "half", "text": "Take half. Leave the seed corn.",
          "hint": "A thinner supper for the column. {sergeant} sees, and says nothing yet.",
          "result": "\"Half,\" {sergeant} repeats. \"Half's a number the captain can't count. Lucky you.\"",
@@ -309,7 +309,7 @@
     "peace_made": {
       "title": "The Peace of the South Road",
       "text": "The seal comes down. Hostages ride both ways at the next new moon. The levy goes home, those who can.",
-      "later": "A year on, the south road farms are ploughed again and a {enemy} trader sells salt at the fountain. Soldiers in the Flagon still argue whether you saved the realm or sold the meadows. Nobody who was on that road argues.",
+      "later": "A year on, the south road farms are ploughed again and a trader from {enemy} sells salt at the fountain. Soldiers in the Flagon still argue whether you saved the realm or sold the meadows. Nobody who was on that road argues.",
       "after": {"at": "flagon", "who": "sergeant", "title": "The Drum on a Nail",
         "body": "{sergeant} has hung the drum on a nail. \"Seven nights of peace. I've slept in a bed for all of them, and fallen out of it for most.\" A cup is pushed your way. \"The young ones ask me did we win. I tell them to count the chairs.\" You both count. Four are empty. \"It could have been the lot. I know whose doing it is that it wasn't. I'll say so once, and never again. Thank you.\""},
       "effects": [
@@ -352,7 +352,7 @@
         {"do": "price", "by": -800},
         {"do": "renown", "by": 2},
         {"do": "deed", "kind": "DEFEAT", "on": "foe"},
-        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and the {realm} levy came home with carts."},
+        {"do": "rumour", "text": "They say {enemy}'s town burned three days after it fell, and {realm}'s levy came home with carts."},
         {"do": "song", "text": "We filled their ditch, we took their wall, / and what came after, don't ask at all."}
       ]
     },
@@ -381,7 +381,7 @@
         {"do": "deed", "kind": "BETRAY", "on": "captain"},
         {"do": "bounty", "by": 120, "crime": "Treason"},
         {"do": "mood", "by": -6},
-        {"do": "rumour", "text": "Somebody in the {realm} levy sold the hour of the attack. They say it was one of the file leaders."},
+        {"do": "rumour", "text": "Somebody in {realm}'s levy sold the hour of the attack. They say it was one of the file leaders."},
         {"do": "song", "text": "Who sold the hour, who sold the gate? / Ask the one who came home late."}
       ]
     },

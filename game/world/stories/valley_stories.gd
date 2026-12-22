@@ -238,10 +238,23 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 				ValleyFirstHour.tell(lv, StoryEngine.word("lead_told", {"who": String(j["who"]), "where": String(j["where"])}), "story")
 		elif goal != "" and goal.begins_with(String(j["title"]) + ":"):
 			point = where
+		if state == "active":
+			_tell_when_due(lv, e, e.run_of(slot, line_id), j)
 	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
 		point = lead_point
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
 		(hud as Object).set(&"goal_point", point)
+
+
+## A meeting he has waited for is told once when its day and hour come: while the guided road holds the goal line nothing
+## else on the screen says so (docs/cloud/mq/PLAY.md G16). One that is due the moment it is agreed was told by the card.
+func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) -> void:
+	var key := "due:%s:%s" % [String(run["line"]), String(run["stage"])]
+	if not e.ready(run):
+		_told[key] = false
+	elif _told.has(key) and not bool(_told[key]):
+		_told[key] = true
+		ValleyFirstHour.tell(lv, StoryEngine.word("due_told", {"who": String(j["who"]), "where": String(j["where"]), "title": String(j["title"])}), "story")
 
 
 ## A week after an ending: one map mark at the one who has a word for the player, told once; no goal line, no compass.
