@@ -201,21 +201,17 @@ func _dry_walkable(p: Vector2) -> bool:
 
 
 func _build_post_visual() -> void:
-	# A plain hire board on a post: the PC lane judges the look (docs/cloud/n/reach/water.md).
-	_post_node = Node3D.new()
-	_post_node.name = "WadePost"
-	add_child(_post_node)
-	_post_node.global_position = post_pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.42, 0.3, 0.18)
-	for spec: Array in [[Vector3(0.14, 1.7, 0.14), Vector3(0.0, 0.85, 0.0)], [Vector3(0.9, 0.55, 0.06), Vector3(0.0, 1.45, 0.0)]]:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = spec[0]
-		bm.material = mat
-		mi.mesh = bm
-		mi.position = spec[1]
-		_post_node.add_child(mi)
+	if not StandIns.shown():
+		return
+	var si := StandIns.new()
+	si.name = "WadePost"
+	si.host = host
+	_post_node = si
+	add_child(si)
+	var inland := StandIns.yaw_to(post_pos, Vector3(0.0, 0.0, 0.0))
+	si.prop("boat_hire", StandIns.low_ground(world, post_pos), inland, true)
+	var by := post_pos + Vector3(cos(inland), 0.0, -sin(inland)) * 1.25
+	si.person("osric_wade", {"role": &"fisher", "sex": &"m", "age_band": &"adult"}, StandIns.low_ground(world, by), inland, &"idle_look", &"pail")
 
 
 func _carrier(bid: int) -> BoatCarrier:

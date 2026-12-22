@@ -126,6 +126,21 @@ func _line(path: String, fallback := "") -> String:
 	return String(cur) if cur is String else fallback
 
 
+## How a companion is dressed (companion_life.json "look": NpcAssembler.look_for's fields); {} for anyone else. The
+## war band dresses them the same once they walk with the player.
+static func look_of(cid: String) -> Dictionary:
+	if _looks.is_empty():
+		var d: Variant = DataRoot.load_json(DATA)
+		for k: Variant in ((d as Dictionary).get("candidates", {}) as Dictionary) if d is Dictionary else {}:
+			# One face from the first meeting on: the seed is the companion's own id, waiting or walking with you.
+			var sd := absi(String(k).hash()) % 1000003
+			_looks[String(k)] = (((d as Dictionary)["candidates"] as Dictionary)[k] as Dictionary).get("look", {}).merged({"person_seed": sd, "lineage_seed": sd / 3 + 1})
+	return _looks.get(cid, {})
+
+
+static var _looks: Dictionary = {}
+
+
 func _cand_def(cid: String) -> Dictionary:
 	return ((doc.get("candidates", {}) as Dictionary).get(cid, {}) as Dictionary)
 
@@ -314,9 +329,9 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 	var kit := WarBandData.companion_kit(String(tpl.get("weapon_family", "")))
 	var seed_i := absi(int(tpl.get("person_id", 0)) % 1000003)
 	var look: NpcLook = NpcAssembler.look_for({
-		person_seed = seed_i, lineage_seed = seed_i / 3, culture = &"hearthfolk", role = &"guard",
-		gear_kit = &"watch", wealth = &"common", sex = &"f" if (seed_i & 3) == 1 else &"m", age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+		"person_seed": seed_i, "lineage_seed": seed_i / 3, "culture": &"hearthfolk", "role": &"guard",
+		"wealth": &"common", "age_band": &"adult",
+	}.merged(look_of(cid), true), {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var a := EncounterActor.new()
 	a.name = "Waiting_%d_%s" % [slot, cid]
 	a.encounter_id = "waiting:" + cid
@@ -326,7 +341,11 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 	a.collision_layer = 0
 	a.set_meta(&"companion_id", cid)
 	var face: Vector3 = FlagonDoor.of(_lv).entry().get("door", Vector3.ZERO) if String(_cand_def(cid).get("place", "")) == "flagon" else Vector3.ZERO
+	# By the inn they look out over the forecourt, not at the wall.
 	var yaw := atan2(face.x - at.x, face.z - at.z)
+	if face != Vector3.ZERO:
+		var od: Vector3 = FlagonDoor.of(_lv).entry().get("out_dir", at - face)
+		yaw = atan2(od.x, od.z)
 	a.place(at, yaw)
 	a.encounter_tick(0.016)
 	return a
@@ -343,6 +362,7 @@ func _pose_candidates(lv: Node, dt: float) -> void:
 			continue
 		a.targets = []
 		a.move_speed_now = 0.0
+		a.anim.ready = false                             # at ease: nobody waits for work with a blade on guard
 		a.encounter_tick(dt)
 
 

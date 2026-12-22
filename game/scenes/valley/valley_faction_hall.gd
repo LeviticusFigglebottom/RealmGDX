@@ -421,20 +421,9 @@ func _build_banner(v: Node) -> void:
 	var root := Node3D.new()
 	root.name = PROPS_NODE
 	v.add_child(root)
-	var base := at + out_dir * 0.6 + side * 1.4
-	var hall: Dictionary = ValleyCouncil.data().get("hall", {})
-	_box(root, base + Vector3(0.0, 1.6, 0.0), Vector3(0.12, 3.2, 0.12), Color.html(String(hall.get("trim_colour", "#888888"))))
-	_box(root, base + Vector3(0.0, 2.3, 0.0) + out_dir * 0.12, Vector3(0.7, 1.4, 0.04) if absf(out_dir.x) < 0.5 else Vector3(0.04, 1.4, 0.7),
-		Color.html(String(hall.get("banner_colour", "#888888"))))
-
-
-static func _box(parent: Node3D, pos: Vector3, size: Vector3, col: Color) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = col
-	bm.material = mat
-	mi.mesh = bm
-	parent.add_child(mi)
-	mi.global_position = pos
+	var pole := AiVoxelModels.make("banner_blue", true)      # the realm's colours by the door, facing whoever comes
+	if pole != null:
+		root.add_child(pole)
+		pole.global_position = StandIns.low_ground(world, at + out_dir * 0.55 + side * 2.5)
+		pole.scale = Vector3.ONE * 0.72                          # by the door, not over the front of the house
+		pole.rotation.y = atan2(out_dir.x, out_dir.z)

@@ -928,39 +928,40 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 				pst["laid_until"] = maxi(int(pst.get("laid_until", -1)), day + 10)
 
 
-# ------------------------------------------------------------------ placeholder markers (visuals on only)
+# ------------------------------------------------------------------ what stands at a place (visuals on only)
 
+## The model a place shows is data: wild_places.json valley.props (by the place's id, else by its template).
 func _build_markers(lv: Node) -> void:
 	if _markers != null and is_instance_valid(_markers):
 		_markers.queue_free()
 		_markers = null
 	var w := _world(lv)
-	if w == null or not w.build_visuals_enabled:
+	if w == null or not w.build_visuals_enabled or not StandIns.shown():
 		return
-	_markers = Node3D.new()
-	_markers.name = "WildPlaceMarkers"
-	lv.add_child(_markers)
-	var spots: Array = []
+	var si := StandIns.make(lv, "WildPlaceMarkers")
+	_markers = si
+	var props: Dictionary = wp.valley.get("props", {})
+	var by_id: Dictionary = props.get("places", {})
+	var by_tpl: Dictionary = props.get("templates", {})
+	var by_nest: Dictionary = props.get("nests", {})
+	var plain := String(by_tpl.get("wonder", ""))
 	for p: Dictionary in plan_list:
-		if not bool(p.get("anchor", false)):
-			spots.append([p["pos"], _marker_colour("dark" if bool(wp.registry_row(String(p["poi"])).get("dark", false)) else "place")])
+		if bool(p.get("anchor", false)):
+			continue
+		var poi := String(p["poi"])
+		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
+		_stand_prop(si, w, String(by_id.get(poi, by_tpl.get(tpl, plain))), p["pos"])
 	for n: Dictionary in nest_list:
-		spots.append([n["pos"], _marker_colour(String(n["kind"]))])
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.12
-	mesh.bottom_radius = 0.16
-	mesh.height = 1.6
-	for sp: Array in spots:
-		var m := MeshInstance3D.new()
-		m.mesh = mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = sp[1]
-		m.material_override = mat
-		var at: Vector3 = sp[0]
-		m.position = at + Vector3(0.0, 0.8, 0.0)
-		_markers.add_child(m)
+		_stand_prop(si, w, String(by_nest.get(String(n["id"]), by_tpl.get(String(n["kind"]), plain))), n["pos"])
 
 
-func _marker_colour(kind: String) -> Color:
-	var c: Array = (wp.valley.get("markers", {}) as Dictionary).get(kind, [0.7, 0.7, 0.7])
-	return Color(float(c[0]), float(c[1]), float(c[2]))
+## A big model stands behind the place's own point as seen from the town (the point stays clear to walk up to).
+func _stand_prop(si: StandIns, w: Object, model: String, at: Vector3) -> void:
+	var props: Dictionary = wp.valley.get("props", {})
+	var k := float((props.get("scale", {}) as Dictionary).get(model, 1.0))
+	var sz := AiVoxelModels.size_m(model) * k
+	var face := StandIns.yaw_to(at, Vector3.ZERO)
+	var back := Vector3(sin(face), 0.0, cos(face)) * (sz.z * 0.5 + 0.7 if sz.x > 2.2 else 0.0)
+	var n := si.prop(model, StandIns.low_ground(w, at - back, maxf(sz.x, sz.z) * 0.38), face, not (props.get("open", []) as Array).has(model))
+	if n != null and k != 1.0:
+		n.scale = Vector3.ONE * k

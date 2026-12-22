@@ -1510,26 +1510,19 @@
       "necropolis"
     ]
   },
-  "placeholder_colors": {
-    "doc": "Placeholder bodies (drawn only when the valley draws) until the PC gives encounters their own figures: RGBA.",
-    "people": [
-      0.42,
-      0.36,
-      0.3,
-      1.0
-    ],
-    "ghost": [
-      0.7,
-      0.75,
-      0.8,
-      0.5
-    ],
-    "patrol": [
-      0.35,
-      0.38,
-      0.5,
-      1.0
-    ]
+  "looks": {
+    "doc": "Who stands there (NpcAssembler.look_for fields, then what is held), the vehicle beside them (voxel_props.json assembly) and what lies killed (creature species).",
+    "highwaymen": {"people": [[{"role": "guard", "gear_kit": "outlaw", "wealth": "poor"}, "spear"], [{"role": "guard", "gear_kit": "outlaw", "wealth": "poor"}, "staff"]]},
+    "deserters": {"people": [[{"role": "guard", "gear_kit": "sergeant", "wealth": "poor"}, "spear"], [{"role": "commoner", "wealth": "poor", "sex": "m"}, "sack"]]},
+    "refugees": {"people": [[{"role": "farmer", "wealth": "poor", "sex": "f"}, "sack"], [{"role": "farmer", "wealth": "poor", "sex": "m"}, "staff"], [{"role": "commoner", "wealth": "poor", "age_band": "child"}, ""], [{"role": "commoner", "wealth": "poor", "age_band": "elder"}, "staff"]]},
+    "pilgrims": {"people": [[{"role": "priest", "wealth": "common"}, "staff"], [{"role": "commoner", "wealth": "common", "sex": "f"}, "lantern"], [{"role": "commoner", "age_band": "elder"}, "staff"]]},
+    "hunters": {"people": [[{"role": "hunter"}, "spear"], [{"role": "hunter"}, "sack"]], "kill": "deer"},
+    "patrol": {"people": [[{"role": "guard", "gear_kit": "watch"}, "spear"], [{"role": "guard", "gear_kit": "sergeant"}, "lantern"]]},
+    "duel": {"people": [[{"role": "guard", "gear_kit": "sergeant", "wealth": "wealthy", "sex": "m"}, "waster"]]},
+    "caravan": {"people": [[{"role": "merchant", "wealth": "wealthy"}, "ledger"], [{"role": "farmer"}, "staff"], [{"role": "guard", "gear_kit": "watch"}, "spear"]], "beside": "cart"},
+    "broken_cart": {"people": [[{"role": "merchant", "wealth": "common", "sex": "m"}, "hammer"], [{"role": "farmer"}, ""]], "beside": "cart_raided"},
+    "looters": {"people": [[{"role": "commoner", "gear_kit": "outlaw", "wealth": "poor"}, "sack"], [{"role": "commoner", "wealth": "poor"}, "poker"]]},
+    "cultists": {"people": [[{"role": "priest", "wealth": "poor"}, "lantern"], [{"role": "priest", "wealth": "poor"}, "staff"]]}
   },
   "names_path": "monsters/species.json",
   "fighter_kits": {
@@ -1569,12 +1562,17 @@
       "move_speed": 3.1
     }
   },
-  "placeholder_shapes": {
-    "doc": "Placeholder props by kind (metres): a box beside the bodies.",
-    "broken_cart": [
-      1.4,
-      0.7,
-      2.4
-    ]
+  "beast_looks": {
+    "doc": "Hunting species -> [drawn creature, coat, size]; other / other_dead for the rest.",
+    "wolf": ["wolf", 0, 1.0],
+    "werewolf": ["wolf", 1, 1.45],
+    "dire_wolf": ["wolf", 1, 1.3],
+    "black_dog": ["wolf", 1, 1.25],
+    "dire_boar": ["boar", 0, 1.35],
+    "wild_boar": ["boar", 0, 1.0],
+    "boar": ["boar", 0, 1.0],
+    "giant_spider": ["giant_spider", 0, 1.0],
+    "other": ["wolf", 0, 1.0],
+    "other_dead": ["skeleton_risen", 1, 1.0]
   }
 }

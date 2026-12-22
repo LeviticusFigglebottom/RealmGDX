@@ -133,6 +133,8 @@ func args_of(lv: Node, r: VillainRoll, id: String) -> Dictionary:
 func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 	var session: Object = lv.get(&"session")
 	var slot := int(lv.get(&"local_slot"))
+	# Who was already about when the journey began is on the boards and in the town's talk; only news is cried on screen.
+	var opening := r.posted.is_empty()
 	for e: Dictionary in r.log:
 		var key := "%d:%s:%s" % [int(e["day"]), String(e["id"]), String(e["what"])]
 		if r.posted.has(key) or not r.villains.has(String(e["id"])):
@@ -148,7 +150,7 @@ func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 		var tick := d * VillainRoll.TICKS_PER_DAY
 		var nf: Object = session.get(&"notice_feed")
 		var sid := int(session.get(&"active_settlement_id"))
-		if nf != null and nf.has_method(&"push_notice"):
+		if nf != null and nf.has_method(&"push_notice") and not (opening and what == "risen"):
 			nf.call(&"push_notice", slot, "event.Villain", {"text": text, "settlement_id": sid, "player_settlement_id": sid,
 				"in_settlement": true, "tick": tick, "importance": 0.6})
 		var ql: Object = session.get(&"quest_log")
@@ -157,8 +159,8 @@ func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 		var bd: Variant = session.get(&"quest_board")
 		if bd is Object and bd != null and what in ["risen", "exposed", "fallen", "slain", "overthrown", "captured"]:
 			var procs: Array = (bd as Object).get(&"proclamations")
-			procs.push_front({"quest_id": "villain:" + key, "kind": "villain", "source": NAME, "title": String(a["title"]),
-				"text": text, "tick": tick, "date": "", "settlement_id": sid})
+			procs.push_front({"quest_id": "villain:" + key, "kind": "villain", "source": NAME, "title": "%s: %s" % [String(a["title"]), String(a["name"])],
+				"text": text, "tick": tick, "date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid})
 			if procs.size() > ValleyQuestBoard.MAX_PROCLAMATIONS:
 				procs.resize(ValleyQuestBoard.MAX_PROCLAMATIONS)
 
@@ -650,43 +652,50 @@ func on_chief_slain(lv: Node) -> Dictionary:
 	return last_result
 
 
-# ------------------------------------------------------------------ placeholder bodies (visuals on only)
+# ------------------------------------------------------------------ bodies (visuals on only)
 
 func _sync_bodies(lv: Node) -> void:
 	var enc: Object = lv.get(&"combat_encounters")
-	if enc == null or not is_instance_valid(enc) or not bool(enc.get(&"visuals_built")):
+	if not StandIns.shown() or enc == null or not is_instance_valid(enc) or not bool(enc.get(&"visuals_built")):
 		return
 	var sig := ""
 	var sp := spots(lv)
 	for s: Dictionary in sp:
 		sig += "%s:%s|" % [String(s["spot"]), String(s["vid"])]
-	if sig == _body_sig:
+	if sig == _body_sig and _bodies != null and is_instance_valid(_bodies):
 		return
 	_body_sig = sig
 	if _bodies != null and is_instance_valid(_bodies):
 		_bodies.queue_free()
-	_bodies = Node3D.new()
-	_bodies.name = "VillainBodies"
-	lv.add_child(_bodies)
+	var si := StandIns.make(lv, "VillainBodies%d" % (Time.get_ticks_msec() % 100000))
+	_bodies = si
 	var world: Object = lv.get(&"world")
+	var r := _roll(lv)
 	for s: Dictionary in sp:
-		var at: Vector3 = s["at"]
-		if world != null and world.get(&"landscape") != null:
-			at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
-		var mi := MeshInstance3D.new()
-		var mesh: Mesh
-		if String(s["spot"]) == "board":
-			var bx := BoxMesh.new()
-			bx.size = Vector3(0.9, 1.7, 0.12)
-			mesh = bx
-		else:
-			var cap := CapsuleMesh.new()
-			cap.radius = 0.32
-			cap.height = 1.75
-			mesh = cap
-		mi.mesh = mesh
-		mi.position = at + Vector3(0.0, 0.88, 0.0)
-		_bodies.add_child(mi)
+		var at := StandIns.low_ground(world, s["at"])
+		var v: Dictionary = r.villains.get(String(s["vid"]), {}) if r != null else {}
+		var sd := int(v.get("person", 0)) % 1000003
+		match String(s["spot"]):
+			"board":
+				si.prop("wanted_post", StandIns.low_ground(world, at, 0.7), StandIns.yaw_to(at, Vector3(at.x, 0.0, at.z + 10.0)), true)
+			"lair":
+				var lk: Dictionary = (VillainRoll.words().get("looks", {}) as Dictionary).get("cult" if String(v.get("kind", "")) == "cult" else "band", {})
+				var face := StandIns.yaw_to(at, Vector3(0.0, 0.0, 60.0) if at.z > 0.0 else Vector3.ZERO)
+				var fwd := Vector3(sin(face), 0.0, cos(face))
+				var side := Vector3(fwd.z, 0.0, -fwd.x)
+				si.person("chief_" + String(s["vid"]), (lk.get("chief", {}) as Dictionary).merged({"person_seed": sd}), at, face, &"idle_look", StringName(String(lk.get("chief_holds", ""))))
+				var holds: Array = lk.get("follower_holds", ["", ""])
+				for k: int in 2:                                # two of the band behind, in what light they have
+					var sg := -1.0 if k == 0 else 1.0
+					si.person("band_%s_%d" % [String(s["vid"]), k], lk.get("follower", {}), StandIns.low_ground(world, at + side * (sg * 2.1) - fwd * 1.5),
+						face - sg * 0.25, &"idle_look", StringName(String(holds[k])))
+				si.prop(String(lk.get("stands", "")), StandIns.low_ground(world, at - fwd * float(lk.get("stands_back_m", 3.0)) - side * 0.4, 0.8), face)
+			"patrol":
+				for i in 3:
+					var p := StandIns.low_ground(world, at + Vector3(0.7 * float(i), 0.0, -1.6 * float(i)))
+					si.person("patrol_%d" % i, {"role": &"guard", "gear_kit": &"sergeant" if i == 0 else &"watch"}, p, StandIns.yaw_to(p, Vector3(0.0, 0.0, -5.0)), &"idle_look", &"" if i == 0 else &"spear")
+			"contact":
+				si.person("contact", {"role": &"commoner", "wealth": &"poor", "sex": &"f"}, at, StandIns.yaw_to(at, Vector3(at.x + 6.0, 0.0, at.z - 3.0)), &"idle_look", &"basket")
 
 
 # ------------------------------------------------------------------ the encounter contract
