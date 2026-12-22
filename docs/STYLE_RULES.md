@@ -628,7 +628,8 @@ matte painted tones. Code: `game/rig/figure/` (what a person is made of) and `gd
   at the ground, so the sun never turns a small facet black. Scraps of plane join the larger one beside them.
 - **Faces: two or three clean tones**, painted eyes with one texel of light, one brow stroke, closed lips at rest. What
   tells people apart is bone (jaw, brow, nose, cheek), age and hair, never speckle.
-- **Hair is locks**: flat blades that lie on the skull and end in a point, with a parting; each is rooted in the hair below.
+- **Hair is locks**: flat blades that lie on the skull and end in a point, with a parting; each is rooted in the hair below. The marks on it run the
+  way it was combed (`FigureOps.HAIR`), and it takes the light of the head, not of each lock.
 - **Cloth has a cut of its own**: a yoke and band, side panels or a placket, a hem one tone darker, a few woven texels.
 - **Worn things grow from what is under them** (`FigureOps.SHELL`): belt, buckle, badge, brooch, beads, buttons, jerkin.
   Never place one at a fixed depth: it floats on one chest and sinks into another.
