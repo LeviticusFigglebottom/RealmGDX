@@ -6,6 +6,13 @@
  "boot": {"seed": 1, "preset": "old_empire", "jump_in_year": 8},
  "weapon": {"doc": "He plays with what the journey gave him (his quick cells and worn gear in the ItemLedger); this melee weapon only when his hand holds none of his own or one in not_melee.", "archetype": "arming_sword", "tier": "steel", "profile": "tp"},
  "not_melee": ["recurve_bow"],
+ "arsenal": ["arming_sword", "flanged_mace", "battle_axe", "ash_spear"],
+ "fit": {
+  "doc": "A hero fit for the place's tier: the highest row at or under it. vigor: the Vigor attribute (max health 100 x (0.7 + 0.006 x Vigor), combat vitals.json); kit_add: what more he carries. Tier 1 is the fresh hero of a New Journey.",
+  "1": {"vigor": 50},
+  "3": {"vigor": 65, "kit_add": {"healing_draught": 1, "bandages": 1}},
+  "5": {"vigor": 80, "kit_add": {"healing_draught": 2, "bandages": 2}}
+ },
  "kit": {"healing_draught": 2, "bandages": 3},
  "pace": {
   "doc": "Seconds of play. walk_mps: a careful walk; use_s: a key, lever, lock, chest; search_s: going over a wall; read_s: a clue or lore; puzzle_move_s: one move at a mechanism; drink_s / bind_s: the item's use (combat.vitals bandage time); breath_s: catching breath before a known fight; fight_dt: the sim step of a fight; walk_tick_m: the walk is ticked every this many metres (the dwellers live meanwhile).",
@@ -16,7 +23,7 @@
  "skills": {
   "novice": {
    "doc": "Plays as a first evening: reads one tell in three, blocks late or not at all, never parries; wanders (picks rooms at random, walks back through rooms it has seen to look again), steps on plates, never searches walls, skims clues, skips puzzles, drinks only at death's door, never goes back up.",
-   "read_tell": 0.35, "parry_share": 0.0, "dodge_share": 0.2, "react_jitter_s": 0.25,
+   "read_tell": 0.35, "parry_share": 0.0, "choose_weapon": 0.0, "dodge_share": 0.2, "react_jitter_s": 0.25,
    "pick": "wander", "wander_back": 0.2, "peek_dead_ends": 0.0,
    "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0,
    "read_clues": 0.3, "puzzle": ["force", "skip"], "max_puzzle_len": 0, "search": 0.1, "spot_traps": 0.2, "loot": 0.8,
@@ -24,7 +31,7 @@
   },
   "steady": {
    "doc": "Plays as most do: reads most tells and blocks them, sometimes parries; goes to the nearest room not seen, binds wounds after a fight, drinks at a third, catches breath before a known fight, goes back up at a tenth with nothing left; reads most clues, solves short puzzles and forces or skips the rest, searches walls that show a tell.",
-   "read_tell": 0.7, "parry_share": 0.3, "dodge_share": 0.2, "react_jitter_s": 0.12,
+   "read_tell": 0.7, "parry_share": 0.3, "choose_weapon": 0.6, "dodge_share": 0.2, "react_jitter_s": 0.12,
    "pick": "nearest", "wander_back": 0.0, "peek_dead_ends": 0.5,
    "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12,
    "read_clues": 0.8, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 6, "search": 0.5, "spot_traps": 0.6, "loot": 1.0,
@@ -32,7 +39,7 @@
   },
   "expert": {
    "doc": "Plays as a veteran: reads nearly every tell and parries most (riposte), picks the main way and looks into side rooms from the door, binds early, drinks at two fifths, goes back up rather than die; reads every clue, solves every puzzle by its logic, searches every wall with a tell, sees most plates.",
-   "read_tell": 0.92, "parry_share": 0.7, "dodge_share": 0.15, "react_jitter_s": 0.05,
+   "read_tell": 0.92, "parry_share": 0.7, "choose_weapon": 1.0, "dodge_share": 0.15, "react_jitter_s": 0.05,
    "pick": "main_way", "wander_back": 0.0, "peek_dead_ends": 0.9,
    "drink_at": 0.4, "bind_at": 0.8, "breath": true, "retreat_at": 0.2,
    "read_clues": 1.0, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 99, "search": 0.9, "spot_traps": 0.9, "loot": 1.0,

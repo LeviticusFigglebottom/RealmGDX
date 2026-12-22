@@ -255,3 +255,64 @@ static func summary(results: Array) -> Dictionary:
 
 static func json_safe(r: Dictionary) -> Dictionary:
 	return SiteDungeonPlanner.to_json_safe(r) as Dictionary
+
+
+const MARK_OPEN := "<!-- bots:results -->"
+const MARK_CLOSE := "<!-- /bots:results -->"
+
+
+## The results section of BOTS.md: per skill, the bands, every row, the faults.
+static func report_md(results: Array, cfg: Dictionary, mode: String, setting: String) -> String:
+	var L: Array[String] = []
+	L.append("Run: mode `%s`, %d runs, delve setting `%s`, %d kinds, sizes %s." % [mode, results.size(),
+		setting if setting != "" else String(settings_doc().get("default", "(none in the data yet)")), kinds().size(),
+		", ".join(sizes(cfg).map(func(b: Dictionary) -> String: return String(b.id)))])
+	L.append("")
+	L.append("### Per skill")
+	L.append("")
+	L.append("| skill | runs | cleared | deaths | mean min | supplies used | puzzles skipped | bosses slain | untold deaths |")
+	L.append("|---|---|---|---|---|---|---|---|---|")
+	var S := summary(results)
+	for sk: Variant in (cfg.get("skills", {}) as Dictionary).keys():
+		if not S.has(sk):
+			continue
+		var s: Dictionary = S[sk]
+		L.append("| %s | %d | %d | %d | %.1f | %d | %d | %d of %d | %d |" % [String(sk), int(s.runs), int(s.cleared), int(s.deaths),
+			float(s.minutes) / maxf(float(s.runs), 1.0), int(s.supplies), int(s.skipped), int(s.boss_slain), int(s.bosses), int(s.untold_deaths)])
+	L.append("")
+	var chk := DelveBotBands.check(results, cfg.get("bands", {}))
+	L.append("### Bands (the CI rules, applied to this run)")
+	L.append("")
+	if bool(chk.ok):
+		L.append("All bands kept.")
+	else:
+		for f: Dictionary in chk.fails:
+			L.append("- %s %s: %s" % [String(f.band), String(f.site_id), String(f.what)])
+	L.append("")
+	L.append("### Every run")
+	L.append("")
+	L.append(table_md(results))
+	L.append("")
+	L.append("### Faults found by the bots")
+	L.append("")
+	var fl := faults(results, cfg)
+	if fl.is_empty():
+		L.append("None.")
+	for f: Dictionary in fl:
+		L.append("- **%s** %s %s (%s): %s" % [String(f["class"]), String(f.kind), String(f.size), String(f.skill), String(f.what)])
+	return "\n".join(L)
+
+
+## Writes `body` between the results marks of the markdown file at `path` (appends the marks when it has none).
+static func write_md(path: String, body: String) -> bool:
+	var p := path if path.begins_with("res://") or path.begins_with("/") else ProjectSettings.globalize_path("res://").path_join(path)
+	var old := FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else ""
+	var block := "%s\n%s\n%s" % [MARK_OPEN, body, MARK_CLOSE]
+	var a := old.find(MARK_OPEN)
+	var b := old.find(MARK_CLOSE)
+	var text := old.substr(0, a) + block + old.substr(b + MARK_CLOSE.length()) if a >= 0 and b > a else old + ("\n" if old != "" else "") + block + "\n"
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	return true

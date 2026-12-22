@@ -116,7 +116,7 @@ func _blank_result() -> Dictionary:
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
-		kills = 0, weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", notes = []}
+		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", notes = []}
 
 
 # ------------------------------------------------------------------ the run
@@ -125,9 +125,13 @@ func run() -> Dictionary:
 	if plan.is_empty() or slot < 1:
 		out.ended = "no_site"
 		return out
+	var who: Array = []
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 		if String(pk.get("role", "")) == "boss":
 			out.has_boss = true
+		who.append("%s:%s" % [String(pk.get("role", "")), String(pk.get("species", ""))])
+	out.packs = who
+	out.faction = String(plan.get("faction", ""))
 	_spawn_hero()
 	if not _enter_level(0, ""):
 		out.ended = "no_level"
@@ -211,6 +215,8 @@ func _spawn_hero() -> void:
 	if not loadout.is_armed() or arch in (cfg.get("not_melee", []) as Array) or arch == WeaponLoadoutController.UNARMED:
 		loadout.equip_slot(1, String(wcfg.get("archetype", "")), String(wcfg.get("tier", "")), "")
 		loadout.select_slot(1)
+	_choose_weapon()
+	_fit_for_tier()
 	out.weapon = _arch()
 	var fam := SceneGear.family_of(loadout)
 	if fam != &"":
@@ -258,6 +264,70 @@ func fight_audio(_s: int) -> WorldAudioBridge:
 	return null
 func fight_hitstop(_s: int, _sec: float) -> void:
 	pass
+
+
+## What he learnt of the dwellers before he came (the mouth's signs, the town's talk: who lives there) picks his
+## weapon from bots.json `arsenal` by their weaknesses (species `weak` / `resist`, MonsterData), when the skill does
+## (`choose_weapon`); kept when what he has is as good.
+func _choose_weapon() -> void:
+	if not R.chance(float(skill.get("choose_weapon", 0.0))):
+		return
+	var md := _monster_data()
+	var species: Array = []
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		species.append(String(pk.get("species", "")))
+	if species.is_empty():
+		return
+	var score := func(dt: String) -> float:
+		var sum := 0.0
+		for sid: String in species:
+			var res: Dictionary = md.resolve_species(sid)
+			var m: Dictionary = res.get("matter", {}) if bool(res.get("ok", false)) else {}
+			sum += float((m.get("weak", {}) as Dictionary).get(dt, (m.get("resist", {}) as Dictionary).get(dt, 1.0)))
+		return sum / float(species.size())
+	var best := ""
+	var best_s := float(score.call(DungeonBestiary._dtype_of(loadout.get_active_moveset()))) + 0.05
+	var wcfg: Dictionary = cfg.get("weapon", {})
+	var probe := WeaponLoadoutController.new(pslot)
+	for a: Variant in cfg.get("arsenal", []):
+		probe.equip_slot(1, String(a), String(wcfg.get("tier", "")), "")
+		probe.select_slot(1)
+		var sc := float(score.call(DungeonBestiary._dtype_of(probe.get_active_moveset())))
+		if sc > best_s:
+			best_s = sc
+			best = String(a)
+	if best != "":
+		loadout.equip_slot(1, best, String(wcfg.get("tier", "")), "")
+		loadout.select_slot(1)
+		out.notes.append("brought %s for the dwellers' weakness" % best)
+
+
+static var _md: MonsterData = null
+
+
+static func _monster_data() -> MonsterData:
+	if _md == null:
+		_md = MonsterData.new()
+		_md.load_all()
+	return _md
+
+
+## A hero fit for the place's tier (bots.json `fit`, the highest row at or under the tier): his Vigor (max health by
+## the vitals rule 100 x (0.7 + 0.006 x Vigor)) and what more he carries.
+func _fit_for_tier() -> void:
+	var fit: Dictionary = cfg.get("fit", {})
+	var row := {}
+	for k: String in fit.keys():
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and (row.is_empty() or int(k) > int(row.get("_t", 0))):
+			row = (fit[k] as Dictionary).duplicate()
+			row["_t"] = int(k)
+	if row.is_empty():
+		return
+	if row.has("vigor"):
+		hero.vitals.max_hp = float(hero.vitals.max_hp) * (0.7 + 0.006 * float(row.vigor))
+		hero.vitals.hp = hero.vitals.max_hp
+	for id: String in (row.get("kit_add", {}) as Dictionary).keys():
+		kit[id] = int(kit.get(id, 0)) + int(row.kit_add[id])
 
 
 ## The weapon he carries (bots.json `weapon`: an archetype of WeaponKit).

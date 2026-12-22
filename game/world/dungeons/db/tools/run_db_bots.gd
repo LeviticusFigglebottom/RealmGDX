@@ -3,8 +3,11 @@ extends SceneTree
 ## and the BOTS.md table. Headless, one Godot process, a sim clock.
 ##   godot --headless --path game --script res://world/dungeons/db/tools/run_db_bots.gd -- \
 ##     [--mode=full|ci] [--kinds=cave,mine] [--sizes=hold] [--skills=steady] [--setting=<delve setting id>] [--seeds=11,12] \
-##     [--out=<results .jsonl>] [--md=<table .md>]
+##     [--out=<results .jsonl>] [--md=<docs/cloud/db/BOTS.md>] [--from=<results .jsonl>]
 ## Every row is printed as it finishes (BOT_ROW {json}); the table and the faults at the end (BOT_TABLE / BOT_FAULT).
+## --md writes the results (per skill, every row, the faults, the bands) between the `<!-- bots:results -->` and
+## `<!-- /bots:results -->` marks of that file (res:// or a path from the game folder); --from renders a run already
+## made (its JSON lines) without playing again.
 
 var _out_f: FileAccess = null
 
@@ -52,31 +55,43 @@ func _run() -> void:
 	var rows := DelveBotRun.sample(mode, cfg, opts)
 	print("BOTS mode=%s kinds=%d sizes=%s rows=%d skills=%s setting=%s" % [mode, DelveBotRun.kinds().size(),
 		str(DelveBotRun.sizes(cfg).map(func(b: Dictionary) -> String: return String(b.id))), rows.size(), str(skills), setting])
-	var path := _arg("out", "")
-	if path != "":
-		_out_f = FileAccess.open(path, FileAccess.WRITE)
-	var vs := DelveBotRun.boot(setting)
-	var world := DelveBotWorld.new()
-	world.name = "DelveBotWorld"
-	root.add_child(world)
-	world.setup(vs)
-	var results := DelveBotRun.play(world, rows, skills, cfg, setting, func(r: Dictionary) -> void:
-		var js := JSON.stringify(DelveBotRun.json_safe(r))
-		print("BOT_ROW " + js)
-		if _out_f != null:
-			_out_f.store_line(js)
-			_out_f.flush())
+	var results: Array = []
+	var vs: ValleySession = null
+	var world: DelveBotWorld = null
+	if _arg("from", "") != "":
+		var f := FileAccess.open(_arg("from", ""), FileAccess.READ)
+		while f != null and not f.eof_reached():
+			var line := f.get_line().strip_edges()
+			if line != "":
+				results.append(JSON.parse_string(line))
+	else:
+		var path := _arg("out", "")
+		if path != "":
+			_out_f = FileAccess.open(path, FileAccess.WRITE)
+		vs = DelveBotRun.boot(setting)
+		world = DelveBotWorld.new()
+		world.name = "DelveBotWorld"
+		root.add_child(world)
+		world.setup(vs)
+		results = DelveBotRun.play(world, rows, skills, cfg, setting, func(r: Dictionary) -> void:
+			var js := JSON.stringify(DelveBotRun.json_safe(r))
+			print("BOT_ROW " + js)
+			if _out_f != null:
+				_out_f.store_line(js)
+				_out_f.flush())
 	print("BOT_TABLE\n" + DelveBotRun.table_md(results))
 	for f: Dictionary in DelveBotRun.faults(results, cfg):
 		print("BOT_FAULT %s" % JSON.stringify(f))
 	print("BOT_SUMMARY %s" % JSON.stringify(DelveBotRun.summary(results)))
 	var md := _arg("md", "")
 	if md != "":
-		var mf := FileAccess.open(md, FileAccess.WRITE)
-		mf.store_string(DelveBotRun.table_md(results) + "\n")
-	world.release()
-	root.remove_child(world)
-	world.free()
-	vs.release()
+		var ok := DelveBotRun.write_md(md, DelveBotRun.report_md(results, cfg, mode, setting))
+		print("BOTS wrote %s: %s" % [md, str(ok)])
+	if world != null:
+		world.release()
+		root.remove_child(world)
+		world.free()
+	if vs != null:
+		vs.release()
 	print("BOTS done in %d ms" % (Time.get_ticks_msec() - t0))
 	quit(0)
