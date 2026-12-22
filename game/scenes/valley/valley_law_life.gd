@@ -15,6 +15,7 @@ extends RefCounted
 const CELL_R := 1.6            # the pen: the body is kept within this of its middle while serving
 const CELL_REACH_M := 3.0
 const COURT_REACH_M := 2.2
+const COURT_HOLD_M := 4.0      # within this of the assize the watch lets a wanted player go before the court
 const FENCE_REACH_M := 2.4
 const DROP_REACH_M := 2.2
 const FENCE_FROM_MIN := 19 * 60

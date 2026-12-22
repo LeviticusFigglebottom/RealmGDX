@@ -995,6 +995,9 @@ func _pay_fines(slot: int) -> int:
 	s.surfaces.flush()
 	if s.purse != null:
 		s.purse.reconcile(slot)
+	var law := ValleyLaw.of(s)
+	if law != null:
+		paid += maxi(0, law.settle(slot))   # the one wanted record: the rest of the bounty is paid and its charges answered
 	return paid
 
 
