@@ -359,6 +359,10 @@ $godotSuites = @(
     @{ Name = "test_war_campaign_journey"; Script = "res://tests/war/test_war_campaign_journey.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
+    # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
+    # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
+    @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
+    @{ Name = "test_enlist_journey"; Script = "res://tests/war/test_enlist_journey.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).

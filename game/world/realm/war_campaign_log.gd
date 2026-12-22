@@ -5,7 +5,7 @@ extends RefCounted
 ##   told   key -> Chronicle tick ("decl|<war>", "march|<army>", "warn|<a>|<b>", "battles|<war>|<won>|<lost>",
 ##          "terms_refused|<war>", "peace|<war>"); capped at ValleyWarCampaign.TOLD_CAP (the oldest goes first)
 ##   cost0  war key -> the realm's treasury when the war was first seen (the peace says what the war cost)
-##   march  {army, h, t0}: a march with the host in progress ({} = none)
+##   march  {army, h, t0, realm}: a march with the host in progress ({} = none); realm 0 is the town's own
 ##   cards  [{kind, key, text}]: the cards asked and not yet answered, oldest first; a load asks them again (absent in older
 ##          saves: none)
 ## The object lives on the session (meta), so a scene rebuild keeps it. No player singletons.
@@ -92,7 +92,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var march := {}
 	var m_v: Variant = dd.get("march", {})
 	if m_v is Dictionary and not (m_v as Dictionary).is_empty():
-		march = {"army": int((m_v as Dictionary).get("army", 0)), "h": int((m_v as Dictionary).get("h", 0)), "t0": int((m_v as Dictionary).get("t0", 0))}
+		march = {"army": int((m_v as Dictionary).get("army", 0)), "h": int((m_v as Dictionary).get("h", 0)), "t0": int((m_v as Dictionary).get("t0", 0)),
+			"realm": int((m_v as Dictionary).get("realm", 0))}
 	var cards: Array = []
 	var c_v: Variant = dd.get("cards", [])
 	if c_v is Array:

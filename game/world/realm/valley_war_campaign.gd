@@ -209,7 +209,8 @@ func poll() -> void:
 
 ## The valley realm's wars as the campaign reads them: {realm, realm_name, capital, army, armies, wars: [{key,
 ## enemy, enemy_name, since, decree, score, won, lost, town, town_name, terms, upkeep_day, enemy_army}], treasury}.
-func read_world() -> Dictionary:
+## `realm` (0: the town's own) reads another realm's: a slot enlisted under a foreign banner marches with its host.
+func read_world(realm_id := 0) -> Dictionary:
 	var ch := _ch()
 	var s := _session()
 	if ch == null or s == null or not ch.has_method(&"war_terms"):
@@ -219,7 +220,7 @@ func read_world() -> Dictionary:
 	for st: Dictionary in ch.call(&"get_settlements"):
 		setl[int(st.id)] = st
 	var here: Dictionary = setl.get(sid, {})
-	var vr := int(here.get("owner", 0))
+	var vr := realm_id if realm_id != 0 else int(here.get("owner", 0))
 	if vr == 0:
 		return {}
 	var realms := {}
@@ -350,7 +351,7 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 		if not fought_here:
 			_tell(slot, "battle", "News of the battle: the host of %s %s %s. Ours now %d men, theirs %d. The war stands at %d won, %d lost." % [
 				vars.realm, "beat" if int(war.score) > 0 else "was beaten by", vars.enemy, vars.men, vars.their_men, int(war.won), int(war.lost)])
-		_end_march(slot, "")
+		_end_march(slot, "", int(w.realm))
 		_offer_terms(slot, w, war, bk)
 	elif int(war.won) + int(war.lost) > 0:
 		var last := int((slot_state(slot)["told"] as Dictionary).get("terms_refused|" + key, -1))
@@ -372,7 +373,7 @@ func _peace_step(slot: int, w: Dictionary) -> void:
 			continue
 		var spent := int(cost0[key]) - int(w.treasury)
 		cost0.erase(key)
-		_end_march(slot, "")
+		_end_march(slot, "", int(w.realm))
 		if _told(slot, "peace|" + key):
 			continue
 		_mark(slot, "peace|" + key)
@@ -400,7 +401,7 @@ func _fallen_step(slot: int, w: Dictionary, key: String) -> void:
 				return                             # the realm lives on elsewhere
 			rname = String(r.get("name", ""))
 	(slot_state(slot)["cost0"] as Dictionary).erase(key)
-	_end_march(slot, "")
+	_end_march(slot, "", rid)
 	if rname == "" or _told(slot, "fallen|%d" % rid):
 		return
 	_mark(slot, "fallen|%d" % rid)
@@ -474,12 +475,13 @@ func _maybe_ask_march(slot: int, key: String, vars: Dictionary, toward: String, 
 
 
 ## Begins the march: the slot stands at the muster field's edge with the levy; the hours pass in _step_march.
-func begin_march(slot: int) -> Dictionary:
-	var w := read_world()
+## `realm_id`: the realm whose host it is (0: the town's own; ValleyService gives the one the slot is enlisted in).
+func begin_march(slot: int, realm_id := 0) -> Dictionary:
+	var w := read_world(realm_id)
 	if w.is_empty() or int(w.army) == 0:
 		return {"ok": false, "reason": "no_host"}
 	var st := slot_state(slot)
-	st["march"] = {"army": int(w.army), "h": 0, "t0": _now()}
+	st["march"] = {"army": int(w.army), "h": 0, "t0": _now(), "realm": realm_id}
 	var vb := _vb()
 	if vb != null:
 		vb.march_with(slot, int(w.army))
@@ -492,9 +494,18 @@ func begin_march(slot: int) -> Dictionary:
 	return {"ok": true}
 
 
-func _end_march(slot: int, line: String) -> void:
+## The march of `slot` is over without a word (ValleyService: discharged, struck off, or the battle done).
+func leave_march(slot: int) -> void:
+	_end_march(slot, "")
+
+
+## `news_of`: the town's realm whose news ends the march; a march with another realm's host goes on.
+func _end_march(slot: int, line: String, news_of := 0) -> void:
 	var st := slot_state(slot)
 	if (st["march"] as Dictionary).is_empty():
+		return
+	var under := int((st["march"] as Dictionary).get("realm", 0))
+	if news_of != 0 and under != 0 and under != news_of:
 		return
 	st["march"] = {}
 	if line != "":
@@ -522,7 +533,7 @@ func _step_march() -> void:
 			_tell(slot, "march_battle", "After %d hours on the road the hosts meet. The lines dress for battle." % int(m.h))
 			slot_state(slot)["march"] = {}
 			return
-	var w := read_world()
+	var w := read_world(int(m.get("realm", 0)))
 	if w.is_empty() or int(w.army) != int(m.army) or (w.wars as Array).is_empty():
 		_end_march(slot, "The march is over: the host is gone from the field.")
 		return
