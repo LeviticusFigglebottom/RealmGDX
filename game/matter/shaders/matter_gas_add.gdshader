@@ -72,7 +72,7 @@ void fragment() {
 	// The gas's colour is written in sRGB and arrives as it is written; taken for linear light its orange was cream.
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	float top = max(base.r, max(base.g, base.b));
-	vec3 hot = vec3(top, top * 0.86, top * 0.46);          // white gold (of a green fire: pale green)
+	vec3 hot = vec3(top, top * 0.80, top * 0.34);          // white gold (of a green fire: pale green)
 	if (v_kind > 1.5) {
 		ALBEDO = mix(mix(base, hot, 0.4) * 1.5, base * vec3(0.5, 0.12, 0.06), v_loop) * brightness;
 		if (v_loop > 0.94) discard;
@@ -86,11 +86,13 @@ void fragment() {
 		float x = abs(s.x - v_foot.x - sway) / v_size.x;
 		float w = 1.0 - pow(y, 1.25);
 		if (x > w + (n - 0.5) * (0.35 + 1.1 * y)) discard;
-		float heat = y * 1.12 + (0.5 - n) * 0.55 + x * 0.16 * y;       // 0 the foot .. 1 the tip
+		// (many feet stand before one another: without the slow masses that roll up through them the core was one pale sheet)
+		float roll = vnoise(vec2(s.x * 1.15 + 3.0, s.y * 0.75 - TIME * 1.5));
+		float heat = y * 1.12 + (0.5 - n) * 0.75 + (roll - 0.36) * 0.62 + x * 0.16 * y;       // 0 the foot .. 1 the tip
 		vec3 col = mix(base, hot, 0.62) * 1.12;
-		if (heat > 0.15) col = mix(base, hot, 0.30) * 1.10;
-		if (heat > 0.33) col = mix(base, hot, 0.08) * 1.05;
-		if (heat > 0.55) col = base * vec3(1.0, 0.72, 0.6);
+		if (heat > 0.08) col = mix(base, hot, 0.30) * 1.10;
+		if (heat > 0.24) col = mix(base, hot, 0.08) * 1.05;
+		if (heat > 0.50) col = base * vec3(1.0, 0.72, 0.6);
 		if (heat > 0.80) col = base * vec3(0.72, 0.36, 0.3);
 		ALBEDO = col * brightness;
 	}
