@@ -55,3 +55,10 @@ Headless Linux only: nothing here is GPU-verified.
   the test. **For Z (item 3):** by the Flagon, about 4-5 m from the door, E rests with no words on the HUD (prompt
   empty, `legacy_key_action` = rest); our reach test found it there; when "no words, no act" lands, the trees still
   answer a night slept inside.
+- 14:20 UTC: `claude/cloud-sk-all` @ `460cf9757` merged the newest `origin/claude/cloud-z-all` (integration
+  `b033b701`) and `overhaul-integration` (no conflicts, no `chronicle/`, `gdx*` or schema change). Might and lore
+  adapted their live tests to it the player's way (the smith's boards for an axe and a spear; the quick bar and the
+  spell key; keys through `Input.parse_input_event`): might 11/11, lore 13/13, `test_life_skills` 12/12. The skill
+  tree files are registered for data packs (`data/packs/registries.json`; mod_lint 176/176, datalint 0, parity
+  fixture current). `data_tools_ci` 77/78 before that fix (only mod_lint's coverage test, now green). Full SK
+  sequence re-running on this tip.
