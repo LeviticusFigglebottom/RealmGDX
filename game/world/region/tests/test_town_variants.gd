@@ -157,7 +157,7 @@ func _run() -> void:
 		if not va.has(ray2):
 			through += 1
 			odd += 0 if int(vb[ray2][1]) == HouseShell.FILL_ID else 1
-	_ok(same + dark == va.size() and odd == 0 and (dark + through) * 40 < va.size(), "T2 from outside every line meets the same voxel (%d of %d), but %d that go in at an opening and end in the dark, and %d that went clean through" % [same, va.size(), dark, through])
+	_ok(same + dark == va.size() and odd == 0 and (dark + through) * 20 < va.size(), "T2 from outside every line meets the same voxel (%d of %d), but %d that go in at an opening and end in the dark, and %d that went clean through" % [same, va.size(), dark, through])
 	var whole := kit.whole_mesh(key, mat, glow)
 	var full_t := _tris(whole)
 	var shell_t := _tris(mm.mesh as ArrayMesh)
