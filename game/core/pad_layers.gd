@@ -124,11 +124,24 @@ static func taps_of(button: int) -> Array:
 	return (_taps.get(button, []) as Array).duplicate()
 
 
-## The chords under one modifier: [{action, base, label}], in actions.json order.
+## The order a layer card lists its buttons: face buttons, d-pad, triggers and shoulders, sticks, Menu.
+const CARD_ORDER := ["JOY_BUTTON_A", "JOY_BUTTON_B", "JOY_BUTTON_X", "JOY_BUTTON_Y", "JOY_BUTTON_DPAD_UP",
+	"JOY_BUTTON_DPAD_RIGHT", "JOY_BUTTON_DPAD_DOWN", "JOY_BUTTON_DPAD_LEFT", "JOY_AXIS_TRIGGER_LEFT",
+	"JOY_AXIS_TRIGGER_RIGHT", "JOY_BUTTON_LEFT_SHOULDER", "JOY_BUTTON_RIGHT_SHOULDER", "JOY_BUTTON_LEFT_STICK",
+	"JOY_BUTTON_RIGHT_STICK", "JOY_AXIS_RIGHT_Y_NEG", "JOY_AXIS_RIGHT_Y_POS", "JOY_BUTTON_START"]
+
+
+## The chords under one modifier: [{action, base, label}], in CARD_ORDER (other bases last, by name).
 static func layer_of(button: int) -> Array:
 	var out: Array = []
 	for ch: Dictionary in _chords.get(button, []):
 		out.append({"action": ch["action"], "base": ch["base"], "label": String(_label_by_action.get(ch["action"], ch["action"]))})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ia := CARD_ORDER.find(String(a["base"]))
+		var ib := CARD_ORDER.find(String(b["base"]))
+		ia = ia if ia >= 0 else 100
+		ib = ib if ib >= 0 else 100
+		return ia < ib if ia != ib else String(a["base"]) < String(b["base"]))
 	return out
 
 
@@ -249,13 +262,23 @@ static func ensure_router() -> void:
 		return
 	if tree.root.get_node_or_null(ROUTER_NAME) != null or _router_pending:
 		return
+	_router_pending = true
+	# The node is made only when it can join the tree (never an orphan between now and then).
+	(func() -> void: _add_router()).call_deferred()
+
+
+static func _add_router() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null or tree.root.get_node_or_null(ROUTER_NAME) != null:
+		_router_pending = false
+		return
 	var scr := load(_RouterScript) as GDScript
 	if scr == null:
+		_router_pending = false
 		return
 	var r: Node = scr.new()
 	r.name = ROUTER_NAME
-	_router_pending = true
-	tree.root.add_child.call_deferred(r)
+	tree.root.add_child(r)
 
 
 static var _router_pending := false
@@ -263,3 +286,45 @@ static var _router_pending := false
 
 static func _router_added() -> void:
 	_router_pending = false
+
+
+# ------------------------------------------------------------------ the layout check
+
+## Pad tokens not on every pad (paddles, touchpad, Share, Guide): a binding that needs one is no route by itself.
+const NONSTANDARD_PAD_TOKENS := ["JOY_BUTTON_PADDLE1", "JOY_BUTTON_PADDLE2", "JOY_BUTTON_PADDLE3", "JOY_BUTTON_PADDLE4",
+	"JOY_BUTTON_TOUCHPAD", "JOY_BUTTON_MISC1", "JOY_BUTTON_GUIDE"]
+
+
+## True when a token (plain or chord) is valid and uses only buttons every pad has.
+static func is_standard_token(token: Variant) -> bool:
+	if token == null or String(token).strip_edges() == "" or not InputBinder.is_valid_gamepad_token(token):
+		return false
+	var parts: PackedStringArray = InputBinder.pad_chord_parts(token)
+	if parts.is_empty():
+		parts = PackedStringArray([String(token).strip_edges()])
+	for p: String in parts:
+		if p in NONSTANDARD_PAD_TOKENS:
+			return false
+	return true
+
+
+## Every non-debug action of a binder's slot (slot < 0: defaults) that a standard pad cannot reach: no standard pad
+## token of its own (direct or a layer chord), and no pad_route whose actions all have one. [] when complete.
+static func missing_routes(binder: InputBinder, p_slot: int = 0) -> PackedStringArray:
+	var out := PackedStringArray()
+	var tok := func(aid: String) -> Variant:
+		return binder.get_effective_binding(p_slot, aid).get("gamepad", null) if p_slot >= 0 else (binder.actions_by_id[aid] as Dictionary)["gamepad"]
+	for rec: Dictionary in binder.actions_ordered:
+		var aid := String(rec["id"])
+		var ctxs: Array = rec["contexts"]
+		if String(rec.get("group", "")) == "debug" or (ctxs.size() == 1 and String(ctxs[0]) == "debug"):
+			continue
+		if is_standard_token(tok.call(aid)):
+			continue
+		var route: Array = rec.get("pad_route", [])
+		var ok := not route.is_empty()
+		for r: String in route:
+			ok = ok and binder.has_action(r) and is_standard_token(tok.call(r))
+		if not ok:
+			out.append(aid)
+	return out
