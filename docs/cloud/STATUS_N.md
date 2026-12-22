@@ -4,6 +4,16 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
+### This session, now (17:45 UTC)
+`claude/cloud-n-review` = the six parts + `cloud-z-step34` `42ccc890` + W's `cloud-w-fix-forge` `b1ee0f82`. **WIP, gate running.**
+- Cured: `needs:wading` is the last resort for E (Y's report); `test_n_wading_e2e` 6/6, with its planted fault.
+- Audit 2: barrel race and kitchen hour have deterministic gates (`test_n_audit2_e2e` 11/11). W's repair already passed the
+  kitchen's hours; lane N's second clock step is out, its words on the button stay.
+- A stranger's week by one trade (`test_n_week_e2e`): at the default journey's prices fishing paid 145 a day, hunting 229,
+  the quarry 240, hens and goats 187, against 27 at the forge; one moonleaf harvest 1165. Retuned in `data/ai/land.json` to
+  at most 100 a day. See `docs/cloud/n/reach/week.md`. **W:** `valley_land.gd` changed in `_one_day`, `card_spec`, `_choose`
+  (collect, harvest) and `_interact` words; your `cloud-w-ledger-land` touches the same file.
+
 ## Handoff
 
 Written 2026-12-22 ~16:55 UTC on the PC lead's order (INBOX_N 10:40 ET). A stranger can go on from here. Every branch
