@@ -48,6 +48,7 @@ var engaged := false
 var finished := false
 var swing_n := 0
 var base_windup := 0.6
+var body_hp := 0.0                    # the body's own health before it was made a boss
 var lines: Array[String] = []         # every line said (the HUD gets each by `said`; tests read them)
 var cues: Array = []                  # every cue [kind, sound, visual]
 var hazards: Array = []               # live stones and fire: {kind, at (world), lands, until, hit}
@@ -117,6 +118,7 @@ func _take_body() -> void:
 	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
 	if sealed:
 		k *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
+	body_hp = ai.max_hp
 	ai.max_hp = ai.max_hp * k
 	ai.hp = ai.max_hp
 	rec.max_poise = float(def.get("poise", rec.max_poise))
@@ -257,7 +259,7 @@ func on_hit(hit: Dictionary) -> void:
 		rec.reel_t = float(ev.reel_s)
 		rec.reel_kind = "staggered"
 		_gaze_at = -1.0
-		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)) + " " + DbBossBook.line(card, "phase_reel"))
+		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
 		_cue(int(ev.phase))
 		_start_room(ev.room, int(hit.get("slot", 0)))
 	if bool(hit.get("defeated", false)):
@@ -360,6 +362,7 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 					st.next = now + maxf(1.0, float(r.get("every_s", 26.0)) - float(r.get("dur_s", 12.0)))
 	# stones fall and fire burns
 	var keep: Array = []
+	var said_fire := false
 	_burn_acc += get_process_delta_time() if is_inside_tree() else 0.0
 	var burn_now := false
 	var fr: Dictionary = R.get("fire", {})
@@ -379,7 +382,9 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 			if burn_now or not bool(h.hit):
 				if not bool(h.hit):
 					h.hit = true
-					_say(DbBossBook.line(card, "room/fire"))
+					if not said_fire:
+						said_fire = true                 # one line a volley of fire, not one a patch
+						_say(DbBossBook.line(card, "room/fire"))
 				for row: Dictionary in best._rows:
 					var act := row.get("actor") as RigActor
 					if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= float(fr.get("radius_m", 1.2)):

@@ -7,7 +7,7 @@
   "tell_s": [0.45, 2.6],
   "signature_every": 3,
   "phase_reel_s": 1.4,
-  "hp_k_max": 4.0,
+  "hp_k_max": 4.5,
   "adds_max": 4,
   "signatures": {
    "heavy": {"windup_k": 1.7, "damage_k": 1.8, "guard_break": false},
@@ -37,7 +37,8 @@
    "price_k": 1.12,
    "price_k_max": 1.15,
    "tribute_k": 1.04,
-   "goods": ["grain", "meat_fish", "livestock", "cheese", "wool"],
+   "goods": ["grain", "meat_fish", "cloth"],
+   "raid_bump_k": 0.02,
    "raid_every_days": 7,
    "towns_max": 3
   }
@@ -45,7 +46,7 @@
  "bosses": [
   {
    "id": "barrow_king", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
-   "named": true, "hp_k": 2.6, "poise": 70,
+   "named": true, "hp_k": 3.4, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "room": ["adds"]},
@@ -56,7 +57,7 @@
   },
   {
    "id": "bone_lich", "kinds": ["catacomb", "spire", "vault_library", "cult_shrine", "crypt"], "factions": ["cult", "restless_dead"], "bodies": ["lich"],
-   "named": true, "hp_k": 2.4, "poise": 50,
+   "named": true, "hp_k": 3.2, "poise": 50,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "gaze", "room": ["ward"]},
@@ -67,7 +68,7 @@
   },
   {
    "id": "bandit_captain", "kinds": ["ruin_hideout", "siege_tunnel", "mine"], "factions": ["bandits", "grave_robbers"], "bodies": ["bandit", "deserters", "raiders", "grave_robbers"],
-   "named": true, "hp_k": 2.2, "poise": 55,
+   "named": true, "hp_k": 3.0, "poise": 55,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.65, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["adds"]},
@@ -81,7 +82,7 @@
   },
   {
    "id": "smuggler_queen", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
-   "named": true, "hp_k": 2.2, "poise": 45,
+   "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "heavy", "room": ["flood"]},
@@ -92,7 +93,7 @@
   },
   {
    "id": "goblin_warchief", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],
-   "named": true, "hp_k": 2.6, "poise": 40,
+   "named": true, "hp_k": 3.4, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.65, "windup_k": 0.9, "damage_k": 1.1, "sig": "sweep", "room": ["adds", "fire"]},
@@ -103,7 +104,7 @@
   },
   {
    "id": "pillar_troll", "kinds": ["cave", "mine", "lair", "beast_nest", "delve_hold"], "factions": ["goblins", "great_beast"], "bodies": ["cave_troll", "hill_troll", "stone_giant"],
-   "named": false, "hp_k": 2.0, "poise": 90,
+   "named": false, "hp_k": 2.8, "poise": 90,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "heavy", "room": ["collapse"]},
@@ -117,7 +118,7 @@
   },
   {
    "id": "rat_king", "kinds": ["sewer", "warren", "oubliette"], "factions": ["vermin"], "bodies": ["rat_king", "giant_rat"],
-   "named": false, "hp_k": 2.2, "poise": 30,
+   "named": false, "hp_k": 3.0, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["adds"]},
     {"at": 0.5, "windup_k": 0.9, "damage_k": 1.15, "sig": "heavy", "room": ["dark"]}
@@ -127,7 +128,7 @@
   },
   {
    "id": "den_mother", "kinds": ["cave", "lair", "beast_nest"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
-   "named": false, "hp_k": 1.9, "poise": 80,
+   "named": false, "hp_k": 2.7, "poise": 80,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.45, "windup_k": 0.85, "damage_k": 1.3, "sig": "sweep", "room": ["adds"]}
@@ -137,7 +138,7 @@
   },
   {
    "id": "deep_serpent", "kinds": ["lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
-   "named": false, "hp_k": 2.1, "poise": 60,
+   "named": false, "hp_k": 2.9, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "heavy", "room": ["flood"]},
@@ -148,7 +149,7 @@
   },
   {
    "id": "naga_oracle", "kinds": ["sunken_temple", "cult_shrine", "flooded_depth"], "factions": ["drowned", "cult"], "bodies": ["naga", "siren", "serpent_cult"],
-   "named": true, "hp_k": 2.3, "poise": 45,
+   "named": true, "hp_k": 3.1, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
     {"at": 0.6, "windup_k": 0.94, "damage_k": 1.1, "sig": "sweep", "room": ["ward"]},
@@ -159,7 +160,7 @@
   },
   {
    "id": "flood_spirit", "kinds": ["flooded_depth", "sunken_temple", "sewer"], "factions": ["drowned"], "bodies": ["flood_spirit", "nixie", "kelpie", "marsh_kelpie", "drowned_dead"],
-   "named": false, "hp_k": 2.0, "poise": 35,
+   "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["flood"]},
     {"at": 0.5, "windup_k": 0.9, "damage_k": 1.15, "sig": "heavy", "room": ["dark"]}
@@ -169,7 +170,7 @@
   },
   {
    "id": "obsidian_warden", "kinds": ["delve_hold", "spire", "vault_library", "lava_depth"], "factions": ["constructs"], "bodies": ["obsidian_golem", "crystal_golem", "chalk_giant"],
-   "named": false, "hp_k": 2.3, "poise": 120,
+   "named": false, "hp_k": 3.1, "poise": 120,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 1.15, "sig": "sweep", "room": ["fire"]},
@@ -180,7 +181,7 @@
   },
   {
    "id": "ember_wyrm", "kinds": ["lava_depth"], "factions": ["elementals", "great_beast"], "bodies": ["magma_wyrm", "salamander_drake", "fire_elemental", "hearth_drake"],
-   "named": false, "hp_k": 2.2, "poise": 70,
+   "named": false, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "heavy", "room": ["fire"]},
@@ -191,7 +192,7 @@
   },
   {
    "id": "basilisk", "kinds": ["lair", "beast_nest", "ruin_hideout"], "factions": ["great_beast"], "bodies": ["basilisk", "sand_wyrm"],
-   "named": false, "hp_k": 2.0, "poise": 60,
+   "named": false, "hp_k": 2.8, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "gaze", "room": []},
@@ -202,7 +203,7 @@
   },
   {
    "id": "bog_hag", "kinds": ["cult_shrine", "haunted_manor", "fey_hollow", "sunken_temple"], "factions": ["cult"], "bodies": ["hag", "bog_hag"],
-   "named": true, "hp_k": 2.3, "poise": 40,
+   "named": true, "hp_k": 3.1, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "heavy", "room": ["dark"]},
@@ -213,7 +214,7 @@
   },
   {
    "id": "roost_dragon", "kinds": ["dragon_roost"], "factions": [], "bodies": ["bone_dragon", "frost_wyrm", "magma_wyrm", "sand_wyrm", "hearth_drake", "canyon_wyvern", "prism_drake", "river_drake"], "any_body": true,
-   "named": true, "region": true, "hp_k": 3.2, "poise": 140,
+   "named": true, "region": true, "hp_k": 4.0, "poise": 140,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
     {"at": 0.66, "windup_k": 0.94, "damage_k": 1.15, "sig": "heavy", "room": ["fire", "collapse"]},
@@ -224,7 +225,7 @@
   },
   {
    "id": "hive_queen", "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
-   "named": false, "hp_k": 2.0, "poise": 35,
+   "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": ["adds"]},
     {"at": 0.5, "windup_k": 0.88, "damage_k": 1.2, "sig": "heavy", "room": ["dark"]}
@@ -234,7 +235,7 @@
   },
   {
    "id": "gaoler", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
-   "named": true, "hp_k": 2.2, "poise": 70,
+   "named": true, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["adds"]},
@@ -245,7 +246,7 @@
   },
   {
    "id": "grey_lady", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
-   "named": true, "hp_k": 2.0, "poise": 30,
+   "named": true, "hp_k": 2.8, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["dark"]},
@@ -256,7 +257,7 @@
   },
   {
    "id": "rime_wight", "kinds": ["ice_cavern"], "factions": ["great_beast", "beasts"], "bodies": ["ice_wight", "frost_giant", "yeti", "wendigo", "frost_wyrm"], "any_body": true,
-   "named": false, "hp_k": 2.2, "poise": 80,
+   "named": false, "hp_k": 3.0, "poise": 80,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "room": ["collapse"]},
@@ -267,7 +268,7 @@
   },
   {
    "id": "thorn_queen", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
-   "named": true, "hp_k": 2.1, "poise": 40,
+   "named": true, "hp_k": 2.9, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["adds"]},
@@ -278,7 +279,7 @@
   },
   {
    "id": "sapper_captain", "kinds": ["siege_tunnel"], "factions": [], "bodies": ["deserters", "revenant_soldier", "raiders", "bandit", "tyrant_guard"], "any_body": true,
-   "named": true, "hp_k": 2.2, "poise": 60,
+   "named": true, "hp_k": 3.0, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "room": ["collapse"]},
@@ -289,7 +290,7 @@
   },
   {
    "id": "cult_hierophant", "kinds": ["cult_shrine", "spire", "catacomb", "ruin_hideout"], "factions": ["cult"], "bodies": ["bone_cult", "serpent_cult", "plague_lord"],
-   "named": true, "hp_k": 2.3, "poise": 50,
+   "named": true, "hp_k": 3.1, "poise": 50,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "gaze", "room": ["ward"]},

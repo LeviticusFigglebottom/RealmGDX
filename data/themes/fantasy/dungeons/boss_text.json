@@ -5,7 +5,6 @@
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
  "generic": {
   "title_unnamed": "the {body} of {place}",
-  "phase_reel": "{name} reels, and something in it changes.",
   "known_intro": "You remember what you were told: {known}",
   "book_prompt": "[E] Read {what}",
   "survivor_prompt": "[E] Hear {who} out",

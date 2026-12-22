@@ -41,9 +41,27 @@ class FakeSurfaces:
 		return int(coin[s])
 
 
+class FakeGame:
+	extends RefCounted
+	var subs := {}
+	func get_subsystem(n: String) -> Object:
+		return subs.get(n, null)
+	func register_subsystem(n: String, o: Object) -> void:
+		subs[n] = o
+
+
 class FakeSession:
 	extends RefCounted
 	var surfaces := FakeSurfaces.new()
+	var game_session := FakeGame.new()
+	var site_dungeon_roster: Dictionary = {}
+	var learnt: Array = []
+	func submit_sim_command(slot: int, op: StringName, args: Dictionary) -> Dictionary:
+		learnt.append([slot, String(op), args.duplicate()])
+		var sv := SiteDungeonSave.of(self)
+		if String(args.get("action", "")) == "boss_learn":
+			return {ok = true, result = sv.learn_boss(slot, String(args.site_id), String(args.arg))}
+		return {ok = false}
 	var purse = null
 	var deed_history: Array = []
 	var emitted: Array = []
@@ -263,8 +281,66 @@ func _initialize() -> void:
 	var tc := DbBossBook.card(tp)
 	_ok(String(c.name) == String(c2.name) and names.has(String(c.given)) and String(c.name).length() > String(c.given).length() and not bool(tc.named) and String(tc.name).contains(String(tc.body)),
 		"BU9 named: %s (same seed, same name); unnamed: %s" % [String(c.name), String(tc.name)])
+
+	# ---------------------------------------------------------------- BU10 the dragon over a region
+	var dp := _plan_for("lair", "great_beast", "frost_wyrm")
+	dp["kind"] = "dragon_roost"                 # the roost kind another part is adding: the dragon fits any body there
+	dp["site_id"] = "roost"
+	var town := 4242
+	var rs := FakeSession.new()
+	rs.site_dungeon_roster = {plans_by_site_id = {"roost": dp, "barrow": plan}, near_by_site_id = {"roost": {settlement_id = town, name = "Ashby"}, "barrow": {settlement_id = 99, name = "Elsewhere"}}}
+	var dcard := DbBossBook.card(dp, {settlement_id = town})
+	var day := 20
+	var raid := -1
+	for d in 7:
+		if DbBossRegion.raid_day({site_id = "roost", card = dcard}, d):
+			raid = d
+	var k_live := DbBossRegion.price_k(rs, town, "grain", raid + 1 if raid < 6 else 0)
+	var k_raid := DbBossRegion.price_k(rs, town, "grain", raid)
+	var k_far := DbBossRegion.price_k(rs, 99, "grain", day)
+	var k_stone := DbBossRegion.price_k(rs, town, "stone", day)
+	var rsave := SiteDungeonSave.of(rs)
+	rs.surfaces.coin[0] = 500
+	var trib := DbBossEnd.apply(rs, rsave, 0, "roost", "tribute", dp)
+	var k_trib := DbBossRegion.price_k(rs, town, "grain", day)
+	var rs2 := FakeSession.new()
+	rs2.site_dungeon_roster = rs.site_dungeon_roster
+	var rsave2 := SiteDungeonSave.of(rs2)
+	rsave2.slay(0, "roost", String(dcard.pack_key), dp)
+	var news := DbBossEnd.on_events(rs2, 0, "roost", ["boss_slain"], dp, {settlement_id = town})
+	var k_dead := DbBossRegion.price_k(rs2, town, "grain", day)
+	var talk_dead := DbBossTalk.tell(rs2, 0, town, "teller_a", false)
+	var R2: Dictionary = DbBossBook.rules().region
+	_ok(bool(dcard.region) and k_live > 1.05 and k_raid > k_live and k_raid <= float(R2.price_k_max) + 1e-6 and is_equal_approx(k_far, 1.0) and is_equal_approx(k_stone, 1.0)
+			and bool(trib.ok) and k_trib > 1.0 and k_trib < k_live and is_equal_approx(k_dead, 1.0) and news >= 2 and String(talk_dead.get("text", "")).contains(String(dcard.name)),
+		"BU10 %s over its town: food x%.2f (raid day x%.2f, cap %.2f), not elsewhere, not stone; tribute x%.2f; slain x%.2f and news (%d records): \"%s\"" % [String(dcard.name), k_live, k_raid, float(R2.price_k_max), k_trib, k_dead, news, String(talk_dead.get("text", ""))])
+	# planted: a runaway price factor in the data is held at the cap
+	var reg: Dictionary = DbBossBook.rules().region
+	var keep_k := float(reg.price_k)
+	reg["price_k"] = 3.0
+	var k_runaway := DbBossRegion.price_k(_fresh_roost(dp, town), town, "grain", day)
+	reg["price_k"] = keep_k
+	_ok(is_equal_approx(k_runaway, float(reg.price_k_max)), "BU10 planted: a price factor of 3.0 in the data is held at the cap (x%.2f)" % k_runaway)
+
+	# ---------------------------------------------------------------- BU11 the town's talk teaches a weakness
+	var ts := FakeSession.new()
+	var bpl := _plan_for("ruin_hideout", "bandits", "bandit")
+	bpl["site_id"] = "hideout"
+	ts.site_dungeon_roster = {plans_by_site_id = {"hideout": bpl, "barrow": plan}, near_by_site_id = {"hideout": {settlement_id = 7, name = "Ashby"}, "barrow": {settlement_id = 7, name = "Ashby"}}}
+	var heard := DbBossTalk.tell(ts, 0, 7, "teller_b")
+	var tsave := SiteDungeonSave.of(ts)
+	var again := DbBossTalk.tell(ts, 0, 7, "teller_b")
+	_ok(String(heard.get("site_id", "")) == "hideout" and String(heard.kind) == "rumour" and tsave.boss_known(0, "hideout").has("rumour") and String(heard.text).length() > 20
+			and again.is_empty() and not tsave.boss_known(0, "barrow").has("rumour"),
+		"BU11 \"Rumours?\" tells the bandit's weakness and it is learnt; asked again, nothing new; the barrow's (no rumour source) is never told: \"%s\"" % String(heard.get("text", "")))
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
+
+
+func _fresh_roost(dp: Dictionary, town: int) -> FakeSession:
+	var fs := FakeSession.new()
+	fs.site_dungeon_roster = {plans_by_site_id = {"roost": dp}, near_by_site_id = {"roost": {settlement_id = town}}}
+	return fs
 
 
 ## A real plan of `kind` whose boss pack is `body` of `faction` (the planner's own, the pack rewritten to the body).
