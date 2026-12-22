@@ -30,3 +30,6 @@ data_tools              mod_lint: themes/fantasy/structures/country_bridge.json 
 - mod_lint: both items came in with the trial-stage3 merge (country_bridge.json is worldgen2's), so likely the base's too.
 
 - SCRIPT ERROR: 0
+
+## Base check (14:10 UTC)
+test_spell_burns_house does not exist at trial-stage3 ff0909c1 (the merge-base), so there is no base verdict: the failures are this branch's own test against its own code. Your REQ_1222_140748_dungeons (fa0610d6) is queued near the front.
