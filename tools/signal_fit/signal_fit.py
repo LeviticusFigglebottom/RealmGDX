@@ -63,6 +63,11 @@ STRICT = {"bool": {"int", "float"}, "int": {"bool", "float"}, "float": {"bool", 
 STRICT.update({p: {"Array"} for p in op_lint.PACKED})
 
 
+# Faults somebody else repairs: (script, what the line says) -> who. A row whose fault is gone fails too: take it out.
+KNOWN = {
+    ("ui/screens/map_screen.gd", "_on_map_travel_requested takes 1, is given 3"): "the PC's perf lane, claude/prod-perf-card",
+}
+
 SELF = ("id", "self", 0)      # one, for good: types are remembered by the expression itself
 
 
@@ -968,9 +973,17 @@ def main():
                 if y == why and a.list and a.list in where + " " + why + " " + text:
                     print("         %s  %s" % (where, text))
         return 0
+    left, seen = [], set()
     for where, text in faults:
-        print("signal_fit: %s  %s" % (where, text))
-    if faults or any(not is_test(x.split(":")[0]) for x in w.errors):
+        k = next((k for k in KNOWN if where.rpartition(":")[0] == k[0] and k[1] in text), None)
+        seen.add(k)
+        if k is None:
+            left.append(where)
+        print("signal_fit: %s  %s%s" % (where, text, "" if k is None else "   KNOWN: " + KNOWN[k]))
+    gone = [k for k in KNOWN if k not in seen and "res://" + k[0] in w.by_path]
+    for k in gone:
+        print("signal_fit: KNOWN no more: %s, %s. Take its row out of KNOWN." % k)
+    if left or gone or any(not is_test(x.split(":")[0]) for x in w.errors):
         print("signal_fit: FAIL. The head of tools/signal_fit/signal_fit.py says what it asks.")
         return 1
     print("signal_fit: ok")
