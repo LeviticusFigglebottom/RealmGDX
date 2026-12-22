@@ -112,6 +112,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_real_t += dt
 	var pos: Vector3 = (pa as Node3D).global_position
 	var T := now_min(lv)
+	var ai: Variant = lv.get(&"ai_director")
+	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
+		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
 	for p: Dictionary in _near:
 		var vel: Vector3 = p.get("vel", Vector3.ZERO)

@@ -766,7 +766,7 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 		rs.append(rig)
 		if _style == null:
 			_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-		(b["anims"] as Array).append(RigAnimator.new(_style))
+		(b["anims"] as Array).append(RigAnimator.new(_style).fit(rig))
 		(b["looks"] as Array).append(got["look"])
 
 

@@ -1056,7 +1056,9 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &""
 		if a.held_r == &"spear":
 			kind = &"patrol"
-		elif a.held_r in [&"sack", &"tankard"]:
+		elif a.held_r == &"sack":
+			kind = &"sack"
+		elif a.held_r == &"tankard":
 			kind = &"carry"
 		elif a.act.has("rows") and not a.cycle_main:
 			kind = &"hoe"

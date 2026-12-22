@@ -292,6 +292,12 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# shoulder; the left arm keeps its swing.
 			# (the head leaves the fist on the little-finger side, AiProps.FIT: the grip's axis points forward, the head back)
 			_arms(p, {r = {fist = _bd(Vector3(-3.4, 3.5, 3.2)), fwd = Vector3(-0.05, -0.35, 0.94), up = Vector3(0.0, -0.8, -0.5), pole = Vector3(-0.6, -1.0, 0.2)}})
+		&"sack":
+			# A sack over the right shoulder (AiProps "sack"): the fist before the shoulder has it by the neck, the back gives
+			# to it a little, the left arm swings.
+			_arms(p, {r = {fist = _bd(Vector3(-3.4, 3.9, 3.0)), fwd = Vector3(-0.05, -0.35, 0.94), up = Vector3(0.0, -0.8, -0.5), pole = Vector3(-0.6, -1.0, 0.2)}})
+			_plus(p, &"torso", Vector3(4.0, 0.0, 2.0))
+			_plus(p, &"head", Vector3(-3.0, 0.0, -1.5))
 		&"run_play":
 			_plus(p, &"upper_arm_r", Vector3(0.0, 0.0, -18.0))
 			_plus(p, &"upper_arm_l", Vector3(0.0, 0.0, 18.0))
@@ -303,4 +309,4 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
-		&"tally", &"shoulder", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
+		&"tally", &"shoulder", &"sack", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
