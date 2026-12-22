@@ -116,3 +116,11 @@ No edit in `game/ui/`, `game/rig/`, `game/world/settlement/`, `game/world/region
 - Books on shelves (a library or a shrine's book) are not readable objects; the traveller's book is a ware.
 - The region (`REALM_REGION=1`): see REACH_rumours.md.
 - Rumours about far towns (Chronicle settlements beyond the valley) are not told: only what can be walked to.
+
+## Gates run (2026-12-22, Linux headless)
+
+`test_rumours_model` 24/24, `test_rumours_journey` 12/12 (0 SCRIPT ERROR); neighbours `test_valley_life_hook` 5/5,
+`test_ws3_talk` 19/19, `test_region_places` 31/31 (it reads `_map_world_pins`); `data_tools_ci.sh` 75/76 then the one
+failure fixed (mod_lint spec: `surfacing/rumours.json` added to `data/packs/registries.json`; its test file 159/159);
+`overhaul_checks_ci.sh` OK; theme_lint 0 T01 (baseline unchanged), l10n_lint 0/0, input_lint --strict-raw 0,
+raw_rng_lint 0, save_audit --check OK, datalint 0, fork_drift fresh, config_reach 0 errors. No Makefile (no `make lint`).
