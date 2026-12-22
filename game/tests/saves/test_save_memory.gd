@@ -99,6 +99,10 @@ func _run() -> void:
 			chron = null
 		var r2 := await p.save_once("quickload")
 		await create_timer(1.0).timeout
+		if not planted:
+			for i in old.size():
+				if (old[i] as WeakRef).get_ref() != null:
+					print("  still there: %s refs %d" % [["chronicle", "hub_cc", "travel", "hub_notables"][i], ((old[i] as WeakRef).get_ref() as RefCounted).get_reference_count() - 1])
 		gone.append([had and bool(r2["ok"]), old.filter(func(w: WeakRef) -> bool: return w.get_ref() != null).size()])
 	_ok(gone == [[true, 0], [true, 1]], "M6 after F9 nothing of the world before it is left; planted, a call that keeps its Chronicle is seen %s" % str(gone))
 	print("SAVE MEMORY: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
