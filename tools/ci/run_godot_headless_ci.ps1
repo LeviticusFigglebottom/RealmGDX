@@ -176,6 +176,8 @@ $godotSuites = @(
     # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
     @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
+    # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
+    @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
     @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
     # Audit 1 item 5 (cloud W): the merchant's trade, played from New Journey by button, key and card clicks.
@@ -334,6 +336,8 @@ $godotSuites = @(
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # AUDIT_1 item 4 (cloud X fix-forge): five E presses at the forge, grooming twice at the stables, a night, the forge again.
     @{ Name = "test_fix_forge"; Script = "res://tests/life/test_fix_forge.gd" },
+    # AUDIT_1 #4, the grooming on its own: once a day, an hour, per slot, saved; its own planted fault (about 3 min).
+    @{ Name = "test_groom_bound"; Script = "res://tests/life/test_groom_bound.gd" },
     # Cloud X fix (AUDIT_1 item 9): theft and arson charged, Resist costs, the verdict clears the warrant, one wanted record (about 4 min)
     @{ Name = "test_fix_crime"; Script = "res://tests/life/test_fix_crime.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
@@ -403,6 +407,8 @@ $godotSuites = @(
     @{ Name = "test_rumours_model"; Script = "res://tests/rumours/test_rumours_model.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).
     @{ Name = "test_rumours_journey"; Script = "res://tests/rumours/test_rumours_journey.gd" },
+    # Cloud U: the valley's map on a market stall's card: one price, the same knowledge, once a slot (about 4 min).
+    @{ Name = "test_map_stall"; Script = "res://tests/rumours/test_map_stall.gd" },
     # Cloud Z: the lanes fit together in Belorgard: use points, door and waystone steps, the square, one owner of the interact key (about 6 min).
     @{ Name = "test_z_belorgard_fit"; Script = "res://tests/z/test_z_belorgard_fit.gd" },
     # Cloud Z (QA audit 1 item 3): E does what the HUD's words say and nothing where it shows none, from New Journey by the buttons and the E key (about 2 min).
@@ -566,6 +572,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" },
         # Cloud U part 6: the measured ride, 20 km in each of the six presets (about 30 min on Linux; bands in the test).
         @{ Name = "test_measured_ride"; Script = "res://tests/ride/test_measured_ride.gd" },
+        # Cloud U: a region road ridden from one settlement to another (REALM_REGION=1), people met per km, traffic-off fault (about 4 min).
+        @{ Name = "test_region_ride"; Script = "res://tests/roadlife/test_region_ride.gd" },
         # Cloud CT: thirty kinds in a planned city laid beside Belorgard, used door to door as a player, a save, a siege (about 30 min).
         @{ Name = "test_town_city_walk"; Script = "res://tests/townlife/test_town_city_walk.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.

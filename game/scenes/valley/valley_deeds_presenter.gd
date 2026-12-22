@@ -304,6 +304,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if law != null and not law.pack_goods(player_slot).is_empty():
 		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
+	choices.append_array(ValleyRumours.stall_choices(valley))   # cloud U: the valley's map, as the innkeeper sells it
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
@@ -412,6 +413,10 @@ func _on_choice(id: String) -> void:
 				_reopen_stall()
 			elif id.begins_with("sell:"):
 				_toast(sell_good(StringName(id.trim_prefix("sell:"))))
+				_reopen_stall()
+			elif id.begins_with("rumours:"):
+				_toast(ValleyRumours.stall_buy(valley, id))
+				dl.reconcile_purse(player_slot)
 				_reopen_stall()
 			elif id == "offer_goods":
 				close_card()
