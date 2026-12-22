@@ -34,6 +34,11 @@
       "doc": "Perspective, vertical field of view, and first-person camera bob (GAPS G-33, docs/RIG.md)."
     },
     {
+      "id": "graphics",
+      "label": "Graphics",
+      "doc": "How finely the world is drawn: one preset (or the one detected for this machine), and each part of it by itself."
+    },
+    {
       "id": "display",
       "label": "Display",
       "doc": "Client draw distance, window mode, vertical sync, and overall UI scale."
@@ -342,6 +347,173 @@
       "scope": "per_player",
       "per_player": true,
       "doc": "When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3)."
+    },
+    {
+      "key": "graphics.quality",
+      "type": "enum",
+      "default": "auto",
+      "values": [
+        "auto",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Preset for the whole picture. auto = chosen from the machine and confirmed by a measurement (GraphicsAuto, GraphicsMeter)."
+    },
+    {
+      "key": "graphics.render_scale",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "50",
+        "60",
+        "75",
+        "85",
+        "100"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Resolution of the 3D picture in percent of the window; the interface is always drawn whole. preset = as detected, else 100."
+    },
+    {
+      "key": "graphics.adaptive_scale",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "on"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Lowers the 3D resolution while the graphics card is hard pressed. preset = on at Low and Medium, off at High and above."
+    },
+    {
+      "key": "graphics.fps_cap",
+      "type": "enum",
+      "default": "off",
+      "values": [
+        "off",
+        "30",
+        "60",
+        "90",
+        "120",
+        "144"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Frame rate limit in frames per second; off = uncapped (vertical sync still applies)."
+    },
+    {
+      "key": "graphics.antialiasing",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "2x",
+        "4x"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Multisample edge smoothing."
+    },
+    {
+      "key": "graphics.shadows",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Detail and reach of the sun's shadows."
+    },
+    {
+      "key": "graphics.lamp_shadows",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "low",
+        "medium",
+        "high"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "How many lamps and fires cast shadows at once."
+    },
+    {
+      "key": "graphics.contact_shade",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "on"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Ambient occlusion: soft shade in corners and under eaves."
+    },
+    {
+      "key": "graphics.bounce_light",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "on"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Global illumination: light carried from lit ground to walls. The dearest option."
+    },
+    {
+      "key": "graphics.glow",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "on"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Bloom round lit windows, lamps and spells."
+    },
+    {
+      "key": "graphics.mist",
+      "type": "enum",
+      "default": "preset",
+      "values": [
+        "preset",
+        "off",
+        "on"
+      ],
+      "group": "graphics",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Volumetric mist and light shafts, where a place has them."
     },
     {
       "key": "display.render_distance",

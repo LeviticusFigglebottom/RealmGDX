@@ -1290,6 +1290,8 @@ func set_graphics_quality_preset(preset_label: String) -> void:
 			rd_target = 384
 	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
 		prefs_store.set_pref(player_slot, "display.render_distance", rd_target, true, is_host_caller)
+	if prefs_store != null and prefs_store.has_pref("graphics.quality"):
+		prefs_store.set_pref(player_slot, "graphics.quality", preset_label.to_lower(), true, is_host_caller)
 	_apply_graphics_settings()
 
 

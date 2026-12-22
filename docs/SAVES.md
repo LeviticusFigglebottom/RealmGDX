@@ -442,6 +442,7 @@ folders) to a chunk.
 | `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
 | `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
 | `game/core/shipped_cache.gd` | `none:cache` | - | P1 perf: copies a freshly written field, craft or dungeon cache into the export's `res://shipped_cache/` (bake mode only, `REALM_BAKE_SHIPPED`); read-only in the game |
+| `game/polish/graphics_auto.gd` | `none:client-prefs` | - | what the first run found of this machine and measured in the valley (`user://graphics_auto.json`): a rung of the graphics ladder, the hardware print and the words Settings shows; found again when the card or the screen changes, or by Detect Again |
 | `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; and their finished meshes (`user://cache/craftpf_<key>.bin`, same key plus the native library's stamp); rebuilt when missing |
 | `game/world/grammar/voxel_overworld.gd` | `none:cache` | - | P1 perf: finished valley terrain meshes (`user://cache/voxel_terrain_<key>.bin`, zstd), keyed by the field's source key, the mesher script and the engine version; written on a worker and renamed into place, rebuilt when missing |
 | `game/world/grammar/voxel_terrain_field.gd` | `none:cache` | - | valley voxel field cache (`user://cache/voxel_field_<key>.bin`, zstd), keyed by its inputs; rebuilt when missing |

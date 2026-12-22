@@ -64,6 +64,8 @@ func _run() -> void:
 		orient.choose("hide")
 		await _seconds(0.5)
 	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)      # the preset turns it on
+	root.scaling_3d_scale = 1.0
 	lv.call("set_live_weather", "clear")
 	# The largest settlement of this plan.
 	var rec: Dictionary = {}

@@ -1,0 +1,21 @@
+{
+  "format": "realm-graphics-auto",
+  "schema_version": 1,
+  "doc": "How a first run picks its graphics (game/polish/graphics_auto.gd): the machine gives a starting rung, a short measurement in the valley moves it up or down the ladder. Every rung keeps the art: what changes is resolution, shadow detail, and how many effects are worked out finely.",
+  "frame_target_hz": 60,
+  "over": 0.9,
+  "under": 0.4,
+  "max_moves": 4,
+  "ladder": [
+    ["low", 0.5], ["low", 0.6], ["low", 0.75], ["medium", 0.75], ["medium", 0.85], ["high", 0.85], ["high", 1.0], ["ultra", 1.0]
+  ],
+  "by_video_mb": [[3500, "low"], [7500, "medium"], [15000, "high"]],
+  "most": "ultra",
+  "discrete_unknown": "high",
+  "integrated": "low",
+  "few_threads": 4,
+  "few_threads_most": "medium",
+  "little_ram_mb": 9000,
+  "little_ram_most": "medium",
+  "megapixels": {"low": 2.1, "medium": 2.8, "high": 4.0, "ultra": 8.3}
+}

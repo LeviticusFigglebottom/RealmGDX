@@ -1,7 +1,7 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
 ##   - InputBinder (130 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
-##   - ClientPrefsStore (43 prefs: 37 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
+##   - ClientPrefsStore (54 prefs: 48 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (276 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
 ##   - MainMenu scene (UiSkin neutral + hearthfolk, Continue/Load .rlmsav, New Game wizard -> start_world,
@@ -150,13 +150,13 @@ func _test_input_binder() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T2: ClientPrefsStore (43 prefs: camera.fp_weapon_distance, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
+# T2: ClientPrefsStore (54 prefs: eleven graphics.*, camera.fp_weapon_distance, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
 # ------------------------------------------------------------------------------
 
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 43, "prefs_43_total", "got %d" % ps.pref_count())
+	_check(ps.pref_count() == 54, "prefs_54_total", "got %d" % ps.pref_count())
 	_check(ps.per_player_count() == 37, "prefs_37_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
 	_check(ps.groups_ordered.size() == 7, "prefs_7_groups", "got %d" % ps.groups_ordered.size())

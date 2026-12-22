@@ -3107,6 +3107,10 @@ func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
 
 func _apply_initial_graphics_quality() -> void:
 	var target_preset := _GraphicsQuality.current_preset
+	if prefs_store != null and prefs_store.has_pref("graphics.quality"):
+		graphics_quality_summary = _GraphicsQuality.apply_prefs(prefs_store, local_slot, self, get_viewport())
+		GraphicsMeter.mount(self, prefs_store, local_slot)
+		return
 	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
 		var rd := int(prefs_store.get_pref(local_slot, "display.render_distance"))
 		if rd <= 140:

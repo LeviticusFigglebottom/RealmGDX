@@ -46,6 +46,7 @@ const JOURNEY_KEYS: Array[String] = [
 ]
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
+const BenchRideT := preload("res://scenes/bench_ride.gd")
 const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
 const WorldParkingT := preload("res://scenes/world_parking.gd")
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
@@ -163,6 +164,7 @@ func _ready() -> void:
 	# Release flow probe (tools/release_pkg/test_exported_exe_smoke.ps1 -FlowProbe): inert unless `--flow-probe` is passed.
 	if parse_cli_on_ready and not bool(cli_options.get("check_boot", false)):
 		ReleaseFlowProbeT.attach_if_requested(self, OS.get_cmdline_user_args())
+		BenchRideT.attach_if_requested(self, OS.get_cmdline_user_args())      # inert unless `--bench-ride=` is passed
 
 
 func _exit_tree() -> void:
