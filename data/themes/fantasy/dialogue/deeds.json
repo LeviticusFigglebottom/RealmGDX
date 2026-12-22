@@ -192,7 +192,7 @@
       {"t": "you brought peace to {fact.place}, and the gods know it needed some#deeds.distortion#", "tags": ["pious"]}
     ],
     "deeds.what.Betray": [
-      "you betrayed {fact.victim}#deeds.distortion#", {"t": "you sold {fact.victim} out for a handful of silver#deeds.distortion#", "tags": ["dark"]},
+      "you betrayed {fact.victim}#deeds.distortion#", {"t": "you sold {fact.victim} out for a handful of coin#deeds.distortion#", "tags": ["dark"]},
       {"t": "you swore an oath to {fact.victim} and broke it before the ink was dry#deeds.distortion#", "tags": ["honest"]},
       {"t": "you turned your coat on {fact.victim}, quick as a weathervane#deeds.distortion#", "tags": ["folksy"]},
       {"t": "you broke bread with {fact.victim} and broke faith the same evening#deeds.distortion#", "tags": ["whimsy", "dark"]},

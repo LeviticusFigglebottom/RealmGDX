@@ -1809,11 +1809,11 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — Buy %d cp / Sell %d cp (%s)" % [
+			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
 				String(r["label"]),
-				int(r["shop_buy_cp"]),
-				int(r["shop_sell_cp"]),
-				String(r["band"]).capitalize(),
+				VoiceWords.money(int(r["shop_buy_cp"])),
+				VoiceWords.money(int(r["shop_sell_cp"])),
+				String(r["band"]),
 			])
 		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
 

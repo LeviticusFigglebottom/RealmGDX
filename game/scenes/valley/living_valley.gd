@@ -4525,7 +4525,7 @@ func _tick_combat_feedback(dt: float) -> void:
 				var mp := float(cur.get("max_poise", 0.0))
 				var po_r := clampf(float(cur.get("poise", 0.0)) / mp, 0.0, 1.0) if mp > 0.0 else -1.0
 				if String(cur.get("state", "")) == "staggered":
-					sub = "Reeling - strike!"
+					sub = "Reeling: strike now"
 					po_r = 0.0 if mp > 0.0 else -1.0
 				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, po_r, sub):
 					hud.show_combat_target(String(cur.get("name", "Target")), hp_r, sub, 0.6)
@@ -4593,11 +4593,11 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 		var armor_t := String(hit_info.get("armor_type", ""))
 		var tag := "-%.0f%s" % [dmg, (" · " + armor_t.capitalize()) if armor_t != "" and armor_t != "none" else ""]
 		if bool(hit_info.get("blocked", false)):
-			tag = "BLOCKED · -%.0f" % dmg
+			tag = "Blocked · -%.0f" % dmg
 		elif bool(hit_info.get("guard_broken", false)):
-			tag = "GUARD BROKEN · -%.0f" % dmg
+			tag = "Guard broken · -%.0f" % dmg
 		elif bool(hit_info.get("is_headshot", false)):
-			tag = "CRIT · -%.0f" % dmg
+			tag = "A telling blow · -%.0f" % dmg
 		hud.show_combat_target(tname, hp_val / mhp_val, tag, 3.2)
 	_hud_last_sig = ""
 
