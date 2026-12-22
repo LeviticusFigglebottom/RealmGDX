@@ -84,6 +84,7 @@ func _new_host(vp: SubViewport, session: Object, strings: UiStrings, slot: int) 
 	host.player_slot = slot
 	host.manage_mouse_mode = false
 	host.input_enabled = false
+	host.include_out_of_play = true   # this suite tests every page's model and verbs, the out-of-play ones too
 	vp.add_child(host)
 	host.bind({"session": session, "strings": strings})
 	return host

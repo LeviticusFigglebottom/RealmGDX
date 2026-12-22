@@ -2880,6 +2880,11 @@
    "collections": []
   },
   {
+   "id": "ui.out_of_play",
+   "match": "ui/out_of_play.json",
+   "collections": []
+  },
+  {
    "id": "ui.codex_words",
    "match": "ui/codex_words.json",
    "collections": [

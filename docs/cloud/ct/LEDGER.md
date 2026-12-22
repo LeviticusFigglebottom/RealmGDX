@@ -1,6 +1,6 @@
 # The Realm Ledger audit (cloud CT)
 
-What every ledger page, realm-house simulation and "pillar" simulation is, what a player can do with it in the walked world today, what it shares with the lanes' real systems, and one verdict. Read-only audit of `claude/cloud-ct-ledger` at `5aa3411e`; every line number is at that commit. The touch points for carrying out the verdicts are in `inventory.json` beside this file.
+What every ledger page, realm-house simulation and "pillar" simulation is, what a player can do with it in the walked world today, what it shares with the lanes' real systems, and one verdict. Audit of `claude/cloud-ct-ledger` at `5aa3411e` (every line number is at that commit); what was done with it is section 5.
 
 **The verdicts.** *keep*: a player meets it in the walked world. *join*: its rules or words go into a CT business that exists. *hide*: no way for a player to meet it; it leaves the ledger, the hub, the prompts and New Journey's rules by one list in data; its code, its tests and its saved state stay.
 
@@ -210,21 +210,52 @@ Tally: Wave 5: 6 join, 1 keep, 41 hide. Wave 6: 7 keep (each has its own world c
 
 ## 4. The ledger that is left
 
-Ten pages, each about something the player has met, in four chapters. The two the lead listed that should go: **camp** (no world door reaches its camp: section 1) and **character** (a third copy of the hub's I and K pages). Next in line if fewer are wanted: market (the hub Market page) and codex (the World Codex screen).
+Nine pages in five chapters, each about something the player has met. Beyond the audit's two (camp, character) the
+lead also took **codex** off the ledger: it is the same World Codex the pause menu and the title open, and its chapters
+VII-X still quote the old houses' tables (for the codex's owner; see "Not done" below).
 
 | chapter | page | what the player has met |
 |---|---|---|
 | Journey | journal | the notice board, quests, story lines |
 | Journey | atlas | the wayfarers' waystone and its roads |
-| Journey | codex | the waystones, sites and roads that teach it |
 | Livelihood | market | the stalls |
 | Livelihood | needs | hunger, sleep, illness (when Needs: Full is on) |
-| Livelihood | workshop | the forge, the kitchen, the bench (moved here from 'pursuits'; drop its M13 commission and reserved-craft sections) |
+| Pursuits | workshop | the forge, the kitchen, the bench |
 | Arms | war_band | the muster at the training yard |
 | Arms | companions | the companions met in town |
 | Law and court | law | the watch, the lock-up, the assize |
 | Law and court | civic | houses bought at their doors, factions, decrees |
 
-The 'pursuits' and 'houses' chapters are then empty and drop out of the tabs (`realm_ledger_host.gd` `_chapters` already skips an empty chapter). Before the journey: new_journey, theme_choice, mods stay as they are.
+Before the journey: new_journey, theme_choice, mods stay as they are.
 
-Plain words: the page and section titles are `ledger.page.*` and `ledger.section.*` in `ui/strings/en_ui.json`; the house and pillar texts that shout (QA QUALITY.md 1.1) leave with the hidden sims, but the codex still quotes their tables (README).
+## 5. How it was carried out
+
+- **One list in data:** `data/ui/out_of_play.json`, read by `OutOfPlay` (`game/ui/out_of_play.gd`): 18 pages, 59 realm
+  houses (12 of them `joined_into` a business), 47 Wave 5 pillars (6 joined), 6 New Journey rules. A house or pillar with
+  its own copy in the world (section 2 and 3 "keep") is not on the list.
+- **Ledger:** `LedgerSpecs.page_ids()` / `pages_of_chapter()` leave out listed pages; the index, "show every page" and
+  opening a page by name all go through them (`all_page_ids()` keeps every page for the hidden pages' own tests). With the
+  house pages gone, opening the ledger no longer builds the six realm-house hubs or joins the player to them.
+- **Prompts:** the waystones no longer build or announce a listed pillar (`valley_pillar_hub.gd`); a stone whose pillars
+  are all listed says its motto.
+- **New Journey:** `M6SchemaConfig.is_offered` refuses a listed rule (253 offered, was 259); `tools/config_reach` counts
+  the same way. A listed rule keeps its value and still travels with a journey.
+- **Saves:** unchanged. A save holding a hub's state still loads; with the hub never built its state is carried through
+  the next save untouched (`valley_extended_save.gd`, the staged branches).
+- **Tests:** the six hub suites, `test_m12_hub_world_ripples_e2e` and `test_election_campaign_sim` moved from the core
+  list to the full profile; none deleted.
+- **Words on the pages left:** the workshop's pot and billet say how hot in words, not degrees; the realm's collectors
+  and tolls say "copper", not "cp" or "coin".
+- **Proof:** `game/tests/ledger/test_ledger_as_player.gd` (core): New Journey by its buttons, the ledger's own key,
+  chapters by `menu_tab_next`, plaques by `ui_*` keys and `ui_accept`, every verb on every card pressed once; nine pages,
+  nothing dead, nothing shouting; planted faults (an empty list, shouting, a raw id, a second money word) caught.
+
+## 6. Not done, and for whom
+
+- The **codex** (pause menu, title) still has chapters VII-X quoting the old houses' and pillars' tables, and the
+  waystones still mark three of a chapter's entries as discovered (`test_waystone_stones` expects it): the codex's owner.
+- The **joined businesses** are all region-only kinds (`docs/cloud/ct/REACH.md`): with the region off a default journey
+  meets Belorgard's seven, not these. They are proved in a planned city laid into the valley (`town_life_extra_towns`).
+- The **guild** and **learned** standings now come from a person's role only, since the institutions hub is no longer
+  built by opening the ledger (`who_may.gd`).
+- **Homestead**: hiding the page removes the only panel view of N's family records; N's family is met at its own cards.
