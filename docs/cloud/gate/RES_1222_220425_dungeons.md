@@ -38,13 +38,15 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (22:23 UTC, 4 of 28 runs)
+## The other suites (22:27 UTC, 6 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
 | test_orientation_live | PASS | 330 | 4.1 |
 | test_overhaul_p4_valley_world | PASS | 187 | 4.8 |
 | test_live_play_fixes_b | **red** (rc=1) | 187 | 4.6 |
+| test_home_land | **red** (rc=1) | 647 | 3.0 |
+| test_region_readers | PASS | 170 | 2.2 |
 
 test_live_play_fixes_b:
 ```
@@ -52,6 +54,14 @@ test_live_play_fixes_b:
   [FAIL][ONBOARD] OnboardingCard stays compact across all 5 beats (max_h=280.0px, max_min_h=280.0px <= 220px), hud_iron wash card (no flat bordered panel), 0 'SLOT' text
   [FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=106, mesh_surfaces=165, multimeshes=17, structures=35, floating=0)
   [FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=106, mesh_surfaces=165, multimeshes=17, structures=35, floating=0)
+```
+
+test_home_land:
+```
+FAIL the old save: its own ground
+FAIL saved again and loaded: its own ground
+FAIL and stands on the old ground
+SUMMARY 3 FAILED
 ```
 
 SCRIPT ERROR 0
