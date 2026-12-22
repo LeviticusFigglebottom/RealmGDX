@@ -594,6 +594,12 @@ func _last_deed_event(agent: int, deed_kind: int) -> int:
 	return best
 
 
+## Cloud SK: the coin a stall theft of `coin` takes for `slot` (x roguery.lift_mult; the keeper's purse still caps it).
+static func lift_coin(p_session: Object, slot: int, coin: int) -> int:
+	var bk := SkillBook.of(p_session) if p_session != null else null
+	return roundi(float(coin) * (bk.fx(slot, "roguery.lift_mult") if bk != null else 1.0))
+
+
 ## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
 func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1) -> Dictionary:
 	ensure()
@@ -605,7 +611,7 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	# risk worth taking), bounded THEFT_COIN..THEFT_MAX_COIN; a caller may name the coin.
 	if coin < 0:
 		coin = clampi(till / THEFT_SHARE, THEFT_COIN, THEFT_MAX_COIN)
-	var take := mini(coin, till)
+	var take := mini(lift_coin(session, slot, coin), till)   # cloud SK: roguery.lift_mult
 	if take <= 0:
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
@@ -618,7 +624,9 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	if law != null:
 		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
-	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else " Under the hood, nobody knows your face."), "deed")
+	# cloud SK: unhooded and unnamed (roguery.name_range_mult): nobody who saw stood near enough to know you.
+	var unnamed_line := " Under the hood, nobody knows your face." if law != null and law.disguised(slot) else " Nobody who saw stood near enough to know your face."
+	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)] + ("" if named else unnamed_line), "deed")
 	return rec
 
 

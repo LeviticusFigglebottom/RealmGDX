@@ -355,7 +355,7 @@ func _region_on() -> void:
 	var wet_slot := -1
 	var pool: Dictionary = {}
 	for s: Variant in sd.slots.keys():
-		var pls: Array = ((sd.state(int(s)).built as Dictionary).get("water_pools", []) as Array)
+		var pls: Array = ((sd.state(int(s)).get("built", {}) as Dictionary).get("water_pools", []) as Array)   # a level still being built ahead has none yet
 		if not pls.is_empty():
 			wet_slot = int(s)
 			pool = pls[0]

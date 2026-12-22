@@ -682,6 +682,7 @@ func _register_session_subsystems() -> void:
 	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
 	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
+	SkillBook.of(self)  # cloud SK: skill trees (PLYR, skill_book)
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
 	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)
@@ -2927,6 +2928,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 			if not bool(aw.get("ok", false)):
 				return aw
 			res["path"] = String(aw.get("path", abs_target))
+			res["envelope"] = aw.get("envelope", {})
 		else:
 			if FileAccess.file_exists(stage_p):
 				DirAccess.remove_absolute(stage_p)
@@ -2944,7 +2946,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 					var aw2 := SaveGame.atomic_write(written_path, stamped2["bytes"], false, "")
 					if not bool(aw2.get("ok", false)):
 						return aw2
-					res["envelope"] = stamped2["envelope"]
+					res["envelope"] = aw2["envelope"]
 
 	if not bool(res.get("ok", false)):
 		return res

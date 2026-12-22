@@ -153,6 +153,10 @@ var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
 ## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
 ## (reach_add_m, poise_mult, pierce_add).
 var skill_mods: Dictionary = {}
+## Cloud SK: the athletics perks felt on the player's own body (put by game/scenes/valley/sk/hooks/sk_hooks_grit.gd;
+## {} = none): "sprint_mult" (top sprint speed), "wind_mult" (stamina regen), "swim_mult" (stroke), "land_mult" (how
+## much a hard landing checks the stride).
+var athletic_mods: Dictionary = {}
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
@@ -472,7 +476,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen))
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)))  # cloud SK
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -522,7 +526,7 @@ func _move(dt: float) -> void:
 		var dec_t := SPRINT_RAMP_SEC * (0.55 if (crouched or move_dir.length_squared() <= 0.01) else 0.75)
 		sprint_ramp = maxf(0.0, sprint_ramp - dt / maxf(dec_t, 0.01))
 	sprint_blend = sprint_ramp * sprint_ramp * (3.0 - 2.0 * sprint_ramp)
-	move_speed = CROUCH if crouched else lerpf(WALK, SPRINT, sprint_blend)
+	move_speed = CROUCH if crouched else lerpf(WALK, SPRINT * float(athletic_mods.get("sprint_mult", 1.0)), sprint_blend)  # cloud SK
 	if md.dot(fwd) < -0.3:
 		move_speed *= BACKPEDAL
 	if fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK or anim.ready:
@@ -547,6 +551,8 @@ func _move(dt: float) -> void:
 		busy_slow *= lerpf(1.0, 1.0 - 0.28 * _landing_absorb_k, absorb_w)
 		_landing_absorb_t = maxf(0.0, _landing_absorb_t - dt)
 	var want := move_dir * move_speed * busy_slow
+	if is_swimming:
+		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
@@ -642,7 +648,7 @@ func _move(dt: float) -> void:
 		if fall_speed > 1.2:
 			_landing_dip_v -= landing_impact * 2.4
 			_landing_absorb_t = LANDING_ABSORB_SEC
-			_landing_absorb_k = landing_impact
+			_landing_absorb_k = landing_impact * float(athletic_mods.get("land_mult", 1.0))  # cloud SK
 		_peak_fall_speed = 0.0
 		landed.emit(landing_impact, fall_speed)
 		noise.emit(&"land", global_position)

@@ -40,6 +40,9 @@ const UI_EQUIP_SLOTS: Array[Dictionary] = [
 	{"id": "feet", "label": "Feet", "ledger_slot": "feet:mid", "fallbacks": ["feet:over", "feet:mid"], "side": 1, "ghost": "boot"},
 ]
 const PACK_COLS := 6
+## The figure gives some of its width to the words beside it at a large text size.
+const DOLL_W := 212.0
+const DOLL_W_LARGE_TEXT := 176.0
 
 const STRINGS := {
 	"ui.inv.title": "Satchel and Belt",
@@ -262,6 +265,8 @@ func apply_skin(
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
 		text_scale = p_text_scale
+	if _doll != null:
+		_doll.custom_minimum_size.x = DOLL_W if text_scale <= 1.25 else DOLL_W_LARGE_TEXT
 	if p_viewport_h > 0:
 		viewport_h_override = p_viewport_h
 
@@ -704,9 +709,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_coin_lbl)
 
 	# Toolbar: satchel sections on the left, the load meter on the right.
-	var tool_row := HBoxContainer.new()
+	var tool_row := Page.WordRow.new()
 	tool_row.name = "FilterRow"
-	tool_row.add_theme_constant_override("separation", 6)
+	tool_row.separation = 6
 	root_v.add_child(tool_row)
 
 	for fid: StringName in FILTER_ORDER:
@@ -728,7 +733,6 @@ func _ensure_ui() -> void:
 	_load_lbl.name = "LoadLabel"
 	_load_lbl.theme_type_variation = "SectionLabel"
 	_load_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_load_lbl.clip_text = true
 	load_box.add_child(_load_lbl)
 
 	_load_bar = ProgressBar.new()
@@ -792,7 +796,7 @@ func _ensure_ui() -> void:
 	row.add_child(stage)
 	_doll = PaperDoll.new()
 	_doll.name = "PaperDoll"
-	_doll.custom_minimum_size = Vector2(212, 330)
+	_doll.custom_minimum_size = Vector2(DOLL_W, 330)
 	_doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_doll.focus_mode = Control.FOCUS_NONE
 	_doll.tooltip_text = "Drag to turn. Scroll to look closer."

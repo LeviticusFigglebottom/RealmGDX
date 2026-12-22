@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Medicine",
+    "doc": "Herbs, draughts and the care of the sick and the hurt: brewed at the wise-woman's bench, learned at the healer's door and in the field.",
+    "work": "healing craft"
+  },
+  "perks": {
+    "medicine_1a": {
+      "name": "Steady Hand at the Still",
+      "doc": "Your draughts at the wise-woman's bench come out 15% stronger: better medicine, and a buyer pays more for it."
+    },
+    "medicine_1b": {
+      "name": "Keep Your Distance",
+      "doc": "You know how a fever passes: standing near a coughing neighbour gives it to you less often (seven tenths of the chance)."
+    },
+    "medicine_2a": {
+      "name": "Field Dressing",
+      "doc": "Your band's fallen get up sooner: a downed member lies 30% less long before standing again."
+    },
+    "medicine_2b": {
+      "name": "Healer's Courtesy",
+      "doc": "Matron Edyth sells to a fellow healer: her remedies cost you a quarter less."
+    },
+    "medicine_3a": {
+      "name": "Push Through",
+      "doc": "Hunger, thirst and sickness slow your breath back less: you feel only three quarters of the slowdown."
+    },
+    "medicine_3b": {
+      "name": "Bind and Brace",
+      "doc": "A downed member of your band gets up with 15% more of their health."
+    },
+    "medicine_4a": {
+      "name": "Know the Fever",
+      "doc": "A night's sleep doses your own felt sickness with its plain remedy, free. No trip to the healer for a common ague."
+    },
+    "medicine_4b": {
+      "name": "Strong Steeping",
+      "doc": "Your bench brews come out a fifth stronger."
+    },
+    "medicine_5a": {
+      "name": "Battlefield Surgeon",
+      "doc": "Your band's downed get up a fifth sooner and with 10% more health."
+    },
+    "medicine_5b": {
+      "name": "Hardened Body",
+      "doc": "You catch the fever less (seven tenths) and feel less of what hunger and sickness take (85%)."
+    },
+    "medicine_6a": {
+      "name": "Apothecary's Bargain",
+      "doc": "Your bench brews come out 15% stronger, and Edyth's remedies cost you 15% less."
+    },
+    "medicine_6b": {
+      "name": "Splint and Sling",
+      "doc": "A downed member of your band gets up with 15% more health."
+    },
+    "medicine_7a": {
+      "name": "Clean Hands",
+      "doc": "You almost never take the fever from a neighbour: six tenths of the chance."
+    },
+    "medicine_7b": {
+      "name": "Up, Soldier",
+      "doc": "Your band's downed lie 30% less long before getting up."
+    },
+    "medicine_8a": {
+      "name": "Herbwife's Habits",
+      "doc": "You feel only four fifths of the needs' slowdown, and your bench brews come out a tenth stronger."
+    },
+    "medicine_8b": {
+      "name": "Trusted at the Door",
+      "doc": "Edyth's remedies cost you 30% less."
+    },
+    "medicine_9a": {
+      "name": "Field Hospital",
+      "doc": "Your band's downed get up 15% sooner and with 12% more health."
+    },
+    "medicine_9b": {
+      "name": "Master Distiller",
+      "doc": "Your bench brews come out a fifth stronger."
+    },
+    "medicine_10a": {
+      "name": "The Village Physic",
+      "doc": "Your bench brews come out 30% stronger: the best draughts in the valley."
+    },
+    "medicine_10b": {
+      "name": "No One Left Behind",
+      "doc": "Your band's downed get up in 40% less time and with a fifth more of their health."
+    }
+  }
+}

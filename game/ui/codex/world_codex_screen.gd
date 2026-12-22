@@ -351,7 +351,14 @@ func _build_left_page() -> void:
 	var small := compact_inset_mode
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	_left_page.add_child(v)
+	# Larger text on a low screen: the head, the search and the filter words took the whole page and the list under
+	# them had no height at all. The list keeps some lines, and the page scrolls when it must.
+	var page_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	page_scroll.name = "IndexPageScroll"
+	_left_page.add_child(page_scroll)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(v)
 
 	var head := HBoxContainer.new()
 	head.name = "ChapterHead"
@@ -400,6 +407,7 @@ func _build_left_page() -> void:
 	_index_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_index_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_index_scroll.follow_focus = true
+	_index_scroll.custom_minimum_size.y = 0.0 if small else 170.0
 	v.add_child(_index_scroll)
 	_index_vbox = VBoxContainer.new()
 	_index_vbox.name = "EntryIndexList"

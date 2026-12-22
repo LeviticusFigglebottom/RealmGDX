@@ -246,6 +246,22 @@ Targets (proposed):
 - Total time: under 1 s off-thread.
 - Load: under 3 s.
 
+**What a save leaves in memory** (measured 2026-12-22, Linux headless, `tests/saves/probe_save_memory.gd`):
+
+A decoded save is about ten times its file: 4.7 MB on the disk is 37 MB decoded in the home valley, and 57 MB is
+490 MB in "A Land at War" (its quest director holds 8,243 quests, 47 MB of the file). So nobody keeps one:
+
+- The result of a save (`last_autosave_result`, `save_valley`) has an `envelope` without contents: the header, and per
+  chunk its tag, version, flags, CRC, offset and size.
+- "Is this file whole, and what is its serial?" (the ring, the next serial, the `.bak`, the check after a write) is
+  `SaveGame.check_file`: every length, flag, version and CRC, but the JSON is not decoded. Its answer is remembered
+  by the bytes (size and MD5, 32 of them, some 200 KB). A load still decodes and checks everything.
+- What `validate_file` remembers for the title and the launcher is handed to the load, not copied, and let go once a
+  journey has begun.
+- The copy of the session goes part by part as it becomes words, and is written without a second copy in between.
+
+`tests/saves/test_save_memory.gd` holds this: seven autosaves add at most 8 MB, ten saves with three F5 at most 40.
+
 **Size budget** (proposed; §15.1 already plans LZ4 per chunk above 50 MB):
 
 | Part | Budget | Notes |
@@ -345,6 +361,7 @@ folders) to a chunk.
 | `game/ui/models/world_setup_model.gd` | `none:derived` | - | headless New Journey / Watch Mode / Adopt-Notable setup model: `snapshot` is a read-only view before `ValleySession.boot()`, never saved |
 | `game/ui/models/war_band_model.gd` | `none:derived` | - | headless P5 war-band panel model: `snapshot` reads `WarBandSave`, never saved separately |
 | `game/ui/models/companion_party_model.gd` | `none:derived` | - | headless M7 companion-party panel model: `snapshot` reads `ProgressionWorld.companion_party`, never saved separately |
+| `game/ui/models/skill_tree_model.gd` | `none:derived` | - | cloud SK skill tree panel model: `snapshot` reads the session's `SkillBook`, never saved separately |
 | `game/ui/models/atlas_travel_model.gd` | `none:derived` | - | headless M4/M8 world-atlas & fast-travel panel model: `snapshot` reads `ValleySession` travel state, never saved separately |
 | `game/ui/models/site_dungeon_model.gd` | `none:derived` | - | headless Cloud K site-dungeon explorer model: `snapshot` reads `SiteDungeonSave` & `SiteDungeonRoster`, never saved separately |
 | `game/ui/models/law_crime_model.gd` | `none:derived` | - | headless M7 law/bounty/trial/disguise panel model: `snapshot` reads `CcSession`, never saved separately |
@@ -455,6 +472,7 @@ folders) to a chunk.
 | `game/scenes/valley/valley_rank_verbs.gd` | `PLYR` | slot | P5 rank verbs (subsystem `rank_verbs`): per slot the last Chronicle day each rank verb was used (cooldowns), paid shifts and their pay, unpaid watches, requisitions; canonical JSON, no `var_to_bytes` |
 | `game/scenes/valley/valley_homes.gd` | `PLYR` | slot | B2 property (subsystem `valley_homes`): per slot the walked town's houses' furnishing sets, lodger, weeks of unpaid upkeep and repossession notice, and the weekly reckoning's first day and weeks done; the deed, hearth, stash and arrears themselves live in PropertyDeeds (`PROG`); canonical JSON, no `var_to_bytes` |
 | `game/scenes/valley/valley_skill_lessons.gd` | `PLYR` | slot | B2 skills (subsystem `skill_lessons`): per slot the drill-master's lessons, the Chronicle day of the last lesson, lessons that day, lessons taken and copper spent; the day's bounds (`bounds`: the tick a shift and a grooming open again, AUDIT_1 item 4; written only once one was taken); canonical JSON, no `var_to_bytes`. The XP itself rides in `PROG` (WeaponSkills) and smithing in `LDGR` (ItemLedger knowledge) |
+| `game/progression/skill_book.gd` | `PLYR` | slot | cloud SK skill trees (subsystem `skill_book`): per slot attributes, focus, skill XP and levels, chosen perks, free points, total XP and character level, books read, practice by source and a bounded change log; canonical JSON; `from_dict` rebuilds from a blank slot so new skills appear and unknown skills or perks are dropped; a save without it is seeded once from the creator, WeaponSkills and ItemLedger |
 | `game/scenes/valley/valley_council.gd` | `PROG` | mixed | B2 cloud X factions (subsystem `faction_council`): shared section 255 = the council's enacted effects in town (motion kind, realm, day enacted, peak bp, days), the last outcomes cried, the last day seen and sittings; per slot = the councillors the slot lobbied on each motion (64-bit ids as strings) and dues paid; ranks, motions and policies stay in the ledger's own `PROG` rows; canonical JSON, no `var_to_bytes` |
 | `game/scenes/valley/valley_law.gd` | `PLYR` | slot | cloud X B2 law (subsystem `valley_law`): per slot the sentence being served (start and release tick, hours, reason, the pack's goods and stolen wares held by the watch), whether a disguise is owned, which TrialSim crime answers which Belorgard crime event, the fence job in hand, the day bounties last wore off; canonical JSON, no `var_to_bytes` (bounties, disguise, fence and heat stay in `CRIM`) |
 | `game/world/theme_sites/theme_sites_ledger.gd` | `PLYR` | slot | B5 the active theme's places (subsystem `theme_sites`): per slot the goods carried for barter (`inventory`, good index -> quantity), the trades made (`trade_history`, at most 64) and whether the theme's newcomer pack was given (`seeded`); canonical JSON, no `var_to_bytes`; a slot with no state writes only `schema_version` |

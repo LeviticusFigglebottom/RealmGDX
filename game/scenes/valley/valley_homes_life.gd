@@ -185,7 +185,7 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	var hs := h.home_state(slot, bid)
 	var label := String(h.house_by_bid(bid).get("label", ""))
 	var sets := int(hs["sets"])
-	var max_sets := ValleyHomes.num("furnish.max_sets", 2)
+	var max_sets := ValleyHomes.max_sets_for(LoreSk.book(h.session), slot)   # cloud SK: stewardship's sets
 	var owed := int(h.deed(bid).get("tax_arrears_cp", 0))
 	var lodger := String(hs["lodger"])
 	var facts: Array = [
@@ -197,7 +197,7 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 		facts.append({"k": ValleyHomes.word("fact_lodger"), "v": "%s, %s" % [lodger, _money(h.rent_of(slot, bid))]})
 	if owed > 0:
 		facts.append({"k": ValleyHomes.word("fact_arrears"), "v": _money(owed)})
-	var fprice := ValleyHomes.num("furnish.price", 30)
+	var fprice := ValleyHomes.furnish_price_for(LoreSk.book(h.session), slot)   # cloud SK: stewardship's price
 	var choices: Array = [
 		{"id": "home_rest", "text": ValleyHomes.word("rest"), "enabled": true, "hint": ValleyHomes.word("rest_hint")},
 		{"id": "home_chest", "text": ValleyHomes.word("chest"), "enabled": true, "hint": ValleyHomes.word("chest_hint")},

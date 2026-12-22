@@ -15,6 +15,7 @@ extends Control
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
+const WordRow := preload("res://ui/kit/word_row.gd")
 
 signal close_requested
 signal tab_selected(id: String)
@@ -55,7 +56,7 @@ var title_label: Label
 var subtitle_label: Label
 var close_button: Button
 var header_row: HBoxContainer
-var header_extra: HBoxContainer
+var header_extra: Container
 var tab_row: HBoxContainer
 var footer_row: HBoxContainer
 var _tab_rod: Panel
@@ -127,12 +128,18 @@ func _build() -> void:
 	subtitle_label.visible = false
 	titles.add_child(subtitle_label)
 	WholeWords.keep(subtitle_label)
-	header_extra = HBoxContainer.new()
+	# Under the title the extra buttons and the subtitle share the window's width. At a large text size the buttons take
+	# a line of their own: beside them a long subtitle stood in a narrow column so tall that the page had no room left.
+	if extra_below:
+		header_extra = WordRow.new()
+		header_extra.set(&"separation", 10)
+	else:
+		header_extra = HBoxContainer.new()
+		header_extra.add_theme_constant_override(&"separation", 10)
 	header_extra.name = "HeaderExtra"
 	header_extra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	header_extra.add_theme_constant_override(&"separation", 10)
 	if extra_below:
-		var under := HBoxContainer.new()
+		var under := WordRow.new()
 		under.name = "SubtitleRow"
 		titles.remove_child(subtitle_label)
 		titles.add_child(under)
@@ -366,3 +373,23 @@ func _layout() -> void:
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = pos.round()
 	panel.size = sz.round()
+	_laid = Rect2(pos.round(), sz.round())
+	if not panel.minimum_size_changed.is_connected(_queue_shrink):
+		panel.minimum_size_changed.connect(_queue_shrink)
+
+
+## Where and how large _layout meant the window to be.
+var _laid := Rect2()
+var _shrink_queued := false
+
+
+## A wrapping line first asks for the height of one word a line, before it knows its width, and a panel that grew for
+## it does not shrink by itself: the valley map stood 1600 px past the screen. Once the need is less, it goes back.
+func _queue_shrink() -> void:
+	if _shrink_queued or not is_inside_tree():
+		return
+	_shrink_queued = true
+	(func() -> void:
+		_shrink_queued = false
+		if is_inside_tree() and panel.position.is_equal_approx(_laid.position) and (panel.size.x > _laid.size.x + 0.5 or panel.size.y > _laid.size.y + 0.5):
+			panel.size = _laid.size).call_deferred()

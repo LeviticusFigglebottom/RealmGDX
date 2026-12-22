@@ -28,6 +28,9 @@ const E := preload("res://people/people_enums.gd")
 
 ## A witness this close to the act sees the face under a hood (the guard too, on his rounds).
 const IDENTIFY_M := 2.5
+## Cloud SK (roguery): unhooded, the farthest a witness can be and still put a name to the thief, before perks (the
+## witnesses' own sight range, CrimeWitness realistic 18 m: with no perk everyone who saw can name).
+const NAME_M := 18.0
 ## The hue and cry: a named crime's first witness calls the nearest guard within this distance.
 const HUE_M := 40.0
 const FINE_MIN_CP := 10
@@ -210,6 +213,12 @@ func reconcile(slot: int) -> int:
 
 # ------------------------------------------------------------------ witnesses and the disguise
 
+## Cloud SK: a perk key's value for `slot` (SkillBook.fx), `ident` when the session has no book.
+func _fx(slot: int, key: String, ident: float, scope := "self") -> float:
+	var b := SkillBook.of(session) if session != null else null
+	return b.fx(slot, key, scope) if b != null else ident
+
+
 func disguised(slot: int) -> bool:
 	var c := cc(slot)
 	if c == null:
@@ -221,18 +230,51 @@ func disguised(slot: int) -> bool:
 ## Who can name the agent of a `kind` deed done at `pos` before witnesses `wit`: everyone, unless the player wears a
 ## disguise; then only a witness within IDENTIFY_M (CrimeWitness.identifying), and that one sees through it.
 func identify(slot: int, kind: StringName, pos: Vector3, observers: Array, wit: Array) -> Dictionary:
-	if not Judge.is_crime(kind) or not disguised(slot):
+	if not Judge.is_crime(kind):
 		return {"identified": true, "by": wit.duplicate(), "disguised": false}
-	var by := CrimeWitness.identifying(observers, pos, wit, IDENTIFY_M)
+	if not disguised(slot):
+		# cloud SK: roguery.name_range_mult: unhooded, only a witness within NAME_M x this can name the thief.
+		var nr := _fx(slot, "roguery.name_range_mult", 1.0)
+		if nr >= 0.999 or wit.is_empty():
+			return {"identified": true, "by": wit.duplicate(), "disguised": false}
+		var by0 := CrimeWitness.identifying(observers, pos, wit, NAME_M * nr)
+		return {"identified": not by0.is_empty(), "by": by0, "disguised": false, "name_m": NAME_M * nr}
+	# cloud SK: roguery.hood_m_mult (how close to see through the hood), roguery.hood_wear_mult (wear a crime)
+	var by := CrimeWitness.identifying(observers, pos, wit, hood_m(slot))
 	var seen_through := not by.is_empty()
 	var c := cc(slot)
 	if seen_through:
 		c.disguise.mark_blown(slot)
-	var dmg: Dictionary = c.disguise.damage_disguise(slot, DISGUISE_WEAR)
+	var dmg: Dictionary = c.disguise.damage_disguise(slot, hood_wear(slot))
 	var torn := float(dmg.get("integrity", 1.0)) < DISGUISE_TORN
 	if torn or seen_through:
 		_st(slot)["disguise_owned"] = false      # a blown or worn-out disguise is thrown away
 	return {"identified": seen_through, "by": by, "disguised": true, "seen_through": seen_through, "torn": torn}
+
+
+## Cloud SK: how close (m) a witness or a guard must come to see through `slot`'s hood (IDENTIFY_M x roguery.hood_m_mult).
+func hood_m(slot: int) -> float:
+	return IDENTIFY_M * _fx(slot, "roguery.hood_m_mult", 1.0)
+
+
+## Cloud SK: how much one crime wears `slot`'s disguise (DISGUISE_WEAR x roguery.hood_wear_mult).
+func hood_wear(slot: int) -> float:
+	return DISGUISE_WEAR * _fx(slot, "roguery.hood_wear_mult", 1.0)
+
+
+## Cloud SK: the bounty a named crime with the watch's fine `fine` posts (clamped, x roguery.bounty_mult, at least 1).
+func bounty_for(slot: int, fine: int) -> int:
+	return maxi(1, roundi(float(clampi(fine, FINE_MIN_CP, FINE_MAX_CP)) * _fx(slot, "roguery.bounty_mult", 1.0)))
+
+
+## Cloud SK: what the fence pays for goods his cut values at `raw` (x roguery.fence_pay_mult).
+func fence_pay(slot: int, raw: int) -> int:
+	return roundi(float(raw) * _fx(slot, "roguery.fence_pay_mult", 1.0))
+
+
+## Cloud SK: the syndicate job's pay at standing rank `rank` (bounded, + roguery.job_reward_add).
+func job_reward(slot: int, rank: int) -> int:
+	return clampi(JOB_REWARD_MIN_CP + 5 * rank, JOB_REWARD_MIN_CP, JOB_REWARD_MAX_CP) + roundi(_fx(slot, "roguery.job_reward_add", 0.0))
 
 
 ## A deed recorded by ValleyDeeds.record: a named, witnessed crime posts its bounty (TrialSim) and the first witness
@@ -306,7 +348,7 @@ func post_bounty(slot: int, ev: int) -> int:
 	if dk >= 0 and dk < E.DEED_KINDS.size():
 		kname = String(E.DEED_KINDS[dk])
 	# Each crime carries its own fine (and wears off on its own); the slot's total is held at the cap.
-	var add := clampi(int(deeds().dialogue.call(&"arrest_fine", ev)), FINE_MIN_CP, FINE_MAX_CP)
+	var add := bounty_for(slot, int(deeds().dialogue.call(&"arrest_fine", ev)))   # cloud SK: roguery.bounty_mult
 	var wids: Array = []
 	for id: int in s.persons.keys():
 		if not s.is_player(id) and int(s.info_row(id, ev).get("hops", -1)) == 0:
@@ -658,7 +700,7 @@ func holds_watch(slot: int, player_pos: Vector3, guard_pos: Vector3 = Vector3.IN
 	if not disguised(slot):
 		return false
 	if guard_pos != Vector3.INF and player_pos != Vector3.INF \
-			and Vector2(guard_pos.x - player_pos.x, guard_pos.z - player_pos.z).length() <= IDENTIFY_M:
+			and Vector2(guard_pos.x - player_pos.x, guard_pos.z - player_pos.z).length() <= hood_m(slot):
 		c.disguise.mark_blown(slot)
 		return false
 	return true
@@ -681,9 +723,14 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
 			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted.
 			answer_all(slot)
-			var hours := clampi(int(r.get("fine", 20)) / 2, SENTENCE_MIN_H, SENTENCE_MAX_H)
+			var hours := sentence_hours(slot, int(r.get("fine", 20)))
 			return start_sentence(slot, hours, "taken by %s of the watch" % String(g.get("guard_name", "the watch")), cause)
 	return {"ok": false}
+
+
+## The lock-up's hours for going quietly on a fine of `fine` (fine / 2, bounded; cloud SK: x roguery.sentence_mult).
+func sentence_hours(slot: int, fine: int) -> int:
+	return clampi(roundi(float(fine) / 2.0 * _fx(slot, "roguery.sentence_mult", 1.0)), SENTENCE_MIN_H, SENTENCE_MAX_H)
 
 
 # ------------------------------------------------------------------ the cell
@@ -851,7 +898,7 @@ func fence_quote(slot: int) -> int:
 	for it: Dictionary in stolen_goods(slot):
 		var q: Dictionary = c.underworld.quote_fence(slot, SYNDICATE, String(it.item_id))
 		total += int(q.get("buy_payout_cp", 0))
-	return total
+	return fence_pay(slot, total)   # cloud SK: roguery.fence_pay_mult
 
 
 ## The fence buys every stolen thing in the pack at his cut (UnderworldSim.sell_to_fence). Refused under lockdown.
@@ -870,6 +917,12 @@ func fence_sell(slot: int) -> Dictionary:
 		else:
 			err = String(r.get("error", ""))
 			break
+	if sold > 0:
+		# cloud SK: roguery.fence_pay_mult: the fence's friend gets more than his cut (paid into the one purse).
+		var extra := fence_pay(slot, paid) - paid
+		if extra > 0:
+			pay(slot, extra)
+			paid += extra
 	if sold == 0:
 		var why := "\"Too many eyes on us this week. Come back when it is quiet.\"" if err == "fence_lockdown_high_heat" else "\"Not tonight.\""
 		return {"ok": false, "error": err, "line": why}
@@ -929,7 +982,7 @@ func take_job(slot: int) -> Dictionary:
 	if c == null:
 		return {"ok": false, "error": "no_models", "line": ""}
 	var rank := UnderworldSim.rank_of_standing(c.underworld.get_standing(slot, SYNDICATE))
-	var reward := clampi(JOB_REWARD_MIN_CP + 5 * rank, JOB_REWARD_MIN_CP, JOB_REWARD_MAX_CP)
+	var reward := job_reward(slot, rank)   # cloud SK: roguery.job_reward_add
 	var r: Dictionary = c.underworld.accept_contract(slot, SYNDICATE, "Carry a parcel to the well", reward, 8)
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "")), "line": "\"Not tonight.\""}

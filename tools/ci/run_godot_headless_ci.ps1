@@ -175,12 +175,20 @@ $godotSuites = @(
     # with only the new keys (old keys dead), sprint toggled from the pause menu obeyed in the world, saved per slot
     # (LivingValley, ~2-3 min).
     @{ Name = "test_controls_remap_journey"; Script = "res://tests/ui/test_controls_remap_journey.gd" },
+    # Controls (cloud T): every default key and pad route pressed in the valley does what its own action does; planted: photo mode back on the next-spell key; a saved file's keys outrank a new default (LivingValley, ~5 min).
+    @{ Name = "test_world_key_receivers"; Script = "res://tests/ui/test_world_key_receivers.gd" },
+    # The same sweep below ground (the barrow) and in the saddle (LivingValley, ~4 min each).
+    @{ Name = "test_world_key_receivers_below"; Script = "res://tests/ui/test_world_key_receivers_below.gd" },
+    @{ Name = "test_world_key_receivers_saddle"; Script = "res://tests/ui/test_world_key_receivers_saddle.gd" },
     # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
-    # Controls words (cloud T): at text 1.75 and UI 2.0 (2560x1440 -> 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
+    # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
+    # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
+    @{ Name = "test_ui_scale_limit"; Script = "res://tests/ui/test_ui_scale_limit.gd" },
     # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
     @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
+    @{ Name = "test_text_fit_world_cards"; Script = "res://tests/ui/test_text_fit_world_cards.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
     # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).
@@ -333,6 +341,8 @@ $godotSuites = @(
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
+    @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
+    @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
@@ -354,6 +364,38 @@ $godotSuites = @(
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
     # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
+    # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
+    @{ Name = "test_sk_book"; Script = "res://tests/sk/test_sk_book.gd" },
+    # cloud SK part 8: seven bots, one a path, thirty days on the real trees; pace, power and variety bands (seconds).
+    @{ Name = "test_sk_bots"; Script = "res://tests/sk/test_sk_bots.gd" },
+    # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
+    @{ Name = "test_sk_trees_live"; Script = "res://tests/sk/test_sk_trees_live.gd" },
+    # cloud SK: reach as a player gets there (audit 1 rule 1): clicks from Title, keys through Input, card clicks (minutes).
+    @{ Name = "test_sk_reach_player"; Script = "res://tests/sk/test_sk_reach_player.gd" },
+    # Cloud SK part presence: charm, leadership and trade keys at their consumers, pure (seconds).
+    @{ Name = "test_sk_presence_keys"; Script = "res://tests/sk/test_sk_presence_keys.gd" },
+    # Cloud SK part presence: from New Journey, talk, the muster and the stall teach; a rest's card; perks felt; save (minutes).
+    @{ Name = "test_sk_presence"; Script = "res://tests/sk/test_sk_presence.gd" },
+    # Cloud SK part grit: brawling, athletics and smithing trees learned and felt from New Journey (player input; minutes).
+    @{ Name = "test_sk_grit"; Script = "res://tests/sk/test_sk_grit.gd" },
+    # Cloud SK part grit: every grit effect key at its consumer, perk vs the other side (headless, seconds).
+    @{ Name = "test_sk_grit_keys"; Script = "res://tests/sk/test_sk_grit_keys.gd" },
+    # Cloud SK part might: blade, heavy, polearm trees: every key at its consumer, pure (seconds) and from New Journey
+    # by player commands (lesson, rack, post, rest, the choice card, quick save/load; about 6 min).
+    @{ Name = "test_sk_might_keys"; Script = "res://tests/sk/test_sk_might_keys.gd" },
+    @{ Name = "test_sk_might"; Script = "res://tests/sk/test_sk_might.gd" },
+    # Cloud SK part lore: medicine, stewardship, elements, mysteries keys at their consumers (pure, seconds).
+    @{ Name = "test_sk_lore_keys"; Script = "res://tests/sk/test_sk_lore_keys.gd" },
+    # Cloud SK part lore: the bench, the staff, a house, the choice card after a rest, save/load (New Journey, minutes).
+    @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
+    # Cloud SK part finesse: short blades, bows, riding learned by doing and their perks felt live, from New Journey.
+    @{ Name = "test_sk_finesse"; Script = "res://tests/sk/test_sk_finesse.gd" },
+    # Cloud SK part finesse: the finesse keys' consumers called with and without each perk (no valley).
+    @{ Name = "test_sk_finesse_keys"; Script = "res://tests/sk/test_sk_finesse_keys.gd" },
+    # Cloud SK part wits: every roguery/scouting/tactics/engineering key at its consumer, with and without the perk (pure).
+    @{ Name = "test_sk_wits_keys"; Script = "res://tests/sk/test_sk_wits_keys.gd" },
+    # Cloud SK part wits: New Journey -> theft, the fence, walking out, a battle, a plot; the choice card; perks live; save/load.
+    @{ Name = "test_sk_wits"; Script = "res://tests/sk/test_sk_wits.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
@@ -488,6 +530,7 @@ $godotSuites = @(
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
+    @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
     @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" },
     @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
@@ -590,6 +633,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_hamlet_integration"; Script = "res://scenes/hamlet/tests/test_hamlet_integration.gd" },
         @{ Name = "test_valley_polish"; Script = "res://scenes/valley/tests/test_valley_polish.gd" },
         @{ Name = "test_save_behind_play"; Script = "res://core/tests/test_save_behind_play.gd" },
+        @{ Name = "test_save_memory"; Script = "res://tests/saves/test_save_memory.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
         @{ Name = "test_overhaul_p1_ui_detox"; Script = "res://tests/test_overhaul_p1_ui_detox.gd" },
         @{ Name = "test_overhaul_p2_perf_and_viewmodel"; Script = "res://polish/tests/test_overhaul_p2_perf_and_viewmodel.gd" },

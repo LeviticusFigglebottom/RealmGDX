@@ -547,6 +547,8 @@ func _ready() -> void:
 				_hamlet_idx = loaded_idx
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
+	session_config.erase("chronicle")     # the session has it now; kept here it would outlive the first loaded save
+	SaveGame.forget_read()                # a new journey: the save the title read last is not wanted (hundreds of MB)
 
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
@@ -1430,11 +1432,11 @@ func _refresh_orchestrator_context() -> void:
 		# P1 perf: the pages are built on first open; these reach them then (or now, if built).
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
-		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites), "sites")
 		if world != null:      # PLACES.md: the journey's pins and the waypoint, drawn (cloud U part 5: and the map's knowledge, region on or off)
 			var wpins := _map_world_pins()
-			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins))
-		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
+			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid), "settlement")
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
 		var mstate: Variant = ValleyEconomyBinding.of(self).market_state()
@@ -1444,7 +1446,7 @@ func _refresh_orchestrator_context() -> void:
 		var slot := local_slot
 		var dk := _in_dungeon
 		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
-			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
+			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
@@ -1874,6 +1876,16 @@ func _is_any_modal_open() -> bool:
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
 	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
+
+
+## True while something open closes itself on the back key: a talk, a card, a station, an encounter, a trade window,
+## the road's question. The pause menu asks this before it opens, so it never comes up over them, whatever the order
+## of the nodes in the tree.
+func back_is_taken() -> bool:
+	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) \
+		or (activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()) \
+		or (pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open()) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_dialogue_open() or hud_orchestrator.is_interaction_card_open()))
 
 
 ## Items lane: a body, a chest or a keeper's boards are open.
@@ -4016,6 +4028,17 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	var speed := lerpf(28.0, maxf(46.0, float(mv.get("projectile_speed_mps", 58.0))), clamped_draw)
 	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
+	# cloud SK: the bow tree. A faster arrow, a short draw that still bites, a sharper head shot; and the felt armour
+	# pierce of the bow in hand (RigActor.skill_mods, bounded by FELT_CAPS) is now carried by the arrow itself.
+	var bk := SkillBook.of(session) if session != null else null
+	var sk_speed := bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0
+	var sk_snap := bk.fx(local_slot, "ranged.snap_add") if bk != null else 0.0
+	var sk_head := bk.fx(local_slot, "ranged.headshot_mult") if bk != null else 1.0
+	speed *= sk_speed
+	if sk_snap > 0.0:
+		dmg = snappedf(float(mv.get("base_damage", 28.0)) * lerpf(minf(1.25, 0.65 + sk_snap), 1.25, clamped_draw), 0.1)
+	if String(player_actor.skill_mods.get("family", "")) == "ranged":
+		ap = clampf(ap + float(player_actor.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
 
 	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
 	var proj := RangedArrowProjectile.create_launched(
@@ -4027,6 +4050,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		ap,
 		player_actor.actor_id
 	)
+	proj.headshot_mult = 1.5 * sk_head
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -4059,6 +4083,8 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"speed_mps": speed,
 		"damage": dmg,
 		"armor_pierce": ap,
+		"draw": clamped_draw,
+		"headshot_mult": proj.headshot_mult,
 		"projectile": proj,
 		"aim_point": shot["aim_point"],
 		"muzzle": shot["muzzle"],
@@ -4380,6 +4406,9 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var speed := float(bolt.get("speed_mps", 34.0))
 	var grav := float(bolt.get("gravity_scale", 1.2))
 	var dmg := snappedf(float(mv.get("base_damage", 24.0)) * lerpf(0.8, 1.3, clamped_c), 0.1)
+	# cloud SK: the readied spell's school group (elements) hits harder with the tree's elements.bolt_damage_mult.
+	var sk_sp := _valley_spells()
+	dmg = snappedf(dmg * ValleySpellCaster.sk_school_fx(sk_sp.sk_book(), local_slot, String(sk_sp.spell_of(local_slot).school), ".bolt_damage_mult", 1.0), 0.1)
 
 	var shot := _solve_shot(speed, grav, 0.65)
 	var proj := RangedArrowProjectile.create_launched(
@@ -4789,10 +4818,15 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 	_hud_last_sig = ""
 
 
+## A weapon has fallen: told by whose it was. The hero's own names the key that takes it up; a foe's (`source_id`) is only
+## said to lie there, briefly (by the body the prompt says "Search").
 func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
+		if String(drop_info.get("source_id", "")) != "":
+			hud.show_toast("%s %s %s lies on the ground." % ["An" if tier.left(1) in ["a", "e", "i", "o", "u"] else "A", tier, arch], 2.0)
+			return
 		hud.show_toast("You let the %s %s fall. Press %s to take it up." % [tier, arch, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 

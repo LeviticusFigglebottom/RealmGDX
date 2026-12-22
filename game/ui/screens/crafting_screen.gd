@@ -991,9 +991,9 @@ func _ensure_ui() -> void:
 	split.add_child(left_col)
 
 	# Category filter row
-	var cat_row := HBoxContainer.new()
+	var cat_row := Page.WordRow.new()
 	cat_row.name = "CategoryRow"
-	cat_row.add_theme_constant_override("separation", 4)
+	cat_row.separation = 4
 	left_col.add_child(cat_row)
 
 	for cid: StringName in CATEGORY_ORDER:
@@ -1119,7 +1119,9 @@ func _ensure_ui() -> void:
 	# Dedicated custom name row (never squeezed or clipped)
 	_name_edit = LineEdit.new()
 	_name_edit.name = "CustomNameInput"
-	_name_edit.placeholder_text = "Give it a name, if you wish"
+	_name_edit.placeholder_text = NAME_HINTS[0]
+	_name_edit.resized.connect(_fit_name_hint)
+	_name_edit.theme_changed.connect(_fit_name_hint)
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.text_changed.connect(func(new_t: String) -> void:
 		if not _syncing_controls:
@@ -1152,6 +1154,17 @@ func _ensure_ui() -> void:
 	_preview_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview_box.add_theme_constant_override("separation", 5)
 	_preview_scroll.add_child(_preview_box)
+
+
+## The field's hint, and a short one for a narrow field at a large text size (a placeholder cannot wrap).
+const NAME_HINTS: Array[String] = ["Give it a name, if you wish", "Name it"]
+
+
+func _fit_name_hint() -> void:
+	var sb := _name_edit.get_theme_stylebox(&"normal")
+	var room := _name_edit.size.x - (sb.get_minimum_size().x if sb != null else 0.0)
+	var w := _name_edit.get_theme_font(&"font").get_string_size(NAME_HINTS[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _name_edit.get_theme_font_size(&"font_size")).x
+	_name_edit.placeholder_text = NAME_HINTS[0] if w <= room else NAME_HINTS[1]
 
 
 func _add_opt_field(grid: Container, label_txt: String, opt_name: String) -> OptionButton:
@@ -1353,7 +1366,8 @@ func _render_preview_card() -> void:
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
 	hdr.text = "MAKER'S TAG · %s WORK" % maker_disp
-	hdr.clip_text = true
+	hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hdr.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(hdr)
 
 	var title_l := Label.new()
@@ -1503,8 +1517,8 @@ func _render_preview_card() -> void:
 	_preview_box.add_child(req_l)
 
 	# Forge + Save Pattern action row
-	var act_row := HBoxContainer.new()
-	act_row.add_theme_constant_override("separation", 8)
+	var act_row := Page.WordRow.new()
+	act_row.separation = 8
 	_preview_box.add_child(act_row)
 
 	var forge_btn := Button.new()

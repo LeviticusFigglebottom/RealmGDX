@@ -352,7 +352,7 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 	drained_minutes += minutes
 	if bool(_near_sick.get(slot, false)) and outbreak.is_active():
 		_near_sick[slot] = false
-		var r := sim.expose_slot(slot, NeedsOutbreak.DISEASE_ID, CATCH_PROB, now, int(env["settlement_id"]))
+		var r := sim.expose_slot(slot, NeedsOutbreak.DISEASE_ID, catch_prob_for(LoreSk.book(_session()), slot), now, int(env["settlement_id"]))
 		if bool(r.get("contracted", false)):
 			caught_from_resident += 1
 			outbreak.caught_by[str(slot)] = int(outbreak.caught_by.get(str(slot), 0)) + 1
@@ -393,6 +393,35 @@ func _after_drain(slot: int) -> void:
 	_sync_readout(slot)
 
 
+## cloud SK: the chance to catch Belorgard's fever from a sick resident, with the slot's medicine.catch_mult.
+static func catch_prob_for(b: SkillBook, slot: int) -> float:
+	return CATCH_PROB * LoreSk.fx(b, slot, "medicine.catch_mult", 1.0)
+
+
+## cloud SK: the stamina pace the needs leave, with the slot's medicine.sick_slow_mult: only the share of a slowdown
+## below normal is eased (a pace at or above normal is unchanged).
+static func pace_for(b: SkillBook, slot: int, mult: float) -> float:
+	if mult >= 1.0:
+		return mult
+	return 1.0 - (1.0 - mult) * LoreSk.fx(b, slot, "medicine.sick_slow_mult", 1.0)
+
+
+## cloud SK: Matron Edyth's price to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
+static func price_for(b: SkillBook, slot: int, base: int) -> int:
+	return maxi(1, int(round(float(base) * LoreSk.fx(b, slot, "medicine.remedy_price_mult", 1.0)))) if base > 0 else base
+
+
+## cloud SK: the remedy a night's sleep works on the slot's own felt sickness (medicine.night_cure), "" when none:
+## the gentlest remedy Edyth sells that the sickness answers to is what the sleeper knows to take.
+static func night_cure_for(b: SkillBook, slot: int, shown: Array[String]) -> String:
+	if shown.is_empty() or LoreSk.fx(b, slot, "medicine.night_cure", 0.0) < 0.5:
+		return ""
+	for rid: Variant in (FullNeedsDiseaseSim.DISEASES[shown[0]]["remedies"] as Array):
+		if REMEDY_PRICES.has(String(rid)) and String(rid) != "apothecary_purge":
+			return String(rid)
+	return ""
+
+
 func _state(slot: int) -> Dictionary:
 	var sim := _sim()
 	return sim.state_of(slot) if sim != null else {}
@@ -417,7 +446,7 @@ static func _shown_diseases(st: Dictionary) -> Array[String]:
 func _apply_effects(slot: int, a: RigActor) -> void:
 	if a.vitals == null:
 		return
-	var mult := clampf(float(_state(slot).get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, EFFECT_CEIL)
+	var mult := clampf(pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))), EFFECT_FLOOR, EFFECT_CEIL)   # cloud SK
 	if is_equal_approx(mult, 1.0):
 		_restore_regen(slot)
 		return
@@ -559,8 +588,8 @@ func is_resident_sick(key: String) -> bool:
 	return outbreak.is_sick(key)
 
 
-func remedy_price(remedy_id: String) -> int:
-	var base := int(REMEDY_PRICES.get(remedy_id, 0))
+func remedy_price(remedy_id: String, slot := -1) -> int:
+	var base := price_for(LoreSk.book(_session()), slot, int(REMEDY_PRICES.get(remedy_id, 0)))   # cloud SK
 	if outbreak.is_active() and remedy_id in ["silverleaf_draught", "apothecary_purge"]:
 		return int(ceil(float(base) * OUTBREAK_PRICE_MULT))
 	return base
@@ -611,7 +640,7 @@ func interact_candidates(pos: Vector3) -> Array:
 func interact_target(slot: int) -> Dictionary:
 	if host == null or slot != _slot() or not active() or not host.has_method(&"interact_target"):
 		return {}
-	var t: Dictionary = host.call(&"interact_target")
+	var t := ValleyKeyGate.valley_pick(host)      # the frame's one pick, shared (asking anew costs the whole list again)
 	if String(t.get("kind", "")) != "needs":
 		return {}
 	var out := t.duplicate()
@@ -716,6 +745,12 @@ func after_sleep(slot: int, rest_count_before: int) -> Dictionary:
 		return {"ok": false, "reason": "no rest"}
 	var d := drain_to_now(slot, true)
 	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 1.2, "near_hearth": true})
+	# cloud SK: medicine.night_cure: the sleeper doses their own felt sickness (night_cure_for), free.
+	var self_rem := night_cure_for(LoreSk.book(s), slot, _shown_diseases(_state(slot)))
+	if self_rem != "":
+		var cr := s.submit_sim_command(slot, &"cure_disease", {"remedy_id": self_rem})
+		for did: Variant in (cr.get("result", {}) as Dictionary).get("cured", []):
+			_warned.erase("%d:dis:%s" % [slot, String(did)])
 	_after_drain(slot)
 	return {"ok": bool(r.get("ok", false)), "slept_min": int(d.get("minutes", 0))}
 
@@ -724,7 +759,7 @@ func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
 	var s := _session()
 	if s == null or not active() or not REMEDY_PRICES.has(remedy_id):
 		return {"ok": false, "error": "unavailable"}
-	var price := remedy_price(remedy_id)
+	var price := remedy_price(remedy_id, slot)
 	if not _charge(slot, price):
 		return {"ok": false, "error": "short", "line": L["short"]}
 	drain_to_now(slot, false)
@@ -816,11 +851,11 @@ func card_choices(slot: int) -> Array:
 			for rid: Variant in (FullNeedsDiseaseSim.DISEASES[did]["remedies"] as Array):
 				var rem := String(rid)
 				if REMEDY_PRICES.has(rem) and rem != "apothecary_purge":
-					var p := remedy_price(rem)
+					var p := remedy_price(rem, slot)
 					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), p],
 						"hint": String(FullNeedsDiseaseSim.DISEASES[did]["name"]), "enabled": have >= p})
 		if not shown.is_empty():
-			var pp := remedy_price("apothecary_purge")
+			var pp := remedy_price("apothecary_purge", slot)
 			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), pp],
 				"hint": "", "enabled": have >= pp})
 		var dp := dressing_price(slot)

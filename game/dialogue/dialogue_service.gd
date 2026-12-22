@@ -42,6 +42,12 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## Cloud SK: the skill book whose charm perks act on talk (set by the walked valley's presence hooks; null at the
+## inn and in headless tests: every number then stays the default). Read per speaker's slot (`store.slot_of`).
+var skill_book: SkillBook = null
+## Cloud SK: the newest Charm/Bribe/Threaten try ({seq, verb, ok, npc, player, p}), for learning by doing.
+var last_attitude: Dictionary = {}
+var attitude_seq := 0
 ## (player_id, cause) -> int: the fine the arrest card asks, when a host keeps a charge sheet (the valley's law asks
 ## for every charge it holds, not only the warrant's own crime). Unset: arrest_fine(cause).
 var arrest_fine_fn: Callable = Callable()
@@ -771,7 +777,20 @@ func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:
 func attitude_p(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
 	var s := attitude_score(verb, player_id, npc, c, extra)
 	var diff := maxf(float(store.knob("dialogue.persuasion_difficulty", 1.0)), 0.01)
-	return clampf(clampf(0.5 + s / 200.0, 0.03, 0.97) / diff, 0.0, 1.0)
+	var p := clampf(clampf(0.5 + s / 200.0, 0.03, 0.97) / diff, 0.0, 1.0)
+	# cloud SK: a charm perk adds to the chance of its own verb (never past 0.97 unless it already was).
+	var add := sk_fx(player_id, "charm.persuade_add", 0.0) if verb == "charm" else (sk_fx(player_id, "charm.threaten_add", 0.0) if verb == "threaten" else 0.0)
+	if add > 0.0:
+		p = clampf(p + add, 0.0, maxf(p, 0.97))
+	return p
+
+
+## Cloud SK: a skill-tree key's value for the slot of Person `player_id` (`ident` without a book or a slot).
+func sk_fx(player_id: int, key: String, ident: float) -> float:
+	if skill_book == null:
+		return ident
+	var sl := int(store.slot_of(player_id)) if store.has_method(&"slot_of") else -1
+	return skill_book.fx(sl, key) if sl >= 0 and skill_book.has_slot(sl) else ident
 
 
 func _witnesses(agent: int, target: int) -> Array:
@@ -795,12 +814,14 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
 	var p := attitude_p(verb, player_id, npc, c, {"r": coin / income})
 	var ok := roll < p
+	attitude_seq += 1   # cloud SK: learning by doing reads the newest try
+	last_attitude = {"seq": attitude_seq, "verb": verb, "ok": ok, "npc": npc, "player": player_id, "p": p}
 	var pol := func(name: String) -> int: return grammar.pole_value(c, name)
 	match verb:
 		"charm":
 			if ok:
 				_line(lines, npc, _say(c, "attitude.charm.ok", _seed(npc, "charm_ok", int(sess.turn)), player_id), "attitude")
-				_converse(player_id, npc, 4, 40 + 40 * 30 / 100)
+				_converse(player_id, npc, 4, roundi(float(40 + 40 * 30 / 100) * sk_fx(player_id, "charm.opinion_mult", 1.0)))  # cloud SK
 			else:
 				var sym := "attitude.charm.seen_through" if pol.call("honest") >= 40 else "attitude.charm.fail"
 				if roll > 0.95 and pol.call("cruel") >= 40:
@@ -809,6 +830,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				_converse(player_id, npc, 2, -50)
 		"bribe":
 			if int(store.persons[player_id].wealth) < coin * E.FX_ONE:
+				last_attitude["ok"] = false   # cloud SK: no coin, no try
 				_line(lines, npc, _say(c, "haggle.no_coin", _seed(npc, "nocoin"), player_id), "attitude")
 				return false
 			if ok:
@@ -844,7 +866,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				return true
 	if not ok:
 		sess.strikes = int(sess.strikes) + 1
-		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)):
+		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)) + int(sk_fx(player_id, "charm.patience_add", 0.0)):  # cloud SK
 			c.refusal = {"reason": "fed_up"}
 			_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal")
 			return true

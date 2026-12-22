@@ -188,6 +188,7 @@ var _hint_lbl: Label
 var _tab_glyphs: int = -1
 const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
+var _page_scroll: ScrollContainer
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
 var _group_btn: Button
@@ -196,7 +197,7 @@ var _worldline_btn: Button
 var _ledger_btn: Button
 var _codex_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control (built pages only)
-var _pending: Dictionary = {}            # StringName -> Array[Callable(page)] for pages not built yet
+var _pending: Dictionary = {}            # StringName -> {key: Callable(page)} in order, for pages not built yet
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
 var _page_themes: Dictionary = {}        # StringName -> Theme
 var _shown_title: String = ""
@@ -330,7 +331,13 @@ func _ensure_ui() -> void:
 	_page_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page_ground.clip_contents = true
 	_win.content().add_child(_page_ground)
-	_page_ground.add_child(_content_stack)
+	# Larger text: a page taller than the window scrolls in it (focus and the right stick move it) instead of losing its
+	# foot. While the page fits, the scroll does nothing and shows no bar.
+	_page_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	_page_scroll.name = "PageScroll"
+	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_page_ground.add_child(_page_scroll)
+	_page_scroll.add_child(_content_stack)
 
 	_screens = {}
 
@@ -359,7 +366,7 @@ func _scr(sid: StringName) -> Control:
 	scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scr.visible = false
 	scr.rotation = 0.0
-	var calls: Array = _pending.get(sid, [])
+	var calls: Array = (_pending.get(sid, {}) as Dictionary).values()
 	_pending.erase(sid)
 	if sid in BIND_BEFORE_TREE:
 		# The Crafting page's _ready loads a CraftingData of its own when it has none yet (about 0.1 s): bound
@@ -424,18 +431,29 @@ var _pb_frames := 0
 
 
 ## Runs `call` on the page now if it is built, else when it is.
-func _defer(sid: StringName, call: Callable) -> void:
+## A page not opened yet keeps one waiting call per `key`, the newest: a bind replaces the bind before it. (They all
+## waited, and each held the world it was made for: every loaded save left the whole old Chronicle behind.)
+func _defer(sid: StringName, call: Callable, key: String = "") -> void:
 	if _screens.has(sid):
 		call.call(_screens[sid])
 		return
 	if not _pending.has(sid):
-		_pending[sid] = []
-	(_pending[sid] as Array).append(call)
+		_pending[sid] = {}
+	var waiting: Dictionary = _pending[sid]
+	if key == "":
+		_unkeyed += 1
+		key = "#%d" % _unkeyed
+	waiting.erase(key)                      # and goes to the end: later calls run later
+	waiting[key] = call
 
 
-## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built.
-func with_screen(sid: StringName, call: Callable) -> void:
-	_defer(sid, call)
+var _unkeyed := 0
+
+
+## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built. Give a `key` to a call that
+## is made again and again: only its newest waits.
+func with_screen(sid: StringName, call: Callable, key: String = "") -> void:
+	_defer(sid, call, key)
 
 
 ## True when the page has been built (tests, the perf probe).
@@ -493,6 +511,47 @@ func _apply_embed_layout() -> void:
 	if embed_mode and _win.panel != null:
 		_win.panel.position = Vector2.ZERO
 		_win.panel.size = size
+
+
+var _wide_seen := 0.0
+
+## Room, in lines of text, that a page's list or pane keeps when the page is too tall for the window.
+const PANE_KEEP_LINES := 5.0
+
+
+## The page area is as tall as the shown page needs, never less than the window gives it: past that it scrolls. A list
+## with its own scroll asks for no height, so in a crowded page it would be squeezed to nothing; it keeps some lines.
+func _fit_page_height(rows_changed := true) -> void:
+	if _content_stack == null or not _open:
+		return
+	var scr: Control = _screens.get(_active_screen_id, null) as Control
+	if scr == null:
+		return
+	var keep := PANE_KEEP_LINES * 1.4 * float(Page.body_px(text_scale))
+	var stack: Array[Node] = []
+	if rows_changed:
+		stack.append(scr)
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is ScrollContainer:
+			var pane := n as ScrollContainer
+			if not pane.has_meta(&"pane_min_h"):
+				pane.set_meta(&"pane_min_h", pane.custom_minimum_size.y)
+			pane.custom_minimum_size.y = maxf(float(pane.get_meta(&"pane_min_h")), keep)     # and back, when the text is made smaller
+			continue
+		for ch in n.get_children():
+			if ch is Control:
+				stack.append(ch)
+	var most := scr.get_combined_minimum_size()
+	for ch in scr.get_children():
+		if ch is Control and (ch as Control).visible:
+			most = most.max((ch as Control).get_combined_minimum_size())
+	if _content_stack.size.x > 1.0 and most.x > _content_stack.size.x + 0.5 and (rows_changed or not is_equal_approx(most.x, _wide_seen)):
+		_wide_seen = most.x
+		Page.wrap_lines(scr)
+	var need := most.y
+	if not is_equal_approx(_content_stack.custom_minimum_size.y, need):
+		_content_stack.custom_minimum_size.y = need
 
 
 func set_input_binder(binder: InputBinder) -> void:
@@ -563,21 +622,21 @@ func bind_all(ctx: Dictionary) -> void:
 	var bus := _command_bus
 	var aid := _actor_id
 	var seqp := _seq_provider
-	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs))
+	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs), "bind")
 	var gear_host: Object = ctx.get("gear_host", null)
 	_defer(&"inventory", func(s: Control) -> void:
 		(s as InventoryScreen).gear_host = gear_host
-		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
-	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
-	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
+		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp), "bind")
+	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp), "bind")
+	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp), "bind")
 	_defer(&"crafting", func(s: Control) -> void:
 		if chronicle != null and chronicle.has_method(&"get_year"):
 			(s as CraftingScreen).bench_year = int(chronicle.call(&"get_year"))
 			for st_v: Variant in chronicle.call(&"get_settlements"):
 				if int((st_v as Dictionary).get("id", 0)) == setl_id:
 					(s as CraftingScreen).bench_place = String((st_v as Dictionary).get("name", ""))
-		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats))
-	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs))
+		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats), "bind")
+	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs), "bind")
 
 	var has_m7_keys := _ctx_has_m7_keys(ctx)
 	if has_m7_keys:
@@ -673,15 +732,15 @@ func bind_m7_m8(
 	var aid := _actor_id
 	var seqp := _seq_provider
 	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp))
+		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp))
+		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
 	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
 	_defer(&"council", func(s: Control) -> void:
 		(s as BankingCouncilScreen).realm_treasury_fn = realm_fn
-		(s as BankingCouncilScreen).bind(ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp))
+		(s as BankingCouncilScreen).bind(ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp), "bind")
 	_defer(&"crime", func(s: Control) -> void: (s as CrimeStatusScreen).bind(
-		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp))
+		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp), "bind")
 
 	_apply_all_skins()
 
@@ -691,11 +750,11 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 	player_slot = p_slot
 	if p_actor_id >= 0:
 		_actor_id = p_actor_id
-	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
-	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
-	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
+	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
+	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
+	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
 	for sid: StringName in [&"inventory", &"market", &"crafting", &"character", &"companions", &"council", &"crime"]:
-		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id))
+		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id), "slot")
 	_sync_tab_bar()
 
 
@@ -740,6 +799,8 @@ func open_screen(screen_id: StringName) -> bool:
 	_sync_tab_bar()
 	_sync_visibility()
 	_apply_embed_layout()
+	_fit_page_height()
+	_page_scroll.scroll_vertical = 0
 	_floor_dirty = true
 
 	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
@@ -972,7 +1033,8 @@ func dispatch_input_event(event: InputEvent) -> bool:
 			return true
 		if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) or _any_action_pressed(event, PadNav.SCROLL_DOWN_ACTIONS):
 			var dir := -1 if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) else 1
-			PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir)
+			if not PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir):
+				PadNav.scroll_by(_page_scroll, dir)      # the list is at its end: the page itself moves on
 			return true
 		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
 		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):
@@ -1308,6 +1370,7 @@ func _process(_dt: float) -> void:
 	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
 		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
+	_fit_page_height(_floor_dirty)
 	if _floor_dirty:
 		_floor_dirty = false
 		for sid: StringName in M7_SCREEN_ORDER:

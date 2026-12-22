@@ -106,8 +106,9 @@ func _spell_select(lv: LivingValley) -> void:
 	u.check(int(sc.selection.get(lv.local_slot, -1)) == 2, "spell select: 7 picks Storm", sc.selection)
 	await _key(KEY_5)
 	u.check(int(sc.selection.get(lv.local_slot, -1)) == 0, "spell select: 5 picks Flame", sc.selection)
-	# Tab is not checked here: in the valley the orchestrator's photo mode (debug_freecam_toggle) also sits on Tab
-	# and takes it first (README, findings). The keyboard picks spells with 5 / 6 / 7.
+	await _key(KEY_TAB)
+	u.check(int(sc.selection.get(lv.local_slot, -1)) == 1 and not lv.hud_orchestrator.is_photo_mode_open(),
+		"spell select: Tab cycles to the next substance, and opens no photo mode", sc.selection)
 	await _key(KEY_6)
 	u.check(int(sc.selection.get(lv.local_slot, -1)) == 1, "spell select: 6 picks Tide", sc.selection)
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
