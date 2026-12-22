@@ -83,8 +83,27 @@ static func register(session: Object) -> void:
 		(gs as Object).call(&"register_subsystem", "valley_warband", adapter_of(session))
 
 
-## ValleySession.load_valley (its _begin_subsystem_loads), once the file has been read and checked and GameSession has
-## taken its snapshot: a save without a band leaves none, and a refused file leaves the band as it was.
+## Every slot's band as it stands (slot -> WarBand.slot_to_dict): taken before a load clears it, so a load that
+## fails (no quick save on disk, a refused file) gives the band back instead of leaving the player alone.
+static func snapshot(session: Object) -> Dictionary:
+	var out := {}
+	var b := band_of(session)
+	if b != null:
+		for s: int in b.slots():
+			out[s] = b.slot_to_dict(s)
+	return out
+
+
+## Puts back a snapshot() after a failed load.
+static func restore(session: Object, snap: Dictionary) -> void:
+	var b := band_of(session)
+	if b == null:
+		return
+	for s: int in snap.keys():
+		b.slot_from_dict(int(s), snap[s] as Dictionary)
+
+
+## ValleySession.load_valley, before anything is read: a save without a band leaves none.
 static func begin_load(session: Object) -> void:
 	var a := adapter_of(session)
 	if a != null:

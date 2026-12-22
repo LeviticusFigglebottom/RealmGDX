@@ -1,8 +1,8 @@
 extends SceneTree
 ## QA audit 1, round 2 #1: a failed F9 used to delete the whole war band, silently. ValleySession.load_valley emptied
 ## the band (and the siege, the court, the homestead and needs caches) before the file was opened, and the rollback
-## of a refused file never put them back. Now GameSession empties them only once the file has been read and checked
-## (opts.before_apply, after its own snapshot).
+## of a refused file never put them back. Now load_valley takes GameSession.snapshot_subsystems() before the
+## begin_load calls and restores it on every failed return (lane W's WarBandSave.snapshot/restore folds into it).
 ##
 ## As a player: New Journey (LifeJourney.begin, the wizard as QA's drivers boot it), walk to the training yard's
 ## rail, E (a key event through Input.parse_input_event), hire two swords on the muster card's buttons, F5 (key

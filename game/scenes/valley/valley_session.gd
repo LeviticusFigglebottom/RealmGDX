@@ -2897,28 +2897,6 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 	}
 
 
-## Empties every valley subsystem's staging (and the live state a save fully replaces: the war band, the siege, the
-## court) for the chunks of a save being loaded. GameSession.load_from_file calls it (opts.before_apply) after the
-## file has been read and checked and after its subsystem snapshot, so a refused file never reaches it and a chunk
-## refused later is rolled back from that snapshot.
-func _begin_subsystem_loads() -> void:
-	_econ_adapter.begin_staged_load()
-	_valley_adapter.begin_staged_load()
-	player_save.begin_staged_load()
-	ValleyPeopleSave.begin_load(self)
-	ValleyMountSave.begin_load(self)  # prod-mount
-	ValleyLandSave.begin_load(self)  # lane N land
-	ValleyWaterSave.begin_load(self)  # lane N water
-	if realm_watch != null and realm_watch._adapter != null:
-		realm_watch._adapter.begin_staged_load()  # lane M
-	WarBandSave.begin_load(self)  # P5 war band
-	ValleySiege.state_of(self).begin_staged_load()  # the walked town's siege
-	ValleyCourt.begin_load(self)  # W lord play: the court
-	ValleyExtendedSave.begin_load(self)
-	ValleyNeedsSave.begin_load(self)  # lane N needs
-	ValleyHomesteadSave.begin_load(self)  # lane N home
-
-
 ## Loads a single-file `.rlmsav` save atomically into this session via GameSession + SaveGame.
 ## Transactional: corrupt envelopes, CRC mismatches, bad chunk schemas, or malformed TRVL/ECON payloads
 ## are rejected BEFORE committing and roll back all subsystems so the live session stays untouched.
@@ -2932,10 +2910,26 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if save_path == "":
 		return {"ok": false, "error": "load path must not be empty"}
 
-	# The subsystems are emptied for the save's chunks only once GameSession has read and checked the whole file
-	# (opts.before_apply, after its own snapshot): a truncated or refused quick save leaves the war band, the siege,
-	# the court and the rest as they were (QA audit 1, round 2 #1: they used to be emptied here, before the file was
-	# opened, and the rollback below never put them back).
+	# Every registered save subsystem as it stands, before the begin_load calls below empty them (the war band, the
+	# siege, the court, ...): a load that fails, whether the file is missing, truncated or refused, puts them back
+	# (QA audit 1, round 2 #1: a failed F9 used to leave the band and the court empty).
+	var pre_subs := game_session.snapshot_subsystems()
+	_econ_adapter.begin_staged_load()
+	_valley_adapter.begin_staged_load()
+	player_save.begin_staged_load()
+	ValleyPeopleSave.begin_load(self)
+	ValleyMountSave.begin_load(self)  # prod-mount
+	ValleyLandSave.begin_load(self)  # lane N land
+	ValleyWaterSave.begin_load(self)  # lane N water
+	if realm_watch != null and realm_watch._adapter != null:
+		realm_watch._adapter.begin_staged_load()  # lane M
+	var pre_band := WarBandSave.snapshot(self)  # a failed load gives the band back (rollback below)
+	WarBandSave.begin_load(self)  # P5 war band
+	ValleySiege.state_of(self).begin_staged_load()  # the walked town's siege
+	ValleyCourt.begin_load(self)  # W lord play: the court
+	ValleyExtendedSave.begin_load(self)
+	ValleyNeedsSave.begin_load(self)  # lane N needs
+	ValleyHomesteadSave.begin_load(self)  # lane N home
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
@@ -2986,7 +2980,6 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if not load_opts.has("schema_path"):
 		load_opts["schema_path"] = _DataRoot.schema_path()
 	load_opts["load_chronicle"] = true
-	load_opts["before_apply"] = _begin_subsystem_loads
 
 	var abs_target := ProjectSettings.globalize_path(save_path) if (save_path.begins_with("res://") or save_path.begins_with("user://")) else save_path
 	var res: Dictionary
@@ -2994,8 +2987,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if _has_non_ascii(abs_target):
 		var rec := SaveGame.load_file_with_recovery(abs_target, String(load_opts.get("backup_path", "")))
 		if not bool(rec.get("ok", false)):
+			game_session.restore_subsystems(pre_subs)
 			_econ_adapter.clear_staged_load()
 			_valley_adapter.clear_staged_load()
+			WarBandSave.restore(self, pre_band)
 			_wire_live_hooks()
 			return rec
 		rec_from_bak = bool(rec.get("recovered_from_backup", false))
@@ -3003,8 +2998,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		var stage_p := _ascii_stage_path("ld")
 		var sf := FileAccess.open(stage_p, FileAccess.WRITE)
 		if sf == null:
+			game_session.restore_subsystems(pre_subs)
 			_econ_adapter.clear_staged_load()
 			_valley_adapter.clear_staged_load()
+			WarBandSave.restore(self, pre_band)
 			_wire_live_hooks()
 			return {"ok": false, "error": "cannot create ASCII stage file"}
 		sf.store_buffer(FileAccess.get_file_as_bytes(src_path))
@@ -3020,6 +3017,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		res = game_session.load_from_file(save_path, load_opts)
 	if not bool(res.get("ok", false)):
 		# Roll back every subsystem (including removing any extra slots introduced before failure).
+		game_session.restore_subsystems(pre_subs)  # every subsystem as it was before the begin_load calls above emptied it
 		quest_log.from_save_dict(pre_qlog)
 		quest_director.from_save_dict(pre_qdir)
 		for sw_s: int in swim.slot_ids():
@@ -3076,6 +3074,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		_progress_adapter.staged.clear()
 		_progress_adapter.staged_shared = null
 		ValleyExtendedSave.restore_snapshot(self, pre_ext)
+		WarBandSave.restore(self, pre_band)
 		_wire_live_hooks()
 		return res
 
