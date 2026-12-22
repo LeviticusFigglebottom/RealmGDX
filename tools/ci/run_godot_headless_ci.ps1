@@ -346,6 +346,9 @@ $godotSuites = @(
     @{ Name = "test_life_companions"; Script = "res://tests/life/test_life_companions.gd" },
     # Audit 1 item 7 (cloud X): companions earned by a deed, a price or a talk; one free follower; no remark before a deed (about 4 min).
     @{ Name = "test_fix_companions"; Script = "res://tests/life/test_fix_companions.gd" },
+    # Cloud X voice (docs/cloud/x/VOICE.md 5-6): pools of four or more, Maren heard through a day, travellers by where they
+    # are bound, a guard and townsfolk through a day: no line twice in a day; rain vs dry; LineMemory saved (about 4 min).
+    @{ Name = "test_voice_lines"; Script = "res://tests/voice/test_voice_lines.gd" },
     # B2 cloud X part 4 (property): buy a house in the walked town at its door, sleep, chest, furnish, lodger, upkeep.
     @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
     # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
@@ -390,11 +393,22 @@ $godotSuites = @(
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # AUDIT_1 item 4 (cloud X fix-forge): five E presses at the forge, grooming twice at the stables, a night, the forge again.
     @{ Name = "test_fix_forge"; Script = "res://tests/life/test_fix_forge.gd" },
+    # Audit 2 item 6 (cloud X): a lesson takes its hour and is one a day, refused with when, saved, planted faults (about 3 min).
+    @{ Name = "test_fix_lessons"; Script = "res://tests/life/test_fix_lessons.gd" },
     # Cloud X fix (AUDIT_1 item 9): theft and arson charged, Resist costs, the verdict clears the warrant, one wanted record (about 4 min)
     @{ Name = "test_fix_crime"; Script = "res://tests/life/test_fix_crime.gd" },
+    # Cloud X: a crime is charged when it is seen, at what a hungry town asks; the watch catches a walking player (QA audit 2 #4).
+    @{ Name = "test_crime_seen"; Script = "res://tests/life/test_crime_seen.gd" },
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
+    # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
+    # blow, a save, a load and leaving in the middle (about 2 min).
+    @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
+    # Cloud X voice item 3: no two living people of Belorgard share a first name; names spelled as data/names/canon.json (about 1.5 min).
+    @{ Name = "test_voice_names"; Script = "res://tests/voice/test_voice_names.gd" },
+    # Audit 2 item 9 (cloud X): what the screen shows for "[@interact]", doubled articles, raw Chronicle lines and dates, strangers missed (about 3 min).
+    @{ Name = "test_voice_slips"; Script = "res://tests/voice/test_voice_slips.gd" },
     # Cloud Y part 1: the wild encounter director, pure and headless (world facts -> kinds, pacing mean and bounds).
     @{ Name = "test_wild_director"; Script = "res://tests/wild/test_wild_director.gd" },
     # Cloud Y part 1: an encounter on the road from New Journey by player commands (walk, prompt, card, trace, save).

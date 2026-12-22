@@ -1149,6 +1149,8 @@ Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t se
     d["officer"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid);
     d["station"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid, false);   // officer without fame
     d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
+    chr::i64 host = 0;                                       // the price in the treasury's coin, and the men it calls up
+    d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, k, &host)); d["host"] = (int64_t)host;
     if (const chr::Directive* a = fid ? w.directive_of(fid, k) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
     return d;
 }
@@ -1179,6 +1181,8 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         d["at_war"] = w.at_war(fid, kv.first); d["pacted"] = w.pacted(fid, kv.first);
         const chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, chr::DIR_DECLARE_WAR, kv.second);
         d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
+        chr::i64 host = 0;
+        d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, chr::DIR_DECLARE_WAR, &host)); d["host"] = (int64_t)host;
         out.push_back(d);
     }
     return out;

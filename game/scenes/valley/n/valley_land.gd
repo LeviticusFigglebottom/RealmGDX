@@ -1143,7 +1143,7 @@ func _dig(slot: int) -> Dictionary:
 	_give(slot, &"stone", stone)
 	_give(slot, &"iron", iron)
 	_ensure_slot(slot)["dug"] = int(_ensure_slot(slot)["dug"]) + stone + iron
-	return {"ok": true, "qty": stone + iron, "line": "The face gives %d block%s of stone%s." % [stone, "" if stone == 1 else "s", " and a lump of ore" if iron > 0 else ""]}
+	return {"ok": true, "qty": stone + iron, "line": "The face gives %s of stone%s." % [VoiceWords.count(stone, "block"), " and a lump of ore" if iron > 0 else ""]}
 
 
 func _hunt(slot: int) -> Dictionary:

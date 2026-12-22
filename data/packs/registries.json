@@ -1446,6 +1446,11 @@
    ]
   },
   {
+   "id": "names.canon",
+   "match": "names/canon.json",
+   "collections": []
+  },
+  {
    "id": "magic.budgets",
    "match": "magic/budgets.json",
    "collections": [

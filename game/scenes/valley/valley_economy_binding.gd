@@ -488,7 +488,7 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 			out["weapon_name"] = it.display_name
 	var names: Array = got["names"]
 	var more := " and %d other things" % (names.size() - 2) if names.size() > 3 else ""
-	out["line"] = "You take %d copper, %s%s." % [int(got["coin_cp"]), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %d copper." % int(got["coin_cp"])
+	out["line"] = "You take %s, %s%s." % [VoiceWords.money(int(got["coin_cp"])), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %s." % VoiceWords.money(int(got["coin_cp"]))
 	last_loot_award = out.duplicate(true)
 	return out
 
@@ -726,12 +726,12 @@ func _outcome_line(out: Dictionary) -> String:
 		"escort_started":
 			return "Stay beside the cart. They will pay when the road is safe."
 		"escort_completed":
-			return "The carters press %d copper into your hand and wish you dry boots." % int(out.get("fee_cp", 0))
+			return "The carters press %s into your hand and wish you dry boots." % VoiceWords.money(int(out.get("fee_cp", 0)))
 		"escort_abandoned":
 			return "You fell too far behind. The caravan goes on without you."
 		"raid_plundered":
 			var loot: Dictionary = out.get("loot", {})
-			return "You took %d copper and what the cart carried. The guards fled to raise the hue and cry." % int(loot.get("coin_cp", 0))
+			return "You took %s and what the cart carried. The guards fled to raise the hue and cry." % VoiceWords.money(int(loot.get("coin_cp", 0)))
 		"raid_repelled":
 			return "The guards closed ranks and beat you back. You are bleeding, and they know your face."
 	return ""

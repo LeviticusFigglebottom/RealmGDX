@@ -49,8 +49,8 @@ static func cfg() -> Dictionary:
 
 static func word(key: String, args: Dictionary = {}) -> String:
 	var a := args.duplicate()
-	a["money"] = String(cfg().get("money_word", "money"))
-	return String((cfg().get("words", {}) as Dictionary).get(key, key)).format(a)
+	a["money"] = VoiceWords.unit(2)   # the theme's money word (docs/cloud/x/VOICE.md); sums say {n|money}
+	return VoiceWords.fill(String((cfg().get("words", {}) as Dictionary).get(key, key)), a)
 
 
 static func num(path: String, fallback: int) -> int:
@@ -432,7 +432,7 @@ func stash_move(slot: int, bid: int, key: String, qty: int, put: bool) -> Dictio
 	var surf := _surfaces()
 	var what := ""
 	if key == MONEY_KEY:
-		what = "%d %s" % [qty, String(cfg().get("money_word", "money"))]
+		what = VoiceWords.money(qty)
 		if put:
 			if not purse_move(slot, -qty):
 				return {"ok": false, "text": word("why_insufficient_coin", {"price": qty, "have": maxi(0, purse_of(slot))})}

@@ -691,7 +691,7 @@
       "item": "{item}",
       "count": 1
      },
-     "result": "You pay and stow the {item_name}."
+     "result": "You pay and stow {item_the}."
     },
     {
      "id": "news",

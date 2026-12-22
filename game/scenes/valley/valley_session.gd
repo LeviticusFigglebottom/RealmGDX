@@ -701,6 +701,7 @@ func _register_session_subsystems() -> void:
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
+	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
 func _current_chronicle_tick() -> int:
@@ -1539,7 +1540,7 @@ func ensure_election_sim(player_slot: int = 0) -> ElectionCampaignSim:
 			if npc_cands.is_empty():
 				npc_cands = [
 					{"id": "npc_1", "name": "Alder", "platform_id": "low_levy"},
-					{"id": "npc_2", "name": "Bram", "platform_id": "strong_watch"},
+					{"id": "npc_2", "name": "Cuthwin", "platform_id": "strong_watch"},
 				]
 			if electors.is_empty():
 				for ei in range(5):
@@ -2173,6 +2174,9 @@ func _on_p5_day(day_start: int, days: int) -> void:
 
 
 func _p5_frame() -> void:
+	var clock: Object = _p5_clock.get_ref() if _p5_clock != null else null
+	if clock is LivingClock and (clock as LivingClock).passing():
+		return                             # hours passing behind a card: the day's work follows them, as in one go
 	pump_p5_day(P5_DAY_FRAME_BUDGET_USEC)
 
 
@@ -2686,18 +2690,17 @@ func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Di
 		if String(r["theme_id"]) == "grain":
 			grain_row = r
 			break
-	var g_price := float(grain_row.get("price", 1.0))
 	var g_band := String(grain_row.get("band", "fair"))
 	var g_buy := int(grain_row.get("shop_buy_cp", 12))
 	var st := get_structure_state(sid)
 
 	var lines: Array[String] = []
 	if bool(st.get("granary_burned", false)):
-		lines.append("Ash still drifts off the burned granary in %s — folk are paying %d copper for a measure of grain." % [sname, g_buy])
+		lines.append("Ash still drifts off the burned granary in %s; folk are paying %s for a measure of grain." % [sname, VoiceWords.money(g_buy)])
 	elif bool(st.get("granary_resupplied", false)):
-		lines.append("Fresh grain wagons reached %s at last; the market board has eased to %d copper (%s)." % [sname, g_buy, g_band])
+		lines.append("Fresh grain wagons reached %s at last; the market board has eased to %s (%s)." % [sname, VoiceWords.money(g_buy), g_band])
 	else:
-		lines.append("Grain trades %s at %s today — %d copper on the square board (index %.2f)." % [g_band, sname, g_buy, g_price])
+		lines.append("Grain trades %s at %s today: %s on the square board." % [g_band, sname, VoiceWords.money(g_buy)])
 
 	if bool(st.get("bandits_cleared", false)):
 		lines.append("Word from the watch: the raider captain troubling %s is down, and the road is breathing easier." % sname)

@@ -391,20 +391,15 @@ func _sync_chrome() -> void:
 	_status.text = "%s · %s · %s" % [String(creator.get("name", "")), String(disc.get("title", "")), coin_words(int(der.get("coin_cp", 0)))]
 
 
-## A purse in the game's own money: crowns (10 pennies each), as the inn and the ledger count it.
+## A purse in the game's one money word (VoiceWords.money): "12 coppers", "1 copper"; nothing is "an empty purse".
 static func coin_words(cp: int) -> String:
-	var crowns := cp / 10
-	var pence := cp % 10
-	if crowns == 0 and pence == 0:
+	if cp == 0:
 		return "an empty purse"
-	var out := ("%d crown%s" % [crowns, "" if crowns == 1 else "s"]) if crowns != 0 else ""
-	if pence != 0:
-		out += ("%s%d penn%s" % [" and " if out != "" else "", pence, "y" if pence == 1 else "ies"])
-	return out
+	return VoiceWords.money(cp)
 
 
 ## A lifepath option's effects in player words with their numbers ("Wits +5 · Lore 10, Holy magic 5 · Prayer
-## beads · 4 crowns"), built from the option's own data so the line always says what the choice does.
+## beads · 4 coppers"), built from the option's own data so the line always says what the choice does.
 static func effects_line(o: Dictionary) -> String:
 	var parts: Array[String] = []
 	var at: Dictionary = o.get("attributes", {}) if o.get("attributes") is Dictionary else {}

@@ -150,7 +150,7 @@ func close_card() -> void:
 
 
 func _money(n: int) -> String:
-	return "%d %s" % [n, String(ValleyHomes.cfg().get("money_word", "money"))]
+	return VoiceWords.money(n)
 
 
 func open_sale(lv: Node, bid: int) -> Dictionary:

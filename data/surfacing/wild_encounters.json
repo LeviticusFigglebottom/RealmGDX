@@ -52,11 +52,11 @@
     "south_watchtower_switchback": "the watchtower switchback",
     "east_farmland_lane": "the farmland lane",
     "deepwood_glade_trail": "the deepwood trail",
-    "": "the open country"
+    "": "the open ground"
   },
   "words": {
     "toast_left": "They are gone down the road behind you.",
-    "toast_wandered": "No sign now of the {who} you saw on {road}.",
+    "toast_wandered": "No sign now of the {who} you met on {road}.",
     "fact_money": "Your purse",
     "fact_number": "Their number",
     "fact_road": "Where",
@@ -940,7 +940,7 @@
           "law_report": "tessa_road",
           "trace": "helped",
           "outcome": "You walk beside the lead wagon to the next milestone. The merchant pays {fee} {money}.",
-          "rumour": "Tessa Road heard a traveller rode guard on a caravan along {road}."
+          "rumour": "Tessa Merrow heard a traveller rode guard on a caravan along {road}."
         },
         {
           "id": "talk",
@@ -1031,7 +1031,7 @@
           "law_report": "tessa_road",
           "trace": "helped",
           "outcome": "Between you, you get the spare on. He pays {fee} {money} and swears he will stand you a drink.",
-          "rumour": "Tessa Road heard a traveller helped a carter fix his wheel on {road}."
+          "rumour": "Tessa Merrow heard a traveller helped a carter fix his wheel on {road}."
         },
         {
           "id": "talk",

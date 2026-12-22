@@ -1232,7 +1232,7 @@ func _present(notice: Dictionary) -> void:
 		"wedding":
 			title = word("wedding_title")
 			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
-	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": "%d copper" % coin(slot)}],
+	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 
 

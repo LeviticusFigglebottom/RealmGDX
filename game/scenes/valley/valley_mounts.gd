@@ -981,8 +981,8 @@ func card_choices(slot: int) -> Array:
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
-		out.append({"id": "buy", "text": "Buy %s (%d copper)" % [hname, price],
-			"hint": shut if not awake else (("Your purse holds %d copper." % have) if have >= price else ("Your purse holds %d copper; she costs %d." % [have, price])),
+		out.append({"id": "buy", "text": "Buy %s (%s)" % [hname, VoiceWords.money(price)],
+			"hint": shut if not awake else (("Your purse holds %s." % VoiceWords.money(have)) if have >= price else ("Your purse holds %s; she costs %d." % [VoiceWords.money(have), price])),
 			"enabled": awake and have >= price})
 		if quest_offer.has(slot):
 			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her" if awake else shut, "enabled": awake})
@@ -1012,7 +1012,7 @@ func _present_card(notice: Dictionary) -> void:
 		"subtitle": "%s, stablemaster" % String(MountData.master().get("name", "")),
 		"body": body_line,
 		"facts": [{"k": "Horse", "v": "%s, a bay mare" % String(MountData.horse(hid).get("name", ""))},
-			{"k": "Price", "v": "%d copper" % price_cp(hid)}],
+			{"k": "Price", "v": VoiceWords.money(price_cp(hid))}],
 		"notice": notice,
 		"choices": card_choices(slot),
 		"show_hints": true,

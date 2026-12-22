@@ -26,7 +26,8 @@ const UNLOCK_RANK_INDEX := 4            # FactionLedger.RANK_LADDER "elder"
 const UNLOCK_RANK_LABEL := "Elder"
 
 ## Directive kinds in Chronicle order (DirectiveKind, core_tokens.h): id, kind, player-facing words.
-## "price": what the measure costs while it holds (the card shows it with the hint). Several measures hold at once,
+## "price": what the measure costs while it holds (the card shows it with the hint, after the sum the Chronicle will
+## take from the treasury at once: price_words). Several measures hold at once,
 ## one of each kind (Chronicle directive_check); raising the taxes repeals a lowering and the reverse.
 const KINDS: Array[Dictionary] = [
 	{"id": "raise_taxes", "kind": 1, "label": "Raise the taxes", "hint": "More coin for the treasury", "price": "the towns grow restless"},
@@ -164,6 +165,7 @@ func options(player_slot: int) -> Array[Dictionary]:
 			out.append_array(_war_options(player_slot, k))
 			continue
 		var row := k.duplicate()
+		var quote := {}
 		var why := ""
 		if ch == null or not ch.has_method(&"directive_check"):
 			why = "no_binding"
@@ -172,6 +174,7 @@ func options(player_slot: int) -> Array[Dictionary]:
 		else:
 			var target := home_settlement(player_slot) if String(k["id"]) == "build_wall" else 0
 			var chk: Dictionary = ch.call(&"directive_check", pid, int(k["kind"]), target)
+			quote = chk
 			why = "" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_kind"))
 			if why == "" or why == "active" or why == "at_peace" or why == "treasury" or why == "walls_max" or why == "bad_settlement":
 				# The officer test passed in Chronicle; a commoner directing by fame alone also needs the ledger rank.
@@ -181,9 +184,23 @@ func options(player_slot: int) -> Array[Dictionary]:
 		row["enabled"] = why == ""
 		row["reason"] = why
 		row["reason_text"] = _reason_with_days(why, String(k["id"]), held)
-		row["hint"] = "%s. Price: %s." % [String(k["hint"]), String(k["price"])]
+		row["cost"] = int(quote.get("cost", 0))
+		row["hint"] = "%s. Price: %s." % [String(k["hint"]), price_words(k, quote)]
 		out.append(row)
 	return out
+
+
+## A decree's price in words: the sum the Chronicle takes from the treasury when it is enacted, then what it costs
+## while it holds. `quote` is the Chronicle's own answer (directive_check / war_targets: "cost" and "host", the figure
+## its applier charges), never reckoned here; an older binding without it leaves the words alone.
+static func price_words(k: Dictionary, quote: Dictionary) -> String:
+	var cost := int(quote.get("cost", 0))
+	var host := int(quote.get("host", 0))
+	if cost <= 0:
+		return String(k["price"])
+	if host > 0:
+		return "%d from the treasury to raise %d men; %s" % [cost, host, String(k["price"])]
+	return "%d from the treasury; %s" % [cost, String(k["price"])]
 
 
 ## The decrees the slot's realm holds now (Chronicle get_realm_policy "directives"; an older binding gives one).
@@ -221,7 +238,8 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			row["label"] = "Declare war on %s" % String(t.get("realm_name", ""))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town_name"] = String(t.get("town", ""))
-			row["hint"] = "%s borders your realm; the host follows. Price: %s." % [String(t.get("town", "")), String(k["price"])]
+			row["cost"] = int(t.get("cost", 0))
+			row["hint"] = "%s borders your realm; the host follows. Price: %s." % [String(t.get("town", "")), price_words(k, t)]
 			var r := "" if bool(t.get("ok", false)) else String(t.get("reason", "bad_kind"))
 			row["enabled"] = r == ""
 			row["reason"] = r

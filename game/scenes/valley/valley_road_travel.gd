@@ -62,7 +62,7 @@ static func cfg(section: String) -> Dictionary:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
-	return String((live_cfg().get("words", {}) as Dictionary).get(key, key)).format(args)
+	return VoiceWords.fill(String((live_cfg().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 static func find(p_host: Node) -> ValleyRoadTravel:
@@ -458,7 +458,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var out := {"ok": true, "mode": mode, "from_id": from_id, "to_id": sid, "to_idx": idx,
 		"from_name": String(plan["from_name"]), "to_name": String(plan["to_name"]), "hours": snappedf(hours, 0.5), "minutes": minutes,
 		"tick_from": int(clk["from"]), "tick_to": int(clk["to"]), "encounter": enc, "fare_cp": fare,
-		"date": String(res.get("date", "")), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
+		"date": preload("res://ui/kit/player_words.gd").date_words(String(res.get("date", ""))), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
@@ -1149,7 +1149,7 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 	var s := _session()
 	var bi := branch_info(slot)
 	var place := s.settlement_name(int(bi.get("sid", 0)))
-	var facts: Array[Dictionary] = [{"k": word("bank_k_purse"), "v": "%d cp" % purse_of(slot)}]
+	var facts: Array[Dictionary] = [{"k": word("bank_k_purse"), "v": VoiceWords.money(purse_of(slot))}]
 	var choices: Array[Dictionary] = []
 	if not bool(bi.get("has", false)):
 		var near: Array[String] = []
@@ -1163,7 +1163,7 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 	var st := bank_state(slot)
 	var bc := cfg("bank")
 	var dep := int(floor(float(st.get("deposit_here", 0.0))))
-	facts.append({"k": word("bank_k_deposit"), "v": "%d cp" % dep})
+	facts.append({"k": word("bank_k_deposit"), "v": VoiceWords.money(dep)})
 	var lv: Array[String] = []
 	for l: Dictionary in (st.get("letters", []) as Array):
 		lv.append(word("bank_v_letter", {"id": int(l["id"]), "net": int(l["net_payout"]), "issuer": s.settlement_name(int(l["issuer_branch_id"]))}))
@@ -1179,7 +1179,7 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 	if not lo.is_empty():
 		facts.append({"k": word("bank_k_loans"), "v": "\n".join(PackedStringArray(lo))})
 	if int(st.get("bounty", 0)) > 0:
-		facts.append({"k": word("bank_k_bounty"), "v": "%d cp" % int(st["bounty"])})
+		facts.append({"k": word("bank_k_bounty"), "v": VoiceWords.money(int(st["bounty"]))})
 	var purse := purse_of(slot)
 	for k: String in ["deposit_small_cp", "deposit_large_cp"]:
 		var amt := int(bc.get(k, 50))
@@ -1326,9 +1326,9 @@ func open_ferry(slot: int) -> Dictionary:
 		return {"ok": false, "error": String(fs.get("why", ""))}
 	var open := bool(fs["open"])
 	var facts: Array[Dictionary] = [
-		{"k": word("ferry_k_fare"), "v": "%d cp" % int(fs["fare"])},
+		{"k": word("ferry_k_fare"), "v": VoiceWords.money(int(fs["fare"]))},
 		{"k": word("ferry_k_today"), "v": word("ferry_open") if open else String(fs["why"])},
-		{"k": word("bank_k_purse"), "v": "%d cp" % purse_of(slot)},
+		{"k": word("bank_k_purse"), "v": VoiceWords.money(purse_of(slot))},
 	]
 	_present("ferry", slot, {"title": word("ferry_title"), "subtitle": String(fs["dest"]),
 		"body": word("ferry_body", {"dest": String(fs["dest"]), "hours": fs["hours"]}), "facts": facts,

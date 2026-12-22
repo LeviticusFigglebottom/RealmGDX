@@ -2604,7 +2604,7 @@ func _build_origin_page() -> void:
 			var gear_names: Array[String] = []
 			for g in gear:
 				gear_names.append(String(g).replace("_", " "))
-			var carry := "You carry %d coin" % int(bg.get("starting_coin", 0))
+			var carry := "You carry %s" % VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)
 			if not gear_names.is_empty():
 				carry += ", " + ", ".join(gear_names)
 			cvb.add_child(_label(carry + ".", &"SubtitleLabel", true))
@@ -2686,7 +2686,7 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 	var gear: Array[String] = []
 	for g: Variant in bg.get("starting_gear", []):
 		gear.append(String(g).to_lower())
-	vb.add_child(_label("You have %d coin%s." % [int(bg.get("starting_coin", 0)), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+	vb.add_child(_label("You have %s%s." % [VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
@@ -2910,7 +2910,7 @@ func _rebuild_load_list_ui() -> void:
 	if valid_n > 0:
 		sub = "%d saved journey%s, newest first" % [valid_n, "" if valid_n == 1 else "s"]
 	if bad_n > 0:
-		sub += " · %d file%s could not be read" % [bad_n, "" if bad_n == 1 else "s"]
+		sub += " · %s could not be read" % VoiceWords.count(bad_n, "file")
 	if _load_view != null:
 		(_load_view as UiWindowT).set_title("Load Journey", sub)
 
@@ -3199,7 +3199,7 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 		row.add_child(state)
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
-		var head := "%d traveller%s here, %d ready." % [here, "" if here == 1 else "s", ready_n]
+		var head := "%s here, %d ready." % [VoiceWords.count(here, "traveller"), ready_n]
 		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
 			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
 	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):

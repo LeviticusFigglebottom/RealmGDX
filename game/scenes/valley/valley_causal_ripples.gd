@@ -323,7 +323,7 @@ static func on_trial_resolved(
 					"tick": _current_tick(session),
 					"importance": 0.85,
 					"player_caused": true,
-					"text": "Sentence carried out: %d days confined (%s)." % [gaol_days, jurisdiction],
+					"text": "You served %s in the lock-up." % VoiceWords.count(gaol_days, "day"),
 				})
 				details["notice_pushed"] = notice_ok
 				details["companion"] = _apply_companion_deed(session, slot, "convicted", 0.9, {
@@ -350,7 +350,7 @@ static func on_trial_resolved(
 				"tick": tick,
 				"importance": 0.72,
 				"player_caused": true,
-				"text": "Court ruling recorded: %s (%d/%d cp paid)." % [verdict, fine_paid_cp, fine_due_cp],
+				"text": "The court %s %s. You paid %s." % ["put you in the stocks and fined you" if verdict == "stocks_pillory" else "fined you", VoiceWords.money(fine_due_cp), VoiceWords.money(fine_paid_cp)],
 			})
 			if fine_due_cp > 0 and fine_paid_cp < fine_due_cp:
 				var shortfall := fine_due_cp - fine_paid_cp
@@ -391,7 +391,7 @@ static func on_trial_resolved(
 				"tick": tick,
 				"importance": 0.90,
 				"player_caused": true,
-				"text": "Banishment decree proclaimed (%s)." % jurisdiction,
+				"text": "The court proclaimed you banished.",
 			})
 			if not pushed_ex:
 				pushed_ex = _push_notice_event(session, slot, "Verdict", {
@@ -399,7 +399,7 @@ static func on_trial_resolved(
 					"tick": tick,
 					"importance": 0.90,
 					"player_caused": true,
-					"text": "Outlaw verdict proclaimed (%s)." % jurisdiction,
+					"text": "The court proclaimed you an outlaw.",
 				})
 			details["notice_pushed"] = pushed_ex
 			details["companion"] = _apply_companion_deed(session, slot, "convicted", 1.1, {
@@ -415,7 +415,7 @@ static func on_trial_resolved(
 				"tick": tick,
 				"importance": 0.72,
 				"player_caused": true,
-				"text": "Cleared of charges by the bench (%s)." % jurisdiction,
+				"text": "The bench cleared you of the charges.",
 			})
 			details["notice_pushed"] = pushed_p
 			details["companion"] = _apply_companion_deed(session, slot, "acquitted", 0.35, {
@@ -482,7 +482,7 @@ static func on_election_event(
 			"tick": tick,
 			"importance": 0.88,
 			"player_caused": true,
-			"text": "Council election won; elevated to high standing (%s)." % String(promo.get("rank_id", "elder")),
+			"text": "You won the council's vote and now hold the rank of %s." % String(promo.get("rank_id", "elder")).capitalize(),
 		})
 		details["notice_pushed"] = pushed
 		details["companion"] = _apply_companion_deed(session, slot, "election_won", 0.85, {
@@ -1216,7 +1216,7 @@ static func on_stealth_caught(
 		"importance": 0.84,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": "Caught during %s; watch notified (+%d cp bounty)." % [String(op), bounty_delta],
+		"text": "You were seen %s. The watch knows, and the bounty on you rose by %s." % ["picking a pocket" if is_pickpocket else "stealing", VoiceWords.money(bounty_delta)],
 	})
 	if not notice_pushed:
 		notice_pushed = _push_notice_deed(session, slot, deed_kind, {
@@ -1225,7 +1225,7 @@ static func on_stealth_caught(
 			"importance": 0.84,
 			"player_caused": true,
 			"toast_when_override": true,
-			"text": "Caught during %s; watch notified (+%d cp bounty)." % [String(op), bounty_delta],
+			"text": "You were seen %s. The watch knows, and the bounty on you rose by %s." % ["picking a pocket" if is_pickpocket else "stealing", VoiceWords.money(bounty_delta)],
 		})
 	details["notice_pushed"] = notice_pushed
 	ripples.append("stealth_caught_crime_recorded")
@@ -1449,7 +1449,7 @@ static func on_heir_succession(
 		"tick": tick,
 		"importance": 0.90,
 		"player_caused": true,
-		"text": "Lineage passes to %s (Generation %d)." % [heir_name, generation],
+		"text": "The family line passes to %s (generation %d)." % [heir_name, generation],
 	})
 	if not claimed_buildings.is_empty():
 		_push_notice_event(session, slot, "Inheritance", {
@@ -1457,7 +1457,7 @@ static func on_heir_succession(
 			"tick": tick,
 			"importance": 0.72,
 			"player_caused": true,
-			"text": "%s claimed %d inherited property deed(s)." % [heir_name, claimed_buildings.size()],
+			"text": "%s claimed the deeds to %s." % [heir_name, VoiceWords.count(claimed_buildings.size(), "inherited building")],
 		})
 	details["notice_pushed"] = notice_ok
 	ripples.append("heir_succession_completed")
@@ -1982,7 +1982,7 @@ static func _on_legendary_item_promoted(
 		"importance": 0.90,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": "Renowned work entered into legend: %s." % item_name,
+		"text": "Word of your work spreads: %s is spoken of as a masterpiece." % item_name,
 	}
 	var pushed_art := _push_notice_event(session, slot, "ArtifactForged", notice_ctx)  # theme-lint: ok (canonical event lookup)
 	var pushed_craft := false

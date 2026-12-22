@@ -612,12 +612,18 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 	var evs := _town_events(lv)
 	if not evs.is_empty():
 		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
-		out["history"] = {"event": String(pick.get("text", ""))}
-		out["death"] = {"event": String(pick.get("text", ""))}
-		out["rumour"] = {"event": String((evs[evs.size() - 1] as Dictionary).get("text", ""))}
+		out["history"] = {"event": event_words(pick)}
+		out["death"] = {"event": event_words(pick)}
+		out["rumour"] = {"event": event_words(evs[evs.size() - 1] as Dictionary)}
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
+
+
+## A Chronicle event as the valley would tell it: a sentence without the record's tag, date or state words
+## (AUDIT_2 #9: "SITUATION threat opens in Pellaemund").
+static func event_words(ev: Dictionary) -> String:
+	return ChronicleFormat.told(String(ev.get("text", "")))
 
 
 ## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest

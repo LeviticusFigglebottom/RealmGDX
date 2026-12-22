@@ -1640,7 +1640,8 @@ New player commands (v0.3; ops appended, names as exposed):
   Building rows owned by the actor (§6.5, §6.9).
 - `directive {faction, kind, settlement}` (`OP_P_DIRECTIVE`, 2026-12-18): a leader's directive (§20.8). GDExtension:
   `submit_directive(actor_id, slot, kind, settlement_id, client_seq)` (faction = the actor's liege), with the reads
-  `directive_check(actor_id, kind, settlement_id)`, `get_directives()`, `get_realm_policy(faction_id)`,
+  `directive_check(actor_id, kind, settlement_id)` (also `cost`, what the decree takes from the treasury at once, and
+  `host`, the men it calls up: `directive_cost`, the figure the applier charges), `get_directives()`, `get_realm_policy(faction_id)`,
   `directive_rejections(since)` and `directive_kinds()`.
 
 There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
