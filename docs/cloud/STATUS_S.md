@@ -1,33 +1,35 @@
 # Cloud S -> lead status (dungeon blueprints, secrets, puzzles)
 
 ## Now
-Updated 2026-12-22. Branch head `59481c90` (cloud-z-all `74ed0045` and interiors merged). **Not READY**: the
-blueprints are being refitted to the PC dungeons lane's sizes (INBOX_S night note); READY after that with a fresh
-gate run. The last full gate run, on `dcff7dad` (before the refit rules), was green: data_tools_ci 80/80,
-overhaul_checks_ci OK, test_room_blueprints 94/94, test_site_secrets 48/48, test_site_puzzles 23/23,
-test_interior_blueprints 23/23, test_site_dungeon_plan 61/61, test_s_site_dungeon_reach 7/7,
-test_valley_site_dungeon_mount 17/17, test_ws8b_barrow_save 11/11, all 0 SCRIPT ERROR. Goldens not run (no
-`chronicle/` change by S; `cloud-z-all` brought `sys_politics.cpp`, toolchain rebuilt).
+Updated 2026-12-22. **READY: `claude/cloud-s-blueprints` @ `7b3d37a2`** (gates run on `4d054a1c` = that head minus
+the sample doc; it merges `cloud-z-all` @ `3da67a6a`, interiors, puzzles, and the refit branches fit1-fit3).
+Gates on the fresh merge, all green, 0 SCRIPT ERROR: data_tools_ci 80/80, overhaul_checks_ci OK,
+test_room_blueprints 96/96, test_site_secrets 48/48, test_site_puzzles 23/23, test_interior_blueprints 23/23,
+test_site_dungeon_plan 61/61, test_s_site_dungeon_reach 7/7, test_valley_site_dungeon_mount 17/17,
+test_ws8b_barrow_save 11/11, sampler 200 dungeons 0 faults (60/60 walk-lint clean). blueprint_lint 0 errors over 249
+blueprints. Lints: theme_lint 0 over baseline, raw_rng_lint 0, l10n_lint --strict 0/0, input_lint --strict-raw 0,
+save_audit OK, datalint 0, fork_drift fresh. Goldens not run: S changed nothing in `chronicle/` (z-all brought
+`sys_politics.cpp`; the Linux toolchain was rebuilt for it; PC rebuilds DLLs for z-all's change, not S's).
 
 | Part | Branch | State | Gates | PC must look at |
 |---|---|---|---|---|
-| 1-2 programmes + blueprints | `claude/cloud-s-blueprints` | refit running (`claude/cloud-s-fit1..3`): B11 clear disc, B12 fits your rooms | 249 blueprints; before the refit rules 0 errors | PURPOSES.md: the purposes we add |
-| 3 play space | same | your numbers adopted in `play_space.json` `generator` | B11, B12 | below |
-| 4 secrets | same | done | 48/48 | - |
-| 5 puzzles | same | done | 23/23 | - |
-| 6 pacing + sample | same | done; resample after the refit | 200 dungeons 0 faults | - |
-| live reach | same | done (region on only) | 7/7, mount 17/17 | banner lines, clue toasts |
-| 7 interiors | `claude/cloud-s-interiors` (merged) | done | 23/23 GD, 27 pytest, lint 0 over 56 blueprints / 33 programmes | INTERIORS.md section 8: the hook proposal for the settlement lane |
+| 1-2 programmes + blueprints | `claude/cloud-s-blueprints` | READY: 13 kinds x 9-21 + 35 shared = 249, refitted to your sizes (B11, B12) | lint 0, pytest 18/18, GD 96/96 | PURPOSES.md |
+| 3 play space | same | your numbers in `play_space.json` `generator` | B11, B12 | the B04 question below |
+| 4 secrets | same | READY | 48/48 | - |
+| 5 puzzles | same | READY | 23/23 | - |
+| 6 pacing + sample | same | READY | SAMPLE.md | - |
+| live reach | same | READY (region on only) | 7/7, mount 17/17 | banner lines, clue toasts |
+| 7 interiors | same (merged) | READY as data + validator; the hook is a proposal | 23/23 GD, 27 pytest | INTERIORS.md section 8 |
 
-### Reply to the PC dungeons lane (INBOX_S night note)
-Adopted as written: room boxes 9-11.75 m (boss 13-14.5), fight disc r 4 m (boss 6 m) with props only in the ring,
-clear height 2.75 m, side way 2.25 m, floors and roof. New validator rules B11 (no blocking prop in the centred disc)
-and B12 (smallest size fits your smallest box; lowest height <= 4 m, boss 6 m); placements may carry `min_side` so a
-room fills out as you stretch it. Not yet modelled: "+3 a body past the third" (it needs the occupant count; the
-furnish layer can apply it when a room's packs are known). Purposes: the plan's `Room.purpose` stays kinds.json; the
-furnish purpose is a superset, listed in docs/cloud/s/PURPOSES.md. `DungeonSpace` is not on `claude/prod-dungeons`
-yet; S will run the realized props through `DungeonSpace.check` when it lands. S will read your edges' `main = true`
-for the main entrance side when it lands (today S infers it from the graph depth).
+### Decisions for the lead / PC
+- **B04 vs your disc:** S's own B04 (an 8 x 8 m clear square in a fight room) is stricter than your rule (an 8 m clear
+  disc, B11). Together, a 9 m fight room is almost bare; signature furniture (forges, altars, thrones) shows only
+  from 10.5-14.5 m (`min_side`). If you want more in the smallest rooms, S would drop B04 to the disc (written reason:
+  your number binds). Not changed without your word.
+- Rooms made non-fight in the refit (judgement calls): flood lake causeway, lava magma bridge, flood ledge overlook,
+  lava basalt ledge, lair nest, shared cistern.
+- Props dropped because they fit no generated room with its disc: burial ship, chasm edge, headframe (rooms
+  reinterpreted); some kind props shrunk (skiff, dock basin, orrery, spiral stair, telescope).
 
 ### Files outside lane S folders (small, function-scoped)
 - `game/scenes/valley/valley_site_dungeons.gd`: `banner()` adds `purpose_label`, `story_line`; `nearest_use()` adds
@@ -55,6 +57,11 @@ Lane S does not edit `game/world/dungeons/site/site_layouts.gd`; when the widene
 its play-space report into a gate. Please answer in INBOX_S if your names differ.
 
 ## Log
+
+### 2026-12-22, last
+The worker restarted mid-refit; the three refit agents resumed on their own, and two duplicates I relaunched were
+stopped within minutes (one emptied lair.json briefly and restored it from lair.py; checked clean). Refit merged,
+z-all `3da67a6a` merged, full gates green, READY.
 
 ### 2026-12-22, later
 All 13 kinds' programmes and blueprints (subagents bp1-bp3) merged, puzzles merged; validator made stricter after
