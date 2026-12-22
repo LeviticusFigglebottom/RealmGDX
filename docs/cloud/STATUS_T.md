@@ -6,7 +6,7 @@
 
 | # | Repair | Commit | State | Proof |
 | --- | --- | --- | --- | --- |
-| 1 | Esc takes the topmost open thing | `0722813db53f7e74829144b0140bcb4e127eebd9` | pushed; own suite and lints green, neighbours running | `test_esc_takes_the_top` 99/0: fresh, after F5/F9, after Continue: a talk, keys I J K L M, notice board, granary, realm ledger, Chronicle's book, codex, an activity's card, the waypost's journal; the Vault: altar, trap, Warden, alcove, journal. The same suite on b0ed02156 fails at the first talk after F9 ("Esc 1 opened the pause menu over it"). The Vault was entered by the travel call, not by clicking "Depart for Vault". theme, input, fork_drift, save_audit clean |
+| 1 | Esc takes the topmost open thing | `0722813db53f7e74829144b0140bcb4e127eebd9` | **READY** (take it alone; it does not need 2 or 3) | `test_esc_takes_the_top` 99/0: fresh, after F5/F9, after Continue: a talk, keys I J K L M, notice board, granary, realm ledger, Chronicle's book, codex, an activity's card, the waypost's journal; the Vault: altar, trap, Warden, alcove, journal. The same suite on b0ed02156 fails at the first talk after F9 ("Esc 1 opened the pause menu over it"). The Vault was entered by the travel call, not by clicking "Depart for Vault". Neighbours: pad_pages, flagon_door, ws3_valley_talk_live, vault_hero, ws8_vault_hud PASS; theme, input, fork_drift, save_audit clean. Not checked: the hamlet and inn scenes, which have pause menus of their own |
 | 2 | E's reach = the reach of its words; sleep asks once | `claude/cloud-t-pt2b` | WIP | - |
 | 3 | The falchion's words by whose weapon it was | `claude/cloud-t-pt2b` | WIP | - |
 
