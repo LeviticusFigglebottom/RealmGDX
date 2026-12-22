@@ -2829,6 +2829,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 			if not bool(aw.get("ok", false)):
 				return aw
 			res["path"] = String(aw.get("path", abs_target))
+			res["envelope"] = aw.get("envelope", {})
 		else:
 			if FileAccess.file_exists(stage_p):
 				DirAccess.remove_absolute(stage_p)
@@ -2846,7 +2847,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 					var aw2 := SaveGame.atomic_write(written_path, stamped2["bytes"], false, "")
 					if not bool(aw2.get("ok", false)):
 						return aw2
-					res["envelope"] = stamped2["envelope"]
+					res["envelope"] = aw2["envelope"]
 
 	if not bool(res.get("ok", false)):
 		return res
