@@ -36,6 +36,10 @@ class FigureBones : public RefCounted {
 	Vector3 was_at, going;
 	bool was_known = false;
 	float glide_s = 0.0f, glide_t = 0.0f;
+	bool gliding = false;
+	// a walker's feet while he glides: where the gait has them now (RigAnimator.legs_on), put there from the hips as drawn
+	bool stepping = false;
+	Vector3 step_how, step_r, step_l;
 	std::vector<Transform3D> shown; // the own transforms as they were drawn last
 	Transform3D body_shown;
 	void set_bone(int i, const Transform3D &x);
@@ -74,7 +78,7 @@ public:
 	void walk_legs(const Vector3 &how, const Vector3 &right, const Vector3 &left);
 	void plant_feet(float w, const Vector3 &feet, float max_sink, const Vector3 &step);
 	// The next pose is reached over `secs` from where the bones are drawn now (people a few steps off, posed 20 times a
-	// second and drawn as if at every frame).
+	// second and drawn as if at every frame). 0: he is posed in every frame from now on; the last way is still gone.
 	void glide(float secs);
 	void mark(); // set every bone at the next sync
 	void keep(); // the bones as they stand now are the ones to draw away from (TickSmooth)

@@ -130,8 +130,8 @@ func _square(looks: Array, style: RigStyle) -> void:
 			var unseen := rig.overlooked and not old
 			if unseen:
 				wait = ValleyResidents.OVERLOOKED_S
-			if p.acc < wait and (rig.glides or unseen or not an.setting_off(speed)):
-				if not rig.glides and not unseen and p.walk and wait < ValleyResidents.LEGS_BEYOND_S:
+			if p.acc < wait and (unseen or not an.setting_off(speed)):
+				if not unseen and p.walk and wait < (ValleyResidents.GLIDE_LEGS_S if rig.glides else ValleyResidents.LEGS_BEYOND_S):
 					an.legs_on(rig, dt)
 				continue
 			an.speed = speed

@@ -127,6 +127,7 @@ func _glide(style: RigStyle) -> void:
 		var most := [0.0, 0.0, 0.0]
 		var stood := [0, 0, 0]
 		var off := 0.0
+		var feet := 0.0
 		for f in 300:
 			var now := [[], [], []]
 			for k in 3:
@@ -139,6 +140,8 @@ func _glide(style: RigStyle) -> void:
 						rigs[k].glide(every + 1.0 / 60.0)
 					rigs[k].set_pose(pose)
 					acc[k] = 0.0
+				elif k == 1 and speed > 0.0:
+					ans[k].legs_on(rigs[k], 1.0 / 60.0)
 				rigs[k].sync_skin(1.0 / 60.0)
 				for b: int in [2, 5, 8, 11, 14]:
 					now[k].append(rigs[k].drawn_bone(b).origin)
@@ -148,16 +151,19 @@ func _glide(style: RigStyle) -> void:
 					for i in 5:
 						step = maxf(step, (now[k][i] as Vector3).distance_to(last[k][i]))
 						if k == 1:
-							off = maxf(off, (now[1][i] as Vector3).distance_to(now[0][i]))
+							var by := (now[1][i] as Vector3).distance_to(now[0][i])
+							off = maxf(off, by)
+							feet = maxf(feet, by if i >= 3 else 0.0)
 					most[k] = maxf(most[k], step)
 					stood[k] += int(step < 1e-6)
 			last = now
 		var who := "walking" if speed > 0.0 else "standing"
-		print("  glide, %s: longest step of head, hands and feet %.1f mm posed always, %.1f gliding, %.1f neither; frames stood still %s; at most %.0f mm from the one posed always" % [who, most[0] * 1000.0, most[1] * 1000.0, most[2] * 1000.0, stood, off * 1000.0])
+		print("  glide, %s: longest step of head, hands and feet %.1f mm posed always, %.1f gliding, %.1f neither; frames stood still %s; at most %.0f mm from the one posed always, the feet %.1f" % [who, most[0] * 1000.0, most[1] * 1000.0, most[2] * 1000.0, stood, off * 1000.0, feet * 1000.0])
 		check(rigs[1].glides, "%s: one who carries nothing glides" % who)
 		check(most[1] <= most[0] * 1.5 + 0.002, "%s: gliding, no frame is a jump" % who)
 		check(stood[1] <= stood[0] + 6, "%s: gliding, no frame is a stand" % who)
-		check(off < (0.16 if speed > 0.0 else 0.05), "%s: gliding stays near the pose of the moment" % who)
+		check(off < (0.1 if speed > 0.0 else 0.05), "%s: gliding stays near the pose of the moment (a hand swings a twentieth of a second behind)" % who)
+		check(feet < 0.02, "%s: the feet are where the gait has them now" % who)
 		if speed > 0.0:
 			check(most[2] > most[0] * 1.5 + 0.002 and stood[2] > stood[0] + 6, "posed seldom and not gliding is found out")
 		for r in rigs:

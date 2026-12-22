@@ -6,6 +6,7 @@
 
 using namespace godot;
 
+enum { HIPS, TORSO, HEAD, UP_ARM_R, LO_ARM_R, HAND_R, UP_ARM_L, LO_ARM_L, HAND_L, UP_LEG_R, LO_LEG_R, FOOT_R, UP_LEG_L, LO_LEG_L, FOOT_L, ALL };
 static const Transform3D GONE(Basis(Vector3(), Vector3(), Vector3()), Vector3(0.0, 0.5, 0.0));
 
 void FigureBones::setup(const Array &p_nodes, const PackedInt32Array &p_parents, Object *p_body, int p_head) {
@@ -98,11 +99,11 @@ void FigureBones::keep() {
 }
 
 void FigureBones::glide(float secs) {
-	if (secs <= 0.0f || shown.size() != nodes.size()) {
-		glide_s = 0.0f;
-		has_was = false;
+	if (shown.size() != nodes.size() || (secs <= 0.0f && !gliding)) {
 		return;
 	}
+	gliding = secs > 0.0f;
+	secs = gliding ? secs : 0.1f;
 	was = shown;
 	body_was = body_shown;
 	has_was = true;
@@ -143,12 +144,19 @@ int64_t FigureBones::sync(const Transform3D &world, bool in_tree, float dt, floa
 	const bool full = dirty;
 	uint32_t moved = 0;
 	for (size_t i = 0; i < nodes.size(); i++) {
-		Transform3D own = nodes[i]->get_transform();
+		Transform3D now = nodes[i]->get_transform();
 		if (part_way) {
-			own = was[i].interpolate_with(own, f);
+			now = was[i].interpolate_with(now, f);
 		}
-		shown[i] = own;
-		g[i] = (parent[i] < 0 ? b : g[parent[i]]) * own;
+		shown[i] = now;
+	}
+	if (stepping && nodes.size() == ALL && rest.size() == ALL) {
+		own = shown;
+		legs_walk(step_how, step_r, step_l);
+		shown = own;
+	}
+	for (size_t i = 0; i < nodes.size(); i++) {
+		g[i] = (parent[i] < 0 ? b : g[parent[i]]) * shown[i];
 		// Only bones that moved are set: every one that is marks the skeleton, and a marked one is skinned again.
 		if (full || g[i] != last[i]) {
 			last[i] = g[i];
@@ -245,7 +253,6 @@ void FigureBones::swing(const Transform3D &world, uint32_t moved, float dt, doub
 
 // ---------- a pose put on the bones (VoxelRig.set_pose, walk_legs, plant_feet: the same sums) ----------
 
-enum { HIPS, TORSO, HEAD, UP_ARM_R, LO_ARM_R, HAND_R, UP_ARM_L, LO_ARM_L, HAND_L, UP_LEG_R, LO_LEG_R, FOOT_R, UP_LEG_L, LO_LEG_L, FOOT_L, ALL };
 static const float TOE_OUT = 0.12f, NARROW = 0.72f, VOX = 1.0f / 16.0f;
 
 void FigureBones::set_figure(const Array &p_names, const PackedVector3Array &p_rest, const Dictionary &p_bind, float p_leg_k) {
@@ -339,8 +346,15 @@ void FigureBones::pose(const Dictionary &p, bool far, float step_room) {
 	if (body->get_transform() != whole) {
 		body->set_transform(whole);
 	}
+	stepping = false;
 	if (rr == Vector3()) {
 		if (p.has(STEP_W) && !bound) {
+			if (glide_s > 0.0f) {
+				stepping = true;
+				step_how = vec(p, STEP_W);
+				step_r = vec(p, STEP_R);
+				step_l = vec(p, STEP_L);
+			}
 			legs_walk(vec(p, STEP_W), vec(p, STEP_R), vec(p, STEP_L));
 		}
 		const Vector3 pl = vec(p, PLANT);
@@ -355,6 +369,12 @@ void FigureBones::pose(const Dictionary &p, bool far, float step_room) {
 
 void FigureBones::walk_legs(const Vector3 &how, const Vector3 &right, const Vector3 &left) {
 	if (nodes.size() != ALL || rest.size() != ALL) {
+		return;
+	}
+	if (stepping) {
+		step_how = how;
+		step_r = right;
+		step_l = left;
 		return;
 	}
 	read_own();

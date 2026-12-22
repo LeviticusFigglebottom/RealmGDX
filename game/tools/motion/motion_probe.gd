@@ -86,7 +86,11 @@ func sample(delta: float) -> void:
 		var a := x.origin
 		var b := x.origin
 		if tr.rig != null:
-			tr.rig.sync_skin()
+			# (headless the rig does not keep its skin up by itself: here it does, by this frame's time)
+			var by_hand := VoxelRig.by_hand
+			VoxelRig.by_hand = true
+			tr.rig.sync_skin(0.0 if tr.rig._skeleton.is_valid() else delta)
+			VoxelRig.by_hand = by_hand
 			var rx := x if tr.rig == tr.body else drawn_at(tr.rig)
 			h = skin_at(tr.rig, rx, &"hips")
 			a = skin_at(tr.rig, rx, &"foot_r")
@@ -107,6 +111,8 @@ static func drawn_at(n: Node3D) -> Transform3D:
 ## A bone as it is drawn: what the skin's skeleton holds; headless there is none, so the same blend of its last two poses.
 static func skin_at(rig: VoxelRig, rx: Transform3D, bone: StringName) -> Vector3:
 	var i := RigParts.BONES.find(bone)
+	if rig._fb != null:
+		return rx * rig.drawn_bone(i).origin
 	if rig._skin_last.size() > i:
 		return rx * (rig._skin_last[i] as Transform3D).origin
 	var n := rig._bone_list.size()

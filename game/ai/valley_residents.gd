@@ -585,13 +585,13 @@ func tick(dt: float, players: Array = []) -> void:
 				_pose_rate(a, eyes)
 				if a.anim != null:
 					a.anim.plant_on = a.pose_every == 1      # feet planted only where they are seen up close
-				if a.pose_accum + dt < a.pose_wait and a.anim != null and (a.rig.glides or a.rig.overlooked or not a.anim.setting_off(a.speed_now)):
+				if a.pose_accum + dt < a.pose_wait and a.anim != null and (a.rig.overlooked or not a.anim.setting_off(a.speed_now)):
 					a.pose_accum += dt              # this frame's time joins the next pose
 					a.rig.position = a.pos
 					a.rig.rotation.y = a.yaw
-					if a.rig.glides or a.rig.overlooked:
+					if a.rig.overlooked:
 						continue
-					if a.speed_now > 0.0 and a.pose_wait < LEGS_BEYOND_S and a.anim != null:
+					if a.speed_now > 0.0 and a.pose_wait < (GLIDE_LEGS_S if a.rig.glides else LEGS_BEYOND_S) and a.anim != null:
 						a.anim.legs_on(a.rig, dt)
 					continue
 				var tq := Time.get_ticks_usec()
@@ -662,6 +662,7 @@ static func pose_step(dist: float, walking: bool) -> float:
 ## The same for a figure that glides from pose to pose (VoxelRig.glide): drawn on its way in every frame, so it need not
 ## be posed in every one but where a hand's breadth is seen. A crowd's bodies are most of what a square costs.
 const GLIDE_FULL_M := 6.0
+const GLIDE_LEGS_S := 0.1            # gliding walkers this side of sixty metres have their feet set down in every frame
 const OVERLOOKED_S := 0.4            # nobody sees them (CrowdRig): the walk's clock goes on, no more
 
 static func pose_step_gliding(dist: float, walking: bool) -> float:

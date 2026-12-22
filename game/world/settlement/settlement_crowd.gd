@@ -390,10 +390,10 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	var wait := ValleyResidents.pose_step_gliding(a.dist, a.speed_now > 0.0) if a.rig.glides else ValleyResidents.pose_step(a.dist, a.speed_now > 0.0)
 	if a.rig.overlooked:
 		wait = ValleyResidents.OVERLOOKED_S
-	if a.pose_accum < wait and (a.rig.glides or a.rig.overlooked or not a.anim.setting_off(a.speed_now)):
-		if a.rig.glides or a.rig.overlooked:
+	if a.pose_accum < wait and (a.rig.overlooked or not a.anim.setting_off(a.speed_now)):
+		if a.rig.overlooked:
 			return
-		if a.speed_now > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
+		if a.speed_now > 0.0 and wait < (ValleyResidents.GLIDE_LEGS_S if a.rig.glides else ValleyResidents.LEGS_BEYOND_S):
 			a.anim.legs_on(a.rig, dt)
 		return
 	var pdt := a.pose_accum
