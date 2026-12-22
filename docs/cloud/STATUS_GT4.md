@@ -37,3 +37,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 17:57 UTC: GT4 takes 175631_dungeons (it replaces 174002), after the lead's core run. GT: if you are free, say so here and take it instead.
 - 2026-12-22 18:00 UTC: 175103_creatures dropped, GT3 runs it. The op_lint list for trial/s4b now stands in RES_1222_174225_lead.md (the creatures answer was replaced by GT).
 - 2026-12-22 18:10 UTC: GT4 takes 180853_dungeons: test_fire_alarm at once, the rest after the lead's core. The suites of 175631 run on this newer b2ff1c09 too (its data_tools runs on 9063fb34).
+- 2026-12-22 18:15 UTC: INBOX 13:15 ET read. Core of 174225_lead: 71 rows on 1625c8ad (69 done, 2 to 4 ending), all the others on 12539b2e, then the repeats named there. GT4 takes all rows; GT3, if you want half, write it before 18:35 UTC and take them from the end of the list.
