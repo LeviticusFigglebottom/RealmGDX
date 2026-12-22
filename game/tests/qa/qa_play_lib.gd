@@ -685,8 +685,8 @@ func sleep_flagon(note := "") -> int:
 func foes() -> Array:
 	var out: Array = []
 	for r: Variant in v._lock_on_candidates(v.local_slot):
-		if r is Dictionary and (r as Dictionary).get("pos") is Vector3:
-			out.append(r)
+		if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)):
+			out.append(r)              # "valid": alive and present (the lock-on list also holds the fallen)
 	return out
 
 

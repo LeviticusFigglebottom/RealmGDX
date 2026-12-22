@@ -237,8 +237,95 @@ Toasts per ten minutes never above 4. Keys: E 15, Esc 10, M 2, 11 clicks. 23 hit
 
 ## Player 3: the fighter (every rule on)
 
-PLACEHOLDER_FIGHTER
+Route: K, Bram, the timber post (sword then dagger), the drill-master, the forge shift pressed five times, round
+the yard (sellswords, stables, forge card, armory rack), then the mill road, the crag camp and the bandit lookout.
+Card policy: fight/challenge/raid/lesson first; never join/hire. Run 1 is below; its fight loop then swung at the
+fallen for two game hours (the driver read the lock-on list without its `valid` flag - a driver fault, fixed in
+`qa_play_lib.gd foes()`); the barrow, the wolf den, the defeat and the healer were therefore **not reached by the
+fighter in run 1** (the explorer was downed in the barrow, see above). A re-run with the fix is noted at the end if
+it finished.
+
+### Timeline (run 1)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 18:00 | green | K | character sheet: Blade 25 Apprentice, five other families at 0-5 |
+| 18:06 | yard | E on Bram, `leave` | (stuck 17 m short of Bram's spot by a straight walk; 3.9 s hitch) |
+| 18:11 | timber post | 8 left-mouse swings with the arming sword | **no skill change** |
+| 18:13 | timber post | key 2, 8 swings | *"Your short-blade work improves: level 1."* |
+| 18:18 | drill-master | E, `lesson_blade` | -120 copper, *"Your blade work improves: level 26."*; the next lesson costs 124 (*"The lesson is 124 copper and your purse..."*) |
+| 18:25-18:26 | (17,18) smithy | **E five times** on *"[E] Work at the Smithy"* | **+26, +26, +26, +27, +27 copper, clock +0/+1, smithing 40 -> 47.5**; a 6th E by the roam: +27 (purse 10 -> 169 in one game minute) |
+| 18:32 | sellswords | E on *"[@interact] Talk to the sellsword captain"*, `sign:3` | -80, *"The Grey Lances join your war band: 4 swords until the dawn of day 1999."* (then the policy pressed `break`: *"...the advance lost."*) |
+| 18:34 | stables | `groom_destrier` x2 | Bond 55% -> 67% *Battle Trained*, free |
+| 18:36 | armory | E on *"Look over the smith's rack"* | no card, no words |
+| 19:09 | (-92,15) mill road | W | *"Your lungs burn. Swim up!"* (the road walks into the river); 15.5 s hitch |
+| 19:10 | | E on *"Talk to Kenric Wainwright, pedlar bound for Uloholt"*, `greet` | the **same reply as the explorer's farmer**: *"And to you. We are bound for Uloholt, out of Belorgard."* |
+| 20:14 | crag (-31,143) | W | **45.6 s hitch**; *"From up here you can see far across the valley."* |
+| 20:22-20:53 | lookout (-56,153) | fight by keys: W to the nearest, left mouse | blade 27 -> 31; *"You let the iron great dane axe fall. Press E to take it up."*, *"Gorm: Trust me, sweet suffering saints, gods have mercy - the blood -"*, *"Ketil: Murderer! Seize them!"*; **markers +"Bandit Captain Slain"**; hp 100 -> 79 |
+| 20:53 / 22:05 | | E on *"[E] Search Ironhand Cleaver"*, *"Search Crag Skirmisher"* | *"You take 20 coin and 6 things."*, *"You take 18 coin and 7 things."* (iron great axe, sabre, buckler, bread, Bandit Loot x3) |
+
+### Samples (run 1)
+
+| Sample | Played | Where | Purse | HP | Skills | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 h (19:34) | 94 | (-197,47) mill road | 86 | 100 | blade 27, short 1, smithing 49 | 120 for one lesson level; 160 from six forge presses |
+| 5 h (23:16) | 316 | bandit lookout | 124 | 79 | blade 31 | captain and two fighters dead by keys; looted |
+| 30 h | - | - | - | - | - | not reached in run 1 (see above) |
+
+### Findings (fighter)
+
+1. **broken / runaway money - the forge shift has no cap and takes no time.** Five presses of E at (17,18) under
+   *"[E] Work at the Smithy"*: +26/+26/+26/+27/+27 copper with the clock at +0 or +1, smithing +1.5 a press, the
+   *"The smith adds 2 copper"* bonus growing to 3. 159 copper a game minute, by holding E. The old fallback
+   (`living_valley.gd:3054-3060`, `day_labour` submitted straight away) is what answers: the pick is empty there.
+   TradeSkills says a shift is six world hours (`trade_skills.gd:9`).
+2. **good - fighting by keys works.** W and the left mouse killed the bandit captain and two fighters at the
+   lookout: blade 27 -> 31, a marker *"Bandit Captain Slain"*, bodies to search (*"[E] Search ..."*), loot and coin.
+   The training post taught the dagger (level 1 after 8 swings).
+3. **dull - the arming sword teaches nothing at the post** (8 swings, no change; the dagger did) and a lesson buys
+   one level for 120 (25 -> 26), with the next priced 124: a fight at the lookout gave 4 levels.
+4. **too much - "Press E to take it up" for a foe's dropped weapon** comes as a toast in mid-fight with three other
+   toasts (*Gorm's* death line, *Ketil's* shout, a level-up) inside two minutes.
+5. **dull - the armory rack's prompt (*"Look over the smith's rack"*) opens nothing and says nothing** (18:36).
+6. **dull - travellers share one line**: the pedlar and the farmer both answer *"And to you. We are bound for
+   Uloholt, out of Belorgard."*
+7. **broken (headless) - 45.6 s and 15.5 s hitches** on the way out (see explorer finding 4).
+8. **unreachable in this run** - the barrow fight, the wolf den, losing on purpose and the healer (driver fault,
+   above). The explorer's barrow defeat shows the defeat path works (*"Someone found you and tended your hurts.
+   Hours have passed."*) but with the clock wrong.
+
 
 ## Across the three
 
-PLACEHOLDER_ACROSS
+### Overwhelming or empty?
+
+Both, at different times. In town the first-timer meets a burst (7 toasts, 6 prompts, 4 panels and 10-15 new
+proper names in a ten-minute window, three companions and a dog in half an hour); between bursts there are long
+stretches with nothing (65 minutes in the first hour, walks of 10-50 game minutes in the wild with no prompt, and
+hours lost to sleeping by mistake). Toasts never piled up (0 cut by the HUD in all runs) and no panel trapped the
+player: the overload is in **names and offers**, not in screen clutter.
+
+### The worst, in order
+
+1. **Runaway money**: the forge shift by holding E (fighter F1), plus barrel tips and free companions (first-timer 4-5).
+2. **E does what the prompt does not say**: the barrel prompt sleeps the night; a talk prompt opens the dog's card
+   (first-timer 1-2). One press, one meaning is the house rule (OWNERS.md); it is not true at the Flagon.
+3. **Sleep before midnight skips a day** (explorer 1) and **"Hours have passed" after four minutes** (explorer 3).
+4. **The barrow can be walked out of**, and the fall net then spams 8,508 warnings without moving the body
+   (first-timer 3).
+5. **Hitches of 10-54 s outside town** (explorer 4, fighter 7) - to be checked on a real machine.
+6. **A first-timer has no goal on screen**, and E at the Flagon sleeps without asking (first-timer 7-8).
+
+### What was never reached by any of the three
+
+The wizard by clicks; the map's fast travel by clicking a site (M opened the atlas; the drivers cannot click its
+drawn sites); the dice table; the hooded fence at night; the healer's cure (the explorer caught Swamp Ague and the
+fighter did not get to Matron Edyth in run 1); courtship, homes bought (no one had 200 in hand except by the forge
+exploit); factions above standing 0; the standing stones' ritual and the wolf den's "Fight them" card (no prompt
+at the hour they came); quick load (F9) after the quick save.
+
+### Errors
+
+0 SCRIPT ERRORs and 0 push_errors in the first-timer run 2, the explorer and the fighter run 1 (`errors` in each
+JSON). Warnings: 8,508 FALL-THROUGH warnings in the first-timer's run 1 (finding 3).
+
