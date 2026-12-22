@@ -90,14 +90,11 @@ func _take_up(lv: LivingValley, staff: bool) -> void:
 ## One blow at `id`; the health it took, or -1 without an open side.
 func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> float:
 	var t := _row(lv, id)
-	var home: Vector3 = t["pos"]
 	var hp0 := float(t["hp"])
 	var before := hp0
 	var tries := 0
 	while tries < 4 and float(t["hp"]) >= before and bool(t.get("alive", false)):
 		tries += 1
-		if String(t.get("kind", "")) == "stag":
-			t["pos"] = home                      # (they run from him: back to where it stood)
 		var place := _open_side(lv, t, 5.0 if spell else 1.3)
 		if place == Vector3.INF:
 			return -1.0
@@ -125,8 +122,6 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 				if is_instance_valid(bolt) and not (bolt as RangedArrowProjectile).last_hit_info.is_empty():
 					met = (bolt as RangedArrowProjectile).last_hit_info
 			await _both(1)
-			if String(t.get("kind", "")) == "stag":
-				t["pos"] = home
 			if give_back:
 				t["hp"] = hp0
 		if OS.get_environment("EF_TRACE") != "":
@@ -166,6 +161,7 @@ func _barrow(lv: LivingValley) -> void:
 	if b == null:
 		return
 	lv.player_ctrl.aim_assist = 0.0
+	b.hold_still = true                      # (each by himself: with all eight about him he is struck out of his cast)
 	for spell: bool in [true, false]:
 		await _take_up(lv, spell)
 		var took := {}
@@ -199,12 +195,21 @@ func _barrow(lv: LivingValley) -> void:
 					lv.player_actor.command(&"attack_press", {"dir": &"auto"})
 					await _both(2)
 					lv.player_actor.command(&"attack_release", {})
+				var said := {}
+				var met := {}
 				for _i in 70:
 					lv.player_actor.vitals.reset()
 					if lv.last_projectile_fired.is_empty():
 						_lay_on(lv, body.call())
+						said = lv._solve_shot(34.0, 0.0, 0.4)
+					else:
+						var bolt: Variant = lv.last_projectile_fired.get("projectile")
+						if is_instance_valid(bolt) and not (bolt as RangedArrowProjectile).last_hit_info.is_empty():
+							met = (bolt as RangedArrowProjectile).last_hit_info
 					await _both(1)
 				if OS.get_environment("EF_TRACE") != "":
+					if spell:
+						print("      left %s, on_body %s, muzzle %s, aim %s, met %s" % [not lv.last_projectile_fired.is_empty(), said.get("on_body"), said.get("muzzle"), said.get("aim_point"), met.get("position", "nothing")])
 					print("    %s %s try %d: hp %.1f -> %.1f, he %s lurk %s, me %s, wall %.1f m behind" % [rec.id, "bolt" if spell else "cut", tries + 1, hp0, ai.hp, b._body_pos(rec), rec.get("lurk", false), lv.player_actor.global_position, seen.wall])
 			if seen.is_empty() and ai.hp >= hp0:
 				shut.append(rec.id)
@@ -233,7 +238,7 @@ func _run() -> void:
 	await _both(4)
 	var foes: Array[String] = []
 	for t: Dictionary in lv.combat_encounters._all_targets():
-		if String(t.get("kind", "")) in ["dummy", "duelist"] or bool(t.get("friendly", false)) or not bool(t.get("alive", false)):
+		if String(t.get("kind", "")) in ["dummy", "duelist", "stag"] or bool(t.get("friendly", false)) or not bool(t.get("alive", false)):
 			continue
 		foes.append(String(t["id"]))
 	print("foes: ", foes)

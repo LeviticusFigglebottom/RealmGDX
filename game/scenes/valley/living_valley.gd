@@ -3871,7 +3871,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 
 ## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
 ## crosshair passed through them onto the wall behind: a cast at one before a wall was the harmless touch, and in third
-## person a shot at one near by went past him. The first of them on the crosshair's way, or {}.
+## person a shot at one near by went past him. The first of them on the crosshair's way, or {}; not one who stands on the hero.
 func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
 	var best := {}
 	if not is_inside_tree():
@@ -3879,7 +3879,7 @@ func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
 	for n: Node in get_tree().get_nodes_in_group(DungeonBestiary.PROJECTILE_GROUP):
 		if n.has_method(&"projectile_sweep"):
 			var sw: Dictionary = n.call(&"projectile_sweep", from, to, null)
-			if not sw.is_empty() and (best.is_empty() or float(sw["t"]) < float(best["t"])):
+			if not sw.is_empty() and float(sw["t"]) > 0.0 and (best.is_empty() or float(sw["t"]) < float(best["t"])):
 				best = sw
 	return best
 
