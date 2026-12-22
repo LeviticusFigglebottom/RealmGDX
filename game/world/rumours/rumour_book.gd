@@ -215,7 +215,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			return {"ok": false, "error": "PLYR[%d].rumours: rumour %s malformed" % [si, str(k)]}
 		var row: Dictionary = (r as Dictionary).duplicate(true)
 		for f: String in INT_FIELDS:
-			row[f] = int(row.get(f, -1))
+			if row.has(f):
+				row[f] = int(row[f])          # a save's JSON numbers come back as floats
 		row["pos"] = [int(row["pos"][0]), int(row["pos"][1])]
 		rs[String(k)] = row
 	var told: Dictionary = {}

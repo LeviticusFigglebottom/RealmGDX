@@ -102,9 +102,9 @@ func _soak(mill: RumourMill) -> Dictionary:
 	var sum := 0
 	for d in range(0, 120):
 		book.fade(0, d, int(reg["fade_days"]), int(reg["resolved_keep"]))
-		for k in ["innkeeper", "guard", "child"]:
+		for k: String in ["innkeeper", "guard", "child"]:
 			for n in 3:
-				var tid := "t_" + k
+				var tid: String = "t_" + k
 				var told := book.told_today(0, tid, d)
 				if told >= mill.per_day(k) or not mill.may_tell(11, tid, d, told, book.open_count(0)):
 					continue

@@ -24,12 +24,15 @@ const TICK_S := 0.5
 const TICKS_PER_DAY := 1440
 const ROAD_UNDERFOOT_M := 5.0
 const SIGN_ROAD_M := 14.0
+const SIGN_START_M := 40.0             # a road that starts this near the post (the square) is named on it too
 
 var mill: RumourMill = null
 var last_told: Dictionary = {}          # the last tell() answer (tests and the doc read it)
 var last_resolved: Dictionary = {}      # the last resolved rumour {rid, outcome, words}
 var toast_log: Array[String] = []
 var subject_count := 0                  # subjects in the last gather (tests)
+var journal_log: Array = []            # [{title, answer}]: what went to the journal (answer "" = queued), newest last
+var last_sign: Dictionary = {}          # the last signpost read: {cells, marks, roads}
 
 var _acc := 0.0
 var _views: Dictionary = {}             # slot -> {cell key: true}: high places already looked out from (not saved)
@@ -98,14 +101,35 @@ static func roads(lv: Node) -> Dictionary:
 	return out
 
 
+## The signposts a player can read: the junction signposts RoadTraffic's travellers stop at, the grammar's junction
+## signpost vignettes, and the town's waypost where the highroad leaves the square (RealmTravelWaypost3D, when the
+## launcher stands one). {pos, kind: signpost, anchor}.
 static func signposts(lv: Node) -> Array:
 	var out: Array = []
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var ls: Variant = (w as Object).get(&"landscape") if w is Object and w != null else null
+	var sp: Variant = (ls as Object).get(&"site_plan") if ls is Object and ls != null else null
+	if sp is Object and sp != null:
+		for site: Dictionary in (sp as Object).get(&"sites"):
+			if String(site.get("type", "")) == "junction_signpost":
+				var p2: Vector2 = site["pos"]
+				out.append({"pos": Vector3(p2.x, float((ls as Object).call(&"ground_y_at", p2.x, p2.y)), p2.y), "kind": "signpost", "anchor": String(site.get("id", ""))})
+	var n: Node = lv.get_parent() if lv != null else null
+	while n != null and not n.has_method(&"get_realm_travel_waypost"):
+		n = n.get_parent()
+	var post: Variant = n.call(&"get_realm_travel_waypost") if n != null else null
+	if post is Node3D and is_instance_valid(post):
+		out.append({"pos": (post as Node3D).call(&"get_world_position"), "kind": "signpost", "anchor": "town_waypost"})
 	var ad: Variant = lv.get(&"ai_director") if lv != null else null
 	var tr: Variant = (ad as Object).get(&"traffic") if ad is Object and ad != null and is_instance_valid(ad) else null
 	if tr is Object and tr != null and is_instance_valid(tr) and (tr as Object).has_method(&"stop_roster"):
 		for st: Variant in (tr as Object).call(&"stop_roster"):
 			if String((st as Dictionary).get("kind", "")) == "signpost":
-				out.append(st)
+				var dup := false
+				for o: Dictionary in out:
+					dup = dup or (o["pos"] as Vector3).distance_to((st as Dictionary)["pos"]) < 3.0
+				if not dup:
+					out.append(st)
 	return out
 
 
@@ -410,16 +434,16 @@ func resolve(lv: Node, rid: String, sb: Dictionary) -> String:
 	var r := b.rumour(slot, rid)
 	if r.is_empty() or String(r["state"]) != "open":
 		return ""
-	var t_topic := String(sb.get("topic", r["topic"]))
+	var t_topic := String(sb.get("topic", r.get("topic", "")))
 	var t_level := int(sb.get("level", 0))
-	var out := RumourMill.outcome(String(r["claim_topic"]), int(r["claim_level"]), t_topic, t_level)
-	var name := String(r["name"])
+	var out := RumourMill.outcome(String(r.get("claim_topic", "")), int(r.get("claim_level", 1)), t_topic, t_level)
+	var name := String(r.get("name", ""))
 	var truth := mill.truth_text(t_topic, t_level, name)
 	var rs: Dictionary = _words("resolve")
 	var who := String(r.get("teller_name", ""))
 	if who == "":
 		who = String(r.get("teller_kind", ""))
-	var vars := {"claim": String(r["text"]), "truth": truth, "Teller": RumourMill.cap(who), "teller": who, "name": name, "Name": RumourMill.cap(name)}
+	var vars := {"claim": String(r.get("text", "")), "truth": truth, "Teller": RumourMill.cap(who), "teller": who, "name": name, "Name": RumourMill.cap(name)}
 	var tick := _tick(lv)
 	b.resolve(slot, rid, out, today(lv), int(_reg("resolved_keep", 24)))
 	var words := RumourMill.fill(String((rs.get("mark", {}) as Dictionary).get(out, "{Name}")), vars)
@@ -466,7 +490,8 @@ func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 	var ids: Array = rds.keys()
 	ids.sort()
 	for id: String in ids:
-		if road_dist((rds[id] as Dictionary)["pts"], Vector2(at.x, at.z)) <= SIGN_ROAD_M:
+		var pts: PackedVector2Array = (rds[id] as Dictionary)["pts"]
+		if road_dist(pts, Vector2(at.x, at.z)) <= SIGN_ROAD_M or pts[0].distance_to(Vector2(at.x, at.z)) <= SIGN_START_M:
 			named.append(id)
 	var res := _reveal_roads(lv, named, "sign", float(sg.get("place_near_road_m", 40.0)), String(sg.get("mark", "{name}")), "sign")
 	var words: Array[String] = []
@@ -477,6 +502,7 @@ func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 	_toast(lv, RumourMill.fill(String(sg.get("toast", "")), {"roads": list}))
 	_journal(lv, String(sg.get("journal_title", "")), RumourMill.fill(String(sg.get("journal_body", "")), {"roads": list}))
 	res["roads"] = named
+	last_sign = res
 	return res
 
 
@@ -641,7 +667,10 @@ func _journal(lv: Node, title: String, body: String) -> void:
 	var s := _session(lv)
 	var surf: Object = s.get(&"surfaces") as Object if s != null else null
 	if surf != null and title != "":
-		surf.call(&"submit", _slot(lv), &"add_journal", {"kind": &"rumour", "title": title, "body": body})
+		var answer := String(surf.call(&"submit", _slot(lv), &"add_journal", {"kind": &"rumour", "title": title, "body": body}))
+		journal_log.append({"title": title, "answer": answer})
+		if journal_log.size() > 24:
+			journal_log.remove_at(0)
 
 
 func _quest_rumour(lv: Node, rid: String, text: String) -> void:
