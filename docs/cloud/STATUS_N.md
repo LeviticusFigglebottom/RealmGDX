@@ -2,6 +2,125 @@
 
 Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render is `llvmpipe / NOT GPU-verified`.
 
+## Handoff
+
+Written 2026-12-22 ~16:55 UTC on the PC lead's order (INBOX_N 10:40 ET). A stranger can go on from here. Every branch
+below is pushed. Per-part detail (cause, files, red/green counts, planted faults, photo list) is in
+`docs/cloud/n/reach/review_{fights,cards,words,band,town,audit2}.md` on each part branch and on `claude/cloud-n-review`.
+
+### Branches (full sha, base, state)
+
+| Branch | Full sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-n-review` | `6986c59e3f655ffb6dbfd6db9babfb5a4f0f8194` | `cloud-z-all` `8ad22a4b` + the six parts below (merge commits) | **WIP**: merged, not gated (see "Proved on the merge") |
+| `claude/cloud-n-rv-fights` | `e684e6d5c0808386311c96eb53f16e9e32942688` | `8ad22a4b` | WIP (all items green; regressions not re-run) |
+| `claude/cloud-n-rv-cards` | `1cb5fbbd3169ae11d28f91d4fa3f960aee0fb471` | `8ad22a4b` | WIP, near READY (only weave e2e red, red on the base too) |
+| `claude/cloud-n-rv-words` | `0ccbe974b1672b11184864949603bcc55fdf4d1c` | `8ad22a4b` | WIP (five X/W suites not re-run; one test flake) |
+| `claude/cloud-n-rv-band` | `a558d6189199bee98903a11152b5eebedb69d4a7` | `8ad22a4b` | WIP (e2e 29/30; warband perf row unsettled) |
+| `claude/cloud-n-rv-town` | `65e99e4fc2c1bc7a6c7d6e9c6ac49c097b13009d` | `8ad22a4b` | WIP, near READY (all named gates green on the branch) |
+| `claude/cloud-n-rv-audit2` | `ff74958cb05604c007c1499109bedf95e2253525` | `cloud-z-all` `6874f0c5` | WIP (items 1-2 proved; 3 not reproduced; 4 untested) |
+| earlier N branches (`cloud-n-all`, `-fix-time`, `-fix-healer`, `-fix-barrel-dog`, `-fix-land-market`) | see the Now table | - | merged into `cloud-z-all` (QA audit 2 closed items 8 and 4) |
+
+Merging the six into `cloud-n-review` conflicted only in the CI list tail (`tools/ci/run_godot_headless_ci.ps1`, both
+rows kept each time) and once in `game/scenes/valley/n/valley_needs.gd` `L` (prompt words: cards' "Order at…/Ask
+Matron Edyth…" kept, plus audit2's new hurt/talk keys).
+
+### Proved, where, by what
+Command form (from the repo root, toolchain ready):
+`XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --path game --script res://scenes/valley/n/tests/<test>.gd`
+
+| Item(s) | Test | On the part branch | Unfixed / base |
+| --- | --- | --- | --- |
+| 7, 10, 22-23, 24 | `test_n_fights_e2e` (~11 min) | 21/0 | 12/7 |
+| 12, 13, 15, 29, 30 | `test_n_cards_e2e` (~3 min) | 43/0 | 16/27 |
+| 17, 18, 28 | `test_n_rv_words_e2e` | 22/0 | 9/11 |
+| 25 | `test_n_rv_plots_e2e` | 8/0 | 4/4 |
+| 9, picture items (followers aside, band panel, places in view) | `test_n_band_e2e` (~6 min) | 29/30 (red row not exercised) | 15/15 |
+| 26 | `test_n_siege_look_e2e` | 24/24 | 11/24 |
+| audit 2 #1 healer, #2 barrel hour | `test_n_audit2_e2e` | 7/7 | not run on base (read only) |
+
+Planted faults demonstrated red: fights (card hold off, truce off, raw skill gain, no wake story); cards (name-only
+prompt, all-goods facts, keeper with no hours); words (`N_PLANT=hear`); town (P1 always besieged, P2 look sticks); band
+before-run only.
+Kept green on the part branches: fights: lints; cards: `test_n_land_e2e` 45/45, land_unit 17/17, water_e2e 53/53,
+water_rules 35/35, weave_unit 34/34, data_tools_ci 76/76, lints 0; town: walked_siege_journey 18/18, town_acts 38/38,
+valley_town_crisis, resident_schedules 13/13, data_tools_ci 76/76, lints; band: battle_live 29/29, life_companions 11/11,
+wild_places_journey 13/13, wild_places_reach 9/9, lints.
+
+**Proved on the merge `6986c59e`:** after `--import` (needed for the new class names), `test_n_cards_e2e` 43/0, `test_n_rv_words_e2e` 22/0, `test_n_siege_look_e2e` 24/24, each 0 SCRIPT ERROR; `test_n_audit2_e2e` 7/7 on `90ebeb5a` (the merge before fights joined). Not run on the merge: fights, band, plots e2e.
+
+### NOT proved
+- Gate suites not re-run after the parts' edits: `test_fix_defeat`, `test_toll_takers_strike`, `test_wild_places_reach`
+  (WR5 moved by fights; band ran it before fights' change), `test_villains_journey`, `test_life_skills`,
+  `test_ws7_economy` (fights); `test_fix_crime`, `test_life_law` (both edited by words: "leave" after the plea),
+  `test_w_fix_ruler_live`, `test_coverage`, `test_ws3_talk` (words); `test_n_fix_barrel_dog` (edited: waits for the
+  set), `test_n_healer_e2e`, `test_n_needs_e2e` NE13, `test_z_belorgard_fit`, `test_z_e_rule`, `test_w_craft_live`
+  (audit2). `data_tools_ci.sh` did not finish on fights, words, band, audit2 (0 FAIL when cut off).
+- Nothing on the merge besides the line above; no full `run_godot_headless_ci.sh` profile; no GPU anything.
+- audit 2 #3 (barrel E at (-18.4,-14.1)): not reproduced in 24 presses; fix by reading only. #4 (kitchen time, W's
+  `valley_craft_stations.gd` `choices`/`_on_choice`): no test.
+
+### Known faults and suspicions
+1. `test_n_weave_e2e` red on the base (32/16) and on cards (44-45/3-4, once 37/14): BUILD/FAMILY/SHOP/SAVE, the house
+   stage short 1-2 stone or 1 iron; suspect the test's `_earn` (one forge shift a day), not the game.
+2. `test_m_warband_live` TWENTY 11.21 ms > 8 ms with load ~4 on band; base never measured on this box.
+3. Fights CAREFUL (a careful player wins) passes but ends at 17-75 hp: may flake.
+4. Card hold pauses hostiles while any card is open, also mid-fight (a pause by card). Item 9 keeps followers' cards
+   shut in a fight; other cards still pause.
+5. Words THEFT 2 flakes 1 in 4 (the keeper leaves the stall during the test's look-about; E opens talk).
+6. Band FIGHT "E beside Maren opens no card" not exercised when the fight ends early.
+7. Audit2 #4 a 2-hour forge make may cross `test_w_craft_live`'s day caps.
+8. Town: watchmen are stand-ins; in a peaceful New Journey the debug `siege` borrows any realm's host.
+9. Word table map: "[E] Look over the stall" at the war-council table's old station spot (W's).
+
+### Next steps, in order
+1. Gate the merge. Run on `claude/cloud-n-review`: every `test_n_*` e2e named above plus the list under "NOT proved",
+   then `bash tools/ci/data_tools_ci.sh`, `overhaul_checks_ci.sh` and lints (DUET s.3 item 9). Done when each is green
+   or each red line is shown red identically on `cloud-z-all` 8ad22a4b with a written reason.
+2. Merge the present `claude/cloud-z-all` tip into `cloud-n-review` and gate again. Done when step 1 holds on the merge.
+3. Fix weave e2e `_build_day` materials. Done when BUILD/FAMILY/SHOP/SAVE are green.
+4. Fights CAREFUL driver with the dodge. Done when ten runs in a row win with >= 30 hp (or the kits are retuned).
+5. Band: measure warband TWENTY on base and branch on an idle box; make FIGHT-E exercised; show planted `show_s`,
+   `back_m/aside_m/clear_m`. Done when within 0.5 ms of base (or < 8 ms) and the plants go red.
+6. Words: theft-2 flake retry. Done when 3 green runs in a row.
+7. Audit2: deterministic e2e for #3 with `planted_gate_at_press`; kitchen e2e (+60 min); Edyth talk-row gate; planted
+   `HEALER_BIAS_DEG=0` and one-click set. Done when each is red with its plant and green without.
+8. Mark `cloud-n-review` READY in the Now table, tell Z (merges) and QA (INBOX_QA) when it is.
+
+### Decisions and why
+- Six parts in their own worktrees and branches `claude/cloud-n-rv-*`, merged into `claude/cloud-n-review` (the inbox
+  named that branch; parts keep the work reviewable apart).
+- Card hold over close-on-blow for item 7: nobody strikes the player while a card is open (the review's first choice).
+- Skill gain bound (24) is not saved: a reload resets the day's tally; no save change wanted for a pacing rule.
+- Siege look derives from `ValleySiege` each load, no new save record; `TownMarks` joined by runtime class lookup.
+- Healer is open in every needs mode (wounds are not a needs-full matter); well/river/hatch stay needs-full.
+- Market shuts on the siege's first day (`walked_siege.json` `suspend_after_days` 3 -> 0, W's data; reason in file).
+- PC decisions still pending from before: `player.needs` default `wet_cold` (= "light"); permadeath without an heir
+  lets the player get up.
+
+### Agreements with other sessions
+- PC dungeons lane: `TownMarks` (`claude/prod-burnt`): N sets/draws the town-wide `besieged` state; item 16 is theirs.
+  Town part proved the join with a temporary copy; re-check on the merge once prod-burnt lands.
+- Z merges READY branches into `claude/cloud-z-all`; item 20 (saddle attack) is the PC combat lane's (done in
+  `prod-weapons-saddle`); 16, 19, 27 taken by others.
+- Shared-file edits are listed per part in the notes (X: crime presenter, law life, test_fix_crime/test_life_law;
+  W: activity stations plots, craft stations, walked_siege.json; Y: valley_places; PC UI: 8 keys in en_ui.json; no
+  `game/ui`, `game/rig`, `chronicle/` edits).
+
+### Open INBOX items not begun
+None of the INBOX_N 09:15 ET list is unbegun. From INBOX_Z's play review, not N's: 8, 11 (+ the money table), 16, 19,
+20, 21 (done by N earlier), 27. QA audit 2 #4 (kitchen) is begun but untested.
+
+### Toolchain traps
+- More than 3 headless Godots at once are OOM-killed (15 GB box). Serialize with a flock slot wrapper; this session used
+  one in its scratchpad (3 slots via `flock -n` on three lock files).
+- After a merge that adds `class_name` files, run `$GODOT --headless --path game --import` first, or every script fails
+  to compile ("Identifier ValleySiegeLook not declared"): seen on this merge.
+- `bash tools/ci/cloud_linux_toolchain.sh` once per container (~10 min from scratch, cached after, flock-safe across
+  worktrees). `--import` leaves untracked `*.uid` files: never commit them.
+- Long e2e: fights ~11 min, band ~6 min, cards ~3 min; use `timeout`, isolate `XDG_DATA_HOME`.
+
+
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
@@ -16,7 +135,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | fix: healer dresses wounds; needs places in the one pick (QA round 2 #4) | `claude/cloud-n-fix-healer` | `b51009f4` | **READY** (merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_healer_e2e` 5/5 by keys (3/5 red on base), `test_n_needs_e2e` green, `test_z_belorgard_fit` 9/9, data_tools_ci 76/76 | Edyth's door after a fight, Needs: full: the prompt names her, the dressing and its price |
 | fix: land e2e MARKET (Z's CI red) | `claude/cloud-n-fix-land-market` | `148d5b11` | **READY** (on `4cdf9647`) | `test_n_land_e2e` 45/45, `test_n_land_unit` 17/17; test-only | - |
 | fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | `e7d5ea03` | **READY** (fresh merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_fix_barrel_dog` 23/23 by keys (8 red before the fix), `test_n_family_unit` 21/21, `test_n_family_e2e` green, 0 SCRIPT ERROR; data_tools_ci 76/76; 7 planted faults each red | barrel by the Flagon 19:00: a set takes an hour, tips <=14, once a night; Patch fed when hungry only |
-| review (play review list of INBOX_Z 03:00 ET: 7, 9, 10, 12, 13, 15, 17, 18, 22-25, 26, 28-30, three picture items) | `claude/cloud-n-review` (parts `claude/cloud-n-rv-{fights,cards,words,band,town}`) | `8ad22a4b` (base) | in progress | - | - |
+| review (play review list of INBOX_Z 03:00 ET + QA audit 2 #1-4) | `claude/cloud-n-review` (parts `claude/cloud-n-rv-{fights,cards,words,band,town,audit2}`) | `6986c59e` | **WIP** (merged, not gated; see Handoff) | parts' e2e green on their branches (band 29/30); on the merge cards 43/0, words 22/0, siege 24/24, audit2 7/7 | see each `docs/cloud/n/reach/review_*.md` "photograph" section |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
@@ -196,3 +315,6 @@ built from plans on the player's own land outside town and reuses whatever X lan
   `-town` 06d17c30). INBOX_N 14:50 UTC (QA audit 2): items 8 and 4 CLOSED; four new: healer only a talk by day, the
   barrel's hour in one click, the barrel's E at (-18.4,-14.1) does nothing, the Flagon kitchen makes in no time. Taken on
   `claude/cloud-n-rv-audit2` from `cloud-z-all` `6874f0c5`.
+- 15:40-16:55 UTC HANDOFF ordered (INBOX_N 10:40 ET). All six parts wrapped up and pushed; merged into
+  `claude/cloud-n-review` `6986c59e` (CI-row conflicts and one prompt-words conflict in `valley_needs.gd`, both kept).
+  Merge spot-checked (cards, words, siege, audit2 e2e green); everything else is in the Handoff's "NOT proved".
