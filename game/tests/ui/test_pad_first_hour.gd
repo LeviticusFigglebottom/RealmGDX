@@ -479,8 +479,8 @@ func _stall(i: int) -> bool:
 	return _card() != null
 
 
-func _trade() -> void:
-	_note("trade: purse %d, hour %.2f" % [_coin(), v.atmosphere_rig.get_hour()])
+## One visit round the stalls, nearest first: buys at the first kept one. False when every counter is empty.
+func _buy_at_a_kept_stall() -> bool:
 	var dp := v.deeds_presenter
 	var order: Array = []
 	for i in 6:
@@ -503,6 +503,45 @@ func _trade() -> void:
 		await _close_card()
 		_ok("H06", _card() == null, "B closes the stall's card")
 		break
+	return bought
+
+
+## Opens the wait card with RB + L3 and takes the wait till first light when the card offers it (it is offered
+## within 12 hours), else one hour, by the d-pad and A; true when the clock moved.
+func _wait_by_pad(to_dawn: bool) -> bool:
+	var h0 := v.atmosphere_rig.get_hour()
+	await _chord(JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_STICK)
+	await _frames(6)
+	var rest := ValleyRest.of(v)
+	if not _ok("H06", rest.card_open(), "RB + L3 opens the wait card", rest.wait_refusal()):
+		return false
+	var id := "wait_dawn" if to_dawn and _first_choice(["wait_dawn"]) != "" else "wait_hour"
+	if not await _card_pick(id, "H06"):
+		await _close_card()
+		return false
+	await _frames(20)
+	return _ok("H06", absf(v.atmosphere_rig.get_hour() - h0) > 0.5, "A passes the time (%.2f -> %.2f)" % [h0, v.atmosphere_rig.get_hour()])
+
+
+func _trade() -> void:
+	_note("trade: purse %d, hour %.2f" % [_coin(), v.atmosphere_rig.get_hour()])
+	# `-- --late` (a run by hand): he comes after closing time, whatever the machine's speed.
+	var late := OS.get_cmdline_user_args().has("--late")
+	var bought := false if late else await _buy_at_a_kept_stall()
+	# The journey starts at 18:00, when the keepers leave for the Flagon (belorgard_residents.json: "closing_stall"
+	# 16:00-18:00), so a late player finds the counters empty and the prompt says so. He passes the night by the pad
+	# (RB + L3, the wait card) and comes back when they trade.
+	var waits := 0
+	while not bought and waits < 10:
+		var hr := v.atmosphere_rig.get_hour()
+		if hr >= 8.0 and hr < 15.0 and waits > 0:
+			break
+		if not await _wait_by_pad(hr >= 17.0 or hr < 5.0):
+			break
+		waits += 1
+		hr = v.atmosphere_rig.get_hour()
+		if hr >= 8.0 and hr < 16.0:
+			bought = await _buy_at_a_kept_stall()
 	_ok("H06", bought, "steered by the sticks to a kept stall, X opens its card and the pad buys")
 
 
@@ -513,6 +552,13 @@ func _rail() -> void:
 	var m := _mounts()
 	_came_from = v.player_actor.global_position
 	var left := await _walk_to(m.stable_anchor(), 2.2, 60.0)
+	# The sticks here steer in a straight line: held up by a wall, he goes round by another stall, as a player would.
+	for i in 6:
+		if left <= 3.0:
+			break
+		await _walk_to(v.deeds_presenter.stall_front_at(i, 0.0), 1.6, 25.0)
+		_came_from = v.player_actor.global_position
+		left = await _walk_to(m.stable_anchor(), 2.2, 30.0)
 	await _turn_to(m.stable_anchor())
 	await _frames(3)
 	_note("at the stable: %.1f m left, Maud's yard answers %s" % [left, str(m.interact_target(v.local_slot))])
