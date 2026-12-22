@@ -64,6 +64,8 @@ var vitals: Vitals
 var sweeper := HitSweeper.new()
 var family := &"blade"        # weapon family in hand (&"" unarmed)
 var weapon: Node3D
+## What this body wears turns part of a blow: func(zone: StringName, dtype: String) -> share 0..1 (items lane, PlayerGear.turned).
+var armour_turn := Callable()
 var stance := &"guard"        # guard / flow / press (data/combat/stances.json)
 var input_style := &"simple"  # the issuing player's combat.style (prefs op); NPCs: simple
 var victor_kind := &"brawl"   # what this actor counts as when it defeats someone (defeat.json victor_kinds)
@@ -1577,6 +1579,9 @@ func receive_hit(info: Dictionary) -> StringName:
 	var front := global_transform.basis.z.dot(to_attacker) > FRONT_ARC_COS
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
+	if armour_turn.is_valid():
+		info.turned = clampf(float(armour_turn.call(info.get("zone", &"torso"), String(info.get("dtype", "cut")))), 0.0, 0.9)
+		info.damage = float(info.damage) * (1.0 - float(info.turned))
 	if fsm.state == ActionFSM.State.BLOCK and front and info.kind != &"shove":
 		# Directional rules apply when the defending player chose them, or an NPC faces a directional player.
 		var needs_match: bool = (input_style == &"directional") if is_player() else (info.get("style", &"simple") == &"directional")

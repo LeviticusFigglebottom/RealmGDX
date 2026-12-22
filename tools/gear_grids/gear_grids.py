@@ -44,6 +44,7 @@ MAX_QUADS = 2600                  # one mesh: 5,200 triangles
 MAX_HOLD = (5.2, 6.0)             # cm, x and y: what a hand closes on, wrapping included
 MAX_BLADE_THICK = 1.7             # cm, where a blade is a blade
 MAX_BLADE_WIDE = 9.5              # cm
+HOLD_FIELDS = ("family", "hands", "hand_shape", "butt")     # exported for voxel_gear.gd build_weapon
 MAX_BOARD = 22.0                  # cm, a shield from its straps to its boss
 # VoxelPalette groups stored dark to light; every other source ramp is lit to dark.
 WORLD_DARK_TO_LIGHT = {"brass"}
@@ -180,6 +181,21 @@ def _solid_at(mesh, g, p, pad=0):
     return bool((v[tuple(sl)] != 0).any())
 
 
+def _piece(sl, at):
+    """Cells of a slice joined to the cell `at`: what the fist closes on, without a knuckle bow or a plate beside it."""
+    todo, out = {tuple(k) for k in np.argwhere(sl)}, []
+    stack = [tuple(at)] if tuple(at) in todo else []
+    todo -= set(stack)
+    while stack:
+        x, y = stack.pop()
+        out.append((x, y))
+        for nb in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if nb in todo:
+                todo.discard(nb)
+                stack.append(nb)
+    return np.array(out)
+
+
 def point3(m):
     """A marker as [x, y, z]: weapons write [y, z]."""
     return [0.0, float(m[0]), float(m[1])] if len(m) == 2 else [float(k) for k in m]
@@ -214,7 +230,7 @@ def validate(data, weapons=None, shields=None):
             err("data row %s not found" % item.get("data_row"), "warn")
         if kind in ("weapon", "bow"):
             reach = (drow or {}).get("reach_m", item.get("proposed_reach_m"))
-            if kind == "weapon" and reach:
+            if kind == "weapon" and reach and not item.get("arm_reach"):      # knuckles reach as far as the arm does
                 want = round(float(reach) * 16 * (POLEARM_FACTOR if item.get("polearm") else REACH_FACTOR))
                 if want != item["length_vox"]:
                     err("length_vox %d, but reach %.2f m asks for %d" % (item["length_vox"], reach, want))
@@ -254,13 +270,17 @@ def validate(data, weapons=None, shields=None):
                     err("%s: GripL is in the air" % tier)
                 if kind == "weapon":
                     top = m["origin"][2] + size[2]
+                    top += float(item.get("hang_cm", 0.0))              # a flail's chain and head, stretched out
                     if abs(top - item["length_vox"] * VOX) > 2.2 and not item.get("trim_tip"):
                         err("%s: the top is at %.1f cm, length_vox says %.1f" % (tier, top, item["length_vox"] * VOX))
-                    if not _solid_at(m, g, [mk["Tip"][0], mk["Tip"][1], mk["Tip"][2] - 0.5 * g], 2):
+                    if "hang_cm" in item:
+                        if abs(mk["Tip"][2] - top) > 2.2:
+                            err("%s: Tip is at %.1f cm, haft and chain end at %.1f" % (tier, mk["Tip"][2], top))
+                    elif not _solid_at(m, g, [mk["Tip"][0], mk["Tip"][1], mk["Tip"][2] - 0.5 * g], 2):
                         err("%s: Tip is more than two cells from the steel" % tier)
                 for hold in ["pivot"] + (["GripL"] if "GripL" in mk else []):
                     k = int((mk[hold][2] - m["origin"][2]) / g)
-                    sl = np.argwhere(v[:, :, k] != 0)
+                    sl = _piece(v[:, :, k] != 0, [int(math.floor((mk[hold][a] - m["origin"][a]) / g + 1e-6)) for a in (0, 1)])
                     ext = (sl.max(0) - sl.min(0) + 1) * g if len(sl) else [0, 0]
                     if ext[0] > MAX_HOLD[0] or ext[1] > MAX_HOLD[1]:
                         err("%s: %s is %.1f x %.1f cm; a hand closes on %.1f x %.1f" % (tier, hold, ext[0], ext[1], *MAX_HOLD))
@@ -358,6 +378,9 @@ def export_volumes(data, per_metre=None, facets=True):
                 rods, pt = forge.bow_string(item, dr)
                 entry["strings"].append([[_m(a, pivot, k), _m(b, pivot, k), round(r * k / 100.0, 6)] for a, b, r in rods])
                 entry["nocks"].append(_m(pt, pivot, k))
+        for f in HOLD_FIELDS:
+            if f in item and "family" in item:           # items the weapon catalogue does not name say this themselves
+                entry[f] = item[f]
         if item.get("role_overrides"):
             entry["role_overrides"] = item["role_overrides"]
         entry["materials"] = table

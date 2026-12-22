@@ -211,10 +211,11 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"pause"], "Pause and settings"])
 		_:
 			rows.append_array(ROWS_FIGHT)
-			rows.append([[&"weapon_slot_1", &"weapon_slot_2", &"weapon_slot_3", &"weapon_slot_4"], "Sword, axe, bow, staff"])
+			rows.append([[&"weapon_slot_1", &"spell_slot_3"], "Quick bar, first to last"])
+			rows.append([[&"swap_weapon", &"use_quick_item"], "Next weapon, eat or bind"])
 			rows.append([[&"lock_on"], "Lock on"])
 			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
-			rows.append([[&"spell_slot_1", &"spell_slot_2", &"spell_slot_3"], "Flame, Tide, Storm"])
+			rows.append([[&"spell_radial"], "Next spell"])
 			rows.append([[&"interact"], "Talk, open, use"])
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
 			rows.append([[&"open_character"], "Character"])

@@ -202,7 +202,7 @@ func _gate_purse(_sc: LivingValley, econ: ValleyEconomyBinding, sess: ValleySess
 		bool(sell.get("ok", false)) and int(r2["authority"]) == int(r1["authority"]) + gain and _all_equal(r2),
 		"%s -> %s (+%d)" % [str(r1), str(r2), gain])
 	var led := sess.m9_world.item_ledger
-	var sword: ItemModel = led.list_items(slot)[0] if not led.list_items(slot).is_empty() else null
+	var sword: ItemModel = PlayerGear.of(sess, slot).in_hand()
 	var stall0 := int(sess.surfaces.market.merchant_coin)
 	var item_sell := mk.sell_entry("item:%d" % (sword.item_id if sword != null else 0), 1)
 	var r3 := _readings(host, sess, slot)
@@ -227,6 +227,7 @@ func _gate_purse(_sc: LivingValley, econ: ValleyEconomyBinding, sess: ValleySess
 
 func _gate_skill_and_loot(sc: LivingValley, econ: ValleyEconomyBinding, sess: ValleySession, slot: int) -> void:
 	var ws := sess.progression.weapon_skills
+	sc.action_equip_weapon_in_slot(1, "arming_sword", "steel", "")
 	var xp0 := int(ws.get_skill(slot, "blade").get("xp", 0))
 	econ._on_combat_hit({"hit": true, "target_kind": "bandit", "source": "melee", "defeated": false})
 	econ._on_combat_hit({"hit": true, "target_kind": "bandit", "source": "melee", "defeated": true})
@@ -421,6 +422,7 @@ func _gate_rehost(sc: LivingValley, econ: ValleyEconomyBinding) -> void:
 
 func _state_of(sc: LivingValley, slot: int) -> Dictionary:
 	var sess := sc.session
+	sc.valley_gear.sync()          # the scene looks at the ledger once a frame; this reads it now
 	return {
 		"player": RealmRng.canonical_json(sess.player_save.to_dict(slot)),
 		"ledger": RealmRng.canonical_json(sess.m9_world.item_ledger.to_dict(slot)),
@@ -436,8 +438,8 @@ func _prepare_and_save(sc: LivingValley, econ: ValleyEconomyBinding, sess: Valle
 	var p := sc.player_actor.global_position + Vector3(3.25, 0.0, -2.5)
 	sc.player_actor.global_position = p
 	sc.player_actor.face_yaw = 1.234
-	sc.weapon_loadout.equip_slot(2, "halberd", "silvered", "")
-	sc.weapon_loadout.select_slot(2)
+	sc.action_equip_weapon_in_slot(2, "halberd", "silvered", "")
+	sc.action_select_weapon_slot(2)
 	econ.award_bandit_loot(slot, {"id": "loot_mace_9", "source_id": "bandit_brute_9", "archetype": "flanged_mace"})
 	var q_ok := sess.quest_log.accept_quest(slot, {
 		"quest_id": "ws7_test_errand", "situation_id": 77, "quest_kind": "rumour", "situation_kind": "settlement_visit",
