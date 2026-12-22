@@ -1,13 +1,13 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 10:30 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md` items 5 and 6, and QA round 2's forge finding in INBOX_W 10:00), each on its own branch from `claude/cloud-z-all` `7e1c3003`.
+Updated 2026-12-22 11:35 UTC. Repairs after QA audit 1 (`docs/cloud/AUDIT1_ORDERS.md` items 5 and 6, and QA round 2's forge finding in INBOX_W 10:00), each on its own branch from `claude/cloud-z-all` `7e1c3003`.
 
 | Repair | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| item 5: the merchant has something to trade | `claude/cloud-w-fix-trade` | see log | WIP: last run 8/9 (T5 stall hours red at noon, a keeper-reach fix is being run) | `test_w_fix_trade_live` (QA's driver, New Journey by clicks) | - |
-| item 6: a ruler can rule (+ QA round 2: declared war, war lockout, band lost on a failed F9) | `claude/cloud-w-fix-ruler` | `736b99fc` | tests green, data_tools rerun in progress; **chronicle/ changed: the PC rebuilds the DLLs** (goldens 6/6 unchanged) | `test_w_fix_ruler_live` 16/16; planted faults: whole fix reverted 12 fail, plots branch off R3 fails, war levy off R6 fails | see log 10:30 |
-| round 2 #5: the forge always lost and its card lied | `claude/cloud-w-fix-forge` | `842fa29b` | tests green, neighbours running | `test_w_fix_forge_live` 5/5; planted fault (base craft code): F1-F4 fail | forge card after a knife: "worth about N (the materials cost M)" |
+| item 5: the merchant has something to trade | `claude/cloud-w-fix-trade` | `bec11dfe` | final run on this head in progress (9/9 on the merged tree at `6519d63f`) | `test_w_fix_trade_live` (QA's driver, New Journey by clicks); planted fault (base code): 7 of 9 fail, stalls kept 2/0/0 | see log 11:35 |
+| item 6: a ruler can rule (+ QA round 2: declared war, war lockout, band lost on a failed F9) | `claude/cloud-w-fix-ruler` | `ad1496aa` | **READY** (merged with `cloud-z-all` `4cdf9647`, which now has the DIRV fix; the earlier cherry-pick `b9fd95f8` merged clean). **chronicle/ changed: the PC rebuilds the DLLs** (goldens 6/6 unchanged) | on the merge: `test_w_fix_ruler_live` 16/16; lord 20/20, court 22/22, war band 29/29, sellsword+muster 34/34, m_warband 40/40, m_battle 29/29, ruler_save 7/7, directive_desk_live 22/22, plot_live 34/34, ruler_war 9/9; data_tools 76/76; overhaul_checks OK; input_lint 0; save_audit OK; theme_lint 0/0 (12978 = baseline); fork_drift fresh; goldens 6/6; 0 SCRIPT ERROR. Planted faults: whole fix reverted 12 fail; plots branch off: R3 fails; war levy off: R6 fails | 18:05 the map table's decree page after Raise the taxes (others open, "Price:" hints) and after Declare war (Muster, Seek peace open); the Plots page as ruler; the Hall card ("Councillor"); O, the Treasury & Council badge; the muster card's "March with the levy" and "Pay the band's wages ahead"; the levy on the green with the tax notice |
+| round 2 #5: the forge always lost and its card lied | `claude/cloud-w-fix-forge` | `b1ee0f82` | **READY** (merged with `cloud-z-all` `4cdf9647`) | on the merge: `test_w_fix_forge_live` 5/5, `test_w_craft_live` 39/39 (one gate updated: the keeper's day-cap refusal); data_tools 76/76; overhaul_checks OK; input_lint 0; save_audit OK; theme_lint 0/0; fork_drift fresh. Planted fault (base craft code): F1-F4 fail exactly as QA found (cost "40" for a 173 lot, sold 72, no time, stock on sale) | the forge card after a knife at 09:00: "worth about N copper (the materials cost M). It took 2 hours."; the buy row off with "The Smith takes no more of your work today" |
 
 Earlier parts (all merged by Z into `claude/cloud-z-all`):
 
@@ -21,6 +21,20 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 11:35 UTC
+- Ruler and forge READY (table). Forge, since 10:30: the buyer's day purse follows what the trade's materials cost in the town
+  (price_index; at seed 11's dear iron the smith now has ~940 a day, so fine silver work at 600 sells), and once the buyer takes
+  no more work today (3 sales or its purse) the keeper sells no stock (`StationCraft.buyer_full`).
+- Trade: the keeper search has its own reach (3.4 m; Maelis shifts 0.9 m behind her counter at noon); stalls kept 4/3/4 of 5 at
+  08:00/12:00/15:00 on seed 11 (Harl is on the road 09:00-16:00 and Tessa checks a caravan 11:30-12:30, both by the spec).
+  Neighbours on the merged tree: stall_manned 8/8, m_deeds_live 28/28, ws5c_one_purse 22/22, resident_schedules 13/13,
+  b5_second_theme 24/24 (after keeping the grain row's card as it was), ws3_valley_talk 11/11, data_tools 76/76, lints 0,
+  ai_schedules check and tests green (DAY.md/golden.json regenerated, CRLF kept).
+- Pre-existing on `cloud-z-all` `4cdf9647`, not from these repairs (same failures on a tree without them):
+  `test_n_land_e2e` 44/45 (MARKET "a second sale past the mark": glut 1050 under the 1200 mark after the hunt's hours);
+  `test_w_travel_live` 12/18 (T4 no road encounter in 11 legs; T5 E at the counting house opens the waystone's card). The second
+  is W's own test: looking at it next.
 
 ### 2026-12-22 10:30 UTC
 - Item 6 (ruler), by a subagent on `claude/cloud-w-fix-ruler` `736b99fc`: cloud-z-all lacked the lead's DIRV fix, so `de96b0f6`
