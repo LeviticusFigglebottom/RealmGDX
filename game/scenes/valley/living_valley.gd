@@ -1596,7 +1596,7 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
 	defeat_plan = {}
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
@@ -3048,7 +3048,7 @@ func action_context_interact() -> void:
 	if act == &"barrow" or _in_dungeon:
 		action_toggle_dungeon()
 	elif act == &"rest":
-		action_rest_tavern()
+		ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 	elif act == &"forge":
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
