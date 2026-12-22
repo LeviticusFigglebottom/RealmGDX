@@ -21,8 +21,12 @@ extends Node
 ##            slot's name in ValleySurfaces (the watch then wants it).
 ##   Ferry    the landing by the fishing jetty: the crossing to the lakeland hamlet and back, a fare, shorter than
 ##            the road and no road encounter; tied up at night and in storms.
+##            The party's people stand on the road: the carters and the caravan's guards by its wagon, the road
+##            watch, the pilgrims, the broken cart's carter (crowd rigs, `_folk_line`); the robbers are fighters.
 ## Saves: the trip's mode, fare and the road's outcome ride in the TRVL travel history (ValleySession); the bank in
-## the hub's M8 chunk. An encounter left standing when the game is saved is not restored (it is the road's moment).
+## the hub's M8 chunk. A party still standing when the game is saved rides in that trip's row (`road_party`) and
+## stands on the road again after the load (`_persist` / `_reconcile_saved`; robbers mid-fight come back demanding
+## their toll).
 ## Per player slot (the host's local slot drives the cards; every state is keyed by slot); no singletons; RealmRng
 ## counter draws only; words from data/travel/road_travel_live.json.
 
@@ -48,6 +52,7 @@ var _card_kind := ""          # "bank" | "ferry" | "road" | "news"
 var _card_slot := 0
 var _accum := 0.0
 var _debts_seen: Dictionary = {}   # slot -> debt situations already posted as fines
+var _rows_seen: Dictionary = {}    # slot -> the TRVL row this node last wrote (a different one: a load or a new trip)
 
 
 static func live_cfg() -> Dictionary:
@@ -212,6 +217,7 @@ func tick() -> void:
 		return
 	ensure_places()
 	var slot := local_slot()
+	_reconcile_saved(slot)
 	_tick_fight(slot)
 	check_defaults(slot)
 
@@ -428,6 +434,8 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	last_trip = out.duplicate(true)
 	if enc != "none" and enc in ENCOUNTER_KINDS:
 		_stage(slot, enc, out, arrive)
+		(pending[slot] as Dictionary)["home_board"] = home_board
+		_persist(slot)
 		open_road(slot)
 	else:
 		_present_news(slot, out, "")
@@ -463,6 +471,21 @@ func _advance_clock(minutes: int) -> Dictionary:
 func _arrival_point() -> Dictionary:
 	var w := _world()
 	var a: Variant = host.get(&"player_actor")
+	# Region on (REALM_REGION=1): a hamlet in the country is a place of this one world, and the trip has already
+	# set the body down on its road in (LivingValley._travel_to_hamlet -> ValleyWorld.arrive). The wayfarers' stone
+	# of the built hamlet is not this place's: the road out is from the place's middle through where the body stands.
+	var idx := int(host.get(&"_hamlet_idx")) if host != null else -1
+	if w != null and w.region != null and idx != w.built_hamlet_idx and w.hamlet_in_country(idx):
+		var place := RegionPlaces.by_idx(w.hamlet_places, idx)
+		var arr := w.hamlet_arrival(idx)
+		if arr == Vector3.INF and a is Node3D:
+			arr = (a as Node3D).global_position
+		var mid: Vector2 = place.get("pos", Vector2(arr.x, arr.z))
+		var away_r := Vector3(arr.x - mid.x, 0.0, arr.z - mid.y)
+		away_r = away_r.normalized() if away_r.length() > 0.5 else Vector3(-1.0, 0.0, 0.0)
+		if a is RigActor and is_instance_valid(a):
+			(a as RigActor).face_yaw = atan2(away_r.x, away_r.z)
+		return {"at": arr, "out": away_r}
 	var stone: Variant = ValleyWaystoneStones.stone_of(host, TRAVEL_WAYSTONE)
 	var base: Vector3 = stone if stone is Vector3 else (a as Node3D).global_position if a is Node3D else Vector3.ZERO
 	var centre := Vector3(w.player_spawn.x, 0.0, w.player_spawn.z) if w != null else Vector3.ZERO
@@ -489,7 +512,6 @@ func _note_trip(slot: int, extra: Dictionary) -> void:
 # ------------------------------------------------------------------ news on arrival
 
 func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
-	var s := _session()
 	var lead := word("news_water" if String(trip["mode"]) == "ferry" else "news_road",
 		{"hours": trip["hours"], "from": String(trip["from_name"]), "date": String(trip["date"])})
 	var heard: Array[String] = []
@@ -503,6 +525,12 @@ func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
 			break
 	if heard.is_empty():
 		heard.append(word("news_none", {"to": String(trip["to_name"])}))
+	return {"lead": lead, "heard": heard, "prices": _price_lines(trip, home_board)}
+
+
+## How the market here compares with the one left: its dearest and its cheapest good against `home_board`.
+func _price_lines(trip: Dictionary, home_board: Dictionary) -> Array[String]:
+	var s := _session()
 	var prices: Array[String] = []
 	var here_board := s.price_board(int(trip["to_id"]))
 	var home: Dictionary = {}
@@ -528,7 +556,7 @@ func _news(slot: int, trip: Dictionary, home_board: Dictionary) -> Dictionary:
 		prices.append(word("news_price_dear", {"good": String(dear["good"]).to_lower(), "here": dear["here"], "home": dear["home"], "from": from_name}))
 	if not cheap.is_empty():
 		prices.append(word("news_price_cheap", {"good": String(cheap["good"]), "here": cheap["here"], "home": cheap["home"], "from": from_name}))
-	return {"lead": lead, "heard": heard, "prices": prices}
+	return prices
 
 
 func _present_news(slot: int, trip: Dictionary, road_line: String) -> Dictionary:
@@ -551,28 +579,198 @@ func _present_news(slot: int, trip: Dictionary, road_line: String) -> Dictionary
 
 # ------------------------------------------------------------------ the road
 
-func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary) -> void:
+func _stage(slot: int, kind: String, trip: Dictionary, arrive: Dictionary, saved: Dictionary = {}) -> void:
 	_clear_party(slot)
 	var w := _world()
 	var out_dir: Vector3 = arrive.get("out", Vector3(-1.0, 0.0, 0.0))
 	var at: Vector3 = (arrive.get("at", Vector3.ZERO) as Vector3) + out_dir * float(cfg("trip").get("encounter_out_m", 10.0))
+	if not saved.is_empty():
+		at = _v3(saved.get("pos", []), at)
 	if w != null:
 		at.y = w.ground_y_at(at.x, at.z)
 	var p := {"kind": kind, "stage": "open", "to_id": int(trip["to_id"]), "to_name": String(trip["to_name"]),
-		"from_name": String(trip["from_name"]), "pos": at, "fighters": [], "caravan": {}, "outcome": "", "lines": [],
-		"trip": trip.duplicate(true), "key": int(trip["tick_to"])}
+		"from_name": String(trip["from_name"]), "pos": at, "out": out_dir, "fighters": [], "bodies": [], "caravan": {}, "outcome": "",
+		"lines": [], "trip": trip.duplicate(true), "key": int(trip["tick_to"]), "home_board": {}}
+	if not saved.is_empty():
+		p["key"] = int(saved.get("key", p["key"]))
+		for l: Variant in (saved.get("lines", []) as Array):
+			(p["lines"] as Array).append(String(l))
+		p["home_board"] = _board_from_save(saved.get("home_prices", {}))
+	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
+	var face := atan2(-out_dir.x, -out_dir.z)   # back down the road, towards the traveller
+	var fc := cfg("folk")
 	match kind:
 		"road_bandits":
 			var bc := cfg("bandits")
 			var toll := clampi(purse_of(slot) * int(bc.get("toll_share_bp", 2000)) / 10000, int(bc.get("toll_min_cp", 10)), int(bc.get("toll_max_cp", 60)))
-			p["toll"] = toll
+			p["toll"] = int(saved.get("toll", toll)) if not saved.is_empty() else toll
 			p["fighters"] = _spawn_bandits(slot, at, out_dir, int(bc.get("count", 2)))
 		"caravan_merchant":
-			p["caravan"] = _pick_caravan(int(trip["to_id"]), slot)
-			p["node"] = _prop_node("wagon", at + Vector3(-out_dir.z, 0.0, out_dir.x) * 2.5, atan2(-out_dir.x, -out_dir.z))
+			p["caravan"] = _caravan_from_save(saved.get("caravan", {})) if not saved.is_empty() else _pick_caravan(int(trip["to_id"]), slot)
+			p["node"] = _prop_node("wagon", at + side * 2.5, atan2(-out_dir.x, -out_dir.z))
+			# The carters by their wagon and its guards on the verge (the guards as many as the caravan has, bounded).
+			var guards := clampi(int((p["caravan"] as Dictionary).get("troops", 1)), 1, int(fc.get("caravan_guards_max", 3)))
+			var roles: Array = [["merchant", "common", "carter"], ["commoner", "poor", "carter"]]
+			for g in guards:
+				roles.append(["guard", "common", "caravan_guard"])
+			p["bodies"] = _folk_line(slot, int(p["key"]), roles, at - side * 0.5, out_dir, face)
+		"patrol_watch":
+			p["bodies"] = _folk_line(slot, int(p["key"]), [["guard", "common", "road_watch"], ["guard", "common", "road_watch"]], at, out_dir, face)
+		"pilgrim_news":
+			var roles2: Array = [["priest", "poor", "pilgrim"]]
+			for k in maxi(1, int(fc.get("pilgrims", 3)) - 1):
+				roles2.append(["commoner", "poor", "pilgrim"])
+			p["bodies"] = _folk_line(slot, int(p["key"]), roles2, at, out_dir, face)
 		"broken_wagon":
-			p["node"] = _prop_node("cart_raided", at + Vector3(-out_dir.z, 0.0, out_dir.x) * 2.5, atan2(out_dir.z, out_dir.x))
+			p["node"] = _prop_node("cart_raided", at + side * 2.5, atan2(out_dir.z, out_dir.x))
+			p["bodies"] = _folk_line(slot, int(p["key"]), [["commoner", "poor", "carter"]], at + side * 1.0, out_dir, face)
 	pending[slot] = p
+	_persist(slot)
+
+
+## The people of a road party standing on the road: a short line across it at `at`, facing back towards the
+## traveller. Each is a Node3D (meta: role, who) with a crowd rig drawn under it (a marker only, headless).
+## `roles` is [[look role, wealth, who], ...]; the looks come from the world seed and the party's key (no RNG).
+func _folk_line(slot: int, key: int, roles: Array, at: Vector3, out_dir: Vector3, yaw: float) -> Array:
+	var w := _world()
+	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
+	var ws := _session().world_seed if _session() != null else 1
+	var gap := float(cfg("folk").get("gap_m", 1.3))
+	var out: Array = []
+	var n := roles.size()
+	for k in n:
+		var r: Array = roles[k]
+		var p := at + side * (float(k) - float(n - 1) * 0.5) * gap + out_dir * (0.6 if k % 2 == 1 else 0.0)
+		if w != null:
+			p.y = w.ground_y_at(p.x, p.z)
+		var node := Node3D.new()
+		node.name = "RoadFolk_%d_%d" % [slot, k]
+		node.set_meta(&"role", String(r[0]))
+		node.set_meta(&"who", String(r[2]))
+		add_child(node)
+		node.global_position = p
+		node.rotation.y = yaw
+		if DisplayServer.get_name() != "headless":
+			var pseed := absi(ws * 613 + key * 31 + slot * 7 + k)
+			var look: NpcLook = NpcAssembler.look_for({person_seed = pseed, lineage_seed = pseed * 7 + 3, culture = &"hearthfolk",
+				role = StringName(String(r[0])), wealth = StringName(String(r[1])), age_band = &"adult"},
+				{culture = &"hearthfolk", wealth = StringName(String(r[1])), variety = 1.0, gore = "off"})
+			var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
+			rig.name = "Rig"
+			node.add_child(rig)
+		out.append(node)
+	return out
+
+
+# ------------------------------------------------------------------ a party left standing is saved with the trip
+
+## The slot's party, as plain data, in the trip's TRVL row (`road_party`): saved with the journey and put back on
+## the road after a load (`_reconcile_saved`). Cleared from the row when the party is settled.
+func _persist(slot: int) -> void:
+	var p: Dictionary = pending.get(slot, {})
+	var s := _session()
+	if s == null:
+		return
+	var hist: Array = s.travel_history_by_slot.get(slot, [])
+	if hist.is_empty() or not (hist.back() is Dictionary):
+		return
+	var row: Dictionary = hist.back()
+	_rows_seen[slot] = row
+	if p.is_empty() or String(p.get("stage", "")) == "done":
+		row.erase("road_party")
+		return
+	var pos: Vector3 = p["pos"]
+	var od: Vector3 = p.get("out", Vector3(-1.0, 0.0, 0.0))
+	var t: Dictionary = p["trip"]
+	var cv: Dictionary = p.get("caravan", {})
+	var man: Dictionary = {}
+	var man_v: Variant = cv.get("cargo_manifest", {})
+	if man_v is Dictionary:
+		for k: Variant in (man_v as Dictionary).keys():
+			man[String(k)] = float((man_v as Dictionary)[k])
+	var hp: Dictionary = {}
+	for r: Dictionary in ((p.get("home_board", {}) as Dictionary).get("goods", []) as Array):
+		hp[String(r["theme_id"])] = int(r["shop_buy_cp"])
+	var news: Dictionary = t.get("news", {})
+	row["road_party"] = {
+		"kind": String(p["kind"]), "key": int(p["key"]), "pos": [pos.x, pos.y, pos.z], "out": [od.x, 0.0, od.z],
+		"toll": int(p.get("toll", 0)), "lines": (p["lines"] as Array).duplicate(),
+		"caravan": {} if cv.is_empty() else {"id": int(cv.get("id", 0)), "destination": int(cv.get("destination", 0)),
+			"troops": int(cv.get("troops", 1)), "cargo_manifest": man},
+		"home_prices": hp,
+		"trip": {"to_id": int(t["to_id"]), "to_name": String(t["to_name"]), "from_name": String(t["from_name"]),
+			"from_id": int(t.get("from_id", 0)), "date": String(t.get("date", "")), "hours": float(t.get("hours", 0.0)),
+			"mode": String(t.get("mode", "road")), "tick_to": int(t.get("tick_to", 0)),
+			"news": {"lead": String(news.get("lead", "")), "heard": _strings(news.get("heard", [])), "prices": _strings(news.get("prices", []))}},
+	}
+
+
+## After a load (the slot's last TRVL row is a new one this node has not written): the party in memory goes, and a
+## party saved in the row stands on the road again when the slot is in the place it was met.
+func _reconcile_saved(slot: int) -> void:
+	var s := _session()
+	if s == null or _world() == null:
+		return
+	var hist: Array = s.travel_history_by_slot.get(slot, [])
+	var row: Variant = hist.back() if not hist.is_empty() else null
+	var seen: Variant = _rows_seen.get(slot, null)
+	if row == null and seen == null:
+		return
+	if row != null and seen != null and is_same(row, seen):
+		return
+	_rows_seen[slot] = row
+	if pending.has(slot):
+		_clear_party(slot)
+		pending.erase(slot)
+	if not (row is Dictionary):
+		return
+	var d: Variant = (row as Dictionary).get("road_party", {})
+	if not (d is Dictionary) or (d as Dictionary).is_empty():
+		return
+	var sd: Dictionary = d
+	var t: Dictionary = sd.get("trip", {})
+	if int(t.get("to_id", -1)) != _here(slot) or String(sd.get("kind", "")) not in ENCOUNTER_KINDS:
+		return
+	var trip := {"to_id": int(t["to_id"]), "to_name": String(t.get("to_name", "")), "from_name": String(t.get("from_name", "")),
+		"from_id": int(t.get("from_id", 0)), "date": String(t.get("date", "")), "hours": float(t.get("hours", 0.0)),
+		"mode": String(t.get("mode", "road")), "tick_to": int(t.get("tick_to", 0)), "news": (t.get("news", {}) as Dictionary).duplicate(true)}
+	var od := _v3(sd.get("out", []), Vector3(-1.0, 0.0, 0.0))
+	_stage(slot, String(sd["kind"]), trip, {"at": _v3(sd.get("pos", []), Vector3.ZERO), "out": od}, sd)
+	_toast(word("party_still_there"))
+
+
+static func _v3(a: Variant, fallback: Vector3) -> Vector3:
+	if a is Array and (a as Array).size() >= 3:
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return fallback
+
+
+static func _strings(a: Variant) -> Array:
+	var out: Array = []
+	if a is Array:
+		for x: Variant in a:
+			out.append(String(x))
+	return out
+
+
+static func _caravan_from_save(d: Variant) -> Dictionary:
+	if not (d is Dictionary):
+		return {}
+	var cd: Dictionary = d
+	var man: Dictionary = {}
+	var man_v: Variant = cd.get("cargo_manifest", {})
+	if man_v is Dictionary:
+		for k: Variant in (man_v as Dictionary).keys():
+			man[String(k)] = float((man_v as Dictionary)[k])
+	return {"id": int(cd.get("id", 0)), "destination": int(cd.get("destination", 0)), "troops": int(cd.get("troops", 1)), "cargo_manifest": man}
+
+
+static func _board_from_save(d: Variant) -> Dictionary:
+	var rows: Array = []
+	if d is Dictionary:
+		for k: Variant in (d as Dictionary).keys():
+			rows.append({"theme_id": String(k), "shop_buy_cp": int((d as Dictionary)[k])})
+	return {"goods": rows}
 
 
 func _prop_node(what: String, at: Vector3, yaw: float) -> Node3D:
@@ -661,8 +859,12 @@ func _clear_party(slot: int) -> void:
 	var n: Variant = p.get("node", null)
 	if n is Node and is_instance_valid(n):
 		(n as Node).queue_free()
+	for b: Variant in (p.get("bodies", []) as Array):
+		if b is Node and is_instance_valid(b):
+			(b as Node).queue_free()
 	p["node"] = null
 	p["fighters"] = []
+	p["bodies"] = []
 
 
 ## The road card for the slot's party (open while it stands).
@@ -801,6 +1003,8 @@ func road_act(slot: int, choice: String) -> Dictionary:
 			var dest := s.settlement_name(dest_id)
 			match choice:
 				"escort":
+					var good_e := _top_cargo(cv)
+					var before_e := _price_of(dest_id, good_e)
 					var fee := int(cfg("caravan").get("escort_fee_cp", 30))
 					var deed := s.perform_deed(slot, "escort_caravan", {"caravan_id": cid, "advance_days": 0}) if cid != 0 else {}
 					_purse_move(slot, fee)
@@ -808,6 +1012,9 @@ func road_act(slot: int, choice: String) -> Dictionary:
 					out["chronicle_deed_ok"] = bool(deed.get("ok", false))
 					out["outcome"] = "escorted"
 					out["fee_cp"] = fee
+					out["dest_price_before"] = before_e
+					out["dest_price_after"] = _price_of(dest_id, good_e)
+					_market_moved(p, dest_id, good_e, before_e, int(out["dest_price_after"]), "news_price_escorted")
 					line = word("caravan_escorted", {"fee": fee})
 				"raid":
 					var before := _price_of(dest_id, _top_cargo(cv))
@@ -835,6 +1042,7 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						out["outcome"] = "plundered"
 						out["dest_price_before"] = before
 						out["dest_price_after"] = _price_of(dest_id, _top_cargo(cv))
+						_market_moved(p, dest_id, _top_cargo(cv), before, int(out["dest_price_after"]), "news_price_raided")
 						line = word("caravan_plundered", {"bounty": bounty, "dest": dest})
 					else:
 						_wound(slot, int(cfg("caravan").get("raid_wound_hp", 12)) * guards)
@@ -919,6 +1127,7 @@ func road_act(slot: int, choice: String) -> Dictionary:
 	if not finished:
 		if line != "" and not (p["lines"] as Array).has(line):
 			(p["lines"] as Array).append(line)
+		_persist(slot)
 		open_road(slot)
 		return _done(out)
 	_finish(slot, String(out.get("outcome", choice)), line)
@@ -933,10 +1142,29 @@ func _finish(slot: int, outcome: String, line: String) -> void:
 	p["outcome"] = outcome
 	_clear_party(slot)
 	_note_trip(slot, {"encounter_outcome": outcome})
+	_persist(slot)
 	if line != "":
 		_journal(slot, word(String(p["kind"]).replace("road_bandits", "bandits").replace("caravan_merchant", "caravan").replace("patrol_watch", "patrol").replace("pilgrim_news", "pilgrim").replace("broken_wagon", "wagon") + "_title"), line)
 	_present_news(slot, p["trip"] as Dictionary, word("news_road_line", {"line": line}) if line != "" else "")
 	pending.erase(slot)
+
+
+## What the caravan's fate did to its destination's market, for the News on arrival card: the cart's good's price
+## now against before (first among the market lines), and the dearest/cheapest comparison drawn again.
+func _market_moved(p: Dictionary, dest_id: int, good: String, before: int, after: int, key: String) -> void:
+	var trip: Dictionary = p["trip"]
+	var news: Dictionary = trip.get("news", {})
+	var lines: Array = []
+	if good != "" and before > 0:
+		lines.append(word(key if after != before else "news_price_same", {"good": ValleySurfaces.display_name(StringName(good)).to_lower(),
+			"dest": _session().settlement_name(dest_id), "before": before, "after": after}))
+	var hb: Dictionary = p.get("home_board", {})
+	if not (hb.get("goods", []) as Array).is_empty():
+		lines.append_array(_price_lines(trip, hb))
+	else:
+		lines.append_array(news.get("prices", []) as Array)
+	news["prices"] = lines
+	trip["news"] = news
 
 
 func _price_of(sid: int, good: String) -> int:
@@ -1029,7 +1257,19 @@ func party_of(slot: int) -> Dictionary:
 	if p.is_empty():
 		return {}
 	return {"kind": String(p["kind"]), "stage": String(p["stage"]), "pos": p["pos"], "fighters": (p["fighters"] as Array).duplicate(),
-		"toll": int(p.get("toll", 0)), "caravan_id": int((p.get("caravan", {}) as Dictionary).get("id", 0))}
+		"toll": int(p.get("toll", 0)), "caravan_id": int((p.get("caravan", {}) as Dictionary).get("id", 0)), "bodies": bodies_of(slot),
+		"key": int(p.get("key", 0)), "lines": (p["lines"] as Array).duplicate()}
+
+
+## The party's people standing on the road: [{who, role, pos, rig: drawn}] (the bandits are fighters, not here).
+func bodies_of(slot: int) -> Array:
+	var out: Array = []
+	for b: Variant in ((pending.get(slot, {}) as Dictionary).get("bodies", []) as Array):
+		if b is Node3D and is_instance_valid(b) and not (b as Node3D).is_queued_for_deletion():
+			var n := b as Node3D
+			out.append({"who": String(n.get_meta(&"who", "")), "role": String(n.get_meta(&"role", "")), "pos": n.global_position,
+				"rig": n.get_node_or_null(^"Rig") != null})
+	return out
 
 
 # ------------------------------------------------------------------ the counting house
