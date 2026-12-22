@@ -935,11 +935,11 @@
 "sling_stone": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.thrown.rock", "hands": 1, "length_vox": 2, "family": "blunt", "cell_m": 0.0104166667,
  "doc": "A stone the size of a fist, and as good an argument. The plain one is a field stone; the best have a band cut in them.",
- "markers": {"pivot": [0, 0.3], "Base": [0, 2], "Tip": [0, 12]},
- "bounds": [[-6, -7, -4], [6, 6, 14]],
+ "markers": {"pivot": [0, 1.4], "Base": [0, 3], "Tip": [0, 12]},
+ "bounds": [[-7, -8, -2], [7, 7, 14]],
  "parts": [
-  {"name": "stone", "op": "loft", "role": "stone", "r": [[-3.0, 1.0, 1.1], [0.0, 1.75, 2.2], [1.2, 1.95, 2.45], [3.4, 3.2, 3.6], [6.0, 4.0, 4.6], [9.0, 3.9, 4.4], [11.6, 2.8, 3.2], [13.0, 1.1, 1.3]], "sides": 7, "path": [[-3, 0.2, 0.3], [0.2, 0, 0], [7, 0.3, -0.5], [13.6, -0.4, 0.5]], "s": 0.9},
-  {"name": "cut band", "op": "loft", "role": "inlay", "r": [[6.8, 4.15, 4.75], [7.9, 4.15, 4.75]], "sides": 7, "path": [[6.8, 0.3, -0.5], [7.9, 0.25, -0.4]], "s": 0.7, "tiers": ["masterwork_gilt", "silvered", "bronze"]}
+  {"name": "stone", "op": "loft", "role": "stone", "r": [[0, 1.2, 1.5], [1.2, 1.8, 2.3], [2.0, 2.05, 2.6], [3.6, 3.7, 4.2], [6.4, 4.5, 5.2], [9.2, 4.0, 4.7], [11.4, 2.7, 3.5], [12.5, 1.2, 1.9]], "sides": 7, "path": [[0, 0, 0], [2, 0, 0], [6.4, 0.5, -0.5], [12.5, -0.7, 0.9]], "s": 0.9},
+  {"name": "cut band", "op": "loft", "role": "inlay", "r": [[6.6, 4.62, 5.3], [7.7, 4.45, 5.1]], "sides": 7, "path": [[0, 0, 0], [2, 0, 0], [6.4, 0.5, -0.5], [12.5, -0.7, 0.9]], "s": 0.7, "tiers": ["masterwork_gilt", "silvered", "bronze"]}
  ]
 },
 
