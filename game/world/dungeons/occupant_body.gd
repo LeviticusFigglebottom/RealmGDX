@@ -33,7 +33,7 @@ const SIDES := {
 
 ## Which side its next blow comes from: the plain cut, the backhand or over the head, the same every time a journey is replayed.
 static func side_of(rec: Dictionary, blow: int) -> StringName:
-	if not String(rec.species) in ["skeleton", "goblin_tribe"]:
+	if float((ARM.get(String(rec.species), {}) as Dictionary).get("coil", 0.0)) <= 0.0:   # no weapon arm to coil: it has no sides
 		return &""
 	var h := hash("%s/%d" % [String(rec.id), blow]) % 10
 	return &"left" if h < 4 else (&"right" if h < 7 else &"overhead")
