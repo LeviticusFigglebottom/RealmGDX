@@ -51,7 +51,7 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - Ran here too but answered first by GT4 (same findings; GT3 added nothing or only extra samples): 163847_weapons-duelcrash (GT3: 8 processes, OLD and NEW seeds 6-9 under gdb, no death; table at the end of that RES), 170355_creatures, 170854_dungeons.
 - Running when GT3 stopped: nothing.
 - Not begun by GT3, left in the queue: 173008_weapons (prod-weapons 2e18254d, ~30 suites; came at 17:30 UTC, after the 10:40 ET note, unclaimed when GT3 handed off), 094244_look (GT's). Running elsewhere at handoff: 173003_weapons-halberd (GT4), 153727_nature_final (answered by GT), 142725_look (GT).
-- GT3's lanes (motion*, weapons*, creatures*, worldgen*, people*) have nothing open as of this handoff (17:32 UTC) except the two below.
+- GT3's lanes (motion*, weapons*, creatures*, worldgen*, people*) have nothing open as of this handoff (17:32 UTC) except 173008_weapons, named above.
 
 
 ## Now
