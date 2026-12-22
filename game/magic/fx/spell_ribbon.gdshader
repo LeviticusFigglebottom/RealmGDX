@@ -166,7 +166,7 @@ void vertex() {
 		show = step(h1(tick + id * 7.7), mode >= 4 ? 0.5 : 0.82);
 		if (mode <= 3) {
 			show *= step(v, mode == 0 ? head : 1.0) * step(mode == 1 ? flight : 0.0, t);
-			show *= 1.0 - smoothstep(0.16, 0.42, mode == 0 || mode == 1 ? age : t - 0.25);
+			show *= 1.0 - smoothstep(0.16, 0.42, mode == 0 || mode == 1 ? age : t - 0.55);
 		}
 	} else if (kind == 1) {
 		if (mode == 0) {

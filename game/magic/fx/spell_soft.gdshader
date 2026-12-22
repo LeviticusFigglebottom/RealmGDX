@@ -176,7 +176,7 @@ void fragment() {
 	} else if (kind == 7) {
 		float d = length(p - 0.5) * 2.0;
 		float n = vn(vec2(atan(p.y - 0.5, p.x - 0.5) * 3.0 + v_seed, v_u * 3.0));
-		a = (smoothstep(0.62, 0.90, d + 0.08 * n) - smoothstep(0.90, 1.0, d + 0.08 * n)) * (1.0 - v_u) * (1.0 - v_u);
+		a = (smoothstep(0.80, 0.93, d + 0.05 * n) - smoothstep(0.93, 0.98, d + 0.05 * n)) * (1.0 - v_u) * (1.0 - v_u);
 		col = mix(c1, c0, a) * boost;
 		body = 0.2;
 	} else if (kind == 5) {
