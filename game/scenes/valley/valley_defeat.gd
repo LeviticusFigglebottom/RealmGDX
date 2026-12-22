@@ -6,7 +6,8 @@ extends RefCounted
 ## signal) and `apply` when the down ends. Pure data in, a plan out, so the rules are testable without a scene:
 ##   outcome  drawn from DefeatRules.weights(victor, traits, enabled, overrides) on the journey's seed and the down's
 ##            sequence number. combat.npc_mercy below 1 leaves part of the weight unspared: `left` (no one spares or
-##            tends you: you wake where you fell, 6 hours later, at 10% health; defeat.json `fallback`, second
+##            tends you: you wake where you fell (clear of the foes, LivingValley._wake_clear_of_foes), 6 hours later,
+##            at 10% health; defeat.json `fallback`, second
 ##            clause). Above 1 victors are gentler: the wound chance is divided by it.
 ##   effects  per outcome (WAKE): hours that pass, health on waking, the share of the purse taken (robbed; captured:
 ##            the ransom), a debt paid from the purse (debt: the one who patched you up).

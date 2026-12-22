@@ -17,7 +17,8 @@ extends SceneTree
 ##   defeat
 ##   barrow (Hollowbone, E at the stair):
 ##   DB1  downed below ground he is carried up the stair, not left among the barrow's foes (SKIP when the barrow's
-##        foes do not reach him in the time, as in QA's run 2)
+##        foes do not reach him in the time, as in QA's run 2; then DB2 downs him by code, as
+##        test_config_live_defeat does, and checks the same wake: labelled "code", not player reach)
 ##   permadeath (#10, a second New Journey with "Ironman saves" on):
 ##   PD1  the hint's words match what the code does: single save, no quicksaves (F5 refused), and a defeat without an
 ##        heir still downs (not kills) him and leaves one of the promised consequences
@@ -370,6 +371,15 @@ func _run() -> void:
 				"in dungeon %s, woke %s, defeats after +%d, lowest hp %.0f" % [str(w.get("dungeon", "?")), String(w.get("plan", {}).get("woke", "?")), int(ns_b.seq), float(ns_b.lowest)])
 		else:
 			_skip("DB1", "downed below ground he is carried up the stair", "the barrow's foes did not reach him in 120 s (QA round 2 R5)")
+			if v._in_dungeon:
+				# Not player reach (labelled "code"): the down itself as test_config_live_defeat makes it, so the
+				# below-ground wake path still runs when the barrow's foes stay behind their walls.
+				v.player_actor._down()
+				await _frames(3)
+				w = await fall_and_wake("barrow, code down")
+				_gate("DB2", not w.is_empty() and not bool(w.dungeon) and String(w.plan.get("woke", "")) == "barrow_stair" and float(w.grace) >= 5.0,
+					"(code down) below ground he wakes up the stair, out of the barrow",
+					"in dungeon %s, woke %s" % [str(w.get("dungeon", "?")), String(w.get("plan", {}).get("woke", "?"))])
 	await LJ.finish(self, j)
 	v = null
 	await _frames(10)
