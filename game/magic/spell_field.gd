@@ -21,6 +21,7 @@ const META := &"spell_field"
 const SRC_HIT := "spell_bolt"              # the word the hosts and the feel already know a staff's blow by
 const SRC_SPREAD := "spell_spread"         # the second and later bodies of the same spell
 const SRC_TICK := "spell_tick"             # what burns on in a body afterwards
+var _was_below := false
 const WALL_MASK := 1                       # the world's own ground and walls
 const LOOK_S := 0.1                        # how often runes and wards look about them
 
@@ -216,7 +217,7 @@ func strike(slot: int, recipe: Dictionary, from: Vector3, to: Vector3, in_matter
 				var flat := Vector3(dir.x, 0.0, dir.z)
 				flat = flat.normalized() if flat.length_squared() > 1e-6 else Vector3.FORWARD
 				var a := _actor(slot)
-				last["laid"] = bridge().lay_world(slot, a.actor_id if a != null else 0, recipe, to, flat, int(shape(form).get("keep", 0)))
+				last["laid"] = bridge().lay_world(slot, a.actor_id if a != null else 0, recipe, to, flat, int(shape(form).get("keep", 0)), _below())
 			_look_t = 0.0
 	return last
 
@@ -717,8 +718,15 @@ func _burn(e: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the frame
 
+func _below() -> bool:
+	return lv() != null and bool(lv().get(&"_in_dungeon"))
+
+
 func tick(dt: float) -> void:
 	var br := bridge()
+	if br != null and _was_below and not _below():
+		br.drop_under()
+	_was_below = _below()
 	var stands := br != null and br.step_world(dt)
 	if not stands and not _walls.is_empty():
 		_sync_walls([])

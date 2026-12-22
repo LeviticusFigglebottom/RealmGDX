@@ -1539,6 +1539,11 @@ func _spawn_local_player() -> void:
 	_ensure_gear()
 	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
+	# cloud SK magic: a new body counts its swings from one. The numbers kept from the body before a load would read its
+	# first shot or spell as one already loosed, and swallow it (test_sk_magic_core MC7b).
+	_last_swing_id_resolved = -1
+	_staff_blow_id = -1
+	_cast_press_id = -1
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
 	player_actor.downed.connect(func(info: Dictionary) -> void: _down_info = info)   # cloud T config: who downed him

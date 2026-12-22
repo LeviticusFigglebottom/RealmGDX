@@ -911,7 +911,7 @@ func step_site(site: ValleyMatterSite, knobs: Dictionary = {}) -> Array[Dictiona
 ## Lays a rune or raises a ward where there is no matter site: the same records as a site's, kept under WORLD_SITE with
 ## a world position, so saves, the view (standing) and the ward rules read them alike. `keep`: how many of the kind a
 ## slot may have standing; the oldest goes first. Returns {ok, id, kind}.
-func lay_world(slot: int, actor_id: int, recipe: Dictionary, pos: Vector3, dir: Vector3, keep: int) -> Dictionary:
+func lay_world(slot: int, actor_id: int, recipe: Dictionary, pos: Vector3, dir: Vector3, keep: int, under := false) -> Dictionary:
 	if not pos.is_finite():
 		return {"ok": false}
 	var kind := "rune" if String(recipe.get("form", "")) == "rune" else "ward"
@@ -930,7 +930,7 @@ func lay_world(slot: int, actor_id: int, recipe: Dictionary, pos: Vector3, dir: 
 	if kind == "rune":
 		var rid := _next_rune_id
 		_next_rune_id += 1
-		_runes[rid] = {"rune_id": rid, "site_id": WORLD_SITE, "caster_slot": slot, "actor_id": actor_id, "blame_slot": 0,
+		_runes[rid] = {"rune_id": rid, "under": under, "site_id": WORLD_SITE, "caster_slot": slot, "actor_id": actor_id, "blame_slot": 0,
 			"recipe": recipe.duplicate(true), "local_pos": at, "trigger_radius_m": 0.85, "armed": true, "triggered": false,
 			"triggered_by": 0, "armed_ticks_remaining": int(round(RUNE_ARMED_S * lasts))}
 		return {"ok": true, "id": rid, "kind": kind}
@@ -940,7 +940,7 @@ func lay_world(slot: int, actor_id: int, recipe: Dictionary, pos: Vector3, dir: 
 	var wid := _next_ward_id
 	_next_ward_id += 1
 	var hp := 120.0 * float(recipe.get("intensity_mult", 1.0))
-	_wards[wid] = {"ward_id": wid, "site_id": WORLD_SITE, "caster_slot": slot, "actor_id": actor_id, "blame_slot": 0,
+	_wards[wid] = {"ward_id": wid, "under": under, "site_id": WORLD_SITE, "caster_slot": slot, "actor_id": actor_id, "blame_slot": 0,
 		"substance": sub, "profane": bool(recipe.get("profane", false)), "local_pos": at, "radius_m": 1.6,
 		"face": [snappedf(dir.x, 0.001), 0.0, snappedf(dir.z, 0.001)], "hp": hp, "max_hp": hp,
 		"remaining_ticks": int(round(WARD_STANDS_S * lasts)), "counters": counters, "cells_placed": 0}
@@ -955,6 +955,15 @@ static func _stands(kind: String, r: Dictionary) -> bool:
 
 ## Time for the open-ground ones, at a site's own step rate; spent ones are dropped after SPENT_STEPS. True while the
 ## bridge holds any rune or ward at all (a site's too).
+## Forgets what was laid below ground: every dungeon stands in the same place in the world, so a sigil left in one would
+## lie in the next. SpellField calls it while the player is above.
+func drop_under() -> void:
+	for src: Dictionary in [_runes, _wards]:
+		for id: int in src.keys():
+			if bool((src[id] as Dictionary).get("under", false)):
+				src.erase(id)
+
+
 func step_world(dt: float) -> bool:
 	if _runes.is_empty() and _wards.is_empty():
 		return false

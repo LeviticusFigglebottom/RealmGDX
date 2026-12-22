@@ -11,6 +11,8 @@ extends SceneTree
 ##   MC5  the spell key brings it to the hand after the known ones and the HUD names it
 ##   MC6  the cast key casts it in third person and in first, for its own Will
 ##   MC7  quick save and quick load keep what he knows and his book, and it still casts
+##   MC7b after every one of three more loads the first press of the cast key casts (a new body counts its swings from one:
+##        with the valley's old count kept, every other load swallowed it)
 ##   MC8  it can be struck out again
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_core.gd
 
@@ -36,7 +38,7 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 func _end(j: Dictionary) -> void:
 	await LJ.finish(self, j)
 	print("sk_magic_core: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 9 else 0)
+	quit(1 if fails > 0 or checks < 10 else 0)
 
 
 func _run() -> void:
@@ -118,6 +120,17 @@ func _run() -> void:
 	var r2 := await J.cast(self, v)
 	_gate("MC7", kept and again and bool(r2.get("ok", false)), "a quick save and load keep it and it casts", "kept %s ready %s cast %s" % [kept, again, r2.get("why", "")])
 
+	var firsts: Array = []
+	for _i in 3:
+		await J.press(self, &"quick_load")
+		await J.frames(self, 30)
+		await J.staff(self, v)
+		var fr := await J.cast(self, v, 4000)
+		firsts.append(bool(fr.get("ok", false)))
+	c = ValleyMagicLife.craft(v)
+	_gate("MC7b", firsts == [true, true, true], "the first cast after a load leaves the hand", str(firsts))
+
+	await J.ready(self, v, "Frost Fan")
 	await J.open_place(self, v, "table")
 	await J.click(self, v, "strike")
 	await J.click(self, v, "strike:0")
