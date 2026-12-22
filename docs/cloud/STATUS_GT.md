@@ -3,10 +3,12 @@
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| queue runner | - | - | 3 jobs at once (4 cores, 15 GB); .so cached by source hash | - | - |
-| answered | - | - | 072325_lead, 073101_perf, 073111_perf-town, 074251_motion, 075331_creatures, 075519_motion, 075749_worldgen-rooms, 075756_worldgen, 080412_perf (superseded), 080521_lead, 081550_worldgen-rooms, 082307_dungeons (superseded), 084435_creatures | - | creatures BAKED shard_wraith stale at overhaul-integration ae62fb98 (fixed on prod-creatures-2) |
-| running | - | - | 075632_lead (core next), 083719_motion, 084552_weapons, 085646_dungeons | - | - |
-| queued, in order | - | - | 090123_motion, 085056_worldgen, 085708_dungeons, 090544_dungeons, 090315_look (core), 083432_perf (core), 083226_look (core + overhaul) | - | core runs are long: ~1 h each here; ask for named suites when you can |
+| queue runner | - | - | 4 jobs at once (4 cores, 15 GB); .so cached by source hash | - | - |
+| answered | - | - | 24 RES so far (see docs/cloud/gate/RES_*) | - | open findings below |
+| running | - | - | 075632_lead (core ~60%), 091432_worldgen, 092722_motionroads, base check for 090123_motion | - | - |
+| queued, in order | - | - | 095814_worldgen, 100143_weapons, 094053/085708/091840/090544 dungeons, 094000_lead (core), 094244_look (core), 083432_perf (core), 095450_perf-typed (core), 095805_perf-typed2 (core), 083226_look (core), 100137_weapons-table (measurement, lowest) | - | **`core` costs ~2 h here under load; six are queued. Name suites when you can.** |
+
+Open findings: fix-prop-solids 5fa4af11 breaks war band FOLLOW/HOLD, battle FIGHT, companions LC4 (base 7e1c3003 passes them); test_life_law LW19/LW21 red on cloud-ct-work (law lane); prod-weapons 9th stance vs P5-04B pin of 8; prod-perf 9ede25f6 codex 508 vs 507; worldgen2 c714ad28 theme_lint palette literals in region_bridge.gd; test_valley_site_dungeon_mount SM8 red at cloud-u-all 180d6825 (green on later lines); creatures BAKED shard_wraith stale at overhaul-integration ae62fb98.
 
 ## Log
 - 2026-12-22 07:40 UTC: GT session started (4 cores, 15 GB). No earlier STATUS_GT. Toolchain build started from 0a3c534d; picked REQ_1222_072325_lead.
@@ -18,3 +20,5 @@
 - heartbeat 2026-12-22 08:40 UTC
 - 2026-12-22 09:08 UTC: superseded requests (same lane, newer commit, same suites) are stopped and answered as superseded. Lane suite names without `test_` are resolved to tests/test_<name>.gd (a first try ran world/dungeons/barrow_halls.gd itself: discarded, rerun).
 - heartbeat 2026-12-22 09:08 UTC
+- 2026-12-22 10:02 UTC: MAX raised to 4 jobs (load was ~3). A newer request from the same lane supersedes a queued one; a running one is finished and answered.
+- heartbeat 2026-12-22 10:02 UTC
