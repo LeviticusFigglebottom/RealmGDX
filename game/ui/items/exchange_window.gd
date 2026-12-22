@@ -301,7 +301,7 @@ func take_all() -> void:
 		return
 	var r := body.take_all(slot)
 	changed.emit()
-	if body.away_id == "" and body.empty():
+	if (body.away_id == "" or body.found) and body.empty():
 		_say("You take everything.")
 		close()
 		return

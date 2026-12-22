@@ -13,7 +13,8 @@ var coin_cp := 0
 var goods: Array = []                     # LootRoller commodity rows
 var session: ValleySession
 var in_chest := false                       # it lies in a chest, not on somebody
-var away_id := ""                         # a chest of the player's own: the ledger container behind it
+var away_id := ""                         # a chest that keeps what is in it: the ledger container behind it
+var found := false                        # ... and it is not the player's own, but one that was opened somewhere
 
 
 ## The body of a fallen encounter fighter. `drop`: ValleyCombatEncounters' loot record.
@@ -100,6 +101,29 @@ static func home_chest(p_session: ValleySession, slot: int, place: int) -> LootB
 	return b
 
 
+## A chest found somewhere, as `slot` left it: `id` names it for good. The first time it is `fill`ed (a Callable that gives
+## the LootBody with its things); after that it holds what he left or put there. Coin and spoil he takes with the lid.
+static func found_chest(p_session: ValleySession, slot: int, id: String, fill: Callable) -> LootBody:
+	var led := p_session.m9_world.item_ledger
+	var was: bool = (led.slot_state(slot).get("containers", {}) as Dictionary).has(id)
+	var b: LootBody = fill.call()
+	b.found = true
+	b.in_chest = true
+	if was:
+		b.coin_cp = 0
+		b.goods = []
+	led.ensure_away(slot, id, {})
+	if not was:
+		var g := PlayerGear.of(p_session, slot)
+		for it: ItemModel in b.items:
+			var r := led.add_item(slot, it)
+			if bool(r.get("ok", false)):
+				g.put_away(int(r["item_id"]), id)
+	b.away_id = id
+	b.refresh(slot)
+	return b
+
+
 func refresh(slot: int) -> void:
 	if away_id != "":
 		items = session.m9_world.item_ledger.list_away(slot, away_id)
@@ -151,10 +175,10 @@ func take_all(slot: int) -> Dictionary:
 		if bool(r.get("ok", false)):
 			ids.append(int(r.get("item_id", it.item_id)))
 			names.append(it.display_name)
-	return {"ok": true, "count": ids.size(), "coin_cp": take_purse(slot) if away_id == "" else 0, "item_ids": ids, "names": names, "spoil": spoil}
+	return {"ok": true, "count": ids.size(), "coin_cp": take_purse(slot) if away_id == "" or found else 0, "item_ids": ids, "names": names, "spoil": spoil}
 
 
-## Puts one of the player's things in (his own chest only).
+## Puts one of the player's things in (a chest, never a body).
 func put(iid: int, slot: int) -> Dictionary:
 	if away_id == "":
 		return {"ok": false, "error": "Nothing is left on the dead."}
