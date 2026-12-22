@@ -71,7 +71,7 @@ const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a
 const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
-const NEAR_SHRINK_M := 1.4                # from here to NEAR_CULL_M a cube shrinks away: it never stands large before the lens and is gone
+const NEAR_SHRINK_M := 1.5                # from here to NEAR_CULL_M a cube shrinks away: it never stands large before the lens and is gone
 ## P3 round five: a guard's spark is struck on the far side of the hero, where his own back hides it from a lens behind
 ## him, and a near foe's hair hides the tell over his head in first person. Both are drawn this much nearer the lens on
 ## the same line of sight: the same place on the screen, in front of the body.
