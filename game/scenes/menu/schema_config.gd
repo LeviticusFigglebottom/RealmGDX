@@ -372,9 +372,16 @@ func apply_preset(preset_id: String) -> Dictionary:
 static func _menu_default(kd: Dictionary) -> Variant:
 	if String(kd.get("key", "")) == "history.epoch_years":
 		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
+	if String(kd.get("key", "")) == "camera.default":
+		return CAMERA_MENU_DEFAULT
 	if CHRONICLE_MENU_DEFAULTS.has(String(kd.get("key", ""))):
 		return CHRONICLE_MENU_DEFAULTS[String(kd.get("key", ""))]
 	return kd.get("default")
+
+
+## camera.default starts at the view a journey that leaves the row alone really opens in (Settings > Camera View's own
+## default, over the shoulder): the schema row says first person, which the menu never hands the valley untouched.
+const CAMERA_MENU_DEFAULT := "third_person"
 
 
 ## Rules a New Journey starts at a value other than the schema's, and hands the Chronicle even untouched (the schema
@@ -1695,7 +1702,7 @@ const RULE_DOCS: Dictionary = {
 	"content.gore": "How much blood and how many of the dead are shown.",
 	"content.dark_places": "How many gallows, crypts, plague pits, barrows and old battlefields the land holds.",
 	"quests.density": "How much of the realm's trouble is brought to you as work.",
-	"camera.default": "The view you begin in. You can change it at any time.",
+	"camera.default": "The view you begin in. Left alone, your Settings view is kept; change it any time in Settings.",
 	"quests.opening_hook": "Begin with something already afoot: a loud neighbour, trouble brewing, a dark place in sight and someone you know.",
 	"dialogue.verbosity": "How much people say. Terse suits a fast player.",
 	"start.near_holiday_days": "Your journey opens this many days before a holiday of your people. 0 opens at the start of the calendar.",

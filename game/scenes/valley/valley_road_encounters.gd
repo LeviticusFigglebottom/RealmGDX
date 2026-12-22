@@ -23,6 +23,7 @@ signal encounter_action_executed(slot_id: int, encounter_id: String, action_id: 
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
+const _JourneyKnobs = preload("res://core/journey_knobs.gd")
 
 const SCHEMA_FORMAT := "realm_valley_road_encounters/1"
 const SCHEMA_VERSION := 1
@@ -233,6 +234,7 @@ var _modal_skin_id: String = "hearthfolk"
 var _text_scale: float = 1.0
 var _vp_connected: bool = false
 var _torn_down: bool = false
+var _knobbed: Dictionary = {}   # instance id of a simulator that took the journey's rules (_apply_journey_knobs)
 
 
 func _init(p_seed: int = 4242) -> void:
@@ -397,12 +399,28 @@ func bind_context(ctx: Dictionary) -> void:
 		if sk != "":
 			_modal_skin_id = sk
 
+	_apply_journey_knobs()
+
 	# Sync simulators against live Chronicle once when first bound.
 	if not _chronicle_synced and _session != null and _session.chronicle != null:
 		_sync_simulators_from_chronicle(_session.chronicle)
 		_chronicle_synced = true
 
 	register_slot(default_slot)
+
+
+## Cloud T config: the road's own rumour, wildlife and festival simulators take the journey's rules (systems.rumor_delay,
+## culture.holiday_density, culture.minor_observances, monsters.migration_rate, content.gore_decay_days...), as the
+## session's own simulators do; before, these three ran on the schema defaults whatever New Journey said. Untouched
+## journeys hand nothing (apply_knobs is not called), so their state is unchanged.
+func _apply_journey_knobs() -> void:
+	var ov := _JourneyKnobs.overrides_of(_session) if _session != null else {}
+	if ov.is_empty():
+		return
+	for sim: Object in [rumour_sim, wildlife_sim, festival_sim]:
+		if sim != null and not _knobbed.has(sim.get_instance_id()) and sim.has_method(&"apply_knobs"):
+			sim.call(&"apply_knobs", ov)
+			_knobbed[sim.get_instance_id()] = true
 
 
 func _sync_simulators_from_chronicle(chronicle: Object) -> void:

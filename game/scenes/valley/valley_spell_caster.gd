@@ -67,6 +67,7 @@ var knobs := {
 	"magic.cell_cap": 20000, "magic.cells_per_second": 60000, "magic.burning_cells_cap": 6000,
 	"magic.cost_scale": 1.0, "magic.backlash": 1.0, "magic.cast_variance": 1.0, "magic.will_regen": 1.0,
 	"perf.matter_radius_m": 24.0, "sim.fire_response": "organised", "sim.fire_response_delay_s": 20.0,
+	"systems.fire_spread": true,
 }
 var sites: Array[ValleyMatterSite] = []
 var magic_of := {}                  # site id -> MagicSystem
@@ -919,7 +920,10 @@ func _pre_step() -> Array[ValleyMatterSite]:
 			s.region.set_focus_points(pts, radius)
 		var magic: MagicSystem = magic_of[s.site_id]
 		magic.radius_scale = float(r.cast_radius_scale)
-		magic.knobs["magic.burning_cells_cap"] = -1 if bool(r.refuse_ignition) else knobs["magic.burning_cells_cap"]
+		# systems.fire_spread off (cloud T config): the fire system is off in this world, so no ignition takes and
+		# nothing in the valley's matter can catch or spread (heat magic fizzles with MagicSystem's hard-cap tell).
+		var no_fire := bool(r.refuse_ignition) or not bool(knobs.get("systems.fire_spread", true))
+		magic.knobs["magic.burning_cells_cap"] = -1 if no_fire else knobs["magic.burning_cells_cap"]
 		magic.tick(STEP_DT)
 		out.append(s)
 	return out

@@ -2909,7 +2909,8 @@
       "live": true,
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_combat.gd"
+        "res://tests/config_live/test_config_live_combat.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -2930,7 +2931,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -2974,7 +2976,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_combat.gd"
+        "res://tests/config_live/test_config_live_combat.gd",
+        "res://tests/config_live/test_config_live_defeat.gd"
       ]
     },
     {
@@ -2993,10 +2996,8 @@
         "light",
         "full"
       ],
-      "reach": "live",
-      "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
-      ]
+      "reach": "pending",
+      "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"
     },
     {
       "key": "combat.hit_stop",
@@ -3086,7 +3087,8 @@
       "owner_decision": 3,
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -3532,8 +3534,10 @@
       "owner_decision": 2,
       "live": true,
       "scope": "player",
-      "reach": "pending",
-      "reach_waits_on": "nothing: Settings > Camera View owns the view (its default is over the shoulder, so this row's default misled)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_camera.gd"
+      ]
     },
     {
       "key": "player.skill_rate",
@@ -3900,7 +3904,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -3930,7 +3935,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_fire.gd"
       ]
     },
     {
@@ -4632,7 +4638,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -4673,7 +4680,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -5042,7 +5050,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_defeat.gd"
       ]
     },
     {
@@ -5062,7 +5071,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_defeat.gd"
       ]
     },
     {
@@ -5081,7 +5091,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -5135,7 +5146,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {

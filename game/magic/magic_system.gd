@@ -271,6 +271,9 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 			"paint":
 				var r := float(op.radius_cells) * radius_scale
 				var mat := String(op.material)
+				if hard_cap and _paints_fire(mat):
+					tell.emit(&"fizzle", point, s.substance)   # hot motes would light what they land on: refused too
+					continue
 				for k in count:
 					var at := point - dir * (r + 1.0) * region.voxel_m     # in the open, in front of the surface
 					if count > 1:
@@ -309,6 +312,15 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 	if hit_actor != 0 and HARMFUL.has(String(s.legality_class)):
 		deeds.emit(MatterDeeds.Kind.ASSAULT, StringName(s.act_tag), c.actor, [hit_actor], point, 1.0, [], "Direct",
 			float(c.form.get("witness_radius_m", 25.0)))
+
+
+## True when painting `mat` sets things alight: it is born hotter than IGNITING_PAINT_C (ember motes, flame).
+const IGNITING_PAINT_C := 200.0
+func _paints_fire(mat: String) -> bool:
+	if not region.ids.has(mat):
+		return false
+	var d: Variant = region.sim.call(&"get_material", int(region.ids[mat]))
+	return d is Dictionary and float((d as Dictionary).get("spawn_temp", 0.0)) >= IGNITING_PAINT_C
 
 
 func _liquid_electric(s: Dictionary) -> float:

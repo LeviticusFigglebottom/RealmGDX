@@ -2157,6 +2157,7 @@ func ensure_rumour_engine() -> RumourContractEngine:
 	if rumour_engine == null:
 		rumour_engine = RumourContractEngineT.new(_world_seed_for_sims(), _current_tick_for_sims())
 		rumour_engine.attach_notice_feed(_notice_feed)
+		rumour_engine.apply_knobs(preload("res://core/journey_knobs.gd").overrides_of(_valley_session_ref))   # cloud T config: systems.rumor_delay
 	if not rumour_engine.is_slot_active(player_slot):
 		var pid := (0x14 << 56) | (player_slot + 1)
 		rumour_engine.join_slot(player_slot, pid, "Slot_%d" % player_slot, 250)

@@ -37,6 +37,7 @@ const _ConfigValidator = preload("res://core/config_override_validator.gd")
 const _DevGate = preload("res://core/dev_gate.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _ValleyClockHooks = preload("res://world/clock/valley_clock_hooks.gd")
+const _ValleyDefeat = preload("res://scenes/valley/valley_defeat.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 const PARRY_WINDOW_SEC := 0.22      # legacy: the live window comes from CombatProfiles.parry_window_sec
 
@@ -162,6 +163,11 @@ var _last_swing_id_resolved: int:
 var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
 var _revive_grace_t := 0.0
+## Cloud T config: what the hero wakes to after being downed (ValleyDefeat; the journey's defeat rules).
+var defeat_plan: Dictionary = {}
+var last_defeat: Dictionary = {}
+var _down_info: Dictionary = {}
+var _defeat_seq := 0
 var _target_bar_t := 0.0
 var _telegraph_cued: Dictionary = {}
 var _lock_plate_on := false
@@ -506,7 +512,7 @@ func _ready() -> void:
 	var raw_client_ov: Dictionary = session_config.get("client_prefs", {}) as Dictionary if session_config.get("client_prefs") is Dictionary else {}
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
-	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style and gore
+	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style, gore and view
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
@@ -1516,6 +1522,8 @@ func _spawn_local_player() -> void:
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
+	player_actor.downed.connect(func(info: Dictionary) -> void: _down_info = info)   # cloud T config: who downed him
+	_ValleyDefeat.reapply_wounds(player_actor, session.journey if session != null else {}, local_slot)
 	HeroVoice.mount(player_actor, local_slot)   # P5: the character's voice for the player's barks
 
 	player_ctrl = PlayerController.new()
@@ -1556,6 +1564,32 @@ func _spawn_local_player() -> void:
 		move_child(road_encounters, -1)
 	if wilderness_sites != null and is_instance_valid(wilderness_sites):
 		move_child(wilderness_sites, -1)
+
+
+## Cloud T config: the hero just went down; draw what he wakes to from the journey's defeat rules.
+func _plan_defeat() -> void:
+	if player_actor == null:
+		return
+	_defeat_seq += 1
+	var ov := preload("res://core/journey_knobs.gd").overrides_of(session) if session != null else {}
+	var coin := int(session.surfaces.coin_of(local_slot)) if session != null and session.surfaces != null else 0
+	var attacker: Variant = player_actor.find_actor(int(_down_info.get("attacker_id", 0))) if _down_info.has("attacker_id") else null
+	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
+	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
+	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	_down_info = {}
+
+
+## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened.
+func _wake_from_defeat() -> void:
+	if defeat_plan.is_empty():
+		_plan_defeat()
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	defeat_plan = {}
+	if hud != null:
+		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
+		if String(last_defeat.get("wound_text", "")) != "":
+			hud.show_toast(String(last_defeat["wound_text"]))
 
 
 ## The player's `camera.perspective` pref: third person by default, first person when he chose it.
@@ -1610,6 +1644,7 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():
 		_downed_t = 0.0
+		_plan_defeat()
 		if player_ctrl != null and player_ctrl.lock != null:
 			player_ctrl.lock.clear()
 		_hud_last_sig = ""
@@ -3837,15 +3872,14 @@ func _tick_live_combat(dt: float) -> void:
 				live_p.append(p)
 		_active_projectiles = live_p
 
-	# Downed: 0 HP puts the hero on the ground; he gets up after 2.5 s at 40% HP with 1 s of grace.
+	# Downed: 0 HP puts the hero on the ground; after 2.5 s he wakes to what the journey's defeat rules drew
+	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), with 1 s of grace.
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if _downed_t >= 2.5:
 			_downed_t = -1.0
 			_revive_grace_t = 1.0
-			player_actor.get_up(0.4)
-			if hud != null:
-				hud.show_toast("You get back on your feet.")
+			_wake_from_defeat()
 			_hud_last_sig = ""
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
@@ -3873,6 +3907,7 @@ func _tick_live_combat(dt: float) -> void:
 				_hud_last_sig = ""
 			if _downed_t < 0.0 and player_actor.is_down():
 				_downed_t = 0.0
+				_plan_defeat()
 				if player_ctrl != null and player_ctrl.lock != null:
 					player_ctrl.lock.clear()
 				_hud_last_sig = ""
