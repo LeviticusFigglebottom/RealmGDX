@@ -26,14 +26,27 @@ if [ ! -d $D/mesa-x86_64-gcc ]; then
 fi
 [ -d $D/angle-x86_64-gcc ] || env -u LOCALAPPDATA python3 misc/scripts/install_angle.py
 [ -d $D/accesskit ] || env -u LOCALAPPDATA python3 misc/scripts/install_accesskit.py
+# Two things SCons looks for by name, given to this build alone (the machine's own settings are not touched): a MinGW with posix
+# threads under the plain names, and a pkg-config that says no where there is none (only the Linux platform asks, to say it cannot).
+T="$W/tools"; mkdir -p "$T"
+for t in gcc g++ cpp gcc-ar gcc-nm gcc-ranlib; do
+  P=$(command -v x86_64-w64-mingw32-$t-posix) && ln -sf "$P" "$T/x86_64-w64-mingw32-$t"
+done
+command -v pkg-config > /dev/null || { printf '#!/bin/sh\nexit 1\n' > "$T/pkg-config"; chmod +x "$T/pkg-config"; }
+export PYTHONPATH="$W/python"                          # one Python module its scripts want, in a folder of this build
+python3 -c 'import zstandard' 2>/dev/null || python3 -m pip install -q --target "$W/python" zstandard==0.25.0
+export PATH="$T:/usr/local/bin:/usr/bin:/bin:/usr/sbin"       # under WSL the Windows folders stay out
 # The options of godot-build-scripts/build-windows/build.sh for x86_64, but for the debug symbols (kept in a file of their own there).
 OPTS="platform=windows arch=x86_64 target=template_release production=yes use_mingw=yes d3d12=yes"
+# PROOF=1: without ANGLE, for a MinGW too old to link Godot's ready-made one (Ubuntu's GCC 13). To test the patch with; not to be shipped.
+[ -z "${PROOF:-}" ] || OPTS="$OPTS angle=no"
 export BUILD_NAME=official                 # GDExtensions and saves read the version text: it stays that of the official build
+[ -z "${DRY:-}" ] || { scons -n -j2 warnings=no $OPTS | head -12; exit 0; }      # DRY=1: does it get as far as compiling?
 scons -j"$JOBS" warnings=no progress=no $OPTS 2>&1 | tee "$W/build.log" | grep -vE "^(Compiling|Generating)" || true
 E=bin/godot.windows.template_release.x86_64.exe
 [ -f $E ] || { tail -30 "$W/build.log"; exit 1; }
 cp $E "$OUT/windows_release_x86_64.exe"
 sha256sum "$OUT/windows_release_x86_64.exe" | cut -d' ' -f1 > "$OUT/windows_release_x86_64.exe.sha256"
 { echo "godot $SHA + gdscript_operator_race.patch ($(sha256sum "$HERE/gdscript_operator_race.patch" | cut -d' ' -f1))"
-  echo "options: $OPTS"; x86_64-w64-mingw32-gcc-posix --version | head -1; scons --version | sed -n 2p; } > "$OUT/build.txt"
+  echo "options: $OPTS"; x86_64-w64-mingw32-gcc --version | head -1; scons --version | sed -n 2p; } > "$OUT/build.txt"
 cat "$OUT/build.txt" "$OUT/windows_release_x86_64.exe.sha256"; ls -la "$OUT"
