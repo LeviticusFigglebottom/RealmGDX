@@ -91,7 +91,8 @@ func _ready() -> void:
 
 ## Draws a cast of `form` in `school` from `origin` (the hand or the staff's head) to `point` (what it struck, the end of
 ## a cone or wave, or the ground under a rune, ward or aura). opts: normal (the struck surface, up), follow (Node3D an
-## aura goes with), life (s, standing forms), scale (1), speed (bolt m/s), quiet (no `staged`).
+## aura goes with), life (s, standing forms), scale (1), speed (bolt m/s), quiet (no `staged`),
+## marks (false: it struck a body or nothing at all, and leaves no scorch lying there).
 ## Returns the id spring(), turn_blow() and end() take, or 0.
 func play(school: String, form: String, origin: Vector3, point: Vector3, opts: Dictionary = {}) -> int:
 	if not FORMS.has(form) or not origin.is_finite() or not point.is_finite():
@@ -143,7 +144,7 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 				radius = {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc, floor_y = floor_at}, _rand)
 			out["end"] = flight + maxf(float(LIFE[f]), SpellBody.SHARD_S + 0.1 if k in ["cold", "earth"] else 1.9)
 			out["normal"] = n
-			out["leaves"] = {0: 0.3, 1: 0.55, 2: 0.0, 3: 0.0}[f] * sc
+			out["leaves"] = {0: 0.3, 1: 0.55, 2: 0.0, 3: 0.0}[f] * sc if bool(opts.get("marks", true)) else 0.0
 			if f == 3:
 				out["trail"] = true
 	if not bool(opts.get("quiet", false)):

@@ -3863,7 +3863,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
-		"on_body": soft or _is_body(ap["collider"])}
+		"on_body": soft or _is_body(ap["collider"]), "on_ground": not soft and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
 ## Something a missile wounds: a combat target's hit body (a straw man too) or somebody's own.
@@ -4332,7 +4332,7 @@ func action_cast_spell_touch() -> Dictionary:
 	if bool(res.get("ok", false)):
 		# Seen and heard where it touches, also on bare stone that does not burn.
 		var el := String(res.get("element", "fire"))
-		spell_form_vfx().play(el, "touch", from, at, {quiet = true})
+		spell_form_vfx().play(el, "touch", from, at, {quiet = true, marks = bool(shot["on_ground"])})
 		if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
 			audio_bridge.on_spell_event(String(res.get("school", el)), "cast", at, local_slot, String(res.get("spell", "")), player_actor.actor_id)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
@@ -4383,7 +4383,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	if bool(spell_res.get("ok", false)):
-		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true})
+		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true, marks = bool(shot["on_ground"])})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
