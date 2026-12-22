@@ -27,3 +27,6 @@ Every screen the cloud built without a GPU, looked at on real Vulkan frames and 
 - The War Council Table puts the decrees first for whoever may give one; wars are listed only for the ruler.
 - Money reads "coin" in every UI string (`screen.words.money`); the ledger's "cp" stays in code.
 - The ready-made smuggler is Isolde Vane (the face is a woman's; the old name was a man's).
+- Standings, prices and the law are words on the hub pages ("Apprentice", "Scarce", "The watch is not looking"), with the
+  shape in front kept for players who do not see the colour; no bracketed capitals.
+- Keys are named in prose as they are printed on the board (`ValleyOrientation.PRINTED_KEYS`).
