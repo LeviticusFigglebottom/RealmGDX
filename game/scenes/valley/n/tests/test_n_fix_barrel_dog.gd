@@ -257,6 +257,12 @@ func _gate_barrel() -> void:
 	var t1 := tick()
 	var ok := await press_card("act:lute")
 	await frames(6)
+	# QA audit 2: from the card the hour now plays out over a few real seconds (ValleyFamily.start_set); wait for it.
+	for _f in 900:
+		if not vf.set_playing():
+			break
+		await physics_frame
+	await frames(4)
 	var tips := purse() - c0
 	var mins := tick() - t1
 	var stg := ValleyFamily.sec("stage")
