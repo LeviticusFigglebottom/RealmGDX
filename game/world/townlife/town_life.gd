@@ -759,7 +759,21 @@ static func money_of(s: Object, slot: int) -> int:
 	return WildEncounters.money_of(s, slot)
 
 
+## Valley minutes since the start: the day from the Chronicle's tick (it moves on through a night's sleep; the AI
+## clock's day does not always), the time of day from the valley's clock (what the sky and the people show).
 static func now_min(lv: Node) -> float:
+	var s: Object = lv.get(&"session") if lv != null else null
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	if ch is Object and ch != null and (ch as Object).has_method(&"get_tick"):
+		var t := int((ch as Object).call(&"get_tick"))
+		var h := hour_of(lv) * 60.0
+		var day := floori(float(t) / 1440.0)
+		var tm := float(posmod(t, 1440))
+		if tm - h > 720.0:      # the sky has passed midnight before the tick: the next day
+			day += 1
+		elif h - tm > 720.0:    # the tick has passed midnight before the sky: still the day before
+			day -= 1
+		return float(day) * 1440.0 + h
 	return WildEncounters.now_min(lv)
 
 

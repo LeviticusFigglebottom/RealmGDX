@@ -1,17 +1,34 @@
 {
  "id": "bank",
  "doc": "A counting house with a vault: keep your coin where a road's bandits cannot reach it, borrow against your good name, buy a letter of credit to carry wealth safely to another town. The vault can be robbed (more often in unrest and war); a depositor who paid for the house's guarantee loses nothing. Its services are the code part `bank` (game/world/townlife/parts/town_bank.gd); its tunables and words are the `bank` object below.",
- "types": ["exchange"],
+ "types": [
+  "exchange"
+ ],
  "frontage": true,
- "districts": ["market", "noble"],
+ "districts": [
+  "market",
+  "noble"
+ ],
  "tier_min": "town",
- "needs": {"wealth_min": 1},
+ "needs": {
+  "wealth_min": 1
+ },
  "why": "{town} has trade enough that merchants want a strongroom and a ledger.",
  "words": {
   "noun": "counting house",
   "verb": "Do business at",
-  "names": ["{owner} and Sons, Bankers", "The House of {owner}", "The Strongroom of {town}", "{owner}'s Counting House", "The Sealed Ledger"],
-  "greet": ["\"Name and town, please. The ledger likes to know who it is talking to.\"", "\"Wipe your boots. Coin goes in the slot, not on the counter.\"", "\"A deposit, a draft, or a favour? The first is easiest.\""],
+  "names": [
+   "{owner} and Sons, Bankers",
+   "The House of {owner}",
+   "The Strongroom of {town}",
+   "{owner}'s Counting House",
+   "The Sealed Ledger"
+  ],
+  "greet": [
+   "\"Name and town, please. The ledger likes to know who it is talking to.\"",
+   "\"Wipe your boots. Coin goes in the slot, not on the counter.\"",
+   "\"A deposit, a draft, or a favour? The first is easiest.\""
+  ],
   "crisis": {
    "siege": "\"No drafts paid out while the gates are shut. Deposits, gladly.\"",
    "fire": "\"The vault is stone. The ledgers we carried out ourselves.\"",
@@ -22,29 +39,105 @@
   }
  },
  "staff": [
-  {"role": "banker", "shift": "day", "n": 1},
-  {"role": "clerk", "shift": "day", "n": [1, 2]},
-  {"role": "vault guard", "shift": "always", "n": [1, 2]}
+  {
+   "role": "banker",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "clerk",
+   "shift": "day",
+   "n": [
+    1,
+    2
+   ]
+  },
+  {
+   "role": "vault guard",
+   "shift": "always",
+   "n": [
+    1,
+    2
+   ]
+  }
  ],
- "hours": {"open": 9, "close": 16},
+ "hours": {
+  "open": 9,
+  "close": 16
+ },
  "stock": [
-  {"id": "money_belt", "words": "a money belt worn under the shirt", "price": 14, "qty": [2, 5], "use": {"keep": "money_belt"}},
-  {"id": "wax_seal", "words": "a stick of sealing wax and a signet", "price": 8, "qty": [3, 8], "use": {"keep": "signet"}}
+  {
+   "id": "money_belt",
+   "words": "a money belt worn under the shirt",
+   "price": 14,
+   "qty": [
+    2,
+    5
+   ],
+   "use": {
+    "keep": "money_belt"
+   }
+  },
+  {
+   "id": "wax_seal",
+   "words": "a stick of sealing wax and a signet",
+   "price": 8,
+   "qty": [
+    3,
+    8
+   ],
+   "use": {
+    "keep": "signet"
+   }
+  }
  ],
- "buys": ["luxury"],
+ "buys": [
+  "luxury"
+ ],
  "buy_bp": 8500,
- "till": [300, 600, 1200, 2400],
+ "till": [
+  300,
+  600,
+  1200,
+  2400
+ ],
  "acts": [
   {
    "id": "count_takings",
    "label": "Help the clerks count the day's takings",
    "hint": "An hour of stacking and tallying. Find the error in the ledger and the banker remembers you.",
    "once_per_day": true,
-   "chance": {"p": 0.4, "friend_bp": 40,
-    "win": [{"coin": 12}, {"friend": 4}, {"fame": 1}, {"tire": 30.0}],
-    "lose": [{"coin": 5}, {"friend": 1}, {"tire": 30.0}],
+   "chance": {
+    "p": 0.4,
+    "friend_bp": 40,
+    "win": [
+     {
+      "coin": 12
+     },
+     {
+      "friend": 4
+     },
+     {
+      "fame": 1
+     },
+     {
+      "tire": 30.0
+     }
+    ],
+    "lose": [
+     {
+      "coin": 5
+     },
+     {
+      "friend": 1
+     },
+     {
+      "tire": 30.0
+     }
+    ],
     "win_text": "You find a column that does not add up. The banker checks it twice, then pays you double.",
-    "lose_text": "The stacks are right, the columns are right, your back is sore. Five copper."}
+    "lose_text": "The stacks are right, the columns are right, your back is sore. Five copper."
+   }
   },
   {
    "id": "venture",
@@ -59,7 +152,11 @@
    "label": "Read the board of debtors and defaulters",
    "hint": "Who owes whom in this town. The clerks talk while you read.",
    "once_per_day": true,
-   "effects": [{"rumour": true}],
+   "effects": [
+    {
+     "rumour": true
+    }
+   ],
    "text": "Names, sums, dates. A clerk leans over: \"That one? Ran off to the hills.\""
   }
  ],
@@ -70,11 +167,32 @@
   "once_per_day": true,
   "open_only": false,
   "handler": "bank",
-  "chance": {"p": 0.12, "friend_bp": 0, "busy_bp": 0,
-   "win": [{"fame": -2}],
-   "lose": [{"friend": -60}, {"law": "Theft"}, {"law": "Trespass"}, {"fame": -10}],
+  "chance": {
+   "p": 0.12,
+   "friend_bp": 0,
+   "busy_bp": 0,
+   "win": [
+    {
+     "fame": -2
+    }
+   ],
+   "lose": [
+    {
+     "friend": -60
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "law": "Trespass"
+    },
+    {
+     "fame": -10
+    }
+   ],
    "win_text": "The lock gives. You fill a sack and are gone before the guard turns his lamp.",
-   "lose_text": "A bell, boots, a lantern in your face. The vault guard has you."}
+   "lose_text": "A bell, boots, a lantern in your face. The vault guard has you."
+  }
  },
  "lord": {
   "id": "audit",
@@ -82,7 +200,17 @@
   "hint": "Your right as the town's lord: a tenth of what passes the counter. The banker will lend to you less gladly.",
   "rank_min": 3,
   "once_per_day": true,
-  "effects": [{"till_take": 0.1}, {"friend": -8}, {"standing": "civic_service"}],
+  "effects": [
+   {
+    "till_take": 0.1
+   },
+   {
+    "friend": -8
+   },
+   {
+    "standing": "civic_service"
+   }
+  ],
   "text": "The banker opens the ledger with a thin smile and counts out the share."
  },
  "friend": {
@@ -94,28 +222,106 @@
   "handler": "bank"
  },
  "wealth": [
-  {"price_bp": 11000, "stock_bp": 6000, "drop": ["wax_seal"]},
-  {"price_bp": 10000, "stock_bp": 10000},
-  {"price_bp": 10500, "stock_bp": 12000},
-  {"price_bp": 12000, "stock_bp": 14000, "add": [{"id": "lockbox", "words": "a small iron lockbox", "price": 40, "qty": [1, 2], "use": {"keep": "lockbox"}}]}
+  {
+   "price_bp": 11000,
+   "stock_bp": 6000,
+   "drop": [
+    "wax_seal"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 10500,
+   "stock_bp": 12000
+  },
+  {
+   "price_bp": 12000,
+   "stock_bp": 14000,
+   "add": [
+    {
+     "id": "lockbox",
+     "words": "a small iron lockbox",
+     "price": 40,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "keep": "lockbox"
+     }
+    }
+   ]
+  }
  ],
  "culture": {
-  "latin": {"price_bp": 9500, "words": {"greet": ["\"Interest is not a sin here, friend. Sit.\""]}},
-  "norse": {"words": {"greet": ["\"Hack-silver or coin, we weigh it all the same.\""]}},
-  "fey": {"price_bp": 11000, "words": {"greet": ["\"Your coin is safe with us. Your name, we keep too.\""]}}
+  "latin": {
+   "price_bp": 9500,
+   "words": {
+    "greet": [
+     "\"Interest is not a sin here, friend. Sit.\""
+    ]
+   }
+  },
+  "norse": {
+   "words": {
+    "greet": [
+     "\"Hack-silver or coin, we weigh it all the same.\""
+    ]
+   }
+  },
+  "fey": {
+   "price_bp": 11000,
+   "words": {
+    "greet": [
+     "\"Your coin is safe with us. Your name, we keep too.\""
+    ]
+   }
+  }
  },
  "crisis": {
-  "siege": {"price_bp": 13000, "hours": {"open": 10, "close": 13}},
-  "fire": {"stock_bp": 5000},
-  "plague": {"hours": {"open": 10, "close": 14}},
-  "famine": {"price_bp": 12000},
-  "war": {"price_bp": 12500},
-  "unrest": {"hours": {"open": 10, "close": 14}}
+  "siege": {
+   "price_bp": 13000,
+   "hours": {
+    "open": 10,
+    "close": 13
+   }
+  },
+  "fire": {
+   "stock_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 10,
+    "close": 14
+   }
+  },
+  "famine": {
+   "price_bp": 12000
+  },
+  "war": {
+   "price_bp": 12500
+  },
+  "unrest": {
+   "hours": {
+    "open": 10,
+    "close": 14
+   }
+  }
  },
  "bank": {
   "doc": "The part `bank` reads this object (TownBank): services shown on the card, tunables (copper, basis points of 10000, days) and the words of its pages.",
-  "services": ["account", "credit", "note"],
-  "amounts": [10, 50],
+  "services": [
+   "account",
+   "credit",
+   "note"
+  ],
+  "amounts": [
+   10,
+   50
+  ],
   "balance_cap": 5000,
   "interest_bp_week": 50,
   "interest_cap": 2000,
@@ -123,15 +329,30 @@
   "guard_fee_min": 5,
   "guard_days": 28,
   "rob_p_day": 0.003,
-  "rob_crisis_x": {"unrest": 4.0, "war": 5.0, "siege": 2.0},
+  "rob_crisis_x": {
+   "unrest": 4.0,
+   "war": 5.0,
+   "siege": 2.0
+  },
   "rob_share_bp": 2500,
   "rob_quiet_days": 30,
   "rob_lookback_days": 90,
-  "credit_base": [20, 40, 80, 120],
+  "credit_base": [
+   20,
+   40,
+   80,
+   120
+  ],
   "credit_per_fame": 4,
   "credit_per_friend": 2,
   "credit_cap": 400,
-  "credit_amounts": [20, 50, 100, 200, 400],
+  "credit_amounts": [
+   20,
+   50,
+   100,
+   200,
+   400
+  ],
   "credit_fee_bp": 1000,
   "credit_days": 14,
   "late_bp_week": 1000,
@@ -141,15 +362,27 @@
   "default_law": "Theft",
   "default_friend": -30,
   "grace_days": 7,
-  "note_amounts": [50, 100, 250],
+  "note_amounts": [
+   50,
+   100,
+   250
+  ],
   "note_fee_bp": 500,
   "note_fee_min": 3,
   "notes_max": 5,
   "venture_days": 3,
   "venture_fail_p": 0.4,
-  "venture_win_bp": [12000, 22500],
+  "venture_win_bp": [
+   12000,
+   22500
+  ],
   "ventures_max": 3,
-  "vault": [80, 200, 400, 800],
+  "vault": [
+   80,
+   200,
+   400,
+   800
+  ],
   "words": {
    "account": "Your account",
    "account_hint": "Deposit, withdraw, buy the house's guarantee.",
@@ -215,5 +448,6 @@
    "vault_take": "You carry off {n} {money}.",
    "vault_hit_you": "Your own account here lost {n} {money} with the rest."
   }
- }
+ },
+ "rarity": 0.3
 }

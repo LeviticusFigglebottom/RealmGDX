@@ -82,7 +82,7 @@ static func _by_lot(seed: int, town: Dictionary, ids: Array[String]) -> Array[St
 			head.append(id)
 		else:
 			var i := order.find(id)
-			rest.append([float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, 0x53, i), id])
+			rest.append([float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x53, 0), id])
 	rest.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for r: Array in rest:
 		head.append(String(r[1]))
@@ -130,7 +130,8 @@ static func may_have(seed: int, town: Dictionary, id: String) -> bool:
 	var rare := float(k.get("rarity", 0.0))
 	if rare > 0.0:
 		var ent := int(town.get("entity", 0))
-		if RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, 0x52, TownCatalog.kind_ids().find(id)) < rare:
+		# Mixed through the string hash: neighbouring settlement ids draw close numbers on the raw entity.
+		if RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x52, 0) < rare:
 			return false
 	return true
 
@@ -194,7 +195,7 @@ static func is_open(biz: Dictionary, hour: float, crises: Array = [], rhythm: Di
 		return false
 	if o == c or (o <= 0.0 and c >= 24.0):
 		return true
-	var x := fposmod(hour, 24.0)
+	var x := fposmod(hour + 0.01, 24.0)   # waking at 06:59.99 for a 07:00 opening is 07:00
 	if o < c:
 		return x >= o and x < c
 	return x >= o or x < c
@@ -331,6 +332,11 @@ static func _ordered(crises: Array) -> Array:
 		if c_v in crises:
 			out.append(String(c_v))
 	return out
+
+
+## A town's entity and a kind id as one well-spread RNG entity.
+static func _mix(ent: int, id: String) -> int:
+	return absi(("%d:%s" % [ent, id]).hash())
 
 
 static func _ent(biz: Dictionary) -> int:

@@ -105,6 +105,8 @@ func _initialize() -> void:
 	_ok(TownModel.row_of(_biz("warehouse"), "bulk_grain", ["famine"]).is_empty(), "warehouse: grain bay locked in famine")
 	# planning: a walled trading town with every host building
 	var types := ["courthouse", "gaol", "barracks", "watchtower", "gatehouse", "moot_hall", "warehouse", "wharf", "shipyard"]
+	for _f in 30:   # a city's street frontage: the kinds with no building of their own share it
+		types.append("shop_house")
 	var bs: Array = []
 	for i in types.size():
 		bs.append({"id": "b%d" % i, "type": types[i], "pos": Vector3(i, 0, 0), "district": ""})

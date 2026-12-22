@@ -4,6 +4,7 @@ extends SceneTree
 ## Exit 1 on any FAIL.
 
 const SEED := 424242
+const N_TOWNS := 30   # a kind at rarity 0.2 is in all of 10 towns one time in ten; in all of 30, one in a thousand
 
 var _fail := 0
 var _pass := 0
@@ -59,7 +60,7 @@ func _sizes(ids: Array) -> void:
 		var seen: Dictionary = {}
 		var counts: Array = []
 		var ok_size := true
-		for i in 10:
+		for i in N_TOWNS:
 			var rec := TownSizes.synth(SEED, tier, i)
 			var town := TownSizes.from_record(rec, TownSizes.synth_chronicle(SEED, rec))
 			var plan := TownModel.plan_town(SEED, town)
@@ -92,9 +93,9 @@ func _sizes(ids: Array) -> void:
 			"city": _check(ok_size, "a city keeps >= min(30, %d kinds up to city tier, what it may have)" % n_city_kinds)
 		var everywhere: Array = []
 		for k: String in seen.keys():
-			if int(seen[k]) == 10 and not (k in always):
+			if int(seen[k]) == N_TOWNS and not (k in always):
 				everywhere.append(k)
-		_check(everywhere.is_empty(), "%s: no kind but the always-kinds %s in all 10 (in all: %s)" % [tier, always, everywhere])
+		_check(everywhere.is_empty(), "%s: no kind but the always-kinds %s in all %d (in all: %s)" % [tier, always, N_TOWNS, everywhere])
 
 
 func _missing(town: Dictionary, plan: Array, ids: Array) -> String:

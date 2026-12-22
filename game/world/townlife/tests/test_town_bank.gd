@@ -358,7 +358,7 @@ class FakeTl extends RefCounted:
 		return bizs.get(bid, {})
 	func town_of(_lv: Node, sid: String) -> Dictionary:
 		return {"name": "Town " + sid}
-	func _present_main(_lv: Node, text: String) -> Dictionary:
+	func present_main(_lv: Node, text: String) -> Dictionary:
 		main_text = text
 		page = {}
 		return {}
