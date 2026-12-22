@@ -16,6 +16,7 @@ var _copies := 8
 var _hour := 21
 var _speed := 6.0
 var _rows: Array = []
+var _ride_at: Array = []
 
 
 func _run() -> void:
@@ -24,6 +25,8 @@ func _run() -> void:
 			_copies = clampi(int(a.get_slice("=", 1)), 0, 24)
 		elif a.begins_with("hour="):
 			_hour = int(a.get_slice("=", 1))
+		elif a.begins_with("rides="):            # ride after this many copies too: rides=1,5 with copies=5
+			_ride_at = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
 		elif a.begins_with("tiers="):            # a real town, city (4), metropolis (5) or capital (6) as the original
 			SettlementPlanner.tool_tiers = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
 		elif a.begins_with("speed="):
@@ -147,6 +150,11 @@ func _run() -> void:
 			copy.add_child(res["node"] as Node3D)
 			copy.add_child(res["body"] as Node3D)
 		add_ms.append(snappedf((Time.get_ticks_usec() - ta) / 1000.0, 0.1))
+		for res: Dictionary in out:             # its collision, a shape a frame, as the pager's steps add it
+			var faces: PackedVector3Array = res["faces"]
+			for f0 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
+				RegionSites.add_shape(res["body"] as StaticBody3D, faces, f0)
+				await process_frame
 		if crowd != null:
 			var tw := SettlementCrowd.Town.new()
 			tw.idx = crowd.towns.size()
@@ -155,6 +163,8 @@ func _run() -> void:
 			crowd.towns.append(tw)
 			wake_agents += (tw.cast.get("residents", []) as Array).size()
 		await process_frame
+		if _ride_at.has(k + 1) and k + 1 < offsets.size():
+			await _ride("after_%d" % (k + 1), lv, world, rider, cam, path)
 	var one := {}
 	if holder.get_child_count() > 0:
 		_tally(holder.get_child(0), one)
@@ -192,11 +202,42 @@ func _run() -> void:
 			cam.make_current()
 			await _seconds(1.5)
 			await _save("town_stress_%s" % pair[0])
-	await _ride("after", lv, world, rider, cam, path)
+	await _ride("after_%d" % offsets.size(), lv, world, rider, cam, path)
+	if OS.get_cmdline_user_args().has("shots=1"):
+		await _coarse_ab(world, rider, cam, c, radius)
 	_write("town_stress.json", {"gpu": RenderingServer.get_video_adapter_name(), "town": rec["hamlet_id"],
 		"buildings": (rec["buildings"] as Array).size(), "copies": offsets.size(), "one_town": orig, "one_copy": one,
 		"build_ms": build_ms, "add_ms": add_ms, "rides": _rows})
 	quit()
+
+
+## The same eye with the far houses in coarse voxels and with every house whole: two pictures and the GPU time of each,
+## from the edge of the town at eye height and from above.
+func _coarse_ab(world: ValleyWorld, rider: RigActor, cam: Camera3D, c: Vector2, radius: float) -> void:
+	var layers := world.find_children("Variants_*", "MultiMeshInstance3D", true, false)
+	var vr := root.get_viewport_rid()
+	for v: Array in [["street", Vector2(-radius * 1.1, 6.0), 1.7], ["above", Vector2(-radius * 1.4, -radius), 40.0]]:
+		var e: Vector2 = c + (v[1] as Vector2)
+		world.teleport_player(rider, Vector3(e.x - 3.0, world.ground_y_at(e.x - 3.0, e.y) + 0.3, e.y))
+		cam.global_position = Vector3(e.x, world.ground_y_at(e.x, e.y) + float(v[2]), e.y)
+		cam.look_at(Vector3(c.x + radius, world.ground_y_at(c.x, c.y) + 3.0, c.y))
+		cam.make_current()
+		await _seconds(4.0)
+		for coarse: bool in [true, false]:
+			for l: MultiMeshInstance3D in layers:
+				if l.visibility_range_begin > 0.0 or (l.has_meta(&"far") and coarse):
+					l.set_meta(&"far", true)
+					l.visible = coarse
+				else:
+					l.visibility_range_end = RegionSites.COARSE_M if coarse else 0.0
+			await _seconds(1.0)
+			var g := 0.0
+			for _k in 30:
+				await process_frame
+				g += RenderingServer.viewport_get_measured_render_time_gpu(vr) / 30.0
+			print("TOWN_STRESS %s, far houses %s: GPU %.2f ms, %.1f M triangles, %d draw calls" % [v[0], "coarse" if coarse else "whole", g,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+			await _save("town_%s_%s" % [v[0], "coarse" if coarse else "whole"])
 
 
 ## Rides the eye (and the player 3 m behind it, so the pager and the people wake as for a visitor) along `path`.
@@ -206,6 +247,8 @@ func _ride(tag: String, lv: Node, world: ValleyWorld, rider: RigActor, cam: Came
 	await _seconds(3.0)
 	var frames := PackedFloat32Array()
 	var calls := PackedInt32Array()
+	var gpu := PackedFloat32Array()
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	var objs := PackedInt32Array()
 	var long: Array = []
 	var crowd: SettlementCrowd = (lv.get("ai_director") as AiDirector).settlements if lv.get("ai_director") != null else null
@@ -232,6 +275,7 @@ func _ride(tag: String, lv: Node, world: ValleyWorld, rider: RigActor, cam: Came
 			cam.make_current()
 			frames.append(dt)
 			calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
 			objs.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
 			if dt > 100.0:
 				long.append([snappedf(dt, 0.1), snappedf(p.x, 1.0), snappedf(p.y, 1.0)])
@@ -247,7 +291,8 @@ func _ride(tag: String, lv: Node, world: ValleyWorld, rider: RigActor, cam: Came
 			over33 += 1
 	var cs := calls.duplicate()
 	cs.sort()
-	var row := {"ride": tag, "frames": n, "p50_ms": snappedf(srt[n / 2], 0.1), "p99_ms": snappedf(srt[mini(n - 1, int(n * 0.99))], 0.1),
+	gpu.sort()
+	var row := {"gpu_p50_ms": snappedf(gpu[n / 2], 0.1), "gpu_p99_ms": snappedf(gpu[mini(n - 1, int(n * 0.99))], 0.1), "ride": tag, "frames": n, "p50_ms": snappedf(srt[n / 2], 0.1), "p99_ms": snappedf(srt[mini(n - 1, int(n * 0.99))], 0.1),
 		"max_ms": snappedf(srt[n - 1], 0.1), "over_33": over33, "over_100": long.size(), "long": long.slice(0, 12),
 		"calls_p50": cs[cs.size() / 2], "calls_max": cs[cs.size() - 1], "objects_max": Array(objs).max(),
 		"crowd_agents_max": max_agents, "crowd_drawn_max": max_drawn,

@@ -66,6 +66,8 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var _used := {}                        # prefab key -> when its surfaces were last asked for (pack_idle)
+var _zipped := {}                      # prefab key -> its surfaces compressed (_zip)
 var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
 var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
 var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
@@ -622,6 +624,10 @@ func prefab(part: Dictionary) -> Dictionary:
 	if out.has("surfaces") and out.get("mesh") == null:
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
 		_surfs[key] = out["surfaces"]
+	if out.get("coarse") is Array:
+		_surfs[key + "|coarse"] = [[(out["coarse"] as Array)[0], false]] if (out["coarse"] as Array)[0] != null else []
+		_used[key + "|coarse"] = Time.get_ticks_msec()
+		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
 	_mutex.unlock()
 	kl.unlock()
@@ -672,6 +678,7 @@ func read_surface(key: String, si: int) -> void:
 func mark_key_ready(key: String, no_visuals := false) -> void:
 	_mutex.lock()
 	_ready[key] = true
+	_used[key] = Time.get_ticks_msec()
 	if _prefabs.has(key) and not _keep.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
@@ -764,7 +771,7 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 	var solid: Variant = (g["solid"] as Array)[0]
 	if solid == null:
 		return 0
-	var coarse: Variant = (g["coarse"] as Array)[0] if not (g["coarse"] as Array).is_empty() else null
+	var coarse: Variant = ((g["coarse"] as Array)[0] as Array)[0] if not (g["coarse"] as Array).is_empty() else null
 	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
 	if coarse == null:
 		return 1
@@ -823,6 +830,7 @@ func _variant_arrays(key: String, pf: Dictionary) -> Array:
 			s.append([bs[0], bs[2]])
 		_mutex.lock()
 		_surfs[key] = s
+		_zipped.erase(key)
 		_mutex.unlock()
 	var out: Array = [null, null]
 	for sf2: Array in s:
@@ -842,9 +850,93 @@ func site_ready(st: Dictionary) -> bool:
 
 func _surfaces(key: String) -> Array:
 	_mutex.lock()
+	_used[key] = Time.get_ticks_msec()
 	var s: Array = _surfs.get(key, [])
+	var z: Variant = _zipped.get(key) if s.is_empty() else null
+	_mutex.unlock()
+	if z == null:
+		return s
+	s = _unzip(z as Array)                     # on the worker that asks: some 20 ms a house
+	_mutex.lock()
+	_surfs[key] = s
 	_mutex.unlock()
 	return s
+
+
+## Low-priority worker (RegionPager, now and then): the surfaces no site has asked for in `idle_ms` are held compressed
+## until one does. A grown house is about 20 MB of arrays, a city's prefabs near a gigabyte, and every town the player
+## has passed stays grown; most of it is only wanted again when a block comes back. Returns how many were put away.
+func pack_idle(idle_ms: int) -> int:
+	var now := Time.get_ticks_msec()
+	_mutex.lock()
+	var keys: Array = _surfs.keys().filter(func(k: String) -> bool: return now - int(_used.get(k, now)) >= idle_ms and (_ready.has(k) or k.ends_with("|coarse")))
+	_mutex.unlock()
+	var saved := 0
+	for key: String in keys:
+		_mutex.lock()
+		var s: Array = _surfs.get(key, [])
+		var have := _zipped.has(key)
+		_mutex.unlock()
+		if not have:
+			var z := _zip(s)
+			_mutex.lock()
+			_zipped[key] = z                   # kept from then on: the surfaces of a ready prefab never change
+			_mutex.unlock()
+		_mutex.lock()
+		if now - int(_used.get(key, now)) >= idle_ms and is_same(_surfs.get(key), s):
+			_surfs.erase(key)
+			saved += 1
+		_mutex.unlock()
+	return saved
+
+
+## Surfaces with every buffer compressed: [[slots or raw dictionary, glow]], a buffer as [type, bytes, zstd bytes].
+static func _zip(s: Array) -> Array:
+	var out: Array = []
+	for sf: Array in s:
+		if sf[0] is Dictionary:
+			var raw: Dictionary = ((sf[0] as Dictionary)["raw"] as Dictionary).duplicate()
+			for k: String in raw:
+				if raw[k] is PackedByteArray:
+					raw[k] = _zip_buffer(raw[k])
+			out.append([raw, sf[1]])
+		else:
+			out.append([(sf[0] as Array).map(_zip_buffer), sf[1]])
+	return out
+
+
+static func _zip_buffer(v: Variant) -> Variant:
+	var t := typeof(v)
+	if t < TYPE_PACKED_BYTE_ARRAY:
+		return v
+	var b: PackedByteArray = v if t == TYPE_PACKED_BYTE_ARRAY else v.to_byte_array()
+	return [t, b.size(), b.compress(FileAccess.COMPRESSION_ZSTD)] if not b.is_empty() else v
+
+
+static func _unzip(z: Array) -> Array:
+	var out: Array = []
+	for sf: Array in z:
+		if sf[0] is Dictionary:
+			var raw: Dictionary = (sf[0] as Dictionary).duplicate()
+			for k: String in raw:
+				raw[k] = _unzip_buffer(raw[k])
+			out.append([{"raw": raw}, sf[1]])
+		else:
+			out.append([(sf[0] as Array).map(_unzip_buffer), sf[1]])
+	return out
+
+
+static func _unzip_buffer(v: Variant) -> Variant:
+	if not (v is Array) or (v as Array).size() != 3 or not (v[2] is PackedByteArray):
+		return v
+	var b: PackedByteArray = (v[2] as PackedByteArray).decompress(int(v[1]), FileAccess.COMPRESSION_ZSTD)
+	match int(v[0]):
+		TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
+		TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
+		TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
+		TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
+		TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
+	return b
 
 
 ## A prefab's surfaces as whole mesh arrays ([[arrays, glow]]), raw ones decoded once (on the worker that first asks)
@@ -866,6 +958,7 @@ func _surface_arrays(key: String) -> Array:
 	if changed:
 		_mutex.lock()
 		_surfs[key] = out
+		_zipped.erase(key)                     # the decoded ones are what is packed away next time
 		_mutex.unlock()
 	return out
 
@@ -1023,7 +1116,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			# wear; grouped per prefab below.
 			var ik := part_key(p)
 			if not inst.has(ik):
-				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": pf.get("coarse", []), "xfs": [], "tints": [], "wears": []}
+				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": _surfaces(ik + "|coarse") if pf.has("coarse") else [], "xfs": [], "tints": [], "wears": []}
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
 			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)

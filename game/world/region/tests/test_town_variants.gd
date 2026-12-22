@@ -6,6 +6,7 @@ extends SceneTree
 ##   V3 the collision and the lit panes of a variant are those of the batched way (REALM_NO_VARIANTS);
 ##   V4 the shared mesh goes when the last site that draws it does, and comes back whole;
 ##   V5 the pager's budgeted uploads give the same picture's data as uploads made at once.
+##   V6 surfaces no site has asked for lately are held compressed and come back the same (RegionSites.pack_idle).
 ## godot --headless --path game --script res://world/region/tests/test_town_variants.gd
 
 var fails := 0
@@ -120,6 +121,23 @@ func _run() -> void:
 	_ok(_tris((ld[0] as MultiMeshInstance3D).multimesh.mesh as ArrayMesh) == tris and (le[0] as MultiMeshInstance3D).multimesh.mesh == (ld[0] as MultiMeshInstance3D).multimesh.mesh
 			and (le[0] as MultiMeshInstance3D).multimesh.instance_count == 2,
 		"V4 and V5 the mesh is back whole (%d triangles), uploaded once for both sites" % tris)
+	# V6: idle surfaces are held compressed and come back the same.
+	var key := RegionSites.part_key(s1["parts"][0])
+	var kept: Array = kit._surface_arrays(key).duplicate(true)
+	kit._ready[key] = true
+	var put := kit.pack_idle(0)
+	var gone: bool = not kit._surfs.has(key)
+	var full_b := 0
+	var zip_b := 0
+	for sf: Array in kit._zipped.get(key, []):
+		for v: Variant in (sf[0] as Array):
+			if v is Array:
+				full_b += int(v[1])
+				zip_b += (v[2] as PackedByteArray).size()
+	var t6 := Time.get_ticks_usec()
+	var again: Array = kit._surface_arrays(key)
+	_ok(put >= 2 and gone and again == kept and zip_b * 4 < full_b, "V6 idle surfaces are held compressed (%.1f MB as %.1f MB) and come back the same in %.0f ms" % [full_b / 1048576.0, zip_b / 1048576.0,
+		(Time.get_ticks_usec() - t6) / 1000.0])
 	for r2: Dictionary in [d, e]:
 		(r2["node"] as Node).free()
 		(r2["body"] as Node).free()

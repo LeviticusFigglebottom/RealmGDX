@@ -181,6 +181,10 @@ var _key_t0 := {}
 ## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
 ## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
+const PACK_EVERY_MS := 5000           # idle prefabs' surfaces are packed away this often (RegionSites.pack_idle) ...
+const PACK_IDLE_MS := 20000           # ... once no site has asked for them this long
+var _pack_task := -1
+var _packed_at := 0
 const SITE_JOBS := 2                  # site tasks in flight
 var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
 var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
@@ -376,6 +380,9 @@ func _exit_tree() -> void:
 	for gj: Array in _grow:
 		WorkerThreadPool.wait_for_task_completion(gj[0])
 	_grow.clear()
+	if _pack_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		_pack_task = -1
 	if _up_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_up_task)
 		_up_task = -1
@@ -869,6 +876,12 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
 	if visuals:
 		_want_far_sites()
+		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
+			WorkerThreadPool.wait_for_task_completion(_pack_task)
+			_pack_task = -1
+		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
+			_packed_at = Time.get_ticks_msec()
+			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
 
 
 ## How much a site is needed now: -1 when its block holds an arrival, else the distance from its footprint to the
