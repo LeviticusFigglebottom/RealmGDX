@@ -176,8 +176,8 @@ func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 	var at := land.place_pos(id)
 	# Stand where the HUD names this place (one rule for E, QA audit 1 item 3: the nearest worded thing is what E does;
 	# the homestead's building site stands by the rented strip).
-	var label := String((land.places.get(id, {}) as Dictionary).get("label", ""))
-	var said := ""
+	# The prompt says what E does there, not the place's name (play review item 30), so the place is read from the pick.
+	var here := false
 	for r: float in [1.2, 2.0, 2.8]:
 		for k in 8:
 			var a := TAU * float(k) / 8.0
@@ -185,10 +185,10 @@ func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 			if absf(lv.world.ground_y_at(p.x, p.z) - at.y) >= 0.6:
 				continue
 			await _stand(lv, p, at)
-			said = lv.hud.prompt_text() if lv.hud != null else ""
-			if label == "" or said.contains(label):
+			here = String((lv.key_use().get("pick", {}) as Dictionary).get("id", "")) == "land:" + id
+			if here:
 				break
-		if label == "" or said.contains(label):
+		if here:
 			break
 	await _press(&"interact")
 	if not (land.card_open() and land._card_place == id):
@@ -599,7 +599,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("WORK", "standing still at the card, the drain after the digging reads hard work (exertion > 1.4, idle is 0.7)", max_ex > 1.4, "max exertion=%.2f" % max_ex)
 	var stone := _goods(lv, &"stone")
 	var iron := _goods(lv, &"iron")
-	_ok("WORK", "the face gave stone into the pack", stone >= 3, "stone=%d iron=%d" % [stone, iron])
+	_ok("WORK", "the face gave stone into the pack (all three of its loose blocks, ore among them)", stone >= 1 and stone + iron >= 3, "stone=%d iron=%d" % [stone, iron])
 	await _land_leave(land)
 
 	# ---- EAT one of your own catch, hungry after the work

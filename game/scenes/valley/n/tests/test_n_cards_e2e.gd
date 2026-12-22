@@ -546,7 +546,7 @@ func _lockup() -> void:
 	LJ.face(v, cell)
 	await _frames(4)
 	var said := v.interact_prompt()
-	_ok("CD07", "the lock-up door's prompt says what E does", said == "[@interact] Call the guard at the lock-up door", said)
+	_ok("CD07", "the lock-up door's prompt says what E does", said.get_slice("] ", 1) == "Call the guard at the lock-up door", said)
 	await press_interact()
 	await _frames(4)
 	var ids := LJ.card_ids(v)

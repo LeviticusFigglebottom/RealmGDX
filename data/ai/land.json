@@ -39,7 +39,7 @@
     "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish go into the purse as Meat & Fish and into the creel, where they keep their freshness (sold first; a fish that spoils is thrown out)."
   },
   "quarry": {
-    "dig_min": 60, "dig_stamina": 30, "stock_max": 5, "regen_per_day": 2, "stone": [1, 2], "iron_chance": 0.25,
+    "dig_min": 60, "dig_stamina": 30, "stock_max": 3, "regen_per_day": 2, "stone": [1, 2], "iron_chance": 0.25,
     "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days."
   },
   "hunt": {
