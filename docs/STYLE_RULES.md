@@ -623,16 +623,22 @@ coat, and the same sculpt in 1/48 m voxels (`docs/prod/creatures/concept.png`). 
 Sheet: `docs/prod/people/concept.png`. People, Bramble and the village are one family: flat planes with clean edges,
 matte painted tones. Code: `game/rig/figure/` (what a person is made of) and `gdx_figure/` (the sculptor).
 
-- **Grid 1/64 m, cut in flat planes.** No shape is round: a ball is a block with its edges cut, a limb and a trunk have
-  eight sides. One light to a plane. Cloth leans up or down less than it turns round the body, and no part of a face looks
+- **Grid 1/64 m.** A body is cut in flat planes: a limb and a trunk have eight sides, one light to a plane. A **head is round**
+  (changed 2026-12-21, the owner's creative liberty): skull, cheeks, hair, hats of cloth are true curves that melt into each
+  other, lit across the cell; the painted cells stay, so it is still one family. Metal keeps its planes everywhere. Cloth leans up or down less than it turns round the body, and no part of a face looks
   at the ground, so the sun never turns a small facet black. Scraps of plane join the larger one beside them.
-- **Faces: two or three clean tones**, painted eyes with one texel of light, one brow stroke, closed lips at rest. What
-  tells people apart is bone (jaw, brow, nose, cheek), age and hair, never speckle.
-- **Hair is locks**: flat blades that lie on the skull and end in a point, with a parting; each is rooted in the hair below. The marks on it run the
+- **Faces move** (`face_mesh.gd`, `face_play.gd`). Eyes are balls under lids, brows are strips, lips open on teeth and tongue;
+  nothing in a face is swapped, everything flows. Who somebody is comes from bone, not from colour: `figure_faces.gd` has the
+  whole faces (jaw, cheek, nose, brow, eyes, mouth, ears in numbers), age and weight bend them, the seed adds what is a
+  person's own. **Nobody frowns at rest**; a hard life sets a mouth straight.
+- **Hair is locks**: full strands half sunk in the hair below, each ending in a point. Long hair, plaits, beards, veils and cloaks hang from a swaying bone. The marks on it run the
   way it was combed (`FigureOps.HAIR`), and it takes the light of the head, not of each lock.
 - **Cloth has a cut of its own**: a yoke and band, side panels or a placket, a hem one tone darker, a few woven texels.
 - **Worn things grow from what is under them** (`FigureOps.SHELL`): belt, buckle, badge, brooch, beads, buttons, jerkin.
   Never place one at a fixed depth: it floats on one chest and sinks into another.
+- **Dress tells the place** (`figure_garb.gd`, `people/data/garb.json`): every people has a cut, a weave, a trim and hats of its
+  own, by rank and calling. Silhouette first (hat, hem, shoulders), then colour, then pattern; ruler, priest, soldier, merchant
+  and beggar are told apart at 10 m. Rich dyes, never neon: no ramp above 0.8 saturation.
 - **Proportions** are in `game/rig/rig_physique.gd` and nowhere else: 6 to 6.5 heads, legs about 47 % of the height,
   fingertips at mid-thigh, a child's own table. Left and right are the same numbers.
 - Hair, skin and cloth are matte (`rig_voxel.gdshader`); metal mirrors the sky.

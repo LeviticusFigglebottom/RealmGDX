@@ -1,0 +1,19 @@
+{
+ "format": "realm-released-save-formats/1",
+ "doc": "Every save format a released build wrote (B9, cloud T). Fixtures here were made by the code of each tag; tools/save_audit/released/make_released_fixtures.sh rebuilds them. Read by res://tests/saves/test_save_released_formats.gd. No personal data: a seeded world, a made-up player name.",
+ "formats": [
+  {"tag": "proto-0.1", "date": "2026-12-10", "writer": "chronicle_cli --save-at (Chronicle::save, SAVE_FORMAT 1, contract 0.2)", "player_save": false, "prefs": "none (no client prefs in this build)",
+   "fixture": "proto-0.1_chronicle_f1_c0.2.sav.gz", "made_with": "chronicle_cli --preset ../data/config/presets/old_empire.json --seed 7 --years 1 --set world.size=small --save-at 1:<out>", "status": "refused with a reason: format 1 has no per-chunk versions and v1 chunk layouts (PERS, FCTN, EVNT, SITU, KNOB) that today's loader has no decoder for; the build that wrote it had no player-facing save"},
+  {"tag": "proto-0.2", "date": "2026-12-11", "writer": "chronicle_cli --save-at (SAVE_FORMAT 2, contract 0.3)", "player_save": false, "prefs": "user://m2_prefs_<slot>.cfg (player_prefs.gd)",
+   "fixture": "m2-0.1_chronicle_f2_c0.3.sav.gz", "prefs_fixture": "m2_prefs_0.cfg", "made_with": "same command; byte-identical to the m2-0.1 output", "status": "loads, migrates (ANML, PRTY v1, SITU v2, knobs appended since), plays on"},
+  {"tag": "m2-0.1", "date": "2026-12-12", "writer": "chronicle_cli --save-at (SAVE_FORMAT 2, contract 0.3)", "player_save": false, "prefs": "user://m2_prefs_<slot>.cfg",
+   "fixture": "m2-0.1_chronicle_f2_c0.3.sav.gz", "prefs_fixture": "m2_prefs_0.cfg", "made_with": "same command", "status": "loads, migrates, plays on"},
+  {"tag": "m3-0.1", "date": "2026-12-12", "writer": "chronicle_cli --save-at (SAVE_FORMAT 2, contract 0.4)", "player_save": false, "prefs": "user://m2_prefs_<slot>.cfg",
+   "fixture": "m3-0.1_chronicle_f2_c0.4.sav.gz", "prefs_fixture": "m2_prefs_0.cfg", "made_with": "same command", "status": "loads since B9 (the knob table of its day lacks the knobs appended since; contract 0.4 saves used to be refused with 'knob table does not round-trip')"},
+  {"tag": "playtest-2026-12-18", "date": "2026-12-18", "writer": "ValleySession.save_valley -> GameSession.save_to_file -> SaveGame.save_chronicle_v3 (RLMSAVE format 3, TLV header, Chronicle chunks + LDGR PLYR QDIR DUNG NOTB CRIM PROG TRVL ECON)", "player_save": true, "prefs": "user://prefs_<slot>.cfg + user://host_prefs.cfg (ClientPrefsStore)",
+   "fixture": "playtest-2026-12-18_valley_f3.rlmsav.gz", "prefs_fixture": "playtest-2026-12-18_prefs_0.cfg", "host_prefs_fixture": "playtest-2026-12-18_host_prefs.cfg", "expect": "playtest-2026-12-18_expect.json",
+   "made_with": "tools/save_audit/released/gen_playtest_fixture.gd run inside a checkout of the tag with that tag's GDExtensions (tools/ci/cloud_linux_toolchain.sh --repo <checkout>)", "status": "loads since B9 (same knob-table cause as m3-0.1), plays on"},
+  {"tag": "playtest-2026-12-21", "date": "2026-12-21", "writer": "ValleySession.save_valley (RLMSAVE format 3)", "player_save": true, "prefs": "user://prefs_<slot>.cfg + user://host_prefs.cfg",
+   "fixture": "playtest-2026-12-21_valley_f3.rlmsav.gz", "expect": "playtest-2026-12-21_expect.json", "made_with": "gen_playtest_fixture.gd (dates replaced) inside a checkout of the tag, Windows", "status": "loads, plays on"}
+ ]
+}

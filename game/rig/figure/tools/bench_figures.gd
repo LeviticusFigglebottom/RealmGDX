@@ -19,6 +19,7 @@ func _run() -> void:
 		fac.request(i, {person_seed = 7919 + i * 31, role = roles[i % roles.size()], age_band = &"adult" if i % 6 else &"elder"}, {culture = &"hearthfolk"})
 	var got := 0
 	var worst := 0
+	var slow: Array = []
 	var total := 0
 	var verts := 0
 	var sculpted := 0
@@ -32,6 +33,7 @@ func _run() -> void:
 			if r.is_empty():
 				continue
 			var us := Time.get_ticks_usec() - t
+			slow.append([us, got])
 			worst = maxi(worst, us)
 			total += us
 			got += 1
@@ -44,9 +46,47 @@ func _run() -> void:
 		await process_frame
 	print("BENCH %d people (%d sculpted): ready after %.2f s; worker %.1f ms each; main thread %.2f ms each, worst %.2f ms; %d vertices each" % [n, sculpted,
 		(Time.get_ticks_usec() - t0) / 1e6, fac.worker_us / 1000.0 / n, total / 1000.0 / n, worst / 1000.0, verts / n])
+	slow.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	print("BENCH slowest on the main thread, [us, the how manieth to be ready]: %s" % [slow.slice(0, 5)])
 	fac.close()
+	if OS.get_cmdline_user_args().has("quick"):
+		quit()
+		return
 	_levels(roles)
+	await _living()
 	quit()
+
+
+## What a near person costs the main thread each frame: the pose alone, and what lives on top of it (face, hair, skirts).
+func _living() -> void:
+	VoxelRig.by_hand = true
+	var rigs: Array[CrowdRig] = []
+	for i in 12:
+		var rd := NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 31 + i * 77, role = &"commoner", sex = &"m" if i % 2 == 0 else &"f"}))
+		rd["figure_model"] = FigureModel.make(rd, true)
+		var rig := CrowdRig.from_desc(rd, null, null)
+		root.add_child(rig)
+		rig.set_process(false)
+		rigs.append(rig)
+	await process_frame
+	for full: bool in [false, true]:
+		for r in rigs:
+			r._use_full(full)
+			r.set_mood(&"pleased")
+			r.talk(60.0)
+		var us := {"pose": 0, "live": 0}
+		for f in 200:
+			for r in rigs:
+				var t := Time.get_ticks_usec()
+				r.set_pose({&"torso": Vector3(sin(f * 0.1) * 0.1, 0, 0), &"head": Vector3(0, sin(f * 0.07) * 0.3, 0), &"upper_leg_r": Vector3(sin(f * 0.2) * 0.4, 0, 0), &"upper_leg_l": Vector3(-sin(f * 0.2) * 0.4, 0, 0)})
+				us.pose += Time.get_ticks_usec() - t
+				t = Time.get_ticks_usec()
+				if full:
+					r._face_step()
+				r.sync_skin(1.0 / 60.0)
+				us.live += Time.get_ticks_usec() - t
+			await process_frame
+		print("LIVING %s: pose %.1f us, skin%s %.1f us a person a frame" % ["near" if full else "far", us.pose / 2400.0, " with face, hair and skirts" if full else "", us.live / 2400.0])
 
 
 ## What one body costs at each distance: triangles and vertices at 1/64, 1/32 and 1/16 m, and its bones.
@@ -57,9 +97,9 @@ func _levels(roles: Array) -> void:
 		var m := FigureModel.new()
 		if not m.sculpt.plan(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 7919 + i * 31, role = roles[i], sex = &"m" if i % 2 == 0 else &"f", age_band = &"adult"}))):
 			return
-		var all := FigureModel._with_extras(PackedInt32Array(range(RigParts.BONES.size())), true)
+		var all := FigureModel._dressed(PackedInt32Array(range(RigParts.BONES.size())))
 		for l in 3:
-			var arr: Array = m._grids().call(&"bake", all, 1 << l, PackedInt32Array() if l == 0 else FigureModel._rest_face(), true)
+			var arr: Array = m._grids().call(&"bake", all, 1 << l, PackedInt32Array(), true)
 			tri[l] += (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 			ver[l] += (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 		m.release()
