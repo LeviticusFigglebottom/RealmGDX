@@ -68,7 +68,7 @@ const FALLBACK_WEAPONS := {
 }
 
 const FALLBACK_SHIELDS := {
-	"shd.buckler": {"id": "shd.buckler", "mass_kg": 1.5, "block_eff": 0.80, "stability": 1.2, "cover_deg": 40, "planks": 0, "parry": 1.5, "bash_poise": 1.6},
+	"shd.buckler": {"id": "shd.buckler", "mass_kg": 1.5, "block_eff": 0.93, "stability": 1.2, "cover_deg": 40, "planks": 0, "parry": 1.5, "bash_poise": 1.6},
 	"shd.round": {"id": "shd.round", "mass_kg": 4.0, "block_eff": 0.95, "stability": 1.0, "cover_deg": 90, "planks": 6, "parry": 0.9, "bash_poise": 2.5},
 	"shd.heater": {"id": "shd.heater", "mass_kg": 5.0, "block_eff": 0.95, "stability": 0.9, "cover_deg": 110, "planks": 7, "parry": 0.8, "bash_poise": 2.3},
 	"shd.tower": {"id": "shd.tower", "mass_kg": 9.0, "block_eff": 1.00, "stability": 0.8, "cover_deg": 160, "planks": 10, "parry": 0.6, "bash_poise": 3.0},

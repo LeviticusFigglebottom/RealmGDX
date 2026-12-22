@@ -114,7 +114,9 @@ static func poise_damage(family: StringName, dir: StringName, heavy: bool, stanc
 
 ## Guard (COMBAT §6): a block costs blocked x 0.9 x stance.block_stamina x mode.stamina_mult; (1 - block_eff)
 ## + chip passes. Returns {cost, pass_frac}. mode = &"simple" | &"directional" | &"assist".
-static func block_cost(blocked: float, family: StringName, stance: StringName, mode: StringName) -> Dictionary:
+## `shield` (a row of shields.json): the shield on the arm takes the blow, not the weapon beside it. It lets through only what
+## its own block_eff does (no chip), and its stability is on the stamina it costs.
+static func block_cost(blocked: float, family: StringName, stance: StringName, mode: StringName, shield: Dictionary = {}) -> Dictionary:
 	var mm := 1.0
 	var chip := 0.0
 	match mode:
@@ -124,6 +126,9 @@ static func block_cost(blocked: float, family: StringName, stance: StringName, m
 			chip = float(b.get("chip_through", 0.1))
 		&"assist":
 			mm = 1.15
+	if not shield.is_empty():
+		return {cost = blocked * 0.9 * float(shield.get("stability", 1.0)) * float(stance_mods(stance).block_stamina) * mm,
+			pass_frac = clampf(1.0 - float(shield.get("block_eff", 0.95)), 0.0, 1.0)}
 	var eff := float(CombatData.weapon_for(family).get("block_eff", 0.5))
 	if int(CombatData.weapon_for(family).get("hands", 1)) >= 2:
 		eff += 0.05
