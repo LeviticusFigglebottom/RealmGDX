@@ -40,7 +40,7 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (23:04 UTC, 17 of 28 runs)
+## The other suites (23:08 UTC, 19 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
@@ -60,6 +60,8 @@ BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM
 | test_valley_site_dungeon_mount | **red** (rc=1) | 298 | 3.0 |
 | test_barrow_halls | PASS | 373 | 1.8 |
 | test_vault_journey | PASS | 354 | 4.4 |
+| test_barrow_keeps_him | PASS | 505 | 2.4 |
+| test_way_back | **red** (rc=1) | 975 | 2.0 |
 
 test_live_play_fixes_b:
 ```
@@ -93,4 +95,28 @@ test_valley_site_dungeon_mount:
 SUMMARY: 20/21 PASS, 1 FAIL
 ```
 
+test_way_back:
+```
+  [FAIL] WB1 the barrow: 8 built, 1381657 cells, a way back from each -- NOT: seed 4001 level 0: 185379 cells without a way back, one at (573, 40, 576); walk clean true
+  [FAIL] WB2 barrow: 7 built, 1901541 cells, a way back from each -- NOT: seed 8919 level 0: 116476 cells without a way back, one at (283, 24, 51); walk clean true
+  [FAIL] WB2 catacomb: 7 built, 1787817 cells, a way back from each -- NOT: seed 8919 level 0: 152841 cells without a way back, one at (301, 24, 50); walk clean true
+  [FAIL] WB2 cave: 7 built, 1576644 cells, a way back from each -- NOT: seed 8919 level 0: 73231 cells without a way back, one at (641, 36, 33); walk clean true
+  [FAIL] WB2 delve_hold: 7 built, 1644331 cells, a way back from each -- NOT: seed 8919 level 0: 155451 cells without a way back, one at (302, 24, 54); walk clean true
+  [FAIL] WB2 flooded_depth: 7 built, 1560614 cells, a way back from each -- NOT: seed 8919 level 0: 121879 cells without a way back, one at (364, 26, 141); walk clean true
+  [FAIL] WB2 lair: 7 built, 1041709 cells, a way back from each -- NOT: seed 8919 level 0: 79054 cells without a way back, one at (167, 42, 68); walk clean true
+  [FAIL] WB2 lava_depth: 7 built, 1484487 cells, a way back from each -- NOT: seed 8919 level 0: 140842 cells without a way back, one at (836, 26, 143); walk clean true
+  [FAIL] WB2 mine: 7 built, 1341277 cells, a way back from each -- NOT: seed 8919 level 0: 165705 cells without a way back, one at (532, 24, 52); walk clean true
+  [FAIL] WB2 ruin_hideout: 7 built, 2310873 cells, a way back from each -- NOT: seed 8919 level 0: 160676 cells without a way back, one at (512, 24, 50); walk clean true
+  [FAIL] WB2 sewer: 7 built, 1402087 cells, a way back from each -- NOT: seed 8919 level 0: 114493 cells without a way back, one at (105, 24, 50); walk clean true
+  [FAIL] WB2 spire: 21 built, 2172845 cells, a way back from each -- NOT: seed 8919 level 0: 103971 cells without a way back, one at (595, 24, 58); walk clean true
+  [FAIL] WB2 sunken_temple: 7 built, 1553496 cells, a way back from each -- NOT: seed 8919 level 0: 163444 cells without a way back, one at (311, 24, 71); walk clean true
+  [FAIL] WB2 warren: 7 built, 1483164 cells, a way back from each -- NOT: seed 8919 level 0: 91602 cells without a way back, one at (616, 24, 62); walk clean true
+```
+
 SCRIPT ERROR 0
+
+## What the reds are
+- test_way_back (924cbb6b): the test's own fault, not the dungeons': it appended to a copy (`cols[c] as PackedInt32Array`), so it found no way back anywhere. Repaired in 272955ec; the answer from there is in RES_1222_225652_dungeons.md.
+- test_home_land: the stair in an old journey's ground, see RES_1222_222654_dungeons.md; the check is a new one in 272955ec.
+- test_live_play_fixes_b: red on the base 950e90a4 too, the same two (ONBOARD, ARCH).
+- test_valley_mounts PERF 101.5 us (limit 100) and test_valley_site_dungeon_mount SM14 1932 ms: times, with 3 jobs beside. SM14 is to be repeated alone, on b0ed0215 too.
