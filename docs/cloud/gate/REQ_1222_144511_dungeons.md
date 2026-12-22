@@ -1,0 +1,5 @@
+# Request 1222_144511_dungeons
+- lane: dungeons
+- branch: claude/fix-barrow-pieces
+- commit: 730d564129c6d4c52a6fbcb939bfe98d45f01788
+- suites: test_overhaul_p4_valley_world test_barrow_halls test_ws8_dungeon_occupants test_barrow_keeps_him test_living_valley_integrated test_m_battle_live test_m_deeds_live test_m_warband_live test_p5_rank_manor_scene test_stall_manned test_valley_adaptive_music_backend test_valley_interact_pick test_valley_m7_craft_property_faction_e2e test_valley_m8_m11_world_depth_e2e test_valley_m9_spell_composer_backend
