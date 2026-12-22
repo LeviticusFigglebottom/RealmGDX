@@ -1219,7 +1219,7 @@ func _build_orchestrator_sites() -> Array:
 			"roads": [session.active_settlement_id],
 			"population": 0,
 			"is_current": is_dung and _in_dungeon,
-			"reachable": true,
+			"reachable": is_dung,             # the sanctuary is a name on the chart: no ground of this world is it yet
 			"status": "Flooded Reliquary" if is_dung else "Wild",
 		})
 	return out
@@ -1366,7 +1366,7 @@ func _bind_hud_orchestrator() -> void:
 		"is_rot_site": false,
 		"sites": _build_orchestrator_sites(),
 		"market_state": _build_orchestrator_market_state(),
-		"travel_callback": Callable(self, &"_on_map_travel_requested"),
+		"travel_callback": Callable(self, &"_on_map_travel"),
 		"opening_hook": "Every deed in %s ripples across prices, rumours, the Chronicle, and the square." % sname,
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
@@ -1494,6 +1494,11 @@ func _map_world_pins() -> Array:
 	return out
 
 
+## The map's button (MapScreen gives the player's slot, the place's id and its record).
+func _on_map_travel(_player_slot: int, site_id: int, _site: Dictionary) -> void:
+	_on_map_travel_requested(site_id)
+
+
 func _on_map_travel_requested(target_site_id: int) -> void:
 	if session == null:
 		return
@@ -1501,12 +1506,60 @@ func _on_map_travel_requested(target_site_id: int) -> void:
 	if idx >= 0 and idx != _hamlet_idx:
 		if hud_orchestrator != null:
 			hud_orchestrator.close_screens()
-		_travel_to_hamlet(idx)
+		var h: Dictionary = session.valley_map.hamlets[idx]
+		if world != null and world.region != null:
+			_travel_to_hamlet(idx)             # the country is one world: the travel card is the pager's
+		else:
+			_behind_card(String(h["name"]), _road_words(idx), "On the road", _travel_to_hamlet.bind(idx))
+	elif idx >= 0 and _in_dungeon:                # the village above the barrow he is in: up the stair again
+		if hud_orchestrator != null:
+			hud_orchestrator.close_screens()
+		action_toggle_dungeon()
 	elif target_site_id >= 9900:
 		if hud_orchestrator != null:
 			hud_orchestrator.close_screens()
 		if not _in_dungeon:
 			action_toggle_dungeon()
+
+
+## Behind the launcher's card: the next village is being built (country off: 14 s in one call). Keys do nothing, blows pass
+## through him, and nothing else is set out for.
+var on_the_road := false
+
+
+## Runs `job`, which builds the valley anew, behind the launcher's loading card. Without a launcher (tests, tools) at once.
+func _behind_card(title: String, line: String, place: String, job: Callable) -> void:
+	if on_the_road:
+		return
+	var launcher := FlagonDoor.launcher_of(self)
+	if launcher == null or not launcher.has_method(&"build_veiled"):
+		job.call()
+		return
+	if bool(launcher.call(&"is_veiled")):
+		return
+	on_the_road = true
+	_revive_grace_t = maxf(_revive_grace_t, 0.5)
+	sync_modal_input_state()
+	launcher.call(&"build_veiled", title, line, place, _road_job.bind(job), _road_done)
+
+
+func _road_job(job: Callable) -> void:
+	job.call()
+	sync_modal_input_state()              # his body and his controls are new ones
+
+
+func _road_done() -> void:
+	on_the_road = false
+	sync_modal_input_state()
+
+
+## "Half a day on foot, and Draidor at the end of it."
+func _road_words(idx: int) -> String:
+	var hs: Array[Dictionary] = session.valley_map.hamlets
+	var here: Dictionary = hs[clampi(_hamlet_idx, 0, hs.size() - 1)]
+	var far := (here["pos_m"] as Vector2).distance_to(hs[idx]["pos_m"] as Vector2)
+	var how := "A long day's walk" if far > 1200.0 else ("Half a day on foot" if far > 500.0 else "A short road")
+	return "%s, and %s at the end of it." % [how, String(hs[idx]["name"])]
 
 
 func _run_boot_check() -> void:
@@ -1819,7 +1872,7 @@ func _is_any_modal_open() -> bool:
 	var e_open := is_road_encounter_open()
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
-	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
+	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self) or on_the_road
 
 
 ## True while something open closes itself on the back key: a talk, a card, a station, an encounter, a trade window,
@@ -1855,7 +1908,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
 	var choice_open := ValleyOrientation.is_asking(self)  # prod-first-look: the start choice
 	var exchange_open := _exchange_open()
-	var any_modal := exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
+	var any_modal := on_the_road or exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
 
 	if hud != null:
 		hud.set_suppressed(exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
@@ -3363,7 +3416,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _action_pressed(event, &"quick_save"):
 		action_quick_save()
 	elif _action_pressed(event, &"quick_load"):
-		action_quick_load()
+		if FileAccess.file_exists(quick_save_path()):
+			_behind_card("The Living Valley", "", "The journey goes on", action_quick_load)
+		else:
+			action_quick_load()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -4474,6 +4530,8 @@ func _tick_live_combat(dt: float) -> void:
 			if hud != null:
 				hud.show_toast("You get back on your feet.")
 			_hud_last_sig = ""
+	if on_the_road:
+		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
 
