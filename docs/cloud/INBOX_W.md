@@ -48,3 +48,12 @@ Item 1 (war) goes to **U** (`claude/cloud-u-war`), with everything after the dec
 The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
 Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_W.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
 Push, write "HANDOFF DONE" in the commit's title, and end.
+
+## 2026-12-22, 13:00 ET: NEW SESSION, start here (replaces the 10:40 HANDOFF note above)
+You are the new session of this letter, on a new account. The order to stop was for the session before you: **do not end because of it.** If STATUS_W.md has a "## Handoff", begin there. If it has none, the old session ended without one: begin from what is pushed (claude/cloud-w-ledger ea8e92d7 and its parts -law, -chest, -barter, -land, -herbs, and claude/cloud-w-fix-luxury), read each diff, and write down yourself what is done and what is not.
+- First push one line to your STATUS file: "new session started".
+- Commit and PR attribution: use the lines your own session gives you, not any session link printed in an older brief.
+- Never call `set_bus_send`, `add_bus` or `move_bus` (no lock in the engine: `AudioBuses.need` on `claude/trial-s4b`). Worker-thread code must be typed, must not read a mesh back and must not fill an unlocked static (`tools/op_lint`).
+- Test runners: GT3 and GT4. Run your own suites yourself.
+- **Your order:** the ledger parts finished and merged into `claude/cloud-w-ledger` (one thing owned is in one place; old saves open); the luxury run (about twice honest work); then items 3, 5, 7, 9, 4 and 6 of the 09:55 ET note. War stays with U.
+- Merge `claude/cloud-z-step34` in before you gate; it is Z's candidate.
