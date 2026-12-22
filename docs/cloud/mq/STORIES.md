@@ -121,3 +121,30 @@ Short, spoken, each voice distinct. Humour where it fits, dark where it fits. Ev
 reason on both sides and a cost you can see coming if you look (put it in the `hint`). Results come back later:
 in faces (the cast's words), prices, ruins and songs. No good/evil meter; no lecture. A line can always be
 refused at the start and put aside later.
+
+## Theme words (`data/themes/<theme>/stories/`)
+
+A theme other than the default re-words the lines without touching their structure. `StoryEngine.themed(base, sub)`
+(called once per file when `words()` / `lines()` load; the caches drop when `ThemeData.active_id()` changes) reads
+`data/themes/<active>/stories/stories.json` and `.../stories/lines/<id>.json` and lays their words over the base with
+`StoryEngine.over_words`. A theme file has no such file: the base as it is. The default theme never reads one.
+
+- **Keyed like the base, words only.** A line file holds `title`, `summary`, `args` words, `roles.<id>.label`, and per
+  stage `prompt` / `title` / `body` / `journal`, `choices.<choice id>.{text, hint, result}`, `clock.text`, and
+  `effects.<index>.{text, title}` (rumour, notice, proclaim, song); `endings.<id>.{title, text, later, effects}`;
+  `adapt.<when>.note`. Choices are keyed by `id`, adapt rules by `when`, effects by their index in the base list.
+- **Only words move.** In a line, only strings under the word fields (`StoryEngine.WORD_FIELDS`) and under `args` are
+  taken; `next`, `check`, `needs`, `cost`, odds, effects' kinds and numbers, roles' rules, anchors' places always stay
+  the base's, whatever the theme file says. A word the theme leaves out stays the base's.
+- **stories.json**: any shared word, `anchors.<id>.name`, `site_names`, and whole `figures` lists (same length).
+- **Placeholders are ids.** `{king}`, `{home}`, `{realm}` are role and argument ids; a theme keeps them and changes
+  only the role's `label`.
+- **Checked** by `game/tests/stories/test_story_theme_words.gd` for every theme that ships `stories/`: every key names a
+  real word of its base, the themed lines pass `validate_line`, every word of every line is covered, no fantasy-only
+  word (the theme's `forbidden_fantasy_terms` and a list in the test), the engine serves it and returns to the base.
+
+The prehistoric theme ("Age of Ochre & Mammoth") words all seven lines: a raid-war between clans and a hill-fort
+palisade; the chief's staff, a rival claimant and the chief's hard hunter; an old thing in the deepest cave; a
+barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading ground; the wood against the axe and
+the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
+the fish weir for the mill, the drying racks for the granary.
