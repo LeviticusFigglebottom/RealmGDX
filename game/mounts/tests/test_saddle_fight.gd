@@ -105,8 +105,10 @@ func _lance() -> void:
 		var back := 0.0
 		var t0: float = (st.rider.anim._last[&"torso"] as Vector3).x
 		for i in 40:
+			st.rider.command(&"attack_press" if i % 4 == 0 else &"attack_release", {"dir": &"auto"})      # (he hammers the key)
 			st.step()
 			back = maxf(back, t0 - (st.rider.anim._last[&"torso"] as Vector3).x)
+		_ok("LANCE", "one charge strikes once, however fast he presses", st.host.foes.hits.size() == 1, "%d blows" % st.host.foes.hits.size())
 		_ok("LANCE", "the shock throws him back in the saddle and checks her", back > 14.0 and st.hb.speed < v0 * 0.9, "%.0f degrees, %.1f from %.1f m/s" % [back, st.hb.speed, v0])
 		st.free_all()
 		await process_frame
