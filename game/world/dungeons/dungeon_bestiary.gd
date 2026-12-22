@@ -107,13 +107,11 @@ const CREATURE_OF := {"skeleton": "skeleton_risen", "skeleton_host": "skeleton_r
 const CREATURE_VARIANTS := {"skeleton": [
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
-], "skeleton_host": [
-	["ragged", ["skeleton_rags", "skeleton_sword"], "bare", false],
-	["mailed", ["skeleton_mail", "skeleton_axe"], "bare", true],
 ]}
+## A species that wears another's looks, all in one coat: [whose looks, the coat].
+const VARIANTS_LIKE := {"skeleton_host": ["skeleton", "bare"]}
 ## Lane creatures (stage four): any other species the creature kit has a figure for is drawn as one crowd, its looks being
-## coats of one mesh. These are the first three species' own rules (the barrow's fights), which keep their numbers.
-const OWN_RULES := ["skeleton", "giant_spider", "goblin_tribe"]
+## coats of one mesh. The first three (IMPACT_MATERIAL names them: the barrow's fights) keep their own rules and numbers.
 const NOTICE_S := 0.8                 # a body with a `notice` clip stops this long and shows it has seen him
 const HEADROOM_MAX := 160             # voxels looked up through for a roof (10 m)
 var _matter_mm: MultiMeshInstance3D = null
@@ -311,7 +309,7 @@ func _spawn_occupants() -> void:
 		var sid := String(o.species)
 		var figure := creature_of(sid)
 		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
-		var size_k := MonsterLook.fit(figure, _headroom(o.cell as Vector3i) - 0.15) if not st.is_empty() and not OWN_RULES.has(sid) else 1.0
+		var size_k := MonsterLook.fit(figure, _headroom(o.cell as Vector3i) - 0.15) if not st.is_empty() and not IMPACT_MATERIAL.has(sid) else 1.0
 		var leads := not bool(led.get(sid, true))
 		led[sid] = true
 		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
@@ -407,6 +405,14 @@ func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
 	return WAKE_M
 
 
+## A species' looks as [name, outfits, coat, two-handed], or none.
+static func variants_of(sid: String) -> Array:
+	if not VARIANTS_LIKE.has(sid):
+		return CREATURE_VARIANTS.get(sid, []) as Array
+	var like: Array = VARIANTS_LIKE[sid]
+	return (CREATURE_VARIANTS[like[0]] as Array).map(func(v: Array) -> Array: return [v[0], v[1], like[1], v[3]])
+
+
 ## The creature-kit figure that stands for a species.
 static func creature_of(sid: String) -> String:
 	return String(CREATURE_OF.get(sid, sid))
@@ -451,7 +457,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 			continue
 		var rig := rb.build(String(sid), 1 + world_seed % 7, &"none")
 		if not bool(rig.get("ok", false)):
-			if CREATURE_VARIANTS.has(sid):
+			if not variants_of(String(sid)).is_empty():
 				rig = {"height_m": 1.72}
 			else:
 				push_warning("DungeonBestiary: nothing draws %s" % String(sid))
@@ -459,7 +465,9 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		_rig_height[String(sid)] = float(rig.get("height_m", 1.4))
 		if cid != String(sid) and CreatureLibrary.has(cid):
 			# One crowd a look (outfitted figures are one model each); built here, at load, as creatures asks.
-			var vs: Array = CREATURE_VARIANTS.get(String(sid), [["plain", [], "", false]])
+			var vs := variants_of(String(sid))
+			if vs.is_empty():
+				vs = [["plain", [], "", false]]
 			for vi in vs.size():
 				var v: Array = vs[vi]
 				var vc := CreatureCrowd.make("Occupants_%s_%s" % [String(sid), String(v[0])], cid, v[1] as Array, int(count_by[sid]), true)
@@ -934,7 +942,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if not any:
 		rec.awake = false
 		return false
-	if not bool(rec.awake) and not OWN_RULES.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
+	if not bool(rec.awake) and not IMPACT_MATERIAL.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
 	rec.awake = true
@@ -2468,7 +2476,7 @@ func _sync_crowds(dt: float) -> void:
 	for rec: Dictionary in occupants:
 		var key := String(rec.species)
 		if not _crowds.has(key):
-			var nv := (CREATURE_VARIANTS.get(key, []) as Array).size()
+			var nv := variants_of(String(key)).size()
 			key = "%s#%d" % [key, posmod(int(rec.uid), maxi(nv, 1))]
 		var crowd: CreatureCrowd = _crowds.get(key, null)
 		if crowd == null:

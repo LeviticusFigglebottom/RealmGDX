@@ -1822,6 +1822,11 @@
    ]
   },
   {
+   "id": "monsters.wilds",
+   "match": "monsters/wilds.json",
+   "collections": []
+  },
+  {
    "id": "quests._index",
    "match": "quests/_index.json",
    "collections": []
