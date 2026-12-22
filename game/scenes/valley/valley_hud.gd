@@ -429,7 +429,11 @@ func clear_prompt() -> void:
 
 
 ## Splits "[E] Talk to Marta" into the key cap and the words.
+var _prompt_glyphs := -1
+
+
 func _apply_prompt(raw: String) -> void:
+	_prompt_glyphs = _KeyCapKit.glyph_stamp()
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
 		var key := ""
@@ -439,7 +443,7 @@ func _apply_prompt(raw: String) -> void:
 			if close > 1:
 				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
 				# the player has bound to it, never the marker's letter.
-				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
+				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected(active_slot))
 				words = words.substr(close + 1).strip_edges()
 		_prompt_lbl.text = words
 		_prompt_lbl.tooltip_text = _prompt_text
@@ -941,6 +945,8 @@ func tick_hud_effects(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
+	if _prompt_text != "" and _prompt_glyphs != _KeyCapKit.glyph_stamp():
+		_apply_prompt(_prompt_text)   # pad <-> keys: the cap names the device in use
 	_sync_compass_and_prompt_from_parent()
 	_update_lock_marker()
 

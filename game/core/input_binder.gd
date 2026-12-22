@@ -278,6 +278,11 @@ func load_actions(custom_path: String = "") -> Dictionary:
 			"remappable": bool(raw.get("remappable", true)),
 			"doc": String(raw.get("doc", "")),
 		}
+		if raw.get("pad_route") is Array:
+			var route: Array[String] = []
+			for r_v in (raw["pad_route"] as Array):
+				route.append(String(r_v))
+			rec["pad_route"] = route
 		actions_ordered.append(rec)
 		actions_by_id[aid] = rec
 		if mode == "hold" and allow_toggle:
@@ -392,11 +397,15 @@ static func _resolve_keycode(suffix: String) -> int:
 	return int(OS.find_keycode_from_string(suffix.capitalize()))
 
 
+## A plain gamepad token's event. A layered (chord) token ("JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_X") gives null here:
+## it is not one InputMap event (PadLayers adds its base button to the action only while the modifier is held), so
+## code that adds pad events straight to the InputMap never binds the bare base button by mistake. Use
+## `gamepad_chord_events` for a chord's two events and `is_valid_gamepad_token` to validate any token.
 static func gamepad_token_to_event(token: Variant) -> InputEvent:
 	if token == null:
 		return null
 	var t := String(token).strip_edges()
-	if t == "":
+	if t == "" or t.contains(PAD_CHORD_SEP):
 		return null
 	if _GAMEPAD_BUTTON_MAP.has(t):
 		var ev_b := InputEventJoypadButton.new()
@@ -418,7 +427,60 @@ static func is_valid_key_token(token: String) -> bool:
 static func is_valid_gamepad_token(token: Variant) -> bool:
 	if token == null or String(token).strip_edges() == "":
 		return true
+	if is_pad_chord(token):
+		return not pad_chord_parts(token).is_empty()
 	return gamepad_token_to_event(token) != null
+
+
+# ---- Layered gamepad bindings (pad chords; docs/CONTROLS.md "Layers") ----
+## A pad chord token is "<modifier button>+<base>": the modifier is any plain JOY_BUTTON_* token held down, the base
+## any other plain button or axis token pressed while it is held ("JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_X" is LB + X,
+## "JOY_BUTTON_RIGHT_SHOULDER+JOY_AXIS_TRIGGER_RIGHT" is RB + RT). Exactly one modifier. While the modifier is held,
+## PadLayers moves the base onto the chord's action (and off the plain action that shares it in the same context);
+## a plain action bound to the modifier itself fires when the modifier is tapped (pressed and let go alone).
+const PAD_CHORD_SEP := "+"
+
+
+static func is_pad_chord(token: Variant) -> bool:
+	return token != null and String(token).strip_edges().contains(PAD_CHORD_SEP)
+
+
+## [modifier_token, base_token] of a valid chord token, else [].
+static func pad_chord_parts(token: Variant) -> PackedStringArray:
+	if not is_pad_chord(token):
+		return PackedStringArray()
+	var parts := String(token).strip_edges().split(PAD_CHORD_SEP)
+	if parts.size() != 2:
+		return PackedStringArray()
+	var m := parts[0].strip_edges()
+	var b := parts[1].strip_edges()
+	if not _GAMEPAD_BUTTON_MAP.has(m) or m == b:
+		return PackedStringArray()
+	if not (_GAMEPAD_BUTTON_MAP.has(b) or _GAMEPAD_AXIS_MAP.has(b)):
+		return PackedStringArray()
+	return PackedStringArray([m, b])
+
+
+## The chord token for a held modifier and a base ("" when that pair is not a valid chord).
+static func make_pad_chord(modifier_token: String, base_token: String) -> String:
+	var t := "%s%s%s" % [modifier_token.strip_edges(), PAD_CHORD_SEP, base_token.strip_edges()]
+	return t if not pad_chord_parts(t).is_empty() else ""
+
+
+## [modifier_event, base_event] of a chord token, else [].
+static func gamepad_chord_events(token: Variant) -> Array[InputEvent]:
+	var out: Array[InputEvent] = []
+	var parts := pad_chord_parts(token)
+	if parts.is_empty():
+		return out
+	out.append(gamepad_token_to_event(parts[0]))
+	out.append(gamepad_token_to_event(parts[1]))
+	return out
+
+
+## The button index of a JOY_BUTTON_* token, or -1.
+static func pad_button_index(token: String) -> int:
+	return int(_GAMEPAD_BUTTON_MAP.get(token.strip_edges(), -1))
 
 
 static func event_to_token(ev: InputEvent) -> String:
@@ -491,6 +553,9 @@ static func human_label(token: Variant) -> String:
 		return "Unbound"
 	if _HUMAN_LABELS.has(t):
 		return String(_HUMAN_LABELS[t])
+	var chord := pad_chord_parts(t)
+	if not chord.is_empty():
+		return "%s + %s" % [human_label(chord[0]), human_label(chord[1])]
 	if t.begins_with("KEY_"):
 		return t.substr(4).replace("_", " ")
 	return t
@@ -516,6 +581,9 @@ func _apply_bindings_to_input_map(slot: int, deadzone: float) -> Dictionary:
 	var dz := clampf(deadzone, 0.0, 0.5)
 	var registered := 0
 	var events_added := 0
+	# Pad layers first: which chords exist, and which plain actions sit on a layer modifier (those fire on a tap
+	# of the modifier, from PadLayers, so they get no InputMap pad event of their own here).
+	var deferred: Dictionary = PadLayers.publish(self, slot)
 	for rec: Dictionary in actions_ordered:
 		var aid := String(rec["id"])
 		var aname := StringName(aid)
@@ -535,11 +603,12 @@ func _apply_bindings_to_input_map(slot: int, deadzone: float) -> Dictionary:
 				InputMap.action_add_event(aname, ev)
 				events_added += 1
 		var gp_ev := gamepad_token_to_event(eff["gamepad"])
-		if gp_ev != null:
+		if gp_ev != null and not deferred.has(aid):
 			InputMap.action_add_event(aname, gp_ev)
 			events_added += 1
 		registered += 1
 	_mirror_menu_pad_onto_ui(slot)
+	PadLayers.ensure_router()
 	return {"ok": true, "error": "", "registered": registered, "events_added": events_added}
 
 
@@ -648,11 +717,21 @@ func find_key_conflict(slot: int, action_id: String, key_tokens: Array) -> Strin
 	return ""
 
 
+## The action `gamepad_token` would clash with for (slot, action_id) in a shared context, or "". Two clashes:
+## the same token (plain or chord); and a layer modifier that is also held for a hold-mode action: a plain hold
+## action on button M while some chord "M+..." exists, or a chord "M+..." while a hold action sits on M (a held
+## modifier cannot also be a held action: its plain action fires on a tap).
 func find_gamepad_conflict(slot: int, action_id: String, gamepad_token: Variant) -> String:
 	if gamepad_token == null or String(gamepad_token).strip_edges() == "" or not actions_by_id.has(action_id):
 		return ""
 	var gp_s := String(gamepad_token).strip_edges()
-	var target_ctx: Array = (actions_by_id[action_id] as Dictionary)["contexts"]
+	var target: Dictionary = actions_by_id[action_id]
+	var target_ctx: Array = target["contexts"]
+	var my_mod := ""
+	var parts := pad_chord_parts(gp_s)
+	if not parts.is_empty():
+		my_mod = parts[0]
+	var i_am_hold := String(target.get("mode", "press")) == "hold" and parts.is_empty()
 	for rec: Dictionary in actions_ordered:
 		var other_id := String(rec["id"])
 		if other_id == action_id:
@@ -660,7 +739,15 @@ func find_gamepad_conflict(slot: int, action_id: String, gamepad_token: Variant)
 		if not _contexts_overlap(target_ctx, rec["contexts"]):
 			continue
 		var eff := get_effective_binding(slot, other_id)
-		if eff.get("gamepad", null) != null and String(eff["gamepad"]) == gp_s:
+		if eff.get("gamepad", null) == null:
+			continue
+		var other_s := String(eff["gamepad"]).strip_edges()
+		if other_s == gp_s:
+			return other_id
+		var other_parts := pad_chord_parts(other_s)
+		if my_mod != "" and other_s == my_mod and String(rec.get("mode", "press")) == "hold":
+			return other_id
+		if i_am_hold and not other_parts.is_empty() and other_parts[0] == gp_s:
 			return other_id
 	return ""
 
@@ -876,6 +963,14 @@ func sync_from_client_prefs(slot: int, prefs_store: Object) -> Dictionary:
 
 # ---- Per-slot persistence outside world saves (user://bindings_<slot>.cfg) ----
 
+## 2: pad layers (chord tokens; [meta] pad_layout = 2). Files without it are read as described in load_slot.
+const PAD_LAYOUT_VERSION := 2
+## Pad defaults that pad layers moved (actions.json before layout 2). A pre-layers file holding exactly one of these
+## held it only because the player rebound that action's key; it reads as "no pad choice".
+const PAD_DEFAULTS_BEFORE_LAYERS := {
+	"call_horse": "JOY_BUTTON_TOUCHPAD", "toggle_view": "JOY_BUTTON_MISC1",
+}
+
 func bindings_path(slot: int) -> String:
 	var base := storage_dir
 	if base.ends_with("://"):
@@ -893,6 +988,7 @@ func save_slot(slot: int) -> Dictionary:
 	if parent != "" and not DirAccess.dir_exists_absolute(parent):
 		DirAccess.make_dir_recursive_absolute(parent)
 	var cf := ConfigFile.new()
+	cf.set_value("meta", "pad_layout", PAD_LAYOUT_VERSION)
 	var sb: Dictionary = _slot_bindings[slot]
 	var keys := sb.keys()
 	keys.sort()
@@ -919,6 +1015,10 @@ func load_slot(slot: int) -> Dictionary:
 	# (e.g. jump <-> move_forward) never false-conflict with each other during sequential load.
 	var staged: Dictionary = {}
 	var loaded := 0
+	# Files from before pad layers (no [meta] pad_layout) wrote every overridden action's pad token, even when the
+	# player only moved its key: "" (then unbound by default) or the old default. Those carry no pad choice, so the
+	# action keeps today's default; any other token is the player's own and is kept.
+	var pre_layers := int(cf.get_value("meta", "pad_layout", 1)) < PAD_LAYOUT_VERSION
 	if cf.has_section("keys"):
 		for aid: String in cf.get_section_keys("keys"):
 			if not actions_by_id.has(aid) or not bool((actions_by_id[aid] as Dictionary)["remappable"]):
@@ -948,6 +1048,9 @@ func load_slot(slot: int) -> Dictionary:
 				continue
 			var gv: Variant = cf.get_value("gamepad", aid, "")
 			if not is_valid_gamepad_token(gv):
+				continue
+			if pre_layers and (gv == null or String(gv).strip_edges() == ""
+					or String(gv).strip_edges() == String(PAD_DEFAULTS_BEFORE_LAYERS.get(aid, "-"))):
 				continue
 			var gp_val: Variant = String(gv).strip_edges() if gv != null and String(gv).strip_edges() != "" else null
 			if staged.has(aid):

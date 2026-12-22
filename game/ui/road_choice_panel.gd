@@ -38,6 +38,7 @@ var _offer: Dictionary = {}
 var _open_ms := 0
 var _done := false
 var _ids: Array[String] = ["begin", "skip"]
+var _glyphs := -1
 
 
 func _init() -> void:
@@ -79,7 +80,23 @@ func _exit_tree() -> void:
 		get_viewport().size_changed.disconnect(_layout)
 
 
+## Pad <-> keys: the plaques and the foot name the device in use; they are built again when it changes.
+func _process(_dt: float) -> void:
+	if not visible or panel == null or _glyphs == KeyCap.glyph_stamp():
+		return
+	var keep := selected
+	buttons.clear()
+	_inners.clear()
+	remove_child(panel)
+	panel.queue_free()
+	panel = null
+	_build()
+	_layout()
+	_focus(keep)
+
+
 func _build() -> void:
+	_glyphs = KeyCap.glyph_stamp()
 	theme = Art.theme("menu_gilt", text_scale)
 	panel = PanelContainer.new()
 	panel.name = "Panel"
@@ -174,7 +191,8 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	row.add_theme_constant_override(&"separation", 16)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(row)
-	var caps: PackedStringArray = KeyCap.action_caps(PICK_ACTIONS[i])
+	# The number keys pick a plaque from the keyboard; a pad moves to it and confirms (the foot says so).
+	var caps: PackedStringArray = KeyCap.action_caps(PICK_ACTIONS[i]) if not KeyCap.pad_connected() else PackedStringArray()
 	if not caps.is_empty():
 		row.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 18.0))
 	var col := VBoxContainer.new()
