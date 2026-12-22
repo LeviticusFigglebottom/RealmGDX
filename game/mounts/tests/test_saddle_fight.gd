@@ -234,6 +234,7 @@ func _horse_answers() -> void:
 		info.heavy = hard
 		st.rider.receive_hit(info)
 		st.run(0.3)
+		_ok("HORSE", "the blow is not kept for when he gets down", st.rider.knock.length() < 0.01, str(st.rider.knock))
 		_ok("HORSE", "a %s blow on him: she loses a stride and swings off" % ("heavy" if hard else "light"), felt == [hard] and st.hb.speed < v0 and st.hb.heading - h0 > 0.01,
 			"%.1f from %.1f m/s, %.1f degrees away from it" % [st.hb.speed, v0, rad_to_deg(st.hb.heading - h0)])
 		st.free_all()

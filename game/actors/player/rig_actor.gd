@@ -533,6 +533,7 @@ func tick(dt: float) -> void:
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
+		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)

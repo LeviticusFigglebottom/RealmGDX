@@ -21,6 +21,8 @@ const KITS := {
 	"club": ["wpn.blunt.club", ""], "flail": ["wpn.blunt.flail", ""], "warhammer": ["wpn.blunt.warhammer", ""], "maul": ["wpn.blunt.maul", ""],
 	"boarspear": ["wpn.polearm.boar_spear", ""], "glaive": ["wpn.polearm.glaive", ""], "pitchfork": ["wpn.polearm.pitchfork", ""], "billhook": ["wpn.polearm.billhook", ""],
 	"crossbow": ["wpn.ranged.crossbow", ""], "sling": ["wpn.ranged.sling", ""], "javelin": ["wpn.thrown.javelin", ""], "flask": ["wpn.thrown.flask", ""],
+	"throwaxe": ["wpn.thrown.axe", ""], "throwknife": ["wpn.thrown.knife", ""], "round": ["arming_sword", "shd.round"], "lid": ["arming_sword", "shd.barrel_lid"],
+	"door": ["arming_sword", "shd.door"],
 }
 
 var _out := "user://kit_stills"
@@ -96,6 +98,8 @@ func _blow(view: String, dir: StringName, heavy: bool) -> void:
 	_a.vitals.stamina = _a.vitals.max_stamina
 	_foe.vitals.hp = _foe.vitals.max_hp
 	_a.fsm.begin_attack(dir, false, heavy)
+	if dir == &"overhead" and Throwing.model(_a.weapon) != "":
+		_a.throwing = _a.fsm.swing_id           # it is thrown, and flies
 	var tag := ("h_" if heavy else "l_") + String(dir)
 	var done := {}
 	for i in 260:
