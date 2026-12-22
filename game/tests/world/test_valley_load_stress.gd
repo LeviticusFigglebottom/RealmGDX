@@ -12,7 +12,8 @@ extends SceneTree
 ##               loaders at once - the exact M4BiomeData.profile() call of voxel_craft_job.gd _cache_read and
 ##               CottageGrammar.plan_for() - and every copy handed back must equal the main thread's
 ##   --hammer=K  adversarial craft rounds (default 5): the real VoxelCraftJob, cold caches, with only the valley's
-##               non-M5 buildings, so every worker reaches _cache_read -> M4BiomeData.profile() in the same instant
+##               non-M5 buildings, so every worker reaches _cache_read -> M4BiomeData.profile() in the same instant;
+##               halfway the finished-prefab cache is written, so the rounds after read through it and must agree
 ##   --craft=M   whole craft-job cycles (the site plan's full prefab growth, cold caches; default 1), then one job
 ##               dropped with its tasks in flight
 ##   --loads=N   full living_valley.tscn instantiate + build + free cycles (default 1)
@@ -199,6 +200,7 @@ func _hammer(sites: Array, rounds: int) -> void:
 	var ref_sig := ""
 	var same := true
 	var hits := 0
+	var pf_hits := 0
 	var t0 := Time.get_ticks_msec()
 	for r in rounds:
 		_cold_caches()
@@ -206,28 +208,35 @@ func _hammer(sites: Array, rounds: int) -> void:
 		job.start(built)
 		job.wait()
 		hits += job.cache_hits
+		pf_hits += job.pf_hits
 		var sig := _craft_signature(job)
 		if r == 0:
 			ref_sig = sig
 		same = same and sig == ref_sig
+		if r == rounds / 2 and rounds >= 2:
+			# Halfway, write this round's finished prefabs as VoxelOverworld does after reading them back: later
+			# rounds read them whole from the prefab cache, and must sign the same as the rounds before.
+			var items: Array = []
+			for i in job.keys.size():
+				if not (job.built[i] as Dictionary).has("surfaces"):
+					items.append([i, CraftJobT.prefab_surfaces(job.built[i])])
+			job.write_pf_caches(items)
+			job.wait_pf_writes()
 		if r % 10 == 9 or r == rounds - 1:
-			print("  hammer %d/%d: %d buildings per round, %d cache hits so far, %d ms" % [r + 1, rounds, built.size(),
-				hits, Time.get_ticks_msec() - t0])
-	_ok("hammer_rounds_survive_and_agree", same, "%d rounds x %d buildings, %d cache hits" % [rounds,
-		built.size(), hits])
+			print("  hammer %d/%d: %d buildings per round, %d cache hits (%d prefab-cache hits) so far, %d ms" % [r + 1,
+				rounds, built.size(), hits, pf_hits, Time.get_ticks_msec() - t0])
+	_ok("hammer_rounds_survive_and_agree", same, "%d rounds x %d buildings, %d cache hits, %d prefab-cache hits" % [
+		rounds, built.size(), hits, pf_hits])
 
 
+## Per key: the prefab's shallow digest (CraftJob.prefab_digest: collision bytes, metadata, each surface's
+## vertex and index counts), the same whether the prefab was grown fresh, read from the volume cache or read
+## finished from the prefab cache. The old signature counted vertices from pf["mesh"] only, so a prefab-cache hit
+## (surfaces, no mesh) counted 0: a full-profile run whose rounds switched cache paths failed although every
+## prefab was the same. test_craft_cache_roundtrip.gd compares the cached surfaces' contents with fresh ones.
 static func _craft_signature(job: CraftJobT) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	for i in job.keys.size():
-		var pf: Dictionary = job.built[i]
-		var verts := 0
-		var msh: ArrayMesh = pf.get("mesh")
-		if msh != null:
-			for si in msh.get_surface_count():
-				verts += msh.surface_get_array_len(si)
-		ctx.update(("%s|%d|%d|%s\n" % [job.keys[i], (pf.get("col", PackedVector3Array()) as PackedVector3Array).size(),
-			verts, str(pf.get("size", Vector3.ZERO))]).to_utf8_buffer())
-		ctx.update((pf.get("col", PackedVector3Array()) as PackedVector3Array).to_byte_array())
+		ctx.update(("%s|%s\n" % [job.keys[i], CraftJobT.prefab_digest(job.built[i], false)]).to_utf8_buffer())
 	return ctx.finish().hex_encode()
