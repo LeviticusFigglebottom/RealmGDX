@@ -2261,11 +2261,12 @@ class _B extends RefCounted:
 	func _band(rm: Dictionary, y: int, g: StringName, h: int) -> void:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
+		var e: Array = pal.get("_entries")
 		for yy in range(y, y + h):
 			for z in range(lo.z - 3, hi.z + 3):
 				for x in range(lo.x - 3, hi.x + 3):
-					if not solid(x, yy, z):
-						continue
+					if not solid(x, yy, z) or float(e[vol.get_voxel(x, yy, z)][1]) > 0.0:
+						continue                  # (what hangs is no wall: painted over, creepers in a doorway turned to stone)
 					if not (air(x + 1, yy, z) or air(x - 1, yy, z) or air(x, yy, z + 1) or air(x, yy, z - 1)):
 						continue
 					if g == &"srune" and posmod(x + z, 6) == 0:
