@@ -115,3 +115,20 @@ saddle, and a control ride without a load stops at the same kind of thing. It is
 3. The millpond's bank at (-66, 32).
 4. The barrow's last room at (8179, 7): does anything there look like an end?
 5. F5 in the real build: is there a stutter?
+
+## Second round, on b0ed02156 (21:45 UTC, the lead's list of 15:05 ET)
+
+| Asked | Answer |
+| --- | --- |
+| Tests for the five | `claude/cloud-qa-pt2`, `test_playtest2_valley.gd` and `test_playtest2_vault.gd`: the five red, the controls green; 7/7 and 3/3 with trial repairs in QA's tree (reverted). Offered in INBOX_MQ |
+| Fights from the saddle | **Cannot be reached in this build.** Left mouse answers "You cannot fight from the saddle. Dismount first." `RigActor.saddle` is set by nobody: its comment names a `ValleySaddle`, which is not in the tree. `test_saddle_fight` builds its own stage, so it does not show this |
+| Thrown weapons | Work. A knife, an axe and a javelin (put in his hand by the harness), the button held 0.9 s: each lay about 6 m on, "Take up iron javelin", E, back in the pack. No notice says that a weapon in the hand can be thrown |
+| A save in mid-spar, in the saddle | Both right (see Saves) |
+| Bramble at (3, 26) | Not a fault of its own: see the correction above |
+| The first day to its end | see below |
+
+**A spell cast at a straw man from nearer than 2.3 m does nothing, and the road waits for it.** The card says "Cast at a straw man (G)".
+With the crosshair on something that near, the cast becomes a touch (`spell_touch_wanted`): no damage, no word, no lesson.
+At 1.4 m, 16 holds of the button and 4 presses of G counted nothing. Along the row from 5.5 m, 5 of 5 counted. Somebody who walks up
+to the straw man, as for every other lesson, is stuck on step 5 of 8. `ValleyOrientation._on_combat_hit` hears only `spell_bolt`.
+Also: G with a sword in hand is only a shrug; the card does not say to take up the staff (Q).
