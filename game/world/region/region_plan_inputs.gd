@@ -90,8 +90,13 @@ static func load_biomes(biomes_dir := "") -> Array:
 	var out: Array = []
 	if not (index is Dictionary):
 		return out
+	# The country's own word on the registry (DataRoot.country_registry): three more biomes, wider envelopes. The Chronicle never reads it.
+	var own: Dictionary = DataRoot.country_registry() if biomes_dir == "" else {}
+	var listed: Array = (index as Dictionary).get("biomes", [])
+	if not DataRoot.country_on():                  # a plan asked for by hand (tests, tools): the list came without them
+		listed = listed + own.get("add", [])
 	var ids: Array = []
-	for e: Variant in (index as Dictionary).get("biomes", []):
+	for e: Variant in listed:
 		if e is Dictionary and not bool((e as Dictionary).get("overlay", false)) \
 				and String((e as Dictionary).get("layer", "surface")) == "surface":
 			ids.append(String((e as Dictionary).get("id", "")))
@@ -103,6 +108,8 @@ static func load_biomes(biomes_dir := "") -> Array:
 		var pl: Dictionary = (b as Dictionary).get("placement", {})
 		if pl.has("overlay"):
 			continue
+		if (own.get("placement", {}) as Dictionary).has(id):
+			pl = pl.merged(own["placement"][id], true)
 		var pois: Array = []
 		for p: Variant in (b as Dictionary).get("pois", []):
 			if p is Dictionary:

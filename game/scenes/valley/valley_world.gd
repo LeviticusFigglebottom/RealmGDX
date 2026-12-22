@@ -223,7 +223,7 @@ func _init_materials() -> void:
 ## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
 ## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
 static func region_on() -> bool:
-	return OS.get_environment("REALM_REGION") == "1"
+	return DataRoot.country_on()
 
 
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.

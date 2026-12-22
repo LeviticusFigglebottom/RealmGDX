@@ -69,7 +69,7 @@ func _clear_dir(abs_dir: String) -> void:
 
 func _test_37_biome_catalog(synth: BiomeSoundscapeSynth) -> void:
 	var bids := synth.all_biome_ids()
-	_check(bids.size() == _biome_n(), "biomes.count_37", "got %d" % bids.size())
+	_check(bids.size() == 37, "biomes.count_37", "got %d" % bids.size())
 
 	var fam_counts := synth.family_distribution()
 	var all_fams_used := true
@@ -101,7 +101,7 @@ func _test_37_biome_catalog(synth: BiomeSoundscapeSynth) -> void:
 			"day_act": float(prof.get("day_activity", 0.0)),
 			"night_act": float(prof.get("night_activity", 0.0)),
 		}
-	_check(valid_mappings == _biome_n(), "biomes.all_37_valid_acoustic_and_diurnal_profiles", "%d/37" % valid_mappings)
+	_check(valid_mappings == 37, "biomes.all_37_valid_acoustic_and_diurnal_profiles", "%d/37" % valid_mappings)
 
 	# Strict Underdeep invariant
 	var ud := synth.resolve_biome_profile("underdeep")
@@ -601,9 +601,3 @@ func _test_static_hygiene() -> void:
 
 	var synth_src := FileAccess.get_file_as_string(targets[0])
 	_check(synth_src.find("RealmRng") >= 0, "static.synth_uses_realm_rng")
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

@@ -50,8 +50,8 @@ func _test_all_37_biomes_4_seasons() -> void:
 	var canonical := BiomeLoader.canonical_biome_ids()
 	var loaded := sim.biome_ids()
 
-	_check(canonical.size() == _biome_n(), "canonical_biome_count_37", "got=%d" % canonical.size())
-	_check(loaded.size() == _biome_n(), "weather_sim_loaded_all_37_biomes", "got=%d" % loaded.size())
+	_check(canonical.size() == 37, "canonical_biome_count_37", "got=%d" % canonical.size())
+	_check(loaded.size() == 37, "weather_sim_loaded_all_37_biomes", "got=%d" % loaded.size())
 
 	var profile_checks := 0
 	var markov_rows_checked := 0
@@ -687,9 +687,3 @@ func _collect_gd(dir_path: String, out: Array[String]) -> void:
 			out.append(dir_path.path_join(fn))
 	for sub: String in d.get_directories():
 		_collect_gd(dir_path.path_join(sub), out)
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

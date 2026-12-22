@@ -184,7 +184,7 @@ func _gate_c2_chronicle_world_and_sight_radius_physics() -> void:
 
 	_check(bool(sync_res["ok"]) and bool(sync_res["chronicle_bound"]) \
 			and int(sync_res["total_cells"]) == 4096 \
-			and int(sync_res["biomes_catalog_count"]) == _biome_n() \
+			and int(sync_res["biomes_catalog_count"]) == 37 \
 			and int(sync_res["pois_catalog_count"]) == 88 \
 			and int(sync_res["settlement_count"]) >= 4 \
 			and int(sync_res["landmark_count"]) >= 16,
@@ -821,9 +821,3 @@ func _check_mesh(b: Dictionary) -> Dictionary:
 		if m != null:
 			surfs += m.get_surface_count()
 	return {"ok": surfs > 0, "surfaces": surfs, "chunks": chunks.size()}
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

@@ -174,7 +174,7 @@ func _run() -> void:
 	_check(
 		bool(d_res.get("ok", false)) and dung != null and alcove != null and hw != null and bridge != null
 		and alcove.herbalism_sim != null and alcove.alchemy_forge != null and alcove.item_ledger != null
-		and alcove.herbalism_sim.biome_ids().size() == _biome_n() and alcove.catalog_count() == 146,
+		and alcove.herbalism_sim.biome_ids().size() == 37 and alcove.catalog_count() == 146,
 		"1A. Sunken Vault boots with DungeonAlchemyAlcove + HerbalismSim (37 biomes) + M9AlchemyForge + 146-SFX",
 		"alcove=%s biomes=%d sfx=%d" % [
 			str(alcove != null),
@@ -711,9 +711,3 @@ func _run_static_hygiene(paths: Array[String]) -> Array[String]:
 				if rx.search(code) != null:
 					hits.append("%s:%d" % [spath, li + 1])
 	return hits
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

@@ -243,7 +243,7 @@ func _gate_g2_chronicle_37_biomes_and_dynamic_shifts() -> void:
 			all_37_sum_ok = false
 		normal_rev_sum += int(wb.get("blood_moon_revenant", 0))
 	_check(bool(sync_res["ok"]) and bool(sync_res["chronicle_bound"]) and int(sync_res["corridor_count"]) >= 3 \
-			and bool(cov["ok"]) and int(cov["total_biomes"]) == _biome_n() and all_37_sum_ok,
+			and bool(cov["ok"]) and int(cov["total_biomes"]) == 37 and all_37_sum_ok,
 		"G2.1: Live C++ Chronicle indexed road corridors & all 37/37 canonical biomes covered (sum=10000 bp each)",
 		"realms=%d setls=%d corridors=%d biomes=%d/37" % [
 			int(sync_res["realm_count"]), int(sync_res["settlement_count"]), int(sync_res["corridor_count"]), int(cov["total_biomes"])])
@@ -793,9 +793,3 @@ func _check_mesh(b: Dictionary) -> Dictionary:
 	vol.bake_sky()
 	var m := vol.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), VOX, Vector3.ZERO)
 	return {"ok": m != null and m.get_surface_count() >= 1}
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

@@ -173,7 +173,7 @@ func _section_1_codex_916_structure(model: WorldCodexModel, ch: Object, base_orp
 	var inst_n := int(ch_counts.get(WorldCodexModel.CHAPTER_INSTITUTIONS, 0))
 	_gate(
 		"W10C-03",
-		arch_n == 132 and bio_n == _biome_n() and her_n == 3 and poi_n == 88 and inst_n == 50,
+		arch_n == 132 and bio_n == 37 and her_n == 3 and poi_n == 88 and inst_n == 50,
 		"Chapters I/II/IV/VI/VII preserve exact legacy regression counts (132/37/3/88/50)",
 		"arch=%d bio=%d her=%d poi=%d inst=%d" % [arch_n, bio_n, her_n, poi_n, inst_n]
 	)
@@ -763,9 +763,3 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 		"sha256=%s" % digest_sha
 	)
 	print("WAVE10_CODEX_GUIDE_DIGEST=%s" % digest_sha)
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)

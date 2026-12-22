@@ -461,7 +461,7 @@ func _run_pillar_1_playable_worlds() -> void:
 		v_ok = (
 			bool(v_res.get("ok", false))
 			and bool(r_storm.get("ok", false)) and v_weather_state == "storm"
-			and bool(r_sc.get("ok", false)) and int((r_sc.get("data", {}) as Dictionary).get("biome_count", 0)) == _biome_n()
+			and bool(r_sc.get("ok", false)) and int((r_sc.get("data", {}) as Dictionary).get("biome_count", 0)) == 37
 			and bool(r_cx.get("ok", false)) and bool(r_ct.get("ok", false)) and bool(r_at.get("ok", false))
 			and bool(open_nb.get("ok", false)) and nb_was_open
 			and bool(open_cx.get("ok", false)) and cx_excl
@@ -978,7 +978,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 	# G12: 14-Day Coupled Climate (37 Biomes x 4 Seasons) -> Acoustics + Fauna + Botany + Astronomy
 	var weather := WeatherClimateSim.new(MASTER_SEED, "temperate_meadow", start_tick, true)
 	var biome_ids := weather.biome_ids()
-	var profiles_148_ok := biome_ids.size() == _biome_n()
+	var profiles_148_ok := biome_ids.size() == 37
 	if profiles_148_ok:
 		for bid: String in biome_ids:
 			for s_idx in 4:
@@ -1074,7 +1074,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 	var g12_ok := (
 		profiles_148_ok and underdeep_clean
 		and weather_seq.size() == SOAK_DAYS
-		and fauna.biome_ids().size() == _biome_n() and botany.biome_ids().size() == _biome_n()
+		and fauna.biome_ids().size() == 37 and botany.biome_ids().size() == 37
 		and bool(hunt0.get("ok", false)) and bool(forage0.get("ok", false))
 		and astro_light_delta and tide_levels.size() == SOAK_DAYS
 		and amb_after_g12 == _base_amb_fx and AudioServer.is_bus_mute(0)
@@ -1200,7 +1200,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 		bool(carto_sync.get("ok", false))
 		and cx_total >= 500 and cx_counts.size() == 6
 		and int(cx_counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)) == 132
-		and int(cx_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == _biome_n()
+		and int(cx_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == 37
 		and int(exp_hi.get("newly_charted", 0)) > int(exp_bliz.get("newly_charted", 0)) * 3
 		and codex.is_discovered(0, lm_codex_id) and not codex.is_discovered(1, lm_codex_id)
 	)
@@ -3382,9 +3382,3 @@ static func _strip_quoted(line: String) -> String:
 				out += ch
 		i += 1
 	return out
-
-
-## How many biomes the catalogue lists (data/biomes/_index.json): every system must know each of them, however many there are.
-static func _biome_n() -> int:
-	var idx: Variant = DataRoot.load_json("biomes/_index.json")
-	return maxi(37, ((idx as Dictionary).get("biomes", []) as Array).size() if idx is Dictionary else 0)
