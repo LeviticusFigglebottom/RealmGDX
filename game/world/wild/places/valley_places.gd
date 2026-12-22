@@ -188,7 +188,9 @@ func _plan_country(lv: Node) -> void:
 		return
 	_country_key = key
 	var t := WildCountry.RegionTerrain.new(region.get(&"design"), w.get(&"hamlet_places") if w.get(&"hamlet_places") is Array else [])
-	country_list = wc.plan(_seed(lv), t)
+	# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
+	# with the years, and a country place must not move for them).
+	country_list = wc.plan(_seed(lv), t, plan_list.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
 	country_ms = float(wc.stats.get("ms", 0.0))
 
 

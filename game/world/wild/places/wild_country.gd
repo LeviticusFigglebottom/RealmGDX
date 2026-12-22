@@ -94,6 +94,7 @@ class RegionTerrain extends CountryTerrain:
 
 var wp: WildPlaces
 var rules: Dictionary = {}
+var _known: Dictionary = {}      # kinds Belorgard's own valley already has
 var stats: Dictionary = {}       # what the last plan did: {roads_m, by_source, tried, ms}
 
 
@@ -114,7 +115,7 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
-		if e.is_empty() or String(e.get("template", "")) in skip:
+		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
 	var out: Array = []
@@ -244,7 +245,11 @@ static func _row(poi: String, at: Vector3, how: String, extra := {}) -> Dictiona
 	return r
 
 
-func plan(world_seed: int, t: CountryTerrain) -> Array:
+## `known`: the rows of Belorgard's own valley; a kind that stands there is not drawn again out here.
+func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
+	_known.clear()
+	for k_v: Variant in known:
+		_known[String((k_v as Dictionary).get("poi", ""))] = true
 	var t0 := Time.get_ticks_usec()
 	stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
 	var out: Array = []

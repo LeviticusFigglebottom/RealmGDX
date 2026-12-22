@@ -229,6 +229,19 @@ func _run() -> void:
 		uneven_not[even._gap(11, k)] = true
 	_gate("CD6b", steps.size() >= 3 and float(steps.keys().max()) >= 3.0 * float(steps.keys().min()) and wc.mean_gap_m() >= 500.0 and uneven_not.size() == 1,
 		"road places come at uneven gaps, some long and empty (planted fault: one fixed step has one gap)", "%s mean %.0f m" % [str(steps.keys()), wc.mean_gap_m()])
+	# CD6c: no kind twice in the country, nor one the valley already has
+	var known := [{"poi": String(a[a.size() - 1]["poi"])}]
+	var ak := wc.plan(11, t, known)
+	var kinds_k := {}
+	var twice := false
+	for r: Dictionary in ak:
+		twice = twice or kinds_k.has(String(r["poi"]))
+		kinds_k[String(r["poi"])] = true
+	var had := false
+	for r: Dictionary in a:
+		had = had or String(r["poi"]) == String(known[0]["poi"])
+	_gate("CD6c", not twice and not kinds_k.has(String(known[0]["poi"])) and had and ak.size() >= 4,
+		"no kind stands twice in the country, nor one the valley has (planted fault: without the valley's list it would)", "%s barred %s" % [str(kinds_k.keys()), String(known[0]["poi"])])
 	# CD7
 	var ctx := {"day": 3, "hour": 12.0, "money": 50, "st": {}, "slot_st": {"used": {}}, "facts": {}}
 	var hv := merged.resolve("n:hives", "honey", ctx)
