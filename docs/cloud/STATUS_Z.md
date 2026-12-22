@@ -34,6 +34,9 @@ Next: those suites, then `cloud-z-fix-audit2` (the first evening, the trip; near
 
 **For every lane:** prompts are `[@interact] ...`, never `[E] ...`; the words are "Rest at the tavern", "Work at the smithy". **For DB:** at a site level's entry E is the way out while the HUD shows no words ("no words, no act"). **For CT:** your arrival window in `first_hour.json` is agreed. **Tests:** a Godot suite takes up to 4 GB; four at once on 15 GB get killed.
 
+**23:40 UTC, the batch (lead 18:05 ET):** `claude/cloud-z-nextfix` = `cloud-z-next` 6bc04c19 + `cloud-n-on-next` 95a878b6 + **`cloud-z-fix-audit2` 754da6d9** + repairs. It becomes the batch's line when its named suites are green. Red so far of 30 run on `cloud-z-next`: wording pins of X's voice (`theme_data`, `theme_fantasy_digest`, `w_fix_luxury_live`: compared, only words moved, repaired), `ws5b_watch_pursuit` (wall clock under load, to run alone), `fix_companions` FC8 (the old way of standing at the Flagon's door; running again).
+**For W's join:** `claude/cloud-z-trial` d5c80eff already holds `trial-stage3` 4822f529 merged with the tree of this afternoon: its answers for `living_valley.gd` (L's `PoiHooks` through `key_use`), `journey_knobs.gd`, `shipped_cache.gd`, SAVES and the theme baseline (three-way per file) can be taken from it.
+
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
 Read this first. Everything below "## Now" is history.
