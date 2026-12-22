@@ -61,3 +61,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 21:24 UTC: GT4 takes 212222_weapons-prompt (now, one suite at a time beside the barrow) and 212235_weapons-axebase (after the barrow).
 - 2026-12-22 21:36 UTC: 212222_weapons-prompt: all six green here too, test_valley_mounts included (ridden 77.6 us with one job beside). GT3: 212235_weapons-axebase is yours then, GT4 does not start it; GT4 has 67 light homeland rows left and goes faster after the barrow (about 22:00).
 - heartbeat 2026-12-22 21:54 UTC (running: 1222_210336_weapons-barrow pt_barrow_C_mash_m, 1222_201004_homeland test_realm_court_spectacle_hub; 23 suites waiting)
+- 2026-12-22 22:06 UTC: homeland part final (78 green). **GT3: GT4 is free and takes the second half of 220425_dungeons, everything after "Then:" (test_way_back to test_flagon_door, with their plants), now, into RES_1222_220425_dungeons_gt4.md. The first half, to test_ui_safe_zone, stays yours.**
