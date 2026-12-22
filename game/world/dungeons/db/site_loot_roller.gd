@@ -82,11 +82,35 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 				uniq_left -= 1
 		(out.rooms as Dictionary)[room] = sl
 		(out.room_order as Array).append(room)
+	_keepsake_floor(out, cat, kind, tier, occ, bld, eid, world_seed, used, things_left, room_things)
 	if String(out.boss_room) != "" or bool(plan.get("has_boss", false)):
 		out.boss = _boss_slice(cat, kind, tier, occ, eid, world_seed, used, nocap)
 		(out.boss as Dictionary)["room"] = String(out.boss_room)
 	_totals(out)
 	return out
+
+
+## A keepsake somebody in town wants back is the one find that sends him home to a person: a site whose rooms drew none
+## has one in its deepest room with space left, keepsake_floor_pct times in a hundred (within the site's things).
+static func _keepsake_floor(out: Dictionary, cat: SiteLootCatalog, kind: String, tier: int, occ: String, bld: String,
+		eid: int, seed_v: int, used: Dictionary, things_left: int, room_things: int) -> void:
+	if things_left <= 0 or RealmRng.draw_int_range(seed_v, eid, STREAM, K_ROOM + 0xF00, 3, 0, 99) >= int(cat.rules.get("keepsake_floor_pct", 0)):
+		return
+	var order: Array = out.room_order
+	for room: Variant in order:
+		for f: Dictionary in (out.rooms[room] as Dictionary).finds:
+			if String(f.cls) == "keepsake":
+				return
+	var f := _choose(cat.candidates("keepsake", kind, tier, occ, bld), used, seed_v, eid, K_ROOM + 0xF01)
+	if f.is_empty():
+		return
+	f["cls"] = "keepsake"
+	for i in range(order.size() - 1, -1, -1):
+		var sl: Dictionary = out.rooms[order[i]]
+		if (sl.finds as Array).size() < room_things:
+			(sl.finds as Array).append(f)
+			used[String(f.id)] = true
+			return
 
 
 static func _room_slice(cat: SiteLootCatalog, rw: Dictionary, tier: int, kind: String, occ: String, bld: String,

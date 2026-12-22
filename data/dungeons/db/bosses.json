@@ -87,6 +87,126 @@
    ]
   },
   {
+   "id": "house_founder",
+   "kinds": [
+    "crypt"
+   ],
+   "factions": [],
+   "bodies": [
+    "revenant_soldier",
+    "skeleton"
+   ],
+   "named": true,
+   "sim_archetype": "barrow_wight",
+   "hp_k": 3.2,
+   "poise": 65,
+   "phases": [
+    {
+     "at": 1.0,
+     "windup_k": 1.0,
+     "damage_k": 1.0,
+     "sig": "heavy",
+     "room": []
+    },
+    {
+     "at": 0.62,
+     "windup_k": 0.95,
+     "damage_k": 1.1,
+     "sig": "sweep",
+     "room": [
+      "ward"
+     ]
+    },
+    {
+     "at": 0.3,
+     "windup_k": 0.88,
+     "damage_k": 1.25,
+     "sig": "heavy",
+     "room": [
+      "adds"
+     ]
+    }
+   ],
+   "weakness": {
+    "dtype": "crush",
+    "open": true,
+    "from": [
+     "record",
+     "survivor"
+    ]
+   },
+   "endings": [
+    {
+     "id": "give_it_back",
+     "kind": "leave",
+     "needs_known": true,
+     "forfeit_reward": true,
+     "result": "gone"
+    }
+   ]
+  },
+  {
+   "id": "forge_thrall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "factions": [],
+   "bodies": [
+    "hill_troll",
+    "stone_giant"
+   ],
+   "named": true,
+   "sim_archetype": "troll_matriarch",
+   "hp_k": 2.6,
+   "poise": 100,
+   "phases": [
+    {
+     "at": 1.0,
+     "windup_k": 1.05,
+     "damage_k": 1.0,
+     "sig": "sweep",
+     "room": []
+    },
+    {
+     "at": 0.6,
+     "windup_k": 0.95,
+     "damage_k": 1.1,
+     "sig": "heavy",
+     "room": [
+      "fire"
+     ]
+    },
+    {
+     "at": 0.3,
+     "windup_k": 0.9,
+     "damage_k": 1.2,
+     "sig": "sweep",
+     "room": [
+      "fire",
+      "collapse"
+     ]
+    }
+   ],
+   "weakness": {
+    "dtype": "cold",
+    "open": true,
+    "from": [
+     "record",
+     "rumour"
+    ]
+   },
+   "endings": [
+    {
+     "id": "strike_the_chain",
+     "kind": "free",
+     "needs_known": true,
+     "from_phase": 1,
+     "forfeit_reward": false,
+     "result": "gone"
+    }
+   ]
+  },
+  {
    "id": "smuggler_queen", "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
    "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [

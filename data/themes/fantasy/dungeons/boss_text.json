@@ -48,6 +48,125 @@
   "what": "a torn record"
  },
  "bosses": {
+  "house_founder": {
+   "names": [
+    "Aldous",
+    "Reynard",
+    "Isolde",
+    "Marguerite",
+    "Godfrey",
+    "Ermengarde"
+   ],
+   "epithets": [
+    "First of the House",
+    "Who Laid the Stone",
+    "the Founder"
+   ],
+   "intro": "The lid of the greatest tomb grinds aside. {name} sits up in rusted mail and looks at what you carry. \"That is ours.\"",
+   "phases": [
+    "",
+    "{name} calls the roll of the dead, and the effigies answer: their stone hands lift, and a cold light joins them.",
+    "\"Sons. Daughters. The house is robbed!\" The side vaults burst, and the family comes."
+   ],
+   "tells": {
+    "heavy": "{name} takes the long sword in both hands and lifts it to the vault.",
+    "sweep": "{name} turns from the hips, the long sword held out level: it will clear the floor."
+   },
+   "answer": {
+    "heavy": "The old mail is split under the raised arms: strike there, now.",
+    "sweep": "The turn is slow to start; be close before it comes round."
+   },
+   "cues": [
+    {
+     "sound": "stone_lid_grinding",
+     "visual": "tomb_dust_and_rust"
+    },
+    {
+     "sound": "names_in_an_empty_hall",
+     "visual": "effigy_hands_cold_light"
+    },
+    {
+     "sound": "coffins_splitting",
+     "visual": "side_vaults_burst"
+    }
+   ],
+   "weakness": {
+    "record": "The chaplain's roll has a note at the foot: \"The founder rises only for what was taken. The mail has rusted through beneath the arms. And if all is laid back upon the lid, the founder will lie down.\"",
+    "survivor": "\"We had the silver out as far as the court, and then the lid moved. My brother swung a maul and the bones went like crockery. I only had a knife. Put it back, I say. Put it all back.\"",
+    "rumour": "",
+    "known": "brittle bones that a heavy blow breaks, split mail under raised arms; and nothing is wanted but what was taken."
+   },
+   "what": "the chaplain's roll of the house's dead",
+   "who": "a grave robber with an empty sack",
+   "endings": {
+    "give_it_back": {
+     "prompt": "[E] Lay the grave-goods back on the lid",
+     "done": "You lay the house's silver on the lid, piece by piece. {name} counts it, nods once as to a servant, and lies down. The stone slides home.",
+     "talk": "Someone put the silver back under {place}. The bell there has not rung by itself since.",
+     "deed": "gave {name} back the silver of the house at {place}"
+    }
+   },
+   "slain": "{name} falls across the open tomb, and one by one the effigies turn their faces away."
+  },
+  "forge_thrall": {
+   "names": [
+    "Grumm",
+    "Old Bellows",
+    "Hobb Ironback",
+    "Durgha",
+    "Mother Slag"
+   ],
+   "epithets": [
+    "the Forge-Thrall",
+    "of the Long Chain",
+    "Who Works the Bellows"
+   ],
+   "intro": "What works the great bellows is no machine. {name} turns, dragging a chain as thick as your arm, and sees another master come with a weapon.",
+   "phases": [
+    "",
+    "{name} puts a shoulder to the bellows. The forge roars, and burning coals skip across the floor.",
+    "{name} hauls on the chain with all its weight. The pillar it is bolted to begins to give."
+   ],
+   "tells": {
+    "heavy": "{name} raises both fists, the chain swinging above them.",
+    "sweep": "{name} gathers a length of chain and leans back: it will lash the whole floor."
+   },
+   "answer": {
+    "heavy": "The iron collar holds its head down: go in under the fists.",
+    "sweep": "The chain has only so much length; be past it, or right against the hide."
+   },
+   "cues": [
+    {
+     "sound": "chain_dragging_on_stone",
+     "visual": "bellows_glow_on_hide"
+    },
+    {
+     "sound": "forge_roar",
+     "visual": "coals_across_floor"
+    },
+    {
+     "sound": "pillar_groaning",
+     "visual": "chain_taut_pillar_dust"
+    }
+   ],
+   "weakness": {
+    "record": "The forge-master's day book: \"The thrall works well while the fire is high. In the cold weeks it can scarcely stand. The collar pin is worn; I have told them, one good blow and it is loose. It has never once struck at the boy who brings its water.\"",
+    "survivor": "",
+    "rumour": "They say the makers of {place} kept something chained at the great forge, and left it there when they went. It hates the cold, and it hates the chain more.",
+    "known": "cold numbs it, the collar keeps its head low; and the pin of the chain is nearly worn through."
+   },
+   "what": "the forge-master's day book",
+   "who": "a singed goblin",
+   "endings": {
+    "strike_the_chain": {
+     "prompt": "[E] Strike the pin from the chain",
+     "done": "One blow, and the pin rings on the stones. {name} looks at the loose chain for a long time. Then it walks past you, up toward the air, and does not look back.",
+     "talk": "A great grey shape came out of {place} at dawn and went up into the hills. It harmed nobody. It was dragging a chain.",
+     "deed": "freed {name} from the forge of {place}"
+    }
+   },
+   "slain": "{name} goes down across the bellows. The forge gives one long breath and dies with it."
+  },
   "barrow_king": {
    "names": ["Hrodgar", "Eadwulf", "Osric", "Wigmund", "Aelfhere", "Beornoth"],
    "epithets": ["the Barrow-King", "the Ring-Giver", "the Oath-Keeper", "Under-Lord"],

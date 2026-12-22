@@ -32,6 +32,7 @@
   "lore": {"cp": 0.2, "goods": 0, "draws": 1, "things": {"lore": 6, "chart": 3, "none": 1}}
  },
  "secret_draws": 1,
+ "keepsake_floor_pct": 60,
  "boss_tier_mult": [0.9, 0.95, 1.0, 1.0, 1.05, 1.1],
  "dweller_cp_floor": 0.2,
  "tier_value_band": {

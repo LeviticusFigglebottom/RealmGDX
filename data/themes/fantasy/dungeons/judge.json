@@ -119,14 +119,14 @@
       "pc": "A mirror pool whose reflection shows the lit city above (reflection shader trick); a flooded well that lifts the player up."
     },
     "delve_hold": {
-      "boss": "goblin_warchief",
+      "boss": "forge_thrall",
       "moment": {
         "type": "fire",
         "at": "set_piece",
         "line": "Something stirs the great forge: the old bellows breathe, and the hall lights red from end to end."
       },
       "choice": {
-        "ending": "tribute"
+        "ending": "strike_the_chain"
       },
       "way_out": {
         "type": "lift",
@@ -252,14 +252,14 @@
       "pc": "A field of petrified men in mid-stride (stone statues of people); a wide worn tunnel leaving the great den toward daylight."
     },
     "crypt": {
-      "boss": "bone_lich",
+      "boss": "house_founder",
       "moment": {
         "type": "procession",
         "at": "set_piece",
         "line": "As you cross the court every effigy of the family turns its stone head to follow you."
       },
       "choice": {
-        "ending": "bargain"
+        "ending": "give_it_back"
       },
       "way_out": {
         "type": "hoist",

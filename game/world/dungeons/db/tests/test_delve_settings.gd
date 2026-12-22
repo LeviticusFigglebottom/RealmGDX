@@ -153,6 +153,10 @@ func _run() -> void:
 	_ok(int(rb.size) > int(rs.size) and String(rb.size_line) != String(rs.size_line), "DS07 size: '%s' (tier 1) / '%s' (tier 5)" % [rs.size_line, rb.size_line])
 	_ok((rb.signs as Array).size() >= 2 and String(rb.line).contains(String((rb.signs as Array)[0]).substr(1)) and String(rb.rumour).contains("Deep"),
 		"DS07 signs and the line: '%s' | rumour '%s'" % [rb.line, rb.rumour])
+	var dead := {occupants = {packs = [{role = "guard", species = "skeleton_host"}, {role = "guard", species = "skeleton_host"}, {role = "boss", species = "cave_troll"}]}}
+	var plain := {occupants = {packs = [{role = "guard", species = "bandit"}]}}
+	_ok(DelveDanger.weakness_of(dead) == "crush" and DelveDanger.weakness_of(plain) == "" and DelveDanger.weakness_of({}) == "",
+		"DS07b the town names what the dwellers fear (never the boss's own weakness, nothing when nothing stands out)", "%s|%s" % [DelveDanger.weakness_of(dead), DelveDanger.weakness_of(plain)])
 	_ok(String(DelveDanger.reading(big, DelveSettings.profile("no_quarter"), 1, 0, "Deep").line).contains(DelveSettings.name_of("no_quarter")), "DS07 a named setting is named in the reading")
 	# DS08
 	var fac_plan := plan.duplicate()
