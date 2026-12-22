@@ -8,8 +8,15 @@ extends RefCounted
 ## A posed skeleton is not a node, so VoxelRig and CreatureRig blend their last two poses by fraction().
 
 
+## Off until it is proven beside the world: with the tree's interpolation on, a MultiMesh filled before it is in the tree
+## (the flora) was drawn with every instance at its node's origin, the whole wood on the village square (12-22).
+const ON := false
+
+
 ## Draws `body` (moved in _physics_process) between its ticks. Call it once it is in the tree.
 static func ask(body: Node3D) -> void:
+	if not ON:
+		return
 	var tree := body.get_tree()
 	if tree == null:
 		return
