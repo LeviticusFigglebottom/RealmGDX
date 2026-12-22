@@ -319,7 +319,7 @@ func _spawn_occupants() -> void:
 			corpse_t = -1.0,
 			hurt_by_slot = -1,
 			reach_m = clampf(float(a0.get("reach_m", 1.0)), 0.8, 1.4),
-			radius = float(RADIUS_M.get(sid, 0.4)),
+			radius = float(RADIUS_M.get(sid, MonsterForms.radius(sid, 0.4))),
 			arena = String(o.room_id) if arenas.has(String(o.room_id)) else "",
 			events_seen = 0,
 			ai_steps = 0,

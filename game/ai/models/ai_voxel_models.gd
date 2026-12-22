@@ -12,6 +12,11 @@ extends RefCounted
 const S := 1.0 / 16.0
 const FILE := "voxel_props"
 
+
+## Metres a voxel of this model: 1/16, or its own (worked tools are cut at 1/64 m).
+static func voxel_m(m: Dictionary) -> float:
+	return float(m.get("voxel_m", S))
+
 static var _doc: Dictionary = {}
 static var _meshes: Dictionary = {}
 
@@ -37,7 +42,7 @@ static func model(model_name: String) -> Dictionary:
 ## Size in metres (x across, y up, z along).
 static func size_m(model_name: String) -> Vector3:
 	var sz: Array = model(model_name).get("size", [0, 0, 0])
-	return Vector3(float(sz[0]), float(sz[1]), float(sz[2])) * S
+	return Vector3(float(sz[0]), float(sz[1]), float(sz[2])) * voxel_m(model(model_name))
 
 
 static func clear_cache() -> void:
@@ -69,7 +74,7 @@ static func mesh(model_name: String) -> ArrayMesh:
 		for i in int(r[4]):
 			cells.append([int(r[0]) + i, r[1], r[2], r[3]])
 	var full: ArrayMesh = VoxelGear._volume_mesh(cells, Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
-			colors, glows, surfs, S, Vector3(float(o[0]), float(o[1]), float(o[2])))
+			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2])))
 	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if full != null else null
 	_meshes[model_name] = out
 	return out

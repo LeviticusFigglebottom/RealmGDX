@@ -4,7 +4,9 @@ extends Node
 ## picture. So the one who comes in is seen from closer, with a wider view, until they walk or look about; then the lens
 ## goes to where this player keeps it, in about a second and a half. One per player controller, presentation only.
 
-const BOOM_M := 1.75
+## 2026-12-21: 1.2 (was 1.75), so that from the carpet before the long table the lens stands past the door's posts and its
+## open leaf, which hid Marta or the hearth from any longer boom.
+const BOOM_M := 1.2
 const WIDER_DEG := 15.0      # round nine: back to 15 (at 22 the room bent at the edges); the yaw keeps Marta in
 const SETTLE_S := 1.5
 const BOOT_S := 1.0

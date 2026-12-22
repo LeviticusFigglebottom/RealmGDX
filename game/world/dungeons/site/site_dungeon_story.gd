@@ -214,7 +214,7 @@ static func name(plan: Dictionary, near: Dictionary = {}) -> String:
 	var vals := {
 		"Noun": _pick(nouns, plan, S_NAME, 1, String(_d(T, "generic").get("kind", ""))),
 		"Adj": _pick(adjs, plan, S_NAME, 2, ""),
-		"place": _place(plan, near),
+		"place": _place(plan, near).trim_prefix("-").trim_prefix("van "),     # (a fen surname's particle is no part of a place)
 		"given": _given(plan, near),
 		"epithet": _pick(_a(_d(T, "names"), "epithets"), plan, S_NAME, 3, ""),
 		"beast": _pick(_a(_d(T, "names"), "beast_pre"), plan, S_NAME, 4, "") + _pick(_a(_d(T, "names"), "beast_suf"), plan, S_NAME, 5, ""),

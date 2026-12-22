@@ -93,7 +93,7 @@ func headwear() -> void:
 				for sd: int in [-1, 1]:
 					o.tube(HEAD, g, [[sd * 2.5, h + 1.7, 0.9, 0.22], [sd * 1.4, h + 0.75, 1.9, 0.22], [0, h + 0.45, 2.3, 0.22]], {shade = 0.2})
 		"circlet":
-			o.box(HEAD, g, v(0, 5.625, 0), Vector3(6, 0.25, 6), 0.0, {mode = FigureOps.SHELL, thick = 0.3, shade = -0.3})      # over the hair, whatever hair it is
+			o.box(HEAD, g, v(0, 5.625, 0), Vector3(6, 0.25, 6), 0.0, {mode = FigureOps.SHELL, thick = 0.42, shade = -0.3})      # over the hair, whatever hair it is
 			o.ell(HEAD, o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), v(0, 5.75, 3.0), Vector3(0.35, 0.42, 0.3))
 			if s.crown:
 				for i in 8:
@@ -125,7 +125,8 @@ func headwear() -> void:
 		"bascinet":
 			_bascinet()
 	if s.veil:
-		var vl := m(&"veil") if b.has(&"veil") else g
+		# a veil is cloth: under an iron cap (fjordfolk) the cap's own stuff made it a metal wimple, and a dull one
+		var vl := m(&"veil") if b.has(&"veil") else (g if int(o._surfaces[g]) % 256 == VoxelPalette.Surface.CLOTH else m(&"linen"))
 		o.loft(HEAD, vl, 0, 3, [[h - 1.2, 0, -2.9, 2.9, 0.9], [h + 2.0, 0, -2.9, 3.1, 0.85], [h + 5.6, 0, -2.2, 3.0, 1.3]], {pat = FigureOps.FOLDS, pf = 14.0, ps = 0.5, pd = 0.12})
 	if s.pieces.get("half_mask", false):
 		# an outlaw's scarf, pulled up over the nose
@@ -148,7 +149,13 @@ func _rivets(y: float, r: float, n: int) -> void:
 		o.ell(HEAD, m(&"metal"), v(sin(a) * r, y, cos(a) * r * 1.07 - 0.35), Vector3(0.17, 0.17, 0.17), {shade = -0.4})
 
 
+## Under a helm the mail or leather ends at the rim, or it would come through the steel.
+func _under_helm(mat: int, rim: float) -> void:
+	o.box(HEAD, mat, v(0, rim + 5.0, 0), Vector3(9, 5.0, 9), 0.0, {mode = FigureOps.CUT, only = mat})
+
+
 func _nasal(iron: int) -> void:
+	_under_helm(m(&"mail"), 5.3)
 	_dome(iron, 5.2, 8.9, 3.15)
 	_ring(iron, 5.1, 5.75, 3.28, {shade = -0.7})
 	for a: float in [0.0, PI * 0.5]:
@@ -163,6 +170,7 @@ func _kettle(g: int) -> void:
 		_coif()
 	else:
 		_wrap_head(m(&"leather"), 0.26, {shade = 0.3}, 5.5, 1.0)
+	_under_helm(m(&"mail") if b.has(&"mail") else m(&"leather"), 5.3)
 	_dome(g, 5.4, 8.6, 3.0)
 	o.loft(HEAD, g, 0, 2, [[h + 5.05, 0, -0.3, 4.35, 4.6], [h + 5.35, 0, -0.3, 4.2, 4.45], [h + 5.95, 0, -0.35, 3.2, 3.45]], {shade = 0.1})
 	o.loft(HEAD, g, 0, 2, [[h + 5.0, 0, -0.3, 4.42, 4.68], [h + 5.25, 0, -0.3, 4.42, 4.68]], {shade = -0.7})
@@ -196,8 +204,11 @@ func _hood(g: int, pointed: bool) -> void:
 	# the rim stands a little proud of the brow and cheek
 	o.box(HEAD, g, v(0, 3.4, 0.75), Vector3(6, 4.5, 0.4), 0.0, {mode = FigureOps.SHELL, thick = 0.5, shade = -0.35})
 	_ring(g, 5.6, 6.1, 2.7, {mode = FigureOps.SHELL, thick = 0.7, shade = -0.35})
-	o.loft(HEAD, g, 0, 2, [[h - 1.1, 0, -0.35, 2.7, 2.5], [h + 0.5, 0, -0.4, 2.35, 2.25]], op)
-	o.loft(TORSO, g, 0, 3, [[h - 2.6, 0, -0.15, b.half - 0.7, 2.85], [h - 1.1, 0, -0.2, b.half - 1.4, 2.5], [h + 0.2, 0, -0.3, 2.3, 2.0]], {mode = FigureOps.SHELL, thick = 0.36, pat = FigureOps.FOLDS, pf = 9.0, ps = 0.45})
+	# Round the neck the hood is drawn in to it (a hand's breadth of air there was a collar standing off: test_cover); it
+	# opens out again only above the jaw, round the face.
+	var nr := FigureHead.neck_r(b.fem, b.child, b.st)
+	o.loft(HEAD, g, 0, 2, [[h - 1.1, 0, -0.3, nr + 0.5, nr + 0.42], [h - 0.2, 0, -0.32, nr + 0.55, nr + 0.46], [h + 0.5, 0, -0.4, 2.35, 2.25]], op)
+	o.loft(TORSO, g, 0, 3, [[h - 2.6, 0, -0.15, b.half - 0.7, 2.85], [h - 1.1, 0, -0.2, b.half - 1.4, 2.5], [h + 0.2, 0, -0.3, b.neck() + 0.5, b.neck() + 0.42]], {mode = FigureOps.SHELL, thick = 0.36, pat = FigureOps.FOLDS, pf = 9.0, ps = 0.45})
 	if pointed:
 		o.tube(HEAD, g, [[0, h + 7.2, -1.2, 1.9], [0, h + 8.3, -2.3, 1.25], [0.2, h + 8.5, -3.6, 0.8], [0.5, h + 7.7, -4.7, 0.5], [0.6, h + 6.6, -5.0, 0.3]], {k = 0.5})
 		var tr := m(&"trim") if b.has(&"trim") else g
@@ -228,11 +239,11 @@ func _brim(g: int, straw: bool) -> void:
 	var r := 5.1 if straw else 4.7
 	var weave := {pat = FigureOps.MAIL, pf = 1.6, ps = 0.35} if straw else {}
 	o.loft(HEAD, g, 0, 2, [[h + 5.45, 0, -0.3, r, r], [h + 5.75, 0, -0.3, r - 0.15, r - 0.15], [h + 6.2, 0, -0.35, 3.4, 3.6]], weave)
-	o.loft(HEAD, g, 0, 2, [[h + 5.4, 0, -0.3, r + 0.08, r + 0.08], [h + 5.62, 0, -0.3, r + 0.08, r + 0.08]], {shade = -0.4})
+	o.loft(HEAD, g, 0, 2, [[h + 5.38, 0, -0.3, r + 0.2, r + 0.2], [h + 5.68, 0, -0.3, r + 0.2, r + 0.2]], {shade = -0.4})
 	o.loft(HEAD, g, 0, 2, [[h + 5.9, 0, -0.35, 2.95, 3.15], [h + 7.4, 0, -0.35, 2.75, 2.95], [h + 8.4, 0, -0.4, 2.3, 2.5], [h + 8.75, 0, -0.4, 1.5, 1.6]], pat)
 	if not straw:
 		o.tube(HEAD, g, [[0, h + 8.9, 1.2, 0.4], [0, h + 8.75, -1.8, 0.4]], {mode = FigureOps.CUT, shade = 0.6})
-	_ring(m(&"trim") if b.has(&"trim") else m(&"belt"), 6.1, 6.75, 3.08, {shade = 0.1})
+	_ring(m(&"trim") if b.has(&"trim") else m(&"belt"), 6.1, 6.75, 3.24, {shade = 0.1})
 	if s.feather:
 		var fm := m(&"trim") if b.has(&"trim") else m(&"linen")
 		o.tube(HEAD, fm, [[2.7, h + 6.5, -0.4, 0.25], [3.2, h + 8.0, -1.0, 0.55], [3.3, h + 9.6, -2.2, 0.6], [2.9, h + 10.6, -3.6, 0.25]], {fx = 0.4, shade = -0.3, pat = FigureOps.ROWS, pf = 1.8, ps = 0.4})
@@ -243,23 +254,25 @@ func _brim(g: int, straw: bool) -> void:
 
 func face_items() -> void:
 	for it: String in s.face_items:
+		if it in ["pipe", "straw"] and s.face.get("beard", "") in ["short", "full", "long", "forked"]:
+			continue                   # lost in a beard it is only a brown scrap
 		match it:
 			"spectacles":
-				var br := _ramp(&"g_brass", ["#e0c070", "#b89040", "#7e5e24"], VoxelPalette.Surface.METAL)
+				var br := _ramp(&"g_rim", ["#6e5238", "#543c28", "#3c2a1c"], VoxelPalette.Surface.METAL)
 				for sd: int in [-1, 1]:
 					if sd > 0 and s.face.get("eyepatch", false):
 						continue
 					var pts: Array = []
 					for k in 9:
 						var a := k * TAU / 8.0
-						pts.append([sd * 1.22 + sin(a) * 0.95, h + 3.72 + cos(a) * 0.9, 3.0, 0.13])
+						pts.append([sd * 1.25 + sin(a) * 0.92, h + 3.78 + cos(a) * 0.82, 3.05, 0.16])
 					o.tube(HEAD, br, pts)
-					o.tube(HEAD, br, [[sd * 2.1, h + 3.9, 2.95, 0.13], [sd * 2.75, h + 3.9, 1.4, 0.13], [sd * 2.8, h + 3.7, 0.0, 0.13]])
-				o.tube(HEAD, br, [[-0.35, h + 3.95, 3.15, 0.14], [0.35, h + 3.95, 3.15, 0.14]])
+					o.tube(HEAD, br, [[sd * 2.15, h + 3.95, 2.95, 0.17], [sd * 2.45, h + 3.95, 2.2, 0.17], [sd * 2.5, h + 3.9, 0.2, 0.17]])
+				o.tube(HEAD, br, [[-0.4, h + 3.95, 3.1, 0.17], [0.4, h + 3.95, 3.1, 0.17]])
 			"pipe":
-				o.tube(HEAD, wood(), [[0.8, h + 1.95, 2.7, 0.15], [1.2, h + 1.7, 3.9, 0.15], [1.45, h + 1.6, 4.8, 0.18]])
-				o.cone(HEAD, wood(), v(1.5, 1.55, 4.95), 0.34, v(1.5, 2.25, 5.0), 0.42)
-				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.5, 2.6, 5.0), Vector3(0.26, 0.14, 0.26))
+				o.tube(HEAD, wood(), [[0.6, h + 1.9, 2.5, 0.15], [1.0, h + 1.65, 3.2, 0.15], [1.35, h + 1.35, 3.9, 0.17]])
+				o.cone(HEAD, wood(), v(1.4, 1.3, 4.05), 0.26, v(1.4, 1.8, 4.1), 0.33)
+				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.4, 2.06, 4.1), Vector3(0.2, 0.12, 0.2))
 			"straw":
 				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.7, h + 1.95, 2.7, 0.12], [1.5, h + 1.7, 4.2, 0.12], [2.0, h + 1.9, 5.0, 0.12]])
 			"flower":
@@ -412,10 +425,13 @@ func _back() -> void:
 			var hi := Vector3(-2.2, b.tt + 0.3, z - 0.8)
 			o.cone(TORSO, strap, lo, 0.75, hi, 1.0, {shade = 0.1})
 			o.ell(TORSO, m(&"metal"), hi, Vector3(1.1, 0.35, 1.1), {rot = Vector3(0, 0, 0.45)})
-			for i in 5:
-				var a := hi + Vector3(-0.5 + 0.25 * i, 0.4, -0.3 + 0.3 * float(i % 3))
-				o.cone(TORSO, wood(), a, 0.12, a + Vector3(-0.6, 1.5, 0), 0.12)
-				o.box(TORSO, m(&"linen"), a + Vector3(-0.72, 1.9, 0), Vector3(0.26, 0.5, 0.14), 0.0, {shade = -0.2 + 0.4 * (i % 2), rot = Vector3(0, 0, 0.35)})
+			# The arrows stand out of its mouth, each shaft a cell thick at least and run up into its fletching (thinner, the
+			# shafts fell between the cells and a scrap of feather hung in the air beside the head).
+			for i in 3:
+				var a := hi + Vector3(-0.55 + 0.6 * i, 0.5, -0.35 + 0.5 * float(i % 2))
+				var tip := a + Vector3(-0.75, 2.3, 0)
+				o.cone(TORSO, wood(), a, 0.2, tip, 0.2)
+				o.box(TORSO, m(&"linen"), tip, Vector3(0.36, 0.6, 0.2), 0.0, {shade = -0.2 + 0.4 * (i % 2), rot = Vector3(0, 0, 0.3)})
 
 
 func extras() -> void:

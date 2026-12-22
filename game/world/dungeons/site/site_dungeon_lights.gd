@@ -9,7 +9,7 @@ extends RefCounted
 
 const NEAR_M := 8.0
 const MAX_NEAR := 12
-const MAX_LEVEL := 48
+const MAX_LEVEL := 64
 const S := 1.0 / 16.0
 ## kind: [colour, energy, range m, take every nth anchor]
 const SPEC := {
@@ -20,13 +20,29 @@ const SPEC := {
 	"lava": [Color(1.0, 0.32, 0.08), 2.0, 7.0, 6],
 	"candles": [Color(1.0, 0.72, 0.42), 0.8, 3.0, 3],
 	"fungus": [Color(0.35, 0.85, 0.75), 0.7, 3.5, 2],
+	"fill": [Color.WHITE, 0.45, 8.0, 1],      # the room's own soft light, so no room is black
+	"bowls": [Color.WHITE, 3.4, 9.0, 1],
+	"hearth": [Color.WHITE, 2.6, 7.0, 1],
+	"wisps": [Color.WHITE, 2.0, 8.0, 1],
+	"wglow": [Color.WHITE, 1.8, 8.0, 1],
+	"crystal": [Color.WHITE, 1.6, 6.0, 1],
+	"moon": [Color.WHITE, 2.4, 8.0, 1],
+	"vents": [Color.WHITE, 1.8, 5.0, 1],
 }
-const ORDER := ["braziers", "torches", "lamps", "sky", "lava", "candles", "fungus"]
+const ORDER := ["fill", "bowls", "braziers", "hearth", "wisps", "sky", "moon", "torches", "lamps", "lava", "wglow", "crystal", "vents", "candles", "fungus"]
 
 
 ## `b`: SiteDungeonBuilder.build_level(...). Returns [{pos (voxels, like the anchors), color, energy, range, kind}].
 static func plan(b: Dictionary) -> Array:
-	var an: Dictionary = b.get("anchors", {})
+	var an: Dictionary = (b.get("anchors", {}) as Dictionary).duplicate()
+	var mood: Dictionary = SiteDungeonPlanner.mood(String(b.get("kind", "")))
+	var common := SiteDungeonPlanner.mood_lights()      # the colours of the kinds of light a mood does not name itself
+	var fills: Array = []
+	for rm: Dictionary in (b.get("rooms", {}) as Dictionary).values():
+		var hi_y := float((rm.hi as Vector3i).y)
+		var fl_y := float((rm.centre as Vector3i).y)
+		fills.append(Vector3((rm.centre as Vector3i).x, minf(fl_y + 34.0, hi_y - 4.0), (rm.centre as Vector3i).z))
+	an["fill"] = fills
 	var centres: Array[Vector3] = []
 	var rids: Array = (b.get("rooms", {}) as Dictionary).keys()
 	rids.sort()
@@ -37,7 +53,12 @@ static func plan(b: Dictionary) -> Array:
 	var out: Array = []
 	for k: String in ORDER:
 		var arr: Array = an.get(k, [])
-		var sp: Array = SPEC[k]
+		var sp: Array = (SPEC[k] as Array).duplicate()
+		var own: Array = (mood.get("fill", []) if k == "fill" else (mood.get("lights", {}) as Dictionary).get(k, common.get(k, []))) as Array
+		if own.size() == 3:
+			sp[0] = Color.html(String(own[0]))
+			sp[1] = float(own[1])
+			sp[2] = float(own[2])
 		for i in range(0, arr.size(), int(sp[3])):
 			if out.size() >= MAX_LEVEL:
 				return out

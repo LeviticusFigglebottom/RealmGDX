@@ -133,7 +133,7 @@ func _section_1_pure() -> void:
 	_gate("FP05", pass_line == "REALM_FLOW_PROBE_RESULT PASS steps=8/8 failed_step=none" and fail_line == "REALM_FLOW_PROBE_RESULT FAIL steps=3/8 failed_step=save",
 		"the result line reads PASS only when every step passed", "%s | %s" % [pass_line, fail_line])
 	var steps: Array[String] = ProbeT.STEPS
-	_gate("FP06", steps == ["title", "new_journey", "valley_ready", "save", "return_to_title", "continue", "valley_restored", "final_title"],
+	_gate("FP06", steps == ["title", "new_journey", "valley_ready", "player_keys", "save", "return_to_title", "continue", "valley_restored", "final_title"],
 		"the walk is title -> New Journey -> valley -> save -> title -> Continue -> valley -> title")
 
 
