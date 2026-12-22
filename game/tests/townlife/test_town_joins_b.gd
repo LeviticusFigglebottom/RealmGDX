@@ -332,7 +332,7 @@ func _run() -> void:
 			var slept := false
 			for _bed in 4:   # a bed taken by day wakes the player in the evening: to bed again until it is morning
 				slept = await _sleep_at(inn)
-				if not slept or (TownLife.today(v) > d0 and TownLife.hour_of(v) < 10.0):
+				if not slept or (TownLife.today(v) > d0 and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0):
 					break
 			_gate("JB-night%d" % day, slept and TownLife.hour_of(v) >= 5.5 and TownLife.hour_of(v) < 10.0,
 				"a night at the inn: the player wakes at %.1f h" % TownLife.hour_of(v))
