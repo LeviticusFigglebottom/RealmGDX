@@ -86,7 +86,14 @@ func _watch() -> void:
 	_seen_ids[int(e["id"])] = true
 	draws.append({"id": int(e["id"]), "kind": String(e["kind"]), "pos": e["pos"], "ground": (e.get("ground", {}) as Dictionary).duplicate(),
 		"facts": (e.get("facts", {}) as Dictionary).duplicate(), "vars": (e.get("vars", {}) as Dictionary).duplicate(),
-		"play_s": WildEncounterLog.of(_v.session).play_s(slot), "player": _v.player_actor.global_position})
+		"play_s": _played(_v), "player": _v.player_actor.global_position})
+
+
+## The slot's play clock (WildEncounterLog.play_s; asked by name so the test also runs against the base to show
+## which gates fail there).
+static func _played(v: LivingValley) -> float:
+	var lg: Object = WildEncounterLog.of(v.session)
+	return float(lg.call(&"play_s", v.local_slot)) if lg.has_method(&"play_s") else -1.0
 
 
 ## Each place in the country (the session's roster's), pads as the world has them.
@@ -189,6 +196,7 @@ func _run() -> void:
 		return
 	_v = v
 	_wild = ValleyLife.of(v).provider("wild") as WildEncounters
+	_last_checks = int(WildEncounterLog.of(v.session).slot(v.local_slot)["checks"])     # only the checks made from here on
 	physics_frame.connect(_watch)
 	var plan: Dictionary = v.world.region.design.plan
 	var slot := v.local_slot
@@ -313,7 +321,7 @@ func _run() -> void:
 		for j in range(0, i):
 			if draws[j]["kind"] == draws[i]["kind"] and float(draws[i]["play_s"]) - float(draws[j]["play_s"]) < win_s:
 				reps.append(String(draws[i]["kind"]))
-	var played := WildEncounterLog.of(v.session).play_s(slot)
+	var played := _played(v)
 	_gate("CE6", win_s >= 3600.0 and reps.is_empty() and draws.size() >= 2 and played > 0.0,
 		"no kind is drawn twice within the hour of play (%.0f s played, %d drawn)" % [played, draws.size()],
 		"repeats %s; log %s" % [str(reps), str(lg.map(func(e: Dictionary) -> String: return String(e.get("kind", ""))))])
