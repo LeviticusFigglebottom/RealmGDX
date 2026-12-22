@@ -14,13 +14,15 @@ perks every 25 levels); the names, words and perks are this game's own.
 | Presence / Standing | `charm`, `leadership`, `trade` |
 | Lore / Old Knowing | `medicine`, `stewardship`, `elements` (heat, cold, charge, air), `mysteries` (water, earth, rot, sanctity, mind) |
 
-- **Levels** 0..300. A level step costs `30 + 3 x level` XP.
+- **Levels** 0..300.
 - **Learning limit** = `25 + 20 x attribute + 30 x focus` (x the `limit_scale` setting), at most 300. It is the
   mean a skill settles at: within 10 levels of it learning tapers (down to 10%), at it learning stops. The limit is
   shown on every card; reaching it is told once ("more focus or a stronger <attribute> would take it further").
-- **Rate** = `(0.4 + 0.2 x attribute) x (1 + 0.4 x focus) x taper x skill_speed`. Attributes start at 2 (1..10),
-  focus at 0 (0..5).
-- **Character level** comes from all the XP earned: level n costs `600 + 200 x (n - 1)`. Each level gives one focus
+- **Rate** = `(0.4 + 0.15 x attribute) x (1 + 0.25 x focus) x taper x skill_speed`, doubled below level 25 (a novice
+  learns fast). Attributes start at 2 (1..10), focus at 0 (0..5). `skill_speed` is the New Journey setting
+  `player.skill_rate` (0.25..4, the knob WeaponSkills already read); `limit_scale` (0.5..1.5) is `SkillBook.configure`'s.
+- **Steps**: a level step costs `30 + 3 x level + 0.05 x level^2` XP (tuned by the bots, `CURVES.md`).
+- **Character level** comes from all the XP earned: level n costs `1000 + 600 x (n - 1)`. Each level gives one focus
   point, every third an attribute point.
 - **Perks**: every 25 levels a tier opens (10 tiers) with two perks, side a and side b. The player chooses by the
   fire (after a rest a card offers the waiting choices; "decide later" keeps them). A choice is kept until a

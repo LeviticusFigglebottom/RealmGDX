@@ -118,6 +118,8 @@ func ensure(lv: Node) -> SkillBook:
 		ws.use_recorded.connect(_on_weapon_use)
 	elif ws != null and not ws.perk_gate.is_valid():
 		ws.perk_gate = Callable(_book, &"legacy_allowed")
+	if ws != null and not is_equal_approx(_book.rate_mult, ws.skill_rate):
+		_book.configure({"skill_speed": ws.skill_rate})  # the New Journey setting player.skill_rate speeds every skill
 	return _book
 
 
