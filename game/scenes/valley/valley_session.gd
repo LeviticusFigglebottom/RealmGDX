@@ -2244,7 +2244,13 @@ func sync_all() -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {}
 	valley_map.sync_from_chronicle(chronicle, structure_states)
+	# Quests closed on earlier syncs are not rebuilt (QuestDirector.skip_settled_closed, as the living clock and the
+	# deeds already sync): the walked valley's soak (docs/WORLD_VITALITY.md section P2) measured this call growing with
+	# the journey's closed quests, 0.3 s on the first day to over a second a call within a year (travel, deeds, sleep).
+	var was_skip := quest_director.skip_settled_closed
+	quest_director.skip_settled_closed = true
 	var q_sync := quest_director.sync(chronicle, quest_log, 0)
+	quest_director.skip_settled_closed = was_skip
 	_sync_market_prices_from_chronicle(active_settlement_id)
 	if quest_board != null:
 		quest_board.on_sync(q_sync)

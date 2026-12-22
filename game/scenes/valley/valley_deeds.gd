@@ -81,6 +81,7 @@ func ensure() -> Object:
 	dialogue.coin_word = COIN_WORD
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
+	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
 	update_town_pressure()
 	store.town_mood = int(store.town_pressure) * 10   # a journey that starts mid-crisis opens on a town already feeling it
 	return store
@@ -135,9 +136,101 @@ func sync() -> void:
 	if int(store.tick) < floor_tick:
 		store.advance_ticks(0)
 		store.set_tick(floor_tick)
+	var from_tick := int(store.tick)
 	store.advance_to(target)
+	take_town_news(from_tick, target)
 	for sl: int in slots:
 		reconcile_purse(sl)
+
+
+## Town news (docs/WORLD_VITALITY.md section P2, the walked valley's soak): what the Chronicle records in Belorgard
+## (any kind but deeds, secrets and the player's own comings and goings) and its realm's weightier news (importance
+## NEWS_REALM_FLOOR or more) reaches the people as facts, heard second-hand (hops 1) by one or two residents, and the
+## nightly mingling and the tables spread it. Without it a town nobody acts in heard nothing new after its first night:
+## the soak's quiet Belorgard held one fact all year. At most NEWS_PER_DAY a day, the weightiest first; the facts are
+## held lightly (NEWS_SALIENCE) so they never push a deed out of a full memory first. Living models only
+## (politics.model or economy.model = living, what New Journey makes): classic journeys keep their old talk.
+const NEWS_PER_DAY := 2
+const NEWS_REALM_FLOOR := 0.3
+const NEWS_SALIENCE := 100
+const NEWS_CONFIDENCE := 190
+const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge", &"InjectorStarted"]
+var _news_cursor := 0          # the Chronicle's event count already read (runtime: a load starts from its own count)
+var _news_day := -1
+var _news_today := 0
+
+
+func _living() -> bool:
+	var ov := _JourneyKnobs.overrides_of(session)
+	return String(ov.get("politics.model", "")) == "living" or String(ov.get("economy.model", "")) == "living"
+
+
+## Takes the Chronicle's news with a tick in (from_tick, to_tick] into the people's store. Returns how many facts.
+func take_town_news(from_tick: int, to_tick: int) -> int:
+	if store == null or session == null or session.get(&"chronicle") == null or not _living():
+		return 0
+	var ch: Object = session.chronicle
+	var total := int(ch.call(&"event_count"))
+	if total <= _news_cursor:
+		_news_cursor = mini(_news_cursor, total)
+		return 0
+	var evs: Array = ch.call(&"events_since", _news_cursor, 0.0, false)
+	_news_cursor = total
+	var sid := int(session.get(&"active_settlement_id"))
+	var owner := 0
+	for s_v: Variant in ch.call(&"get_settlements"):
+		if s_v is Dictionary and int((s_v as Dictionary).get("id", 0)) == sid:
+			owner = int((s_v as Dictionary).get("owner", 0))
+			break
+	var picked: Array = []
+	for ev_v: Variant in evs:
+		if not (ev_v is Dictionary):
+			continue
+		var ev: Dictionary = ev_v
+		var t := int(ev.get("tick", 0))
+		var k := int(ev.get("kind", 0))
+		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP:
+			continue
+		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
+		if not here and (owner == 0 or not (owner in (ev.get("realms", []) as Array)) or float(ev.get("importance", 0.0)) < NEWS_REALM_FLOOR):
+			continue
+		picked.append({"ev": ev, "here": here, "w": float(ev.get("importance", 0.0)) + (1.0 if here else 0.0)})
+	if picked.is_empty():
+		return 0
+	picked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if absf(float(a.w) - float(b.w)) > 1e-9:
+			return float(a.w) > float(b.w)
+		return int(a.ev.get("id", 0)) < int(b.ev.get("id", 0)))
+	var hearers: Array = []
+	var ids: Array = store.persons.keys()
+	ids.sort()
+	for id: int in ids:
+		var f := int(store.persons[id].flags)
+		if (f & E.P_ALIVE) != 0 and (f & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0:
+			hearers.append(id)
+	if hearers.is_empty():
+		return 0
+	var n := 0
+	for p: Dictionary in picked:
+		var day := int(p.ev.get("tick", 0)) / 1440
+		if day != _news_day:
+			_news_day = day
+			_news_today = 0
+		if _news_today >= NEWS_PER_DAY:
+			continue
+		_news_today += 1
+		var ev: Dictionary = p.ev
+		var cid := int(ev.get("id", 0))
+		var mag := clampi(int(float(ev.get("importance", 0.3)) * float(E.FX_ONE)), E.FX_ONE / 10, E.FX_ONE * 2)
+		var id: int = store.emit_event(E.EVENT_KINDS[int(ev.kind)], [], int(store.settlement_id) if bool(p.here) else 0, mag,
+			&"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
+		var who: Array = [hearers[posmod(cid, hearers.size())]]
+		if bool(p.here) and hearers.size() > 1:
+			who.append(hearers[posmod(cid / 7 + 1, hearers.size())])
+		for h: int in who:
+			store.add_info(h, id, 1, NEWS_CONFIDENCE, 0, 0, NEWS_SALIENCE)
+		n += 1
+	return n
 
 
 ## Sets the people's town pressure from the Chronicle's own settlement (docs/VISION.md section 2.1): a siege, famine,
@@ -379,7 +472,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	var targets: Array = [victim] if victim != 0 else []
 	var payload: Array = [int(opts.get("coin", 0)), int(opts.get("flags", 0))]
 	var d: Dictionary = Witness.deed(String(kind), agent, targets, place, float(opts.get("magnitude", 1.0)), wit,
-		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), log.size() + 1)
+		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), next_seq())
 	store.submit_deed(d)
 	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
 	reconcile_purse(slot)                       # coin the deed moved (a theft, a gift) lands in the one purse
@@ -394,9 +487,30 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
 		"chronicle_result": ch_res,
 	}
-	log.append(rec)
+	remember(rec)
 	deed_recorded.emit(rec)
 	return rec
+
+
+## The deed log keeps the newest LOG_KEEP records (the walked valley's soak, docs/WORLD_VITALITY.md section P2: it
+## grew by 120 KB of save in a year of play, each record carrying its Chronicle consequences). Each record has its
+## own `seq`, the deed's bubble_seq, so the numbering goes on past the trim.
+const LOG_KEEP := 32
+
+
+## The bubble_seq of the next deed recorded here.
+func next_seq() -> int:
+	if log.is_empty():
+		return 1
+	return int((log.back() as Dictionary).get("seq", log.size())) + 1
+
+
+## Appends `rec` to the deed log with its seq, dropping the oldest records past LOG_KEEP.
+func remember(rec: Dictionary) -> void:
+	rec["seq"] = next_seq()
+	log.append(rec)
+	if log.size() > LOG_KEEP:
+		log = log.slice(log.size() - LOG_KEEP)
 
 
 ## `told_key` (a Person key) hears of event `ev_id` from `teller` at once: told openly, it is no secret any more.
@@ -568,7 +682,7 @@ func band_slew_captain(slot: int, agent: int, pos: Vector3, member_id: String = 
 		"place": place if place != 0 else int(store.venue), "pos": pos, "tick": int(store.tick),
 		"chronicle": "kill_bandit_captain", "chronicle_ok": bool(ch_res.get("ok", false)), "chronicle_result": ch_res,
 	}
-	log.append(rec)
+	remember(rec)
 	deed_recorded.emit(rec)
 	caption.emit("Gorm Ironhand, captain of the crag, is dead: your war band cut him down.", "deed")
 	return rec

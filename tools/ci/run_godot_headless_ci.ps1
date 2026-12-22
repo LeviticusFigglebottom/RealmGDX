@@ -205,6 +205,9 @@ $godotSuites = @(
     @{ Name = "test_valley_town_voices"; Script = "res://scenes/valley/tests/test_valley_town_voices.gd" },
     # The people act on the crisis (TownPressure reasons): activities.json `town` scoring and the residents' town_acts.
     @{ Name = "test_town_acts"; Script = "res://people/tests/test_town_acts.gd" },
+    # Cloud P: the walked valley's soak, a quarter-year with and without a scripted player, bands S1..S13 and their
+    # planted faults (docs/WORLD_VITALITY.md section P2; the year form is tests/world/valley_soak_year.gd).
+    @{ Name = "test_walked_valley_soak"; Script = "res://tests/world/test_walked_valley_soak.gd" },
     @{ Name = "test_takeover_anyone"; Script = "res://tests/slice_ws1/test_takeover_anyone.gd" },
     @{ Name = "test_journey_experiences"; Script = "res://tests/slice_ws1/test_journey_experiences.gd" },
     @{ Name = "test_creator_pregens"; Script = "res://people/creator/tests/test_creator_pregens.gd" },
