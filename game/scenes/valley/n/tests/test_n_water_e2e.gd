@@ -589,6 +589,8 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 				_t += 1.2
 				_hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
 				pass_by = false
+		if int(_t * 10.0) % 10 == 0:
+			_trace(lv, hb, "pass" if pass_by else "out")
 		await _seconds(0.1)
 		_t += 0.1
 	_release_keys()
@@ -603,7 +605,7 @@ func _trace(lv: LivingValley, hb: HorseBody, what: String) -> void:
 		return
 	var a := lv.player_actor
 	var q := Basis(Vector3.UP, hb.heading).inverse() * ((_man["pos"] as Vector3) - hb.global_position)
-	print("    T %s him(%.2f,%.2f) v=%.1f st=%d dir=%s saddle=%s side=%s refusal=%s run=%.1f down=%.2f brace=%.2f fight=%s" % [what, q.x, q.z, hb.speed, a.fsm.state, a.fsm.dir, a.saddle != null,
+	print("    T %s at(%.1f,%.1f) him(%.2f,%.2f) v=%.1f st=%d dir=%s saddle=%s side=%s refusal=%s run=%.1f down=%.2f brace=%.2f fight=%s" % [what, hb.global_position.x, hb.global_position.z, q.x, q.z, hb.speed, a.fsm.state, a.fsm.dir, a.saddle != null,
 		a.saddle.side if a.saddle != null else &"", hb.refusal, a.saddle.run_up if a.saddle != null else 0.0, a.saddle.lance_down if a.saddle != null else 0.0, a.saddle.brace_t if a.saddle != null else 0.0,
 		str(lv.dungeon_fight().last_of(lv.local_slot)).left(170)])
 
