@@ -76,7 +76,7 @@ const WORDS_REL := "settlements/services.json"
 ## Stand-ins with the same placeholders, used only when the theme ships no settlements/services.json "text" key.
 const _NEUTRAL_WORDS := {
 	"money": "%d", "buy": "Buy %s for %d", "buy_hint": "%d left. You hold %d.", "sell": "Sell %s for %d",
-	"sell_hint": "You carry %d.", "leave_stall": "Leave", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
+	"sell_hint": "You carry %d.", "leave_stall": "Leave", "wares": "See what hangs on the boards", "wares_hint": "Arms, clothes and things for the road, bought and sold.", "chest": "Open your chest", "chest_hint": "The house keeps it for you. What lies in it weighs nothing on the road.", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
 	"stall_body": "Wares at %s's own prices.", "fact_purse": "You hold", "fact_stall_purse": "Seller holds",
 	"bed_title": "A Bed", "bed_body": "%s keeps a bed for travellers.", "bed_body_anon": "A bed for travellers.",
 	"fact_night": "A night", "sleep": "Sleep here", "sleep_hint": "Sleep until morning.", "not_tonight": "Not tonight",
@@ -349,6 +349,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		var sp := sf.sell_price(gk, mid)
 		choices.append({"id": "sell:" + String(gk), "text": word("sell") % [ValleySurfaces.display_name(gk), sp],
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
+	if host != null and host.get(&"valley_gear") is ValleyGear:
+		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
 	_card_ctx = {"kind": "stall", "pt": pt}
@@ -375,6 +377,7 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 		"choices": [
 			{"id": "sleep", "text": word("sleep"), "enabled": sf.coin_of(_slot()) >= rate,
 				"hint": word("sleep_hint")},
+			{"id": "chest", "text": word("chest"), "enabled": host != null and host.get(&"valley_gear") is ValleyGear, "hint": word("chest_hint")},
 			{"id": "leave", "text": word("not_tonight"), "enabled": true, "hint": ""},
 		], "show_hints": true}))
 	_sync_modal()
@@ -390,6 +393,15 @@ func _on_choice(id: String) -> void:
 	var pt: Dictionary = _card_ctx["pt"]
 	if id == "leave":
 		close_card()
+		return
+	if id == "wares" or id == "chest":
+		close_card()
+		var vg: ValleyGear = host.get(&"valley_gear")
+		if id == "chest":
+			vg.open_chest(int(s.get(&"active_settlement_id")))
+		else:
+			var sold := tradable((pt["stall"] as Dictionary).get("goods", []), pt["rec"])
+			vg.open_shop(ItemSources.keeper_for(sold))
 		return
 	if id == "sleep":
 		close_card()

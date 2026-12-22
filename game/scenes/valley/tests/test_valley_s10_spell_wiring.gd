@@ -92,6 +92,7 @@ func _run() -> void:
 	var cast_ev := _key_event(&"cast_bolt")
 	_ok(cast_ev != null and not InputMap.has_action(&"cast_touch") and not InputMap.has_action(&"debug_toggle_hints"),
 		"V1 one cast key (%s); no cast_touch action and no hints toggle" % (OS.get_keycode_string(cast_ev.physical_keycode if cast_ev.physical_keycode != KEY_NONE else cast_ev.keycode) if cast_ev != null else "none"))
+	TestArms.give(lv)
 	lv.action_select_weapon_slot(1)                 # the sword: no staff in hand
 	await physics_frame
 	if cast_ev != null:

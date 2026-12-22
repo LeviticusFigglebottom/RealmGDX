@@ -30,6 +30,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const PadNav := preload("res://ui/kit/pad_nav.gd")
 const Card := preload("res://ui/ledger/ledger_card.gd")
+const WhoMay := preload("res://ui/ledger/who_may.gd")
 
 const WINDOW_MATERIAL := "menu_gilt"
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
@@ -47,6 +48,12 @@ var embed_mode := false
 ## ledger with only its mods page. Set before the first open.
 var only_pages: Array[StringName] = []
 
+## The index holds the pages this person has met (who_may.gd); true shows every page.
+var show_all := false
+
+var _met: Dictionary = {}         # StringName -> true: pages met, worked out when the ledger opens and after a verb
+var _now: Dictionary = {}         # StringName -> true: pages that will not wait
+var _turned_to: Dictionary = {}   # StringName -> true: pages opened by name stay in the index
 var _ctx: Dictionary = {}
 var _strings: UiStrings = null
 var _win: UiWindowT
@@ -86,6 +93,8 @@ func bind(ctx: Dictionary) -> void:
 			p.queue_free()
 	_pages.clear()
 	_models.clear()
+	_met.clear()
+	_turned_to.clear()
 	if _open:
 		_show_page(_page_id if _page_id != &"" else _first_page(_chapter))
 
@@ -127,6 +136,7 @@ func get_page(page_id: StringName) -> LedgerPage:
 	p.setup(sp, m, _strings if _strings != null else UiPanelModel.shared_strings(), text_scale)
 	p.acted.connect(func(pid: StringName, vid: String, res: Dictionary) -> void:
 		page_acted.emit(player_slot, pid, vid, res)
+		_sync_met()
 		_sync_index())
 	_pages[page_id] = p
 	return p
@@ -151,6 +161,9 @@ func open(page_id: StringName = &"") -> bool:
 	visible = true
 	if manage_mouse_mode and not was:
 		MouseCaptureOwner.hold(self, &"ledger", true, player_slot)
+	if not was or _met.is_empty():
+		_sync_met()
+	_turned_to[pid] = true
 	_show_page(pid)
 	opened.emit(player_slot, pid)
 	return true
@@ -188,7 +201,7 @@ func index_buttons() -> Array[Button]:
 	if _index_list == null:
 		return out
 	for ch in _index_list.get_children():
-		if ch is Button:
+		if ch is Button and ch.has_meta(&"page_id"):
 			out.append(ch)
 	return out
 
@@ -258,8 +271,35 @@ func _pages_of(ch: StringName) -> Array[StringName]:
 			continue
 		if pid in Specs.BEFORE_THE_JOURNEY and _ctx.get("session") != null and only_pages.is_empty() and pid != _page_id:
 			continue
+		if not show_all and not _met.is_empty() and not _met.has(pid) and not _turned_to.has(pid) and pid != _page_id:
+			continue
 		out.append(pid)
 	return out
+
+
+## Works out which pages this person has met and which will not wait.
+func _sync_met() -> void:
+	_met.clear()
+	_now.clear()
+	var s: Object = _ctx.get("session") as Object
+	if s == null or not only_pages.is_empty():
+		return
+	var holds := WhoMay.standing(s, player_slot)
+	for pid: StringName in Specs.page_ids():
+		if pid in Specs.BEFORE_THE_JOURNEY:
+			continue
+		if WhoMay.met(pid, holds, model_of):
+			_met[pid] = true
+			if WhoMay.pressing(pid, model_of):
+				_now[pid] = true
+
+
+## Every page of the ledger in the index, or only those met.
+func set_show_all(on: bool) -> void:
+	show_all = on
+	if not (_chapter in _chapters()):
+		_show_page(_first_page(_chapters()[0]))
+	_sync_index()
 
 
 func _t(key: String) -> String:
@@ -291,6 +331,8 @@ func _show_page(page_id: StringName) -> void:
 		_page_slot.add_theme_stylebox_override(&"panel", Page.page_ground(mat, false, th))
 		p.refresh()
 		_win.set_title(p.title_text(), p.subtitle_text())
+	if _win.tab_ids() != PackedStringArray(_chapters()) and _chapters().size() > 1:
+		_sync_tabs()
 	if chapter_changed or _win.active_tab() != String(_chapter):
 		_win.select_tab(String(_chapter), false)
 	_sync_index()
@@ -322,7 +364,35 @@ func _sync_index() -> void:
 		b.add_theme_font_size_override(&"font_size", Page.button_px(text_scale) + 1)
 		b.set_meta(&"page_id", pid)
 		b.pressed.connect(func() -> void: _show_page(pid))
+		if _now.has(pid):
+			b.add_child(_now_word())
 		_index_list.add_child(b)
+	if _met.is_empty():
+		return
+	var all := Button.new()
+	all.name = "ShowEveryPage"
+	all.theme_type_variation = &"TextLinkButton"
+	all.text = _t("ledger.index.show_met" if show_all else "ledger.index.show_all")
+	all.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	all.pressed.connect(func() -> void:
+		set_show_all.call_deferred(not show_all))
+	_index_list.add_child(all)
+
+
+## The word on a plaque whose page will not wait.
+func _now_word() -> Label:
+	var l := Label.new()
+	l.name = "Now"
+	l.theme_type_variation = &"SubtitleLabel"
+	l.text = _t("ledger.index.now")
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	l.offset_left = -58.0
+	l.offset_right = -16.0
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override(&"font_color", Art.accent(WINDOW_MATERIAL))
+	return l
 
 
 func _preferred_focus() -> Control:

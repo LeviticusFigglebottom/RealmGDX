@@ -5,7 +5,10 @@ extends Node3D
 ## shows what they are doing (ResidentPoses). Sleeping and indoor residents are simulated but not drawn (tier C).
 ##
 ## Draw cost (AI spec 6, BASELINE.md section 5): a drawn person is one CrowdRig mesh. Only the nearest
-## SHADOW_CASTERS people cast a shadow; everybody past TIER_A_M is posed at 10 Hz; nobody past TIER_B_M is drawn.
+## SHADOW_CASTERS people cast a shadow; the farther off, the seldomer the limbs are posed (pose_step); the body
+## itself moves every frame; nobody past TIER_B_M is drawn.
+## Everybody walks with PathWalk (metres, eased, corners rounded) and gives others room with StepAside; `vel` is how the
+## body really moved, and the legs play exactly that (lane prod-motion).
 
 const TIER_A := 0
 const TIER_B := 1
@@ -17,13 +20,10 @@ const TIER_A_CAP := 12
 const TIER_B_CAP := 24
 const SHADOW_CASTERS := 5
 const MAX_LIT_LANTERNS := 2
-const SEAT_ARRIVE_M := 0.45
-const ARRIVE_M := 0.18
-const MAKE_WAY_M := 1.25
 const HEAD_LOOK_M := 6.0
 ## P1 perf: a drawn resident nearer than this to every local eye (player or camera), or held (talk, fire crew), is
-## posed every frame; beyond it every 2nd frame, beyond POSE_THIRD_M every 3rd, staggered by eid. The body itself
-## still moves every frame; only the limbs' pose waits.
+## posed every frame; beyond it at pose_step's rate, staggered. The body itself still moves every frame; only the
+## limbs' pose waits.
 const POSE_FULL_M := 20.0
 const POSE_THIRD_M := 30.0
 ## Measuring tools switch the distance stagger off to compare (route_perf exp=2). Always true in play.
@@ -83,7 +83,17 @@ class Agent extends RefCounted:
 	var look_hold := 0.0
 	var look_cool := 0.0
 	var pose_accum := 0.0
-	var pose_every := 1           # P1 perf: tier A beyond POSE_FULL_M is posed every 2nd or 3rd frame (see tick)
+	var pose_every := 1           # P1 perf: 1 = posed every frame, 2 or 3 = seldomer (tick, pose_step)
+	var pose_wait := 0.0          # seconds between poses now
+	var walk: PathWalk = null     # the walk being walked (kept through a hold)
+	var base := Vector2.ZERO      # their own place, without the room they give others
+	var aside := StepAside.new()
+	var vel := Vector2.ZERO       # how the body moved in the last frame, m/s
+	var put := Vector3.ZERO       # `pos` as this class last wrote it (somebody else moved them when it differs)
+	var glide_to := Vector3.INF   # held: where the holder walks them (glide), at glide_v
+	var glide_v := 0.0
+	var glide_yaw := NAN
+	var mood_now := -1000
 	var near_last := false
 	var bark_t := 0.0
 	var draws := 0
@@ -123,6 +133,11 @@ var _last_minute := -1
 var _plan_t := 0.0
 var _torn_down := false
 ## Seats a player is sitting on: "player:<slot>" holds the seat in BelorgardPlaces like anybody else (spec 2.6).
+## key -> -100 .. 100, how a resident feels (AiDirector: the valley's PersonStore); invalid: nobody's mood is known.
+var mood_of := Callable()
+var _moves: Array = []                # the players as StepAside movers [{p, v, player}]
+var _eye_was: Array[Vector2] = []
+var _eye_v: Array[Vector2] = []
 var player_seats: Dictionary = {}     # slot -> seat id
 var reseats := 0                      # residents sent to another seat because a player took theirs
 ## Residents whose body something else is walking for now (eid -> true): the valley's bucket response
@@ -439,6 +454,11 @@ func _route(a: Agent, target: Vector2) -> void:
 	a.path_i = 0
 	a.phase = PH_WALK
 	a.seated = false
+	if a.walk == null:
+		a.walk = PathWalk.new()
+	a.walk.start(a.path, from)
+	a.base = from
+	a.aside.at = Vector2.ZERO        # the way was planned from where they stand now, given room and all
 
 
 func _dwell(a: Agent) -> float:
@@ -557,9 +577,9 @@ func tick(dt: float, players: Array = []) -> void:
 		_assign_tiers(pts)
 	var night := clock.is_night()
 	var eyes := _eye_points(pts)
-	var frame := Engine.get_process_frames()
+	_see_players(dt, pts)
 	for a: Agent in agents:
-		_tick_agent(a, dt, pts)
+		_tick_agent(a, dt)
 		if not visuals:
 			continue
 		var want_draw := a.tier != TIER_C and (a.phase == PH_WALK or a.phase == PH_AT) and not a.hidden_as_duelist
@@ -570,17 +590,19 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["build"] = int(_fs["build"]) + 1
 				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
 		if a.rig != null:
-			if a.rig.visible != want_draw:
-				a.rig.visible = want_draw
+			if want_draw or a.rig.visible:
+				a.rig.come_or_go(want_draw, dt)
 			a.drawn = want_draw
 			if want_draw:
-				a.pose_every = _pose_every(a, eyes)
+				_pose_rate(a, eyes)
 				if a.anim != null:
 					a.anim.plant_on = a.pose_every == 1      # feet planted only where they are seen up close
-				if a.pose_every > 1 and (frame + a.eid) % a.pose_every != 0:
+				if a.pose_accum + dt < a.pose_wait and a.anim != null and not a.anim.setting_off(a.speed_now):
 					a.pose_accum += dt              # this frame's time joins the next pose
 					a.rig.position = a.pos
 					a.rig.rotation.y = a.yaw
+					if a.speed_now > 0.0 and a.pose_wait < LEGS_BEYOND_S and a.anim != null:
+						a.anim.legs_on(a.rig, dt)
 					continue
 				var tq := Time.get_ticks_usec()
 				_pose_agent(a, dt, pts, night)
@@ -616,65 +638,158 @@ func _eye_points(pts: Array) -> Array:
 	return out
 
 
-## How often this frame's drawn resident is posed: 1 = every frame. Held (talk, fire crew) or near: always 1.
-func _pose_every(a: Agent, eyes: Array) -> int:
-	if not pose_stagger or a.tier != TIER_A or external_hold.has(a.eid) or eyes.is_empty():
-		return 1
+## How often a drawn resident's limbs are posed: every frame when held (talk, fire crew) or near, else by distance.
+func _pose_rate(a: Agent, eyes: Array) -> void:
+	a.pose_every = 1
+	a.pose_wait = 0.0
+	if not pose_stagger or external_hold.has(a.eid) or eyes.is_empty():
+		return
 	var d := INF
 	for p_v: Variant in eyes:
 		var p := p_v as Vector3
 		d = minf(d, Vector2(a.pos.x - p.x, a.pos.z - p.z).length())
-	if d <= POSE_FULL_M:
-		return 1
-	return 2 if d <= POSE_THIRD_M else 3
+	a.pose_wait = pose_step(d, a.speed_now > 0.0)
+	a.pose_every = 1 if a.pose_wait <= 0.0 else (2 if d <= POSE_THIRD_M else 3)
 
 
-func _tick_agent(a: Agent, dt: float, pts: Array) -> void:
+const LEGS_BEYOND_S := 0.08         # a walker posed this seldom (past 60 m) has no legs of their own between poses
+
+
+## Seconds between two poses of somebody `dist` metres off (0: every frame). A walker's legs are seen to stutter
+## sooner than a stander's arms; between poses their legs walk on alone (RigAnimator.legs_on). A little under the round figures, so 30, 20, 15 and 10 a second come out even at 60 fps.
+static func pose_step(dist: float, walking: bool) -> float:
+	if dist <= POSE_FULL_M:
+		return 0.0
+	if dist <= POSE_THIRD_M:
+		return 0.047
+	if walking:
+		return 0.064 if dist <= 60.0 else LEGS_BEYOND_S
+	return 0.064 if dist <= 45.0 else 0.097
+
+
+## The players as StepAside's movers, with their pace.
+func _see_players(dt: float, pts: Array) -> void:
+	_moves.clear()
+	for i in pts.size():
+		var p := Vector2((pts[i] as Vector3).x, (pts[i] as Vector3).z)
+		if i >= _eye_was.size():
+			_eye_was.append(p)
+			_eye_v.append(Vector2.ZERO)
+		_eye_v[i] = StepAside.pace(_eye_v[i], _eye_was[i], p, dt)
+		_eye_was[i] = p
+		_moves.append({"p": p, "v": _eye_v[i], "player": true})
+
+
+func _tick_agent(a: Agent, dt: float) -> void:
 	a.t += dt
 	if external_hold.has(a.eid):
+		_glide(a, dt)
+		if a.pos != a.put:
+			a.put = a.pos
+			a.base = Vector2(a.pos.x, a.pos.z)
+			a.aside.at = Vector2.ZERO
+		a.aside.v = Vector2.ZERO
+		if a.walk != null:
+			a.walk.v = 0.0                    # off again from a stand when it is over
 		return
+	a.glide_to = Vector3.INF
+	a.glide_yaw = NAN
 	a.speed_now = 0.0
+	a.vel = Vector2.ZERO
 	a.hidden_as_duelist = false
 	if a.phase == PH_INDOORS or a.phase == PH_AWAY:
+		a.put = a.pos
+		a.base = Vector2(a.pos.x, a.pos.z)
 		return
+	if a.pos != a.put:                        # set somewhere by another hand: that is where they are
+		a.base = Vector2(a.pos.x, a.pos.z)
+		a.aside.at = Vector2.ZERO
+		a.aside.v = Vector2.ZERO
+		a.put = a.pos
+	var was := Vector2(a.pos.x, a.pos.z)
+	_live(a, dt)
+	if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
+		_look_round(a)
+	if a.seat_id != "" and a.phase == PH_AT:
+		a.aside.want = Vector2.ZERO          # whoever sits, sits
+		a.aside.shove_s = 0.0
+	var off := a.aside.step(dt)
+	var now := a.base + off
+	if now != was:
+		a.pos = places.ground(now)
+	a.put = a.pos
+	if dt > 0.0 and now.distance_to(was) < 1.0:
+		a.vel = (now - was) / dt
+		a.speed_now = a.vel.length()
+		if a.speed_now < 0.03:
+			a.speed_now = 0.0
+
+
+## A holder (the bucket crew) walks a held resident by saying where to be and how fast; the body goes there smoothly.
+func glide(a: Agent, to: Vector3, pace: float, yaw := NAN) -> void:
+	a.glide_to = to
+	a.glide_v = pace
+	a.glide_yaw = yaw
+
+
+func _glide(a: Agent, dt: float) -> void:
+	if a.glide_to == Vector3.INF or dt <= 0.0:
+		a.vel = Vector2.ZERO                  # the holder writes pos and speed_now itself (watch), or they stand (talk)
+		return
+	if not is_nan(a.glide_yaw):
+		a.yaw = PathWalk.turn(a.yaw, a.glide_yaw, dt)
 	var here := Vector2(a.pos.x, a.pos.z)
+	var to := Vector2(a.glide_to.x, a.glide_to.z) - here
+	var want := (to * 6.0).limit_length(maxf(a.glide_v, 0.6) * 1.15)
+	a.vel = a.vel.move_toward(want, 8.0 * dt)
+	here += a.vel * dt
+	a.pos = places.ground(here) if places != null else Vector3(here.x, a.glide_to.y, here.y)
+	a.speed_now = a.vel.length() if a.vel.length() > 0.05 else 0.0
+
+
+## Who is near enough to be given room.
+func _look_round(a: Agent) -> void:
+	var movers: Array = _moves.duplicate()
+	for o: Agent in agents:
+		if o != a and o.tier == TIER_A and o.phase != PH_INDOORS and o.phase != PH_AWAY and o.pos.distance_squared_to(a.pos) < 9.0:
+			movers.append({"p": Vector2(o.pos.x, o.pos.z), "v": o.vel, "player": false})
+	var walking := a.phase == PH_WALK and a.walk != null
+	a.aside.think(a.base, a.walk.dir if walking else Vector2.ZERO, a.walk.v if walking else 0.0, movers)
+	if walking and a.aside.want != Vector2.ZERO and nav != null and nav.box_index_at(a.base + a.aside.want, 0.3) >= 0:
+		a.aside.want = Vector2.ZERO           # a wall there: walk on, the other gives way
+
+
+## Their day: moves `base` (their own place) and does what the hour asks.
+func _live(a: Agent, dt: float) -> void:
 	if a.phase == PH_WALK:
-		if a.path_i >= a.path.size():
+		if a.walk == null or a.path_i >= a.path.size() and a.walk.done():
 			_arrive(a)
 			return
-		var wp := a.path[a.path_i]
-		var to := wp - here
-		var dist := to.length()
-		var last := a.path_i == a.path.size() - 1
-		var tol := SEAT_ARRIVE_M if (last and a.seat_id != "") else ARRIVE_M
 		var spd := float(WALK_SPEED.get(a.age, 1.44))
 		if a.act.has("speed_mps") and a.final_phase == PH_AT and (a.row.is_empty() or not a.cycle_main):
 			spd = float(a.act["speed_mps"])
-		if dist <= maxf(tol, spd * dt):
-			a.pos = places.ground(wp)
-			a.path_i += 1
-			if a.path_i >= a.path.size():
-				_arrive(a)
-			return
-		var dir := to / dist
-		here += dir * spd * dt
-		a.speed_now = spd
-		a.yaw = _turn(a.yaw, atan2(dir.x, dir.y), 8.0 * dt)
-		here = _make_way(here, pts, dt)
-		a.pos = places.ground(here)
+		if a.walk.pos.distance_to(a.base) > 0.02:       # another hand moved them: on from here
+			a.walk.start(a.path.slice(a.path_i), a.base)
+			a.path = a.path.slice(a.path_i)
+			a.path_i = 0
+		var going := a.walk.step(dt, spd)
+		a.path_i = mini(a.walk.next, a.path.size())
+		a.base = a.walk.pos
+		if a.walk.dir != Vector2.ZERO:
+			a.yaw = PathWalk.turn(a.yaw, atan2(a.walk.dir.x, a.walk.dir.y), dt)
+		if not going:
+			_arrive(a)
 		return
 	# PH_AT: the activity itself.
 	if a.face_yaw_set:
-		a.yaw = _turn(a.yaw, a.target_yaw, 6.0 * dt)
+		a.yaw = PathWalk.turn(a.yaw, a.target_yaw, dt, 4.0)
 	if bool(a.act.get("duelist", false)) and duelist_proxy:
 		a.hidden_as_duelist = true
-	if a.seat_id == "":
-		var pushed := _make_way(here, pts, dt)
-		if pushed.distance_to(here) > 0.0005:
-			a.pos = places.ground(pushed)
-		elif here.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty():
-			_route(a, a.target)      # stepped aside for someone: walk back
-			return
+	if a.seat_id != "":
+		a.base = a.base.move_toward((places.seats[a.seat_id] as Dictionary)["pos"] as Vector2, 0.8 * dt)      # onto the bench
+	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty():
+		_route(a, a.target)      # moved off their place: walk back
+		return
 	if bool(a.act.get("patrol", false)):
 		a.loop_wait -= dt
 		if a.loop_wait <= 0.0:
@@ -734,8 +849,6 @@ func _arrive(a: Agent) -> void:
 	a.phase = PH_AT
 	if a.seat_id != "":
 		a.seated = true
-		var s: Dictionary = places.seats[a.seat_id]
-		a.pos = places.ground(s["pos"] as Vector2)
 	if bool(a.act.get("patrol", false)):
 		a.loop_wait = float(a.act.get("post_wait_s", 8.0))
 		# Turn to the road (the crossroads) while standing at a post.
@@ -754,18 +867,6 @@ func _arrive(a: Agent) -> void:
 static func _turn(from: float, to: float, max_step: float) -> float:
 	var d := wrapf(to - from, -PI, PI)
 	return from + clampf(d, -max_step, max_step)
-
-
-## Steps aside for any player closer than 1.25 m (spec 2.7), every player slot.
-func _make_way(here: Vector2, pts: Array, dt: float) -> Vector2:
-	for p_v: Variant in pts:
-		var p := p_v as Vector3
-		var d := here - Vector2(p.x, p.z)
-		var dist := d.length()
-		if dist < MAKE_WAY_M:
-			var away := d / dist if dist > 0.01 else Vector2(1, 0)
-			here += away * minf((MAKE_WAY_M - dist), 2.2 * dt)
-	return here
 
 
 # ------------------------------------------------------------------ tiers
@@ -813,6 +914,8 @@ func _assign_tiers(pts: Array) -> void:
 		if a.seated:
 			c["seated"] += 1
 		if a.rig != null:
+			if tier == TIER_A:
+				_gait(a)
 			var casts := tier == TIER_A and n_shadow < SHADOW_CASTERS and not a.hidden_as_duelist
 			if casts:
 				n_shadow += 1
@@ -882,12 +985,22 @@ func _build_rig(a: Agent) -> void:
 	rig.position = a.pos
 	rig.rotation.y = a.yaw
 	a.rig = rig
-	a.anim = RigAnimator.new(_style)
+	a.anim = RigAnimator.new(_style).fit(rig)
+	_gait(a)
 	a.anim.on_floor = true
 	a.pose_accum = float(a.eid % 6) * 0.016   # P1 perf: 10 Hz (tier B) poses start staggered, not all on one frame
 	a.anim.ready = false
 	a.held_r = &""
 	a.held_l = &""
+
+
+## How they go: their age, trade and dress, and how they feel today (`mood_of`), taken up again when that changes.
+func _gait(a: Agent) -> void:
+	var mood := int(mood_of.call(a.key)) if mood_of.is_valid() else 0
+	if a.mood_now != -1000 and absi(mood - a.mood_now) < 8:
+		return
+	a.mood_now = mood
+	a.anim.walk = WalkStyle.of(a.look, a.eid, float(mood))
 
 
 func _sync_props(a: Agent, night: bool) -> void:
@@ -905,6 +1018,7 @@ func _sync_props(a: Agent, night: bool) -> void:
 	if want_r != a.held_r:
 		a.rig.hold(&"weapon_r", AiProps.make_prop(want_r) if want_r != &"" else null)
 		a.held_r = want_r
+		a.anim.load_k = 0.8 if want_r == &"sack" else 0.0
 	if want_l != a.held_l:
 		a.rig.hold(&"weapon_l", AiProps.make_prop(want_l) if want_l != &"" else null)
 		a.held_l = want_l
@@ -927,16 +1041,13 @@ func _sync_props(a: Agent, night: bool) -> void:
 func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.rig.position = a.pos
 	a.rig.rotation.y = a.yaw
-	# Tier B is posed at 10 Hz; the body still moves every frame.
 	a.pose_accum += dt
-	if a.tier == TIER_B and a.pose_accum < 0.1:
-		return
 	var pdt := a.pose_accum
 	a.pose_accum = 0.0
 	_sync_props(a, night)
 	var sitting := a.seated and a.phase == PH_AT
 	a.anim.speed = a.speed_now
-	a.anim.local_vel = Vector3(0.0, 0.0, a.speed_now)
+	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	a.anim.sit = &"sit" if sitting else &""
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0)

@@ -45,13 +45,13 @@ const STRINGS := {
 	"ui.cp.tab_overview": "Overview",
 	"ui.cp.tab_companions": "Companions",
 	"ui.cp.tab_properties": "Property",
-	"ui.cp.sec_companions": "ACTIVE COMPANION ROSTER",
-	"ui.cp.sec_properties": "OWNED PROPERTIES & STEWARDSHIP",
-	"ui.cp.btn_dismiss": "DISMISS",
-	"ui.cp.btn_hearth": "SET HEARTH",
-	"ui.cp.btn_lease": "LEASE",
-	"ui.cp.btn_end_lease": "END LEASE",
-	"ui.cp.btn_transfer": "TRANSFER",
+	"ui.cp.sec_companions": "Who rides with you",
+	"ui.cp.sec_properties": "What you own",
+	"ui.cp.btn_dismiss": "Dismiss",
+	"ui.cp.btn_hearth": "Make it home",
+	"ui.cp.btn_lease": "Lease",
+	"ui.cp.btn_end_lease": "End the lease",
+	"ui.cp.btn_transfer": "Transfer",
 	"ui.cp.empty_world": "You keep no retinue and hold no deeds yet.",
 	"ui.cp.empty_party": "You ride alone. Up to four sworn companions may be found at hearths and halls.",
 	"ui.cp.empty_properties": "No deed to land or house is held in your name. Buy a dwelling, or inherit one through probate.",
@@ -337,7 +337,7 @@ func issue_companion_order(order: String, companion_id: String = "") -> Dictiona
 		return res
 
 	clear_error()
-	_status_message = "Order '%s' acknowledged." % order.replace("_", " ").to_upper()
+	_status_message = "Order given: %s." % order.replace("_", " ")
 	command_emitted.emit(player_slot, cmd)
 	companion_order_issued.emit(player_slot, cid, order, res)
 	refresh()
@@ -707,7 +707,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.cp.tab_" + String(tid)).to_upper()
+		tb.text = tr_key("ui.cp.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
@@ -873,7 +873,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		var tier := String(c.get("tier", "neutral"))
 		var badge := String(APPROVAL_BADGES.get(tier, "● Neutral"))
 		var role := String(c.get("archetype", "companion")).replace("_", " ").capitalize()
-		var order_s := String(c.get("current_order", "follow")).replace("_", " ").to_upper()
+		var order_s := String(c.get("current_order", "follow")).replace("_", " ").capitalize()
 
 		var block := VBoxContainer.new()
 		block.name = "CompRow_%s" % cid
@@ -908,7 +908,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		for ord_s: String in ["hold", "follow", "charge"]:
 			var ob := Button.new()
 			ob.name = "Ord_%s" % ord_s
-			ob.text = ord_s.to_upper()
+			ob.text = ord_s.capitalize()
 			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_apply_compact_btn(ob, 4, 2)
 			ob.pressed.connect(issue_companion_order.bind(ord_s, _selected_companion_id))
@@ -1007,12 +1007,12 @@ func _render_companions_tab() -> void:
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "%s · %s" % [String(sel["name"]).to_upper(), String(APPROVAL_BADGES.get(String(sel["tier"]), ""))]
+	hdr.text = "%s · %s" % [String(sel["name"]), String(APPROVAL_BADGES.get(String(sel["tier"]), ""))]
 	_right_box.add_child(hdr)
 
 	var role := String(sel.get("archetype", "")).replace("_", " ").capitalize()
 	_right_box.add_child(_make_small_label("Role: %s · Weapon: %s · Order: %s" % [
-		role, String(sel.get("weapon_family", "")).capitalize(), String(sel.get("current_order", "follow")).to_upper()
+		role, String(sel.get("weapon_family", "")).capitalize(), String(sel.get("current_order", "follow")).capitalize()
 	], "", -1))
 	_right_box.add_child(_make_small_label("Quirk: %s" % String(sel.get("quirk", "")), "SubtitleLabel", -2))
 	_right_box.add_child(_make_small_label("\"%s\"" % String(sel.get("last_bark", "")), "SubtitleLabel", -1))
@@ -1028,7 +1028,7 @@ func _render_companions_tab() -> void:
 	_right_box.add_child(orow)
 	for ord_s: String in CompanionParty.VALID_ORDERS:
 		var ob := Button.new()
-		ob.text = ord_s.replace("_", " ").to_upper()
+		ob.text = ord_s.replace("_", " ").capitalize()
 		ob.theme_type_variation = "PrimaryButton" if ord_s == String(sel.get("current_order", "")) else ""
 		_apply_compact_btn(ob, 5, 2)
 		ob.pressed.connect(issue_companion_order.bind(ord_s, String(sel["companion_id"])))
@@ -1069,7 +1069,7 @@ func _render_properties_tab() -> void:
 		return
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "%s · %s" % [String(sel["label"]).to_upper(), String(sel["settlement_name"]).to_upper()]
+	hdr.text = "%s · %s" % [String(sel["label"]), String(sel["settlement_name"])]
 	_right_box.add_child(hdr)
 
 	var stw := get_property_stewardship(_selected_building_id)
@@ -1081,7 +1081,7 @@ func _render_properties_tab() -> void:
 	))
 	_right_box.add_child(_make_small_label(
 		"Upkeep: %d cp/mo · Tax: %s (Arrears %d cp) · Stewardship: %s".replace(" cp", Page.money()) % [
-			int(sel["upkeep_cp"]), String(sel["tax_status"]).to_upper(),
+			int(sel["upkeep_cp"]), String(sel["tax_status"]).capitalize(),
 			int(sel["tax_arrears_cp"]), String(stw["steward"])
 		], "SubtitleLabel", -2
 	))

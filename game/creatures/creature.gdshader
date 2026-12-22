@@ -17,6 +17,7 @@ uniform int samples = 32;
 uniform int loop_mask = 0;
 uniform float glow_energy = 1.7;
 uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
+uniform bool crisp_cut = false;  // looks share a mesh: what a coat cuts is cut in the full picture, not only in its far mipmaps
 uniform float eye_shine = 0.0;   // eyes give a little light back to whoever they look at
 instance uniform float coat_layer = 0.0;
 instance uniform vec3 tint = vec3(1.0);
@@ -75,7 +76,7 @@ void fragment() {
 		}
 	}
 	vec4 c = texture(coats, vec3(UV, layer));
-	if (c.a < 0.5) {
+	if (c.a < 0.5 || (crisp_cut && textureLod(coats, vec3(UV, layer), 0.0).a < 0.5)) {
 		discard;
 	}
 	int k = int(kind + 0.5);

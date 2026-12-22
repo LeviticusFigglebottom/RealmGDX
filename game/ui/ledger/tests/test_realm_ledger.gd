@@ -243,6 +243,10 @@ func _check_verbs(session: Object, strings: UiStrings) -> void:
 		h0.open(pid)
 		h1.open(pid)
 	await process_frame
+	# A newcomer has met nothing yet: no homestead, craft, court or house page in the short index until they do.
+	var early: Array = Specs.page_ids().filter(func(p: StringName) -> bool: return RealmLedgerHost.WhoMay.met(p, {}, h1.model_of))
+	_ok(early.size() >= 9 and not early.any(func(p: StringName) -> bool: return String(p) in ["homestead", "workshop", "court", "depth", "heist", "institutions", "artisans"]),
+		"L10 a newcomer's index is short: %s" % str(early))
 	var band0: WarBandModel = h0.model_of(&"war_band")
 	var band1: WarBandModel = h1.model_of(&"war_band")
 	var b1_before: Dictionary = band1.summary_card()

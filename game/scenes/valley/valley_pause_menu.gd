@@ -349,8 +349,8 @@ func _apply_theme() -> void:
 
 func _style_column(ts: float, tight: bool) -> void:
 	_panel.theme = Art.theme("menu_gilt", ts)
-	_root_vbox.add_theme_constant_override(&"separation", 4 if tight else 8)
-	_main_view.add_theme_constant_override(&"separation", 4 if tight else 10)
+	_root_vbox.add_theme_constant_override(&"separation", 2 if tight else 8)
+	_main_view.add_theme_constant_override(&"separation", 1 if tight else 10)
 	var btn_px := Metrics.font(17, ts, Metrics.FLOOR_BODY)
 	for b: Button in _menu_buttons:
 		if b == null or not is_instance_valid(b):
@@ -360,7 +360,7 @@ func _style_column(ts: float, tight: bool) -> void:
 		b.add_theme_font_size_override(&"font_size", btn_px + (2 if is_res else 0))
 	for sep: HSeparator in [_sep_top, _sep_exit]:
 		if sep != null:
-			sep.add_theme_constant_override(&"separation", 6 if tight else 14)
+			sep.add_theme_constant_override(&"separation", 3 if tight else 14)
 	_fit_line(_title, Metrics.font(32, ts), 20)
 	var line_px := maxi(Metrics.FLOOR_BODY, Metrics.font(19, ts, Metrics.FLOOR_BODY) - 2)
 	_fit_line(_status, line_px, Metrics.FLOOR_BODY)
@@ -539,6 +539,8 @@ func close(recapture := true) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if scene == null:
 		return
+	if not visible and scene.has_method(&"_exchange_open") and bool(scene.call(&"_exchange_open")):
+		return                      # a body, a chest or a keeper's boards are open: Back is theirs
 	var orch_pre: Variant = scene.get("hud_orchestrator")
 	if not visible and orch_pre is WorldHudOrchestrator and (orch_pre as WorldHudOrchestrator).is_photo_mode_open():
 		var back_or_pause := (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
