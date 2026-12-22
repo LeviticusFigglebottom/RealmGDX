@@ -12,3 +12,10 @@
 | test_swing_contact | PASS 30 checks | 105 |
 
 The fight jobs: aldric (thin + stiletto) runs after table2's job 3 on runner A; bandits after jobs 6 and 8 on runner B.
+
+## Part 2 (14:49 UTC): aldric (thin, stiletto) — exit 0, 667 s, both arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"wpn.blade.thin","enc":"aldric","enemy_swings_per_fight":5.1,"guard_breaks_per_fight":0.0,"hits_per_fight":11.4,"hits_taken_per_fight":0.7,"mean_hp_left":1.0,"mean_time_s":12.3,"mean_win_s":12.3,"parries_per_fight":2.3,"policy":"skilled","ripostes_per_fight":2.3,"runs":30,"staggers_per_fight":0.2,"win_rate":1.0}
+SUMMARY {"arm":"wpn.short.stiletto","enc":"aldric","enemy_swings_per_fight":7.7,"guard_breaks_per_fight":0.0,"hits_per_fight":11.9,"hits_taken_per_fight":0.9,"mean_hp_left":0.47,"mean_time_s":19.5,"mean_win_s":22.1,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.0,"runs":30,"staggers_per_fight":0.0,"win_rate":0.47}
+```
+The bandits job follows on runner B after table2's job 8.
