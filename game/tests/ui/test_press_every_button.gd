@@ -182,7 +182,11 @@ func _windows() -> Array:
 				return v.hud.is_any_overlay_open(),
 			"up": func() -> bool: return v.hud._realm_host != null and v.hud._realm_host.is_open() and v.hud._realm_host.active_page_id() == pid})
 	for s: String in v.overhaul_probe_screens():
-		out.append({"name": "screen:" + s, "open": func() -> bool: return v.overhaul_probe_open(s), "up": func() -> bool: return _anything_up()})
+		var rows: Array = _cards_of(s)
+		if rows.is_empty():
+			out.append({"name": "screen:" + s, "open": func() -> bool: return v.overhaul_probe_open(s), "up": func() -> bool: return _anything_up()})
+		for id: String in rows:          # each of its kind has a card of its own
+			out.append({"name": "screen:%s:%s" % [s, id], "open": func() -> bool: return _open_card(s, id), "up": func() -> bool: return _anything_up()})
 	out.append({"name": "window:chronicle_book", "open": func() -> bool:
 			v.action_toggle_book()
 			return v.hud.is_any_overlay_open(), "up": func() -> bool: return v.hud.is_any_overlay_open()})
@@ -205,6 +209,26 @@ func _windows() -> Array:
 				v.pause_menu._show_settings_view(true, false)
 			return v.pause_menu.is_settings_open(), "up": func() -> bool: return v.pause_menu.is_settings_open()})
 	return out
+
+
+## The stations, road encounters, wilderness sites and waystones of the valley, by the screen that shows them.
+func _cards_of(screen: String) -> Array:
+	var rows: Array = []
+	match screen:
+		"station": rows = v.activity_stations.list_stations() if v.activity_stations != null else []
+		"road_encounter": rows = v.road_encounters.list_encounters() if v.road_encounters != null else []
+		"wilderness_site": rows = v.wilderness_sites.list_sites() if v.wilderness_sites != null else []
+		"waystone": rows = v.pillar_hub.list_waystones() if v.pillar_hub != null else []
+	return rows.map(func(r: Dictionary) -> String: return String(r.get("id", "")))
+
+
+func _open_card(screen: String, id: String) -> bool:
+	match screen:
+		"station": return bool(v.action_open_activity_station(id).get("ok", false))
+		"road_encounter": return bool(v.action_open_road_encounter(id).get("ok", false))
+		"wilderness_site": return bool(v.action_open_wilderness_site(id).get("ok", false))
+		"waystone": return bool(v.action_interact_waystone(id, false).get("ok", false))
+	return false
 
 
 func _anything_up() -> bool:
@@ -426,6 +450,11 @@ func _run() -> void:
 			_record("pause", "MainMenuButton", _words(mb) if is_instance_valid(mb) else "Return to Title", trap.take())
 			outs += 1
 			total += 1
+	var by_place := {}                 # one fault often shows at many buttons: said once each, with where
+	for f: Dictionary in faults:
+		(by_place.get_or_add(String(f["line"]), []) as Array).append("%s '%s'" % [f["window"], f["text"]])
+	for l: String in by_place.keys():
+		print("  FAULT (%d presses) %s\n      at %s" % [(by_place[l] as Array).size(), l, ", ".join(PackedStringArray((by_place[l] as Array).slice(0, 6)))])
 	var stale: Array = []
 	for i in KNOWN.size():
 		if known_pressed.has(i) and not known_hit.has(i):
