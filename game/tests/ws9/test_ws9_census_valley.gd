@@ -17,10 +17,9 @@ func _case() -> void:
 	budgets = {
 		# before WS9 (799aa17, headless: no world visuals): estimate 22, waypost 10 surfaces / 2 shadow / 2 materials
 		# (e3ff8a9's two-surface bake; ~80 boxes before that, ~395 windowed draw calls)
-		# mesh_surfaces 29 -> 30, geometry 27 -> 28 (cloud T ci2): the barrow twin's skeletons come in two looks
-		# (68cd5a9c, combat feel round nine), one crowd MultiMesh per look (Occupants_skeleton_mailed / _ragged), so
-		# the twin draws 5 multimeshes / 6 surfaces, inside its own budget of 6 below. The twin stands 400 m under the
-		# square, out of every view, and counts in these totals only; the square's estimates are unchanged (11 / 26).
+		# 2026-12-21: surfaces 29 -> 30 and geometry 27 -> 28, traced node by node against 2026-12-17: the only node added
+		# since is the barrow's second skeleton look (Occupants_skeleton became _mailed and _ragged, one MultiMesh each: one
+		# draw however many skeletons). The barrow's own budget below already had room for it, the scene's total did not.
 		"estimate_start_view": 22, "estimate_worst_heading": 28, "mesh_surfaces": 30, "geometry": 28,
 		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "RealmTravelWaypost3D.materials": 1,
 		"min_RealmTravelWaypost3D.baked_parts": 70,

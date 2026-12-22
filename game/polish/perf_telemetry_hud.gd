@@ -24,6 +24,7 @@ signal suppression_changed(suppressed: bool)
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const RngLib := preload("res://core/rng.gd")
+const DevGateT := preload("res://core/dev_gate.gd")
 
 const SCHEMA_FORMAT := "realm-perf-telemetry/1"
 const SCHEMA_VERSION := 1
@@ -149,7 +150,11 @@ func _process(delta: float) -> void:
 			refresh_hud()
 
 
+## The key is a developer's: a release export has none (the engine turns this callback on at ready, whatever the HUD that
+## owns the node asked before, so the gate stands here as well).
 func _unhandled_input(event: InputEvent) -> void:
+	if not DevGateT.dev_tools_enabled():
+		return
 	if handle_input_event(event, active_slot):
 		var vp := get_viewport()
 		if vp != null:

@@ -47,6 +47,11 @@ const TORSO_BOX := AABB(Vector3(-5.1, -1.0, -3.0), Vector3(10.2, 7.7, 6.8))   # 
 const ARM_DEPTH := 0.0
 const ELBOW_IN := 0.4     # voxels the wrist's elbow swing may bring the elbow toward the midline
 const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset", "feet"]   # feet: VoxelRig.plant_feet
+## An elbow bends 145 degrees at most: past that the forearm would lie inside the upper arm and its sleeve (test_cover,
+## rolled sleeves in the blade wind-ups). A fist asked for nearer the shoulder than that stays this far out along the
+## same line: shoulder to wrist never shorter than the third side of the triangle with 35 degrees at the elbow.
+const ELBOW_MAX := 145.0
+static var NEAREST := sqrt(UPPER * UPPER + LOWER * LOWER - 2.0 * UPPER * LOWER * cos(deg_to_rad(180.0 - ELBOW_MAX)))
 
 
 ## Near the shoulder a height keeps its place against the face and chest; the further down a hand hangs on the board's
@@ -99,7 +104,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	var sh := s0 + shift
 	to = wrist - sh
 	var miss := maxf(0.0, to.length() - total)
-	var d := clampf(to.length(), 0.05, total - 0.001)
+	var d := clampf(to.length(), NEAREST, total - 0.001)
 	var a := acos(clampf((UPPER * UPPER + d * d - LOWER * LOWER) / (2.0 * UPPER * d), -1.0, 1.0))
 	var dir := to.normalized()
 	var pole: Vector3 = spec.get("pole", Vector3(0.6 * float(side), -0.6, -0.5))
@@ -167,6 +172,8 @@ static func mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 			out[k] = a[k]
 		elif b.has(k):
 			out[k] = b[k]
+	if a.has("slide_l") or b.has("slide_l"):
+		out["slide_l"] = lerpf(float(a.get("slide_l", 0.0)), float(b.get("slide_l", 0.0)), t)
 	if a.has("gear_ik") or b.has("gear_ik"):
 		out["gear_ik"] = (a.get("gear_ik", Vector3.ZERO) as Vector3).lerp(b.get("gear_ik", Vector3.ZERO), t)
 	return out

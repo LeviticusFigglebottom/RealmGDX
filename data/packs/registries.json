@@ -1465,6 +1465,11 @@
    ]
   },
   {
+   "id": "magic.form_looks",
+   "match": "magic/form_looks.json",
+   "collections": []
+  },
+  {
    "id": "magic.forms",
    "match": "magic/forms.json",
    "collections": [
@@ -1722,6 +1727,11 @@
   {
    "id": "monsters.ecology",
    "match": "monsters/ecology.json",
+   "collections": []
+  },
+  {
+   "id": "monsters.forms",
+   "match": "monsters/forms.json",
    "collections": []
   },
   {
@@ -3005,6 +3015,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.dungeons.moods",
+   "match": "themes/*/dungeons/moods.json",
+   "collections": []
   },
   {
    "id": "themes.dungeons.entrances",

@@ -146,10 +146,13 @@ func arrays(wear: Dictionary) -> Array:
 	var seen := {}
 	var cols := PackedColorArray()
 	cols.resize(tones.size())
+	# A bare hand is the face's own skin (one ramp), a step browner: hands are out in the weather, and a hand's back lies
+	# open to the sky where a face stands upright, so in the same paint hands read as white gloves (trades sheet, 12-19).
+	var tan := 0.4 if wear.kind == &"skin" else 0.0
 	for i in tones.size():
-		var t := tones[i]
+		var t := tones[i] + tan
 		if not seen.has(t):
-			seen[t] = shade(ramp, t) if t < NAIL * 0.5 else shade(ramp, t - NAIL).lerp(Color(0.86, 0.66, 0.58), 0.45)
+			seen[t] = shade(ramp, t) if t < NAIL * 0.5 else _nail_of(ramp, t - NAIL)
 		cols[i] = seen[t]
 	var uvs := PackedVector2Array()
 	uvs.resize(tones.size())
@@ -667,6 +670,14 @@ static func _mean(p: PackedVector3Array) -> Vector3:
 
 
 ## A tone on the ramp: 0 its lightest, 1 the working tone.
+## A nail is its own finger's skin, lighter and pinker, and never lighter than the skin allows (on a dark hand a pale
+## nail read as a white tip).
+static func _nail_of(ramp: Array, tone: float) -> Color:
+	var c := shade(ramp, tone)
+	var pink := (ramp[0] as Color) * Color(1.12, 1.0, 0.98)
+	return c.lerp(pink, 0.55)
+
+
 static func shade(ramp: Array, tone: float) -> Color:
 	if tone < 0.0:
 		return (ramp[0] as Color).lerp(Color(1, 1, 1), -0.35 * tone)      # a bright lip

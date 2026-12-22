@@ -2629,7 +2629,9 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	var g34_ok := presets_ok and g32_s0_only and g32_deed_iso and dir_i64_ok and inn_polish_ok and inn_orph_delta == 0
 	_gate("G34", "Pillar 5", g34_ok,
 		"G-32 Onboarding & Inn Polish: 5-preset OpeningArrivalDirector, 2P isolation, lossless $i64 & Marta portrait cam",
-		"presets=%s iso=%s i64=%s inn_cam=%.2fm orphans=%d" % [str(presets_ok), str(g32_s0_only and g32_deed_iso), str(dir_i64_ok), d_marta, inn_orph_delta])
+		"presets=%s iso=%s i64=%s inn_cam=%.2fm orphans=%d inn=%s (dark %s/%s hearth %s well %s thatch %s facing %s wall %s head %.2f tie %s) line=%s" % [str(presets_ok), str(g32_s0_only and g32_deed_iso), str(dir_i64_ok), d_marta, inn_orph_delta, inn_polish_ok, inn_dark.get("visible"), inn_dark.get("los_clear"),
+			(inn_props.get("hearth", {}) as Dictionary).get("within_100m"), (inn_props.get("well", {}) as Dictionary).get("within_100m"), (inn_props.get("thatch", {}) as Dictionary).get("within_100m"),
+			mq.get("front_facing"), mq.get("wall_clear"), float(mq.get("npc_head_frac", 1.0)), inn_dir.slot_summary(0).get("tie_line_delivered") if inn_dir != null else null, marta_first.left(60)])
 	_digest_records["g34_opening_g32"] = {"presets": preset_digests, "coop_digest": dir_dig_a, "inn_polish": inn_polish_ok}
 	p5_persist["opening"] = {"exported": dir_exp, "digest": dir_dig_a, "store": s_coop}
 

@@ -27,6 +27,8 @@ const RISE := 4
 const GOING := 6
 const PLAZA := 10                # half-size of the clear centre of every room
 const NONE := Vector3i(-1, -1, -1)
+const MOOD_PULL := 0.72          # how far a kind's mood (moods.json tints) draws the culture's own stone toward its own
+const RUNES := [["#.#", "##.", "#..", "#..", "#.."], ["#..", "##.", "#.#", "##.", "#.."], ["#.#", "#.#", "###", "#.#", "#.#"], [".#.", "#.#", ".#.", ".#.", ".#."]]
 
 static var _data_cache := {}
 static var _data_mutex := Mutex.new()
@@ -149,6 +151,8 @@ class _B extends RefCounted:
 	var rock_id := 0
 	var snap := PackedByteArray()
 	var snap_on := false
+	var set_piece_rooms := {}
+	const PATCHED := [&"cstone", &"dcobble", &"sashlar", &"sbasalt", &"sbrick", &"dtimber", &"dplank", &"drock", &"dplaster", &"linen", &"bone"]
 
 	func _init(p: Dictionary, lvl: int, g: StringName) -> void:
 		plan = p
@@ -193,7 +197,22 @@ class _B extends RefCounted:
 		_regroup(&"fish", &"sweb", ["#d8d4c8"], VoxelPalette.HANG_SWAY, false, VoxelPalette.Surface.HANG)
 		_regroup(&"bread", &"sash", ["#5a5650", "#6a6660"], 0.0, false, VoxelPalette.Surface.SOIL)
 		_regroup(&"nose", &"srune", ["#5ab8d8"], 0.0, true, VoxelPalette.Surface.STONE)
+		var glows := SiteDungeonPlanner.mood_table("glows")          # window panes, and a crust with fire under it
+		_regroup(&"bathwater", &"moonpane", glows.get("moonpane", []), 0.0, true, VoxelPalette.Surface.GLASS)
+		_regroup(&"gobeye", &"cinder", glows.get("cinder", []), 0.0, true, VoxelPalette.Surface.STONE)
+		var mood := SiteDungeonPlanner.mood(lkind)
+		for g: String in (mood.get("tints", {}) as Dictionary).keys():
+			_pull(StringName(g), mood.tints[g], MOOD_PULL)
 		pal.apply_to(vol)
+
+	## Draws group `g`'s shades `k` of the way toward `hexes` (colours only; a glow stays a glow).
+	func _pull(g: StringName, hexes: Array, k: float) -> void:
+		var gids: Array = pal.groups.get(g, [])
+		var e: Array = pal.get("_entries")
+		for i in mini(gids.size(), hexes.size()):
+			var row: Array = e[int(gids[i])]
+			var to := Color.html(String(hexes[i])).srgb_to_linear()
+			e[int(gids[i])] = [(row[0] as Color).lerp(to, 1.0 if bool(row[2]) else k), row[1], row[2], row[3]]
 
 	## Re-colours the ids of `src` (a group no site level uses) as `name` (as many ids as `hexes`).
 	func _regroup(src: StringName, name: StringName, hexes: Array, sway: float, glow: bool, surface: int) -> void:
@@ -326,7 +345,8 @@ class _B extends RefCounted:
 	func put(x: int, y: int, z: int, g: StringName, shade := -1) -> void:
 		if not inb(x, y, z):
 			return
-		vol.set_voxel(x, y, z, gid(g, shade) if shade >= 0 else pal.pick(g, x, y, z))
+		# stone and wood in soft patches, not a new shade a voxel (that read as static on anything carved)
+		vol.set_voxel(x, y, z, gid(g, shade) if shade >= 0 else (pal.ppick(g, x, y, z, 5.0) if g in PATCHED else pal.pick(g, x, y, z)))
 
 	func put_id(x: int, y: int, z: int, id: int) -> void:
 		if inb(x, y, z):
@@ -357,11 +377,11 @@ class _B extends RefCounted:
 		snap = PackedByteArray()
 
 	## A textured box of `g` (hi exclusive).
-	func box(lo: Vector3i, hi: Vector3i, g: StringName) -> void:
+	func box(lo: Vector3i, hi: Vector3i, g: StringName, shade := -1) -> void:
 		for y in range(maxi(lo.y, 0), mini(hi.y, size.y)):
 			for z in range(maxi(lo.z, 0), mini(hi.z, size.z)):
 				for x in range(maxi(lo.x, 0), mini(hi.x, size.x)):
-					vol.set_voxel(x, y, z, pal.pick(g, x, y, z))
+					put(x, y, z, g, shade)
 
 	func liquid(x: int, y: int, z: int) -> void:
 		if not inb(x, y, z):
@@ -417,8 +437,15 @@ class _B extends RefCounted:
 		for cb: Dictionary in corr_boxes:
 			_skin_corridor(cb)
 		_tick("skin_corr")
+		if not natural and style != "stack":
+			SiteDressingRooms.open_up(self, 0.45)
+			_tick("open_up")
 		_links()
 		_tick("_links")
+		for sp: Dictionary in (plan.get("mission", {}) as Dictionary).get("set_pieces", []):
+			set_piece_rooms[String(sp.get("room", ""))] = int(sp.get("level", -1)) == level
+		SiteDressing.first(self)
+		_tick("_dress_first")
 		_style_pass()
 		_tick("_style_pass")
 		for id: String in room_ids:
@@ -431,6 +458,8 @@ class _B extends RefCounted:
 		_tick("_door_dressing")
 		_mission()
 		_tick("_mission")
+		SiteDressing.dress(self)
+		_tick("_dress")
 		_breach_overlay()
 		_tick("_breach_overlay")
 		_faction_overlay()
@@ -850,7 +879,11 @@ class _B extends RefCounted:
 					return gid(&"dmortar", 1)
 				return gid(&"dflag", int(VoxelVolume.hash3(floori(x / 9.0), floori(z / 9.0), y) * 3.99))
 			"plank":
-				return gid(&"dplank", 1 + int(VoxelVolume.hash3(floori(z / 4.0), floori(x / 23.0), 3) * 2.9))
+				var board := floori(z / 5.0)
+				var butt := x + posmod(board, 3) * 11
+				if posmod(z, 5) == 0 or posmod(butt, 29) == 0:
+					return gid(&"dplank", 0)
+				return gid(&"dplank", 1 + int(VoxelVolume.hash3(board, floori(butt / 29.0), 3) * 2.9))
 			"dirt":
 				if VoxelVolume.hash3(x, y, z) < 0.12:
 					return pal.pick(rock_g, x, y, z)
@@ -974,6 +1007,13 @@ class _B extends RefCounted:
 			if pr.intersects(r):
 				return false
 		return true
+
+	## True when column (x, z) is on one of the room's lanes.
+	func _foot_lane(rm: Dictionary, x: int, z: int) -> bool:
+		for ln: Rect2i in rm.lanes:
+			if ln.has_point(Vector2i(x, z)):
+				return true
+		return false
 
 	func floor_ok(rm: Dictionary, x: int, z: int, ht: int) -> bool:
 		var fy := int(rm.fy)
@@ -1839,7 +1879,24 @@ class _B extends RefCounted:
 	func _rune_band(rm: Dictionary) -> void:
 		if natural or bool(rm.blobby):
 			return
-		_band(rm, int(rm.fy) + 22, &"srune", 1)
+		# words cut in the wall at eye height, a hand's breadth apart, lit from within: not a stripe
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var y0 := int(rm.fy) + 24
+		for side in 4:
+			var ax := 0 if side < 2 else 2
+			var w: int = [lo.z - 1, hi.z, lo.x - 1, hi.x][side]
+			var n := 1 if side in [0, 2] else -1
+			for a in range(lo.x if ax == 0 else lo.z, hi.x if ax == 0 else hi.z):
+				var word := posmod(a, 56)
+				if word >= 24 or posmod(word, 5) > 2 or VoxelVolume.hash3(floori(a / 56.0), side, w) > 0.6:
+					continue
+				var glyph: Array = SiteDungeonBuilder.RUNES[int(VoxelVolume.hash3(floori(a / 5.0), side, w) * 3.99)]
+				for r in 5:
+					var x := a if ax == 0 else w
+					var z := w if ax == 0 else a
+					if String(glyph[4 - r])[posmod(word, 5)] == "#" and solid(x, y0 + r, z) and air(x + (0 if ax == 0 else n), y0 + r, z + (n if ax == 0 else 0)):
+						put(x, y0 + r, z, &"srune")
 
 	## A horizontal band of `g` on the room's walls at height y (h high).
 	func _band(rm: Dictionary, y: int, g: StringName, h: int) -> void:
@@ -1939,7 +1996,7 @@ class _B extends RefCounted:
 		var lava := f.has("lava")
 		var lake := f.has("lake")
 		if shape == "chasm" or lake or lava:
-			var liq := "lava" if (lava or (fluid == "lava" and not lake)) else "water"
+			var liq := "lava" if (lava or lkind.contains("lava") or (fluid == "lava" and not lake)) else "water"
 			_basin(rm, 8, 26 if shape == "chasm" else 10, liq, f.has("islands"))
 		elif shape == "cistern":
 			_basin(rm, 9, 12, "water", false)
@@ -2278,14 +2335,16 @@ class _B extends RefCounted:
 			for x in range(lo.x - 3, hi.x + 3):
 				if inside(rm, x, z):
 					continue
-				for y in range(fy + 2, mini(int(hi.y), fy + 40), 3):
+				for y in range(fy + 2, mini(int(hi.y), fy + 40)):
 					if not solid(x, y, z):
 						continue
-					if VoxelVolume.value_noise(x / 5.0 + y * 0.2, z / 5.0, seed) > 0.8 and (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
+					# seams: thin where two slow noises cross, broken along their length (a stripe read as a stair)
+					var seam := absf(VoxelVolume.value_noise((x + z) / 9.0, y / 7.0, seed) - 0.5)
+					if seam < 0.022 and VoxelVolume.value_noise((x + z) / 14.0, y / 14.0, seed + 5) > 0.55 and VoxelVolume.hash3(x, y, z) < 0.8 \
+							and (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						put(x, y, z, g)
-						put(x, y + 1, z, g)
 		if g == &"scrystal":
-			(anchors.fungus as Array).append(Vector3(rm.c.x, fy + 20, rm.c.y))
+			SiteDressingKit.anchor(self, "crystal", Vector3(rm.c.x, fy + 20, rm.c.y))
 
 	func _bunk(rm: Dictionary) -> void:
 		var p := spot(rm, 14, 7, 12, true)
@@ -2700,11 +2759,45 @@ class _B extends RefCounted:
 			var rm: Dictionary = rooms[String(boss.room)]
 			mission_points["boss"] = {kind = "boss", pos = _boss_dais(rm), room = String(rm.id)}
 
+	## A wall spot (as spot) whose stand point, `off` voxels out from its middle, is clear for a body, with a clear way from it to the middle; NONE when the room is too full.
+	func _spot_facing(rm: Dictionary, sx: int, sz: int, ht: int, off: int) -> Vector3i:
+		for attempt in 14:
+			var p := spot(rm, sx, sz, ht, true, 30)
+			if p == NONE:
+				break
+			(rm.props as Array).pop_back()             # taken again below, for the one that is kept
+			var o := _wall_dir(rm, Rect2i(p.x, p.z, sx, sz))
+			var q := Vector3i(p.x + sx / 2 - o.x * off, p.y, p.z + sz / 2 - o.y * off)
+			var ok := _way_clear(rm, q, 5)
+			for dz in range(-4, 5, 4):
+				for dx in range(-4, 5, 4):
+					if not solid(q.x + dx, q.y - 1, q.z + dz):
+						ok = false
+					for y in range(q.y, q.y + HEAD, 6):
+						if not air(q.x + dx, y, q.z + dz):
+							ok = false
+			if ok:
+				(rm.props as Array).append(Rect2i(p.x, p.z, sx, sz))
+				return p
+		return NONE                                    # too crowded: the caller lays it in the clear middle of the room
+
+	## True when the lane _lane_to_centre would lay from `p` meets nothing already standing.
+	func _way_clear(rm: Dictionary, p: Vector3i, half: int) -> bool:
+		var c: Vector2i = rm.c
+		var a := Rect2i(mini(p.x, c.x) - half, p.z - half, absi(p.x - c.x) + half * 2, half * 2)
+		var b := Rect2i(c.x - half, mini(p.z, c.y) - half, half * 2, absi(p.z - c.y) + half * 2)
+		for pr: Rect2i in rm.props:
+			if pr.intersects(a) or pr.intersects(b):
+				return false
+		return true
+
 	func _key_piece(rm: Dictionary, kind: String) -> Vector3i:
 		var c: Vector2i = rm.c
 		if kind == "key":
-			var p := spot(rm, 6, 6, 12, true, 30)
+			var p := _spot_facing(rm, 6, 6, 12, 8)
 			if p == NONE:
+				put(c.x, rm.fy, c.y, &"bone", 1)
+				put(c.x + 1, rm.fy, c.y, SiteDressingKit.GOLD, 3)
 				return Vector3i(c.x, rm.fy, c.y)
 			box(Vector3i(p.x + 1, p.y, p.z + 1), Vector3i(p.x + 5, p.y + 7, p.z + 5), trim_g)
 			put(p.x + 3, p.y + 7, p.z + 3, &"gold", 3)
@@ -2713,7 +2806,7 @@ class _B extends RefCounted:
 			var pt := Vector3i(p.x + 3 - out.x * 8, p.y, p.z + 3 - out.y * 8)
 			_lane_to_centre(rm, pt, 10)
 			return pt
-		var q := spot(rm, 8, 4, 30, true, 30)
+		var q := _spot_facing(rm, 8, 4, 30, 7)
 		if q == NONE:
 			return Vector3i(c.x, rm.fy, c.y)
 		var out2 := _wall_dir(rm, Rect2i(q.x, q.z, 8, 4))
@@ -2795,16 +2888,17 @@ class _B extends RefCounted:
 		# a chest spot whose access point in front is clear of pillars and props (larger rooms carry pillar rows)
 		var p := NONE
 		var pt := Vector3i.ZERO
-		for attempt in 6:
+		for attempt in 14:
 			var c := spot(rm, 10, 7, 12, true, 30)
 			if c == NONE:
 				break
+			(rm.props as Array).pop_back()
 			var o := _wall_dir(rm, Rect2i(c.x, c.z, 10, 7))
 			var q := Vector3i(c.x + 5 - o.x * 9, c.y, c.z + 3 - o.y * 9)
 			if p == NONE:
 				p = c
 				pt = q
-			var ok := true
+			var ok := _way_clear(rm, q, 5)
 			for dz in range(-4, 5, 4):
 				for dx in range(-4, 5, 4):
 					for y in range(q.y, q.y + HEAD, 6):
@@ -2816,6 +2910,7 @@ class _B extends RefCounted:
 				break
 		if p == NONE:
 			return Vector3i(rm.c.x, rm.fy, rm.c.y)
+		(rm.props as Array).append(Rect2i(p.x, p.z, 10, 7))
 		match kind:
 			"hoard":
 				vol.fill_cone(Vector3(p.x + 5, p.y, p.z + 3.5), 4.0, 5.0, 1.0, ids(&"gold"), 0.5, p.x, true)
@@ -3095,16 +3190,18 @@ class _B extends RefCounted:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
-		for z in range(lo.z, hi.z, 3):
-			for x in range(lo.x, hi.x, 3):
-				if VoxelVolume.hash3(x, z, 51) >= p:
+		# in curtains, longest at their middle, with bare roof between: single strands all over read as a bed of stakes
+		for z in range(lo.z, hi.z):
+			for x in range(lo.x, hi.x):
+				var clump := VoxelVolume.value_noise(x / 7.0, z / 7.0, 53)
+				if clump < 0.68 or VoxelVolume.hash3(x, z, 51) >= p * 14.0:
 					continue
 				var y := fy + HEAD
 				if not air(x, y, z):
 					continue
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
-				var ln := mini(maxlen, y - fy - HEAD - 2)
+				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - HEAD - 2)
 				for k in range(1, ln):
 					put(x, y - k, z, g)
 
