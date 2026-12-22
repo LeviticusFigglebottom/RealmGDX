@@ -246,6 +246,22 @@ Targets (proposed):
 - Total time: under 1 s off-thread.
 - Load: under 3 s.
 
+**What a save leaves in memory** (measured 2026-12-22, Linux headless, `tests/saves/probe_save_memory.gd`):
+
+A decoded save is about ten times its file: 4.7 MB on the disk is 37 MB decoded in the home valley, and 57 MB is
+490 MB in "A Land at War" (its quest director holds 8,243 quests, 47 MB of the file). So nobody keeps one:
+
+- The result of a save (`last_autosave_result`, `save_valley`) has an `envelope` without contents: the header, and per
+  chunk its tag, version, flags, CRC, offset and size.
+- "Is this file whole, and what is its serial?" (the ring, the next serial, the `.bak`, the check after a write) is
+  `SaveGame.check_file`: every length, flag, version and CRC, but the JSON is not decoded. Its answer is remembered
+  by the bytes (size and MD5, 32 of them, some 200 KB). A load still decodes and checks everything.
+- What `validate_file` remembers for the title and the launcher is handed to the load, not copied, and let go once a
+  journey has begun.
+- The copy of the session goes part by part as it becomes words, and is written without a second copy in between.
+
+`tests/saves/test_save_memory.gd` holds this: seven autosaves add at most 8 MB, ten saves with three F5 at most 40.
+
 **Size budget** (proposed; §15.1 already plans LZ4 per chunk above 50 MB):
 
 | Part | Budget | Notes |
@@ -381,7 +397,7 @@ folders) to a chunk.
 | `game/crime/simple_craft_sim.gd` | `LDGR` | slot | per-slot craft sessions and finished item ledger records |
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255). B2 cloud X (docs/cloud/x/companions.md): a `CompanionParty` member may carry `gear` `{item_id, base_id, name, family, archetype}` (the player's weapon a companion carries; the band member's kit in `valley_warband` matches it) and `last_camp_day` (the once-a-night camp nudge), both optional and validated on load. Audit 1 item 7 (`docs/cloud/x/companions.md`): a slot may carry `earned` `{companion_id: how}` (terms earned by a deed or a talk), written only once something is earned and validated on load |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
-| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`). Its `journey` may carry `defeats` = [{slot, outcome, victor, coin_taken, hours, wound}] (ValleyDefeat, cloud T config; read back by `reapply_wounds`; journeys without it load as before). TRVL trip rows: `game/scenes/valley/valley_road_travel.gd`, w travel (docs/cloud/w/reach/travel.md): no adapter of its own. Each trip row of `ValleySession.travel_history_by_slot` (TRVL, per slot) gains `mode` (`road` / `ferry`), `fare_cp` and `encounter_outcome` (`none`, `met`, or the choice made: `paid_toll`, `won`, `fled`, `escaped`, `escorted`, `plundered`, `repelled`, `passed`, `paid_fines`, `refused`, `rode_with_watch`, `listened`, `helped`, `picked`); the counting house rides in the hub M8 `ECON` bank state; a road party still standing when the game is saved is not restored |
+| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`). `TRVL` "home_land_seed": the seed of Belorgard's ground, decided when the journey begins (1; its own seed when the country is on) and only read afterwards; a save without it stands on the ground of its own world_seed. Its `journey` may carry `defeats` = [{slot, outcome, victor, coin_taken, hours, wound}] (ValleyDefeat, cloud T config; read back by `reapply_wounds`; journeys without it load as before). TRVL trip rows: `game/scenes/valley/valley_road_travel.gd`, w travel (docs/cloud/w/reach/travel.md): no adapter of its own. Each trip row of `ValleySession.travel_history_by_slot` (TRVL, per slot) gains `mode` (`road` / `ferry`), `fare_cp` and `encounter_outcome` (`none`, `met`, or the choice made: `paid_toll`, `won`, `fled`, `escaped`, `escorted`, `plundered`, `repelled`, `passed`, `paid_fines`, `refused`, `rode_with_watch`, `listened`, `helped`, `picked`); the counting house rides in the hub M8 `ECON` bank state; a road party still standing when the game is saved is not restored |
 | `game/scenes/valley/valley_extended_save.gd` | `ENVELOPE` | - | Wave 6–10 extended Format-3 adapters (`VOXD` M13+gather voxels, `RSCH` Post-M14+core pillars+all 66/66 M12 sims across `InstitutionalRealmHub`/`RealmEnterpriseHub`/`RealmCivicMartialHub`/`RealmArtisansHub`/`RealmAgrarianHub`/`RealmCourtSpectacleHub`, `KEYF` EpochScrubber, `BUBL/STLH` stealth+heist, `GATH` full gather, `LAIR` lairs, `PLYR` hardship+prefs mirror) |
 | `game/world/institutions/institutional_realm_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 institutional simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/enterprise/realm_enterprise_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 frontier/estate/craft/trade/mercenary simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
@@ -389,7 +405,7 @@ folders) to a chunk.
 | `game/world/artisans/realm_artisans_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 guild & artisan craft simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/agrarian/realm_agrarian_hub.gd` | `RSCH` | world | lazy facade over 9 Tier-2 M12 rural estate, harvest & agricultural works simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
 | `game/world/court_spectacle/realm_court_spectacle_hub.gd` | `RSCH` | world | lazy facade over the final 9 Tier-2 M12 court luxury, sanctuary, fauna & civic spectacle simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
-| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md). Optional `mouth` (region on, in a dungeon slot entered by a dungeon site's mouth): `{id, pos_mm, yaw_mrad, place, slot}`, the way out of that dungeon (`SettlementEntrances.to_save` / `from_save`, docs/slice/b1/ENTRANCES.md); records without it load as before |
+| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md). Optional `mouth` (region on, in a dungeon slot entered by a dungeon site's mouth): `{id, pos_mm, yaw_mrad, place, slot}`, the way out of that dungeon (`SettlementEntrances.to_save` / `from_save`, docs/slice/b1/ENTRANCES.md); records without it load as before. Optional `vitals` `{hp_c, stamina_c, down}` (hundredths; `down`: saved lying beaten, wakes as after a fall at 40 % health); a record without it wakes him whole. Shared, optional `clock` `{sky_c, ahead_c}` (hundredths of a minute): the sky's time of day and how far it has run past the Chronicle's last whole step (`LivingClock.minutes_to_save` / `restore_minutes`); a save without it stands at the Chronicle's minute |
 | `game/people/creator/creator_rules.gd` | `TRVL` | mixed | character creator chunk (`realm-creator/1`: name, appearance, lifepath, discipline, derived, digest) inside the shared section's `journey` (`creator`, `creator_slot`, per-slot `creator_slots`); docs/slice/creator/SCHEMA.md section 5 |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`; since the walked valley's soak the deed log keeps its newest 32 records, each with its `seq`, the store's journal its newest 64-127 entries, and events nobody remembers are forgotten after 60 days, `PersonStore.forget_events`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
 | `game/scenes/valley/valley_deed_consequences.gd` | `none:derived` | - | read-only Chronicle settlement/situation snapshot helper (`snapshot`) for deed-consequence tracking |
@@ -486,7 +502,7 @@ folders) to a chunk.
 | `game/combat/feel/tools/fight_log.gd` | `none:tooling` | - | P3 fight log text and JSON summary under the out folder; temp saves and prefs, never the player's |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
 | `game/rig/figure/tools/figure_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
-| `game/rig/figure/tools/head_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
+| `game/rig/figure/tools/face_dump.gd` | `none:tooling` | - | people lane: the figures' faces as binary, to the dump= path; developer tool |
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/world/dungeons/tools/s_sampler.gd` | `none:tooling` | - | cloud S: the 200-dungeon sample report (Markdown) to the `--out` path given; never the player's |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
@@ -499,6 +515,7 @@ folders) to a chunk.
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
 | `game/rig/figure/tools/face_board.gd` | `none:tooling` | - | People lane: a picture tool; writes a sheet of faces to the path given on its command line |
 | `game/tools/combat_anim/pose_dump.gd` | `none:tooling` | - | weapons lane: joint positions of a pose, binary dump to compare two trees |
+| `game/tools/combat_anim/saddle_dump.gd` | `none:tooling` | - | weapons lane: the same for a rider fighting from the saddle |
 | `game/tools/perf/title_save_notice.gd` | `none:tooling` | - | perf: plants a damaged save in a folder of its own and photographs the title |
 | `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
@@ -514,6 +531,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
 | `game/tools/visual_audit/s10_spell_frames.gd` | `none:tooling` | - | dungeons lane: s10_perf.json and frames under its out= folder; scratch saves under user://s10_frames, never the player's |
 | `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
+| `game/world/nature/tools/dump_plants.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/fp_combat_frames.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/mount_b_frames.gd` | `none:tooling` | - | mount-b: mount_b_measures.json and frames under its out= folder; scratch saves under user:// |
 | `game/tools/visual_audit/prod_ui_frames.gd` | `none:tooling` | - | |
@@ -527,6 +545,12 @@ folders) to a chunk.
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
+| `game/world/fauna/tools/fauna_frames.gd` | `none:tooling` | - | cloud L fauna: numbers beside its frames, under the out folder |
+| `game/world/region/tools/biome_look_frames.gd` | `none:tooling` | - | cloud L looks: numbers beside its frames, under the out folder |
+| `game/world/region/tools/biome_look_sheets.gd` | `none:tooling` | - | cloud L looks: the sheet's numbers beside its pictures, under the out folder |
+| `game/world/region/tools/region_tour.gd` | `none:tooling` | - | look lane: its live mode's ready and done marks beside its frames, under the live= folder |
+| `game/world/region/tools/flora_pictures.gd` | `none:tooling` | - | cloud L flora: numbers beside its pictures, under the out folder |
+| `game/world/roadside/tools/roadside_dump.gd` | `none:tooling` | - | cloud L roadside: the dump of a design's roadside, under the out folder |
 | `game/tools/ui_plates/dump_models.gd` | `none:tooling` | - | ui lane: the models and pages the plate engraver draws from, written as JSON under its out= folder; no player data |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |

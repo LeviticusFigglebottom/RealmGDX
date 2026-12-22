@@ -1,0 +1,553 @@
+{
+ "format": "realm-lands-poi-style",
+ "schema_version": 1,
+ "doc": "How a place of interest reads its culture and biome (docs/cloud/l/POIS.md). `roles`: each material role the set-piece grammar draws with, as a list of candidates tried in order; a candidate is a palette group name or a token: biome.<role> (data/biomes/<id>.json palette.roles), biome.walls / biome.walls1 / biome.frame / biome.roof (settlement.materials), culture.walls / culture.walls1 / culture.frame / culture.roof (data/cultures/<id>.json architecture.materials_default), culture.door / culture.banner (architecture.colours). The first that names a known group wins. A group's colours come from the biome's palette, then data/biomes/_shared_palette.json, then `groups` here. `traits`: what a biome family does to every place (snow on tops, sand drifted against walls, moss, char). `stone_by_family`: ruins in these families are built of the biome's own stone (sandstone in the desert, basalt on the ash). `max_shades`: shades kept a group; `palette_budget`: the most palette ids a place may use (the test holds it).",
+ "max_shades": 3,
+ "palette_budget": 96,
+ "roles": {
+  "stone": [
+   "biome.stonewall",
+   "culture.stone",
+   "biome.cliff",
+   "ashlar"
+  ],
+  "stone2": [
+   "biome.deep",
+   "dstone"
+  ],
+  "rubble": [
+   "biome.cliff",
+   "stone"
+  ],
+  "timber": [
+   "culture.frame",
+   "biome.frame",
+   "oak"
+  ],
+  "plank": [
+   "plank"
+  ],
+  "logwall": [
+   "biome.logwall",
+   "logwall"
+  ],
+  "wall": [
+   "culture.walls",
+   "biome.walls",
+   "plast"
+  ],
+  "roof": [
+   "culture.roof",
+   "biome.roof",
+   "thatch"
+  ],
+  "ground": [
+   "biome.top",
+   "grass"
+  ],
+  "soil": [
+   "biome.sub",
+   "dirt"
+  ],
+  "path": [
+   "biome.path",
+   "path"
+  ],
+  "accent": [
+   "biome.accent",
+   "flower"
+  ],
+  "moss": [
+   "moss"
+  ],
+  "leaf": [
+   "oakleaf"
+  ],
+  "bark": [
+   "bark"
+  ],
+  "deadwood": [
+   "deadwood"
+  ],
+  "iron": [
+   "iron"
+  ],
+  "rust": [
+   "rust"
+  ],
+  "rope": [
+   "rope"
+  ],
+  "cloth": [
+   "culture.banner",
+   "canvas"
+  ],
+  "canvas": [
+   "canvas"
+  ],
+  "hide": [
+   "hide"
+  ],
+  "door": [
+   "culture.door",
+   "dplank"
+  ],
+  "bone": [
+   "bone"
+  ],
+  "char": [
+   "char"
+  ],
+  "ash": [
+   "ash"
+  ],
+  "ember": [
+   "ember"
+  ],
+  "lamp": [
+   "lamp"
+  ],
+  "glow": [
+   "arcane"
+  ],
+  "crystal": [
+   "biome.glowstone",
+   "arcane"
+  ],
+  "snow": [
+   "snow"
+  ],
+  "sand": [
+   "biome.drift",
+   "biome.shore",
+   "sand"
+  ],
+  "straw": [
+   "straw"
+  ],
+  "crop": [
+   "crop"
+  ],
+  "water": [
+   "dwater"
+  ],
+  "stain": [
+   "stain"
+  ],
+  "blood": [
+   "blood"
+  ],
+  "flesh": [
+   "meat"
+  ],
+  "gold": [
+   "gold"
+  ],
+  "dark": [
+   "dark"
+  ],
+  "web": [
+   "web"
+  ],
+  "egg": [
+   "egg"
+  ],
+  "feather": [
+   "feather"
+  ]
+ },
+ "biome_role_tokens": {
+  "stonewall": [
+   "sandstone",
+   "granite",
+   "limestone",
+   "basalt",
+   "redrock",
+   "tombstone",
+   "drystone",
+   "flintwall",
+   "found",
+   "mudbrick",
+   "temple_stone",
+   "chalkrock",
+   "cliffrock"
+  ],
+  "logwall": [
+   "logwall"
+  ],
+  "drift": [
+   "dunesand",
+   "redsand",
+   "ash",
+   "snow",
+   "alkali"
+  ],
+  "glowstone": [
+   "bluecrystal",
+   "arcanevein",
+   "fissureglow",
+   "sporeglow",
+   "veinglow",
+   "ghostlight"
+  ]
+ },
+ "culture_stone": {
+  "ashlar": "ashlar",
+  "brick": "brick",
+  "rubble_mismatch": "cobble",
+  "adobe_block": "adobe"
+ },
+ "stone_by_family": [
+  "arid",
+  "hot",
+  "volcanic",
+  "highland",
+  "dark",
+  "arcane",
+  "coastal"
+ ],
+ "traits": {
+  "cold": {
+   "snow_cap": 1.0,
+   "logs": true
+  },
+  "highland": {
+   "moss": 0.35
+  },
+  "arid": {
+   "drift": 0.6
+  },
+  "hot": {
+   "drift": 0.8
+  },
+  "wetland": {
+   "moss": 0.8,
+   "reeds": true
+  },
+  "tropical": {
+   "moss": 1.0,
+   "vines": true
+  },
+  "temperate": {
+   "moss": 0.5
+  },
+  "coastal": {
+   "moss": 0.3
+  },
+  "volcanic": {
+   "drift": 0.4,
+   "char": 0.5
+  },
+  "dark": {
+   "char": 0.4,
+   "moss": 0.2
+  },
+  "arcane": {
+   "moss": 0.2
+  },
+  "subterranean": {
+   "moss": 0.3
+  }
+ },
+ "groups": {
+  "dirt": [
+   "#6b4a2b",
+   "#5c3f24",
+   "#7a5533"
+  ],
+  "stone": [
+   "#6c6860",
+   "#5c5854",
+   "#807870"
+  ],
+  "dstone": [
+   "#4c4844",
+   "#3e3a36",
+   "#54504a"
+  ],
+  "wood": [
+   "#5a3c22",
+   "#4a3018",
+   "#6a4628"
+  ],
+  "plank": [
+   "#7a5534",
+   "#6c4a2c",
+   "#86603c"
+  ],
+  "dplank": [
+   "#4a3019",
+   "#5a3b20",
+   "#6a4628"
+  ],
+  "oak": [
+   "#5e4630",
+   "#4c3826",
+   "#3c2c1e"
+  ],
+  "doak": [
+   "#3e2c1e",
+   "#30221a",
+   "#241a12"
+  ],
+  "pinebark": [
+   "#3a2418",
+   "#4a2e1e",
+   "#5a3a26"
+  ],
+  "bark": [
+   "#2e2016",
+   "#3a2a1c",
+   "#463222"
+  ],
+  "deadwood": [
+   "#6e6458",
+   "#5a5046",
+   "#83796c"
+  ],
+  "iron": [
+   "#3a3a3c",
+   "#505256"
+  ],
+  "rust": [
+   "#6a3a22",
+   "#7e4a2a",
+   "#5a3020"
+  ],
+  "ashlar": [
+   "#9a9286",
+   "#8a8276",
+   "#7a7268"
+  ],
+  "cobble": [
+   "#6e6a62",
+   "#7e7a70"
+  ],
+  "found": [
+   "#7c7870",
+   "#6a665e"
+  ],
+  "brick": [
+   "#8e4a30",
+   "#7c3f28",
+   "#9c5638"
+  ],
+  "plast": [
+   "#d8c8a8",
+   "#cdbb98",
+   "#e2d4b6"
+  ],
+  "thatch": [
+   "#a88a48",
+   "#967a3e",
+   "#b89a56"
+  ],
+  "reed": [
+   "#8c7648",
+   "#7c6840",
+   "#9c8452"
+  ],
+  "straw": [
+   "#c4a256",
+   "#b08e44",
+   "#9c7c38"
+  ],
+  "crop": [
+   "#b8a048",
+   "#a89040",
+   "#7a8a3a"
+  ],
+  "tile": [
+   "#a4523a",
+   "#924631",
+   "#b0603f"
+  ],
+  "canvas": [
+   "#c8bc9c",
+   "#b8ac8c",
+   "#d6cbab"
+  ],
+  "rope": [
+   "#a08a5c",
+   "#8c7850"
+  ],
+  "paint": [
+   "#7a2a22",
+   "#2a4a6a"
+  ],
+  "redpaint": [
+   "#7a2a22",
+   "#6a221c"
+  ],
+  "tar": [
+   "#221c18",
+   "#2e2620"
+  ],
+  "madder": [
+   "#8a2a24",
+   "#a2362c"
+  ],
+  "woad": [
+   "#2a4a7a",
+   "#22406a"
+  ],
+  "saffron": [
+   "#c8962a",
+   "#b8862a"
+  ],
+  "plum": [
+   "#5e2e4e",
+   "#4a2440"
+  ],
+  "tunic": [
+   "#6a9aa0",
+   "#46797f"
+  ],
+  "hide": [
+   "#a08060",
+   "#8a6a4c",
+   "#b89470"
+  ],
+  "fur": [
+   "#7a6450",
+   "#5a4838"
+  ],
+  "bone": [
+   "#b4ac96",
+   "#d8d2bc",
+   "#9c9480"
+  ],
+  "char": [
+   "#1c1612",
+   "#2a201a",
+   "#241c16"
+  ],
+  "ash": [
+   "#6a6660",
+   "#57534e"
+  ],
+  "ember": [
+   "#ff7424",
+   "#c2400e"
+  ],
+  "lamp": [
+   "#ffe08a"
+  ],
+  "arcane": [
+   "#7ad8ff",
+   "#b49cff"
+  ],
+  "dark": [
+   "#1c140c"
+  ],
+  "moss": [
+   "#3c5a22",
+   "#4a6a28",
+   "#2e481a"
+  ],
+  "oakleaf": [
+   "#2c4a1a",
+   "#3a6022",
+   "#48742a"
+  ],
+  "grass": [
+   "#5c7c2c",
+   "#66882f",
+   "#4f6e26"
+  ],
+  "tuft": [
+   "#6a8e30",
+   "#7a9c38"
+  ],
+  "path": [
+   "#8a6a44",
+   "#7d5f3c"
+  ],
+  "flower": [
+   "#d84a4a",
+   "#e8c040"
+  ],
+  "snow": [
+   "#f4f6fa",
+   "#e8ecf4",
+   "#dce2ee"
+  ],
+  "dunesand": [
+   "#e0b870",
+   "#d4a860",
+   "#ecc888"
+  ],
+  "sand": [
+   "#c2a86c",
+   "#b39a60"
+  ],
+  "dwater": [
+   "#1e4652",
+   "#2a6070"
+  ],
+  "stain": [
+   "#3a2a20",
+   "#2e221a"
+  ],
+  "blood": [
+   "#6a1410",
+   "#801a14"
+  ],
+  "meat": [
+   "#6a2c1a",
+   "#8a3a24"
+  ],
+  "gold": [
+   "#b08a22",
+   "#e0b840"
+  ],
+  "web": [
+   "#d8d8d0",
+   "#c4c4bc"
+  ],
+  "egg": [
+   "#d8cfb0",
+   "#bfb48e",
+   "#9aa07a"
+  ],
+  "feather": [
+   "#3a342e",
+   "#5a5048"
+  ],
+  "drystone": [
+   "#8a857c",
+   "#77736b",
+   "#9a948a"
+  ],
+  "flintwall": [
+   "#3a3a3c",
+   "#d8d4c8",
+   "#4a4846"
+  ],
+  "limestone": [
+   "#cfc8b4",
+   "#bdb6a2",
+   "#ddd6c2"
+  ],
+  "mudbrick": [
+   "#9a7a52",
+   "#8a6c48",
+   "#aa8a60"
+  ],
+  "basalt": [
+   "#36363a",
+   "#2c2c30",
+   "#424246"
+  ],
+  "tombstone": [
+   "#8c8c88",
+   "#7a7a76",
+   "#9c9c96"
+  ],
+  "temple_stone": [
+   "#7a8270",
+   "#6a7262",
+   "#8a927e"
+  ]
+ }
+}

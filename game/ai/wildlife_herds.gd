@@ -94,6 +94,9 @@ var _area := Rect2()
 var _live_cells := {}            # entity id of a placed cell -> true
 var _herd_n := 0
 var _stream_wait := 0.0          # the cells are looked at five times a second (a galloping horse covers 3 m)
+## Region on (cloud L fauna): (species, Vector2) -> bool, whether a herd of that species belongs at a point of the
+## country (RegionFauna.wildlife_allows, by the biomes there). Unset = everywhere, as before; Belorgard always.
+var allow_fn := Callable()
 var _twilight: Array = [[4.5, 7.5], [18.0, 21.5]]
 
 
@@ -293,6 +296,8 @@ func _place_cell(cx: int, cz: int) -> void:
 		n = cur.next_int_range(1, 2)
 	var centre := Vector2((float(cx) + cur.next_range(0.2, 0.8)) * cell, (float(cz) + cur.next_range(0.2, 0.8)) * cell)
 	if not _place_ok(centre):
+		return
+	if streamed and allow_fn.is_valid() and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(centre) and not bool(allow_fn.call(species, centre)):
 		return
 	_herd_n += 1
 	var spread := 5.0 if species == "deer" else (2.5 if species == "rabbit" else (4.0 if species in ["boar", "crow"] else 3.5))

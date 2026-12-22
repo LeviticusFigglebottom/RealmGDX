@@ -182,7 +182,7 @@ class PlayerAdapter extends RefCounted:
 	func load_shared_dict(d: Variant) -> Dictionary:
 		if not (d is Dictionary):
 			return {"ok": false, "error": "valley_player shared section is not a Dictionary"}
-		for k: String in ["road_encounters_state", "wilderness_sites_state", "activity_stations_state", "caravans_state"]:
+		for k: String in ["road_encounters_state", "wilderness_sites_state", "activity_stations_state", "caravans_state", "clock"]:
 			if (d as Dictionary).has(k) and not ((d as Dictionary)[k] is Dictionary):
 				return {"ok": false, "error": "valley_player.%s is not a Dictionary" % k}
 		_shared = (d as Dictionary).duplicate(true)
@@ -263,6 +263,19 @@ static func player_yaw(d: Dictionary) -> float:
 	return float(d.get("yaw_mrad", 0)) / 1000.0
 
 
+## What is left of him (optional `vitals`; a record without it wakes him whole, as before it): hundredths, and `down` when
+## he lay beaten. A load gives back what the save held, never more (QA AUDIT_PLAYTEST_2).
+static func make_vitals(v: Vitals, down: bool) -> Dictionary:
+	return {"hp_c": roundi(v.hp * 100.0), "stamina_c": roundi(v.stamina * 100.0), "down": down or v.hp <= 0.0}
+
+
+## Puts `d` (a record's `vitals`) into `v`. Who was saved lying beaten is up as after a fall: `up_frac` of his health.
+static func restore_vitals(d: Dictionary, v: Vitals, up_frac: float) -> void:
+	var hp := float(d.get("hp_c", v.max_hp * 100.0)) / 100.0
+	v.hp = v.max_hp * up_frac if bool(d.get("down", false)) else clampf(hp, 0.01, v.max_hp)
+	v.stamina = clampf(float(d.get("stamina_c", v.max_stamina * 100.0)) / 100.0, 0.0, v.max_stamina)
+
+
 static func _is_whole(v: Variant) -> bool:
 	return (v is int) or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))
 
@@ -285,6 +298,10 @@ static func validate_player_slot(d: Dictionary) -> String:
 	var mouth_err := SettlementEntrances.validate_save(d.get("mouth"))    # optional (ENTRANCES.md): the mouth gone in by
 	if mouth_err != "":
 		return mouth_err
+	var vit: Variant = d.get("vitals", {})
+	if not (vit is Dictionary) or not _is_whole((vit as Dictionary).get("hp_c", 0)) or not _is_whole((vit as Dictionary).get("stamina_c", 0)) \
+			or not ((vit as Dictionary).get("down", false) is bool):
+		return "vitals must hold whole hp_c and stamina_c, and down as a bool"
 	var lo: Variant = d.get("loadout", {})
 	if not (lo is Dictionary):
 		return "loadout must be a Dictionary"

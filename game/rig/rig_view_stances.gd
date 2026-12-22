@@ -246,7 +246,19 @@ const SHORT := {
 const HILT_IN_VIEW := {
 		&"overhead_wind": {fist = [0.90, 0.40, 0.48], blade = Vector3(0.06, 0.90, 0.43), fore = Vector3(0.58, -0.64, 0.50)},
 }
-const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
+## Throws through his own eyes (Throwing): the javelin beside the right eye, its shaft running out to the crosshair, so the aim is
+## read along it; the axe, the knife and the stone up behind the ear, at the edge of the view.
+const JAVELIN := {
+		&"overhead_wind": {fist = [0.86, 0.34, 0.40], tip = [0.53, 0.49], fore = Vector3(0.45, -0.70, 0.55)},
+		&"overhead_mid": {fist = [0.66, 0.44, 0.72], tip = [0.51, 0.49], fore = Vector3(0.30, -0.45, 0.84)},
+		&"overhead_end": {fist = [0.44, 1.02, 0.60], blade = Vector3(-0.30, -0.55, -0.78), fore = Vector3(0.45, -0.60, 0.66)},
+}
+const FROM_THE_EAR := {
+		&"overhead_wind": {fist = [0.88, 0.26, 0.42], blade = Vector3(0.10, 0.86, 0.50), fore = Vector3(0.40, -0.78, 0.48)},
+		&"overhead_mid": {fist = [0.62, 0.46, 0.72], blade = Vector3(-0.05, 0.55, -0.83), fore = Vector3(0.30, -0.45, 0.84)},
+		&"overhead_end": {fist = [0.42, 1.02, 0.58], blade = Vector3(-0.35, -0.60, -0.72), fore = Vector3(0.45, -0.60, 0.66)},
+}
+const ITEM_SWINGS := {&"javelin": JAVELIN, &"throwing_axe": FROM_THE_EAR, &"throwing_knife": FROM_THE_EAR, &"sling_stone": FROM_THE_EAR, &"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
 
 ## The lowest place of the way back to the hold: the fist sinks out of the view and the point leads up into the hold from the
 ## lower right. (Stage four: brought home along the bottom with the point hanging, the last thing seen of every cut was a butt
@@ -335,7 +347,13 @@ const SHIELDS := {
 }
 
 ## The reins: both fists low and close before the body, the weapon carried low.
+## A couched lance through his own eyes: the fist low at the right, the shaft running out over her ears to the crosshair.
+const LANCE := {fist = [0.80, 0.94, 0.56], tip = [0.555, 0.60], fore = Vector3(0.40, -0.55, 0.72)}
 const RIDE_R := {grip = Vector3(0.24, -0.42, -0.85), blade = Vector3(0.45, -0.50, -0.74), fore = Vector3(0.42, -0.70, 0.58)}
+## A shaft (a tail longer than RIDE_TAIL_M behind the fist) is carried upright at his right: laid down as a sword is, its butt
+## stood before his eyes.
+const RIDE_HAFT := {grip = Vector3(0.42, -0.44, -0.82), blade = Vector3(0.08, 0.95, -0.30), fore = Vector3(0.42, -0.70, 0.58)}
+const RIDE_TAIL_M := 0.15
 const RIDE_L := {grip = Vector3(-0.24, -0.42, -0.85), up = Vector3(-0.30, 0.30, -0.90), elbow = Vector3(-0.35, -0.70, 0.62)}
 
 ## The view's share of a swing per direction (degrees: pitch, yaw, roll) for [coil, drive, follow-through].

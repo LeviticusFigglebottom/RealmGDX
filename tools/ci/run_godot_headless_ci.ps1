@@ -66,8 +66,12 @@ function Resolve-GodotConsole {
 $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
+    @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
+    @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
+    @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
+    @{ Name = "test_water_query_wired"; Script = "res://scenes/valley/tests/test_water_query_wired.gd" },
     @{ Name = "test_data_packs"; Script = "res://core/tests/test_data_packs.gd" },
     @{ Name = "test_mod_pack_multi_layer_stress"; Script = "res://core/tests/test_mod_pack_multi_layer_stress.gd" },
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
@@ -120,6 +124,8 @@ $godotSuites = @(
     @{ Name = "test_config_chronicle_reach"; Script = "res://tests/config_live/test_config_chronicle_reach.gd" },
     @{ Name = "test_config_seed_worlds"; Script = "res://tests/config_live/test_config_seed_worlds.gd" },
     @{ Name = "test_config_region_reach"; Script = "res://tests/config_live/test_config_region_reach.gd" },
+    @{ Name = "test_config_live_look_knobs"; Script = "res://tests/config_live/test_config_live_look_knobs.gd" },
+    @{ Name = "test_water"; Script = "res://world/water/tests/test_water.gd" },
     @{ Name = "test_config_live_phase_b_reach"; Script = "res://tests/config_live/test_config_live_phase_b_reach.gd" },
     @{ Name = "test_config_live_wave6_reach"; Script = "res://tests/config_live/test_config_live_wave6_reach.gd" },
     @{ Name = "test_config_live_wave7a_world_systems"; Script = "res://tests/config_live/test_config_live_wave7a_world_systems.gd" },
@@ -130,6 +136,7 @@ $godotSuites = @(
     @{ Name = "test_config_live_wave10_culture_biomes_world"; Script = "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd" },
     @{ Name = "test_config_live_wave12_rng_salts"; Script = "res://tests/config_live/test_config_live_wave12_rng_salts.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
+    @{ Name = "test_audio_buses"; Script = "res://audio/tests/test_audio_buses.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
@@ -306,7 +313,9 @@ $godotSuites = @(
     @{ Name = "test_valley_mounts"; Script = "res://scenes/valley/tests/test_valley_mounts.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
+    @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
+    @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
@@ -418,6 +427,9 @@ $godotSuites = @(
     # mouth by real game events (door, rest, market, board, Aldric's spar, straw men, the crag, the stable), and a skip.
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
     @{ Name = "test_orientation_save_and_multislot"; Script = "res://quests/tests/test_orientation_save_and_multislot.gd" },
+    @{ Name = "test_orientation_never_sticks"; Script = "res://quests/tests/test_orientation_never_sticks.gd" },
+    @{ Name = "test_orientation_card_moves_on"; Script = "res://tests/prod_quest/test_orientation_card_moves_on.gd" },
+    @{ Name = "test_health_and_minute"; Script = "res://tests/saves/test_health_and_minute.gd" },
     @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
     # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
     # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
@@ -451,7 +463,9 @@ $godotSuites = @(
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
+    @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
+    @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
     @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" },
     @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
@@ -548,12 +562,16 @@ if ($Profile -eq "full") {
         @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
         @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
         @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
+        # Cloud CT (INBOX 15:55 ET): every button a player can see is pressed once in a real valley; any engine error line fails it (about ten minutes).
+        @{ Name = "test_press_every_button"; Script = "res://tests/ui/test_press_every_button.gd" },
         @{ Name = "test_l10n_string_table"; Script = "res://tests/l10n/test_l10n_string_table.gd" },
         @{ Name = "test_ui_reskin"; Script = "res://scenes/inn/tests/test_ui_reskin.gd" },
         @{ Name = "test_m6_integrated"; Script = "res://scenes/menu/tests/test_m6_integrated.gd" },
         @{ Name = "test_hamlet_integration"; Script = "res://scenes/hamlet/tests/test_hamlet_integration.gd" },
         @{ Name = "test_valley_polish"; Script = "res://scenes/valley/tests/test_valley_polish.gd" },
         @{ Name = "test_save_behind_play"; Script = "res://core/tests/test_save_behind_play.gd" },
+        @{ Name = "test_save_memory"; Script = "res://tests/saves/test_save_memory.gd" },
+        @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
         @{ Name = "test_overhaul_p1_ui_detox"; Script = "res://tests/test_overhaul_p1_ui_detox.gd" },
         @{ Name = "test_overhaul_p2_perf_and_viewmodel"; Script = "res://polish/tests/test_overhaul_p2_perf_and_viewmodel.gd" },

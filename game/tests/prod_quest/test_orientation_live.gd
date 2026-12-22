@@ -214,11 +214,11 @@ func _run() -> void:
 	var tick_before := int(s.chronicle.call(&"get_tick"))
 	v.action_context_interact()
 	await _frames(3)
-	# Lane N time (QA audit 1 item 8): the Flagon asks on a card first; by night its "sleep" takes the room.
-	var rest_q := ValleyRest.of(v)
-	if rest_q.card_open() and rest_q.choice_ids().has("sleep"):
-		rest_q._card.choice_selected.emit("sleep")
-		await _frames(3)
+	# The room is asked for on a card now (price, hour of waking); the player says yes.
+	var bed := v.hud_orchestrator.interaction_card.call(&"choice_button", "sleep") as Button if v.hud_orchestrator.is_interaction_card_open() else null
+	if bed != null:
+		bed.pressed.emit()
+	await _frames(3)
 	var tick_after := int(s.chronicle.call(&"get_tick"))
 	var hour_after := FlagonDoor.valley_minute_of_day(v) / 60
 	_note_card(v)

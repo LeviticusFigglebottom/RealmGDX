@@ -13,6 +13,8 @@ const S := 1.0 / 16.0
 
 static var _dirs: Array[String] = []
 static var _cache: Dictionary = {}
+## Workers read this too: a cache several threads write without a lock is freed twice or read half made.
+static var _lock := Mutex.new()
 
 
 ## Another folder of species (and an outfits/ folder in it), searched before the game's own.
@@ -71,6 +73,13 @@ static func _read(rel: String) -> Dictionary:
 
 ## The species with everything it extends folded in (read-only, cached).
 static func load_species(id: String) -> Dictionary:
+	_lock.lock()
+	var d := _species_locked(id)
+	_lock.unlock()
+	return d
+
+
+static func _species_locked(id: String) -> Dictionary:
 	var key := "s:" + id
 	if not _cache.has(key):
 		var d := _read(id + ".json")
@@ -84,9 +93,12 @@ static func load_species(id: String) -> Dictionary:
 
 static func load_outfit(id: String) -> Dictionary:
 	var key := "o:" + id
+	_lock.lock()
 	if not _cache.has(key):
 		_cache[key] = _read("outfits/" + id + ".json")
-	return _cache[key] as Dictionary
+	var d := _cache[key] as Dictionary
+	_lock.unlock()
+	return d
 
 
 ## A species dressed in its outfits.
@@ -98,7 +110,7 @@ static func dressed(id: String, outfits: Array = []) -> Dictionary:
 	for o: Variant in outfits:
 		var od := load_outfit(String(o)).duplicate(true)
 		if od.is_empty():
-			push_error("CreatureSpec: no outfit %s" % o)
+			push_error("CreatureSpec: no outfit %s" % str(o))
 			continue
 		var paint: Array = (d.get("paint", []) as Array) + (od.get("paint", []) as Array)
 		od.erase("paint")
@@ -133,7 +145,7 @@ static func _merge_named(a: Array, b: Array) -> Array:
 	for bv: Dictionary in b:
 		var at := -1
 		for i in out.size():
-			if out[i] is Dictionary and (out[i] as Dictionary).get("name") == bv["name"]:
+			if out[i] is Dictionary and str((out[i] as Dictionary).get("name", "")) == str(bv["name"]):
 				at = i
 		if bool(bv.get("drop", false)):
 			if at >= 0:

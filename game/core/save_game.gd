@@ -130,7 +130,16 @@ static var _hdr_by_tag: Dictionary = {}
 static var _hdr_by_name: Dictionary = {}
 
 
+static var _tables_lock := Mutex.new()    # an autosave is written on a worker
+
+
 static func _ensure_tables() -> void:
+	_tables_lock.lock()
+	_tables_locked()
+	_tables_lock.unlock()
+
+
+static func _tables_locked() -> void:
 	if _crc_table.is_empty():
 		_crc_table.resize(256)
 		for i in 256:
@@ -678,7 +687,7 @@ static func _parse_header_v2(data: PackedByteArray, pos_ref: Array, env: Diction
 	return {"ok": true}
 
 
-static func _check_sections(chunk: Dictionary, spec: Dictionary, env: Dictionary) -> Dictionary:
+static func _check_sections(chunk: Dictionary, spec: Dictionary, env: Dictionary, keep: bool = true) -> Dictionary:
 	var unp := unpack_sections(chunk["payload"])
 	if not bool(unp["ok"]):
 		return _err(String(unp["code"]), String(unp["error"]))
@@ -711,7 +720,7 @@ static func _check_sections(chunk: Dictionary, spec: Dictionary, env: Dictionary
 			return _err("slot_range", "%s: section for slot %d but player_slot_count = %d" % [tag, key, slot_count])
 		elif key >= SHARED_SECTION:
 			return _err("slot_range", "%s: section key %d is not a player slot" % [tag, key])
-		if (fl & F_JSON) != 0:
+		if (fl & F_JSON) != 0 and keep:
 			var dec := decode_json_payload(s["payload"])
 			if not bool(dec["ok"]):
 				return _err("json", "%s section %s: %s" % [tag, label, dec["error"]])
@@ -744,7 +753,11 @@ static func _check_pslt(chunk: Dictionary, env: Dictionary) -> Dictionary:
 	return {"ok": true}
 
 
-static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) -> Dictionary:
+## `keep` false: the header, every length, flag, version and checksum, but the JSON is not decoded and nothing of the
+## contents is held on to: a chunk is {tag, version, flags, crc, offset, bytes, migrated}. A decoded save is about ten
+## times its file (a land at war: 57 MB on the disk, 490 MB decoded), so whoever only asks "is it whole, and what does
+## its header say" reads it this way. A load always decodes.
+static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}, keep: bool = true) -> Dictionary:
 	_ensure_tables()
 	var mig_map := DEFAULT_MIGRATIONS if migrations.is_empty() else migrations
 	if data.size() < 16:
@@ -885,7 +898,7 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		if ver < cur_ver:
 			for step_v in range(ver, cur_ver):
 				var mname := "migrate_%s_v%d_to_v%d" % [tag, step_v, step_v + 1]
-				if not mig_map.has(mname):
+				if not bool(mig_map.has(mname)):
 					return _err("no_migration", "chunk '%s' v%d needs %s, which is not registered" % [tag, ver, mname])
 				var fn: Variant = mig_map[mname]
 				if fn is Callable:
@@ -899,10 +912,10 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		if (flags & F_LZ4) != 0:
 			(env["warnings"] as Array).append("%s: LZ4-compressed payload not decoded by reader (CRC checked)" % tag)
 		elif (flags & F_SECTIONED) != 0:
-			var sc_res := _check_sections(chunk, spec, env)
+			var sc_res := _check_sections(chunk, spec, env, keep)
 			if not bool(sc_res["ok"]):
 				return sc_res
-		elif (flags & F_JSON) != 0:
+		elif (flags & F_JSON) != 0 and keep:
 			var dec := decode_json_payload(chunk["payload"])
 			if not bool(dec["ok"]):
 				return _err("json", "%s: %s" % [tag, dec["error"]])
@@ -915,6 +928,8 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		if tag == "JRNL":
 			env["chronicle_end_offset"] = pos
 
+		if not keep:
+			chunk = {"tag": tag, "version": chunk["version"], "flags": flags, "crc": crc, "offset": off, "bytes": ln, "migrated": chunk["migrated"]}
 		chunks.append(chunk)
 		chunks_by_tag[tag] = chunk
 
@@ -977,7 +992,7 @@ static func _write_bytes_raw(path: String, data: PackedByteArray) -> String:
 		if mk != OK:
 			return "cannot create directory %s (err %d)" % [parent, mk]
 	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
+	if not is_instance_valid(f):
 		return "cannot open %s for write (err %d)" % [path, FileAccess.get_open_error()]
 	if at_step.is_valid():                 # a check that stops the program here: with half of the file written
 		f.store_buffer(data.slice(0, data.size() >> 1))
@@ -1073,6 +1088,58 @@ static func validate_slot_filename(filename: String) -> String:
 	return ""
 
 
+## read_envelope(data, {}, false) and the save's serial, remembered by the bytes themselves (their size and MD5): the ring
+## of autosaves, the serials and the .bak ask the same files again at every save, and each answer cost a whole decode.
+const CHECKED_MAX := 32
+static var _checked: Dictionary = {}           # "size|md5" -> {ok, code, error, envelope (without contents), serial}
+static var _checked_mutex := Mutex.new()
+
+
+static func check_bytes(data: PackedByteArray) -> Dictionary:
+	if data.is_empty():
+		return {"ok": false, "code": "truncated", "error": "empty file", "envelope": {}, "serial": -1}
+	var hc := HashingContext.new()
+	hc.start(HashingContext.HASH_MD5)
+	hc.update(data)
+	var key := "%d|%s" % [data.size(), hc.finish().hex_encode()]
+	_checked_mutex.lock()
+	var hit: Dictionary = (_checked[key] as Dictionary).duplicate(true) if _checked.has(key) else {}
+	_checked_mutex.unlock()
+	if not hit.is_empty():
+		return hit
+	var res := read_envelope(data, {}, false)
+	var env: Dictionary = res.get("envelope", {})
+	var out := {"ok": bool(res["ok"]), "code": String(res["code"]), "error": String(res["error"]), "envelope": env,
+		"serial": int((env.get("header", {}) as Dictionary).get("save_serial", -1))}
+	_checked_mutex.lock()
+	if _checked.size() >= CHECKED_MAX:
+		_checked.erase(_checked.keys()[0])
+	_checked[key] = out.duplicate(true)
+	_checked_mutex.unlock()
+	return out
+
+
+## validate_file for whoever needs the answer and the header only: the same fields, an envelope without its contents.
+static func check_file(path: String) -> Dictionary:
+	var abs_p := _abs_path(path)
+	_heal_file(abs_p)
+	if not FileAccess.file_exists(abs_p):
+		return {"ok": false, "path": abs_p, "code": "io", "error": "file not found: %s" % abs_p, "envelope": {}, "mtime": 0, "serial": -1}
+	var out := check_bytes(FileAccess.get_file_as_bytes(abs_p))
+	out["path"] = abs_p
+	out["mtime"] = FileAccess.get_modified_time(abs_p)
+	return out
+
+
+## Lets go of the save validate_file keeps decoded for the next to ask (the title, the launcher and the load ask one
+## after the other). Called once a journey has begun: nobody asks again, and it is hundreds of megabytes.
+static func forget_read() -> void:
+	_memo_mutex.lock()
+	_memo_key = ""
+	_memo = {}
+	_memo_mutex.unlock()
+
+
 ## Atomic write (*.tmp -> re-read validate -> keep-last-good .bak -> rename over target).
 static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool = true, backup_path: String = "") -> Dictionary:
 	if path.strip_edges() == "":
@@ -1086,10 +1153,11 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	if werr != "":
 		return {"ok": false, "code": "io", "error": werr}
 	var verify_bytes := FileAccess.get_file_as_bytes(tmp_p)
-	var check := read_envelope(verify_bytes)
+	var check := check_bytes(verify_bytes)
+	verify_bytes = PackedByteArray()
 	if not bool(check["ok"]):
 		DirAccess.remove_absolute(tmp_p)
-		return {"ok": false, "code": String(check["code"]), "error": "post-write validation failed: %s" % check["error"]}
+		return {"ok": false, "code": String(check["code"]), "error": "post-write validation failed: %s" % str(check["error"])}
 	if at_step.is_valid():
 		at_step.call("the new file is whole")
 
@@ -1097,7 +1165,7 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	# the disk: a copy made now would be as fresh as the new file, and a power cut could take both. (`heal` closes the gap.)
 	if keep_backup and FileAccess.file_exists(abs_p):
 		var prev_bytes := FileAccess.get_file_as_bytes(abs_p)
-		var prev_check := read_envelope(prev_bytes)
+		var prev_check := check_bytes(prev_bytes)
 		if bool(prev_check["ok"]):
 			var bak_tmp := bak_p + TMP_SUFFIX
 			_swap_mutex.lock()
@@ -1134,7 +1202,8 @@ static var _memo: Dictionary = {}
 static var _memo_mutex := Mutex.new()
 
 
-static func validate_file(path: String, migrations: Dictionary = {}) -> Dictionary:
+## `take`: for the one who asks last (a load): what is remembered is handed over, not copied, and nothing is kept.
+static func validate_file(path: String, migrations: Dictionary = {}, take: bool = false) -> Dictionary:
 	var abs_p := _abs_path(path)
 	_heal_file(abs_p)
 	if not FileAccess.file_exists(abs_p):
@@ -1150,7 +1219,10 @@ static func validate_file(path: String, migrations: Dictionary = {}) -> Dictiona
 		hc.update(data)
 		key = "%s|%d|%s" % [abs_p, data.size(), hc.finish().hex_encode()]
 		_memo_mutex.lock()
-		var hit: Dictionary = _memo.duplicate(true) if key == _memo_key else {}
+		var hit: Dictionary = (_memo if take else _memo.duplicate(true)) if key == _memo_key else {}
+		if take:
+			_memo_key = ""
+			_memo = {}
 		_memo_mutex.unlock()
 		if not hit.is_empty():
 			hit["mtime"] = mtime
@@ -1161,7 +1233,7 @@ static func validate_file(path: String, migrations: Dictionary = {}) -> Dictiona
 	var env: Dictionary = res["envelope"]
 	var serial := int((env["header"] as Dictionary).get("save_serial", -1))
 	var out := {"ok": true, "path": abs_p, "code": "", "error": "", "envelope": env, "mtime": mtime, "serial": serial}
-	if key != "":
+	if key != "" and not take:
 		var keep := out.duplicate(true)
 		_memo_mutex.lock()
 		_memo_key = key
@@ -1189,9 +1261,9 @@ static func validate_or_backup(path: String) -> Dictionary:
 
 ## Loads and validates a save file; if primary is corrupt or truncated, automatically recovers from .bak
 ## (or explicit backup_path, e.g. ironman.prev.rlmsav).
-static func load_file_with_recovery(path: String, backup_path: String = "", migrations: Dictionary = {}) -> Dictionary:
+static func load_file_with_recovery(path: String, backup_path: String = "", migrations: Dictionary = {}, take: bool = false) -> Dictionary:
 	var abs_p := _abs_path(path)
-	var primary := validate_file(abs_p, migrations)
+	var primary := validate_file(abs_p, migrations, take)
 	if bool(primary["ok"]):
 		return {
 			"ok": true,
@@ -1207,7 +1279,7 @@ static func load_file_with_recovery(path: String, backup_path: String = "", migr
 	var bak_code := ""
 	var bak_error := ""
 	if FileAccess.file_exists(bak_p):
-		var bak := validate_file(bak_p, migrations)
+		var bak := validate_file(bak_p, migrations, take)
 		if bool(bak["ok"]):
 			return {
 				"ok": true,
@@ -1292,7 +1364,7 @@ static func pick_last_good(slot_dir: String, migrations: Dictionary = {}) -> Dic
 static func next_serial(slot_dir: String) -> int:
 	var best := 0
 	for p: String in list_saves(slot_dir, false):
-		var r := validate_file(p)
+		var r := check_file(p)
 		if int(r["serial"]) > best:
 			best = int(r["serial"])
 	return best + 1
@@ -1307,7 +1379,7 @@ static func autosave_target(slot_dir: String, rotate: int = 3) -> String:
 		var p := abs_d.path_join("auto.%d%s" % [i, SAVE_EXT])
 		if not FileAccess.file_exists(p):
 			return p
-		var r := validate_file(p)
+		var r := check_file(p)
 		cands.append({"ok_rank": 1 if bool(r["ok"]) else 0, "serial": int(r["serial"]), "idx": i, "path": p})
 	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if int(a["ok_rank"]) != int(b["ok_rank"]):
@@ -1503,7 +1575,7 @@ static func write_chronicle_v3(path: String, base_bytes: PackedByteArray, game_c
 	var abs_p := _abs_path(path)
 	var base_check := read_envelope(base_bytes)
 	if not bool(base_check["ok"]):
-		return {"ok": false, "code": String(base_check["code"]), "error": "Chronicle snapshot invalid: %s" % base_check["error"]}
+		return {"ok": false, "code": String(base_check["code"]), "error": "Chronicle snapshot invalid: %s" % str(base_check["error"])}
 	var base_env: Dictionary = base_check["envelope"]
 	var merged_chunks: Array = (base_env["chunks"] as Array).duplicate()
 	for c_v in game_chunks:

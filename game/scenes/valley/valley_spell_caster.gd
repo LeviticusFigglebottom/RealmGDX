@@ -981,14 +981,14 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 		t = _part("watch_" + wk, t)
 		s.fire.step(STEP_DT)
 		t = _part("fire", t)
-		if m9_bridge != null:
+		if is_instance_valid(m9_bridge):
 			var trig := m9_bridge.step_site(s, knobs)
 			for ev: Dictionary in trig:
 				rune_triggered.emit(ev)
 		s.deeds.tick = s.region.tick
 		if results.has(s.site_id):
 			var v: Node = views.get(s.site_id, null)
-			if v != null and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
+			if is_instance_valid(v) and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
 				(v.get_child(0) as ValleyMatterView).queue_built(results[s.site_id])
 		_part("meshes_queued", t)
 	if crew_sync.is_valid():

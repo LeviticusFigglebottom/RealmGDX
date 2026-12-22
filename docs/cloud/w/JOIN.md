@@ -1,0 +1,20 @@
+# The join of `cloud-z-all` 48e000a1 and `trial-s4b` 1a96e6f7: what was kept where both cured the same fault
+
+One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle: `chronicle/` is unchanged on PT since the merge base b2389d7a
+(checked with `git diff`), so the cloud's is taken whole; PT changed `gdx/` (region) and `gdx_figure/` (sculptor): the DLLs of both are PT's sources.
+
+- **E above ground**: the cloud's one rule (`LivingValley.key_use`: the HUD's words and the key's act from one place; `test_z_e_rule` walks from New Journey and has a planted fault). From PT: nothing on the ground (`is_down`), `test_key_as_told`. The forge's row stands before the barrow's stair (cloud).
+- **E below ground**: PT's `dungeon_prompt` (the HUD names the way out). It ends the cloud's silent way out at a site level's entry.
+- **A place's chest, clue or person** (PT's `PoiHooks`, country on) had no words on the HUD: it is one more row in the one rule now, so the key still never acts unnamed.
+- **The Flagon's room**: the cloud's card (`ValleyRest`: by night only, waiting by day, the watch's warrant); PT's own card is out. Both tests stay; `test_esc_takes_the_top` opens the cloud's card.
+- **Sleep and the clock**: the cloud's `pass_minutes` / `visible_minute` (a sleep before midnight no longer wakes a day late); PT's helper for the same is out.
+- **The minute after a load**: PT's (`LivingClock.minutes_to_save`). The cloud's `sky_to_chronicle` runs first and serves saves without a minute; it ran last and would have wiped the saved one.
+- **Being downed**: the cloud's `ValleyDefeat`; a friendly bout with Ser Aldric stays PT's (he gets up whole, no hours, no coin, no wound).
+- **Fighting from the saddle**: PT's `SaddleFight` has the body, the cloud's `ValleySaddle` the rules.
+- **Esc**: PT's (`back_is_taken`).
+- **Warnings of foes** (`DungeonBestiary`): PT's "he must know of him" and the cloud's leash and call, in one condition.
+- **A blow's cost**: PT's thrown weapons and the cloud's stamina skill, both.
+- **Caches read by workers** (`TextGrammar.shared`, `SiteDungeonPlanner.theme_kinds`): PT's lock around the cloud's by-theme cache.
+- **`TextGrammar`, `DialogueService`, `MagicSystem`** conflicted whole only for their line ends: merged on one line end (LF, the cloud's); no line was lost by either side.
+- **Shipped caches**: neither side's; baked again on the join.
+- **`theme_lint` baseline**: the cloud's total and PT's reasoned raises (12978 + 80 = 13058).

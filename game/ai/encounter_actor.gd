@@ -47,6 +47,7 @@ var _lunge_left := 0.0
 func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: String, shield_kind: String, id: int, weapon_id := "") -> void:
 	standalone = false
 	archetype = arch
+	ArmsWorn.strip(desc, arch, shield_kind)       # no second shield on his back, no dirk he does not fight with
 	setup(desc, p_style, RigBake.material(), null, &"", id)
 	collision_mask = 0                     # placed, never slid
 	anim.walk = WalkStyle.of(null, id)
@@ -63,6 +64,7 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier)
 	if weapon != null:
 		rig.hold(&"weapon_r", weapon)
+		ArmsWorn.hang(rig, [], weapon)
 	if not shield_kind.is_empty():
 		shield = WeaponKit.make_shield(shield_kind, tier)
 		if shield != null:

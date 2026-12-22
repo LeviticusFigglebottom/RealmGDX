@@ -26,6 +26,7 @@ signal combat_hit(hit_info: Dictionary)
 signal parry_triggered(parry_info: Dictionary)
 signal loot_dropped(drop_info: Dictionary)
 signal spar_completed(spar_info: Dictionary)
+signal duelist_said(text: String, call_watch: bool)
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
@@ -39,6 +40,10 @@ const AI_TICK_RADIUS_M := 95.0
 const BANDIT_AGGRO_RADIUS_M := 22.0
 const WOLF_AGGRO_RADIUS_M := 18.0
 const SPAR_YIELD_HP_RATIO := 0.15
+const SPAR_MAX_S := 180.0            # a bout nobody has won by now is over
+const SPAR_LEFT_M := 25.0            # so is one the hero has walked away from
+const STRAYS_FORGOTTEN_S := 90.0     # cuts at him that nobody asked for are counted this long: the third is the watch's
+const PARTED_S := 4.0                # he stands back with his blade down this long, then he is at his post again
 ## What the hero's arrows and bolts strike: physics layer 5 only (HitSweeper.HURT_LAYER). Bodies that block a walker
 ## are separate (a fighter is a RigActor on the actor layer; a dummy has its own post).
 const HIT_COLLIDER_LAYER := 1 << 4
@@ -691,7 +696,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"spar_active": bool(spec.get("spar_active", false)),
 		"aggro": false,
 		"alive": true,
-		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | defeated
+		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | parted | defeated
 		"state_t": 0.0,
 		"cooldown_t": 0.65,
 		"stagger_t": 0.0,
@@ -1238,12 +1243,18 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var hit_dir: Vector3 = params.get("hit_dir", Vector3.FORWARD) as Vector3
 	var hit_stop_ms := int(params.get("hit_stop_ms", 60))
 
-	# Friendly duelist auto-enters spar if struck cleanly during practice.
 	if kind == "duelist" and not bool(target.get("present", true)):
 		return {"hit": false, "target_id": tid, "reason": "away"}
+	# A bout is asked for (start_sparring_duel). A cut at him outside one, a swing still in the air as he yields among
+	# them, starts none and hurts nobody.
 	if kind == "duelist" and not bool(target.get("spar_active", false)):
-		target["spar_active"] = true
-		target["state"] = "chase"
+		if String(target["state"]) == "idle":
+			var n := int(target.get("strays", 0)) + 1 if sim_time - float(target.get("stray_at", -1000.0)) < STRAYS_FORGOTTEN_S else 1
+			target["strays"] = n
+			target["stray_at"] = sim_time
+			duelist_said.emit("Ser Aldric turns the blow aside. " + ("\"Ask first, and I will cross blades with you.\"" if n == 1
+				else "\"Twice, now. Put it up, or I call the watch.\"" if n == 2 else "\"Watch! To the yard!\""), n % 3 == 0)
+		return {"hit": false, "target_id": tid, "reason": "no_bout"}
 
 	# Check enemy shield block
 	var blocked := false
@@ -2194,7 +2205,7 @@ func set_duelist_present(on: bool) -> bool:
 	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if f.is_empty():
 		return false
-	var want := on or bool(f.get("spar_active", false)) or String(f.get("state", "")) == "yielded"
+	var want := on or bool(f.get("spar_active", false)) or String(f.get("state", "")) in ["yielded", "parted"]
 	if bool(f.get("present", true)) != want:
 		f["present"] = want
 		var actor := f.get("actor", null) as EncounterActor
@@ -2225,6 +2236,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		rows = battle_rows_fn.call(f, rows)          # a battle soldier: its side's foes (lane M instanced battle)
 	var id := String(f["id"])
 	var pos: Vector3 = f["pos"] as Vector3
+	if String(f["kind"]) == "duelist" and bool(f["spar_active"]):
+		_spar_over(f, rows, dt)
 	var row := _pick_target(f, rows)
 	var has_target := not row.is_empty()
 	var player_pos: Vector3 = (row["pos"] as Vector3) if has_target else pos + Vector3(0.0, 0.0, 4000.0)
@@ -2262,6 +2275,17 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.5)
 			if actor.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 				actor.fsm.revive()
+	elif state == "parted":
+		# The bout is over and he has not lost it: two steps back with his face to the hero, the blade down.
+		_release_tokens(id)
+		f["blocking"] = false
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 5.0 * dt)
+		if float(f["state_t"]) < 1.2 and dist < 4.0:
+			pos -= dir_p * 1.5 * dt
+			move_speed_actual = 1.5
+		if float(f["state_t"]) >= PARTED_S:
+			f["state"] = "idle"
+			f["state_t"] = 0.0
 	elif state == "yielded":
 		_release_tokens(id)
 		f["blocking"] = false
@@ -2456,6 +2480,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.untouchable = _untouchables(rows)
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
+	# The drill master is on his guard only while a bout is on; before and after it blade and shield hang.
+	actor.anim.ready = kind != "duelist" or bool(f["spar_active"])
 	actor.overlay = _fighter_overlay(f)
 	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
 	# war band's walking members are; the skipped tick's time goes into the next one.
@@ -2479,6 +2505,39 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
 	if trail != null and is_instance_valid(trail):
 		trail.step_trail(dt)
+
+
+## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
+func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
+	f["spar_t"] = float(f.get("spar_t", 0.0)) + dt
+	var why := "time" if float(f["spar_t"]) >= SPAR_MAX_S else ""
+	var near := INF
+	for r: Dictionary in rows:
+		if bool(r.get("ally", false)):
+			continue
+		near = minf(near, _flat_dist(f["pos"] as Vector3, r["pos"] as Vector3))
+		if bool(r["down"]) and (int(r["slot"]) == int(f.get("target_slot", -1)) or rows.size() == 1):
+			why = "hero_down"
+	f["spar_far_t"] = float(f.get("spar_far_t", 0.0)) + dt if near > SPAR_LEFT_M else 0.0
+	if why == "" and float(f["spar_far_t"]) >= 5.0:
+		why = "left"
+	if why == "":
+		return
+	f["spar_active"] = false
+	_release_tokens(String(f["id"]))
+	f["state"] = "parted"
+	f["state_t"] = 0.0
+	f["blocking"] = false
+	f["hp"] = float(f["max_hp"])
+	f["poise"] = float(f["max_poise"])
+	var body := f.get("actor", null) as EncounterActor
+	if body != null and is_instance_valid(body):
+		body.fsm.revive()
+		body.spec = {}
+	if f.get("trail") is WeaponTrailVfx:
+		(f["trail"] as WeaponTrailVfx).end_swing()
+	spar_completed.emit({"duelist_id": String(f["id"]), "display_name": String(f["display_name"]), "result": why,
+		"restore_player_vitals": why == "hero_down", "victories": _spar_victories})
 
 
 ## The record's attack state follows the body's ActionFSM: wind-up, active and recovery last what the FSM plays
@@ -3022,7 +3081,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 
 	# 3. Live Sparring Duelist (Ser Aldric of Belorgard)
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
-	if not duelist.is_empty() and bool(duelist.get("alive", false)) and not bool(duelist.get("spar_active", false)) \
+	if not duelist.is_empty() and bool(duelist.get("alive", false)) and not bool(duelist.get("spar_active", false)) and String(duelist["state"]) != "parted" \
 			and bool(duelist.get("present", true)):
 		var dpos: Vector3 = duelist["pos"] as Vector3
 		var dd := _flat_dist(player_pos, dpos)
@@ -3058,9 +3117,13 @@ func start_sparring_duel() -> Dictionary:
 		return {"ok": false, "error": "duelist_missing"}
 	if not bool(duelist.get("present", true)):
 		return {"ok": false, "error": "duelist_away", "notice": "Ser Aldric is not in the yard at this hour."}
+	if String(duelist["state"]) == "parted":
+		return {"ok": false, "error": "duelist_resting", "notice": "Get your breath first."}
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
+	duelist["spar_t"] = 0.0
+	duelist["spar_far_t"] = 0.0
 	duelist["state"] = "chase"
 	duelist["state_t"] = 0.0
 	duelist["cooldown_t"] = 0.65

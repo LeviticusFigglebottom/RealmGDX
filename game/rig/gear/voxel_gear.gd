@@ -86,6 +86,7 @@ const HERALDRY := [
 ## tools/visual_audit/weapon_frames.gd, or a data pack's.
 static var data_path := ""
 static var _data := {}
+static var _data_lock := Mutex.new()      # a figure's worker reads the gear too
 static var _mesh_cache := {}
 
 
@@ -141,6 +142,13 @@ class StaffRig extends Node3D:
 
 
 static func data() -> Dictionary:
+	_data_lock.lock()
+	var d := _data_locked()
+	_data_lock.unlock()
+	return d
+
+
+static func _data_locked() -> Dictionary:
 	if _data.is_empty():
 		var path := data_path if data_path != "" else CombatData.data_dir().path_join(DATA_FILE)
 		# Data packs (lane c-packs): "" unless a pack or theme layer touches this file under the data root.

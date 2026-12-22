@@ -52,7 +52,7 @@ var log: Array = []                # [{t, speaker, text, kind, priority, hearer}
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
 	store = p_store
-	grammar = p_grammar if p_grammar != null else Grammar.shared()
+	grammar = p_grammar if is_instance_valid(p_grammar) else Grammar.shared()
 	var b: Variant = D.data("dialogue/barks.json")
 	if b is Dictionary:
 		var g: Dictionary = (b as Dictionary).get("global", {})

@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -150,6 +150,7 @@ var _veiled_busy: bool = false
 ## ws7b: the purse, satchel and deeds of a door-entered interior left by realm travel (F7) instead of its door, held
 ## until the next valley arrival (JourneyPurse / InnDeedsBridge apply it there).
 var _pending_interior_purse: Dictionary = {}
+var _vault_road: Dictionary = {}               # dungeons lane: what the traveller has on him between the valley and the vault
 
 
 func _ready() -> void:
@@ -593,6 +594,8 @@ func _set_menu_active(active: bool) -> void:
 				menu_node.call(&"teardown_coop_lobby_session")
 			if menu_node.has_method(&"teardown_codex_view"):
 				menu_node.call(&"teardown_codex_view")
+		if menu_node.has_method(&"rest_backdrop"):
+			menu_node.call(&"rest_backdrop", not active)
 		menu_node.visible = active
 		menu_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 		menu_node.set_process(active)
@@ -1043,11 +1046,59 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	LoadTrace.pump = Callable(v, &"pump_frame")   # P1 perf: the card keeps moving while the load blocks
 	await job.call()
 	LoadTrace.pump = Callable()
+	var tg := Time.get_ticks_usec()
+	await _ground_grown()
+	var grown_ms := (Time.get_ticks_usec() - tg) / 1000
 	var t2 := Time.get_ticks_usec()
 	_veiled_busy = false
 	await v.call(&"lower")
 	last_veiled_timings = {"raised_at_us": t0, "card_drawn_ms": (t1 - t0) / 1000, "job_ms": (t2 - t1) / 1000,
-		"lower_ms": (Time.get_ticks_usec() - t2) / 1000}
+		"lower_ms": (Time.get_ticks_usec() - t2) / 1000, "grown_ms": grown_ms}
+	print("LOADING_CARD ", last_veiled_timings)
+
+
+func is_veiled() -> bool:
+	return _veiled_busy or _transitioning
+
+
+## A valley that builds itself anew (a journey or a quick load with the country off): `job` behind the card, which stays up until
+## the first frames after it are calm (one of 1.6 s follows the build). `done` is called when the card lifts.
+const CALM_FRAMES := 30
+const CALM_MS := 60.0
+const CALM_WAIT_MS := 5000
+
+func build_veiled(title: String, line: String, place: String, job: Callable, done: Callable) -> void:
+	await _veiled(title, line, place, _build_then_calm.bind(job))
+	if done.is_valid():
+		done.call()
+
+
+func _build_then_calm(job: Callable) -> void:
+	if not job.is_valid():
+		return                                # the valley went while the card was being drawn
+	job.call()
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var until := Time.get_ticks_msec() + CALM_WAIT_MS
+	var calm := 0
+	while calm < CALM_FRAMES and Time.get_ticks_msec() < until:
+		var t := Time.get_ticks_usec()
+		await get_tree().process_frame
+		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
+
+
+## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
+## never lifts off bare ground.
+func _ground_grown() -> void:
+	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
+	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
+	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
+		return
+	var until := Time.get_ticks_msec() + int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+	while Time.get_ticks_msec() < until and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
+		if (w as ValleyWorld).plants_stand((who as Node3D).global_position):
+			return
+		await get_tree().process_frame
 
 
 ## FlagonDoor's hand-off (deferred): through the door behind the card.
@@ -1226,6 +1277,11 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	if cfg.has("chronicle"):               # the world has it now; kept here and by the title it would outlive the first loaded save
+		var wm: Variant = menu_node.get(&"watch_mode") if menu_node != null and is_instance_valid(menu_node) else null
+		if wm is Object and (wm as Object).get(&"ch") == cfg["chronicle"]:
+			(wm as Object).set(&"ch", null)    # as start_new_game_flow does before the next journey
+		cfg.erase("chronicle")
 	var _sw_t6 := Time.get_ticks_usec()
 	_attach_world_return_hook(world_inst)
 	_mount_realm_travel_for_world(world_inst, target_scene, eff_slot, cfg)
@@ -1333,6 +1389,8 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 			next_cfg["enable_autosave"] = bool(active_session_config["enable_autosave"])
 	_apply_journey_to_travel_cfg(next_cfg, opts, norm, eff_theme)
 	_carry_interior_purse(next_cfg, opts, norm)   # ws7b: F7 out of a door-entered inn hands the purse back too
+	if not door_hop:
+		_carry_vault_road(next_cfg, norm, from_scene, eff_slot)
 
 	_park_next = parking
 	if unparking:
@@ -1475,6 +1533,46 @@ func _carry_interior_purse(next_cfg: Dictionary, opts: Dictionary, norm: String)
 	_pending_interior_purse = {}
 
 
+## Dungeons lane: the traveller's own purse, pack and hours on the way to the Sunken Vault and home (VaultJourney). However
+## many hops lie between, they reach the valley on the next arrival there. A road that never touches the vault is left as
+## it was.
+func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, eff_slot: int) -> void:
+	var valley: Node = active_world if from_scene == SCENE_VALLEY else (_parked_valley if _parked_valley_ok() else null)
+	if _vault_road.is_empty() and norm != SCENE_VALLEY and valley != null and is_instance_valid(valley) and valley.get("session") != null:
+		_vault_road = VaultJourney.pack_for(valley.get("session") as Object, eff_slot)
+		if not _vault_road.is_empty():
+			if not _pending_interior_purse.is_empty():             # out of the inn by the signpost: what he has is the inn's
+				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
+					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
+			_vault_road["minutes"] = 0
+			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
+			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
+				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
+			var rig: Variant = valley.get("atmosphere_rig")
+			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0) if rig is AtmosphereRig and is_instance_valid(rig) else -1
+	if _vault_road.is_empty():
+		return
+	if from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
+		_vault_road["minutes"] = int(_vault_road["minutes"]) + RealmTravelSignpostT.route_minutes(from_scene, norm)
+	if from_scene == SCENE_DUNGEON and active_world != null and is_instance_valid(active_world):
+		var vj := active_world.get("vault_journey") as VaultJourney
+		if vj != null:
+			_vault_road["minutes"] = int(_vault_road["minutes"]) + vj.minutes_inside()
+			_vault_road["taken"] = vj.taken
+			var out := vj.purse_out()
+			if not out.is_empty():
+				if _vault_road.get("purse_out") is Dictionary:      # his second time down before he was home again
+					out["coin_in"] = int((_vault_road["purse_out"] as Dictionary)["coin_in"])
+					out["ledger_in"] = (_vault_road["purse_out"] as Dictionary)["ledger_in"]
+				_vault_road["purse_out"] = out
+				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(out["coin_out"]), "ledger": out["ledger_out"], "cp_per_crown": JourneyPurse.CP_PER_CROWN}
+	if norm == SCENE_DUNGEON:
+		next_cfg["vault_road"] = _vault_road.duplicate(true)
+	elif norm == SCENE_VALLEY:
+		next_cfg["vault_road_home"] = _vault_road
+		_vault_road = {}
+
+
 ## Opens the upright Cross-Realm Waypost & Carriage Route overlay for `slot_id`.
 func open_realm_travel(slot_id: int = -1) -> Dictionary:
 	if realm_travel_signpost == null or not is_instance_valid(realm_travel_signpost):
@@ -1532,6 +1630,7 @@ func _begin_journey(cfg: Dictionary) -> void:
 	active_journey = {}
 	active_interior = {}
 	_pending_interior_purse = {}
+	_vault_road = {}
 	for k: String in JOURNEY_KEYS:
 		if cfg.has(k):
 			var v: Variant = cfg[k]
