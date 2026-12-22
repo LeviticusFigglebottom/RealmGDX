@@ -61,7 +61,7 @@ func _sleep() -> void:
 		await LJ.walk_to(self, v, door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
 		await _frames(2)
-		if LJ.prompt(v).contains("Rest at the Tavern"):
+		if LJ.prompt(v).containsn("rest at the tavern"):
 			break
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)
