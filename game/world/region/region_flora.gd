@@ -25,13 +25,14 @@ var home := {}                       # tree species of Belorgard's design -> ent
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
-func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
+## `p_design` null: Belorgard alone, no country round it (choose_home only), its woods planned from `p_seed`.
+func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 	design = p_design
 	data = p_data
 	flora_k = LookKnobs.num(LookKnobs.of_design(p_design), "flora")
 	salt = int(data.get("salt", 17))
 	if preload("res://world/nature/fine_flora.gd").on():
-		nature = NatureDesign.new(p_design.seed_val)
+		nature = NatureDesign.new(p_design.seed_val if is_instance_valid(p_design) else p_seed)
 		var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
 		moods = (gp as Dictionary).get("moods", {}) if gp is Dictionary else {}
 	stand_m = float(data.get("stand_m", 36.0))
@@ -41,7 +42,8 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 	clump_m = float(data.get("clump_m", 10.0))
 	var table: Dictionary = data.get("biomes", {})
 	var seen := {}
-	for id: Variant in design.biome_ids:
+	var ids: Array = Array(design.biome_ids) if is_instance_valid(design) else []
+	for id: Variant in ids:
 		var e: Variant = table.get(String(id))
 		if e is Dictionary:
 			var ed := _prepare(e)
@@ -74,10 +76,10 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 		for v4: String in seen.keys():
 			if shapes.has(v4):
 				seen[String((shapes[v4] as Array)[0])] = true
-		for pt: String in NaturePlaces.TREES:
+		for pt: String in (NaturePlaces.TREES if is_instance_valid(design) else []):
 			if (data.get("variants", {}) as Dictionary).has(pt):
 				seen[pt] = true
-		for id2: Variant in design.biome_ids:
+		for id2: Variant in ids:
 			if (moods.get("fey_in", []) as Array).has(String(id2)):
 				seen["blossom"] = true
 				seen["giant_cap_teal"] = true

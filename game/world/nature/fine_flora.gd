@@ -23,7 +23,8 @@ const HABITS := {
 	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
 	"poplar": {"wide": 0.105, "stem": 0.12, "up": 3.0, "lean": 0.01, "kink": 0.05, "rings": [[0.27, 0.30, 3, 0.74, 1.7], [0.44, 0.34, 3, 0.78, 1.8], [0.61, 0.30, 3, 0.72, 1.8], [0.77, 0.14, 2, 0.66, 1.9], [0.92, 0.0, 1, 0.46, 2.2]]},
 }
-const HEAD_M := 2.95                 # crowns collide from here up: over a rider's head (3.2 m) on the smallest tree that stands
+const HEAD_M := 3.45                 # crowns collide from here up: over a rider's head on the smallest tree, its foot sunk in a slope
+const BOLE_M := 1.15                 # a bole's post is as wide as the bole is here, over the flare of its roots
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
 
@@ -37,7 +38,7 @@ static func on() -> bool:
 
 
 ## Collision boxes of a plant from its middle mesh. A tree: one post up to where a rider's head is, from its bark
-## between knee and chest (roots are stepped over), then its crown in slices, so a lens is kept out of the leaves.
+## at the hip, over the flare of its roots (they are stepped over), then its crown in slices, so a lens is kept out of the leaves.
 static func boxes(arr: Array, tree: bool) -> Array:
 	var bank: GDScript = load("res://world/foliage/voxel_flora_bank.gd")
 	if not tree:
@@ -54,17 +55,17 @@ static func boxes(arr: Array, tree: bool) -> Array:
 		var y1 := maxf(vv[ii[t]].y, maxf(vv[ii[t + 1]].y, vv[ii[t + 2]].y))
 		if y0 >= CLEAR_M - 0.2:
 			keep.append_array([ii[t], ii[t + 1], ii[t + 2]])
-		elif y1 > 0.55 and kinds[ii[t]].y > 1.5:
+		elif y1 > BOLE_M and kinds[ii[t]].y > 1.5:
 			for k in 3:
 				# The part of this side of the bole that stands between knee and head.
 				var a := vv[ii[t + k]]
 				var b := vv[ii[t + posmod(k + 1, 3)]]
-				for y: float in [0.55, CLEAR_M]:
+				for y: float in [BOLE_M, CLEAR_M]:
 					if (a.y - y) * (b.y - y) < 0.0:
 						var q := a.lerp(b, (y - a.y) / (b.y - a.y))
 						lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.z))
 						hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.z))
-				if a.y > 0.55 and a.y < CLEAR_M:
+				if a.y > BOLE_M and a.y < CLEAR_M:
 					lo = Vector2(minf(lo.x, a.x), minf(lo.y, a.z))
 					hi = Vector2(maxf(hi.x, a.x), maxf(hi.y, a.z))
 			low = maxf(low, minf(y1, CLEAR_M))

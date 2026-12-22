@@ -50,7 +50,8 @@ func _run() -> void:
 		_country(vw, rg)
 		await _arrivals_and_year(vw)
 	vw.free()
-	await _belorgards_trees()
+	_belorgards_trees(true)
+	_belorgards_trees(false)
 	print("FAILS %d" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -268,11 +269,12 @@ func _arrivals_and_year(vw: ValleyWorld) -> void:
 ## N9: Belorgard's trees as a walker meets them, with its looks on. Every collider has a drawn plant that it belongs to; what stops a
 ## body at a tree is its bole, as wide as the bole is drawn, and never its leaves; no bole stands in a road, and none on the way
 ## from where a journey opens to the waystones.
-func _belorgards_trees() -> void:
+func _belorgards_trees(country: bool) -> void:
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
-	vw.build_valley(null, 0, {"region": true, "build_visuals": true, "build_dungeon": false, "build_nav": false})
+	vw.build_valley(null, 0, {"region": country, "build_visuals": true, "build_dungeon": false, "build_nav": false})
 	var ov := vw.overworld
+	var said := "N9 with the country " if country else "N9 without the country "
 	var drawn := {}                                     # 4 m cell -> [Vector2]
 	for v: String in ov.field_nodes._cells:
 		for ck: Vector2i in ov.field_nodes._cells[v]:
@@ -311,10 +313,14 @@ func _belorgards_trees() -> void:
 					fat.append("%s %.2f" % [c, maxf(size.x, size.z)])
 				if ov.field.road_edge_at(c.x, c.y) < maxf(size.x, size.z) * 0.5 + 0.4:
 					in_road.append("%s %.2f" % [c, ov.field.road_edge_at(c.x, c.y)])
-	_ok(n > 200 and lost.is_empty(), "N9 %d colliders of plants, each with its plant drawn there: %s" % [n, lost.slice(0, 5)])
-	_ok(leafy.is_empty(), "N9 no leaves stop a body: %d crowns collide lower than 2.9 m %s" % [leafy.size(), leafy.slice(0, 5)])
-	_ok(posts.size() > 50 and fat.is_empty(), "N9 %d boles, none wider than 2.6 m: %s" % [posts.size(), fat.slice(0, 5)])
-	_ok(in_road.is_empty(), "N9 no bole within 0.4 m of a road: %s" % [in_road.slice(0, 5)])
+	var kinds := 0
+	for v2: String in ov.field_nodes._cells:
+		kinds += 1 if ov.bank.is_tree(v2) else 0
+	_ok(kinds > 12, said + "Belorgard's woods hold %d kinds of tree" % kinds)
+	_ok(n > 200 and lost.is_empty(), said + "%d colliders of plants, each with its plant drawn there: %s" % [n, lost.slice(0, 5)])
+	_ok(leafy.is_empty(), said + "no leaves stop a body: %d crowns collide lower than 2.9 m %s" % [leafy.size(), leafy.slice(0, 5)])
+	_ok(posts.size() > 50 and fat.is_empty(), said + "%d boles, none wider than 2.6 m: %s" % [posts.size(), fat.slice(0, 5)])
+	_ok(in_road.is_empty(), said + "no bole within 0.4 m of a road: %s" % [in_road.slice(0, 5)])
 	var from := Vector2(vw.player_spawn.x, vw.player_spawn.z)
 	var hit: Array = []
 	for to: Vector2 in [Vector2(-13.6, 8.7), Vector2(-20.0, 8.5)]:      # the way west from the square, where the second audit stuck
@@ -323,5 +329,5 @@ func _belorgards_trees() -> void:
 			if d < float(post[1]) + 0.45 and to.distance_to(post[0]) > float(post[1]) + 0.45:
 				hit.append("%s %.2f" % [post[0], d])
 	print("     from the arrival %s: boles on the way west %s" % [from, hit])
-	_ok(not posts.any(func(post: Array) -> bool: return (post[0] as Vector2).distance_to(Vector2(-13.6, 8.7)) < float(post[1]) + 0.45), "N9 a body can stand at (-13.6, 8.7), beside the square's birch")
+	_ok(not posts.any(func(post: Array) -> bool: return (post[0] as Vector2).distance_to(Vector2(-13.6, 8.7)) < float(post[1]) + 0.45), said + "a body can stand at (-13.6, 8.7), beside the square's birch")
 	vw.free()

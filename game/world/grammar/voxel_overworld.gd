@@ -857,6 +857,8 @@ func _build_flora() -> void:
 	if Bank.Fine.on() and ring_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":
 		bank.start_region(ring_design as RegionDesign, tree_material() if visuals else null, glow_material() if visuals else null)
 		home_flora = bank.home_flora(ring_design as RegionDesign)
+	elif Bank.Fine.on() and not _page and OS.get_environment("REALM_BIOME_FLORA") != "0":
+		home_flora = bank.lone_home_flora(world_seed, flora_k, tree_material() if visuals else null, glow_material() if visuals else null)
 	var counts := _scatter_flora(buckets, Rect2i(0, 0, int(512.0 / SCATTER_M), int(512.0 / SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 	tree_n += counts.x
 	under_n += counts.y
@@ -892,6 +894,8 @@ func _build_flora() -> void:
 	if home_flora != null:
 		lt = Time.get_ticks_usec()
 		bank.ensure_region()
+		if not (ring_design is RegionDesign):
+			bank.region.call(&"let_go")          # no pager will: its helpers have built all there is and are given back here
 		LoadTrace.add("flora.home_kinds", lt)
 	lt = Time.get_ticks_usec()
 	_build_flora_collision(buckets)

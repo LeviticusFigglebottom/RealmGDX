@@ -150,6 +150,18 @@ func home_flora(design: RegionDesign) -> RegionFloraT:
 	return _chooser(design)
 
 
+## Belorgard's chooser where no country stands round it: its own kinds alone, started here.
+func lone_home_flora(seed_v: int, flora_k: float, mat: Material, glow_mat: Material) -> RegionFloraT:
+	_rmutex.lock()
+	if not is_instance_valid(region):
+		region = load("res://world/foliage/biome_flora_set.gd").new()
+	_rmutex.unlock()
+	var ch: RegionFloraT = RegionFloraT.new(null, region.get(&"data"), seed_v)
+	ch.flora_k = flora_k
+	(region as Object).call(&"start", ch.names, mat, 4, glow_mat)
+	return ch
+
+
 func ensure_region() -> void:
 	(region as Object).call(&"ensure")
 

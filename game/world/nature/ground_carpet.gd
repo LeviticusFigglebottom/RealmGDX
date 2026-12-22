@@ -303,7 +303,8 @@ func _want(focus: Array[Vector3]) -> void:
 					var d := Vector2(f2.x - (float(c3.x) + 0.5) * CELL, f2.z - (float(c3.y) + 0.5) * CELL).length()
 					if d < reach:
 						seen[c3] = true
-						todo.append([d / reach, ring, c3])
+						# What stands_at waits for comes before everything: the small plants at a body's feet, then the rest by distance.
+						todo.append([(d / reach if d > ARRIVE_M + CELL or ring == "far" else d / reach - 10.0), ring, c3])
 	if todo.is_empty():
 		return
 	todo.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -542,16 +543,25 @@ static func _put(out: Dictionary, kind: String, x: float, y: float, z: float, ya
 
 ## The habitat of a ground material: "" for nothing grows here.
 static func habitat(mat: int, river: float) -> String:
-	match mat:
-		F.Mat.MEADOW: return "open"
-		F.Mat.LUSH: return "lush"
-		F.Mat.DRY: return "dry"
-		F.Mat.VERGE: return "verge"
-		F.Mat.FOREST, F.Mat.MOSS: return "forest"
-		F.Mat.SAND, F.Mat.GRAVEL, F.Mat.SILT, F.Mat.MUD: return "shore" if river < 3.6 else "bare"
-		F.Mat.ROCK, F.Mat.SCREE: return "rock"
-		F.Mat.STUBBLE: return "wheat"
-		F.Mat.SOIL: return "crop"
+	# (if and elif: a `match` on named constants is open to the first-run race of worker threads.)
+	if mat == F.Mat.MEADOW:
+		return "open"
+	elif mat == F.Mat.LUSH:
+		return "lush"
+	elif mat == F.Mat.DRY:
+		return "dry"
+	elif mat == F.Mat.VERGE:
+		return "verge"
+	elif mat == F.Mat.FOREST or mat == F.Mat.MOSS:
+		return "forest"
+	elif mat == F.Mat.SAND or mat == F.Mat.GRAVEL or mat == F.Mat.SILT or mat == F.Mat.MUD:
+		return "shore" if river < 3.6 else "bare"
+	elif mat == F.Mat.ROCK or mat == F.Mat.SCREE:
+		return "rock"
+	elif mat == F.Mat.STUBBLE:
+		return "wheat"
+	elif mat == F.Mat.SOIL:
+		return "crop"
 	return ""
 
 
@@ -700,7 +710,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					hb = _habitats["~stark"]
 			var wave := VLB._vnoise(sx * 0.085 + 4.0, sz * 0.085 - 2.0, s + 9001)
 			# Belorgard's woods have the country's own paths, glades and stands where they lie clear of the town.
-			var wild := not home or (is_instance_valid(region) and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
+			var wild := not home or (is_instance_valid(overworld.home_flora) and Vector2(sx, sz).length() > F.TOWN_R + 24.0)
 			var path := _nature.path_dist(sx, sz) if wild else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0]
