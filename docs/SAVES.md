@@ -606,3 +606,29 @@ Each of these would change SIM_CONTRACT §15. None has been edited here.
 9. **`--verify-replay` vs autosave cadence.** §15.3 replays the journal from the last keyframe. Autosaves at every
    trigger make journals short, but the keyframe cadence (`history.snapshot_interval_years`) is decadal. Should an
    autosave also write a `KEYF` delta, or is a full snapshot per save enough?
+
+---
+
+## 7. Released formats (B9, cloud T, 2026-12-21)
+
+Every save a released build wrote, and what today's build does with it. Fixtures, made by the code of each tag, are in
+`game/tests/saves/fixtures/released/` (manifest `released_formats.json`); `tests/saves/test_save_released_formats.gd`
+proves each row; `tools/save_audit/released/gen_playtest_fixture.gd` is the generator run inside the playtest checkout.
+
+| Tag | Date | Game save | Chronicle snapshot | Client prefs | Today |
+|---|---|---|---|---|---|
+| `proto-0.1` | 2026-12-10 | none | format 1, contract 0.2 (CLI only) | none | refused with "format_version 1 is not readable"; the Load shelf shows it as unreadable; nothing is overwritten |
+| `proto-0.2` | 2026-12-11 | none | format 2, contract 0.3 (CLI only) | `m2_prefs_<slot>.cfg` | loads (BLDG/SITE/ANML, PRTY v1, SITU v2 migrations), plays on, re-saves as format 3 |
+| `m2-0.1` | 2026-12-12 | none | format 2, contract 0.3 (byte-identical to proto-0.2's) | `m2_prefs_<slot>.cfg` | as proto-0.2 |
+| `m3-0.1` | 2026-12-12 | none | format 2, contract 0.4 | `m2_prefs_<slot>.cfg` | loads since B9 (see below), plays on |
+| `playtest-2026-12-18` | 2026-12-18 | `.rlmsav` format 3 (ValleySession: Chronicle chunks + LDGR PLYR QDIR DUNG NOTB CRIM PROG TRVL ECON) | inside the save | `prefs_<slot>.cfg`, `host_prefs.cfg` | loads since B9 through the Title's Load Journey, same tick, people, notices and player; plays on |
+
+**Fixed in B9:** a contract-0.4 save written before knobs were appended to `data/config/schema.json` (m3-0.1 and every
+playtest save: 275 knobs then, 324 now) was refused with "knob table does not round-trip through the schema". The
+subset rule pre-0.4 saves already had (every saved knob line must appear unchanged in today's table) now applies to every
+minor; a same-minor save is still checked against its own saved hash before it takes today's knob table. A changed
+knob line is still refused (planted fault F5). Chronicle C++ changed: the PC rebuilds the Windows DLL.
+
+**Not migrated, on purpose:** format 1 (proto-0.1). It predates per-chunk versions; its PERS, FCTN, EVNT, SITU and KNOB
+chunks are v1 layouts that no loader since has decoded, and the build that wrote it had no player save (only
+`chronicle_cli --save-at`). A decoder would be C++ for five retired layouts with no player file to read.

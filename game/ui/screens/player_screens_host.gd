@@ -749,6 +749,7 @@ func focus_active_page() -> Control:
 	if not _open or not is_inside_tree() or not is_visible_in_tree():
 		return null
 	var scr: Control = _screens.get(_active_screen_id, null) as Control
+	PadNav.follow_focus_in(scr)          # B9: rows below the fold stay in the d-pad's reach
 	var target: Control = PadNav.first_focusable(scr) if scr != null else null
 	if target == null:
 		target = _tab_buttons.get(_active_screen_id, null) as Control
@@ -969,6 +970,14 @@ func dispatch_input_event(event: InputEvent) -> bool:
 		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
 		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):
 			return focus_active_page() != null
+		# B9: a direction Godot's focus search found nothing for: the nearest control of the window that way.
+		var side := PadNav._side_of(event)
+		if side >= 0 and has_focus_inside() and _win != null:
+			PadNav.follow_focus_in(_screens.get(_active_screen_id, null) as Control)
+			var nxt: Control = PadNav.nearest_toward(vp.gui_get_focus_owner(), PadNav.focusables(_win), side)
+			if nxt != null:
+				nxt.grab_focus()
+				return true
 
 	for spec: Dictionary in TAB_SPECS:
 		var act: StringName = spec["action"]
