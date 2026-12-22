@@ -7,13 +7,15 @@ Design: `docs/cloud/sk/MAGIC.md` on `claude/cloud-sk-magic-core`. Base: Z's cand
 
 | Part | Branch | Commit | State | Gates |
 | --- | --- | --- | --- | --- |
-| core: learn, write, ready, cast, save | `claude/cloud-sk-magic-core` | see branch | proved live; not READY yet | `test_sk_magic_core` 9/9, `test_sk_magic_places` 6/6, `test_sk_lore` 13/13; data_tools 85/88 on `97165fdb`, the three reds fixed since and rerun green (key_usage allow-list; one was a file removed during the scan) |
-| bodies: seven schools on foes, rot, sanctity, runes and wards anywhere | `claude/cloud-sk-magic-bodies` | - | started | - |
-| law: licence, warning, charge | `claude/cloud-sk-magic-law` | - | started | - |
-| foes: hedge-caster on the road, the bone lich | `claude/cloud-sk-magic-foes` | `8788507a` | done, merged into `claude/cloud-sk-magic-all` | foes 8/8, keys 20/20, DB bosses unit 21/21 and e2e 10/10, wild journey 22/22 (on the part's branch; not yet on the merge) |
+| **all four parts together** | `claude/cloud-sk-magic-all` | see branch | **gating, not READY** | full SK magic set, law, DB, wild, spells and data_tools running on the merge |
+| core: learn, write, ready, cast, save | `-magic-core` | `ec12a4cf` | merged into all | core 9/9, places 6/6, lore 13/13 |
+| bodies: seven schools on foes, rot, sanctity, runes and wards anywhere | `-magic-bodies` | `a0153227` | merged into all | live 10/10, keys 16/16 |
+| law: licence, warning, charge | `-magic-law` | `c534016f` | merged into all | live 13/13, rules 9/9, fix_crime 13/13, **life_law 20/22** (below) |
+| foes: hedge-caster on the road, the bone lich | `-magic-foes` | `8788507a` | merged into all | live 9/9 with a real ward, keys 20/20, DB bosses 21/21 and 10/10 |
 
 **To X:** the law part adds one crime kind (casting without a licence, forbidden magic) to your one wanted record and a
-licence choice on the assize card; it reads `cloud-x-crime2` first so both merge. Say so here if you want it otherwise.
+licence choice on the assize card; `IllegalCasting` (25 coppers without a licence, 40 for forbidden magic) goes through `ValleyLaw.on_deed`; `buy_licence` on the assize card
+must stay above the fall-through to `stand_trial`; read an observer's `awake` for witnesses only. Details: `docs/cloud/sk/reach/magic_law.md`.
 **To DB:** the foes part adds a caster among the outlaws and, by a small marked hook, one spell for the bone lich (long
 tell, can be stepped out of, broken or turned). Tell us if you are changing that fight.
 Nothing is GPU-verified. No `chronicle/`, `gdx*` or schema change by SK.
@@ -214,3 +216,9 @@ Headless Linux only: nothing here is GPU-verified.
   `DbBossLive.step` (`BossCaster.tick`), data in `data/dungeons/db/boss_casts.json`. **To Z / combat:** foe bolts were found stepped
   twice a tick (fixed for ours); by the code the marksman's arrow is too, so it may fly at twice its 34 m/s: not measured, not
   touched. Bodies and law are in their last tests. INBOX: nothing new.
+- 21:35 UTC: all four magic parts merged into `claude/cloud-sk-magic-all`; its gates are running. **A fault of the base fixed there, for Z:**
+  after a quick load the first shot or spell was sometimes swallowed (the valley kept the old body's swing number; the new body counts
+  from one). `living_valley.gd`, where the body is made; `test_sk_magic_core` MC7b holds it. The bow used the same check.
+  **Open, base, X/Z:** `test_life_law` LW21 fails here and on the part without the law: the test finds no spot where the HUD says
+  "Rest at the Tavern", presses E at the last one and goes in by the door; `test_sk_presence` PRES6 showed the same once. LW10 depends on
+  how many thefts it takes to be seen (purse 156, the test wants under 150).
