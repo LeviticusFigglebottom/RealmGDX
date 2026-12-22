@@ -143,9 +143,19 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	_gate("WJ3", not sc.is_empty(), "people beside the road somewhere in the valley", String(sc.get("id", "")))
 	if sc.is_empty():
 		return
-	var at := LJ.ground(v, Vector3((sc["pos"] as Vector2).x, 0, (sc["pos"] as Vector2).y))
-	await LJ.walk_to(self, v, at, 1.8)
-	await physics_frame
+	var kinds := ["camp", "traveller_rest", "woodcutters", "charcoal", "shepherd", "field_work"]
+	# The scenes follow the sky clock in two-hour spells; a slow frame can carry the walk over a spell's edge, so the
+	# scene picked may have changed hands on arrival (WAYSIDE.md limits). Then the nearest one now is walked to (once).
+	for attempt in 2:
+		var at := LJ.ground(v, Vector3((sc["pos"] as Vector2).x, 0, (sc["pos"] as Vector2).y))
+		await LJ.walk_to(self, v, at, 1.8)
+		await physics_frame
+		if not ws.scene_by_id(v, String(sc["id"])).is_empty():
+			break
+		print("INFO the scene's spell ended on the way (hour %.2f); walking to the nearest one now" % float(ws.world_facts(v)["hour"]))
+		sc = _scene_of_kind(v, ws, kinds)
+		if sc.is_empty():
+			return
 	var spec: Dictionary = (WaysideModel.doc()["kinds"] as Dictionary)[String(sc["kind"])]
 	_gate("WJ4", LJ.prompt(v) == String(spec["prompt"]), "the HUD prompt names them", "%s / %s" % [LJ.prompt(v), String(spec["prompt"])])
 	await LJ.press(self, v, &"interact")
