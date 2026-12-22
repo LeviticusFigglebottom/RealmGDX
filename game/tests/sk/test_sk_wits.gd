@@ -26,6 +26,7 @@ extends SceneTree
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_wits.gd
 
+const SN := preload("res://tests/sk/sk_night.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
@@ -209,6 +210,7 @@ func _rest() -> int:
 	var prompt := v.interact_prompt()
 	await _press(&"interact")
 	await _frames(6)
+	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
 	print("  rest: found=%s prompt '%s' rests %d->%d purse %d offered %s card %s modal %s ids %s" % [str(found), prompt, rc0,
 		int(v.session.surfaces.player_state(slot).get("rest_count", 0)), purse(), str(book().state(slot).get("offered_rest", "-")),
 		str(sbl().card_open()), str(sbl()._modal_busy(v)), str(LJ.card_ids(v))])

@@ -25,6 +25,7 @@ extends SceneTree
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_grit.gd
 
+const SN := preload("res://tests/sk/sk_night.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var checks := 0
@@ -222,6 +223,7 @@ func _run() -> void:
 	await _frames(2)
 
 	# ---- GRIT4: a rest by the fire opens the choice card
+	book.unchoose(slot, "smithing", 1)   # the start chose smithing's first tier (side a); a teacher would unlearn it
 	book.seed_slot(slot, {"levels": {"unarmed": 25, "athletics": 25, "smithing": 75}})   # to reach the tiers quickly
 	var want := {"unarmed:1": "b", "athletics:1": "a", "smithing:1": "b", "smithing:2": "b", "smithing:3": "a"}
 	var e2 := FlagonDoor.of(v).entry()
@@ -231,6 +233,11 @@ func _run() -> void:
 	var rc0 := int(surf.player_state(slot).get("rest_count", 0))
 	v.action_context_interact()
 	await _frames(10)
+	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
+	for _i in 240:
+		if life.card_open():
+			break
+		await process_frame
 	var rc1 := int(surf.player_state(slot).get("rest_count", 0))
 	var card_opened := life.card_open()
 	var chosen: Array[String] = []

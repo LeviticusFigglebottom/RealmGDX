@@ -16,6 +16,7 @@ extends SceneTree
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_reach_player.gd
 
+const SN := preload("res://tests/sk/sk_night.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const RUN_MPS := 7.0
@@ -194,6 +195,7 @@ func _run() -> void:
 	var rc0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
 	var prompt_at_door := v.interact_prompt()
 	await _press(&"interact")
+	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
 	var rest_ids := _card_ids()
 	for _i in 120:
 		if not rest_ids.is_empty():

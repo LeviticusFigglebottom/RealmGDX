@@ -23,6 +23,7 @@ extends SceneTree
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_presence.gd
 
+const SN := preload("res://tests/sk/sk_night.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var checks := 0
@@ -77,9 +78,7 @@ func _rest(v: LivingValley) -> Dictionary:
 	await physics_frame
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
-	if int(v.session.surfaces.player_state(slot).get("rest_count", 0)) == rc0:
-		v.action_context_interact()
-		await _frames(3)
+	await SN.answer_inn(self, v)   # the inn asks first (lane N item 8): Sleep, or wait for dusk and then Sleep
 	var rc1 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
 	var opened := await _until(func() -> bool: return _sbl(v).card_open(), 120)
 	return {"rested": rc1 > rc0, "card": opened, "last_card": _sbl(v).last_card.duplicate()}
