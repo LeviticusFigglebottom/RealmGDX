@@ -1,7 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 15:30 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
+Updated 2026-12-22 17:40 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
 `claude/cloud-z-all` `8ad22a4b` with `claude/cloud-w-fix-forge` merged (not yet in z-all; conflict in `qa_play_common.gd` kept z-all's side).
 
 | Part | Branch | Commit | State | Gates | PC must look at |
@@ -9,7 +9,8 @@ Updated 2026-12-22 15:30 UTC. Working on INBOX_W 09:15 ET: one ledger for every 
 | ledger core: ItemLedger goods (stolen mark, chest goods, fresh_tick; saved only when used) | `claude/cloud-w-ledger` | `3d3402d7` | WIP | `test_w_ledger_goods` 21/21 (registered; planted: a chest with a negative stack refused) | - |
 | travel test on z-all (T4/T5 question) | `claude/cloud-w-ledger` | `ea8e92d7` | fixed, for Z | `test_w_travel_live` 22/22 (was 12/18). Not Y's: the director chose refugees and highwaymen (legs 4, 7); `last_trip` was copied before its stage was set (same fix as `cloud-w-looks` `fb9c58bb`, not in z-all); T5: Esc out of the open card, letter cashed where a branch stands | - |
 | X law pack goods / fence (stolen mark) | `claude/cloud-w-ledger-law` | - | WIP (subagent) | - | - |
-| X house chest -> AWAY container | `claude/cloud-w-ledger-chest` | - | WIP (subagent) | - | - |
+| X house chest -> AWAY container | `claude/cloud-w-ledger-chest` | `9cb2fd79` | done on its branch (merges into `cloud-w-ledger` next) | `test_w_ledger_chest` 10/10 (buy the house by E and card, put grain/money/an item in the chest, sleep, F5/F9, take out; old-shape stash migrates once); planted (routing off) 2/10, grain duplicated; released_formats, homes_rules, m7 progression/screens, craft_property_faction_e2e, life_property 15/15 green; data_tools 76/76; lints 0. Not done: no card button for unique items yet (API only) | the house card's chest rows |
+| AUDIT_2 #3 luxury run bounded | `claude/cloud-w-fix-luxury` | `2285fb7d` | WIP (neighbours running) | `test_w_fix_luxury_live` 8/8: QA's trader route by clicks and keys, 3 days Belorgard <-> Wilimere: nets +202/+112/+82 (mean 132, ~1.8x an honest day of 75); buys 74, 86, 97 (dearth), sells 182, 153, 124 (thin luxury market); waystone "here" = the stall's glutted price; cargo shows on the trip line and adds to its risk; F5/F9 keep the dearth. Planted (base code+data): 2/8, nets 562/535/333 as QA measured | the waystone card with a laden pack: "Your goods for sale (N cp) draw eyes on the road"; the bandits' card with cargo ("a quarter of your goods ... goes with the toll") |
 | T theme barter goods | `claude/cloud-w-ledger-barter` | - | WIP (subagent) | - | - |
 | N creel, rod/tools, lease; site materials on the site card | `claude/cloud-w-ledger-land` | - | WIP (subagent) | - | - |
 | W gathered herbs | `claude/cloud-w-ledger-herbs` | - | WIP (subagent) | - | - |
