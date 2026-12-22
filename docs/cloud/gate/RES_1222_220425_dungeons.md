@@ -1,0 +1,16 @@
+# Result 1222_220425_dungeons, the playtest blocker (part 1, 22:12 UTC, by GT3)
+- branch: claude/prod-dungeon-ends @ 073d6f85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside. The runs go on; these lines are printed already.
+
+**test_barrow_mouth and test_barrow_end are RED without a plant:**
+```
+test_barrow_mouth  [PASS] BM1 its words from before the arch to the foot of the stair and nowhere else []
+                   [FAIL] BM2 from the road to the foot of the stair (0.31 m short, 1.68 m below the sill) and out again (0.33 m short)
+                   [FAIL] BM3 down true; up 0.10 m from the sill, looking out 1.00, the horse moved 0.00 m; beside her the key is '', in the arch ''
+test_barrow_end    [FAIL] BE1 he lies on it, head to the left, hands on his breast (off: ["head at (-0.45, 0.85, 0.0)"]); a player stands 1.30 m from the chest, 2.60 m from the stone, 6.00 m before it
+                   [PASS] BE2 BE3 BE4
+```
+Which term of each check fails, read from the tests:
+- BM2: `foot_y < top - 1.7`: he stands 1.68 m below the sill, 2 cm too little. The walk in and out is good (0.31 and 0.33 of at most 0.5 m).
+- BM3: `by_her == "mount"`: beside the horse (`on(5.2, -0.4)`, she at `on(4.6, 1.2)`) `interact_target` gives '' and not 'mount'. All the other terms hold: he goes down, comes up 0.10 m from the sill, looks out, the horse has not moved.
+- BE1: the head must lie at least 0.5 m to the left of the bier's middle and lies at 0.45. Everything else of the pose is inside.
+- Plants so far: `wall` BM2 red with 3.68 m short, `village` BM3 red with 120.64 m from the sill: both are caught, but both checks are red without a plant too, so they prove nothing yet.
