@@ -46,3 +46,12 @@ Headless Linux only: nothing here is GPU-verified.
   also proven QA's way (`test_sk_reach_player`: clicks from Title, keys through `Input.parse_input_event`, card
   clicks), running; (2) item 7: the trees now speak at most twice in ten minutes (choices before levels; a level is
   told at 1 and every 5). Not GPU-verified. `chronicle/` and schema untouched: no DLL rebuild.
+- 12:40 UTC: on `claude/cloud-sk-all`: `test_sk_reach_player` 9/9 (audit rule 1: Title -> New Journey -> The Open World
+  by clicks, keys through `Input.parse_input_event`, E at the drill ring unlearns, E by the Flagon rests, the card's
+  perk is clicked and the next blow at the post carries it; the trees within two lines in ten minutes). A night slept
+  in the Flagon's interior (another scene) is now answered too (the book keeps the night it last offered). Keys tests
+  8/8 suites green; live: trees 12/12, finesse 12/12, grit 12/12, wits 13/13; might 3/11 after the z-all merge (the
+  yard's armory rack became the smith's shop, so its "E until an axe" no longer arms you): the might part is adapting
+  the test. **For Z (item 3):** by the Flagon, about 4-5 m from the door, E rests with no words on the HUD (prompt
+  empty, `legacy_key_action` = rest); our reach test found it there; when "no words, no act" lands, the trees still
+  answer a night slept inside.
