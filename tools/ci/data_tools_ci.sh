@@ -41,6 +41,8 @@
 #  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
 #  (24) dungeon_blueprints tests + lint room blueprints B01-B10 (planted faults; docs/cloud/s/BLUEPRINTS.md) and the
 #                                       shipped programmes and blueprints lint clean
+#  (25) interior_blueprints tests + check  settlement room blueprints (docs/cloud/s/INTERIORS.md): rules I01-I12,
+#                                       planted faults, and the GDScript parity fixture is current
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -277,6 +279,8 @@ gate "combat_profiles check"                                      $PY -I -B tool
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
+gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
+gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests

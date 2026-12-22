@@ -3477,6 +3477,61 @@
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
    "collections": []
+  },
+  {
+   "id": "themes.interiors.blueprints",
+   "match": "themes/*/interiors/blueprints.json",
+   "collections": [
+    {
+     "path": "blueprints",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "purposes",
+      "buildings",
+      "wealth",
+      "size",
+      "entrances",
+      "props"
+     ]
+    },
+    {
+     "path": "buildings",
+     "kind": "map",
+     "required": [
+      "types",
+      "wealth",
+      "rooms"
+     ]
+    },
+    {
+     "path": "trades",
+     "kind": "map",
+     "required": [
+      "roles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.interiors.props",
+   "match": "themes/*/interiors/props.json",
+   "collections": [
+    {
+     "path": "props",
+     "kind": "map",
+     "required": [
+      "size",
+      "blocks"
+     ]
+    },
+    {
+     "path": "extend",
+     "kind": "map",
+     "required": []
+    }
+   ]
   }
  ]
 }
