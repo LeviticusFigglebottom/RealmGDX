@@ -60,11 +60,11 @@ sometimes hanging for good; cured (0 of 40).
 | --- | --- | --- |
 | The first day's card that sticks | `eea633c0e2282e72645f6c6e89a6dd8b2262a091` | **READY** |
 | Health, stamina and the minute in the save | `0b3fd2555f0add18be4663be66ce26354a8dc15d` | **READY** |
-| Leaving asks; F5 and F9 over a talk or a page | - | done, neighbouring suites running |
-| The card folds in a fight | - | done, with the row above |
-| Marta's word about the room | - | next |
+| Leaving asks; F5 and F9 over a talk or a page | `5d1dac5a3b2e8272e9ced9cb83c06b8ca4a5e6e4` | **READY** |
+| The card folds in a fight | `3211ac07064c6fddb9cc815abbf83dba4cc613f8` (needs the row above) | **READY** |
+| Marta's word about the room | `3be6991f7b739c8cfc24ec69070494f953ed21de` = the branch's head | **READY** |
 
-After `0b3fd2555` the branch merges `trial-s4b` 01d7fb858 and `cloud-t-pt2` fba72219c (your 950e90a47 was not on GitHub yet); no conflict by hand but one in `scene_pause_menu.gd`.
+After `0b3fd2555` the branch merges `trial-s4b` 01d7fb858 and `cloud-t-pt2` fba72219c (your 950e90a47 was not on GitHub yet); one conflict solved by hand, in `scene_pause_menu.gd`. `878695d2` mends what op_lint says of T's `dungeon.gd` (a lambda that outlives its scene).
 
 **The card.** A deed counts whenever it is done and is kept for its step. Reach the Flagon, be welcomed, sleep are passed over once
 a night was slept anywhere, or at nine the next morning without one; the yard once the crag is cleared, the road once the barrow is reached. A
@@ -75,6 +75,23 @@ QA's own file), the walked valley; it fails with the cure out. `test_orientation
 
 **The save.** F5 at 23 health and 18:41, F9 or Continue: 23 and 18:41, and the Chronicle's next hour still comes at 19:00. Saved beaten: up at 40.
 A save without the fields loads as before. Suites: released formats 50/50, save behind play 28/28 and 4/4, living clock 21 and 11, region safety 83, entrances 35, ws7 economy.
+
+**Leaving.** Return to Title and Quit to Desktop ask in the valley, the vault and the Flagon: "The last 21 minutes of play are not saved. If you leave now, it
+is gone." Save and leave / Leave / Stay (Esc is Stay). Just saved: no question. A save that fails says so and he stays; the menus said "recorded" even when it was not, and no longer do.
+The vault keeps no save, so there it is Leave or Stay. F5 over a talk or a page saves and says so over the page; F9 says "Close this first".
+Not covered: the window's own close button, and F5/F9 in the vault; Ironman's "Save and leave" (it writes the journey's one save) is written but not tested.
+
+**The card in a fight** folds to "Dusk on the Meadow Road · 1 of 8", also in Ser Aldric's bout, and stays folded; a step begun in the fight is shown after it.
+"When he asks for it" is the journal (J), which has the step in full: there is no key that unfolds the card itself.
+
+**Marta.** Inside the Flagon and in the village: "Have you a room for the night?" She names price and hour; "I'll take it" is the night, taken inside he comes out
+at the door at seven. With too light a purse she says so. The card's hint sends him to her.
+
+**Suites.** On the head `3be6991f`: flagon door 13/13, key as told 8/8, Esc takes the top 105/105. On the same code before it was split into commits: leaving 11/11, Marta 5/5, orientation live 16/16.
+While I was still writing the last rows, so not on the head: launcher 32/32, valley polish 21/21, m9-m14 32/32, first look 15/15, HUD layout, ten screens, extra screens, `test_health_and_minute` 5/5.
+op_lint, public_lint, theme_lint, l10n clean. Red: `test_live_play_fixes_b` 8/10 and `test_playable_wave3_wiring` 36/37 (508 codex entries, 507 expected), both the same without my commits (on 12539b2e);
+`test_playable_world_wiring` 23/24, as before; **`test_unified_playable_audit` 27/28 (the title's Settings, Credits and Load walk): being run on 12539b2e now, not yet known whether it is older than my commits.**
+One picture taken of the question at text size 1.0 and 1.5 (llvmpipe / NOT GPU-verified). QA's own `pt2` tests were not run.
 
 ## INBOX 14:40 ET, answered
 
