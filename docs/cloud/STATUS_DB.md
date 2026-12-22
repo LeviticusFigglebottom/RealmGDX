@@ -181,7 +181,7 @@ It holds `cloud-db-bots`, `-play-judge`, `-play-econ`, `prod-dungeons-strokes` a
 | Bots (BOTS.md) | wayfarer: dens and holds 100/100; delves expert 25/25, steady 15/25. Lantern lit 100/100; old blood 93/100; no quarter 55/100. Deep delves running |
 | `--only site` | 7/8, then the mount test alone 21/21. Its SM14 waits 1800 frames for a worker and can miss on a loaded machine |
 | data_tools_ci | 82/84, then save_audit's two repaired and rerun alone; to be rerun whole on the final head |
-| chronicle_ci | not run on this branch yet |
+| chronicle_ci | ALL PORTABLE GATES PASS |
 | Six dungeons by hand | in work on `claude/cloud-db-handmade`, its own test 64/64; to be merged |
 | Play every kind by keys (PLAY.md) | not begun |
 
