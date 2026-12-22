@@ -1417,10 +1417,13 @@ const WAY_R := 3                      # nodes either way: the 3 m over which the
 ## not the quarter-metre steps of the cells: every node on a way takes the mean of the way's nodes round it.
 func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> void:
 	var g0 := at * 256                 # the block's first node; a node is the corner of four cells, two cells apart
+	var tiles: int = F.TILES
 	var near := false                  # most blocks have no way: their tiles say so at once
-	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, F.TILES - 1) + 1):
-		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, F.TILES - 1) + 1):
-			near = near or (f.tiles_r[tj * F.TILES + ti] as PackedByteArray).find(1) >= 0
+	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, tiles - 1) + 1):
+		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, tiles - 1) + 1):
+			var flags: PackedByteArray = f.tiles_r[tj * tiles + ti]
+			if flags.find(1) >= 0:
+				near = true
 	if not near:
 		return
 	var w := NODES + WAY_R * 2
@@ -1439,8 +1442,8 @@ func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> v
 	var raw := col.duplicate()
 	var k := on.find(1)
 	while k >= 0:
-		var i := k % w - WAY_R
-		var j := k / w - WAY_R
+		var j := int(float(k) / float(w)) - WAY_R      # no whole-number / or % on a worker (briefs: the engine race)
+		var i := posmod(k, w) - WAY_R
 		if i >= 0 and j >= 0 and i < NODES and j < NODES:
 			var own := raw[j * NODES + i]
 			var sum := 0.0
@@ -1467,23 +1470,42 @@ func _off_the_way(buckets: Dictionary, gen: VoxelOverworld) -> void:
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
 		var bl: Array = overworld.bank.boxes.get(vname, [])
-		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
-		var low: Array = bl.filter(func(b: Array) -> bool: return ((b[0] as Vector3).y - (b[1] as Vector3).y * 0.5) * sc < RIDER_M + 2.0)
-		if low.is_empty():
+		var sc: float = Bank.TREE_SCALE if Bank.TREES.has(vname) else 1.0
+		var mids := PackedVector3Array()                    # the boxes that may hang low enough: middle and half size
+		var halves := PackedVector3Array()
+		for b: Array in bl:
+			var mid: Vector3 = b[0]
+			var size: Vector3 = b[1]
+			if (mid.y - size.y * 0.5) * sc < RIDER_M + 2.0:
+				mids.append(mid)
+				halves.append(size * 0.5 * sc)
+		if mids.is_empty():
 			continue
-		buckets[key] = (buckets[key] as Array).filter(func(xf: Transform3D) -> bool:
-			if gen.field.road_edge_at(xf.origin.x, xf.origin.z) > 7.0:
-				return true
-			var turn := xf.basis.orthonormalized()
-			for b: Array in low:
-				var h := (b[1] as Vector3) * 0.5 * sc
-				var c := xf * (b[0] as Vector3)
-				for e: Vector2 in [Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1), Vector2(0, -1), Vector2(0, 1), Vector2(1, -1), Vector2(1, 0), Vector2(1, 1)]:
-					var q := c + turn * Vector3(h.x * e.x, 0.0, h.z * e.y)
-					# over the road's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
-					if gen.field.road_edge_at(q.x, q.z) < 0.3 and c.y - h.y < gen.field.height_at(q.x, q.z) + RIDER_M:
-						return false
-			return true)
+		var keep: Array = []
+		var list: Array = buckets[key]
+		for xf: Transform3D in list:
+			if _clear_of_road(xf, mids, halves, gen.field):
+				keep.append(xf)
+		buckets[key] = keep
+
+
+func _clear_of_road(xf: Transform3D, mids: PackedVector3Array, halves: PackedVector3Array, f: F) -> bool:
+	var off: float = f.road_edge_at(xf.origin.x, xf.origin.z)
+	if off > 7.0:
+		return true
+	var turn := xf.basis.orthonormalized()
+	for k in mids.size():
+		var h := halves[k]
+		var c: Vector3 = xf * mids[k]
+		for a in range(-1, 2):
+			for b in range(-1, 2):
+				var q: Vector3 = c + turn * Vector3(h.x * float(a), 0.0, h.z * float(b))
+				# over the road's own height there, not the tree's foot: a road may lie higher, and boughs may arch over it
+				var edge: float = f.road_edge_at(q.x, q.z)
+				var road_y: float = f.height_at(q.x, q.z)
+				if edge < 0.3 and c.y - h.y < road_y + RIDER_M:
+					return false
+	return true
 
 
 const RIDER_M := 2.8                  # a rider's head over the ground, and a little
