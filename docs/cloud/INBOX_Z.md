@@ -38,3 +38,68 @@ Now in `claude/overhaul-integration`: items (one `ItemLedger` inventory, gear by
 
 ## 2026-12-22, 02:15 ET: use ae62fb98, not f1041703
 `f1041703` drew every tree of the valley on the village square (the tree-wide physics interpolation switched on at run time; headless tests cannot see it). `claude/overhaul-integration` is now `ae62fb98` with that switched off. Merge it before you go on, and never set `SceneTree.physics_interpolation` while the world stands.
+
+## 2026-12-22, 03:00 ET: the play review is finished; merge it, then fix what it found
+**Merge `claude/z-review` (a00dc2ed2) into `claude/cloud-z-all` first.** `git merge-tree` shows no conflict. It holds the fixes marked FIXED below, 27 voxel models in place of capsules and boxes (`game/ai/stand_ins.gd`), and real bodies for road encounters. Rebuild the Chronicle after it.
+
+Then, in this order (numbers from the list below):
+1. **Fair fights:** 7 (nobody strikes the player while a card is open), 22-23 (add the test "ten seconds beside two toll-takers costs health"; about 6 s to death for a new hero is too fast, aim for a fight a careless player loses and a careful one wins; one story after a fall, shared with ValleyDefeat), 24 (one fight is not three levels), 9 and 10.
+2. **What the world says must be true on screen:** 16 (a burnt house after a fire; name the dwelling, char it, let the words change by day), 26 (a besieged town looks besieged: no bunting, stalls shut, people indoors or afraid), 18 and 28 (say who saw you; say the verdict), 12 (cards close when their keeper goes home), 17 (the gossip has to come).
+3. **Money:** 11 (the quarry), and with it a table of copper per hour for every kind of work, in one test, so no job pays more than about twice another without risk or skill.
+4. **Law:** 27, 19, 20. The saddle attack (20) came in with directional combat: I have passed it to the combat lane on the PC; do not fix it twice.
+5. **Clear words:** 13, 15, 25, 30, 29, 21, 8, 6.
+
+Seen by me in the pictures, also yours:
+- Companions stand straight in front of the hero on the road, so in nearly every encounter picture Vespera hides the people being met. Followers belong behind and to the side, and should step aside when a card opens or a prompt is offered.
+- Wild places are "Found" while they are out of sight behind trees (hillfort, altar, weir, cave, barrow, wallow). Clear 8-12 m around each, give it a path or a landmark seen from the road, and count it as found only when it is in view.
+- "War band 1/6 FOLLOW Morale Steady 78" is a debug line. Give the companions a small panel in the game's own style, in words, shown only when it matters.
+
+Your red list: the stable's missing collision (`test_valley_mounts` SOLID) and the whistle hand (`test_ride_pose`) go to the PC lanes. `test_life_property`'s crash (worker thread touching the tree during a save): the perf lane has rewritten saving (`claude/prod-perf` 9ede25f6, a snapshot on the main thread and a worker that writes); test again once it is in integration, and tell me if it still crashes.
+
+### The rest of the review's list (1-6 are above)
+7. **A parley card stays open while enemies strike.** At the chief's lookout (-64, 154) a bandit of the watchtower camp walks over and hits the
+   player behind Odo's card; the same at the wolf den. Either hold hostile brains while a card is open (as talk does), or close the card on
+   the first blow. The lookout is also inside the camp fighters' chase: they should keep to their camp while their chief parleys.
+8. Two Odos in one valley (Odo of Bramumar the bandit chief, Odo of Selarthas the cult leader): villains cast at once should not share a first name.
+9. "Speak with Sister Maren" is the E prompt all through a fight. Followers should not offer E while hostiles are engaged.
+10. The bandit camp at (-28, 150) sits against the crag wall with nobody and nothing there; its card says "outlaws round the fire". The camp's real
+    fire and men are up on the crag by the watchtower: put the card there or by the path up.
+11. **Easy money.** 45 minutes at the quarry gives 2 stone, the produce buyer pays 47 each: 94 copper, against 26 for a six-hour forge shift. Four
+    trips buy Eastgate Cottage (200). Grain is 2-3. Either stone is far too dear on Belorgard's board or the face should give rubble worth a few coppers.
+12. **People who are asleep keep trading.** At 21:00 the produce buyer buys, the farmer sells a hen, the foreman a pick, with nobody there. On z-review
+    each place now has a body 06:00-20:00 (land.json "keeper"); the cards should close with them ("The buyer has gone home; come back after six").
+13. Tilling and sowing one strip took from 09:07 to 20:49. That is a whole day behind one card: say the hours on the buttons ("Till the strip (5 hours)").
+14. FIXED here: land cards showed file names and design notes to the player ("data/ai/yard_animals.json goat_pen", "(the wilderness site)"),
+    because `land.json` "doc" is also the card's body. Keep "doc" in that file as player words, or give the body its own field.
+15. Facts on the produce buyer's card list Cloth, Iron and Luxury Goods the player does not carry. Show only what is in the pack.
+16. **After the fire nothing is burnt.** `debug_ignite` then a day: ten people gather before cottage_s (good), they shout "It's spreading! Wet the
+    roofs!", and the cottage stands whole, lamps lit, no smoke. The crowd needs a burnt house: say from the Chronicle which dwelling (or fix cottage_s),
+    char or remove its roof, and after the first day the words should be about loss, not about a fire still running.
+17. "Tell me about someone" answers "I don't gossip. But since you asked..." and leaves only Court and Farewell. The gossip never comes.
+18. A theft nobody saw says nothing: the toast is the keeper's own shout or silence. Say "Nobody saw you" or "Wymond saw you" so the player knows
+    where they stand; two thefts in a row under the keeper's nose brought no watch in 55 s and no word why.
+19. The assize has two places 12 m apart: X's clerk by the waystone (your own trial) and W's bench (you as judge). One court, one table.
+20. **The attack key from the saddle does nothing** on the merged tree (5ca04e79 = your bc2b7e03 + mine): `test_n_water_e2e` SADDLE, three checks
+    fail with an empty `last_strike`; the four before them pass. It came in with integration 49025eae (directional combat / combat_input), before my edits.
+21. `test_n_land_e2e` MARKET "a second sale past the mark": only two meat were sold (glut 1050, under the mark), so the glut line never came. The
+    check depends on how many deer the three hunts give; sell a fixed amount instead.
+22. FIXED here, the worst one: **nobody met on the road ever struck a blow.** Outlaws spawned by the road encounter have kind "bandit", and the camp's leash
+    (40 m from the crag) sent them home the moment they noticed the player; they woke, turned, woke again for ever. Now leashed to their own ground
+    (`valley_combat_encounters.gd`, `f.has("side")`). WE tests never saw it because the test plays the blow's result. Please add: 10 s of standing still
+    beside two toll-takers costs health.
+23. After that fix two toll-takers take 100 health off a hero who does not defend in about 6 seconds, and after his fall they beat him again where he got up.
+    A fall now ends the encounter ("They leave you in the road"). Check it against ValleyDefeat (robbed, captured): the two should tell one story.
+24. The hero's blade skill rose 25 -> 28 in twelve blows. One fight should not be worth three levels.
+25. "Back X for the seat" stays offered for three others after Katla has agreed; and the plots page has 17 choices in one list. Page it: claimant, then
+    the court, then the blow.
+26. A besieged town still has its bunting up, its market open and nobody on the road looking afraid; only the camp says "siege".
+27. `test_life_law` 20/22 twice (e4d1c2cb and e306826e6). LW19: the arrest card is up when the player reaches the assize, so the plea is never offered:
+    disguise active, warrant with torwald_reed, the captain 16.1 m away (the diag line in the log). LW21 then fails because that card is still open (rest = 60 min).
+    So the watch arrests a disguised player, from 16 m, at the court door. On the GPU without a disguise the same plea went through (fined 25).
+    I have not run your clean head, so I cannot say which merge brought it; no law rule changed in my lane.
+28. After pleading at the assize the card closes and the only words on screen are an old shout ("Maelis: Thief! Stop, thief!"): the toast queue is
+    stale and the verdict (fined 25) is never said. The verdict belongs in the card's notice.
+29. The rower sits with sword and shield in hand; stow the weapon while aboard (and in the lock-up: the prisoner keeps his sword).
+30. Prompts that are only a name: "The produce buyer", "The mill race", "The rented strip", "The lock-up door". Say what E does ("Sell your produce").
+31. FIXED here: the bandit chief's fighter had kind "chief", which the fighter tick never counted as engaged, so a challenge was a fight against a man who
+    did not fight. `valley_combat_encounters.gd` now engages him (measured in play_review/dry_chief.txt).
