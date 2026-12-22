@@ -137,7 +137,7 @@
    "endings": [{"id": "leave_her_be", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "deep_serpent", "kinds": ["lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
+   "id": "deep_serpent", "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
    "named": false, "hp_k": 2.9, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
@@ -145,7 +145,7 @@
     {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "room": []}
    ],
    "weakness": {"dtype": "cold", "open": false, "from": ["rumour"]},
-   "endings": []
+   "endings": [{"id": "leave_it_the_lake", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
   },
   {
    "id": "naga_oracle", "sim_archetype": "ashwing_wyrm", "kinds": ["sunken_temple", "cult_shrine", "flooded_depth"], "factions": ["drowned", "cult"], "bodies": ["naga", "siren", "serpent_cult"],
@@ -188,7 +188,7 @@
     {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "room": ["fire", "collapse"]}
    ],
    "weakness": {"dtype": "cold", "open": false, "from": ["rumour", "record"]},
-   "endings": []
+   "endings": [{"id": "quench_the_vent", "kind": "starve", "needs_known": true, "forfeit_reward": false, "result": "sealed"}]
   },
   {
    "id": "basilisk", "kinds": ["lair", "beast_nest", "ruin_hideout"], "factions": ["great_beast"], "bodies": ["basilisk", "sand_wyrm"],
@@ -199,7 +199,7 @@
     {"at": 0.3, "windup_k": 0.9, "damage_k": 1.2, "sig": "gaze", "room": ["collapse"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor"]},
-   "endings": []
+   "endings": [{"id": "mirror_its_gaze", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "slain"}]
   },
   {
    "id": "bog_hag", "sim_archetype": "barrow_wight", "kinds": ["cult_shrine", "haunted_manor", "fey_hollow", "sunken_temple"], "factions": ["cult"], "bodies": ["hag", "bog_hag"],
@@ -264,7 +264,7 @@
     {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
-   "endings": []
+   "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {
    "id": "thorn_queen", "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
