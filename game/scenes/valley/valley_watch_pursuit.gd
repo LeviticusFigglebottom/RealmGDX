@@ -23,6 +23,7 @@ var path_goal := Vector2.INF
 var repath_t := 0.0
 var walked_m := 0.0              # tests: how far he has walked this pursuit
 var arrived := false
+var pace := 0.0                  # m/s now
 
 
 ## One frame. `deeds` ValleyDeeds, `residents` ValleyResidents (or null), `player_pos` the slot's body (INF if none).
@@ -44,10 +45,11 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	var goal := Vector2(player_pos.x, player_pos.z)
 	var dist := here.distance_to(goal)
 	repath_t -= dt
-	if dist <= STOP_M:
+	if dist <= STOP_M + (0.8 if arrived else 0.0):
 		arrived = true
+		pace = 0.0
 		a.speed_now = 0.0
-		a.yaw = atan2(goal.x - here.x, goal.y - here.y)
+		a.yaw = PathWalk.turn(a.yaw, atan2(goal.x - here.x, goal.y - here.y), dt)
 		return {"pursuing": true, "guard_key": key, "distance": dist}
 	arrived = false
 	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
@@ -58,7 +60,8 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 		path_i = 0
 		path_goal = goal
 		repath_t = REPATH_S
-	var step := STRIDE_MPS * dt
+	pace = move_toward(pace, minf(STRIDE_MPS, maxf(0.5, 2.0 * (dist - STOP_M + 0.3))), 4.0 * dt)      # off the mark and up to them at a person's own ease
+	var step := pace * dt
 	while step > 0.0 and path_i < path.size():
 		var wp := path[path_i]
 		var d := here.distance_to(wp)
@@ -71,13 +74,13 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 			var dir := (wp - here) / d
 			here += dir * step
 			walked_m += step
-			a.yaw = atan2(dir.x, dir.y)
+			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
 			step = 0.0
 		if here.distance_to(goal) <= STOP_M:
 			break
 	var places: Variant = residents.get(&"places")
 	a.pos = (places as Object).call(&"ground", here) if places != null else Vector3(here.x, (a.pos as Vector3).y, here.y)
-	a.speed_now = STRIDE_MPS
+	a.speed_now = pace
 	return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
 
 

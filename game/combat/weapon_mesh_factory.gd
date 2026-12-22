@@ -34,6 +34,24 @@ const SHIELD_KINDS: Array[String] = [
 	"heater_shield",
 ]
 
+## The model each weapon id is drawn with (VoxelGear item), when it is not its archetype's own. The archetype still picks the
+## stance, moveset and grip; the model is only the thing in the hand. A model the gear data does not have yet falls back to
+## the archetype's (model_of), so data and code can ship apart.
+const MODEL_OF := {
+	"wpn.blade.great": "great_sword", "wpn.blade.thin": "rapier", "wpn.blade.chopper": "chopper",
+	"wpn.short.knife": "belt_knife", "wpn.short.stiletto": "stiletto", "wpn.short.sickle": "sickle", "wpn.short.parrying": "parrying_dagger",
+	"wpn.heavy.hatchet": "hatchet", "wpn.heavy.war_pick": "war_pick", "wpn.heavy.woodaxe": "woodaxe",
+	"wpn.blunt.club": "club", "wpn.blunt.flail": "flail", "wpn.blunt.warhammer": "warhammer", "wpn.blunt.maul": "maul",
+	"wpn.polearm.boar_spear": "boar_spear", "wpn.polearm.glaive": "glaive", "wpn.polearm.pitchfork": "pitchfork", "wpn.polearm.billhook": "billhook",
+	"wpn.unarmed.knuckles": "knuckles",
+	"wpn.ranged.shortbow": "shortbow", "wpn.ranged.longbow": "longbow", "wpn.ranged.crossbow": "crossbow", "wpn.ranged.sling": "sling",
+	"wpn.thrown.knife": "throwing_knife", "wpn.thrown.javelin": "javelin", "wpn.thrown.axe": "throwing_axe", "wpn.thrown.rock": "sling_stone",
+	"wpn.thrown.flask": "oil_flask", "wpn.thrown.net": "casting_net",
+}
+const SHIELD_MODEL_OF := {
+	"shd.round": "round_shield", "shd.tower": "tower_shield", "shd.barrel_lid": "barrel_lid", "shd.door": "plank_door",
+}
+
 const MATERIAL_TIERS: Array[String] = [
 	"iron",
 	"steel",
@@ -235,6 +253,35 @@ static func map_shield_id_to_kind(shield_id: String, _shield_row: Dictionary = {
 			return "heater_shield"
 		_:
 			return "heater_shield"
+
+
+## The VoxelGear item a weapon id is drawn with: its own model, else its archetype's.
+static func model_of(weapon_id: String, archetype: String) -> String:
+	var m := String(MODEL_OF.get(weapon_id, ""))
+	return m if m != "" and VoxelGear.has_item(m) else archetype
+
+
+## A weapon to hold: `model`'s mesh with `archetype`'s family, hands and hold, so stances and grips read it as they do the
+## twelve. "" or an unknown model builds the archetype's own.
+static func build_item(model: String, archetype: String, material_tier: String = "steel") -> Node3D:
+	if model == "" or model == archetype or not VoxelGear.has_item(model):
+		return build_weapon(archetype, material_tier)
+	var n := ItemModels.build(model, normalize_material_tier(material_tier))
+	n.set_meta(&"model", model)
+	n.set_meta(&"archetype", archetype)
+	n.set_meta(&"family", ARCHETYPE_FAMILY.get(archetype, &"blade"))
+	n.set_meta(&"hands", int(ARCHETYPE_HANDS.get(archetype, 1)))
+	return n
+
+
+static func build_shield_item(shield_id: String, shield_kind: String, material_tier: String = "steel") -> Node3D:
+	var m := String(SHIELD_MODEL_OF.get(shield_id, ""))
+	if m == "" or not VoxelGear.has_item(m):
+		return build_shield(shield_kind, material_tier)
+	var n := VoxelGear.build_shield(m, normalize_material_tier(material_tier))
+	n.set_meta(&"model", m)
+	n.set_meta(&"shield_kind", shield_kind)
+	return n
 
 
 ## Builds any of the 12 weapon archetypes in the requested material tier: voxels (VoxelGear).

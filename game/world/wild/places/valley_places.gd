@@ -252,6 +252,9 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	return false
 
 
+var _day_people: Array[String] = []     # StandIns ids of those who work or live at a place, there by day
+
+
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv = lv
 	_acc += dt
@@ -262,6 +265,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	live_to_today(lv)
 	_discover(lv)
 	_watch_wolves(lv)
+	var rig: Variant = lv.get(&"atmosphere_rig")
+	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
+		var h := (rig as AtmosphereRig).get_hour()
+		for id: String in _day_people:
+			(_markers as StandIns).set_person_shown(id, h >= 6.0 and h < 19.5)
 
 
 # ------------------------------------------------------------------ found
@@ -473,7 +481,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var choices: Array = []
 	for c: Dictionary in wp.choices_of(poi, states):
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": String(c.get("hint", "")), "enabled": true})
-	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": String(wp.registry_row(poi).get("name", "")),
+	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
 
@@ -938,6 +946,7 @@ func _build_markers(lv: Node) -> void:
 	var w := _world(lv)
 	if w == null or not w.build_visuals_enabled or not StandIns.shown():
 		return
+	_day_people.clear()
 	var si := StandIns.make(lv, "WildPlaceMarkers")
 	_markers = si
 	var props: Dictionary = wp.valley.get("props", {})
@@ -951,8 +960,42 @@ func _build_markers(lv: Node) -> void:
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
 		_stand_prop(si, w, String(by_id.get(poi, by_tpl.get(tpl, plain))), p["pos"])
+		var who: Dictionary = (props.get("people", {}) as Dictionary).get(poi, (props.get("people", {}) as Dictionary).get(tpl, {}))
+		if not who.is_empty():                                # the one the card says is there, by day
+			var at: Vector3 = p["pos"]
+			var f := StandIns.yaw_to(at, Vector3.ZERO)
+			var beside := StandIns.low_ground(w, at + Vector3(cos(f), 0.0, -sin(f)) * 1.3)
+			si.person("at_" + String(p["id"]), who.get("look", {}), beside, f, &"idle_look", StringName(String(who.get("holds", ""))))
+			_day_people.append("at_" + String(p["id"]))
 	for n: Dictionary in nest_list:
 		_stand_prop(si, w, String(by_nest.get(String(n["id"]), by_tpl.get(String(n["kind"]), plain))), n["pos"])
+
+
+## The way a big model faces so that it stands on the side of the point with the fewest trees through it and the most
+## level ground; the side away from the town where nothing tells them apart.
+func _clear_side(w: Object, at: Vector3, face: float, sz: Vector3) -> float:
+	var ow: Variant = w.get(&"overworld")
+	var cells: Dictionary = (ow as Object).get(&"_tree_cells") if ow is Object and is_instance_valid(ow) else {}
+	var best := face
+	var best_s := INF
+	for k in 16:
+		var f := face + TAU * float((k + 1) / 2) * (1.0 if k % 2 else -1.0) / 16.0
+		var fwd := Vector3(sin(f), 0.0, cos(f))
+		var side := Vector3(fwd.z, 0.0, -fwd.x)
+		var s := 0.05 * float(k)
+		var seen := {}
+		for ix in 3:
+			for iz in 4:                                    # its footprint, and the steps up to it
+				var q := at - fwd * (float(iz) / 2.0 * sz.z + 0.5) + side * (float(ix - 1) * sz.x * 0.5) + fwd * 1.5
+				var c := Vector2i(int(floor(q.x / 4.0)), int(floor(q.z / 4.0)))
+				if cells.has(c) and not seen.has(c):
+					seen[c] = true
+					s += 1.0
+				s += absf(float(w.call(&"ground_y_at", q.x, q.z)) - at.y) * 0.15
+		if s < best_s - 0.001:
+			best_s = s
+			best = f
+	return best
 
 
 ## A big model stands behind the place's own point as seen from the town (the point stays clear to walk up to).
@@ -961,6 +1004,8 @@ func _stand_prop(si: StandIns, w: Object, model: String, at: Vector3) -> void:
 	var k := float((props.get("scale", {}) as Dictionary).get(model, 1.0))
 	var sz := AiVoxelModels.size_m(model) * k
 	var face := StandIns.yaw_to(at, Vector3.ZERO)
+	if sz.x > 2.2:
+		face = _clear_side(w, at, face, sz)
 	var back := Vector3(sin(face), 0.0, cos(face)) * (sz.z * 0.5 + 0.7 if sz.x > 2.2 else 0.0)
 	var n := si.prop(model, StandIns.low_ground(w, at - back, maxf(sz.x, sz.z) * 0.38), face, not (props.get("open", []) as Array).has(model))
 	if n != null and k != 1.0:

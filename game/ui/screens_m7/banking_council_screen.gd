@@ -44,12 +44,12 @@ const STRINGS := {
 	"ui.bc.tab_banking": "Banking",
 	"ui.bc.tab_council": "Council",
 	"ui.bc.tab_succession": "Succession",
-	"ui.bc.sec_bank": "COUNTING HOUSE · VAULT, LOANS & SIEGES",
-	"ui.bc.sec_council": "COUNCIL DOCKET & SUCCESSION",
-	"ui.bc.btn_aye": "VOTE AYE",
-	"ui.bc.btn_nay": "VOTE NAY",
-	"ui.bc.btn_abstain": "ABSTAIN",
-	"ui.bc.btn_back": "BACK AMBITION",
+	"ui.bc.sec_bank": "The counting house, and towns under siege",
+	"ui.bc.sec_council": "Before the council",
+	"ui.bc.btn_aye": "Vote aye",
+	"ui.bc.btn_nay": "Vote nay",
+	"ui.bc.btn_abstain": "Abstain",
+	"ui.bc.btn_back": "Back them",
 	"ui.bc.empty_bank": "No counting-house keeps an account, a loan or a letter of credit in your name.",
 	"ui.bc.empty_sieges": "The roads and gates stand open; no town lies under siege or embargo.",
 	"ui.bc.empty_motions": "The council's docket is clear; no motion waits on a vote.",
@@ -334,7 +334,7 @@ func cast_vote(vote: String, faction_id: String = "", motion_id: String = "") ->
 
 	clear_error()
 	_status_message = "Ballot recorded: %s (weight %d) on '%s'." % [
-		vote.to_upper(), int(res.get("weight", 1)), String(mot["title"])
+		vote.capitalize(), int(res.get("weight", 1)), String(mot["title"])
 	]
 	command_emitted.emit(player_slot, cmd)
 	council_vote_cast.emit(player_slot, fid, mid, vote, res)
@@ -797,7 +797,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.bc.tab_" + String(tid)).to_upper()
+		tb.text = tr_key("ui.bc.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
@@ -881,7 +881,7 @@ func _update_header_text() -> void:
 	_eyebrow_lbl.text = ScreenWords.w("screen.council.eyebrow", {"people": people})
 	var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 	var day_n := _economy.sim_day if _economy != null else 1
-	_slot_badge_lbl.text = ScreenWords.w("screen.council.badge", {"day": day_n, "amount": int(round(tot_dep))})
+	_slot_badge_lbl.text = ScreenWords.w("screen.council.badge", {"day": day_n, "amount": int(round(tot_dep))}) if tot_dep >= 1.0 else ScreenWords.w("screen.council.badge_none")
 
 
 func _sync_error_banner() -> void:
@@ -988,7 +988,7 @@ func _render_banking_column(compact: bool) -> void:
 		var max_s := 2 if compact else _cached_sieges.size()
 		for i in mini(max_s, _cached_sieges.size()):
 			var sg: Dictionary = _cached_sieges[i]
-			var br := "BREACHED" if bool(sg.get("wall_breached", false)) else "UNDER SIEGE"
+			var br := "breached" if bool(sg.get("wall_breached", false)) else "under siege"
 			_left_list.add_child(_make_small_label(
 				"▲ %s · %s (Wall %.0f%%)" % [String(sg["settlement_name"]), br, float(sg.get("overall_hp_pct", 0.0))],
 				"", -2
@@ -1015,8 +1015,8 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel", -2)))
 	else:
 		var mot := _resolve_motion_target("", "")
-		var m_stat := String(mot["status"]).to_upper()
-		var my_v := String(mot["my_vote"]).to_upper() if String(mot["my_vote"]) != "" else "PENDING"
+		var m_stat := String(mot["status"]).capitalize()
+		var my_v := String(mot["my_vote"]).capitalize() if String(mot["my_vote"]) != "" else "Pending"
 		_right_box.add_child(_make_small_label(
 			"✦ %s (%s)" % [String(mot["title"]), String(mot["faction_name"])], "", -1
 		))
@@ -1050,12 +1050,9 @@ func _render_overview_tab() -> void:
 
 	if not _cached_succession.is_empty():
 		var r0: Dictionary = _cached_succession[0]
-		var intr := " ▲ INTERREGNUM" if bool(r0["interregnum"]) else ""
+		var intr := " ▲ " + ScreenWords.w("screen.council.interregnum") if bool(r0["interregnum"]) else ""
 		_right_box.add_child(_make_small_label(
-			"%s (%s%s): %s → %s" % [
-				String(r0["realm_name"]), String(r0["law"]).capitalize(), intr,
-				String(r0["leader_name"]), String(r0["heir_name"])
-			], "", -2
+			"%s%s" % [_heir_line(r0), intr], "", -2
 		))
 
 	var shown_a := mini(2, _cached_ambitions.size())
@@ -1111,7 +1108,7 @@ func _render_council_tab() -> void:
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.theme_type_variation = "PrimaryButton" if String(m["key"]) == _selected_motion_key else ""
-		btn.text = "%s · %s (%d–%d)" % [String(m["title"]), String(m["status"]).to_upper(), int(m["ayes"]), int(m["nays"])]
+		btn.text = "%s · %s (%d–%d)" % [String(m["title"]), String(m["status"]).capitalize(), int(m["ayes"]), int(m["nays"])]
 		_apply_compact_btn(btn, 7, 3)
 		btn.pressed.connect(select_motion.bind(String(m["faction_id"]), String(m["motion_id"])))
 		_left_list.add_child(btn)
@@ -1121,13 +1118,13 @@ func _render_council_tab() -> void:
 		return
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "%s · %s" % [String(sel["faction_name"]).to_upper(), String(sel["title"]).to_upper()]
+	hdr.text = "%s · %s" % [String(sel["faction_name"]), String(sel["title"])]
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
 		"Tally: Aye %d · Nay %d · Abstain %d · Your Rank: %s · Your Vote: %s" % [
 			int(sel["ayes"]), int(sel["nays"]), int(sel["abstains"]),
 			String(sel["player_rank"]).capitalize(),
-			String(sel["my_vote"]).to_upper() if String(sel["my_vote"]) != "" else "Pending"
+			String(sel["my_vote"]).capitalize() if String(sel["my_vote"]) != "" else "Pending"
 		], "", -1
 	))
 	if String(sel["status"]) == "open":
@@ -1143,21 +1140,24 @@ func _render_council_tab() -> void:
 			vrow.add_child(vb)
 
 
+## "In the Empire of Zanilstead, Isolde of Morodor will follow Cedric of Draordor: the first-born inherits."
+func _heir_line(r: Dictionary) -> String:
+	var how := "the first-born inherits" if String(r["law"]) == "primogeniture" else "the great vote for the next"
+	return "In %s, %s will follow %s: %s." % [String(r["realm_name"]), String(r["heir_name"]), String(r["leader_name"]), how]
+
+
 func _render_succession_tab() -> void:
-	_left_sec_lbl.text = "REALM SUCCESSION & LAWS"
+	_left_sec_lbl.text = "Who rules after whom"
 	if _cached_succession.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
 	else:
 		for r: Dictionary in _cached_succession:
 			_left_list.add_child(_make_small_label(
-				"✦ %s · %s Law · Legitimacy %d%%" % [
-					String(r["realm_name"]), String(r["law"]).capitalize(), int(round(float(r["legitimacy"]) * 100.0))
-				], "", -1
+				"✦ %s" % _heir_line(r), "", -1
 			))
 			_left_list.add_child(_make_small_label(
-				"Ruler: %s → Heir: %s · Influence: %.1f" % [
-					String(r["leader_name"]), String(r["heir_name"]), float(r["slot_influence"])
-				], "SubtitleLabel", -2
+				"%d in a hundred call the claim good%s" % [int(round(float(r["legitimacy"]) * 100.0)),
+					". Your word there weighs %.1f." % float(r["slot_influence"]) if float(r["slot_influence"]) > 0.05 else "."], "SubtitleLabel", -2
 			))
 
 	var hdr := Label.new()

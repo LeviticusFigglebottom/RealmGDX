@@ -1217,7 +1217,7 @@ func _physics_process(dt: float) -> void:
 				hb.mode = &"idle"
 			_restore_camera(slot)
 		else:
-			_react_residents(hb, dt)
+			_react_residents(hb)
 	_accum += dt
 	if _accum >= TICK_S:
 		var step := _accum
@@ -1253,7 +1253,7 @@ func _residents() -> ValleyResidents:
 
 
 ## Belorgard's people step out of a horse's way (wider than they do for a walker) and some say something about it.
-func _react_residents(hb: HorseBody, dt: float) -> void:
+func _react_residents(hb: HorseBody) -> void:
 	var res := _residents()
 	if res == null:
 		return
@@ -1274,8 +1274,8 @@ func _react_residents(hb: HorseBody, dt: float) -> void:
 		var dist := d.length()
 		if dist < mw and a.seat_id == "":
 			var away := d / dist if dist > 0.01 else Vector2(-fwd.y, fwd.x)
-			here += away * minf(mw - dist, 3.0 * dt)
-			a.pos = res.places.ground(here)
+			a.aside.shove = a.aside.at + away * (mw - dist)      # they step there themselves (StepAside)
+			a.aside.shove_s = 0.15
 			make_way_pushes += 1
 		if moving and dist < rm and float(_remark_cool.get(a.eid, 0.0)) <= 0.0:
 			_remark_cool[a.eid] = MountData.rf("remark_every_s", 9.0)

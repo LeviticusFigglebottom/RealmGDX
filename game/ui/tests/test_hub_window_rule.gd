@@ -90,7 +90,9 @@ func _check_shape(shape: Vector2i) -> void:
 	_ok(same_header and same_tabs, "%s: the header and the tab row do not move between tabs%s" % [tag, "" if same_header and same_tabs else " -- " + worst])
 	_ok(same_ground, "%s: the page area is one rectangle on all ten tabs (%s)%s" % [tag, str(first["ground"]), "" if same_ground else " -- " + worst])
 	_ok(same_frame and String(first["material"]) == HostT.WINDOW_MATERIAL, "%s: one frame art and one window material (%s) on all ten tabs" % [tag, String(first["material"])])
-	_ok(grounds.size() >= 3, "%s: the page area follows the page (%s)" % [tag, ", ".join(grounds.keys())])
+	# Written things on the vellum leaf, worked goods on the window's iron, and nothing else: council, crime and market
+	# wore a flat culture skin until 2026-12-21, the one ground that looked like a form.
+	_ok(grounds.size() == 2 and grounds.has("manuscript") and grounds.has("forge_iron"), "%s: the page area follows the page (%s)" % [tag, ", ".join(grounds.keys())])
 	var canvas := Metrics.canvas_size(vp)
 	var w: Rect2 = first["window"]
 	var centred := absf(w.get_center().x - canvas.x * 0.5) <= 1.0 and absf(w.get_center().y - canvas.y * 0.5) <= 1.0

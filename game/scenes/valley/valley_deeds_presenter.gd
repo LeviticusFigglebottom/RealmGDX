@@ -230,14 +230,16 @@ func open_board() -> Dictionary:
 	var choices: Array = []
 	var facts: Array = []
 	for n: Dictionary in rows.slice(0, 5):
-		var label := "%s (%s)" % [String(n.title), String(n.clock)]
+		var clock := String(n.clock)
+		if clock != "":
+			clock = clock.left(1).to_upper() + clock.substr(1) + ". "      # under the button with the offer: the button is the work's name
 		if bool(n.get("ready", false)):
 			# An errand whose goal the player carries is handed in here (ValleyErrands).
 			choices.append({"id": "turn_in:" + String(n.quest_id), "text": "Hand in: " + String(n.title), "enabled": true,
 				"hint": String(n.objective)})
 			continue
-		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + label,
-			"enabled": not bool(n.accepted), "hint": String(n.offer) if String(n.offer) != "" else String(n.objective)})
+		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + String(n.title),
+			"enabled": not bool(n.accepted), "hint": clock + (String(n.offer) if String(n.offer) != "" else String(n.objective))})
 	var notice := {}
 	if not bd.proclamations.is_empty():
 		var p: Dictionary = bd.proclamations[0]
@@ -261,6 +263,7 @@ func open_stall(keeper: int) -> Dictionary:
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
 		{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "Theft is a deed. Eyes in the square may be on you."},
+		{"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."},
 	]
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())
@@ -329,6 +332,10 @@ func _on_choice(id: String) -> void:
 			if id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
+			elif id == "wares":
+				close_card()
+				if valley.get("valley_gear") is ValleyGear:
+					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
 			elif id == "offer_goods":

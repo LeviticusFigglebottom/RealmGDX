@@ -26,7 +26,7 @@ signal dismissed
 
 const MAX_SIZE := Vector2(540.0, 780.0)
 const SCRIM_ALPHA := 0.25
-const BODY_FONT_DU := 17.0
+const BODY_FONT_DU := 18.0
 const HINT_FONT_DU := 14.0
 const CLOSE_ACTIONS: Array[StringName] = [&"ui_cancel", &"menu_back"]
 
@@ -38,6 +38,9 @@ var handle_cancel_action: bool = true
 var window: UiWindow = null
 var body_label: Label = null
 var choice_box: VBoxContainer = null
+var _choice_scroll: ScrollContainer = null
+## What the card's text keeps, at least, when its choices would take the whole height.
+const BODY_KEEP_H := 170.0
 var footer_label: Label = null
 ## Short "what is true here" rows under the body (a label in the material's accent, a value in its ink).
 var facts_box: VBoxContainer = null
@@ -136,7 +139,15 @@ func _ensure_built() -> void:
 	choice_box.name = "Choices"
 	choice_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choice_box.add_theme_constant_override(&"separation", 8)
-	slot.add_child(choice_box)
+	# Many choices (a court's worth of notables at the war table) scroll inside the card; the frame never leaves the screen.
+	_choice_scroll = ScrollContainer.new()
+	_choice_scroll.name = "ChoiceScroll"
+	_choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choice_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choice_scroll.follow_focus = true
+	slot.add_child(_choice_scroll)
+	_choice_scroll.add_child(choice_box)
+	choice_box.minimum_size_changed.connect(_queue_fit_body)
 
 	footer_label = Label.new()
 	footer_label.name = "Footer"
@@ -227,11 +238,16 @@ func _fit_body() -> void:
 		return
 	_fitting = true
 	_scroll.custom_minimum_size.y = 0.0
+	_choice_scroll.visible = choice_box.visible
+	_choice_scroll.custom_minimum_size.y = 0.0
 	var base := window.panel.get_combined_minimum_size().y
 	var need := _body_col.get_combined_minimum_size().y
 	var canvas := Metrics.canvas_size(get_viewport())
 	var cap := minf(MAX_SIZE.y, Metrics.safe_rect(canvas).size.y)
-	_scroll.custom_minimum_size.y = clampf(need, 0.0, maxf(0.0, cap - base))
+	var left := maxf(0.0, cap - base)
+	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
+	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(0.0, left - minf(need, BODY_KEEP_H)))
+	_scroll.custom_minimum_size.y = clampf(need, 0.0, left - _choice_scroll.custom_minimum_size.y)
 	_fitting = false
 
 

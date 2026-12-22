@@ -1,0 +1,14 @@
+# Does the bandit chief fight? The hero stands still at the lookout after the challenge
+hour 12
+at -58 150 -66 156 -0.1
+walk -64.5 154.8 6
+key interact
+pick fight
+wait 1
+do tool._fight_line()
+wait 3
+do tool._fight_line()
+wait 3
+do tool._fight_line()
+wait 4
+do tool._fight_line()
