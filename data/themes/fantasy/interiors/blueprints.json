@@ -992,7 +992,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1086,7 +1091,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1187,7 +1197,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1281,7 +1296,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1383,7 +1403,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1477,7 +1502,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1571,7 +1601,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1664,7 +1699,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1765,7 +1805,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1859,7 +1904,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -1960,7 +2010,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -2055,7 +2110,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -2159,7 +2219,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -2253,7 +2318,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -2347,7 +2417,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -2442,7 +2517,12 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "poor",
+      "common",
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -2499,18 +2579,6 @@
      "storey": "ground"
     },
     {
-     "purpose": "home_room",
-     "count": [
-      1,
-      1
-     ],
-     "storey": "ground",
-     "wealth": [
-      "poor"
-     ],
-     "required": true
-    },
-    {
      "purpose": "hall",
      "count": [
       1,
@@ -2550,7 +2618,10 @@
       0,
       1
      ],
-     "storey": "upper"
+     "storey": "upper",
+     "wealth": [
+      "well_off"
+     ]
     }
    ],
    "near": [
@@ -8980,6 +9051,11029 @@
     }
    },
    "doc": "The beasts' end of the house or a byre beside it: hay in the far corner, the feed bin by it, water by the door to the house, a wide door to the yard."
+  },
+  {
+   "id": "forge_smithy",
+   "purposes": [
+    "forge"
+   ],
+   "buildings": [
+    "smith_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.6,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "bellows",
+     "at": [
+      0.318,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "blow"
+    },
+    {
+     "id": "forge",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": 0.4
+     },
+     "facing": "s",
+     "purpose": "smith"
+    },
+    {
+     "id": "anvil",
+     "at": [
+      0.5,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "hammer"
+    },
+    {
+     "id": "quench_trough",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "quench"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "tool_wall",
+     "at": [
+      0.436,
+      0.98
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    },
+    {
+     "kind": "forge",
+     "h": 0.6,
+     "of": 1,
+     "off": 0.1
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.38
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "blow",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "smith",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "hammer",
+     "of": 2,
+     "off": 0.4
+    },
+    {
+     "kind": "quench",
+     "of": 3,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "whetstone",
+     "weight": 1,
+     "swap": {
+      "chest": "whetstone"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "chest"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "tool_wall"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "anvil",
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "anvil",
+      "quench_trough"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted."
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The smithy: the forge on the far wall with the bellows beside it, the anvil standing free in front of it with room to swing all round, the quench trough and the rack in the near corners, the street door wide.",
+   "trades": [
+    "smith"
+   ]
+  },
+  {
+   "id": "bakehouse_oven",
+   "purposes": [
+    "bakehouse"
+   ],
+   "buildings": [
+    "bake_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "flour_bin",
+     "at": [
+      0.336,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "measure"
+    },
+    {
+     "id": "bake_oven",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": 0.35
+     },
+     "facing": "s",
+     "purpose": "bake"
+    },
+    {
+     "id": "kneading_trough",
+     "at": [
+      0.5,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "knead"
+    },
+    {
+     "id": "bread_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "rack"
+    },
+    {
+     "id": "sack_pile",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    },
+    {
+     "kind": "oven",
+     "h": 0.6,
+     "of": 1,
+     "off": 0.1
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.34
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "measure",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "bake",
+     "of": 1,
+     "off": 1.0
+    },
+    {
+     "kind": "knead",
+     "of": 2,
+     "off": 0.4
+    },
+    {
+     "kind": "rack",
+     "of": 3,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "barrels",
+     "weight": 1,
+     "swap": {
+      "sack_pile": "barrel"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "bread_rack"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bread_rack",
+      "sack_pile",
+      "kneading_trough"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "kneading_trough"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted."
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "sack_pile",
+      "flour_bin"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The bakehouse: the oven on the far wall with its mouth kept clear, the flour bin beside it, the kneading trough in the middle, bread racks and sacks in the near corners.",
+   "trades": [
+    "baker"
+   ]
+  },
+  {
+   "id": "weaving_room_looms",
+   "purposes": [
+    "weaving_room"
+   ],
+   "buildings": [
+    "weaver_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "loom",
+     "at": [
+      0.355,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "weave"
+    },
+    {
+     "id": "loom",
+     "by": {
+      "of": 0,
+      "side": "e"
+     },
+     "facing": "s",
+     "purpose": "weave"
+    },
+    {
+     "id": "spinning_wheel",
+     "at": [
+      0.5,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "spin"
+    },
+    {
+     "id": "cloth_bolt_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.26
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "weave",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "weave",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "spin",
+     "of": 2,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 3,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "dyer",
+     "weight": 1,
+     "swap": {
+      "cloth_bolt_rack": "drying_rack"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "chest"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "cloth_bolt_rack",
+      "spinning_wheel"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "spinning_wheel",
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "spinning_wheel"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "cloth_bolt_rack": "shelf"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "cloth_bolt_rack"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The weaver's room: two looms side by side under the far windows, the spinning wheel in the middle, bolts of cloth racked in one corner and the yarn chest in the other.",
+   "trades": [
+    "weaver"
+   ]
+  },
+  {
+   "id": "tailor_room_table",
+   "purposes": [
+    "tailor_room"
+   ],
+   "buildings": [
+    "tailor_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "cutting_table",
+     "at": [
+      0.409,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "cut"
+    },
+    {
+     "id": "mirror_stand",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.3
+     },
+     "facing": "s",
+     "purpose": "fit"
+    },
+    {
+     "id": "cloth_bolt_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "stool",
+     "at": [
+      0.5,
+      0.52
+     ],
+     "facing": "n",
+     "purpose": "sit"
+    },
+    {
+     "id": "peg_rail",
+     "at": [
+      0.436,
+      0.98
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.26
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "cut",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "fit",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "dresser",
+     "weight": 1,
+     "swap": {
+      "mirror_stand": "dresser"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "mirror_stand"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "cloth_bolt_rack",
+      "cutting_table",
+      "peg_rail"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "stool",
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "mirror_stand"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "cloth_bolt_rack": "shelf"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "peg_rail"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The tailor's room: the cutting table and the long mirror on the far wall, the bolts in the corner, the chest of trimmings by the door to the house, a stool for fitting.",
+   "trades": [
+    "tailor"
+   ]
+  },
+  {
+   "id": "joinery_benches",
+   "purposes": [
+    "joinery"
+   ],
+   "buildings": [
+    "carpenter_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.7,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "carpenter_bench",
+     "at": [
+      0.36,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "join"
+    },
+    {
+     "id": "tool_rack",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.2
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "saw_bench",
+     "at": [
+      0.5,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "saw"
+    },
+    {
+     "id": "timber_stack",
+     "at": [
+      0.07,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "lathe",
+     "at": [
+      0.93,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "turn"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.22
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "join",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "saw",
+     "of": 2,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 3,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.088,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "cooper",
+     "weight": 1,
+     "swap": {
+      "lathe": "stave_horse"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "lathe"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "timber_stack",
+      "saw_bench"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "tool_rack",
+      "lathe"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.93,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "saw_bench"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "timber_stack": "crate_stack"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The joiner's shop: the bench and the tool rack on the far wall, the saw bench standing free, timber stacked along one corner and the lathe in the other.",
+   "trades": [
+    "carpenter"
+   ]
+  },
+  {
+   "id": "cooperage_staves",
+   "purposes": [
+    "cooperage"
+   ],
+   "buildings": [
+    "cooper_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "workbench",
+     "at": [
+      0.373,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "shape"
+    },
+    {
+     "id": "stave_horse",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.2
+     },
+     "facing": "s",
+     "purpose": "shave"
+    },
+    {
+     "id": "barrel_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "tool_wall",
+     "at": [
+      0.436,
+      0.98
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "purpose": "store"
+    },
+    {
+     "id": "rug",
+     "at": [
+      0.5,
+      0.56
+     ],
+     "facing": "s",
+     "purpose": "floor"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "shape",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "shave",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "casks",
+     "weight": 1,
+     "swap": {
+      "barrel": "crate"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "barrel"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "barrel_rack",
+      "tool_wall",
+      "rug"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "stave_horse"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "barrel_rack": "shelf"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The cooper's shop: the bench and the stave horse on the far wall, finished barrels racked in one near corner, a cask on the floor in the other.",
+   "trades": [
+    "cooper"
+   ]
+  },
+  {
+   "id": "tan_shed_vats",
+   "purposes": [
+    "tan_shed"
+   ],
+   "buildings": [
+    "tanner_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     6.0,
+     8.5
+    ],
+    "d": [
+     5.5,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "tanning_vat",
+     "at": [
+      0.383,
+      0.091
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "soak"
+    },
+    {
+     "id": "tanning_vat",
+     "by": {
+      "of": 0,
+      "side": "e"
+     },
+     "facing": "s",
+     "purpose": "soak"
+    },
+    {
+     "id": "scraping_beam",
+     "at": [
+      0.5,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "scrape"
+    },
+    {
+     "id": "hide_frame",
+     "at": [
+      0.067,
+      0.927
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "stretch"
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.933,
+      0.927
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.018
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.309
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "soak",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "soak",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "scrape",
+     "of": 2,
+     "off": 0.4
+    },
+    {
+     "kind": "stretch",
+     "of": 3,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.083,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "racks",
+     "weight": 1,
+     "swap": {
+      "hide_frame": "drying_rack"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "barrel"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "hide_frame"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "scraping_beam"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.933,
+        0.073
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "scraping_beam"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "barrel": "crate"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The tanner's shed, open to the yard: two vats against the far wall, the scraping beam standing free, hides stretched on a frame in one corner, a lime barrel in the other.",
+   "trades": [
+    "tanner"
+   ]
+  },
+  {
+   "id": "brewhouse_tuns",
+   "purposes": [
+    "brewhouse"
+   ],
+   "buildings": [
+    "brew_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "mash_tun",
+     "at": [
+      0.409,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "mash"
+    },
+    {
+     "id": "cauldron",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.2
+     },
+     "facing": "s",
+     "purpose": "boil"
+    },
+    {
+     "id": "ferment_vat",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "ferment"
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "sack_pile",
+     "at": [
+      0.545,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    },
+    {
+     "kind": "hearth",
+     "h": 0.6,
+     "of": 1,
+     "off": 0.1
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.34
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "mash",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "boil",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "ferment",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_casks",
+     "weight": 1,
+     "swap": {
+      "ferment_vat": "barrel_rack"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "sack_pile"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "barrel",
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "mash_tun"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "ferment_vat": "crate_stack"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The brewhouse: the mash tun and the copper on the far wall, a fermenting vat in one near corner, the cask waiting in the other.",
+   "trades": [
+    "brewer"
+   ]
+  },
+  {
+   "id": "pottery_wheel",
+   "purposes": [
+    "pottery"
+   ],
+   "buildings": [
+    "potter_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "potters_wheel",
+     "at": [
+      0.318,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "throw"
+    },
+    {
+     "id": "shelf",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.2
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "drying_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "dry"
+    },
+    {
+     "id": "kiln",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "fire"
+    },
+    {
+     "id": "stool",
+     "at": [
+      0.364,
+      0.28
+     ],
+     "facing": "n",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "throw",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "dry",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_shelves",
+     "weight": 1,
+     "swap": {
+      "drying_rack": "shelf"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "drying_rack"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "drying_rack",
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "potters_wheel"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "drying_rack": "crate"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The potter's shop: the wheel under the window with the shelf of green pots beside it, the drying rack in one corner and the kiln in the other with its mouth kept clear.",
+   "trades": [
+    "potter"
+   ]
+  },
+  {
+   "id": "stillroom_herbs",
+   "purposes": [
+    "stillroom"
+   ],
+   "buildings": [
+    "healer_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "mortar_table",
+     "at": [
+      0.318,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "grind"
+    },
+    {
+     "id": "jar_shelf",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.1
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "drying_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "dry"
+    },
+    {
+     "id": "cauldron",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "brew"
+    },
+    {
+     "id": "herb_rack",
+     "at": [
+      0.027,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "purpose": "store"
+    },
+    {
+     "id": "stool",
+     "at": [
+      0.436,
+      0.3
+     ],
+     "facing": "n",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "grind",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "dry",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "sick_bed",
+     "weight": 1,
+     "swap": {
+      "drying_rack": "sick_cot"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "jar_shelf"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "herb_rack",
+      "drying_rack",
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "stool",
+      "herb_rack"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "mortar_table"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "cauldron": "barrel"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "herb_rack"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The healer's stillroom: the mortar table and the jar shelves on the far wall, herbs hung to dry in one corner, the small cauldron in the other.",
+   "trades": [
+    "healer"
+   ]
+  },
+  {
+   "id": "fish_shed_salting",
+   "purposes": [
+    "fish_shed"
+   ],
+   "buildings": [
+    "fisher_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "salting_table",
+     "at": [
+      0.373,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "gut"
+    },
+    {
+     "id": "smoke_rack",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.1
+     },
+     "facing": "s",
+     "purpose": "smoke"
+    },
+    {
+     "id": "net_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "mend"
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "water_bucket",
+     "at": [
+      0.5,
+      0.6
+     ],
+     "facing": "s",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.22
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "gut",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "smoke",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "mend",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_barrels",
+     "weight": 1,
+     "swap": {
+      "net_rack": "barrel_rack"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "barrel"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "net_rack",
+      "smoke_rack"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "net_rack"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "smoke_rack"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "barrel": "crate"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The fish shed by the water: the salting table and the smoke rack on the far wall, nets hung on their rack in one corner, the barrel of salt in the other.",
+   "trades": [
+    "fisher"
+   ]
+  },
+  {
+   "id": "barn_threshing",
+   "purposes": [
+    "barn_floor"
+   ],
+   "buildings": [
+    "farm_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     6.0,
+     9.0
+    ],
+    "d": [
+     5.5,
+     8.0
+    ],
+    "h": [
+     3.0,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "kind": "front",
+     "main": true,
+     "leaves": 2
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "hay_pile",
+     "at": [
+      0.383,
+      0.091
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "fork"
+    },
+    {
+     "id": "grain_bin",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.3
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "sack_pile",
+     "at": [
+      0.067,
+      0.927
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "tool_rack",
+     "at": [
+      0.933,
+      0.927
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "straw_litter",
+     "at": [
+      0.5,
+      0.545
+     ],
+     "facing": "s",
+     "purpose": "floor"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.018
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.345
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "fork",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.083,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "cart",
+     "weight": 1,
+     "add": [
+      {
+       "id": "cart",
+       "at": [
+        0.5,
+        0.582
+       ],
+       "facing": "e"
+      }
+     ]
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "grain_bin"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "hay_pile",
+      "straw_litter",
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "tool_rack"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.933,
+        0.073
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "grain_bin"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "sack_pile": "crate_stack"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "sack_pile",
+      "hay_pile"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The barn: hay heaped in the far corner, the grain bin beside it, the threshing floor kept open in the middle, sacks in one near corner and the tool rack in the other, a wide double door.",
+   "trades": [
+    "farmer"
+   ]
+  },
+  {
+   "id": "larder_game",
+   "purposes": [
+    "larder"
+   ],
+   "buildings": [
+    "hunter_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "butcher_block",
+     "at": [
+      0.336,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "skin"
+    },
+    {
+     "id": "salting_table",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.05
+     },
+     "facing": "s",
+     "purpose": "salt"
+    },
+    {
+     "id": "weapon_rack",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "barrel",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    },
+    {
+     "id": "meat_hooks",
+     "at": [
+      0.5,
+      0.48
+     ],
+     "facing": "s",
+     "purpose": "hang"
+    },
+    {
+     "id": "game_rack",
+     "at": [
+      0.027,
+      0.48
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "purpose": "hang"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "skin",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "salt",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "trap_store",
+     "weight": 1,
+     "swap": {
+      "barrel": "crate"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "weapon_rack"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "game_rack",
+      "meat_hooks"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "weapon_rack",
+      "meat_hooks"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "butcher_block"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "weapon_rack": "shelf"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "meat_hooks",
+      "game_rack"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The hunter's larder: the butcher's block and the salting table on the far wall, game hung on hooks, a barrel of brine in one corner and the bows racked in the other.",
+   "trades": [
+    "hunter"
+   ]
+  },
+  {
+   "id": "wood_shed_saw",
+   "purposes": [
+    "wood_shed"
+   ],
+   "buildings": [
+    "woodcutter_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "timber_stack",
+     "at": [
+      0.5,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "stack"
+    },
+    {
+     "id": "saw_bench",
+     "at": [
+      0.5,
+      0.62
+     ],
+     "facing": "s",
+     "purpose": "saw"
+    },
+    {
+     "id": "crate",
+     "at": [
+      0.073,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "tool_rack",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "corner:se",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.25,
+      0.02
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.22
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "stack",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "saw",
+     "of": 1,
+     "off": 0.4
+    },
+    {
+     "kind": "store",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "at": [
+      0.091,
+      0.45
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_stacks",
+     "weight": 1,
+     "swap": {
+      "crate": "crate_stack"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "crate"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "timber_stack",
+      "saw_bench"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "tool_rack"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "saw_bench"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner of another trade: the old trade's pieces carried out, the room half refitted.",
+     "swap": {
+      "timber_stack": "barrel_rack"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.3,
+        0.6
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The woodcutter's shed: split logs stacked on the far wall, the saw bench standing free, a crate of wedges in one corner and the axes racked in the other.",
+   "trades": [
+    "woodcutter"
+   ]
+  },
+  {
+   "id": "shop_floor_general",
+   "purposes": [
+    "shop_floor"
+   ],
+   "buildings": [
+    "shop_house",
+    "merchant_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.218,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.28,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "barrel",
+     "at": [
+      0.245,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "shop_shelf",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.125
+     },
+     "facing": "s",
+     "purpose": "stock"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": 0.075
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "counter",
+     "at": [
+      0.5,
+      0.46
+     ],
+     "facing": "s",
+     "purpose": "sell"
+    },
+    {
+     "id": "display_table",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "display"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.3,
+     "at": [
+      0.218,
+      0.98
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.64
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 3,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.218,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "sell",
+     "of": 3,
+     "off": 0.55,
+     "side": "n"
+    },
+    {
+     "kind": "stock",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "shelf",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "crates",
+     "weight": 1,
+     "swap": {
+      "display_table": "crate"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "display_table"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "shop_shelf",
+      "display_table"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "barrel",
+      "display_table"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner: the old stock cleared, the shelves restocked with other goods.",
+     "swap": {
+      "display_table": "cutting_table"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the shelves bare, a board up over half the window, the counter kept."
+    }
+   },
+   "doc": "A general shop: shelves of goods behind the counter, a barrel and the till box either side of them, a table of wares by the window for customers to handle, the door to the store behind the counter.",
+   "trades": [
+    "merchant"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.218,
+     0.92
+    ],
+    [
+     0.291,
+     0.73
+    ],
+    [
+     0.5,
+     0.63
+    ],
+    [
+     0.709,
+     0.75
+    ]
+   ]
+  },
+  {
+   "id": "shop_floor_market",
+   "purposes": [
+    "shop_floor"
+   ],
+   "buildings": [
+    "shop_house",
+    "merchant_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.218,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.28,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "sack_pile",
+     "at": [
+      0.336,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "crate_stack",
+     "by": {
+      "of": 0,
+      "side": "e"
+     },
+     "facing": "s",
+     "purpose": "stock"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": -0.2
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "counter",
+     "at": [
+      0.5,
+      0.52
+     ],
+     "facing": "s",
+     "purpose": "sell"
+    },
+    {
+     "id": "crate",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "display"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.3,
+     "at": [
+      0.218,
+      0.98
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.64
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 3,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.218,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "sell",
+     "of": 3,
+     "off": 0.55,
+     "side": "n"
+    },
+    {
+     "kind": "stock",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "shelf",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "barrel",
+     "weight": 1,
+     "swap": {
+      "crate": "barrel"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "crate"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.709,
+        0.81
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "crate_stack"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.709,
+        0.81
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.709,
+        0.81
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner: the old stock cleared, the shelves restocked with other goods.",
+     "swap": {
+      "crate": "barrel"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.709,
+        0.81
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.709,
+        0.81
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the shelves bare, a board up over half the window, the counter kept."
+    }
+   },
+   "doc": "A trading post's front room: crates of trade goods stacked behind the counter, scales on it, sacks on the customer side for buyers to judge.",
+   "trades": [
+    "merchant"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.218,
+     0.92
+    ],
+    [
+     0.291,
+     0.79
+    ],
+    [
+     0.5,
+     0.69
+    ],
+    [
+     0.709,
+     0.81
+    ]
+   ]
+  },
+  {
+   "id": "bake_shop_counter",
+   "purposes": [
+    "bake_shop"
+   ],
+   "buildings": [
+    "bake_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.218,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.28,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "flour_bin",
+     "at": [
+      0.3,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "bread_rack",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.1
+     },
+     "facing": "s",
+     "purpose": "stock"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": 0.05
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "counter",
+     "at": [
+      0.5,
+      0.46
+     ],
+     "facing": "s",
+     "purpose": "sell"
+    },
+    {
+     "id": "display_table",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "display"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.3,
+     "at": [
+      0.218,
+      0.98
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.64
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 3,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.218,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "sell",
+     "of": 3,
+     "off": 0.55,
+     "side": "n"
+    },
+    {
+     "kind": "stock",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "shelf",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "trays",
+     "weight": 1,
+     "swap": {
+      "display_table": "trestle"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "display_table"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bread_rack",
+      "display_table"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "flour_bin"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner: the old stock cleared, the shelves restocked with other goods.",
+     "swap": {
+      "display_table": "trestle"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "display_table",
+      "flour_bin"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.709,
+        0.75
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the shelves bare, a board up over half the window, the counter kept."
+    }
+   },
+   "doc": "The baker's front shop: bread racks behind the counter, the flour bin and the till box beside them, loaves set out on the table by the window.",
+   "trades": [
+    "baker"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.218,
+     0.92
+    ],
+    [
+     0.291,
+     0.73
+    ],
+    [
+     0.5,
+     0.63
+    ],
+    [
+     0.709,
+     0.75
+    ]
+   ]
+  },
+  {
+   "id": "cloth_shop_bolts",
+   "purposes": [
+    "cloth_shop"
+   ],
+   "buildings": [
+    "tailor_house",
+    "weaver_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.218,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.28,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "chest",
+     "at": [
+      0.264,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "cloth_bolt_rack",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.05
+     },
+     "facing": "s",
+     "purpose": "stock"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": 0.05
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "counter",
+     "at": [
+      0.5,
+      0.44
+     ],
+     "facing": "s",
+     "purpose": "sell"
+    },
+    {
+     "id": "cutting_table",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "display"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.3,
+     "at": [
+      0.218,
+      0.98
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.64
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 3,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.218,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "sell",
+     "of": 3,
+     "off": 0.55,
+     "side": "n"
+    },
+    {
+     "kind": "stock",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "shelf",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "finished",
+     "weight": 1,
+     "swap": {
+      "cutting_table": "display_table"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "cutting_table"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "cloth_bolt_rack",
+      "cutting_table"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.709,
+        0.73
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.709,
+        0.73
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.709,
+        0.73
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner: the old stock cleared, the shelves restocked with other goods.",
+     "swap": {
+      "chest": "barrel"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.709,
+        0.73
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.709,
+        0.73
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the shelves bare, a board up over half the window, the counter kept."
+    }
+   },
+   "doc": "A draper's: bolts of cloth racked behind the counter, the cutting table by the window, a chest of trimmings.",
+   "trades": [
+    "tailor",
+    "weaver"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.218,
+     0.92
+    ],
+    [
+     0.291,
+     0.71
+    ],
+    [
+     0.5,
+     0.61
+    ],
+    [
+     0.709,
+     0.73
+    ]
+   ]
+  },
+  {
+   "id": "apothecary_shop_jars",
+   "purposes": [
+    "apothecary_shop"
+   ],
+   "buildings": [
+    "healer_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.9,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.203,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.28,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "mortar_table",
+     "at": [
+      0.263,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "jar_shelf",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.1
+     },
+     "facing": "s",
+     "purpose": "stock"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": 0.05
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "counter",
+     "at": [
+      0.5,
+      0.46
+     ],
+     "facing": "s",
+     "purpose": "sell"
+    },
+    {
+     "id": "display_case",
+     "at": [
+      0.932,
+      0.92
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "display"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.3,
+     "at": [
+      0.203,
+      0.98
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.64
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 3,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.203,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "sell",
+     "of": 3,
+     "off": 0.55,
+     "side": "n"
+    },
+    {
+     "kind": "stock",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "shelf",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "herbs",
+     "weight": 1,
+     "swap": {
+      "display_case": "display_table"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "display_case"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "jar_shelf"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.729,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "mortar_table"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.729,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.932,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.729,
+        0.75
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner: the old stock cleared, the shelves restocked with other goods.",
+     "swap": {
+      "jar_shelf": "shelf"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.729,
+        0.75
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.729,
+        0.75
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the shelves bare, a board up over half the window, the counter kept."
+    }
+   },
+   "doc": "An apothecary's: jars on shelves behind the counter, the mortar beside them, a case of remedies by the window.",
+   "trades": [
+    "healer"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.203,
+     0.92
+    ],
+    [
+     0.271,
+     0.73
+    ],
+    [
+     0.5,
+     0.63
+    ],
+    [
+     0.729,
+     0.75
+    ]
+   ]
+  },
+  {
+   "id": "goldsmith_shop_bench",
+   "purposes": [
+    "goldsmith_shop"
+   ],
+   "buildings": [
+    "goldsmith_house"
+   ],
+   "wealth": [
+    "well_off",
+    "rich"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     2.6,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.218,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.28,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "whetstone",
+     "at": [
+      0.245,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "workbench",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": 0.15
+     },
+     "facing": "s",
+     "purpose": "stock"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "e",
+      "along": -0.15
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "counter",
+     "at": [
+      0.5,
+      0.5
+     ],
+     "facing": "s",
+     "purpose": "sell"
+    },
+    {
+     "id": "display_case",
+     "at": [
+      0.927,
+      0.92
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "display"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.3,
+     "at": [
+      0.218,
+      0.98
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.64
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 3,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.218,
+      1.0
+     ],
+     [
+      0.5,
+      0.24
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "sell",
+     "of": 3,
+     "off": 0.55,
+     "side": "n"
+    },
+    {
+     "kind": "stock",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "shelf",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "scales",
+     "weight": 1,
+     "swap": {
+      "display_case": "scales_table"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "display_case"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "display_case"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.709,
+        0.79
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "display_case",
+      "strongbox"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.709,
+        0.79
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.709,
+        0.79
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new owner: the old stock cleared, the shelves restocked with other goods.",
+     "swap": {
+      "workbench": "desk"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.709,
+        0.79
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.709,
+        0.79
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the shelves bare, a board up over half the window, the counter kept."
+    }
+   },
+   "doc": "A goldsmith's: the bench under the window light behind the counter, the strongbox beside it, a glass case of rings and cups on the customer side.",
+   "trades": [
+    "goldsmith"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.218,
+     0.92
+    ],
+    [
+     0.291,
+     0.77
+    ],
+    [
+     0.5,
+     0.67
+    ],
+    [
+     0.709,
+     0.79
+    ]
+   ]
+  },
+  {
+   "id": "taproom_alehouse",
+   "purposes": [
+    "taproom"
+   ],
+   "buildings": [
+    "inn_alehouse",
+    "inn_common"
+   ],
+   "wealth": [
+    "poor",
+    "common",
+    "well_off"
+   ],
+   "size": {
+    "w": [
+     6.0,
+     8.0
+    ],
+    "d": [
+     5.5,
+     7.0
+    ],
+    "h": [
+     2.5,
+     3.2
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.182,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "keg_rack",
+     "at": [
+      0.5,
+      0.091
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "barrel",
+     "by": {
+      "of": 0,
+      "side": "w",
+      "along": -0.05
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "bar_counter",
+     "at": [
+      0.5,
+      0.436
+     ],
+     "facing": "s",
+     "purpose": "serve"
+    },
+    {
+     "id": "cooking_hearth",
+     "at": [
+      0.067,
+      0.927
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "warm"
+    },
+    {
+     "id": "dining_table",
+     "at": [
+      0.933,
+      0.927
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "drink"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 4,
+      "side": "n"
+     },
+     "facing": "s",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "hearth",
+     "h": 0.4,
+     "of": 3,
+     "off": 0.1
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.2,
+     "at": [
+      0.5,
+      0.655
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.1,
+     "of": 2,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.218
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "serve",
+     "of": 2,
+     "off": 0.6,
+     "side": "n"
+    },
+    {
+     "kind": "draw",
+     "of": 0,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3,
+     "side": "n"
+    },
+    {
+     "kind": "stash",
+     "of": 0,
+     "off": 0.0,
+     "side": "w",
+     "along": 0.6
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "stools",
+     "weight": 1,
+     "add": [
+      {
+       "id": "stool",
+       "at": [
+        0.333,
+        0.691
+       ],
+       "facing": "n"
+      },
+      {
+       "id": "stool",
+       "at": [
+        0.667,
+        0.691
+       ],
+       "facing": "n"
+      }
+     ]
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "barrel"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bar_counter",
+      "dining_table",
+      "bench"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.333,
+        0.836
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "barrel",
+      "bench"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.333,
+        0.836
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.933,
+        0.073
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.333,
+        0.836
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "bench": "settle"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.333,
+        0.836
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: the soldiers drink here, buckets of water by the fire, the slate chalked with rations."
+    },
+    "famine": {
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.333,
+        0.836
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "An alehouse's drinking room: the kegs on the far wall behind the bar, the fire in the near corner, a table and bench by the other wall; the keeper goes through to the kitchen behind the bar.",
+   "trades": [
+    "innkeep"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.5,
+     0.927
+    ],
+    [
+     0.5,
+     0.709
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     0.733,
+     0.636
+    ]
+   ]
+  },
+  {
+   "id": "taproom_inn",
+   "purposes": [
+    "taproom"
+   ],
+   "buildings": [
+    "inn_common",
+    "inn_fine"
+   ],
+   "wealth": [
+    "common",
+    "well_off",
+    "rich"
+   ],
+   "size": {
+    "w": [
+     8.0,
+     11.0
+    ],
+    "d": [
+     6.5,
+     8.5
+    ],
+    "h": [
+     2.8,
+     3.6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.613,
+     "w": 1.2,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.185,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "keg_rack",
+     "at": [
+      0.688,
+      0.077
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "barrel",
+     "by": {
+      "of": 0,
+      "side": "w",
+      "along": -0.05
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "bar_counter",
+     "at": [
+      0.688,
+      0.369
+     ],
+     "facing": "s",
+     "purpose": "serve"
+    },
+    {
+     "id": "fireplace_grand",
+     "at": [
+      0.062,
+      0.292
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "purpose": "warm"
+    },
+    {
+     "id": "dining_table",
+     "at": [
+      0.95,
+      0.938
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "drink"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 4,
+      "side": "n"
+     },
+     "facing": "s",
+     "purpose": "sit"
+    },
+    {
+     "id": "dining_table",
+     "at": [
+      0.375,
+      0.754
+     ],
+     "facing": "s",
+     "purpose": "drink"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 6,
+      "side": "n"
+     },
+     "facing": "s",
+     "purpose": "sit"
+    },
+    {
+     "id": "stool",
+     "by": {
+      "of": 6,
+      "side": "s"
+     },
+     "facing": "n",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "hearth",
+     "h": 0.5,
+     "of": 3,
+     "off": 0.1
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.4,
+     "at": [
+      0.375,
+      0.492
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.4,
+     "at": [
+      0.75,
+      0.677
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.1,
+     "of": 2,
+     "off": -0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.613,
+      1.0
+     ],
+     [
+      0.688,
+      0.185
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "serve",
+     "of": 2,
+     "off": 0.6,
+     "side": "n"
+    },
+    {
+     "kind": "draw",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "wait",
+     "at": [
+      0.613,
+      0.677
+     ]
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 2,
+     "off": 0.3,
+     "side": "n"
+    },
+    {
+     "kind": "stash",
+     "of": 0,
+     "off": 0.0,
+     "side": "w",
+     "along": 0.6
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "stools",
+     "weight": 1,
+     "add": [
+      {
+       "id": "stool",
+       "at": [
+        0.875,
+        0.708
+       ],
+       "facing": "n"
+      },
+      {
+       "id": "stool",
+       "at": [
+        0.25,
+        0.908
+       ],
+       "facing": "n"
+      }
+     ]
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "barrel"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bar_counter",
+      "dining_table",
+      "bench",
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.325,
+        0.492
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.077
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "barrel",
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.325,
+        0.492
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.95,
+        0.062
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.325,
+        0.492
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "bar_counter": "counter"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.325,
+        0.492
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.077
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.325,
+        0.492
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "An inn's common room: the bar across the east half with the kegs behind it, a wide fire on the west wall, two long tables with benches, the kitchen door behind the bar.",
+   "trades": [
+    "innkeep"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.613,
+     0.938
+    ],
+    [
+     0.613,
+     0.615
+    ],
+    [
+     0.688,
+     0.508
+    ],
+    [
+     0.85,
+     0.646
+    ]
+   ]
+  },
+  {
+   "id": "taproom_hall",
+   "purposes": [
+    "taproom"
+   ],
+   "buildings": [
+    "inn_alehouse",
+    "inn_common",
+    "inn_fine"
+   ],
+   "wealth": [
+    "common",
+    "well_off",
+    "rich"
+   ],
+   "size": {
+    "w": [
+     8.0,
+     12.0
+    ],
+    "d": [
+     5.5,
+     7.5
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.575,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.145,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "hearth",
+     "at": [
+      0.325,
+      0.091
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "warm"
+    },
+    {
+     "id": "dining_table",
+     "at": [
+      0.325,
+      0.564
+     ],
+     "facing": "s",
+     "purpose": "drink"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 1,
+      "side": "n"
+     },
+     "facing": "s",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 1,
+      "side": "s"
+     },
+     "facing": "n",
+     "purpose": "sit"
+    },
+    {
+     "id": "keg_rack",
+     "at": [
+      0.938,
+      0.545
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "purpose": "store"
+    },
+    {
+     "id": "bar_counter",
+     "at": [
+      0.719,
+      0.545
+     ],
+     "facing": "w",
+     "purpose": "serve"
+    },
+    {
+     "id": "banner",
+     "at": [
+      0.125,
+      0.009
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "decor"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "hearth",
+     "h": 0.5,
+     "of": 0,
+     "off": 0.1
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.6,
+     "at": [
+      0.325,
+      0.564
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.1,
+     "of": 5,
+     "off": -0.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.575,
+      1.0
+     ],
+     [
+      0.325,
+      0.255
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "serve",
+     "of": 5,
+     "off": 0.55,
+     "side": "e"
+    },
+    {
+     "kind": "draw",
+     "of": 4,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "till",
+     "of": 5,
+     "off": 0.3,
+     "side": "e"
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.4,
+     "side": "w"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "barrels",
+     "weight": 1,
+     "swap": {
+      "keg_rack": "barrel_rack"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "banner"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "dining_table",
+      "bench",
+      "bar_counter",
+      "banner"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.55,
+        0.291
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "bench"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.55,
+        0.291
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.95,
+        0.073
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.55,
+        0.291
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "keg_rack": "shelf"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.55,
+        0.291
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.091
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "keg_rack"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.55,
+        0.291
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A long hall of an inn in the old style: the hearth on the far wall, the board and its benches in front of it, the bar standing free at the east end with the kegs on the wall behind.",
+   "trades": [
+    "innkeep"
+   ],
+   "public": true,
+   "customer": [
+    [
+     0.575,
+     0.927
+    ],
+    [
+     0.575,
+     0.545
+    ],
+    [
+     0.55,
+     0.364
+    ]
+   ]
+  },
+  {
+   "id": "guest_room_single",
+   "purposes": [
+    "guest_room"
+   ],
+   "buildings": [
+    "inn_common",
+    "inn_fine",
+    "inn_alehouse"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     3.0,
+     4.0
+    ],
+    "d": [
+     3.5,
+     4.5
+    ],
+    "h": [
+     2.4,
+     2.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.733,
+     "w": 1.0,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "at": [
+      0.133,
+      0.114
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "sleep"
+    },
+    {
+     "id": "chest",
+     "by": {
+      "of": 0,
+      "side": "s"
+     },
+     "facing": "e",
+     "purpose": "store"
+    },
+    {
+     "id": "peg_rail",
+     "at": [
+      0.733,
+      0.029
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    },
+    {
+     "id": "stool",
+     "at": [
+      0.733,
+      0.343
+     ],
+     "facing": "w",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "at": [
+      0.867,
+      0.086
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.5,
+      0.029
+     ]
+    }
+   ],
+   "sight": [],
+   "work": [],
+   "sleep": [
+    {
+     "kind": "bed",
+     "of": 0,
+     "off": 0.4,
+     "side": "e"
+    }
+   ],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 1,
+     "off": 0.4,
+     "side": "e"
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3,
+     "side": "e",
+     "along": -0.6
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "bunk",
+     "weight": 1,
+     "swap": {
+      "bed": "bunk"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "stool"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bed",
+      "peg_rail",
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.667,
+        0.686
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.143
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "stool",
+      "peg_rail"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.667,
+        0.686
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.867,
+        0.114
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.667,
+        0.686
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "chest": "crate"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.667,
+        0.686
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.143
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.667,
+        0.686
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A small room to let: a bed along the wall, a chest at its foot to lock things in, a peg rail and a stool."
+  },
+  {
+   "id": "guest_room_good",
+   "purposes": [
+    "guest_room"
+   ],
+   "buildings": [
+    "inn_common",
+    "inn_fine"
+   ],
+   "wealth": [
+    "well_off",
+    "rich"
+   ],
+   "size": {
+    "w": [
+     4.0,
+     5.5
+    ],
+    "d": [
+     4.0,
+     5.0
+    ],
+    "h": [
+     2.6,
+     3.2
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.75,
+     "w": 1.0,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "double_bed",
+     "at": [
+      0.1,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "sleep"
+    },
+    {
+     "id": "coffer",
+     "by": {
+      "of": 0,
+      "side": "s"
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "wardrobe",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "facing": "w",
+     "anchor": "corner:ne",
+     "purpose": "store"
+    },
+    {
+     "id": "rug",
+     "at": [
+      0.6,
+      0.5
+     ],
+     "facing": "s",
+     "purpose": "decor"
+    },
+    {
+     "id": "chair",
+     "at": [
+      0.65,
+      0.125
+     ],
+     "facing": "s",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.2,
+     "at": [
+      0.65,
+      0.025
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.0,
+     "of": 2,
+     "off": 0.0,
+     "side": "w"
+    }
+   ],
+   "sight": [],
+   "work": [],
+   "sleep": [
+    {
+     "kind": "bed",
+     "of": 0,
+     "off": 0.4,
+     "side": "e"
+    }
+   ],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 1,
+     "off": 0.4,
+     "side": "e"
+    },
+    {
+     "kind": "hidden",
+     "of": 2,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "washstand",
+     "weight": 1,
+     "swap": {
+      "coffer": "washstand"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "rug",
+      "wardrobe"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "double_bed",
+      "rug",
+      "wardrobe",
+      "chair"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.6,
+        0.65
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.125
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "rug",
+      "chair"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.6,
+        0.65
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.9,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.6,
+        0.65
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "coffer": "chest"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.6,
+        0.65
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.125
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "chair"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.6,
+        0.65
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The best room in the house: a double bed, a washstand, a wardrobe for the traveller's clothes, a rug and a chair by the window."
+  },
+  {
+   "id": "dormitory_bunks",
+   "purposes": [
+    "dormitory"
+   ],
+   "buildings": [
+    "inn_alehouse",
+    "inn_common"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     4.5,
+     6.0
+    ],
+    "h": [
+     2.4,
+     3.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.0,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "bunk",
+     "at": [
+      0.073,
+      0.089
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "sleep"
+    },
+    {
+     "id": "bunk",
+     "at": [
+      0.927,
+      0.089
+     ],
+     "facing": "s",
+     "anchor": "corner:ne",
+     "purpose": "sleep"
+    },
+    {
+     "id": "bunk",
+     "at": [
+      0.073,
+      0.911
+     ],
+     "facing": "s",
+     "anchor": "corner:sw",
+     "purpose": "sleep"
+    },
+    {
+     "id": "bunk",
+     "at": [
+      0.927,
+      0.911
+     ],
+     "facing": "s",
+     "anchor": "corner:se",
+     "purpose": "sleep"
+    },
+    {
+     "id": "chest",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.65
+     },
+     "facing": "s",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lantern",
+     "h": 1.8,
+     "at": [
+      0.5,
+      0.489
+     ]
+    }
+   ],
+   "sight": [],
+   "work": [],
+   "sleep": [
+    {
+     "kind": "bed",
+     "of": 0,
+     "off": 0.4,
+     "side": "e"
+    },
+    {
+     "kind": "bed",
+     "of": 1,
+     "off": 0.4,
+     "side": "w"
+    },
+    {
+     "kind": "bed",
+     "of": 2,
+     "off": 0.4,
+     "side": "e"
+    },
+    {
+     "kind": "bed",
+     "of": 3,
+     "off": 0.4,
+     "side": "w"
+    }
+   ],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "stash",
+     "of": 3,
+     "off": 0.3,
+     "side": "w",
+     "along": 0.5
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "beds",
+     "weight": 1,
+     "swap": {
+      "bunk": "bed"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "chest"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bunk"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.111
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.089
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "chest": "coffer"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.111
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The common sleeping room: bunks in the four corners, a chest between the far ones, the middle of the floor left for packs."
+  },
+  {
+   "id": "assembly_hall_moot",
+   "purposes": [
+    "assembly_hall"
+   ],
+   "buildings": [
+    "moot_hall"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     8.0,
+     14.0
+    ],
+    "d": [
+     7.0,
+     10.0
+    ],
+    "h": [
+     3.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "kind": "front",
+     "main": true,
+     "leaves": 2
+    },
+    {
+     "side": "e",
+     "at": 0.143,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "dais",
+     "at": [
+      0.5,
+      0.214
+     ],
+     "facing": "s",
+     "purpose": "dais"
+    },
+    {
+     "id": "seat_of_office",
+     "at": [
+      0.5,
+      0.071
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "preside"
+    },
+    {
+     "id": "high_table",
+     "by": {
+      "of": 1,
+      "side": "s",
+      "gap": 1.2
+     },
+     "facing": "s",
+     "purpose": "preside"
+    },
+    {
+     "id": "bench",
+     "at": [
+      0.3,
+      0.614
+     ],
+     "facing": "n",
+     "repeat": {
+      "n": 2,
+      "step": [
+       0.0,
+       1.0
+      ]
+     },
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "at": [
+      0.7,
+      0.614
+     ],
+     "facing": "n",
+     "repeat": {
+      "n": 2,
+      "step": [
+       0.0,
+       1.0
+      ]
+     },
+     "purpose": "sit"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.05,
+      0.057
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "store"
+    },
+    {
+     "id": "lectern",
+     "at": [
+      0.05,
+      0.943
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "record"
+    },
+    {
+     "id": "banner",
+     "at": [
+      0.825,
+      0.007
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "decor"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "window",
+     "h": 1.6,
+     "at": [
+      0.25,
+      0.014
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.6,
+     "at": [
+      0.75,
+      0.014
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.8,
+     "at": [
+      0.5,
+      0.429
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.343
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "preside",
+     "of": 1,
+     "off": 0.4,
+     "side": "e"
+    },
+    {
+     "kind": "record",
+     "of": 6,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 5,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 2,
+     "off": 0.4,
+     "side": "w"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "candle",
+     "weight": 1,
+     "swap": {
+      "lectern": "candle_stand"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "banner"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bench",
+      "high_table",
+      "banner",
+      "lectern"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.5,
+        0.429
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.071
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "lectern",
+      "banner"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.5,
+        0.429
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.95,
+        0.057
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.5,
+        0.429
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new lord's men hold court here: the old seat taken out, a plain chair in its place.",
+     "swap": {
+      "seat_of_office": "chair"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.5,
+        0.429
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.071
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: the hall is the muster room, rations chalked on the wall, water in buckets."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.5,
+        0.429
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The moot hall: the high table on a dais at the far end with the seat of office behind it, two blocks of benches with an aisle down the middle, the records chest and the clerk's lectern at the corners."
+  },
+  {
+   "id": "guild_hall_feast",
+   "purposes": [
+    "guild_hall"
+   ],
+   "buildings": [
+    "guild_hall"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     8.0,
+     12.0
+    ],
+    "d": [
+     6.0,
+     8.5
+    ],
+    "h": [
+     3.2,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.25,
+     "w": 1.4,
+     "kind": "front",
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.25,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "fireplace_grand",
+     "at": [
+      0.938,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "purpose": "warm"
+    },
+    {
+     "id": "long_table",
+     "at": [
+      0.425,
+      0.5
+     ],
+     "facing": "s",
+     "purpose": "feast"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 1,
+      "side": "n",
+      "along": -1.0
+     },
+     "facing": "s",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 2,
+      "side": "e"
+     },
+     "facing": "s",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 1,
+      "side": "s",
+      "along": -1.0
+     },
+     "facing": "n",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 4,
+      "side": "e"
+     },
+     "facing": "n",
+     "purpose": "sit"
+    },
+    {
+     "id": "guild_chest",
+     "at": [
+      0.05,
+      0.067
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "store"
+    },
+    {
+     "id": "banner",
+     "at": [
+      0.425,
+      0.008
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "decor"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "hearth",
+     "h": 0.5,
+     "of": 0,
+     "off": 0.1
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 2.6,
+     "at": [
+      0.425,
+      0.5
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.25,
+      1.0
+     ],
+     [
+      0.425,
+      0.2
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "steward",
+     "of": 1,
+     "off": 0.6,
+     "side": "w"
+    },
+    {
+     "kind": "warm",
+     "of": 0,
+     "off": 0.6
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 6,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.4,
+     "side": "n"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "strongbox",
+     "weight": 1,
+     "swap": {
+      "guild_chest": "strongbox"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "banner"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "long_table",
+      "bench",
+      "banner"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.725,
+        0.733
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.083
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "banner",
+      "bench"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.725,
+        0.733
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.95,
+        0.067
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.725,
+        0.733
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Another guild's now: their chest, their banner to come.",
+     "swap": {
+      "guild_chest": "chest"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.725,
+        0.733
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.083
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.725,
+        0.733
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A guild's hall: a long board down the middle with benches either side, the great fireplace on the east wall, the guild chest in the corner by the door to the counting room, the guild's banner over the board."
+  },
+  {
+   "id": "great_hall_dais",
+   "purposes": [
+    "great_hall"
+   ],
+   "buildings": [
+    "lords_hall"
+   ],
+   "wealth": [
+    "well_off",
+    "rich"
+   ],
+   "size": {
+    "w": [
+     10.0,
+     16.0
+    ],
+    "d": [
+     9.5,
+     12.5
+    ],
+    "h": [
+     4.0,
+     8.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "kind": "front",
+     "main": true,
+     "leaves": 2
+    },
+    {
+     "side": "e",
+     "at": 0.105,
+     "w": 1.0,
+     "kind": "internal"
+    },
+    {
+     "side": "w",
+     "at": 0.874,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "dais",
+     "at": [
+      0.5,
+      0.158
+     ],
+     "facing": "s",
+     "purpose": "dais"
+    },
+    {
+     "id": "seat_of_office",
+     "at": [
+      0.5,
+      0.053
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "rule"
+    },
+    {
+     "id": "high_table",
+     "by": {
+      "of": 1,
+      "side": "s",
+      "gap": 1.2
+     },
+     "facing": "s",
+     "purpose": "dine"
+    },
+    {
+     "id": "strongbox",
+     "by": {
+      "of": 1,
+      "side": "w",
+      "along": -0.15
+     },
+     "facing": "s",
+     "purpose": "store"
+    },
+    {
+     "id": "fireplace_grand",
+     "at": [
+      0.05,
+      0.474
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "purpose": "warm"
+    },
+    {
+     "id": "long_table",
+     "at": [
+      0.5,
+      0.632
+     ],
+     "facing": "e",
+     "purpose": "feast"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 5,
+      "side": "w",
+      "along": -1.0
+     },
+     "facing": "e",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 6,
+      "side": "s"
+     },
+     "facing": "e",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 5,
+      "side": "e",
+      "along": -1.0
+     },
+     "facing": "w",
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "by": {
+      "of": 8,
+      "side": "s"
+     },
+     "facing": "w",
+     "purpose": "sit"
+    },
+    {
+     "id": "banner",
+     "at": [
+      0.2,
+      0.005
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "decor"
+    },
+    {
+     "id": "banner",
+     "at": [
+      0.8,
+      0.005
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "decor"
+    },
+    {
+     "id": "tapestry",
+     "at": [
+      0.995,
+      0.526
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "purpose": "decor"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "hearth",
+     "h": 0.6,
+     "of": 4,
+     "off": 0.1
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 3.2,
+     "at": [
+      0.5,
+      0.316
+     ]
+    },
+    {
+     "kind": "lamp_hung",
+     "h": 3.2,
+     "at": [
+      0.5,
+      0.684
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.358
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "rule",
+     "of": 1,
+     "off": 0.4,
+     "side": "e"
+    },
+    {
+     "kind": "serve",
+     "of": 5,
+     "off": 0.6,
+     "side": "s"
+    },
+    {
+     "kind": "warm",
+     "of": 4,
+     "off": 0.7
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "strongbox",
+     "of": 3,
+     "off": 0.3,
+     "side": "w"
+    },
+    {
+     "kind": "hidden",
+     "of": 4,
+     "off": 0.4,
+     "side": "s"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "candles",
+     "weight": 1,
+     "add": [
+      {
+       "id": "candle_stand",
+       "by": {
+        "of": 2,
+        "side": "w"
+       },
+       "facing": "s"
+      },
+      {
+       "id": "candle_stand",
+       "by": {
+        "of": 2,
+        "side": "e"
+       },
+       "facing": "s"
+      }
+     ]
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "tapestry",
+      "banner"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "long_table",
+      "bench",
+      "high_table",
+      "banner",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.76,
+        0.421
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.053
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "strongbox"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.76,
+        0.421
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.96,
+        0.042
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.76,
+        0.421
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "A new lord: the old banners down, the strongbox swapped for a plain chest.",
+     "swap": {
+      "strongbox": "chest"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.76,
+        0.421
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.053
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: the garrison eats and sleeps here, water in buckets, rations on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.76,
+        0.421
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The great hall: the lord's high table on the dais across the far end with the seat of office behind it and the strongbox beside it, the fireplace on the west wall, a long board down the middle with benches either side, banners on the walls, the screens door to the kitchen at the low end."
+  },
+  {
+   "id": "nave_chapel",
+   "purposes": [
+    "nave"
+   ],
+   "buildings": [
+    "chapel",
+    "temple"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     10.0,
+     14.0
+    ],
+    "h": [
+     4.0,
+     7.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "kind": "front",
+     "main": true,
+     "leaves": 2
+    },
+    {
+     "side": "e",
+     "at": 0.1,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "altar",
+     "at": [
+      0.5,
+      0.05
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "worship"
+    },
+    {
+     "id": "candle_stand",
+     "by": {
+      "of": 0,
+      "side": "w",
+      "along": -0.35
+     },
+     "facing": "s",
+     "purpose": "light"
+    },
+    {
+     "id": "candle_stand",
+     "by": {
+      "of": 0,
+      "side": "e",
+      "along": -0.35
+     },
+     "facing": "s",
+     "purpose": "light"
+    },
+    {
+     "id": "bench",
+     "at": [
+      0.182,
+      0.4
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "repeat": {
+      "n": 4,
+      "step": [
+       0.0,
+       1.4
+      ]
+     },
+     "purpose": "sit"
+    },
+    {
+     "id": "bench",
+     "at": [
+      0.818,
+      0.4
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "repeat": {
+      "n": 4,
+      "step": [
+       0.0,
+       1.4
+      ]
+     },
+     "purpose": "sit"
+    },
+    {
+     "id": "collection_box",
+     "at": [
+      0.927,
+      0.96
+     ],
+     "facing": "n",
+     "anchor": "corner:se",
+     "purpose": "offering"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "candle",
+     "h": 1.2,
+     "of": 0,
+     "off": -0.3
+    },
+    {
+     "kind": "window",
+     "h": 2.4,
+     "at": [
+      0.5,
+      0.01
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 2.0,
+     "at": [
+      0.018,
+      0.5
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      0.9
+     ],
+     [
+      0.5,
+      0.16
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "officiate",
+     "of": 0,
+     "off": 0.5
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "offering",
+     "of": 5,
+     "off": 0.3,
+     "side": "w"
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.6,
+     "side": "w"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "banners",
+     "weight": 1,
+     "add": [
+      {
+       "id": "banner",
+       "at": [
+        0.091,
+        0.3
+       ],
+       "facing": "e",
+       "anchor": "wall:w"
+      },
+      {
+       "id": "banner",
+       "at": [
+        0.909,
+        0.3
+       ],
+       "facing": "w",
+       "anchor": "wall:e"
+      }
+     ]
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "candle_stand"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "bench"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.5,
+        0.34
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.05
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "candle_stand",
+      "collection_box"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.5,
+        0.34
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.04
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [
+      "candle_stand"
+     ],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.5,
+        0.34
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Another faith's now: the altar replaced by their own table, the benches kept.",
+     "swap": {
+      "collection_box": "offering_bowl"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.5,
+        0.34
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.05
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: the wounded laid in the aisle, water by the door."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.5,
+        0.34
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A chapel nave: the altar against the east wall (drawn north) between two candle stands, two blocks of benches with an aisle between them, the offering box by the door.",
+   "trades": [
+    "priest"
+   ]
+  },
+  {
+   "id": "nave_temple",
+   "purposes": [
+    "nave"
+   ],
+   "buildings": [
+    "temple"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     9.0,
+     14.0
+    ],
+    "d": [
+     12.0,
+     20.0
+    ],
+    "h": [
+     5.0,
+     9.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "kind": "front",
+     "main": true,
+     "leaves": 2
+    },
+    {
+     "side": "e",
+     "at": 0.125,
+     "w": 1.0,
+     "kind": "internal"
+    }
+   ],
+   "props": [
+    {
+     "id": "statue",
+     "at": [
+      0.5,
+      0.042
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "worship"
+    },
+    {
+     "id": "altar",
+     "by": {
+      "of": 0,
+      "side": "s"
+     },
+     "facing": "s",
+     "purpose": "worship"
+    },
+    {
+     "id": "candle_stand",
+     "by": {
+      "of": 1,
+      "side": "w"
+     },
+     "facing": "s",
+     "purpose": "light"
+    },
+    {
+     "id": "candle_stand",
+     "by": {
+      "of": 1,
+      "side": "e"
+     },
+     "facing": "s",
+     "purpose": "light"
+    },
+    {
+     "id": "pew",
+     "at": [
+      0.267,
+      0.5
+     ],
+     "facing": "n",
+     "repeat": {
+      "n": 5,
+      "step": [
+       0.0,
+       1.1
+      ]
+     },
+     "purpose": "sit"
+    },
+    {
+     "id": "pew",
+     "at": [
+      0.733,
+      0.5
+     ],
+     "facing": "n",
+     "repeat": {
+      "n": 5,
+      "step": [
+       0.0,
+       1.1
+      ]
+     },
+     "purpose": "sit"
+    },
+    {
+     "id": "collection_box",
+     "at": [
+      0.956,
+      0.967
+     ],
+     "facing": "n",
+     "anchor": "corner:se",
+     "purpose": "offering"
+    },
+    {
+     "id": "shrine_niche",
+     "at": [
+      0.022,
+      0.292
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "purpose": "worship"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "candle",
+     "h": 1.2,
+     "of": 1,
+     "off": -0.3
+    },
+    {
+     "kind": "window",
+     "h": 3.0,
+     "at": [
+      0.5,
+      0.008
+     ]
+    },
+    {
+     "kind": "brazier",
+     "h": 1.0,
+     "at": [
+      0.222,
+      0.167
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.267
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "officiate",
+     "of": 1,
+     "off": 0.5
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "offering",
+     "of": 6,
+     "off": 0.3,
+     "side": "w"
+    },
+    {
+     "kind": "offering",
+     "of": 1,
+     "off": 0.4
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "braziers",
+     "weight": 1,
+     "swap": {
+      "candle_stand": "brazier"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "candle_stand",
+      "shrine_niche"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "pew"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.5,
+        0.375
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.042
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "candle_stand",
+      "collection_box"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.5,
+        0.375
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.956,
+        0.033
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.5,
+        0.375
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Another faith's now: their image set up on the old plinth.",
+     "swap": {
+      "statue": "idol"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.5,
+        0.375
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.042
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: the townsfolk shelter in the nave, water and rations by the door."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.5,
+        0.375
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A temple's nave: the image on its plinth at the far end with the altar before it and candle stands either side, long pews in two blocks with a wide aisle, the offering box by the door, the sanctum door to the east.",
+   "trades": [
+    "priest"
+   ]
+  },
+  {
+   "id": "sanctum_inner",
+   "purposes": [
+    "sanctum"
+   ],
+   "buildings": [
+    "temple"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     5.5,
+     8.0
+    ],
+    "d": [
+     5.0,
+     7.0
+    ],
+    "h": [
+     3.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.455,
+     "w": 1.0,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "statue",
+     "at": [
+      0.5,
+      0.1
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "worship"
+    },
+    {
+     "id": "altar",
+     "by": {
+      "of": 0,
+      "side": "s"
+     },
+     "facing": "s",
+     "purpose": "worship"
+    },
+    {
+     "id": "brazier",
+     "at": [
+      0.073,
+      0.08
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "light"
+    },
+    {
+     "id": "brazier",
+     "at": [
+      0.927,
+      0.08
+     ],
+     "facing": "s",
+     "anchor": "corner:ne",
+     "purpose": "light"
+    },
+    {
+     "id": "reliquary",
+     "at": [
+      0.091,
+      0.66
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "purpose": "worship"
+    },
+    {
+     "id": "shrine_table",
+     "at": [
+      0.909,
+      0.66
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "purpose": "offering"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "brazier",
+     "h": 1.0,
+     "at": [
+      0.064,
+      0.07
+     ]
+    },
+    {
+     "kind": "brazier",
+     "h": 1.0,
+     "at": [
+      0.845,
+      0.07
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.455,
+      1.0
+     ],
+     [
+      0.455,
+      0.52
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "officiate",
+     "of": 1,
+     "off": 0.5
+    },
+    {
+     "kind": "tend",
+     "of": 5,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "offering",
+     "of": 4,
+     "off": 0.3
+    },
+    {
+     "kind": "offering",
+     "of": 5,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "candles",
+     "weight": 1,
+     "swap": {
+      "brazier": "candle_stand"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "reliquary"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "shrine_table"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.455,
+        0.76
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "reliquary",
+      "brazier"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.455,
+        0.76
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.927,
+        0.08
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.455,
+        0.76
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "statue": "idol"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.455,
+        0.76
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.455,
+        0.76
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The sanctum behind the nave: the image at the far end with the altar before it, braziers in the corners, the relics on the west wall, the offering table on the east.",
+   "trades": [
+    "priest"
+   ]
+  },
+  {
+   "id": "shrine_room_rail",
+   "purposes": [
+    "shrine_room"
+   ],
+   "buildings": [
+    "shrine"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     4.8,
+     6.0
+    ],
+    "d": [
+     3.5,
+     5.0
+    ],
+    "h": [
+     2.6,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 1.0,
+     "kind": "front",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "shrine_niche",
+     "at": [
+      0.5,
+      0.057
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "worship"
+    },
+    {
+     "id": "offering_bowl",
+     "at": [
+      0.5,
+      0.171
+     ],
+     "facing": "s",
+     "purpose": "offering"
+    },
+    {
+     "id": "candle_stand",
+     "at": [
+      0.083,
+      0.114
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "light"
+    },
+    {
+     "id": "candle_stand",
+     "at": [
+      0.917,
+      0.114
+     ],
+     "facing": "s",
+     "anchor": "corner:ne",
+     "purpose": "light"
+    },
+    {
+     "id": "prayer_rail",
+     "at": [
+      0.5,
+      0.486
+     ],
+     "facing": "s",
+     "purpose": "kneel"
+    },
+    {
+     "id": "collection_box",
+     "at": [
+      0.917,
+      0.886
+     ],
+     "facing": "n",
+     "anchor": "corner:se",
+     "purpose": "offering"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "candle",
+     "h": 1.4,
+     "at": [
+      0.052,
+      0.071
+     ]
+    },
+    {
+     "kind": "candle",
+     "h": 1.4,
+     "at": [
+      0.948,
+      0.071
+     ]
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.171
+     ]
+    ]
+   ],
+   "work": [
+    {
+     "kind": "pray",
+     "of": 4,
+     "off": 0.4
+    },
+    {
+     "kind": "tend",
+     "at": [
+      0.5,
+      0.286
+     ]
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "offering",
+     "of": 1,
+     "off": 0.2
+    },
+    {
+     "kind": "offering",
+     "of": 5,
+     "off": 0.3,
+     "side": "w"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "spring",
+     "weight": 1,
+     "swap": {
+      "collection_box": "water_butt"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "candle_stand"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "prayer_rail"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.5,
+        0.743
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.143
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "candle_stand",
+      "collection_box",
+      "offering_bowl"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.5,
+        0.743
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.917,
+        0.114
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.5,
+        0.743
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "offering_bowl": "candles"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.5,
+        0.743
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.143
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [
+      "offering_bowl"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.5,
+        0.743
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A wayside shrine: the image in its niche on the far wall with an offering bowl under it, candles in the corners, a kneeling rail across the room with a way round either end, a box for alms by the door."
+  },
+  {
+   "id": "vestry_robes",
+   "purposes": [
+    "vestry"
+   ],
+   "buildings": [
+    "chapel",
+    "temple"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     3.5,
+     5.0
+    ],
+    "d": [
+     3.5,
+     4.5
+    ],
+    "h": [
+     2.4,
+     3.2
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.657,
+     "w": 1.0,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "wardrobe",
+     "at": [
+      0.114,
+      0.114
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "store"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.886,
+      0.114
+     ],
+     "facing": "s",
+     "anchor": "corner:ne",
+     "purpose": "store"
+    },
+    {
+     "id": "desk",
+     "at": [
+      0.114,
+      0.886
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "write"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "candle",
+     "h": 0.9,
+     "of": 2,
+     "off": -0.2
+    },
+    {
+     "kind": "window",
+     "h": 1.4,
+     "at": [
+      0.514,
+      0.029
+     ]
+    }
+   ],
+   "sight": [],
+   "work": [
+    {
+     "kind": "robe",
+     "of": 0,
+     "off": 0.4
+    },
+    {
+     "kind": "write",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 1,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 0,
+     "off": 0.3
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "strongbox",
+     "weight": 1,
+     "swap": {
+      "chest": "strongbox"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "chest"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "wardrobe",
+      "desk"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.629,
+        0.571
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.143
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.629,
+        0.571
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.886,
+        0.114
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.629,
+        0.571
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "wardrobe": "cupboard"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.629,
+        0.571
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.143
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.629,
+        0.571
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "The vestry: the robes in a wardrobe, the plate in a chest, a desk for the register in the corner.",
+   "trades": [
+    "priest"
+   ]
+  },
+  {
+   "id": "priest_cell_bare",
+   "purposes": [
+    "priest_cell"
+   ],
+   "buildings": [
+    "chapel",
+    "temple",
+    "care_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     3.4,
+     4.5
+    ],
+    "d": [
+     3.4,
+     4.5
+    ],
+    "h": [
+     2.4,
+     3.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.588,
+     "w": 1.0,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "cot",
+     "at": [
+      0.118,
+      0.118
+     ],
+     "facing": "s",
+     "anchor": "corner:nw",
+     "purpose": "sleep"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.118,
+      0.882
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "wall_table",
+     "at": [
+      0.882,
+      0.118
+     ],
+     "facing": "w",
+     "anchor": "corner:ne",
+     "purpose": "write"
+    },
+    {
+     "id": "shrine_niche",
+     "at": [
+      0.412,
+      0.059
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "worship"
+    },
+    {
+     "id": "stool",
+     "at": [
+      0.441,
+      0.265
+     ],
+     "facing": "e",
+     "purpose": "sit"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "candle",
+     "h": 0.9,
+     "of": 2,
+     "off": -0.3
+    }
+   ],
+   "sight": [],
+   "work": [
+    {
+     "kind": "pray",
+     "at": [
+      0.412,
+      0.265
+     ]
+    },
+    {
+     "kind": "write",
+     "of": 2,
+     "off": 0.4
+    }
+   ],
+   "sleep": [
+    {
+     "kind": "bed",
+     "of": 0,
+     "off": 0.4,
+     "side": "e"
+    }
+   ],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 1,
+     "off": 0.3,
+     "side": "e"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "bed",
+     "weight": 1,
+     "swap": {
+      "cot": "bed"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "stool"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "cot",
+      "wall_table",
+      "stool"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.471,
+        0.647
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.147
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "stool",
+      "shrine_niche"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.471,
+        0.647
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.882,
+        0.118
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.471,
+        0.647
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "wall_table": "desk"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.471,
+        0.647
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.147
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: water kept in buckets, rations chalked on the wall."
+    },
+    "famine": {
+     "remove": [],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.471,
+        0.647
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A priest's cell: a cot along the wall with the chest at its foot, a wall table under the window, a niche with an image.",
+   "trades": [
+    "priest"
+   ]
+  },
+  {
+   "id": "sick_ward_cots",
+   "purposes": [
+    "sick_ward"
+   ],
+   "buildings": [
+    "care_house"
+   ],
+   "wealth": [
+    "*"
+   ],
+   "size": {
+    "w": [
+     6.5,
+     10.0
+    ],
+    "d": [
+     6.0,
+     8.0
+    ],
+    "h": [
+     2.8,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.462,
+     "w": 1.2,
+     "kind": "internal",
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "id": "sick_cot",
+     "at": [
+      0.154,
+      0.075
+     ],
+     "facing": "e",
+     "anchor": "corner:nw",
+     "repeat": {
+      "n": 3,
+      "step": [
+       0.0,
+       1.4
+      ]
+     },
+     "purpose": "sleep"
+    },
+    {
+     "id": "sick_cot",
+     "at": [
+      0.769,
+      0.075
+     ],
+     "facing": "w",
+     "anchor": "corner:ne",
+     "repeat": {
+      "n": 3,
+      "step": [
+       0.0,
+       1.4
+      ]
+     },
+     "purpose": "sleep"
+    },
+    {
+     "id": "chest",
+     "at": [
+      0.062,
+      0.933
+     ],
+     "facing": "e",
+     "anchor": "corner:sw",
+     "purpose": "store"
+    },
+    {
+     "id": "herb_rack",
+     "at": [
+      0.462,
+      0.025
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "purpose": "store"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "lamp_hung",
+     "h": 2.4,
+     "at": [
+      0.462,
+      0.333
+     ]
+    },
+    {
+     "kind": "window",
+     "h": 1.4,
+     "at": [
+      0.462,
+      0.017
+     ]
+    }
+   ],
+   "sight": [],
+   "work": [
+    {
+     "kind": "tend",
+     "at": [
+      0.462,
+      0.308
+     ]
+    },
+    {
+     "kind": "tend",
+     "at": [
+      0.462,
+      0.6
+     ]
+    }
+   ],
+   "sleep": [
+    {
+     "kind": "cot",
+     "at": [
+      0.369,
+      0.075
+     ]
+    },
+    {
+     "kind": "cot",
+     "at": [
+      0.554,
+      0.075
+     ]
+    },
+    {
+     "kind": "cot",
+     "at": [
+      0.369,
+      0.308
+     ]
+    },
+    {
+     "kind": "cot",
+     "at": [
+      0.554,
+      0.308
+     ]
+    },
+    {
+     "kind": "cot",
+     "at": [
+      0.369,
+      0.542
+     ]
+    },
+    {
+     "kind": "cot",
+     "at": [
+      0.554,
+      0.542
+     ]
+    }
+   ],
+   "loot": [
+    {
+     "kind": "chest",
+     "of": 2,
+     "off": 0.3
+    },
+    {
+     "kind": "hidden",
+     "of": 1,
+     "off": 0.3,
+     "side": "w"
+    }
+   ],
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "beds",
+     "weight": 1,
+     "swap": {
+      "sick_cot": "bed"
+     }
+    }
+   ],
+   "change": {
+    "poverty": {
+     "remove": [
+      "herb_rack"
+     ],
+     "note": "The good pieces sold; what is left is mended."
+    },
+    "fire": {
+     "remove": [
+      "sick_cot",
+      "herb_rack"
+     ],
+     "add": [
+      {
+       "id": "ash_heap",
+       "at": [
+        0.462,
+        0.767
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "soot_marks",
+       "at": [
+        0.5,
+        0.083
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "char": true,
+     "note": "Burnt out: soot to the rafters, the wood gone to char."
+    },
+    "abandoned": {
+     "remove": [
+      "herb_rack",
+      "chest"
+     ],
+     "add": [
+      {
+       "id": "debris",
+       "at": [
+        0.462,
+        0.767
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "cobwebs",
+       "at": [
+        0.938,
+        0.067
+       ],
+       "facing": "s",
+       "anchor": "corner:ne"
+      }
+     ],
+     "dust": true,
+     "loot": "hidden",
+     "note": "Left: dust, the useful things carried off, a cache missed."
+    },
+    "new_owner": {
+     "remove": [],
+     "add": [
+      {
+       "id": "bundle",
+       "at": [
+        0.462,
+        0.767
+       ],
+       "facing": "s"
+      }
+     ],
+     "note": "Someone else's now, put to their own use.",
+     "swap": {
+      "chest": "crate"
+     }
+    },
+    "siege": {
+     "add": [
+      {
+       "id": "water_bucket",
+       "at": [
+        0.462,
+        0.767
+       ],
+       "facing": "s"
+      },
+      {
+       "id": "ration_tally",
+       "at": [
+        0.5,
+        0.083
+       ],
+       "facing": "s",
+       "anchor": "wall:n"
+      }
+     ],
+     "note": "Under siege: every cot full, the wounded on the floor between them, water by the door."
+    },
+    "famine": {
+     "remove": [
+      "herb_rack"
+     ],
+     "add": [
+      {
+       "id": "empty_sacks",
+       "at": [
+        0.462,
+        0.767
+       ],
+       "facing": "s"
+      }
+     ],
+     "empty_stores": true,
+     "note": "Famine: the bins empty, the stores bare."
+    }
+   },
+   "doc": "A ward: sick cots head to the side walls in two rows with a wide aisle between them for the carers, a chest of linen by the door.",
+   "trades": [
+    "healer",
+    "priest"
+   ]
   }
  ]
 }

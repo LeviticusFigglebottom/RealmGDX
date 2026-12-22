@@ -799,7 +799,10 @@ class Lint:
                 if a not in purp or c not in purp:
                     self.f("I10", pid, "near/far pair %s-%s names a purpose the programme lacks" % (a, c))
             for r in pg.get("rooms", []):
-                for wv in pg.get("wealth", order):
+                for wv in r.get("wealth", pg.get("wealth", order)):
+                    if wv not in pg.get("wealth", order):
+                        self.f("I10", pid, "room %s names wealth %s the programme lacks" % (r["purpose"], wv))
+                        continue
                     hit = [bp for bp in bps if r["purpose"] in bp.get("purposes", [])
                            and ("*" in bp.get("buildings", []) or pid in bp.get("buildings", []))
                            and ("*" in bp.get("wealth", []) or wv in bp.get("wealth", []))]
