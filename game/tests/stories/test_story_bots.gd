@@ -53,6 +53,8 @@ static func edges(st: Dictionary) -> Array:
 			out.append([String(c["id"]), "lose", String(c["fight"]["lose"])])
 		elif c.has("next"):
 			out.append([String(c["id"]), "", String(c["next"])])
+	if (st.get("clock", {}) as Dictionary).has("next"):
+		out.append(["__clock", "", String(st["clock"]["next"])])   # doing nothing until the clock runs out
 	return out
 
 
@@ -154,6 +156,8 @@ func _enable(e: StoryEngine, run: Dictionary, cid: String, stat: Dictionary) -> 
 ## A living notable nobody in the run plays, cast into `role` (for a figure the bot needs to be able to kill).
 func _stand_in(s: ValleySession, run: Dictionary, role: String) -> Dictionary:
 	var taken := {}
+	for pid: Variant in _snap(s).get("players", []):
+		taken[int(pid)] = true
 	for ce: Dictionary in (run["cast"] as Dictionary).values():
 		taken[int(ce.get("ref", 0))] = true
 	for n: Dictionary in _snap(s)["notables"]:
@@ -223,8 +227,22 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 					run = e.run_of(0, lid)
 					var after := str((run["cast"] as Dictionary).get(r, {})) + String(run["stage"]) + String(run["state"])
 					stat["kills"] = int(stat["kills"]) + 1
-					stat["kills_answered"] = int(stat["kills_answered"]) + int(before != after and vs.applied.size() > 0 and bool(vs.applied[0]["ok"]))
+					var answered := before != after and vs.applied.size() > 0 and bool(vs.applied[0]["ok"])
+					stat["kills_answered"] = int(stat["kills_answered"]) + int(answered)
+					if not answered:
+						print("    kill not answered %s %s: applied=%s before=%s after=%s" % [lid, killed, str(vs.applied), before.left(160), after.left(160)])
 					break
+			if not (String(run["state"]) in ["lead", "active"]):
+				break
+			if killed != "":
+				continue          # the world's answer may have moved the story: wait for its next meeting
+		# a world event the Chronicle did not happen to bring (town fallen, war, peace, a new ruler): the line's rule
+		if String(opts.get("event", "")) != "" and steps == 1 and not bool(stat.get("_ev_done", false)):
+			stat["_ev_done"] = true
+			e._answer(_snap(s), 0, run, def, String(opts["event"]), e.day)
+			for o: Dictionary in e.drain(0):
+				ValleyStories.new().apply_effects(host, o.get("effects", []))
+			run = e.run_of(0, lid)
 			if not (String(run["state"]) in ["lead", "active"]):
 				break
 		var stage := String(run["stage"])
@@ -243,6 +261,15 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 				break
 			step = way[0]
 			stat["diverted"] = int(stat["diverted"]) + 1
+		if String(step[1]) == "__clock":
+			_pass_days(s, e, maxi(1, int(run.get("clock_due", e.day)) - e.day))
+			for o: Dictionary in e.drain(0):
+				ValleyStories.new().apply_effects(host, o.get("effects", []))
+			run = e.run_of(0, lid)
+			if String(run["stage"]) != stage or String(run["state"]) != "active":
+				edge_hit["%s|%s|__clock|" % [lid, stage]] = true
+			steps += 1
+			continue
 		_enable(e, run, String(step[1]), stat)
 		var ctx := {"purse": 99999}
 		if String(step[2]) != "":
@@ -324,10 +351,9 @@ func _run() -> void:
 			# the world's answers: every "dead:<role>" rule of the line, met once (the role killed after the first meeting)
 			for a: Dictionary in StoryEngine.line(lid).get("adapt", []):
 				var w := String(a.get("when", ""))
-				if not w.begins_with("dead:"):
-					continue
 				var plan0: Array = plans(StoryEngine.line(lid))[0]
-				var r := _play(s, host, e, lid, plan0, stat, {"kill_role": w.substr(5), "kill_at": 1})
+				stat.erase("_ev_done")
+				var r := _play(s, host, e, lid, plan0, stat, {"kill_role": w.substr(5), "kill_at": 1} if w.begins_with("dead:") else {"event": w})
 				n += 1
 				stat["plays"] = int(stat["plays"]) + 1
 				stat["adapt_plays"] = int(stat.get("adapt_plays", 0)) + 1

@@ -66,7 +66,11 @@ static func snapshot(session: Object) -> Dictionary:
 	var bg: Dictionary = journey.get("background", {}) if journey.get("background") is Dictionary else {}
 	var past := {"family": String(bg.get("archetype", "")), "preset": String(op.get("preset", "")), "tie": String(op.get("kind", "")),
 		"partner_id": int(op.get("partner_id", 0)), "partner_name": String(op.get("partner_name", "")), "title": String(bg.get("title", ""))}
-	return {"seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "home": sid,
+	var players: Array = []
+	for row: Variant in ch.call(&"players"):
+		if row is Dictionary and int((row as Dictionary).get("person", 0)) != 0:
+			players.append(int((row as Dictionary)["person"]))
+	return {"players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "home": sid,
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 

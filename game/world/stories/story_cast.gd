@@ -207,12 +207,16 @@ static func _person_entry(n: Dictionary, rule: String) -> Dictionary:
 	return {"kind": "person", "ref": int(n.get("id", 0)), "name": String(n.get("name", "")), "rule": rule, "role_token": String(n.get("role", ""))}
 
 
-## The best living person for a person rule, of realm `realm` (0 = any), not in `taken`. {} when none fits.
+## The best living person for a person rule (never a player's own person), of realm `realm` (0 = any), not in `taken`. {} when none fits.
 static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Dictionary:
 	index(snap)
 	var spec: Dictionary = PERSON_RULES.get(rule, {})
 	if spec.is_empty():
 		return {}
+	if not (snap.get("players", []) as Array).is_empty():
+		taken = taken.duplicate()
+		for p: Variant in snap["players"]:
+			taken[int(p)] = true      # a player is never cast: not as the king, not as the one who dies
 	var ours := int(snap.get("realm", 0))
 	var home := int(snap.get("home", 0))
 	var rrow := realm_row(snap, ours)
@@ -252,7 +256,7 @@ static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Di
 		for n_v: Variant in snap.get("notables", []):
 			var n: Dictionary = n_v
 			var pid := int(n.get("id", 0))
-			if taken.has(pid) or String(n.get("role", "")) in NOT_ADULT or int(n.get(FIELD_REALM_OF, 0)) != ours:
+			if taken.has(pid) or String(n.get("role", "")) in NOT_ADULT or String(n.get("role", "")) in [R_RULER, R_HEIR] or int(n.get(FIELD_REALM_OF, 0)) != ours:
 				continue
 			if best.is_empty() or int(n.get("age", 0)) > int(best.get("age", 0)) or (int(n.get("age", 0)) == int(best.get("age", 0)) and pid < int(best.get("id", 0))):
 				best = n
@@ -383,6 +387,10 @@ static func cast_role(snap: Dictionary, line_id: String, role: String, spec: Dic
 		out = cast_person(snap, rule, taken)
 	elif PLACE_RULES.has(rule):
 		out = cast_place(snap, rule)
+	if (out.is_empty() or String(out.get("name", "")) == "") and String((PLACE_RULES.get(rule, {}) as Dictionary).get("kind", "")) == "site":
+		# a site the world does not have is still a place: the kind's own name ("the old barrows"), never a person's
+		var k0 := String(((PLACE_RULES[rule] as Dictionary).get("sites", [""]) as Array)[0])
+		out = {"kind": "site", "ref": 0, "name": StoryEngine.word("site_names." + k0, {"home": String(snap.get("home_name", ""))}), "rule": rule, "site_kind": k0}
 	if out.is_empty() or String(out.get("name", "")) == "":
 		var fb := String(spec.get("fallback", "figure:townsfolk"))
 		if fb.begins_with("figure:"):
