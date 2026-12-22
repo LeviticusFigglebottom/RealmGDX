@@ -109,11 +109,14 @@ func _initialize() -> void:
 	for i in types.size():
 		bs.append({"id": "b%d" % i, "type": types[i], "pos": Vector3(i, 0, 0), "district": ""})
 	var town := {"sid": "t9", "entity": 77, "name": "Saltmere", "tier": "city", "wealth": 2, "culture": "", "family": "anglo",
-		"trades": ["trade"], "facts": {}, "buildings": bs, "places": []}
+		"trades": ["trade"], "facts": {"walls": true, "water": true, "coast": true}, "buildings": bs, "places": []}
 	var planned: Dictionary = {}
 	for b: Dictionary in TownModel.plan_town(SEED, town):
 		planned[String(b["kind"])] = b
 	for kid in ["gaol", "barracks", "gatehouse", "town_hall", "warehouse", "wharf"]:
+		if not TownModel.may_have(SEED, town, kid):   # rare in this one town (rarity), not a placement fault
+			_ok(not planned.has(kid), "plan_town: %s is rare and absent here, as may_have says" % kid)
+			continue
 		_ok(planned.has(kid) and String(planned[kid].get("why", "")).contains("Saltmere"), "plan_town: %s placed in a trading city, with why" % kid)
 	var village := town.duplicate(true)
 	village["tier"] = "village"
@@ -123,6 +126,7 @@ func _initialize() -> void:
 	_ok(not vk.has("gatehouse") and not vk.has("courthouse") and not vk.has("barracks"), "plan_town: a village has no gatehouse, court or barracks (%s)" % str(vk))
 	var inland := town.duplicate(true)
 	inland["trades"] = ["grain"]
+	inland["facts"] = {}   # no water near: the facts, not the trade, keep the wharf away
 	var ik: Array = []
 	for b: Dictionary in TownModel.plan_town(SEED, inland):
 		ik.append(String(b["kind"]))
