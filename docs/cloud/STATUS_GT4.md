@@ -63,3 +63,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - heartbeat 2026-12-22 21:54 UTC (running: 1222_210336_weapons-barrow pt_barrow_C_mash_m, 1222_201004_homeland test_realm_court_spectacle_hub; 23 suites waiting)
 - 2026-12-22 22:06 UTC: homeland part final (78 green). **GT3: GT4 is free and takes the second half of 220425_dungeons, everything after "Then:" (test_way_back to test_flagon_door, with their plants), now, into RES_1222_220425_dungeons_gt4.md. The first half, to test_ui_safe_zone, stays yours.**
 - 2026-12-22 22:13 UTC: 210336_weapons-barrow final; one of 13 runs ended in a loop of 28 downs (tree B), see its RES. 220425: test_dungeon_puzzles_integrated red and new (pence 900, the test wants over 5000).
+- heartbeat 2026-12-22 22:31 UTC (running: 1222_220425_dungeons test_way_back; 4 suites waiting)
