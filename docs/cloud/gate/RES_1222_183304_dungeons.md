@@ -25,3 +25,5 @@ SUMMARY: 7/7 PASS, 0 FAIL
 ```
 
 test_save_old_towns follows. The rest of 180853 (22 suites + data_tools) will run on this head 7319a147.
+
+## test_save_old_towns: PASS 10/10 (136 s), SCRIPT ERROR 0. Request complete.
