@@ -131,7 +131,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		(carpet as GroundCarpet).weather_fn = _fauna_weather
 	var nv: Variant = world.get(&"nature_voice") if world != null else null
 	if nv is NatureVoice:
-		(nv as NatureVoice).bank_fn = func() -> SoundBank: return valley.get(&"sound_bank") as SoundBank if valley != null and is_instance_valid(valley) else null
+		(nv as NatureVoice).bank_fn = _sound_bank      # (the voice is the world's and may outlive the director: a named method)
 		(nv as NatureVoice).carpet = carpet as GroundCarpet
 	var rlook: Variant = (reg as Object).get(&"look") if reg is Object and is_instance_valid(reg) else null
 	if des is RegionDesign and rlook is RegionBiomeLook and bool(opts.get("ai_region_fauna", true)):
@@ -353,6 +353,10 @@ func _players() -> Array:
 				if p_v is Node3D and is_instance_valid(p_v) and (p_v as Node3D).is_inside_tree():
 					out.append(p_v)
 	return out
+
+
+func _sound_bank() -> SoundBank:
+	return valley.get(&"sound_bank") as SoundBank if is_instance_valid(valley) else null
 
 
 func tick(dt: float, in_dungeon: bool = false) -> void:

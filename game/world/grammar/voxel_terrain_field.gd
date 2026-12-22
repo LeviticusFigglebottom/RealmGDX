@@ -319,7 +319,7 @@ func _set_pads(list: Array) -> void:
 		var apron := 3.0
 		if p.size() > 5:
 			apron = float(p[5])
-		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron]
+		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron, p.size() > 6 and bool(p[6])]
 		pads.append(rec)
 		var reach := maxf(r, maxf(half.x, half.y) * 1.42) + apron + float(MARGIN) * CELL
 		for tj in range(int(floor((c.y - reach - z0) / TILE_M)), int(floor((c.y + reach - z0) / TILE_M)) + 1):
@@ -852,6 +852,9 @@ func digest() -> String:
 
 # ------------------------------------------------------------------ design grids
 
+const ROAD_GRADE := 0.34               # a horse refuses 0.73 over her own length, and the ground's steps add to it
+
+
 func _prepare_road_beds() -> void:
 	var segs: Array = landscape._road_segments
 	var n := segs.size()
@@ -882,6 +885,20 @@ func _prepare_road_beds() -> void:
 			for k in poly.size():
 				if poly[k].x < ValleyLandscapeBuilder.BRIDGE_CENTER.x:
 					hs[k] = lerpf(hs[k], ValleyLandscapeBuilder.BRIDGE_END_Y, 1.0 - _sstep(9.0, 17.0, west - poly[k].x))
+		# The switchback under the crag rose 0.47 m in a metre: a horse stopped on it. No steeper than a cart climbs; what is cut off
+		# at its head is filled in at its foot.
+		if rid == "south_watchtower_switchback":      # theme-lint: ok (road id)
+			for _pass in 400:
+				var most := 0.0
+				for k in poly.size() - 1:
+					var over := absf(hs[k + 1] - hs[k]) - ROAD_GRADE * poly[k].distance_to(poly[k + 1])
+					if over > 0.002:
+						most = maxf(most, over)
+						var give := signf(hs[k + 1] - hs[k]) * over * 0.5
+						hs[k] += give
+						hs[k + 1] -= give
+				if most == 0.0:
+					break
 		for k in poly.size() - 1:
 			var seg: Dictionary = segs[si]
 			_seg_a[si] = seg["a"]
@@ -1061,6 +1078,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 			var pad_mat := -1
 			var padded := false
 			var on_pad := false              # on a pad itself, not in its apron
+			var worn := false
 			for pd: Array in my_pads:
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - float(pd[0])
@@ -1085,14 +1103,17 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if dd <= pr:
 						on_pad = true
 						unit = 1
-						if dd <= pr - 0.5 or pr == 0.0:
+						if (dd <= pr - 0.5 or pr == 0.0) and not (worn and int(pd[4]) < 0):
 							pad_mat = int(pd[4])
+				if bool(pd[8]) and dd <= pr - 0.5:
+					worn = true                               # a path trodden through the road's grass verge: its ground, at the road's own height
+					pad_mat = int(pd[4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit
 			hq[lj * w + li] = q
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
 				var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
 				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
-				if pad_mat >= 0 and road > 0.4:
+				if pad_mat >= 0 and (road > 0.4 or worn):
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))

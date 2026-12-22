@@ -34,6 +34,7 @@
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
 #                                       planners and UI must not rise above tools/theme_lint/baseline.json
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
+#  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
@@ -295,6 +296,8 @@ gate "theme_lint tests"                                           pytest_suite t
 gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
+gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
+gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests

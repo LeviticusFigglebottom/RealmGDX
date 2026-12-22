@@ -235,7 +235,7 @@ func _wire_market() -> void:
 	if sh == null:
 		return
 	# P1 perf: the Market page is built on first open; it is wired then (or now, if built).
-	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen))
+	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen), "wire")
 
 
 func _wire_market_page(ms: MarketScreen) -> void:

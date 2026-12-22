@@ -10,6 +10,7 @@ extends SceneTree
 ##   N7 a body set down a long way off waits until the plants round it stand;
 ##   N8 autumn comes by the calendar, to each kind at its own time;
 ##   N9 every collider of Belorgard's plants belongs to a drawn one, leaves stop nobody, no bole stands in a road.
+##   N10 leaves give way on the line from the lens to a player and before the lens, nowhere else; the shader has the same numbers.
 ## godot --headless --path game --script res://world/nature/tests/test_nature.gd
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
@@ -40,6 +41,7 @@ static func _low(a: Array) -> float:
 func _run() -> void:
 	_shapes()
 	_riders_way()
+	_clear_view()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -70,6 +72,22 @@ func _shapes() -> void:
 		if a2["arrays"][Mesh.ARRAY_VERTEX] != Pieces.make(k2, 4321)["arrays"][Mesh.ARRAY_VERTEX] or a2["arrays"][Mesh.ARRAY_VERTEX] == Pieces.make(k2, 99)["arrays"][Mesh.ARRAY_VERTEX] or _low(a2["arrays"]) > 0.05:
 			bad.append(k2)
 	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
+
+
+func _clear_view() -> void:
+	var Fine := Bank.Fine
+	var lens := Vector3(0.0, 3.4, 4.0)
+	var feet: Array[Vector3] = [Vector3(0.0, 1.5, 0.0)]          # his head
+	var chest := Vector3(0.0, 1.1, 0.0)
+	var side := Vector3(1.5, 0.0, 0.0)
+	_ok(Fine.cleared(lens.lerp(chest, 0.5), lens, feet) == 1.0 and Fine.cleared(lens.lerp(chest, 0.5) + side, lens, feet) == 0.0, "N10 a leaf between the lens and his chest is gone, one 1.5 m beside the line is whole")
+	_ok(Fine.cleared(chest + Vector3(0.0, 0.2, -1.0), lens, feet) == 0.0, "N10 a leaf behind him is whole")
+	_ok(Fine.cleared(Vector3(0.3, 0.5, 0.35), lens, feet) == 1.0 and Fine.cleared(Vector3(-0.3, 1.6, 0.35), lens, feet) == 1.0, "N10 none hangs before his knees or his face")
+	_ok(Fine.cleared(lens + Vector3(0.5, 0.0, 0.3), lens, feet) == 1.0 and Fine.cleared(lens + Vector3(0.0, 0.0, 1.8), lens, feet) == 0.0, "N10 no leaf within 0.9 m of the lens, all beyond 1.7 m")
+	_ok(Fine.cleared(chest + Vector3(0.0, 0.6, -1.7), chest + Vector3(0.0, 0.6, 0.0), feet) == 0.0, "N10 through his own eyes only the leaves before the lens give way")
+	var code := (load("res://shaders/nature_tree.gdshader") as Shader).code
+	_ok(code.contains("clear_line = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LINE.x, 0.01), snappedf(Fine.CLEAR_LINE.y, 0.01)]) and code.contains("clear_lens = vec2(%s, %s)" % [snappedf(Fine.CLEAR_LENS.x, 0.01), snappedf(Fine.CLEAR_LENS.y, 0.01)])
+		and code.contains("if (!IN_SHADOW_PASS && (cleared > 0.0 ||"), "N10 the shader has the same numbers and leaves the shade whole")
 
 
 func _riders_way() -> void:
@@ -245,11 +263,13 @@ func _arrivals_and_year(vw: ValleyWorld) -> void:
 	vw.add_child(live)
 	var home := Vector3(24.0, 0.0, 24.0)
 	live.focus_fn = func() -> Array[Vector3]: return [home] as Array[Vector3]
+	live.heads_fn = func() -> Array[Vector3]: return [home + Vector3(3, 1, 0)] as Array[Vector3]
 	for i in 900:
 		await process_frame
 		if live.stands_at(home):
 			break
 	_ok(live.stands_at(home), "N7 the plants round the lens come to stand")
+	_ok((vw.overworld.tree_material().get_shader_parameter(&"players") as Array)[0] == Vector4(27.0, 1.0, 24.0, 1.0), "N10 the trees know where his head is, not only where the lens is")
 	var off := home + Vector3(150.0, 0.0, 0.0)
 	_ok(live.stands_at(off), "N7 far from every lens nothing is waited for")
 	live.focus_fn = func() -> Array[Vector3]: return [off] as Array[Vector3]
@@ -266,15 +286,36 @@ func _arrivals_and_year(vw: ValleyWorld) -> void:
 		"N8 pine and yew keep their needles; an ash turns before an oak")
 
 
+## Whether a collider hangs in the air: no lower one reaches up to it under at least half of it (a bole does not, a bush's body does).
+static func _hangs(at: Vector3, size: Vector3, others: Array) -> bool:
+	var bot := at.y - size.y * 0.5
+	for o: Array in others:
+		var p: Vector3 = o[0]
+		var s: Vector3 = o[1]
+		if p.y - s.y * 0.5 > bot - 0.05 or p.y + s.y * 0.5 < bot - 0.1:
+			continue
+		var w := minf(at.x + size.x * 0.5, p.x + s.x * 0.5) - maxf(at.x - size.x * 0.5, p.x - s.x * 0.5)
+		var d := minf(at.z + size.z * 0.5, p.z + s.z * 0.5) - maxf(at.z - size.z * 0.5, p.z - s.z * 0.5)
+		if w > 0.0 and d > 0.0 and w * d >= size.x * size.z * 0.5:
+			return false
+	return true
+
+
 ## N9: Belorgard's trees as a walker meets them, with its looks on. Every collider has a drawn plant that it belongs to; what stops a
 ## body at a tree is its bole, as wide as the bole is drawn, and never its leaves; no bole stands in a road, and none on the way
 ## from where a journey opens to the waystones.
 func _belorgards_trees(country: bool) -> void:
+	if country:
+		var post := [Vector3(0, 1.3, 0), Vector3(0.6, 2.6, 0.6)]
+		var bush := [Vector3(0.1, 0.4, 0), Vector3(2.2, 1.25, 2.3)]
+		_ok(_hangs(Vector3(0, 3.0, 0), Vector3(3, 0.9, 3), [post]) and not _hangs(Vector3(0, 1.25, 0), Vector3(1.8, 0.5, 1.7), [bush]),
+			"N9 the check knows a crown over its bole (hangs) from the top of a bush (stands on it)")
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": country, "build_visuals": true, "build_dungeon": false, "build_nav": false})
 	var ov := vw.overworld
 	var said := "N9 with the country " if country else "N9 without the country "
+	_ok(vw.ground_carpet != null and vw.ground_carpet.heads_fn == vw.player_heads, said + "the carpet is told where the players' heads are, not only their lenses")
 	var drawn := {}                                     # 4 m cell -> [Vector2]
 	for v: String in ov.field_nodes._cells:
 		for ck: Vector2i in ov.field_nodes._cells[v]:
@@ -287,6 +328,7 @@ func _belorgards_trees(country: bool) -> void:
 					(drawn[k] as Array).append(p)
 	var lost: Array = []
 	var leafy: Array = []
+	var solid := {}                                     # 4 m cell -> [[centre, size]] of every collider
 	var fat: Array = []
 	var in_road: Array = []
 	var posts: Array = []
@@ -305,8 +347,12 @@ func _belorgards_trees(country: bool) -> void:
 			if near > maxf(size.x, size.z) * 0.75 + 0.3:
 				lost.append("%s %.1f" % [c, near])
 			var bot := xf.origin.y - size.y * 0.5 - vw.ground_y_at(c.x, c.y)
+			var sk := Vector2i((c / 4.0).floor())
+			if not solid.has(sk):
+				solid[sk] = []
+			(solid[sk] as Array).append([xf.origin, size])
 			if bot > 0.6 and bot < 2.9 and size.x > 0.2:
-				leafy.append("%s %.2f" % [c, bot])
+				leafy.append([xf.origin, size, bot])
 			if size.y > 2.0 and bot < 0.3:                # a bole's post
 				posts.append([c, maxf(size.x, size.z) * 0.5])
 				if maxf(size.x, size.z) > 2.6:
@@ -318,7 +364,15 @@ func _belorgards_trees(country: bool) -> void:
 		kinds += 1 if ov.bank.is_tree(v2) else 0
 	_ok(kinds > 12, said + "Belorgard's woods hold %d kinds of tree" % kinds)
 	_ok(n > 200 and lost.is_empty(), said + "%d colliders of plants, each with its plant drawn there: %s" % [n, lost.slice(0, 5)])
-	_ok(leafy.is_empty(), said + "no leaves stop a body: %d crowns collide lower than 2.9 m %s" % [leafy.size(), leafy.slice(0, 5)])
+	var hang: Array = []
+	for l: Array in leafy:
+		var by: Array = []
+		for j in range(-1, 2):
+			for i in range(-1, 2):
+				by.append_array(solid.get(Vector2i((Vector2(l[0].x, l[0].z) / 4.0).floor()) + Vector2i(i, j), []))
+		if _hangs(l[0], l[1], by):
+			hang.append("(%.1f, %.1f) %.2f" % [l[0].x, l[0].z, l[2]])
+	_ok(hang.is_empty(), said + "no leaves stop a body: %d crowns collide lower than 2.9 m with nothing solid under them, %d upper parts of bushes stand on their own lower ones %s" % [hang.size(), leafy.size() - hang.size(), hang.slice(0, 5)])
 	_ok(posts.size() > 50 and fat.is_empty(), said + "%d boles, none wider than 2.6 m: %s" % [posts.size(), fat.slice(0, 5)])
 	_ok(in_road.is_empty(), said + "no bole within 0.4 m of a road: %s" % [in_road.slice(0, 5)])
 	var from := Vector2(vw.player_spawn.x, vw.player_spawn.z)

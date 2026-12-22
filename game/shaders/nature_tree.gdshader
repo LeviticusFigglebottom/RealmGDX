@@ -5,10 +5,14 @@ shader_type spatial;
 //  - `year` turns the leaves: each kind to its own colour (`autumn`) at its own time, each tree at its own pace;
 //  - `lod_hide` (x from, y to; metres): an instance nearer than x (or, y > 0, beyond y) folds to nothing, because another
 //    level of the same plant draws there. The levels are whole-world MultiMeshes, so this is judged tree by tree;
+//  - leaves clear the view: what hangs on the line from the lens to a player, or right before the lens, or before a foe who
+//    fights him (canopy_cut.gdshaderinc), goes leaf by leaf, each at its own share of the way (`hold`), with a clean edge and
+//    no grain (`players`; the shade on the ground stays whole);
 //  - boughs swing as a whole, leaves flutter on them, light comes through the leaves.
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/corner_shade.gdshaderinc"
 
 global uniform float sky_night;
 
@@ -16,6 +20,9 @@ uniform float albedo_gain = 0.5;
 uniform vec2 year = vec2(0.0, 0.0);          // x: how far autumn has come (0 before it, 1 its end, 1.6 in winter), y: how fresh the spring is
 uniform vec4 pushers[16];                    // bodies that part the undergrowth (GroundCarpet)
 uniform int pusher_count = 0;
+uniform vec4 players[4];                     // the players' heads, w 1 when the row is used (GroundCarpet)
+uniform vec2 clear_line = vec2(0.7, 1.25);   // metres from the lines of sight to his head and a metre under it: no leaf inside x, all beyond y
+uniform vec2 clear_lens = vec2(0.9, 1.7);    // metres from the lens itself, the same
 instance uniform vec2 lod_hide = vec2(0.0, 0.0);
 instance uniform vec4 autumn = vec4(0.0, 0.0, 0.0, -1.0);   // the kind's autumn colour (linear) and when it comes; -1: it keeps its leaves; -2: INSTANCE_CUSTOM holds it (far trees, many kinds to an outline)
 instance uniform float tree_like = 1.0;      // 0: undergrowth, which parts round a body; 2: a block of set pieces (no swing)
@@ -24,8 +31,28 @@ varying vec3 world_pos;
 varying float openness;
 varying float kind;
 varying float leafy;
+varying flat vec3 corner;              // one corner's COLOR, for corner_shade
+varying float cleared;                       // 0 a whole leaf .. 1 none
+varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
 
 #include "res://shaders/canopy_cut.gdshaderinc"
+
+// How far a leaf at p gives way to the view (FineFlora.cleared holds the same sums, tested).
+float leaf_cleared(vec3 p, vec3 lens) {
+	float a = 1.0 - smoothstep(clear_lens.x, clear_lens.y, distance(p, lens));
+	for (int i = 0; i < 8; i++) {
+		vec3 d = players[i >> 1].xyz + vec3(0.0, (i & 1) == 0 ? 0.0 : -1.0, 0.0) - lens;
+		float len = length(d);
+		if (players[i >> 1].w < 0.5 || len < 1.0 || len > 12.0) {
+			continue;                             // his own eyes, or a lens that is not behind him
+		}
+		d /= len;
+		float t = dot(p - lens, d);
+		float off = length(p - lens - d * t);
+		a = max(a, step(0.0, t) * (1.0 - smoothstep(clear_line.x, clear_line.y, off)) * (1.0 - smoothstep(len - 0.1, len + 0.1, t)));
+	}
+	return a;
+}
 
 float hash_at(vec2 q) {
 	return fract(sin(dot(floor(q * 4.0 + 0.5), vec2(12.9898, 78.233))) * 43758.5453);
@@ -79,6 +106,8 @@ void vertex() {
 			}
 		}
 	}
+	cleared = leafy > 0.5 && far_off < 24.0 ? leaf_cleared(wp, CAMERA_POSITION_WORLD) : 0.0;
+	hold = fract(sin(dot(UV2 * 7.0 + org.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.90 + 0.05;
 	world_pos = wp;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	if (gone > 0.5) {
@@ -103,20 +132,25 @@ void vertex() {
 		cc *= 0.86 + 0.28 * h1;
 	}
 	COLOR.rgb = cc;
+	corner = cc;
 }
 
 void fragment() {
-	if (canopy_cut_test(world_pos, FRAGCOORD.xy, CAMERA_POSITION_WORLD, IN_SHADOW_PASS)) {
-		discard;
+	vec3 shade_c = corner_shade(COLOR.rgb, corner, 0.35, 2.8);
+	if (!IN_SHADOW_PASS && (cleared > 0.0 || canopy_cut > 0.0)) {
+		bool leaf = leafy > 0.5;
+		if (max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, leaf)) > (leaf ? hold : canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01)) {
+			discard;
+		}
 	}
-	ALBEDO = COLOR.rgb * albedo_gain;
+	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;
 	SPECULAR = 0.22;
 	AO = mix(0.32, 1.0, smoothstep(0.0, 0.85, openness));
 	AO_LIGHT_AFFECT = 0.0;
 	if (kind > 2.15 && kind < 2.45) {
 		// Gills: a breath of light by day in the shade of the cap, a soft lamp at night that comes and goes slowly.
-		EMISSION = COLOR.rgb * (0.05 + (0.85 + 0.20 * sin(TIME * 0.7 + world_pos.x + world_pos.z)) * sky_night);
+		EMISSION = shade_c * (0.05 + (0.85 + 0.20 * sin(TIME * 0.7 + world_pos.x + world_pos.z)) * sky_night);
 	}
 }
 

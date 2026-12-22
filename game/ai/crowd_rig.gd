@@ -28,9 +28,11 @@ static func from_desc(desc: Dictionary, mat: Material, glow: Material) -> CrowdR
 	return out
 
 
-## The coarse meshes a sculpted person still needs, for the worker to make (VoxelRig.build, desc "coarse").
+## The boxes of the two coarse parts a sculpted person is still measured by, for the worker to find (VoxelRig.build, desc
+## "coarse"). Boxes, not meshes: a scaled part mesh is read back from the renderer, which only the main thread answers. A
+## worker that asks stands still until the main thread is free, and for ever if that is waiting for the worker (22 December).
 static func coarse_of(desc: Dictionary) -> Dictionary:
-	return {&"torso": RigPhysique.part_mesh(desc.parts[&"torso"]), &"hips": RigPhysique.part_mesh(desc.parts[&"hips"])}
+	return {&"torso": RigPhysique.mesh_box(desc.parts[&"torso"]), &"hips": RigPhysique.mesh_box(desc.parts[&"hips"])}
 
 
 ## Behind every camera and without a shadow that might fall before one: not drawn, so not moved either. Whoever poses him

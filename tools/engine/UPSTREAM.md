@@ -36,3 +36,16 @@ are cores at the same moment. Five of five runs crash, nearly always in the firs
 `gdscript_operator_race.patch`: store the return type and the function first and the signature last with release order; load the signature
 with acquire order. The fast path keeps one load (on x86-64 the same instruction as before). The second `if (_code_ptr[ip + 5] == 0)` under
 the mutex may stay a plain read.
+
+---
+
+# The mixer dies when a bus's send is set while it mixes
+
+Not sent. The owner decides whether and by whom.
+
+**Godot version:** 4.8.beta5.official (a661dfdbc), Windows and Linux, any audio driver with its own thread (seen with the dummy driver of `--headless`).
+
+`AudioServer::set_bus_send()` (servers/audio/audio_server.cpp) lacks the `lock()` / `unlock()` that `set_bus_name()` and `set_bus_count()` have around the
+same data; so do `add_bus()` and `move_bus()`, which change `buses` and `bus_map`. Assigning the StringName leaves it empty for a moment. `_mix_step()` asks
+`bus_map.has(bus->send)`, then reads `bus_map[bus->send]`: the second look finds no entry, puts a null there and returns it, and `send->index_cache` reads address 0x40.
+**To see it:** call `AudioServer.set_bus_send(1, "Master")` in a loop while the game runs. **A fix:** `lock()` and `unlock()` in the three functions. Our game no longer makes these calls (game/audio/audio_buses.gd).

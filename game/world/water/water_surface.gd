@@ -190,9 +190,10 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 ## `tops`: water top (m) per lattice cell, -1000 dry, (lw + 2G) x (lh + 2G) from cell (li0 - G, lj0 - G). `churn_at`:
 ## Callable(x, z, top) -> float of the caller's own broken water (falls), or an empty Callable. `skip`: Callable(z, top) ->
 ## bool, cells another mesh draws. `bare`: Callable(x, z) -> bool, ground that keeps its own hard edge (a mill's channel).
-## `steep`: Callable(x, z) -> bool, a high bank the skin covers to its top.
+## `steep`: Callable(x, z) -> bool, a high bank the skin covers to its top. `worn`: Callable(x, z) -> float, 1 where feet have trodden
+## the turf off the bank.
 static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, lw: int, lh: int, flow: WaterFlow,
-		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable()) -> Array:
+		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable(), worn := Callable()) -> Array:
 	var side := lw + G * 2
 	var rows := lh + G * 2
 	var cw := side + 1
@@ -211,6 +212,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 	var sy: PackedFloat32Array = skin[0]
 	var cover: PackedFloat32Array = skin[1]
 	var wlv: PackedFloat32Array = skin[2]
+	var flows := is_instance_valid(flow)
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -258,8 +260,8 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 				ps.append(Vector3(x, sy[k] + 0.03, z))
 				ns.append(Vector3(l - r, 1.0, u - d).normalized())
 				uvs.append(Vector2(sy[k] - wlv[k], cover[k]))
-				fls.append(flow.at(x, z) if is_instance_valid(flow) else Vector2.ZERO)
-				sand.append(Color(flow.beach_at(x, z) if is_instance_valid(flow) else 1.0, 0.0, 0.0, 0.0))
+				fls.append(flow.at(x, z) if flows else Vector2.ZERO)
+				sand.append(Color(flow.beach_at(x, z) if flows else 1.0, float(worn.call(x, z)) if worn.is_valid() else 0.0, 0.0, 0.0))
 			quad.call(ps, ns, sand, uvs, fls)
 	# Corner values, made when first asked: [depth, bank, flow x, flow z, wake].
 	var memo := {}
@@ -283,8 +285,8 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 			dep = minf(dep, w - sy[kc] - 0.03)
 		var x := float(li0 + ci) * 0.5 + f.x0
 		var z := float(lj0 + cj) * 0.5 + f.z0
-		var fl := flow.at(x, z) if is_instance_valid(flow) else Vector2.ZERO
-		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if is_instance_valid(flow) else 0.0]
+		var fl := flow.at(x, z) if flows else Vector2.ZERO
+		var out := [clampf((dep + DRY_M) / (DEPTH_M + DRY_M), 0.0, 1.0), minf(sh * 0.125, SHORE_M), fl.x, fl.y, flow.wake_at(x, z, fl) if flows else 0.0]
 		memo[key] = out
 		return out
 	var ups := [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]

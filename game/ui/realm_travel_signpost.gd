@@ -246,6 +246,11 @@ static func route_time_label(from_scene: String, to_scene: String) -> String:
 	return String(route_info(from_scene, to_scene).get("time", "2 hrs by road"))
 
 
+## The hours the signpost names, in minutes.
+static func route_minutes(from_scene: String, to_scene: String) -> int:
+	return route_time_label(from_scene, to_scene).get_slice(" ", 0).to_int() * 60
+
+
 static func realm_bit(scene_id: String) -> int:
 	var idx := int(REALM_BIT_INDEX.get(scene_id.strip_edges().to_lower(), -1))
 	return (1 << idx) if idx >= 0 else 0

@@ -7,6 +7,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
@@ -17,6 +18,7 @@ varying vec3 world_pos;
 varying vec3 world_nrm;
 varying flat float mat_state;          // flat: a whole number a face. Interpolated, MSAA extrapolated it off a grazing face
 varying flat float face_kind;          // and far terraces were speckled with black and blue from other materials' rows.
+varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float v_spec;
 varying float v_rough;
 
@@ -127,10 +129,11 @@ void vertex() {
 	world_nrm = NORMAL;
 	mat_state = UV.x;
 	face_kind = UV.y;
+	corner = COLOR.rgb;
 }
 
 void fragment() {
-	vec3 alb = COLOR.rgb;
+	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2);
 	float rough = 0.94;
 	float spec = 0.22;
 	int ms = int(mat_state + 0.5);

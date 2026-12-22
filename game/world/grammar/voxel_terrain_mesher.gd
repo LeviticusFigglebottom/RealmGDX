@@ -46,12 +46,12 @@ const STRATA: Array[String] = ["#94826a", "#8c7a64", "#7c6a54", "#857460", "#807
 const EARTH: Array[String] = ["#7a5533", "#6b4a2b", "#5c3f24"]
 const WET_STRATA: Array[String] = ["#3c3a35", "#32302c", "#393731", "#2b2a26", "#2f3428"]
 
-static var _top := PackedColorArray()
-static var _strata := PackedColorArray()
-static var _earth := PackedColorArray()
-static var _kind := PackedFloat32Array()
-static var _class := PackedByteArray()      # 0 turf, 1 earth, 2 rock, 3 wet rock
-static var _wet := PackedColorArray()
+static var _top := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _strata := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _earth := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _kind := PackedFloat32Array()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _class := PackedByteArray()      # 0 turf, 1 earth, 2 rock, 3 wet rock      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _wet := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
 
 
 static func ensure_tables() -> void:
