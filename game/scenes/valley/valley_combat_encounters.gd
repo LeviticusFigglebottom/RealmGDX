@@ -26,7 +26,7 @@ signal combat_hit(hit_info: Dictionary)
 signal parry_triggered(parry_info: Dictionary)
 signal loot_dropped(drop_info: Dictionary)
 signal spar_completed(spar_info: Dictionary)
-signal duelist_said(text: String)
+signal duelist_said(text: String, call_watch: bool)
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
@@ -42,6 +42,7 @@ const WOLF_AGGRO_RADIUS_M := 18.0
 const SPAR_YIELD_HP_RATIO := 0.15
 const SPAR_MAX_S := 180.0            # a bout nobody has won by now is over
 const SPAR_LEFT_M := 25.0            # so is one the hero has walked away from
+const STRAYS_FORGOTTEN_S := 90.0     # cuts at him that nobody asked for are counted this long: the third is the watch's
 const PARTED_S := 4.0                # he stands back with his blade down this long, then he is at his post again
 ## What the hero's arrows and bolts strike: physics layer 5 only (HitSweeper.HURT_LAYER). Bodies that block a walker
 ## are separate (a fighter is a RigActor on the actor layer; a dummy has its own post).
@@ -1212,9 +1213,12 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# A bout is asked for (start_sparring_duel). A cut at him outside one, a swing still in the air as he yields among
 	# them, starts none and hurts nobody.
 	if kind == "duelist" and not bool(target.get("spar_active", false)):
-		if String(target["state"]) == "idle" and sim_time - float(target.get("said_at", -100.0)) > 6.0:
-			target["said_at"] = sim_time
-			duelist_said.emit("Ser Aldric turns the blow aside. \"Ask first, and I will cross blades with you.\"")
+		if String(target["state"]) == "idle":
+			var n := int(target.get("strays", 0)) + 1 if sim_time - float(target.get("stray_at", -1000.0)) < STRAYS_FORGOTTEN_S else 1
+			target["strays"] = n
+			target["stray_at"] = sim_time
+			duelist_said.emit("Ser Aldric turns the blow aside. " + ("\"Ask first, and I will cross blades with you.\"" if n == 1
+				else "\"Twice, now. Put it up, or I call the watch.\"" if n == 2 else "\"Watch! To the yard!\""), n % 3 == 0)
 		return {"hit": false, "target_id": tid, "reason": "no_bout"}
 
 	# Check enemy shield block
@@ -2433,7 +2437,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.untouchable = _untouchables(rows)
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
-	actor.anim.ready = String(f["state"]) != "parted"      # the bout is over: blade and shield hang
+	# The drill master is on his guard only while a bout is on; before and after it blade and shield hang.
+	actor.anim.ready = kind != "duelist" or bool(f["spar_active"])
 	actor.overlay = _fighter_overlay(f)
 	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
 	# war band's walking members are; the skipped tick's time goes into the next one.

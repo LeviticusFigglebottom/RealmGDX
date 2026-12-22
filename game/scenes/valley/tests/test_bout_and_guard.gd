@@ -101,12 +101,24 @@ func _bouts() -> void:
 		await physics_frame
 		least = minf(least, a.vitals.hp)
 		swung = swung or String(_aldric()["state"]) in ["windup", "active"]
+	_ok("BT1", not (_aldric()["actor"] as RigActor).anim.ready, "and his blade and shield still hang")
 	_ok("BT1", least >= a.vitals.max_hp - 0.5 and not swung, "half a minute beside him: not one blow, health never under %.0f" % least)
 	var hit := ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
 	await _phys(60)
 	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and not bool(hit.get("hit", false)), "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
+	var dl := lv.session.deeds as ValleyDeeds
+	var before := dl.log.size()
+	for i in 2:
+		ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+		if i == 0:
+			_ok("BT2", dl.log.size() == before, "the second cut is a warning")
+	await _phys(5)
+	var last: Dictionary = dl.log[-1] if dl.log.size() > before else {}
+	_ok("BT2", String(last.get("kind", "")) == "Assault" and int(last.get("victim", 0)) != 0, "the third is an assault the watch hears of (%s; warrant %s)" % [last.get("kind", "none"), dl.arrest_goal(lv.local_slot)])
 	lv.action_context_interact()
 	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
+	await _phys(3)
+	_ok("BT2", (_aldric()["actor"] as RigActor).anim.ready, "and is on his guard for it")
 	_aldric()["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S - 0.05
 	await _phys(8)
 	_ok("BT3", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the clock ends a bout nobody has won")
@@ -156,8 +168,21 @@ func _guards() -> void:
 		var r := _take(id)
 		worst = maxf(worst, r.lost)
 		_ok("GD1", float(r.lost) <= 15.0 and int((r.how as Dictionary).get(&"blocked", 0)) == BLOWS and float(r.stamina) > 60.0, "%s: ten blows of %.0f cost %.1f health and %.0f stamina" % [id, BLOW, r.lost, r.stamina])
+	var own := a.weapon                   # (he sets out with a knife)
+	a.weapon = WeaponMeshFactory.build_item("", "arming_sword")
 	var sword := _take("")
-	_ok("GD2", float(sword.lost) > worst * 2.0, "the sword alone lets %.1f through" % sword.lost)
+	a.weapon.free()
+	_ok("GD2", float(sword.lost) > worst * 2.0 and float(sword.lost) <= BLOWS * BLOW * 0.27, "the sword alone lets %.1f through, for %.0f stamina" % [sword.lost, sword.stamina])
+	for two: String in ["great_dane_axe", "halberd"]:
+		a.weapon = WeaponMeshFactory.build_item("", two)
+		var r2 := _take("")
+		a.weapon.free()
+		_ok("GD2", float(r2.lost) <= BLOWS * BLOW * 0.27 and float(r2.stamina) > float(sword.stamina) * 0.99, "%s alone: %.1f through, %.0f stamina" % [two, r2.lost, r2.stamina])
+	a.weapon = WeaponMeshFactory.build_item("", "rondel_dagger")
+	var knife := _take("")
+	a.weapon.free()
+	a.weapon = own
+	_ok("GD2", float(knife.lost) > float(sword.lost) * 1.5, "a dagger alone is a poor guard: %.1f" % knife.lost)
 	var bare := _take("shd.heater", false)
 	_ok("GD2", float(bare.lost) > 200.0, "planted: no guard, %.1f" % bare.lost)
 	var tired := _take("shd.heater", true, 5.0)

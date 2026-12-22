@@ -3311,9 +3311,11 @@ func _mount_combat_stack() -> void:
 		combat_encounters.loot_dropped.connect(_on_loot_dropped)
 	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
 		combat_encounters.spar_completed.connect(_on_spar_completed)
-		combat_encounters.duelist_said.connect(func(t: String) -> void:
+		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
-				hud.show_toast(t))
+				hud.show_toast(t)
+			if call_watch:
+				_deeds_presenter().struck_aldric())
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 

@@ -1,6 +1,6 @@
 extends SceneTree
-## A film of the friendly bout as the player sees it: he holds his guard against Ser Aldric, then lets it fall and loses; the
-## bout ends, Aldric steps back with his blade down, the hero gets up and stands beside him. One picture every 1/10 s of play.
+## A film of the friendly bout as the player sees it: he holds his guard against Ser Aldric, cuts when Aldric has struck, then lets it fall and loses; the
+## bout ends, Aldric steps back with his blade down, the hero gets up and stands beside him. One picture every 1/15 s of play.
 ## godot --path game --script res://tools/visual_audit/bout_film.gd -- out=C:/dir [view=tp|fp]      (needs a window)
 
 
@@ -51,16 +51,22 @@ func _run() -> void:
 	var shot := 0
 	var t := 0.0
 	var over := -1.0
+	var cut_at := -9.0
 	while t < 40.0 and (over < 0.0 or t < over + 8.0):
 		_look(pc, a, al["pos"])
 		if bool(al["spar_active"]):
-			a.command(&"block", {"on": t < 9.0})
+			var open := t < 12.0 and String(al["state"]) == "recover"      # he strikes when the other has struck
+			a.command(&"block", {"on": t < 12.0 and not open and t > cut_at + 0.7})
+			if open and t > cut_at + 1.5:
+				cut_at = t
+				a.command(&"attack_press", {"dir": &"auto"})
+				a.command(&"attack_release", {})
 		elif over < 0.0:
 			over = t
 			print("bout over at %.1f s, picture %d" % [t, shot])
 		await physics_frame
 		t += 1.0 / 60.0
-		if t >= shot / 10.0:
+		if t >= shot / 15.0:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_jpg("%s/bout_%03d_hp%d_%s.jpg" % [out, shot, roundi(a.vitals.hp), al["state"]], 0.9)
 			shot += 1
