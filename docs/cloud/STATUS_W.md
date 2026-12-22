@@ -1,13 +1,13 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now (session of 18:06 UTC on; read this first, the Handoff below is the session before)
-Updated 2026-12-22 21:35 UTC. The session before has ended; its branches are taken over. `claude/cloud-w-next-ledger` is only another name for the
+Updated 2026-12-22 21:45 UTC. The session before has ended; its branches are taken over. `claude/cloud-w-next-ledger` is only another name for the
 same line (ignore it). The old part branches `-ledger-{law,chest,barter,land,herbs}`, `-fix-luxury` and `-fix-forge` are all inside `cloud-w-ledger`.
 
 | Part | Branch | State | Gates | PC must look at |
 |---|---|---|---|---|
-| **one ledger**: core, chest, law, barter, land, herbs; the luxury run; the forge; AUDIT_2 items 3, 5, 7, 9, 4, 6 | `claude/cloud-w-ledger` `81e5722f8dc3a92a0ee6f6895bbe2e9e2084718f`, on `cloud-z-step34` `42ccc890` | **READY**. No chronicle change, no knob added | the suites of the log's 20:35 entry on `85ed240b` (what came after is two tests and OWNERS.md), `test_w_fix_ruler_live` 18/18 and `test_life_law` 22/22 on the later head; data_tools **86/86**; overhaul_checks rc 0 (report-only); input_lint 0, save_audit OK, theme_lint 0/0 (12978 = baseline), datalint 0, fork_drift fresh; 0 SCRIPT ERROR. The full headless profile was not run | at 10:00 a house's chest card with herbs, stall wares and the rod (two pages); at 18:05 the decrees page with its prices; the waystone card (arrival hour, "when the stalls are shut" after 14:30); a shut stall and the forge card after a declared war; I with a stolen ware's tooltip |
-| the same with `claude/cloud-n-review` `11a9ff01` merged and the conflicts (`land.json`, `valley_land.gd`) settled, **for Z** | `claude/cloud-w-ledger-n` `0288d5612af3f31f9e5f1f75e620fd46bf5dc4ee` | green so far; one N suite (`test_n_fights_e2e`) still running | n_land_unit 19/19, n_week 28/28, n_audit2 11/11, n_land_e2e 45/45, n_weave 51/51, n_time 13/13, n_band 30/30, ledger goods 26/26, land 21/21, herbs 27/27, the journey 10/10, luxury 9/9, trade 9/9, forge 6/6, craft 39/39, released_formats 50/50 | - |
+| **one ledger**: core, chest, law, barter, land, herbs; the luxury run; the forge; AUDIT_2 items 3, 5, 7, 9, 4, 6 | `claude/cloud-w-ledger` `47805afc7864d6eadb3bfd5bfc7227cffab824cd`, on `cloud-z-step34` `42ccc890` | **READY**. No chronicle change, no knob added | the suites of the log's 20:35 entry on `85ed240b` (what came after: two tests, OWNERS.md, and the K page's salt button, gated by land 22/22, n_land_unit 17/17, n_land_e2e 45/45, the four page-model suites), `test_w_fix_ruler_live` 18/18 and `test_life_law` 22/22 on the later head; data_tools **86/86**; overhaul_checks rc 0 (report-only); input_lint 0, save_audit OK, theme_lint 0/0 (12978 = baseline), datalint 0, fork_drift fresh; 0 SCRIPT ERROR. The full headless profile was not run | at 10:00 a house's chest card with herbs, stall wares and the rod (two pages); at 18:05 the decrees page with its prices; the waystone card (arrival hour, "when the stalls are shut" after 14:30); a shut stall and the forge card after a declared war; I with a stolen ware's tooltip |
+| the same with `claude/cloud-n-review` `11a9ff01` merged and the conflicts (`land.json`, `valley_land.gd`) settled, **for Z** | `claude/cloud-w-ledger-n` `3350793deb46d9c3de85d82831ff8e5340b9c26f` | **READY** | n_land_unit 19/19, n_week 28/28, n_audit2 11/11, n_land_e2e 45/45, n_weave 51/51, n_time 13/13, n_band 30/30, n_fights 23/23, ledger goods 26/26, land 21/21, herbs 27/27, the journey 10/10, luxury 9/9, trade 9/9, forge 6/6, craft 39/39, released_formats 50/50 | - |
 
 **For Z, merging `cloud-w-ledger` with `cloud-z-next`**: one conflict, `valley_road_travel.gd`, twice. In `travel()` keep SK's `band` and `pace` lines and
 write `var minutes := _trip_minutes(hours / pace)`; above `_advance_clock` keep SK's `road_pace` and W's comment. The waystone's arrival hour
@@ -15,8 +15,7 @@ write `var minutes := _trip_minutes(hours / pace)`; above `_advance_clock` keep 
 (keep both rows). `cloud-x-crime2` and `-x-lessons` touch six files in common (`living_valley.gd`, `valley_craft_stations.gd`, `valley_homes.gd`,
 `SAVES.md`, `road_travel_live.json`, `en_ui.json`): not tried.
 
-**Left open, not begun**: hunted game and mined ore reach the ledger only through the purse (they are there, without a source mark). The K page's
-"salt_catch" button works on the old creel, which is empty in the valley; the bank's card salts. A trader who leaves Belorgard after eight finds the
+**Left open, not begun**: hunted game and mined ore reach the ledger only through the purse (they are there, without a source mark). A trader who leaves Belorgard after eight finds the
 luxury keeper gone from Wilimere: nothing tells him so beforehand.
 
 ## Handoff
