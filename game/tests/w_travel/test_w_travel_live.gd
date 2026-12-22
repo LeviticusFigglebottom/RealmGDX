@@ -282,6 +282,10 @@ func _run() -> void:
 	var home_sid := s.active_settlement_id
 	var town_idx := _hamlet_idx_of(v, "north_upland")
 	var home_idx := _hamlet_idx_of(v, "hub_meadow")
+	if town_idx < 0:   # region on (REALM_REGION=1): the country's hamlets are the region plan's; the first road on offer
+		town_idx = int((rt.destinations(slot)[0] as Dictionary)["idx"])
+	if home_idx < 0:
+		home_idx = 0
 	var town_sid := int((s.valley_map.hamlets[town_idx] as Dictionary)["settlement_id"])
 
 	# ---- T1 the waystone's card
@@ -442,6 +446,8 @@ func _run() -> void:
 		await _settle_road(v, rt, slot)
 	_set_purse(v, 300)
 	var lake_idx := _hamlet_idx_of(v, "west_lakeland")
+	if lake_idx < 0:   # region on: the ferry crosses to the nearest hamlet in the open country
+		lake_idx = int(rt._ferry_ends()[1])
 	var lake_sid := int((s.valley_map.hamlets[lake_idx] as Dictionary)["settlement_id"])
 	# By day: the ferry runs (a road trip or two passes the hours until it does).
 	var guard := 0

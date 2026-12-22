@@ -311,16 +311,39 @@ const KINDS := ["caravan_merchant", "patrol_watch", "road_bandits", "pilgrim_new
 
 ## Which party the session's seeded encounter roll (ValleySession.travel_to_settlement on STREAM_TRV_ENCOUNTER) will
 ## put on the road to `sid` if the trip starts now (the clock runs the trip's minutes first). Read only.
-func _predict(v: LivingValley, sid: int, plan: Dictionary) -> String:
+func _predict(v: LivingValley, sid: int, plan: Dictionary) -> Dictionary:
 	if not bool(plan.get("ok", false)):
-		return "none"
+		return {"kind": "none", "now": 0}
 	var s := v.session
 	var minutes := maxi(30, roundi(float(plan["travel_hours"]) * 60.0))
-	var now := int(s.chronicle.call(&"get_tick")) + minutes
+	# The Chronicle runs on whole hours: a trip's clock stops at the hour it reaches.
+	var now := ((int(s.chronicle.call(&"get_tick")) + minutes) / 60) * 60
 	var ent := sid ^ (v.local_slot * 4099)
 	if RealmRng.draw_f01(s.world_seed, ent, RealmRng.STREAM_TRV_ENCOUNTER, now, 1) >= float(plan["encounter_chance"]):
-		return "none"
-	return String(KINDS[RealmRng.draw_int_range(s.world_seed, ent, RealmRng.STREAM_TRV_ENCOUNTER, now, 2, 0, KINDS.size() - 1)])
+		return {"kind": "none", "now": now}
+	return {"kind": String(KINDS[RealmRng.draw_int_range(s.world_seed, ent, RealmRng.STREAM_TRV_ENCOUNTER, now, 2, 0, KINDS.size() - 1)]), "now": now}
+
+
+## The caravan the road to `sid` would put in the way (ValleyRoadTravel._pick_caravan's rule, read from the
+## Chronicle's caravans) and whether a raid on it would carry (its roll against the slot's odds). Read only.
+func _raidable(v: LivingValley, sid: int) -> bool:
+	var s := v.session
+	var slot := v.local_slot
+	var best: Dictionary = {}
+	for c: Variant in s.chronicle.call(&"view").call(&"get_active_caravans"):
+		if not (c is Dictionary) or int((c as Dictionary).get("destination", 0)) == 0:
+			continue
+		if int((c as Dictionary).get("destination", 0)) == sid:
+			best = c
+			break
+		if best.is_empty() or int((c as Dictionary).get("id", 0)) < int(best.get("id", 0)):
+			best = c
+	if best.is_empty():
+		return false
+	var eco := ValleyEconomyBinding.of(v)
+	var power: float = eco.caravans._raider_power(slot) if eco != null and eco.caravans != null else 1.0
+	var odds := power / (power + float(maxi(1, int(best.get("troops", 1)))))
+	return RealmRng.draw_f01(s.world_seed, int(best["id"]) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2) < odds
 
 
 func _run() -> void:
@@ -345,14 +368,19 @@ func _run() -> void:
 	_set_purse(v, 800)
 	var town_idx := _hamlet_idx_of(v, "north_upland")
 	var home_idx := _hamlet_idx_of(v, "hub_meadow")
+	if town_idx < 0:   # region on (REALM_REGION=1): the country's hamlets are the region plan's
+		town_idx = int((rt.destinations(slot)[0] as Dictionary)["idx"])
+	if home_idx < 0:
+		home_idx = 0
 	var town_sid := int((s.valley_map.hamlets[town_idx] as Dictionary)["settlement_id"])
 	var bodies_seen: Dictionary = {}
 	var saved_done := false
 	var market_done := false
+	var escort_done := false
 	var legs := 0
 	var nights := 0
 	var predicted_ok := 0
-	while legs < 16 and nights < 12:
+	while legs < 16 and nights < 30:
 		if saved_done and market_done and bodies_seen.has("caravan_merchant") and bodies_seen.has("patrol_watch") and bodies_seen.has("pilgrim_news"):
 			break
 		# The player picks the road (all of them are on the waystone's card); the test reads which one the
@@ -365,24 +393,48 @@ func _run() -> void:
 				want.append(k)
 		if not saved_done:
 			want.append_array(["broken_wagon", "road_bandits"])
+		# At the waystone, its card open: the roads on offer, and the one the roll will meet a wanted party on.
+		var rec := _wayfarer_use(v)
+		if rec.is_empty():
+			_gate("R0", false, "a wayfarers' stone stands here")
+			break
+		await _stand(v, rec["use"], rec["pos"])
+		await _press_action(&"interact")
 		var pick := -1
 		var pick_kind := ""
+		var pick_now := 0
 		for d: Dictionary in rt.destinations(slot):
-			var kd := _predict(v, int(d["settlement_id"]), d["plan"] as Dictionary)
-			if kd in want:
+			var pr := _predict(v, int(d["settlement_id"]), d["plan"] as Dictionary)
+			if String(pr["kind"]) == "caravan_merchant" and escort_done and not market_done and not _raidable(v, int(d["settlement_id"])):
+				continue   # the guards would drive a raid off: wait for a caravan that can be taken
+			if String(pr["kind"]) in want:
 				pick = int(d["idx"])
-				pick_kind = kd
+				pick_kind = String(pr["kind"])
+				pick_now = int(pr["now"])
 				break
 		if pick < 0:
+			v.pillar_hub.close_card()
+			await _frames(2)
 			await _rest_at_inn(v)
 			nights += 1
 			continue
-		var r := await _trip_via_waystone(v, pick)
+		var before_trip := rt.last_trip.duplicate(true)
+		if not _click(v, "trip_%d" % pick):
+			_gate("R0", false, "trip_%d is on the waystone's card" % pick, str(_card_ids(v)))
+			break
+		for _i in 120:
+			await _frames(1)
+			if rt.last_trip != before_trip and not rt.last_trip.is_empty():
+				break
+		await _frames(6)
+		var r := {"ok": rt.last_trip != before_trip, "trip": rt.last_trip.duplicate(true)}
 		legs += 1
 		var trip: Dictionary = r.get("trip", {})
 		var enc := String(trip.get("encounter", "none"))
 		if enc == pick_kind:
 			predicted_ok += 1
+		else:
+			print("    leg %d: the roll read %s at tick %d, the trip arrived at tick %d and met %s" % [legs, pick_kind, pick_now, int(trip.get("tick_to", 0)), enc])
 		if not bool(r.get("ok", false)):
 			_gate("R0", false, "trip %d from the waystone" % legs, r.get("error", ""))
 			break
@@ -444,19 +496,39 @@ func _run() -> void:
 		# ---- R3 a caravan's fate in its destination's market
 		if kind == "caravan_merchant" and not market_done:
 			await _face_party(v, rt)
-			var dest_id := int(rt.pending[slot]["caravan"].get("destination", 0))
-			_click(v, "raid")
-			await _frames(4)
-			var oc: Dictionary = rt.last_outcome
-			if String(oc.get("outcome", "")) == "plundered":
+			# Whether the guards would drive the raid off (the road's roll is the caravan's own): if so the player
+			# sees the cart in instead (its line on the card is gated once) and waits for another caravan.
+			var cv: Dictionary = rt.pending[slot]["caravan"]
+			var eco := ValleyEconomyBinding.of(v)
+			var power: float = eco.caravans._raider_power(slot) if eco != null and eco.caravans != null else 1.0
+			var odds := power / (power + float(maxi(1, int(cv.get("troops", 1)))))
+			var cid := int(cv.get("id", 0))
+			var roll := RealmRng.draw_f01(s.world_seed, (cid if cid != 0 else int(rt.pending[slot]["key"])) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2)
+			var dest_name := s.settlement_name(int(cv.get("destination", 0)) if int(cv.get("destination", 0)) != 0 else s.active_settlement_id)
+			if roll >= odds:
+				_click(v, "escort")
+				await _frames(4)
+				var oe: Dictionary = rt.last_outcome
+				var te := _card_text(v)
+				if not escort_done:
+					escort_done = true
+					var be := int(oe.get("dest_price_before", 0))
+					var ae := int(oe.get("dest_price_after", 0))
+					_gate("R3", String(oe.get("outcome", "")) == "escorted" and te.contains("News on arrival") and te.contains(dest_name)
+						and (te.contains("%d cp (it was %d cp)" % [ae, be]) if ae != be else te.contains("holds at %d cp" % ae)),
+						"an escorted cart's good in %s's market is on the News on arrival card (%d cp, was %d cp)" % [dest_name, ae, be], te.replace("\n", " | ").left(500))
+				print("    the raid would be driven off (roll %.3f, odds %.3f): escorted instead" % [roll, odds])
+			else:
+				_click(v, "raid")
+				await _frames(4)
+				var oc: Dictionary = rt.last_outcome
 				market_done = true
 				var txt := _card_text(v)
 				var b := int(oc.get("dest_price_before", 0))
 				var a := int(oc.get("dest_price_after", 0))
-				_gate("R3", a > b and b > 0 and txt.contains("News on arrival") and txt.contains("%d cp (it was %d cp)" % [a, b]),
-					"the raid shows in the News on arrival card's market: the cart's good %d cp, was %d cp" % [a, b], txt.replace("\n", " | ").left(500))
-			else:
-				print("    the raid: %s (dest %d, here %d); another caravan is needed" % [String(oc.get("outcome", "")), dest_id, s.active_settlement_id])
+				_gate("R3", String(oc.get("outcome", "")) == "plundered" and a > b and b > 0 and txt.contains("News on arrival") and txt.contains(dest_name)
+					and txt.contains("%d cp (it was %d cp)" % [a, b]),
+					"the raid shows in the News on arrival card's market: the cart's good in %s %d cp, was %d cp" % [dest_name, a, b], txt.replace("\n", " | ").left(500))
 			rt.close_card()
 			await _frames(2)
 			_set_purse(v, 800)

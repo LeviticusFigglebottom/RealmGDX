@@ -839,6 +839,8 @@ func _pick_caravan(to_id: int, slot: int) -> Dictionary:
 		if not (c is Dictionary):
 			continue
 		var cd: Dictionary = c
+		if int(cd.get("destination", 0)) == 0:
+			continue   # idle or turned back: not on a road to anywhere
 		if int(cd.get("destination", 0)) == to_id:
 			return cd
 		if best.is_empty() or int(cd.get("id", 0)) < int(best.get("id", 0)):
@@ -890,7 +892,7 @@ func open_road(slot: int) -> Dictionary:
 			]
 		"caravan_merchant":
 			var cv: Dictionary = p["caravan"]
-			var dest := s.settlement_name(int(cv.get("destination", p["to_id"])))
+			var dest := s.settlement_name(int(cv.get("destination", 0)) if int(cv.get("destination", 0)) != 0 else int(p["to_id"]))
 			var cargo := _top_cargo(cv)
 			title = word("caravan_title")
 			body = word("caravan_body", {"dest": dest, "guards": maxi(1, int(cv.get("troops", 1))),
@@ -999,7 +1001,9 @@ func road_act(slot: int, choice: String) -> Dictionary:
 		"caravan_merchant":
 			var cv: Dictionary = p["caravan"]
 			var cid := int(cv.get("id", 0))
-			var dest_id := int(cv.get("destination", p["to_id"]))
+			var dest_id := int(cv.get("destination", 0))
+			if dest_id == 0:
+				dest_id = int(p["to_id"])
 			var dest := s.settlement_name(dest_id)
 			match choice:
 				"escort":
@@ -1458,6 +1462,20 @@ func _ferry_ends() -> Array[int]:
 			a = i
 		elif k == String(fc.get("dest_hamlet", "west_lakeland")):
 			b = i
+	# Region on (REALM_REGION=1) the country's hamlets are the region plan's, not the valley's named slots: the
+	# landing stays the hub's, and the boat crosses to the nearest other hamlet in the open country.
+	if a < 0 and not s.valley_map.hamlets.is_empty():
+		a = 0
+	var w := _world()
+	if b < 0 and w != null and w.region != null:
+		var best_km := INF
+		for i in s.valley_map.hamlets.size():
+			if i == a or not w.hamlet_in_country(i):
+				continue
+			var plan := s.plan_settlement_travel(local_slot(), int((s.valley_map.hamlets[i] as Dictionary)["settlement_id"]), "trot")
+			if bool(plan.get("ok", false)) and float(plan["distance_km"]) < best_km:
+				best_km = float(plan["distance_km"])
+				b = i
 	return [a, b]
 
 
