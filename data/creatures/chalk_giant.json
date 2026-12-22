@@ -98,7 +98,7 @@
     {"color": "socket", "a": 0.42, "parts": ["skull", "brow"], "ball": {"at": [2.992, 104.374, 12.2], "r": [1.904, 1.968, 3.24]}, "soft": 0.82},
     {"color": "deep", "a": 0.5, "parts": ["skull"], "z": [5.72, 99], "y": [99.429, 101.069], "soft": 0.656},
     {"color": "pupil", "a": 1, "parts": ["eye_*"], "ax": [2.292, 3.006], "y": [104.03, 105.21]},
-    {"mode": "cut", "parts": ["hair"], "z": [7.016, 99], "y": [0, 108.884]},
+    {"mode": "cut", "parts": ["hair"], "z": [5.72, 99], "y": [0, 999]},
     {"mode": "fringe", "parts": ["hair"], "z": [-99.7, -89.86]},
     {"mode": "fringe", "parts": ["kilt"], "z": [-40.68, -32.27]},
     {"mode": "fringe", "parts": ["turf_mane"], "z": [-86.26, -77.55]},
