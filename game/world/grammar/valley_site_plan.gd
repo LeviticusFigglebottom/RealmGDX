@@ -182,9 +182,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	sites[-1]["y"] = BARROW_FLOOR_Y           # its forecourt's level: at its middle the ground already goes down
 	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, BARROW_FLOOR_Y, Vector2(5.5, 6.5), 1.0])      # its apron ends short of the trail
 	# The stair behind its inner door (VoxelCraft._barrow_stair): the ground is cut to its steps, the last out to the foot's wall.
-	for k in BARROW_STEPS:
-		var deep := 0.25 if k < BARROW_STEPS - 1 else 1.0
-		extra_pads.append([Vector2(-14.0, 136.25 + 0.5 * k + deep), 0.0, F.Mat.FLAG, BARROW_FLOOR_Y - 0.25 * (k + 1), Vector2(1.5, deep), 0.001])
+	extra_pads.append_array(barrow_stair_pads())
 	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
 	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
 	sites[-1]["y"] = 0.02                     # a finger over the paving that reaches under its ends
@@ -344,6 +342,26 @@ func _town_fringe() -> void:
 			[Vector2(-20.0, -46.5), "oak_a"], [Vector2(36.5, 39.5), "birch_a"], [Vector2(24.5, -46.0), "oak_b"],
 			[Vector2(44.5, 37.0), "oak_a"], [Vector2(-36.5, -42.5), "birch_a"]]:
 		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
+
+
+## The ground of the stair in the barrow's mouth, a pad a step. A journey begun before there was a stair gets it too: it is
+## the only thing its ground does not keep (test_home_land.gd).
+static func barrow_stair_pads() -> Array:
+	var out: Array = []
+	for k in BARROW_STEPS:
+		var deep := 0.25 if k < BARROW_STEPS - 1 else 1.0
+		out.append([Vector2(-14.0, 136.25 + 0.5 * k + deep), 0.0, F.Mat.FLAG, BARROW_FLOOR_Y - 0.25 * (k + 1), Vector2(1.5, deep), 0.001])
+	return out
+
+
+## The ground those pads cut (x, z in m).
+static func barrow_cut() -> Rect2:
+	var pads_v := barrow_stair_pads()
+	var first: Array = pads_v[0]
+	var box := Rect2((first[0] as Vector2) - (first[4] as Vector2), (first[4] as Vector2) * 2.0)
+	for p: Array in pads_v:
+		box = box.merge(Rect2((p[0] as Vector2) - (p[4] as Vector2), (p[4] as Vector2) * 2.0))
+	return box
 
 
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].

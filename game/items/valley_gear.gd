@@ -463,6 +463,25 @@ func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
 		gear.drop(it.item_id, place)
 
 
+## After a load: what lies where the ground has changed since is laid on the ground there is now (ValleyWorld.settled_at_barrow).
+func settle_heaps(settled: Callable) -> void:
+	if gear == null:
+		return
+	for h: Dictionary in gear.heaps():
+		var at := _heap_at(h)
+		if not at.is_finite():
+			continue
+		var to: Vector3 = settled.call(at)
+		if to == at:
+			continue
+		var place: Dictionary = (h["place"] as Dictionary).duplicate(true)
+		place["mm"] = _place(to)["mm"]
+		for it: ItemModel in h["items"]:         # all up first: a heap keeps the place it was begun at
+			gear.take_up(it.item_id)
+		for it: ItemModel in h["items"]:
+			gear.drop(it.item_id, place, String(h["id"]))
+
+
 func _place(at: Vector3) -> Dictionary:
 	var s: ValleySession = host.get("session")
 	return {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}

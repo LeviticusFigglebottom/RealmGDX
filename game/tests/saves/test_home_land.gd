@@ -1,10 +1,13 @@
 extends SceneTree
 ## Belorgard is one hand-made place in every new journey, and a journey begun before that keeps the ground it was played on
 ## (ValleySession.home_land_seed). The old save is home_land_seed7_f3 (tools/save_audit/released/gen_home_land_fixture.gd).
-##   godot --headless --path game --script res://tests/saves/test_home_land.gd
+##   godot --headless --path game --script res://tests/saves/test_home_land.gd [-- plant=cell | plant=stay]
+## Plants: cell = a cell changed a metre outside the stair's cut; stay = the hero and his thing left at the old height.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const FIX := "res://tests/saves/fixtures/released/home_land_seed7"
+
+const ValleySitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 
 var fails := 0
 
@@ -75,7 +78,9 @@ func _run() -> void:
 		var got: Dictionary = Lib.facts(lv)
 		print("     %s: hero %s, %.2f m over the ground" % [name, str(got["hero"]), got["hero_over"]])
 		_ok(lv.session.home_land_seed == 7 and int(got["seed"]) == 7, "%s: home land 7" % name)
-		_ok(got["ground"] == want["ground"], "%s: its own ground" % name)
+		var same := Lib.same_ground(lv, String(want["ground"]), turn == 0 and OS.get_cmdline_user_args().has("plant=cell"))
+		_ok(bool(same["ok"]), "%s: its own ground but for the barrow's stair: %s" % [name, same["words"]])
+		var stair_ground: String = got["ground"]
 		_ok(got["houses"] == want["houses"], "%s: its own %d houses" % [name, (want["houses"] as Array).size()])
 		_ok(int(got["sunk"]) == 0, "%s: no house in the earth" % name)
 		var a: Array = got["hero"]
@@ -90,7 +95,74 @@ func _run() -> void:
 			_ok(bool(lv.action_quick_load().get("ok", false)), "it loads the old journey")
 			for _i in 30:
 				await physics_frame
-			_ok(Lib.facts(lv)["ground"] == want["ground"], "and stands on the old ground")
+			_ok(Lib.facts(lv)["ground"] == stair_ground, "and stands on the old ground")
+			await _in_the_mouth(tmp, lv)
+			return
 		await Lib.close(self, lv)
+
+
+## An old journey saved in the barrow's mouth when that was a level passage four metres wide: the hero on its floor or against
+## its wall, a thing lying there, the horse in it. And one saved inside the barrow. The records are written by hand with the
+## old heights, by the save of today, whose player, heap and horse records have the form they had then.
+func _in_the_mouth(tmp: String, lv: LivingValley) -> void:
+	var w := lv.world
+	var out := w.barrow_out()
+	var side := out.cross(Vector3.UP)
+	var on := func(along: float, across: float) -> Vector3:
+		var p := w.barrow_pos + out * along + side * across
+		return Vector3(p.x, ValleySitePlanT.BARROW_FLOOR_Y, p.z)
+	var plant := OS.get_cmdline_user_args().has("plant=stay")
+	for spot: Array in [[-1.5, 0.0, "on the passage's floor"], [-1.2, 1.7, "at its wall"]]:
+		var was: Vector3 = on.call(float(spot[0]), float(spot[1]))
+		lv.player_actor.global_position = was
+		var gear := lv.valley_gear
+		var thing: ItemModel = gear.gear.ledger.list_items(lv.local_slot)[0]
+		var laid := bool(gear.gear.drop(thing.item_id, gear._place(was)).get("ok", false))
+		var saved := bool(lv.action_quick_save(true).get("ok", false))
+		await Lib.close(self, lv)
+		lv = await Lib.open(self, tmp, {"seed": 7, "save_path": tmp.path_join("home_land.rlmsav")})
+		w = lv.world
+		if plant:
+			lv.player_actor.global_position = was
+			lv.valley_gear.gear.take_up(thing.item_id)
+			lv.valley_gear.gear.drop(thing.item_id, lv.valley_gear._place(was))
+			await physics_frame
+		var a := lv.player_actor
+		var at := a.global_position
+		var d := at - w.barrow_pos
+		_ok(laid and saved and a.is_on_floor() and absf(at.y - w.ground_y_at(at.x, at.z)) < 0.15 and absf(d.dot(side)) <= ValleyWorld.BARROW_WAY_HALF + 0.05 and at.distance_to(was) < 2.5,
+			"saved %s: the hero stands on the stair (%.2f m over it, %.2f m from its middle, %.2f m from where he was)" % [spot[2], at.y - w.ground_y_at(at.x, at.z), absf(d.dot(side)), at.distance_to(was)])
+		var heaps := lv.valley_gear.gear.heaps().filter(func(h: Dictionary) -> bool: return (h["items"] as Array).any(func(i: ItemModel) -> bool: return i.item_id == thing.item_id))
+		var lies := ValleyGear._heap_at(heaps[0]) if heaps.size() == 1 else Vector3.INF
+		_ok(heaps.size() == 1 and absf(lies.y - w.ground_y_at(lies.x, lies.z)) < 0.15 and not lv.valley_gear.heap_near(at).is_empty(),
+			"and what he laid down lies on the step in his reach (%s)" % str(lies))
+		lv.valley_gear.take_heap(String(heaps[0]["id"]) if heaps.size() == 1 else "")
+		_ok(lv.valley_gear.gear.ledger.list_items(lv.local_slot).any(func(i: ItemModel) -> bool: return i.item_id == thing.item_id), "and can be taken up again")
+	var m := ValleyMounts.of(lv)
+	m.grant_horse(lv.local_slot)
+	m.saddle_horse(lv.local_slot)
+	m.body(lv.local_slot).place(on.call(-1.5, 1.6), 0.0)
+	lv.player_actor.global_position = on.call(6.0, 0.0) + Vector3.UP * 0.2
+	lv.action_toggle_dungeon()               # the village's place by the grindstone did no more than this
+	for _i in 5:
+		await physics_frame
+	var below := lv._in_dungeon and bool(lv.action_quick_save(true).get("ok", false))
+	await Lib.close(self, lv)
+	lv = await Lib.open(self, tmp, {"seed": 7, "save_path": tmp.path_join("home_land.rlmsav")})
+	w = lv.world
+	var hb := ValleyMounts.of(lv).body(lv.local_slot)
+	var hd := hb.global_position - w.barrow_pos
+	_ok(hd.dot(out) > 2.0 and hd.length() < 6.0 and absf(hb.global_position.y - w.ground_y_at(hb.global_position.x, hb.global_position.z)) < 0.1, "a horse left in the passage stands before the arch (%.2f m out)" % hd.dot(out))
+	var inside := lv._in_dungeon
+	lv.action_context_interact()
+	for _i in 30:
+		await physics_frame
+	var up := lv.player_actor.global_position.distance_to(w.barrow_way_up()["pos"])
+	_ok(below and inside and not lv._in_dungeon and up < 0.5, "an old journey saved inside the barrow (%s, %s) comes up at the arch, %.2f m from its sill" % [below, inside, up])
+	await Lib.close(self, lv)
+	_done()
+
+
+func _done() -> void:
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

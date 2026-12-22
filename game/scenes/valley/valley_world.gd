@@ -87,6 +87,8 @@ var smithy_pos: Vector3 = Vector3.ZERO
 var market_pos: Vector3 = Vector3.ZERO
 var shrine_pos: Vector3 = Vector3.ZERO
 var barrow_pos: Vector3 = Vector3.ZERO
+const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
+const BARROW_WAY_HALF := 1.05          # where a person's middle can be between the walls of the stair in the barrow's mouth (m)
 var bridge_pos: Vector3 = Vector3.ZERO
 var watermill_pos: Vector3 = Vector3.ZERO
 var watchtower_pos: Vector3 = Vector3.ZERO
@@ -1482,9 +1484,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))
 		var ok := (built_hamlet_idx == 0 and host_hamlet_idx == 0 and inside) if country else saved_idx == host_hamlet_idx
-		return {"ok": ok, "pos": pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
+		return {"ok": ok, "pos": settled_at_barrow(pos) if ok else pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
 	if country or saved_idx == built_hamlet_idx:
-		return {"ok": true, "pos": pos, "in_dungeon": false, "why": ""}
+		return {"ok": true, "pos": settled_at_barrow(pos), "in_dungeon": false, "why": ""}
 	var at := hamlet_arrival(saved_idx)      # an old record from another hamlet's own valley: that hamlet's place here
 	if at == Vector3.INF:
 		return {"ok": false, "pos": pos, "in_dungeon": false, "why": "that hamlet is not in the open country"}
@@ -1997,6 +1999,26 @@ func barrow_out() -> Vector3:
 			if String(st["id"]) == "barrow_arch":
 				rot = int(st["rot"])
 	return Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, float(rot) * PI * 0.5).round()
+
+
+## Where something saved at `pos` goes now. The barrow's mouth was a level passage four metres wide; a stair goes down in
+## it now, narrower, and what stood there would hang over the steps or stand in the wall. It goes to the middle of the way,
+## on the step under it. Everything else stays where it was.
+func settled_at_barrow(pos: Vector3) -> Vector3:
+	if landscape == null or landscape.site_plan == null or in_dungeon(pos):
+		return pos
+	var out := barrow_out()
+	var side := out.cross(Vector3.UP)
+	var d := pos - barrow_pos
+	var along := d.dot(out)
+	var across := d.dot(side)
+	var over := pos.y - _SitePlanT.BARROW_FLOOR_Y
+	if along > 0.5 or along < -6.0 or absf(across) > 2.4 or over > 4.5 or over < -3.0:
+		return pos
+	if absf(across) <= BARROW_WAY_HALF and absf(pos.y - ground_y_at(pos.x, pos.z)) < 0.2:
+		return pos
+	var p := barrow_pos + out * maxf(along, -4.8) + side * clampf(across, -BARROW_WAY_HALF, BARROW_WAY_HALF)
+	return Vector3(p.x, ground_y_at(p.x, p.z) + 0.05, p.z)
 
 
 ## How far `pos` is from the line down the middle of the barrow's passage, from under its arch to the foot of the stair;

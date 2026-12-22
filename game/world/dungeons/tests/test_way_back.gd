@@ -33,8 +33,8 @@ static func lost(reach: Dictionary, to: Vector3i) -> Array:
 	for p: Vector3i in reach:
 		var c := Vector2i(p.x, p.z)
 		if not cols.has(c):
-			cols[c] = PackedInt32Array()
-		(cols[c] as PackedInt32Array).append(p.y)
+			cols[c] = []
+		(cols[c] as Array).append(p.y)          # a packed array behind `as` is a copy: what is appended to it is lost
 		var d := (p - to).length_squared()
 		if d < near:
 			near = d
@@ -49,7 +49,7 @@ static func lost(reach: Dictionary, to: Vector3i) -> Array:
 			var c := Vector2i(p.x, p.z) + d
 			if not cols.has(c):
 				continue
-			for y: int in (cols[c] as PackedInt32Array):
+			for y: int in (cols[c] as Array):
 				if p.y - y > UP or y - p.y > DOWN:         # from there to here
 					continue
 				var n := Vector3i(c.x, y, c.y)

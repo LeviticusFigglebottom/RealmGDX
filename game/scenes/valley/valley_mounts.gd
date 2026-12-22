@@ -1376,7 +1376,12 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 			_:
 				hb.mode = &"idle"
-				hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))
+				var at := ValleyMountSave.horse_pos(h)
+				if terrain != null and host != null and host.get("world") is ValleyWorld:
+					var w := host.get("world") as ValleyWorld
+					if w.settled_at_barrow(at) != at:           # she stood in the barrow's mouth before its stair was dug: before the arch
+						at = w.barrow_pos + w.barrow_out() * 3.5
+				hb.place(at, ValleyMountSave.horse_yaw(h))
 				if String(h["state"]) == "ridden":
 					ride_id = hid
 	restored_echo[slot] = capture_slot(slot)
