@@ -20,7 +20,7 @@ extends RefCounted
 ##   country  REALM_REGION=1: WildCountry plans the wide country's places (along its roads, round its hamlets, one in
 ##            each empty page, and the region's farmstead) on the region's design and the seed; they join plan_list and
 ##            are offered, found and drawn on exactly as the valley's are. WildCountryNests gives it a few dens and
-##            hunting grounds of its own (4-7), which join nest_list and live, are hunted and are found as the basin's.
+##            hunting grounds of its own (3-5), which join nest_list and live, are hunted and are found as the basin's.
 ##   nature   the PC nature lane's set pieces (RegionPager.places.items_in, read duck-typed: nothing when absent): the
 ##            ten kinds of data/surfacing/nature_acts.json that invite a hand get a prompt and a card of their own
 ##            (water, a shrine's boon, a reveal, an omen, luck, a find or a bite, a fey rest with a price, honey and

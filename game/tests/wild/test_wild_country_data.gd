@@ -17,7 +17,7 @@ extends SceneTree
 ##   CD8  the country's dens and grounds (WildCountryNests) on a made-up country of four biomes: within the count, the
 ##        same twice and not for another seed, off the road but by it, apart, clear of towns, places and live lairs, each
 ##        in a biome its beast lives in, no kind or beast twice, none behind a rise from its road (planted faults: each rule switched off is caught)
-##   CD9  the same on the real regions of three seeds (RegionDesign, no world; about half a minute each: Y_NEST_SEEDS=1,2,... tries others): 4 to 7 each, every rule kept
+##   CD9  the same on the real regions of three seeds (RegionDesign, no world; about half a minute each: Y_NEST_SEEDS=1,2,... tries others): as many as the rule says, every rule kept
 ##        (planted fault: a den set down on the road is caught)
 ##   CD10 the store: the country's dens come back from a save as they were left; an old save without them loads and they
 ##        begin that day; a state whose den is not in this country does no harm (planted fault: a forgotten save differs)

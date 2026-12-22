@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud Y: the wide country's own dens and hunting grounds, proved as a player meets one. REALM_REGION=1 is set by the
 ## test; New Journey through the wizard by clicks (old_empire seed 11), then keys only (W held with the camera turned,
 ## E, a card's button clicked, Esc) along the roads out of Belorgard to the nearest den or ground by road, and off it.
-##   WN0  New Journey boots with the country on: 4 to 7 dens and grounds beyond Belorgard's page, the basin's five still
+##   WN0  New Journey boots with the country on: 3 to 5 dens and grounds beyond Belorgard's page, the basin's five still
 ##        there, every one living in the store from the first day
 ##   WN1  they keep their rules on the real country: apart, off the road, clear of towns, places and live lairs
 ##   WN2  none is known at the start; walked to by keys, it is found when it comes in sight (toast, map pin), before
@@ -214,7 +214,7 @@ func _run() -> void:
 		alive = alive and float((st.nests.get(String(r["id"]), {}) as Dictionary).get("n", 0.0)) > 0.0 and maxf(absf(at.x), absf(at.z)) > 256.0
 		print("  COUNTRY %s %s at (%d, %d) biome %s, %.0f m off the road, n %s" % [r["kind"], r["id"], roundi(at.x), roundi(at.z), r["biome"], float(r["road_m"]),
 			str((st.nests.get(String(r["id"]), {}) as Dictionary).get("n"))])
-	_gate("WN0", rows.size() >= 4 and rows.size() <= 7 and alive and pl.nest_list.size() == rows.size() + 5 and st.nests.has_all(pl.wn.ids),
+	_gate("WN0", rows.size() >= int(pl.wcn.rules["count"][0]) and rows.size() <= int(pl.wcn.rules["count"][1]) and alive and pl.nest_list.size() == rows.size() + 5 and st.nests.has_all(pl.wn.ids),
 		"the country has its own few dens and grounds, alive, beside the basin's five", "%d %s, planned in %.1f ms (tried %d)" % [rows.size(), str(kinds), float(pl.wcn.stats["ms"]), int(pl.wcn.stats["tried"])])
 	var t := WildCountry.RegionTerrain.new(d, w.hamlet_places, w.wild_monsters)
 	var bad: Array = []

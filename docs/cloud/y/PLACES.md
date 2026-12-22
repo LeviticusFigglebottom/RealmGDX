@@ -282,13 +282,13 @@ New Journey old_empire seed 11 with `REALM_REGION=1` (and, for 5-6, the nature l
 ## Country nests (REALM_REGION=1): the wide country's own dens and hunting grounds
 
 Branch `claude/cloud-y-nests`. The basin's two nests and three grounds are fixed; the country beyond Belorgard's page had
-none. Now each world has 4 to 7 of its own, on the same rules (`WildNests`), cards and consequences. Region off: the
+none. Now each world has 3 to 5 of its own (4 to 7 until the count showed them crowding the road places), on the same rules (`WildNests`), cards and consequences. Region off: the
 basin is as it was, but for the sight past a trunk (below).
 
 | What | How |
 | --- | --- |
 | How many | `country.count` [4, 7], drawn by the seed; at most 4 nests and 4 grounds, 2 to a biome; each kind and each beast at most once a country (`like`: great and wild boar count as one), so no two cards in a world read alike |
-| Where | `WildCountryNests` (`game/world/wild/places/wild_country_nests.gd`, pure of a `CountryTerrain`): 25-45 m from a region road's edge (bends may bring it to 51 m), with no rise between it and the road (`seen_from_road`), at least 380 m apart, 80 m from any country place, 60 m from a live lair of the open country (`WildMonsters.plan`), 130 m past a town's edge, and only where a country place could stand (not on the basin's page, by a dungeon mouth, the farmstead, water, a pad, a steep slope, the edge). Those the roads have no room for stand out in the pages, away from every road, for whoever leaves it |
+| Where | `WildCountryNests` (`game/world/wild/places/wild_country_nests.gd`, pure of a `CountryTerrain`): 25-45 m from a region road's edge (bends may bring it to 51 m), with no rise between it and the road (`seen_from_road`), at least 500 m apart, 260 m from any country place, 60 m from a live lair of the open country (`WildMonsters.plan`), 130 m past a town's edge, and only where a country place could stand (not on the basin's page, by a dungeon mouth, the farmstead, water, a pad, a steep slope, the edge). Those the roads have no room for stand out in the pages, away from every road, for whoever leaves it |
 | What | 27 nests and 22 grounds in `data/surfacing/wild_nests.json` `country`. A nest stands only in a biome its species lives in (`data/monsters/species.json` `habitat` / `suggest_biomes`), a ground where the biome's `fauna` has its animal: read, not written twice. `biomes` narrows a kind to where its words are true; `fit: waterside` asks for a bank within 34 m |
 | Words | each kind has its own name, prompt, sign and (`words.say`) its own way of telling a stalk, a fight, a clearing, a drive, a find and what is left behind; test NN11 refuses a line used twice |
 | Found | in sight only, from up to 48 m (`country.sight_m`): a toast (a nest warns), a journal line, a pin |
