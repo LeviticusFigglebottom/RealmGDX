@@ -60,7 +60,8 @@ func _pad(btn: JoyButton) -> void:
 	await _frames(3)
 
 
-func _fit(tag: String, page: Control) -> void:
+func _fit(p_tag: String, page: Control) -> void:
+	var tag := "%.2f %dx%d %s" % [TEXT_MAX, CANVAS.x, CANVAS.y, p_tag]
 	await _frames(3)
 	if page == null:
 		_ok(false, "TF %s: the page opens" % tag)

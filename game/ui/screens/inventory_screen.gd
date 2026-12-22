@@ -41,6 +41,7 @@ const UI_EQUIP_SLOTS: Array[Dictionary] = [
 ]
 const PACK_COLS := 6
 ## The figure gives some of its width to the words beside it at a large text size.
+const PACK_COLS_MIN := 3
 const DOLL_W := 212.0
 const DOLL_W_LARGE_TEXT := 176.0
 
@@ -125,8 +126,8 @@ var gear_host: Object = null
 var _doll: PaperDoll
 var _sides: Array[VBoxContainer] = []
 var _guard_lbl: Label
-var _quick_row: HBoxContainer
-var _spell_row: HBoxContainer
+var _quick_row: HFlowContainer
+var _spell_row: HFlowContainer
 var _sockets: Dictionary = {}          # place -> ItemSocket
 var _focus_place := ""
 var _filter_buttons: Dictionary = {}
@@ -145,6 +146,7 @@ func _ready() -> void:
 	name = "InventoryScreen"
 	rotation = 0.0
 	_ensure_ui()
+	resized.connect(_fit_pack_cols)
 	apply_skin(origin_culture, is_dark_place, is_rot_site)
 	refresh()
 
@@ -265,8 +267,7 @@ func apply_skin(
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
 		text_scale = p_text_scale
-	if _doll != null:
-		_doll.custom_minimum_size.x = DOLL_W if text_scale <= 1.25 else DOLL_W_LARGE_TEXT
+	_fit_pack_cols()
 	if p_viewport_h > 0:
 		viewport_h_override = p_viewport_h
 
@@ -838,14 +839,16 @@ func _ensure_ui() -> void:
 	qh.theme_type_variation = "SectionLabel"
 	qh.text = tr_key("ui.inv.sec_quick")
 	left_v.add_child(qh)
-	_spell_row = HBoxContainer.new()
+	_spell_row = HFlowContainer.new()      # the hands go on on a second line on a narrow canvas
 	_spell_row.name = "SpellRow"
-	_spell_row.add_theme_constant_override("separation", 5)
+	_spell_row.add_theme_constant_override("h_separation", 5)
+	_spell_row.add_theme_constant_override("v_separation", 5)
 	left_v.add_child(_spell_row)
 	left_v.move_child(_spell_row, qh.get_index())
-	_quick_row = HBoxContainer.new()
+	_quick_row = HFlowContainer.new()
 	_quick_row.name = "QuickBarRow"
-	_quick_row.add_theme_constant_override("separation", 5)
+	_quick_row.add_theme_constant_override("h_separation", 5)
+	_quick_row.add_theme_constant_override("v_separation", 5)
 	left_v.add_child(_quick_row)
 
 	# Right pane: the maker's tag, a written leaf.
@@ -1088,9 +1091,32 @@ func _mark_chosen() -> void:
 				k.queue_redraw()
 
 
+## On a narrow canvas (a large interface scale) the pack stands in fewer columns and the figure gives some width, so the
+## maker's tag beside them keeps its words; a page with room for six has six.
+var _pack_cols := PACK_COLS
+
+
+func _fit_pack_cols() -> void:
+	if _bag_list == null or size.x < 1.0:
+		return
+	var split := _bag_list.find_parent("InventorySplit") as Control
+	var step := 61.0                                     # one place and its gap
+	var others := split.get_combined_minimum_size().x - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
+	var doll_room := size.x - others - float(PACK_COLS - 1) * step
+	var wide := text_scale <= 1.25 and doll_room >= DOLL_W - DOLL_W_LARGE_TEXT
+	_doll.custom_minimum_size.x = DOLL_W if wide else DOLL_W_LARGE_TEXT
+	var cols := clampi(1 + int(floorf((size.x - others) / step)), PACK_COLS_MIN, PACK_COLS)
+	if cols != _pack_cols:
+		var was := _pack_cols
+		_pack_cols = cols
+		if _bag_list.columns == was:                     # the empty pack's one line stays one column
+			_bag_list.columns = cols
+
+
 func _render_bag_list() -> void:
 	_clear_box(_bag_list)
 	_render_quick_bar()
+	_fit_pack_cols.call_deferred()
 	var loose := _cached_filtered.filter(func(it: ItemModel) -> bool: return gear.slot_of(it.item_id) == "")
 	if loose.is_empty() and (_cached_commodities.is_empty() or not _active_filter in [&"all", &"curios"]):
 		_bag_list.columns = 1
@@ -1099,7 +1125,7 @@ func _render_bag_list() -> void:
 		_bag_list.add_child(Page.empty_state(el))
 		_mark_chosen()
 		return
-	_bag_list.columns = PACK_COLS
+	_bag_list.columns = _pack_cols
 	var ids := {}
 	for it: ItemModel in loose:
 		ids[it.item_id] = true

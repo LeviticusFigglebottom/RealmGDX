@@ -1112,7 +1112,7 @@ func _ensure_ui() -> void:
 	_bellows_btn = Button.new()
 	_bellows_btn.name = "BellowsToggle"
 	_bellows_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bellows_btn.clip_text = true
+	_bellows_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bellows_btn.pressed.connect(func() -> void: select_process("", "", "", -1, not _use_bellows))
 	bench_v.add_child(_bellows_btn)
 

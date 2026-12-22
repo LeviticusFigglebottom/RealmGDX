@@ -66,8 +66,8 @@ func _run() -> void:
 func _walk() -> void:
 	var lv := h.valley
 	await h.pad(JOY_BUTTON_START)
-	await h.fit("TW1 pause menu", lv.pause_menu.get("_main_view") as Control)
-	await _reach("TW4 pause menu", lv.pause_menu.get("_main_view") as Control)
+	await h.fit("TW1 pause menu", lv.pause_menu.get("_panel") as Control)
+	await _reach("TW4 pause menu", lv.pause_menu.get("_panel") as Control)
 	await h.pad(JOY_BUTTON_B)
 
 	var host := lv.hud_orchestrator.screens_host

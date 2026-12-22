@@ -427,7 +427,8 @@ func _apply_responsive_title_sizing() -> void:
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
 	# Larger text: the wordmark (a logo, not words to read) and the air between plaques give way, so the five plaques
 	# still stand on a 720-high canvas at text 1.75 (CONTROLS_WORDS.md).
-	var big_text := _effective_text_scale() >= 1.5
+	var host_h := _screen_host.size.y if (_screen_host != null and _screen_host.size.y > 1.0) else Metrics.CANVAS_H
+	var big_text := _effective_text_scale() >= 1.5 or host_h < 640.0
 	if _nav_vb != null:
 		_nav_vb.add_theme_constant_override(&"separation", 6 if big_text else 10)
 	if _wordmark_lbl != null:
