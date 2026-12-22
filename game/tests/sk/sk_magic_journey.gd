@@ -14,7 +14,7 @@ static func frames(tree: SceneTree, n: int) -> void:
 ## Title -> New Journey by the buttons (audit 1 rule 1): New Journey, seed 11, "The Open World", the wizard's Next
 ## until the creator opens ("Who You Are"), its Next to the discipline page, the "hybrid" discipline's card (a sword
 ## and a staff: the default blade start carries no staff), Next to the end, which begins the journey.
-static func begin(tree: SceneTree, tag: String) -> Dictionary:
+static func begin(tree: SceneTree, tag: String, discipline := "hybrid") -> Dictionary:
 	var tmp := OS.get_user_data_dir().path_join("life_tmp_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
@@ -53,10 +53,10 @@ static func begin(tree: SceneTree, tag: String) -> Dictionary:
 			break
 		cnext.pressed.emit()
 		await frames(tree, 3)
-	var card := cv.find_child("Discipline_hybrid", true, false)
+	var card := cv.find_child("Discipline_" + discipline, true, false)
 	var pick := card.find_child("Choose", true, false) as Button if card != null else null
 	if pick == null:
-		return fail.call("no hybrid card on page %s" % cv.page)
+		return fail.call("no such card on page %s" % cv.page)
 	pick.pressed.emit()
 	await frames(tree, 3)
 	for _i in 4:

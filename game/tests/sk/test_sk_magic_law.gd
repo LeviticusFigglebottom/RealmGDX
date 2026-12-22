@@ -283,7 +283,7 @@ func _run() -> void:
 		"the watch comes, names it, and the fine paid answers it", "'%s' after %.0f s, coin %d -> %d" % [facts9, (Time.get_ticks_msec() - t9) / 1000.0, coin9, craft().coin(slot)])
 
 	# ---- ML10: the licence
-	top_up(60)
+	top_up(90)
 	await court()
 	var c10 := craft().coin(slot)
 	var before := fact(card_spec(), "Casting licence")

@@ -228,6 +228,32 @@ func write(slot: int, school: String, form: String, mods: Array = []) -> Diction
 	return out
 
 
+# ------------------------------------------------------------------ a staff
+
+func staff_price() -> int:
+	return int((rules().get("staff", {}) as Dictionary).get("price_cp", 0))
+
+
+## A plain staff that answers to spells, bought into `gear` (its first free quick cell). {ok, reason, price_cp}.
+func buy_staff(slot: int, gear: PlayerGear) -> Dictionary:
+	var r: Dictionary = rules().get("staff", {})
+	var out := {"ok": false, "reason": "", "price_cp": staff_price()}
+	if coin(slot) < staff_price():
+		out["reason"] = "broke"
+		return out
+	var ctx := GearMaker.context(session, int(gear.ledger.slot_state(slot).get("person_id", 0)), "common", gear.ledger.revision)
+	var it := GearMaker.make(gear.ledger.data, String(r.get("base_id", "")), ctx, {"tier": String(r.get("tier", "iron")), "focus": true})
+	var got: Dictionary = gear.ledger.add_item(slot, it) if it != null else {}
+	if int(got.get("item_id", 0)) == 0:
+		out["reason"] = "no_room"
+		return out
+	_pay(slot, staff_price())
+	gear.quick_add(int(got["item_id"]))
+	gear.changed.emit(slot)
+	out["ok"] = true
+	return out
+
+
 # ------------------------------------------------------------------ rot's stain, the licence
 
 ## A hand that used rot today is not heard by sanctity until tomorrow (MAGIC.md: the two shut each other out).

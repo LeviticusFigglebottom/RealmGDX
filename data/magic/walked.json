@@ -5,22 +5,23 @@
  "doc": "Magic as the walked valley teaches it (docs/cloud/sk/MAGIC.md): what a staff-bearer knows at the start, what is learned where, for how much coin and time, and at what level of the skill trees. Read by game/magic/spell_craft.gd.",
  "start": {"schools": ["heat", "water", "charge"], "forms": ["touch", "bolt"]},
  "book_max": 6,
- "write": {"price_cp": 4, "minutes": 30},
+ "write": {"price_cp": 6, "minutes": 30},
+ "staff": {"base_id": "wpn.blunt.staff", "tier": "iron", "price_cp": 45},
  "flourish_level": 20,
  "flourishes": ["focused", "wide", "lingering", "quiet"],
  "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},
  "schools": {
-  "cold": {"at": "table", "level": 3, "price_cp": 18, "minutes": 60},
-  "earth": {"at": "table", "level": 3, "price_cp": 18, "minutes": 60},
-  "sanctity": {"at": "shrine", "level": 5, "price_cp": 12, "minutes": 120},
-  "rot": {"at": "alley", "level": 5, "price_cp": 30, "minutes": 30}
+  "cold": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
+  "earth": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
+  "sanctity": {"at": "shrine", "level": 5, "price_cp": 25, "minutes": 120},
+  "rot": {"at": "alley", "level": 5, "price_cp": 60, "minutes": 30}
  },
  "forms": {
-  "cone": {"at": "table", "level": 2, "price_cp": 12, "minutes": 60},
-  "ward": {"at": "table", "level": 4, "price_cp": 16, "minutes": 60},
-  "rune": {"at": "table", "level": 6, "price_cp": 18, "minutes": 60},
-  "wave": {"at": "table", "level": 8, "price_cp": 20, "minutes": 60},
-  "aura": {"at": "table", "level": 10, "price_cp": 24, "minutes": 60}
+  "cone": {"at": "table", "level": 2, "price_cp": 25, "minutes": 60},
+  "ward": {"at": "table", "level": 4, "price_cp": 30, "minutes": 60},
+  "rune": {"at": "table", "level": 6, "price_cp": 35, "minutes": 60},
+  "wave": {"at": "table", "level": 8, "price_cp": 40, "minutes": 60},
+  "aura": {"at": "table", "level": 10, "price_cp": 50, "minutes": 60}
  },
  "law": {
   "doc": "What the town makes of a cast (game/magic/magic_law.gd). harmful_schools hurt in any shape but the mild ones; feared_schools count as harmful in every shape. magnitude is the deed's: the watch asks 10 + 20 x it (dialogue_service.gd arrest_fine), so 25 without a licence and 40, the law's highest petty fine, for a forbidden spell.",
@@ -32,11 +33,11 @@
   "yard_radius_m": 8.0,
   "defence_m": 18.0,
   "magnitude": {"unlicensed": 0.75, "forbidden": 1.5},
-  "licence": {"price_cp": 30, "days": 90}
+  "licence": {"price_cp": 50, "days": 90}
  },
  "places": {
   "table": {"near_prop": "wise_bench", "offset": [2.6, 0.0], "reach_m": 1.9},
-  "shrine": {"pos": [88.0, -16.0], "offset": [0.0, 3.0], "reach_m": 2.4},
-  "alley": {"law_place": "fence", "offset": [2.2, 0.8], "reach_m": 1.6}
+  "shrine": {"wild_template": "shrine"},
+  "alley": {"law_place": "fence", "offset": [-2.6, -0.8], "reach_m": 1.4}
  }
 }

@@ -12,10 +12,8 @@
    "body": "Ink, a goose quill and a stack of scraped vellum. She lets anyone with a staff and a clean pair of hands copy from her pages."
   },
   "shrine": {
-   "prompt": "Kneel at the wayside shrine",
-   "title": "The Wayside Shrine",
-   "subtitle": "Moss and old candle wax",
-   "body": "The stones are older than the road. People leave a coin here and keep quiet for a while, and some of them get up knowing something."
+   "vigil": "Keep a vigil for {name}",
+   "title": "A Vigil"
   },
   "alley": {
    "prompt": "Look at the stained pages",
@@ -46,6 +44,9 @@
   "ward": "A wall that stands for a minute.",
   "aura": "About you, for a few breaths."
  },
+ "staff": "Buy a plain ash staff",
+ "staff_hint": "Without a staff no spell leaves the hand. {price} {coin}.",
+ "staff_bought": "The staff is yours. Take it up from your quick bar and cast with [@cast_bolt].",
  "plain": "Leave it plain",
  "write": "Write a new spell",
  "strike_out": "Strike out {name}",
@@ -97,6 +98,7 @@
  },
  "refuse": {
   "level": "You need more practice first: {skill} {level}.",
+  "no_room": "You cannot carry it.",
   "broke": "You need {price} {coin}.",
   "known": "You know this already.",
   "book_full": "Your book holds {max} spells. Strike one out first.",

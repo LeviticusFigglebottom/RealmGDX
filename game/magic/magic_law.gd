@@ -284,7 +284,7 @@ static func summary(c: SpellCraft) -> String:
 
 
 static func price() -> int:
-	return int((rules().get("licence", {}) as Dictionary).get("price_cp", 30))
+	return int((rules().get("licence", {}) as Dictionary).get("price_cp", 50))
 
 
 ## The licence in words: how long it still runs, or that he has none.
