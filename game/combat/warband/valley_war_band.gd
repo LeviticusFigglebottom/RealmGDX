@@ -1276,7 +1276,7 @@ func muster_choices(slot: int) -> Array:
 	var num := int(b.ensure_slot(slot)["next_num"])
 	for k_v: Variant in WarBandData.retainer_kinds():
 		var k: Dictionary = k_v
-		var cost := int(k.get("cost_cp", 40))
+		var cost := b.hire_cost(slot, k)   # cloud SK: the slot's leadership perk
 		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
 			WarBandData.retainer_name(b.world_seed, slot, num), String(k.get("title", "")), cost],
 			"hint": (WarBandData.caption("full") % b.cap_for(slot)) if full else ("Your purse holds %d copper." % coin),

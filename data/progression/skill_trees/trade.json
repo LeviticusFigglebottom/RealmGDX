@@ -1,0 +1,338 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Trade: buying and selling at the stalls and to the craft buyers. Cloud SK part presence.",
+  "skill": {
+    "kind": "social"
+  },
+  "sources": {
+    "market_sell": {
+      "skill": "trade",
+      "xp": 0.25,
+      "max_per_use": 60,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_presence.gd",
+      "doc": "a sale at the market stall (ValleySurfaces sell): XP by the copper it brings; 600 copper of sales a day count"
+    },
+    "market_buy": {
+      "skill": "trade",
+      "xp": 0.08,
+      "max_per_use": 20,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_presence.gd",
+      "doc": "a purchase at the market stall (ValleySurfaces buy): XP by the copper it costs; 600 copper a day count"
+    },
+    "station_sell": {
+      "skill": "trade",
+      "xp": 0.3,
+      "max_per_use": 60,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_presence.gd",
+      "doc": "a piece sold to a craft station's buyer (SIM station_sell): XP by its price; the buyer's own day cap bounds it"
+    }
+  },
+  "effect_keys": {
+    "trade.buy_mult": {
+      "op": "mul",
+      "min": 0.75,
+      "max": 1.0,
+      "min_step": 0.06,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/surfaces/valley_surfaces.gd",
+      "doc": "what you pay a unit at the market (ValleySurfaces.buy_price_for; after the council's relief; never under the price floor)"
+    },
+    "trade.sell_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.25,
+      "min_step": 0.06,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/surfaces/valley_surfaces.gd",
+      "doc": "what the stall pays you a unit (ValleySurfaces.sell_price_for; never above nine tenths of what you would pay for it)"
+    },
+    "trade.station_sales_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 3.0,
+      "min_step": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "doc": "more pieces a craft buyer takes from you a day (StationCraft.sales_cap_for; 3 without it)"
+    },
+    "trade.glut_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/crafting/station_craft.gd",
+      "doc": "how much a craft buyer's glut lowers his price to you (StationCraft.glut_seen)"
+    }
+  },
+  "perks": [
+    {
+      "id": "trade_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.buy_mult",
+          "value": 0.92,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.sell_mult",
+          "value": 1.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.station_sales_add",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.glut_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.sell_mult",
+          "value": 1.06,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.buy_mult",
+          "value": 0.94,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.glut_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.station_sales_add",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.buy_mult",
+          "value": 0.94,
+          "scope": "self"
+        },
+        {
+          "key": "trade.sell_mult",
+          "value": 1.06,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.station_sales_add",
+          "value": 1.0,
+          "scope": "self"
+        },
+        {
+          "key": "trade.glut_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.sell_mult",
+          "value": 1.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.buy_mult",
+          "value": 0.92,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.station_sales_add",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.glut_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.buy_mult",
+          "value": 0.92,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.sell_mult",
+          "value": 1.08,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.glut_mult",
+          "value": 0.8,
+          "scope": "self"
+        },
+        {
+          "key": "trade.buy_mult",
+          "value": 0.94,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.station_sales_add",
+          "value": 1.0,
+          "scope": "self"
+        },
+        {
+          "key": "trade.sell_mult",
+          "value": 1.06,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "trade.buy_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "trade_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "trade.sell_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

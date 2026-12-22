@@ -282,11 +282,34 @@ func quote(session: Object, slot: int, station: String, item: ItemModel) -> Dict
 	var fair := fair_value(item)
 	var b := buyer_state(session, slot, station)
 	var tf := town_factor(session, station)
-	var gf := glut_factor(int(b["glut"]))
+	var bk := _sk_book(session)   # cloud SK: the slot's trade perks
+	var gf := glut_factor(glut_seen(bk, slot, int(b["glut"])))
 	var price := maxi(1, int(round(float(fair) * tf * gf)))
 	return {"fair": fair, "town": snappedf(tf, 0.001), "glut": int(b["glut"]), "glut_factor": snappedf(gf, 0.001), "price": price,
 		"purse_left": buyer_purse(session, station) - int(b["spent_cp"]),
-		"sold_today": int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0))}
+		"sold_today": int((sales_by_slot.get(slot, {}) as Dictionary).get(station, 0)),
+		"sales_cap": sales_cap_for(bk, slot)}
+
+
+## Cloud SK: the session's skill book if the valley registered one (never creates it: a session without the trees
+## keeps every number the data's).
+static func _sk_book(session: Object) -> SkillBook:
+	var gs: Variant = session.get(&"game_session") if session != null else null
+	return (gs as GameSession).get_subsystem(SkillBook.SUB_NAME) as SkillBook if gs is GameSession else null
+
+
+## Cloud SK: pieces a buyer takes from `slot` a day: SALES_PER_DAY, more with the trade perk.
+static func sales_cap_for(bk: SkillBook, slot: int) -> int:
+	if bk == null or not bk.has_slot(slot):
+		return SALES_PER_DAY
+	return SALES_PER_DAY + roundi(bk.fx(slot, "trade.station_sales_add"))
+
+
+## Cloud SK: the glut a buyer counts against `slot` (fewer with the trade perk; the town's glut itself is unchanged).
+static func glut_seen(bk: SkillBook, slot: int, glut: int) -> int:
+	if bk == null or not bk.has_slot(slot):
+		return glut
+	return int(floor(float(glut) * bk.fx(slot, "trade.glut_mult")))
 
 
 ## An item's fair value: what its inputs cost, scaled by its quality (0.35x botched .. 1.6x masterwork) and by
@@ -747,7 +770,7 @@ func _cmd_sell(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if it.is_stolen():
 		return {"ok": false, "error": "stolen"}
 	var q := quote(session, slot, station, it)
-	if int(q["sold_today"]) >= SALES_PER_DAY:
+	if int(q["sold_today"]) >= int(q.get("sales_cap", SALES_PER_DAY)):   # cloud SK
 		return {"ok": false, "error": "day cap", "quote": q}
 	if int(q["price"]) > int(q["purse_left"]):
 		return {"ok": false, "error": "buyer purse", "quote": q}

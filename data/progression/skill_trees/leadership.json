@@ -1,0 +1,349 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Leadership: raising, paying and holding together a war band. Cloud SK part presence.",
+  "skill": {
+    "kind": "social"
+  },
+  "sources": {
+    "band_hire": {
+      "skill": "leadership",
+      "xp": 10.0,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_presence.gd",
+      "doc": "a sword or a companion joins your war band (WarBand.member_joined; a hire costs coin)"
+    },
+    "band_order": {
+      "skill": "leadership",
+      "xp": 1.0,
+      "max_per_use": 8,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_presence.gd",
+      "doc": "an order shouted to the band (WarBand.order_given): 1 XP a member, 3 times that with a hostile near; 12 orders a day count"
+    },
+    "band_rally": {
+      "skill": "leadership",
+      "xp": 30.0,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_presence.gd",
+      "doc": "a routed band rallied by your shout (order_given rec.rallied)"
+    }
+  },
+  "effect_keys": {
+    "leadership.band_cap_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 6.0,
+      "min_step": 1.0,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/war_band.gd",
+      "doc": "more swords you may lead than your rank allows (WarBand.cap_for; never above the band's max_size)"
+    },
+    "leadership.wage_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/war_band.gd",
+      "doc": "the daily wage a retainer agrees at hire (WarBand.wage_for_kind)"
+    },
+    "leadership.rally_any": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "min_step": 1.0,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/war_band.gd",
+      "doc": "on/off: any order you shout rallies a routed band, not only Fall back (WarBand._order)"
+    },
+    "leadership.shock_mult": {
+      "op": "mul",
+      "min": 0.5,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/war_band.gd",
+      "doc": "how hard a shock (a member falling, an ambush) hits the band's morale (WarBand.morale_shock severity)"
+    },
+    "leadership.hire_mult": {
+      "op": "mul",
+      "min": 0.6,
+      "max": 1.0,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/combat/warband/war_band.gd",
+      "doc": "the coin you pay to hire a sword at the muster (WarBand._hire)"
+    }
+  },
+  "perks": [
+    {
+      "id": "leadership_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 2.0,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.wage_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.rally_any",
+          "value": 1.0,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.shock_mult",
+          "value": 0.8,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.hire_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "leadership_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 1.0,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.wage_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.shock_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 2.0,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.hire_mult",
+          "value": 0.8,
+          "scope": "self"
+        },
+        {
+          "key": "leadership.wage_mult",
+          "value": 0.9,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.shock_mult",
+          "value": 0.8,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 1.0,
+          "scope": "band"
+        },
+        {
+          "key": "leadership.hire_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "leadership_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.wage_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.shock_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 2.0,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.wage_mult",
+          "value": 0.85,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.hire_mult",
+          "value": 0.8,
+          "scope": "self"
+        },
+        {
+          "key": "leadership.shock_mult",
+          "value": 0.9,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 1.0,
+          "scope": "band"
+        },
+        {
+          "key": "leadership.wage_mult",
+          "value": 0.9,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "leadership.band_cap_add",
+          "value": 2.0,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "leadership_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "leadership.shock_mult",
+          "value": 0.75,
+          "scope": "band"
+        }
+      ]
+    }
+  ]
+}

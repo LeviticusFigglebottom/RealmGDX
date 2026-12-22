@@ -1,0 +1,29 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Barter",
+    "doc": "Giving little and getting much at the trading place, and keeping the makers glad to see you.",
+    "work": "bartering"
+  },
+  "perks": {
+    "trade_1b": {
+      "name": "Fair Heap"
+    },
+    "trade_6a": {
+      "name": "Full Hands"
+    },
+    "trade_10a": {
+      "name": "Great Trader"
+    },
+    "trade_10b": {
+      "name": "Sweet Tongue"
+    },
+    "trade_5a": {
+      "name": "Both Sides of the Blanket"
+    },
+    "trade_8a": {
+      "name": "Heavy Load"
+    }
+  }
+}
