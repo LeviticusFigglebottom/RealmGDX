@@ -67,6 +67,12 @@ func _run() -> void:
 			await process_frame
 		var c := {"mesh": 0, "multimesh": 0, "water": 0, "bridge": 0, "verts": 0, "instances": 0, "proxy": 0}
 		_tally(rg, c)
+		if vw.overworld.field_nodes != null:
+			# Fine flora: the trees and shrubs of every live block are the FloraField's (its far trees are filled a page a frame).
+			var tf := Time.get_ticks_msec()
+			while not (vw.overworld.field_nodes._far_dirty.is_empty() and vw.overworld.field_nodes._far_out.is_empty() and vw.overworld.field_nodes._far_task < 0) and Time.get_ticks_msec() - tf < 20000:
+				await process_frame
+			_tally(vw.overworld.field_nodes, c)
 		_ok(int(c["mesh"]) > want and int(c["multimesh"]) > 0, "round %s: %d blocks live in %d ms; %d meshes (%d vertices), %d MultiMeshes (%d instances), %d water meshes, %d bridges, %d stand-ins" % [spot[0], want, Time.get_ticks_msec() - t, int(c["mesh"]), int(c["verts"]), int(c["multimesh"]), int(c["instances"]), int(c["water"]), int(c["bridge"]), int(c["proxy"])])
 		if spot[0] == "the farmstead":
 			var st: Dictionary = rg.design.sites[0]
