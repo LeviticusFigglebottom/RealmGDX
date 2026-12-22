@@ -327,6 +327,23 @@ $godotSuites = @(
     @{ Name = "test_road_life_model"; Script = "res://tests/roadlife/test_road_life_model.gd" },
     # Cloud U part 1: traffic from New Journey by player commands (meet kinds, prompt, card, news, trade, help, save, flight).
     @{ Name = "test_road_life_journey"; Script = "res://tests/roadlife/test_road_life_journey.gd" },
+    # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
+    @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
+    # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).
+    @{ Name = "test_town_kinds1"; Script = "res://world/townlife/tests/test_town_kinds1.gd" },
+    @{ Name = "test_town_kinds2"; Script = "res://world/townlife/tests/test_town_kinds2.gd" },
+    # Cloud CT parts: the arena (bill, odds, duels, the champion); the alchemist's bench from New Journey (live brew).
+    @{ Name = "test_town_arena"; Script = "res://world/townlife/tests/test_town_arena.gd" },
+    @{ Name = "test_town_brew_live"; Script = "res://world/townlife/tests/test_town_brew_live.gd" },
+    @{ Name = "test_town_kinds3"; Script = "res://world/townlife/tests/test_town_kinds3.gd" },
+    # Cloud CT parts: towns by size and a town's rhythm; the bank and money changer; owning a business.
+    @{ Name = "test_town_sizes"; Script = "res://world/townlife/tests/test_town_sizes.gd" },
+    @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
+    @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
+    @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
+    @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
+    # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
+    @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
@@ -465,6 +482,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" },
         # Cloud U part 6: the measured ride, 20 km in each of the six presets (about 30 min on Linux; bands in the test).
         @{ Name = "test_measured_ride"; Script = "res://tests/ride/test_measured_ride.gd" },
+        # Cloud CT: thirty kinds in a planned city laid beside Belorgard, used door to door as a player, a save, a siege (about 30 min).
+        @{ Name = "test_town_city_walk"; Script = "res://tests/townlife/test_town_city_walk.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
         # Motion: everybody who walks, measured as drawn, at 30, 60 and 144 fps (starts itself once a rate; about 6 minutes).
         @{ Name = "test_walk_smooth"; Script = "res://tests/motion/test_walk_smooth.gd" },

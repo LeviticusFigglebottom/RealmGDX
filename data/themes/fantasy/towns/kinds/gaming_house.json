@@ -1,0 +1,137 @@
+{
+ "id": "gaming_house",
+ "doc": "A gaming house: a smoky back-street hall of dice, cards and a pot that grows all week. The house always wins in the end; tonight, perhaps, you will. Evenings to the small hours.",
+ "types": ["gaming_house"],
+ "frontage": true,
+ "districts": ["slum", "docks", "market"],
+ "tier_min": "town",
+ "rarity": 0.4,
+ "needs": {"wealth_min": 1},
+ "why": "{town} has sailors, soldiers and merchants with coin in their pockets and nothing to do after dark.",
+ "words": {
+  "noun": "gaming house",
+  "verb": "Gamble at",
+  "names": ["The Loaded Die", "{owner}'s Tables", "The Lucky Bones", "The Crown and Cup", "The Gilded Skull", "{owner}'s Back Room", "The Last Throw"],
+  "greet": ["\"Stakes on the table, knives on the hook. House rules.\"", "\"New face. Dice or cards? The pot's fat tonight.\"", "\"Drinks are cheap so the dice can be dear. Sit.\"", "\"Win big, buy a round. Lose big, the door's that way.\""],
+  "crisis": {
+   "siege": "\"Nobody knows if there's a tomorrow, so everybody bets like there isn't.\"",
+   "fire": "\"We lost the card room. Dice only, and the drinks taste of smoke.\"",
+   "plague": "\"Coins go in a vinegar bowl now. Still gambling, though. Of course still gambling.\"",
+   "famine": "\"They bet bread here now. Bread. I've seen a man lose a week of loaves on one throw.\"",
+   "war": "\"Soldiers' pay comes Friday, leaves Saturday. Best trade in town.\"",
+   "unrest": "\"The watch wants us shut. Knock twice, slow.\""
+  }
+ },
+ "staff": [
+  {"role": "proprietor", "shift": "evening", "n": 1},
+  {"role": "croupier", "shift": "evening", "n": [1, 2]},
+  {"role": "bruiser", "shift": "evening", "n": [1, 2]},
+  {"role": "pot_boy", "shift": "evening", "n": 1}
+ ],
+ "hours": {"open": 18, "close": 3},
+ "stock": [
+  {"id": "cheap_wine", "words": "a cup of cheap red wine", "price": 3, "qty": [20, 50], "use": {"drink": 20.0, "buff": {"id": "tipsy", "label": "Wine-warm and reckless", "hours": 3}}},
+  {"id": "dark_ale", "words": "a jack of dark ale", "price": 2, "qty": [20, 60], "use": {"drink": 30.0}},
+  {"id": "meat_pie", "words": "a greasy meat pie", "price": 5, "qty": [6, 16], "use": {"eat": {"nutrition": 40.0}}},
+  {"id": "lucky_knucklebone", "words": "a 'lucky' knucklebone on a cord", "price": 8, "qty": [2, 6], "use": {"keep": "lucky_knucklebone"}},
+  {"id": "marked_deck", "words": "a pack of cards (honest, probably)", "price": 12, "qty": [1, 4], "use": {"keep": "deck_of_cards"}}
+ ],
+ "buys": ["luxury"],
+ "buy_bp": 7000,
+ "till": [150, 400, 800, 1500],
+ "acts": [
+  {
+   "id": "hazard",
+   "label": "Throw at hazard (stake 10, pays 20)",
+   "hint": "Two dice, call your main. Even money on a stake of 10; the house wins a little under half the time, plus the croupier's fee: the odds are 45 in a hundred.",
+   "cost": 10,
+   "chance": {"p": 0.45, "friend_bp": 0,
+    "win": [{"coin": 20}],
+    "lose": [],
+    "win_text": "Seven, called and thrown! The croupier pushes twenty copper across the felt without a smile.",
+    "lose_text": "Crabs. Two and one. The rake sweeps your stake away. \"Again?\""}
+  },
+  {
+   "id": "three_crowns",
+   "label": "Sit in at Three Crowns (stake 20, pays 50)",
+   "hint": "A card game for four: three crowns in your hand takes the table. You take about one hand in three; the house takes a cut of every pot.",
+   "cost": 20,
+   "chance": {"p": 0.35, "friend_bp": 0,
+    "win": [{"coin": 50}, {"fame": 1}],
+    "lose": [{"tire": 15.0}],
+    "win_text": "Crown, crown... crown. The table groans. A grain merchant throws his cards at the wall and you rake in the pot.",
+    "lose_text": "A sailor lays down three crowns, grinning gap-toothed. Your twenty copper buys him a round."}
+  },
+  {
+   "id": "long_pot",
+   "label": "Buy a throw at the Long Pot (5 copper, the pot pays 70)",
+   "hint": "Three sixes in one throw takes the whole week's pot. One throw in seventeen or so does it; most just feed the pot.",
+   "cost": 5,
+   "chance": {"p": 0.06, "friend_bp": 0,
+    "win": [{"coin": 70}, {"fame": 4}, {"rumour": true}],
+    "lose": [],
+    "win_text": "Six. Six. The room goes silent. SIX! The house roars, the bell is rung, and seventy copper is counted out into your hands. Everyone wants to buy you a drink.",
+    "lose_text": "The dice tumble and stop short of glory. The pot grows by five copper."}
+  },
+  {
+   "id": "watch_table",
+   "label": "Watch the high table",
+   "hint": "Merchants, a captain, a masked lady: the big stakes. Watching is free, and loose tongues lose more than coin.",
+   "once_per_day": true,
+   "effects": [{"rumour": true}],
+   "text": "A wool baron loses a ship on a single hand and tells the whole table why he needed it."
+  }
+ ],
+ "thief": {
+  "id": "load_dice",
+  "label": "Swap in your own loaded dice",
+  "hint": "Cheating the house. The croupier has seen every trick there is; if the bruisers catch you, you leave by the window.",
+  "chance": {"p": 0.4, "friend_bp": 0, "busy_bp": 2000,
+   "win": [{"coin": 40}],
+   "lose": [{"friend": -60}, {"law": "Theft"}, {"fame": -4}, {"coin": -10}],
+   "win_text": "The dice come up sixes three times running. The croupier stares, you shrug, and you cash out quick.",
+   "lose_text": "The croupier weighs your die in her palm. \"Heavy, isn't it?\" The bruisers take your stake and then they take you outside."}
+ },
+ "lord": {
+  "id": "licence",
+  "label": "Collect the gaming licence fee",
+  "hint": "Your right as lord: the house pays for the privilege of fleecing your people.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.25}, {"friend": -10}],
+  "text": "The proprietor counts it out with a smile that does not reach his eyes."
+ },
+ "friend": {
+  "id": "private_game",
+  "label": "Sit in at the proprietor's private game (stake 20)",
+  "hint": "Only for friends of the house: an honest table, no rake, and the proprietor plays badly.",
+  "min_friend": 50,
+  "cost": 20,
+  "once_per_day": true,
+  "chance": {"p": 0.55, "friend_bp": 0,
+   "win": [{"coin": 44}],
+   "lose": [{"friend": 1}],
+   "win_text": "\"You're a menace,\" the proprietor laughs, and pays you double.",
+   "lose_text": "\"Not your night, friend.\" A free cup of wine softens it."}
+ },
+ "wealth": [
+  {"price_bp": 8000, "stock_bp": 7000, "drop": ["marked_deck"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "brandy", "words": "a glass of brandy", "price": 12, "qty": [4, 10], "use": {"drink": 15.0, "buff": {"id": "tipsy", "label": "Brandy-bold", "hours": 4}}}]},
+  {"price_bp": 14000, "stock_bp": 14000, "drop": ["dark_ale"], "add": [{"id": "brandy", "words": "a glass of brandy", "price": 12, "qty": [6, 14], "use": {"drink": 15.0, "buff": {"id": "tipsy", "label": "Brandy-bold", "hours": 4}}}, {"id": "ivory_dice", "words": "a pair of ivory dice", "price": 45, "qty": [1, 2], "use": {"keep": "ivory_dice", "good": ["luxury", 0]}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["cheap_wine"], "add": [{"id": "mead_horn", "words": "a horn of mead", "price": 4, "qty": [10, 30], "use": {"drink": 25.0, "buff": {"id": "tipsy", "label": "Mead-brave", "hours": 4}}}, {"id": "tafl_set", "words": "a carved tafl board", "price": 20, "qty": [1, 2], "use": {"keep": "tafl_board"}}], "words": {"greet": ["\"Dice, tafl, or arm-wrestling for silver. Pick your loss.\"", "\"A man who won't bet is a man who won't fight. Sit.\""]}},
+  "latin": {"price_bp": 11000, "add": [{"id": "spiced_wine", "words": "a cup of spiced wine", "price": 6, "qty": [10, 20], "use": {"drink": 20.0, "buff": {"id": "tipsy", "label": "Spiced wine and fortune", "hours": 4}}}], "words": {"greet": ["\"Fortuna is a lady, and this is her house. Bow to the dice.\"", "\"Tali or tesserae? The tables are honest, the citizens less so.\""]}},
+  "steppe_riders": {"add": [{"id": "kumis", "words": "a bowl of kumis", "price": 3, "qty": [10, 30], "use": {"drink": 25.0}}], "words": {"greet": ["\"Knucklebones, rider. Bet a horse, lose a horse, ride home on your feet.\""]}},
+  "fey": {"add": [{"id": "glamour_coin", "words": "a coin that changes face", "price": 15, "qty": [1, 3], "use": {"keep": "trick_coin"}}], "words": {"greet": ["\"Every game here is fair, by our reckoning. Your reckoning may differ.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 16000, "stock_bp": 5000},
+  "fire": {"stock_bp": 5000, "drop": ["marked_deck"]},
+  "plague": {"stock_bp": 7000, "hours": {"open": 20, "close": 0}},
+  "famine": {"price_bp": 15000, "drop": ["meat_pie"]},
+  "war": {"price_bp": 12000},
+  "unrest": {"hours": {"open": 21, "close": 1}}
+ }
+}

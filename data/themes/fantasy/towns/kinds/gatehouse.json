@@ -1,0 +1,401 @@
+{
+ "id": "gatehouse",
+ "doc": "The town's front door: a toll-keeper with a ledger, a warden who knows every face that comes through, and a portcullis that drops at dusk.",
+ "types": [
+  "gatehouse",
+  "toll_house",
+  "palisade"
+ ],
+ "tier_min": "town",
+ "needs": {
+  "facts": [
+   "walls"
+  ]
+ },
+ "why": "{town} has walls, and walls have gates, and gates have tolls.",
+ "words": {
+  "noun": "gatehouse",
+  "verb": "Pass through",
+  "names": [
+   "The {town} Gate",
+   "{owner}'s Gate",
+   "The Toll Arch",
+   "The Market Gate",
+   "The Portcullis"
+  ],
+  "greet": [
+   "\"Toll's a copper a leg, two for a cart wheel. What are you carrying?\"",
+   "\"Name and business in {town}? I write it all down.\"",
+   "\"Saw you come in yesterday. Or was it your twin?\""
+  ],
+  "crisis": {
+   "siege": "\"GATE'S SHUT. Nobody in, nobody out, by order of the lord. Get back from the bars!\"",
+   "fire": "\"Gate's open wide for the bucket carts. Toll waived. Move, move!\"",
+   "plague": "\"Nobody in from the east roads. Show me your arms. No spots? Pass.\"",
+   "famine": "\"Grain carts only through the left arch. Everyone else waits.\"",
+   "war": "\"Every stranger is searched. Every one. Arms out.\"",
+   "unrest": "\"Portcullis comes down at sunset sharp tonight. Curfew.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "gate warden",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "toll-keeper",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "gate guard",
+   "shift": "day",
+   "n": [
+    2,
+    4
+   ]
+  },
+  {
+   "role": "gate guard",
+   "shift": "night",
+   "n": [
+    1,
+    2
+   ]
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 21
+ },
+ "stock": [
+  {
+   "id": "toll_token",
+   "words": "a toll token, good for a week",
+   "price": 5,
+   "qty": [
+    6,
+    20
+   ],
+   "use": {
+    "keep": "toll_token",
+    "buff": {
+     "id": "toll_paid",
+     "label": "Toll paid for the week",
+     "hours": 168
+    }
+   }
+  },
+  {
+   "id": "road_pass",
+   "words": "a sealed road pass",
+   "price": 16,
+   "qty": [
+    1,
+    5
+   ],
+   "use": {
+    "keep": "road_pass"
+   }
+  },
+  {
+   "id": "seized_goods",
+   "words": "a bundle of seized contraband",
+   "price": 20,
+   "qty": [
+    0,
+    3
+   ],
+   "use": {
+    "good": [
+     "cloth",
+     1
+    ]
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "stone",
+  "iron"
+ ],
+ "buy_bp": 8000,
+ "till": [
+  100,
+  250,
+  500,
+  900
+ ],
+ "acts": [
+  {
+   "id": "pay_toll",
+   "label": "Pay the toll and pass like an honest soul (3 copper)",
+   "hint": "Three copper, a mark in the ledger, and the warden's good opinion.",
+   "cost": 3,
+   "once_per_day": true,
+   "effects": [
+    {
+     "friend": 3
+    },
+    {
+     "buff": {
+      "id": "toll_paid",
+      "label": "Toll paid",
+      "hours": 24
+     }
+    }
+   ],
+   "text": "\"Honest folk are rare. Pass, and welcome.\" The warden marks you down with a little flourish."
+  },
+  {
+   "id": "dodge_toll",
+   "label": "Slip through with a hay cart and skip the toll",
+   "hint": "Walk beside a big cart and look like you belong to it. Busier hours help. Caught, you pay double and lose face.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.45,
+    "friend_bp": 0,
+    "busy_bp": 2500,
+    "win": [
+     {
+      "coin": 3
+     },
+     {
+      "toast": "Three copper saved."
+     }
+    ],
+    "lose": [
+     {
+      "coin": -6
+     },
+     {
+      "friend": -6
+     },
+     {
+      "fame": -1
+     }
+    ],
+    "win_text": "You pat the farmer's horse like an old friend. Nobody looks twice.",
+    "lose_text": "\"That's not your cart.\" Double toll, and the farmer laughs all the way through."
+   }
+  },
+  {
+   "id": "warden_gossip",
+   "label": "Gossip with the gate warden about who came in",
+   "hint": "Every face in the town came through this gate. The warden remembers all of them and talks about most.",
+   "once_per_day": true,
+   "open_only": false,
+   "effects": [
+    {
+     "rumour": true
+    },
+    {
+     "friend": 1
+    }
+   ],
+   "text": "\"A woman with a lute case that didn't sound like a lute. And a fellow who paid in old crowns. Old.\""
+  }
+ ],
+ "thief": {
+  "id": "smuggle",
+  "label": "Smuggle a bundle past the guards",
+  "hint": "Someone pays well to get a bundle inside unchecked. Easier in the market-day crush. Caught, it's the law.",
+  "chance": {
+   "p": 0.45,
+   "friend_bp": 0,
+   "busy_bp": 2000,
+   "win": [
+    {
+     "coin": 25
+    },
+    {
+     "rumour": true
+    }
+   ],
+   "lose": [
+    {
+     "friend": -45
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -4
+    },
+    {
+     "coin": -10
+    }
+   ],
+   "win_text": "Under the turnips, past the guard, into a back alley. Twenty-five copper and no questions.",
+   "lose_text": "The guard's pike slides into the turnips and clinks. \"Oh dear.\""
+  }
+ },
+ "lord": {
+  "id": "audit_toll",
+  "label": "Audit the toll ledger",
+  "hint": "Your right as lord: count the toll chest against the book. Something is always missing.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.3
+   },
+   {
+    "standing": "Accuse"
+   },
+   {
+    "friend": -6
+   }
+  ],
+  "text": "The book says one thing, the chest another. The toll-keeper goes pale and finds the difference in his boot."
+ },
+ "friend": {
+  "id": "wave_through",
+  "label": "Ask the warden to wave you through, no toll, no questions",
+  "hint": "Friends of the gate pass free, and hear who's been asking after them.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "open_only": false,
+  "effects": [
+   {
+    "buff": {
+     "id": "toll_paid",
+     "label": "Waved through the gate",
+     "hours": 72
+    }
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "\"You? Go on. Oh, and someone was asking about you yesterday.\""
+ },
+ "wealth": [
+  {
+   "price_bp": 10000,
+   "stock_bp": 7000,
+   "drop": [
+    "road_pass"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 12000,
+   "stock_bp": 11000
+  },
+  {
+   "price_bp": 14000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "carriage_pass",
+     "words": "a gilded carriage pass for the noble arch",
+     "price": 45,
+     "qty": [
+      1,
+      3
+     ],
+     "use": {
+      "keep": "carriage_pass",
+      "buff": {
+       "id": "toll_paid",
+       "label": "Free passage by the noble arch",
+       "hours": 720
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "latin": {
+   "price_bp": 12000,
+   "words": {
+    "greet": [
+     "\"Portorium, citizen. Two percent of declared goods, and we do check.\""
+    ]
+   }
+  },
+  "norse": {
+   "price_bp": 8000,
+   "words": {
+    "greet": [
+     "\"Leave your axe at the gate, take it back on the way out. That's the toll.\""
+    ]
+   }
+  },
+  "anglo": {
+   "words": {
+    "greet": [
+     "\"Murage and pontage, a copper each. The walls don't mend themselves.\""
+    ]
+   }
+  },
+  "fenfolk": {
+   "words": {
+    "greet": [
+     "\"Boat or boots? Different toll for each. Boats are worse.\""
+    ]
+   },
+   "add": [
+    {
+     "id": "punt_pass",
+     "words": "a pass for the water-gate",
+     "price": 6,
+     "qty": [
+      2,
+      6
+     ],
+     "use": {
+      "keep": "punt_pass"
+     }
+    }
+   ]
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 20000,
+   "stock_bp": 3000,
+   "hours": {
+    "open": 0,
+    "close": 0,
+    "shut": true
+   }
+  },
+  "fire": {
+   "price_bp": 5000
+  },
+  "plague": {
+   "hours": {
+    "open": 8,
+    "close": 12
+   }
+  },
+  "famine": {
+   "price_bp": 12000
+  },
+  "war": {
+   "price_bp": 13000,
+   "drop": [
+    "seized_goods"
+   ],
+   "hours": {
+    "open": 7,
+    "close": 18
+   }
+  },
+  "unrest": {
+   "hours": {
+    "open": 7,
+    "close": 18
+   }
+  }
+ },
+ "frontage": false,
+ "rarity": 0.25
+}

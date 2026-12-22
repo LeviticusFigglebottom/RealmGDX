@@ -1,0 +1,126 @@
+{
+ "id": "noble_house",
+ "doc": "A noble family's town house: a steward at the gate, a great hall, a table that seats forty, a lord or lady who receives petitioners on audience days. The steward sells the estate's surplus and buys luxuries without asking the price. Audiences, dinners and petitions are where a name is made or broken.",
+ "types": ["noble_mansion", "manor_house", "tower_house", "fortified_manor", "palace"],
+ "frontage": true,
+ "districts": ["noble", "palace"],
+ "tier_min": "city",
+ "rarity": 0.2,
+ "needs": {"wealth_min": 2},
+ "why": "{town} is where the old families keep their town houses, near the court and far from their creditors.",
+ "words": {
+  "noun": "noble house",
+  "verb": "Call at",
+  "names": ["House {owner}", "The {owner} Town House", "{owner} Court", "The Hall of the {owner}s", "The Gilded Gate", "The Old {owner} Place"],
+  "greet": ["\"Your name and your business. The steward decides if either is good enough.\"", "\"Audiences on the hour. Petitioners wait on the bench. Gentlefolk wait in the hall.\"", "\"My lady is at her letters. You may wait, if you wait quietly.\"", "\"Boots. Off the carpet. Thank you.\""],
+  "crisis": {
+   "siege": "\"The house has sent its men to the walls and its silver to the cellar. Audiences are short.\"",
+   "fire": "\"The east wing is smoke-black. My lord receives in the stables, with great dignity.\"",
+   "plague": "\"The family has gone to the country estate. I keep the house. Speak from the gate.\"",
+   "famine": "\"The house gives bread at the gate each noon. My lord wishes it known. Widely.\"",
+   "war": "\"My lord raises a company for the crown. If you can ride and are not a fool, he wants to see you.\"",
+   "unrest": "\"The shutters are bolted and the guards doubled. Nobody comes in without a name I know.\""
+  }
+ },
+ "staff": [
+  {"role": "steward", "shift": "day", "n": 1},
+  {"role": "lord", "shift": "day", "n": 1},
+  {"role": "servant", "shift": "always", "n": [3, 6]},
+  {"role": "house_guard", "shift": "always", "n": [2, 4]},
+  {"role": "cook", "shift": "day", "n": 1}
+ ],
+ "hours": {"open": 9, "close": 18},
+ "stock": [
+  {"id": "estate_wine", "words": "a cask of the estate's wine", "price": 30, "qty": [2, 6], "use": {"drink": 40.0, "good": ["luxury", 0]}},
+  {"id": "game_birds", "words": "a brace of game birds from the estate", "price": 16, "qty": [2, 8], "use": {"good": ["meat_fish", 1]}},
+  {"id": "castoff_cloak", "words": "a fine cloak, barely worn", "price": 48, "qty": [1, 3], "use": {"good": ["cloth", 1], "keep": "fine_cloak"}},
+  {"id": "letter_intro", "words": "a sealed letter of introduction", "price": 40, "qty": [1, 3], "use": {"keep": "letter_of_introduction", "buff": {"id": "introduced", "label": "Carrying a noble house's letter", "hours": 168}}}
+ ],
+ "buys": ["luxury", "cloth", "meat_fish"],
+ "buy_bp": 10000,
+ "till": [400, 900, 1800, 3500],
+ "acts": [
+  {
+   "id": "audience",
+   "label": "Ask for an audience with the lord",
+   "hint": "Wait on the bench, be called, bow properly, say something worth hearing. The lord's favour opens doors all over the city; a bad impression shuts them.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 50,
+    "win": [{"fame": 3}, {"friend": 5}, {"buff": {"id": "noble_favour", "label": "In a noble lord's good graces", "hours": 72}}],
+    "lose": [{"friend": -2}, {"tire": 60.0}],
+    "win_text": "The lord listens, laughs once, and asks your name twice so as to remember it. The steward's manner warms by several degrees.",
+    "lose_text": "Two hours on the bench, three minutes in the hall. \"Yes, yes. Thank you.\" You are ushered out before you finish your sentence."}
+  },
+  {
+   "id": "dinner",
+   "label": "Dine at the lord's table (buy a place for 25 copper)",
+   "hint": "Seven courses, forty guests and a seating plan that is a battlefield. Charm the table and the city talks about you; spill the sauce on a bishop and it talks too.",
+   "cost": 25,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 40,
+    "win": [{"eat": {"nutrition": 90.0, "buff": {"id": "feasted", "label": "Dined at a lord's table", "hours": 10, "stamina": 0.15, "warmth": 0.1}}}, {"fame": 4}, {"friend": 4}, {"rumour": true}],
+    "lose": [{"eat": {"nutrition": 90.0}}, {"fame": -2}],
+    "win_text": "Swan, eels, a sugar castle. You tell the story about the bear and the whole table roars; the lady of the house wipes her eyes.",
+    "lose_text": "Swan, eels, a sugar castle, and a fork you have never seen before. You use it on the wrong course. Somebody laughs, and keeps laughing."}
+  },
+  {
+   "id": "petition",
+   "label": "Petition the lord on the town's behalf",
+   "hint": "The well at the slum end is foul, the bridge toll is cruel: ask the lord to act. Win and the town owes you; lose and the lord thinks you an agitator.",
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 50,
+    "win": [{"standing": "civic_service"}, {"fame": 4}, {"friend": 2}],
+    "lose": [{"friend": -5}],
+    "win_text": "The lord sighs, signs, and seals. \"Tell them it was my idea.\" By evening the masons are at the well.",
+    "lose_text": "\"The town has a council for such things.\" The guards step closer. You take the hint."}
+  }
+ ],
+ "thief": {
+  "id": "sideboard",
+  "label": "Lift a silver spoon from the sideboard",
+  "hint": "A house this rich won't miss one. The servants count the silver every night, though, and house guards hit hard.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"good": ["luxury", 1]}],
+   "lose": [{"friend": -70}, {"law": "Theft"}, {"fame": -6}],
+   "win_text": "Heavy, cold, crested. It goes up your sleeve on the way past the sideboard.",
+   "lose_text": "\"Search them.\" The steward does not raise his voice; he does not need to. The guards find it in your sleeve."}
+ },
+ "lord": {
+  "id": "peer_call",
+  "label": "Call on them as a peer and ask for their levy of men and coin",
+  "hint": "Your rank lets you sit at their table as an equal and demand their share for the realm. They pay, and they plot.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.15}, {"friend": -8}, {"fame": 2}],
+  "text": "The lord pours you wine from his own decanter, counts out the levy, and smiles the smile of a man adding your name to a list."
+ },
+ "friend": {
+  "id": "guest_room",
+  "label": "Stay as a guest of the house",
+  "hint": "For friends of the family: supper in the small hall, a feather bed, breakfast before you leave.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"eat": {"nutrition": 80.0, "buff": {"id": "feasted", "label": "A guest's supper", "hours": 8, "stamina": 0.1, "warmth": 0.15}}}, {"sleep": true}, {"buff": {"id": "noble_favour", "label": "A guest of a noble house", "hours": 48}}],
+  "text": "\"You'll stay, of course. The blue room is aired.\" You sleep in more linen than you own."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 6000, "drop": ["castoff_cloak"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 12000, "add": [{"id": "silver_plate", "words": "a silver plate with an old crest", "price": 80, "qty": [1, 2], "use": {"good": ["luxury", 1]}}]},
+  {"price_bp": 13000, "stock_bp": 14000, "add": [{"id": "silver_plate", "words": "a silver plate with an old crest", "price": 80, "qty": [1, 3], "use": {"good": ["luxury", 1]}}, {"id": "hawk", "words": "a trained hawk from the mews", "price": 120, "qty": [0, 1], "use": {"keep": "hawk", "good": ["luxury", 1]}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["estate_wine"], "add": [{"id": "jarl_mead", "words": "a cask of the jarl's mead", "price": 24, "qty": [2, 6], "use": {"drink": 40.0}}], "words": {"greet": ["\"The jarl keeps open hall. Sit where you're put, and boast only what you can prove.\"", "\"Leave your axe by the door. Everyone does. Look, there's a pile.\""]}},
+  "latin": {"price_bp": 11000, "add": [{"id": "client_dole", "words": "a client's morning dole", "price": 3, "qty": [10, 30], "use": {"eat": {"nutrition": 30.0}}}], "words": {"greet": ["\"Clients at dawn, friends at noon, family at supper. Which are you?\"", "\"The domina receives in the atrium. Do not touch the masks of the ancestors.\""]}},
+  "clanfolk": {"drop": ["letter_intro"], "add": [{"id": "clan_tartan", "words": "a length of the clan's tartan", "price": 30, "qty": [1, 4], "use": {"good": ["cloth", 1], "keep": "clan_tartan"}}], "words": {"greet": ["\"The chief's hall. Say whose blood you are before you say anything else.\""]}},
+  "imperial": {"price_bp": 12500, "words": {"greet": ["\"Kneel at the second door, not the first. The first is for the emperor's messengers.\"", "\"The family's titles are read before any audience. This will take some time.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 14000, "stock_bp": 6000, "drop": ["game_birds"]},
+  "fire": {"stock_bp": 6000},
+  "plague": {"stock_bp": 5000, "hours": {"open": 10, "close": 12}},
+  "famine": {"price_bp": 16000, "drop": ["game_birds"]},
+  "war": {"price_bp": 12000},
+  "unrest": {"hours": {"open": 10, "close": 14}}
+ }
+}
