@@ -785,10 +785,10 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 		var plan: Dictionary = plan_v if plan_v is Dictionary else {}
 		var story := _Defeat.told_by(plan, lead)
 		if not plan.is_empty():
-			plan["text"] = story                   # the wake's toast (LivingValley._wake_from_defeat) tells this
+			plan["text"] = story                # the wake's toast (LivingValley._wake_from_defeat) tells this
 		var eff3 := {"outcome": story, "trace": "beaten", "quiet": true}
 		_finish(lv, slot, e, String(e["fight_choice"]), eff3, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size(),
-			"money_delta": -int(plan.get("coin_taken", 0)), "defeat": String(plan.get("outcome", ""))})
+			"money_delta": -int(plan.get("coin_taken", 0)), "defeat": String(plan.get("outcome", ""))})  # theme-lint: ok (ValleyDefeat plan key)
 		return
 	if standing == 0:
 		var won: Dictionary = e.get("fight_won", {})
