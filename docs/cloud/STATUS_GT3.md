@@ -37,3 +37,5 @@
 - heartbeat 2026-12-22 15:30 UTC
 - 2026-12-22 15:38 UTC: RES pushed: 150045_weapons (28/28 green), 145031_motionhorse (part). Running: ride_roads seed 3 (145031), 150854_motionsheathe2, 151417_worldgen suites, nature_d draw_call_count rerun; next 151417 ways sets, then test_region_valley_build alone.
 - heartbeat 2026-12-22 15:38 UTC
+- 2026-12-22 15:49 UTC: INBOX 10:40/10:45 ET read. GT3 now runs, in the lead's order: 153733_motionhorse2 (GT's union of 145031 is in GT's queue, not started: GT3 takes it), 153757_creatures, 153809_creatures, 153723_motionsheathe3. 153710_motionclimb is running at GT; 153706_worldgen-laid answered by GT. 151417_worldgen is running here (GT lists it too). Handoff section by 18:00 UTC.
+- heartbeat 2026-12-22 15:49 UTC
