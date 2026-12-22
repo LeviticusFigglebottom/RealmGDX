@@ -14,3 +14,16 @@ Which term of each check fails, read from the tests:
 - BM3: `by_her == "mount"`: beside the horse (`on(5.2, -0.4)`, she at `on(4.6, 1.2)`) `interact_target` gives '' and not 'mount'. All the other terms hold: he goes down, comes up 0.10 m from the sill, looks out, the horse has not moved.
 - BE1: the head must lie at least 0.5 m to the left of the bier's middle and lies at 0.45. Everything else of the pose is inside.
 - Plants so far: `wall` BM2 red with 3.68 m short, `village` BM3 red with 120.64 m from the sill: both are caught, but both checks are red without a plant too, so they prove nothing yet.
+
+## Part 2 (22:16 UTC): the two suites to their ends
+test_barrow_mouth: 2 passed, 3 failed (206 s; the same in all three runs, planted or not). test_barrow_end: 6 passed, 3 failed (216 s). SCRIPT ERROR 0.
+```
+test_barrow_mouth  [FAIL] BM4 saved below true, loaded below true, up 0.10 m from the sill, the horse 92.94 m from where he left her
+                   [PASS] BM5
+test_barrow_end    [PASS] BE8 BE5
+                   [FAIL] BE7 a chest of 6: one out, his own in, 5; after a load 5, nothing on the floor (0 heaps)
+                   [FAIL] BE6 0 ways into the water, 0 without a way out []
+```
+- **BM4 is the one a player would meet:** he saves below, loads, comes up, and the horse is 92.94 m from where he left her (limit 0.5 m), the same number three times of three.
+- BE7: one thing is taken out, but nothing goes back in: the chest holds 5 where the check wants 6 (`left.items.size() == inside`). The test looks for a `healing_draught` among his things to put in; either he has none here or `put` refuses it. After the load the 5 are kept.
+- BE6: `tried > 0` fails: this barrow has no way into water at the four corners of a pool, so nothing was tested (no pool, or all corners dry).
