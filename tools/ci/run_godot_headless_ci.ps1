@@ -197,6 +197,13 @@ $godotSuites = @(
     # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
     @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
     @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
+    # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 13 kinds x tiers x seeds).
+    @{ Name = "test_room_blueprints"; Script = "res://world/dungeons/tests/test_room_blueprints.gd" },
+    # Cloud S: secrets with fair clues (tells, torn plans, rumours, caches, shortcut marks, lore that reveals; planted faults).
+    @{ Name = "test_site_secrets"; Script = "res://world/dungeons/tests/test_site_secrets.gd" },
+    # Cloud S puzzles: site dungeon puzzles of every kind and tier proved solvable by the solver, replayed through act(),
+    # skippable at a price, never on the main way without another way, clues before the puzzle; planted faults caught.
+    @{ Name = "test_site_puzzles"; Script = "res://world/dungeons/tests/test_site_puzzles.gd" },
     # Cloud S interiors: settlement room blueprints load, pass I01-I12, agree with the Python lint, realise, pick (pure data).
     @{ Name = "test_interior_blueprints"; Script = "res://world/interiors/tests/test_interior_blueprints.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
@@ -399,6 +406,8 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
+    # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
+    @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },

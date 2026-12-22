@@ -102,8 +102,26 @@ with `{"blueprints": [{"id": "my_room", ...}]}` adds a blueprint; the validator 
 }
 ```
 
+A `repeat` ({along: u|v, n: [lo, hi], span}) spreads n copies evenly over `span` centred on `at`; the validator
+checks the highest n. A prop id defined twice with different records (props.json and a kind's `props` block, or two
+kinds' blocks) is a B01 fault: prop ids are shared by every file. `change.occupant` keys are factions of kinds.json or
+`"*"` (B09). Not modelled yet (for the realizer): water and lava floors, drops beside rails and bridges; a pool or a
+bridge deck is a flat prop the validator counts as floor.
+
+A prop's `at` may be `"wall"` instead of `[u, v]`: it then goes to the first wall slot where it fits (inside the walls,
+clear of blocking props and of every entrance's keep-clear), facing into the room, in a fixed slot order (walls n, e,
+w, s, rotated by the prop's index among the free props; along each wall t = 0.15, 0.85, 0.5, 0.3, 0.7, 0.05, 0.95,
+0.4, 0.6, 0.2, 0.8). Use it for clutter that age, flood, fire or a new owner brings. The validator and the realizer use
+the same order, so what is checked is what is built.
+
+Prop sizes are `[w, d, h]`: w along the prop's front, d from front to back. A prop facing `e` or `w` has its w along z.
+
+Authoring: each kind's file is written by `tools/dungeon_blueprints/authoring/<kind>.py` (plain Python that prints the
+JSON) so shared change blocks are written once; the JSON is the shipped data, the script its source.
+
 Required: `id` (unique over all files), `kinds`, `purposes`, `roles`, `size` (w, d, h ranges, min <= max), at least
-one `main` entrance, `props`, `lights`, `patrol` (>= 2 points), `loot` (>= 1, except `roles` only `junction`),
+one `main` entrance, `props`, `lights`, `patrol` (>= 2 points), `loot` (>= 1, except when the roles are only
+`junction`, `stair_up` or `stair_down`),
 `change` with `age`, `flood`, `fire` and `occupant`, and `variants` (>= 2). The rest is optional.
 
 ## 5. The validator (what every blueprint must pass)
@@ -117,7 +135,7 @@ rules, run by `test_room_blueprints.gd`). Each rule has a planted fault in
 | B01 | schema: required keys, types, ranges, ids unique, known prop ids, known kinds, facings and sides valid |
 | B02 | every point (props, lights, patrol, ambush, loot, sight ends, clue spots) inside [0, 1] |
 | B03 | play space: room height >= `play_space.room_h_min`; main entrance width >= `door_main_w`; others >= `door_side_w` |
-| B04 | fight rooms: at its smallest size and every variant and change, a clear square of `fight_clear` m free of blocking props |
+| B04 | fight rooms: at all four corners of its size range (w min/max x d min/max) and every variant and change, a clear square of `fight_clear` m free of blocking props |
 | B05 | walk: on a `cell` m grid, with blocking props dilated by the capsule radius, every entrance reaches every other, every loot spot and every patrol point |
 | B06 | doors keep clear: no blocking prop within `door_keep_clear` m of an entrance |
 | B07 | props do not overlap each other (footprints, after facing) and stay inside the walls |
