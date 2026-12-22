@@ -241,6 +241,7 @@ func tick(dt: float) -> void:
 		_acc = 0.0
 		_sync_props()
 		_sync_prompt()
+		ValleySiegeLook.of(host).step()   # lane N item 26: the town looks and acts besieged (bunting, stalls, people, watch)
 
 
 ## The Chronicle's word on the town: begun, going on, lifted.
@@ -522,7 +523,7 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var town := String(s.call(&"settlement_name", int(st.siege.sid)))
 	_card.present({"title": words("title"), "subtitle": words("subtitle") % [br, town], "body": words("body") % [br, days(s) + 1],
 		"facts": [{"k": "Breaches", "v": str(int(st.siege.breaches))}, {"k": "Shortage", "v": "%d%%" % roundi(severity(s) * 100.0)},
-			{"k": "Market", "v": "shut" if market_shut(s, slot) else "open"}, {"k": "Purse", "v": "%d copper" % _coin(slot)}],
+			{"k": "Market", "v": "shut" if market_shut(s, slot) else "open"}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}],
 		"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)

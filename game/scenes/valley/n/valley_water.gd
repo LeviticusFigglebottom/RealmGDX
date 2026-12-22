@@ -173,7 +173,7 @@ func _exit_tree() -> void:
 	if ad != null:
 		ad.capture_boats = Callable()
 	for slot: Variant in aboard.keys():
-		_release_rider(int(slot))
+		_release_rider(int(slot), false)      # the valley is going: nothing to take up again
 	aboard.clear()
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
@@ -508,7 +508,14 @@ func _seat(slot: int, bid: int) -> void:
 	a.carrier = c
 	c.rider = a
 	aboard[slot] = bid
+	_stow_hands(true)
 	place_rider(c)
+
+
+## Play review item 29: the rower's weapon and shield are put away while he is at the oars, taken up on landing.
+func _stow_hands(on: bool) -> void:
+	if host != null and host.has_method(&"set_hands_stowed"):
+		host.call(&"set_hands_stowed", &"boat", on)
 
 
 ## The rower on his seat (the boat's origin is its keel; he faces the bow, the oars to either side).
@@ -530,7 +537,7 @@ func place_rider(c: BoatCarrier) -> void:
 		a.anim.ride_turn = 0.0
 
 
-func _release_rider(slot: int) -> void:
+func _release_rider(slot: int, take_up_arms := true) -> void:
 	var bid := int(aboard.get(slot, 0))
 	var c: BoatCarrier = _carriers.get(bid)
 	if c != null and is_instance_valid(c):
@@ -538,6 +545,8 @@ func _release_rider(slot: int) -> void:
 	var a := _actor(slot)
 	if a == null:
 		return
+	if take_up_arms:
+		_stow_hands(false)
 	a.carrier = null
 	a.velocity = Vector3.ZERO
 	var saved: Variant = _saved_layers.get(a.get_instance_id())

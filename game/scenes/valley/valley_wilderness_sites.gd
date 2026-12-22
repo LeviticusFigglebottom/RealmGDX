@@ -3,7 +3,7 @@ extends Node3D
 ## Playable Living Valley Wilderness Exploration Sites (Wave 9C).
 ##
 ## Mounts 4 distinct, grounded 3D wilderness landmarks on the countryside meadows & woodland
-## slopes outside Belongard square (flush on real terrain height abs(y - terrain_h) <= 0.15 m,
+## slopes outside Belorgard square (flush on real terrain height abs(y - terrain_h) <= 0.15 m,
 ## strictly clear >= 6.0 m from ALL 5 Wave 5 Waystones, 6 Wave 7 Activity Stations,
 ## 3 Wave 8A Road Encounters, and hamlet buildings):
 ##   1. herbalist_glade         -> Moonwort Herbalist Glade (HerbalismSim + ItemLedger)
@@ -472,7 +472,7 @@ static func _grounded_world_pos_for_voxel(world: ValleyWorld, vox: Vector3i) -> 
 	return ValleyGround.grounded_voxel(world, vox)
 
 
-## Grounds and mounts all 4 Belongard Valley countryside wilderness exploration landmarks on `world`.
+## Grounds and mounts all 4 Belorgard Valley countryside wilderness exploration landmarks on `world`.
 func build_sites(world: ValleyWorld, build_visuals: bool = true) -> Array[Dictionary]:
 	_torn_down = false
 	_clear_visual_nodes()
@@ -1305,7 +1305,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				if not bool(ry.get("ok", false)):
 					return ry
 				gathered_total += int(ry.get("qty", 0))
-				species_notes.append("Wild Thyme / Yarrow x%d" % int(ry.get("qty", 0)))
+				species_notes.append("%d wild thyme and yarrow" % int(ry.get("qty", 0)))
 				forage_receipts.append(ry)
 			else:
 				var m_pid := _ensure_ready_herb_patch(slot_rec, "moonwort_patch_id", "sunbloom", sid)
@@ -1317,25 +1317,23 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				if not bool(r_comf.get("ok", false)):
 					return r_comf
 				gathered_total = int(r_moon.get("qty", 0)) + int(r_comf.get("qty", 0))
-				species_notes.append("Moonwort/Sunbloom x%d" % int(r_moon.get("qty", 0)))
-				species_notes.append("Comfrey/Feverfew x%d" % int(r_comf.get("qty", 0)))
+				species_notes.append("%d moonwort and sunbloom" % int(r_moon.get("qty", 0)))
+				species_notes.append("%d comfrey and feverfew" % int(r_comf.get("qty", 0)))
 				forage_receipts.append(r_moon)
 				forage_receipts.append(r_comf)
 
 			slot_rec["herbs_gathered"] = int(slot_rec["herbs_gathered"]) + gathered_total
-			var h_st := herbalism_sim.get_slot_state(sid)
-			var detail := "Root-sparing harvest (%s): %s · Total Gathered %d · Mastery %d%%" % [
-				herbalism_sim.season,
+			var detail := "You cut what the beds could spare this %s, roots left in: %s. %s gathered so far." % [
+				String(herbalism_sim.season).to_lower(),
 				", ".join(species_notes),
-				int(slot_rec["herbs_gathered"]),
-				int(h_st.get("mastery_bps", 1000)) / 100,
+				VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "HERBS GATHERED (+%d)" % gathered_total,
+				"badge": "%s gathered" % VoiceWords.count(gathered_total, "herb"),
 				"detail": detail,
-				"notice_line": "Moonwort Glade: Harvested %s into your herb satchel." % ", ".join(species_notes),
+				"notice_line": "You gathered %s from the herb beds into your satchel." % ", ".join(species_notes),
 				"sim_result": {
 					"gathered_qty": gathered_total,
 					"season": herbalism_sim.season,
@@ -1346,6 +1344,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 
 		"brew_poultice":
 			# Ensure slot has at least 1 sunbloom + 1 feverfew (root-sparing glade forage + drying rack prep)
+			herbalism_sim.trim_to_ledger(sid, ledger)      # what the bench or the chest took is not here twice
 			var h_st := herbalism_sim.get_slot_state(sid)
 			var fresh_m: Dictionary = h_st.get("fresh_herbs", {}) as Dictionary
 			var dry_m: Dictionary = h_st.get("dried_herbs", {}) as Dictionary
@@ -1378,19 +1377,18 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				return b_res
 			slot_rec["poultices_brewed"] = int(slot_rec["poultices_brewed"]) + 1
 			var pot_pct := int(b_res.get("potency_bps", 7800)) / 100
-			var detail := "Brewed %s (%d%% potency · Item #%d) · Total Poultices: %d" % [
-				String(b_res.get("display_name", "Field Poultice")),
-				pot_pct,
-				int(b_res.get("alchemy_item_id", 0)),
-				int(slot_rec["poultices_brewed"]),
+			var detail := "You made a %s, %s. %s made so far." % [
+				String(b_res.get("display_name", "Field Poultice")).to_lower(),
+				_strength_word(pot_pct),
+				VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "mug_set",
-				"badge": "POULTICE BREWED (%d%%)" % pot_pct,
+				"badge": "Poultice made",
 				"detail": detail,
-				"notice_line": "Moonwort Glade: Brewed %s (%d%% potency)." % [
-					String(b_res.get("display_name", "Field Poultice")), pot_pct
+				"notice_line": "You made a %s at the herb beds, %s." % [
+					String(b_res.get("display_name", "Field Poultice")).to_lower(), _strength_word(pot_pct)
 				],
 				"sim_result": b_res,
 			}
@@ -1399,27 +1397,23 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var cursor := int(slot_rec["botanical_cursor"])
 			slot_rec["botanical_cursor"] = cursor + 1
 			var sp_id: String = BOTANICAL_SPECIES_CYCLE[cursor % BOTANICAL_SPECIES_CYCLE.size()]
-			var note_txt := "Field pressing at Belorgard North Meadow Glade — %s dew-bloom documented." % sp_id.replace("_", " ").capitalize()
+			var note_txt := "Pressed at the herb beds by the north meadow: %s, in dew-bloom." % sp_id.replace("_", " ")
 			var r_rec := herbalism_sim.record_herbal(sid, sp_id, "temperate_meadow", note_txt)
 			if not bool(r_rec.get("ok", false)):
 				return r_rec
 			slot_rec["botanical_notes_logged"] = int(slot_rec["botanical_notes_logged"]) + 1
 			var codex_entry := _record_codex_discovery(sid, "livelihoods", cursor)
 			var sp_def: Dictionary = HerbalismSim.FLORA_CATALOG[sp_id] as Dictionary
-			var detail := "Pressed %s (%s) · Illustrated Herbal: %d species · Mastery %d%%" % [
-				String(sp_def["display_name"]),
-				String(sp_def["latin_name"]),
-				int(r_rec.get("catalog_count", 1)),
-				int(r_rec.get("mastery_bps", 1300)) / 100,
+			var detail := "You pressed %s into your herbal. It holds %s now." % [
+				String(sp_def["display_name"]).to_lower(),
+				VoiceWords.count(int(r_rec.get("catalog_count", 1)), "kind"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "page_turn",
-				"badge": "HERBAL NOTE #%d" % int(slot_rec["botanical_notes_logged"]),
+				"badge": "Pressed into the herbal",
 				"detail": detail,
-				"notice_line": "Botanical Survey: Recorded %s (%s) in Illustrated Herbal." % [
-					String(sp_def["display_name"]), String(sp_def["latin_name"])
-				],
+				"notice_line": "You pressed %s into your herbal." % String(sp_def["display_name"]).to_lower(),
 				"sim_result": {
 					"species_id": sp_id,
 					"entry_id": int(r_rec.get("entry_id", 0)),
@@ -1474,23 +1468,21 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["alignments_read"] = int(slot_rec["alignments_read"]) + 1
 			slot_rec["last_lunar_phase"] = String(eph.get("lunar_phase", "new_moon"))
 			slot_rec["last_constellation"] = charted_name
-			var illum_pct := int(eph.get("lunar_illumination_bps", 0)) / 100
 			var pred_d: Dictionary = pred.get("prediction", {}) as Dictionary
-			var detail := "Moon: %s (%d%%) · Charted: %s · Sky: %s · 180d Omens: %d Blood / %d Eclipse / %d Comet" % [
-				String(slot_rec["last_lunar_phase"]).replace("_", " ").capitalize(),
-				illum_pct,
+			var detail := "The moon is a %s, the sky %s. You charted %s. In the half-year ahead: %s, %s, %s." % [
+				String(slot_rec["last_lunar_phase"]).replace("_", " "),
+				w_state.replace("_", " "),
 				charted_name,
-				w_state.capitalize(),
-				int(pred_d.get("blood_moon_count", 0)),
-				int(pred_d.get("solar_eclipse_count", 0)),
-				int(pred_d.get("comet_count", 0)),
+				VoiceWords.count(int(pred_d.get("blood_moon_count", 0)), "blood moon"),
+				VoiceWords.count(int(pred_d.get("solar_eclipse_count", 0)), "eclipse", "eclipses"),
+				VoiceWords.count(int(pred_d.get("comet_count", 0)), "comet"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "ALIGNMENT READ · %s" % String(slot_rec["last_lunar_phase"]).to_upper(),
+				"badge": "The sky read",
 				"detail": detail,
-				"notice_line": "Elder Moss Wayshrine: Read %s alignment & charted %s." % [
+				"notice_line": "At the old shrine you read the sky under a %s and charted %s." % [
 					String(slot_rec["last_lunar_phase"]).replace("_", " "), charted_name
 				],
 				"sim_result": {
@@ -1514,19 +1506,17 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			var music_res := _trigger_shrine_music(sid, AdaptiveMusicDirector.STATE_PEACEFUL_SETTLEMENT, "wilderness_shrine_candle")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_PEACEFUL_SETTLEMENT)))
 			var temp_c := float(int(wsnap.get("ambient_temp_dc", 150))) / 10.0
-			var detail := "Offering Candle #%d lit (%.1f°C %s · Lee Shelter 45%%) · Warmth +%d · Music: %s" % [
-				int(slot_rec["candles_lit"]),
-				temp_c,
-				w_state,
-				int(slot_rec["warmth_bonus"]),
-				String(slot_rec["last_music_mood"]),
+			var detail := "You lit an offering candle in the lee of the stone (%s so far). The air is %s and %s; the light warms you." % [
+				VoiceWords.count(int(slot_rec["candles_lit"]), "candle"),
+				ValleyActivityStations._warmth_word(temp_c),
+				w_state.replace("_", " "),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "matter_ignite",
-				"badge": "OFFERING CANDLE LIT #%d" % int(slot_rec["candles_lit"]),
+				"badge": "Candle lit",
 				"detail": detail,
-				"notice_line": "Elder Moss Wayshrine: Lit Wayfarer's Offering Candle #%d (+8 warmth, calm mood)." % int(slot_rec["candles_lit"]),
+				"notice_line": "You lit a wayfarer's candle at the old shrine. Its light warms you and calms you.",
 				"music_receipt": music_res,
 				"sim_result": {
 					"candles_lit": int(slot_rec["candles_lit"]),
@@ -1562,18 +1552,15 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				})
 			var music_res := _trigger_shrine_music(sid, AdaptiveMusicDirector.STATE_VICTORY_FLOURISH, "wilderness_shrine_blessing")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_VICTORY_FLOURISH)))
-			var detail := "Roadfarer's Blessing #%d granted · Morale %d/100 · Warmth +%d · Flourish: %s" % [
-				int(slot_rec["blessings_invoked"]),
-				int(slot_rec["morale_points"]),
-				int(slot_rec["warmth_bonus"]),
-				String(slot_rec["last_music_mood"]),
+			var detail := "The roadfarer's blessing is on you (%s so far). You feel warmer and in better heart." % [
+				VoiceWords.count(int(slot_rec["blessings_invoked"]), "blessing"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "spell_sanctity_cast",
-				"badge": "ROADFARER'S BLESSING",
+				"badge": "Roadfarer's blessing",
 				"detail": detail,
-				"notice_line": "Elder Moss Wayshrine: Roadfarer's Blessing granted (+12 morale, +15 warmth, musical flourish)!",
+				"notice_line": "You asked the roadfarer's blessing at the old shrine. You feel warmer and in better heart.",
 				"music_receipt": music_res,
 				"sim_result": {
 					"blessings_invoked": int(slot_rec["blessings_invoked"]),
@@ -1746,18 +1733,18 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["ore_chipped_tons"] = int(slot_rec["ore_chipped_tons"]) + tons
 			var m_st := mining_sim.get_slot_state(sid)
 			var raw_iron := int((m_st.get("raw_ore_stock", {}) as Dictionary).get("hematite_iron", 0))
-			var detail := "Chipped %dt Hematite Iron · Raw Stock %dt · Seam Left %dt · Stability %d%%" % [
-				tons,
-				raw_iron,
-				int(ex.get("reserve_remaining", 0)),
-				int(ex.get("stability_bp", 8000)) / 100,
+			var detail := "You chipped %s of iron ore from the seam. You have %s raw; %s left in the face, which %s." % [
+				VoiceWords.count(tons, "ton"),
+				VoiceWords.count(raw_iron, "ton"),
+				VoiceWords.count(int(ex.get("reserve_remaining", 0)), "ton"),
+				"holds firm" if int(ex.get("stability_bp", 8000)) >= 6000 else "is getting loose",
 			]
 			return {
 				"ok": true,
 				"audio_cue": "clang_metal",
-				"badge": "ORE CHIPPED (+%dT)" % tons,
+				"badge": "%s of ore" % VoiceWords.count(tons, "ton"),
 				"detail": detail,
-				"notice_line": "Old Quarry Outcrop: Chipped %dt Hematite Iron (stock now %dt)." % [tons, raw_iron],
+				"notice_line": "You chipped %s of iron ore at the old quarry (%s raw now)." % [VoiceWords.count(tons, "ton"), VoiceWords.count(raw_iron, "ton")],
 				"sim_result": ex,
 			}
 
@@ -1775,19 +1762,18 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["assays_completed"] = int(slot_rec["assays_completed"]) + 1
 			slot_rec["last_assay_purity_bp"] = purity_bp
 			var royalty_bp := int(cl.get("royalty_bp", 1000))
-			var detail := "Assay #%d: Hematite Iron %d.%02d%% Purity · Royalty %d.%02d%% · %s" % [
-				int(slot_rec["assays_completed"]),
-				purity_bp / 100, purity_bp % 100,
-				royalty_bp / 100, royalty_bp % 100,
-				"Washed +1t Concentrate" if bool(stamped_res.get("ok", false)) else "Outcrop Surface Sample",
+			var detail := "The vein is %s iron; the realm takes %d in the hundred. %s" % [
+				_richness_word(purity_bp),
+				royalty_bp / 100,
+				"You washed a ton of it clean." if bool(stamped_res.get("ok", false)) else "You tried a sample from the surface.",
 			]
 			return {
 				"ok": true,
 				"audio_cue": "step_stone_1",
-				"badge": "ASSAY %d.%02d%% IRON" % [purity_bp / 100, purity_bp % 100],
+				"badge": "%s iron" % _richness_word(purity_bp).capitalize(),
 				"detail": detail,
-				"notice_line": "Quarry Assay: Hematite vein rated %d.%02d%% purity (Crown royalty %d.%02d%%)." % [
-					purity_bp / 100, purity_bp % 100, royalty_bp / 100, royalty_bp % 100
+				"notice_line": "You tried the old quarry's vein: %s iron. The realm takes %d in the hundred." % [
+					_richness_word(purity_bp), royalty_bp / 100
 				],
 				"sim_result": {
 					"purity_bp": purity_bp,
@@ -1843,18 +1829,18 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["ore_loaded_loads"] = int(slot_rec["ore_loaded_loads"]) + 1
 			slot_rec["salvage_coin_cp"] = int(slot_rec["salvage_coin_cp"]) + payout_cp
 			slot_rec["coin_cp"] = int(slot_rec["coin_cp"]) + payout_cp
-			var detail := "Packed %s Iron Ore · Payout +%d cp · Total Salvage %d cp · Pouch %d cp" % [
-				"Concentrate" if used_concentrate else "Raw",
-				payout_cp,
-				int(slot_rec["salvage_coin_cp"]),
-				int(slot_rec["coin_cp"]),
+			var detail := "You packed %s iron ore for the haulers: %s (%s in all). Your pouch holds %s." % [
+				"washed" if used_concentrate else "raw",
+				VoiceWords.money(payout_cp),
+				VoiceWords.money(int(slot_rec["salvage_coin_cp"])),
+				VoiceWords.money(int(slot_rec["coin_cp"])),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "ui_coin_clink",
-				"badge": "ORE LOADED (+%d CP)" % payout_cp,
+				"badge": "Ore sold, %s" % VoiceWords.money(payout_cp),
 				"detail": detail,
-				"notice_line": "Old Quarry Outcrop: Packed salvaged iron ore (+%d cp)." % payout_cp,
+				"notice_line": "You packed iron ore at the old quarry for the haulers. They paid %s." % VoiceWords.money(payout_cp),
 				"sim_result": {
 					"load_units": load_units,
 					"used_concentrate": used_concentrate,
@@ -2112,10 +2098,10 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var h_st := herbalism_sim.get_slot_state(slot_id)
 			var cat_sz := (h_st.get("herbal_catalog", {}) as Dictionary).size()
 			return [
-				{"k": "GLADE SEASON & HABITAT", "v": "%s · Temperate Meadow (%s)" % [herbalism_sim.season, herbalism_sim.weather_state.capitalize()]},
-				{"k": "HERBS & POULTICES", "v": "%d Gathered · %d Field Poultices" % [int(slot_rec["herbs_gathered"]), int(slot_rec["poultices_brewed"])]},
-				{"k": "ILLUSTRATED HERBAL", "v": "%d Species · %d Survey Notes" % [cat_sz, int(slot_rec["botanical_notes_logged"])]},
-				{"k": "HERBALISM MASTERY", "v": "%d%% · Satchel Ready" % [int(h_st.get("mastery_bps", 1000)) / 100]},
+				{"k": "The beds", "v": "%s, a meadow (%s)" % [String(herbalism_sim.season).capitalize(), herbalism_sim.weather_state.replace("_", " ")]},
+				{"k": "Herbs and poultices", "v": "%s gathered · %s made" % [VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb"), VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice")]},
+				{"k": "Your herbal", "v": "%s · %s" % [VoiceWords.count(cat_sz, "kind"), VoiceWords.count(int(slot_rec["botanical_notes_logged"]), "pressing")]},
+				{"k": "Your hand with herbs", "v": _hand_word(int(h_st.get("mastery_bps", 1000)))},
 			]
 
 		"standing_stone_shrine":
@@ -2129,14 +2115,13 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var c_lit := int(slot_rec["candles_lit"])
 			var b_inv := int(slot_rec["blessings_invoked"])
 			return [
-				{"k": "LUNAR PHASE & SKY", "v": "%s (%d%%) · %s" % [
+				{"k": "The moon and sky", "v": "%s · %s" % [
 					String(eph.get("lunar_phase", "new_moon")).replace("_", " ").capitalize(),
-					int(eph.get("lunar_illumination_bps", 0)) / 100,
-					String(wsnap.get("weather_state", "clear")).capitalize(),
+					String(wsnap.get("weather_state", "clear")).replace("_", " "),
 				]},
-				{"k": "STAR ATLAS & ALIGNMENTS", "v": "%d/8 Charted · %s" % [(a_st.get("charted_constellations", []) as Array).size(), String(a_st.get("astronomer_rank", "Apprentice"))]},
-				{"k": "CANDLES & BLESSINGS", "v": "%d %s · %d %s · +%d Warmth" % [c_lit, "Candle" if c_lit == 1 else "Candles", b_inv, "Blessing" if b_inv == 1 else "Blessings", int(slot_rec["warmth_bonus"])]},
-				{"k": "SPIRITS & ATMOSPHERE", "v": "Morale %d/100 · %s" % [int(slot_rec["morale_points"]), mood_lbl]},
+				{"k": "The stars", "v": "%d of 8 charted · %s" % [(a_st.get("charted_constellations", []) as Array).size(), String(a_st.get("astronomer_rank", "Apprentice"))]},
+				{"k": "Candles and blessings", "v": "%s · %s" % [VoiceWords.count(c_lit, "candle"), VoiceWords.count(b_inv, "blessing")]},
+				{"k": "Your spirits", "v": "%d of 100 · %s" % [int(slot_rec["morale_points"]), mood_lbl.to_lower()]},
 			]
 
 		"wildlife_tracking_blind":
@@ -2159,10 +2144,10 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var conc_iron := int((m_st.get("stamped_ore_stock", {}) as Dictionary).get("hematite_iron", 0))
 			var pur := int(cl.get("purity_bp", 7400))
 			return [
-				{"k": "HEMATITE VEIN SEAM", "v": "Purity %d.%02d%% · Reserve %dt" % [pur / 100, pur % 100, int(cl.get("reserve_tons", 0))]},
-				{"k": "ORE STOCK & ASSAYS", "v": "Raw %dt · Conc %d · %d Assays" % [raw_iron, conc_iron, int(slot_rec["assays_completed"])]},
-				{"k": "BENCH STABILITY & SAFETY", "v": "Stability %d%% · Safety Lantern Armed" % [int(cl.get("stability_bp", 8600)) / 100]},
-				{"k": "QUARRY HAUL & COIN", "v": "%d Loads (+%d cp) · Pouch %d cp" % [int(slot_rec["ore_loaded_loads"]), int(slot_rec["salvage_coin_cp"]), int(slot_rec["coin_cp"])]},
+				{"k": "The vein", "v": "%s iron · %s left" % [_richness_word(pur).capitalize(), VoiceWords.count(int(cl.get("reserve_tons", 0)), "ton")]},
+				{"k": "Your ore", "v": "%s raw · %s washed · %s" % [VoiceWords.count(raw_iron, "ton"), VoiceWords.count(conc_iron, "ton"), VoiceWords.count(int(slot_rec["assays_completed"]), "trial")]},
+				{"k": "The face", "v": "holds firm" if int(cl.get("stability_bp", 8600)) >= 6000 else "is getting loose"},
+				{"k": "Hauls and pay", "v": "%s (%s) · pouch %s" % [VoiceWords.count(int(slot_rec["ore_loaded_loads"]), "load"), VoiceWords.money(int(slot_rec["salvage_coin_cp"])), VoiceWords.money(int(slot_rec["coin_cp"]))]},
 			]
 
 
@@ -2372,3 +2357,26 @@ func state_digest() -> String:
 			"mining": mining_sim.state_hash(),
 		},
 	})
+
+
+# ------------------------------------------------------------------ words (docs/cloud/x/VOICE.md)
+
+## A poultice's strength (percent) in words.
+static func _strength_word(pct: int) -> String:
+	return "strong" if pct >= 80 else ("good" if pct >= 60 else "weak")
+
+
+## An ore vein's richness (basis points of purity) in words.
+static func _richness_word(bp: int) -> String:
+	return "rich" if bp >= 8000 else ("fair" if bp >= 6000 else "poor")
+
+
+## A hand's skill (basis points of mastery) in words.
+static func _hand_word(bp: int) -> String:
+	if bp >= 7500:
+		return "a master's"
+	if bp >= 4000:
+		return "practised"
+	if bp >= 2000:
+		return "growing"
+	return "new to it"

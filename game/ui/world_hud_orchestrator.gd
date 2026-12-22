@@ -1325,8 +1325,20 @@ func set_culture_context(
 	_ensure_built()
 	if p_text_scale > 0.0:
 		text_scale = clampf(p_text_scale, 0.75, 1.75)
+	dress_screens(p_origin_culture, p_settlement_culture, p_dark_place, p_rot_site)
+	dress_hud(p_origin_culture, p_settlement_culture, p_dark_place, p_rot_site)
+
+
+## set_culture_context in two halves of some 25 ms each, for a caller that gives each a frame of its own (the valley's
+## doors): the ten screens, then what stands on the HUD.
+func dress_screens(p_origin_culture: String, p_settlement_culture: String, p_dark_place: bool, p_rot_site: bool) -> void:
+	_ensure_built()
+	screens_host.set_culture_context(p_origin_culture, p_settlement_culture, p_dark_place, p_dark_place and p_rot_site, text_scale)
+
+
+func dress_hud(p_origin_culture: String, p_settlement_culture: String, p_dark_place: bool, p_rot_site: bool) -> void:
+	_ensure_built()
 	var rot_eff: bool = p_dark_place and p_rot_site
-	screens_host.set_culture_context(p_origin_culture, p_settlement_culture, p_dark_place, rot_eff, text_scale)
 	calendar_hud.set_text_scale(text_scale)
 	calendar_hud.set_dark_override(p_dark_place, rot_eff)
 	notice_toast_bar.text_scale = text_scale

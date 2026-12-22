@@ -543,7 +543,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %d copper for %d night(s)." % [cost, nights])
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %s for %s." % [VoiceWords.money(cost), VoiceWords.count(nights, "night")])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}

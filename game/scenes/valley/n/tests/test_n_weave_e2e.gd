@@ -146,6 +146,9 @@ func _hunger(lv: LivingValley) -> float:
 
 
 ## Shifts at the forge (the interact key by the anvil) until the purse holds `want`.
+var _forged := false     # the smithy's shift was worked by the key at least once this run
+
+
 func _earn(lv: LivingValley, want: int) -> void:
 	var sm: Vector3 = lv.world.smithy_pos if lv.world.smithy_pos != Vector3.ZERO else lv.world.world_pos(Vector3(lv.world.anchors.smithy_yard))
 	await _stand(lv, sm + Vector3(4.0, 0.0, 0.0), sm)
@@ -158,8 +161,10 @@ func _earn(lv: LivingValley, want: int) -> void:
 		n += 1
 	# A shift is once a day since AUDIT_1 item 4 (test_fix_forge): the first is worked by the key; the rest of what the
 	# purse needs stands for further days of work and is credited by code (not reached), as the forge is not what this
-	# test checks.
-	if n > 0 and _coin(lv) < want:
+	# test checks. A second need on the same day finds the day's shift worked (the forge says so): that is a further day's
+	# work too, so the credit asks only that the key has worked the forge once in this run.
+	_forged = _forged or n > 0
+	if _forged and _coin(lv) < want:
 		lv.session.surfaces.credit_coin(lv.local_slot, want - _coin(lv))
 		if lv.session.purse != null:
 			lv.session.purse.reconcile(lv.local_slot)
@@ -171,7 +176,9 @@ func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 	var at := land.place_pos(id)
 	# Stand where the HUD names this place (one rule for E, QA audit 1 item 3: the nearest worded thing is what E does;
 	# the homestead's building site stands by the rented strip).
-	var label := String((land.places.get(id, {}) as Dictionary).get("label", ""))
+	# The prompt says what E does there, not the place's name (play review item 30), so the place is read from the pick.
+	# A system that reads the key itself (the homestead) puts its own words on the HUD: those are not this place.
+	var here := false
 	var said := ""
 	for r: float in [1.2, 2.0, 2.8]:
 		for k in 8:
@@ -180,15 +187,46 @@ func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 			if absf(lv.world.ground_y_at(p.x, p.z) - at.y) >= 0.6:
 				continue
 			await _stand(lv, p, at)
+			here = String((lv.key_use().get("pick", {}) as Dictionary).get("id", "")) == "land:" + id
 			said = lv.hud.prompt_text() if lv.hud != null else ""
-			if label == "" or said.contains(label):
+			here = here and (lv.hud == null or said == lv.interact_prompt())
+			if here:
 				break
-		if label == "" or said.contains(label):
+		if here:
 			break
 	await _press(&"interact")
 	if not (land.card_open() and land._card_place == id):
 		print("  land %s: the card did not open (HUD said '%s', card %s at %s)" % [id, said, str(land.card_open()), land._card_place])
 	return land.card_open() and land._card_place == id
+
+
+## Opens `id`'s card for a trade with its keeper. Since the play review (item 12, docs/cloud/n/reach/review_cards.md) a
+## keeper trades only within his hours: a player who finds him gone home waits for the morning (the wait key's card).
+func _land_open_trade(lv: LivingValley, land: ValleyLand, id: String) -> bool:
+	var rq := ValleyRest.of(lv)
+	var guard := 0
+	while not land.keeper_here(id) and guard < 4:
+		guard += 1
+		await _land_leave(land)
+		await _close_cards(lv)
+		await _press(&"rest_wait")
+		if not rq.card_open():
+			break
+		rq._card.choice_selected.emit("wait_dawn" if rq.choice_ids().has("wait_dawn") else "wait_hour")
+		await _frames(3)
+		await _close_cards(lv)
+	if guard > 0:
+		print("  (info) %s's keeper was gone home: waited till %.1f h" % [id, land._hour()])
+	var ok := await _land_open(lv, land, id)
+	if not ok:
+		print("  (info) %s's card did not open: prompt '%s' hud '%s' manual=%s modal=%s pick=%s card_open=%s place=%s" % [id, lv.interact_prompt(),
+			lv.hud.prompt_text() if lv.hud != null else "", str(lv.hud.prompt_is_manual()) if lv.hud != null else "", str(lv._is_any_modal_open()),
+			str(lv.interact_target().get("kind", "")), str(land.card_open()), land._card_place])
+		await _frames(20)
+		await _press(&"interact")
+		ok = land.card_open() and land._card_place == id
+		print("  (info) a second press after 20 frames: %s" % str(ok))
+	return ok
 
 
 func _land_press(land: ValleyLand, id: String) -> Dictionary:
@@ -534,7 +572,7 @@ func _play(lv: LivingValley) -> void:
 	# ---- FISH at dusk, then EAT one of your own catch
 	await _earn(lv, 300)
 	_ok("EARN", "shifts at the forge fill the purse", _coin(lv) >= 300, str(_coin(lv)))
-	await _land_open(lv, land, "fishing")
+	await _land_open_trade(lv, land, "fishing")
 	await _land_press(land, "buy:rod")
 	var caught := 0
 	var casts := 0
@@ -547,7 +585,7 @@ func _play(lv: LivingValley) -> void:
 	await _land_leave(land)
 	_ok("REMARK", "a resident near the player remarks on the catch", await _hear(lv, w, "catch"), w.last_remark)
 	# ---- WORK: the quarry face, hard work for the needs
-	await _land_open(lv, land, "quarry")
+	await _land_open_trade(lv, land, "quarry")
 	await _land_press(land, "buy:pick")
 	var work0 := w.work_noted
 	var max_ex := 0.0
@@ -565,7 +603,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("WORK", "standing still at the card, the drain after the digging reads hard work (exertion > 1.4, idle is 0.7)", max_ex > 1.4, "max exertion=%.2f" % max_ex)
 	var stone := _goods(lv, &"stone")
 	var iron := _goods(lv, &"iron")
-	_ok("WORK", "the face gave stone into the pack", stone >= 3, "stone=%d iron=%d" % [stone, iron])
+	_ok("WORK", "the face gave stone into the pack (all three of its loose blocks, ore among them)", stone >= 1 and stone + iron >= 3, "stone=%d iron=%d" % [stone, iron])
 	await _land_leave(land)
 
 	# ---- EAT one of your own catch, hungry after the work
@@ -580,7 +618,7 @@ func _play(lv: LivingValley) -> void:
 	await _land_leave(land)
 
 	# ---- REMARK: the catch, and after a sale past the mark, the glut
-	await _land_open(lv, land, "buyer")
+	await _land_open_trade(lv, land, "buyer")
 	var n_fish := _goods(lv, &"meat_fish")
 	var rs := await _land_press(land, "sell:meat_fish")
 	await _land_leave(land)
@@ -606,12 +644,15 @@ func _play(lv: LivingValley) -> void:
 	await _hs_pick(hs, "leave")
 
 	# ---- the strip and the pen: sown and fed for the days to come
-	await _land_open(lv, land, "field")
-	await _land_press(land, "rent")
+	await _land_open_trade(lv, land, "field")
+	var rr := await _land_press(land, "rent")
+	print("  (info) rent at %.2f h purse=%d: %s" % [land._hour(), _coin(lv), String(rr.get("line", ""))])
 	await _breath(lv, 30.0)
 	var work1 := w.work_noted
 	var rt := await _land_press(land, "till")
 	_ok("WORK", "turning the strip is hard work too", bool(rt.get("ok", false)) and w.work_noted == work1 + 1, String(rt.get("line", "")))
+	if not land.keeper_here("field"):           # the farmer sells the seed
+		await _land_open_trade(lv, land, "field")
 	for c: String in ["turnip", "winter_rye", "barley", "wheat", "flax", "moonherb"]:
 		if land.choice_index("sow:" + c) >= 0:
 			_crop = c

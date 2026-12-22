@@ -1640,7 +1640,8 @@ New player commands (v0.3; ops appended, names as exposed):
   Building rows owned by the actor (§6.5, §6.9).
 - `directive {faction, kind, settlement}` (`OP_P_DIRECTIVE`, 2026-12-18): a leader's directive (§20.8). GDExtension:
   `submit_directive(actor_id, slot, kind, settlement_id, client_seq)` (faction = the actor's liege), with the reads
-  `directive_check(actor_id, kind, settlement_id)`, `get_directives()`, `get_realm_policy(faction_id)`,
+  `directive_check(actor_id, kind, settlement_id)` (also `cost`, what the decree takes from the treasury at once, and
+  `host`, the men it calls up: `directive_cost`, the figure the applier charges), `get_directives()`, `get_realm_policy(faction_id)`,
   `directive_rejections(since)` and `directive_kinds()`.
 
 There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
@@ -1881,6 +1882,21 @@ the treasury and raises `Settlement.walls` by one at once (a `BR_WALL` Building 
 `subkind` = `DirectiveKind`, importance 0.6); the daily pass lapses it with `PolicyRepealed` (cause = the enactment,
 importance 0.35). `DirectiveKind` values are the first policy tags of `PolicyEnacted.subkind` (§6.12); the M7
 `POLI` Policy instances may later absorb `DIRV`. State: `DIRV` (§15.2); knobs: staged (§13.1).
+
+**A ruler's war (`declare_war`, cloud U; `players.cpp` "a ruler's war").** Kinds are appended: `terms_white 7,
+terms_take_tribute 8, terms_pay_tribute 9, terms_take_town 10, terms_cede_town 11, recall_war 12` (applied at once, never
+held in `DIRV`) and `terms_dictated 13` (an event's `subkind` only; nobody issues it). A decree war's two hosts wait at home
+until `politics.war_march_hour` of the next morning; until then `recall_war` ends it at the cost of legitimacy (0.03).
+At that hour at most `politics.war_answer_max` neighbours join the named realm's host with their levy: realms that border
+either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
+its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
+help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
+payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+`war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
+a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
+50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;
+otherwise the town falls and the realm with it (`RealmFell`), and the player lives on as a subject. A player's realm is not
+annexed in peace. No draw anywhere; only worlds with a decree war or a player on a throne are touched.
 
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 

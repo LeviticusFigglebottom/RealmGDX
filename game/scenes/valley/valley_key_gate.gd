@@ -37,8 +37,8 @@ static func valley_pick(host: Object) -> Dictionary:
 ## The flat distance from the host's player to the valley's pick (INF when there is none).
 static func pick_distance(host: Object) -> float:
 	var t := valley_pick(host)
-	if t.is_empty():
-		return INF
+	if t.is_empty() or float(t.get("bias_deg", 0.0)) <= -InteractPick.PRIORITY_DEG:
+		return INF     # nothing, or a last resort (a drink where one wades, a shut stall): whatever else answers goes first
 	var a: Node3D = host.get(&"player_actor") as Node3D
 	if a == null or not (t.get("pos", null) is Vector3):
 		return INF

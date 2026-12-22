@@ -646,6 +646,30 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 	return out
 
 
+## The market stall's card (ValleyDeedsPresenter.open_stall): the row that sells the valley's map, at the innkeeper's
+## price and under the same choice id. [] once this slot has it, or where nobody sells it.
+static func stall_choices(lv: Node) -> Array:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	if self_r == null or self_r.book(lv) == null or not bool(self_r.mill.teller_row("pedlar").get("sells", false)):
+		return []
+	var slot := _slot(lv)
+	if (self_r.book(lv).slot(slot)["bought"] as Dictionary).has("map"):
+		return []
+	var tk: Dictionary = self_r._words("talk")
+	var price := int(tk.get("map_price", 12))
+	var s := _session(lv)
+	var surf: Object = s.get(&"surfaces") as Object if s != null else null
+	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
+	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
+		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}]
+
+
+## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.
+static func stall_buy(lv: Node, choice: String) -> String:
+	var self_r := _provider(lv, PROVIDER) as ValleyRumours
+	return self_r.buy(lv, choice.trim_prefix("rumours:")) if self_r != null and choice == "rumours:map" else ""
+
+
 ## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the
 ## farthest places, marked). Returns the trader's answer.
 func buy(lv: Node, ware: String) -> String:

@@ -213,7 +213,7 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 		var pb := session.price_board(dest)
 		for r: Dictionary in pb.get("goods", []):
 			if String(r.get("band", "fair")) in ["dear", "scarce"]:
-				news.append("They say %s is dear in %s just now (%d cp)." % [String(r["label"]).to_lower(), _place_name(dest), int(r["shop_buy_cp"])])
+				news.append("They say %s is dear in %s just now (%s)." % [String(r["label"]).to_lower(), _place_name(dest), VoiceWords.money(int(r["shop_buy_cp"]))])
 				break
 	var eta := String(p.get("eta_text", ""))
 	if eta != "" and dest != 0:
@@ -303,7 +303,7 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 		if session.purse != null:
 			session.purse.reconcile(slot)
 	var rep := _faction_deed(slot, "escort_caravan")
-	_journal(slot, "Saw a caravan safely on", "Walked beside the cart until the road was safe. The carters paid %d copper." % paid)
+	_journal(slot, "Saw a caravan safely on", "Walked beside the cart until the road was safe. The carters paid %s." % VoiceWords.money(paid))
 	return _done({"ok": true, "action": "escort", "outcome": "escort_completed", "traffic_id": tid, "caravan_id": cid,
 		"fee_cp": paid, "chronicle_deed_ok": bool(deed.get("ok", false)), "faction": rep})
 
