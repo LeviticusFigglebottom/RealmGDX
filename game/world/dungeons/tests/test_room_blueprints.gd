@@ -72,6 +72,12 @@ func _run() -> void:
 		for x in range(0, 11, 2):
 			(f5.props as Array).append({prop = "palisade", at = [x / 10.0, 0.62]})
 		_ok("F:B05", _has_rule(RoomBlueprints.validate(f5, lib.props, lib.play), "B05"), "planted B05 fault caught (a door walled off)")
+		var f11: Dictionary = fight.duplicate(true)
+		(f11.props as Array).append({prop = "plinth", at = [0.5, 0.5]})
+		_ok("F:B11", _has_rule(RoomBlueprints.validate(f11, lib.props, lib.play), "B11"), "planted B11 fault caught (a prop in the clear disc)")
+		var f12: Dictionary = base.duplicate(true)
+		f12.size = {w = [10.5, 12], d = [10.5, 12], h = [3, 4]}
+		_ok("F:B12", _has_rule(RoomBlueprints.validate(f12, lib.props, lib.play), "B12"), "planted B12 fault caught (too big for the generator's rooms)")
 		var f10: Dictionary = boss.duplicate(true)
 		f10.size = {w = [12, 14], d = [12, 14], h = [4, 5]}
 		_ok("F:B10", _has_rule(RoomBlueprints.validate(f10, lib.props, lib.play), "B10"), "planted B10 fault caught (cramped boss room)")

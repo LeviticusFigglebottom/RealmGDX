@@ -2,7 +2,7 @@ class_name RoomBlueprints
 extends RefCounted
 ## Dungeon room blueprints (cloud S, docs/cloud/s/BLUEPRINTS.md): load the active theme's programmes, blueprints and
 ## prop vocabulary (data packs merge rows by id before this reads them), validate them by the same rules as
-## tools/dungeon_blueprints/blueprint_lint.py (B01-B07, B10 here; B08/B09 programme coverage there and in
+## tools/dungeon_blueprints/blueprint_lint.py (B01-B07, B10-B12 here; B08/B09 programme coverage there and in
 ## test_room_blueprints), pick one for a room, and realize it in room-local metres. Pure data: no nodes, no voxels.
 ## Core code: the kinds, purposes and props are data ids; no theme nouns here.
 
@@ -147,7 +147,18 @@ static func validate(bp: Dictionary, props: Dictionary, play: Dictionary) -> Arr
 	var cell := float(FU.get("cell", 0.25))
 	var cap := float(FU.get("capsule_r", 0.28))
 	var keep := float(FU.get("door_keep_clear", 1.0))
-	var sizes := [Vector2(float(sz.w[0]), float(sz.d[0])), Vector2(float(sz.w[1]), float(sz.d[1]))]
+	var GE: Dictionary = play.get("generator", {})
+	if not GE.is_empty():
+		var box: Array = GE.get("boss_box" if boss else "room_box", [9.0, 11.75])
+		if float(sz.w[0]) > float(box[0]) + EPS or float(sz.d[0]) > float(box[0]) + EPS:
+			errs.append("B12 smallest size does not fit the generator's smallest room")
+		if float(sz.h[0]) > float(GE.get("boss_h_fit_max" if boss else "h_fit_max", 6.0)) + EPS:
+			errs.append("B12 lowest height above the level's room")
+	var disc_r := 0.0
+	if not GE.is_empty() and (boss or bool(bp.get("fight", false))):
+		disc_r = float(GE.get("boss_disc_r" if boss else "fight_disc_r", 4.0))
+	var sizes := [Vector2(float(sz.w[0]), float(sz.d[0])), Vector2(float(sz.w[0]), float(sz.d[1])),
+		Vector2(float(sz.w[1]), float(sz.d[0])), Vector2(float(sz.w[1]), float(sz.d[1]))]
 	for s_v: Variant in sizes:
 		var s: Vector2 = s_v
 		for lay: Array in layouts(bp):
@@ -173,6 +184,12 @@ static func validate(bp: Dictionary, props: Dictionary, play: Dictionary) -> Arr
 				for q: Dictionary in bl:
 					if q.cx + q.fw / 2.0 > kb[0] + 0.001 and q.cx - q.fw / 2.0 < kb[1] - 0.001 and q.cz + q.fd / 2.0 > kb[2] + 0.001 and q.cz - q.fd / 2.0 < kb[3] - 0.001:
 						errs.append("B06 %s %s" % [tag, String(q.id)])
+			if disc_r > 0.0:
+				for q: Dictionary in bl:
+					var dx := maxf(absf(q.cx - s.x / 2.0) - q.fw / 2.0, 0.0)
+					var dz := maxf(absf(q.cz - s.y / 2.0) - q.fd / 2.0, 0.0)
+					if Vector2(dx, dz).length() < disc_r - EPS:
+						errs.append("B11 %s %s in the clear disc" % [tag, String(q.id)])
 			var sq := clear_square(bl, s.x, s.y, cell)
 			if bool(bp.get("fight", false)) and sq < float(play.get("fight_clear", 8.0)) - 0.0001:
 				errs.append("B04 %s clear %.2f" % [tag, sq])
@@ -282,6 +299,8 @@ static func place_props(plist: Array, props: Dictionary, w: float, d: float, ent
 		var pid := pname(pr)
 		if not props.has(pid):
 			continue
+		if minf(w, d) < float(pr.get("min_side", 0.0)) - EPS:
+			continue   # furniture that comes only when the room is stretched this far
 		var at: Variant = pr.get("at", [0.5, 0.5])
 		if at is String:
 			free.append(pr)

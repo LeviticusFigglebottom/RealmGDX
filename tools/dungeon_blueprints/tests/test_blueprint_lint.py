@@ -131,3 +131,22 @@ def test_b01_prop_clash(tmp_path):
     p.write_text(json.dumps({"format": "realm-dungeon-blueprints", "props": {"pillar": {"size": [5, 5, 1], "blocks": True, "cover": "", "light": False, "climb": False}}, "blueprints": []}))
     ctx, _, _ = L.lint(ROOT, "fantasy", [str(p)])
     assert any(r == "B01" and "pillar" in m for (r, w, m) in ctx.errors)
+
+
+def test_b11_prop_in_clear_disc():
+    d = base_docs()
+    bp(d, "catacomb_ossuary_stacks")["props"].append({"prop": "plinth", "at": [0.5, 0.5]})
+    assert "B11" in rules_for(d, "catacomb_ossuary_stacks")
+
+
+def test_b12_too_big_for_the_generator():
+    d = base_docs()
+    bp(d, "catacomb_priest_cell")["size"] = {"w": [10.5, 12], "d": [10.5, 12], "h": [3, 4]}
+    assert "B12" in rules_for(d, "catacomb_priest_cell")
+
+
+def test_min_side_props_only_in_bigger_rooms():
+    _, props, _, _ = base_docs()
+    pl = [{"prop": "crate", "at": [0.2, 0.2], "min_side": 11.0}]
+    assert L.expand_props(pl, props, 9, 9) == []
+    assert len(L.expand_props(pl, props, 12, 12)) == 1
