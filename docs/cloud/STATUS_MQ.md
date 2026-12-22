@@ -90,8 +90,8 @@ at the door at seven. With too light a purse she says so. The card's hint sends 
 **Suites.** On the head `3be6991f`: flagon door 13/13, key as told 8/8, Esc takes the top 105/105. On the same code before it was split into commits: leaving 11/11, Marta 5/5, orientation live 16/16.
 While I was still writing the last rows, so not on the head: launcher 32/32, valley polish 21/21, m9-m14 32/32, first look 15/15, HUD layout, ten screens, extra screens, `test_health_and_minute` 5/5.
 op_lint, public_lint, theme_lint, l10n clean. Red: `test_live_play_fixes_b` 8/10 and `test_playable_wave3_wiring` 36/37 (508 codex entries, 507 expected), both the same without my commits (on 12539b2e);
-`test_playable_world_wiring` 23/24, as before; **`test_unified_playable_audit` 27/28 (the title's Settings, Credits and Load walk): being run on 12539b2e now, not yet known whether it is older than my commits.**
-One picture taken of the question at text size 1.0 and 1.5 (llvmpipe / NOT GPU-verified). QA's own `pt2` tests were not run.
+`test_playable_world_wiring` 23/24, as before; `test_unified_playable_audit` 27/28 (the title's Settings, Credits and Load walk), the same on 12539b2e.
+One picture taken of the question at text size 1.0 and 1.5 (llvmpipe / NOT GPU-verified). QA's `pt2` tests on the head: the valley 6/7, red only PT3 (the bout goes on when the hero is down: the PC's); the vault 3/3 (T's repairs, merged).
 
 ## INBOX 14:40 ET, answered
 
