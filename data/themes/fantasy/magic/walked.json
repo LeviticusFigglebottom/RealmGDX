@@ -46,6 +46,16 @@
   "ward": "A wall that stands for a minute.",
   "aura": "About you, for a few breaths."
  },
+ "statuses": {
+  "burning": "Alight",
+  "chilled": "Chilled",
+  "frozen": "Frozen fast",
+  "wet": "Soaked",
+  "off_balance": "Off balance",
+  "rotted": "Armour eaten",
+  "awed": "Recoils"
+ },
+ "stilled": "The bones lie quiet. This one will not rise again.",
  "plain": "Leave it plain",
  "write": "Write a new spell",
  "strike_out": "Strike out {name}",
@@ -64,6 +74,7 @@
   "broke": "You need {price} {coin}.",
   "known": "You know this already.",
   "book_full": "Your book holds {max} spells. Strike one out first.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
   "rot_today": "Your hands still smell of rot. Come back tomorrow.",
   "not_here": "You cannot learn that here.",
   "unknown_school": "You have not learned that school.",

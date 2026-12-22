@@ -105,10 +105,16 @@ static func _place_word(c: SpellCraft, place: String, field: String) -> String:
 ## the written spells): what it does to bodies (SpellField), what the law makes of it (MagicLaw), rot's stain.
 ## recipe: {substance, form, modifiers, will_cost, legality_class, plain}; `plain` = one of the known staff spells, whose
 ## hit the projectile or touch path already deals.
-static func left_hand(lv: Node, slot: int, recipe: Dictionary, _from: Vector3, _to: Vector3, _res: Dictionary) -> void:
+static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to: Vector3, res: Dictionary) -> void:
 	var c := craft(lv)
 	if c != null and String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
+	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+
+
+## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.
+func on_valley_tick(lv: Node, dt: float) -> void:
+	SpellField.of(lv).tick(dt)
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:

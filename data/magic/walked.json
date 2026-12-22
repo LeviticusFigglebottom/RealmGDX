@@ -26,5 +26,41 @@
   "table": {"near_prop": "wise_bench", "offset": [2.6, 0.0], "reach_m": 1.9},
   "shrine": {"pos": [88.0, -16.0], "offset": [0.0, 3.0], "reach_m": 2.4},
   "alley": {"law_place": "fence", "offset": [2.2, 0.8], "reach_m": 1.6}
+ },
+ "bodies": {
+  "doc": "What a spell does to a body (game/magic/spell_field.gd). base: raw damage per shape before the school's `hurt`, the recipe's strength and the body's armour. dtype: the damage words of data/monsters (the first the species knows, else the last). dead_from: a body whose weakness to sanctity is at least this recoils from it.",
+  "max_bodies": 32,
+  "max_flights": 8,
+  "base": {"touch": 26.0, "bolt": 22.0, "cone": 15.0, "wave": 17.0, "rune": 32.0, "aura": 5.0, "ward": 7.0},
+  "width_of": {"wide": 1.4, "focused": 0.7},
+  "shapes": {
+   "touch": {"reach_m": 2.0, "width_m": 0.45},
+   "bolt": {"reach_m": 34.0, "width_m": 0.25, "speed_mps": 24.0, "past_m": 1.5},
+   "cone": {"reach_m": 4.4, "half_deg": 34.0},
+   "wave": {"width_m": 1.0, "speed_mps": 9.0, "up_m": 0.9},
+   "rune": {"reach_m": 2.0, "keep": 4},
+   "ward": {"width_m": 1.6, "thick_m": 0.18, "high_m": 2.0, "cover_m": 2.6, "keep": 2, "again_s": 1.2},
+   "aura": {"reach_m": 2.4, "lasts_s": 6.0, "pulse_s": 1.0}
+  },
+  "turns": {"solid": ["earth", "cold"], "whole": 1.0, "counter": 0.9, "else": 0.6},
+  "schools": {
+   "heat": {"hurt": 1.0, "pierce": 0.3, "poise": 14.0, "dtype": ["heat"], "on_wet": 0.6},
+   "cold": {"hurt": 0.6, "pierce": 0.3, "poise": 10.0, "dtype": ["cold"]},
+   "charge": {"hurt": 0.95, "pierce": 0.6, "poise": 12.0, "dtype": ["charge", "shock"], "on_wet": 1.35, "leap_m": 4.0, "leap_wet_m": 8.0, "leap_hurt": 0.6},
+   "water": {"hurt": 0.25, "pierce": 0.1, "poise": 10.0, "dtype": ["water"], "shove_m": 1.6},
+   "earth": {"hurt": 0.9, "pierce": 0.1, "poise": 60.0, "dtype": ["earth", "crush"], "breaks_guard": true},
+   "rot": {"hurt": 0.55, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},
+   "sanctity": {"hurt": 0.3, "pierce": 0.3, "poise": 8.0, "dtype": ["sanctity"], "dead_from": 1.8, "hurt_dead": 0.8, "bones_m": 1.2,
+    "mend": {"touch": 22.0, "aura": 5.0, "ward": 3.0}, "hush_s": 12.0}
+  },
+  "statuses": {
+   "burning": {"s": 5.0, "every_s": 0.5, "raw": 3.0, "pierce": 0.7},
+   "chilled": {"s": 6.0, "pace": 0.5},
+   "frozen": {"s": 1.6, "again_s": 9.0},
+   "wet": {"s": 12.0},
+   "off_balance": {"s": 5.0, "poise_left": 0.4},
+   "rotted": {"s": 180.0, "bare": 0.2, "bare_max": 0.6, "taken": 1.25, "deal": 0.7, "calm_s": 10.0},
+   "awed": {"s": 3.0, "hold_s": 1.2, "shove_m": 1.1, "pace": 0.4}
+  }
  }
 }
