@@ -48,6 +48,11 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 - **The lens outdoors** (`PlayerController._track_open`): on his guard, not locked, with a foe before him within 2.4 m, the lens goes over the roomier shoulder
   and turns 0.3 rad, as it does indoors; the aim does not turn. Not in the saddle, and not for somebody he only talks to. Gate: `game/actors/player/tests/test_open_shoulder.gd`.
+- **Reach is measured, not guessed**: `profiles.json` `own_reach` holds [cut, thrust] of every weapon that is not its archetype's own, taken from its model. Before, reach was
+  worked out from `weapons.json` and was wrong by up to 0.46 m (great sword).
+- **Points**: a rapier and a stiletto lead with the thrust, as a spear does, and a rapier's thrust does its point's damage (`WeaponLoadoutController.point_mult`).
+- **Who puts the weapon away on horseback** (agreed with the motion lane): the blow decides, `VoxelRig.stowed` obeys, nobody else moves the node. `SaddleFight.wants_weapon()` says when it
+  must be in the hand (always for a shaft: a lance strikes with no blow of the FSM's), `ArmsWorn.rest()` says where it hangs.
 - `measure_weapon_reach.gd -- items=<ids>` prints how far a weapon's own model reaches beside what the table says.
 
 ## Stage four, round five (2026-12-21)
