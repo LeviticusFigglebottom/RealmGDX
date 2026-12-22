@@ -4,11 +4,48 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| all (merge of 1-6) | `claude/cloud-u-all` | `5ed819da` (on `cloud-z-all` `160c803b`) | gates green on the merge; measured ride running | U suites on the merge: road_life_model 37/37, wayside_model 30/30, rumours_model 24/24, rumours_journey 12/12, wayside_journey 25/25 (after a test fix, below), road_life_journey 23/23; neighbours wild_director 35/35, valley_life_hook 5/5, wild_encounters_journey 22/22; 0 SCRIPT ERROR. data_tools 76/76, overhaul OK, datalint 0, input strict 0, save_audit OK, theme_lint 0 T01 (12970 = baseline), l10n strict 0/0, raw_rng 0, config_reach 0 errors, fork_drift fresh. No Makefile (no `make lint`) | `chronicle/` unchanged by U (the base's own chronicle change came from z-all). Photo lists: `docs/cloud/u/TRAFFIC.md`, `WAYSIDE.md`, `RUMOURS.md` (llvmpipe / NOT GPU-verified: no frames taken). Look specs for parties, scenes and animals in TRAFFIC.md and WAYSIDE.md |
-| 1 traffic | `claude/cloud-u-traffic` | `baa42fba` | done | model 37/37, journey 23/23 | 13 kinds of party; `road_life_view.gd` draws with the shared rig factory and CreatureCrowd. Knob `travel.traffic_density` is a data value (schema knob needs `knob_ids.h`: request in TRAFFIC.md) |
-| 2+3 wayside, animals | `claude/cloud-u-wayside` | `d5d3c475` | done | model 30/30, journey 25/25 | knobs `travel.wayside_life`, `travel.wildlife` are data values (schema request in WAYSIDE.md); `game/ai/wildlife_herds.gd` +4 public functions |
-| 4+5 rumours, map | `claude/cloud-u-rumours` | `d2f03574` | done | model 24/24, journey 12/12 | `living_valley.gd` 3 lines (map pins fed with the region off too, plus the map-knowledge marks); `valley_talk.gd` 2 lines. The PC draws the fog, roads by class, mark states and filters from `MapKnowledge.snapshot`; which screen (MapScreen or the Atlas overlay) is a UI-lane call |
-| 6 measured ride | `claude/cloud-u-ride` | `ff866019` | harness done; full ride on the merge running | judge 12/12 planted faults; base fails as expected | - |
+| all (merge of 1-6) | `claude/cloud-u-all` | `f97d0ee9` (on `cloud-z-all` `c2c1212d`) | **READY** (gates run on `a0ee959f` = z-all `7f185fd3`; the last z-all commits after it change docs and two W tests only) | Results on the fresh merge, below this table | Merge this one branch. See "For the PC" below the table |
+| 1 traffic | `claude/cloud-u-traffic` | `baa42fba` | done, in `all` | model 37/37, journey 23/23 | `docs/cloud/u/TRAFFIC.md` |
+| 2+3 wayside, animals | `claude/cloud-u-wayside` | `d5d3c475` | done, in `all` (its journey test was fixed on `all`) | model 30/30, journey 25/25 | `docs/cloud/u/WAYSIDE.md` |
+| 4+5 rumours, map | `claude/cloud-u-rumours` | `d2f03574` | done, in `all` | model 24/24, journey 12/12 | `docs/cloud/u/RUMOURS.md`, `MAP.md` |
+| 6 measured ride | `claude/cloud-u-ride` | `ff866019` | done, in `all` | 17/17 on the merge, six presets | `docs/cloud/u/RIDE.md` |
+
+**Gates on the fresh merge `a0ee959f`:**
+- U suites: road_life_model 37/37, wayside_model 30/30, rumours_model 24/24, wayside_journey 25/25,
+  road_life_journey 23/23.
+- rumours_journey: 12/12 on re-run. The first run crashed once after RJ7 (details in the log below).
+- Neighbours: wild_director 35/35, valley_life_hook 5/5, wild_encounters_journey 22/22.
+- Measured ride 17/17: all six presets inside the bands, and the dead-road planted fault caught.
+- 0 SCRIPT ERROR.
+- data_tools 76/76, overhaul OK, datalint 0, input strict 0, save_audit OK, theme_lint 0 T01 (12970 = baseline),
+  l10n strict 0/0, raw_rng 0, config_reach 0 errors, fork_drift fresh.
+- `test_z_long_play` (z-all's own, run because U shares the interact key): result to follow.
+- Not run: the full core profile. There is no `make lint` (no Makefile).
+
+**For the PC:**
+- **No `chronicle/` change by U.** The base's `chronicle/` and `gdx_figure/` changes come from z-all itself.
+- **Knobs:** three are data values read from the journey's overrides: `travel.traffic_density`,
+  `travel.wayside_life`, `travel.wildlife` (0..3). Request: append them to the schema. That changes the knob ids and
+  count pins, so U left it.
+- **PC-lane and shared edits:**
+  - `living_valley.gd`: 3 lines (map pins fed with the region off too, plus the map-knowledge marks)
+  - `valley_talk.gd`: 2 lines
+  - `valley_life.gd`: 3 providers
+  - `valley_session.gd`: 3 subsystem lines
+  - `game/ai/wildlife_herds.gd`: +4 public functions
+  - `registries.json`: +3 entries; `SAVES.md`: +4 rows
+- **Map UI:** the UI lane draws the fog, roads by class, a look per mark state and the filters from
+  `MapKnowledge.snapshot`. Which screen they belong on is a UI-lane call: today the marks reach MapScreen as plain
+  pins, while the valley's map key opens the Atlas overlay.
+- **Photo lists:** TRAFFIC.md, WAYSIDE.md, RUMOURS.md. No frames were taken: llvmpipe / NOT GPU-verified.
+- **Look specs:** per kind of party, scene and animal, in TRAFFIC.md and WAYSIDE.md (from the owner's
+  creative-liberty note).
+- **Not done:**
+  - Region roads (`REALM_REGION=1`) are built by part 1 but no part drives them end to end; parts 2-5 read the
+    valley only.
+  - The map is not yet sold at the market stalls: Marta sells it instead, because the stall card is not U's.
+  - Scenes beside the road can change in view at a two-hour spell's edge.
+  - No owls or bats: WildlifeHerds has no bodies for them.
 
 ## Log
 
@@ -32,3 +69,13 @@
   clock passed 20:00 during the test's walk, and the scene it picked ended its two-hour spell before the player got
   there. The test now walks once more, to the nearest scene, when that happens: 25/25. A scene can still change in view
   at a spell's edge; that is listed in WAYSIDE.md's limits. Full measured ride started.
+- **2026-12-22 ~07:10 UTC:** z-all moved twice more and was merged both times: `3da67a6a`, then `7f185fd3` (a large
+  integration merge that included `gdx_figure/`, so the toolchain was rebuilt). Every gate was re-run on each merge.
+  Measured ride after U, on all six presets (20 km each): 29-35 things met per km of 23-31 kinds; road 15-22 per km,
+  wayside 4.6-6 per km, herds 6-7 per km. Before U (old_empire): 17.5 per km of 8 kinds, with nothing beside the road.
+  Headless frame mean 11-12 ms, p95 27-39 ms (llvmpipe / NOT GPU-verified). Details in `docs/cloud/u/RIDE.md`.
+- **Intermittent crash, not U's as far as can be seen:** on `a0ee959f`, `test_rumours_journey` crashed once (signal 11),
+  right after RJ7. The engine reported "/root: The caller thread can't call the function `propagate_notification()`
+  on this node" first. The re-run passed 12/12, and two earlier runs on the previous merges passed too. U's folders
+  contain no thread code, and the integration diff adds none. Probably a race in an existing worker thread (the voxel
+  meshing?). Watch for it in the PC's runs.
