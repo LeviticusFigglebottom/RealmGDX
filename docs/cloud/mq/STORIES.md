@@ -127,7 +127,7 @@ refused at the start and put aside later.
 A theme other than the default re-words the lines without touching their structure. `StoryEngine.themed(base, sub)`
 (called once per file when `words()` / `lines()` load; the caches drop when `ThemeData.active_id()` changes) reads
 `data/themes/<active>/stories/stories.json` and `.../stories/lines/<id>.json` and lays their words over the base with
-`StoryEngine.over_words`. A theme file has no such file: the base as it is. The default theme never reads one.
+`StoryEngine.over_words`. A theme with no such file: the base as it is. The default theme never reads one.
 
 - **Keyed like the base, words only.** A line file holds `title`, `summary`, `args` words, `roles.<id>.label`, and per
   stage `prompt` / `title` / `body` / `journal`, `choices.<choice id>.{text, hint, result}`, `clock.text`, and
