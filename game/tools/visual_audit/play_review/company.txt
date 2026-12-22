@@ -75,3 +75,11 @@ shot la_aboard
 hold move_forward 4
 shot la_rowing
 film la_row 6 0.5
+hour 10
+at 5 45 9 50 -0.1
+shot la_agent
+walk 8 49 4
+key interact
+shot la_agent_card
+cam 4 3 44 12 0.5 53 60
+shot la_plot

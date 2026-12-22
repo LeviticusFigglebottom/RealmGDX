@@ -679,7 +679,7 @@ func _sync_bodies(lv: Node) -> void:
 			"board":
 				si.prop("wanted_post", StandIns.low_ground(world, at, 0.7), StandIns.yaw_to(at, Vector3(at.x, 0.0, at.z + 10.0)), true)
 			"lair":
-				var lk: Dictionary = (VillainRoll.words().get("looks", {}) as Dictionary).get("cult" if String(v.get("kind", "")) == "cult" else "band", {})
+				var lk: Dictionary = (VillainRoll.words().get("looks", {}) as Dictionary).get("cult" if String(v.get("kind", "")).begins_with("cult") else "band", {})
 				var face := StandIns.yaw_to(at, Vector3(0.0, 0.0, 60.0) if at.z > 0.0 else Vector3.ZERO)
 				var fwd := Vector3(sin(face), 0.0, cos(face))
 				var side := Vector3(fwd.z, 0.0, -fwd.x)
