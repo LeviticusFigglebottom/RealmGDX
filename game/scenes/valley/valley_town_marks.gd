@@ -99,6 +99,7 @@ func _watch(site: ValleyMatterSite) -> void:
 const OUT_AFTER_S := 15.0              # a fire dies down and flares up again: it is out when nothing has burned this long
 var _other := 0
 const EMBERS_S := 40.0                 # ... or when it has eaten nothing more of the house this long, though embers glow
+const CHANGE_M := 30.0                 # nearer than this the change from the live house to the baked one would be seen
 const LEFT_M := 90.0                   # every player farther than this: the house is left to burn
 var _looked := 0
 var _eaten := {}                       # house -> [percent lost, msec when that last grew]
@@ -113,6 +114,11 @@ func _watch_out() -> void:
 		return
 	_looked = now
 	for site: ValleyMatterSite in _caster.sites:
+		# The fire is over and nobody stands before it: the baked ruin takes the live site's place (its beams lie as beams,
+		# its ash in uneven heaps; the simulation's powder settles in even steps).
+		if String(marks.house(town, site.site_id).get("state", "")) in ["burnt", "scorched", "scaffold"] and _far(site, CHANGE_M):
+			_caster.remove_site(site)
+			return
 		if not _quiet.has(site.site_id) or String(marks.house(town, site.site_id).get("state", "")) != "burning":
 			continue
 		var lost := _lost(site)
@@ -141,9 +147,9 @@ var caster_of := Callable()            # () -> ValleySpellCaster, made on first 
 var _lit := {}                         # house -> the day its live fire was lit
 
 
-func _far(site: ValleyMatterSite) -> bool:
+func _far(site: ValleyMatterSite, m := LEFT_M) -> bool:
 	for a: Variant in world.get(&"players"):
-		if is_instance_valid(a) and (a as Node3D).global_position.distance_to(site.xf.origin) < LEFT_M:
+		if is_instance_valid(a) and (a as Node3D).global_position.distance_to(site.xf.origin) < m:
 			return false
 	return true
 
