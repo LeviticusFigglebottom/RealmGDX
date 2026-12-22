@@ -95,5 +95,15 @@ built from plans on the player's own land outside town and reuses whatever X lan
   (build hooks, save registrations, CI rows, `SAVES.md`, `data/packs/registries.json`; mod_lint fixture regenerated).
   Integration fix: own bed / plot camping now rests Needs: Full. New round started: `claude/cloud-n-weave`.
   **PC merge notes:** shared-file edits are listed per part above and in `docs/cloud/n/reach/*.md`; PC-lane dirs
-  untouched except none (`game/ui`, `game/rig`, menu scenes, settlement/region, dungeons: no edits). New save
+  untouched (`game/ui`, `game/rig`, menu scenes, settlement/region, dungeons, chronicle/: no edits; checked by diff). New save
   sections: `valley_land` (ECON), `valley_needs`, `valley_homestead`, `n_water` (TRVL); rows in `docs/SAVES.md`.
+- 00:10 UTC weave done and fast-forwarded into `claude/cloud-n-all` (`ValleyWeave`, data `data/ai/valley_weave.json`):
+  family moves into the finished homestead (door lot residents know; toast, notice, door greeting; fixed the family
+  reading the homestead's `house_ready`, true at a bare plot, instead of "finished"); residents within 6 m remark on a
+  catch, harvest, hunt, glut, shop, boat or war gear (each kind once a day, <=6 a day, >=20 s apart); till/harvest/dig/
+  hunt/rowing count as exertion for Needs: Full; **bug fixed:** the fishing card's "Cook a fish" never fed the player
+  (the bus `eat` requires `item`; the fish left the pack, hunger stayed); eat your own grain/eggs/meat; quarry stone
+  proven to reach the builders' pile. `docs/FORK_DRIFT.md` refreshed (1712 -> 1726 scripts; no new drift).
+  Open: remark bounds not saved (a line may repeat after load); spouse waits on the doorstep at night (no interior).
+- 00:15 UTC round 3 started: `claude/cloud-n-clock` investigates two agents' reports that one sleep (and maybe
+  midnight) moves the days twice, which would double crop, shop, fever and child timings.
