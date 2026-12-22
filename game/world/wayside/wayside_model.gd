@@ -260,7 +260,7 @@ static func scenes(d: Dictionary, sites: Array, roads: Dictionary, world: Dictio
 	for rid: String in roads.keys():
 		var have := 0
 		for sc: Dictionary in chosen:
-			if String(sc["road"]) == rid:
+			if String(sc["road"]) == rid and String(sc["kind"]) != "trace":
 				have += 1
 		targets[rid] = maxi(0, roundi(float((roads[rid] as Dictionary).get("open_len", 0.0)) / mean_gap * mult) - have)
 	for c: Dictionary in cands:

@@ -210,7 +210,7 @@
   "traces": {
     "doc": "What happened here, from the Chronicle's positioned history (get_poi_events) and sites (get_sites: battlefield, burial, mass_grave, plague_pit) within reach_km of the home settlement, newest first, at most max on the valley's roads. War adds war traces (burned_camp, abandoned_field) where peaceful scenes would be.",
     "reach_km": 60.0,
-    "max": 4,
+    "max": 3,
     "years": 40,
     "kinds": {
       "battle": {"title": "Grave mounds", "prompt": "[E] Read the grave marker", "body": "Low mounds in a row by the road, a split shield nailed to a post. Here, in the year {year}, {what}."},
