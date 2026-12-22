@@ -136,14 +136,14 @@ const _SEASON_ORDER := {"Spring": 0, "Summer": 1, "Autumn": 2, "Winter": 3}
 
 ## Fallback noble roster when a standalone test doesn't pass enough live Chronicle notables.
 const FALLBACK_KNIGHTS := [
-	{"name": "Ser Aldric Thorne",    "role": "knight",  "culture": "hearthfolk", "skill": 72},
-	{"name": "Dame Isolde Ashford",  "role": "captain", "culture": "imperial",   "skill": 76},
+	{"name": "Ser Anselm Thorne",    "role": "knight",  "culture": "hearthfolk", "skill": 72},
+	{"name": "Dame Aveline Ashford",  "role": "captain", "culture": "imperial",   "skill": 76},
 	{"name": "Ser Brennan Blackoak", "role": "noble",   "culture": "clanfolk",   "skill": 69},
-	{"name": "Lady Rowan Redmere",   "role": "noble",   "culture": "fenfolk",    "skill": 74},
+	{"name": "Lady Rosamund Redmere",   "role": "noble",   "culture": "fenfolk",    "skill": 74},
 	{"name": "Ser Ulfgar Frosthelm", "role": "champion","culture": "fjordfolk",  "skill": 78},
 	{"name": "Ser Gareth Ironwood",  "role": "knight",  "culture": "forgefolk",  "skill": 71},
 	{"name": "Dame Morwenna Vale",   "role": "noble",   "culture": "hedgefolk",  "skill": 70},
-	{"name": "Ser Torin Sunlance",   "role": "knight",  "culture": "imperial",   "skill": 75},
+	{"name": "Ser Tristram Sunlance",   "role": "knight",  "culture": "imperial",   "skill": 75},
 ]
 
 var world_seed: int = 1

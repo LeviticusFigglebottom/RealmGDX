@@ -2,7 +2,7 @@ extends SceneTree
 ## Wave 8A Living Valley Road Encounters Verification Suite (36 Gates).
 ##
 ## Verifies end-to-end inside live LivingValley (booted via RealmLauncher):
-##   1. Grounded mounting of all 3 Belongard valley roadside encounters (`salt_caravan`,
+##   1. Grounded mounting of all 3 Belorgard valley roadside encounters (`salt_caravan`,
 ##      `road_patrol`, `wandering_minstrel`), terrain clearance <= 0.15 m, non-overlap
 ##      against Wave 7 Activity Stations, Wave 5 Waystones, buildings & legacy anchors.
 ##   2. Deterministic patrol locomotion (`tick_encounters`) smoothly moves and turns

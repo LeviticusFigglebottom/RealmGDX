@@ -204,8 +204,8 @@ const GUILD_CATALOG := [
 ]
 
 const APPRENTICE_FIRST_NAMES := [
-	"Bram", "Edith", "Toby", "Maren", "Haldor", "Sybilla",
-	"Corin", "Tamsin", "Oswin", "Freya", "Gareth", "Isolde",
+	"Hob", "Edith", "Toby", "Elsbeth", "Haldor", "Sybilla",
+	"Corin", "Tamsin", "Oswin", "Freya", "Piers", "Amice",
 ]
 
 const APPRENTICE_EPITHETS := [

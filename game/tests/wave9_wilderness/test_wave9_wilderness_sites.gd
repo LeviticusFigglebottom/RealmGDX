@@ -2,7 +2,7 @@ extends SceneTree
 ## Wave 9C Living Valley Wilderness Exploration Sites Verification Suite (38 Gates).
 ##
 ## Verifies end-to-end inside live LivingValley (booted via RealmLauncher):
-##   1. Grounded mounting of all 4 Belongard countryside wilderness landmarks
+##   1. Grounded mounting of all 4 Belorgard countryside wilderness landmarks
 ##      (`herbalist_glade`, `standing_stone_shrine`, `wildlife_tracking_blind`, `quarry_outcrop`),
 ##      abs(y - terrain_h) <= 0.15 m, safe clearance >= 6.0 m from ALL 5 Waystones,
 ##      6 Wave 7 Activity Stations, 3 Wave 8A Road Encounters (including patrol endpoints),

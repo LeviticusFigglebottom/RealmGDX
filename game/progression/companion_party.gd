@@ -224,7 +224,7 @@ func _init_default_catalog() -> void:
 		{
 			"companion_id": "comp_torin",
 			"person_id": 72057594037928005,
-			"name": "Torin Blackbow",
+			"name": "Torin Fairley",
 			"archetype": "pragmatic_ranger",
 			"weapon_family": "ranged",
 			"quirk": "counts crow flights before setting camp",
@@ -242,7 +242,7 @@ func _init_default_catalog() -> void:
 		{
 			"companion_id": "comp_hilda",
 			"person_id": 72057594037928006,
-			"name": "Hilda Hearthguard",
+			"name": "Hilda Brennick",
 			"archetype": "fierce_shieldmaiden",
 			"weapon_family": "heavy",
 			"quirk": "carves notches on her axe haft after tough fights",

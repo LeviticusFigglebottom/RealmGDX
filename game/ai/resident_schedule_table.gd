@@ -6,6 +6,8 @@ extends RefCounted
 ## their window. tools/ai_schedules/schedules.py does the same in Python and writes docs/ai-schedules/golden.json,
 ## which game/ai/tests/test_resident_schedules.gd checks this file against.
 
+const ValleyNames := preload("res://people/valley_names.gd")
+
 var cast: Dictionary = {}
 var world_seed := 1
 var jitter_min := 20
@@ -28,6 +30,7 @@ var _rows: Dictionary = {}       # row key -> data row
 var _brains: Dictionary = {}     # row key -> NpcBrain
 var _zone_map: Array = []
 var _seated: Array = []
+var _taken_first: Dictionary = {}   # first names the name pools have given out (no two generated residents share one)
 
 
 func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
@@ -60,16 +63,16 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 		brain.home_zone = NpcBrain.default_home_zone_for(brain.role)
 		_brains[key] = brain
 		var n := maxi(1, int(r.get("count", 1)))
-		var pool: Array = (r.get("name_pool", []) as Array).duplicate()
+		var pool: Array = r.get("name_pool", []) as Array
 		for i in n:
 			var pkey := key if n == 1 else "%s_%d" % [key, i]
 			var full := String(r.get("name", key))
 			var speaker := String(r.get("speaker", full))
 			if not pool.is_empty():
-				# Generated people: a real name each, no repeats, the same on every run of this world.
+				# Generated people: a real name each, the same on every run of this world, never a hand-written
+				# person's first name nor one another generated resident already has (ValleyNames, VOICE.md 6).
 				var pick := RealmRng.draw_int_range(world_seed, AiData.key_id(key), RealmRng.STREAM_GEN_NAME, i, 0, 0, pool.size() - 1)
-				full = String(pool[pick])
-				pool.remove_at(pick)
+				full = ValleyNames.pick(pool, pick, _taken_first)
 				speaker = full
 			var shift := 0
 			if with_jitter and jitter_min > 0:

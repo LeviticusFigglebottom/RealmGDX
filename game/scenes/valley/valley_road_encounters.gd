@@ -2,7 +2,7 @@ class_name ValleyRoadEncounters
 extends Node3D
 ## Playable Living Valley Roadside 3D Encounters (Wave 8A).
 ##
-## Mounts 3 distinct, grounded, living 3D roadside encounters along the Belongard / Draidor
+## Mounts 3 distinct, grounded, living 3D roadside encounters along the Belorgard / Draidor
 ## valley roads (strictly non-overlapping with Wave 5 Waystones, Wave 7 Activity Stations,
 ## hamlet buildings, perimeter trees, and legacy interact anchors):
 ##   1. salt_caravan       -> Salt-Merchant Caravan (CaravanRouteSim + ItemLedger + RumourContractEngine)
@@ -318,7 +318,7 @@ func _seed_fallback_mercenary_board() -> void:
 		mercenary_sim.realms[1] = {
 			"id": 1,
 			"name": "Belorgard March",
-			"leader_name": "Warden Aldric",
+			"leader_name": "Warden Godwin",
 			"capital": 1001,
 			"wars": 1,
 			"alive": true,
@@ -511,7 +511,7 @@ static func _grounded_world_pos_for_voxel(world: ValleyWorld, vox: Vector3i) -> 
 	return ValleyGround.grounded_voxel(world, vox)
 
 
-## Grounds and mounts all 3 Belongard Valley roadside encounters on `world`.
+## Grounds and mounts all 3 Belorgard Valley roadside encounters on `world`.
 func build_encounters(world: ValleyWorld, build_visuals: bool = true) -> Array[Dictionary]:
 	_torn_down = false
 	_clear_visual_nodes()

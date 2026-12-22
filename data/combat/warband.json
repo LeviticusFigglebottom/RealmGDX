@@ -118,7 +118,7 @@
     "default": {"archetype": "arming_sword", "tier": "steel", "shield": "", "hp": 95.0, "attack_damage": 13.0, "armor_pierce": 0.12, "poise_damage": 16.0, "move_speed": 3.4}
   },
   "names": {
-    "first": ["Aldo", "Brenna", "Cobb", "Derwen", "Edric", "Falla", "Garret", "Hild", "Ivo", "Jory", "Kester", "Linnet", "Madoc", "Nell", "Osric", "Perrin", "Quenna", "Rafe", "Sabe", "Tamsin", "Ulric", "Wenna"],
+    "first": ["Aldo", "Brenna", "Cobb", "Derwen", "Eudo", "Falla", "Garret", "Elfled", "Ingram", "Wulf", "Kester", "Linnet", "Madoc", "Nesta", "Oswy", "Perrin", "Quenna", "Rafe", "Selwyn", "Tilda", "Ulric", "Wenna"],
     "by": ["of the Yard", "Longstride", "Ashford", "the Younger", "Brook", "Thatch", "Millward", "Redhand", "Crane", "Oakes"]
   },
   "fight": {
