@@ -18,6 +18,7 @@ const DROP_M := 26.0               # and let go outside this
 ## 75 degree view the 1/32 m cells take over at about 14 m and the 1/16 m ones at about 32 m.
 const EDGE_HALF := 0.020
 const EDGE_UNIT := 0.046
+const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.5, 0.0))   # where a hand that is not showing is
 
 ## Off: every figure is drawn the way it was before (its coarse part meshes). Headless runs have nobody to look, so
 ## they keep the old path unless a test turns this on.
@@ -28,6 +29,7 @@ var ok := false
 var base := {}                     # group key -> ArrayMesh
 var full := {}
 var build_us := 0
+var face: FaceMesh                 # the moving part of the near mesh's face, once that is made
 
 
 static func usable() -> bool:
@@ -61,45 +63,79 @@ func release() -> void:
 	sculpt.sculptor = null           # the grids are big and cheap to make again from the list
 
 
-func _grids() -> RefCounted:
-	if sculpt.sculptor == null:
+func _grids(clean := false) -> RefCounted:
+	if sculpt.sculptor == null or (clean and sculpt.painted):
 		sculpt.sculpt()
 	return sculpt.sculptor
 
 
-## A group's own bones plus the interchangeable ones that ride them (`faces` false: hands only).
-static func _with_extras(bones: PackedInt32Array, faces: bool) -> PackedInt32Array:
-	var out := bones.duplicate()
-	for e: StringName in FigureOps.EXTRA:
-		var p := FigureSculpt.parent_of(e)
-		if (faces or p != &"head") and bones.has(FigureOps.bone_index(p)):
-			out.append(FigureOps.bone_index(e))
-	return out
+## The near face, made on the head as it was carved (before the far one is painted on it).
+func _face() -> FaceMesh:
+	var f: Dictionary = sculpt.spec.get("face", {})
+	if face == null and not f.is_empty() and f.has("num") and f.get("hat", "") != "bascinet" and not f.get("sealed", false):
+		face = FaceMesh.build(f, sculpt.ops, _grids(true), float(sculpt.ops.physique.get("head", 1.0)))
+	return face
 
 
-static func _rest_face() -> PackedInt32Array:
-	return FigureSculpt.folded().slice(0, 6)
+## A group's bones with the cloth that hangs from them.
+static func _dressed(bones: PackedInt32Array) -> PackedInt32Array:
+	return bones + PackedInt32Array([FigureOps.bone_index(&"skirt")]) if bones.has(0) else bones
 
 
 func bake_base(groups: Array) -> void:
 	var s := _grids()
+	sculpt.paint_far()
+	sculpt.sway(false)
 	for bones: PackedInt32Array in groups:
 		var k := key(bones)
 		if base.has(k):
 			continue
-		var set_b := _with_extras(bones, false)
-		base[k] = _mesh([_handed(s.call(&"bake", set_b, 2, _rest_face(), true), bones, true), _handed(s.call(&"bake", set_b, 4, _rest_face(), true), bones, true)], [EDGE_UNIT])
+		var none := PackedInt32Array()
+		base[k] = _mesh([_handed(s.call(&"bake", _dressed(bones), 2, none, true), bones, true), _handed(s.call(&"bake", _dressed(bones), 4, none, true), bones, true)], [EDGE_UNIT])
 
 
 func bake_full(groups: Array) -> void:
-	var s := _grids()
+	face = null                       # made anew: its corners go into the mesh and are not kept
+	var s := _grids(true)
+	var none := PackedInt32Array()
+	sculpt.sway(true)
+	var near := {}
 	for bones: PackedInt32Array in groups:
 		var k := key(bones)
 		if full.has(k):
 			continue
-		var set_b := _with_extras(bones, false)
-		full[k] = _mesh([_handed(s.call(&"bake", _with_extras(bones, true), 1, PackedInt32Array(), true), bones, false),
-			_handed(s.call(&"bake", set_b, 2, _rest_face(), true), bones, true, true), _handed(s.call(&"bake", set_b, 4, _rest_face(), true), bones, true, true)], [EDGE_HALF, EDGE_UNIT])
+		near[k] = _handed(s.call(&"bake", _dressed(bones), 1, none, true), bones, false)
+		if bones.has(2) and _face() != null:
+			near[k] = _append(near[k], face.arrays())
+	sculpt.paint_far()
+	for bones: PackedInt32Array in groups:
+		var k := key(bones)
+		if near.has(k):
+			full[k] = _mesh([near[k], _handed(s.call(&"bake", _dressed(bones), 2, none, true), bones, true, true), _handed(s.call(&"bake", _dressed(bones), 4, none, true), bones, true, true)], [EDGE_HALF, EDGE_UNIT])
+	if face != null:
+		face.forget()
+
+
+## The near mesh's arrays without its LODs (tools that look at it offline).
+func near_arrays(bones: PackedInt32Array) -> Array:
+	var s := _grids(true)
+	sculpt.sway(true)
+	var a := _handed(s.call(&"bake", _dressed(bones), 1, PackedInt32Array(), true), bones, false)
+	return _append(a, face.arrays()) if bones.has(2) and _face() != null else a
+
+
+## Two sets of skinned arrays as one.
+static func _append(a: Array, b: Array) -> Array:
+	if a.is_empty() or b.is_empty():
+		return b if a.is_empty() else a
+	var first := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var idx: PackedInt32Array = (b[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+	for i in idx.size():
+		idx[i] += first
+	a[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX] + idx
+	for c: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		a[c] = a[c] + b[c]
+	return a
 
 
 ## Adds the hands (HandMesh) and the gloves' cuffs of a group's bones to its baked arrays. `far` draws the plain ones; the
@@ -192,7 +228,15 @@ static func _mesh(levels: Array, edges: Array) -> ArrayMesh:
 
 ## Unskinned mesh of one bone in the bone's own space: the first-person sleeves.
 func bone_mesh(bone: StringName) -> ArrayMesh:
-	return _plain(_grids().call(&"bake", PackedInt32Array([FigureOps.bone_index(bone)]), 1, FigureSculpt.folded(), false))
+	var a: Array = _grids(true).call(&"bake", PackedInt32Array([FigureOps.bone_index(bone)]), 1, FigureSculpt.folded(), false)
+	if bone == &"head" and _face() != null:
+		a.resize(Mesh.ARRAY_MAX)
+		for c: int in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+			a[c] = PackedInt32Array() if c == Mesh.ARRAY_BONES else PackedFloat32Array()
+		a = _append(a, face.arrays())
+		a[Mesh.ARRAY_BONES] = null
+		a[Mesh.ARRAY_WEIGHTS] = null
+	return _plain(a)
 
 
 ## Unskinned mesh of one hand in a shape, or of the cuff (about the wrist joint).

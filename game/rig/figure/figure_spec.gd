@@ -54,6 +54,7 @@ const ONE_SIDED := {
 	wounds = "a lost hand, lost fingers, a burnt forearm",
 	sash = "the sash's end hangs on the left thigh",
 	spaulders = "a soldier of fortune's single shoulder plate",
+	drapes = "a toga or a palla over the left shoulder, a coat folded to the right, a satchel, a brooch, patches of patchwork",
 }
 
 
@@ -61,6 +62,11 @@ static func even(s: Dictionary) -> void:
 	s.patches = 0
 	s.wounds = {}
 	s.mats.erase(&"sash")
+	for x: String in ["toga", "palla", "patchwork", "brooch"]:
+		(s.get("extras", {}) as Dictionary).erase(x)
+	s.bands = (s.get("bands", []) as Array).filter(func(e: Array) -> bool: return e[0] != "overwrap")
+	if s.back == "satchel":
+		s.back = ""
 	if s.pieces.get("spaulder_r", 0) != s.pieces.get("spaulder_l", 0):
 		s.pieces.erase("spaulder_r")
 		s.pieces.erase("spaulder_l")
@@ -140,8 +146,8 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 		out.stout = {"lean": -0.6, "broad": 0.35, "heavy": 0.95}.get(String(look.feature(&"build", "average")), 0.0)
 		out.belly = String(look.feature(&"build", "")) == "heavy" and out.sex == "m"
 	else:
-		var tw := int(look.dim(&"tw", 11))
-		out.stout = 0.55 if out.belly else (0.25 if tw >= 13 else (-0.45 if tw <= 9 and out.age != "child" else 0.0))
+		out.stout = float(RigPhysique.own(look).stout)
+		out.belly = (out.belly or out.stout > 0.95) and out.age != "child"
 	# cloth
 	for role: StringName in [&"tunic", &"trous", &"boot", &"belt", &"over", &"hat", &"skirt", &"trim", &"sash", &"veil"]:
 		if look.slots.has(role) and look.slots[role] != &"":
@@ -158,6 +164,8 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 	if not out.mats.has(&"metal"):
 		out.mats[&"metal"] = out.mats[&"iron"]
 	_kit(look, kit, rd)
+	out.role_ruler = String(look.recipe.get(&"role", "")) == "ruler"
+	FigureGarb.dress(self, look, kit if rd.get("kit_def", {}).is_empty() and rd.get("worn_kit", {}).is_empty() else &"own")
 	_face(look, hero)
 	out.mats[&"skin"] = o.mat(&"skin", out.face.skin, VoxelPalette.Surface.SKIN)
 	if not out.mats.has(&"trous"):
@@ -233,6 +241,26 @@ static func warm_shade(r: Array, hair := false) -> Array:
 	return o
 
 
+## What living leaves on a face, from the seed: moles, a nose once broken, a gap in the teeth, pocks, weather. Looks only.
+static func _life(f: Dictionary, sd: int) -> void:
+	var r := func(salt: int) -> float: return FigureFaces.roll(sd, salt)
+	if f.age == "child":
+		f["freckles"] = bool(f.get("freckles", false)) or r.call(60) < 0.25
+		f["gap_tooth"] = r.call(61) < 0.45
+		return
+	f["mole"] = r.call(62) if r.call(63) < 0.2 else 0.0
+	f["gap_tooth"] = r.call(64) < 0.12
+	f["pocks"] = r.call(65) < 0.05
+	f["weathered"] = r.call(66) < 0.22
+	if f.sex == "m":
+		f["crooked"] = bool(f.get("crooked", false)) or r.call(67) < 0.08
+		if f.beard == "" and r.call(68) < 0.35:
+			f["shadow"] = true
+	if f.age == "elder":
+		f["spots"] = r.call(69) < 0.5
+		f["lost_teeth"] = bool(f.get("lost_teeth", false)) or r.call(70) < 0.4
+
+
 func _face(look: NpcLook, hero: bool) -> void:
 	var seed_v: int = absi(look.seed)
 	var own: Dictionary = look.feature(&"sculpt", {})
@@ -240,7 +268,7 @@ func _face(look: NpcLook, hero: bool) -> void:
 		out.stout = float(own.stout)
 	if own.has("hat") and not String(look.recipe.get(&"gear_kit", "")) in ["watch", "sergeant"]:
 		out.hat = String(own.hat)
-	var f := {sex = out.sex, age = out.age, stout = out.stout, seed = seed_v, hat = out.hat, marks = [], beard_rings = bool(look.acc(&"beard_rings", false)), tattoo = out.tattoo, soot = out.soot}
+	var f := {sex = out.sex, age = out.age, stout = out.stout, seed = seed_v, lineage = int(look.recipe.get(&"lineage_seed", 0)), hat = out.hat, marks = [], beard_rings = bool(look.acc(&"beard_rings", false)), tattoo = out.tattoo, soot = out.soot}
 	var sk := _colours(look.slot(&"skin"), int(look.feature(&"skin_shift", 0)))
 	if sk.is_empty():
 		sk = ["#eccaa8", "#d8ab85", "#b58260", "#8a5b42"]
@@ -271,6 +299,7 @@ func _face(look: NpcLook, hero: bool) -> void:
 		f[k] = bool(look.feature(StringName(k), false))
 	f.crooked = bool(look.feature(&"crooked_nose", false))
 	if hero:
+		f.no_type = true
 		f.eyes = String(look.feature(&"eyes", "level"))
 		f.brows = String(look.feature(&"brows", "soft"))
 		f.marks = look.feature(&"marks", [])
@@ -296,6 +325,11 @@ func _face(look: NpcLook, hero: bool) -> void:
 	f.brow_colour = HeroLook.value_step(bc, f.skin[1], 0.14)
 	f.scar_colour = (f.skin[1] as Color).lerp(Color("#d98a7c") if (f.skin[1] as Color).get_luminance() > 0.3 else Color("#b07a66"), 0.5)
 	f.masked = out.hat in ["exec_hood", "bascinet"]
+	if not hero:
+		_life(f, seed_v)
+		if out.get("paint", false):
+			f.marks = (f.marks as Array) + ["woad"]
+			f.woad_colour = Color({"canopy_kin": "#e8dcc0", "clanfolk": "#3a6a9a", "fjordfolk": "#2c3a4a", "steppe_riders": "#a8402e"}.get(String(look.recipe.get(&"culture", "")), "#3a6a9a"))
 	for k: Variant in own:
 		if String(k) in ["skin", "hair", "beard_ramp", "hat"]:
 			continue
