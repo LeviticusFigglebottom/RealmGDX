@@ -52,3 +52,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - heartbeat 2026-12-22 19:57 UTC (running: 1222_193734_lead test_launcher, 1222_193734_lead test_grand_full_game_e2e, 1222_192948_weapons-back flank_1; 26 suites waiting)
 - heartbeat 2026-12-22 20:14 UTC (running: 1222_183954_worldgen test_settlement_people, 1222_183954_worldgen test_region_sweep, 1222_183954_worldgen test_settlement_placement; 12 suites waiting)
 - 2026-12-22 20:16 UTC: **for the lead: the candidate b0ed0215 leaks 122 objects a world at exit; it came with f24d5a31 or 8d380e25 (d29303b3 is clean), cause being narrowed, RES_1222_193734_lead.md.** GT4 takes 201004_homeland next (its core included).
+- 2026-12-22 20:26 UTC: GT4 takes 202325_weapons-guard (fights before and after first, then QA's drivers, then the suites).
