@@ -50,7 +50,7 @@ func _after_build() -> void:
 
 
 ## Shows the props named in `want` ({id: model or ""}): `tax_notice` -> "tax_notice", `works_rampart` ->
-## "works_scaffold" | "works_rampart" | "" (none). Every other prop is hidden, its body without collision.
+## "works_scaffold" | "works_rampart" | "" (none). Every other prop is hidden and has no body.
 func show_only(want: Dictionary) -> void:
 	for id: String in placed:
 		var rec: Dictionary = placed[id]
@@ -65,7 +65,13 @@ func show_only(want: Dictionary) -> void:
 		rec["node"] = null
 		var body: Variant = rec.get("body", null)
 		if body is StaticBody3D and is_instance_valid(body):
-			(body as StaticBody3D).collision_layer = 1 if model != "" else 0
+			(body as StaticBody3D).queue_free()
+		rec["body"] = null
+		if model != "":                              # solid as what stands there now is, scaffold or wall
+			var b := PropSolids.body(ValleyGroundedProps.parts_of(model), 1.0, "Body_" + id)
+			b.transform = Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"])
+			add_child(b)
+			rec["body"] = b
 		if model != "" and visuals:
 			rec["node"] = _make_node("LordPlace_" + model, model, Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"]))
 
