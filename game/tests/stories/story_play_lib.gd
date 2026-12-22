@@ -387,17 +387,62 @@ const ROAD_S := Vector3(5, 0, 45)
 
 
 ## The streets as anybody in town knows them: TownNav, the route the residents take between the houses, corner by corner
-## by held W. He still has to get through on his feet: a corner he cannot reach in time ends it.
+## by held W. What he bumps into on the way (a yard's wall, a fence, a stall the routes do not know) he remembers for the
+## rest of the play and goes round it: a new route from there, BUMPS_MAX times at most.
+const BUMPS_MAX := 14
+var _streets: TownNav = null
+var _streets_of: TownNav = null
+
+
 func _by_the_streets(to: Vector3, stop: float) -> float:
 	var res: Object = v.ai_director.residents if v.ai_director != null else null
 	var nav: TownNav = res.get(&"nav") as TownNav if res != null else null
-	if nav != null:
+	if nav == null:
+		return _flat(pos(), to)
+	if _streets_of != nav:
+		var known: Array = _streets.boxes.slice(_streets_of.boxes.size()) if _streets != null and _streets_of != null else []
+		_streets_of = nav
+		_streets = TownNav.new()
+		for b: Dictionary in nav.boxes + known:            # a load builds the town anew: the walls he met are still there
+			_streets.add_box(b["c"], b["hx"], b["hz"], b["ax"], b["az"])
+	for _bump in BUMPS_MAX:
+		var hit := false
 		var me := pos()
-		for c: Vector2 in nav.find_path(Vector2(me.x, me.z), Vector2(to.x, to.z)):
+		for c: Vector2 in _streets.find_path(Vector2(me.x, me.z), Vector2(to.x, to.z)):
 			var at := Vector3(c.x, 0.0, c.y)
 			var last := _flat(at, to) < 0.05
-			if await walk_keys(at, stop if last else 0.7, 12.0 + _flat(pos(), at) * 0.5) > (stop if last else 2.0) or v._is_any_modal_open():
+			var near := stop if last else 0.7
+			if await _walk_until_stuck(at, near) > near + 0.1:
+				var q := pos()
+				var ahead := Vector2(at.x - q.x, at.z - q.z).normalized()
+				if ahead.length() > 0.5:
+					_streets.add_box(Vector2(q.x, q.z) + ahead * 1.0, 0.8, 0.25, Vector2(-ahead.y, ahead.x), ahead)
+				hit = true
 				break
+		if not hit or v._is_any_modal_open():
+			break
+		await walk_keys(pos() + (me - pos()).normalized() * 1.5, 0.3, 1.0)      # a step back from the wall
+	return _flat(pos(), to)
+
+
+## walk_keys, but a wall is noticed after three quarters of a second.
+func _walk_until_stuck(to: Vector3, stop: float) -> float:
+	var t0 := Time.get_ticks_msec()
+	var mark := pos()
+	var still := 0
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	while _flat(pos(), to) > stop and still < 45 and Time.get_ticks_msec() - t0 < 60000 and not v._is_any_modal_open():
+		look_at(to)
+		await tree.physics_frame
+		_crumb(pos())
+		still += 1
+		if _flat(pos(), to) < _flat(mark, to) - 0.25:
+			mark = pos()
+			still = 0
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+	await frames(2)
 	return _flat(pos(), to)
 
 
