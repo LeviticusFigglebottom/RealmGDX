@@ -88,7 +88,7 @@
         "line": "The feast hall is full and loud until they see you. Every bench goes over at once."
       },
       "choice": {
-        "ending": "pay_off"
+        "ending": "spare"
       },
       "way_out": {
         "type": "tunnel",
@@ -262,13 +262,13 @@
         "ending": "bargain"
       },
       "way_out": {
-        "type": "stair",
-        "link": "rope",
-        "prompt": "[E] Climb the sexton's stair to the chapel",
-        "line": "A narrow sexton's stair goes up from the founder's tomb into the mausoleum's chapel."
+        "type": "hoist",
+        "link": "lift",
+        "prompt": "[E] Ride the bier hoist up to the chapel",
+        "line": "The hoist that lowered every coffin of the house still hangs on its chain; it rises to the mausoleum's chapel."
       },
       "alike_to": "barrow",
-      "pc": "A court of family effigies whose heads turn to follow the player; a narrow hidden stair up from the founder's tomb."
+      "pc": "A court of family effigies whose heads turn to follow the player; a bier hoist (a coffin platform on a chain) in the founder's tomb."
     },
     "dragon_roost": {
       "boss": "roost_dragon",

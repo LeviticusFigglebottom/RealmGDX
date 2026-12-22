@@ -18,6 +18,8 @@ extends RefCounted
 const THEME_SUB := "dungeons/judge.json"
 const KEY := 0x4A0D6E                        # the SiteRng key of the judge's one draw (the boss body)
 const ALIKE_MAX := 0.5                       # no two kinds more alike than this (JUDGE.md)
+const CORE_MAX := 0.6                        # nor in what is built alone (shape, dwellers, hazards, puzzles), names aside
+const CORE := ["shape", "dwellers", "hazards", "puzzles"]
 const PARTS := ["shape", "dwellers", "hazards", "puzzles", "boss", "moment", "choice", "way_out"]
 
 static var _data: Dictionary = {}
@@ -280,7 +282,7 @@ static func _ending_kind(bid: String, eid: String) -> String:
 	return ""
 
 
-## How alike two fingerprints are: {score 0..1, parts {part: 0..1}}. Names never count: only what is played.
+## How alike two fingerprints are: {score 0..1 (all eight parts), core 0..1 (the four built ones), parts {part: 0..1}}. Names never count: only what is played.
 static func alike(a: Dictionary, b: Dictionary) -> Dictionary:
 	var p := {}
 	p.shape = 0.5 * float(a.style == b.style) + 0.25 * float(a.links == b.links) + 0.25 * _jac(a.variants, b.variants)
@@ -290,9 +292,12 @@ static func alike(a: Dictionary, b: Dictionary) -> Dictionary:
 	for k: String in ["boss", "moment", "choice", "way_out"]:
 		p[k] = float(String(a[k]) != "" and String(a[k]) == String(b[k]))
 	var s := 0.0
+	var c := 0.0
 	for k: String in PARTS:
 		s += float(p[k])
-	return {score = s / float(PARTS.size()), parts = p}
+		if CORE.has(k):
+			c += float(p[k])
+	return {score = s / float(PARTS.size()), core = c / float(CORE.size()), parts = p}
 
 
 ## Weighted Jaccard of two {id: weight} maps.
@@ -316,7 +321,8 @@ static func _nz(m: Variant) -> Dictionary:
 	return out
 
 
-## The pairs of kinds more alike than `limit`: [[score, a, b, parts]], most alike first.
+## The pairs of kinds more alike than `limit` (or in their built parts than CORE_MAX): [[score, a, b, parts, core]],
+## most alike first.
 static func alike_pairs(limit := ALIKE_MAX, TH: Dictionary = {}, P: Dictionary = {}, J: Dictionary = {}) -> Array:
 	var T: Dictionary = TH if not TH.is_empty() else SiteDungeonPlanner.theme_kinds()
 	var kinds: Array = (T.get("kinds", {}) as Dictionary).keys()
@@ -328,7 +334,7 @@ static func alike_pairs(limit := ALIKE_MAX, TH: Dictionary = {}, P: Dictionary =
 	for i in kinds.size():
 		for j in range(i + 1, kinds.size()):
 			var r := alike(fps[kinds[i]], fps[kinds[j]])
-			if float(r.score) > limit:
-				out.append([float(r.score), String(kinds[i]), String(kinds[j]), r.parts])
+			if float(r.score) > limit or (limit >= ALIKE_MAX and float(r.core) > CORE_MAX):
+				out.append([float(r.score), String(kinds[i]), String(kinds[j]), r.parts, float(r.core)])
 	out.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
 	return out

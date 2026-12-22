@@ -12,7 +12,8 @@ extends SceneTree
 ##   J4 the pacing's way_out beat is the boss room in every plan (SitePacing reads the judge's shortcut)
 ## Planted faults: F1 a kind whose judge row has no way out fails J1 (NO_WAY_OUT) on every seed; F2 a plan whose way out
 ## is the long S one-way door fails WAY_OUT_LONG; F3 a kind whose boss has no ending fails NO_CHOICE; F4 a copy of a
-## kind with every room renamed is flagged alike (score 1); F5 a plan whose boss body is another kind's fails
+## kind with every room renamed is flagged alike (score 1), F4b and still when only its boss, moment, choice and way out
+## differ (built parts alike); F5 a plan whose boss body is another kind's fails
 ## NOT_OWN_BOSS.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_judge.gd
 
@@ -113,7 +114,15 @@ func _run() -> void:
 	# J3 alike
 	var pairs := SiteJudge.alike_pairs()
 	var top := SiteJudge.alike_pairs(0.0)
-	_ok("J3", pairs.is_empty(), "no two kinds more alike than %.2f (most alike: %s %s~%s)" % [SiteJudge.ALIKE_MAX, "%.2f" % float(top[0][0]) if not top.is_empty() else "-", String(top[0][1]) if not top.is_empty() else "", String(top[0][2]) if not top.is_empty() else ""], str(pairs.slice(0, 4)))
+	var core_top := 0.0
+	var core_pair := ""
+	for x: Array in top:
+		if float(x[4]) > core_top:
+			core_top = float(x[4])
+			core_pair = "%s~%s" % [x[1], x[2]]
+	print("    most alike in all parts: ", top.slice(0, 5).map(func(x: Array) -> String: return "%.2f %s~%s" % [x[0], x[1], x[2]]))
+	print("    most alike in built parts: %.2f %s" % [core_top, core_pair])
+	_ok("J3", pairs.is_empty(), "no two kinds more alike than %.2f, nor than %.2f in shape, dwellers, hazards and puzzles (most alike: %s %s~%s)" % [SiteJudge.ALIKE_MAX, SiteJudge.CORE_MAX, "%.2f" % float(top[0][0]) if not top.is_empty() else "-", String(top[0][1]) if not top.is_empty() else "", String(top[0][2]) if not top.is_empty() else ""], str(pairs.slice(0, 4)))
 
 	# planted faults
 	var J1 := J.duplicate(true)
@@ -151,6 +160,11 @@ func _run() -> void:
 	var r4 := SiteJudge.alike(SiteJudge.fingerprint("barrow", TH4, P4, J4), SiteJudge.fingerprint("barrow_copy", TH4, P4, J4))
 	var flagged := SiteJudge.alike_pairs(SiteJudge.ALIKE_MAX, TH4, P4, J4).any(func(x: Array) -> bool: return String(x[2]) == "barrow_copy" or String(x[1]) == "barrow_copy")
 	_ok("F4", is_equal_approx(float(r4.score), 1.0) and flagged, "a copy of the barrow with every room renamed is flagged alike (%.2f)" % float(r4.score))
+	var J4b := J4.duplicate(true)
+	J4b.kinds.barrow_copy = (J4b.kinds.oubliette as Dictionary).duplicate(true)   # another boss, moment, choice and way out
+	var r4b := SiteJudge.alike(SiteJudge.fingerprint("barrow", TH4, P4, J4b), SiteJudge.fingerprint("barrow_copy", TH4, P4, J4b))
+	var flagged_b := SiteJudge.alike_pairs(SiteJudge.ALIKE_MAX, TH4, P4, J4b).any(func(x: Array) -> bool: return String(x[2]) == "barrow_copy" or String(x[1]) == "barrow_copy")
+	_ok("F4b", float(r4b.score) <= SiteJudge.ALIKE_MAX and flagged_b, "the same copy given another boss, moment, choice and way out is still flagged by its built parts (score %.2f, built %.2f)" % [float(r4b.score), float(r4b.core)])
 	var p5 := plan_of("dragon_roost", "", 3, 1)
 	var pk5 := DbBossBook.boss_pack(p5)
 	pk5["species"] = "lich"
