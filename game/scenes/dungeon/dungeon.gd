@@ -253,8 +253,7 @@ func _mount_player_hud() -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
-	host.on_back_taken = func() -> bool:      # the altar, the traps, the Warden, the alcove shut on the back key first
-		return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
+	host.on_back_taken = _panel_takes_back
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
@@ -479,6 +478,11 @@ func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
 	vault_fight = VaultFight.new()
 	add_child(vault_fight)
 	return vault_fight.setup(self, DungeonReliquaryBridge.DEFAULT_SEED, build_visuals)
+
+
+## The altar, the traps, the Warden and the alcove shut on the back key before the pause menu may open.
+func _panel_takes_back() -> bool:
+	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
 
 
 func is_reliquary_open() -> bool:
