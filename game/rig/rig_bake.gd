@@ -12,6 +12,8 @@ extends RefCounted
 ## skin binds are identity and a bone's skin transform is simply its transform relative to the rig.
 
 const SHADER_PATH := "res://rig/rig_voxel.gdshader"
+## Loaded with the script: eight workers that load() it first, with the main thread waiting for them, wait for ever.
+const SHADER := preload(SHADER_PATH)
 
 static var _material: ShaderMaterial
 static var _weights := PackedFloat32Array()
@@ -27,7 +29,7 @@ static func material() -> ShaderMaterial:
 		return m
 	# Made outside the lock (a worker's word to the renderer may wait for the main thread); the first one made is everybody's.
 	m = ShaderMaterial.new()
-	m.shader = load(SHADER_PATH) as Shader
+	m.shader = SHADER
 	m.resource_name = "RigVoxel"
 	_lock.lock()
 	if is_instance_valid(_material):

@@ -2,7 +2,8 @@ extends SceneTree
 ## The caches that workers share, asked for the first time by 8 threads at once: nobody crashes, and all get the same answer.
 ## (DataRoot.dir() without its lock died here, and in 3 of 6 loads of the home valley's ground: every plant worker was its first caller.)
 ##   godot --headless --path game --script res://tests/prod_perf/test_first_calls.gd [-- only=<name>]
-## A crash is a failure too: the name printed last (`ask ...`) is the cache that died.
+## A crash is a failure too: the name printed last (`ask ...`) is the cache that died,
+## or whose first callers wait for the main thread while it waits for them.
 
 const THREADS := 8
 
@@ -40,6 +41,7 @@ func _initialize() -> void:
 					return -1
 			return 1, 200],
 		["RigBake.material", func() -> void: RigBake._material = null, func() -> int: return RigBake.material().get_instance_id(), 100],
+		["PropBaker.material", func() -> void: PropBaker._material = null, func() -> int: return PropBaker.material().get_instance_id(), 100],
 		["SiteDungeonPlanner.theme_kinds", func() -> void: SiteDungeonPlanner._theme_cache = {}, func() -> int: return SiteDungeonPlanner.theme_kinds().hash(), 20],
 		["RealmKnobs", func() -> void: RealmKnobs._defaults = {}, func() -> int: return RealmKnobs._schema_defaults().hash(), 10],
 		["SaveGame.crc32", func() -> void: SaveGame._crc_table = PackedInt64Array(), func() -> int: return SaveGame.crc32("a journey".to_utf8_buffer()), 200],
