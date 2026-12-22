@@ -1565,8 +1565,19 @@ func _start_far_ground() -> void:
 		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
 	var mat := overworld.material()
 	for p: Vector2i in order:
+		_far_todo.append([p, mat])
+	_far_dispatch()
+
+
+## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
+## run too, and with every page queued at once the staged inn's load waited 38 s for a slot, the main thread with it.
+var _far_todo: Array = []              # [page, material], nearest first
+
+func _far_dispatch() -> void:
+	while not _far_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
+		var next: Array = _far_todo.pop_front()
 		var slot := {}
-		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
 
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
@@ -1580,7 +1591,7 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
+	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
@@ -1735,6 +1746,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 			WorkerThreadPool.wait_for_task_completion(job[0])
 			_far_jobs.remove_at(k)
 			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
+			_far_dispatch()
 			break
 	# A page's site stand-ins and smoke: one page a frame, its live blocks' sites folded away from the start.
 	for k2 in _site_far_jobs.size():
