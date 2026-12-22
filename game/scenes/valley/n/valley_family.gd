@@ -565,7 +565,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif court_status(slot, npc)["ok"]:
+	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp

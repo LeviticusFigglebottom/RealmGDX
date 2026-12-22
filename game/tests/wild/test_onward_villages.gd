@@ -235,6 +235,38 @@ func _take_road(idx: int) -> String:
 	return said
 
 
+## How far the companion's body stands from the player (INF when there is none).
+func _follower_m() -> float:
+	for n: Node in v.find_children("WarBand_0_*", "Node3D", true, false):
+		return (n as Node3D).global_position.distance_to(v.player_actor.global_position)
+	return INF
+
+
+## Walks up to somebody out and about and presses E when the HUD says their name: {who, said (lines and menu)}.
+func _talk() -> Dictionary:
+	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
+		if a.phase != ValleyResidents.PH_AT or a.activity == "stall_front" or a.age == "child":
+			continue
+		var want := "Talk to " + a.speaker
+		for _i in 2:
+			await p.go(a.pos, 1.4)
+			p.look_at(a.pos)
+			await p.frames(6)
+			if p.hud_prompt().contains(want):
+				await p.key("E")
+				await p.frames(8)
+				var t := ValleyTalk.of(v)
+				var said := ""
+				for l: Dictionary in t.last_response.get("lines", []):
+					said += String(l.get("text", "")) + " | "
+				for m: Dictionary in t.last_response.get("menu", []):
+					said += "[%s] " % String(m.get("label", ""))
+				var open := t.is_open()
+				await p.close_all()
+				return {"who": a.speaker if open else "", "said": said}
+	return {"who": "", "said": ""}
+
+
 ## Meets the elder of the town stood in: everything asked, the first trouble answered with `prefer` when it can be.
 func _meet(tag: String, prefer: Array) -> Dictionary:
 	var pv := _villages()
@@ -301,6 +333,14 @@ func _run() -> void:
 	var home0 := await _survey()
 	_gate("VW0", not AwayTown.is_away(v) and (home0["waiting"] as Array).size() > 0 and not _of_home(home0).is_empty() and ValleyVillages.entry(v).is_empty(),
 		"at home the home town's people are met and no elder", "%d names, waiting %s, %d prompts" % [home_names.size(), str(home0["waiting"]), (home0["words"] as Dictionary).size()])
+	# One of them joins him first (his terms are another test's: the asking is by code), to see him come along.
+	var cl := ValleyLife.of(v).provider("companions") as ValleyCompanionLife
+	cl.set(&"_asking", "comp_bram")
+	var joined := bool(v.session.progression.companion_party.recruit_companion(0, "comp_bram").get("ok", false))
+	cl.set(&"_asking", "")
+	home_names.erase("Bram Ironheel")
+	(home0["waiting"] as Array).erase("comp_bram")
+	await p.frames(150)
 	var got := {}
 	for leg: Array in [["a", 1, ["measure", "keep"]], ["b", 3, ["days", "row"]]]:
 		var tag := String(leg[0])
@@ -315,6 +355,10 @@ func _run() -> void:
 		var bad := _of_home(s)
 		_gate("VW2." + tag, (s["people"] as Array).size() == home0["people"].size() and bad.is_empty() and String(ValleyMounts.of(v).prompt_for(0)) == "" and v._last_district_name.contains("Belorgard") == false,
 			"nobody of the home town stands there or is on the HUD", "met %s | there: %s | %d prompts | '%s'" % [str(bad), ", ".join((s["people"] as Array).slice(0, 6)), (s["words"] as Dictionary).size(), v._last_district_name])
+		_gate("VW2c." + tag, joined and _follower_m() < 25.0, "who travels with him has come along", "Bram Ironheel %.0f m from him" % _follower_m())
+		var talk := await _talk()
+		_gate("VW2d." + tag, String(talk["who"]) != "" and String(talk["who"]) in (s["people"] as Array) and not String(talk["said"]).contains("Belorgard"),
+			"somebody of that town talks, and speaks of that town", str(talk).left(420))
 		if tag == "a":
 			print("  prompts there: ", (s["words"] as Dictionary).keys())
 		var m := await _meet(tag, leg[2])

@@ -415,6 +415,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## The town's residents as Persons, once per ground built (ValleyDeeds needs the keepers and the witnesses).
 func _sync_people(lv: Node) -> void:
+	AwayTown.name_town(lv)
 	var ai: Variant = lv.get(&"ai_director")
 	if not AwayTown.is_away(lv) or not (ai is AiDirector) or not is_instance_valid(ai) or (ai as AiDirector).table == null:
 		return

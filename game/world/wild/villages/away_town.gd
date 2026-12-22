@@ -119,6 +119,20 @@ static func recast(table: ResidentScheduleTable, x: Object) -> int:
 	return n
 
 
+## The people store speaks of one town by name ("How are things in ...", "of ..."): the one stood in. The roster's names
+## are told apart already, and the home town's own name comes back with him.
+static func name_town(x: Object) -> void:
+	var s := session_of(x)
+	var vm: ValleyMap = s.get(&"valley_map") as ValleyMap if s != null else null
+	var d: ValleyDeeds = s.get(&"deeds") as ValleyDeeds if s != null else null
+	if vm == null or d == null or d.store == null or not vm.plan_hamlets.is_empty():
+		return
+	var info: Dictionary = d.store.get(&"settlement_info")
+	var want := String(s.call(&"settlement_name", sid_of(s) if is_away(s) else home_of(s)))
+	if String(info.get("name", want)) != want:
+		info["name"] = want
+
+
 ## The recast residents as Persons of the people store (so a stall has its keeper, a theft its victim and its
 ## witnesses, a talk its person), each added once. They live in their own town's place, not in the home town's inn.
 static func ensure_people(x: Object, table: ResidentScheduleTable) -> int:
@@ -147,11 +161,13 @@ static func ensure_people(x: Object, table: ResidentScheduleTable) -> int:
 		for i in 8:
 			traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -40, 60))
 		var lk: Dictionary = p.get("look", {})
+		var same: Dictionary = (st.get(&"extra") as Dictionary).get(int(st.call(&"person_by_key", StringName(post_of(key)))), {})
+		var trade := String(same.get("job", p["role"]))          # the trade as the home town's holder of the post calls it
 		var quirk: String = QUIRKS[RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_QUIRKS, 0, 0, 0, QUIRKS.size() - 1)]
 		st.call(&"add_person", {"key": key, "name": String(p["name"]), "first": String(p["name"]).get_slice(" ", 0),
 			"role": String((ValleyVillages.doc().get("person_roles", {}) as Dictionary).get(String(p["role"]), "role.laborer")), "traits": traits, "quirks": [quirk],
 			"age_band": String(lk.get("age_band", "adult")), "sex": String(lk.get("sex", "m")),
-			"wealth": 60 if String(lk.get("wealth", "")) == "wealthy" else 20, "job": String(p["role"]), "home": place, "location": place})
+			"wealth": 60 if String(lk.get("wealth", "")) == "wealthy" else 20, "job": trade, "home": place, "location": place})
 		added += 1
 	if added > 0:
 		st.call(&"advance_ticks", 0)
