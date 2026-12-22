@@ -24,11 +24,17 @@ The after column is what the data says; the measured week is in "Results". All i
 `valley_land.gd` `_one_day`, `card_spec`, `_choose` ("collect", "harvest"). A lone hen can still fill a basket (the
 pen keeps at least one measure's worth). A save made before holds its old, fuller stocks until the next day.
 
-Gates: WK01 pays, WK02 at most 100 a day, WK03 does not dry up, WK04 no need at its worst, WK05 more than one thing to
-say, WK06 no script errors. Red before: WK02 for four trades of five.
+**The market's purse never came back.** `ValleySurfaces.market.merchant_coin` (2000 at the start) pays for every sale in
+Belorgard, the buyer's and the stalls', and nothing refilled it: after 2000 copper of sales, about three weeks of one
+trade, the town could buy nothing more for good. Now it moves each day at most 160 toward its mean of 2000 (data
+`market.purse_mean_cp`, `purse_step_cp`; `ValleyLand.purse_after_day`). That also bounds what all trades together can
+draw from Belorgard once the first 2000 is spent. The buyer pays for as many as her purse stretches to, where she used to
+refuse the whole lot. Outlying settlements' own purses (`open_market`) still never refill.
 
-Open: all trades worked together still add up (each is bounded, the sum is not); the town's stalls buy the same goods
-beside the produce buyer, so a cap on her purse alone would not bind it (the stalls are W's).
+Gates: WK01 pays, WK02 at most 110 a day (four of the forge's wages), WK03 does not dry up, WK04 no need at its worst, WK05 more than one thing to
+say, WK06 no script errors, WK07 an empty purse is said, costs nothing and fills again. Red before: WK02 for four trades of five.
+
+Open: all trades worked together add up until the town's first 2000 copper is spent, then share its 160 a day.
 
 ## 2. What lies in the water can be used (`test_n_wading_e2e`)
 

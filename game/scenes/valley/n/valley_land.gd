@@ -422,6 +422,9 @@ func _one_day(d: int) -> void:
 			glut[g] = after
 		if before >= int(m.get("notice_at_bp", 1200)) and after < int(m.get("notice_at_bp", 1200)):
 			_toast(line("recovered") % ValleySurfaces.display_name(StringName(String(g))))
+	var ses := _session()
+	if ses != null and ses.surfaces != null and ses.surfaces.market.has("merchant_coin"):
+		ses.surfaces.market["merchant_coin"] = purse_after_day(int(ses.surfaces.market["merchant_coin"]), int(m.get("purse_mean_cp", 2000)), int(m.get("purse_step_cp", 160)))
 	var pc := cfg("pen")
 	for sk: Variant in slots.keys():
 		var rec: Dictionary = slots[sk]
@@ -495,6 +498,12 @@ static func glutted_bp(base: int, glut: int, band: float) -> int:
 ## The glut after selling `qty` more units: step a unit, never past `max_bp`.
 static func glut_after_sale(before: int, qty: int, step_bp: int, max_bp: int) -> int:
 	return clampi(before + maxi(qty, 0) * step_bp, 0, max_bp)
+
+
+## The market's purse a day on: at most `step` nearer to `mean`, from either side (data market.purse_*). It paid for every
+## sale and was never filled again, so a town that had bought 2000 copper's worth could buy nothing more for good.
+static func purse_after_day(coin: int, mean: int, step: int) -> int:
+	return coin + clampi(mean - coin, -maxi(step, 0), maxi(step, 0))
 
 
 ## The glut a day later: it eases by `decay` (a share kept), and always falls while there is any.
@@ -1355,13 +1364,20 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 		return {"ok": false, "line": "You have none to sell."}
 	var c0 := _purse(slot)
 	var unit := s.surfaces.sell_price(good)
+	var carried := have
+	if s.surfaces.exchange == null:          # a theme that barters pays in goods: no purse to run dry
+		have = mini(have, int(int(s.surfaces.market.get("merchant_coin", 0)) / maxi(1, unit)))     # as many as the purse stretches to
+	if have <= 0:
+		return {"ok": false, "line": line("buyer_broke")}
 	s.surfaces.submit(slot, &"sell", {source = &"market", good = good, qty = have})
 	s.surfaces.flush()
 	_reconcile(slot)
 	var got := s.surfaces.coin_of(slot) - c0
 	if got <= 0:
-		return {"ok": false, "line": "The buyer has no money left for that today."}
+		return {"ok": false, "line": line("buyer_broke")}
 	var said := "The buyer weighs it and counts out %d for %d %s (%d each)." % [got, have, ValleySurfaces.display_name(good), unit]
+	if have < carried:
+		said += " " + line("buyer_part") % [have, carried]
 	if glut_bp(good) >= int(cfg("market").get("notice_at_bp", 1200)):
 		said += " " + line("buyer_glut") % [ValleySurfaces.display_name(good), s.surfaces.sell_price(good)]
 		s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": "Prices: %s" % ValleySurfaces.display_name(good),

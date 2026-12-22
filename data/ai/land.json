@@ -39,7 +39,7 @@
     "doc": "A cast is FarmingFishingSim.cast_fishing (river table, seasons) gated by the hour (bite_by_hour: dawn and dusk bite best) and by the pool's own stock: every fish landed takes one; under thin_below fewer bite; at 0 nothing does until it has had a day or more. Landed fish go into the purse as Meat & Fish and into the creel, where they keep their freshness (sold first; a fish that spoils is thrown out)."
   },
   "quarry": {
-    "dig_min": 60, "dig_stamina": 30, "stock_max": 3, "regen_per_day": 2, "stone": [1, 2], "iron_chance": 0.25,
+    "dig_min": 60, "dig_stamina": 30, "stock_max": 3, "regen_per_day": 2, "stone": [1, 2], "iron_chance": 0.15,
     "doc": "A shift at the face: stone (1-2) and sometimes a lump of iron ore, while the face's loose stock lasts; it is worked back over the days."
   },
   "hunt": {
@@ -49,7 +49,7 @@
   "pen": {
     "hen_cp": 15, "goat_cp": 60, "max_hens": 4, "max_goats": 2, "feed_grain": 1, "fodder_cp": 3, "keep_days": 3,
     "egg_per_hen": 1, "milk_per_goat": 1, "per_measure": 4, "good": "meat_fish", "feed_min": 15, "collect_min": 15,
-    "doc": "Fed animals give eggs (hens) and milk (goats) every day, kept for you up to keep_days; unfed, they give nothing. A day's feed is one measure of grain from your goods, or fodder bought from the farmer. Eggs and milk go to market as the market's food from animals (Meat & Fish): `per_measure` eggs or pails fill one of the market's measures; what does not fill one waits at the pen. The yields of every place are tuned by test_n_week_e2e: a trade worked alone for a week, at the default journey's dear prices, brings at most about 100 a day."
+    "doc": "Fed animals give eggs (hens) and milk (goats) every day, kept for you up to keep_days; unfed, they give nothing. A day's feed is one measure of grain from your goods, or fodder bought from the farmer. Eggs and milk go to market as the market's food from animals (Meat & Fish): `per_measure` eggs or pails fill one of the market's measures; what does not fill one waits at the pen. The yields of every place are tuned by test_n_week_e2e: a trade worked alone for a week, at the default journey's dear prices, brings at most about 110 a day."
   },
   "eat": {
     "grain": {"nutrition": 30.0, "minutes": 20},
@@ -57,10 +57,12 @@
     "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
   },
   "market": {
-    "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200,
-    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). The glut halves each day, so the price comes back to the board's mean."
+    "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
+    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). The glut halves each day, so the price comes back to the board's mean. The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
   },
   "lines": {
+    "buyer_broke": "The buyer turns her purse out. \"Not a copper left till the carts are in. Come back in the morning.\"",
+    "buyer_part": "Her purse stretches to %d of your %d.",
     "pen_wait": "It takes %d of eggs and milk to fill a basket for the market",
     "pen_collected": "You pack %d eggs and %d of milk in straw: %d basket%s for the market.",
     "eat_grain": "Eat a bowl of porridge from your grain",

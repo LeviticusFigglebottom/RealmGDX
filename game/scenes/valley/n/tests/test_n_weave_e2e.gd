@@ -177,7 +177,9 @@ func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 	# Stand where the HUD names this place (one rule for E, QA audit 1 item 3: the nearest worded thing is what E does;
 	# the homestead's building site stands by the rented strip).
 	# The prompt says what E does there, not the place's name (play review item 30), so the place is read from the pick.
+	# A system that reads the key itself (the homestead) puts its own words on the HUD: those are not this place.
 	var here := false
+	var said := ""
 	for r: float in [1.2, 2.0, 2.8]:
 		for k in 8:
 			var a := TAU * float(k) / 8.0
@@ -186,6 +188,8 @@ func _land_open(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 				continue
 			await _stand(lv, p, at)
 			here = String((lv.key_use().get("pick", {}) as Dictionary).get("id", "")) == "land:" + id
+			said = lv.hud.prompt_text() if lv.hud != null else ""
+			here = here and (lv.hud == null or said == lv.interact_prompt())
 			if here:
 				break
 		if here:

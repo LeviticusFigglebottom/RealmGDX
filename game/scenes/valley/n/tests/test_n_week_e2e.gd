@@ -8,6 +8,8 @@ extends SceneTree
 ##   WK03 STEADY   the last three days earn at least STEADY_MIN of the first three (a trade does not dry up)
 ##   WK04 ALIVE    no day ends with a need at its worst (hunger, thirst, fatigue < 85)
 ##   WK05 VARIED   a week's work does not say one same line more than SAME_MAX of its times
+##   WK07 PURSE    (fish) the market's purse emptied (code): the buyer says so and keeps the goods in your pack; two nights
+##                 on she buys again, as many as her purse stretches to
 ##   WK06 ERRORS   0 script errors
 ## The hero is placed at each place (code); keys and card buttons do the rest. N_WEEK=fish,quarry,hunt,farm,forge picks
 ## trades (default all), N_WEEK_PLANT=nostock keeps the river, face and wood from growing back (WK03 must go red).
@@ -16,7 +18,7 @@ extends SceneTree
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 const LJ := preload("res://tests/life/life_journey.gd")
 const DAYS := 7
-const EARN_MAX_CP := 100.0
+const EARN_MAX_CP := 110.0      # four of the forge's wages (27), on a board that holds meat and stone at 3.4-4 times base
 const STEADY_MIN := 0.4
 const NEED_WORST := 85.0
 const SAME_MAX := 0.6
@@ -386,8 +388,37 @@ func _week(trade_id: String) -> void:
 	_ok("WK03", "it does not dry up", last >= first * STEADY_MIN and last > 0.0, "first three days %.0f, last three %.0f" % [first, last])
 	_ok("WK04", "no need at its worst", worst.values().all(func(x: float) -> bool: return x < NEED_WORST), str(worst))
 	_ok("WK05", "the work has more than one thing to say", times < 6 or float(most) / times <= SAME_MAX, "%d of %d: %s" % [most, times, most_line])
+	if trade_id == "fish":
+		await _gate_purse()
 	await LJ.finish(self, j)
 	v = null
+
+
+func _gate_purse() -> void:
+	var m: Dictionary = v.session.surfaces.market
+	var unit := int(v.session.surfaces.sell_price(&"meat_fish"))
+	var have := 40
+	land._give(v.local_slot, &"meat_fish", have)           # code: a cartload
+	have = land._goods(v.local_slot, &"meat_fish")
+	m["merchant_coin"] = 0
+	if hour() >= 19.0 or hour() < 6.0:
+		await sleep()
+		m["merchant_coin"] = 0
+	var ok_open := await open("buyer")
+	var r0 := await pick("sell:meat_fish")
+	await leave()
+	var kept := land._goods(v.local_slot, &"meat_fish") == have
+	await sleep()
+	await sleep()
+	var coin := int(m["merchant_coin"])
+	var c0 := purse()
+	await open("buyer")
+	var r1 := await pick("sell:meat_fish")
+	await leave()
+	var sold := have - land._goods(v.local_slot, &"meat_fish")
+	_ok("WK07", "an empty purse is said and costs nothing", ok_open and not bool(r0.get("ok", true)) and kept, "%s (unit %d)" % [String(r0.get("line", "")), unit])
+	_ok("WK07", "two nights on she buys as many as her purse stretches to", coin > 0 and bool(r1.get("ok", false)) and sold > 0 and sold < have
+		and purse() - c0 <= coin, "purse %d, sold %d of %d for %d: %s" % [coin, sold, have, purse() - c0, String(r1.get("line", ""))])
 
 
 func _boot(tag: String) -> Dictionary:
