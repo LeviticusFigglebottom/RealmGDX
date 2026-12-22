@@ -226,9 +226,11 @@ func _run() -> void:
 	# ---------------------------------------------------------------- R7: those the levy took are missed (QA R3-L8)
 	var rw: RealmWatch = p.v.session.realm_watch
 	var gone: Array = rw.absent_keys.keys().filter(func(k: String) -> bool: return String(rw.absent_keys[k]) == "levy")
-	var keepers := rw.levied_keepers()
+	# The keepers by the residents' own keys, not by the function under test ("maelis_coin" -> "Maelis").
+	var keepers := gone.filter(func(k: String) -> bool: return k in ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"])
 	var stall := p.v._deeds_presenter().stall_line_now(600)
-	var stall_ok := stall.contains("with the levy") == (not keepers.is_empty()) and keepers.all(func(n: String) -> bool: return stall.contains(n))
+	var stall_ok := stall.contains("with the levy") == (not keepers.is_empty()) \
+		and keepers.all(func(k: String) -> bool: return stall.contains(k.get_slice("_", 0).capitalize()))
 	var sc := StationCraft.of(p.v.session)
 	var forge_purse := sc.buyer_purse(p.v.session, "forge")
 	var facts := str(ValleyCraftStations.of(p.v).facts("forge"))

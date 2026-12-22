@@ -105,8 +105,11 @@ func _rest() -> int:
 		if v.hud.prompt_text().contains("Rest at the Tavern"):
 			break
 	await LJ.press(self, v, &"interact")
-	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
+	var slept := await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(3)
+	if not slept:
+		print("  rest refused: prompt '%s', purse %d of %d, %02d:%02d, serving %s, cards %s" % [LJ.prompt(v), purse(), rate,
+			life().minute_of_day(v) / 60, life().minute_of_day(v) % 60, str(law().serving(slot)), str(LJ.card_ids(v))])
 	return tick() - t0
 
 
@@ -308,12 +311,20 @@ func _run() -> void:
 		await LJ.press(self, v, &"interact")
 		await _frames(2)
 	_gate("LW9", life().card_kind() == "fence" and life().fence_here(v), "after dark the hooded man is behind the Flagon", "%02d:%02d" % [life().minute_of_day(v) / 60, life().minute_of_day(v) % 60])
+	# How much a theft takes varies run to run (156 once, against a price of 150): the planted purse is always short.
+	var over := maxi(0, purse() - ValleyLaw.DISGUISE_PRICE_CP + 1)
+	if over > 0:
+		v.session.surfaces.credit_coin(slot, -over)
+		v.session.purse.reconcile(slot)
 	var c10 := purse()
 	var refused := false
 	if c10 < ValleyLaw.DISGUISE_PRICE_CP:
 		await _press_card("buy_disguise")
 		refused = not law().disguised(slot) and purse() == c10 and "Come back" in life().last_line
 	_gate("LW10", refused, "PLANTED FAULT: the disguise is refused when the purse cannot pay", "purse %d < %d: %s" % [c10, ValleyLaw.DISGUISE_PRICE_CP, life().last_line])
+	if over > 0:
+		v.session.surfaces.credit_coin(slot, over)
+		v.session.purse.reconcile(slot)
 	var h0 := law().heat()
 	await _walk_use(fence_at, 1.2)
 	await _press_card("take_job")
