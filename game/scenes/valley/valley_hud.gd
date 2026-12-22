@@ -755,10 +755,25 @@ func update_state(state: Dictionary) -> void:
 
 
 ## Action feedback line (save, rest, deed), bottom centre above the caption.
+## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
+## read: two systems speaking at once). Read by test_z_long_play; nothing else.
+const TOAST_READ_S := 1.0
+var toasts_shown := 0
+var toasts_cut := 0
+var toasts_cut_lines: Array[String] = []
+var _toast_dur := 0.0
+
+
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := msg.strip_edges()
+	toasts_shown += 1
+	if _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S and text != _status_toast_lbl.text:
+		toasts_cut += 1
+		if toasts_cut_lines.size() < 40:
+			toasts_cut_lines.append("%s  <=  %s" % [_status_toast_lbl.text.left(70), text.left(70)])
+	_toast_dur = duration
 	_status_toast_lbl.text = text
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
 	var font := _status_toast_lbl.get_theme_font(&"font")
