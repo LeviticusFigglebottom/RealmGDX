@@ -78,3 +78,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-22 23:29 UTC: **for the lead: claude/fix-bare-foes 47e62627: bare_foes_aim 33/33, every_foe_hurts 6/6 (foes held).** With the foes loose a caster in the pack is staggered and gets no bolt off in five tries; nobody is unhurtable. The rest is running.
 - 2026-12-22 23:31 UTC: GT4 takes 233014_worldgen (6743e2e0), set=5 first.
 - 2026-12-22 23:34 UTC: **232220_weapons-barewall2 final: the build need not wait for it any longer** (47e62627 green but for EF4/EF5 with loose foes, explained in the RES). 233014_worldgen is running.
+- heartbeat 2026-12-22 23:52 UTC (running: 1222_233014_worldgen test_settlement_tiers, 1222_233014_worldgen test_ways_ridden:set=0, 1222_233014_worldgen test_settlement_doors; 5 suites waiting)
