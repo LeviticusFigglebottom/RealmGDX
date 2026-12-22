@@ -206,6 +206,17 @@ func _sleep_at_inn(v: LivingValley, inn: Dictionary) -> bool:
 	return slept and TownLife.now_min(v) > t0 + 300.0
 
 
+## Beds at the inn until the next day's morning (a bed taken by day wakes the player in the evening).
+func _next_morning(v: LivingValley, inn: Dictionary) -> bool:
+	var d0 := TownLife.today(v)
+	for _i in 4:
+		if not await _sleep_at_inn(v, inn):
+			return false
+		if TownLife.today(v) > d0 and TownLife.hour_of(v) < 10.0:
+			return true
+	return false
+
+
 ## Presses one act on the open card and checks its outcome against its data. Returns the outcome's `won`.
 func _do(v: LivingValley, tl: TownLife, b: Dictionary, kid: String, aid: String, tag: String) -> Variant:
 	var act: Dictionary = TownModel.act_by_id(b, aid).get("act", {})
@@ -258,18 +269,29 @@ func _run() -> void:
 	var pressed_once: Dictionary = {}
 	var rows_bought: Dictionary = {}
 	var planted_done := false
+	var met: Dictionary = {}
 	for day in MAX_DAYS:
 		for kid: String in JOINS.keys():
 			var b: Dictionary = bizs[kid]
 			await D.go_to(b)
+			var hrs := TownModel.hours_of(b, tl.crises_at(v, SID), tl.rhythm_at(v, SID))
+			if bool(hrs.get("shut", false)):   # the town's rest day: this door stays shut until tomorrow
+				print("  day %d: %s is shut for the rest day" % [day, kid])
+				continue
 			var waited := 0
-			while not tl.is_open_now(v, b) and waited < 40:   # too early: the player idles by the door (no keys)
-				await D.frames(300)
+			var h_w := TownLife.hour_of(v)
+			while not tl.is_open_now(v, b) and waited < 60:   # too early: the player idles by the door (no keys)
+				await D.frames(120)
 				waited += 1
+			if waited > 0:
+				print("  day %d: waited at the %s from %.2f h to %.2f h" % [day, kid, h_w, TownLife.hour_of(v)])
+			if not tl.is_open_now(v, b):
+				continue
 			var pr := LJ.prompt(v)
 			await D.press(&"interact")
 			var ids := LJ.card_ids(v)
-			if day == 0:
+			if not met.has(kid):
+				met[kid] = day
 				var miss := missing_on_card(kid, ids)
 				_gate("JA4-" + kid, pr.contains(String(b["name"])) and miss.is_empty() and not Array(ids).has("act:" + String(CRISIS_ACT[1])),
 					"%s: at the door the HUD names %s; E opens its card with the joined acts" % [kid, String(b["name"])], "missing %s; prompt '%s'" % [str(miss), pr])
@@ -327,9 +349,11 @@ func _run() -> void:
 		var all_lost := true
 		for kid: String in JOINS.keys():
 			all_lost = all_lost and lost.has(kid)
+			for aid: String in (JOINS[kid] as Array):
+				all_lost = all_lost and pressed_once.has(kid + ":" + aid)
 		if all_lost:
 			break
-		_gate("JA9-d%d" % day, await _sleep_at_inn(v, inn), "another night at the inn (day %d): wakes at %.1f h" % [day, TownLife.hour_of(v)])
+		_gate("JA9-d%d" % day, await _next_morning(v, inn), "to bed at the inn until the next morning (day %d): wakes at %.1f h" % [day, TownLife.hour_of(v)])
 	var every := true
 	for kid: String in JOINS.keys():
 		for aid: String in (JOINS[kid] as Array):
