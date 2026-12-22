@@ -19,6 +19,10 @@ const People := preload("res://people/valley_people.gd")
 const GRANARY_REACH_M := 6.5
 const BOARD_REACH_M := 3.0
 const STALL_REACH_M := 2.6
+## How far from the player at a stall's front its keeper may stand and still keep it: the counter is 2.15 m deep
+## (vendor 0.75 m behind it, the front 1.4 m before it) and a keeper turns and shifts behind it (audit 1 item 5: at
+## noon Maelis stood 0.9 m aside her spot and her stall read as unkept).
+const KEEPER_REACH_M := 3.4
 const GUARD_REACH_M := 3.0
 
 var player_slot := 0
@@ -189,7 +193,7 @@ static func stall_line_at(minute: int) -> String:
 func _stall_keeper_near(pos: Vector3) -> int:
 	var dl := _deeds()
 	var obs := observers()
-	var id: int = People.stall_keeper_near(dl.ensure(), obs, pos, STALL_REACH_M)
+	var id: int = People.stall_keeper_near(dl.ensure(), obs, pos, KEEPER_REACH_M)
 	return id
 
 

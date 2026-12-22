@@ -94,7 +94,7 @@ func _claimer() -> String:
 	for a: Variant in r.get(&"agents"):
 		var k := String(a.person.get("key", "")) if a.get("person") is Dictionary else ""
 		if k in ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"]:
-			out.append("%s:%s" % [k.get_slice("_", 0), String(a.activity)])
+			out.append("%s:%s/%s/%s@(%.1f,%.1f)" % [k.get_slice("_", 0), String(a.activity), String(a.phase), String(a.get("slot_key")).get_slice(":", 2), a.pos.x, a.pos.z])
 	return "(%s)" % ", ".join(out)
 
 
