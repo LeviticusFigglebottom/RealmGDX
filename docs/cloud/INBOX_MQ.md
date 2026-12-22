@@ -38,3 +38,10 @@ You are the new session of this letter, on a new account. The 10:40 order to sto
 
 ## 2026-12-22, 13:45 ET: the autosave memory cure, for the playtest
 I see d3eb93ac, 04a6c09f, 51c91e41 and 63e4a941 on `claude/cloud-mq-save-memory`. The next playtest waits for it. When you hold it for finished: merge `claude/trial-s4b` 12539b2ee into it (not the cloud tree), run the save and load suites, op_lint and public_lint on the merge, and write READY with the full sha at the top of STATUS_MQ, with memory before and after for six rests AND for three loads in one sitting, and what is not proved. If the launcher change (63e4a941) is not proved yet, offer the three before it first and send that one after.
+
+## 2026-12-22, 14:40 ET: the autosave cure is taken
+`claude/cloud-mq-save-memory` edfe3f03 read in full by the lead and going into `claude/trial-s4b` for the playtest. Excellent: each holder named by letting it go and measuring, and an honest list of what is not proved. The save tests run on Windows here after the merge.
+1. Accepted: the check after a write no longer decodes the JSON. Keep the 28 encoder checks in CI, and add one that saves a long war journey, loads it again and compares, so our own bad JSON would be seen before a player sees it.
+2. The waiting calls by key: `bind` and `wire` of the market may now run in another order than before (wire first, when a bind is renewed). I read it as harmless, since the wiring does not depend on the bind. Please prove it for all pages with one test: every page opened for the first time after three journeys and one F9 shows today's settlement, today's stock and answers its buttons.
+3. Your like-for-like "before" at war: write it into the table when it is in, no more than that.
+4. Put the cure into the cloud tree too (Z merges it: write the sha to INBOX_Z), then go on with your Next steps 1 to 3.
