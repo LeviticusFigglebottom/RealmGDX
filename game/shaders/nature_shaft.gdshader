@@ -38,7 +38,7 @@ void fragment() {
 	// Seen against leaves and boles, never against the sky: the light is what the shade of the wood shows.
 	float behind = texture(depth_tex, SCREEN_UV).r;
 	vec4 vb = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, behind, 1.0);
-	float wall = behind < 0.00001 ? 0.0 : 1.0 - smoothstep(60.0, 120.0, -vb.z / vb.w);
+	float wall = behind < 0.00001 ? 0.0 : 1.0 - smoothstep(35.0, 90.0, -vb.z / vb.w);
 	float ends = smoothstep(0.0, 0.10, UV.y) * smoothstep(1.0, 0.55, UV.y);
-	ALBEDO = sky_sun.rgb * power * edge * streak * ends * wall * 0.17;
+	ALBEDO = sky_sun.rgb * power * edge * streak * ends * wall * 0.13;
 }

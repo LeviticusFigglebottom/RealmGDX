@@ -1,7 +1,7 @@
 extends "res://world/region/tools/region_tour.gd"
 ## The nature lane's tour: for every biome of the plan the same spots each time (from the design alone, so a change of
 ## plants or trees never moves them): the road from a walker's eye and a rider's, a forest's edge, its inside, a meadow
-## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,path,inside,meadow,clearing` those views.
+## and a clearing. region_tour's arguments, with nature=1; `ids=a,b` keeps those biomes, `kinds=ride,walk,edge,path,inside,meadow,clearing` those views; `kinds=home` is Belorgard.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/nature_tour.gd -- out=<dir> nature=1 ...
 
 const EYE_WALK := 1.7
@@ -25,6 +25,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 			kinds = a.substr(6).split(",", false)
 	if kinds.has("pieces") or kinds.has("moods"):
 		return _piece_shots(d) if kinds.has("pieces") else _mood_shots(d)
+	if kinds.has("home"):
+		return _home_shots()
 	if kinds.is_empty():
 		kinds = ["ride", "edge", "path", "meadow"]        # some 9 minutes for six biomes; also walk and clearing
 	var out: Array = []
@@ -51,6 +53,37 @@ func _piece_shots(d: RegionDesign) -> Array:
 		var p: Vector2 = it2["pos"]
 		var u := Vector2.from_angle(-float(it2["yaw"]) + 1.05)      # three quarters on: arches and brooks run along z
 		out.append({"name": "piece_" + k, "kind": "pieces", "biome": it2["biome"], "at": p + u * (float(it2["radius"]) + 5.5), "look": p, "h": 1.9, "lh": 1.2, "note": String(it2["biome"])})
+	return out
+
+
+## Belorgard's own woods: its thickest place, the edge of it, and the road where most trees stand by.
+func _home_shots() -> Array:
+	var land: ValleyLandscapeBuilder = _rg.overworld.landscape
+	var fld: VoxelTerrainField = _rg.overworld.field
+	var best := {}
+	for j in range(-11, 12):
+		for i in range(-11, 12):
+			var p := Vector2(float(i) * 20.0, float(j) * 20.0)
+			if fld.height_at(p.x, p.y) < fld.water_level + 0.5 or p.length() < 60.0:
+				continue
+			var w := 0.0
+			var hi := -1.0
+			var to := Vector2.RIGHT
+			for k in 8:
+				var u := Vector2.from_angle(TAU * float(k) / 8.0)
+				var f := float(land.sample_biome(p.x + u.x * 22.0, p.y + u.y * 22.0)["forest_weight"])
+				w += f / 8.0
+				if f > hi:
+					hi = f
+					to = u
+			var own := float(land.sample_biome(p.x, p.y)["forest_weight"])
+			var road := fld.road_edge_at(p.x, p.y)
+			for e: Array in [["inside", w * own if road > 14.0 else 0.0], ["edge", (hi - own) * (1.0 - own)], ["road", w if road < 1.0 else 0.0]]:
+				if float(e[1]) > float((best.get(e[0], [0.05]) as Array)[0]):
+					best[e[0]] = [e[1], p, p + to * 30.0]
+	var out: Array = []
+	for k2: String in best:
+		out.append({"name": "home_" + k2, "kind": "home", "biome": "home", "at": best[k2][1], "look": best[k2][2], "h": 1.8, "lh": 2.0, "note": "%.2f" % float(best[k2][0])})
 	return out
 
 
