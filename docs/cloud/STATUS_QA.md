@@ -1,11 +1,24 @@
 # STATUS QA (independent auditor)
 
-**2026-12-22 18:10 UTC: new session started.** Order: short audit of `claude/trial-s4b` (AUDIT_PLAYTEST_2), then AUDIT_3 on Z's green candidate.
+**2026-12-22 18:10 UTC: new session started. 19:55 UTC: the playtest audit is done: `docs/cloud/qa/AUDIT_PLAYTEST_2.md`.**
+
+**For the lead, `trial-s4b` (12539b2ee, the main faults again on b0ed02156): 0 SCRIPT ERROR, no crash, no lost save. Five small repairs before it goes out:**
+1. After F9, Esc no longer leaves a conversation: the pause menu opens over it (`move_child(pause_menu, -1)` in `_spawn_local_player`; its guard does not know the talk). Only a click on "Farewell" helps.
+2. In the Sunken Vault Esc never shuts the altar's panel ("CLOSE [ESC]"): the same pattern, `move_child(vault_pause, -1)`. `hamlet_demo.gd:653` has it too; not tested there.
+3. Ser Aldric goes on striking a man who has lost the bout.
+4. E with an empty HUD 4.4 m before the Flagon's door sleeps the first night away for 12 copper.
+5. "You let the iron falchion fall" is said of the outlaw's weapon.
+
+Also: the Vault's 10,650 pence of relics never reach the purse or the pack; health is not saved, so a load heals; Return to Title asks nothing.
+Fixes belong to the PC lanes (the trial is theirs), so they stand here and in the audit, not in a cloud lane's inbox. Repros: `claude/cloud-qa-pt2`, `game/tests/qa/pt2/`.
+
+**Next: AUDIT_3**, waiting on Z's green candidate (gate at 181 of 298 rows, 19:50 UTC).
 
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
+| Playtest audit | `claude/cloud-qa-pt2` | see log | done on 12539b2ee / b0ed02156 | 0 SCRIPT ERROR; toolchain OK; no CI suite run (drivers only) | list in AUDIT_PLAYTEST_2 |
 | Round 3 base | `claude/cloud-qa-play1`, `-play2`, `-preview` | `4759275e`, `d2d46393`, preview below | `cloud-z-all` 8ad22a4b merged into each (graded tree); c43a2c12 runs kept for comparison | toolchain OK (Godot 4.8-beta5, 3 .so, import 0); input 0, save_audit OK, theme 0 at baseline, config_reach 0 errors, fork_drift fresh; 0 SCRIPT ERROR in every game run | - |
 | Players: first-timer, explorer, fighter | `claude/cloud-qa-play1` | `4759275e` | done: 31.7 h, 37 h, 37 h (first fighter past 30 h) | 0 SCRIPT ERROR, tp 0 | collider at (-13.6, 8.7) facing west; the shrine at (88,-14); Flagon door words; trip frame and card; barrow defeat fade |
 | Players: trader, lord, chaos-maker | `claude/cloud-qa-play2` | `d2d46393` | done: 68 h, 54 h, 237 h (tree A) and 38 h (tree B) | 0 SCRIPT ERROR | Wilimere's square after the trip; the map table after "March with the levy"; muster and sellswords words; barrel (-18.4,-14.1) |
@@ -37,3 +50,4 @@
   - `test_fix_crime` resting 5 m from the door was fixed by Z at 1c1b1a15.
   - Findings copied to INBOX_W/X/Z/Y/N/K.
 - Next round: when `cloud-z-all` or `overhaul-integration` moves by much (at most every 4 h). Check above all war (W), trade bounds (W), crime gaps (X), the first evening (Z), and the first hour after each breadth merge (CT/DB/MQ/SK).
+- **2026-12-22 19:55 UTC (new session):** `AUDIT_PLAYTEST_2.md` written. Toolchain built in 12 min. Driver faults found and mended on the way, none of them reported as the game's: the guard was dropped before the blow landed (first runs of the yard, the crag and the barrow), Esc was pressed twice within two frames, E was pressed while the horse was still walking up. Not proved: saving in mid-spar and in the saddle, riding into the river, saddle fighting and throwing (new in b0ed02156).

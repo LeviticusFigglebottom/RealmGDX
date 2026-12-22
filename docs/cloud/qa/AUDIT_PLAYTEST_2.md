@@ -1,0 +1,114 @@
+# QA audit: the next playtest, `claude/trial-s4b` (2026-12-22)
+
+**What was played.** `claude/trial-s4b` 12539b2ee (18:10 UTC). The two Esc faults were run again on b0ed02156, the newest
+commit at the time of writing, and so were the yard, the saves in the barrow and the Vault, with the same result. The country is off, as intended, and its absence is not graded.
+
+**How.** Title -> New Journey -> Begin Journey by button clicks, seed 11; then keys and mouse buttons through
+`Input.parse_input_event`, W held with the camera turned. Headless Linux, llvmpipe, **NOT GPU-verified: nothing here judges the
+look, the frame rate or the mouse pointer.** Drivers and repros: `claude/cloud-qa-pt2`, `game/tests/qa/pt2/`. Where the harness
+had to help (it stepped a stuck body, or set him on a river bank) the row says so.
+
+**0 SCRIPT ERROR from the game, no crash, no lost save** in more than 20 runs.
+
+## Verdict
+
+**Fit to hand out after five small repairs.** The first evening leads somewhere, a careful fight against Ser Aldric is good, the
+river lets you out, and saves come back from awkward places. What would make somebody stop playing:
+Esc that does not leave a conversation once they have loaded a save, a teacher who goes on beating a man who has lost, and two
+dungeons that give nothing at their end.
+
+## Fix before it goes out, in this order
+
+| # | What the player meets | Steps | Evidence and cause |
+| --- | --- | --- | --- |
+| 1 | **After F9, Esc no longer leaves a conversation.** Each Esc opens or shuts the pause menu over the talk. Only a click on "Farewell" ends it | F5, F9, "Talk to Watchman Jory Wick", Esc | 2 of 2 on 12539b2ee, again on b0ed02156. The control without a load shuts on the second Esc. After Continue from the title it is right. Cards, screens and the map are right. Repro: `pt_probe.gd -- what=talkload`. Cause: `_spawn_local_player` moves the pause menu to the end of the tree on every load (`living_valley.gd`, `move_child(pause_menu, -1)`), so it hears Esc before the talk; its guard knows the interaction card, not the talk |
+| 2 | **In the Sunken Vault, Esc never shuts the altar's panel**, whose own button reads "CLOSE [ESC]" | F7, Depart for Vault, E at the altar, Esc | 3 of 3, both commits. The same pattern: `dungeon.gd` `_mount_hero`, `move_child(vault_pause, -1)`. The trap, Warden and alcove panels were left open by Esc too. Repro: `pt_vault_esc.gd` |
+| 3 | **Ser Aldric beats a man who has already lost.** The bout does not end when the hero goes down: he stands up at 40 health and is often struck down again where he stands | Spar, lose, stand still | 5 lost bouts, then 60 s of standing still: in 3 of them he was at 0 again at the end (both commits); in 2 he was left alone at 40. `spar_active` is cleared only when Aldric yields (`valley_combat_encounters.gd`) |
+| 4 | **E with nothing on the screen spends the night.** 4.4 m before the Flagon's door the HUD is empty; E sleeps to 07:00 and takes 12 copper, without a question | Walk up to the door, stop 4 m short, E | Every time, in 6 runs on both commits. The key works within 8 m of the door (`action_context_interact`), the words show only much nearer. On the first evening it skips Marta, the inn and the first two steps of the road |
+| 5 | **"You let the iron falchion fall. Press E to take it up."** That is said when an *outlaw* drops *his* weapon | Kill anybody at the crag | All three outlaws, two runs. `_on_loot_dropped` |
+
+## What is broken, after those
+
+| Finding | Steps and evidence |
+| --- | --- |
+| **The Vault's treasure does not exist.** The panel records 10,650 pence of relics (a chalice, a signet, a codex, a coffer). Home again: purse 150 -> 150, pack 12 kinds -> 12 | `pt_vault.gd`; no code hands the relics over. The panels also show a purse of 250p (it was 150) and "HP 100/100" while the hero lay at 0 |
+| **The Vault takes no time.** The signpost says 5 leagues and 4 hours; there, all of it, and back, and the clock reads 18:00 as it did | same run |
+| **A load heals.** Health is not saved: F5 at 23 health in the barrow, F9, 100. Saved lying beaten at 0: up at 40 | `pt_saves.gd -- part=b` |
+| **A load turns the clock back to the last whole hour.** F5 at 18:41, F9: 18:03. Continue does the same | `pt_probe.gd -- what=clock` |
+| **"Return to Title" asks nothing.** What was done since the last save is gone; only a tooltip says "Your last save is kept" | saved 18:12, left 18:38, Continue put him back at the save |
+| **Nobody drowns.** 25 s on the bed of the millpond, breath at 0 from the seventh second, health 100. The inventory warns "you will sink in deep water" | `pt_water.gd`; `SwimController.drowned` reaches only the sound |
+| **One bank that does not let you out:** the millpond's north-east side at (-66, 32), a wall 1.75 m high at the water's edge. W for 20 s, W and Space for 15 s. Swimming back works | `pt_water.gd`, place 7 |
+| **F5 and F9 do nothing, silently, while a talk or a page is open** | no notice; a player may believe he has saved |
+
+## What is dull
+
+- **The barrow ends in an empty room.** From the stair to the last room in 128 and 132 s; seven and six of the seven foes killed. The hero room has no chest,
+  prompt, word or story. E takes you out from 34 m off with nothing on the HUD.
+- **Going down costs nothing.** 2.5 s, then up at 40 health on the same spot among the same foes: 6 and 5 downs in two barrow
+  runs, and at the crag beaten again 10 s later. No loss, no way out offered, no word but "You get back on your feet."
+  A beginner sees a loop; an expert cannot lose.
+- **The five locks solve themselves.** Each has a button that does it: ALIGN SEAL, BALANCE SLUICE, MELT SEAL; the portcullis is
+  PLATE A and then CO-OP PLATE B, alone. Only the bells ask for thought. All five took 2 s of clicking.
+- **The Warden is a menu.** HEAVY OVERHEAD and TIMED PARRY, four clicks, victory, 17 health lost.
+- **The barrow's mouth is 7 m from where the first journey starts**, with its prompt. Two spiders drop within the first
+  room: 100 health to about 17, minute ten of the game.
+
+## The first hour (one player who follows the card)
+
+| Clock | What happened |
+| --- | --- |
+| 18:00 | The card "The Road In". No notice for 20 minutes: quiet, not empty |
+| 18:22 | At the door. Words on the way up: nothing at 7, 5 and 3 m, "Rest at the Tavern" at 2.1 m, "Enter the Sunken Flagon" at 1.3 m |
+| 18:23 | In. Marta greets him; in 45 s, 8 lines from 7 people, two of them only "*Fidgets*" |
+| 18:30 | "Heard any rumours?" asked five times: one rumour, then four brush-offs, the last two the same |
+| 19:38 | Out. The card: "Marta has a room under the eaves", but **her talk has no word about a room**; he sleeps by pressing E outside |
+| 07:02 | "Bread, Nails and Notices": the board and the stalls. In one run no keeper stood at a stall at 07:07; in another he bought grain at 07:57 |
+| 07:19 | Ser Aldric: three bouts, three wins with the shield |
+| 09:00 | The crag: three outlaws dead in 38 s, 54 health left. An outlaw's friends cry "Guards! GUARDS!" and "Murderer! Seize them!" |
+
+Notices: 9 in 16 hours, none repeated. That is the right amount.
+
+## The fights
+
+| Foe | Way of fighting | Result |
+| --- | --- | --- |
+| Ser Aldric | mash | lost 2 of 2 from full health, 14 s, three blows each |
+| Ser Aldric | guard, strike after his blow | from full health won 3 of 3, every blow blocked (8 to 10 a bout). **The blocked blows still took 79 to 84 health.** From 40 health, lost |
+| Ser Aldric | parry as the blow comes | 15 parried, 0 health lost; one bout ran out of time at 75 s, one won |
+| Ser Aldric | dodge sideways | won 1 of 3 (59 s; lost in 20 s and 31 s) |
+| The crag's three | guard | won, 100 -> 54 in 38 s. A clumsier guard (dropped too soon, an early fault of the driver) won too, 100 -> 15 and 16 |
+| The crag's three | standing still | down in 16 s |
+| Three wolves | mash | won in 38 s, 100 -> 71 |
+| The barrow (6 fights a run) | guard | 5 and 6 downs. The two spiders alone took him from 64 to 17 |
+| The Vault's three skeletons | guard | lost once in 10 s, won once in 12 s with 24 health left |
+
+The lesson works: a masher loses to the teacher, a patient man wins. But a perfect guard that costs four fifths of your health
+teaches a beginner that guarding is wrong. Wolves are easier than the yard.
+
+"Victim Belongings", "Shiny Hoard" and "Stolen Tools" stand in the loot notices as item names.
+
+## Saves
+
+| Saved | Came back |
+| --- | --- |
+| standing; just after V; swimming in the millpond; in the barrow; in a fight in the barrow; lying beaten | place within 0.5 m, purse, pack, quests: yes. Can walk: yes |
+| first person | comes back in third person |
+| from inside the barrow by the title and Continue | in the barrow, at the save: yes |
+
+## Not proved
+
+- Saving in mid-spar and in the saddle: the driver was in a talk, or on foot, at the moment of the press.
+- Riding into the river. Mounting works (5 of 5 under its words), W rides at up to 8.5 m/s. Once Bramble stood fast at (3, 26),
+  0.9 m above the ground, for 100 s with W held three ways; getting down freed him. Seen once, not repeated.
+- Fighting from the saddle and thrown weapons (new in b0ed02156): not played.
+- The orientation past "Bread, Nails and Notices": the driver went on without finishing that step.
+- Load times (26 to 36 s) and the 2.4 to 4.9 s frame at F5 are of a headless software machine with other runs beside it.
+
+## The PC must look at
+
+1. The Flagon's forecourt at 18:10: what tells a newcomer where the door is, from 9 m to 1 m.
+2. The vault's altar panel with a mouse: is the pointer shown, and can its Close be clicked?
+3. The millpond's bank at (-66, 32).
+4. (3, 26) south of the green: what would a horse stand on, 0.9 m up?
+5. The barrow's last room at (8179, 7): does anything there look like an end?
+6. F5 in the real build: is there a stutter?
