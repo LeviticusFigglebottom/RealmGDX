@@ -16,6 +16,7 @@ extends RefCounted
 
 const CO := 4                       # voxels per coarse grid node (x and z)
 const CY := 8                       # voxels per coarse grid step in y
+const MAX_RISE := 12                # voxels between two grid nodes' floors that still join them (a stair's 4 a step)
 const NEAR_M := 1.6                 # a point is walked to within this (ValleySiteDungeons reach is 2.2 m)
 const LEASH_M := 22.0               # DungeonBestiary.LEASH_M: an awake dweller this far off has let him go
 const MAX_ACTIONS := 4000           # a runaway guard: decisions per run
@@ -68,6 +69,10 @@ var prof := {}                     # phase -> ms (REALM_BOTS_VERBOSE)
 var _last_exchange := 0.0          # sim time a blow last landed either way (a stalemate guard)
 var _force_id := ""                # a dweller he walks up to and strikes first
 var _threat_s := INF                # seconds until the soonest read tell lands
+var _ignored: Dictionary = {}       # dweller id -> true: no way to it (until a door opens or the level changes)
+var _chase: Array = []
+var _chase_goal := Vector3i(-999, -999, -999)
+var _chase_at := -99.0
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -341,9 +346,9 @@ func _enter_level(lv: int, via_link: String) -> bool:
 		_level_dead_ends()
 	session.submit_sim_command(pslot, &"site_dungeon_progress", {site_id = site_id, action = "visit_level", arg = level})
 	_take_supplies()
+	hero.global_position = at
 	_dirty = true
 	_refresh()
-	hero.global_position = at
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, at))
 	return true
@@ -375,12 +380,21 @@ func _refresh() -> void:
 
 func _refresh_now() -> void:
 	_dirty = false
+	_ignored.clear()
+	_chase.clear()
 	var st := sd.state(slot)
 	var built: Dictionary = st.built
 	var closed := SiteDungeonPlay.closed_blockers(save, site_id, built)
 	if closed.is_empty():
 		closed["-"] = true                        # (an id no blocker has: the lint still lists what it reached)
-	_walk = SiteDungeonWalk.lint(built, plan, level, {closed = closed, keep_reach = true})
+	# the flood from where he stands (a lift or a drop can set him down past a door still shut, where the level's
+	# own entry is not his way back): the built dict as it is, its entrance read as his feet
+	var from := built.duplicate()
+	var origin0: Vector3i = built.get("origin", Vector3i.ZERO)
+	from["entrance_pos"] = Vector3i(sd.world_cell(slot, hero.global_position).floor()) + origin0
+	_walk = SiteDungeonWalk.lint(from, plan, level, {closed = closed, keep_reach = true})
+	if (_walk.get("reach", {}) as Dictionary).is_empty():
+		_walk = SiteDungeonWalk.lint(built, plan, level, {closed = closed, keep_reach = true})
 	_nodes.clear()
 	_room_of.clear()
 	_room_cells.clear()
@@ -439,14 +453,14 @@ const _NB := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i
 
 ## Dijkstra-lite over the coarse grid from `from`: {dist: {key: metres}, prev: {key: key}} (8-neighbour, a y step of
 ## one band either way).
-func _flood_from(from: Vector3i) -> Dictionary:
+func _flood_from(from: Vector3i, goal := Vector3i(-999, -999, -999)) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
-	var r := _flood_now(from)
+	var r := _flood_now(from, goal)
 	prof["flood"] = int(prof.get("flood", 0)) + Time.get_ticks_msec() - t0
 	return r
 
 
-func _flood_now(from: Vector3i) -> Dictionary:
+func _flood_now(from: Vector3i, goal: Vector3i) -> Dictionary:
 	var dist := {from: 0.0}
 	var prev := {}
 	var q: Array = [from]
@@ -455,18 +469,20 @@ func _flood_now(from: Vector3i) -> Dictionary:
 	while head < q.size():
 		var k: Vector3i = q[head]
 		head += 1
+		if k == goal:
+			break                                 # (a chase: the first way found will do)
 		var d0 := float(dist[k])
+		var ky: int = (_nodes[k] as Vector3i).y
 		for nb: Vector3i in _NB:
-			for dy in [0, 1, -1]:
+			for dy in [0, 1, -1, 2, -2]:
 				var n := k + nb + Vector3i(0, dy, 0)
-				if not _nodes.has(n):
+				if not _nodes.has(n) or absi((_nodes[n] as Vector3i).y - ky) > MAX_RISE:
 					continue
 				var nd := d0 + step * (1.4142 if nb.x != 0 and nb.z != 0 else 1.0)
 				if not dist.has(n) or nd + 0.001 < float(dist[n]):
 					dist[n] = nd
 					prev[n] = k
 					q.append(n)
-				break
 	return {dist = dist, prev = prev}
 
 
@@ -640,7 +656,7 @@ func _next_task() -> Dictionary:
 	var b := _best()
 	if b != null:
 		for row: Dictionary in b.get_lock_on_candidates(pslot, false):
-			if not bool(row.get("valid", false)) or bool(row.get("aggro", false)):
+			if not bool(row.get("valid", false)) or bool(row.get("aggro", false)) or _ignored.has(String(row.id)):
 				continue
 			var fr := sd.room_at(slot, row.feet as Vector3)
 			if fr == "" or not (m.visited as Dictionary).has(fr) or not _can_reach(row.feet as Vector3):
@@ -937,16 +953,36 @@ func _pick_link() -> String:
 		if tg.is_empty() or int(tg.level) == level or not reached.has(id):
 			continue
 		var lv := int(tg.level)
-		if not _work_left(lv):
+		if not _worth(lv):
 			continue
 		var goal := _near_key(built.link_points[id] as Vector3i, fl)
 		if goal == Vector3i(-999, -999, -999):
 			continue
-		var score := float(lv) * 100.0 - float((fl.dist as Dictionary)[goal])
+		# the next level by the way it was built first (a level not yet seen, the nearest in depth), not a shortcut
+		var score := (1000.0 if not mem.has(lv) else 0.0) - float(absi(lv - level)) * 100.0 - float(lv) - float((fl.dist as Dictionary)[goal]) * 0.01
 		if score > best_score:
 			best_score = score
 			best = id
 	return best
+
+
+## A level is worth going to when it has work left, or a level with work left lies beyond it (by the plan's links).
+func _worth(lv: int) -> bool:
+	var seen := {level: true}
+	var q: Array = [lv]
+	while not q.is_empty():
+		var x := int(q.pop_front())
+		if seen.has(x):
+			continue
+		seen[x] = true
+		if _work_left(x):
+			return true
+		for l: Dictionary in plan.get("links", []):
+			if int(l.from_level) == x and int(l.to_level) >= 0:
+				q.append(int(l.to_level))
+			elif int(l.to_level) == x and int(l.from_level) >= 0:
+				q.append(int(l.from_level))
+	return false
 
 
 func _work_left(lv: int) -> bool:
@@ -1053,7 +1089,7 @@ func _foes() -> Array:
 			continue
 		if (row.pos as Vector3).distance_to(hero.global_position) > LEASH_M:
 			continue
-		if not _can_reach(row.feet as Vector3):
+		if _ignored.has(String(row.id)) or not _can_reach(row.feet as Vector3):
 			continue                              # behind a shut door, across a chasm: it cannot come, he cannot go
 		outr.append(row)
 	return outr
@@ -1091,7 +1127,9 @@ func _fight() -> void:
 		if hero.is_down():
 			return
 		if t - _last_exchange > 25.0:
-			break                                 # nobody has touched anybody for a long while: he walks on
+			for row: Dictionary in _foes():
+				_ignored[String(row.id)] = true   # nobody has touched anybody for a long while: he lets them be
+			break
 		var foes := _foes()
 		if foes.is_empty():
 			break
@@ -1125,7 +1163,8 @@ func _fight() -> void:
 					hero.rotation.y = hero.face_yaw
 				var want := reach + float(tgt.get("radius", 0.4)) * 0.5
 				if td > want:
-					_close_in(f, minf(td - want * 0.8, float(pace.get("walk_mps", 2.6)) * 1.6 * dt))
+					if not _close_in(f, minf(td - want * 0.8, float(pace.get("walk_mps", 2.6)) * 1.6 * dt)):
+						_ignored[String(tgt.id)] = true   # no way to it from here
 				else:
 					_swing()
 		_tick(dt)
@@ -1198,19 +1237,33 @@ func _land_swing() -> void:
 			_last_exchange = t
 
 
-func _close_in(f: Vector3, by: float) -> void:
+## He goes for the foe at `f` by the walkable way (a path over the grid, refreshed twice a second), `by` metres this
+## tick. False when there is no way to it (then it is let be until something opens).
+func _close_in(f: Vector3, by: float) -> bool:
 	if by <= 0.0:
-		return
-	var to := f - hero.global_position
-	to.y = 0.0
-	var w := hero.global_position + to.normalized() * by
-	var k := _key_of(w)
-	if _nodes.has(k):
-		var c: Vector3i = _nodes[k]
-		var p := _world_of(c)
-		if p.distance_to(hero.global_position) < by * 3.0 + 0.5:
-			hero.global_position = p
-			_enter_room(String(_room_of.get(k, "")))
+		return true
+	var goal := _key_of(f)
+	if goal != _chase_goal or t > _chase_at + 0.5 or _chase.is_empty():
+		var here := _key_of(hero.global_position)
+		var fl := _flood_from(here, goal)
+		_chase = _path_to(fl, goal) if (fl.dist as Dictionary).has(goal) else []
+		_chase_goal = goal
+		_chase_at = t
+		if _chase.is_empty() and here != goal:
+			return false
+	var left := by
+	while left > 0.0 and not _chase.is_empty():
+		var k: Vector3i = _chase[0]
+		var p := _world_of(_nodes[k])
+		var d := p.distance_to(hero.global_position)
+		if d > left:
+			hero.global_position = hero.global_position.lerp(p, left / d)
+			break
+		hero.global_position = p
+		left -= d
+		_chase.pop_front()
+		_enter_room(String(_room_of.get(k, "")))
+	return true
 
 
 func _supplies_left() -> int:
@@ -1291,6 +1344,7 @@ func _go_back_up(why: String) -> void:
 		_dirty = true
 	hero.revive(sd.entry_world(slot), 0.0)
 	hero.vitals.hp = hero.vitals.max_hp * hp
+	_dirty = true
 	_refresh()
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, hero.global_position))
@@ -1313,6 +1367,10 @@ func _why_stuck() -> void:
 		notes.append("lock %s kind=%s open=%s key=%s" % [String(lk.id), String(lk.get("kind", "")), str(save.is_lock_open(site_id, String(lk.id))),
 			str(save.has_key(pslot, site_id, String(lk.id)))])
 	notes.append("levels seen %s; reached points %s" % [str(mem.keys()), str(_walk.get("reached_points", []))])
+	notes.append("at level %d: grid rooms %s; peeked %s; reached links %s; links %s" % [level, str(_room_cells.keys()),
+		str(((mem[level] as Dictionary).peeked as Dictionary).keys()), str(_walk.get("reached_links", [])),
+		str(((sd.state(slot).built as Dictionary).get("link_points", {}) as Dictionary).keys().map(func(id: String) -> String: return "%s->%s" % [id, str(sd.link_target(slot, id))]))])
+	notes.append("plan links %s" % str((plan.get("links", []) as Array).map(func(l: Dictionary) -> String: return "%s:%d->%d %s" % [String(l.id), int(l.from_level), int(l.to_level), String(l.kind)])))
 	if mem.size() < (plan.levels as Array).size():
 		notes.append("levels never reached: %d of %d" % [(plan.levels as Array).size() - mem.size(), (plan.levels as Array).size()])
 

@@ -32,8 +32,8 @@ static func kinds() -> Array:
 
 ## Size bands in order: [{id, tiers: [lo, hi], minutes: [lo, hi] or []}]. site_rules.json size_bands when it has
 ## them, else bots.json sizes_fallback.
-static func sizes(cfg: Dictionary = {}) -> Array:
-	var RU := SiteDungeonPlanner.rules()
+static func sizes(cfg: Dictionary = {}, rules_over: Dictionary = {}) -> Array:
+	var RU := rules_over if not rules_over.is_empty() else SiteDungeonPlanner.rules()
 	var B: Dictionary = RU.get("size_bands", {})
 	if B.is_empty():
 		B = (cfg if not cfg.is_empty() else config()).get("sizes_fallback", {})
@@ -74,10 +74,11 @@ static func has_setting_knob() -> bool:
 
 ## The samples of a mode: {kind, size, tier, seed, minutes_band}. `ci`: the first `kinds` kinds (rotated by
 ## kind_offset) at the lowest tier of each named size that exists, plus the `extra` rows; `full`: every kind x size.
+## opts: kinds (only these), seeds, all_kinds (instead of the theme's: tests), rules (instead of site_rules: tests).
 static func sample(mode: String, cfg: Dictionary, opts: Dictionary = {}) -> Array:
 	var S: Dictionary = (cfg.get("sample", {}) as Dictionary).get(mode, {})
-	var ks := kinds()
-	var bands := sizes(cfg)
+	var ks: Array = opts.get("all_kinds", kinds())
+	var bands := sizes(cfg, opts.get("rules", {}))
 	var by_id := {}
 	for b: Dictionary in bands:
 		by_id[String(b.id)] = b
@@ -111,6 +112,8 @@ static func sample(mode: String, cfg: Dictionary, opts: Dictionary = {}) -> Arra
 			if not only_kinds.is_empty() and not only_kinds.has(k):
 				continue
 			for b: Dictionary in bands:
+				if not (opts.get("sizes", []) as Array).is_empty() and not (opts.get("sizes", []) as Array).has(String(b.id)):
+					continue
 				var tiers: Array = [int(b.tiers[0])]
 				if bool(S.get("both_ends", false)) and int(b.tiers[1]) != int(b.tiers[0]):
 					tiers.append(int(b.tiers[1]))
@@ -148,7 +151,8 @@ static func boot(setting: String = "") -> ValleySession:
 
 
 ## Plays every row with every skill of `skills`. `on_row(result)` is called after each run (progress, streaming).
-static func play(world: DelveBotWorld, rows: Array, skills: Array, cfg: Dictionary, setting: String, on_row: Callable = Callable()) -> Array:
+## `tag` is put after each site id (a replay of the same sample needs places nobody has been to yet).
+static func play(world: DelveBotWorld, rows: Array, skills: Array, cfg: Dictionary, setting: String, on_row: Callable = Callable(), tag := "") -> Array:
 	var knobs := DungeonRoster.resolve_knobs(_JourneyKnobs.overrides_of(world.session))
 	var srow := setting_row(setting)
 	var c2 := cfg.duplicate(true)
@@ -159,7 +163,7 @@ static func play(world: DelveBotWorld, rows: Array, skills: Array, cfg: Dictiona
 		var sites: Array = []
 		for sk: Variant in skills:
 			var p := base.duplicate(true)
-			p.site_id = "%s_%s" % [String(base.site_id), String(sk)]
+			p.site_id = "%s_%s%s" % [String(base.site_id), String(sk), tag]
 			sites.append({site_id = String(p.site_id), plan = p})
 		world.set_sites(sites)
 		for i in skills.size():

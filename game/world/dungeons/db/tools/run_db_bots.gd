@@ -2,7 +2,7 @@ extends SceneTree
 ## The proof bots, full mode (docs/cloud/db/BOTS.md): every kind x every size x every skill, results as JSON lines
 ## and the BOTS.md table. Headless, one Godot process, a sim clock.
 ##   godot --headless --path game --script res://world/dungeons/db/tools/run_db_bots.gd -- \
-##     [--mode=full|ci] [--kinds=cave,mine] [--skills=steady] [--setting=<delve setting id>] [--seeds=11,12] \
+##     [--mode=full|ci] [--kinds=cave,mine] [--sizes=hold] [--skills=steady] [--setting=<delve setting id>] [--seeds=11,12] \
 ##     [--out=<results .jsonl>] [--md=<table .md>]
 ## Every row is printed as it finishes (BOT_ROW {json}); the table and the faults at the end (BOT_TABLE / BOT_FAULT).
 
@@ -39,6 +39,8 @@ func _run() -> void:
 	var opts := {}
 	if not _list("kinds").is_empty():
 		opts["kinds"] = _list("kinds")
+	if not _list("sizes").is_empty():
+		opts["sizes"] = _list("sizes")
 	if not _list("seeds").is_empty():
 		var s: Array = []
 		for x: String in _list("seeds"):
