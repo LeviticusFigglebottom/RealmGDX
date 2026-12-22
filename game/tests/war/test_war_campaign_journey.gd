@@ -466,8 +466,9 @@ func _journey_recall() -> void:
 		return
 	var leg0 := float(_pol().get("legitimacy", 0.0))
 	if await _envoys("RECALL"):
-		await _click("terms_recall_war:")
+		var got := await _click("terms_recall_war:")
 		await _frames(20)
+		print("  clicked '%s': %s" % [got, str(v.session.directive_desk().last_result(v.local_slot)).left(400)])
 	_ok("RECALL", "the heralds are called back: no war, and the crown's standing pays", int(_pol().get("wars", 0)) == 0 and float(_pol().get("legitimacy", 0.0)) < leg0,
 		"wars %s, legitimacy %.3f -> %.3f" % [str(_pol().get("wars")), leg0, float(_pol().get("legitimacy", 0.0))])
 	await _quit_journey()
