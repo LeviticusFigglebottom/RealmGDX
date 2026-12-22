@@ -2611,7 +2611,9 @@ func _travel_to_hamlet(next_idx: int) -> void:
 	var h: Dictionary = session.valley_map.hamlets[_hamlet_idx]
 	session.active_settlement_id = int(h["settlement_id"])
 	var arrival_items := session.arrive_at_settlement(local_slot, session.active_settlement_id)
-	session.sync_all()
+	session.sync_place()      # sync_all stood still for 2 s here; the other places follow from the next frame, a few at a time
+	if living_clock is LivingClock:
+		(living_clock as LivingClock).refresh_quests()
 	# b1 safety: in the paged country a hamlet is a place, not a world of its own. Going there is an arrival (the
 	# world holds the player until the ground is live); only a hamlet outside the open country rebuilds the world.
 	if world != null and world.region != null and world.hamlet_in_country(_hamlet_idx) and player_actor != null and is_instance_valid(player_actor):
