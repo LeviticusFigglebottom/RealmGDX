@@ -10,7 +10,7 @@ extends RefCounted
 ## in the shape of docs/slice/site-dungeons/PLAN_FORMAT.md. Determinism: SiteRng only.
 
 const STAIR_RUN := 36            # 16 voxels of rise = 4 risers x going 6 = 24, plus a 6-voxel landing at each end
-const MIN_W := 20                # corridor clear width floor (SCALE D1 doors >= 12; capsule 9 + margin)
+const MIN_W := DungeonSpace.CRAWL_W   # nothing is laid narrower than a crawl; a way is DungeonSpace.MAIN_W or SIDE_W and up
 
 
 ## Lays out one level. `ctx`: {style, level, n, kind (Dictionary), geo (Dictionary), first, last, rng (SiteRng),
@@ -58,6 +58,8 @@ class Lay extends RefCounted:
 	var ceil_rng: Array = [44, 56]
 	var half_rng: Array = [16, 24]
 	var w_rng: Array = [20, 24]
+	var side_rng: Array = [38, 44]        # a side way's width (a main way keeps w_rng)
+	var boss_rng: Array = [104, 116]      # the boss room's half-extent
 	var corridor_h := 40
 	var min_gap := 28
 	var size_y := 128
@@ -79,6 +81,8 @@ class Lay extends RefCounted:
 		margin = int(geo.get("margin", 12))
 		min_rock = int(geo.get("min_rock", 10))
 		size_y = int(geo.get("level_height", 128))
+		side_rng = geo.get("side_w", side_rng)
+		boss_rng = geo.get("boss_half", boss_rng)
 		floors = (K.get("floors", [24]) as Array).duplicate()
 		ceil_rng = K.get("ceil", [44, 56])
 		half_rng = K.get("room_half", [16, 24])
@@ -550,9 +554,77 @@ class Lay extends RefCounted:
 			if not by_id.has(exit_down):
 				exit_down = ""
 
+	## The boss's room takes the free cells beside it until it is two by two: room for the fight at the end of the way.
+	## It grows only into rock, away from the rooms round it, so every door it has stays where it was.
+	func _grow_boss() -> void:
+		if boss == "" or not by_id.has(boss):
+			return
+		var r: Dictionary = by_id[boss]
+		_crop()
+		for ax: int in [0, 1]:
+			var b: Rect2i = r.block
+			if (b.size.x if ax == 0 else b.size.y) > 1:
+				continue
+			for sg: int in ([1, -1] if R.chance(0.5) else [-1, 1]):
+				var nb := b
+				var step := Vector2i(sg, 0) if ax == 0 else Vector2i(0, sg)
+				if sg < 0:
+					nb.position += step
+				nb.size += Vector2i(1, 0) if ax == 0 else Vector2i(0, 1)
+				var fits: bool = (nb.position.x >= 0 and nb.end.x <= cols) or cols < max_cells
+				fits = fits and ((nb.position.y >= 0 and nb.end.y <= rows) or rows < max_cells)
+				for y in range(nb.position.y, nb.end.y):
+					for x in range(nb.position.x, nb.end.x):
+						if not b.has_point(Vector2i(x, y)) and cell.has(Vector2i(x, y)):
+							fits = false
+				if not fits:
+					continue
+				r.block = nb
+				for y in range(nb.position.y, nb.end.y):
+					for x in range(nb.position.x, nb.end.x):
+						cell[Vector2i(x, y)] = boss
+				_crop()
+				break
+
+	## Which edges are the main way (from the entry to the boss, and to the way down), and how wide each edge is. A
+	## crawl is a rare thing off that way: one a level, never to the boss.
+	func _grade_ways() -> void:
+		var via := {entry: {}}
+		var q: Array = [entry]
+		while not q.is_empty():
+			var cur: String = q.pop_front()
+			for e: Dictionary in edges:
+				if bool(e.loop):
+					continue
+				var o := String(e.b) if e.a == cur else (String(e.a) if e.b == cur else "")
+				if o != "" and not via.has(o):
+					via[o] = {e = e, from = cur}
+					q.append(o)
+		for goal: String in [boss, exit_down]:
+			var at := goal
+			while at != "" and via.has(at) and not (via[at] as Dictionary).is_empty():
+				via[at].e["main"] = true
+				at = via[at].from
+		var crawls := 0
+		for e: Dictionary in edges:
+			if String(e.kind) == "crawl":
+				var ok: bool = not e.has("main") and crawls < DungeonSpace.CRAWLS_PER_LEVEL and e.a != boss and e.b != boss
+				ok = ok and int((by_id[e.a] as Dictionary).floor_y) == int((by_id[e.b] as Dictionary).floor_y)
+				if ok:
+					crawls += 1
+				else:
+					e.kind = "open"
+					e.erase("w")
+					e.erase("h")
+			if not e.has("w"):
+				e.w = R.ir(w_rng) if e.has("main") else R.ir(side_rng)
+
 	func finish() -> Dictionary:
 		connect_rest()
+		_grow_boss()
 		_crop()
+		if entry != "" and by_id.has(entry):
+			_grade_ways()
 		var size := Vector3i(cols * pitch + 2 * margin, size_y, rows * pitch + 2 * margin)
 		# 1. boxes
 		var wmax := int(w_rng[1])
@@ -573,6 +645,9 @@ class Lay extends RefCounted:
 				# the tomb, the throne, the great den: the room fills its cells
 				hx = maxi(hx, hx_max - R.i(0, 6))
 				hz = maxi(hz, hz_max - R.i(0, 6))
+				if String(r.role) == "boss":
+					hx = mini(hx, maxi(R.ir(boss_rng), half_rng[1]))
+					hz = mini(hz, maxi(R.ir(boss_rng), half_rng[1]))
 			if String(r.shape) in ["round", "octagon", "tower"] and b.size.x != b.size.y:
 				r.shape = "rect"          # a long block keeps its length: a round room in it would be a closet
 			if String(r.shape) in ["round", "octagon", "tower"]:
@@ -654,7 +729,7 @@ class Lay extends RefCounted:
 				continue
 			var w := int(e.get("w", 0))
 			var ed := {id = "%sE%02d" % [prefix, k], a = e.a, b = e.b, kind = String(e.kind), w = int(p.w),
-				h = int(e.get("h", corridor_h)), path = p.path, lock = "", loop = bool(e.loop)}
+				h = int(e.get("h", corridor_h)), path = p.path, lock = "", loop = bool(e.loop), main = e.has("main")}
 			if w > 0:
 				ed.w = w
 			out_edges.append(ed)
@@ -792,7 +867,7 @@ class Lay extends RefCounted:
 				e.loop = false
 				if String(e.kind) == "crawl":
 					e.kind = "open"
-					e.erase("w")
+					e.w = int(side_rng[0])
 					e.erase("h")
 				edges[ei]["drop"] = true
 				_unlay(ei)
@@ -803,7 +878,7 @@ class Lay extends RefCounted:
 			for nb: String in neighbours(id):
 				if reached.has(nb) or has_edge(id, nb):
 					continue
-				var ne := {a = id, b = nb, loop = false, kind = "open"}
+				var ne := {a = id, b = nb, loop = false, kind = "open", w = R.ir(w_rng)}
 				var c := _path(by_id[id], by_id[nb], ne, true)
 				if c.is_empty():
 					continue
@@ -816,8 +891,6 @@ class Lay extends RefCounted:
 
 	func _path(a: Dictionary, b: Dictionary, e: Dictionary, strict := false) -> Dictionary:
 		var w := R.ir(w_rng) if not e.has("w") else int(e.w)
-		if int(a.floor_y) != int(b.floor_y):
-			w = int(w_rng[0])           # a stair rides the narrowest corridor (the floor fix-up tested that width)
 		w = maxi(w, MIN_W)
 		var first := _path_try(a, b, w, -1.0, -1.0, -1.0, false, false)
 		if not first.is_empty() and _clear(first, a, b):
@@ -1265,8 +1338,8 @@ static func _axial(L: Lay) -> void:
 			(L.room(sp).tags as Array).append("collapsed")
 			var e := L.link(id, sp)
 			e.kind = "crawl"
-			e.w = 20
-			e.h = 34
+			e.w = DungeonSpace.CRAWL_W
+			e.h = DungeonSpace.CRAWL_H
 			break
 	if not bool(L.ctx.last):
 		L.exit_down = head
@@ -1565,8 +1638,8 @@ static func _organic(L: Lay) -> void:
 	for e: Dictionary in L.edges:
 		if bool(e.loop) and L.R.chance(0.35):
 			e.kind = "crawl"
-			e.w = 20
-			e.h = 34
+			e.w = DungeonSpace.CRAWL_W
+			e.h = DungeonSpace.CRAWL_H
 	_end_rooms(L, true)
 
 
@@ -1706,8 +1779,8 @@ static func _drift(L: Lay) -> void:
 			continue
 		if L.R.chance(0.3):
 			e.kind = "crawl"
-			e.w = 20
-			e.h = 34
+			e.w = DungeonSpace.CRAWL_W
+			e.h = DungeonSpace.CRAWL_H
 	for id: String in drift:
 		(L.room(id).features as Array).append({id = "rails"})
 	L.reorient(L.R.i(0, 3))
@@ -2339,8 +2412,8 @@ static func _burrow(L: Lay) -> void:
 	for e: Dictionary in L.edges:
 		if L.R.chance(0.45 if bool(e.loop) else 0.12):
 			e.kind = "crawl"
-			e.w = 20
-			e.h = 34
+			e.w = DungeonSpace.CRAWL_W
+			e.h = DungeonSpace.CRAWL_H
 	_tiers_by_region(L, 0.35)
 	L.reorient(L.R.i(0, 7))
 	for id: String in L.by_id.keys():

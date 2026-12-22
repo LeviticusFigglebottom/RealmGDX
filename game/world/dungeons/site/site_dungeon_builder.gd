@@ -419,10 +419,13 @@ class _B extends RefCounted:
 		_tick("_materials")
 		vol.fill_box(Vector3i.ZERO, size - Vector3i.ONE, rock_id)
 		_tick("fill_box")
+		var fought := DungeonSpace.fought_rooms(plan, level)
 		room_ids = (L.rooms as Dictionary).keys()
 		room_ids.sort()
 		for id: String in room_ids:
 			rooms[id] = _rm(L.rooms[id])
+			var f: Dictionary = fought.get(id, {})
+			rooms[id]["clear"] = 0 if f.is_empty() else DungeonSpace.need_radius(int(f.n), bool(f.boss)) + 3
 		edges = (L.edges as Array).duplicate()
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for id: String in room_ids:
@@ -999,7 +1002,15 @@ class _B extends RefCounted:
 
 	# ------------------------------------------------------------------------------------------ placement helpers
 
+	## Nothing stands on a room's lanes, on another prop, or on the floor it is fought on (rm.clear, DungeonSpace).
 	func _rect_free(rm: Dictionary, r: Rect2i) -> bool:
+		var cr := int(rm.get("clear", 0))
+		if cr > 0:
+			var c: Vector2i = rm.c
+			var dx := maxi(0, maxi(r.position.x - c.x, c.x - (r.end.x - 1)))
+			var dz := maxi(0, maxi(r.position.y - c.y, c.y - (r.end.y - 1)))
+			if dx * dx + dz * dz < cr * cr:
+				return false
 		for ln: Rect2i in rm.lanes:
 			if ln.intersects(r):
 				return false
@@ -2609,7 +2620,7 @@ class _B extends RefCounted:
 				var p: Vector3i = d.p
 				var n: Vector3i = d.n
 				var w := int(d.w)
-				var h := mini(int(d.h), HEAD + 6)
+				var h := mini(int(d.h), HEAD + 14)
 				var side := Vector3i(absi(n.z), 0, absi(n.x))
 				doors.append({id = "%s:%s" % [String(d.edge), id], base = p + n, n = n, w = w, h = h, depth = 3, room = id, edge = String(d.edge)})
 				if natural or bool(rm.blobby):
