@@ -211,24 +211,40 @@ func _walk(tok: String, n := 45) -> float:
 	return Vector2(p1.x - p0.x, p1.z - p0.z).length()
 
 
+## Rose off the ground within a second of the key (the body is stood still on the floor first; a landing from the
+## walk or the last jump has a short recovery, so it is waited out).
 func _jumped(tok: String) -> bool:
 	await _ground_settle()
-	await u.tap(tok, 2, 0)
-	for _i in 20:
-		if v.player_actor.velocity.y > 1.0 or not v.player_actor.is_on_floor():
-			return true
+	await u.physics(30)
+	await _ground_settle()
+	var y0 := v.player_actor.global_position.y
+	await u.down(tok)
+	var rose := false
+	for _i in 60:
 		await physics_frame
-	return false
+		if v.player_actor.velocity.y > 1.0 or v.player_actor.global_position.y > y0 + 0.25:
+			rose = true
+		if _i == 3:
+			await u.up(tok)
+	if Input.is_action_pressed(&"jump"):
+		await u.up(tok)
+	return rose
 
 
 func _pad_jumped(btn: JoyButton) -> bool:
 	await _ground_settle()
-	await u.pad(btn, 2, 0)
-	for _i in 20:
-		if v.player_actor.velocity.y > 1.0 or not v.player_actor.is_on_floor():
-			return true
+	await u.physics(30)
+	await _ground_settle()
+	var y0 := v.player_actor.global_position.y
+	await u.pad_down(btn)
+	var rose := false
+	for _i in 60:
 		await physics_frame
-	return false
+		if v.player_actor.velocity.y > 1.0 or v.player_actor.global_position.y > y0 + 0.25:
+			rose = true
+		if _i == 3:
+			await u.pad_up(btn)
+	return rose
 
 
 func _struck(tok: String) -> bool:
@@ -260,7 +276,7 @@ func _play() -> void:
 	u.ok(d_new > 0.8 and d_old < 0.2, "J5 Up walks (%.2f m); W no longer does (%.2f m)" % [d_new, d_old])
 	var j_old := await _jumped("KEY_SPACE")
 	var j_new := await _jumped("KEY_KP_0")
-	u.ok(j_new and not j_old, "J5 Kp 0 jumps; Space no longer does")
+	u.ok(j_new and not j_old, "J5 Kp 0 jumps (%s); Space no longer does (%s)" % [str(j_new), str(j_old)])
 	var a_old := await _struck("MOUSE_BUTTON_LEFT")
 	var a_new := await _struck("KEY_KP_5")
 	u.ok(a_new and not a_old, "J5 Kp 5 strikes; the left mouse button no longer does")
@@ -364,7 +380,7 @@ func _sprint_toggle() -> void:
 	await _ground_settle()
 	var pa_old := await _pad_jumped(JOY_BUTTON_A)
 	var py_new := await _pad_jumped(JOY_BUTTON_Y)
-	u.ok(py_new and not pa_old, "J8 in the world pad Y jumps; pad A no longer does")
+	u.ok(py_new and not pa_old, "J8 in the world pad Y jumps (%s); pad A no longer does (%s)" % [str(py_new), str(pa_old)])
 	await _ground_settle()
 	var pc := v.player_ctrl
 	await u.tap("KEY_KP_ADD", 2, 2)       # one tap, let go
