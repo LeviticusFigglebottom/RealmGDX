@@ -1,7 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 ## Now
-Updated 2026-12-22 02:10 UTC. Base `origin/claude/trial-stage3` `c416fbbc` (INBOX_W 2026-12-21).
+Updated 2026-12-22 02:18 UTC. Base `origin/claude/trial-stage3` `c416fbbc` (INBOX_W 2026-12-21).
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ the 3 fails are an arrival hold in far hamlets that never readies headless (need
 liberty) read: a looks pass over W's own props (siege camp, kitchen hearth, still, stocks, road parties) starts on
 `claude/cloud-w-looks` based on `claude/cloud-z-all`.
 
-### 2026-12-22 02:45 UTC
+### 2026-12-22 02:18 UTC
 `claude/cloud-w-looks` started at `1d8da989` on `claude/cloud-z-all` (`80a2a866`+) with `claude/cloud-w-all` merged on top
 (conflicts in `valley_road_travel.gd` and `docs/SAVES.md` resolved, both sides kept). On it `test_w_travel_road_live` is 15/17 and
 `test_w_travel_live` 20/22: the tests read W's own encounter roll, and on Z's tree Y's director chooses; T5 (a letter of credit not
