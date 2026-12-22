@@ -53,6 +53,13 @@ of how a pose reads: look at `kit_stills.gd` after it.
 - **First person.** The way home from a cut sinks out of the view (`ViewStances.HOMEWARD`); it used to end on a butt cap or pommel in front
   of the eye. Sleeves: no diamonds left at 1080p.
 - **The cast key makes the gesture** (`living_valley.action_press_cast`); before, the spell left a still body.
+- **The touch spell** reaches what it is aimed at: 1.8 m, in third person 2.3 m (the lens stands behind him; at 1.8 he had to look
+  55 degrees down). A ring and a sound where it lands, on bare stone too (`frames/s4_spell_touch_and_bolt.jpg`).
+- **The valley's crosshair, lock marker and locked target's plate were never bound to the HUD** (it is made after the hero): fixed in
+  `living_valley._tick_combat_feedback`.
+- **Lock-on indoors:** when a room's view has walked round the hero, the foe before his own sword can be locked as well as one the view shows, the
+  nearer first (`LockOnTargeter.acquire`, `face_fwd`). `game/tools/combat_anim/lock_orbit.gd` circles a goblin, a spider, a skeleton and the
+  vault's bones and counts: lock held, both in frame, lens clear.
 - **`combat.style = directional` is live** behind the setting (default stays `simple`):
   - The setting reaches a fighter in play (it was read only when he was made).
   - The mouse picks the side of a blow and of a guard. A guard that is up turns only on a clear flick. While the style is on, the mouse
@@ -66,6 +73,9 @@ of how a pose reads: look at `kit_stills.gd` after it.
   - Not built yet: chambers (perk), sides for the barrow's skeletons (their blows have none),
     a key for `combat.directional_assist` in the settings.
   - Test: `game/combat/tests/test_directional_live.gd`. Fights: `fight_log.gd style=directional`.
+
+**Pictures:** `frames/s4_kits_lockon_1/2.jpg` (the lock-on camera, a man 2 m ahead), `s4_kits_first_person_1/2.jpg`, `s4_side_guards.jpg`,
+`s4_kite_sling.jpg`, `s4_string_hand.jpg`. Tools: `kit_stills.gd` + `tools/combat_anim/kit_stills_sheet.py`.
 
 ## What changed
 

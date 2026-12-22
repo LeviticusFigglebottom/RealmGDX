@@ -576,7 +576,8 @@ func press_lock_on() -> void:
 	var cam_pos := _lock_eye()
 	var seen_yaw := cam_yaw + _int_walk_off      # what the view shows is what he may lock
 	var fwd := Vector3(-sin(seen_yaw), 0.0, -cos(seen_yaw))
-	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
+	var faces := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) if in_interior_view() and absf(_int_walk_off) > 0.35 else Vector3.ZERO
+	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude(), faces):
 		if view == &"tp":
 			_recentre_yaw = actor.face_yaw + PI
 			_recentre_t = 0.2 if not in_interior_view() else 0.7      # in a room the view walks round: slower

@@ -2223,7 +2223,7 @@ class _WeaponSlot extends Control:
 ## across it), the side a blow comes from is enamel red and stands further out, so shape tells them apart as well as colour.
 class _SideMark extends Control:
 	const DIRS := {&"left": Vector2.LEFT, &"right": Vector2.RIGHT, &"overhead": Vector2.UP, &"thrust": Vector2.DOWN}
-	const R_IN := 26.0
+	const R_IN := 34.0
 	const IRON := Color(0.10, 0.10, 0.12, 0.45)
 	var on := false
 	var mine: StringName = &""
@@ -2237,7 +2237,7 @@ class _SideMark extends Control:
 
 	func apply(s: float) -> void:
 		_s = s
-		custom_minimum_size = Vector2(112.0, 112.0) * s
+		custom_minimum_size = Vector2(176.0, 176.0) * s
 		size = custom_minimum_size
 		pivot_offset = size * 0.5
 		queue_redraw()
@@ -2258,12 +2258,12 @@ class _SideMark extends Control:
 			if k == mine and guarding:
 				var c := size * 0.5
 				var n := Vector2(-d.y, d.x)
-				draw_line(c + (d * (R_IN + 3.0) - n * 11.0) * _s, c + (d * (R_IN + 3.0) + n * 11.0) * _s, Color(0.04, 0.04, 0.05, 0.8), 6.5 * _s)
-				draw_line(c + (d * (R_IN + 3.0) - n * 10.0) * _s, c + (d * (R_IN + 3.0) + n * 10.0) * _s, GILT, 3.5 * _s)
+				draw_line(c + (d * (R_IN + 3.0) - n * 17.0) * _s, c + (d * (R_IN + 3.0) + n * 17.0) * _s, Color(0.04, 0.04, 0.05, 0.8), 9.0 * _s)
+				draw_line(c + (d * (R_IN + 3.0) - n * 15.5) * _s, c + (d * (R_IN + 3.0) + n * 15.5) * _s, GILT, 5.5 * _s)
 			else:
-				_barb(d, R_IN, 5.0, 9.0, GILT if k == mine else IRON)
+				_barb(d, R_IN, 8.0, 14.0, GILT if k == mine else IRON)
 			if k == theirs:
-				_barb(-d, -(R_IN + 24.0), 8.0, 13.0, Color("#d0483a"))
+				_barb(-d, -(R_IN + 40.0), 12.0, 20.0, Color("#d0483a"))
 
 
 class _Crosshair extends Control:
