@@ -1,5 +1,90 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
+## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
+
+Read this first. Everything below "## Now" is history.
+
+### Branches (all pushed; full shas)
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-z-all` (public tree) | `fbef13500456955f321c14ad296702b1aad2ab0b` | — | steps 1-2 of the lead's order (INBOX 06:10 ET) merged + `overhaul-integration` ff0909c1 (local-path scrub; public_lint 0). **Not READY**: last full gate ran before the test fixes below |
+| `claude/cloud-z-step34` (candidate) | `3a99b273b81df02b539df32d7697d63c48581a44` | cloud-z-all `8ad22a4b` + later cloud-z-all merged in | = `cloud-z-all` fbef1350 + step 3 (`cloud-u-all` f97d0ee9, `cloud-t-merge` 24cec83d) + step 4 (`cloud-ct-ledger` 64315744 ⊃ `cloud-ct-ready`, `cloud-mq-frame` e8a857a8, `cloud-db-all` a8d88b7b ⊃ `cloud-s-blueprints`) + `fix-old-saves` b2389d7a + 4 fixes (see below). **WIP: full gate not finished.** Becomes `cloud-z-all` (fast-forward: it contains cloud-z-all) once green |
+| `claude/cloud-z-fix-e-rule` | `38475fc7f294d9bd8f09c997e26122e9aecddeb5` | cloud-z-all 4cdf9647 | merged (AUDIT1 item 3) |
+| `claude/cloud-z-fix-first-hour` | `2f2274042b0901179ab043ff0f2f55e360a8e7a0` | cloud-z-all 4cdf9647 | merged (AUDIT1 item 7, Z's part) |
+| `claude/cloud-z-fix-band-load` | `fa9994ed8abda1022c78008f61b1b228b06b86b5` | cloud-z-all 4cdf9647 | merged (QA R2 #1 + toll-taker test) |
+
+Merged into cloud-z-all this session, in order: fix-prop-solids b65a252e, prod-weapons-saddle 59b38e64, fix-directive-save de96b0f6
+(brings integration b033b701), outlaw damage 20/12, X fix-forge 20228c37, Y fix-places 22cfa3bc, Z e-rule, Z band-load, Z first-hour,
+N fix-barrel-dog e7d5ea03, W fix-trade bec11dfe, W fix-ruler ad1496aa, N fix-healer b51009f4, N fix-land-market 148d5b11,
+X fix-companions e1907613, X fix-factions 6d1da4cb, X fix-crime 95fb61f5, X fix-defeat da7665e2, N fix-time ac35c5fe,
+integration ff0909c1. **Not merged:** `cloud-sk-all` (STATUS_SK said GATING), `prod-motion-roads` f6bc2139 + `fix-prop-solids`
+1418de3a (gate answered green at 10:55 ET; order: right after u-all; not started), fix-prop-solids tips after b65a252e.
+
+### Proved (Linux headless, llvmpipe / NOT GPU-verified)
+- `cloud-z-all` at 6874f0c5 / 8ad22a4b: chronicle_ci ALL PORTABLE GATES PASS (goldens 6/6, 18/18 unchanged), data_tools 76/76,
+  lints 0 (input strict-raw, raw_rng, mouse_capture, shortcut_clash, l10n --strict 0/0, theme 0 T01/T02/T03 = 12978, save_audit
+  --check OK, config_reach 0 errors, fork_drift fresh). Suites green there (`bash tools/ci/run_godot_headless_ci.sh --only <name>`):
+  test_z_e_rule 8/8, test_z_first_hour 4/4 (planted fault fails FH1 13 / FH2 14), test_z_belorgard_fit, test_failed_quick_load_keeps_band
+  10/10, test_toll_takers_strike 5/5 (idle hero falls in 13.6 s), test_fix_forge, test_life_skills, test_life_law 22/22, test_fix_defeat,
+  test_fix_companions (FC8 fixed after), test_life_companions, test_life_property, test_w_fix_trade_live, test_w_court_live,
+  test_w_lord_live, test_n_fix_barrel_dog, test_n_healer_e2e, test_n_time_e2e, test_n_land_e2e, test_n_needs_e2e, test_n_home_e2e
+  60/60, test_n_weave_e2e 51/51, test_orientation_live, test_inn_purse, test_flagon_door, test_tavern_interior, test_config_live_defeat,
+  test_save_released_formats, test_ruler_save, test_ruler_war, test_prop_solids, test_prop_collision, test_valley_mounts,
+  test_n_water_e2e, test_modkit_pack_e2e, test_first_look (direct). The last six suites' fixes (commit 1d0b7a4d) were proved by direct
+  runs, not by the runner.
+- Step 3-4 suites on `d5ee5efd` (before integration ff0909c1): 47/49 of the lanes' own suites (U, CT, MQ, DB, S, T, released saves);
+  both reds fixed since (U RJ20 test timing `0e881d2a`, DB FALL `788df829`), not rerun.
+- On `cd792ac6` (candidate, before the last merges): toolchain OK, chronicle_ci ALL PASS (goldens unchanged), overhaul_checks OK,
+  data_tools 75/76 (public_lint: fixed since, `b83bdf09`). Core profile ran 29 of ~299 suites: all python checks and
+  test_step0_core .. test_config_menu_offer passed; **test_data_packs failed** (fixed since: `f42a04f3`, pack cap 512 -> 1024, not
+  rerun); it was on `test_config_live_people` (hung in earlier sessions too) when this session ended.
+
+### NOT proved
+- The full core profile on the candidate (270 suites not run), `test_z_long_play` (killed by the 2 h limit), `test_measured_ride`, the
+  soak (step 2 of the brief; last run: classic 5/6, v2 5/6, see log), `test_living_valley_integrated` (V5 red: raw RNG in
+  `valley_defeat.gd`, T's code, rewritten by X's defeat repair: not fixed).
+- **Shipped caches are stale on the candidate** (`test_data_packs` cache.no_pack_still_hits_the_shipped_files: data key changed by the
+  merged data). Rebake: `GODOT=~/.cache/realmgdx-cloud/godot/godot bash tools/ci/shipped_cache_check.sh --write` (Linux rebake not
+  compared with a PC bake).
+- **Windows DLLs are stale**: chronicle/ changed (W ruler, MQ next, integration); the tree carries fix-old-saves' DLLs. PC rebuilds.
+
+### Known faults (open)
+- `test_w_travel_live` T4/T5/T6: T4 no staged road scene in 11 trips (W's scenes are rarer by design: needs a seed or rate knob); T5 in
+  the branch town E at the counting house opens the wayfarers' stone (a placement clash outside Belorgard); T6 ferry. Lane W.
+- `test_fix_crime` CR1: a bystander saw the stall theft on the merged tree (placement/timing; lane X). CR6 fixed (`6874f0c5`).
+- QA audit 2 (INBOX 14:50 UTC) items 2-5 and the lead's 09:55 ET items 2-3 (the trip lands on Belorgard's square under another name;
+  start the journey at ~15:00; the Flagon's door words at the door; "[@interact]" in self-reading systems' prompts; the shrine's free
+  repeatable alignment): **not begun.**
+
+### Next steps, in order (each: done when)
+1. On `claude/cloud-z-step34`: re-import (`bash tools/ci/cloud_linux_toolchain.sh`, after any merge that adds a class_name), rebake the
+   shipped caches, rerun test_data_packs, test_road_life_journey, test_delve_e2e: done when all three pass.
+2. Full core profile on it (`bash tools/ci/run_godot_headless_ci.sh -q --timeout 1800`, run detached with setsid/nohup: it takes
+   hours): done when every red is fixed or attributed in this file. Then fast-forward `cloud-z-all` to it, tell QA in INBOX_QA and the lead.
+3. Merge `prod-motion-roads` f6bc2139 then `fix-prop-solids` 1418de3a (keep motion-roads' side in road_life if they differ), and
+   `cloud-sk-all` when STATUS_SK says READY; each behind `test_z_first_hour` with its counts: done when first hour stays 4/4.
+4. The lead's 09:55 ET items 2-3 and QA audit 2 items 2-5 (above).
+5. Soak, long play, frame cost vs trial-stage3 on the final tree (brief steps 2-3).
+
+### Decisions (one owner where two lanes met) and why
+- E: one table (`LivingValley.key_use` / `LEGACY_USES`) gives both the HUD words and the act; no words, no act. Rest = N's question
+  card (`ValleyRest.ask_inn`), forge = X's once-a-day shift (`action_forge_shift`), its "worked today" words in the same table.
+- Sleep while wanted: `ValleyLaw.refuses_rest` (X) is read by N's card too ("sleep" shut with the innkeeper's reason).
+- After a fall the hours pass once (N's `ValleyDefeat.apply(..., clock)`; DB's second `pass_minutes` left out).
+- Where a fallen hero wakes: a site dungeon's fall story (DB) keeps him by its mouth; X's rule moves him only away from foes.
+- A failed F9: W's band rollback + Z's general subsystem snapshot (`GameSession.snapshot_subsystems/restore_subsystems`).
+- Test drivers press E only under the words and answer the Flagon's card (`LJ.answer_inn`, `LJ.wait_to_night`); never a shut button.
+- First-hour names: a run of capitalised words is one name (QA counts names).
+- Pack cap 1,024 files (the merged game ships 562 open data files).
+
+### Traps
+- After a merge that adds a `class_name` (e.g. ValleyRest), re-run the toolchain's import or every suite fails to parse.
+- The tool's background limit is 2 h: run the core profile detached (`setsid nohup script &`).
+- `tools/ci/run_godot_headless_ci.sh` now counts only line-start `SCRIPT ERROR` (as the .ps1): a check named "0 SCRIPT ERRORs" fooled it.
+- Two Godot runs at once fit in memory; three plus subagents got OOM-killed once (exit 137).
+- `git merge-tree` can show a virtual base with markers: take the real merge-base for three-way baselines (theme_lint, registries).
+- public_lint reads "a/home/b/" in prose as a home folder: write lists with commas.
+
 ## Now
 
 **2026-12-22 15:45 UTC. Candidate: `claude/cloud-z-step34` @ `cd792ac6`** = `cloud-z-all` `6874f0c5` (steps 1-2) + step 3
