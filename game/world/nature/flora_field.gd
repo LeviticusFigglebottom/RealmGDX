@@ -88,6 +88,11 @@ func remove_far(key: Vector2i, by_species: Dictionary) -> void:
 			_far_dirty[_far_shape[sp][0]] = true
 
 
+## Every far tree given to it is drawn: an outline comes a frame, once its worker has joined it.
+func far_settled() -> bool:
+	return _far_task < 0 and _far_out.is_empty() and _far_dirty.is_empty()
+
+
 func _far_step() -> void:
 	if _far_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_far_task):

@@ -6,6 +6,8 @@ shader_type spatial;
 //  - UV.x = how far wind and passing bodies move the vertex, UV.y = kind (0 leaf, 1 petal, 2 night glow, 3 lies flat);
 //  - `reach`: a plant grows in between x and y metres and dies away between z and w; each plant ends at its own
 //    distance, so a sward thins out into the turf's colour and nothing ever pops;
+//  - a plant right before the lens sinks into the ground (`clear_lens`), save round a player's own feet (`players`), or a
+//    lens low behind him would look through one blade;
 //  - `pushers`: bodies near the lens (people, horses, beasts); plants lean away from them and lie down under them.
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
@@ -20,6 +22,8 @@ uniform float albedo_gain = 0.5;
 uniform float wind_gain = 1.0;
 uniform vec4 pushers[16];                    // xyz a body's feet, w its reach (m; 0 = empty row)
 uniform int pusher_count = 0;
+uniform vec4 players[4];                     // the players' heads, w 1 when the row is used (GroundCarpet)
+uniform vec2 clear_lens = vec2(0.7, 1.5);    // metres from the lens to a plant (up to 0.8 m of its height): none inside x, all beyond y
 instance uniform vec4 reach = vec4(0.0, 0.0, 50.0, 70.0);
 
 varying float v_kind;
@@ -37,6 +41,17 @@ void vertex() {
 	float s = 1.0 - smoothstep(last * 0.82, last, dist);
 	if (reach.y > 0.0) {
 		s *= smoothstep(reach.x, reach.y, dist + (rnd - 0.5) * 3.0);
+	}
+	vec3 to_lens = org - CAMERA_POSITION_WORLD;
+	to_lens.y = max(-to_lens.y - 0.8, max(to_lens.y, 0.0));
+	float gone = 1.0 - smoothstep(clear_lens.x, clear_lens.y, length(to_lens));
+	if (gone > 0.0) {
+		for (int i = 0; i < 4; i++) {
+			if (players[i].w > 0.5) {
+				gone *= smoothstep(0.5, 0.9, distance(org.xz, players[i].xz));
+			}
+		}
+		s *= 1.0 - gone;
 	}
 	float broad = 1.0 + 0.55 * smoothstep(reach.z * 0.5, reach.w, dist);
 	vec3 p = VERTEX * s * vec3(broad, 1.0, broad);

@@ -64,6 +64,11 @@ var theme_id: String = "fantasy"
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var world_seed: int = 1
+## The seed of the home valley's ground, plots and growth (Belorgard, hamlet 0). It is one hand-made place, HOME_LAND, in every
+## journey begun with the country off since 2026-12-22; the journey's own seed still makes its history, people and other towns. A save without the
+## field was played on the ground of its own world_seed and keeps that.
+const HOME_LAND := 1
+var home_land_seed: int = HOME_LAND
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
@@ -749,6 +754,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	)
 	if adopt_wizard and wizard_ch.has_method(&"get_seed"):
 		world_seed = int(wizard_ch.call(&"get_seed"))
+	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
+	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
+	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -3068,6 +3076,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		if not valid_slots.has(nd_sl):
 			needs.unregister_slot(nd_sl)
 
+	if not _valley_adapter.restored_shared:
+		home_land_seed = world_seed      # a save from before the valley kept its own state
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3473,6 +3483,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	const SCHEMA_VERSION := 1
 	var _session: ValleySession
 	var restored_valley_map: Dictionary = {}
+	var restored_shared := false
 	var restored_theme_id: String = ""
 	var restored_player_needs_mode: StringName = &""
 	var restored_weather_state: Dictionary = {}
@@ -3497,6 +3508,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 
 	func begin_staged_load() -> void:
 		restored_valley_map = {}
+		restored_shared = false
 		restored_theme_id = ""
 		restored_player_needs_mode = &""
 		restored_weather_state = {}
@@ -3543,6 +3555,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"weather_override": _session.weather_override_state,
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
+			"home_land_seed": _session.home_land_seed,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
 			"structure_states": st_ser,
@@ -3614,6 +3627,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_player_needs_mode = &""
 		_session.preset_name = String(vs.get("preset_name", _session.preset_name))
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
+		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
 
@@ -3782,7 +3797,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

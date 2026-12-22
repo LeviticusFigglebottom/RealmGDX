@@ -181,7 +181,7 @@ class Pen:
 ## fewer vertices, which a town pays for once a building in memory and again in every shadow pass. Sway and glow
 ## faces are emitted voxel by voxel as before. On by default (see merged_on); REALM_NO_MERGED_MESH=1,
 ## or a native library without the merged mesher, keeps one quad a voxel face.
-static var _merged := -1
+static var _merged := -1      # op_lint: static ok, a number, the same whoever writes it
 
 
 static func merged_on() -> bool:

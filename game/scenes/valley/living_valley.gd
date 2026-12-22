@@ -233,6 +233,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts[LiveCadence.OPT_KEY] = bool(session_config[LiveCadence.OPT_KEY])
 	var mode := String(session_config.get("mode", ""))
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
+	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
+		opts["home_land_seed"] = int(session_config["home_land_seed"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -278,6 +280,7 @@ func journey_state() -> Dictionary:
 		out["overrides"] = (session_config["overrides"] as Dictionary).duplicate(true)
 	if session != null:
 		out["seed"] = session.world_seed
+		out["home_land_seed"] = session.home_land_seed
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
