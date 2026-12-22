@@ -352,10 +352,8 @@ func _build_left_page() -> void:
 	v.add_theme_constant_override("separation", 6)
 	# Larger text on a low screen: the head, the search and the filter words took the whole page and the list under
 	# them had no height at all. The list keeps some lines, and the page scrolls when it must.
-	var page_scroll := ScrollContainer.new()
+	var page_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
 	page_scroll.name = "IndexPageScroll"
-	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page_scroll.follow_focus = true
 	_left_page.add_child(page_scroll)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_EXPAND_FILL

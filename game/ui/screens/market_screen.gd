@@ -1056,6 +1056,8 @@ func _render_office() -> void:
 		b_inc.pressed.connect(func() -> void: adjust_qty(1))
 		b_inc.custom_minimum_size = Vector2(44, 0)
 		step_row.add_child(b_inc)
+		b_dec.focus_neighbor_right = b_dec.get_path_to(b_inc)      # across the words between them, at any text size
+		b_inc.focus_neighbor_left = b_inc.get_path_to(b_dec)
 
 		var buy_btn := Button.new()
 		buy_btn.name = "ConfirmBuyButton"

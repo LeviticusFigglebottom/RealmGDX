@@ -333,12 +333,8 @@ func _ensure_ui() -> void:
 	_win.content().add_child(_page_ground)
 	# Larger text: a page taller than the window scrolls in it (focus and the right stick move it) instead of losing its
 	# foot. While the page fits, the scroll does nothing and shows no bar.
-	_page_scroll = ScrollContainer.new()
+	_page_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
 	_page_scroll.name = "PageScroll"
-	_page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_page_scroll.follow_focus = true
-	_page_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	_page_ground.add_child(_page_scroll)
 	_page_scroll.add_child(_content_stack)
