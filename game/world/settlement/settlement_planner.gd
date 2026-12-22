@@ -167,7 +167,7 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 
 
 ## What RegionPager.prepare hands the design for a journey: {facts, knobs}.
-static func journey_inputs(session: Object, plan: Dictionary) -> Dictionary:
+static func journey_inputs(session: Object, plan: Dictionary, lay_key := "") -> Dictionary:
 	var over := {}
 	var ch: Object = null
 	if session != null:
@@ -176,6 +176,10 @@ static func journey_inputs(session: Object, plan: Dictionary) -> Dictionary:
 		var gs: Variant = session.get("game_session")
 		if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 			over = (gs as Object).get("config_overrides")
+	var lay := RegionLay.register(session) if lay_key != "" else null
+	if lay != null and ch != null:
+		# As they stood when the country was first built, not as they stand today (RegionLay).
+		return {"facts": lay.facts(lay_key, func() -> Dictionary: return facts_from(ch, plan)), "knobs": knobs_from(over)}
 	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over)}
 
 
@@ -1083,6 +1087,57 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])
 	return recs
+
+
+## What has befallen houses since the town was laid (the dungeons lane's TownMarks): `variant_of` (settlement id, house id) gives
+## "" or a state ("scorched", "burnt", "scaffold"). A marked house is grown in that state, by itself: it is no longer one of the
+## shared prefabs. Burnt or under scaffolding nobody lives in it: its role is "ruin", and `was` keeps what it was. Run after
+## assign_variants; again after a mark changes (a house whose mark is gone is as it was laid). Returns the ids that changed.
+static func apply_marks(design: RegionDesign, rec: Dictionary, variant_of: Callable) -> Array:
+	var changed: Array = []
+	var part_of := {}
+	for st: Dictionary in design.sites:
+		if String(st.get("settlement", "")) == String(rec["id"]):
+			for p: Dictionary in st["parts"]:
+				part_of[String(p["id"])] = p
+	for b: Dictionary in rec["buildings"]:
+		var id := String(b["id"])
+		var state := String(variant_of.call(int(rec.get("settlement_id", 0)), id))
+		if state == String(b.get("mark", "")) or not part_of.has(id):
+			continue
+		var part: Dictionary = part_of[id]
+		if not b.has("laid"):                            # as the planner left it, to go back to
+			b["laid"] = {"role": b["role"], "variant": part.get("variant"), "style": (part.get("style", {}) as Dictionary).duplicate(true), "look": (part["look"] as Dictionary).duplicate(true) if part.get("look") is Dictionary else null}
+		var laid: Dictionary = b["laid"]
+		b["role"] = laid["role"]
+		b.erase("was")
+		part["style"] = (laid["style"] as Dictionary).duplicate(true)
+		if laid["look"] != null:
+			part["look"] = (laid["look"] as Dictionary).duplicate(true)
+		if laid["variant"] != null:
+			part["variant"] = laid["variant"]
+		if state != "":
+			part["style"]["state"] = state
+			if part.get("look") is Dictionary:
+				part["look"]["state"] = state              # the dressed style stands for `style` when the prefab is grown
+			part.erase("variant")
+			if state != "scorched":
+				b["was"] = laid["role"]
+				b["role"] = "ruin"
+		b["mark"] = state
+		changed.append(id)
+	return changed
+
+
+## The ids of a place's houses that people live in, or did before a fire (`was`): the ones that may burn, in the plan's order.
+static func homes_of(design: RegionDesign, settlement_id: int) -> Array:
+	var out: Array = []
+	for rec: Dictionary in design.settlement_recs:
+		if int(rec.get("settlement_id", 0)) == settlement_id:
+			for b: Dictionary in rec["buildings"]:
+				if String(b["role"]) == "home" or String(b.get("was", "")) == "home":
+					out.append(String(b["id"]))
+	return out
 
 
 ## A town's houses and wall runs as variants (requests/worldgen.md; settlement_rules.json tiers.variants), after the
