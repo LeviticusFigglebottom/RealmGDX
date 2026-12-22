@@ -10,7 +10,7 @@ extends SceneTree
 ##   ZA4  a word with Marta outside does not meet "Go into the Flagon ..."; going in does;
 ##  Journey two, "sandbox":
 ##   ZB1  the wayfarers' waystone offers no trip and says why; its toast is one short line (no list of names);
-##   ZB2  the map's "Travel here" for another town is shut with the same words; the ledger's atlas too; the ferry says so;
+##   ZB2  the hub's Map page: "Travel here" for another town is shut with the same words; the ledger's atlas too; the ferry says so;
 ##   ZB3  whatever asks (the card's trip, the map), the player is not moved and no hour goes by;
 ##   ZC1  at the wayside shrine one prompt, "Kneel at the wayside shrine", and E opens the wayside shrine's card, also
 ##        the second time;
@@ -238,7 +238,11 @@ func _roads() -> void:
 	var t0 := p.fine_tick()
 	var sid0 := int(v.session.active_settlement_id)
 	# The map.
-	await _key(KEY_M)
+	await _key(KEY_I)                            # the hub, then its Map tab (M is the atlas sheet, which offers no trips)
+	await p.frames(12)
+	var tab := v.hud_orchestrator.screens_host.get_tab_button(&"map")
+	if tab != null:
+		tab.pressed.emit()
 	await p.frames(12)
 	var ms: MapScreen = v.hud_orchestrator.screens_host.get_screen(&"map") as MapScreen
 	var other := {}
