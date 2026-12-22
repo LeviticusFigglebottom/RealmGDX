@@ -3011,6 +3011,26 @@
    ]
   },
   {
+   "id": "dungeons.db.bosses",
+   "match": "dungeons/db/bosses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.boss_text",
+   "match": "themes/*/dungeons/boss_text.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.loot_rules",
+   "match": "dungeons/db/loot_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.loot",
+   "match": "themes/*/dungeons/loot.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.play_space",
    "match": "dungeons/play_space.json",
    "collections": []

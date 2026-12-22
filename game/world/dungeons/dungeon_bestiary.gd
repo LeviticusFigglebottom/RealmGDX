@@ -723,6 +723,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
+	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
+	if tk is Callable and (tk as Callable).is_valid():
+		raw *= float((tk as Callable).call(rec, dtype, slot))
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	rec.awake = true
 	rec.hurt_by_slot = slot
@@ -1209,7 +1212,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		enemy_attack_resolved.emit(base)
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
-	dmg *= counter
+	dmg *= counter * float(rec.get("deal_k", 1.0))     # cloud DB: a boss's phase and signature blow (DbBossLive)
+	guard_break = guard_break or bool(rec.get("guard_break_blow", false))
 	# P3: a pack species' blow from behind the hero's shoulders (he did not turn to the tell) bites deeper.
 	var behind := dist > 0.01 and target.global_transform.basis.z.dot(-push.normalized()) < 0.0
 	if behind:

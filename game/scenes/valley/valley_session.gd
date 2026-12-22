@@ -2325,6 +2325,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
@@ -3427,6 +3428,10 @@ func record_site_dungeon_progress(
 			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
 		"delve_supply", "delve_fall":   # cloud DB: a delve setting's supplies found, a fall below survived (DelveRecord)
 			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
+		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player
+			res = save.learn_boss(player_slot, site_id, String(arg))
+		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
+			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3457,6 +3462,8 @@ func record_site_dungeon_progress(
 	if action == "delve_fall" and not plan.is_empty():
 		hooks_fired += DelveRecord.after(self, player_slot, site_id, plan, near, res, arg)   # cloud DB: the fall remembered
 
+	if bool(res.get("ok", false)):
+		hooks_fired += DbBossEnd.on_events(self, player_slot, site_id, res.get("events", []), plan, near)   # cloud DB
 	var out_sd := {
 		"ok": bool(res.get("ok", false)),
 		"first": bool(res.get("first", false)),
@@ -3465,9 +3472,13 @@ func record_site_dungeon_progress(
 		"site_id": site_id,
 		"action": action,
 	}
+	if res.has("why"):
+		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
 	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
 	if not sd_loot.is_empty():
 		out_sd["loot"] = sd_loot
+	if not sd_loot.is_empty():
+		DbBossEnd.on_finds(self, player_slot, sd_loot)   # cloud DB bosses: a book found that teaches a boss's weakness
 	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
 	if not (sd_rip.get("ripples", []) as Array).is_empty():
 		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()

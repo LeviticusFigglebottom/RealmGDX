@@ -447,6 +447,9 @@ $godotSuites = @(
     # region on: the mouth's reading, supplies, a fall below told and saved, Continue (~5 min).
     @{ Name = "test_delve_settings"; Script = "res://world/dungeons/db/tests/test_delve_settings.gd" },
     @{ Name = "test_delve_e2e"; Script = "res://world/dungeons/db/tests/test_delve_e2e.gd" },
+    # Cloud DB item 2 bosses: phases, tells, weakness, other ways out, the dragon over a region (unit, planted faults); live from New Journey (~3 min).
+    @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
+    @{ Name = "test_db_bosses_e2e"; Script = "res://scenes/valley/tests/test_db_bosses_e2e.gd" },
     # Cloud DB part 3, loot worth the trip (docs/cloud/db/LOOT.md): rules and planted faults, the bounded manifest and the
     # ledger grant, and the live reach (reward rooms by the interact key into ItemLedger and the purse, a keepsake home; ~3 min).
     @{ Name = "test_db_loot_rules"; Script = "res://world/dungeons/db/tests/test_db_loot_rules.gd" },
