@@ -362,8 +362,10 @@
   },
   "crystal_golem": {
    "form": "biped",
-   "skin": "crystal",
-   "cloth": "crystal",
+   "skin": "featherstorm",
+   "cloth": "featherstorm",
+   "cracks": "crystal",
+   "vein": 0.06,
    "trim": "dstone",
    "eyes": "white",
    "weapon": "fists",
@@ -394,10 +396,13 @@
   },
   "fire_elemental": {
    "form": "biped",
-   "skin": "flame",
-   "cloth": "flame",
+   "skin": "magmascale",
+   "cloth": "magmascale",
+   "cracks": "flame",
+   "vein": 0.1,
+   "crest": "flame",
    "trim": "magmaglow",
-   "eyes": "black",
+   "eyes": "flame",
    "weapon": "fists",
    "head": "flames",
    "robe": 1,
@@ -666,7 +671,7 @@
   "arcane_wisp": {
    "form": "wisp",
    "coat": "arcaneglow",
-   "band": "crystal",
+   "band": "djinnblue",
    "radius": 0.3
   }
  }

@@ -2797,7 +2797,7 @@ class _B extends RefCounted:
 			var p := _spot_facing(rm, 6, 6, 12, 8)
 			if p == NONE:
 				put(c.x, rm.fy, c.y, &"bone", 1)
-				put(c.x + 1, rm.fy, c.y, &"gold", 3)
+				put(c.x + 1, rm.fy, c.y, SiteDressingKit.GOLD, 3)
 				return Vector3i(c.x, rm.fy, c.y)
 			box(Vector3i(p.x + 1, p.y, p.z + 1), Vector3i(p.x + 5, p.y + 7, p.z + 5), trim_g)
 			put(p.x + 3, p.y + 7, p.z + 3, &"gold", 3)

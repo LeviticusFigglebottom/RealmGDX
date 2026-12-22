@@ -10,7 +10,7 @@ extends RefCounted
 const REL := "monsters/forms.json"
 ## The keys of a row that name palette groups.
 const GROUP_KEYS := ["skin", "cloth", "trim", "eyes", "beard", "hood", "mask", "wraps", "growth", "cracks", "spikes", "staff", "coat", "belly",
-	"thin", "ribs", "crown", "spines", "band", "horns", "torso", "wing"]
+	"crest", "thin", "ribs", "crown", "spines", "band", "horns", "torso", "wing"]
 const BIPED_VOXEL := 1.0 / 16.0
 const BEAST_VOXEL := 1.0 / 32.0
 
@@ -63,7 +63,7 @@ static func make(b: MonsterRigBuilder, species: String, vseed: int) -> Dictionar
 			return {plan = "blob", voxel = BEAST_VOXEL, hover = 0.0}
 		"swarm":
 			_swarm(b, o, vseed)
-			return {plan = "swarm_cloud", voxel = BEAST_VOXEL, hover = 0.5}
+			return {plan = "swarm_cloud", voxel = 1.0 / 46.0, hover = 0.6}
 		"wisp":
 			_wisp(b, o, vseed)
 			return {plan = "spirit", voxel = BEAST_VOXEL, hover = 0.7}
@@ -108,7 +108,7 @@ static func _biped(b: MonsterRigBuilder, o: Dictionary, vseed: int) -> void:
 	var accent := _g(o, "cracks")
 	if accent == &"":
 		accent = _g(o, "wraps")
-	var much := 0.035 if o.has("cracks") else 0.0
+	var much := float(o.get("vein", 0.035)) if o.has("cracks") else 0.0
 	var robe := bool(o.get("robe", 0))
 	var bare := skin == cloth
 	var c := Vector3(8.0, 0.0, 6.0)
@@ -267,7 +267,7 @@ static func _head(b: MonsterRigBuilder, o: Dictionary, vseed: int, at: Vector3, 
 			for k in 7:
 				var a := TAU * k / 7.0
 				var h := hr * (0.9 + 0.9 * VoxelVolume.hash3(k, 4, vseed))
-				b._tube(at + Vector3(cos(a) * hr * 0.5, hr * 0.5, sin(a) * hr * 0.5), at + Vector3(cos(a) * hr * 0.6, hr * 0.6 + h, sin(a) * hr * 0.4 - 0.8), 1.3, 0.92, skin, k % 3)
+				b._tube(at + Vector3(cos(a) * hr * 0.5, hr * 0.5, sin(a) * hr * 0.5), at + Vector3(cos(a) * hr * 0.6, hr * 0.6 + h, sin(a) * hr * 0.4 - 0.8), 1.3, 0.92, _g(o, "crest", String(skin)), k % 3)
 
 
 static func _arm(b: MonsterRigBuilder, o: Dictionary, side: int, sh: Vector3, reach: float, r: float, skin: StringName, cloth: StringName) -> void:
