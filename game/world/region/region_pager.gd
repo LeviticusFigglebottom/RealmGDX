@@ -135,6 +135,15 @@ var priority_fn := Callable()         # () -> Array[Vector3]: places a held arri
 ## A held place's blocks: the one under it and any whose edge is within this of it (ValleyWorld sets the body down
 ## only when the ground this far round it is live too, so its first step does not cross into a block still to come).
 const HELD_REACH_M := 2.0
+## Everybody who watches this screen waits behind the travel card (ValleyWorld): no frame is seen, so the work may take most of it.
+var hurry_fn := Callable()            # () -> bool
+const HURRY_US := 10000
+const HURRY_BYTES := 4                # times upload_budget_bytes
+var _hurry := false
+var _held_steps: Array[Callable] = [] # the steps of the sites a held arrival waits on: before all others
+var _queue: Array[Callable] = []      # the queue the step at work came from: what it leaves over goes back there
+const NEAR_GROW_M := 200.0            # houses this near a player grow before those of the place he is bound for
+var _expected := Vector3.INF          # expect()
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
 var _casters: Array = []              # far_shadows: the live blocks' casters (Block.casters), shadows by distance
@@ -352,6 +361,12 @@ func collision_live(x: float, z: float) -> bool:
 	return true
 
 
+## Somebody means to go to `at`: once the houses round the players have grown, those round it come next (_grow_need),
+## so that they stand when he gets there, and the page they stand on is made ready (_want_pages). Vector3.INF: nowhere.
+func expect(at: Vector3) -> void:
+	_expected = at
+
+
 ## True when the towns' houses and walls within `within` of a place stand (RegionTown); no towns, or no visuals: true.
 func houses_stand(x: float, z: float, within: float) -> bool:
 	for tn: RegionTown in towns.values():
@@ -542,6 +557,8 @@ func _want_pages(focus: Array[Vector3]) -> void:
 		var d := _distance(RegionGrid.page_rect(p), focus)
 		if d < unload_m + 1.0 or pg.busy > 0:
 			_near_blocks.append_array(pg.blocks)
+		if _expected.is_finite() and RegionGrid.rect_distance(RegionGrid.page_rect(p), _expected.x, _expected.z) <= HELD_REACH_M:
+			d = minf(d, FIELD_M - 1.0)       # expect(): its ground is made ready, after every page a player is near, and kept
 		if pg.task >= 0:
 			if WorkerThreadPool.is_task_completed(pg.task):
 				var tp := Time.get_ticks_usec()
@@ -701,16 +718,27 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	var held := _held_to_front()
+	_hurry = hurry_fn.is_valid() and bool(hurry_fn.call())
+	var budget := maxi(frame_budget_us, HURRY_US) if _hurry else frame_budget_us
 	while true:
-		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
+		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
 			return
-		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
+		_queue = _misc_steps
+		if not held and not _held_steps.is_empty() and not _must_wait(_held_steps[0]):
+			_queue = _held_steps
+			var hs := Time.get_ticks_usec()
+			var hstep: Callable = _held_steps.pop_front()
+			hstep.call()
+			_note_step(str(hstep.get_method()), Time.get_ticks_usec() - hs)
+			ran += 1
+			continue
+		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or _hurry or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
-			if mstep.get_method() in _LAST:
+			if mstep.get_method() in _LAST and not _hurry:
 				return
 			continue
 		if _commit.is_empty():
@@ -846,7 +874,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 	if _grow.size() < at_once:
 		var need := {}
 		for run in site_runs:
-			var d := _site_need(run, focus, first)
+			var d := _grow_need(run, focus, first)
 			for key: String in run.keys:
 				if not _key_state.has(key):
 					need[key] = minf(float(need.get(key, INF)), d)
@@ -867,16 +895,17 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
+				var q := _held_steps if _site_need(run2, focus, first) < 0.0 else _misc_steps
 				for up: Array in run2.out.get("uploads", []):
-					_misc_steps.append(_step_site_upload.bind(run2, up))
+					q.append(_step_site_upload.bind(run2, up))
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
-					_misc_steps.append(_step_site_shape.bind(run2, k4))
+					q.append(_step_site_shape.bind(run2, k4))
 				var places: Array = run2.out.get("places", [])
 				for k5 in places.size():
-					_misc_steps.append(_step_site_set_down.bind(run2, k5))
-				_misc_steps.append(_step_site_place.bind(run2, 0))
-				_misc_steps.append(_step_site_commit.bind(run2))
+					q.append(_step_site_set_down.bind(run2, k5))
+				q.append(_step_site_place.bind(run2, 0))
+				q.append(_step_site_commit.bind(run2))
 			else:
 				working += 1
 			continue
@@ -913,6 +942,15 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
 	return _distance(run.rect, focus)
+
+
+## How soon a site's houses should grow: as it is needed now, but those round the place somebody is bound for before
+## all that is not near a player.
+func _grow_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
+	var d := _site_need(run, focus, first)
+	if d <= NEAR_GROW_M or not _expected.is_finite():
+		return d
+	return minf(d, NEAR_GROW_M + 0.01 * RegionGrid.rect_distance(run.rect, _expected.x, _expected.z))
 
 
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
@@ -968,7 +1006,7 @@ func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 	var t := Time.get_ticks_usec()
 	var pl: Array = (run.out["places"] as Array)[at]
 	if not sites_kit.grow_shape(String(pl[0])):
-		_misc_steps.push_front(_step_site_set_down.bind(run, at, from))
+		_queue.push_front(_step_site_set_down.bind(run, at, from))
 		return
 	var body: StaticBody3D = run.out["body"]
 	if body.get_parent() == null:
@@ -976,7 +1014,7 @@ func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 		run.block.bodies.append(body)
 	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
 	if next >= 0:
-		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
+		_queue.push_front(_step_site_set_down.bind(run, at, next))
 	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
@@ -998,7 +1036,7 @@ func _step_site_place(run: SiteRun, from: int) -> void:
 		if Time.get_ticks_usec() - t0 > PIECE_US:
 			break
 	if k < kids.size():
-		_misc_steps.push_front(_step_site_place.bind(run, k))
+		_queue.push_front(_step_site_place.bind(run, k))
 
 
 func _step_site_commit(run: SiteRun) -> void:
@@ -2129,7 +2167,7 @@ func _dispatch_uploads() -> void:
 func _must_wait(step: Callable) -> bool:
 	var m := step.get_method()
 	if m in _UPLOADS:
-		return _uploading() or _frame_bytes >= upload_budget_bytes
+		return _uploading() or _frame_bytes >= upload_budget_bytes * (HURRY_BYTES if _hurry else 1)
 	if m in _SHOWS:
 		return _uploading() or not _up_batch.is_empty()
 	return false

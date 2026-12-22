@@ -639,12 +639,27 @@ func prefab(part: Dictionary) -> Dictionary:
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
 	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
+	# A town's house whole as it was left last time: its outside, far form and shadow took longest to make, not the voxels.
+	var town_path := _town_path(job, key) if part.has("variant") and keep_towns else ""
+	var kept := _town_read(town_path)
+	if not kept.is_empty():
+		_mutex.lock()
+		_src_hash = src
+		_prefabs[key] = kept[0]
+		for zk: String in kept[1]:
+			_zipped[zk] = kept[1][zk]
+		grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
+		_mutex.unlock()
+		kl.unlock()
+		return kept[0]
 	job.built.resize(1)
 	job._grow(0)
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
 	var out: Dictionary = job.built[0]
 	_mutex.lock()
+	if town_path != "":
+		_town_due.append([key, town_path])         # written down once its surfaces are read (pack_idle)
 	_src_hash = src
 	_prefabs[key] = out
 	if out.has("surfaces") and out.get("mesh") == null:
@@ -660,6 +675,88 @@ func prefab(part: Dictionary) -> Dictionary:
 	_mutex.unlock()
 	kl.unlock()
 	return out
+
+
+# ---- a town's finished prefabs on the disk: {what the prefab says of itself, its surfaces as pack_idle holds them}
+
+const TOWN_MAGIC := 0x524d5432
+const TOWN_KEEP := 250                 # files of 2 to 5 MB, a large town or two; the oldest go first
+var keep_towns := true
+var _town_due: Array = []              # [key, path] grown in this session and not written yet
+
+
+func _town_path(job: CraftJob, key: String) -> String:
+	var p := job._pf_path(key)
+	return p.replace("/" + CraftJob.PF_PREFIX, "/crafttown_") if p != "" else ""
+
+
+static func _town_read(path: String) -> Array:
+	if path == "" or not FileAccess.file_exists(path):
+		return []
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_32() != TOWN_MAGIC:
+		return []
+	var n := f.get_64()
+	if n != f.get_length() - 12:             # cut short
+		return []
+	var v: Variant = bytes_to_var(f.get_buffer(n))
+	if not (v is Array) or (v as Array).size() != 3:
+		return []
+	var meta: Variant = bytes_to_var((v[1] as PackedByteArray).decompress(int(v[0]), FileAccess.COMPRESSION_ZSTD))
+	return [meta, v[2]] if meta is Dictionary else []
+
+
+static func _town_prune() -> void:
+	var dir := DirAccess.open(CraftJob.CACHE_DIR)
+	if dir == null:
+		return
+	var olds: Array = []
+	for fn: String in dir.get_files():
+		if fn.begins_with("crafttown_"):
+			olds.append([FileAccess.get_modified_time(CraftJob.CACHE_DIR + "/" + fn), fn])
+	olds.sort()
+	for k in olds.size() - TOWN_KEEP:
+		dir.remove(String(olds[k][1]))
+
+
+## Worker: writes one down, beside its name and renamed. False while its surfaces are not read yet.
+func _town_write(key: String, path: String) -> bool:
+	_mutex.lock()
+	var pf: Dictionary = _prefabs.get(key, {})
+	var ready := _ready.has(key)
+	_mutex.unlock()
+	if not ready:
+		return false
+	var meta := {}
+	for k: String in pf:
+		if k not in ["mesh", "vol", "surfaces", "grow_ms", "pf_cached"]:
+			meta[k] = pf[k]
+	meta["surfaces"] = []                      # it has some: RegionSites holds them
+	var forms := {}
+	for zk: String in [key, key + "|shell", key + "|coarse", key + "|shade"]:
+		_mutex.lock()
+		var z: Variant = _zipped.get(zk)
+		_mutex.unlock()
+		if z == null:
+			var s := _surfaces(zk)
+			if s.is_empty():
+				continue
+			z = _zip(s)
+			_mutex.lock()
+			_zipped[zk] = z
+			_mutex.unlock()
+		forms[zk] = z
+	var raw := var_to_bytes(meta)              # its solid is some megabytes; the forms are packed already
+	var b := var_to_bytes([raw.size(), raw.compress(FileAccess.COMPRESSION_ZSTD), forms])
+	var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f != null:
+		f.store_32(TOWN_MAGIC)
+		f.store_64(b.size())
+		f.store_buffer(b)
+		f.close()
+		DirAccess.rename_absolute(tmp, path)
+	return true
 
 
 ## Grows every prefab of `sites` in plan order (tools and tests; RegionPager grows them one at a time by need,
@@ -965,6 +1062,17 @@ func _surfaces(key: String) -> Array:
 ## has passed stays grown; most of it is only wanted again when a block comes back. Returns how many were put away.
 func pack_idle(idle_ms: int) -> int:
 	var now := Time.get_ticks_msec()
+	_mutex.lock()
+	var due := _town_due
+	_town_due = []
+	_mutex.unlock()
+	for d: Array in due:
+		if not _town_write(d[0], d[1]):
+			_mutex.lock()
+			_town_due.append(d)
+			_mutex.unlock()
+	if not due.is_empty():
+		_town_prune()
 	_mutex.lock()
 	var keys: Array = _surfs.keys().filter(func(k: String) -> bool: return now - int(_used.get(k, now)) >= idle_ms and (_ready.has(k) or k.ends_with("|shell") or k.ends_with("|coarse") or k.ends_with("|shade")))
 	_mutex.unlock()

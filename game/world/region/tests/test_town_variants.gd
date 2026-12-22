@@ -102,6 +102,12 @@ static func _seen(vol: VoxelVolume) -> Dictionary:
 	return out
 
 
+func _job(kit: RegionSites) -> RefCounted:
+	var j: RefCounted = JobT.new()
+	j.set("_src_hash", kit._src_hash)
+	return j
+
+
 func _until_far(town: RegionTown, at: Vector3, n: int) -> void:
 	var t0 := Time.get_ticks_msec()
 	while int(town.counts.get("far", 0)) < n and Time.get_ticks_msec() - t0 < 20000:
@@ -265,6 +271,31 @@ func _run() -> void:
 		for kb in bb.shape_owner_get_shape_count(ob):
 			in_b.append(bb.shape_owner_get_shape(ob, kb))
 	_ok(in_b.has(ba.shape_owner_get_shape(ba.get_shape_owners()[0], 0)), "T6 houses of one prefab refer to the same shapes")
+
+	# T10 a house grown once is read whole the next time: the same surfaces, forms, solid and lights
+	kit.mark_key_ready(key)
+	kit.pack_idle(0)
+	var kit3 := RegionSites.new()
+	kit3.shared_shapes = true
+	var t10 := Time.get_ticks_usec()
+	var pf3 := kit3.prefab(s1["parts"][0])
+	var ms3 := (Time.get_ticks_usec() - t10) / 1000.0
+	kit3.mark_key_ready(key)
+	var alike := true
+	for zk: String in [key, key + "|shell", key + "|coarse", key + "|shade"]:
+		alike = alike and var_to_bytes(kit3._surfaces(zk)) == var_to_bytes(kit._surfaces(zk)) and not kit3._surfaces(zk).is_empty()
+	var d3 := kit3.build(s1, true, mat, glow)
+	_ok(alike and pf3.get("col") == (kit._prefabs[key] as Dictionary).get("col") and str(pf3.get("lights")) == str((kit._prefabs[key] as Dictionary).get("lights"))
+		and _solid(kit3, d3) == _solid(kit, a) and (d3["node"] as Node).get_child_count() == (a["node"] as Node).get_child_count(), "T10 grown once, read whole the next time (%.0f ms for %.0f)" % [ms3, float(kit.grow_ms[key])])
+	var path := kit._town_path(_job(kit), key)
+	var file_was := FileAccess.get_file_as_bytes(path)
+	var fw := FileAccess.open(path, FileAccess.WRITE)
+	fw.store_buffer(file_was.slice(0, file_was.size() / 2))
+	fw.close()
+	_ok(RegionSites._town_read(path).is_empty() and file_was.size() > 1000, "T10 a file cut short is not read (%d KB whole)" % (file_was.size() / 1024))
+	DirAccess.remove_absolute(path)
+	(d3["node"] as Node).free()
+	(d3["body"] as Node).free()
 
 	town.free()
 	mm = null

@@ -337,6 +337,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
+			region.hurry_fn = func() -> bool: return not _holds.is_empty() and _holds.size() >= players.size()      # nobody plays: all wait behind the card
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
