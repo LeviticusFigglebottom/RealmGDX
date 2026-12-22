@@ -11,6 +11,14 @@
     powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1
     powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -Profile full
     powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -SkipPython
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -Jobs 6
+    Six suites at once. Each worker has its own APPDATA and TEMP (.userdata/ci/w<n>), so user:// saves, caches and temp
+    files never meet. Every suite's output goes to .userdata/ci/logs/<name>.log and is printed whole when it ends.
+    A suite that fails is run once more alone at the end (-NoRetry skips that): one that then passes is reported as
+    LOAD (it only fails on a busy machine), any other as FAIL. The exit code is 1 when anything is FAIL.
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -Jobs 6 -Only test_waystone_stones,test_prop_collision
 #>
 [CmdletBinding()]
 param(
@@ -19,7 +27,18 @@ param(
     [string]$GodotExe = "",
     [string]$PythonExe = "python",
     [switch]$SkipPython,
-    [switch]$FailFast
+    [switch]$FailFast,
+    [ValidateRange(1, 32)]
+    [int]$Jobs = 1,
+    # Seconds before a suite is killed and counted as failed (parallel mode).
+    [int]$SuiteTimeout = 1800,
+    [switch]$NoRetry,
+    # Run only these suites, by name (comma separated).
+    [string[]]$Only = @(),
+    # A program each suite is started through (parallel mode), for a machine that shares Godot slots between worktrees.
+    # It is called as: bash <SlotWrapper> -t <seconds> -- <godot> <args>
+    [string]$SlotWrapper = "",
+    [string]$BashExe = "bash"
 )
 
 Set-StrictMode -Version Latest
@@ -362,6 +381,98 @@ Write-Host "Godot: $godot"
 Write-Host "Repo:  $repoRoot"
 Write-Host "=========================================================================="
 
+# `-File` hands a comma list over as one string.
+$Only = @($Only | ForEach-Object { $_ -split "," } | Where-Object { $_ })
+if ($Only.Count -gt 0) {
+    $known = @($godotSuites | ForEach-Object { $_.Name })
+    $unknown = @($Only | Where-Object { $known -notcontains $_ })
+    if ($unknown.Count -gt 0) {
+        Write-Host "No such suite in profile ${Profile}: $($unknown -join ', ')"
+        exit 2
+    }
+    $godotSuites = @($godotSuites | Where-Object { $Only -contains $_.Name })
+}
+
+$ciDir = Join-Path $repoRoot ".userdata\ci"
+$ciLogs = Join-Path $ciDir "logs"
+
+function Start-Suite {
+    param($Suite, [int]$Worker, [string]$LogPath)
+    $workerDir = Join-Path $ciDir "w$Worker"
+    $tmp = Join-Path $workerDir "tmp"
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    $godotArgs = "--headless --path `"$gameDir`" --script $($Suite.Script)"
+    if ($SlotWrapper) {
+        $wrap = $SlotWrapper -replace "\\", "/"
+        $cmd = "`"$BashExe`" `"$wrap`" -t $SuiteTimeout -- `"$($godot -replace '\\', '/')`" $godotArgs"
+    } else {
+        $cmd = "`"$godot`" $godotArgs"
+    }
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $env:ComSpec
+    $psi.Arguments = "/d /s /c `"$cmd > `"$LogPath`" 2>&1`""
+    $psi.WorkingDirectory = $repoRoot
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.EnvironmentVariables["APPDATA"] = $workerDir
+    $psi.EnvironmentVariables["TEMP"] = $tmp
+    $psi.EnvironmentVariables["TMP"] = $tmp
+    $psi.EnvironmentVariables["GDRUN_KEEP_APPDATA"] = "1"
+    return [System.Diagnostics.Process]::Start($psi)
+}
+
+# Runs $Suites on $Workers workers; returns one row per suite. Prints each suite's whole output as it ends.
+function Invoke-SuitePool {
+    param([object[]]$Suites, [int]$Workers, [string]$Tag)
+    $queue = New-Object System.Collections.Generic.Queue[object]
+    foreach ($s in $Suites) { $queue.Enqueue($s) }
+    $rows = New-Object System.Collections.Generic.List[object]
+    $running = @{}
+    $stop = $false
+    try {
+        while ($queue.Count -gt 0 -or $running.Count -gt 0) {
+            for ($w = 1; $w -le $Workers; $w++) {
+                if ($stop -or $running.ContainsKey($w) -or $queue.Count -eq 0) { continue }
+                $s = $queue.Dequeue()
+                $log = Join-Path $ciLogs "$($s.Name)$Tag.log"
+                $running[$w] = @{ Suite = $s; Log = $log; Proc = (Start-Suite -Suite $s -Worker $w -LogPath $log); Sw = [System.Diagnostics.Stopwatch]::StartNew() }
+            }
+            Start-Sleep -Milliseconds 200
+            foreach ($w in @($running.Keys)) {
+                $j = $running[$w]
+                # Behind a slot wrapper the wait for a slot is not the suite's time: the wrapper keeps the limit.
+                $late = (-not $SlotWrapper) -and $j.Sw.Elapsed.TotalSeconds -gt $SuiteTimeout
+                if (-not $j.Proc.HasExited -and -not $late) { continue }
+                if ($late) {
+                    & taskkill.exe /F /T /PID $j.Proc.Id 2>$null | Out-Null
+                    $j.Proc.WaitForExit()
+                    $rc = 124
+                } else {
+                    $j.Proc.WaitForExit()
+                    $rc = $j.Proc.ExitCode
+                }
+                $j.Sw.Stop()
+                $running.Remove($w)
+                $lines = @()
+                if (Test-Path -LiteralPath $j.Log) { $lines = @(Get-Content -LiteralPath $j.Log -Encoding UTF8) }
+                $errs = @($lines | Where-Object { $_ -match "^SCRIPT ERROR" }).Count
+                $sec = [Math]::Round($j.Sw.Elapsed.TotalSeconds, 1)
+                Write-Host ""
+                Write-Host "== [GODOT] $($j.Suite.Name) ($($j.Suite.Script))"
+                $lines | ForEach-Object { Write-Host $_ }
+                Write-Host "== [END] $($j.Suite.Name) exit=$rc $($sec)s$(if ($late) { ' TIMEOUT' }) ($($queue.Count) waiting, $($running.Count) running)"
+                $rows.Add([PSCustomObject]@{ Kind = "GODOT"; Name = $j.Suite.Name; Status = $(if ($rc -eq 0) { "PASS" } else { "FAIL" }); ExitCode = $rc; Seconds = $sec; ScriptErrors = $errs })
+                if ($rc -ne 0 -and $FailFast) { $stop = $true; $queue.Clear() }
+            }
+        }
+    } finally {
+        foreach ($j in $running.Values) {
+            if (-not $j.Proc.HasExited) { & taskkill.exe /F /T /PID $j.Proc.Id 2>$null | Out-Null }
+        }
+    }
+    return $rows
+}
+
 $results = New-Object System.Collections.Generic.List[object]
 $failed = 0
 $totalSw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -378,12 +489,44 @@ try {
             $sw.Stop()
             $ok = ($rc -eq 0)
             if (-not $ok) { $failed++ }
-            $results.Add([PSCustomObject]@{ Kind = "PY"; Name = $c.Name; Status = $(if ($ok) { "PASS" } else { "FAIL" }); ExitCode = $rc; Seconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1) })
+            $results.Add([PSCustomObject]@{ Kind = "PY"; Name = $c.Name; Status = $(if ($ok) { "PASS" } else { "FAIL" }); ExitCode = $rc; Seconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1); ScriptErrors = 0 })
             if (-not $ok -and $FailFast) { break }
         }
     }
 
-    if (-not ($FailFast -and $failed -gt 0)) {
+    if ($Jobs -gt 1 -and -not ($FailFast -and $failed -gt 0)) {
+        New-Item -ItemType Directory -Force -Path $ciLogs | Out-Null
+        # The longest first (times of the last run), so that no long suite is left running alone at the end.
+        $timesPath = Join-Path $ciDir "times.json"
+        $times = @{}
+        if (Test-Path -LiteralPath $timesPath) {
+            try { (Get-Content -LiteralPath $timesPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $times[$_.Name] = [double]$_.Value } } catch { $times = @{} }
+        }
+        $order = @($godotSuites | Sort-Object -Property @{ Expression = { if ($times.ContainsKey($_.Name)) { $times[$_.Name] } else { 1e9 } }; Descending = $true })
+        $rows = @(Invoke-SuitePool -Suites $order -Workers $Jobs -Tag "")
+        # Behind a slot wrapper a suite's seconds hold its wait for a slot, so they say nothing about its length.
+        if (-not $SlotWrapper) { foreach ($r in $rows) { if ($r.ExitCode -ne 124) { $times[$r.Name] = $r.Seconds } } }
+        $times | ConvertTo-Json | Out-File -LiteralPath $timesPath -Encoding utf8
+        $bad = @($rows | Where-Object { $_.Status -eq "FAIL" })
+        if ($bad.Count -gt 0 -and -not $NoRetry -and -not $FailFast) {
+            Write-Host ""
+            Write-Host "== $($bad.Count) failed beside others; each again, alone: $(($bad | ForEach-Object { $_.Name }) -join ', ')"
+            $names = @($bad | ForEach-Object { $_.Name })
+            $again = @(Invoke-SuitePool -Suites @($godotSuites | Where-Object { $names -contains $_.Name }) -Workers 1 -Tag ".alone")
+            foreach ($a in $again) {
+                $first = $bad | Where-Object { $_.Name -eq $a.Name }
+                if ($a.Status -eq "PASS") { $first.Status = "LOAD" } else { $first.ExitCode = $a.ExitCode }
+            }
+        }
+        foreach ($r in $rows) {
+            $results.Add($r)
+            if ($r.Status -eq "FAIL") { $failed++ }
+        }
+        if ($rows.Count -ne $godotSuites.Count) {
+            Write-Host "== $($godotSuites.Count - $rows.Count) suites did not run"
+            if (-not $FailFast) { $failed++ }
+        }
+    } elseif (-not ($FailFast -and $failed -gt 0)) {
         foreach ($s in $godotSuites) {
             $sw = [System.Diagnostics.Stopwatch]::StartNew()
             Write-Host ""
@@ -409,6 +552,12 @@ Write-Host "====================================================================
 Write-Host "SUMMARY ($passed/$($results.Count) passed, $([Math]::Round($totalSw.Elapsed.TotalSeconds, 1)) s)"
 Write-Host "=========================================================================="
 $results | Format-Table -AutoSize
+if ($Jobs -gt 1) {
+    foreach ($st in @("FAIL", "LOAD")) {
+        $names = @($results | Where-Object { $_.Status -eq $st } | ForEach-Object { $_.Name })
+        if ($names.Count -gt 0) { Write-Host "$st ($($names.Count)): $($names -join ', ')" }
+    }
+}
 
 if ($failed -gt 0) {
     exit 1
