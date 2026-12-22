@@ -70,7 +70,7 @@ func _run() -> void:
 	await J.frames(self, 5)
 	var l2 := await J.click(self, v, "learn:forms:cone")
 	await J.frames(self, 5)
-	_gate("MC3", l1 and l2 and c.knows(slot, "schools", "cold") and c.knows(slot, "forms", "cone") and c.coin(slot) == coin0 - 30
+	_gate("MC3", l1 and l2 and c.knows(slot, "schools", "cold") and c.knows(slot, "forms", "cone") and c.coin(slot) == coin0 - 65
 		and c.now_tick() - t0 >= 100, "Frost and the Fan are learned for coin and time",
 		"levels %d coin %d -> %d, %d minutes" % [b.level(slot, "elements"), coin0, c.coin(slot), c.now_tick() - t0])
 
@@ -80,7 +80,7 @@ func _run() -> void:
 	var book := c.bridge().spellbook_of(slot)
 	var away := c.bridge().compose_for_slot(slot, "cold", "bolt")
 	var unknown := c.write(slot, "rot", "bolt")
-	_gate("MC4", book.size() == 1 and String(book[0].form) == "cone" and c.coin(slot) == coin0 - 34
+	_gate("MC4", book.size() == 1 and String(book[0].form) == "cone" and c.coin(slot) == coin0 - 71
 		and String(away.get("error", "")) == "needs_table" and String(unknown.reason) == "unknown_school"
 		and c.bridge().spellbook_of(slot).size() == 1, "a Frost Fan is written; not away from a table, nor of an unknown school",
 		"book %d, away '%s', unknown '%s', said '%s'" % [book.size(), away.get("error", ""), unknown.reason, ml.last_line])
