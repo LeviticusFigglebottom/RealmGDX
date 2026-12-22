@@ -85,10 +85,16 @@ static func wait_to_night(tree: SceneTree, v: LivingValley) -> void:
 		if rq.card_open():
 			break
 		await tree.process_frame
-	if rq.card_open() and not rq.choice_ids().has("sleep") and (rq.choice_ids().has("wait_dusk") or rq.choice_ids().has("wait_hour")):
-		rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")   # in the hour before dusk only the hour is offered
+	for _n in 4:                           # until the room is let: dusk where it is offered, else the hour before it
+		if not rq.card_open() or rq.choice_ids().has("sleep"):
+			return
+		var id := "wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour"
+		if not rq.choice_ids().has(id):
+			return
+		rq._card.choice_selected.emit(id)
 		for _f in 3:
 			await tree.process_frame
+		await stand_for_rest(tree, v)      # somebody may have stepped into the way meanwhile
 		await press(tree, v, &"interact")
 		for _f in 3:
 			await tree.process_frame
