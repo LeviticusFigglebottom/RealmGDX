@@ -41,6 +41,8 @@ static func key_of(it: ItemModel) -> String:
 			return String(BY_SLOT.get(s[0].split(":")[0], "mail")) if not s.is_empty() else "mail"
 		&"clothing":
 			var s := GearCatalog.slots_for(it)
+			if not s.is_empty() and s[0].begins_with("head") and has("hat"):
+				return "hat"
 			return String(BY_SLOT.get(s[0].split(":")[0], "tunic")) if not s.is_empty() else "tunic"
 	return String(BY_THING.get(it.base_id.trim_prefix("kit."), KIND_ICON.get(GearCatalog.kind(it), "tools")))
 

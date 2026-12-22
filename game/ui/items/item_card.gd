@@ -7,6 +7,7 @@ extends RefCounted
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const STATE_WORDS := {"sound": "in good order", "worn": "worn", "damaged": "badly worn", "broken": "broken: a smith must remake it"}
+const BY_HAND := {"sew": "Sewn by hand", "carve": "Carved by hand", "lace": "Laced by hand", "knap": "Knapped from the stone", "grind": "Ground on a wheel", "tan": "Tanned and shaped"}
 const BAND_WORDS := {"crude": "rough work", "common": "plain work", "fine": "fine work", "masterwork": "a master's work"}
 
 
@@ -43,6 +44,15 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 		box.add_child(Page.line(String(opts["note"])))
 	for w: String in story(it, slot):
 		box.add_child(Page.line(w, "SubtitleLabel"))
+
+
+## How it was made, as a person would say it: "sew at forge" is a record's shorthand.
+static func work_words(s: String) -> String:
+	var line := s.strip_edges()
+	for m: String in BY_HAND:
+		if line.begins_with(m + " at "):
+			return BY_HAND[m]
+	return line.substr(0, 1).to_upper() + line.substr(1)
 
 
 static func _cell(text: String, grow: bool, small := false) -> Label:
@@ -98,9 +108,9 @@ static func warnings(it: ItemModel) -> Array[String]:
 static func story(it: ItemModel, slot: int) -> Array[String]:
 	var out: Array[String] = []
 	if it.maker_name != "" and it.maker_name != "unknown":
-		out.append("Made by %s, year %d" % [PlayerWords.humanize(it.maker_name, slot), it.crafted_year])
+		out.append("Made by %s, year\u00a0%d" % [PlayerWords.humanize(it.maker_name, slot), it.crafted_year])
 	if it.process_summary.strip_edges() != "":
-		out.append(it.process_summary)
+		out.append(work_words(it.process_summary))
 	for i in range(maxi(0, it.history.size() - 2), it.history.size()):
 		var ev: Dictionary = it.history[i]
 		if String(ev.get("kind", "")) in ["forged", "quenched"]:

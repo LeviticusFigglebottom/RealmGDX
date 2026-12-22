@@ -77,9 +77,9 @@ func _run() -> void:
 		(_actor().get("fsm") as Object).call("set_block", false)
 		await _seconds(0.3)
 		for dir: StringName in [&"right", &"left", &"overhead"]:
-			(_actor().get("fsm") as Object).call("begin_attack", dir, false)
-			await _seconds(0.2)
 			await _orbit_cam(-0.9, 2.4)
+			(_actor().get("fsm") as Object).call("begin_attack", dir, false)
+			await _seconds(0.22)
 			await _save("fists_%s" % dir)
 			await _seconds(0.8)
 	if _part("wide"):
@@ -170,6 +170,7 @@ func _exchange_shots() -> void:
 	vg._stand_chest()
 	var cp := vg._chest_pos
 	if cp.is_finite():
-		await _place(cp.x + 1.6, cp.z + 2.2, Vector2(cp.x, cp.z))
+		await _place(cp.x + 0.2, cp.z + 1.5, Vector2(cp.x, cp.z))
+		await _orbit_cam(0.9, 3.2, 1.6, 0.5)
 		await _save("guest_chest")
 	await _place(4.0, -8.0, Vector2(-6.0, -20.0))

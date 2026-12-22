@@ -172,9 +172,19 @@ func refresh() -> void:
 		c.pressed.connect(func() -> void:
 			var got := body.take_purse(slot)
 			_say(GearCatalog.word("take_money") % got))
+	var alike := {}                       # eight loaves are one loaf and an 8
 	for i in their_things().size():
 		var it: ItemModel = their_things()[i]
+		var key := PlayerGear.stack_key(it)
+		if key != "" and shop != null:
+			key += "|%d" % shop.ask(it)
+		if key != "" and alike.has(key):
+			(alike[key] as ItemSocket).count += 1
+			continue
 		var k := _add(_theirs, "their:%d" % i, it)
+		k.count = 1
+		if key != "":
+			alike[key] = k
 		if shop != null:
 			k.tag = str(shop.ask(it))
 			k.disabled = false

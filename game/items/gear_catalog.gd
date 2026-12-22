@@ -256,6 +256,9 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 			else:
 				out.append(_row("reach", "Reach", float(WeaponLoadoutController.get_weapon_entry(it.base_id).get("reach_m", 1.0)), "%.1f m", 1))
 			var secs := float(mv["windup_sec"]) + float(mv["active_sec"]) + float(mv["recovery_sec"])
+			if ranged:               # a full draw, and the winding of a crossbow
+				var w := WeaponLoadoutController.get_weapon_entry(it.base_id)
+				secs += float(w.get("draw_time", 0.0)) + float(w.get("reload", 0.0))
 			out.append(_row("speed", "Blows a minute" if not ranged else "Shots a minute", 60.0 / maxf(0.2, secs), "%.0f", 1))
 			out.append(_row("pierce", "Bites armour", float(mv["armor_pierce"]) * 100.0, "%.0f%%", 1))
 			if not ranged:

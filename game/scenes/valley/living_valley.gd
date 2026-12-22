@@ -2719,7 +2719,8 @@ func interact_target() -> Dictionary:
 ## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
 func interact_prompt() -> String:
 	if _in_dungeon:
-		return site_dungeon_prompt()
+		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
+		return "[E] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
 	var t := interact_target()
 	match String(t.get("kind", "")):
 		"combat":
@@ -2855,6 +2856,9 @@ func action_context_interact() -> void:
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+	if _in_dungeon and valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
+		valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
+		return
 	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 		return
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
@@ -3323,6 +3327,9 @@ func _active_combat_profile() -> String:
 	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
 
 
+var _reload_t := 0.0             # s until the crossbow in hand is wound again
+
+
 func _active_archetype() -> String:
 	if weapon_loadout == null:
 		return WeaponLoadoutController.UNARMED
@@ -3532,6 +3539,8 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
+	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -3821,6 +3830,12 @@ func _tick_live_combat(dt: float) -> void:
 	# Bow draw, staff charge and melee swings follow the FSM.
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
+	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
+	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
+		fsm.set_block(false)
+		if hud != null:
+			hud.show_toast("You are still winding the crossbow.")
 	if fsm != null and not frozen:
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
 			drawing = true

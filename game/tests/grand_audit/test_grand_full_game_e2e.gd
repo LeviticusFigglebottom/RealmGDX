@@ -2626,6 +2626,8 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 		AudioServer.set_bus_mute(0, true)
 	var inn_orph_delta := _orphan_count() - inn_orph_b
 
+	if not inn_polish_ok:      # which part of it
+		print("G34 inn: dark=%s props=%s cam=%.2f shot=%s tie=%s first=%s" % [inn_dark, inn_props, d_marta, mq, inn_dir.slot_summary(0).get("tie_line_delivered", false), marta_first])
 	var g34_ok := presets_ok and g32_s0_only and g32_deed_iso and dir_i64_ok and inn_polish_ok and inn_orph_delta == 0
 	_gate("G34", "Pillar 5", g34_ok,
 		"G-32 Onboarding & Inn Polish: 5-preset OpeningArrivalDirector, 2P isolation, lossless $i64 & Marta portrait cam",
@@ -2678,7 +2680,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g35_ok := (
 		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 43 and rel_act_cnt == 130   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
+		and rel_pref_cnt == 43 and rel_act_cnt == 131   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,

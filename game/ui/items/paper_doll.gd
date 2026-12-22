@@ -47,6 +47,8 @@ func _hold() -> void:
 	r.hold(&"weapon_r", lo.build_active_weapon_node())
 	r.hold(&"weapon_l", lo.build_active_shield_node())
 	_anims[0].family = SceneGear.family_of(lo)
+	_anims[0].ready = false            # he stands at ease and shows his things, not a guard: a raised shield left the frame
+	_anims[0].ready_w = 0.0
 
 
 func _process(dt: float) -> void:

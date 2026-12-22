@@ -238,12 +238,12 @@ func _run_section_1_packaging_and_natives() -> void:
 		data_err == ""
 		and schema_v is Dictionary and not (schema_v as Dictionary).is_empty()
 		and prefs_v is Dictionary and pref_count > 0
-		and actions_v is Dictionary and action_count == 130
+		and actions_v is Dictionary and action_count == 131
 		and channels_v is Dictionary and not (channels_v as Dictionary).is_empty()
 		and neutral_v is Dictionary and not (neutral_v as Dictionary).is_empty()
 	)
 	_gate("RS02", rs02_ok,
-		"DataRoot resolves schema.json, client_prefs.json, actions.json (130), channels.json & neutral.json",
+		"DataRoot resolves schema.json, client_prefs.json, actions.json (131), channels.json & neutral.json",
 		"prefs=%d actions=%d" % [pref_count, action_count])
 	_digest_payload["rs02"] = {"data_ok": data_err == "", "prefs": pref_count, "actions": action_count}
 
@@ -338,7 +338,7 @@ func _run_section_2_core_save_and_scene_resources() -> void:
 	# the counts are the data's own (data/config/client_prefs.json), not a number held here: a new setting moves them
 	var want := RealmLauncher.prefs_in_data()
 	var rs06_ok: bool = want["all"] > 0 and ps.pref_count() == want["all"] and ps.per_player_count() == want["per_player"] and ps.host_count() == want["host"] \
-		and ib.action_count() == 130 and mapped == 130
+		and ib.action_count() == 131 and mapped == 131
 	_gate("RS06", rs06_ok,
 		"ClientPrefsStore (every pref of client_prefs.json) & InputBinder (131 canonical InputMap actions) initialize for slot=0",
 		"prefs=%d actions=%d/%d" % [ps.pref_count(), mapped, ib.action_count()])

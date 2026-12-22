@@ -48,6 +48,15 @@ func _pad(btn: JoyButton) -> void:
 	await _settle(2)
 
 
+## Where two saved slots differ, one line for each place (so a lost thing has a name).
+func _tell_change(at: String, a: Variant, b: Variant) -> void:
+	if a is Dictionary and b is Dictionary:
+		for k: Variant in (a as Dictionary).keys() + (b as Dictionary).keys().filter(func(x: Variant) -> bool: return not (a as Dictionary).has(x)):
+			_tell_change("%s/%s" % [at, k], (a as Dictionary).get(k, "<none>"), (b as Dictionary).get(k, "<none>"))
+	elif JSON.stringify(a) != JSON.stringify(b):
+		print("CHANGED %s: %s -> %s" % [at, JSON.stringify(a).left(200), JSON.stringify(b).left(200)])
+
+
 func _run() -> void:
 	u = U.new("items_valley_live")
 	var base := OS.get_user_data_dir().path_join("items_live")
@@ -170,7 +179,7 @@ func _run() -> void:
 	var blocked := not lv.player_ctrl.input_enabled
 	await _key(KEY_ESCAPE)
 	await _settle(4)
-	u.check(shop != null and blocked and not vg.is_exchange_open() and lv.player_ctrl.input_enabled, "LV5 the smith's boards open, hold the player's input, and close on Esc")
+	u.check(shop != null and blocked and not vg.is_exchange_open() and lv.player_ctrl.input_enabled, "LV5 the smith's boards open, hold the player's input, and close on Esc", {"opened": shop != null, "held": blocked, "still_open": vg.is_exchange_open(), "input_back": lv.player_ctrl.input_enabled, "screens": lv.hud_orchestrator.is_screens_open()})
 
 	# LV6
 	var before := RealmRng.canonical_json(led.to_slot_save_dict(0))
@@ -182,6 +191,7 @@ func _run() -> void:
 	var ql := lv.action_quick_load(true)
 	await _settle(6)
 	vg = lv.valley_gear
+	_tell_change("", JSON.parse_string(before), JSON.parse_string(RealmRng.canonical_json(vg.ledger().to_slot_save_dict(0))))
 	u.check(bool(qs.get("ok", false)) and bool(ql.get("ok", false)) and stripped and RealmRng.canonical_json(vg.ledger().to_slot_save_dict(0)) == before, "LV6 quick load brings the pack back byte for byte", [qs.get("error", ""), ql.get("error", "")])
 	var g2 := vg.gear
 	u.check(g2.in_hand() != null and g2.in_hand().item_id == w.item_id and lv.weapon_loadout.is_armed() and lv.player_actor.weapon != null and g2.quick_cell_of(knife.item_id) == 6

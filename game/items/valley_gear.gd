@@ -521,6 +521,8 @@ static func heap_node(items: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "DroppedThings"
 	var loose := 0
+	var laid := 0
+	var boards := 0
 	for i in items.size():
 		var it: ItemModel = items[i]
 		var n: Node3D = null
@@ -537,8 +539,16 @@ static func heap_node(items: Array) -> Node3D:
 		var flat := Basis(Vector3.RIGHT, PI * 0.5) if GearCatalog.kind(it) == &"weapon" else Basis(Vector3.RIGHT, -PI * 0.5)
 		if GearCatalog.kind(it) == &"weapon":
 			flat = flat * Basis(Vector3.UP, PI * 0.5)       # the flat of the blade on the grass
-		var turn := Basis(Vector3.UP, 0.55 * float(i) + float(it.look_seed % 100) * 0.03)
-		n.transform = Transform3D(turn * flat, Vector3(0.12 * float(i % 3), 0.035 + 0.03 * float(i), 0.10 * float(i / 3)))
+		# Side by side, each to be seen: shields behind, weapons in a loose row in front of them.
+		var turn := Basis(Vector3.UP, float(posmod(it.look_seed, 100)) * 0.006 - 0.3)
+		var at := Vector3(0.0, 0.035, 0.0)
+		if GearCatalog.kind(it) == &"weapon":
+			at = Vector3(0.34 + 0.2 * float(laid), 0.035, 0.05 * float(laid % 2))
+			laid += 1
+		else:
+			at = Vector3(-0.3, 0.035 + 0.1 * float(boards), 0.0)
+			boards += 1
+		n.transform = Transform3D(turn * flat, at)
 		root.add_child(n)
 	if loose > 0:
 		root.add_child(bundle_mesh())
