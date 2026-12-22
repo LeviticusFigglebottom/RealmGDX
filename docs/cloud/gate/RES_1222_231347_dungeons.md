@@ -11,10 +11,14 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 - **For the lead: then the candidate f19a6d39 itself should be red in test_home_land.** That is read from the code; the run on f19a6d39 is next here.
 - The 24 cells beside the stair's box and 1 of 8 steps are as on 272955ec.
 
-## Every run on d934385a (23:28 UTC, 2 of 13; a plant must be red)
+## Every run on d934385a (23:32 UTC, 6 of 13; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_vault_journey | PASS | 457 |  |
 | test_leaving_asks | PASS | 383 |  |
+| test_barrow_end | PASS | 214 |  |
+| test_home_land | **RED** | 806 | FAIL the old save: its own ground but for the barrow's stair: without the stair b14cbf9f30d9b383 (was 2b7e99e4c1439093), 264 cells cut in [P: (-15.5, 136.25), S: (3.0, 5.5)], 24 changed outside it [(-15.375, 136.125), (-15.125, 13 <br> FAIL saved again and loaded: its own ground but for the barrow's stair: without the stair b14cbf9f30d9b383 (was 2b7e99e4c1439093), 264 cells cut in [P: (-15.5, 136.25), S: (3.0, 5.5)], 24 changed outside it [(-15.375, 136.125), (- <br> FAIL saved on the passage's floor: the hero stands on the stair (0.31 m over it, 0.01 m from its middle, 0.69 m from where he was) <br> FAIL saved at its wall: the hero stands on the stair (-1.68 m over it, 14.00 m from its middle, 1.57 m from where he was) <br> FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0)) <br> FAIL a horse left in the passage stands before the arch (136.00 m out) |
+| test_barrow_mouth | PASS | 319 |  |
+| test_vault_hero | PASS | 61 |  |
 
-SCRIPT ERROR 0
+SCRIPT ERROR 3
