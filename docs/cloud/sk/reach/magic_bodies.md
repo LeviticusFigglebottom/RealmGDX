@@ -30,7 +30,26 @@ Design: `docs/cloud/sk/MAGIC.md`. Code: `game/magic/spell_field.gd` (`SpellField
 
 ## Tests
 
-RESULTS_HERE
+| Test | Result |
+| --- | --- |
+| `test_sk_magic_bodies_keys` (no valley) | 16 of 16 |
+| `test_sk_magic_bodies` (New Journey, keys and cards) | 10 of 10; earlier runs failed on the test's own stands (see below) |
+| `test_valley_spell_matter` / `_barrow` / `_hud` | 24/24, 6/6, 14/14 |
+| `test_valley_m9_spell_composer_backend` | 16 checks, 0 failed |
+| `test_ws8b_ranged_spells` | 8/8 |
+| `test_sk_lore_keys`, `test_sk_might_keys` | 16/16, 12/12 |
+| `test_sk_magic_core`, `test_sk_magic_places` | 9/9, 5/5 |
+| `test_overhaul_p6b_live_combat` | 10/10 |
+| theme lint, save audit, l10n lint, raw rng lint | 12978 (baseline), OK, 0, 0 |
+
+Planted faults (`SK_MAGIC_FAULT`, rules taken out of the data): in the keys test each of the 16 gates fails with the rule
+named for it in the header; in the live test MB1, MB4, MB5, MB6, MB7 and MB9 fail with their five rules out (MB7 because it
+asks for the wall's body), and MB0, MB2, MB3, MB8 have no planted fault of their own there.
+
+What the live test helps with is in its header: levels 12, purse 400, all schools and shapes known, the hour set to ten,
+the hero stood near his foes, his Will filled and (at the crag) his health kept up, two bandits and later the archer put
+down by hand, and the day of the rot stain cleared before the barrow. The final live pass is one full run on the final
+rules; the archer and the wandering bandits make it the least steady of the tests.
 
 ## Not proved
 
@@ -41,6 +60,10 @@ RESULTS_HERE
 - Balance: the numbers are first guesses.
 
 ## Known faults
+
+- After the quick load the first press of the cast key sometimes does nothing (staff in hand, body idle); the second casts.
+  Seen in several runs; the cause was not found, nor whether it is older than this part. The live test presses again and
+  prints "INFO no cast" when it happens.
 
 - A sigil or wall that fell on an awake matter site (within 14 m of a cottage) is the site's own. SpellField springs such
   a sigil under a hostile foot too, but then only the bodies are struck, not the matter.

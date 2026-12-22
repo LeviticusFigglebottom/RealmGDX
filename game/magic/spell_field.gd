@@ -1004,7 +1004,7 @@ static func _word(id: String, section := "") -> String:
 func _tell(row: Dictionary, status: String) -> void:
 	var host := lv()
 	var hud: Variant = host.get(&"hud") if host != null else null
-	if not (hud is Object) or not is_instance_valid(hud) or not (hud as Object).has_method(&"show_combat_target"):
+	if not is_instance_valid(hud) or not (hud is Object) or not (hud as Object).has_method(&"show_combat_target"):
 		return
 	var hp := 1.0
 	if row.host is DungeonBestiary:
