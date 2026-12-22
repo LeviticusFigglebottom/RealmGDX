@@ -105,6 +105,7 @@ var _actor: Node         # the RigActor this is the body of, once found
 var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
+var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
@@ -953,7 +954,7 @@ func _gear_ik(g: Vector3) -> void:
 			# anything else that reads "GripL" sees where the hand really is.
 			var sh: Vector3 = (bones[&"upper_arm_l"] as Node3D).get_parent().global_transform * (rest[&"upper_arm_l"] as Vector3)
 			var y_full := float(main.get_meta(&"grip_l_y", grip.position.y))
-			var y := y_full
+			var y := lerpf(y_full, minf(GRIP_MIN * S, y_full), slide_l)
 			var limit := (GRIP_REACH * S) * global_transform.basis.get_scale().y
 			while y > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, y, 0)) > limit:
 				y -= 0.5 * S

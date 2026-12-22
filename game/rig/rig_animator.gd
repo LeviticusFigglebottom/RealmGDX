@@ -72,6 +72,7 @@ var _side_w := {}             # side -> weight, smoothed: the guard moves from s
 var shield_raised := false    # true when an offhand shield is raised into shield_guard
 var buckler := false          # the off hand's shield is a buckler, held in the fist (RigStances buckler_guard)
 # ---- combat-anim inputs (docs/prod/combat-anim) ----
+var slide_l := 0.0            # 0..1: how far the forward hand has slid down the haft to the rear one (a swing key's `slide_l`)
 var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
 var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills the glow)
 ## An AI fighter's wind-up reads from its body alone (combat-anim r2): the coil is reached early in the wind-up and
@@ -654,6 +655,7 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 	var name := fsm.clip if fsm else &""
 	var stepping := 0.0
 	thrust_grip = 0.0
+	slide_l = 0.0
 	var ws := _last_weapon_stance
 	# The bow is never swung: its wind-up is the nock and draw, its active the loose (the stance layer's bow
 	# sequence, _bow_spec). Its clip only keeps the FSM's clock.
@@ -938,6 +940,8 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 					f = (f - BACK_AT) / (1.0 - BACK_AT)
 		sp = RigPoseKit.mix(ka, kb, f)
 		free_l = lerpf(_key_free_l(keys[i][1]), _key_free_l(keys[i + 1][1]), float(seg[1]))
+		# (down before the haft is up, back up as it falls)
+		slide_l = lerpf(float(ka.get("slide_l", 0.0)), float(kb.get("slide_l", 0.0)), minf(f * 2.0, 1.0) if i == 0 else f)
 		thrust_grip = lerpf(_key_thrust_grip(keys[i][1]), _key_thrust_grip(keys[i + 1][1]), float(seg[1]))
 	elif ct <= float(keys[0][0]):
 		sp = _key_spec(keys[0][1])
@@ -1005,7 +1009,7 @@ func _key_thrust_grip(name: StringName) -> float:
 
 ## 1 when a swing key lets go of the haft with the off hand (RigStances.ATTACKS free_l).
 func _key_free_l(name: StringName) -> float:
-	return float((RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0))
+	return float(RigStances.let_go.get(name, (RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0)))
 
 
 ## A one-handed cut follows the eyes down: looking at the feet swings the arc about the shoulder toward
