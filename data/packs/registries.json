@@ -3021,6 +3021,22 @@
    "collections": []
   },
   {
+   "id": "dungeons.delve_settings",
+   "match": "dungeons/db/delve_settings.json",
+   "collections": [
+    {
+     "path": "settings",
+     "kind": "map",
+     "required": ["wits", "numbers", "damage", "tells", "supplies"]
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.delve_text",
+   "match": "themes/*/dungeons/delve_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.props",
    "match": "themes/*/dungeons/props.json",
    "collections": [

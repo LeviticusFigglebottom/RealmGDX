@@ -18,8 +18,8 @@ const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
 const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
 const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped"]
-const SLOT_OPT_SETS := ["clues_read"]
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls"]   # cloud DB: falls the place remembers
+const SLOT_OPT_SETS := ["clues_read", "delve_marks"]   # cloud DB: supplies found, falls of this player (DelveRecord)
 const STAGES := ["", "open", "done"]
 
 var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}

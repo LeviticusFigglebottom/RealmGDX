@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 324 knobs: 29 basic, 263 advanced and 32 hidden (40 flagged *live*, changeable during play). By scope: 278 world, 36 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 325 knobs: 30 basic, 263 advanced and 32 hidden (41 flagged *live*, changeable during play). By scope: 278 world, 37 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -599,6 +599,7 @@ Depth, loops, set pieces, eras, traps, loot.
 | `dungeon.era_layers` | int | 1..2 | `2` | advanced | content.dungeon | content.dungeon | Max era layers. |
 | `dungeon.trap_rate` | float | 0.0..2.0 | `1.0` | advanced | content.dungeon | content.dungeon | Trap density. |
 | `dungeon.loot_richness` | float | 0.0..3.0 | `1.0` | advanced | content.loot | content.loot, quests.rewards | Loot table quality/quantity. |
+| `dungeon.delve_setting` | enum | lantern_lit \| wayfarer \| old_blood \| no_quarter | `"wayfarer"` | basic | player, combat | - | How the places below fight you and what they leave you (data/dungeons/db/delve_settings.json, docs/cloud/db/DIFFICULTY.md). Each setting changes the dwellers' wits (how far they notice you, whether they circle to your flank, call for help and fall back), their numbers (pack sizes, wanderers, a boss's escort; more for players who go down together, bounded), their damage, their tells (wind-up length, never under the telegraph floor, and a called heavy blow) and the supplies you find, never their health. lantern_lit = for a first delve; wayfarer = the places as they are; old_blood = for a veteran; no_quarter = they fight to the last. The reading at a dungeon's mouth and the nearest settlement's talk say how dangerous a place is for you; a fall below becomes a story (DelveDefeat). Never read by the Chronicle. *(live)* *(scope: player)* |
 
 ### Quests (`quests`)
 

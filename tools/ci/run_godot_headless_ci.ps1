@@ -443,6 +443,10 @@ $godotSuites = @(
     # region on: a site cleared over the CommandBus, nights at the Flagon, the town's talk, the mouth and the banner (~4 min).
     @{ Name = "test_db_site_after"; Script = "res://world/dungeons/db/tests/test_db_site_after.gd" },
     @{ Name = "test_db_after_reach"; Script = "res://world/dungeons/db/tests/test_db_after_reach.gd" },
+    # Cloud DB difficulty: named delve settings (dungeon.delve_setting) unit + planted faults; e2e from New Journey with the
+    # region on: the mouth's reading, supplies, a fall below told and saved, Continue (~5 min).
+    @{ Name = "test_delve_settings"; Script = "res://world/dungeons/db/tests/test_delve_settings.gd" },
+    @{ Name = "test_delve_e2e"; Script = "res://world/dungeons/db/tests/test_delve_e2e.gd" },
     @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
     @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },

@@ -866,6 +866,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		join_slot(sl, active_settlement_id, coin, adopt_person)
 
 	journey = {}
+	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
 		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a
@@ -3424,6 +3425,8 @@ func record_site_dungeon_progress(
 			res = save.read_clue(player_slot, site_id, String(arg))
 		"solve_puzzle", "skip_puzzle":   # cloud S: a puzzle solved, or skipped at its price (SiteLive)
 			res = save.solve_puzzle(site_id, String(arg), action == "skip_puzzle")
+		"delve_supply", "delve_fall":   # cloud DB: a delve setting's supplies found, a fall below survived (DelveRecord)
+			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3451,6 +3454,8 @@ func record_site_dungeon_progress(
 			if deed_key != "" and deeds_map.has(deed_key):
 				hooks_fired += _emit_site_dungeon_hook_records(player_slot, deeds_map[deed_key], site_id, ev_salt)
 			ev_salt += 1
+	if action == "delve_fall" and not plan.is_empty():
+		hooks_fired += DelveRecord.after(self, player_slot, site_id, plan, near, res, arg)   # cloud DB: the fall remembered
 
 	var out_sd := {
 		"ok": bool(res.get("ok", false)),
