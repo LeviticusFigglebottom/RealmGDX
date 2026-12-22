@@ -840,6 +840,8 @@ func _sling_step() -> void:
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
+	if anim is RigAnimator and (anim as RigAnimator).climb >= 0.0:
+		st = &"bow_draw"                    # both hands on the edge: any shield goes on the back
 	sling(st if st in SLING_STANCES else &"")
 
 

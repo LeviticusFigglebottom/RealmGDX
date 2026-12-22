@@ -374,7 +374,7 @@ func command(op: StringName, args := {}) -> void:
 
 
 func _press_attack(d: StringName) -> void:
-	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
+	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
 	_auto_swing = d == &"auto"
 	if _auto_swing:
@@ -430,7 +430,7 @@ func _set_stance(s: StringName, instant := false) -> void:
 
 
 func _shove() -> void:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or climbing():
 		return
 	if fsm.shove():
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
@@ -438,7 +438,7 @@ func _shove() -> void:
 
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded():
+	if is_down() or yielded or vitals.is_winded() or climbing():
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 	if not fsm.tuning.is_empty():
@@ -503,6 +503,9 @@ func tick(dt: float) -> void:
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
+		return
+	if climbing():
+		_climb_step(dt)
 		return
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
@@ -604,6 +607,7 @@ func _move(dt: float) -> void:
 			velocity.y = maxf(velocity.y - GRAVITY * dt, -MAX_FALL)
 			_peak_fall_speed = maxf(_peak_fall_speed, maxf(0.0, -velocity.y))
 		jump_buffer_t = maxf(0.0, jump_buffer_t - dt)
+	var jumps := want_jump or swim_vertical > 0.5
 	want_jump = false
 	var before := global_position
 	var was_floor := on_floor
@@ -623,6 +627,8 @@ func _move(dt: float) -> void:
 		# stays a ground step rather than a mid-air mantle.
 		var grounded_step := was_floor or (not _jumped_this_air and coyote_t >= COYOTE_TIME - dt * 1.5 and absf(vy_before) < 0.25 and _floor_under_centre())
 		_step_up(before, want, dt, grounded_step)
+	if swim_controller != null and climb_out:
+		_seek_edge(before, want, jumps, dt)
 	# Floor snapping down a voxel step: ease the visible body instead of popping,
 	# while keeping feet glued smoothly on continuous sculpted rolling slopes.
 	var dy := global_position.y - before.y
@@ -692,6 +698,116 @@ func _move(dt: float) -> void:
 	anim.vy = vy_before if not is_on_floor() else velocity.y
 	if is_on_floor() and not was_floor:
 		anim.vy = vy_before
+
+
+## Out of the water (lane prod-motion, 12-22): a body that goes at a bank, a wall, a landing or a jetty from the water and is
+## stopped pulls itself onto its edge, after a short push, or at once with jump (SwimController.edge_over says where one can).
+## From wading depth as well: most of the river's banks hold a man who already stands. The body goes up along the wall and
+## then over the edge, in the open and with its own collision all the way; what comes into the way ends the climb. Armour
+## makes it slower and costs wind; it never forbids it.
+const CLIMB_PUSH_S := 0.22
+const CLIMB_WET_M := 12.0            # so far from where he last was in the water its level still counts as his
+var climb_out := true               # false: only a test's planted case
+var climb := {}                      # {from, land, edge, dir, rise, t, dur, held}
+var _push_t := 0.0
+var _wet_level := -INF               # the water he is in, or came from and still stands lower than
+var _wet_at := Vector3.ZERO
+
+
+func climbing() -> bool:
+	return not climb.is_empty()
+
+
+func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
+	if in_water:
+		var key := SwimController.actor_key(slot, actor_id)
+		_wet_level = float((swim_controller.state_of(key) if slot >= 0 else swim_controller.npc_state_of(actor_id)).get("water_y", -INF))
+		_wet_at = global_position
+	elif _wet_level > -INF and (is_on_floor() and global_position.y > _wet_level - 0.05 or global_position.distance_to(_wet_at) > CLIMB_WET_M):
+		_wet_level = -INF
+	var flat := Vector3(want.x, 0.0, want.z)
+	var low := _wet_level > -INF and global_position.y < _wet_level - 0.05
+	if not low or flat.length() < 0.1 or not is_on_wall() or is_down() or swim_vertical < -0.05:
+		_push_t = maxf(0.0, _push_t - dt * 2.0)
+		return
+	var dir := flat.normalized()
+	var wall := -Vector3(get_wall_normal().x, 0.0, get_wall_normal().z).normalized()
+	var made := (global_position - before).dot(dir)
+	if wall.dot(dir) < 0.4 or made > flat.length() * dt * 0.5:
+		_push_t = maxf(0.0, _push_t - dt * 2.0)
+		return
+	_push_t += dt
+	if not jumps and _push_t < CLIMB_PUSH_S:
+		return
+	var e := SwimController.edge_over(self, wall, _wet_level, RADIUS)
+	if e.is_empty():
+		e = SwimController.edge_over(self, dir, _wet_level, RADIUS)
+		wall = dir
+	_push_t = 0.0
+	if e.is_empty():
+		return
+	var kg := swim_controller.armour_of(SwimController.actor_key(slot, actor_id))
+	climb = e
+	climb.from = global_position
+	climb.dir = wall
+	climb.t = 0.0
+	climb.held = 0.0
+	climb.dur = lerpf(0.45, 1.2, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
+	vitals.spend(minf(vitals.stamina, float(e.rise) * (4.0 + 0.35 * kg)))
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	noise.emit(&"land", global_position)
+
+
+## Up along the wall first, over the edge when his feet are clear of it.
+func _climb_step(dt: float) -> void:
+	velocity = Vector3.ZERO
+	var state := {}
+	if swim_controller != null:
+		state = swim_controller.step_actor(SwimController.actor_key(slot, actor_id), self, Vector3.ZERO, 0.0, false, dt)
+		velocity = Vector3.ZERO
+	in_water = bool(state.get("in_water", false))
+	is_swimming = false
+	want_jump = false
+	jump_buffer_t = 0.0
+	climb.t = float(climb.t) + dt
+	var u := clampf(float(climb.t) / float(climb.dur), 0.0, 1.0)
+	var from: Vector3 = climb.from
+	var land: Vector3 = climb.land
+	var over := smoothstep(0.56, 0.98, u)
+	var to := Vector3(lerpf(from.x, land.x, over), lerpf(from.y, land.y + 0.03, smoothstep(0.1, 0.6, u)), lerpf(from.z, land.z, over))
+	if over <= 0.0:
+		to -= (climb.dir as Vector3) * 0.05 * smoothstep(0.0, 0.15, u)
+	move_and_collide(to - global_position)
+	climb.held = float(climb.held) + dt if global_position.distance_to(to) > 0.12 else 0.0
+	rotation.y = lerp_angle(rotation.y, atan2((climb.dir as Vector3).x, (climb.dir as Vector3).z), 1.0 - exp(-12.0 * dt))
+	turn_velocity = 0.0
+	_prev_yaw = rotation.y
+	_yaw_rate = 0.0
+	step_smooth *= exp(-14.0 * dt)
+	rig.position.y = step_smooth
+	if u >= 1.0 or float(climb.held) > 0.25 or is_down() or dead or fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+		climb = {}
+		_peak_fall_speed = 0.0
+		if u >= 1.0:
+			apply_floor_snap()
+
+
+## Both fists on the edge a shoulder's width apart until he is over it.
+func _hands_on_edge() -> void:
+	var u := float(climb.t) / float(climb.dur)
+	var w := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.66, 0.84, u)) * smoothstep(0.35, 0.8, float(climb.rise))
+	if w <= 0.0:
+		return
+	var dir: Vector3 = climb.dir
+	var across := Vector3.UP.cross(dir)
+	for side: StringName in [&"_l", &"_r"]:
+		var sgn := 1.0 if side == &"_l" else -1.0
+		var hand := rig.bones[StringName("hand" + side)] as Node3D
+		var now := hand.global_transform * Vector3(0.0, -2.0 * S, 0.0)
+		var on := (climb.edge as Vector3) + across * sgn * 0.24 + dir * 0.05 + Vector3(0.0, 0.05, 0.0)
+		var pole := (rig.bones[StringName("upper_arm" + side)] as Node3D).global_position + across * sgn * 0.6 - dir * 0.5 + Vector3(0.0, 0.1, 0.0)
+		rig.reach(side, now.lerp(on, w), pole)
 
 
 ## Continuous-collision backstop for falls (fall-through fix): if this tick moved the feet down past a
@@ -895,7 +1011,9 @@ func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor() or carrier != null or held_still
+	anim.on_floor = is_on_floor() or carrier != null or held_still or climbing()
+	anim.climb = float(climb.t) / float(climb.dur) if climbing() else -1.0
+	anim.climb_rise = float(climb.get("rise", 0.0))
 	anim.guard_side = block_dir if fsm.state == ActionFSM.State.BLOCK else &""
 	anim.crouch = crouched
 	anim.sit = sitting
@@ -965,7 +1083,11 @@ func _pose(pose: Dictionary) -> void:
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
+	if climbing():
+		pose.erase(&"gear_ik")                     # the hands are on the edge
 	rig.set_pose(pose)
+	if climbing():
+		_hands_on_edge()
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
 	_edge_roll()
@@ -1875,6 +1997,8 @@ func revive(at: Vector3, yaw: float) -> void:
 	swim_vertical = 0.0
 	is_swimming = false
 	in_water = false
+	climb = {}
+	_wet_level = -INF
 	sprint_ramp = 0.0
 	sprint_blend = 0.0
 	coyote_t = 0.0

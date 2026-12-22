@@ -42,6 +42,8 @@ const FP_HIDE_LAYER := 1 << 10   # render layer 11: the player's own head, chest
 # body-light layers, and a part that is on any layer the lens sees is drawn: so those go too (everything else that
 # carries them is on layer 1 as well). Without this his head stayed in the picture in every barrow, in both views.
 const OWN_VIEW_HIDE := FP_HIDE_LAYER | InteriorView.BODY_LAYER | InteriorView.HERO_LAYER
+const ARM_PARTS := [&"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
+var _own_arms := false
 const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
@@ -640,7 +642,12 @@ func _update_vm(dt: float) -> void:
 	# not taken away on the frame he sits, which left the room with nothing of him in it).
 	var seat_ok := view != &"fp" or actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)
 	vm.set_shown((view == &"fp" or own_view_t > INTERIOR_OWN_HANDS_AT) and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
-		and seat_ok and not actor.anim.mount_active() and not actor.yielded)
+		and seat_ok and not actor.anim.mount_active() and not actor.yielded and not actor.climbing())
+	# Climbing out of the water his own arms are seen at the edge, not the drawn hands before the lens.
+	var own := view == &"fp" and actor.climbing()
+	if own != _own_arms:
+		_own_arms = own
+		actor.rig.set_part_layers(ARM_PARTS, 1 if own else FP_HIDE_LAYER)
 	vm.update(cam, dt)
 	# Handed over to his own view indoors, the hands come up from below the frame over the blend's last part, and go
 	# down the same way on the way out, instead of appearing whole in one frame.
