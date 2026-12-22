@@ -379,6 +379,9 @@ func _keeper_pos(keeper: int, fallback: Vector3) -> Vector3:
 
 
 ## Walk up to the stall by keys, face the keeper, E, the card's "steal". The deed record ({} when none).
+var _stall_at := Vector3.INF
+
+
 func _steal(st: Dictionary, quiet := false) -> Dictionary:
 	var kp := _keeper_pos(int(st.keeper), st.front)
 	await go(st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.6)
@@ -412,6 +415,8 @@ func _steal(st: Dictionary, quiet := false) -> Dictionary:
 		await close_all()
 		return {}
 	var n0 := _recs.size()
+	if _stall_at == Vector3.INF:
+		_stall_at = kp                  # where the first robbed keeper stood
 	await press_card("steal")
 	await frames(4)
 	return _recs[-1] if _recs.size() > n0 else {}
@@ -513,7 +518,8 @@ func _gate_assize(recs: Array) -> void:
 	await frames(4)
 	_ok("ASSIZE", "\"Leave the court\" (or \"Go with the guard\") puts the card away", card_title() == "" or life.card_kind() != "verdict", card_title())
 	# A shout at the stall is heard at the stall: the keeper's cry does not reach the player at the court.
-	var kp := _keeper_pos(stall_keeper, Vector3.INF)
+	# (he may have gone in for his dinner by now: then the shout is taken from where he stood at the theft)
+	var kp := _keeper_pos(stall_keeper, _stall_at)
 	var shout := {"speaker": stall_keeper, "kind": "crime", "text": "Thief!"}
 	# (before the fix every shout was toasted wherever the player stood: heard everywhere)
 	var rule := dp().has_method(&"crime_shout_heard")
