@@ -147,9 +147,9 @@
     "doc": "Who is drawn at a villain's hold (NpcAssembler.look_for fields, what they hold) and the voxel prop behind them; cult for cult leaders, band for the rest.",
     "band": {
       "chief": {
-        "role": "guard",
+        "role": "bandit",
         "gear_kit": "outlaw",
-        "wealth": "wealthy"
+        "wealth": "common"
       },
       "chief_holds": "",
       "follower": {

@@ -719,7 +719,7 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 			"id": fid, "display_name": String(names[i]) if i < names.size() else "", "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
-			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _seed(lv.get(&"session")) * 131 + int(e["id"]) * 17 + i,
+			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _fighter_seed(lv, e, i), "sex": StringName(String(fs.get("sex", "m"))),
 			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": String(brains[i]),
 		}, true)
 		var f: Dictionary = ce.call(&"spawn_battle_fighter", spec)
@@ -763,6 +763,15 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 			continue
 		standing += 1
 	var ep: Vector3 = e["pos"]
+	var hero := lv.get(&"player_actor") as RigActor
+	if standing > 0 and hero != null and is_instance_valid(hero) and hero.is_down():
+		# Beaten: they take what they came for and go, and nobody stands over the one who gets up (ValleyDefeat has the rest).
+		for fid: Variant in e["fighters"]:
+			if not dead.has(fid):
+				ce.call(&"remove_battle_fighter", String(fid))
+		var eff3 := {"outcome": String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("fight_lost", "")), "trace": "beaten"}
+		_finish(lv, slot, e, String(e["fight_choice"]), eff3, {"ok": true, "kind": String(e["kind"]), "won": false, "killed": dead.size()})
+		return
 	if standing == 0:
 		var won: Dictionary = e.get("fight_won", {})
 		var eff := {"outcome": String((WildEncounterDirector.doc().get("words", {}) as Dictionary).get("fight_won", ""))}
@@ -783,6 +792,10 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 
 ## Who and what stands on the road for each kind is data (wild_encounters.json "looks", "beast_looks"): people as
 ## NpcAssembler.look_for's own fields with what they hold, animals as CreatureLibrary species, the vehicle's assembly.
+func _fighter_seed(lv: Node, e: Dictionary, i: int) -> int:
+	return _seed(lv.get(&"session")) * 131 + int(e["id"]) * 17 + i
+
+
 func _build_bodies(lv: Node, e: Dictionary) -> void:
 	if not StandIns.shown():
 		return
@@ -815,12 +828,18 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 		return
 	var row: Dictionary = (WildEncounterDirector.doc().get("looks", {}) as Dictionary).get(kind, {})
 	var looks: Array = row.get("people", [[{}, ""]])
+	var fs: Dictionary = _spec(kind).get("fighters", {})
 	for i in n:
 		# A loose arc across the road, the speaker a step in front; nobody shoulder to shoulder.
 		var k := float((i + 1) / 2) * (1.0 if i % 2 else -1.0)
 		var p := at + side * (k * BODY_SPACING_M) - fwd * (0.0 if i == 0 else 0.55 + 0.35 * float(i % 3))
 		var l: Array = looks[i % looks.size()]
-		si.person("%d_%d" % [int(e["id"]), i], (l[0] as Dictionary).duplicate(), StandIns.low_ground(world, p), face + k * -0.16, &"idle_look", StringName(String(l[1])))
+		var who: Dictionary = (l[0] as Dictionary).duplicate()
+		if not fs.is_empty() and not bool(row.get("robed", false)):      # the same man before and after he draws
+			who.merge({"role": "bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else "guard", "gear_kit": String(fs.get("kit", "outlaw")),
+				"person_seed": _fighter_seed(lv, e, i), "lineage_seed": _fighter_seed(lv, e, i) / 3, "wealth": "common",
+				"sex": String(fs.get("sex", "m")), "culture": &"hearthfolk"}, true)
+		si.person("%d_%d" % [int(e["id"]), i], who, StandIns.low_ground(world, p), face + k * -0.16, &"idle_look", StringName(String(l[1])))
 	if row.has("beside"):
 		var parts: Array = []
 		for r: Dictionary in (AiVoxelModels.doc().get("assemblies", {}) as Dictionary).get(String(row["beside"]), []):
