@@ -36,6 +36,23 @@ export HOME=/root LANG=C.UTF-8
 # dnf checks the packages' signatures with the keys the image brings
 rpm -q mingw64-gcc-c++ mingw64-winpthreads-static python3-pip git > /dev/null 2>&1 || dnf -y -q install --setopt=install_weak_deps=False \
   bash bzip2 curl file findutils git make patch pkgconfig python3-pip unzip which xz mingw64-gcc mingw64-gcc-c++ mingw64-winpthreads-static
+# The very compiler of the official 4.8 beta 5 template, which has left the repositories since: from Fedora's build archive. No
+# checksum is published there for these files; these are of what it served on 2026-12-22.
+if ! x86_64-w64-mingw32-gcc --version | grep -q '16.1.1-1.fc44'; then
+  mkdir -p /engine/rpm && cd /engine/rpm
+  while read -r sum name; do
+    [ -f "$name" ] || curl -sfO "https://kojipkgs.fedoraproject.org/packages/mingw-gcc/16.1.1/1.fc44/x86_64/$name"
+    echo "$sum  $name" | sha256sum -c -
+  done <<'S'
+df2cc8bbd682abc4319629715eb5fc96b45a4bee2d40ba24691837f4bb65e63e  mingw64-cpp-16.1.1-1.fc44.x86_64.rpm
+401aea2a4168105d979e408c978ab3334b17a7584a3e332755f6f1e43a215a61  mingw64-gcc-16.1.1-1.fc44.x86_64.rpm
+4097527e9fea4c4da90ec426324c6ea9c2bc2e0ba06195db9d1cc2b1dfc463e8  mingw64-gcc-c++-16.1.1-1.fc44.x86_64.rpm
+f621c72d648d58f64c193a2d6d7709303957a84f4be34387fca736c16d99f25b  mingw64-libgcc-16.1.1-1.fc44.x86_64.rpm
+921c46939a1831d7a5655581a7cbaca227692b2c72b13671d518ff782bb1b914  mingw64-libgomp-16.1.1-1.fc44.x86_64.rpm
+b073d5d1b966e016a13fc989e6a3066d2c177b18866425226d2992d193c1aa93  mingw64-libstdc++-16.1.1-1.fc44.x86_64.rpm
+S
+  rpm -U --oldpackage --replacepkgs ./*.rpm
+fi
 command -v scons > /dev/null || pip install -q scons==4.10.1
 x86_64-w64-mingw32-gcc --version | head -1; scons --version | sed -n 2p
 [ -z "${PREPARE:-}" ] || { DRY=1 bash /engine/build_template.sh /work /out 2; exit 0; }

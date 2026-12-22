@@ -41,7 +41,7 @@ OPTS="platform=windows arch=x86_64 target=template_release production=yes use_mi
 # PROOF=1: without ANGLE, for a MinGW too old to link Godot's ready-made one (Ubuntu's GCC 13). To test the patch with; not to be shipped.
 [ -z "${PROOF:-}" ] || OPTS="$OPTS angle=no"
 export BUILD_NAME=official                 # GDExtensions and saves read the version text: it stays that of the official build
-[ -z "${DRY:-}" ] || { scons -n -j2 warnings=no $OPTS | head -12; exit 0; }      # DRY=1: does it get as far as compiling?
+[ -z "${DRY:-}" ] || { scons -n -j2 warnings=no $OPTS 2>&1 | head -12 || true; exit 0; }      # DRY=1: does it get as far as compiling?
 scons -j"$JOBS" warnings=no progress=no $OPTS 2>&1 | tee "$W/build.log" | grep -vE "^(Compiling|Generating)" || true
 E=bin/godot.windows.template_release.x86_64.exe
 [ -f $E ] || { tail -30 "$W/build.log"; exit 1; }
