@@ -1215,7 +1215,18 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 		corners.append([gp - sv * wing, "w"])
 		corners.append([gp + sv * wing, "w"])
 	corners.sort_custom(func(p: Array, q: Array) -> bool: return _angle_key(p[0] - g.c) < _angle_key(q[0] - g.c))
-	return [corners, gates]
+	# A spike is blunted: two runs that met at less than a right angle would stand in each other (a hull cut at a river makes them).
+	var blunt: Array = []
+	for bi in corners.size():
+		var here: Vector2 = corners[bi][0]
+		var to_a := (corners[(bi + corners.size() - 1) % corners.size()][0] as Vector2) - here
+		var to_c := (corners[(bi + 1) % corners.size()][0] as Vector2) - here
+		if String(corners[bi][1]) == "" and to_a.normalized().dot(to_c.normalized()) > -0.1:
+			blunt.append([here + to_a.normalized() * minf(6.0, to_a.length() * 0.4), ""])
+			blunt.append([here + to_c.normalized() * minf(6.0, to_c.length() * 0.4), ""])
+		else:
+			blunt.append(corners[bi])
+	return [blunt, gates]
 
 
 ## A way's direction about a point of it, over the six metres either side: a gate squares to the road, not to one bend.
