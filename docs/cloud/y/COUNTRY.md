@@ -395,3 +395,33 @@ Timeline (played minutes, game clock; looks, acts and draws; the echo toasts and
 - Road traffic (max over the run):  {'drawn_groups': 0, 'groups': 12, 'moving': 6, 'roads': ['west_bridge_mill', 'east_caravan_highroad', 'north_quarry_road', 'south_watchtower_switchback', 'east_farmland_lane', 'deepwood_glade_trail']}
 - Stepping fallback:  [{'how': 'stepped', 'leg': 'Belorgard -> Fenarbrook', 't': 8.8, 'to_x': 60, 'to_z': -6, 'x': 17, 'z': 0}, {'how': 'stepped', 'leg': 'Uliamund -> Evorias', 't': 500.9, 'to_x': -580, 'to_z': 300, 'x': -584, 'z': 295}, {'how': 'stepped', 'leg': 'Evorias -> Belorgard', 't': 507.9, 'to_x': -599, 'to_z': 281, 'x': -584, 'z': 296}, {'how': 'stepped', 'leg': 'Evorias -> Belorgard', 't': 648.0, 'to_x': -41, 'to_z': 4, 'x': -81, 'z': 8}]
 - Tool failures:  []
+
+
+## After: `claude/cloud-y-country` (encounters, places and the count merged), same tool, same seeds
+
+Run on `claude/cloud-y-country` `4fc8111c` (contains `cloud-z-all` `8ad22a4b`), the command above, one seed after
+another, on foot (no horse at the start: 130 copper, Bramble costs 150), `--fixed-fps 60`. llvmpipe, no frames.
+
+| Seed | Played | Look moments / 10 min (before -> after) | Acts / 10 min | Longest nothing (s) | "No sign now" echoes | Encounters met | Places / set pieces met | Mean s between looks |
+|---|---|---|---|---|---|---|---|---|
+| 11 | 13.7 min | 15.3 -> 10.2 | 3.7 -> 6.6 | 72 -> 104 | 14 -> 0 | 13 -> 3 | 2 -> 5 | 39 -> 59 |
+| 13 | 17.3 min | 14.5 -> 12.2 | 6.9 -> 13.3 | 58 -> 99 | 14 -> 0 | 14 -> 4 | 2 -> 6 | 41 -> 49 |
+| 5 | 11.1 min | 16.2 -> 15.3 | 2.7 -> 9.0 | 67 -> 95 | 10 -> 0 | 9 -> 3 | 3 -> 8 | 37 -> 39 |
+
+What changed for the player:
+- **Encounters**: one every 280-360 m (about a minute) became 3-4 a loop: a play-time quiet stretch (150 s at rate 1,
+  floor 45 s) on top of the metres and game minutes; none inside an outlying town; each knows its road, biome and
+  nearest town; no kind twice within an hour of play.
+- **No echo**: "No sign now of ..." is told only when people he saw left on their own, not when he walked on past them
+  (14 a loop before, 0 after).
+- **Places in the country**: 26-29 country places a seed (roads, round hamlets, empty pages, the farmstead), found
+  only when in sight; each has an act with a consequence (prompt, card, a button that changes the purse, the pack, a
+  pin, a boon).
+- **Against the aim** (a look every 2-3 min, an act every ~5, quiet stretches meant): looks now come every 39-59 s and
+  things to act on every 45-90 s, so the count is still **above** the aim by number. On seed 13 (23 acts) about a third are
+  townsfolk, stalls, wardens and caravans passed on the way through towns, a third Y's encounters and villain patrol,
+  a third country places, some met twice (out and back on the same road); the counter counts every prompt that comes
+  up, not only what invites a stop. The longest quiet now reaches 95-104 s; no stretch of two minutes or more is empty.
+  Not yet: travellers on the region's roads (road traffic is basin-only, not Y's) and a word on arriving in an
+  outlying town (not Y's). The ten nature kinds' acts are proved only in a local merge with `claude/prod-nature`
+  (PLACES.md); they add to the count once that lane is merged.
