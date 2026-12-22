@@ -37,3 +37,28 @@ The suites are queued near the front.
 
 ## Note (19:20 UTC)
 The suites part was replaced by REQ_1222_190846_dungeons (05b0c3b5) before it started; answered there.
+
+## GT3 (19:20 UTC): the same two probes, no other suite beside them (4 cores; a project import ran beside the second); both exit 1 (FC4), SCRIPT ERROR 0
+```
+=== run [slots=1 name]
+  HIT resting frames ms [6.1, 5.5, 8.4, 5.4, 7.0, 8.2, 5.4, 8.9, 4.8, 7.0, 8.4, 5.4, 8.5, 5.3, 6.9, 8.1, 5.6, 8.8, 5.0, 7.0] sounds ready 124
+  HIT blow 1: ["hit"], 3.2 ms, by listener { "noise > living_valley.gd._on_player_actor_noise": 0.007, "noise > world_audio_bridge.gd._on_actor_noise": 0.449, "hit_taken > combat_readiness.gd._on_hit": 0.006, "enemy_attack_resolved > living_valley.gd._on_enemy_attack_resolved": 1.8 }, sounds read now []
+  HIT LONG frame 23, 136.0 ms: ["living_valley.gd._process 116.5", "rig_actor.gd._physics 5.8", "region_pager.gd._process 2.4", "valley_grounded_props.gd._process 1.4", "player_controller.gd._physics 1.4"]; nodes born 0 []
+  HIT frames after ms [6.6, 4.2, 7.1, 5.8, 7.2, 8.2, 5.3, 8.2, 5.6, 7.0, 8.8, 5.4, 8.4, 5.0, 7.0, 9.1, 8.6, 14.6, 9.7, 14.3, 7.8, 4.3, 5.2, 136.0, 13.6, 10.5, 6.4, 12.3, 5.5, 7.8, 4.8, 4.4, 6.7, 4.1, 12.7, 4.8, 17.8, 5.9, 6.4, 4.0]
+  HIT blow 2: ["hit"], 2.1 ms, by listener { "noise > living_valley.gd._on_player_actor_noise": 0.005, "noise > world_audio_bridge.gd._on_actor_noise": 0.4, "hit_taken > combat_readiness.gd._on_hit": 0.004, "enemy_attack_resolved > living_valley.gd._on_enemy_attack_resolved": 1.321 }, sounds read now []
+  HIT frames after ms [8.9, 3.6, 5.4, 8.2, 5.5, 8.1, 5.8, 8.2, 5.6, 7.1, 10.9, 4.6, 8.7, 5.8, 4.9, 8.1, 5.2, 9.1, 4.7, 8.2, 5.8, 6.7, 9.8, 4.2, 9.4, 4.3, 6.9, 8.9, 4.9, 8.6, 5.6, 9.1, 5.3, 5.9, 9.0, 4.7, 8.7, 5.5, 6.8, 9.9]
+  HIT blow 3: ["hit"], 2.0 ms, by listener { "noise > living_valley.gd._on_player_actor_noise": 0.005, "noise > world_audio_bridge.gd._on_actor_noise": 0.405, "hit_taken > combat_readiness.gd._on_hit": 0.003, "enemy_attack_resolved > living_valley.gd._on_enemy_attack_resolved": 1.226 }, sounds read now []
+  HIT frames after ms [5.9, 5.4, 8.9, 4.9, 7.1, 8.2, 5.4, 8.4, 5.4, 10.0, 3.8, 7.1, 8.2, 5.4, 9.0, 5.5, 6.3, 8.8, 4.9, 8.7, 5.4, 9.3, 5.0, 6.2, 8.6, 5.1, 9.3, 4.6, 6.9, 9.1, 4.9, 8.8, 5.4, 8.9, 5.1, 6.0, 8.7, 5.2, 8.5, 5.2]
+=== run [slots=1 name still]
+  HIT LONG frame 56, 115.8 ms: ["living_valley.gd._process 105.0", "rig_actor.gd._physics 2.7", "player_controller.gd._physics 1.2", "region_pager.gd._process 1.1", "valley_grounded_props.gd._process 0.9"]; nodes born 0 []
+  HIT resting frames ms [3.4, 4.5, 8.1, 5.8, 6.9, 8.9, 4.8, 6.9, 8.2, 9.0, 3.4, 8.2, 12.9, 9.4, 4.3, 18.2, 16.0, 6.7, 4.6, 9.9] sounds ready 124
+  HIT frames without a blow ms [4.6, 4.4, 3.8, 9.0, 5.0, 8.8, 4.8, 7.1, 8.3, 9.5, 5.0, 4.4, 7.0, 8.2, 5.5, 8.9, 5.2, 6.7, 9.4, 5.4, 7.0, 5.8, 6.8, 8.8, 5.0, 8.6, 5.5, 7.1, 8.1, 5.3, 8.5, 5.3, 6.9, 9.0, 4.9, 9.0, 11.3, 6.6, 4.9, 5.8, 5.9, 5.5, 8.8, 4.2, 7.0, 9.1, 4.8, 8.3, 5.6, 6.9, 8.6, 6.1, 7.9, 4.8, 6.9, 9.2, 5.3, 8.6, 4.6, 6.8, 8.5, 5.2, 8.7, 5.1, 7.0, 9.1, 4.8, 9.1, 5.2, 8.3, 4.8, 7.0, 9.3, 7.0, 6.4, 4.9, 6.6, 9.1, 4.7, 8.9, 5.0, 6.9, 8.5, 5.3, 8.6, 5.3, 8.8, 5.0, 7.2, 8.2, 5.4, 9.0, 4.8, 6.8, 10.0, 5.1, 7.9, 5.1, 8.7, 4.8, 6.7, 9.3, 4.4, 9.3, 4.5, 7.0, 8.7, 5.1, 8.6, 5.3, 9.2, 4.5, 6.9, 9.1, 5.9, 8.0, 4.5, 7.1, 8.8, 5.0, 8.5, 5.2, 7.0, 9.4, 4.5, 8.9, 4.7, 9.2, 4.7, 6.8]
+  HIT blow 1: ["hit"], 2.4 ms, by listener { "noise > living_valley.gd._on_player_actor_noise": 0.005, "noise > world_audio_bridge.gd._on_actor_noise": 0.463, "hit_taken > combat_readiness.gd._on_hit": 0.006, "enemy_attack_resolved > living_valley.gd._on_enemy_attack_resolved": 1.503 }, sounds read now []
+  HIT frames after ms [5.8, 5.1, 8.2, 5.6, 6.8, 8.7, 5.2, 8.5, 6.4, 8.4, 4.7, 6.5, 9.5, 4.9, 8.6, 4.5, 7.1, 16.4, 4.2, 5.9, 4.5, 6.1, 5.0, 6.3, 10.3, 4.6, 7.7, 5.0, 6.9, 9.5, 4.5, 12.0, 4.4, 4.2, 9.3, 4.4, 9.4, 4.3, 9.5, 5.1]
+  HIT LONG frame 28, 69.1 ms: ["valley_opening.gd._process 55.7", "rig_actor.gd._physics 5.1", "living_valley.gd._process 1.8", "player_controller.gd._physics 1.1", "region_pager.gd._process 0.2"]; nodes born 0 []
+  HIT blow 2: ["hit"], 2.3 ms, by listener { "noise > living_valley.gd._on_player_actor_noise": 0.005, "noise > world_audio_bridge.gd._on_actor_noise": 0.414, "hit_taken > combat_readiness.gd._on_hit": 0.003, "enemy_attack_resolved > living_valley.gd._on_enemy_attack_resolved": 1.437 }, sounds read now []
+  HIT frames after ms [4.3, 4.8, 8.8, 5.0, 8.3, 5.5, 6.9, 8.1, 5.6, 6.9, 8.1, 5.6, 9.0, 4.9, 6.8, 8.4, 6.2, 7.6, 5.3, 7.1, 8.6, 5.1, 8.5, 7.1, 5.0, 8.7, 5.2, 9.1, 4.7, 6.9, 10.2, 4.2, 8.1, 5.1, 6.9, 8.5, 5.2, 9.1, 4.7, 6.9]
+  HIT blow 3: ["hit"], 1.9 ms, by listener { "noise > living_valley.gd._on_player_actor_noise": 0.006, "noise > world_audio_bridge.gd._on_actor_noise": 0.416, "hit_taken > combat_readiness.gd._on_hit": 0.003, "enemy_attack_resolved > living_valley.gd._on_enemy_attack_resolved": 1.082 }, sounds read now []
+  HIT frames after ms [4.5, 9.0, 6.5, 6.2, 5.9, 6.9, 8.7, 5.0, 8.3, 5.6, 11.7, 4.8, 4.5, 8.7, 5.8, 8.9, 3.6, 7.0, 8.6, 5.2, 9.2, 4.6, 8.9, 4.8, 7.1, 8.5, 5.1, 8.8, 5.0, 7.0, 8.8, 5.0, 8.7, 5.1, 8.4, 5.4, 6.9, 8.3, 5.5, 8.8]
+```
+- **The long frame does not belong to the blow.** With `still` it comes without one (frame 56, 115.8 ms, before blow 1) and then not after blow 1. In all four runs of GT and GT3 it is one frame of `living_valley.gd._process` (105 to 189 ms), at a different place each time, no node born. A second, smaller one here: frame 28 after blow 2, 69.1 ms, `valley_opening.gd._process` 55.7.
