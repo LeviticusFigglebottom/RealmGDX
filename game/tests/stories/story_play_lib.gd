@@ -565,9 +565,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 		await close_all()
 		var g0 := goal()
 		if g0.begins_with(title) and (g0.contains(", tomorrow") or RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g0) != null):
-			sleeps += 1                              # the goal line says the meeting is days off: a night first
-			if purse() < 20:
-				await work_forge()
+			var hr := posmod(chron(), 1440) / 60
+			if forge_day != day() and hr >= 6 and hr < 17:
+				await work_forge()                   # the day's shift: a room's coin, and the hours pass
+				continue
+			sleeps += 1                              # the goal line says the meeting is days off: a night
 			await sleep_flagon("(the goal line says when: '%s')" % g0.left(90))
 			continue
 		var left := await go(t["pos"], 2.2)
@@ -588,8 +590,10 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 		var g := goal()
 		if not (g.contains("tomorrow") or g.contains(" days")) and g.begins_with(title):
 			lost_here("iter %d" % it, "at the pin '%s' nobody is there and the goal line does not say when" % String(t["label"]))
-		if purse() < 20:
+		var hr2 := posmod(chron(), 1440) / 60
+		if forge_day != day() and hr2 >= 6 and hr2 < 17 and purse() < 60:
 			await work_forge()
+			continue
 		sleeps += 1
 		await sleep_flagon("(waiting: '%s')" % g.left(80))
 	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
@@ -649,16 +653,33 @@ func read_target_for(title: String) -> Dictionary:
 	return {}
 
 
-## A shift at the forge when the purse is thin (E at the forge: the game's own way to earn a room).
-func work_forge() -> void:
-	var sm: Vector3 = v.world.smithy_pos if v.world.smithy_pos != Vector3.ZERO else v.world.world_pos(Vector3(v.world.anchors.smithy_yard))
+## A shift at the forge (the HUD's "[E] Work at the Smithy" along the smithy's front): the game's own way to earn a
+## room, and six hours of the day gone. Returns the coin earned.
+var forge_day := -1
+
+
+func work_forge() -> int:
+	var sm: Vector3 = v.world.world_pos(Vector3(v.world.anchors.smithy_yard))
 	await go(sm, 1.4)
-	var p0 := purse()
 	var pr := prompt()
-	await key(KEY_E)
-	await frames(8)
-	step("a shift at the forge (purse thin)", "HUD said '%s'; purse %d -> %d" % [pr, p0, purse()])
+	if not pr.contains("Smithy"):
+		for k in 8:
+			var ang := TAU * float(k) / 8.0
+			await walk_keys(sm + Vector3(cos(ang), 0.0, sin(ang)) * 2.5, 0.6, 4.0)
+			await frames(4)
+			pr = prompt()
+			if pr.contains("Smithy"):
+				break
+	var p0 := purse()
+	var t0 := chron()
+	if pr.contains("Smithy"):
+		await key(KEY_E)
+		await frames(8)
+	step("a shift at the forge", "HUD said '%s'; purse %d -> %d; clock +%d min; %s" % [pr, p0, purse(), chron() - t0,
+		v.hud.get(&"_status_toast_lbl").text.left(100) if v.hud.get(&"_status_toast_lbl") != null else ""])
+	forge_day = day()                                  # tried today (the smith takes one shift a day)
 	await close_all()
+	return purse() - p0
 
 
 ## "Anyone need a hand?" at the innkeeper (the first hour's way in, MQ night): walk to her at the Flagon by keys (she is
