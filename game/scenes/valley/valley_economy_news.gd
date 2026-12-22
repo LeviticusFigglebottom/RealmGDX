@@ -570,7 +570,7 @@ func arrival_text(a: Dictionary) -> String:
 	var when := "on time" if late < 60 else "%s late" % _ChronicleFormat.span_text(late)
 	if int(a.get("delay_days", 0)) > 0:
 		var dd := int(a["delay_days"])
-		when = "late by %d day%s because of %s" % [dd, "" if dd == 1 else "s", String(a.get("delay_why", "the road"))]
+		when = "late by %s because of %s" % [VoiceWords.count(dd, "day"), String(a.get("delay_why", "the road"))]
 	var txt := "The %s from %s reached %s, %s" % [what, session.settlement_name(int(a["origin"])), session.settlement_name(dest), when]
 	if good != "" and dest != 0:
 		var rs: Dictionary = price_reasons(dest).get(good, {})
@@ -578,11 +578,11 @@ func arrival_text(a: Dictionary) -> String:
 			var cp := int(rs["cp"])
 			var prev := int(rs["prev_cp"])
 			if prev > 0 and cp < prev:
-				txt += "; %s eases to %d cp (was %d cp)" % [label, cp, prev]
+				txt += "; %s eases to %s (it was %s)" % [label, VoiceWords.money(cp), VoiceWords.money(prev)]
 			elif prev > 0 and cp > prev:
-				txt += "; %s still climbs, %d cp (was %d cp)" % [label, cp, prev]
+				txt += "; %s still climbs, %s (it was %s)" % [label, VoiceWords.money(cp), VoiceWords.money(prev)]
 			else:
-				txt += "; %s holds at %d cp" % [label, cp]
+				txt += "; %s holds at %s" % [label, VoiceWords.money(cp)]
 	return txt + "."
 
 
@@ -717,9 +717,9 @@ func road_text(e: Dictionary) -> String:
 		# A return leg's goal is its home: "returning to Harrow"; an outward leg "from Harrow to Belorgard".
 		var leg := ("returning to %s" % session.settlement_name(home)) if goal == home or goal == 0 \
 			else ("from %s to %s" % [session.settlement_name(home), session.settlement_name(goal)])
-		return "The %s %s is held up near %s by %s: %d day%s late." % [what, leg,
-			session.settlement_name(int(e.get("near", 0))), hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))), days,
-			"" if days == 1 else "s"]
+		return "The %s %s is held up near %s by %s: %s late." % [what, leg,
+			session.settlement_name(int(e.get("near", 0))), hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))),
+			VoiceWords.count(days, "day")]
 	var near := int(e.get("near", 0))
 	if hz == HAZARD_BANDITS or hz == HAZARD_BEASTS:
 		return "The %s from %s was lost on the road near %s: plundered by %s." % [what, session.settlement_name(home),
@@ -830,7 +830,7 @@ func news_text(ev: Dictionary) -> String:
 			if String(g.get("theme_id", "")) == good:
 				ratio = float(g.get("index_ratio", 1.0))
 				break
-		nums = "%s %d cp, %.1f× a fair %d cp" % [label, int(rs["cp"]), ratio, fair]
+		nums = "%s %s, %.1f times a fair %s" % [label, VoiceWords.money(int(rs["cp"])), ratio, VoiceWords.money(fair)]
 		# (A jump the valley saw before its last look, a deed's, is not "since yesterday": only a rise is quoted then.)
 		var arrow := String(rs["trend_arrow"])
 		if String(rs["trend_basis"]) != "usual" and int(rs["prev_cp"]) > 0 and arrow != "–" \
