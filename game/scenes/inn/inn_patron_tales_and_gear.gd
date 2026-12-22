@@ -2243,5 +2243,5 @@ static func _nth(n: int) -> String:
 	var w := ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
 	if n >= 1 and n <= w.size():
 		return w[n - 1]
-	var suf := "th" if (n % 100) in [11, 12, 13] else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+	var suf: String = "th" if (n % 100) in [11, 12, 13] else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
 	return "%d%s" % [n, suf]
