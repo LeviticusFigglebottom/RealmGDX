@@ -314,6 +314,11 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 	var op := cmd.op
 	var a: Dictionary = cmd.args
 
+	# 0. A day's labour (the forge's E, the ledger's work verb): the day's bound first (ValleySkillLessons, one shift
+	# a day, the clock owed its hours), then the surfaces pay it.
+	if op == &"day_labour":
+		return _handle_day_labour(cmd)
+
 	# 1. Built-in `&"craft"` aliases onto forge_item / cook_dish / brew_potion via ItemLedger
 	if op == &"craft":
 		return _handle_craft_alias(cmd)
@@ -443,6 +448,27 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 
 
 # ------------------------------------------------------------------ Handlers
+
+## AUDIT_1 item 4: every route to a shift ends here, so one rule bounds it: refused (nothing paid, nothing learnt)
+## until the dawn after the last shift; taken, the surfaces pay the wage once and the clock is owed its hours.
+func _handle_day_labour(cmd: GameCommand) -> Dictionary:
+	var surf: Variant = _session.get("surfaces")
+	if not (surf is ValleySurfaces):
+		return {"ok": false, "error": "unhandled sim op: day_labour"}
+	var bounds := ValleySkillLessons.of(_session)
+	if bounds != null:
+		var chk := bounds.bound_check(cmd.slot, "shift")
+		if not bool(chk["ok"]):
+			return {"ok": false, "error": "already worked a shift today", "reason": "worked_today", "again_at": String(chk["at"]),
+				"text": bounds.refusal_line(cmd.slot, "shift")}
+	var r: Dictionary = (surf as ValleySurfaces).handle_sim_command(cmd)
+	_reconcile_slot_purse(cmd.slot)
+	if bool(r.get("ok", false)) and bounds != null:
+		var wp := StringName(str(cmd.args.get("workplace", "")))
+		var hrs := int((ValleySurfaces.WORKPLACES.get(wp, {}) as Dictionary).get("hours", 6))
+		bounds.bound_take(cmd.slot, "shift", hrs * 60)
+	return r
+
 
 func _handle_craft_alias(cmd: GameCommand) -> Dictionary:
 	var a: Dictionary = cmd.args.duplicate(true)
@@ -1136,8 +1162,14 @@ func _handle_stables(cmd: GameCommand) -> Dictionary:
 			if ov.has("travel.mounts") and not bool(ov["travel.mounts"]):
 				return {"ok": false, "error": "mounts_disabled"}
 			return hs.acquire_mount(cmd.slot, String(a.get("breed_id", "courser_swift")), String(a.get("mount_name", "")), a)
-		&"stables_groom":
-			return hs.groom_mount(cmd.slot, mid)
+		&"stables_groom":   # the day's bound, shared with the Royal Stables' card (ValleySkillLessons "groom")
+			var bl := ValleySkillLessons.of(_session)
+			if bl != null and not bool(bl.bound_check(cmd.slot, "groom")["ok"]):
+				return {"ok": false, "error": "already groomed today", "text": bl.refusal_line(cmd.slot, "groom")}
+			var gr := hs.groom_mount(cmd.slot, mid)
+			if bool(gr.get("ok", false)) and bl != null:
+				bl.bound_take(cmd.slot, "groom", ValleySkillLessons.GROOM_MINUTES)
+			return gr
 		&"stables_feed":
 			return hs.feed_mount(cmd.slot, mid, String(a.get("ration_type", "oat_bag")))
 		&"stables_shoe":

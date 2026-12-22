@@ -45,7 +45,7 @@
   },
   "words": {
     "toast_left": "They are gone down the road behind you.",
-    "toast_wandered": "The {who} you passed on {road} have moved on.",
+    "toast_wandered": "No sign now of the {who} you saw on {road}.",
     "fact_money": "Your purse",
     "fact_number": "Their number",
     "fact_road": "Where",

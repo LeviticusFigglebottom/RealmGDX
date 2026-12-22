@@ -22,11 +22,11 @@ Branch `claude/cloud-x-skills`. Test: `game/tests/life/test_life_skills.gd` (fro
 - **Toasts (the loop back)**: a per-family level snapshot every 0.25 s. Queue of at most 4, level lines coalesce per
   family (newest level wins), each waits 2 s after the event (the game's own line is read first) and toasts are 4 s
   apart. A load swaps the WeaponSkills object, so the snapshot is retaken silently (restored levels never toast).
-- **Lessons**: price `20 + 4 x level` copper from the one purse (ValleySurfaces authority, then `purse.reconcile`);
+- **Lessons**: price `10 + 2 x level` copper (was `20 + 4 x level` until AUDIT_1 round 2, R7) from the one purse (ValleySurfaces authority, then `purse.reconcile`);
   2 a Chronicle day over all families; none at or past level 30; about one level of XP, recorded as a sparring use
   (the model's sparring rate and its level-35 cap stay; the training-dummy anti-cheese rule is untouched). A refusal
   (broke, today's lessons used, cap) pays nothing and teaches nothing, and the card says why.
-- **Trades**: a forge shift (six world hours, the smith's wage 24) teaches smithing +1.5, never past 60 by plain work
+- **Trades**: a forge shift (six world hours on the living clock, once a day until the dawn after it ends: the day's bound in `ValleySkillLessons`, AUDIT_1 item 4, test_fix_forge; the smith's wage 24) teaches smithing +1.5, never past 60 by plain work
   (crafting discoveries still go to 100); the smith adds `floor((level - 20) / 8)` copper, 0..12, for the level you
   worked at.
 
@@ -74,7 +74,7 @@ Edited outside my files (all small, function-scoped):
 | SK7 | planted fault: a short-blade lesson (24) with 10 in the purse is refused (`broke`): nothing paid, nothing learned |
 | SK8 | forge shift (E at 4.5 m from the forge): smithing 40 -> 41.5, purse +24 wage +2 bonus, toast |
 | SK9 | Character model: six families, blade 26 with "Felt now: ..." and the next perk's doc; smithing "Forge shifts pay 2 copper more" |
-| SK10 | quick save, another shift, quick load: blade/short XP, smithing, purse, lessons back as saved; no level toasts from the load; felt numbers back on the body |
+| SK10 | quick save, the forge refuses a second shift that evening, a night at the Flagon and the morning's shift, quick load: blade/short XP, smithing, purse, lessons back as saved; no level toasts from the load; felt numbers back on the body |
 | SK11 | zero orphan nodes |
 
 Not proven end to end: a perk *unlocking* in play (the start seeds blade at exactly 25 with its perk; the next perk is
