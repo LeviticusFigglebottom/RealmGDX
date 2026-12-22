@@ -29,8 +29,11 @@ night window (`ValleyCompanionLife.camp_check`). `LivingValley.action_rest_taver
   `may_sleep`, `visible_minute`, `pass_minutes`, `sky_to_chronicle`, constants `SLEEP_FROM_HOUR`, `SLEEP_UNTIL_HOUR`.
 - `game/scenes/valley/living_valley.gd`: the interact fallback's `&"rest"` branch asks (`ValleyRest.ask_inn`);
   `_wake_from_defeat` passes the valley to `ValleyDefeat.apply`; `action_quick_load` calls `sky_to_chronicle`.
-- Tests adjusted for the question and the night rule: `test_orientation_live` OQ04 clicks the Flagon card's "sleep";
-  `test_n_home_e2e` waits for dusk with the wait key before camping or sleeping (it slept by day).
+- Tests adjusted for the question and the night rule (test code only; each pressed E at the Flagon or camped on the
+  plot at any hour and expected a night): `test_orientation_live` OQ04 clicks the Flagon card's "sleep";
+  `test_n_home_e2e`, `test_n_weave_e2e` and `test_life_property` PR13 wait for dusk with the wait key before a bed;
+  W's `test_w_court_live`, `test_w_lord_live`, `test_w_travel_live` `_rest_at_inn` answer the Flagon's card (by day
+  "until dusk", then "sleep").
 - `game/scenes/valley/valley_defeat.gd` `apply`: a valley as `clock` passes the hours through `pass_minutes`
   (a clock object still works as before).
 - `game/scenes/valley/valley_economy_binding.gd` `after_world_ready`: one line builds `ValleyRest`.
