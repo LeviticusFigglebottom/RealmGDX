@@ -765,7 +765,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	var session: Object = world.get(&"session")
 	var save := save_of(session)
 	var ps := point_steps(save, st.plan, st.built, player_slot, point_id, from_room)
-	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = []}
+	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
+	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
 		return out
 	for step: Array in ps.steps:

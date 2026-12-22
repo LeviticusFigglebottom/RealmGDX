@@ -2495,6 +2495,8 @@ func site_dungeon_interact() -> bool:
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
+		if SiteLoot.on_reward(self, slot, res):   # cloud DB loot: the find said, a chart's site on the map; no old chest
+			return true
 		var st: Dictionary = sd.slots[slot]
 		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
@@ -2529,6 +2531,9 @@ func _site_level_visited() -> void:
 		return
 	var st := world.site_dungeons.state(slot)
 	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	var lantern := SiteLoot.lantern_line(session, local_slot, st.plan, int(st.level))   # cloud DB loot: the lantern's tell
+	if lantern != "" and hud != null:
+		hud.show_toast(lantern)
 	site_dungeon_room_tick(1.0)
 
 

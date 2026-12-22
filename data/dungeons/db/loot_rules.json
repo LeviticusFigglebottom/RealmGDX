@@ -20,7 +20,9 @@
   "ceiling_hoard_things": 3,
   "ceiling_hoard_uniques": 2,
   "ceiling_goods_count": 16,
-  "ceiling_site_cp": 3200
+  "ceiling_site_cp": 3200,
+  "room_cp_max_mult": 2.0,
+  "keepsake_reward_max": 200
  },
  "rooms": {
   "_doc": "What each kind of reward room (the plan's mission.rewards[].kind, kinds.json `rewards`) draws: cp scales the tier's room_cp; goods: how many stacks of the dwellers' goods; things: weighted classes for each meant thing (`none` keeps rooms sparse); draws: how many meant things it may hold (each draw can come up none). A secret room adds secret_draws.",
