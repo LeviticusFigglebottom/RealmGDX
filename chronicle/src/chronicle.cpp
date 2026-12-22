@@ -1129,6 +1129,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
         if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
+        if (!w.slots.empty()) release_plot_prisoners(w, t);   // players.cpp: a plotter's prison term ends (§20.12)
         ensure_sett_slices();
         w.ensure_sett_rng();
         run_economy_pass();

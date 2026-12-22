@@ -1959,3 +1959,85 @@ runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy
 
 Godot side: `game/scenes/valley/valley_economy_news.gd` tells "late by N days because ..." on the arrival notice and
 "held up near X by Y" / "lost on the road near X" for the valley's caravans from these events.
+
+### 20.12 Plots against a ruler (2026-12-21)
+
+A player overturns a ruler through the realm's own plot machinery (§6.11 `SK_PLOT`, `Person.plot`, the court's
+monthly uncovering in `faction_decide`, `OP_REVEAL_PLOT`), with reach and odds scaled by `deed_standing` (1..4:
+fame, office, wealth, the notables who think well of them; docs/VISION.md section 2.1). `OP_P_PLOT` (appended `Op`)
+is a `PlayerCommand`: target = the realm the actor is sworn to, `a0` = `PlotAction` (`start 1, join 2, back 3,
+win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9`, append-only), `a1` = the person acted on (a
+claimant, someone to win), `a2` = the gift in copper pennies (win_pay; the GDScript purse pays it, as `OP_P_TAX`
+§20.10, and the person's wealth rises by `a2 / politics.tax_cp_per_coin`).
+
+**Who may act (`plot_check`, `chronicle/src/players.cpp`).** A living, free player sworn to a living realm with a
+ruler, who is not its ruler. `start` and `back` need standing 2 and no plot of one's own (`start`: none in the realm;
+`back`: the realm's plot, if any, must be led by the claimant); `join` needs the realm's plot to be known (one is in
+it, knows its leader or a friend in it, has heard of it, or stands at 2); `win_*` need membership; `strike` and
+`revolt` need the plot's organiser (`wanting[2]`, else its leader) and standing 2, and a `strike` that would seat
+the organiser needs standing 3 (a backed claimant who stands in the plot sits instead); `revolt` needs plotters'
+land outside the capital; `expose` needs a known plot one does not lead. A refusal is logged as
+`{tick, slot, seq, 400 + PlotReject}` (`no_actor 1, bad_action 2, bad_realm 3, not_sworn 4, is_ruler 5, standing 6,
+no_plot 7, plot_exists 8, in_plot 9, not_member 10, not_organizer 11, bad_target 12, funds 13 (the desk's purse),
+unknown_plot 14, no_lands 15`).
+
+**State (no new chunk).** The plot is an `SK_PLOT` Situation as before; a player's plot also uses `wanting[1]` (the
+claimant it means to seat), `wanting[2]` (the player organising a plot someone else leads), and, once revealed,
+`subjects[1..2]` (players in prison), `due` (the day they go free) and `close_event` (their sentence). All are
+existing `SITU` fields (§15.2), so saves, deltas and hashes carry them unchanged.
+
+**Odds (`plot_odds`, `plot_approach_odds`; fixed point, clamped to 0..1).** might = the plotters' share of the
+realm's people + half the share of its officers in the plot + 0.15 x (standing - 1) + 0.15 x the court's regard for
+the player (`tax_standing` mean / 1000); guard = 0.15 + 0.30 x legitimacy + 0.30 x cohesion + 0.1 x the ruler's
+boldness (if bold) + 0.1 x the officers' mean regard for the ruler. strike = 0.4 + might - guard; revolt (with
+land) = 0.35 + 1.2 x share + 0.1 x (standing - 1) - 0.5 x cohesion + 0.15 x regard. A person asked to join (or a
+claimant asked to stand) says yes with 0.30 + 0.15 x (standing - 1) + 0.5 x their regard for the player - 0.4 x
+their regard for the ruler + 0.25 x ambition - 0.25 x loyalty - 0.2 x (cohesion - 0.5), + 0.1 if a friend of the
+leader, + a gift's weight (coin / (coin + 50 + own wealth / 4), x 0.5..1 by greed, - 0.2 x honesty), + 0.3 x
+ambition for a claimant; on a no they tell the ruler with 0.05 + 0.4 x loyalty + 0.4 x regard for the ruler - 0.4 x
+regard for the player. The ruler's own family (spouse, parent, child, sibling) who do not hate the ruler (regard >
+-300) never join and always tell. Each act draws once on `POL_Plot` keyed by the player and
+`(tick << 20) ^ seq ^ (action << 56)`; no other stream moves.
+
+**Outcomes (events with causes; `EF_PLAYER`, origin `EO_PLAYER`).**
+- `start`/`back` open the plot: `PlotFormed` (secret; subkind = the action; actor 2 = the claimant). `join`, a won
+  person, a claimant who agrees: `PlotJoined` (secret; subkind = the action; actor 2 = the player who won them;
+  causes {the plot, the approach}). Every approach is an `EK_DEED` (secret; `deed_kind` recruit or bribe; payload
+  {1 won | 0 refused | 2 refused and told, cp}); a refusal costs the player 100 (a refused gift 150) of that
+  person's regard.
+- A told refusal reveals the plot through `OP_REVEAL_PLOT` with `PlotRevealed.subkind` = betrayed (2), actor 2 = the
+  one who told, causes {the approach, the plot}.
+- `strike` won: the plot closes and `OP_SUCCEED` seats its claimant (else its organiser) on the SAME realm;
+  `Succession.subkind` = coup (1), `payload0` = 2, actor 3 = the organiser, caused by the plot; the old ruler is
+  driven out (liege 0, `PF_OUTLAW`, `Exile` caused by the coup); legitimacy and cohesion fall a further 0.10; the
+  plotters' regard for the new ruler rises 200, the rest of the court's falls 150 (a seat taken by force invites the
+  next plot); an organiser who does not sit gains fame 0.3 and 400 of the new ruler's regard.
+- `revolt` won: `OP_DECLARE_REVOLT` in the leader's name (a breakaway realm, distinct from the coup), its `Revolt`
+  marked `EF_PLAYER` with the player as actor 3.
+- `strike`/`revolt` lost: `PlotRevealed.subkind` = crushed (3), actor 2 = the player.
+- `expose`: the player leaves the plot, which is revealed with subkind informer (1); the ruler's regard for them
+  rises 300, the officers' 100, fame 0.2, and the treasury pays up to 50 x standing (at most a tenth of it).
+- `leave`: a leader's plot is abandoned (`PlotAbandoned`); an organiser stops backing; a member steps out.
+
+**Sentences (`plot_reveal_players`, the `OP_REVEAL_PLOT` hook; also when the court uncovers a plot a player is in).**
+Every player among the revealed plotters pays half their wealth to the treasury, gains 0.2 infamy, and by standing:
+below 2 (a nobody carrying messages) the gallows (`Execution`); below 3 a year in the ruler's prison (`Verdict`
+subkind prison, payload0 = the release tick, `PF_CAPTIVE`, the gallows instead for a plot's leader under a cruel
+ruler, kindness < -20); from 3 exile (liege 0, office and rank lost, `PF_OUTLAW`, `Exile`) and a price on their head
+(`BountyPosted`, payload0 = 150 x standing). A daily serial pass (`release_plot_prisoners`, only with player slots)
+frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters are judged as before.
+
+**No player, no change.** Every path starts from an `OP_P_PLOT` or a player's membership; the `OP_REVEAL_PLOT`
+changes (the informer and how on the event, the act as its first cause) apply only when its command carries them,
+which only the player paths do. The six goldens are unchanged (6/6, 18/18). Tests: `chronicle/tests/plots.sh`
+(`plots_test`: validation, neutrality of a refused act, a coup with save/load and delta mid-plot, a backed claimant
+seated, a crushed strike's prison and release, exile and price, the gallows, betrayal by kin, a nobody's head, the
+informer's reward, a rising; and the soak's claimant script at threads 1 and 4).
+
+Godot side: `game/world/realm/plot_desk.gd` (`PlotDesk`, `ValleySession.plot_desk()`) lists the acts per slot with
+their odds and refusals (`Chronicle.plot_state`, `plot_targets`, `plot_check`), submits through the CommandBus and
+the session router (`realm_plot`) to `Chronicle.submit_plot`, and tells the outcome: a notice and a journal line
+for the slot, a rumour for every other slot when the plot is out in the open, and a price on the slot's head as a
+bounty with the walked town's watch (`TrialSim.record_crime`). The war-council map-table has a "Plots against the
+ruler" page and the plot's line (`valley_activity_stations.gd`). Words: `game/ui/strings/en_ui.json` `plot.*`.
+Test: `game/world/realm/tests/test_plot_live.gd`.

@@ -175,6 +175,32 @@ const char* tax_outcome_token(u8 outcome);        // "paid" | "pleaded" | "refus
 // holders, nobles and officials sworn to it; the person excluded), of -1000..1000.
 struct TaxStanding { i32 ruler = 0, mean = 0, officers = 0; };
 TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
+// Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
+// applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
+PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);
+void apply_player_plot(World& w, const Command& c);
+const char* plot_action_token(u8 action);         // "start" | "join" | "back" | ...
+const char* plot_reject_token(u8 reason);         // "standing" | "no_plot" | ...
+// What a player's plot can do now (the binding's options and the odds the applier draws against). All fx in 0..1
+// except standing (1..4) and court (-1..1).
+struct PlotOdds {
+    EntityId plot = 0, leader = 0, claimant = 0, organizer = 0, seat = 0;
+    i32 members = 0, officers = 0, officers_in = 0;
+    fx standing = 0, share = 0, court = 0, might = 0, guard = 0, strike = 0, revolt = 0;
+    bool lands = false;
+};
+PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
+// Winning a person over (persuade, pay `amount` cp, or a claimant asked to stand): the chance they say yes, and the
+// chance they tell the ruler if they say no. `kin`: the ruler's own family, who keep faith.
+struct PlotApproach { fx accept = 0, tell = 0; bool kin = false; };
+PlotApproach plot_approach_odds(const World& w, EntityId actor, EntityId faction, EntityId target, u8 action, i64 amount);
+bool plot_claimant_ok(const World& w, EntityId faction, EntityId person);
+bool plot_win_target_ok(const World& w, EntityId faction, EntityId actor, EntityId person);
+fx player_standing(const World& w, EntityId person);   // deed_standing (1..4): what a player's acts carry
+// OP_REVEAL_PLOT hook: players among the revealed plotters meet their fate by standing (death, prison, exile and a
+// price on their head). Returns true when the plot's leader is a player (the applier's own sentence is skipped).
+bool plot_reveal_players(World& w, EntityId faction, EntityId plot, EventId reveal, const std::vector<EntityId>& members, EntityId leader);
+void release_plot_prisoners(World& w, Tick t);    // daily, serial, only with player slots: prison terms end
 // Live caravan hazards (sys_economy.cpp, §20.11): serial, daily before the caravan pass, only while a player slot
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);

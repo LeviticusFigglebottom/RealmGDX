@@ -162,9 +162,13 @@ Array Chronicle::get_realms() const {
             for (size_t i = 0; i < f.claims.size(); ++i) story += (i ? (i + 1 == f.claims.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.claims[i]);
             story += ".";
         }
-        if (!f.treaties.empty()) {
-            story += " Its house is bound by marriage to";
-            for (size_t i = 0; i < f.treaties.size(); ++i) story += (i ? (i + 1 == f.treaties.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.treaties[i].other);
+        // Treaties: marriage pacts, and (politics.model=living) leagues against the strongest realm (TK_LEAGUE).
+        for (chr::u8 kind : {(chr::u8)chr::TK_MARRIAGE_PACT, (chr::u8)chr::TK_LEAGUE}) {
+            std::vector<chr::EntityId> with;
+            for (auto& t : f.treaties) if (t.kind == kind) with.push_back(t.other);
+            if (with.empty()) continue;
+            story += kind == chr::TK_LEAGUE ? " It stands in a league with" : " Its house is bound by marriage to";
+            for (size_t i = 0; i < with.size(); ++i) story += (i ? (i + 1 == with.size() ? " and " : ", ") : " ") + theme::realm_name(w, with[i]);
             story += ".";
         }
         d["story"] = S(story);
@@ -1294,6 +1298,122 @@ Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const 
     return d;
 }
 
+// ---- plots against a ruler (OP_P_PLOT, §20.12): submit journals the PlayerCommand; the reads are views ----
+bool Chronicle::submit_plot(int64_t actor_id, int64_t slot, int64_t action, int64_t target_id, int64_t amount_cp, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254 || action <= chr::PA_NONE || action >= chr::PA_COUNT) return false;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_PLOT;
+    pc.args[0] = p ? (int64_t)p->liege : 0;                // the realm the actor is sworn to
+    pc.args[1] = action; pc.args[2] = target_id; pc.args[3] = amount_cp;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Dictionary Chronicle::plot_check(int64_t actor_id, int64_t action, int64_t target_id, int64_t amount_cp) const {
+    Dictionary d;
+    if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    const chr::u8 a = (action > 0 && action < chr::PA_COUNT) ? (chr::u8)action : (chr::u8)chr::PA_NONE;
+    const chr::PlotReject r = chr::plot_check(w, (chr::EntityId)actor_id, fid, a, (chr::EntityId)target_id, amount_cp);
+    d["ok"] = r == chr::PR_OK; d["reason"] = String(chr::plot_reject_token(r)); d["reason_code"] = (int64_t)r;
+    d["faction"] = (int64_t)fid; d["action"] = (int64_t)a; d["action_token"] = String(chr::plot_action_token(a));
+    return d;
+}
+// The slot person's plot as the war-council table reads it: the realm, its ruler, the plot (in it or the realm's),
+// who leads and who would sit, its people and the odds of a strike or a rising (0..1), the standing (1..4), the
+// court's regard (-1..1), and the person's own state (captive until, outlaw).
+Dictionary Chronicle::plot_state(int64_t actor_id) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    if (!p) return d;
+    const chr::EntityId fid = p->liege;
+    d["alive"] = (p->flags & chr::PF_ALIVE) != 0;
+    d["captive"] = (p->flags & chr::PF_CAPTIVE) != 0;
+    d["outlaw"] = (p->flags & chr::PF_OUTLAW) != 0;
+    d["standing"] = fxd(chr::player_standing(w, (chr::EntityId)actor_id));
+    d["realm"] = (int64_t)fid;
+    d["release_tick"] = (int64_t)-1;
+    for (size_t i = w.situations.size(); i-- > 0;) {
+        const chr::Situation& s = w.situations[i];
+        if (s.kind == chr::SK_PLOT && s.state != chr::SS_OPEN && (s.subjects[1] == (chr::EntityId)actor_id || s.subjects[2] == (chr::EntityId)actor_id)) {
+            d["release_tick"] = (int64_t)s.due; break;
+        }
+    }
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || !(w.faction(fid).flags & chr::FF_ALIVE)) return d;
+    const chr::Faction& f = w.faction(fid);
+    d["realm_name"] = S(theme::realm_name(w, fid));
+    d["ruler"] = (int64_t)f.leader; d["ruler_name"] = f.leader ? S(theme::person_name(w, f.leader)) : String();
+    d["is_ruler"] = f.leader == (chr::EntityId)actor_id;
+    d["legitimacy"] = fxd(f.legitimacy); d["cohesion"] = fxd(f.cohesion);
+    const chr::PlotOdds o = chr::plot_odds(w, (chr::EntityId)actor_id, fid);
+    d["plot"] = (int64_t)o.plot; d["in_plot"] = o.plot && p->plot == o.plot;
+    d["leader"] = (int64_t)o.leader; d["leader_name"] = o.leader ? S(theme::person_name(w, o.leader)) : String();
+    d["claimant"] = (int64_t)o.claimant; d["claimant_name"] = o.claimant ? S(theme::person_name(w, o.claimant)) : String();
+    d["organizer"] = (int64_t)o.organizer; d["seat"] = (int64_t)o.seat;
+    d["seat_name"] = o.seat ? S(theme::person_name(w, o.seat)) : String();
+    d["members"] = (int64_t)o.members; d["officers"] = (int64_t)o.officers; d["officers_in"] = (int64_t)o.officers_in;
+    d["share"] = fxd(o.share); d["court"] = fxd(o.court); d["might"] = fxd(o.might); d["guard"] = fxd(o.guard);
+    d["strike"] = fxd(o.strike); d["revolt"] = fxd(o.revolt); d["lands"] = o.lands;
+    return d;
+}
+// Who an act can name, with the odds a player reads before acting: action 3 (back) lists the claimants, 4/5 (win) the
+// officers and notables of the realm in no plot. One row each, most willing first (ties by id), at most 64:
+// {person, name, role, office, accept, tell, kin, ok, reason}.
+Array Chronicle::plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || !(w.faction(fid).flags & chr::FF_ALIVE)) return out;
+    const chr::u8 a = (chr::u8)action;
+    if (a != chr::PA_BACK && a != chr::PA_WIN_PERSUADE && a != chr::PA_WIN_PAY) return out;
+    std::vector<std::pair<chr::fx, chr::EntityId>> rows;
+    w.each_faction_living(fid, [&](const chr::Person& n) {
+        if (a == chr::PA_BACK ? !chr::plot_claimant_ok(w, fid, n.id) : !chr::plot_win_target_ok(w, fid, (chr::EntityId)actor_id, n.id)) return;
+        if (a != chr::PA_BACK && !(n.flags & chr::PF_NOTABLE) && !n.office) return;
+        rows.push_back({chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp).accept, n.id});
+    });
+    std::sort(rows.begin(), rows.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
+    for (size_t i = 0; i < rows.size() && i < 64; ++i) {
+        const chr::EntityId id = rows[i].second;
+        const chr::Person& n = w.person(id);
+        const chr::PlotApproach q = chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, id, a, amount_cp);
+        const chr::PlotReject r = chr::plot_check(w, (chr::EntityId)actor_id, fid, a, id, a == chr::PA_WIN_PAY ? std::max<int64_t>(1, amount_cp) : 0);
+        Dictionary d;
+        d["person"] = (int64_t)id; d["name"] = S(theme::person_name(w, id)); d["role"] = String(theme::role_name(n.role));
+        d["office"] = (int64_t)n.office; d["heir"] = w.faction(fid).heir == id;
+        d["accept"] = fxd(q.accept); d["tell"] = fxd(q.tell); d["kin"] = q.kin;
+        d["ok"] = r == chr::PR_OK; d["reason"] = String(chr::plot_reject_token(r));
+        out.push_back(d);
+    }
+    return out;
+}
+Array Chronicle::plot_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] <= 400 || g[i + 3] >= 400 + chr::PR_COUNT) continue;   // plot rejections carry 400 + PlotReject
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 400); d["reason"] = String(chr::plot_reject_token((chr::u8)(g[i + 3] - 400)));
+        out.push_back(d);
+    }
+    return out;
+}
+PackedStringArray Chronicle::plot_actions() const {
+    PackedStringArray out;
+    for (int a = 0; a < chr::PA_COUNT; ++a) out.push_back(String(chr::plot_action_token((chr::u8)a)));
+    return out;
+}
+
 void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("create", "preset_path", "seed", "schema_path"), &Chronicle::create);
     ClassDB::bind_method(D_METHOD("create_with", "preset_path", "seed", "schema_path", "sets"), &Chronicle::create_with);
@@ -1377,6 +1497,13 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);
     ClassDB::bind_method(D_METHOD("realm_standing", "realm_id", "person_id"), &Chronicle::realm_standing);
+    // Plots against a ruler (OP_P_PLOT, §20.12; cloud-r-plot).
+    ClassDB::bind_method(D_METHOD("submit_plot", "actor_id", "slot", "action", "target_id", "amount_cp", "client_seq"), &Chronicle::submit_plot);
+    ClassDB::bind_method(D_METHOD("plot_check", "actor_id", "action", "target_id", "amount_cp"), &Chronicle::plot_check);
+    ClassDB::bind_method(D_METHOD("plot_state", "actor_id"), &Chronicle::plot_state);
+    ClassDB::bind_method(D_METHOD("plot_targets", "actor_id", "action", "amount_cp"), &Chronicle::plot_targets);
+    ClassDB::bind_method(D_METHOD("plot_rejections", "since_index"), &Chronicle::plot_rejections);
+    ClassDB::bind_method(D_METHOD("plot_actions"), &Chronicle::plot_actions);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

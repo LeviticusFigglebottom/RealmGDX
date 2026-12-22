@@ -45,6 +45,10 @@ const STATION_STATE_TAG := 0x6B00000000000000
 const DECREES_OPEN := "realm_decrees"
 const DECREES_BACK := "decrees_back"
 const DECREE_PREFIX := "decree_"
+## Plots against the ruler (PlotDesk, SIM_CONTRACT §20.12): a third page of choices at the map-table.
+const PLOTS_OPEN := "realm_plots"
+const PLOTS_BACK := "plots_back"
+const PLOT_PREFIX := "plot_"
 
 const STATION_ORDER: Array[String] = [
 	"sparring_ring",
@@ -1350,6 +1354,8 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, opts: Dictionary) -> Dictionary:
 	if act_id.begins_with(DECREE_PREFIX):
 		return _exec_decree(sid, slot_rec, act_id.substr(DECREE_PREFIX.length()), opts)
+	if act_id.begins_with(PLOT_PREFIX):
+		return _exec_plot(sid, slot_rec, act_id.substr(PLOT_PREFIX.length()), opts)
 	match act_id:
 		"cycle_formation":
 			var target_form := String(opts.get("formation_id", "")).strip_edges().to_lower()
@@ -1439,6 +1445,36 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 	]
 
 
+## §20.12: the session's PlotDesk (null without a Chronicle that takes plots).
+func _plot_desk() -> PlotDesk:
+	if _session == null or _session.chronicle == null or not _session.chronicle.has_method(&"submit_plot"):
+		return null
+	return _session.plot_desk()
+
+
+func _exec_plot(sid: int, slot_rec: Dictionary, option_id: String, opts: Dictionary) -> Dictionary:
+	var desk := _plot_desk()
+	if desk == null:
+		return {"ok": false, "error": "no_chronicle"}
+	var res := desk.issue(sid, option_id, opts)
+	if not bool(res.get("ok", false)):
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "REFUSED"
+		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
+		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
+	var st: Dictionary = res.get("state", {}) as Dictionary
+	if not bool(st.get("in_plot", false)):
+		slot_rec["plot_mode"] = false
+	var line := String(res.get("notice_text", res.get("text", "")))
+	return {
+		"ok": true,
+		"audio_cue": "ui_notice_chime",
+		"badge": "PLOT",
+		"detail": line,
+		"notice_line": line,
+		"sim_result": res,
+	}
+
+
 func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Dictionary) -> Dictionary:
 	var desk := _directive_desk()
 	if desk == null:
@@ -1449,6 +1485,7 @@ func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Di
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
 	slot_rec["decree_mode"] = false
+	slot_rec["plot_mode"] = false
 	var realm: Dictionary = res.get("realm", {}) as Dictionary
 	var detail := "%s · treasury %d · tax %.1f%% · %d under arms" % [String(res.get("text", "")), int(float(realm.get("treasury", 0.0))),
 		float(realm.get("tax_rate", 0.0)) * 100.0, int(realm.get("army_troops", 0))]
@@ -1716,6 +1753,10 @@ func _on_card_choice(choice_id: String) -> void:
 		ensure_slot_initialized(_active_slot_id)["decree_mode"] = choice_id == DECREES_OPEN
 		_refresh_modal()
 		return
+	if choice_id == PLOTS_OPEN or choice_id == PLOTS_BACK:       # §20.12: the map-table's plots page
+		ensure_slot_initialized(_active_slot_id)["plot_mode"] = choice_id == PLOTS_OPEN
+		_refresh_modal()
+		return
 	perform_station_action(_active_station_id, choice_id, _active_slot_id)
 	_refresh_modal()   # a refused decree has no receipt; its reason shows on the card
 
@@ -1801,6 +1842,11 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "AT THE TABLE", "v": "%d talks · banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
 			]
 			tiles.append_array(_realm_tiles(slot_id))
+			var pdesk := _plot_desk()
+			if pdesk != null:
+				var pt := pdesk.tile(slot_id)
+				if not pt.is_empty():
+					tiles.append(pt)
 			return tiles
 
 		_: # hunters_trailhead
@@ -1834,7 +1880,14 @@ func _refresh_modal() -> void:
 	var choices: Array[Dictionary] = []
 	var desk := _directive_desk() if _active_station_id == "war_council_table" else null
 	var refusal := ""
-	if desk != null and bool(slot_rec.get("decree_mode", false)):
+	var pdesk := _plot_desk() if _active_station_id == "war_council_table" else null
+	if pdesk != null and bool(slot_rec.get("plot_mode", false)):
+		for o: Dictionary in pdesk.options(_active_slot_id):
+			var on := bool(o["enabled"])
+			choices.append({"id": PLOT_PREFIX + String(o["id"]), "text": String(o["label"]),
+				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
+		choices.append({"id": PLOTS_BACK, "text": pdesk.text("plot.page.back"), "hint": "", "enabled": true})
+	elif desk != null and bool(slot_rec.get("decree_mode", false)):
 		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
 		for o: Dictionary in desk.options(_active_slot_id):
 			var on := bool(o["enabled"])
@@ -1858,6 +1911,8 @@ func _refresh_modal() -> void:
 			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
+		if pdesk != null:
+			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open"), "hint": pdesk.text("plot.page.open.hint"), "enabled": true})
 		if _session != null:   # P5: rank verbs used here (the decrees have their own page above)
 			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id).filter(
 				func(c: Dictionary) -> bool: return desk == null or not String(c["id"]).contains("decree")))
