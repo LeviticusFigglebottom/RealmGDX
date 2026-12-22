@@ -5,7 +5,7 @@ Headless Linux, Godot 4.8-beta5, llvmpipe / NOT GPU-verified.
 
 ## The chain as it stood (probe from New Journey)
 
-Probe: `game/tests/qa_u/probe_war.gd` (not a test, not in CI). It boots Title -> New Journey -> "Rule a Realm" ->
+Probe: a local driver (not committed: it preloads QA's `qa_play_common.gd` from `claude/cloud-qa-play2`). It boots Title -> New Journey -> "Rule a Realm" ->
 Quick Begin by buttons (QA's play2 driver), seed 11. Then it declares war through the desk and runs the valley clock
 an hour at a time for 120 h.
 
