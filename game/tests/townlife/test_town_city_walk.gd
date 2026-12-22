@@ -170,11 +170,12 @@ func _run() -> void:
 			print("  a second night: woke at %.1f h" % TownLife.hour_of(v))
 		# The last day: keep going round the doors still to see while the day goes on (a door that opens at nine, or a
 		# gaming house that opens at dusk), idling in between, until each is used or the night is late.
-		for _lap in (40 if round_i == 2 else 1):
-			if round_i == 2 and (TownLife.hour_of(v) > 23.0 or used.size() >= kinds.size()):
+		# Round 1 is the first evening (the gaming house opens at dusk), round 2 the next morning (the bank at nine).
+		for _lap in (1 if round_i == 0 else 24):
+			if round_i > 0 and (TownLife.hour_of(v) > (21.5 if round_i == 1 else 17.0) or used.size() >= kinds.size()):
 				break
-			if round_i == 2 and _lap > 0:
-				await D.frames(600)   # the player idles about the square (no keys) while the day goes on
+			if round_i > 0 and _lap > 0:
+				await D.frames(600)   # the player idles about the square (no keys) while the hour goes on
 			for b: Dictionary in biz:
 				if used.has(String(b["kind"])):
 					continue
@@ -184,8 +185,9 @@ func _run() -> void:
 					print("  note: at %s the HUD says '%s'" % [String(b["name"]), pr])
 					continue
 				if not tl.is_open_now(v, b):
-					shut_seen.append("%s@%.0f" % [String(b["kind"]), TownLife.hour_of(v)])
-					if round_i == 2:
+					if _lap == 0:
+						shut_seen.append("%s@%.0f" % [String(b["kind"]), TownLife.hour_of(v)])
+					if round_i > 0:
 						continue
 				if await _use(v, tl, b):
 					used[String(b["kind"])] = true
