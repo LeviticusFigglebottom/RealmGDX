@@ -62,6 +62,10 @@ func _run() -> void:
 
 
 func _carry() -> void:
+	# The rider's own view: a shaft's butt is below it (it stood before his eyes), its point above.
+	var h: Dictionary = ViewStances.RIDE_HAFT
+	var butt: Vector3 = (h.grip as Vector3) - (h.blade as Vector3).normalized() * 0.9
+	_ok("VIEW", "a carried shaft's butt is out of the rider's own view", rad_to_deg(atan2(-butt.y, -butt.z)) > 50.0, "%.0f degrees down" % rad_to_deg(atan2(-butt.y, -butt.z)))
 	for w: String in ["ash_spear", "halberd", "great_dane_axe"]:
 		var st := _stage(w)
 		var worst := 0.0
