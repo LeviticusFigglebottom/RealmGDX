@@ -416,7 +416,7 @@ func tick(dt: float) -> void:
 	if _hud_acc >= 0.2:
 		_hud_acc = 0.0
 		_update_hud(b)
-		_sync_prompt()
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
 func _foes() -> Array:
@@ -1280,7 +1280,7 @@ func near_muster(slot: int) -> bool:
 	var lead := leader(slot)
 	if lead == null or _flat(lead.global_position, _yard_pos()) > float(WarBandData.muster().get("reach_m", 2.2)):
 		return false
-	if ValleyKeyGate.yields(host, _flat(lead.global_position, _yard_pos())):   # cloud Z: one press, one owner
+	if ValleyKeyGate.yields(host, _flat(lead.global_position, _yard_pos()), "soldiers"):   # cloud Z: one press, one owner
 		return false
 	var enc := _enc()
 	var fwd := Vector3(sin(lead.rotation.y), 0.0, cos(lead.rotation.y))
@@ -1290,16 +1290,8 @@ func near_muster(slot: int) -> bool:
 func _sync_prompt() -> void:
 	var slot := local_slot()
 	var txt := ("[@interact] %s" % String(WarBandData.muster().get("prompt", "Hire swords"))) if near_muster(slot) and not _card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _card_open() -> bool:

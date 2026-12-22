@@ -3064,7 +3064,7 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 func interact_target() -> Dictionary:
 	if player_actor == null:
 		return {}
-	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
+	return ValleyFirstHour.of(self).pick(_interact_pick, interact_candidates(), player_actor.global_position, interact_forward())
 
 
 ## The prompt for what the key would use now ("" when nothing): the words the HUD shows (ValleyHUD reads this for

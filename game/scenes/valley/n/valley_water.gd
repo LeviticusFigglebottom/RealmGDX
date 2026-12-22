@@ -663,6 +663,11 @@ func _physics_process(dt: float) -> void:
 		var step := _accum
 		_accum = 0.0
 		_tick_swim(_slot(), step)
+
+
+## The words follow the body every frame, after it has moved (ValleyKeyGate.put_words).
+func _process(_dt: float) -> void:
+	if world != null and rowboats() != null:
 		_sync_prompt()
 
 
@@ -722,7 +727,7 @@ func _warn(slot: int, kind: String, text: String) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "boats"):
 		return {}
 	return t
 
@@ -800,15 +805,8 @@ func prompt_for(slot: int) -> String:
 
 func _sync_prompt() -> void:
 	var txt := prompt_for(_slot())
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get("hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_clear_prompt()
 
 
 func _clear_prompt() -> void:

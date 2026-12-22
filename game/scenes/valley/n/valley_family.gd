@@ -24,6 +24,8 @@ const NODE_NAME := "ValleyFamily"
 const DOC := "valley_family"
 const E := preload("res://people/people_enums.gd")
 const TICK_S := 0.25
+## The first hour's name for each thing the key reaches here (ValleyFirstHour.may_meet: one new system at a time).
+const PACED_AS := {"table": "games", "stage": "stage", "stray": "pets", "pet": "pets"}
 
 var host: Node = null
 var world: ValleyWorld = null
@@ -1036,7 +1038,7 @@ func _input(event: InputEvent) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
 		return {}
 	return t
 
