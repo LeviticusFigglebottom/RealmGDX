@@ -663,8 +663,7 @@ func _see_players(dt: float, pts: Array) -> void:
 		if i >= _eye_was.size():
 			_eye_was.append(p)
 			_eye_v.append(Vector2.ZERO)
-		if dt > 0.0:
-			_eye_v[i] = _eye_v[i].lerp(((p - _eye_was[i]) / dt).limit_length(14.0), 1.0 - exp(-10.0 * dt))
+		_eye_v[i] = StepAside.pace(_eye_v[i], _eye_was[i], p, dt)
 		_eye_was[i] = p
 		_moves.append({"p": p, "v": _eye_v[i], "player": true})
 

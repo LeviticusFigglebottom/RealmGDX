@@ -231,15 +231,14 @@ func tick(dt: float, viewers: Array) -> void:
 			if i >= _viewer_was.size():
 				_viewer_was.append(p)
 				_viewer_v.append(Vector2.ZERO)
-			if dt > 0.0:
-				_viewer_v[i] = _viewer_v[i].lerp(((p - _viewer_was[i]) / dt).limit_length(14.0), 1.0 - exp(-10.0 * dt))
+			_viewer_v[i] = StepAside.pace(_viewer_v[i], _viewer_was[i], p, dt)
 			_viewer_was[i] = p
 			_viewer_moves.append({"p": p, "v": _viewer_v[i], "player": true})
 	# Round-robin scan: a few residents a frame; a full sweep re-tiers everyone.
 	var n := mini(SCAN_PER_FRAME, _all.size())
 	for _k in n:
 		var a: Agent = _all[_scan_i]
-		if not a.drawn:
+		if not a.drawn and not _going.has(a):
 			_eval(a, minute, true)
 		a.dist = _dist(a, viewers)
 		last_frame["scanned"] = int(last_frame["scanned"]) + 1
@@ -253,8 +252,11 @@ func tick(dt: float, viewers: Array) -> void:
 		_tick_drawn(a, dt, minute, viewers)
 	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
 		var g: Agent = _going[i]
-		if g.drawn or g.rig == null or not is_instance_valid(g.rig) or not g.rig.come_or_go(false, dt):
+		if g.drawn:
+			_going.remove_at(i)              # back again before they were gone: on from where they are
+		elif g.rig == null or not is_instance_valid(g.rig) or not g.rig.come_or_go(false, dt):
 			_going.remove_at(i)
+			g.synced = g.synced and g.tier != TIER_C
 
 
 func _dist(a: Agent, viewers: Array) -> float:
@@ -276,7 +278,12 @@ func _assign_tiers() -> void:
 	for a: Agent in _all:
 		if a.phase != PH_INDOORS or a.held:
 			order.append(a)
-	order.sort_custom(func(x: Agent, y: Agent) -> bool: return x.dist < y.dist or (x.dist == y.dist and x.key < y.key))
+	# Whoever is drawn keeps their place against one no more than TIER_HYST_M nearer: in a crowd past the caps the two
+	# used to change places at every sweep, coming and going before one's eyes.
+	order.sort_custom(func(x: Agent, y: Agent) -> bool:
+		var dx := x.dist - (TIER_HYST_M if x.tier != TIER_C else 0.0)
+		var dy := y.dist - (TIER_HYST_M if y.tier != TIER_C else 0.0)
+		return dx < dy or (dx == dy and x.key < y.key))
 	var n_a := 0
 	var n_b := 0
 	var n_sh := 0
@@ -329,10 +336,11 @@ func _count(n_sh: int) -> void:
 
 func _hide(a: Agent) -> void:
 	a.drawn = false
-	if a.tier == TIER_C:
+	if a.rig != null and a.rig.visible:
+		if not _going.has(a):
+			_going.append(a)
+	elif a.tier == TIER_C:
 		a.synced = false
-	if a.rig != null and a.rig.visible and not _going.has(a):
-		_going.append(a)
 
 
 func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:

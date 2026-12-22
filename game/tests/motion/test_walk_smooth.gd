@@ -383,7 +383,7 @@ func _watch_new(agents: Array, by: Dictionary, v: Node3D, pre: String) -> void:
 			continue
 		var ag: Variant = a
 		var rig: CrowdRig = a.rig
-		by[rig] = _probe.call(&"watch", pre + String(a.key), rig, func() -> float: return ag.speed_now, {"dist": func() -> float: return _flat_d(rig, v)})
+		by[rig] = _probe.call(&"watch", pre + String(a.key), rig, func() -> float: return ag.speed_now, {"alive": func() -> bool: return ag.drawn, "dist": func() -> float: return _flat_d(rig, v)})
 
 
 static func _flat_d(a: Node3D, b: Node3D) -> float:

@@ -14,6 +14,7 @@ const FAST_AHEAD_S := 1.5
 const MOST_M := 1.2
 const PACE_MPS := 1.3
 const HURRY_MPS := 3.0
+const TOP_MPS := 14.0              # faster than any horse
 
 var at := Vector2.ZERO             # the offset now
 var v := Vector2.ZERO
@@ -21,6 +22,16 @@ var want := Vector2.ZERO
 var hurry := false
 var shove := Vector2.ZERO          # an outside wish (a horse's flank), good for `shove_s`
 var shove_s := 0.0
+
+
+## A mover's pace from where they were `dt` ago: smoothed, and none at all when they were set down elsewhere (nobody
+## jumps out of the way of a player who has just arrived).
+static func pace(v_was: Vector2, was: Vector2, now: Vector2, dt: float) -> Vector2:
+	if dt <= 0.0:
+		return v_was
+	if was.distance_to(now) > TOP_MPS * dt + 0.3:
+		return Vector2.ZERO
+	return v_was.lerp((now - was) / dt, 1.0 - exp(-10.0 * dt))
 
 
 ## Where they would like to stand off to. `base` their own place, `dir` their way (ZERO: they stand), `movers` other

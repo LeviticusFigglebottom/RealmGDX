@@ -47,7 +47,9 @@ var _from_at := Vector3.ZERO
 var _from_yaw := 0.0
 var _between_t := 0.0
 var _between_s := 0.0
-const LEGS_M := 45.0              # to here a walker's legs go on between poses (RigAnimator.legs_on)
+const DRAW_MPS := 2.6
+const DRAW_TURN := 8.0            # rad/s
+const LEGS_M := 60.0              # to here a walker's legs go on between poses (RigAnimator.legs_on)
 const DRAW_JUMP_M := 1.5          # a step longer than this is a jump of the schedule, not a walk
 var _want_was := Vector3.INF      # the schedule's place last tick, and how it moves
 var _want_v := Vector3.ZERO
@@ -66,7 +68,8 @@ func _stepped(dt: float) -> void:
 	_from_at = _seen_at
 	_from_yaw = _seen_yaw
 	_between_t = 0.0
-	_between_s = dt
+	# a step the body made at once (up a stair, out of somebody's way) is drawn as fast as a person goes, no faster
+	_between_s = maxf(dt, maxf(_from_at.distance_to(global_position) / DRAW_MPS, absf(angle_difference(_from_yaw, rotation.y)) / DRAW_TURN))
 
 
 ## One drawn frame. Costs a transform when the figure moves and nothing when it stands.
@@ -74,7 +77,7 @@ func draw_between(dt: float) -> void:
 	if rig == null or _seen_at == Vector3.INF:
 		return
 	_between_t += dt
-	if pose_every > 0.0 and lod_dist < LEGS_M and anim.speed > 0.0:
+	if (pose_every > 0.0 or dt < 0.015) and lod_dist < LEGS_M and anim.speed > 0.0:
 		anim.legs_on(rig, dt)
 	var k := clampf(_between_t / maxf(_between_s, 0.001), 0.0, 1.0)
 	var at := _from_at.lerp(global_position, k)

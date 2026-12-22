@@ -102,7 +102,7 @@ func _watch(agents: Array) -> void:
 		var ag: Variant = a
 		var rig: CrowdRig = a.rig
 		_by[rig] = _probe.call(&"watch", String(a.key), rig, func() -> float: return ag.speed_now,
-			{"dist": func() -> float: return Vector2(rig.global_position.x - _rider.global_position.x, rig.global_position.z - _rider.global_position.z).length()})
+			{"alive": func() -> bool: return ag.drawn, "dist": func() -> float: return Vector2(rig.global_position.x - _rider.global_position.x, rig.global_position.z - _rider.global_position.z).length()})
 
 
 func _tell(label: String) -> void:
@@ -129,30 +129,36 @@ func _shoot(name: String) -> void:
 
 ## The walker on the longest straight ahead, and a camera a few metres to the side of where they will pass.
 func _side_camera(agents: Array) -> Camera3D:
+	var space := root.get_world_3d().direct_space_state
 	var best: Variant = null
 	var best_d := INF
+	var at := Vector3.ZERO
+	var p := Vector3.ZERO
 	for a: Variant in agents:
 		if a.rig == null or a.speed_now < 0.5:
 			continue
 		var d := Vector2(a.rig.global_position.x, a.rig.global_position.z).distance_to(Vector2(_rider.global_position.x, _rider.global_position.z))
-		if d < best_d:
-			best_d = d
-			best = a
+		if d >= best_d:
+			continue
+		var f := Vector3(sin(float(a.yaw)), 0.0, cos(float(a.yaw)))
+		var mid: Vector3 = a.rig.global_position + f * 1.0
+		for side: float in [1.0, -1.0]:
+			var eye := mid + Vector3(f.z, 0.0, -f.x) * 4.2 * side
+			eye.y = _world.ground_y_at(eye.x, eye.z) + 1.2
+			var clear := true
+			for k: float in [-1.0, 0.0, 1.0, 2.0]:           # their way in full view
+				clear = clear and space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, mid + f * k + Vector3(0, 0.7, 0), 1)).is_empty()
+			if clear:
+				best_d = d
+				best = a
+				at = eye
+				p = mid
+				break
 	if best == null:
 		return null
-	var yaw := float(best.yaw)
-	var f := Vector3(sin(yaw), 0.0, cos(yaw))
-	var p: Vector3 = best.rig.global_position + f * 1.1
 	var cam := Camera3D.new()
 	cam.fov = 50.0
 	root.add_child(cam)
-	var at := Vector3.ZERO
-	for side: float in [1.0, -1.0]:
-		at = p + Vector3(f.z, 0.0, -f.x) * 4.6 * side
-		at.y = _world.ground_y_at(at.x, at.z) + 1.25
-		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.2, 0), at, 1)
-		if root.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-			break
 	cam.global_position = at
 	cam.look_at(p + Vector3(0.0, 0.85, 0.0))
 	cam.make_current()

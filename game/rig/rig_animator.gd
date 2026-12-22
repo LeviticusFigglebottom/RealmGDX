@@ -512,7 +512,7 @@ func _base(dt: float) -> Dictionary:
 	var elbow := lerpf(g.g(&"elbow", -18.0), g.g(&"run_elbow", -75.0), run_w) * w
 	# metres the hips sink between two steps: little for a walker (the standing leg is all but straight), the run's own
 	# (set_pose lowers longer legs further by leg_k, so a walker's true centimetres are divided by it)
-	var bob := lerpf(g.g(&"bob", 0.7) * 0.045 * leg_m / 0.75 * float(walk.get("bounce", 1.0)) / maxf(leg_k, 0.5), g.g(&"run_bob", 1.3) * 1.1 * S, run_w) * w
+	var bob := lerpf(g.g(&"bob", 0.7) * 0.045 * leg_m / 0.75 * float(walk.get("bounce", 1.0)) / maxf(leg_k, 0.5), g.g(&"run_bob", 1.3) * 0.85 * S / maxf(leg_k, 0.5), run_w) * w
 	var cw := 1.0 - crouch_w * 0.45
 	# Walking backwards or sideways: the swing turns with the direction of travel.
 	var mv := Vector2(local_vel.x, local_vel.z)
