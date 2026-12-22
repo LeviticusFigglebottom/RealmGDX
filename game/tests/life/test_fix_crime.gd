@@ -119,15 +119,8 @@ func _card_facts() -> String:
 ## A night at the Sunken Flagon: by its door under the rest's words, E, the card's night (minutes slept).
 func _rest() -> int:
 	await _esc()
-	var e := FlagonDoor.of(v).entry()
-	var door: Vector3 = e["door"]
-	var od: Vector3 = e["out_dir"]
-	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
-		await LJ.walk_to(self, v, door + od * dist, 0.0)
-		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(2)
-		if v.hud.prompt_text().contains("Rest at the Tavern"):
-			break
+	if not await LJ.stand_for_rest(self, v):      # under the rest's words: no words, no act (QA audit 1 item 3)
+		return 0
 	if dp().is_card_open():
 		await _esc()
 	await _key(&"interact")
