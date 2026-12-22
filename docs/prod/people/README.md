@@ -71,7 +71,17 @@ away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); wha
 - `test_talk_face_hamlet` H1: a resident who walks without a body gets it at once when somebody speaks to him, and is not thrown
   aside by another who stands in him (`hamlet_shadow_casters.gd`, `wake`, `let_go`).
 
-@@SIX@@
+**Cost.** Forty people in a made-up square (`bench_crowd.gd`, headless, other lanes working): 10.5 and 12.6 ms a frame before, 2.2 ms
+with the library, 2.6 ms (slowest tenth 4.1) since a gliding walker's feet are also set down in every frame. The aim was 3 ms. In the real square (15 people
+drawn, the perf lane's tool) `set_pose` went from 48 to 12.5 us a person and the bodies' own step from 43 to 16 us; the residents'
+share from 2.0 to between 0.9 and 1.3 ms. The frame as a whole did not get measurably shorter: people are not what makes a square slow.
+
+**A trap.** The first version of gliding let the feet slide at up to 1.7 times the body's speed. `test_walk_smooth` caught it (29 failed).
+The gait now sets the feet from the hips as they are drawn, in every frame, and the motion probe reads the bones as drawn: 286 / 0.
+
+**Tools:** `bench_build.gd` (a sum over all results shows whether the sculptor still makes the same people), `bench_crowd.gd`,
+`talk_moods.gd` (real talks in the real scenes), `tools/people/garb.py` (writes `garb.json`), `tools/people/ras.cpp` (draws what
+`face_dump.gd` dumps, without a window).
 
 ## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
 
@@ -154,12 +164,15 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Where I stopped (keep current)
 
-- **Branch:** `claude/prod-people`, with `trial/s4b` (d6028e77) merged.
-- **Round five is done**; its sheets are for the lead to judge.
-- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch (`skirt` and its panels are new
-  bones: a scene cache made before has to be made again).
+- **Branch:** `claude/prod-people`, with `trial/s4b` (f9418cd2) merged. Round five is in the trial; round six is offered.
+- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch.
 
 ## Gates
+
+Round six, on 1173bab0 or the same code just before its commit: `test_cover -- all` 1165 / 0, headgear 557 / 0, body_rules 3368 / 0, figure_sculpt
+21 / 0, walk_smooth 286 / 0, test_rig 174 / 0, hero_look 301, character_creator 31, valley_life 17, schedules 13, settlement_actors
+36, settlement_people 19, hamlet_resident_lod 20, dialogue coverage 3, census hamlet, inn, valley 18, 11, 17: none failed. **Always run `test_cover`
+both ways**: without an argument it adds twelve made-up strangers that `all` leaves out, and one of them was red after round five.
 
 Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended with no script errors.
 
