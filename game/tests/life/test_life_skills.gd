@@ -251,7 +251,8 @@ func _run() -> void:
 	await LJ.press(self, v, &"quick_save")
 	await _frames(4)
 	# A shift is once a day (AUDIT_1 item 4): the same evening the forge refuses, so the player sleeps at the Flagon
-	# (interact a few steps out from its door) and works the next morning's shift before loading.
+	# (interact 2 m out from its door, under the rest's words: E does nothing where the HUD shows none, QA audit 1
+	# item 3) and works the next morning's shift before loading.
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")
 	await _frames(4)
@@ -259,10 +260,11 @@ func _run() -> void:
 	var fe := FlagonDoor.of(v).entry()
 	var fdoor: Vector3 = fe["door"]
 	var fod: Vector3 = fe["out_dir"]
-	await LJ.walk_to(self, v, fdoor + fod * 5.0, 0.0)
+	await LJ.walk_to(self, v, fdoor + fod * 2.0, 0.0)
 	LJ.face(v, fdoor + fod * 9.0)
 	await _frames(2)
 	await LJ.press(self, v, &"interact")
+	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(10)
 	await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 	await LJ.press(self, v, &"interact")

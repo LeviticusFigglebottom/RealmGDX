@@ -50,6 +50,9 @@ const JOB_REWARD_MIN_CP := 20
 const JOB_REWARD_MAX_CP := 40
 const JURISDICTION := "crown_watch"
 const COIN_WORD := "coppers"
+## Resisting the watch (AUDIT_1 item 9): an Assault deed on the guard with this subkind, and the guard's blow.
+const RESIST_SUBKIND := "resist_arrest"
+const RESIST_BLOW_HP := 15
 
 var session: Object:
 	get:
@@ -70,10 +73,12 @@ static func register(p_session: Object) -> ValleyLaw:
 	var cur: Object = gs.get_subsystem(SUB_NAME)
 	if cur is ValleyLaw:
 		(cur as ValleyLaw).session = p_session
+		(cur as ValleyLaw).bind_surfaces()
 		return cur as ValleyLaw
 	var v := ValleyLaw.new()
 	v.session = p_session
 	gs.register_subsystem(SUB_NAME, v)
+	v.bind_surfaces()
 	return v
 
 
@@ -85,8 +90,18 @@ static func of(p_session: Object) -> ValleyLaw:
 		return null
 	var cur: Object = gs.get_subsystem(SUB_NAME)
 	if cur is ValleyLaw:
+		(cur as ValleyLaw).bind_surfaces()
 		return cur as ValleyLaw
 	return register(p_session)
+
+
+## The session's ValleySurfaces read the one wanted record from here, and mirror their fines into it (AUDIT_1 item 9).
+func bind_surfaces() -> void:
+	var s := session
+	var surf: Variant = s.get(&"surfaces") if s != null else null
+	if surf is ValleySurfaces and (surf as ValleySurfaces).law_record.get_object() != self:
+		(surf as ValleySurfaces).law_record = record
+		(surf as ValleySurfaces).law_fine = on_fine
 
 
 func _st(slot: int) -> Dictionary:
@@ -362,6 +377,258 @@ func bounty(slot: int) -> int:
 	return int(c.trials.bounty_by_slot.get(slot, 0)) if c != null else 0
 
 
+# ------------------------------------------------------------------ the one wanted record (AUDIT_1 item 9)
+
+## THE wanted record of `slot` (one record; everything else reads it): TrialSim's bounty and open charges on the
+## session's crime models, and the watch's warrant (Belorgard's arrest goal). ValleySurfaces.player_state, the
+## Crime screen (TrialSim), the arrest card, the assize and the inn all read this. Never creates the crime models
+## (it is read from player_state, which must stay a plain read): without them it is the clean record.
+## {wanted, bounty, charges: [{crime_id, ev, kind, bounty}], warrant: bool, guard_name}
+func record(slot: int) -> Dictionary:
+	var out := {"wanted": false, "bounty": 0, "charges": [], "warrant": false, "guard_name": ""}
+	var s := session
+	if s == null:
+		return out
+	var c: Variant = s.get(&"hub_cc")
+	if c is CcSession and (c as CcSession).trials != null:
+		var tr: TrialSim = (c as CcSession).trials
+		out["bounty"] = int(tr.bounty_by_slot.get(slot, 0))
+		out["wanted"] = bool(tr.wanted_by_slot.get(slot, false)) or int(out["bounty"]) > 0
+		out["charges"] = open_charges(slot) if (c as CcSession).is_slot_active(slot) else []
+	var d := deeds()
+	if d != null and d.get(&"store") != null:
+		var g: Dictionary = d.call(&"arrest_goal", slot)
+		if not g.is_empty():
+			out["warrant"] = true
+			out["wanted"] = true
+			out["guard_name"] = String(g.get("guard_name", ""))
+	return out
+
+
+## The open charges' crimes in words, the gravest first: "arson and theft".
+func charge_words(slot: int, charges: Array = []) -> String:
+	var rows: Array = charges if not charges.is_empty() else open_charges(slot)
+	rows = rows.duplicate()
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.bounty) > int(b.bounty) or (int(a.bounty) == int(b.bounty) and int(a.crime_id) < int(b.crime_id)))
+	var words: Array = []
+	for ch: Dictionary in rows:
+		var w := _crime_word(String(ch.kind), String(ch.get("subtype", "")))
+		if not (w in words):
+			words.append(w)
+	if words.is_empty():
+		return ""
+	if words.size() == 1:
+		return String(words[0])
+	return ", ".join(words.slice(0, words.size() - 1)) + " and " + String(words[-1])
+
+
+static func _crime_word(kind: String, subtype: String = "") -> String:
+	if subtype == RESIST_SUBKIND:
+		return "resisting the watch"
+	match kind:
+		"Theft", "Pickpocket":
+			return "theft"
+		"Arson":
+			return "arson"
+		"Assault", "Wound":
+			return "assault"
+		"Kill":
+			return "murder"
+		"Vandalism":
+			return "damage to property"
+		"Fine":
+			return "an unpaid fine"
+	return kind.to_lower()
+
+
+## What the watch asks to settle the charges on the sheet: their bounties, never above the cap.
+func fine_due(slot: int, charges: Array = []) -> int:
+	var rows: Array = charges if not charges.is_empty() else open_charges(slot)
+	var sum := 0
+	for ch: Dictionary in rows:
+		sum += int(ch.bounty)
+	return mini(sum, BOUNTY_CAP_CP)
+
+
+## Every crime of the slot the town can put a name to is on the sheet: a named deed (ValleyDeeds' log) that somebody
+## other than its doer remembers (saw it, heard it said, or suffered it: a robbed keeper knows the face across the
+## stall, and the watch acts on his word in the night) posts its bounty, once. The arrest card and the assize read
+## the sheet after this, so the watch names what you did, arson as much as theft, and a fine or a verdict answers
+## everything the watch would come for after it.
+func charge_known(slot: int) -> int:
+	var d := deeds()
+	var s: Object = store()
+	if d == null or s == null:
+		return 0
+	var known := {}
+	for k: Variant in (_st(slot)["crimes"] as Dictionary).keys():
+		known[int(_st(slot)["crimes"][k])] = true
+	var n := 0
+	for rec_v: Variant in (d.get(&"log") as Array):
+		var rec: Dictionary = rec_v
+		var ev := int(rec.get("event", 0))
+		if int(rec.get("slot", -1)) != slot or ev == 0 or known.has(ev) or not bool(rec.get("identified", true)):
+			continue
+		if not Judge.is_crime(StringName(String(rec.get("kind", "")))) or not s.events.has(ev):
+			continue
+		if _remembered_by_others(s, ev) and post_bounty(slot, ev) >= 0:
+			known[ev] = true
+			n += 1
+	return n
+
+
+static func _remembered_by_others(s: Object, ev: int) -> bool:
+	var e: Dictionary = s.events[ev]
+	var agent := 0
+	for a: Variant in (e.get("actors", []) as Array):
+		if int((a as Array)[1]) == E.R_AGENT:
+			agent = int((a as Array)[0])
+	var ids: Array = s.persons.keys()
+	ids.sort()
+	for id: int in ids:
+		if id == agent or s.is_player(id):
+			continue
+		if not (s.info_row(id, ev) as Dictionary).is_empty():
+			return true
+	return false
+
+
+## The charges on the sheet are answered (a fine paid to the watch, the assize, a sentence): exactly these crimes are
+## resolved, their bounty lifted and every warrant for them closed (no guard takes one for them again).
+func answer_charges(slot: int, charges: Array) -> int:
+	var c := cc(slot)
+	var s: Object = store()
+	if c == null:
+		return 0
+	var ids: Array = []
+	for ch: Dictionary in charges:
+		ids.append(int(ch.crime_id))
+		if int(ch.get("ev", 0)) != 0 and s != null:
+			PeopleSim._close_warrant(s, int(ch.ev))
+	return c.trials.resolve_crimes(slot, ids)
+
+
+## Resisting the watch (the arrest card's "Resist"): an assault on the guard, charged like any crime (on the sheet,
+## with its own bounty), and the guard's blow lands (RESIST_BLOW_HP, never below 1 hp). The warrant stands and he
+## keeps after you; the inn will not give a wanted man a room. Returns {ok, added, bounty, hp, line}.
+func resist(slot: int, guard_id: int, pos: Vector3, observers: Array) -> Dictionary:
+	var d := deeds()
+	if d == null or guard_id == 0:
+		return {"ok": false}
+	var b0 := bounty(slot)
+	var rec: Dictionary = d.call(&"record", slot, &"Assault", {"victim": guard_id, "pos": pos, "observers": observers,
+		"magnitude": 1.0, "subkind": RESIST_SUBKIND, "place_key": "market"})
+	var ev := int(rec.get("event", 0))
+	var added := post_bounty(slot, ev) if ev != 0 else -1
+	if added < 0:
+		added = maxi(0, bounty(slot) - b0)        # on_deed already posted it (a witness saw it)
+	var hp := -1
+	var surf: Variant = session.get(&"surfaces") if session != null else null
+	if surf is ValleySurfaces and (surf as ValleySurfaces).has_player(slot):
+		var cur := int((surf as ValleySurfaces).player_state(slot).get("hp", 100))
+		(surf as ValleySurfaces).set_hp(slot, maxi(1, cur - RESIST_BLOW_HP))
+		hp = int((surf as ValleySurfaces).player_state(slot).get("hp", 100))
+	var line := "You shove the guard off and he lands a blow. Resisting the watch is on the charge sheet now: the bounty on you is %d %s." % [bounty(slot), COIN_WORD]
+	_journal(slot, "Resisted the watch", line)
+	return {"ok": true, "added": added, "bounty": bounty(slot), "hp": hp, "event": ev, "line": line}
+
+
+## Whether the inn turns the slot away: a guard holds a warrant on you and you are not hidden by a disguise. The
+## arrest card comes instead of a night's sleep.
+func refuses_rest(slot: int) -> bool:
+	var d := deeds()
+	if d == null or d.get(&"store") == null:
+		return false
+	return not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
+
+
+## The road watch's patrol (ValleyRoadTravel) settles the whole record: after the road's own fines are paid, what
+## is left of the bounty (every open charge, in any court) is paid from the purse and answered, and the warrants for
+## them close. Returns what was paid (cp), -1 when the purse is short.
+func settle(slot: int) -> int:
+	var c := cc(slot)
+	if c == null:
+		return 0
+	var rows: Array = []
+	var ids: Array = []
+	var cr: Dictionary = _st(slot)["crimes"]
+	for c_v: Variant in (c.trials.crimes_by_slot.get(slot, []) as Array):
+		var crime: Dictionary = c_v
+		if bool(crime.get("resolved", false)):
+			continue
+		ids.append(int(crime.crime_id))
+		rows.append({"crime_id": int(crime.crime_id), "ev": int(cr.get(str(int(crime.crime_id)), 0)), "kind": String(crime.deed_kind),
+			"subtype": String(crime.get("subtype", "")), "bounty": int(crime.bounty_delta)})
+	var due := mini(bounty(slot), BOUNTY_CAP_CP) if not rows.is_empty() else 0
+	if rows.is_empty():
+		return 0
+	if purse(slot) < due:
+		return -1
+	if due > 0:
+		pay(slot, -due)
+	answer_charges(slot, rows)
+	c.trials.bounty_by_slot[slot] = 0 if (c.trials.exiled_factions_by_slot.get(slot, []) as Array).is_empty() else int(c.trials.bounty_by_slot.get(slot, 0))
+	_journal(slot, "Paid the watch", "You paid %d %s and the charges of %s are answered." % [due, COIN_WORD, charge_words(slot, rows)])
+	return due
+
+
+## The sum of ValleySurfaces' unpaid fines on the slot's name (a bailiff's fine, a loan in default).
+func posted_fines(slot: int) -> int:
+	var s := session
+	var surf: Variant = s.get(&"surfaces") if s != null else null
+	if not (surf is ValleySurfaces) or not (surf as ValleySurfaces).has_player(slot):
+		return 0
+	var sum := 0
+	for f: Variant in ((surf as ValleySurfaces).player_state(slot).get("fines", []) as Array):
+		if f is Dictionary and not bool((f as Dictionary).get("paid", false)):
+			sum += int((f as Dictionary).get("amount", 0))
+	return sum
+
+
+## Pays every fine posted on the slot's name through the bus (each mirrored charge in the one record is answered).
+func pay_posted(slot: int) -> Dictionary:
+	var due := posted_fines(slot)
+	if due <= 0:
+		return {"ok": false, "line": "Nothing is posted on your name."}
+	if purse(slot) < due:
+		return {"ok": false, "line": "The clerk wants %d %s. You have %d." % [due, COIN_WORD, purse(slot)]}
+	var surf: ValleySurfaces = session.get(&"surfaces")
+	for f: Variant in (surf.player_state(slot).get("fines", []) as Array):
+		if f is Dictionary and not bool((f as Dictionary).get("paid", false)):
+			surf.submit(slot, &"pay", {"kind": &"fine", "fine_id": int((f as Dictionary)["id"])})
+	surf.flush()
+	reconcile(slot)
+	var line := "You count %d %s onto the clerk's table and he strikes your name from the roll." % [due, COIN_WORD]
+	_journal(slot, "Paid what was posted", line)
+	return {"ok": true, "paid": due, "line": line}
+
+
+## ValleySurfaces' fines (the bailiff's and the road watch's list) are mirrored into the one record: a fine issued is
+## a charge in its court with its amount as bounty, a fine paid answers it, a fine resisted raises it.
+func on_fine(slot: int, op: StringName, fine: Dictionary, extra: int = 0) -> void:
+	var c := cc(slot)
+	if c == null:
+		return
+	var tag := "fine:%d" % int(fine.get("id", 0))
+	match op:
+		&"issued":
+			c.trials.record_crime(slot, {"deed_kind": "Fine", "subtype": tag, "faction_id": String(fine.get("jurisdiction", JURISDICTION)),
+				"bounty_delta": maxi(0, int(fine.get("amount", 0))), "tick": now_tick(), "traced": true, "witness_ids": []})
+		&"paid", &"resisted":
+			for c_v: Variant in (c.trials.crimes_by_slot.get(slot, []) as Array):
+				var crime: Dictionary = c_v
+				if bool(crime.get("resolved", false)) or String(crime.get("subtype", "")) != tag:
+					continue
+				if op == &"paid":
+					c.trials.resolve_crimes(slot, [int(crime.crime_id)])
+				else:
+					crime["bounty_delta"] = int(crime.bounty_delta) + extra
+					crime["fine_cp"] = int(crime.bounty_delta)
+					c.trials.bounty_by_slot[slot] = int(c.trials.bounty_by_slot.get(slot, 0)) + extra
+					c.trials.wanted_by_slot[slot] = true
+				break
+
+
 ## Open crimes of the slot in the court's jurisdiction: [{crime_id, ev, kind, bounty}].
 func open_charges(slot: int) -> Array:
 	var c := cc(slot)
@@ -374,7 +641,7 @@ func open_charges(slot: int) -> Array:
 		if bool(crime.get("resolved", false)) or String(crime.get("faction_id", "")) != JURISDICTION:
 			continue
 		out.append({"crime_id": int(crime.crime_id), "ev": int(cr.get(str(int(crime.crime_id)), 0)),
-			"kind": String(crime.deed_kind), "bounty": int(crime.bounty_delta)})
+			"kind": String(crime.deed_kind), "subtype": String(crime.get("subtype", "")), "bounty": int(crime.bounty_delta)})
 	return out
 
 
@@ -402,7 +669,13 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 	var cause := int(g.get("cause", 0))
 	match String(r.get("outcome", "")):
 		"fined":
-			answer(slot, cause)
+			# The fine was the charge sheet's (ValleyDeeds.arrest_choice): it answers exactly the charges named on the
+			# card, and the warrant's own crime with them.
+			var sheet: Array = r.get("charges", [])
+			if sheet.is_empty():
+				answer(slot, cause)
+			else:
+				answer_charges(slot, sheet)
 			return {"ok": true, "fined": int(r.get("fine", 0))}
 		"jailed":
 			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
@@ -735,6 +1008,8 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	var c := cc(slot)
 	if c == null:
 		return {"ok": false, "error": "no_models"}
+	sync_warrant(slot)
+	charge_known(slot)                          # the court hears every charge the town can put to you
 	var charges := open_charges(slot)
 	if charges.is_empty():
 		return {"ok": false, "error": "no_active_charges", "line": "The clerk finds no charge against you."}
@@ -778,9 +1053,15 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		"gaol_sentence":
 			sent = start_sentence(slot, clampi(int(dk.get("gaol_days", 1)) * 4, SENTENCE_MIN_H, SENTENCE_MAX_H), "sentenced by the assize")
 	var sc: Dictionary = dk.get("scores", {})
-	var line := "%s hears %d eyewitness%s and %d who heard it said. Verdict: %s." % [String(dk.judge_name),
-		int(sc.get("direct_eyewitnesses", 0)), "" if int(sc.get("direct_eyewitnesses", 0)) == 1 else "es",
-		int(sc.get("hearsay_witnesses", 0)), verdict_words(verdict)]
+	var what := charge_words(slot, charges)
+	var line := ""
+	if guilty:
+		# A guilty plea is a confession: the court does not need its witnesses (QA PLAY_2 chaos finding 4).
+		line = "You confess to %s before %s. Verdict: %s." % [what, String(dk.judge_name), verdict_words(verdict)]
+	else:
+		line = "%s hears %d eyewitness%s and %d who heard it said of %s. Verdict: %s." % [String(dk.judge_name),
+			int(sc.get("direct_eyewitnesses", 0)), "" if int(sc.get("direct_eyewitnesses", 0)) == 1 else "es",
+			int(sc.get("hearsay_witnesses", 0)), what, verdict_words(verdict)]
 	if fine > 0:
 		line += " You pay %d %s." % [fine, COIN_WORD]
 	_journal(slot, "Before the assize", line)
