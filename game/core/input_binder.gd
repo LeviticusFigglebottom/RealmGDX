@@ -968,7 +968,7 @@ const PAD_LAYOUT_VERSION := 2
 ## Pad defaults that pad layers moved (actions.json before layout 2). A pre-layers file holding exactly one of these
 ## held it only because the player rebound that action's key; it reads as "no pad choice".
 const PAD_DEFAULTS_BEFORE_LAYERS := {
-	"call_horse": "JOY_BUTTON_TOUCHPAD", "toggle_view": "JOY_BUTTON_MISC1",
+	"call_horse": "JOY_BUTTON_TOUCHPAD", "toggle_view": "JOY_BUTTON_MISC1",   # theme-lint: ok (action ids, data/input/actions.json)
 }
 
 func bindings_path(slot: int) -> String:

@@ -4,6 +4,8 @@ extends CanvasLayer
 ## data/input/actions.json. Read from PadLayers (what the binder applied, so a remap shows); no player singletons.
 
 const _KeyCapT := preload("res://ui/kit/ui_keycap.gd")
+const _Art := preload("res://ui/kit/ui_art.gd")
+const SKIN := "hud_iron"   # theme-lint: ok (the HUD art set's id, the same skin the controls help draws in)
 
 var modifier: int = -1
 var _panel: PanelContainer
@@ -22,18 +24,14 @@ func _init() -> void:
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.offset_bottom = -120.0
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.04, 0.03, 0.82)
-	sb.set_content_margin_all(12.0)
-	sb.set_corner_radius_all(4)
-	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.add_theme_stylebox_override("panel", _Art.slice(SKIN + "/wash", {content = Vector4(18.0, 10.0, 18.0, 12.0)}))
 	add_child(_panel)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(box)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.add_theme_color_override("font_color", Color("#e6c486"))
+	_title.add_theme_color_override("font_color", _Art.accent(SKIN))
 	box.add_child(_title)
 	_rows = VBoxContainer.new()
 	_rows.name = "Rows"
@@ -51,7 +49,7 @@ func show_layer(mod: int) -> void:
 	for row: Dictionary in PadLayers.layer_of(mod):
 		var l := Label.new()
 		l.text = "%s   %s" % [_KeyCapT.pad_token_text(String(row["base"])), String(row["label"])]
-		l.add_theme_color_override("font_color", Color("#f2e8d2"))
+		l.add_theme_color_override("font_color", _Art.ink(SKIN))
 		_rows.add_child(l)
 	visible = true
 

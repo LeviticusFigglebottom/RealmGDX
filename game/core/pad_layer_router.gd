@@ -84,8 +84,8 @@ func _process(_delta: float) -> void:
 		# The binder rewrote the map meanwhile (a rebind, a scene change): that layer is gone.
 		_mod = -1
 		_show_hint(-1)
-	elif _mod >= 0 and Time.get_ticks_msec() - _mod_t >= HINT_DELAY_MSEC:
-		_show_hint(_mod)
+	elif _mod >= 0 and Time.get_ticks_msec() - _mod_t >= HINT_DELAY_MSEC and get_viewport().gui_get_focus_owner() == null:
+		_show_hint(_mod)   # in the world only: in a menu (a control has focus) LB / RB turn pages and need no card
 
 
 func _notification(what: int) -> void:
