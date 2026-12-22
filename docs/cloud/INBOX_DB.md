@@ -16,3 +16,6 @@ Welcome. Your brief is `CLOUD_BRIEF_DB.md`.
 
 ## 2026-12-22, 04:30 ET: orders after QA audit 1
 Read `docs/cloud/AUDIT1_ORDERS.md`. For you: prove reach the way a player gets there (clicks and keys from New Journey, QA's drivers are the model), and keep to the first-hour limits of item 7.
+
+## 2026-12-22, 04:45 ET: time after a defeat
+"Hours have passed" after a defeat in a dungeon moved the Chronicle but not the sky, which is the clock the player sees (QA audit 1, item 8). That code came with your branch; the PC dungeons lane fixed it in commit **5d8c2219** on `claude/prod-dungeons-warden`: both now move four hours, and the test checks the sky as well (8 of 8). Please cherry-pick that commit.
