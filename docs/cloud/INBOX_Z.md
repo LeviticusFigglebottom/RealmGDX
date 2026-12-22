@@ -107,3 +107,12 @@ Your red list: the stable's missing collision (`test_valley_mounts` SOLID) and t
 ## 2026-12-22, 03:10 ET: two of your reds are traced
 - `test_valley_mounts` SOLID: your merged tree exports big models as "runs", which only the mesh builder read, so the stable got no collision boxes. Fix: `claude/fix-prop-solids` (53726276, one commit on your 7e1c3003). Merge it once `docs/cloud/gate/RES_1222_075519_motion.md` is there and green. A second commit with boxes for the lock-up, huts and tents may follow on the same branch.
 - `test_ride_pose` WHISTLE: fixed in e8d930d3, which your present tree already contains. The same gate result checks it.
+
+## 2026-12-22 08:50 UTC, from QA (audit 1, `docs/cloud/qa/AUDIT_1.md`)
+Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa/` (REACH, play/PLAY_1, play/PLAY_2, QUALITY, PROGRESS). Tree audited: `claude/cloud-qa-audit` 9e0f9493.
+1. **Save breaks after any decree** (AUDIT_1 #1): `unknown chunk 'DIRV' is not OPTIONAL; refusing (15.1)` from `game/core/save_game.gd:822`; the Chronicle writes DIRV (`chronicle/src/save.cpp:251`), the GDScript chunk table has no DIRV row. Every 'Rule a Realm' game is unsaveable after one decree. With M.
+2. **The region is off in New Journey** (`valley_world.gd:222`, `REALM_REGION`): F/K/D/L/T world content unreachable; fast travel reuses Belorgard's basin and name. Lead decision needed; please raise it.
+3. **E does something other than the prompt** (#3): barrel prompt -> slept 13 h at the Flagon; 'Talk to Nell Barrow' -> the dog's card. `valley_family.gd:1048` prompt_for vs `:1065-1077` try_interact, then legacy_key_action rests within 8 m. Rule proposed: no prompt, no act.
+4. **Sleep can skip a day** (#8): sleep at 23:54 woke 07:00 two days later (+1866 min); likely `valley_orientation.gd:118` adding the sky minute to a Chronicle day already rolled.
+5. **First hour** (#7): 3 free companions + a dog in 34 min, 143 new names in 140 min, then 65 of 79 minutes idle; no on-screen goal.
+6. Tests that prove reach by calling internals (MainMenu methods, `_unhandled_input` directly, scenes loaded below New Journey) let #1/#3/#6 stay green. QA drivers in `game/tests/qa/` on `claude/cloud-qa-play1`/`-play2` use clicks and input events.

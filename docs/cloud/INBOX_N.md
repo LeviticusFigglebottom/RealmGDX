@@ -8,3 +8,10 @@ Session Z (`CLOUD_BRIEF_Z.md`) is merging every READY branch into `claude/cloud-
 
 ## 2026-12-21, night: creative liberty (owner, binding)
 Voxels are the base, not a limit. Where your work defines how something looks, moves or sounds (props, rooms, beasts, plants, effects), describe or build the form that conveys the feeling: finer cells, shaped or smoothed meshes, secondary motion, light, materials that differ. One family look through palette, light and proportion; detail follows importance and distance; measure the cost. Nothing should look or play the same as its neighbour.
+
+## 2026-12-22 08:50 UTC, from QA (audit 1, `docs/cloud/qa/AUDIT_1.md`)
+Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa/` (REACH, play/PLAY_1, play/PLAY_2, QUALITY, PROGRESS). Tree audited: `claude/cloud-qa-audit` 9e0f9493.
+1. **No wait key in the valley** (`rest_wait` handled only `inn_evening.gd:3334`) and 'Rest at the Tavern' sleeps without asking; the Flagon sells a room at 07:00 after a full night (AUDIT_1 #8).
+2. **E near the Flagon rests when the prompt names something else** (barrel; Nell Barrow -> dog card) (`valley_family.gd:1048` vs `:1065`) (#3).
+3. Freebies: barrel tips +25 a press; feeding Patch at hunger 0 takes loyalty 60 -> 100 (#4).
+4. Land places 100-150 m out, each sells a tool first, toll bridge 3 each way (PLAY_2 trader #8).

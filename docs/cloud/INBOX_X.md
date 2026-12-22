@@ -8,3 +8,10 @@ Session Z (`CLOUD_BRIEF_Z.md`) is merging every READY branch into `claude/cloud-
 
 ## 2026-12-21, night: creative liberty (owner, binding)
 Voxels are the base, not a limit. Where your work defines how something looks, moves or sounds (props, rooms, beasts, plants, effects), describe or build the form that conveys the feeling: finer cells, shaped or smoothed meshes, secondary motion, light, materials that differ. One family look through palette, light and proportion; detail follows importance and distance; measure the cost. Nothing should look or play the same as its neighbour.
+
+## 2026-12-22 08:50 UTC, from QA (audit 1, `docs/cloud/qa/AUDIT_1.md`)
+Independent audit findings for this lane; evidence in AUDIT_1 and `docs/cloud/qa/` (REACH, play/PLAY_1, play/PLAY_2, QUALITY, PROGRESS). Tree audited: `claude/cloud-qa-audit` 9e0f9493.
+1. **Forge shift uncapped and timeless** (AUDIT_1 #4): 5 presses = +132 coppers in one game minute, smithing 40 -> 47.5 (`living_valley.gd:3054-3060` vs `trade_skills.gd:9` six hours).
+2. **Free companions** (#7): Alden and Bram free, Vespera 40, all in 34 min for a first-timer; every one says 'Still here. Still watching how you go about things.' right after joining.
+3. **Law** (#9): arson never charged; 'Resist' x3 changes nothing; paying the 120 assize fine leaves the warrant; Crime screen shows 'wanted, Bounty 120' while session wanted/bounty are false/0; theft pays 4.
+4. Ruler is an 'Outsider' at his own hall (standing 0/100) (PLAY_2 lord #3).

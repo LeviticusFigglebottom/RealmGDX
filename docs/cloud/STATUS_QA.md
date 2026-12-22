@@ -5,14 +5,20 @@
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | 0. Base + toolchain | `claude/cloud-qa-audit` | `9e0f9493` | `cloud-u-all` f97d0ee9 + `cloud-z-all` fb72922f + `overhaul-integration` ae62fb98, clean merge | Linux toolchain OK (Godot 4.8-beta5, 3 .so built, import 0, native smoke OK) | - |
-| 1. Reach map | `claude/cloud-qa-audit` (docs/cloud/qa/REACH.md) | - | running (code trace) | - | - |
-| 2a. Players: first-timer, explorer, fighter | `claude/cloud-qa-play1` | - | running | - | - |
-| 2b. Players: trader, lord, chaos-maker | `claude/cloud-qa-play2` | - | running | - | - |
-| 3. Too much / too little | - | - | queued | - | - |
-| 4. Quality, 5. Progress | `claude/cloud-qa-audit` (docs/cloud/qa/QUALITY.md, PROGRESS.md) | - | running | - | - |
-| 6. AUDIT_1 | `claude/cloud-hub` docs/cloud/qa/ | - | queued | - | - |
+| 1. Reach map | `claude/cloud-hub` | see log | done (code trace; 101 systems: 49 good, 31 need work, 13 unreachable, 8 missing) | read-only | - |
+| 2a. Players: first-timer, explorer, fighter | `claude/cloud-qa-play1` | `d90991fe` | done (fighter has no 30 h sample: re-run stopped for time) | 0 SCRIPT ERROR in final runs | frame freezes 15-54 s out of town (headless, shared CPU); Flagon forecourt barrel vs rest; barrow floor |
+| 2b. Players: trader, lord, chaos-maker | `claude/cloud-qa-play2` | `5e09de43` | done (trader2 crafting driver written, not run) | 0 SCRIPT ERROR | what town stands around the waystone after "You reach Zanigard." |
+| 3-5. Density, quality, progress | `claude/cloud-hub` | see log | done (`qa/QUALITY.md`, `qa/PROGRESS.md`) | theme 0 (vs 12,949 baseline), input 0, save_audit OK, config_reach 0, l10n 0 | - |
+| 6. AUDIT_1 | `claude/cloud-hub` | see log | done; findings copied to INBOX_Z/M/X/N/W/Y/K/U/R | - | list in AUDIT_1 "What the PC must look at" |
+
+**For the lead (QA does not write INBOX.md):** decide the region default (`valley_world.gd:222`, `REALM_REGION`);
+merge or cut the unmerged CT/DB/MQ/SK/S/L work; cut the Wave 5 pillar sims; **public repository: the owner's personal
+profile path is in 262 tracked files, decompiled code and `reference/` mp3s have unsettled licences (`qa/QUALITY.md` A5).**
 
 ## Log
 
 - **2026-12-22 07:30 UTC:** QA started (no earlier STATUS_QA). INBOX_QA read (welcome only). Base branch made and pushed; toolchain built in 10 min, no errors.
 - **07:50 UTC:** four parts started in parallel (reach map, two player drivers in their own worktrees, quality + lane progress).
+- **08:10-08:50 UTC:** all parts back. Verified by reading code: the DIRV save break (`save_game.gd:822` has no DIRV row; `chronicle/src/save.cpp:251` writes it), the forge shift with no cap or clock (`living_valley.gd:3054-3060`), `REALM_REGION` gating the region (`valley_world.gd:222`), `action_cast_composed` with no player caller. `docs/cloud/qa/AUDIT_1.md` written; findings copied to nine lane inboxes.
+- Drivers' honesty: play2 walks by standing the body along a line (passes walls); play1 walks by held W with camera turned, stepping only when stuck 4 s (3 and 19 times); play1 drove the wizard by menu calls, play2 by button clicks. Not reached by anyone: sieges, war, plots, road encounter scenes, lock-up, fence, death/permadeath, F9 in play1, crafting an item.
+- Next round: when `cloud-z-all` or `overhaul-integration` moves by much (at most every 4 h): re-run the six drivers on the merged tree, re-check AUDIT_1's ten, run the trader2 crafting driver and the fighter's 30 h.
