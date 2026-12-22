@@ -94,7 +94,7 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Gates
 
-Round four, run on the code of 572bc6c3 unless marked. Every run ended with no script errors.
+Round four, run on the code of 572bc6c3. Every run ended with no script errors.
 
 | gate | result |
 |---|---|
@@ -104,10 +104,10 @@ Round four, run on the code of 572bc6c3 unless marked. Every run ended with no s
 | test_body_rules (now with hand and sleeve colours, and shoulders in the trades) | 2528 / 0 |
 | test_headgear | 557 / 0 |
 | test_figures | 95 / 0 |
-| test_hero_look, test_character_creator, test_creator_pregens (before the last collar and chin change) | pass, 31 / 31, 11 / 11 |
-| test_valley_life (before the last collar and chin change) | 17 / 0 |
+| test_hero_look, test_character_creator, test_creator_pregens | 301 / 301, 31 / 31, 11 / 11 |
+| test_valley_life | 17 / 0 |
 | `tools/ai_props` pytest | 333 / 0 |
-| test_hand_grip (before the last collar and chin change) | **777 checks, 32 failed**: every one a wrist angle in a weapon swing. Those poses are the weapons lane's |
+| test_hand_grip | **777 checks, 32 failed**: every one a wrist angle in a weapon swing. Those poses are the weapons lane's |
 
 ## Frames
 
