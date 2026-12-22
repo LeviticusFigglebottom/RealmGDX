@@ -3465,6 +3465,9 @@ func record_site_dungeon_progress(
 		"site_id": site_id,
 		"action": action,
 	}
+	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
+	if not sd_loot.is_empty():
+		out_sd["loot"] = sd_loot
 	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
 	if not (sd_rip.get("ripples", []) as Array).is_empty():
 		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()

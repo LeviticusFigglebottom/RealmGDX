@@ -27,6 +27,10 @@ var slots: Dictionary = {}           # player_slot (int) -> {site_id -> {SLOT_SE
 ## Cloud DB life after (SiteAfterLive): {day, sites: {site_id -> row}}; written as DUNG[255] `after` only when a site
 ## has a row, so a save without it stays byte-equal.
 var after: Dictionary = {}
+## Cloud DB loot (SiteLootBook, docs/cloud/db/LOOT.md): uniques and keepsakes taken, boss hoards granted (255) and
+## per slot keepsake promises, charts, the key ring's spent locks. Written as "loot" only when not empty.
+var loot_world: Dictionary = {}
+var loot_slots: Dictionary = {}      # player_slot (int) -> SiteLootBook slot row
 
 
 ## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
@@ -273,6 +277,9 @@ func save_shared_dict() -> Dictionary:
 	var aft := SiteAfter.canon(after)   # cloud DB life after: only when a site has a row
 	if not aft.is_empty():
 		out["after"] = aft
+	var lw := SiteLootBook.canon_world(loot_world)   # cloud DB loot: only when something was found
+	if not lw.is_empty():
+		out["loot"] = lw
 	return out
 
 
@@ -280,6 +287,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "DUNG[255].site_dungeons is not a Dictionary"}
 	var dd: Dictionary = d
+	loot_world = SiteLootBook.clean_world(dd.get("loot", {}))   # cloud DB loot
 	if dd.is_empty():
 		shared = {}
 		after = {}
@@ -312,15 +320,24 @@ func to_dict(player_slot: int) -> Dictionary:
 		row["stage"] = String((mine[id] as Dictionary).get("stage", ""))
 		_canon_opt(mine[id], row, SLOT_OPT_SETS)
 		sites[String(id)] = row
-	if sites.is_empty():
+	var ls := SiteLootBook.canon_slot(loot_slots.get(player_slot, {}))   # cloud DB loot
+	if sites.is_empty() and ls.is_empty():
 		return {}
-	return {"schema_version": SCHEMA_VERSION, "sites": sites}
+	var out := {"schema_version": SCHEMA_VERSION, "sites": sites}
+	if not ls.is_empty():
+		out["loot"] = ls
+	return out
 
 
 func from_dict(player_slot: int, d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "DUNG[%d].site_dungeons is not a Dictionary" % player_slot}
 	var dd: Dictionary = d
+	var ls := SiteLootBook.clean_slot(dd.get("loot", {}))   # cloud DB loot
+	if ls.is_empty():
+		loot_slots.erase(player_slot)
+	else:
+		loot_slots[player_slot] = ls
 	if dd.is_empty():
 		slots.erase(player_slot)
 		return {"ok": true, "error": ""}
@@ -346,8 +363,14 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 ## A canonical hash of the whole state (tests: equal state, equal hash).
 func state_hash() -> String:
 	var parts := {"shared": save_shared_dict()}
-	for s: Variant in _sorted(slots.keys()):
-		parts[str(s)] = to_dict(int(s))
+	var ids := slots.keys()
+	for ls: Variant in loot_slots.keys():   # cloud DB loot: a slot with loot rows only
+		if not ids.has(ls):
+			ids.append(ls)
+	for s: Variant in _sorted(ids):
+		var d := to_dict(int(s))
+		if not d.is_empty():
+			parts[str(s)] = d
 	return JSON.stringify(parts, "", true).sha256_text()
 
 
