@@ -83,3 +83,15 @@ def test_c11_coverage():
 
 def test_c12_host_type():
     assert "C12" in codes(planted(lambda k: k["types"].append("spaceport")))
+
+
+def test_c13_deed_names():
+    deeds = tl.deed_names()
+    assert deeds[0] and deeds[1]
+    assert tl.check_deeds(KINDS, deeds) == []
+    kinds = copy.deepcopy(KINDS)
+    kinds[BASE]["thief"]["chance"]["lose"].append({"law": "theft_lowercase"})
+    assert "C13" in codes(tl.check_deeds(kinds, deeds))
+    kinds = copy.deepcopy(KINDS)
+    kinds[BASE]["lord"]["effects"].append({"standing": "tax_collected"})
+    assert "C13" in codes(tl.check_deeds(kinds, deeds))

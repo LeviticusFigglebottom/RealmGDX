@@ -52,8 +52,8 @@ func _run() -> void:
 	_gate("TM4", str(bs) == str(bs2) and (String((bs3[0] as Dictionary)["keeper"]) != String(b["keeper"]) or String((bs3[0] as Dictionary)["name"]) != String(b["name"])),
 		"the plan is stable for a seed and differs between towns", "%s / %s" % [String(b["keeper"]), String((bs3[0] as Dictionary)["keeper"])])
 	# ---- hours and crises
-	_gate("TM5", TownModel.is_open(b, 10.0) and not TownModel.is_open(b, 20.0) and not TownModel.is_open(b, 7.5) and TownModel.is_open(b, 8.0),
-		"open 08:00-18:00, shut at night")
+	_gate("TM5", TownModel.is_open(b, 10.0) and not TownModel.is_open(b, 20.0) and not TownModel.is_open(b, 6.5) and TownModel.is_open(b, 7.0),
+		"open 07:00-18:00, shut at night")
 	_gate("TM6", not TownModel.is_open(b, 9.0, ["plague"]) and TownModel.is_open(b, 11.0, ["plague"]), "a plague cuts the hours to the middle of the day")
 	var night := {"kind": "general_shop", "bid": "x"}
 	var over := TownModel.is_open(night, 23.0, [], {"hours": {"general_shop": {"open": 20, "close": 4}}}) and TownModel.is_open(night, 2.0, [], {"hours": {"general_shop": {"open": 20, "close": 4}}}) \

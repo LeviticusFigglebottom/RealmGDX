@@ -16,6 +16,8 @@ Checks the theme's `towns/town_life.json` and every `towns/kinds/<id>.json` it n
     C10 fewer than two fun acts
     C11 coverage: fewer working kinds than `--min-kinds` (default 0; the lane's gate asks 30)
     C12 a kind's host type is not a structure type in data/structures/_index.json
+    C13 a `law` effect names no deed kind (PeopleEnums.DEED_KINDS), or a `standing` effect names neither a deed kind
+        nor a FactionLedger.DEED_ALIASES key
 
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,6 +39,54 @@ EFFECT_KEYS = {"coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend"
                "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "handler"}
 TOP_REQ = ("kinds_order", "tiers", "words", "friend", "restock", "crisis_order")
 KIND_REQ = ("types", "tier_min", "words", "staff", "hours", "stock", "acts", "wealth", "crisis")
+
+
+def deed_names(root: Path = ROOT) -> tuple[set[str], set[str]]:
+    """(deed kinds, standing aliases) read from the game's own lists."""
+    kinds: set[str] = set()
+    aliases: set[str] = set()
+    try:
+        t = (root / "game" / "people" / "people_enums.gd").read_text(encoding="utf-8")
+        m = re.search(r"const DEED_KINDS[^=]*=\s*\[(.*?)\]", t, re.S)
+        if m:
+            kinds = set(re.findall(r'&"(\w+)"', m.group(1)))
+        t2 = (root / "game" / "progression" / "faction_ledger.gd").read_text(encoding="utf-8")
+        m2 = re.search(r"const DEED_ALIASES[^{]*\{(.*?)\n\}", t2, re.S)
+        if m2:
+            aliases = set(re.findall(r'"(\w+)":', m2.group(1)))
+    except OSError:
+        pass
+    return kinds, aliases
+
+
+def _effect_list_of(a) -> list:
+    out = []
+    if isinstance(a, dict):
+        out += a.get("effects", []) if isinstance(a.get("effects"), list) else []
+        c = a.get("chance")
+        if isinstance(c, dict):
+            for k in ("win", "lose"):
+                out += c.get(k, []) if isinstance(c.get(k), list) else []
+    return out
+
+
+def check_deeds(kinds: dict, deeds: tuple[set[str], set[str]]) -> list[str]:
+    dk, al = deeds
+    if not dk:
+        return []
+    out = []
+    for kid, k in kinds.items():
+        acts = list(k.get("acts", [])) + [k[r] for r in ("thief", "lord", "friend") if isinstance(k.get(r), dict)]
+        for a in acts:
+            for e in _effect_list_of(a):
+                if not isinstance(e, dict) or len(e) != 1:
+                    continue
+                key, v = next(iter(e.items()))
+                if key == "law" and v not in dk:
+                    out.append(f"C13 {kid}: act {a.get('id')} law deed {v} is not a deed kind")
+                if key == "standing" and v not in dk and v not in al:
+                    out.append(f"C13 {kid}: act {a.get('id')} standing deed {v} is not a deed kind or alias")
+    return out
 
 
 def structure_types(path: Path = STRUCTURES) -> set[str]:
@@ -197,7 +248,7 @@ def main(argv=None) -> int:
         if p.stem not in top.get("kinds_order", []):
             print(f"C01 {p.stem}: a kind file not named in kinds_order")
             return 1
-    found = validate(top, kinds, args.min_kinds, structure_types(), files)
+    found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names())
     for f in found:
         print(f)
     print(f"town_lint: {len(kinds)} kinds, {len(found)} findings")

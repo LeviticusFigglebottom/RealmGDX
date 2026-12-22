@@ -35,8 +35,12 @@
   "wealth": 1,
   "places": [
    {"kind": "general_shop", "landmark": "market_cross", "off": [6.5, -1.0]},
-   {"kind": "inn", "landmark": "sunken_flagon", "off": [0.0, 0.0], "door": "tavern_door"},
-   {"kind": "smith", "landmark": "village_smithy", "off": [0.0, 0.0]}
+   {"kind": "inn", "landmark": "tavern", "off": [4.0, 4.0]},
+   {"kind": "smith", "landmark": "smithy", "off": [-4.5, -5.0]},
+   {"kind": "bakery", "landmark": "granary", "off": [-5.0, 3.5]},
+   {"kind": "stable", "landmark": "farmland_barn", "off": [-6.0, 0.0]},
+   {"kind": "temple", "landmark": "wayside_shrine", "off": [0.0, 3.0]},
+   {"kind": "guard_tower", "landmark": "training_yard", "off": [5.0, -6.0]}
   ],
   "doc": "Belorgard (the walked valley, region off): which businesses stand at which of its landmarks; off is metres from the landmark in the world frame. The region's towns take theirs from their buildings' types instead."
  },
