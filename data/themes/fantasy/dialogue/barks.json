@@ -922,6 +922,12 @@
     "when": [
      "fact.about_player"
     ]
+   },
+   {
+    "t": "Hear this, all of you! #news.item#",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "deeds.what_crier": [
@@ -1788,6 +1794,12 @@
     ],
     "when": [
      "place.weather == clear"
+    ]
+   },
+   {
+    "t": "Weather's on the turn, I'd say.",
+    "tags": [
+     "folksy"
     ]
    }
   ],

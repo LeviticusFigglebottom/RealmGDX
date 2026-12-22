@@ -402,6 +402,12 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "The baker's loaves get smaller every week.",
+    "tags": [
+     "weary"
+    ]
    }
   ],
   "town.hunger.here": [
@@ -778,6 +784,12 @@
      "speaker.role == role.guard"
     ],
     "w": 3
+   },
+   {
+    "t": "Folk are muttering about the council.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "town.unrest.here": [
@@ -941,6 +953,12 @@
     "t": "The Lord has blessed this valley.",
     "tags": [
      "pious"
+    ]
+   },
+   {
+    "t": "Plenty for all this season.",
+    "tags": [
+     "warm"
     ]
    }
   ],
@@ -1532,6 +1550,18 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Bring the herds in.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "Mend the gate.",
+    "tags": [
+     "curt"
+    ]
    }
   ],
   "town.bark.siege.here": [
@@ -1979,6 +2009,18 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Pray for the levy.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Bad news from the front.",
+    "tags": [
+     "gloomy"
+    ]
    }
   ],
   "town.bark.war.easing": [
@@ -2196,6 +2238,18 @@
      "speaker.role == role.guard"
     ],
     "w": 3
+   },
+   {
+    "t": "Plenty for everyone.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Good harvest, this.",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "town.bark.plenty.easing": [
@@ -2249,6 +2303,12 @@
      "speaker.role == role.merchant"
     ],
     "w": 3
+   },
+   {
+    "t": "Nothing much doing.",
+    "tags": [
+     "calm"
+    ]
    }
   ],
   "menu.town": [
