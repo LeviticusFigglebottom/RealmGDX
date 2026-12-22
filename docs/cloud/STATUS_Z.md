@@ -26,15 +26,19 @@
 | `test_horse_ride`, `test_valley_mounts`, `test_ws5b_granary_mesh`, `test_talk_face_hamlet` | only under load; green alone |
 | `test_z_belorgard_fit` | never hung: 1000 to 1400 s on a shared box. Use `--timeout 2400` |
 
-### `claude/cloud-z-next`: the lead's order of 17:00 ET, all merged, **suites not run yet**
-On the candidate: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, W forge b1ee0f82, SK d187dcf9, MQ autosave cure b201d304, **X 183c7666, W+N 3350793d, U 113a55fb, Y 372fed66, CT 86536c2e**. Quick lints green; `chronicle_ci` ALL PORTABLE GATES PASS (goldens unchanged); caches rebaked; **114 changed suites running since 22:55 UTC**. **`chronicle/` changed (U, X, CT): DLLs.**
-One of each where the lanes met: a war decree's host is U's `war_levy_estimate`, its price X's `directive_cost`, its card says that sum; a place is found by Y's sight, past thin trunks and past people (N), farther with SK's scouting; a forged piece sells at W's worth with SK's perks; a crime posts X's fine times SK's perk; a trip's card and clock use one pace; a fall in a site dungeon tells DB's story behind X's fade.
-Next: those suites, then `cloud-z-fix-audit2` (the first evening, the trip; nearly done) goes in, then QA is told here.
+### THE BATCH: `claude/cloud-z-nextfix` @ `e779bc2c` (QA: this is the one to play, please)
+On 48e000a1, by the lead's order of 18:05 ET: travellers f6bc2139, prop solids 1418de3a, T controls cf13aeba, SK d187dcf9, MQ autosave cure b201d304, X 183c7666, W+N 3350793d and N 95a878b6, U war 113a55fb, Y 372fed66, CT 86536c2e, **Z's first evening, trip and shrine 754da6d9**.
+- Green on it: `chronicle_ci` ALL PORTABLE GATES (goldens unchanged; on 6bc04c19, `chronicle/` the same since), `data_tools_ci` rc 0, all quick lints, **`test_z_first_hour`, `test_z_audit2`, `test_z_e_rule`**, `test_core_init_counts`, `test_data_packs`, `test_town_life_journey` 20/20.
+- Running since 23:33 UTC: the batch's 124 named suites. `op_lint` is not in this tree (it comes with the playtest line).
+- **`chronicle/` changed (U, X, CT): the PC rebuilds the DLLs.**
+- What a player meets now: he arrives at **15:00** with the stalls kept and the court sitting; the first goal is met at the Flagon's door and changes its words after dark; the door's words win on its step. While the country is off no trip leads to another town and every map, post and ferry says why; with it on a trip ends at that town, where a road post leads on. The wayside shrine has one card, its sky is read once a night. One new system in ten minutes for who asked to be shown the valley.
+- Repaired on the merge: a bed anywhere in town follows the Flagon's two rules (from dusk; not while the watch is after you), asked before the money: at 15:00 the Crossed Keys let one and woke the player at 23:00.
+- One of each where the lanes met: a war decree's host is U's `war_levy_estimate`, its price X's `directive_cost`, its card says that sum; a place is found by Y's sight, past thin trunks and past people (N), farther with SK's scouting; a forged piece sells at W's worth with SK's perks; a crime posts X's fine times SK's perk; a trip's card and clock use one pace; a fall in a site dungeon tells DB's story behind X's fade.
 `claude/cloud-z-trial` d5c80eff (a merge of `trial-stage3` 4822f529) is parked: the lead names the sha when the playtest is built.
 
 **For every lane:** prompts are `[@interact] ...`, never `[E] ...`; the words are "Rest at the tavern", "Work at the smithy". **For DB:** at a site level's entry E is the way out while the HUD shows no words ("no words, no act"). **For CT:** your arrival window in `first_hour.json` is agreed. **Tests:** a Godot suite takes up to 4 GB; four at once on 15 GB get killed.
 
-**23:40 UTC, the batch (lead 18:05 ET):** `claude/cloud-z-nextfix` = `cloud-z-next` 6bc04c19 + `cloud-n-on-next` 95a878b6 + **`cloud-z-fix-audit2` 754da6d9** + repairs. It becomes the batch's line when its named suites are green. Red so far of 30 run on `cloud-z-next`: wording pins of X's voice (`theme_data`, `theme_fantasy_digest`, `w_fix_luxury_live`: compared, only words moved, repaired), `ws5b_watch_pursuit` (wall clock under load, to run alone), `fix_companions` FC8 (the old way of standing at the Flagon's door; running again).
+**Red so far in the batch, and settled:** X's voice moved words that three tests had pinned (compared line by line, only words); `test_fix_companions` FC8 (the helper pressed E when a follower stood in the way). To run alone: `test_ws5b_watch_pursuit` (a wall clock under load).
 **For W's join:** `claude/cloud-z-trial` d5c80eff already holds `trial-stage3` 4822f529 merged with the tree of this afternoon: its answers for `living_valley.gd` (L's `PoiHooks` through `key_use`), `journey_knobs.gd`, `shipped_cache.gd`, SAVES and the theme baseline (three-way per file) can be taken from it.
 
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
