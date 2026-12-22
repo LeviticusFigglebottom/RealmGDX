@@ -51,6 +51,7 @@ const PLOTS_OPEN := "realm_plots"
 const PLOTS_BACK := "plots_back"
 const PLOT_PREFIX := "plot_"
 const PLOTS_PAGE := "plots_page:"     # play review item 25: claimant | court | blow
+const PLOTS_COURT_EACH := 3          # the court's page: the three most willing to persuade, and to take a gift
 
 const STATION_ORDER: Array[String] = [
 	"sparring_ring",
@@ -1931,11 +1932,15 @@ func _refresh_modal() -> void:
 					continue
 				pages["claimant"].append(row)
 			elif oid.begins_with("win_"):
-				pages["court"].append(row)
+				var kind := oid.get_slice(":", 0)       # the three most willing of each kind (PlotDesk lists them so)
+				if (pages["court"] as Array).filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with(PLOT_PREFIX + kind + ":")).size() < PLOTS_COURT_EACH:
+					pages["court"].append(row)
 			elif oid in ["strike", "revolt"]:
 				pages["blow"].append(row)
+			elif oid in ["start", "join"]:
+				(pages["claimant"] as Array).push_front(row)
 			else:
-				pages["claimant"].push_front(row) if oid in ["start", "join"] else pages["blow"].append(row)
+				pages["blow"].append(row)
 		if claimant != 0:
 			var cn := String(standing.get("claimant_name", ""))
 			pages["claimant"].append({"id": PLOTS_PAGE + "stands", "text": pdesk.text("plot.page.claimant_stands", {"name": cn}),

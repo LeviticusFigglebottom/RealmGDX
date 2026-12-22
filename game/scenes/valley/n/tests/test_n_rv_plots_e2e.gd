@@ -173,17 +173,25 @@ func _begin_as_lord(seed_val: int) -> Dictionary:
 
 
 func _open_plots() -> bool:
-	var tbl: Dictionary = v.activity_stations.get_station("war_council_table")
-	if tbl.is_empty():
+	# The map table stands in the town as a grounded prop (ValleyEconomyBinding's rehost, "Study the map table").
+	var at := Vector3.INF
+	for rh: Dictionary in ValleyEconomyBinding.of(v).rehost_points(v.player_actor.global_position):
+		if String(rh.get("id", "")) == "war_council_table":
+			at = rh.pos
+	if at == Vector3.INF:
 		return false
-	var at: Vector3 = tbl.world_pos
 	var left := await walk_keys(at, 1.6)
 	look_at(at)
 	await frames(3)
-	for stop: float in [1.4, 1.0, 0.6]:
-		if LJ.prompt(v).begins_with("[E] Use"):
+	# The player walks round the table until the HUD offers it (a market stall's prompt is nearer on one side).
+	for k in 9:
+		if LJ.prompt(v).contains("map table"):
 			break
-		await LJ.walk_to(self, v, at, stop)     # where the keys stuck: LifeJourney's stepping, at walking pace
+		var ang := TAU * float(k) / 8.0
+		var spot := at + Vector3(cos(ang), 0.0, sin(ang)) * 1.5
+		var l2 := await walk_keys(spot, 0.4, 6.0)
+		if l2 > 0.8:
+			await LJ.walk_to(self, v, spot, 0.0)     # where the keys stuck: LifeJourney's stepping, at walking pace
 		look_at(at)
 		await frames(3)
 	print("    at the map-table: %.1f m (keys left %.1f m), prompt '%s'" % [Vector2(at.x - v.player_actor.global_position.x, at.z - v.player_actor.global_position.z).length(), left, LJ.prompt(v)])
@@ -237,14 +245,24 @@ func _gate_pages() -> void:
 	var all_short := true
 	for pg: String in pages:
 		all_short = all_short and (pages[pg] as Array).size() <= PAGE_MAX
-	var opts := pd.options(v.local_slot).map(func(o: Dictionary) -> String: return "plot_" + String(o.id))
+	# Every act but the court's least willing (the page shows the three most willing of each kind, PlotDesk's order).
+	var opts: Array = []
+	var each := {}
+	for o: Dictionary in pd.options(v.local_slot):
+		var oid := String(o.id)
+		var k := oid.get_slice(":", 0)
+		if k.begins_with("win_"):
+			each[k] = int(each.get(k, 0)) + 1
+			if int(each[k]) > 3:
+				continue
+		opts.append("plot_" + oid)
 	var acts := _acts(pages)
 	var lost := opts.filter(func(o: String) -> bool: return not acts.has(o))
 	_ok("PAGES", "the page opens on the claimant; every page is short (at most %d choices)" % PAGE_MAX, all_short and pages.size() >= 2, str(sizes))
 	_ok("PAGES", "the court's acts and the blow are on their own pages", (pages.get("claimant", []) as Array).all(func(c: Dictionary) -> bool: return not String(c.id).begins_with("plot_win") and not String(c.id) in ["plot_strike", "plot_revolt"])
 		and (pages.get("court", []) as Array).any(func(c: Dictionary) -> bool: return String(c.id).begins_with("plot_win"))
 		and (pages.get("blow", []) as Array).any(func(c: Dictionary) -> bool: return String(c.id) == "plot_strike"), str(sizes))
-	_ok("PAGES", "no act is lost between the pages", lost.is_empty() and opts.size() == acts.size(), "options %d, on pages %d, lost %s" % [opts.size(), acts.size(), str(lost)])
+	_ok("PAGES", "no act is lost between the pages (the court's page: the three most willing of each kind)", lost.is_empty() and opts.size() == acts.size(), "options %d, on pages %d, lost %s" % [opts.size(), acts.size(), str(lost)])
 	# Back a claimant: the most willing first, until one agrees (bounded).
 	var backed := ""
 	for _try in 4:

@@ -665,7 +665,7 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 ## the assize. Counted in `shouts_dropped` (tests).
 var shouts_dropped := 0
 ## Tests only (test_n_rv_words_e2e ASSIZE, the planted fault): true hears every shout anywhere, as before.
-static var planted_hear_all := false
+var planted_hear_all := false
 
 
 func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:

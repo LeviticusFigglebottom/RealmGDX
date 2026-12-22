@@ -42,6 +42,8 @@ var slot := 0
 var trap := ErrorTrap.new()
 var how := {"keys": 0, "step": 0}
 var _recs: Array = []
+var _toast_seen := ""
+var _toast_log: Array = []            # [ms, toast text] each time the feedback line changes
 
 
 func _initialize() -> void:
@@ -101,6 +103,15 @@ func talk() -> ValleyTalk:
 
 func menu_ids() -> Array:
 	return (talk().last_response.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m.get("id", "")))
+
+
+func _watch_toast() -> void:
+	if v == null or not is_instance_valid(v) or v.hud == null:
+		return
+	var t := toast_text()
+	if t != _toast_seen:
+		_toast_seen = t
+		_toast_log.append([Time.get_ticks_msec(), t.replace("\n", " / ")])
 
 
 # ------------------------------------------------------------------ hands
@@ -213,9 +224,11 @@ func _run() -> void:
 		quit(1)
 		return
 	slot = v.local_slot
-	ValleyDeedsPresenter.planted_hear_all = OS.get_environment("N_PLANT").contains("hear")
 	await frames(90)
+	if &"planted_hear_all" in dp():
+		dp().set(&"planted_hear_all", OS.get_environment("N_PLANT").contains("hear"))
 	dp().deed_done.connect(func(rec: Dictionary) -> void: _recs.append(rec))
+	process_frame.connect(_watch_toast)
 	await _gate_gossip()
 	await close_all()
 	var slept := await _rest()
@@ -360,7 +373,7 @@ func _keeper_pos(keeper: int, fallback: Vector3) -> Vector3:
 
 
 ## Walk up to the stall by keys, face the keeper, E, the card's "steal". The deed record ({} when none).
-func _steal(st: Dictionary) -> Dictionary:
+func _steal(st: Dictionary, quiet := false) -> Dictionary:
 	var kp := _keeper_pos(int(st.keeper), st.front)
 	await go(st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.6)
 	# Up to the counter until the HUD offers the stall (the keeper within reach of the hand).
@@ -374,6 +387,18 @@ func _steal(st: Dictionary) -> Dictionary:
 			break
 		await walk_keys(kp, maxf(1.0, Vector2(kp.x - v.player_actor.global_position.x, kp.z - v.player_actor.global_position.z).length() - 0.6), 1.0)
 	print("    at the stall: prompt '%s', keeper %.1f m" % [LJ.prompt(v), Vector2(kp.x - v.player_actor.global_position.x, kp.z - v.player_actor.global_position.z).length()])
+	if quiet:
+		# The player looks about and waits until nobody but the keeper (busy with another customer) would see the
+		# hand go in: the test asks CrimeWitness, the game's own sight rule, the question the player answers by looking.
+		var dl: ValleyDeeds = v.session.deeds
+		var t0 := Time.get_ticks_msec()
+		var eyes: Array = [1]
+		while Time.get_ticks_msec() - t0 < 60000:
+			eyes = CrimeWitness.witnesses(dl.store, dl.person_of(slot), int(st.keeper), v.player_actor.global_position, dp().observers(), dp()._los)
+			if eyes.is_empty() or not LJ.prompt(v).contains(want):
+				break
+			await frames(20)
+		print("    looked about for %.0f s: %d would see" % [float(Time.get_ticks_msec() - t0) / 1000.0, eyes.size()])
 	await key(KEY_E)
 	await frames(4)
 	if not ("steal" in LJ.card_ids(v)):
@@ -388,7 +413,7 @@ func _steal(st: Dictionary) -> Dictionary:
 
 ## What the player was told, checked against the deed's own record.
 func _check_stand(n: int, rec: Dictionary) -> void:
-	var said := dp().last_stand
+	var said := String(dp().get(&"last_stand")) if &"last_stand" in dp() else ""     # (absent on the tree before the fix)
 	var tt := toast_text()
 	var w: Array = rec.get("witnesses", [])
 	var vic := int(rec.get("victim", 0))
@@ -412,7 +437,7 @@ func _gate_theft() -> Array:
 	if st.is_empty():
 		return out
 	for n in 2:
-		var rec := await _steal(st)
+		var rec := await _steal(st, n == 1)
 		_ok("THEFT", "theft %d by the stall card's button is a deed" % (n + 1), not rec.is_empty() and String(rec.get("kind", "")) == "Theft")
 		if rec.is_empty():
 			continue
@@ -441,8 +466,12 @@ func _gate_assize(recs: Array) -> void:
 		card_title() == "The Assize" and "plead_guilty" in ids and charges.has("Theft"), "card '%s' %s charges %s" % [card_title(), str(ids), str(charges)])
 	if not ("plead_guilty" in ids):
 		return
+	var log0 := _toast_log.size()
+	var ms0 := Time.get_ticks_msec()
 	await press_card("plead_guilty")
 	await frames(6)
+	for row: Array in _toast_log.slice(maxi(0, log0 - 6)):
+		print("    toast at %+d ms: %s" % [int(row[0]) - ms0, String(row[1]).left(200)])
 	var spec := card_spec()
 	var note: Dictionary = spec.get("notice", {})
 	var line := life.last_line
@@ -463,7 +492,9 @@ func _gate_assize(recs: Array) -> void:
 	# A shout at the stall is heard at the stall: the keeper's cry does not reach the player at the court.
 	var kp := _keeper_pos(stall_keeper, Vector3.INF)
 	var shout := {"speaker": stall_keeper, "kind": "crime", "text": "Thief!"}
-	var heard_here := kp != Vector3.INF and dp().crime_shout_heard(shout, {stall_keeper: kp}, v.player_actor.global_position)
-	var heard_there := kp != Vector3.INF and dp().crime_shout_heard(shout, {stall_keeper: kp}, kp + Vector3(1.5, 0, 0))
+	# (before the fix every shout was toasted wherever the player stood: heard everywhere)
+	var rule := dp().has_method(&"crime_shout_heard")
+	var heard_here: bool = kp != Vector3.INF and (not rule or dp().call(&"crime_shout_heard", shout, {stall_keeper: kp}, v.player_actor.global_position))
+	var heard_there: bool = kp != Vector3.INF and (not rule or dp().call(&"crime_shout_heard", shout, {stall_keeper: kp}, kp + Vector3(1.5, 0, 0)))
 	_ok("ASSIZE", "a shout from the stall is heard at the stall and not at the court (stale shouts do not bury the verdict)",
 		kp != Vector3.INF and heard_there and not heard_here, "keeper %.0f m from the player" % (kp.distance_to(v.player_actor.global_position) if kp != Vector3.INF else -1.0))
