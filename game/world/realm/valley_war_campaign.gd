@@ -34,6 +34,7 @@ var host: Node = null
 var auto_tick := true
 var log_lines: Array = []          # every line told, newest last (tests read it): {t, slot, kind, text}
 var _last_tick := -1
+var _last_pledge := 0
 var _queue: Array = []             # cards waiting: {slot, kind, key, spec}
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
@@ -121,8 +122,11 @@ func frame(_dt: float) -> void:
 		return
 	_step_march()
 	var now := _now()
-	if now != _last_tick:
+	var vb := _vb()
+	var pledged := int(vb.marching.get(local_slot(), 0)) if vb != null else 0
+	if now != _last_tick or pledged != _last_pledge:     # the Chronicle steps an hour at a time: a pledge is answered at once
 		_last_tick = now
+		_last_pledge = pledged
 		poll()
 	_show_next()
 

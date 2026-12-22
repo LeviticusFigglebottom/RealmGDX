@@ -100,12 +100,21 @@ func _texts(n: Node, out: Array) -> void:
 		_texts(c, out)
 
 
+## Clicks the card's first enabled button whose id begins with `id_prefix` (the decrees page holds more than the 12
+## buttons LifeJourney.press_card looks at).
 func _click(id_prefix: String) -> String:
-	for id: String in _card_ids():
-		if id.begins_with(id_prefix):
-			if LJ.press_card(v, id):
-				await _frames(3)
-				return id
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card == null:
+		return ""
+	for i in 48:
+		var b: Button = card.call(&"choice_button_at", i) as Button
+		if b == null:
+			continue
+		var id := String(b.get_meta(&"choice_id", ""))
+		if id.begins_with(id_prefix) and not b.disabled:
+			b.pressed.emit()
+			await _frames(3)
+			return id
 	return ""
 
 
@@ -398,6 +407,7 @@ func _journey_stay() -> void:
 	var t0 := _treasury()
 	if not tids.is_empty():
 		await _click(String(tids[0]))
+	print("  the court's answer: %s" % str(v.session.directive_desk().last_result(v.local_slot)).left(400))
 	await _close_cards()
 	await _frames(20)
 	_ok("STAY", "peace made at the table; the treasury moved by its terms", int(_pol().get("wars", 0)) == 0, "treasury %d -> %d (%s)" % [t0, _treasury(), String(tids[0]) if not tids.is_empty() else "-"])
