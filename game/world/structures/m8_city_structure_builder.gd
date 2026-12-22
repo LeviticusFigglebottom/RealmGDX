@@ -2931,27 +2931,24 @@ static func _build_curtain_wall(st: _BuildState) -> void:
 
 # ===================================================================== 18. GATEHOUSE (Flagship Monument!)
 
-static func _build_gatehouse(st: _BuildState) -> void:
-	st.fill_ground_pad()
-	var st_g: StringName = st.mats.stone
-	var roof_g: StringName = &"slate" if not st.prof.is_underground else &"drock"
-	var tim_g: StringName = st.mats.timber
-	var plk_g: StringName = st.mats.plank
-	var mid_x := 64
-	var u_y := 40
+## The town gate's arch between its towers: 47 voxels wide (2.9 m), 44 high at the jambs and 58 at the crown, a raised portcullis
+## in its throat, a crenellated walk over it level with the wall's.
+static func _build_town_gate_arch(st: _BuildState, mid_x: int, st_g: StringName) -> void:
+	st.paint_path(mid_x - 24, 4, mid_x + 24, st.lot.z - 2, st.mats.cobble)
+	st.fill_stone_box(Vector3i(36, -6, 46), Vector3i(92, 63, 68), st_g)
+	for lx in range(mid_x - 23, mid_x + 24):
+		var q := float(lx - mid_x) / 23.6
+		var crown := 44 + int(round(sqrt(maxf(1.0 - q * q, 0.0)) * 14.0))
+		st.clear_box(Vector3i(lx, 0, 44), Vector3i(lx, crown, 70))
+		if posmod(lx - mid_x, 5) == 0:                       # the portcullis, drawn up: its teeth show in the arch
+			st.fill_box_g(Vector3i(lx, crown - 6, 57), Vector3i(lx, crown, 57), &"iron", 0)
+	for lx2 in range(38, 91):
+		if posmod(lx2 - 38, 10) < 6:
+			st.fill_stone_box(Vector3i(lx2, 64, 66), Vector3i(lx2, 72, 68), st_g)
+			st.fill_stone_box(Vector3i(lx2, 64, 46), Vector3i(lx2, 68, 47), st_g)
 
-	# Outer dry defensive ditch across south front (lz = 82..94), spanned by flush 24-wide timber drawbridge!
-	for lz in range(82, 95):
-		for lx in range(4, st.lot.x - 4):
-			if lx >= mid_x - 12 and lx <= mid_x + 12:
-				continue
-			st.clear_box(Vector3i(lx, -4, lz), Vector3i(lx, 0, lz))
-			st.put_g(lx, -5, lz, st.mats.sub, 0)
-	for lz in range(80, 97):
-		for lx in range(mid_x - 12, mid_x + 13):
-			var curb := lx == mid_x - 12 or lx == mid_x + 12
-			st.put_g(lx, -1, lz, tim_g if curb else plk_g, 0 if curb else -1)
-			st.put_g(lx, -2, lz, tim_g, 1)
+
+static func _build_gatehouse_vault(st: _BuildState, mid_x: int, u_y: int, st_g: StringName, tim_g: StringName) -> void:
 	st.paint_path(mid_x - 11, 6, mid_x + 11, 79, st.mats.cobble)
 	st.paint_path(mid_x - 11, 97, mid_x + 11, st.lot.z - 2, st.mats.cobble)
 
@@ -2969,6 +2966,8 @@ static func _build_gatehouse(st: _BuildState) -> void:
 	st.fill_timber_box(Vector3i(42, u_y, 55), Vector3i(49, u_y + 10, 60), false, tim_g)
 	st.fill_box_g(Vector3i(43, u_y + 6, 56), Vector3i(48, u_y + 8, 59), &"iron", 1)
 
+
+static func _build_gate_towers(st: _BuildState, st_g: StringName, roof_g: StringName) -> void:
 	# Twin Massive D-Shaped / Round Flanking Gate Towers (tcx = 22 & 106, tcz = 58, r = 17, height = 142!)
 	for tcx: int in [22, 106]:
 		for y in range(-6, 102):
@@ -2990,6 +2989,44 @@ static func _build_gatehouse(st: _BuildState) -> void:
 					st.fill_stone_box(Vector3i(tcx + dx, 102, 58 + dz), Vector3i(tcx + dx, 111 if mer else 105, 58 + dz), st_g)
 		build_pointed_spire(st, tcx, 104, 58, 14, 32, roof_g, &"gold", false)
 		wall_banner(st, tcx, 82, 76, 4, 22, st.mats.ribbon, &"gold")
+
+
+static func _build_gatehouse(st: _BuildState) -> void:
+	st.fill_ground_pad()
+	var st_g: StringName = st.mats.stone
+	var roof_g: StringName = &"slate" if not st.prof.is_underground else &"drock"
+	var tim_g: StringName = st.mats.timber
+	var plk_g: StringName = st.mats.plank
+	var mid_x := 64
+	var u_y := 40
+
+	# variant "town": the gate a road runs through (SettlementCity): an arch a rider and a laden cart pass under, no ditch, no
+	# stair, nothing standing before it.
+	var town: bool = StringName(str(st.plan.get("variant", ""))) == &"town"
+	if town:
+		_build_town_gate_arch(st, mid_x, st_g)
+
+	# Outer dry defensive ditch across south front (lz = 82..94), spanned by flush 24-wide timber drawbridge!
+	for lz in (range(82, 95) if not town else []):
+		for lx in range(4, st.lot.x - 4):
+			if lx >= mid_x - 12 and lx <= mid_x + 12:
+				continue
+			st.clear_box(Vector3i(lx, -4, lz), Vector3i(lx, 0, lz))
+			st.put_g(lx, -5, lz, st.mats.sub, 0)
+	for lz in (range(80, 97) if not town else []):
+		for lx in range(mid_x - 12, mid_x + 13):
+			var curb := lx == mid_x - 12 or lx == mid_x + 12
+			st.put_g(lx, -1, lz, tim_g if curb else plk_g, 0 if curb else -1)
+			st.put_g(lx, -2, lz, tim_g, 1)
+	if not town:
+		_build_gatehouse_vault(st, mid_x, u_y, st_g, tim_g)
+	_build_gate_towers(st, st_g, roof_g)
+	if town:
+		st.door_world_pos = st.wp(mid_x, 0, 62)
+		st.floors = [{id = &"ground", name = &"gate_passage", y = st.origin.y, rect = Rect2i(st.origin.x + 42, st.origin.z + 34, 44, 66), rooms = [&"gate_passage"]}]
+		st.add_slot(&"guard", &"gatehouse_toll_guard", st.wp(46, 0, 38), &"ground", &"gate_passage", Vector3i(0, 0, 1), &"town_gate_arch")
+		st.cutaway_y = 48
+		return
 
 	# Asymmetric East Signal Beacon in Forecourt + West Toll Proclamation Board in Forecourt!
 	st.place_m5(&"beacon_cage", Vector3i(96, 0, 104), {facing = Vector3i(0, 0, 1)})

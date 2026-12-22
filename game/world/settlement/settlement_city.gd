@@ -1296,7 +1296,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	for q6 in plan_p.size():
 		var pc: Dictionary = plan_p[q6]
 		var isg := bool(pc["gate"])
-		if b.wall_part(String(wr.get("gate" if isg else "segment", "")), "" if isg else String(wr.get("segment_variant", "")), pc["pos"], pc["dir"], float(pc["sx"]), relief,
+		if b.wall_part(String(wr.get("gate" if isg else "segment", "")), "town" if isg else String(wr.get("segment_variant", "")), pc["pos"], pc["dir"], float(pc["sx"]), relief,
 				isg, "gate" if isg else "run", out, id, [] if isg else wr.get("run_half", [4.0, 1.6]), null, snappedf(float(ys[q6]), 0.25)):
 			id += 1
 	var tower_y := func(p7: Vector2) -> float:
@@ -1553,8 +1553,6 @@ class Build:
 			bseed = 101 + (absi(RealmRng.hash_string("%s|%s|%d" % [model, SettlementPlanner.model_key({"model": model, "look": look}), w])) % 997) * 13 + (cx.s % 89)
 		var part := SettlementPlanner._part(cx, grp, bid, "structure", model, pos, rot, bseed, y, bst)
 		part["dir"] = sp["dir"]
-		if vary:
-			SettlementVariants.stamp(part, r, cx.s * 7919 + cx.ent * 131 + n, w, false)
 		g.take_all(SettlementCity.foot_rects(pos, hl, sp["dir"], gap))
 		var row := {"id": bid, "type": type, "model": model, "look": look, "role": role, "pos": pos, "rot": rot, "dir": sp["dir"], "half_l": hl, "y": y, "half": wh,
 			"door": door, "street": si, "group": grp, "edge": edge, "front": -nrm, "tangent": sp["tg"],
@@ -1648,7 +1646,7 @@ class Build:
 			var spans: Array = [[-L * 0.5, L * 0.5]]
 			if gate:
 				spans = [[-L * 0.5, -3.7], [3.7, L * 0.5]]
-				wall_part(String(rule["gate"]), "", p + SitePlan.turn(rot, out_l * off), SitePlan.turn(rot, out_l), 1.0, 4.0, true, "ward", wall_recs, id, [], y)
+				wall_part(String(rule["gate"]), "town", p + SitePlan.turn(rot, out_l * off), SitePlan.turn(rot, out_l), 1.0, 4.0, true, "ward", wall_recs, id, [], y)
 				id += 1
 			for sp: Array in spans:
 				var len0 := float(sp[1]) - float(sp[0])
@@ -1712,7 +1710,7 @@ class Build:
 		part["dir"] = face
 		part["of"] = "wall"
 		part["sx"] = sx
-		SettlementVariants.stamp(part, r, 0, wealth, false, true)
+		part["wall"] = "gate" if gate else "run"          # what it is, for the variants (SettlementPlanner.assign_variants)
 		g.take(rc.grow(-0.5) if minf(aabb.x, aabb.y) > 1.0 else rc)
 		out.append({"type": type, "pos": p, "rot": rot, "y": float(y), "gate": gate, "side": side, "half": aabb, "dir": face, "sx": sx})
 		return true

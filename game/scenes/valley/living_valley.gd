@@ -2290,11 +2290,13 @@ func site_dungeon_interact() -> bool:
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
-		var r := sd.take_link(slot, String(u.id))
-		if bool(r.ok) and (r.at as Vector3).is_finite():
-			world.teleport_player(player_actor, r.at as Vector3)
-			_site_room = ""
-			_site_level_visited()
+		var link := String(u.id)
+		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
+			var r := sd.take_link(slot, link)
+			if bool(r.ok) and (r.at as Vector3).is_finite():
+				world.teleport_player(player_actor, r.at as Vector3)
+				_site_room = ""
+				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	if hud != null:
@@ -2335,6 +2337,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return ""
+	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room

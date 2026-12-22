@@ -1660,6 +1660,32 @@ static func _build_palisade(st: _BuildState) -> void:
 		st.cutaway_y = 48
 		return
 
+	if st.plan.variant == &"town":
+		# The gate a road runs through (SettlementCity): two log towers, a way a rider and a laden cart pass, a walk over it.
+		st.paint_path(41, 4, 87, st.lot.z - 2)
+		for wx: int in [17, 111]:
+			st.place_op(&"palisade_wall", Vector3i(wx, 0, 54), {facing = Vector3i(0, 0, 1), half_w = 16, height = 42, stake_mode = false})
+		for gx: int in [28, 88]:
+			for px: int in [gx, gx + 8]:
+				for pz: int in [44, 58]:
+					st.fill_timber_box(Vector3i(px, -4, pz), Vector3i(px + 4, 84, pz + 4), true, bark_g)
+			st.fill_timber_box(Vector3i(gx, 0, 48), Vector3i(gx + 12, 56, 58), true, bark_g)
+			st.fill_timber_box(Vector3i(gx, 82, 44), Vector3i(gx + 12, 84, 62), false, tim_g)
+			for ry in range(0, 14):                              # a steep little roof on each
+				st.fill_timber_box(Vector3i(gx - 3 + ry / 2, 85 + ry, 41 + ry), Vector3i(gx + 15 - ry / 2, 85 + ry, 65 - ry), false, plk_g)
+		st.fill_timber_box(Vector3i(28, 57, 44), Vector3i(100, 60, 61), false, tim_g)
+		for lx2 in range(28, 101):
+			if posmod(lx2, 9) < 6:
+				st.fill_timber_box(Vector3i(lx2, 61, 59), Vector3i(lx2, 74, 61), true, bark_g)
+		for leaf: int in [41, 87]:                               # the leaves stand open along the way
+			st.fill_timber_box(Vector3i(leaf, 0, 20), Vector3i(leaf, 46, 44), true, plk_g)
+			for hy: int in [8, 36]:
+				st.fill_box_g(Vector3i(leaf, hy, 20), Vector3i(leaf, hy + 1, 44), &"iron", 0)
+		st.door_world_pos = st.wp(64, 0, 56)
+		st.floors = [{id = &"ground", name = &"stockade", y = st.origin.y, rect = Rect2i(st.origin.x + 42, st.origin.z + 20, 44, 60), rooms = [&"stockade"]}]
+		st.cutaway_y = 48
+		return
+
 	# Outer dry defensive ditch along south front (lz=74..92, y=-5..-1), crossed by flush 24-vox timber bridge (lx=50..74)!
 	for lz in range(74, 93):
 		for lx in range(4, st.lot.x - 4):

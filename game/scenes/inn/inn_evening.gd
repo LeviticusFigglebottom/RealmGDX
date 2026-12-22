@@ -504,6 +504,10 @@ func _build_steps() -> Array:
 	st.append(["inn.people", func() -> void:
 		if auto_local_player:
 			_blp_join_body()])
+	# P1 perf (round ten): the player's controller (camera, input, arrival view) a frame after the body
+	st.append(["inn.people_control", func() -> void:
+		if auto_local_player:
+			_blp_join_control()])
 	st.append(["inn.people_session", func() -> void:
 		if auto_local_player:
 			_blp_join_session()])
@@ -1689,10 +1693,12 @@ func _build_local_player() -> void:
 
 ## P1 perf: _build_local_player in four parts, so the staged build can run them on separate frames.
 var _blp_p := {}
+var _blp_controlled := false
 
 
 func _blp_join() -> void:
 	_blp_join_body()
+	_blp_join_control()
 	_blp_join_session()
 
 
@@ -1703,10 +1709,21 @@ func _blp_join_body() -> void:
 	input_binder.sync_from_client_prefs(local_slot, prefs.store)
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
+	var lt := Time.get_ticks_usec()
 	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
+	LoadTrace.add("inn.people_join_player", lt)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
 	a.face_yaw = a.rotation.y
+	_blp_p = p
+
+
+func _blp_join_control() -> void:
+	var p: Dictionary = _blp_p
+	if _blp_controlled:
+		return
+	_blp_controlled = true
+	var a: RigActor = p.actor
 	pc = bubble.host.add_controller(a, local_slot, true, {
 		"combat.style": prefs.combat_style,
 		"prefs_store": prefs.store,
