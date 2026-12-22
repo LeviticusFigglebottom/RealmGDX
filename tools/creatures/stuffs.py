@@ -132,7 +132,7 @@ def dress(spec):
             for key in q.get("keys", [q])[-2:]:
                 b = list(key.setdefault("pose", {}).get("body", [0, 0, 0]))
                 b += [0] * (6 - len(b))
-                b[4] += .5
+                b[4] += 1.2
                 key["pose"]["body"] = b
     ease(spec)
     mesh = pm.Mesh(spec)
