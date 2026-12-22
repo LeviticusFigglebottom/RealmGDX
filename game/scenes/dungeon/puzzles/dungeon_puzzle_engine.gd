@@ -228,7 +228,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "▽ I",
 		"note": "C3",
 		"pulse_pattern": "DOUBLE-RING",
-		"visual_cue": "[▽ I · LOW BELL C3 · DOUBLE PULSE]",
+		"visual_cue": "▽ the low bell, a double pulse",
 		"accessible_tag": "AMBER-CHEVRON",
 		"sfx_cue": "spell_earth_impact",
 		"pitch_milli": 780,
@@ -238,7 +238,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "◇ II",
 		"note": "E3",
 		"pulse_pattern": "SINGLE-CLEAR",
-		"visual_cue": "[◇ II · MID CHIME E3 · SINGLE CLEAR]",
+		"visual_cue": "◇ the middle chime, one clear note",
 		"accessible_tag": "CYAN-DIAMOND",
 		"sfx_cue": "ui_notice_chime",
 		"pitch_milli": 1000,
@@ -248,7 +248,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "△ III",
 		"note": "G3",
 		"pulse_pattern": "TRIPLE-SHIMMER",
-		"visual_cue": "[△ III · HIGH TOLL G3 · TRIPLE SHIMMER]",
+		"visual_cue": "△ the high toll, a triple shimmer",
 		"accessible_tag": "GOLD-TRIANGLE",
 		"sfx_cue": "spell_sanctity_cast",
 		"pitch_milli": 1220,
@@ -258,7 +258,7 @@ const FLAGSTONE_SPECS := {
 		"glyph": "◎ IV",
 		"note": "C2",
 		"pulse_pattern": "LONG-WAVE",
-		"visual_cue": "[◎ IV · DEEP GONG C2 · LONG WAVE]",
+		"visual_cue": "◎ the deep gong, a long wave",
 		"accessible_tag": "IVORY-RING",
 		"sfx_cue": "spell_sanctity_impact",
 		"pitch_milli": 680,
@@ -574,7 +574,7 @@ func _init_mechanisms() -> void:
 
 	_mechanisms["acoustic_bell_flagstones"] = {
 		"id": "acoustic_bell_flagstones",
-		"label": "Acoustic Bell Flagstones (G-33 Visual-Glyph Keyed)",
+		"label": "Acoustic Bell Flagstones",
 		"target_sequence": seq,
 		"target_visual_glyphs": visual_key,
 		"progress_index": 0,
@@ -1435,7 +1435,7 @@ func inspect_acoustic_frieze(slot_id: int) -> Dictionary:
 			"visual_cue": String(sp["visual_cue"]),
 			"accessible_tag": String(sp["accessible_tag"]),
 		})
-	var caption := "Choir Frieze [G-33 Visual Sequence]: %s" % " -> ".join(glyphs)
+	var caption := "The frieze shows the order: %s" % ", then ".join(glyphs)
 	_emit_audio_caption(sid, "Bell Frieze", "ui_notice_chime", caption, "info", SoundBank.BUS_SFX)
 	return {
 		"ok": true,
@@ -1504,7 +1504,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 				sid,
 				"Bell Choir",
 				"ui_level_unlock",
-				"[✦ FULL CHORD · 4/4 GLYPHS LIT] Acoustic flagstones resonate in harmony — seal #5 unlocks!",
+				"All four stones ring together in one chord, and the fifth seal gives.",
 				"success",
 				SoundBank.BUS_SFX
 			)
@@ -1526,13 +1526,13 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 		ac["progress_index"] = 0
 		ac["lit_stones"] = []
 		ac["reset_count"] = int(ac["reset_count"]) + 1
-		var reset_visual := "[✕ DISCORDANT · %s -> SEQUENCE RESET · SUBTERRANEAN RUMBLE]" % glyph
+		var reset_visual := "%s rings out of turn; the stones fall silent and the order starts again." % glyph
 		ac["last_visual_cue"] = reset_visual
 		_emit_audio_caption(
 			sid,
 			"Stone Flagstones",
 			"spell_earth_cast",
-			"%s Wrong flagstone (%s) — stone choir resets with a warning rumble!" % [reset_visual, stone_id],
+			"Wrong stone: %s" % reset_visual,
 			"warning",
 			SoundBank.BUS_SFX
 		)

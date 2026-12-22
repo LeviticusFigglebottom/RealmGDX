@@ -351,8 +351,8 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		bg1_tie_op = 35
 	elif bool(dossier["famine"]) or food_sec < 0.60:
 		bg1_title = "Granary Watcher in Lean Times"
-		bg1_summary = "With food stores strained at %d%% in %s and %s fetching %.2f coin, you tallied every sack brought across the %s. You know which barns hoard grain and which families starve." % [
-			int(round(food_sec * 100.0)), sname, String(dear["label"]), float(dear["price"]), founding_lbl.to_lower()
+		bg1_summary = "With food stores strained at %d%% in %s and %s dear, you tallied every sack brought across the %s. You know which barns hoard grain and which families starve." % [
+			int(round(food_sec * 100.0)), sname, String(dear["label"]).to_lower(), founding_lbl.to_lower()
 		]
 		bg1_gear = ["Stout Cudgel", "Tally Stick", "Lantern", "Salted Provisions"]
 		bg1_coin = 19
@@ -402,13 +402,13 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	var dear_lbl := String(dear["label"])
 	var cheap_lbl := String(cheap["label"])
 	var bg2_title := "%s Factor of %s" % [dear_lbl, sname]
-	var bg2_hook := "Market board: %s %.2f (%s), %s %.2f (%s); %d caravan%s homed" % [
-		dear_lbl, float(dear["price"]), String(dear["band"]),
-		cheap_lbl, float(cheap["price"]), String(cheap["band"]),
-		int(dossier["caravans"]), ("" if int(dossier["caravans"]) == 1 else "s")
+	var bg2_hook := "On the market board %s is %s and %s %s; %s keep their stables here" % [
+		dear_lbl.to_lower(), String(dear["band"]).to_lower(),
+		cheap_lbl.to_lower(), String(cheap["band"]).to_lower(),
+		VoiceWords.count(int(dossier["caravans"]), "caravan")
 	]
-	var bg2_summary := "You cut your teeth hauling %s out of %s and bargaining over dear %s at %.2f coin a measure. Every toll-keeper between the %s and %s's roads owes you a favour or a grudge." % [
-		cheap_lbl.to_lower(), sname, dear_lbl.to_lower(), float(dear["price"]), founding_lbl.to_lower(), realm_name
+	var bg2_summary := "You cut your teeth hauling %s out of %s and bargaining over dear %s. Every toll-keeper between the %s and %s's roads owes you a favour or a grudge." % [
+		cheap_lbl.to_lower(), sname, dear_lbl.to_lower(), founding_lbl.to_lower(), realm_name
 	]
 	var bg2_coin := 48 + int(round(prosp * 35.0))
 	var bg2_gear: Array[String] = ["Merchant's Balance", "Short Dirk", "Oilcloth Pack", "Sample of %s" % cheap_lbl]

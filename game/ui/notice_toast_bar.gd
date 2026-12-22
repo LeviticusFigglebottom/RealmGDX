@@ -139,7 +139,7 @@ func _build() -> void:
 	_digest_eyebrow = Label.new()
 	_digest_eyebrow.name = "DigestEyebrow"
 	_digest_eyebrow.theme_type_variation = "SectionLabel"
-	_digest_eyebrow.text = "NEWS SINCE YOU LEFT"
+	_digest_eyebrow.text = "News since you left"
 	_digest_eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dv.add_child(_digest_eyebrow)
 

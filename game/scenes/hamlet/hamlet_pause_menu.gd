@@ -368,7 +368,7 @@ func refresh() -> void:
 	var time_key := KeyCapT.action_text(&"debug_cycle_time")
 	_btn_history.text = ("Switch History -> Control (No Fire)" if is_ign else "Switch History -> Year-20 Fire (IGN)") + (" [%s]" % hist_key if hist_key != "" else "")
 	_btn_time.text = "Cycle Time of Day: %s" % day_lbl + (" [%s]" % time_key if time_key != "" else "")
-	_btn_camera.text = ("Camera: %s [V]" % cam_s) if dev else "Camera: %s" % cam_s
+	_btn_camera.text = "Camera: %s" % cam_s
 
 
 const _DAY_WORDS := {

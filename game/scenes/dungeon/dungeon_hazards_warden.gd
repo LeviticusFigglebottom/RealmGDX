@@ -1246,7 +1246,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs2[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "hit_plate"))
 
 			var w_after := combat_director.get_slot_state(w_slot)
-			summary = "Your %s lands: the Warden loses %d health%s." % [
+			summary = "Your %s lands: the Warden loses %d of his health%s." % [
 				"heavy blow" if is_heavy else "quick cut",
 				dmg_hp,
 				", and his balance breaks" if poise_broken else "",

@@ -709,7 +709,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	for yr_step: int in [1, 5, 10]:
 		var sb := Button.new()
 		sb.text = "+%d year%s" % [yr_step, "" if yr_step == 1 else "s"]
-		sb.tooltip_text = "Let %d year%s pass." % [yr_step, "" if yr_step == 1 else "s"]
+		sb.tooltip_text = "Let %s pass." % VoiceWords.count(yr_step, "year")
 		sb.add_theme_font_size_override(&"font_size", 14)
 		ctrl_row.add_child(sb)
 		step_btns[yr_step] = sb

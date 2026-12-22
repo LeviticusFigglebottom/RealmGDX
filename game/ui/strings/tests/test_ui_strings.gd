@@ -155,7 +155,7 @@ func _test_all_categories_and_exhaustive_lookup(ui: StringsT) -> void:
 		"hud.": ["hud.health", "HEALTH"],
 		"calendar.": ["calendar.month_01", "Firstthaw"],
 		"onboarding.": ["onboarding.beat_arrival_title", "A Warm Door Before the Holiday"],
-		"notice.": ["notice.digest_eyebrow", "NEWS SINCE YOU LEFT"],
+		"notice.": ["notice.digest_eyebrow", "News since you left"],
 		"screen.journal.": ["screen.journal.title", "Things Owed"],
 		"screen.inventory.": ["screen.inventory.title", "Satchel and Belt"],
 		"screen.map.": ["screen.map.title_world", "Cartographer's Chart"],
