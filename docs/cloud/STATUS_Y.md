@@ -4,6 +4,7 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
+| fix places (QA audit 1 #10) | `claude/cloud-y-fix-places` | WIP | **in progress** (base `cloud-z-all` `7e1c3003`) | toolchain building; tests not yet run | - |
 | all (merge of 1-4) | `claude/cloud-y-all` | `0f0ce289` | **READY** (fresh merge on `trial-stage3` `c416fbbc` + `cloud-x-reach` `e0cb6679`) | 8 Y suites 127/127 (director 35, villain_roll 18, places_data 8, nests 10, life_hook 5, encounters_journey 22, places_journey 13, villains_journey 16), 0 SCRIPT ERROR, 0 leaks; neighbours green: valley_extended_wiring_save 18/18, valley_vitality, valley_town_crisis, valley_deeds_live; data_tools 70/70; overhaul 69/69; theme_lint 0 T01 (13067 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | Merge this one branch (it contains parts 1-4 and X's `ValleyLife` hook). No `chronicle/` change: no DLL rebuild. PC-lane edits: `game/ui/strings/en_ui.json` (+10 keys), `game/ui/models/atlas_travel_model.gd` (1 line). Shared edits: `valley_session.gd` (fast-travel roll, 3 subsystem lines), `town_pressure.gd` (`W_TYRANT` -20 term), `valley_deeds.gd` (4 lines), `valley_life.gd` (3 providers). Photo lists: `docs/cloud/y/ENCOUNTERS.md`, `VILLAINS.md`, `PLACES.md` (llvmpipe / NOT GPU-verified: no frames taken) |
 | 0 reach audit | `claude/cloud-y-encounters` | `f05eff86` | done | - | `docs/cloud/y/REACH.md` |
 | 1 road and wild encounters | `claude/cloud-y-encounters` | `5bdd7fb2` | done on its branch | `test_wild_director` 35/35, `test_wild_encounters_journey` 22/22, data_tools 70/70, overhaul OK, lints 0 | `docs/cloud/y/ENCOUNTERS.md` photo list (5 shots: mill road afternoon (-95,15)->(-200,48), highroad morning, farmland junction (88,-6) after 20:00 ghost, deepwood trail dusk, a fight mid-swing). PC-lane edits: `game/ui/strings/en_ui.json` (+10 `atlas.encounter.*`), `game/ui/models/atlas_travel_model.gd` (1 line: warning tone). `valley_session.gd`: fast-travel roll uses the director; `WildEncounterLog` subsystem line |
@@ -65,3 +66,16 @@
   wolf, dire_boar, black_dog, barrow_wight, red_deer, werewolf, draugr, then rabbit, wildfowl, crow_murder, carrion_hound.
   Next (not started): Y places and encounters in the region's country (`REALM_REGION=1`), saving the live road
   encounter, beast bodies once a spawner outside the PC-owned combat file exists.
+- **2026-12-22 ~09:40 UTC:** New scheduled session. Read INBOX_Y (audit 1 orders) and `AUDIT1_ORDERS.md`: Y takes item 10
+  (places worth finding), repair before breadth, no new system. Branch `claude/cloud-y-fix-places` from `cloud-z-all`
+  `7e1c3003`. Causes found in code: a place's prompt was offered only within 2.6 m of its post (the explorer stood
+  6-12 m from the stones, den, hollow and camp: nothing to press); pray/look/listen/scout were words only; boons
+  other than healing did nothing; nests were never "found" (the den's wolves bit first); "moved on" toasts were told
+  for road encounters never seen (Y's `toast_wandered`). Repairs in progress: places as areas (reach by template and
+  place), a vantage at the switchback lookout, talk/look choices mark the nearest unfound place on the map once a day,
+  boons do what they say (reveal / ward / luck / omen, stated on the card), watching a nest makes a fight or drive
+  go better, nests and grounds found with a warning, "No sign now of the {who} you saw" only for those seen. Test:
+  `game/tests/wild/test_wild_places_reach.gd` drives QA's explorer route by clicks and keys (`qa_play_lib.gd` copied
+  verbatim from `claude/cloud-qa-play1`). Not Y's: the repeated "bound for Uloholt" traveller line and the caravan's
+  "meet" (not in Y code).
+
