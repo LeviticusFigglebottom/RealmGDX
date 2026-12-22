@@ -32,6 +32,8 @@ static func _ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> f
 static func _lips(hs: Array, pts: Array) -> Array:
 	var out: Array = []
 	for i in range(1, hs.size()):
+		if (pts[i] as Vector2).distance_to(pts[i - 1]) > STEP_M * 1.5 and hs.size() > 8:
+			continue                              # a side track jumps where the line it is laid beside turns
 		if is_finite(hs[i]) and is_finite(hs[i - 1]) and absf(float(hs[i]) - float(hs[i - 1])) > LIP_M:
 			if out.is_empty() or (out[-1][0] as Vector2).distance_to(pts[i]) > 2.0:
 				out.append([pts[i], snappedf(absf(float(hs[i]) - float(hs[i - 1])), 0.01)])

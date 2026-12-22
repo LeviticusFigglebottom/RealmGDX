@@ -10,11 +10,11 @@
   "night": ["20:30", "05:30"],
   "pens_doc": "Post-and-rail pens (game/creatures/stock_pens.gd): `half` is half the size in metres, a gate is [side, metres from the side's middle, width]. A flock with `pen` lives in it.",
   "pens": [
-    {"id": "cow_field", "near": "farmland_barn", "offset": [21, -1.5], "half": [6.5, 9.5], "gates": [["w", 7, 3]]},
-    {"id": "pig_pen", "near": "farmland_barn", "offset": [10, -8.5], "half": [3.5, 4.5], "gates": [["s", 0, 2.5]]},
-    {"id": "goat_pen", "near": "farmland_barn", "offset": [8.5, 4], "half": [2.5, 3.5], "gates": [["n", -1, 2]]},
+    {"id": "cow_field", "near": "farmland_barn", "offset": [27, -7.5], "half": [6.5, 9.5], "gates": [["w", 7, 3]]},
+    {"id": "pig_pen", "near": "farmland_barn", "offset": [14.5, -13.5], "half": [3.5, 4.5], "gates": [["s", 0, 2.5]]},
+    {"id": "goat_pen", "near": "farmland_barn", "offset": [15, 2], "half": [2.5, 3.5], "gates": [["n", -1, 2]]},
     {"id": "harrows_paddock", "near": "village_center", "offset": [31.5, 55], "half": [7.5, 6.5], "gates": [["w", -2, 3]]},
-    {"id": "sheep_fold", "near": "farmland_barn", "offset": [-32.5, 2], "half": [6.5, 6.5], "gates": [["e", 0, 3]]}
+    {"id": "sheep_fold", "near": "farmland_barn", "offset": [-26.5, -4], "half": [6.5, 6.5], "gates": [["e", 0, 3]]}
   ],
   "flocks": [
     {"id": "well_hens", "species": "hen", "n": 5, "coats": ["red", "white", "speckled", "red", "red"], "near": "village_well", "offset": [-7, 6], "radius_m": 5, "habit": "fowl"},
@@ -29,9 +29,9 @@
     {"id": "farm_sheep", "species": "sheep", "n": 7, "coats": ["cream", "cream", "grey", "cream", "black", "cream", "grey"], "near": "farmland_barn", "pen": "sheep_fold", "habit": "flock"},
     {"id": "farm_goats", "species": "goat", "n": 2, "coats": ["buff", "brown"], "near": "farmland_barn", "pen": "goat_pen", "habit": "flock"},
     {"id": "farm_pigs", "species": "pig", "n": 3, "coats": ["pink", "saddleback", "spotted"], "near": "farmland_barn", "pen": "pig_pen", "habit": "pigs"},
-    {"id": "farm_hens", "species": "hen", "n": 5, "coats": ["speckled", "red", "white", "red", "speckled"], "near": "farmland_barn", "offset": [-15, 15], "radius_m": 5, "habit": "fowl"},
-    {"id": "farm_cock", "species": "cockerel", "n": 1, "coats": ["dark"], "near": "farmland_barn", "offset": [-15, 15], "radius_m": 5, "habit": "cock"},
-    {"id": "farm_dog", "species": "dog", "n": 1, "coats": ["rust"], "near": "farmland_barn", "offset": [-20, 18], "radius_m": 8, "habit": "dog"},
+    {"id": "farm_hens", "species": "hen", "n": 5, "coats": ["speckled", "red", "white", "red", "speckled"], "near": "farmland_barn", "offset": [-9, 9], "radius_m": 5, "habit": "fowl"},
+    {"id": "farm_cock", "species": "cockerel", "n": 1, "coats": ["dark"], "near": "farmland_barn", "offset": [-9, 9], "radius_m": 5, "habit": "cock"},
+    {"id": "farm_dog", "species": "dog", "n": 1, "coats": ["rust"], "near": "farmland_barn", "offset": [-14, 12], "radius_m": 8, "habit": "dog"},
     {"id": "mill_cat", "species": "cat", "n": 1, "coats": ["tabby"], "near": "watermill", "offset": [10, 6], "radius_m": 5, "habit": "cat"}
   ],
   "habits": {

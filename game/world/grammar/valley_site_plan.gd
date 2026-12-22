@@ -195,7 +195,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		var west := bp.x < -86.0
 		extra_pads.append([bp, 1.2, F.Mat.LUSH, wl + (3.35 if west else 2.75), Vector2.ZERO, 4.6])
 	# The last metres before the stone bridge's west end, where the river's own bank takes the road's bed away: level with the deck.
-	extra_pads.append([Vector2(ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN - 1.5, 7.0), 0.0, F.Mat.DIRT, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2(3.5, 3.0), 1.5])
+	extra_pads.append([Vector2(ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN - 2.0, 7.0), 0.0, F.Mat.DIRT, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2(2.0, 3.5), 0.75])      # not under the deck: turf shone through its setts
 	for bp: Vector2 in ROAD_BANK:                         # halfway down, turf too
 		var down := Vector2(0.75, 0.75) if bp.x < -86.0 else Vector2(0.0, 1.0)
 		extra_pads.append([bp + down * 2.5, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
