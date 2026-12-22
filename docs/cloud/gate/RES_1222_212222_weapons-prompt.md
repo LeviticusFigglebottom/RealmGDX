@@ -27,3 +27,4 @@
 | test_valley_interact_pick | PASS | 66 | 2.5 |  |
 | test_valley_mounts | PASS | 134 | 2.8 |  |
 | test_valley_spell_hud | PASS | 24 | 1.3 |  |
+- test_valley_mounts PERF passes with one job beside: ridden 77.6 us (limit 100): GT3's red is the load.
