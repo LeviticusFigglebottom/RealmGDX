@@ -4,6 +4,7 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
+| **country (INBOX 07:05 ET items 1-4, merged)** | `claude/cloud-y-country` | `b4895b9e` | gates running on a fresh merge of `cloud-z-all` `6874f0c5` | lints on the merge: input strict 0, theme 0 T01 (12978 = baseline), raw_rng 0, l10n strict 0/0, save_audit OK, fork_drift fresh; suites pending | merge this one branch (contains fix-roadparty and the three country parts). `docs/cloud/y/COUNTRY.md` before/after; photo lists in `ENCOUNTERS.md` and `PLACES.md` "Country" sections |
 | country: encounters fit the ground (item 3) | `claude/cloud-y-country-enc` | `47663e85` + pacing in progress | gates green on its merge with fix-roadparty (contains `cloud-z-all` `8ad22a4b`): director 50/50, `test_wild_country_encounters` 8/8 (4/8 on base code: CE3 refugees inside Belunford, CE4 no ground, CE5 no country roads, CE6 no hour window), encounters_journey 22/22, road_party 6/6; lints 0, theme baseline, save_audit OK | not READY yet: play-time pacing after the count (one meeting a minute) being added |
 | country: every place an act; nature set pieces (item 2) | `claude/cloud-y-country-places` | - | running (subagent) | - | - |
 | country: count as a player meets it (item 1) | `claude/cloud-y-country-count` | `403a1c23` | "before" table done | tool `game/tests/wild/tools/country_count.gd` (not CI), 3 seeds x 3 towns, 0 SCRIPT ERROR | `docs/cloud/y/COUNTRY.md` |
@@ -118,4 +119,16 @@
   outlying town is not told (not Y's). Encounters part: towns, roads, ground, facts by position and the hour window done;
   adding a play-time quiet stretch (150 s at rate 1, floor 45 s; WD16 + planted fault) and no "No sign now" when he
   walked on past them himself.
+- **2026-12-22 ~15:40 UTC:** Country parts merged on `claude/cloud-y-country`. Count "after" (same tool, seeds 11/13/5, on
+  foot): encounters 13/14/9 -> 3/4/3 a loop (play-time quiet stretch, 150 s at rate 1), "No sign now" echoes 14/14/10
+  -> 0, country places met 2/2/3 -> 5/6/8, acts per 10 min 3.7/6.9/2.7 -> 6.6/13.3/9.0, longest nothing 72/58/67 ->
+  104/99/95 s. Still above the owner's aim by count (a look every 39-59 s; acts include townsfolk passed in towns).
+  Places: 26-29 country places a seed, found only in sight (range, 75 deg cone, ray over ground and through walls; also
+  in the valley); farmstead act; ten nature kinds' acts via a duck-typed adapter, proved only in a local scratch merge
+  with `claude/prod-nature` (WC6 SKIP on this branch). WC3 (a place hidden by a rise, live) is a SKIP, not a pass: on
+  seeds 11, 13 and 5 no place along the walked roads is hidden by a rise; the rule is proved by CD1-CD3 with planted
+  faults and the valley reach test. **For the PC / region lane:** walking by keys in the country the body fell 5-16 m
+  through the floor in about half of the places agent's runs (round the farmstead yard, by road_3, road_8, and road_5
+  in the prod-nature merge), sometimes where `ground_live_at` said the floor was in; FallNet sent it back to Belorgard.
+  The country-encounters agent saw the same at Belunford (about (484, 267)), twice in one run. Not Y code.
 
