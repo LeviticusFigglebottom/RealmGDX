@@ -106,7 +106,7 @@ func sync(lv: Node) -> int:
 	if e.day < 0 or int(snap["day"]) > e.day:
 		n = e.advance(snap)
 	else:
-		e.see_clock(snap)        # the hour moves within the day: a night meeting comes and goes
+		e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
 	for o: Dictionary in e.drain(slot):
 		apply_effects(lv, o.get("effects", []))
 	_tell(lv, e, slot)

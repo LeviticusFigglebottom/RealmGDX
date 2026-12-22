@@ -160,7 +160,8 @@ func _run() -> void:
 	_put(e, snap, "fixture_nohours", "feast")
 	var planted_caught := _offered(e, "fixture_nohours")     # the check "not offered at noon" would fail on it
 	e.runs(0).erase("fixture_nohours")
-	StoryEngine.reload()                                          # the fixture goes back out of the registry
+	StoryEngine._lines.erase("fixture_nohours")                   # the fixture goes back out of the registry
+	StoryEngine._line_order.erase("fixture_nohours")
 	_gate("SH2", not noon_offered and not bool(refused.get("ok", true)) and String(refused.get("why", "")) == "not_ready" and planted_caught,
 		"the feast at the mill is not offered at noon; planted: the same stage without hours is, and the check sees it", "%s %s" % [str(e.meetings(0)), str(refused)])
 
@@ -212,7 +213,7 @@ func _run() -> void:
 	var others: Array[String] = []
 	var loud := 0
 	var t := start
-	while t < start + StoryEngine.FIRST_HOUR_MIN - 1:
+	while t + 60 < start + StoryEngine.FIRST_HOUR_MIN:
 		t += 60
 		f.slots[0]["next_lead_day"] = -1
 		f.advance(_at(snap, t / StoryEngine.TICKS_PER_DAY, t % StoryEngine.TICKS_PER_DAY))

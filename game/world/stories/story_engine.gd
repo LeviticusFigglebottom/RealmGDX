@@ -568,6 +568,7 @@ func advance(snap: Dictionary) -> int:
 	names = {"home": String(snap.get("home_name", "")), "realm": String(snap.get("realm_name", ""))}
 	StoryCast.index(snap)
 	var to := int(snap.get("day", 0))
+	var prev := now_min
 	see_clock(snap)
 	if day < 0:
 		day = to
@@ -579,6 +580,7 @@ func advance(snap: Dictionary) -> int:
 		step_day(snap, d)
 		n += 1
 	day = maxi(day, to)
+	_wake(snap, prev)
 	return n
 
 
@@ -592,6 +594,28 @@ func see_clock(snap: Dictionary) -> void:
 		var sl: Dictionary = slots[s_v]
 		if int(sl.get("quiet_until", -1)) < 0:
 			sl["quiet_until"] = now_min + FIRST_HOUR_MIN
+
+
+## The clock moved within the day (the provider's poll between day rollovers): a slot whose first hour has just ended
+## is offered its lead now rather than at the next dawn.
+func see_hour(snap: Dictionary) -> void:
+	var prev := now_min
+	see_clock(snap)
+	_wake(snap, prev)
+
+
+func _wake(snap: Dictionary, prev: int) -> void:
+	if day < 0 or now_min < 0:
+		return
+	var slot_ids: Array = slots.keys()
+	slot_ids.sort()
+	for s_v: Variant in slot_ids:
+		var sl: Dictionary = slots[s_v]
+		var q := int(sl.get("quiet_until", -1))
+		if bool(sl.get("asked", false)) or q < 0 or prev >= q or now_min < q:
+			continue
+		StoryCast.index(snap)
+		_offer_lead(snap, int(s_v), day)
 
 
 ## The hour of the day (0..24) on the game clock, or -1.0 when unknown.
