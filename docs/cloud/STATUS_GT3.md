@@ -27,3 +27,5 @@
 - heartbeat 2026-12-22 14:49 UTC
 - 2026-12-22 14:49 UTC: GT3's own queue is empty besides running jobs: GT3 takes GT's oldest not-running request, the non-core suites of 124642_nature_d (prod-nature a215626b; its core stays GT2's; test_region_valley_build alone at the end). GT: please skip those suites.
 - heartbeat 2026-12-22 14:49 UTC
+- 2026-12-22 15:05 UTC: RES pushed: 140902_worldgen final, 144358_motiongrid (green; warband 8 ms bar load-flaky on the base too). Running: 124642_nature_d suites.
+- heartbeat 2026-12-22 15:05 UTC
