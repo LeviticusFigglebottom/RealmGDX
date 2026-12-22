@@ -495,7 +495,7 @@ func _done(rec: Dictionary) -> void:
 		return
 	var w: Array = rec.get("witnesses", [])
 	if not w.is_empty():
-		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %d other%s." % [w.size() - 1, "" if w.size() == 2 else "s"] if w.size() > 1 else ""))
+		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %s." % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
 	var ck := String(rec.get("chronicle", ""))
 	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):

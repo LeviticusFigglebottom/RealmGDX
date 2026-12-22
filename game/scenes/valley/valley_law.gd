@@ -779,8 +779,8 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		"gaol_sentence":
 			sent = start_sentence(slot, clampi(int(dk.get("gaol_days", 1)) * 4, SENTENCE_MIN_H, SENTENCE_MAX_H), "sentenced by the assize")
 	var sc: Dictionary = dk.get("scores", {})
-	var line := "%s hears %d eyewitness%s and %d who heard it said. Verdict: %s." % [String(dk.judge_name),
-		int(sc.get("direct_eyewitnesses", 0)), "" if int(sc.get("direct_eyewitnesses", 0)) == 1 else "es",
+	var line := "%s hears %s and %d who heard it said. Verdict: %s." % [String(dk.judge_name),
+		VoiceWords.count(int(sc.get("direct_eyewitnesses", 0)), "eyewitness", "eyewitnesses"),
 		int(sc.get("hearsay_witnesses", 0)), verdict_words(verdict)]
 	if fine > 0:
 		line += " You pay %s." % VoiceWords.money(fine)
