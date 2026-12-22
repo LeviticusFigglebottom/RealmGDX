@@ -220,3 +220,7 @@ run `--import`. Count `^SCRIPT ERROR`. On rc=134 read the log's tail: the engine
   PC monsters lane, or is listed under next steps.
 - **2026-12-22 ~23:05 UTC:** new session started (session 5). INBOX_Y 18:05 ET read; the Handoff's shas match the repository. Working on
   `claude/cloud-y-onward` from `cloud-z-all` `48e000a1`: threads for days two to four, the other villages, the QA driver. Toolchain bootstrapping.
+- **2026-12-23 ~00:00 UTC (session 5):** `claude/cloud-y-onward` WIP, works by keys: four threads (satchel, bitten man, child's prints, lamp on the hill),
+  one a day from day two, never two at once, each with a place not yet found, a choice, a consequence somebody in town tells of the day after.
+  `test_onward_data` 8/8, `test_onward_journey` 12/12 (F5/F9 in the middle and after). Driver for QA: `game/tests/wild/tools/onward_days.gd`. The other
+  villages with the country off are in work on `claude/cloud-y-onward-villages`. Not READY yet: gates on the merge still to run.
