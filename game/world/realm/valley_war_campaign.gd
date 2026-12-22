@@ -90,11 +90,15 @@ func local_slot() -> int:
 	return int(v) if v != null else 0
 
 
-## True while `slot` is on the road with the host (ValleyBattle's march rule asks this). A host without the campaign
-## node (a bare test host) answers true, as before.
+## True when a pledge to march may open the battle around `slot` (ValleyBattle's march rule asks this): in a war the
+## crown declared, only while the slot is on the road with the host (the campaign asks it to fall in). A host of a war
+## that others brought is met as before (the war band's own rule), and so is a host without the campaign node.
 static func on_march(p_host: Node, slot: int) -> bool:
 	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWarCampaign
-	return n == null or not (n.slot_state(slot)["march"] as Dictionary).is_empty()
+	if n == null or not (n.slot_state(slot)["march"] as Dictionary).is_empty():
+		return true
+	var desk := n._desk()
+	return desk == null or not desk.wars(slot).any(func(w: Dictionary) -> bool: return bool(w.get("decree", false)))
 
 
 func slot_state(slot: int) -> Dictionary:
@@ -324,9 +328,10 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 			vars.realm, vars.capital, toward if toward != "" else vars.enemy, vars.men])
 		_maybe_ask_march(slot, key, vars, toward, int(ours.id))
 	elif not ours.is_empty() and _told(slot, "march|%d" % int(ours.id)) and int(war.won) + int(war.lost) == 0:
-		# Asked and the card closed without an answer: asked again after half an hour, while the hosts have not met.
+		# Pledged after the host left, or asked and the card closed without an answer: asked (again after half an hour)
+		# while the hosts have not met.
 		var at := int((st["told"] as Dictionary).get("march_asked|%d" % int(ours.id), -1))
-		if at >= 0 and _now() - at >= 30 and not _told(slot, "march_answer|%d" % int(ours.id)):
+		if (at < 0 or _now() - at >= 30) and not _told(slot, "march_answer|%d" % int(ours.id)):
 			_maybe_ask_march(slot, key, vars, _toward(w, war), int(ours.id))
 	# 4. scouts' warning
 	if not ours.is_empty() and not theirs.is_empty():

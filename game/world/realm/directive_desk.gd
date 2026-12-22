@@ -302,7 +302,13 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 	else:
 		_to_chronicle(player_slot, int(kind_row["kind"]), target)     # no bus slot (a bare Chronicle test host)
 	if bool(opts.get("apply_now", true)):
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+		# get_tick is the last minute that was stepped, up to an hour behind the valley's clock: the order is taken at
+		# the first minute not yet passed, so the Chronicle goes on, minute by minute, until the court has answered.
+		var t0 := int(ch.call(&"get_tick"))
+		for i in range(1, 62):
+			ch.call(&"run_to_tick", t0 + i)
+			if int(ch.call(&"get_tick")) > t0:
+				break
 	var res := {"ok": false, "directive": directive_id}
 	for ev_v: Variant in ch.call(&"events_since", ev_before, 0.0, false):
 		var ev: Dictionary = ev_v
