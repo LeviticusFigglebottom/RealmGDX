@@ -2340,7 +2340,7 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 		if maxf(absf(xs[k]), absf(zs[k])) <= HALF_B:
 			inside = true
 			break
-	if is_instance_valid(native) and not inside:
+	if native != null and not inside:
 		return native.call(&"heights", xs, zs)
 	var out := PackedFloat64Array()
 	out.resize(xs.size())
@@ -2514,7 +2514,7 @@ func water_at(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return NO_WATER
 	# A lake or a pool: the design node's own water (the kernel's when it is there: the same bits).
-	if is_instance_valid(native):
+	if native != null:
 		var nv: PackedFloat64Array = native.call(&"node_values", x, z)
 		return nv[O_WATER + 1]
 	_height(x, z, o)

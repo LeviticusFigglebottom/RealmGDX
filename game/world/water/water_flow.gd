@@ -52,7 +52,7 @@ func add_wake(at: Vector2, radius: float, strength: float) -> void:
 ## Metres a second, downstream; ZERO in still water. Fastest down the middle, slack along the banks.
 func at(x: float, z: float) -> Vector2:
 	var l: Variant = _grid.get(Vector2i(int(floor(x / CELL)), int(floor(z / CELL))))
-	if typeof(l) == TYPE_NIL:
+	if l == null:
 		return Vector2.ZERO
 	var p := Vector2(x, z)
 	var out := Vector2.ZERO
@@ -76,7 +76,7 @@ func at(x: float, z: float) -> Vector2:
 ## sand down, none along a straight reach or an outer bank.
 func beach_at(x: float, z: float) -> float:
 	var l: Variant = _grid.get(Vector2i(int(floor(x / CELL)), int(floor(z / CELL))))
-	if typeof(l) == TYPE_NIL:
+	if l == null:
 		return 1.0
 	var p := Vector2(x, z)
 	var best := INF
