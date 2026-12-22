@@ -279,6 +279,13 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 			break
 		_stand(lv, smithy + Vector3(0.5, 0, 0.5))
 		await _press(&"interact")
+	# A shift is once a day since AUDIT_1 item 4 (test_fix_forge): the first is worked by the key; the rest of what the
+	# purse needs stands for further days of work and is credited by code (not reached), as the forge is not what this
+	# test checks.
+	if vf.coin(slot) < 140:
+		lv.session.surfaces.credit_coin(slot, 140 - vf.coin(slot))
+		if lv.session.purse != null:
+			lv.session.purse.reconcile(slot)
 	print("  purse before courting: %d" % vf.coin(slot))
 	# Find someone who will be courted: walk up, talk, look for the row.
 	var tried := 0

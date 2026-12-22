@@ -3099,14 +3099,29 @@ func action_context_interact() -> void:
 	elif act == &"rest":
 		action_rest_tavern()
 	elif act == &"forge":
-		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
-		session.surfaces.flush()
-		if hud_orchestrator != null:
-			hud_orchestrator.play_ui_foley(&"coin_clink")
-		if hud != null:
-			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
+		action_forge_shift()
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
+
+
+## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one
+## rule (ValleySkillLessons "shift": once, then not until the dawn after it ends); taken, the wage is paid once and
+## the skills provider runs the clock on by the shift's hours; refused, the toast says why and when.
+func action_forge_shift() -> Dictionary:
+	if session == null:
+		return {"ok": false}
+	var r := session.submit_sim_command(local_slot, &"day_labour", {workplace = &"smithy"})
+	var res: Dictionary = r.get("result", {}) if r.get("result") is Dictionary else {}
+	if not bool(r.get("ok", false)):
+		if hud != null:
+			hud.show_toast(String(res.get("text", "The smith has no work for you just now.")))
+		return r
+	if hud_orchestrator != null:
+		hud_orchestrator.play_ui_foley(&"coin_clink")
+	if hud != null:
+		var hrs := int((ValleySurfaces.WORKPLACES[&"smithy"] as Dictionary)["hours"])
+		hud.show_toast("You put in a %d-hour shift at the forge. The smith pays you, and the work goes to market." % hrs)
+	return r
 
 
 ## What the interact key's old fallback does at `pos` when nothing is picked: &"barrow" (the stair down), &"rest"

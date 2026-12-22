@@ -1113,7 +1113,19 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 					if d <= best_d:
 						best_d = d
 						best_txt = String(ap[1])
+						if k == "smithy_yard":
+							best_txt = _smithy_prompt(parent_scene, best_txt)
 	return best_txt
+
+
+## The forge's words once the day's shift is worked (ValleySkillLessons "shift"): E still answers there, with why.
+static func _smithy_prompt(scene: Object, txt: String) -> String:
+	var s: Variant = scene.get(&"session") if scene != null else null
+	var bl := ValleySkillLessons.of(s as Object) if s is ValleySession else null
+	if bl == null:
+		return txt
+	var chk := bl.bound_check(int(scene.get(&"local_slot")), "shift")
+	return txt if bool(chk["ok"]) else "%s: worked today, again after dawn (%s)" % [txt, String(chk["at"])]
 
 
 ## Where a legacy anchor's act really happens. "smithy_yard" was a point on the green 4 m south of its centre with

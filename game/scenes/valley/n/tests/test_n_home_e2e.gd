@@ -163,6 +163,13 @@ func _earn(lv: LivingValley, want: int) -> int:
 		if _coin(lv) <= c0:
 			break
 		shifts += 1
+	# A shift is once a day since AUDIT_1 item 4 (test_fix_forge): the first is worked by the key; the rest of what the
+	# purse needs stands for further days of work and is credited by code (not reached), as the forge is not what this
+	# test checks.
+	if shifts > 0 and _coin(lv) < want:
+		lv.session.surfaces.credit_coin(lv.local_slot, want - _coin(lv))
+		if lv.session.purse != null:
+			lv.session.purse.reconcile(lv.local_slot)
 	return shifts
 
 
