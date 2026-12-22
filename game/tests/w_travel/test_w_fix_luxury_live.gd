@@ -205,6 +205,10 @@ func _run() -> void:
 		"RISK: the pack's goods show on the trip's line and add to its road risk", "cargo %d cp, +%.2f danger, %s | %s" % [int(plan.get("cargo_cp", 0)), float(plan.get("cargo_danger", 0.0)), str(plan.get("encounter_chance")), hint])
 	await p.close_all()
 
+	# The run starts with the dawn, as QA's trader started it: who sets out at eight comes after the luxury stall's
+	# keeper has left it (a trip takes the hours it says now, L8).
+	await p.sleep_flagon()
+
 	# Three days of the run.
 	var nets: Array = []
 	var buys_d1: Array = []
