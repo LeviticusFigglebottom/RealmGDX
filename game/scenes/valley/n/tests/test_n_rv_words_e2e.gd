@@ -470,11 +470,19 @@ func _gate_assize(recs: Array) -> void:
 	var law := ValleyLaw.of(v.session)
 	var stall_keeper := int((recs[0] as Dictionary).get("victim", 0)) if not recs.is_empty() else 0
 	var court: Vector3 = life.places(v).court
-	await go(court, 1.0)
-	look_at(court)
-	await phys(2)
-	await key(KEY_E)
-	await frames(6)
+	# The watch may meet him on the way (the cry reached it): he puts its card away (Esc) and walks on; before the court
+	# nobody of the watch comes (ValleyDeedsPresenter's law hold), and the plea is his to make.
+	for _try in 6:
+		await close_all()
+		await go(court, 1.0)
+		look_at(court)
+		await phys(2)
+		if card_title() == "":
+			await key(KEY_E)
+			await frames(6)
+		if card_title() == "The Assize":
+			break
+		print("    on the way to the court: card '%s'" % card_title())
 	var ids := LJ.card_ids(v)
 	var charges := law.open_charges(slot).map(func(c: Dictionary) -> String: return String(c.kind))
 	_ok("ASSIZE", "at the assize the court hears the keeper's word: the theft is on the sheet and the plea offered",
