@@ -52,6 +52,8 @@ var far_trees_256 := false          # Belorgard's far trees also per species per
                                     # it adds MultiMeshes, so Belorgard's MultiMesh digest changes with it
 var _page := false                  # scatters a region page instead of Belorgard (setup_page)
 var page_flora: RefCounted = null   # a page's biome flora chooser (docs/cloud/l/FLORA.md); null for Belorgard
+var home_flora: RefCounted = null     # RegionFlora for Belorgard's own ground (fine flora, with the country round it)
+var field_nodes: FloraField = null  # near and middle plants as whole-world MultiMeshes (fine flora; null: voxel plants)
 var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass gathers under them
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
 var _tuft_inv := Color(1, 1, 1, 1)
@@ -74,6 +76,10 @@ func material() -> ShaderMaterial:
 ## The near trees' own copy of the voxel material: CanopyFade (world/canopy/canopy_fade.gd) cuts their crowns out of
 ## the way of a fight through it, and buildings, hedges and far trees, which keep `material()`, are never cut.
 func tree_material() -> ShaderMaterial:
+	if _tree_mat == null and Bank.Fine.on():
+		_tree_mat = ShaderMaterial.new()             # every plant of the country, near and far (nature_tree.gdshader)
+		_tree_mat.shader = load("res://shaders/nature_tree.gdshader")
+		_tree_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
 	if _tree_mat == null:
 		_tree_mat = material().duplicate() as ShaderMaterial
 	return _tree_mat
@@ -698,7 +704,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var vname := ""
 			var is_tree := false
 			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
-			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if page_flora != null else []
+			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if page_flora != null else (home_flora.call(&"choose_home", x, z, gi, gj, s, b, road, clump, copse) if home_flora != null else [])
 			if not pf.is_empty():
 				if String(pf[0]) == "":
 					continue
@@ -789,6 +795,11 @@ func scatter_flora(buckets: Dictionary, r: Rect2) -> Vector2i:
 
 ## A block's trees (32 m cell -> [Transform3D]; a cell lies in one block) join or leave the shadow set.
 func add_shadow_trees(species: String, cells: Dictionary) -> void:
+	if field_nodes != null:                 # the field draws and shades them; the hash is for whoever looks for a tree
+		if not _tree_hash.has(species):
+			_tree_hash[species] = {}
+		(_tree_hash[species] as Dictionary).merge(cells, true)
+		return
 	if not _tree_shadow.has(species) and not _add_shadow_set(species):
 		return
 	(_tree_hash[species] as Dictionary).merge(cells, true)
@@ -818,7 +829,7 @@ func _add_shadow_set(species: String) -> bool:
 
 
 func remove_shadow_trees(species: String, cells: Dictionary) -> void:
-	if not _tree_shadow.has(species):
+	if not (_tree_shadow.has(species) or (field_nodes != null and _tree_hash.has(species))):
 		return
 	for k: Vector2i in cells:
 		(_tree_hash[species] as Dictionary).erase(k)
@@ -829,7 +840,7 @@ func _build_flora() -> void:
 	if bank == null:
 		bank = Bank.new()
 	bank.start()
-	bank.finish(material())
+	bank.finish(tree_material() if Bank.Fine.on() else material())
 	LoadTrace.add("overworld.flora_bank", lt)
 	lt = Time.get_ticks_usec()
 	var root := Node3D.new()
@@ -840,9 +851,23 @@ func _build_flora() -> void:
 	var buckets := {}
 	var tree_n := 0
 	var under_n := 0
+	# With the country round it Belorgard's woods are grown by the same hand as the country's (RegionFlora.choose_home): the kinds are
+	# built on workers while the scan runs, and waited for once, before anything needs their meshes.
+	if Bank.Fine.on() and ring_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":
+		bank.start_region(ring_design as RegionDesign, tree_material() if visuals else null, glow_material() if visuals else null)
+		home_flora = bank.home_flora(ring_design as RegionDesign)
+	elif Bank.Fine.on() and not _page and OS.get_environment("REALM_BIOME_FLORA") != "0":
+		home_flora = bank.lone_home_flora(world_seed, flora_k, tree_material() if visuals else null, glow_material() if visuals else null)
 	var counts := _scatter_flora(buckets, Rect2i(0, 0, int(512.0 / SCATTER_M), int(512.0 / SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 	tree_n += counts.x
 	under_n += counts.y
+	field_nodes = null
+	if Bank.Fine.on() and visuals:
+		field_nodes = FloraField.new()
+		field_nodes.name = "FloraField"
+		field_nodes.bank = bank
+		field_nodes.focus_fn = focus_fn
+		add_child(field_nodes)
 	# Trees planted by hand (the square's three, each in its kerbed bed).
 	var plan_t: RefCounted = landscape.site_plan
 	if plan_t != null:
@@ -858,7 +883,19 @@ func _build_flora() -> void:
 			tree_n += 1
 			_tree_cells[Vector2i(int(floor(tp.x / 4.0)), int(floor(tp.y / 4.0)))] = true
 			_count(tp.x, tp.y, "tree")
+	if Bank.Fine.on():
+		for bk: String in buckets:                       # each plant turned and sized its own way (its boxes too)
+			var bt := bank.is_tree(bk.get_slice("|", 2))
+			var bl: Array = buckets[bk]
+			for i in bl.size():
+				bl[i] = FloraField.pose(bl[i], bt)
 	LoadTrace.add("flora.scan", lt)
+	if home_flora != null:
+		lt = Time.get_ticks_usec()
+		bank.ensure_region()
+		if not (ring_design is RegionDesign):
+			bank.region.call(&"let_go")          # no pager will: its helpers have built all there is and are given back here
+		LoadTrace.add("flora.home_kinds", lt)
 	lt = Time.get_ticks_usec()
 	_build_flora_collision(buckets)
 	LoadTrace.add("flora.collision", lt)
@@ -867,6 +904,9 @@ func _build_flora() -> void:
 		stats["trees"] = tree_n
 		stats["undergrowth"] = under_n
 		return
+	if field_nodes != null:
+		_field_flora(buckets)
+		buckets = {}
 	var under := {}                     # "rx|rz" -> Kit.Batch: a region's thickets, rocks and deadfall as one mesh
 	var tri_near := 0
 	far_trees_256 = far_trees_256 or OS.get_environment("REALM_FAR_TREES_256") == "1"
@@ -931,7 +971,7 @@ func _build_flora() -> void:
 		umi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		root.add_child(umi)
 	# Tree shadows: one shadow-only MultiMesh per species, holding the trees near the local players' cameras.
-	for tn: String in Bank.TREES:
+	for tn: String in (Bank.TREES if field_nodes == null else []):
 		if not _tree_hash.has(tn):
 			continue
 		var smm := MultiMesh.new()
@@ -978,6 +1018,8 @@ func _build_flora() -> void:
 			for tx1: Transform3D in list:
 				ground_layer.append([vname3, tx1])
 				_count(tx1.origin.x, tx1.origin.z, "cover")
+			if GroundCarpet.on():
+				continue                                  # drawn as shaped plants round each lens (world/nature/ground_carpet.gd)
 			var mmi2 := _mmi(root, "%s_c%d" % [vname3, t], bank.meshes[vname3] as Mesh, list, tints.get(vname3, []) as Array)
 			mmi2.visibility_range_end = COVER_RANGE_M
 			mmi2.visibility_range_end_margin = 10.0
@@ -985,6 +1027,39 @@ func _build_flora() -> void:
 	stats["cover_patches"] = cover_n
 	LoadTrace.add("flora.cover_nodes", lt)
 	set_process(true)
+
+
+## Belorgard's flora as fine shaped plants, handed to the FloraField: near, middle, and its page's far trees.
+func _field_flora(buckets: Dictionary) -> void:
+	var by := {}
+	for key: String in buckets:
+		var v := key.get_slice("|", 2)
+		if not by.has(v):
+			by[v] = []
+		(by[v] as Array).append_array(buckets[key])
+	var far := {}
+	for v: String in by:
+		var list: Array = by[v]
+		field_nodes.add(v, FloraField.packs(list))
+		if not bank.is_tree(v):
+			for tx0: Transform3D in list:
+				ground_layer.append([v, tx0])
+			continue
+		_tree_hash[v] = {}
+		var fb := PackedFloat32Array()
+		for tx: Transform3D in list:
+			var hk := Vector2i(int(floor(tx.origin.x / SHADOW_CELL_M)), int(floor(tx.origin.z / SHADOW_CELL_M)))
+			if not (_tree_hash[v] as Dictionary).has(hk):
+				_tree_hash[v][hk] = []
+			(_tree_hash[v][hk] as Array).append(tx)
+		var pk := FloraField.packs(list)
+		for ck: Vector2i in pk:
+			fb.append_array(pk[ck])
+		var fk := bank.far_key(v)
+		if not far.has(fk):
+			far[fk] = PackedFloat32Array()
+		far[fk].append_array(FloraField._sized(fb, bank.far_scale(v)))
+	field_nodes.add_far(Vector2i.ZERO, far)
 
 
 ## Far trees per species per 256 m (far_trees_256): the four 128 m regions' far MultiMeshes of a species are joined
@@ -1066,9 +1141,11 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 	for key: String in buckets:
 		var parts := key.split("|")
 		var vname := parts[2]
-		if not bank.boxes.has(vname):
+		var bl: Array = bank.boxes_for(vname)
+		if bl.is_empty():
 			continue
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
+		var fine := Bank.Fine.on()
 		var bkey := parts[0] + "|" + parts[1]
 		if not bodies.has(bkey):
 			var body := StaticBody3D.new()
@@ -1078,14 +1155,14 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			croot.add_child(body)
 			bodies[bkey] = body
 		var b: StaticBody3D = bodies[bkey]
-		var bl: Array = bank.boxes[vname]
 		for xf: Transform3D in buckets[key]:
 			var rot := xf.basis.orthonormalized()
+			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
-				var skey := "%s|%d" % [vname, k]
+				var skey := "%s|%d|%.2f" % [vname, k, qs]
 				if not shapes.has(skey):
 					var bs := BoxShape3D.new()
-					bs.size = (bl[k][1] as Vector3) * sc
+					bs.size = (bl[k][1] as Vector3) * qs
 					shapes[skey] = bs
 				var o := b.create_shape_owner(b)
 				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
@@ -1396,6 +1473,8 @@ func _cull_from_outside(focus: Array[Vector3]) -> void:
 		_out_cull.clear()                # gathered as the player leaves: the valley's meshes as they are now
 		for n: Node in find_children("*", "GeometryInstance3D", true, false):
 			var gi := n as GeometryInstance3D
+			if field_nodes != null and field_nodes.is_ancestor_of(gi):
+				continue                     # the whole world's trees, not the valley's: they go where the lenses go
 			var end0 := gi.visibility_range_end
 			if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or (end0 > 0.0 and end0 <= OUTSIDE_REACH_M) \
 					or gi.name == &"MountainHorizonVista2km" or gi.name == TOWN_NODE:   # the horizon tier stays; and the town, a landmark from every hill
@@ -1408,9 +1487,9 @@ func _cull_from_outside(focus: Array[Vector3]) -> void:
 	_out_culled = outside
 	var r2 := OUTSIDE_REACH_M * OUTSIDE_REACH_M
 	for rec: Array in _out_cull:
-		var gi: GeometryInstance3D = rec[0]
-		if not is_instance_valid(gi):
+		if not is_instance_valid(rec[0]):
 			continue
+		var gi: GeometryInstance3D = rec[0]
 		var near := not outside
 		if outside:
 			var c: Vector2 = rec[1]

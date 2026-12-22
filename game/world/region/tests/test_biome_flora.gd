@@ -8,7 +8,7 @@ extends SceneTree
 ##   D on a page, the scatter picks each point's flora by RegionDesign.biome_pick: across a biome border the share of
 ##     biome A's variants falls off over 20 m or more, interfingered (the draws switch back and forth), never at a line;
 ##     the same page twice gives the same flora;
-##   E draw calls: the distinct tree species a block holds (near MultiMeshes, far MultiMeshes, shadow sets).
+##   E draw calls: the kinds of far tree in the whole country (one MultiMesh each); what one block holds is printed.
 ## godot --headless --path game --script res://world/region/tests/test_biome_flora.gd [-- digest_only=1]
 
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
@@ -64,11 +64,15 @@ func _run() -> void:
 		if a == "digest_only=1":
 			digest_only = true
 	var t0 := Time.get_ticks_msec()
+	# A judges the scatter (which tree stands where) with the voxel meshes it was fixed with; the fine meshes
+	# (world/nature) take over for the rest.
+	OS.set_environment("REALM_FINE_FLORA", "0")
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
 	var dg := bel_digest(vw.overworld)
 	print("     Belorgard flora digest %s (%d ms)" % [dg, Time.get_ticks_msec() - t0])
+	OS.set_environment("REALM_FINE_FLORA", "")
 	if digest_only:
 		quit(0)
 		return
@@ -421,7 +425,9 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 					var v := key.get_slice("|", 2)
 					all[v] = int(all.get(v, 0)) + (buckets[key] as Array).size()
 					if vw.overworld.bank.is_tree(v):
-						species[v] = true
+						# Near and middle trees are one MultiMesh a species for the whole world (FloraField): what a block
+						# adds to a view is its far meshes, which look-alikes share.
+						species[vw.overworld.bank.far_key(v)] = true
 					else:
 						unders[v] = true
 				per_block.append([species.size(), unders.size(), buckets])
@@ -448,4 +454,15 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 	var nb := (runs[0][0] as Array).size()
 	print("     page flora: %s" % str(runs[0][1]))
 	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
-	_ok(new_max <= 10, "E tree species a block (at most 10 where three biomes meet) (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	print("     E kinds of far tree in one block: biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	# Each kind of far tree is one MultiMesh for the whole world (FloraField), so what a view can draw is the count of kinds, not
+	# blocks times kinds: this bounds it whatever the plan puts side by side.
+	var far_all := {}
+	var fd: Dictionary = vw.overworld.bank.region.get(&"data")
+	for bid: String in (fd["biomes"] as Dictionary):
+		for role: String in ["trees", "waterside"]:
+			for v2: String in (((fd["biomes"] as Dictionary)[bid] as Dictionary).get(role, {}) as Dictionary):
+				for v3: String in [v2] + ((fd.get("ages", {}) as Dictionary).get(v2, []) as Array):
+					if v3 != "":
+						far_all[vw.overworld.bank.far_shape_of(vw.overworld.bank.far_key(v3))[0]] = true
+	_ok(far_all.size() <= 30, "E outlines of far tree over all %d biomes: %d, a draw call each for the whole country (at most 30)" % [(fd["biomes"] as Dictionary).size(), far_all.size()])
