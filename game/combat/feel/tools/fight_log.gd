@@ -21,6 +21,10 @@ extends SceneTree
 ##             openings (recover, reeling) and ripostes every parry.
 ## The fight ends in a win (every foe down; Ser Aldric yields), a loss (the hero is downed) or a loss on time.
 
+## style=directional: the same players with combat.style = directional: they cut from all four sides and guard the side
+## they see the blow come from (new reads it right 7 times in 10, skilled 19 in 20); combat.directional_assist as the
+## journey has it.
+
 const AIM_RATE := 9.0
 const DT := 1.0 / 60.0
 const STRIP_PRE := 7              # frames of a strip before its event (0.23 s: the coil and the strike)
@@ -31,6 +35,8 @@ const STRIP_STEP := 2
 const RES := Vector2i(1280, 720)
 
 var _enc := "bandits"
+var _style: StringName = &"simple"
+var _side: StringName = &""              # directional: the side the planned guard meets
 var _policies: Array[String] = ["careless", "new", "skilled"]
 var _runs := 4
 var _seed := 7
@@ -94,6 +100,7 @@ func _initialize() -> void:
 						at = at[path[i]] as Dictionary
 					at[path[path.size() - 1]] = float(one.get_slice(":", 1))
 					_note("set %s" % one)
+			"style": _style = StringName(kv[1])
 			"wall": _wall_s = float(kv[1])
 			"view":
 				_views = kv[1].split(",", false)
@@ -629,6 +636,10 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			th_d = d
 			threat = r
 	var fsm: Object = a.get("fsm")
+	if _style != &"simple" and a.get("input_style") != _style:
+		var spc: Variant = _lv.get("player_ctrl")
+		(spc.get("combat") as CombatInput).style = _style
+		a.call("command", &"prefs", {"style": _style})
 	var vit: Object = a.get("vitals")
 	var tp: Vector3 = tgt.get("feet", tgt.get("pos", hero))
 	var to := Vector3(tp.x - hero.x, 0.0, tp.z - hero.z)
@@ -676,7 +687,7 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	# Guard.
 	var want_block := _plan_block_at >= 0.0 and _t >= _plan_block_at and _t <= _plan_block_until
 	if want_block and not blocking:
-		a.call("command", &"block", {"on": true})
+		a.call("command", &"block", {"on": true, "dir": _side if _style == &"directional" else &""})
 		if int(fsm.get("state")) == ActionFSM.State.BLOCK:
 			_event("guard_up", {})
 	elif not want_block and blocking:
@@ -737,7 +748,10 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 		go = false
 	if not go:
 		return
-	a.call("command", &"attack_press", {"dir": &"auto"})
+	var cut: StringName = &"auto"
+	if _style == &"directional":
+		cut = [&"right", &"left", &"overhead", &"thrust"][int(_rand(run, 9) * 3.99)]
+	a.call("command", &"attack_press", {"dir": cut})
 	if heavy:
 		_heavy_hold = _t + 0.45
 	else:
@@ -762,6 +776,11 @@ func _plan_guard(at: float, until: float) -> void:
 func _react(policy: String, run: int, threat: Dictionary) -> void:
 	var w := float(threat.get("windup_sec", 0.5))
 	var heavy := bool(threat.get("heavy", false))
+	var who: Variant = threat.get("node", null)
+	if _style == &"directional" and who is RigActor and is_instance_valid(who):
+		_side = CombatRules.guard_side((who as RigActor).fsm.dir)
+		if _rand(run, 31) > (0.7 if policy == "new" else 0.95):
+			_side = [&"right", &"left", &"overhead", &"thrust"][int(_rand(run, 32) * 3.99)]
 	var contact := _t + w * (1.0 - float(threat.get("windup_frac", 0.0)))
 	match policy:
 		"careless":

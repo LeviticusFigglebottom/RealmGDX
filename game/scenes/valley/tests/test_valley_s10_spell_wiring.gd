@@ -96,8 +96,12 @@ func _run() -> void:
 	var after_h := heard.size()
 	if cast_ev != null:
 		lv._unhandled_input(cast_ev)
-	for _i in 3:
+	var gesture := lv.player_actor.fsm.is_attack()     # the body makes the gesture; the spell leaves as it lands
+	for _i in 60:
 		await physics_frame
+		if not heard.is_empty():
+			break
+	_ok(gesture, "V1 the cast key moves the body, not only the spell")
 	var mine := heard.filter(func(h: Array) -> bool: return int(h[1]) == lv.local_slot)
 	_ok(String(st.get("archetype", "")) == "spell_staff" and without == 0 and after_h == 0 and mine.size() == 1,
 		"V1 the cast key casts for slot %d with the staff in hand (%s); none without it (%d), none from H (%d)" % [lv.local_slot, str(heard), without, after_h])

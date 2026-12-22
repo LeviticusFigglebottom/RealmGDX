@@ -123,10 +123,6 @@ const ELECTION_OPS: Array[StringName] = [
 	&"election_smear", &"election_speech", &"election_tally",
 ]
 
-const REALM_DIRECTIVE_KINDS: Array[String] = [
-	"raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall",
-]
-
 var _session: Object = null          # ValleySession (duck-typed to avoid cyclic preload)
 var last_results: Dictionary = {}    # player_slot: int -> Dictionary
 var command_history: Array[Dictionary] = []
@@ -336,7 +332,7 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 	# 5. Built-in `&"set_directive"`: Chronicle DirectiveDesk for realm decrees, else CompanionParty orders
 	if op == &"set_directive":
 		var dir_id := String(a.get("directive", "")).strip_edges().to_lower()
-		if dir_id in REALM_DIRECTIVE_KINDS:
+		if DirectiveDesk.is_directive(dir_id):
 			var desk: Object = _session.call(&"directive_desk")
 			if desk == null:
 				return {"ok": false, "error": "no directive desk"}

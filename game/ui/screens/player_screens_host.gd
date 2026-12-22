@@ -250,6 +250,7 @@ func _ensure_ui() -> void:
 	_win = UiWindow.new()
 	_win.name = "HubWindow"
 	_win.configure({
+		extra_below = true,
 		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
 		reserve_subtitle = true, title_lines = 1,
@@ -567,7 +568,13 @@ func bind_all(ctx: Dictionary) -> void:
 		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
 	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
 	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
-	_defer(&"crafting", func(s: Control) -> void: (s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats))
+	_defer(&"crafting", func(s: Control) -> void:
+		if chronicle != null and chronicle.has_method(&"get_year"):
+			(s as CraftingScreen).bench_year = int(chronicle.call(&"get_year"))
+			for st_v: Variant in chronicle.call(&"get_settlements"):
+				if int((st_v as Dictionary).get("id", 0)) == setl_id:
+					(s as CraftingScreen).bench_place = String((st_v as Dictionary).get("name", ""))
+		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats))
 	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs))
 
 	var has_m7_keys := _ctx_has_m7_keys(ctx)

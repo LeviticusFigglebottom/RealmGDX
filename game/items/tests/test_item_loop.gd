@@ -111,7 +111,7 @@ func _go() -> void:
 	var cost := shop.ask(want)
 	var b := shop.buy(want)
 	u.check(bool(b.get("ok", false)) and s.purse.coin(0) == 2000 - cost and g.item(int(b["item_id"])) != null and shop.stock.size() == names.size() - 1
-			and not want.is_stolen(), "IL4 bought for %d copper, and it is off the rack" % cost, b)
+			and not want.is_stolen(), "IL4 bought for %d coin, and it is off the rack" % cost, b)
 	var pay := shop.pays(want)
 	var sl := shop.sell(int(b["item_id"]))
 	u.check(bool(sl.get("ok", false)) and pay < cost and s.purse.coin(0) == 2000 - cost + pay and shop.stock.size() == names.size(), "IL4 sold back for %d: he must live too, and it hangs there again" % pay)

@@ -10,6 +10,7 @@ extends SessionCardsModel
 ## Every mutation routes strictly through `ValleySession.submit_sim_command()` (`SessionCardsModel.submit()`).
 ## MULTIPLAYER_READY: strictly per `player_slot`; zero Nodes, zero Controls, zero singletons, zero raw RNG.
 
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const FORMAT := "realm-homestead-family-model/1"
 
 
@@ -94,6 +95,8 @@ func summary_card() -> Dictionary:
 	var children_n := (fm.get("children", []) as Array).size() if fm.get("children") is Array else 0
 	var pets_n := (fm.get("pets", {}) as Dictionary).size() if fm.get("pets") is Dictionary else 0
 	var full_name := String(fm.get("full_name", ""))
+	if PlayerWords.hero_name(player_slot) != "" and int(fm.get("generation", 1)) <= 1:   # the founder is the hero, not the family table's stand-in
+		full_name = PlayerWords.hero_name(player_slot)
 	var gen := int(fm.get("generation", 1))
 	var season := liv.season_now() if liv != null else "spring"
 	var estate_ids: Array[int] = []

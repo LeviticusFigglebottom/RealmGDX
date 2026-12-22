@@ -1095,6 +1095,9 @@ func apply_player_melee_hit(
 		"archetype": arch,
 		"attacker_slot": attacker_slot,
 		"attacker_pos": attacker_pos,
+		"style": String(moveset.get("style", "simple")),
+		"swing": String(moveset.get("swing", "")),
+		"windup_s": float(moveset.get("windup_s", 1.0)),
 	})
 
 
@@ -1216,7 +1219,14 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# A heavy swing in its active frames is not stopped by a light blow (hyper-armour, as for the hero).
 	if body != null and body.fsm.hyper_armour():
 		poise_dmg *= 0.3
-	if bool(target.get("blocking", false)) and String(target.get("state", "")) != "staggered":
+	var guarded := bool(target.get("blocking", false))
+	if guarded and String(params.get("style", "simple")) == "directional":
+		# He guards the side he reads or guesses; a cut from another side goes past his shield.
+		var from_side := StringName(String(params.get("swing", "")))
+		guarded = CombatRules.npc_guards(from_side, float(params.get("windup_s", 1.0)), float(target.get("skill", 0.5)),
+			StringName(String(target.get("last_cut", ""))), hash([tid, int(target.get("hits_taken", 0))]))
+		target["last_cut"] = String(from_side)
+	if guarded and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
 			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)))
 			guard_broken = true
