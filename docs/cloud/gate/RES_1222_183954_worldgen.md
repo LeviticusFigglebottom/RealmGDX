@@ -1,9 +1,9 @@
-# Result 1222_183954_worldgen (part, 19:29 UTC)
+# Result 1222_183954_worldgen (part, 19:30 UTC)
 - branch: claude/prod-worldgen2 @ 531507db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 3 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
 
 - `test_m8_city_structures` does not exist; its nearest name, `test_m8_city_structures_integrated`, was run.
-- test_house_room is run on the base trial-s4b b10a31ee as well, to see whether the red is new.
+- test_house_room is new on this branch (trial-s4b b10a31ee has no such file), so there is no base to compare with.
 
 test_ways_ridden, the lines asked for (9 leading blanks, 'gates gone through', the sums and any FAIL):
 ```
