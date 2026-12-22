@@ -37,12 +37,12 @@ const GOOD_LABELS := {
 
 const STRINGS := {
 	"ui.market.title": "Market & Price Board",
-	"ui.market.sec_board": "DAILY PRICE SLATE",
-	"ui.market.sec_office": "MERCHANT LEDGER",
+	"ui.market.sec_board": "Today's prices",
+	"ui.market.sec_office": "The merchant",
 	"ui.market.tab_buy": "BUY",
-	"ui.market.tab_sell": "SELL",
-	"ui.market.btn_buy": "BUY GOODS",
-	"ui.market.btn_sell": "SELL ITEM",
+	"ui.market.tab_sell": "Sell",
+	"ui.market.btn_buy": "Buy",
+	"ui.market.btn_sell": "Sell",
 	"ui.market.closed": "Stalls shuttered while the settlement is under threat.",
 	"ui.market.empty_board": "No goods chalked on the price board today.",
 	"ui.market.empty_sell": "Nothing in your satchel this merchant will buy.",
@@ -988,7 +988,7 @@ func _render_office() -> void:
 	ohdr.theme_type_variation = "SectionLabel"
 	var trader_nm: String = String(_market_state.get("merchant_name", "Factor"))
 	var fence_tag: String = " · FENCE" if bool(_market_state.get("is_fence", false)) else ""
-	ohdr.text = "%s · %s%s" % [tr_key("ui.market.sec_office"), trader_nm.to_upper(), fence_tag]
+	ohdr.text = "%s · %s%s" % [tr_key("ui.market.sec_office"), trader_nm, fence_tag]
 	_office_box.add_child(ohdr)
 
 	if bool(_market_state.get("closed", false)):

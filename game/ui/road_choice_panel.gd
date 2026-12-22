@@ -1,7 +1,7 @@
 class_name RoadChoicePanel
 extends Control
-## The first question of a new journey, asked properly (lane prod-first-look): a gilt panel low on the screen with the
-## valley still in sight above it, the question, and two large plaques side by side. Each plaque names its key as the
+## The first question of a new journey, asked properly (lane prod-first-look): a gilt panel at the left of the
+## screen, so the player sees themselves arrive beside it, the question, and two large plaques one over the other. Each plaque names its key as the
 ## player has it bound (`dialogue_choice_1` / `dialogue_choice_2`); left / right and the confirm key, a pad, or the
 ## mouse work too; the back key leaves the question for later (it waits on the corner card and in the journal).
 ##
@@ -19,7 +19,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const KeyCap := preload("res://ui/kit/ui_keycap.gd")
 
-const WIDTH := 1000.0
+const WIDTH := 540.0
 const PICK_ACTIONS: Array[StringName] = [&"dialogue_choice_1", &"dialogue_choice_2"]
 const CONFIRM_ACTIONS: Array[StringName] = [&"ui_accept", &"dialogue_confirm", &"interact"]
 const LEFT_ACTIONS: Array[StringName] = [&"ui_left", &"dialogue_prev", &"ui_up"]
@@ -104,23 +104,23 @@ func _build() -> void:
 	var body := Label.new()
 	body.name = "Body"
 	body.text = String(_offer.get("body", ""))
-	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size.x = 600.0
+	body.custom_minimum_size.x = 380.0
 	col.add_child(body)
 
-	var row := HBoxContainer.new()
+	var row := VBoxContainer.new()
 	row.name = "Plaques"
-	row.add_theme_constant_override(&"separation", 18)
+	row.add_theme_constant_override(&"separation", 10)
 	col.add_child(row)
 	for i in _ids.size():
 		var id := _ids[i]
 		row.add_child(_plaque(i, id, String(_offer.get(id, "")), String(_offer.get(id + "_hint", ""))))
 
-	var foot := HBoxContainer.new()
+	var foot := HFlowContainer.new()
 	foot.name = "Foot"
-	foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	foot.add_theme_constant_override(&"separation", 8)
+	foot.alignment = FlowContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override(&"h_separation", 8)
+	foot.add_theme_constant_override(&"v_separation", 6)
 	col.add_child(foot)
 	var pad: bool = KeyCap.pad_connected()
 	var parts: Array = [[&"ui_accept", "Choose the lit one"], [&"menu_back", "Decide later, from your journal"]]
@@ -190,7 +190,7 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	var h := Label.new()
 	h.text = hint
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	h.add_theme_font_size_override(&"font_size", Metrics.font(16.0, text_scale, Metrics.FLOOR_BODY))
+	h.add_theme_font_size_override(&"font_size", Metrics.font(19.0, text_scale, Metrics.FLOOR_BODY))
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(h)
 	m.minimum_size_changed.connect(func() -> void: _layout.call_deferred())
@@ -208,7 +208,8 @@ func _layout() -> void:
 		buttons[i].custom_minimum_size.y = _inners[i].get_combined_minimum_size().y
 	panel.reset_size()
 	panel.size.x = w
-	panel.position = Vector2((canvas.x - w) * 0.5, maxf(safe.position.y, safe.end.y - panel.size.y)).round()
+	# Left of the figure, which stands at the middle of the screen; on a narrow screen it gives way downward instead.
+	panel.position = Vector2(safe.position.x + minf(48.0, safe.size.x * 0.03), maxf(safe.position.y, (safe.end.y + safe.position.y - panel.size.y) * 0.62)).round()
 
 
 func _focus(i: int) -> void:

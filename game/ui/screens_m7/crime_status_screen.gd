@@ -24,12 +24,12 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"bounties", &"disguise", &"underworld", &"docket"]
 
 const DEFENSE_LABELS := {
-	"plead_guilty": "PLEAD GUILTY",
-	"argue_alibi": "ARGUE ALIBI",
+	"plead_guilty": "Plead guilty",
+	"argue_alibi": "Argue alibi",
 	"challenge_witness": "CHALLENGE WIT.",
-	"bribe_magistrate": "BRIBE JUDGE",
-	"invoke_faction_patron": "CALL PATRON",
-	"demand_ordeal": "ORDEAL",
+	"bribe_magistrate": "Bribe judge",
+	"invoke_faction_patron": "Call patron",
+	"demand_ordeal": "Ordeal",
 }
 
 const STRINGS := {
@@ -39,11 +39,11 @@ const STRINGS := {
 	"ui.crime.tab_disguise": "Disguise",
 	"ui.crime.tab_underworld": "Fence",
 	"ui.crime.tab_docket": "Docket",
-	"ui.crime.sec_left": "BOUNTIES & DISGUISE COVER",
-	"ui.crime.sec_right": "TRIAL DOCKET & UNDERWORLD FENCES",
-	"ui.crime.btn_pay_fine": "PAY FINE",
-	"ui.crime.btn_drop_cover": "DROP COVER",
-	"ui.crime.btn_resolve": "RESOLVE TRIAL",
+	"ui.crime.sec_left": "You and the watch",
+	"ui.crime.sec_right": "The court, and those who buy no questions asked",
+	"ui.crime.btn_pay_fine": "Pay fine",
+	"ui.crime.btn_drop_cover": "Drop cover",
+	"ui.crime.btn_resolve": "Resolve trial",
 	"ui.crime.empty_session": "No court has your name on its rolls.",
 	"ui.crime.clean_writ": "Your writ is clean: no bounty stands against you in any jurisdiction.",
 	"ui.crime.no_trial": "No court has summoned you; no trial waits on your name.",
@@ -409,7 +409,7 @@ func resolve_active_trial() -> Dictionary:
 	var docket_d: Dictionary = res.get("docket", {}) if (res.get("docket") is Dictionary) else {}
 	var verdict_s := String(docket_d.get("verdict", res.get("verdict", "settled")))
 	res["verdict"] = verdict_s
-	_status_message = "Verdict delivered: %s." % verdict_s.replace("_", " ").to_upper()
+	_status_message = "Verdict delivered: %s." % verdict_s.replace("_", " ")
 	command_emitted.emit(player_slot, cmd)
 	trial_resolved.emit(player_slot, res)
 	refresh()
@@ -724,7 +724,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.crime.tab_" + String(tid)).to_upper()
+		tb.text = tr_key("ui.crime.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)

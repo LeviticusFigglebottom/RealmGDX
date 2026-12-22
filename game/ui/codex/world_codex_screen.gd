@@ -1,26 +1,16 @@
 class_name WorldCodexScreen
 extends Control
-## Museum-Grade Upright `UiSkin`-Themed Interactive World Codex & Living Compendium Screen
-## natively inside `game/ui/codex/` for REALM: Living World (`RealmGDX`).
-##
-## Features:
-##   - Live switchable `UiSkin` themes (`hearthfolk`, `imperial`, `dark` — and any JOB-036 skin)
-##     strictly preserving §3 hard rules: upright text ONLY (0 rotated controls), content_margin >= 26 px,
-##     WCAG 2.1 body & badge contrast >= 4.5:1, EB Garamond body & Cinzel uppercase labels.
-##   - 6 Chapter Tabs with live completion progress bars, case-insensitive Search Bar, Filter Pills,
-##     scrollable Entry Index, and Illuminated Right-Hand Detail Folio rendering:
-##       * Live 2D `HeraldryGenerator` heater-shield `ImageTexture` & official medieval blazon
-##       * Deterministic 2D Biome Climate & Acoustic Waveform Emblem medallions
-##       * Architecture Rollout & Masonry Blueprint elevation seals, Bestiary/Arcana/POI crests
-##       * Per-slot Fog-of-Lore vs Unlocked Field Notes + live Discover / Bookmark actions
-##   - Strictly MULTIPLAYER_READY: bound via explicit `viewer_slot: int`, ZERO player singletons,
-##     ZERO raw keys (`KEY_*`/`MOUSE_BUTTON_*`), ZERO raw RNG, ZERO `to_dict`/`from_dict`,
-##     ZERO orphan nodes on teardown.
+## The World Codex as a bound book (docs/UI_STYLE.md 6): a plum cover with iron corners, paper tabs for the chapters,
+## the contents on the left page and one entry on the right, with a woodcut, an illuminated initial and what the
+## reader has written down. The paper and ink follow the skin (hearthfolk, imperial, dark, any UiSkin).
+## One reader per screen: everything is bound to `viewer_slot`; nothing here holds world state.
 
 const Words := preload("res://ui/codex/codex_words.gd")
-const PlayerWords := preload("res://ui/kit/player_words.gd")
+const Plates := preload("res://ui/codex/codex_plates.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const GRAIN := "res://ui/textures/detail/vellum.png"
 const SUPPORTED_QUICK_SKINS: Array[String] = ["hearthfolk", "imperial", "dark"]
-const MAX_INDEX_ROWS := 64
+const MAX_INDEX_ROWS := 260
 
 signal entry_selected(entry_id: String)
 signal chapter_changed(chapter_id: String)
@@ -43,30 +33,20 @@ var _active_theme: Theme = null
 var _active_spec: Dictionary = {}
 var _ui_built: bool = false
 var _visible_entries: Array[Dictionary] = []
-var _medallion_cache: Dictionary = {} # key -> ImageTexture
 var _contrast_samples: Array[Dictionary] = []
 
 # Core UI node references (all strictly parented under `self`)
 var _outer_panel: PanelContainer = null
 var _root_vbox: VBoxContainer = null
-var _slot_tag_lbl: Label = null
+var _left_page: PanelContainer = null
+var _chapter_initial: Control = null
 var _title_lbl: Label = null
-var _subtitle_lbl: Label = null
-var _overall_tag_lbl: Label = null
-var _overall_pct_lbl: Label = null
-var _overall_bar: ProgressBar = null
-var _skin_buttons: Dictionary = {}    # skin_id -> Button
+var _chapter_sub_lbl: Label = null
 var _tab_row: HBoxContainer = null
 var _tab_buttons: Dictionary = {}     # chapter_id -> Button
-var _chapter_prog_row: HBoxContainer = null
-var _chapter_sub_lbl: Label = null
-var _chapter_pct_lbl: Label = null
-var _chapter_bar: ProgressBar = null
-var _inset_summary_lbl: Label = null
 var _toolbar_row: HBoxContainer = null
 var _search_edit: LineEdit = null
-var _clear_search_btn: Button = null
-var _filter_pills_box: HBoxContainer = null
+var _filter_pills_box: HFlowContainer = null
 var _sub_pills_box: HFlowContainer = null
 var _index_count_lbl: Label = null
 var _index_scroll: ScrollContainer = null
@@ -74,18 +54,19 @@ var _index_vbox: VBoxContainer = null
 var _index_row_buttons: Dictionary = {} # entry_id -> Button
 var _detail_panel: PanelContainer = null
 var _detail_vbox: VBoxContainer = null
+var _detail_scroll: ScrollContainer = null
 var _emblem_frame: PanelContainer = null
 var _emblem_tex: TextureRect = null
-var _detail_badges_row: HFlowContainer = null
+var _entry_initial: Control = null
 var _detail_title_lbl: Label = null
 var _detail_sub_lbl: Label = null
+var _blazon_lbl: Label = null
+var _facts_box: VBoxContainer = null
+var _notes_lbl: Label = null
+var _act_row: HBoxContainer = null
+var _state_lbl: Label = null
 var _discover_btn: Button = null
 var _bookmark_btn: Button = null
-var _blazon_banner: PanelContainer = null
-var _blazon_lbl: Label = null
-var _facts_grid: GridContainer = null
-var _notes_header_lbl: Label = null
-var _notes_rtl: RichTextLabel = null
 
 
 func _init(p_model: WorldCodexModel = null, p_slot: int = 0, p_skin: String = "hearthfolk", p_compact: bool = false) -> void:
@@ -108,15 +89,9 @@ func _ready() -> void:
 		refresh_all()
 
 
-func _exit_tree() -> void:
-	_medallion_cache.clear()
-
-
 func teardown() -> void:
-	_medallion_cache.clear()
 	_visible_entries.clear()
 	_index_row_buttons.clear()
-	_skin_buttons.clear()
 	_tab_buttons.clear()
 	_contrast_samples.clear()
 	_clear_children_immediate(self)
@@ -157,11 +132,7 @@ func apply_skin(p_skin_id: String, p_text_scale: float = 0.86, p_viewport_h: int
 	_active_spec = UiSkin.get_skin_spec(active_skin_id)
 	_active_theme = UiSkin.build_theme(active_skin_id, active_text_scale, active_viewport_h)
 	theme = _active_theme
-	if _outer_panel != null:
-		_outer_panel.theme = _active_theme
-
 	_apply_compact_control_styles()
-	_refresh_skin_buttons()
 	if model != null:
 		refresh_all()
 	skin_changed.emit(active_skin_id)
@@ -260,444 +231,391 @@ func get_selected_entry_id() -> String:
 
 
 # ==============================================================================
-# UI Tree Construction (Strictly Upright, Zero Horizontal Overflow)
+# The book: a plum cover with iron corners, two vellum pages, chapter tabs along the top edge (docs/UI_STYLE.md 6)
 # ==============================================================================
+
+## Type sizes in design units (UiMetrics), times the player's text scale.
+func _px(du: float, floor_du: int = 15) -> int:
+	return maxi(floor_du, int(round((du if not compact_inset_mode else du * 0.84) * active_text_scale)))
+
+
+func _label(du: float, font: String, role: String, wrap := false) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override(&"font", UiSkin.load_font(font))
+	l.set_meta(&"du", du)
+	l.set_meta(&"role", role)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
 
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
 	_ui_built = true
+	var small := compact_inset_mode
 
 	_outer_panel = PanelContainer.new()
 	_outer_panel.name = "CodexOuterFolio"
-	_outer_panel.clip_contents = true
 	_outer_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_outer_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_outer_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_outer_panel)
 
 	_root_vbox = VBoxContainer.new()
 	_root_vbox.name = "CodexRootVBox"
-	_root_vbox.add_theme_constant_override("separation", 5 if compact_inset_mode else 7)
-	_root_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_root_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_root_vbox.add_theme_constant_override("separation", 0)
 	_outer_panel.add_child(_root_vbox)
 
-	# 1. Masthead Header Band
-	var hdr_row := HBoxContainer.new()
-	hdr_row.name = "MastheadRow"
-	hdr_row.add_theme_constant_override("separation", 10)
-	hdr_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_root_vbox.add_child(hdr_row)
-
-	var hdr_left := VBoxContainer.new()
-	hdr_left.add_theme_constant_override("separation", 1)
-	hdr_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr_left.custom_minimum_size = Vector2(120, 0)
-	hdr_row.add_child(hdr_left)
-
-	_slot_tag_lbl = Label.new()
-	_slot_tag_lbl.theme_type_variation = "SectionLabel"
-	_slot_tag_lbl.clip_text = true
-	_slot_tag_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_slot_tag_lbl.text = "The Codex"
-	hdr_left.add_child(_slot_tag_lbl)
-
-	_title_lbl = Label.new()
-	_title_lbl.theme_type_variation = "TitleLabel"
-	_title_lbl.clip_text = true
-	_title_lbl.text = "What is known of the realm"
-	_title_lbl.add_theme_font_size_override("font_size", 18 if compact_inset_mode else 24)
-	hdr_left.add_child(_title_lbl)
-
-	_subtitle_lbl = Label.new()
-	_subtitle_lbl.theme_type_variation = "SubtitleLabel"
-	_subtitle_lbl.clip_text = true
-	_subtitle_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
-	_subtitle_lbl.text = ""
-	hdr_left.add_child(_subtitle_lbl)
-
-	var hdr_right := VBoxContainer.new()
-	hdr_right.add_theme_constant_override("separation", 3)
-	hdr_right.custom_minimum_size = Vector2(168 if compact_inset_mode else 296, 0)
-	hdr_right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hdr_row.add_child(hdr_right)
-
-	if not compact_inset_mode:
-		var skin_row := HBoxContainer.new()
-		skin_row.alignment = BoxContainer.ALIGNMENT_END
-		skin_row.add_theme_constant_override("separation", 4)
-		hdr_right.add_child(skin_row)
-
-		var skin_lbl := Label.new()
-		skin_lbl.theme_type_variation = "SectionLabel"
-		skin_lbl.add_theme_font_size_override("font_size", 12)
-		skin_lbl.text = "Page"
-		skin_row.add_child(skin_lbl)
-
-		for sid: String in SUPPORTED_QUICK_SKINS:
-			var sb := Button.new()
-			sb.text = sid.to_upper()
-			sb.pressed.connect(func() -> void: apply_skin(sid, active_text_scale, active_viewport_h))
-			skin_row.add_child(sb)
-			_skin_buttons[sid] = sb
-
-	var prog_top := HBoxContainer.new()
-	prog_top.add_theme_constant_override("separation", 6)
-	hdr_right.add_child(prog_top)
-
-	_overall_tag_lbl = Label.new()
-	_overall_tag_lbl.theme_type_variation = "SectionLabel"
-	_overall_tag_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_overall_tag_lbl.text = "WRITTEN DOWN"
-	_overall_tag_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	prog_top.add_child(_overall_tag_lbl)
-
-	_overall_pct_lbl = Label.new()
-	_overall_pct_lbl.theme_type_variation = "SectionLabel"
-	_overall_pct_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_overall_pct_lbl.text = ""
-	prog_top.add_child(_overall_pct_lbl)
-
-	_overall_bar = ProgressBar.new()
-	_overall_bar.min_value = 0.0
-	_overall_bar.max_value = 100.0
-	_overall_bar.value = 0.0
-	_overall_bar.show_percentage = false
-	_overall_bar.custom_minimum_size = Vector2(0, 8 if compact_inset_mode else 9)
-	hdr_right.add_child(_overall_bar)
-
-	var top_sep := HSeparator.new()
-	top_sep.add_theme_constant_override("separation", 4)
-	_root_vbox.add_child(top_sep)
-
-	# 2. Chapter Tab Ribbon (full mode)
 	_tab_row = HBoxContainer.new()
 	_tab_row.name = "ChapterTabsRow"
-	_tab_row.add_theme_constant_override("separation", 4)
-	_tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tab_row.visible = not compact_inset_mode
+	_tab_row.add_theme_constant_override("separation", 3)
+	_tab_row.visible = not small
 	_root_vbox.add_child(_tab_row)
 	_sync_chapter_tabs()
 
-	# Chapter Progress Banner (full mode) OR compact Chapter Rollout/Band Strip (inset mode)
-	_chapter_prog_row = HBoxContainer.new()
-	_chapter_prog_row.add_theme_constant_override("separation", 10)
-	_chapter_prog_row.visible = not compact_inset_mode
-	_root_vbox.add_child(_chapter_prog_row)
+	var spread := HBoxContainer.new()
+	spread.name = "FolioSpread"
+	spread.add_theme_constant_override("separation", 0)
+	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_root_vbox.add_child(spread)
 
-	_chapter_sub_lbl = Label.new()
-	_chapter_sub_lbl.theme_type_variation = "SubtitleLabel"
-	_chapter_sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_chapter_sub_lbl.clip_text = true
-	_chapter_sub_lbl.add_theme_font_size_override("font_size", 13)
-	_chapter_prog_row.add_child(_chapter_sub_lbl)
+	_left_page = _make_page("IndexColumnPanel", false, 0.42)
+	spread.add_child(_left_page)
+	_detail_panel = _make_page("DetailFolioPanel", true, 0.58)
+	spread.add_child(_detail_panel)
+	_build_left_page()
+	_build_right_page()
 
-	_chapter_pct_lbl = Label.new()
-	_chapter_pct_lbl.theme_type_variation = "SectionLabel"
-	_chapter_pct_lbl.add_theme_font_size_override("font_size", 12)
-	_chapter_pct_lbl.text = ""
-	_chapter_prog_row.add_child(_chapter_pct_lbl)
 
-	_chapter_bar = ProgressBar.new()
-	_chapter_bar.min_value = 0.0
-	_chapter_bar.max_value = 100.0
-	_chapter_bar.value = 0.0
-	_chapter_bar.show_percentage = false
-	_chapter_bar.custom_minimum_size = Vector2(150, 8)
-	_chapter_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_chapter_prog_row.add_child(_chapter_bar)
+func _make_page(node_name: String, on_the_right: bool, share: float) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.name = node_name
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pc.size_flags_stretch_ratio = share
+	pc.draw.connect(_draw_page_shade.bind(pc, on_the_right))
+	return pc
 
-	_inset_summary_lbl = Label.new()
-	_inset_summary_lbl.theme_type_variation = "SectionLabel"
-	_inset_summary_lbl.clip_text = true
-	_inset_summary_lbl.add_theme_font_size_override("font_size", 12)
-	_inset_summary_lbl.visible = compact_inset_mode
-	_root_vbox.add_child(_inset_summary_lbl)
 
-	# 3. Search & Filter Pill Toolbar (full mode)
+## The page rounds into the binding: a shade at the gutter that thins out over the page.
+func _draw_page_shade(pc: PanelContainer, on_the_right: bool) -> void:
+	var w := minf(54.0, pc.size.x * 0.12)
+	var steps := 18
+	for i in steps:
+		var a := 0.34 * pow(1.0 - float(i) / float(steps), 2.2)
+		var x := float(i) * w / float(steps)
+		if not on_the_right:
+			x = pc.size.x - x - w / float(steps)
+		pc.draw_rect(Rect2(x, 0, w / float(steps) + 0.6, pc.size.y), Color(0.10, 0.05, 0.02, a))
+
+
+## The initial a scribe would paint: gold leaf on lapis and vermilion.
+func _make_initial(side: float) -> Control:
+	var t := TextureRect.new()
+	t.texture = Art.tex("manuscript/initial")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(side, side)
+	t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.name = "Glyph"
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override(&"font", UiSkin.load_font(Art.FONT_TITLE))
+	l.add_theme_font_size_override(&"font_size", int(side * 0.74))
+	l.add_theme_color_override(&"font_color", Color("#ffe9a6"))
+	l.add_theme_color_override(&"font_outline_color", Color("#4a2408"))
+	l.add_theme_constant_override(&"outline_size", 7)
+	t.add_child(l)
+	return t
+
+
+func _build_left_page() -> void:
+	var small := compact_inset_mode
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	_left_page.add_child(v)
+
+	var head := HBoxContainer.new()
+	head.name = "ChapterHead"
+	head.add_theme_constant_override("separation", 14)
+	v.add_child(head)
+	_chapter_initial = _make_initial(40.0 if small else 66.0)
+	head.add_child(_chapter_initial)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.add_theme_constant_override("separation", 0)
+	head.add_child(hv)
+	_title_lbl = _label(31, Art.FONT_TITLE, "ink", true)
+	hv.add_child(_title_lbl)
+	_chapter_sub_lbl = _label(18, Art.FONT_BODY_ITALIC, "muted", true)
+	hv.add_child(_chapter_sub_lbl)
+
 	_toolbar_row = HBoxContainer.new()
 	_toolbar_row.name = "ToolbarRow"
-	_toolbar_row.add_theme_constant_override("separation", 6)
-	_toolbar_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_toolbar_row.visible = not compact_inset_mode
-	_root_vbox.add_child(_toolbar_row)
-
+	_toolbar_row.add_theme_constant_override("separation", 8)
+	_toolbar_row.visible = not small
+	v.add_child(_toolbar_row)
 	_search_edit = LineEdit.new()
 	_search_edit.name = "CodexSearchBar"
-	_search_edit.placeholder_text = "Search the codex"
-	_search_edit.custom_minimum_size = Vector2(180, 28)
+	_search_edit.placeholder_text = "Look for a page"
+	_search_edit.clear_button_enabled = true
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_search_edit.add_theme_font_size_override("font_size", 13)
 	_search_edit.text_changed.connect(func(new_text: String) -> void:
 		search_query = new_text
 		if model != null:
-			_refresh_entries_and_detail()
-	)
+			_refresh_entries_and_detail())
 	_toolbar_row.add_child(_search_edit)
 
-	_clear_search_btn = Button.new()
-	_clear_search_btn.text = "Clear"
-	_clear_search_btn.pressed.connect(func() -> void: set_search_query(""))
-	_toolbar_row.add_child(_clear_search_btn)
-
-	_filter_pills_box = HBoxContainer.new()
-	_filter_pills_box.add_theme_constant_override("separation", 4)
-	_toolbar_row.add_child(_filter_pills_box)
-
+	_filter_pills_box = HFlowContainer.new()
+	_filter_pills_box.name = "FilterWords"
 	_sub_pills_box = HFlowContainer.new()
 	_sub_pills_box.name = "SubFilterPillsRow"
-	_sub_pills_box.add_theme_constant_override("h_separation", 4)
-	_sub_pills_box.add_theme_constant_override("v_separation", 3)
-	_sub_pills_box.visible = not compact_inset_mode
-	_root_vbox.add_child(_sub_pills_box)
-
-	# 4. Main Illuminated Two-Column Spread
-	var body_split := HBoxContainer.new()
-	body_split.name = "FolioSpread"
-	body_split.add_theme_constant_override("separation", 8 if compact_inset_mode else 12)
-	body_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_root_vbox.add_child(body_split)
-
-	# Left Column: Scrollable Entry Index
-	var index_panel := PanelContainer.new()
-	index_panel.name = "IndexColumnPanel"
-	index_panel.theme_type_variation = "InnerRecessPanel"
-	index_panel.clip_contents = true
-	index_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	index_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	index_panel.size_flags_stretch_ratio = 0.36 if compact_inset_mode else 0.35
-	body_split.add_child(index_panel)
-
-	var idx_outer_v := VBoxContainer.new()
-	idx_outer_v.add_theme_constant_override("separation", 4)
-	idx_outer_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	idx_outer_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	index_panel.add_child(idx_outer_v)
-
-	_index_count_lbl = Label.new()
-	_index_count_lbl.theme_type_variation = "SectionLabel"
-	_index_count_lbl.clip_text = true
-	_index_count_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_index_count_lbl.text = ""
-	idx_outer_v.add_child(_index_count_lbl)
+	for box: HFlowContainer in [_filter_pills_box, _sub_pills_box]:
+		box.add_theme_constant_override("h_separation", 12)
+		box.add_theme_constant_override("v_separation", 0)
+		box.visible = not small
+		v.add_child(box)
+	v.add_child(_hairline())
 
 	_index_scroll = ScrollContainer.new()
 	_index_scroll.name = "EntryIndexScroll"
-	_index_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_index_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_index_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	idx_outer_v.add_child(_index_scroll)
-
+	_index_scroll.follow_focus = true
+	v.add_child(_index_scroll)
 	_index_vbox = VBoxContainer.new()
 	_index_vbox.name = "EntryIndexList"
-	_index_vbox.add_theme_constant_override("separation", 2 if compact_inset_mode else 3)
+	_index_vbox.add_theme_constant_override("separation", 0)
 	_index_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_index_scroll.add_child(_index_vbox)
 
-	# Right Column: Illuminated Detail Folio
-	_detail_panel = PanelContainer.new()
-	_detail_panel.name = "DetailFolioPanel"
-	_detail_panel.theme_type_variation = "InnerRecessPanel"
-	_detail_panel.clip_contents = true
-	_detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_panel.size_flags_stretch_ratio = 0.64 if compact_inset_mode else 0.65
-	body_split.add_child(_detail_panel)
+	_index_count_lbl = _label(16, Art.FONT_BODY_ITALIC, "muted")
+	_index_count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_index_count_lbl)
 
-	_detail_vbox = VBoxContainer.new()
-	_detail_vbox.name = "DetailFolioVBox"
-	_detail_vbox.add_theme_constant_override("separation", 5 if compact_inset_mode else 7)
-	_detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_panel.add_child(_detail_vbox)
 
-	# Detail Top Hero Row (Emblem / Live 2D Heraldry Shield + Title & Actions)
-	var hero_row := HBoxContainer.new()
-	hero_row.add_theme_constant_override("separation", 10 if compact_inset_mode else 14)
-	hero_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_vbox.add_child(hero_row)
+func _build_right_page() -> void:
+	var small := compact_inset_mode
+	var v := VBoxContainer.new()
+	v.name = "DetailFolioVBox"
+	v.add_theme_constant_override("separation", 8)
+	_detail_panel.add_child(v)
+	_detail_vbox = v
 
 	_emblem_frame = PanelContainer.new()
-	_emblem_frame.name = "IlluminatedEmblemPlate"
-	_emblem_frame.custom_minimum_size = Vector2(74, 88) if compact_inset_mode else Vector2(138, 162)
-	_emblem_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hero_row.add_child(_emblem_frame)
-
+	_emblem_frame.name = "WoodcutPlate"
+	v.add_child(_emblem_frame)
 	_emblem_tex = TextureRect.new()
 	_emblem_tex.name = "EmblemTextureRect"
 	_emblem_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_emblem_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_emblem_tex.custom_minimum_size = Vector2(64, 76) if compact_inset_mode else Vector2(128, 152)
+	_emblem_tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_emblem_tex.custom_minimum_size = Vector2(0, 118.0 if small else 268.0)
 	_emblem_frame.add_child(_emblem_tex)
 
-	var hero_meta := VBoxContainer.new()
-	hero_meta.add_theme_constant_override("separation", 3 if compact_inset_mode else 5)
-	hero_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_meta.custom_minimum_size = Vector2(80, 0)
-	hero_row.add_child(hero_meta)
+	var head := HBoxContainer.new()
+	head.name = "EntryHead"
+	head.add_theme_constant_override("separation", 14)
+	v.add_child(head)
+	_entry_initial = _make_initial(38.0 if small else 58.0)
+	head.add_child(_entry_initial)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.add_theme_constant_override("separation", 0)
+	head.add_child(hv)
+	_detail_title_lbl = _label(30, Art.FONT_TITLE, "ink", true)
+	hv.add_child(_detail_title_lbl)
+	_detail_sub_lbl = _label(18, Art.FONT_BODY_ITALIC, "accent", true)
+	hv.add_child(_detail_sub_lbl)
 
-	_detail_badges_row = HFlowContainer.new()
-	_detail_badges_row.add_theme_constant_override("h_separation", 4)
-	_detail_badges_row.add_theme_constant_override("v_separation", 3)
-	_detail_badges_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_meta.add_child(_detail_badges_row)
+	_detail_scroll = ScrollContainer.new()
+	_detail_scroll.name = "EntryScroll"
+	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_detail_scroll)
+	var body := VBoxContainer.new()
+	body.name = "EntryBody"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 9)
+	_detail_scroll.add_child(body)
+	_blazon_lbl = _label(20, Art.FONT_BODY, "ink", true)
+	_blazon_lbl.name = "EntryLine"
+	body.add_child(_blazon_lbl)
+	_facts_box = VBoxContainer.new()
+	_facts_box.name = "FactsList"
+	_facts_box.add_theme_constant_override("separation", 3)
+	body.add_child(_facts_box)
+	_notes_lbl = _label(18, Art.FONT_BODY_ITALIC, "ink", true)
+	_notes_lbl.name = "FieldNotesBody"
+	body.add_child(_notes_lbl)
 
-	_detail_title_lbl = Label.new()
-	_detail_title_lbl.theme_type_variation = "TitleLabel"
-	_detail_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_title_lbl.add_theme_font_size_override("font_size", 17 if compact_inset_mode else 23)
-	hero_meta.add_child(_detail_title_lbl)
-
-	_detail_sub_lbl = Label.new()
-	_detail_sub_lbl.theme_type_variation = "SubtitleLabel"
-	_detail_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_sub_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
-	hero_meta.add_child(_detail_sub_lbl)
-
-	var act_row := HBoxContainer.new()
-	act_row.add_theme_constant_override("separation", 8)
-	act_row.visible = not compact_inset_mode
-	hero_meta.add_child(act_row)
-
+	_act_row = HBoxContainer.new()
+	_act_row.name = "PageFoot"
+	_act_row.add_theme_constant_override("separation", 10)
+	_act_row.visible = not small
+	v.add_child(_act_row)
+	_state_lbl = _label(17, Art.FONT_BODY_ITALIC, "muted")
+	_state_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_act_row.add_child(_state_lbl)
 	_discover_btn = Button.new()
+	_discover_btn.name = "WriteDownBtn"
 	_discover_btn.text = "Write it down"
-	_discover_btn.theme_type_variation = "PrimaryButton"
 	_discover_btn.pressed.connect(func() -> void:
 		if model != null and selected_entry_id != "":
 			model.discover_entry(viewer_slot, selected_entry_id, "codex_study")
-			refresh_all()
-	)
-	act_row.add_child(_discover_btn)
-
+			refresh_all())
+	_act_row.add_child(_discover_btn)
 	_bookmark_btn = Button.new()
+	_bookmark_btn.name = "MarkPageBtn"
 	_bookmark_btn.text = "Mark this page"
 	_bookmark_btn.pressed.connect(func() -> void:
 		if model != null and selected_entry_id != "":
 			model.toggle_bookmark(viewer_slot, selected_entry_id)
-			refresh_all()
-	)
-	act_row.add_child(_bookmark_btn)
+			refresh_all())
+	_act_row.add_child(_bookmark_btn)
 
-	# Official Blazon / Tagline Banner
-	_blazon_banner = PanelContainer.new()
-	_blazon_banner.name = "BlazonBanner"
-	_blazon_banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_vbox.add_child(_blazon_banner)
 
-	_blazon_lbl = Label.new()
-	_blazon_lbl.theme_type_variation = "SubtitleLabel"
-	_blazon_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_blazon_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_blazon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_blazon_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
-	_blazon_banner.add_child(_blazon_lbl)
-
-	var det_sep := HSeparator.new()
-	det_sep.add_theme_constant_override("separation", 4)
-	_detail_vbox.add_child(det_sep)
-
-	# Structured Facts Grid (2 columns)
-	_facts_grid = GridContainer.new()
-	_facts_grid.name = "FactsGrid"
-	_facts_grid.columns = 2
-	_facts_grid.add_theme_constant_override("h_separation", 6 if compact_inset_mode else 10)
-	_facts_grid.add_theme_constant_override("v_separation", 4 if compact_inset_mode else 6)
-	_facts_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_vbox.add_child(_facts_grid)
-
-	# Field Notes Section
-	_notes_header_lbl = Label.new()
-	_notes_header_lbl.theme_type_variation = "SectionLabel"
-	_notes_header_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_notes_header_lbl.text = "Notes"
-	_detail_vbox.add_child(_notes_header_lbl)
-
-	_notes_rtl = RichTextLabel.new()
-	_notes_rtl.name = "FieldNotesBody"
-	_notes_rtl.bbcode_enabled = false
-	_notes_rtl.fit_content = false
-	_notes_rtl.scroll_active = true
-	_notes_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_notes_rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_notes_rtl.add_theme_font_size_override("normal_font_size", 12 if compact_inset_mode else 14)
-	_detail_vbox.add_child(_notes_rtl)
+func _hairline() -> Control:
+	var r := ColorRect.new()
+	r.custom_minimum_size = Vector2(0, 1)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.set_meta(&"hairline", true)
+	r.color = Color(_accent(), 0.45)
+	return r
 
 
 # ==============================================================================
-# Compact Chrome Styling (Preserves UiSkin Palette & Strict WCAG Contrast)
+# Paper, ink and cover for the reader's skin
 # ==============================================================================
 
-func _make_compact_btn_sb(is_primary: bool, pad_x: int = 8, pad_y: int = 4) -> StyleBoxFlat:
-	var ground: Color = _active_spec.get("ground_color", Color.html("#f0e7d4"))
-	var accent: Color = _active_spec.get("accent_color", Color.html("#7a2a22"))
-	var metal: Color = _active_spec.get("metal_color", Color.html("#9e7a47"))
-	var is_dark := UiSkin.relative_luminance(ground) < 0.25
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(2)
-	sb.set_border_width_all(1)
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	if is_primary:
-		sb.bg_color = accent.darkened(0.14) if not is_dark else accent.lightened(0.05)
-		sb.border_color = metal
-	else:
-		sb.bg_color = ground.lightened(0.06) if is_dark else ground.darkened(0.04)
-		sb.border_color = Color(metal.r, metal.g, metal.b, 0.65)
+func _ground() -> Color:
+	return _active_spec.get("ground_color", Color.html("#f0e7d4"))
+
+
+func _ink() -> Color:
+	return _best_contrast_for_ground(_active_spec.get("ink_color", Color.html("#221912")), _ground())
+
+
+func _muted() -> Color:
+	return _ensure_readable_muted(_ink(), _ground())
+
+
+## Rubric red on a light page; on a dark one the skin's metal.
+func _accent() -> Color:
+	var g := _ground()
+	var tries: Array[Color] = [Color("#8c2414"), _active_spec.get("accent_color", Color("#7a2a22")), _active_spec.get("metal_color", Color("#c9a35a"))]
+	for c: Color in tries:
+		if UiSkin.contrast_ratio(c, g) >= UiSkin.MIN_WCAG_BODY_CONTRAST:
+			return c
+	return _ink()
+
+
+## A leaf of the book: the kit's vellum leaf with the skin's own ground under its grain.
+func _page_box(ground: Color, pad: Vector4) -> StyleBox:
+	var sb := Art.slice("manuscript/leaf", {content = pad})
+	sb.set(&"ground_color", ground)
+	sb.set(&"ground", load(GRAIN))
+	sb.set(&"ground_modulate", Color(1, 1, 1, 0.5))
+	if UiSkin.relative_luminance(ground) < 0.25:
+		sb.set(&"modulate", Color(0.42, 0.38, 0.34))
 	return sb
 
 
-func _style_chrome_button(btn: Button, is_primary: bool, font_px: int = 12, pad_x: int = 8, pad_y: int = 4) -> void:
-	var sb := _make_compact_btn_sb(is_primary, pad_x, pad_y)
-	var ink: Color = _active_spec.get("ink_color", Color.html("#221912"))
-	var fg := _best_contrast_ink(sb.bg_color) if is_primary else _best_contrast_for_ground(ink, sb.bg_color)
-	btn.add_theme_font_size_override("font_size", maxi(font_px, 12))
-	btn.add_theme_color_override("font_color", fg)
-	btn.add_theme_color_override("font_hover_color", fg)
-	btn.add_theme_color_override("font_focus_color", fg)
-	btn.add_theme_color_override("font_pressed_color", fg)
-	btn.add_theme_color_override("font_disabled_color", _ensure_readable_muted(fg, sb.bg_color))
-	btn.add_theme_stylebox_override("normal", sb)
-	btn.add_theme_stylebox_override("hover", sb)
-	btn.add_theme_stylebox_override("focus", sb)
-	btn.add_theme_stylebox_override("pressed", sb)
-	btn.add_theme_stylebox_override("disabled", sb)
-	_record_contrast("chrome_btn", fg, sb.bg_color)
-
-
 func _apply_compact_control_styles() -> void:
-	if _search_edit != null:
-		var ground: Color = _active_spec.get("ground_color", Color.html("#f0e7d4"))
-		var ink: Color = _active_spec.get("ink_color", Color.html("#221912"))
-		var metal: Color = _active_spec.get("metal_color", Color.html("#9e7a47"))
-		var is_dark := UiSkin.relative_luminance(ground) < 0.25
-		var edit_bg := ground.lightened(0.05) if is_dark else ground.darkened(0.05)
-		var esb := StyleBoxFlat.new()
-		esb.bg_color = edit_bg
-		esb.border_color = metal
-		esb.set_border_width_all(1)
-		esb.set_corner_radius_all(2)
-		esb.content_margin_left = 8
-		esb.content_margin_right = 8
-		esb.content_margin_top = 3
-		esb.content_margin_bottom = 3
-		_search_edit.add_theme_stylebox_override("normal", esb)
-		_search_edit.add_theme_stylebox_override("focus", esb)
-		var text_fg := _best_contrast_for_ground(ink, edit_bg)
-		var ph_fg := _ensure_readable_muted(ink, edit_bg)
-		_search_edit.add_theme_color_override("font_color", text_fg)
-		_search_edit.add_theme_color_override("font_placeholder_color", ph_fg)
-	if _clear_search_btn != null:
-		_style_chrome_button(_clear_search_btn, false, 10, 8, 4)
+	if not _ui_built:
+		return
+	var small := compact_inset_mode
+	var g := _ground()
+	_outer_panel.add_theme_stylebox_override("panel", Art.slice("manuscript/cover", {content = Vector4(10, 10, 10, 10) if small else Vector4(18, 14, 18, 18)}))
+	_left_page.add_theme_stylebox_override("panel", _page_box(g, Vector4(12, 10, 20, 8) if small else Vector4(28, 18, 38, 12)))
+	_detail_panel.add_theme_stylebox_override("panel", _page_box(g, Vector4(22, 10, 12, 8) if small else Vector4(42, 18, 30, 12)))
+	# The plate is a print tipped into the book: pale paper under the ink in every skin.
+	_emblem_frame.add_theme_stylebox_override("panel", _page_box(Color("#ebdfbe"), Vector4(6, 6, 6, 6)))
+	if not _emblem_frame.draw.is_connected(_draw_plate_rule):
+		_emblem_frame.draw.connect(_draw_plate_rule)
+	_ink_labels(self)
+	var line := StyleBoxFlat.new()
+	line.bg_color = Color(0, 0, 0, 0)
+	line.border_color = Color(_accent(), 0.7)
+	line.border_width_bottom = 1
+	line.content_margin_left = 2
+	line.content_margin_bottom = 3
+	_search_edit.add_theme_stylebox_override("normal", line)
+	var lit := line.duplicate() as StyleBoxFlat
+	lit.border_color = _accent()
+	lit.border_width_bottom = 2
+	_search_edit.add_theme_stylebox_override("focus", lit)
+	_search_edit.add_theme_font_override("font", UiSkin.load_font(Art.FONT_BODY_ITALIC))
+	_search_edit.add_theme_font_size_override("font_size", _px(18))
+	_search_edit.add_theme_color_override("font_color", _ink())
+	_search_edit.add_theme_color_override("font_placeholder_color", _muted())
+	_search_edit.add_theme_color_override("caret_color", _accent())
+
+
+func _draw_plate_rule() -> void:
+	var r := Rect2(Vector2.ZERO, _emblem_frame.size)
+	_emblem_frame.draw_rect(r.grow(-1.0), Color("#3a2614"), false, 1.6)
+	_emblem_frame.draw_rect(r.grow(-4.5), Color("#3a2614", 0.55), false, 1.0)
+
+
+func _ink_labels(n: Node) -> void:
+	for ch: Node in n.get_children():
+		if ch is Label and ch.has_meta(&"du"):
+			_ink_label(ch as Label)
+		elif ch.has_meta(&"hairline"):
+			(ch as ColorRect).color = Color(_accent(), 0.45)
+		_ink_labels(ch)
+
+
+func _ink_label(l: Label) -> void:
+	var c: Color = {"ink": _ink(), "muted": _muted(), "accent": _accent()}[String(l.get_meta(&"role"))]
+	l.add_theme_font_size_override(&"font_size", _px(float(l.get_meta(&"du"))))
+	l.add_theme_color_override(&"font_color", c)
+	_record_contrast("page:" + String(l.get_meta(&"role")), c, _ground())
+
+
+## A word to press, as words are in a book: no box, a rule under it when it is the one in force.
+func _style_word(b: Button, on: bool, du := 17.0) -> void:
+	b.add_theme_font_override("font", UiSkin.load_font(Art.FONT_BODY_SEMI if on else Art.FONT_BODY))
+	b.add_theme_font_size_override("font_size", _px(du))
+	var c := _accent() if on else _muted()
+	for k: String in ["font_color", "font_disabled_color"]:
+		b.add_theme_color_override(k, c)
+	for k: String in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, _accent())
+	for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0, 0, 0, 0)
+		sb.border_color = Color(_accent(), 0.9 if on or st == "focus" else 0.45)
+		sb.border_width_bottom = 1 if on or st in ["hover", "focus", "pressed"] else 0
+		sb.content_margin_left = 1
+		sb.content_margin_right = 1
+		sb.content_margin_top = 1
+		sb.content_margin_bottom = 2
+		b.add_theme_stylebox_override(st, sb)
+	_record_contrast("word", c, _ground())
+
+
+func _style_button(b: Button, primary: bool) -> void:
+	var dark := UiSkin.relative_luminance(_ground()) < 0.25
+	var art := "forge_iron/button" if dark else "manuscript/button"  # theme-lint: ok (UI realm material id, ui_art.gd)
+	var pre := art + "_primary" if primary else art
+	b.add_theme_font_override("font", UiSkin.load_font(Art.FONT_LABEL))
+	b.add_theme_font_size_override("font_size", _px(15))
+	for k: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		b.add_theme_color_override(k, Color("#fff8e6") if primary or dark else Color("#2a1c10"))
+	b.add_theme_color_override("font_pressed_color", Color("#fff8e6") if dark else Color("#2a1c10"))
+	b.add_theme_stylebox_override("normal", Art.slice(pre))
+	for st: String in ["hover", "focus"]:
+		b.add_theme_stylebox_override(st, Art.slice(pre + "_hover"))
+	b.add_theme_stylebox_override("pressed", Art.slice(art + "_pressed"))
 
 
 # ==============================================================================
-# Live Data Refresh & Visual Styling
+# Live Data Refresh
 # ==============================================================================
 
 func refresh_all() -> void:
@@ -705,18 +623,10 @@ func refresh_all() -> void:
 		return
 	_contrast_samples.clear()
 	_apply_compact_control_styles()
-	_refresh_skin_buttons()
 	_refresh_header_and_tabs()
 	_refresh_filter_pills()
 	_refresh_sub_pills()
 	_refresh_entries_and_detail()
-
-
-func _refresh_skin_buttons() -> void:
-	for sid_v in _skin_buttons.keys():
-		var sid := String(sid_v)
-		var btn: Button = _skin_buttons[sid_v]
-		_style_chrome_button(btn, sid == active_skin_id, 9, 7, 3)
 
 
 func _refresh_header_and_tabs() -> void:
@@ -724,43 +634,24 @@ func _refresh_header_and_tabs() -> void:
 	var active_order: Array[String] = model.get_chapter_order()
 	if not (active_chapter in active_order) and not active_order.is_empty():
 		active_chapter = active_order[0]
-	var cmeta := model.get_chronicle_meta()
-	var cdate := PlayerWords.date_words(String(cmeta.get("date", "")))
 	var cw := Words.chapter(active_chapter)
-	var pages := _page_counts()
-	var here: Array = pages["by"].get(active_chapter, [0, 0])
-	_slot_tag_lbl.text = "The Codex"
-	if compact_inset_mode:
-		_title_lbl.text = String(cw["title"])
-		_subtitle_lbl.text = String(cw["under"])
-		_overall_tag_lbl.text = "WRITTEN DOWN"
-		_overall_pct_lbl.text = "%d of %d" % here
-		_overall_bar.value = 100.0 * float(here[0]) / float(maxi(1, int(here[1])))
-		_refresh_inset_summary_strip()
-	else:
-		_title_lbl.text = "What is known of the realm"
-		_subtitle_lbl.text = "%s%d pages in %d chapters" % ["%s  ·  " % cdate if cdate != "" else "", int(pages["total"]), active_order.size()]
-		_overall_tag_lbl.text = "WRITTEN DOWN"
-		_overall_pct_lbl.text = "%d of %d" % [int(pages["known"]), int(pages["total"])]
-		_overall_bar.value = 100.0 * float(pages["known"]) / float(maxi(1, int(pages["total"])))
-
-	var use_compact_tabs := active_order.size() >= 8
+	_title_lbl.text = String(cw["title"])
+	_chapter_sub_lbl.text = String(cw["under"])
+	(_chapter_initial.get_node(^"Glyph") as Label).text = String(cw["title"]).trim_prefix("The ").left(1)
 	for cid: String in active_order:
 		if not _tab_buttons.has(cid):
 			continue
 		var tb: Button = _tab_buttons[cid]
-		var cc: Array = pages["by"].get(cid, [0, 0])
-		var tab := String(Words.chapter(cid)["tab"])
-		# Ten tabs share one row: the count would be cut off ("III. Beasts (20"), so it moves to the tooltip
-		# and the open chapter's count stays in the progress line under the tabs.
-		tb.text = tab if use_compact_tabs else "%s (%d)" % [tab, int(cc[1])]
-		tb.tooltip_text = "%s: %d pages" % [String(Words.chapter(cid)["title"]), int(cc[1])]
-		tb.clip_text = use_compact_tabs
-		_style_chrome_button(tb, cid == active_chapter, 9, 3 if use_compact_tabs else 4, 4)
-
-	_chapter_sub_lbl.text = String(cw["under"])
-	_chapter_pct_lbl.text = "%d of %d" % here
-	_chapter_bar.value = 100.0 * float(here[0]) / float(maxi(1, int(here[1])))
+		tb.text = String(Words.chapter(cid)["tab"])
+		tb.tooltip_text = String(Words.chapter(cid)["title"])
+		var on := cid == active_chapter
+		for st: String in ["normal", "disabled", "hover", "focus", "pressed"]:
+			var art := "manuscript/tab_active" if on or st in ["hover", "focus", "pressed"] else "manuscript/tab"
+			tb.add_theme_stylebox_override(st, Art.slice(art, {content = Vector4(6, 8, 6, 5)}))
+		tb.add_theme_font_override("font", UiSkin.load_font(Art.FONT_TITLE))
+		tb.add_theme_font_size_override("font_size", _px(19.0 if active_order.size() < 8 else 17.0))
+		for k: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			tb.add_theme_color_override(k, Color("#8c2414") if on else Color("#2a1c10"))
 
 
 ## "13 of 914 pages written down", for the window that holds this page.
@@ -809,6 +700,7 @@ func _sync_chapter_tabs() -> void:
 		tb.name = "Tab_%s" % cid
 		tb.text = String(Words.chapter(cid)["tab"])
 		tb.clip_text = true
+		tb.size_flags_vertical = Control.SIZE_SHRINK_END
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cid_cap := cid
 		tb.pressed.connect(func() -> void: select_chapter(cid_cap))
@@ -816,26 +708,13 @@ func _sync_chapter_tabs() -> void:
 		_tab_buttons[cid] = tb
 
 
-func _refresh_inset_summary_strip() -> void:
-	if _inset_summary_lbl == null or not compact_inset_mode:
-		return
-	_inset_summary_lbl.text = String(Words.chapter(active_chapter)["under"])
-
-
 func _refresh_filter_pills() -> void:
 	_clear_children_immediate(_filter_pills_box)
-	var pills := [
-		["all", "All"],
-		["discovered", "Written down"],
-		["bookmarked", "Marked"],
-		["dark", "Dark"],
-	]
-	for pair: Array in pills:
+	for pair: Array in [["all", "Every page"], ["discovered", "Written down"], ["bookmarked", "Marked"], ["dark", "Dark places"]]:
 		var mode_id := String(pair[0])
-		var lbl := String(pair[1])
 		var b := Button.new()
-		b.text = lbl
-		_style_chrome_button(b, filter_mode == mode_id, 10, 7, 4)
+		b.text = String(pair[1])
+		_style_word(b, filter_mode == mode_id)
 		b.pressed.connect(func() -> void: set_filter_mode(mode_id))
 		_filter_pills_box.add_child(b)
 
@@ -844,22 +723,15 @@ func _refresh_sub_pills() -> void:
 	_clear_children_immediate(_sub_pills_box)
 	if compact_inset_mode:
 		return
-
-	var lbl := Label.new()
-	lbl.theme_type_variation = "SectionLabel"
-	lbl.add_theme_font_size_override("font_size", 12)
-	_sub_pills_box.add_child(lbl)
-
 	var row: Array = Words.pills(active_chapter)
+	_sub_pills_box.visible = not row.is_empty()
 	if row.is_empty():
-		lbl.text = String(Words.chapter(active_chapter)["under"])
 		return
-	lbl.text = String(row[0])
 	for pair: Array in row[1]:
 		var key := String(pair[0])
 		var b := Button.new()
 		b.text = String(pair[1])
-		_style_chrome_button(b, sub_filter == key and (key != "" or rollout_filter == ""), 9, 5, 3)
+		_style_word(b, sub_filter == key and (key != "" or rollout_filter == ""), 16.0)
 		b.pressed.connect(func() -> void:
 			rollout_filter = ""
 			set_sub_filter(key))
@@ -896,7 +768,8 @@ func _refresh_entries_and_detail() -> void:
 	var of_group := sub_filter if active_chapter == WorldCodexModel.CHAPTER_ARCHITECTURE else ""
 	_visible_entries = _visible_entries.filter(func(e: Dictionary) -> bool:
 		return not Words.hidden(e) and (of_group == "" or String((e.get("meta", {}) as Dictionary).get("group", "")) == of_group))
-	_index_count_lbl.text = "1 page" if _visible_entries.size() == 1 else "%d pages" % _visible_entries.size()
+	var written := _visible_entries.filter(func(e: Dictionary) -> bool: return bool(e.get("discovered", false))).size()
+	_index_count_lbl.text = "%d of %d written down" % [written, _visible_entries.size()]
 
 	var sel_visible := false
 	for e: Dictionary in _visible_entries:
@@ -915,93 +788,69 @@ func _rebuild_index_list() -> void:
 	_clear_children_immediate(_index_vbox)
 
 	if _visible_entries.is_empty():
-		var empty_lbl := Label.new()
-		empty_lbl.theme_type_variation = "SubtitleLabel"
+		var empty_lbl := _label(18, Art.FONT_BODY_ITALIC, "muted", true)
 		empty_lbl.text = "No page speaks of that."
-		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_ink_label(empty_lbl)
 		_index_vbox.add_child(empty_lbl)
 		return
 
 	var limit := mini(_visible_entries.size(), 9 if compact_inset_mode else MAX_INDEX_ROWS)
-	var shown: Array[Dictionary] = _visible_entries.slice(0, limit)
-	var has_sel := false
-	for e: Dictionary in shown:
-		if String(e["id"]) == selected_entry_id:
-			has_sel = true
-			break
-	if not has_sel and selected_entry_id != "":
-		for e: Dictionary in _visible_entries:
-			if String(e["id"]) == selected_entry_id:
-				if shown.size() >= limit and not shown.is_empty():
-					shown[0] = e
-				else:
-					shown.append(e)
+	for entry: Dictionary in _visible_entries.slice(0, limit):
+		_add_index_row(entry)
+	if not _index_row_buttons.has(selected_entry_id):
+		for entry: Dictionary in _visible_entries:
+			if String(entry["id"]) == selected_entry_id:
+				_add_index_row(entry)
 				break
-
-	var ground: Color = _active_spec.get("ground_color", Color.html("#f0e7d4"))
-	var ink: Color = _active_spec.get("ink_color", Color.html("#221912"))
-	var accent: Color = _active_spec.get("accent_color", Color.html("#7a2a22"))
-	var metal: Color = _active_spec.get("metal_color", Color.html("#9e7a47"))
-	var is_dark := UiSkin.relative_luminance(ground) < 0.25
-
-	for entry: Dictionary in shown:
-		var eid := String(entry["id"])
-		var disc := bool(entry.get("discovered", false))
-		var bmark := bool(entry.get("bookmarked", false))
-		var is_sel := (eid == selected_entry_id)
-
-		var prefix := "★ " if bmark else ("● " if disc else "○ ")
-		var title := String(Words.page(entry, disc)["title"])
-		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.clip_text = true
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.text = prefix + title
-		btn.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(2)
-		sb.content_margin_left = 6 if compact_inset_mode else 8
-		sb.content_margin_right = 6 if compact_inset_mode else 8
-		sb.content_margin_top = 3 if compact_inset_mode else 5
-		sb.content_margin_bottom = 3 if compact_inset_mode else 5
-		if is_sel:
-			var sel_bg := accent.darkened(0.18) if not is_dark else accent.lightened(0.05)
-			sb.bg_color = sel_bg
-			sb.border_color = metal
-			sb.set_border_width_all(1)
-			var sel_fg := _best_contrast_ink(sel_bg)
-			btn.add_theme_color_override("font_color", sel_fg)
-			btn.add_theme_color_override("font_hover_color", sel_fg)
-			btn.add_theme_color_override("font_focus_color", sel_fg)
-			_record_contrast("index_selected", sel_fg, sel_bg)
-		else:
-			var row_bg := ground.lightened(0.06) if is_dark else ground.darkened(0.035)
-			sb.bg_color = row_bg
-			sb.border_color = Color(metal.r, metal.g, metal.b, 0.35)
-			sb.border_width_bottom = 1
-			var row_fg := ink if disc else _ensure_readable_muted(ink, row_bg)
-			btn.add_theme_color_override("font_color", row_fg)
-			btn.add_theme_color_override("font_hover_color", ink)
-			_record_contrast("index_row", row_fg, row_bg)
-
-		btn.add_theme_stylebox_override("normal", sb)
-		btn.add_theme_stylebox_override("hover", sb)
-		btn.add_theme_stylebox_override("focus", sb)
-		btn.add_theme_stylebox_override("pressed", sb)
-		btn.pressed.connect(func() -> void:
-			selected_entry_id = eid
-			_update_index_selection_deferred()
-		)
-		_index_vbox.add_child(btn)
-		_index_row_buttons[eid] = btn
-
-	if _visible_entries.size() > shown.size() and not compact_inset_mode:
-		var more_lbl := Label.new()
-		more_lbl.theme_type_variation = "SubtitleLabel"
-		more_lbl.text = "And %d more. Search, or choose a kind above." % (_visible_entries.size() - shown.size())
-		more_lbl.add_theme_font_size_override("font_size", 12)
+	if _visible_entries.size() > limit and not compact_inset_mode:
+		var more_lbl := _label(17, Art.FONT_BODY_ITALIC, "muted", true)
+		more_lbl.text = "And %d more. Look for one by name, or choose a kind above." % (_visible_entries.size() - limit)
+		_ink_label(more_lbl)
 		_index_vbox.add_child(more_lbl)
+	_show_selected_row.call_deferred()
+
+
+## One line of the contents: the name, and what the reader knows of it (written, only heard of in a lighter hand,
+## a star for a marked page).
+func _add_index_row(entry: Dictionary) -> void:
+	var eid := String(entry["id"])
+	var disc := bool(entry.get("discovered", false))
+	var on := eid == selected_entry_id
+	var b := Button.new()
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.clip_text = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.text = ("★ " if bool(entry.get("bookmarked", false)) else "") + String(Words.page(entry, disc)["title"])
+	b.tooltip_text = "Written down" if disc else "Only heard of"
+	b.add_theme_font_override("font", UiSkin.load_font(Art.FONT_BODY_SEMI if on else (Art.FONT_BODY if disc else Art.FONT_BODY_ITALIC)))
+	b.add_theme_font_size_override("font_size", _px(19))
+	var fg := _accent() if on else (_ink() if disc else _muted())
+	b.add_theme_color_override("font_color", fg)
+	for k: String in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, _accent())
+	for st: String in ["normal", "hover", "pressed", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(_accent(), 0.10 if on else (0.05 if st != "normal" else 0.0))
+		sb.border_color = Color(_accent(), 0.85 if on or st == "focus" else 0.18)
+		sb.border_width_left = 3 if on else 0
+		sb.border_width_bottom = 1
+		sb.content_margin_left = 12 if on else 6
+		sb.content_margin_right = 6
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 3
+		b.add_theme_stylebox_override(st, sb)
+	_record_contrast("index_row", fg, _ground())
+	b.pressed.connect(func() -> void:
+		selected_entry_id = eid
+		_update_index_selection_deferred())
+	_index_vbox.add_child(b)
+	_index_row_buttons[eid] = b
+
+
+func _show_selected_row() -> void:
+	if not is_inside_tree() or not _index_row_buttons.has(selected_entry_id):
+		return
+	_index_scroll.ensure_control_visible(_index_row_buttons[selected_entry_id])
 
 
 func _update_index_selection_deferred() -> void:
@@ -1016,272 +865,79 @@ func _apply_selection_refresh() -> void:
 
 
 func _refresh_detail_folio() -> void:
-	_clear_children_immediate(_detail_badges_row)
-	_clear_children_immediate(_facts_grid)
-
-	if selected_entry_id == "" or not model.has_entry(selected_entry_id):
+	_clear_children_immediate(_facts_box)
+	_detail_scroll.scroll_vertical = 0
+	var none := selected_entry_id == "" or not model.has_entry(selected_entry_id)
+	for c: Control in [_entry_initial, _blazon_lbl, _discover_btn, _bookmark_btn]:
+		c.visible = not none
+	if none:
+		_emblem_frame.visible = false
 		_emblem_tex.texture = null
 		_detail_title_lbl.text = "No page chosen"
 		_detail_sub_lbl.text = "Choose one from the list."
-		_blazon_banner.visible = false
-		_notes_rtl.text = ""
-		_discover_btn.disabled = true
-		_bookmark_btn.disabled = true
+		_notes_lbl.text = ""
+		_state_lbl.text = ""
 		return
 
 	var entry := model.get_entry_for_slot(viewer_slot, selected_entry_id)
-	var chap := String(entry["chapter"])
 	var disc := bool(entry.get("discovered", false))
 	var bmark := bool(entry.get("bookmarked", false))
 	var page := Words.page(entry, disc)
 
-	var ground: Color = _active_spec.get("ground_color", Color.html("#f0e7d4"))
-	var ink: Color = _active_spec.get("ink_color", Color.html("#221912"))
-	var metal: Color = _active_spec.get("metal_color", Color.html("#9e7a47"))
-	var accent: Color = _active_spec.get("accent_color", Color.html("#7a2a22"))
-	var is_dark := UiSkin.relative_luminance(ground) < 0.25
-
-	# Style emblem plate & load crisp live 2D emblem (HeraldryGenerator shield or chapter medallion)
-	var emb_sb := StyleBoxFlat.new()
-	emb_sb.bg_color = ground.darkened(0.12) if not is_dark else ground.lightened(0.08)
-	emb_sb.border_color = metal
-	emb_sb.set_border_width_all(2)
-	emb_sb.set_corner_radius_all(3)
-	emb_sb.set_content_margin_all(4 if compact_inset_mode else 5)
-	_emblem_frame.add_theme_stylebox_override("panel", emb_sb)
-
-	if chap == WorldCodexModel.CHAPTER_HERALDRY:
-		_emblem_tex.texture = model.get_heraldry_shield_texture(selected_entry_id)
-	else:
-		_emblem_tex.texture = _get_or_build_entry_medallion(entry, metal)
-
-	# Status & Tag Badges (wrapping HFlowContainer guarantees zero horizontal overflow!)
-	_add_badge(
-		"Written down" if disc else "Only heard of",
-		Color.html("#275d38") if disc else Color.html("#5c5044")
-	)
-	if bmark:
-		_add_badge("★ Marked", Color.html("#8a641b"))
-	if String(page["kind"]) != "":
-		_add_badge(String(page["kind"]), accent)
+	_emblem_tex.texture = _plate_for(entry)
+	_emblem_frame.visible = _emblem_tex.texture != null
+	# What the reader has only heard of is a faint sketch; writing it down inks it in.
+	_emblem_tex.self_modulate = Color(1, 1, 1, 1.0 if disc else 0.42)
 
 	_detail_title_lbl.text = String(page["title"])
-	_detail_sub_lbl.text = String(page["under"])
-
-	_discover_btn.disabled = disc
-	_discover_btn.text = "Written down ✓" if disc else "Write it down"
-	_style_chrome_button(_discover_btn, not disc, 10, 10, 4)
-	_bookmark_btn.disabled = false
-	_bookmark_btn.text = "Marked ★" if bmark else "Mark this page"
-	_style_chrome_button(_bookmark_btn, false, 10, 10, 4)
-
-	# Blazon / Tagline Highlight Banner
-	var banner_sb := StyleBoxFlat.new()
-	banner_sb.bg_color = ground.darkened(0.07) if not is_dark else ground.lightened(0.08)
-	banner_sb.border_color = metal
-	banner_sb.set_border_width_all(1)
-	banner_sb.set_corner_radius_all(2)
-	banner_sb.content_margin_left = 8
-	banner_sb.content_margin_right = 8
-	banner_sb.content_margin_top = 3 if compact_inset_mode else 5
-	banner_sb.content_margin_bottom = 3 if compact_inset_mode else 5
-	_blazon_banner.add_theme_stylebox_override("panel", banner_sb)
-	_blazon_banner.visible = true
-	var banner_fg := _best_contrast_for_ground(ink, banner_sb.bg_color)
-	_blazon_lbl.add_theme_color_override("font_color", banner_fg)
-	_record_contrast("blazon_banner", banner_fg, banner_sb.bg_color)
-
+	(_entry_initial.get_node(^"Glyph") as Label).text = String(page["title"]).trim_prefix("The ").left(1).to_upper()
+	var kind := String(page["kind"])
+	var under := String(page["under"])
+	_detail_sub_lbl.text = kind if under == "" else (under if kind == "" else "%s. %s" % [kind, under])
 	_blazon_lbl.text = String(page["line"]) if disc else String(page["hint"])
 
-	# Structured Chapter-Specific Facts Grid
-	var fact_pairs: Array = page["facts"]
-	var max_facts := 4 if compact_inset_mode else 6
-	for i in mini(fact_pairs.size(), max_facts):
-		var fp: Array = fact_pairs[i]
-		_add_fact_cell(String(fp[0]), String(fp[1]), ground, ink, metal, is_dark)
+	var pairs: Array = page["facts"]
+	for i in mini(pairs.size(), 4 if compact_inset_mode else 6):
+		_add_fact(String(pairs[i][0]), String(pairs[i][1]))
+	_notes_lbl.text = String(page["notes"])
+	_notes_lbl.visible = not compact_inset_mode and _notes_lbl.text != ""
 
-	# Field Notes Body
-	var notes := String(page["notes"])
-	_notes_header_lbl.visible = not compact_inset_mode and notes != ""
-	_notes_rtl.visible = not compact_inset_mode
-	_notes_header_lbl.text = "Notes"
-	_notes_rtl.text = notes
+	_state_lbl.text = "Written in your own hand." if disc else "You have only heard of it."
+	_discover_btn.visible = not disc
+	_style_button(_discover_btn, true)
+	_bookmark_btn.text = "Take out the ribbon" if bmark else "Mark this page"
+	_style_button(_bookmark_btn, false)
 
 
-func _add_badge(text_val: String, bg_col: Color) -> void:
-	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg_col
-	sb.set_corner_radius_all(2)
-	sb.content_margin_left = 5 if compact_inset_mode else 7
-	sb.content_margin_right = 5 if compact_inset_mode else 7
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
-	pc.add_theme_stylebox_override("panel", sb)
-
-	var fg := _best_contrast_ink(bg_col)
-	var lbl := Label.new()
-	lbl.theme_type_variation = "SectionLabel"
-	lbl.text = text_val
-	lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	lbl.add_theme_color_override("font_color", fg)
-	pc.add_child(lbl)
-	_detail_badges_row.add_child(pc)
-	_record_contrast("badge:" + text_val, fg, bg_col)
-
-
-func _add_fact_cell(k_text: String, v_text: String, ground: Color, ink: Color, metal: Color, is_dark: bool) -> void:
-	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(60, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = ground.lightened(0.06) if is_dark else ground.darkened(0.045)
-	sb.border_color = Color(metal.r, metal.g, metal.b, 0.55)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(2)
-	sb.content_margin_left = 6 if compact_inset_mode else 8
-	sb.content_margin_right = 6 if compact_inset_mode else 8
-	sb.content_margin_top = 3 if compact_inset_mode else 4
-	sb.content_margin_bottom = 3 if compact_inset_mode else 4
-	card.add_theme_stylebox_override("panel", sb)
-
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 1)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_child(v)
-
-	var kl := Label.new()
-	kl.theme_type_variation = "SectionLabel"
-	kl.text = k_text
-	kl.clip_text = true
-	kl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	var k_fg := _ensure_readable_muted(ink, sb.bg_color)
-	kl.add_theme_color_override("font_color", k_fg)
-	v.add_child(kl)
-
-	var vl := Label.new()
-	vl.text = v_text
-	vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
-	var v_fg := _best_contrast_for_ground(ink, sb.bg_color)
-	vl.add_theme_color_override("font_color", v_fg)
-	v.add_child(vl)
-
-	_record_contrast("fact_key", k_fg, sb.bg_color)
-	_record_contrast("fact_val", v_fg, sb.bg_color)
-	_facts_grid.add_child(card)
+func _add_fact(k_text: String, v_text: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var k := _label(17, Art.FONT_BODY_SEMI, "accent")
+	k.text = k_text
+	k.custom_minimum_size.x = 96.0 if compact_inset_mode else 172.0 * maxf(active_text_scale, 0.9)
+	k.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var val := _label(18, Art.FONT_BODY, "ink", true)
+	val.text = v_text
+	_ink_label(k)
+	_ink_label(val)
+	row.add_child(k)
+	row.add_child(val)
+	_facts_box.add_child(row)
+	_facts_box.add_child(_hairline())
 
 
 # ==============================================================================
-# Deterministic 2D Illuminated Medallions (Non-Heraldry Chapters)
+# Woodcuts (tools/ui_plates/engrave.py draws them from the game's own models)
 # ==============================================================================
 
-func _get_or_build_entry_medallion(entry: Dictionary, metal: Color) -> ImageTexture:
-	var chap := String(entry["chapter"])
+## The picture for a page: a shield for arms, else its woodcut (codex_plates.gd), else null: a page without a picture
+## is all words, as in any book.
+func _plate_for(entry: Dictionary) -> Texture2D:
 	var eid := String(entry["id"])
-	var key := "%s|%s|%s" % [chap, eid, metal.to_html(false)]
-	if _medallion_cache.has(key):
-		return _medallion_cache[key] as ImageTexture
-
-	var w := 128
-	var h := 152
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var accent_hex := String(entry.get("accent_hex", "#7a522a"))
-	var base_c := Color.html(accent_hex) if Color.html_is_valid(accent_hex) else Color.html("#7a522a")
-	var bg_top := base_c.darkened(0.45)
-	var bg_bot := base_c.darkened(0.68)
-	var meta: Dictionary = entry.get("meta", {})
-
-	if chap == WorldCodexModel.CHAPTER_BIOMES:
-		var sky_hex := String(meta.get("sky_tint", "#7aaed6"))
-		var lit_hex := String(meta.get("light_tint", "#f0dec0"))
-		bg_top = Color.html(sky_hex) if Color.html_is_valid(sky_hex) else base_c
-		bg_bot = Color.html(lit_hex).darkened(0.28) if Color.html_is_valid(lit_hex) else base_c.darkened(0.4)
-		if bool(meta.get("surface_precipitation_blocked", false)):
-			bg_top = Color.html("#1a2630")
-			bg_bot = Color.html("#2d4e48")
-
-	var seed_h := RealmRng.hash_string(eid)
-	for y in h:
-		var ty := float(y) / float(h - 1)
-		var col := bg_top.lerp(bg_bot, ty)
-		for x in w:
-			var border := x < 4 or x >= w - 4 or y < 4 or y >= h - 4
-			var inner_rule := (x == 7 or x == w - 8 or y == 7 or y == h - 8) and x >= 7 and x <= w - 8 and y >= 7 and y <= h - 8
-			if border:
-				img.set_pixel(x, y, metal.darkened(0.15))
-			elif inner_rule:
-				img.set_pixel(x, y, metal.lightened(0.25))
-			else:
-				img.set_pixel(x, y, col)
-
-	var glyph_c := _best_contrast_ink(bg_top.lerp(bg_bot, 0.5))
-	var gold_c := Color.html("#e8c468")
-	if chap == WorldCodexModel.CHAPTER_BIOMES:
-		var hill_col := bg_bot.darkened(0.38)
-		var is_sub := bool(meta.get("surface_precipitation_blocked", false))
-		if is_sub:
-			# Stalactite vault ceiling + subterranean crystal glow motes!
-			var ceil_col := Color.html("#11171c")
-			for x in range(9, w - 9):
-				var drop := 18 + int(abs(sin(float(x) * 0.16 + 1.0)) * 26.0)
-				for y in range(9, mini(drop, 56)):
-					img.set_pixel(x, y, ceil_col)
-			for gx in [28, 52, 76, 98]:
-				for dy in range(-3, 4):
-					for dx in range(-3, 4):
-						if dx * dx + dy * dy <= 9:
-							img.set_pixel(gx + dx, 68 + (gx % 15) + dy, Color.html("#7ae0e8"))
-		for x in range(9, w - 9):
-			var hill_y := 88 + int(round(sin(float(x) * 0.07 + float(seed_h & 63)) * 10.0))
-			for y in range(clampi(hill_y, 20, 108), 112):
-				img.set_pixel(x, y, hill_col)
-		# Acoustic waveform bars (8 frequency bands reflecting BiomeSoundscapeSynth!)
-		for bi in 8:
-			var bx0 := 14 + bi * 13
-			var amp := 8 + ((seed_h >> (bi * 4)) & 15) + 4
-			for dx in 8:
-				for dy in range(0, mini(amp, 26)):
-					img.set_pixel(bx0 + dx, 138 - dy, gold_c)
-	elif chap == WorldCodexModel.CHAPTER_ARCHITECTURE:
-		var stone_c := Color.html("#e7dcc4")
-		var shade_c := Color.html("#9c8d74")
-		var roof_c := Color.html("#8e392a") if not bool(entry.get("dark", false)) else Color.html("#3c3642")
-		# Twin keep battlements + central citadel spire
-		for y in range(22, 64):
-			var span := (y - 22) * 32 / 42
-			for x in range(64 - span, 64 + span + 1):
-				img.set_pixel(x, y, roof_c)
-		for y in range(64, 128):
-			for x in range(26, 102):
-				var is_door := (x >= 53 and x <= 75 and y >= 94)
-				var is_win := ((x >= 35 and x <= 44) or (x >= 84 and x <= 93)) and (y >= 72 and y <= 90)
-				if is_door or is_win:
-					img.set_pixel(x, y, Color.html("#221b16"))
-				else:
-					img.set_pixel(x, y, stone_c if (x + y) % 7 != 0 else shade_c)
-		for x in range(22, 106):
-			for y in range(128, 136):
-				img.set_pixel(x, y, gold_c)
-	else:
-		var cx := 64
-		var cy := 76
-		for y in range(20, 132):
-			for x in range(16, 112):
-				var dx := x - cx
-				var dy := y - cy
-				var r2 := dx * dx + dy * dy
-				if r2 >= 1350 and r2 <= 1650:
-					img.set_pixel(x, y, gold_c)
-				elif (absi(dx) <= 4 and absi(dy) <= 36) or (absi(dy) <= 4 and absi(dx) <= 36):
-					img.set_pixel(x, y, glyph_c)
-				elif absi(absi(dx) - absi(dy)) <= 3 and r2 <= 780:
-					img.set_pixel(x, y, gold_c)
-
-	var tex := ImageTexture.create_from_image(img)
-	_medallion_cache[key] = tex
-	return tex
+	if String(entry["chapter"]) == WorldCodexModel.CHAPTER_HERALDRY:
+		return model.get_heraldry_shield_texture(eid)
+	return Plates.texture(eid, String(entry.get("kind", "")))
 
 
 # ==============================================================================

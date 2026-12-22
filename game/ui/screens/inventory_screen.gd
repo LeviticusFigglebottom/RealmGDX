@@ -27,11 +27,11 @@ const FILTER_ORDER: Array[StringName] = [&"all", &"weapons", &"armour", &"provis
 
 ## 5 core UI equipment slots -> canonical ItemLedger.EQUIP_SLOTS mapping.
 const UI_EQUIP_SLOTS: Array[Dictionary] = [
-	{"id": "weapon", "label": "WEAPON", "ledger_slot": "main_hand", "fallbacks": ["main_hand"]},
-	{"id": "offhand", "label": "OFFHAND", "ledger_slot": "off_hand", "fallbacks": ["off_hand"]},
-	{"id": "armour", "label": "ARMOUR", "ledger_slot": "torso:over", "fallbacks": ["torso:over", "torso:mid", "torso:under", "head:over"]},
-	{"id": "cloak", "label": "CLOAK", "ledger_slot": "cloak:cloak", "fallbacks": ["cloak:cloak", "cloak:over"]},
-	{"id": "charm", "label": "CHARM", "ledger_slot": "neck", "fallbacks": ["neck", "ring_0", "ring_1"]},
+	{"id": "weapon", "label": "Weapon", "ledger_slot": "main_hand", "fallbacks": ["main_hand"]},
+	{"id": "offhand", "label": "Offhand", "ledger_slot": "off_hand", "fallbacks": ["off_hand"]},
+	{"id": "armour", "label": "Armour", "ledger_slot": "torso:over", "fallbacks": ["torso:over", "torso:mid", "torso:under", "head:over"]},
+	{"id": "cloak", "label": "Cloak", "ledger_slot": "cloak:cloak", "fallbacks": ["cloak:cloak", "cloak:over"]},
+	{"id": "charm", "label": "Charm", "ledger_slot": "neck", "fallbacks": ["neck", "ring_0", "ring_1"]},
 ]
 
 const STRINGS := {
@@ -41,11 +41,11 @@ const STRINGS := {
 	"ui.inv.filter_armour": "Armour",
 	"ui.inv.filter_provisions": "Provisions",
 	"ui.inv.filter_curios": "Curios",
-	"ui.inv.sec_equipped": "WORN AND WIELDED",
-	"ui.inv.sec_pack": "IN THE SATCHEL",
-	"ui.inv.btn_equip": "EQUIP",
-	"ui.inv.btn_unequip": "UNEQUIP",
-	"ui.inv.btn_store": "PACK",
+	"ui.inv.sec_equipped": "Worn and wielded",
+	"ui.inv.sec_pack": "In the satchel",
+	"ui.inv.btn_equip": "Equip",
+	"ui.inv.btn_unequip": "Unequip",
+	"ui.inv.btn_store": "Pack",
 	"ui.inv.empty_pack": "Your satchel holds nothing but lint and road dust.",
 	"ui.inv.empty_filter": "No items in this satchel section.",
 	"ui.inv.empty_tag": "Select an item to read its mark and history.",

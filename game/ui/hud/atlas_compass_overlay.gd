@@ -21,8 +21,11 @@ signal pin_requested(slot: int, gx: int, gz: int, pin_type: String, label: Strin
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
-const MAP_IMG_W := 640
-const MAP_IMG_H := 440
+const MAP_IMG_W := 720
+const MAP_IMG_H := 460
+## The closest the sheet comes, in cells across: a new traveller's few charted squares fill a good part of it.
+const CLOSEST_CELLS := 25
+const MAP_FRAME_PX := 12                 # the frame CartographySim draws inside the picture
 const MOON_ICON_PX := 40
 
 var cartography_sim: CartographySim = null
@@ -75,6 +78,11 @@ var _bearing_lbl: Label = null
 var _pin_type_btns: Dictionary = {} # pin_type -> Button
 var _pin_count_lbl: Label = null
 var _pins_vbox: VBoxContainer = null
+
+
+var _window: Array = []          # the part of the country on the sheet (_sheet_window)
+const UiArt := preload("res://ui/kit/ui_art.gd")
+const TownName := preload("res://scenes/valley/town_name.gd")
 
 
 func _init(
@@ -259,6 +267,85 @@ func apply_skin(p_skin_id: String, p_text_scale: float = 0.88, p_viewport_h: int
 # Live Refresh from CartographySim & AstronomyOmensSim
 # ==============================================================================
 
+## The part of the country the sheet shows, [x, z, wide, high] in cells: all that is charted or heard of, with room
+## round it, never closer than CLOSEST_CELLS, in the sheet's own shape.
+@warning_ignore("integer_division")
+func _sheet_window(px: int, pz: int) -> Array:
+	var lo := Vector2i(px, pz)
+	var hi := lo
+	for z in CartographySim.GRID_H:
+		for x in CartographySim.GRID_W:
+			if cartography_sim.get_fog_cell(viewer_slot, x, z) != CartographySim.FOG_UNEXPLORED:
+				lo = Vector2i(mini(lo.x, x), mini(lo.y, z))
+				hi = Vector2i(maxi(hi.x, x), maxi(hi.y, z))
+	var shape := float(MAP_IMG_W) / float(MAP_IMG_H)
+	var wide := maxi(CLOSEST_CELLS, maxi(hi.x - lo.x + 7, int(ceil(float(hi.y - lo.y + 7) * shape))))
+	wide = mini(wide, CartographySim.GRID_W)
+	var high := clampi(int(round(float(wide) / shape)), 4, CartographySim.GRID_H)
+	if wide == CartographySim.GRID_W:
+		high = CartographySim.GRID_H
+	_window = [clampi((lo.x + hi.x - wide) / 2 + 1, 0, CartographySim.GRID_W - wide), clampi((lo.y + hi.y - high) / 2 + 1, 0, CartographySim.GRID_H - high), wide, high]
+	return _window
+
+
+## Names on the sheet, in the mapmaker's hand: every town charted or heard of, and a warning where nobody has been.
+func _draw_map_names() -> void:
+	if cartography_sim == null or _map_texture == null or _window.is_empty():
+		return
+	var box := _map_tex_rect.size
+	var k := minf(box.x / float(MAP_IMG_W), box.y / float(MAP_IMG_H))
+	var off := (box - Vector2(MAP_IMG_W, MAP_IMG_H) * k) * 0.5
+	var inner := Vector2(MAP_IMG_W - 2 * MAP_FRAME_PX - 1, MAP_IMG_H - 2 * MAP_FRAME_PX - 1)
+	var at := func(x: int, z: int) -> Vector2:
+		return off + (Vector2(MAP_FRAME_PX, MAP_FRAME_PX) + Vector2((x - int(_window[0]) + 0.5) / float(_window[2]), (z - int(_window[1]) + 0.5) / float(_window[3])) * inner) * k
+	var font := UiSkin.load_font("res://fonts/IMFellEnglishSC-Regular.ttf")
+	var ital := UiSkin.load_font("res://fonts/EBGaramond-Italic.ttf")
+	var fs := int(round(19.0 * active_text_scale))
+	var taken: Array[Rect2] = []
+	var here := cartography_sim.get_slot_state(viewer_slot)
+	var me: Vector2 = at.call(int(here.get("pos_x", 0)), int(here.get("pos_z", 0)))
+	taken.append(Rect2(me - Vector2(14, 14), Vector2(28, 28)))
+	var ids := cartography_sim.settlements.keys()
+	ids.sort()
+	for sid: Variant in ids:
+		var st: Dictionary = cartography_sim.settlements[sid]
+		var x := int(st.get("gx", st.get("x", -1)))
+		var z := int(st.get("gz", st.get("z", -1)))
+		if x < int(_window[0]) or z < int(_window[1]) or x >= int(_window[0]) + int(_window[2]) or z >= int(_window[1]) + int(_window[3]):
+			continue
+		var fog := cartography_sim.get_fog_cell(viewer_slot, x, z)
+		if fog == CartographySim.FOG_UNEXPLORED:
+			continue
+		var nm := ChronicleFormat.tell_twin(String(st.get("name", "")))
+		if nm == TownName.held_recorded and nm != "":
+			nm = ValleyMap.HOME_NAME
+		var sz := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var p: Vector2 = at.call(x, z)
+		for spot: Vector2 in [Vector2(-sz.x * 0.5, -10.0), Vector2(-sz.x * 0.5, 12.0 + sz.y * 0.8), Vector2(12.0, sz.y * 0.3), Vector2(-12.0 - sz.x, sz.y * 0.3)]:
+			var box_r := Rect2(p + spot - Vector2(0, sz.y * 0.8), sz)
+			if taken.any(func(t: Rect2) -> bool: return t.intersects(box_r)) or not Rect2(off, Vector2(MAP_IMG_W, MAP_IMG_H) * k).grow(-10.0).encloses(box_r):
+				continue
+			taken.append(box_r)
+			_map_tex_rect.draw_string_outline(font, p + spot, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(UiArt.palette("manuscript")["ground"], 0.9))
+			_map_tex_rect.draw_string(font, p + spot, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiArt.ink("manuscript") if fog == CartographySim.FOG_CHARTED else UiArt.palette("manuscript")["muted"])
+			break
+	# The far corner nobody has walked.
+	var warn := ScreenWords.w("screen.atlas.nobody_has_been")
+	var ws := ital.get_string_size(warn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	var best := Vector2.ZERO
+	var far := 0.0
+	for cx: float in [0.24, 0.76]:
+		for cy: float in [0.20, 0.84]:
+			var c := off + Vector2(MAP_IMG_W * cx, MAP_IMG_H * cy) * k
+			var d := c.distance_to(me) * (0.6 if cx < 0.5 and cy > 0.5 else 1.0)      # the rose stands at the lower left
+			if d > far:
+				far = d
+				best = c
+	var wr := Rect2(best - Vector2(ws.x * 0.5, ws.y), ws)
+	if not taken.any(func(t: Rect2) -> bool: return t.intersects(wr)):
+		_map_tex_rect.draw_string(ital, best - Vector2(ws.x * 0.5, 0), warn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiArt.palette("manuscript")["muted"], 0.85))
+
+
 func refresh() -> void:
 	_ensure_ui()
 
@@ -397,12 +484,14 @@ func refresh() -> void:
 			"draw_pins": true,
 			"draw_sight_ring": true,
 			"draw_compass": true,
-			"draw_filigree": true,
+			"draw_filigree": false,           # said in the hand's own letters instead (_draw_map_names)
+			"window": _sheet_window(gx, gz),
 		})
 		if _last_map_image != null and not _last_map_image.is_empty():
 			_map_texture = ImageTexture.create_from_image(_last_map_image)
 			if _map_tex_rect != null:
 				_map_tex_rect.texture = _map_texture
+				_map_tex_rect.queue_redraw()
 
 		# Compute compass bearing to nearest settlement or custom pin
 		var best_dist := 999999
@@ -421,14 +510,14 @@ func refresh() -> void:
 		if best_label == "":
 			for sid_k in cartography_sim.settlements.keys():
 				var st: Dictionary = cartography_sim.settlements[sid_k]
-				var sx := int(st.get("x", gx))
-				var sz := int(st.get("z", gz))
+				var sx := int(st.get("gx", gx))
+				var sz := int(st.get("gz", gz))
 				var d2 := (sx - gx) * (sx - gx) + (sz - gz) * (sz - gz)
 				if d2 > 0 and d2 < best_dist:
 					best_dist = d2
 					best_target_x = sx
 					best_target_z = sz
-					best_label = String(st.get("name", "Settlement"))
+					best_label = ChronicleFormat.tell_twin(String(st.get("name", "Settlement")))
 		if best_label != "":
 			var comp := cartography_sim.query_compass(viewer_slot, best_target_x, best_target_z, best_label)
 			if bool(comp.get("ok", false)):
@@ -661,7 +750,7 @@ func _ensure_ui() -> void:
 	var map_col := VBoxContainer.new()
 	map_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	map_col.size_flags_stretch_ratio = 1.9
+	map_col.size_flags_stretch_ratio = 2.4
 	map_col.add_theme_constant_override(&"separation", 6)
 	map_col.rotation = 0.0
 	body.add_child(map_col)
@@ -680,6 +769,7 @@ func _ensure_ui() -> void:
 	_map_tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_map_tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_map_tex_rect.rotation = 0.0
+	_map_tex_rect.draw.connect(_draw_map_names)
 	_map_frame.add_child(_map_tex_rect)
 
 	_map_legend_lbl = Label.new()
@@ -801,20 +891,34 @@ func _style_pin_type_buttons() -> void:
 		var spec: Dictionary = CartographySim.PIN_TYPE_SPECS.get(pt, {}) as Dictionary
 		var rgb: Array = spec.get("rgb", [120, 100, 80]) as Array
 		var col := Color(float(rgb[0]) / 255.0, float(rgb[1]) / 255.0, float(rgb[2]) / 255.0)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = col if sel else Color(col.r, col.g, col.b, 0.20)
-		sb.border_color = col
-		sb.set_border_width_all(2 if sel else 1)
-		sb.set_corner_radius_all(3)
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-		b.add_theme_stylebox_override(&"normal", sb)
-		var text_col: Color = Color(0.98, 0.97, 0.94) if sel else _spec_color("ink_color", Color(0.14, 0.10, 0.07))
-		if sel and pt == "treasure":
-			text_col = Color(0.12, 0.09, 0.04)
-		b.add_theme_color_override(&"font_color", text_col)
+		# A word with its mark's own diamond before it, ruled under when it is the one in hand.
+		b.icon = _pin_diamond(col)
+		b.add_theme_constant_override(&"h_separation", 5)
+		var ink := _spec_color("ink_color", Color(0.14, 0.10, 0.07))
+		for st: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(ink, 0.08 if sel else (0.05 if st != &"normal" else 0.0))
+			sb.border_color = ink
+			sb.border_width_bottom = 2 if sel else (1 if st != &"normal" else 0)
+			sb.content_margin_left = 6
+			sb.content_margin_right = 8
+			sb.content_margin_top = 3
+			sb.content_margin_bottom = 3
+			b.add_theme_stylebox_override(st, sb)
+		for c: StringName in [&"font_color", &"font_hover_color", &"font_focus_color", &"font_pressed_color"]:
+			b.add_theme_color_override(c, ink)
+		b.add_theme_font_override(&"font", UiSkin.load_font("res://fonts/EBGaramond-SemiBold.ttf" if sel else "res://fonts/EBGaramond-Regular.ttf"))
+		b.add_theme_font_size_override(&"font_size", int(round(18.0 * active_text_scale)))
+
+
+static func _pin_diamond(col: Color) -> ImageTexture:
+	var im := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	for y in 16:
+		for x in 16:
+			var d := absf(x - 7.5) + absf(y - 7.5)
+			if d <= 7.0:
+				im.set_pixel(x, y, col.darkened(0.55) if d > 5.0 else col)
+	return ImageTexture.create_from_image(im)
 
 
 func _spec_color(key: String, fallback: Color) -> Color:

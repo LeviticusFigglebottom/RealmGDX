@@ -1,12 +1,15 @@
 extends SceneTree
 ## The UI review sheet: boots the real launcher and photographs every screen a player can open, windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/ui_review.gd -- out=<dir> [res=1920x1080,2560x1080]
-##         [only=title,journey,creator,start,hud,pause,ledger,hub,cards,council,inn,hamlet,dungeon] [pages=market,law]
+##         [only=title,journey,creator,start,hud,pause,ledger,hub,cards,council,inn,hamlet,dungeon,codex,play]
+##         [pages=market,law] [text=1.5]
 ##         [begin=<experience id>|none, or several: begin=guided,war,trade runs `start` for each] [take=rule|serve|trade] [focus=0] [far=1]
 ## title: title, Mod Manager, World Codex, settings, co-op, load, credits.   journey: New Journey's steps and Advanced.
 ## creator: its four pages and the ready-made faces.   start: the arrival, its question and the first minute of play.
 ## ledger: every Realm Ledger page (far=1 also shows each page's far end).   hub: the ten hub screens.
 ## cards: codex, notice board, atlas, stations, road encounters.   council: the war-council table's decrees as a ruler.
+## codex: the World Codex page by page (title).   play: the first ten minutes walked in a hurry, by the player's own keys, for
+## the way `begin`: road, square, stall, board, council table, stable, the Flagon and its people, the pages looked at first.
 ## begin / take choose how the valley groups' journey starts. Saves and prefs live under <dir>/_scratch.
 
 const LAUNCHER := "res://scenes/launcher.tscn"
@@ -20,6 +23,7 @@ var _pages := PackedStringArray()
 var _begin := "none"
 var _take := ""
 var _far := false
+var _text := 0.0
 var _launcher: RealmLauncher
 var _t0 := 0
 
@@ -101,6 +105,7 @@ func _run() -> void:
 			"begin": _begin = v
 			"take": _take = v
 			"far": _far = v == "1"
+			"text": _text = float(v)
 			"res":
 				for s: String in v.split(",", false):
 					_res_list.append(Vector2i(int(s.get_slice("x", 0)), int(s.get_slice("x", 1))))
@@ -119,13 +124,18 @@ func _run() -> void:
 	_launcher.prefs_dir = scratch.path_join("prefs")
 	root.add_child(_launcher)
 	await _seconds(2.5)
+	if _text > 0.0:
+		_launcher.menu_node.prefs_store.set_pref(0, "accessibility.text_size", _text)
+		_launcher.menu_node.call(&"_on_settings_pref_changed", "accessibility.text_size", _text)
+	if "codex" in _only:
+		await _codex()
 	if _want("title"):
 		await _title()
 	if _want("journey"):
 		await _journey()
 	if _want("creator"):
 		await _creator()
-	if _wants_any(["start", "hud", "pause", "ledger", "hub", "cards", "council", "inn", "hamlet", "dungeon"]):
+	if _wants_any(["start", "hud", "pause", "ledger", "hub", "cards", "council", "inn", "hamlet", "dungeon"]) or "play" in _only:
 		var ways := _begin.split(",", false)
 		for i in ways.size():
 			_begin = ways[i]
@@ -158,6 +168,86 @@ func _title() -> void:
 		await _shoot("t05_" + s)
 	m.show_screen("title")
 	await _frames(4)
+
+
+func _codex() -> void:
+	var m := _launcher.menu_node
+	m.show_screen("codex")
+	await _seconds(1.0)
+	var c: WorldCodexScreen = m.codex_screen
+	for id: String in ["arch:academy", "arch:citadel", "biome:deepwood", "biome:redrock_canyon", "bestiary:griffin", "fauna:red_stag", "poi:dragon_skeleton", "lair:web_hollow", "arcana:heat"]:
+		if not c.select_entry(id):
+			_note("no codex page %s" % id)
+			continue
+		if id != "arch:citadel":
+			m.codex_model.discover_entry(0, id, "review")
+			c.refresh_all()
+		await _shoot("x_%s" % id.replace(":", "_"))
+	c.select_chapter("heraldry")
+	await _shoot("x_arms")
+	c.apply_skin("dark", c.active_text_scale, c.active_viewport_h)
+	c.select_entry("arch:academy")
+	await _shoot("x_dark_skin")
+	m.show_screen("title")
+	await _frames(4)
+
+
+func _key(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventAction.new()
+		e.action = action
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(3)
+
+
+## Puts the player on their feet at (x, z), looking at (lx, lz), and lets the world catch up.
+func _go(v: LivingValley, at: Vector2, look: Vector2, wait := 2.5) -> void:
+	var d := look - at
+	v.player_actor.global_position = Vector3(at.x, v.world.ground_y_at(at.x, at.y) + 0.1, at.y)
+	v.player_actor.velocity = Vector3.ZERO
+	v.player_actor.reset_physics_interpolation()
+	v.player_ctrl.cam_yaw = atan2(-d.x, -d.y)
+	await _seconds(wait)
+
+
+func _play(v: LivingValley, tag: String) -> void:
+	var n := [0]
+	var shot := func(what: String) -> void:
+		n[0] += 1
+		await _shoot("g_%s_%02d_%s" % [tag, n[0], what], 2)
+	await shot.call("first_steps")
+	await _key(&"open_journal")
+	await _seconds(0.8)
+	await shot.call("journal_key")
+	await _key(&"menu_back")
+	await _key(&"open_ledger")
+	await _seconds(0.8)
+	await shot.call("ledger_key")
+	await _key(&"menu_back")
+	for stop: Array in [["market", Vector2(-6, -16), Vector2(-6, -24)], ["board", Vector2(-2, -19), Vector2(-9, -25)], ["council_table", Vector2.ZERO, Vector2.ZERO], ["stable", Vector2(40, 6), Vector2(46, 12)], ["flagon_door", Vector2(-23, -19), Vector2(-23, -26)]]:
+		if stop[0] == "council_table":
+			v.action_open_activity_station("war_council_table")
+			await _seconds(0.6)
+			await shot.call("council_table")
+			await _key(&"menu_back")
+			continue
+		await _go(v, stop[1], stop[2])
+		await shot.call(String(stop[0]))
+		await _key(&"interact")
+		await _seconds(1.2)
+		if v == _launcher.active_world and is_instance_valid(v) and not _launcher.get(&"_veiled_busy"):
+			await shot.call(String(stop[0]) + "_pressed")
+			await _key(&"menu_back")
+			await _seconds(0.4)
+	await _seconds(4.0)
+	if _launcher.active_scene_id == "inn" or _launcher.get(&"_veiled_busy"):
+		await _arrived("inn")
+		await shot.call("inside")
+		await _key(&"interact")
+		await _seconds(1.5)
+		await shot.call("inside_pressed")
+		await _key(&"menu_back")
 
 
 func _journey() -> void:
@@ -247,6 +337,9 @@ func _world() -> void:
 			var rq := v.find_child("RoadChoicePanel", true, false) as RoadChoicePanel
 			rq.chosen.emit("told" if rq.is_told() else "skip")
 		await _seconds(1.0)
+	if "play" in _only:
+		await _play(v, tag)
+		return
 	if _want("hud"):
 		v.action_select_weapon_slot(1)
 		await _seconds(1.0)

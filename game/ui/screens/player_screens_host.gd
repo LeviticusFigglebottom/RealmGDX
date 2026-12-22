@@ -128,7 +128,7 @@ var input_enabled: bool = true
 var embed_mode: bool = false
 ## Pages that wear their culture skin instead of the realm material (they belong to a place, not to the
 ## player). A dark place puts every page in the dark skin.
-var culture_skinned_screens: Array[StringName] = [&"market", &"council", &"crime"]
+var culture_skinned_screens: Array[StringName] = []
 
 ## Culture skin of the open page (UiSkin resolution; unchanged by the window's material).
 var active_skin_id: String = "hearthfolk"

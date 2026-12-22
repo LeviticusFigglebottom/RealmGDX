@@ -8,6 +8,8 @@ const MoreBelow := preload("res://ui/kit/more_below.gd")
 const PlainWords := preload("res://ui/kit/plain_words.gd")
 const ModalCard := preload("res://ui/kit/modal_card.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const WhoMay := preload("res://ui/ledger/who_may.gd")
+const Plates := preload("res://ui/codex/codex_plates.gd")
 
 var _failed := 0
 var _passed := 0
@@ -87,6 +89,48 @@ func _run() -> void:
 	(card.get(&"window") as Control).emit_signal(&"close_requested")
 	_ok(left[0] == 1, "K6 Leave tells the system")
 	ModalCard.force = false
+
+	# K7: the ledger offers a newcomer only what a newcomer may do, and says who may do the rest and how to get there
+	var m := UiPanelModel.new(0, UiPanelModel.shared_strings())
+	var mint := {"id": "x", "title": "Royal Mint", "lines": [], "action_details": [{"op": "mint_strike_coinage", "label": "Strike Coinage"}, {"op": "cambist_exchange", "label": "Exchange Currency"}]}
+	var new_here := WhoMay.offer(m, mint, {})
+	var crowned := WhoMay.offer(m, mint, {"crown": true})
+	var ops := func(c: Dictionary) -> Array: return (c["action_details"] as Array).map(func(d: Dictionary) -> String: return d["op"])
+	_ok(ops.call(new_here) == ["cambist_exchange"] and not bool(new_here["closed"]) and String(new_here["lines"][0]).contains("Strike Coinage") and String(new_here["lines"][0]).contains("crown")
+		and (ops.call(crowned) as Array).size() == 2 and (crowned["lines"] as Array).is_empty(), "K7 striking coin is the crown's: %s" % str(new_here["lines"]))
+	var only_crown := WhoMay.offer(m, {"title": "Dynasties", "lines": [], "action_details": [{"op": "dynasty_hold_coronation", "label": "Hold Coronation"}]}, {"guild": true})
+	_ok(bool(only_crown["closed"]), "K8 a house with nothing open to them is counted closed")
+	var none := func(_p: StringName) -> Object: return null
+	_ok(WhoMay.met(&"journal", {}, none) and not WhoMay.met(&"institutions", {}, none) and WhoMay.met(&"artisans", {"guild": true}, none), "K9 a newcomer's index starts short; a guild opens the workshops")
+
+	# K10: two towns of one name are told apart, and only in the Chronicle's own text
+	ChronicleFormat.twin_town = ["Belorgard", "Far Belorgard"]
+	_ok(ChronicleFormat.format_why_prose("CARAVAN a caravan of Galormar bound for Belorgard is held up").contains("Far Belorgard")
+		and ChronicleFormat.tell_twin("Far Belorgard") == "Far Belorgard", "K10 the other Belorgard is the far one")
+	ChronicleFormat.twin_town = []
+
+	# K11: every woodcut the map names is there, and the pages that have one of their own find it
+	var map: Dictionary = DataRoot.load_json(Plates.DATA_REL)
+	var lost: Array = []
+	for group: String in ["alias", "kind"]:
+		for k: String in map[group]:
+			if not FileAccess.file_exists("%s%s.plate" % [Plates.DIR, map[group][k]]):
+				lost.append(map[group][k])
+	_ok(lost.is_empty() and Plates.plate_name("arch:academy", "structure") == "arch_academy" and Plates.plate_name("biome:fen", "biome") == "biome_fen", "K11 no page names a woodcut that is not there %s" % str(lost))
+
+	# K12: strips that draw at one place speak one at a time, and a spoken line is not cut off by a creak
+	var one := CaptionStrip.new()
+	var two := CaptionStrip.new()
+	root.add_child(one)
+	root.add_child(two)
+	one.push_caption(&"creak", "A door creaks", SoundBank.BUS_SFX, "Vault")
+	two.push_caption(&"step", "You step up to the still", SoundBank.BUS_SFX, "Vault")
+	_ok(one._active_captions.is_empty() and two._active_captions.size() == 1, "K12 the newer strip takes the floor")
+	one.push_caption(&"line", "Halt there.", SoundBank.BUS_VOICE, "Guard", true)
+	two.push_caption(&"creak", "A door creaks", SoundBank.BUS_SFX, "Vault")
+	_ok(one._active_captions.size() == 1 and two._active_captions.is_empty(), "K12 a spoken line keeps it")
+	one.queue_free()
+	two.queue_free()
 	layer.queue_free()
 	host.queue_free()
 	await process_frame
