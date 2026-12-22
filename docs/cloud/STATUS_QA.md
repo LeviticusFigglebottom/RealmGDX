@@ -6,7 +6,7 @@
 1. After F9, Esc no longer leaves a conversation: the pause menu opens over it (`move_child(pause_menu, -1)` in `_spawn_local_player`; its guard does not know the talk). Only a click on "Farewell" helps.
 2. In the Sunken Vault Esc never shuts the altar's panel ("CLOSE [ESC]"): the same pattern, `move_child(vault_pause, -1)`. `hamlet_demo.gd:653` has it too; not tested there.
 3. Ser Aldric goes on striking a man who has lost the bout.
-4. E with an empty HUD 4.4 m before the Flagon's door sleeps the first night away for 12 copper.
+4. E with an empty HUD 4.4 m before the Flagon's door sleeps the first night away for 12 copper, and the road's card then stays on "A Cup at the Sunken Flagon".
 5. "You let the iron falchion fall" is said of the outlaw's weapon.
 
 Also: the Vault's 10,650 pence of relics never reach the purse or the pack; health is not saved, so a load heals; Return to Title asks nothing.
@@ -50,4 +50,5 @@ Fixes belong to the PC lanes (the trial is theirs), so they stand here and in th
   - `test_fix_crime` resting 5 m from the door was fixed by Z at 1c1b1a15.
   - Findings copied to INBOX_W/X/Z/Y/N/K.
 - Next round: when `cloud-z-all` or `overhaul-integration` moves by much (at most every 4 h). Check above all war (W), trade bounds (W), crime gaps (X), the first evening (Z), and the first hour after each breadth merge (CT/DB/MQ/SK).
-- **2026-12-22 19:55 UTC (new session):** `AUDIT_PLAYTEST_2.md` written. Toolchain built in 12 min. Driver faults found and mended on the way, none of them reported as the game's: the guard was dropped before the blow landed (first runs of the yard, the crag and the barrow), Esc was pressed twice within two frames, E was pressed while the horse was still walking up. Not proved: saving in mid-spar and in the saddle, riding into the river, saddle fighting and throwing (new in b0ed02156).
+- **2026-12-22 19:55 UTC (new session):** `AUDIT_PLAYTEST_2.md` written. Toolchain built in 12 min. Driver faults found and mended on the way, none of them reported as the game's: the guard was dropped before the blow landed (first runs of the yard, the crag and the barrow), Esc was pressed twice within two frames, E was pressed while the horse was still walking up.
+- **20:25 UTC:** played on b0ed02156: F5/F9 in the saddle and in mid-spar come back right. Corrected in the audit: Bramble "stuck 0.9 m up" was the rider's own height; a control ride shows she stops at trunks and fences, load or no load. Not proved: riding into the river, thrown weapons.

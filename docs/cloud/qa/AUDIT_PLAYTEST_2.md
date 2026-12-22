@@ -24,7 +24,7 @@ dungeons that give nothing at their end.
 | 1 | **After F9, Esc no longer leaves a conversation.** Each Esc opens or shuts the pause menu over the talk. Only a click on "Farewell" ends it | F5, F9, "Talk to Watchman Jory Wick", Esc | 2 of 2 on 12539b2ee, again on b0ed02156. The control without a load shuts on the second Esc. After Continue from the title it is right. Cards, screens and the map are right. Repro: `pt_probe.gd -- what=talkload`. Cause: `_spawn_local_player` moves the pause menu to the end of the tree on every load (`living_valley.gd`, `move_child(pause_menu, -1)`), so it hears Esc before the talk; its guard knows the interaction card, not the talk |
 | 2 | **In the Sunken Vault, Esc never shuts the altar's panel**, whose own button reads "CLOSE [ESC]" | F7, Depart for Vault, E at the altar, Esc | 3 of 3, both commits. The same pattern: `dungeon.gd` `_mount_hero`, `move_child(vault_pause, -1)`. The trap, Warden and alcove panels were left open by Esc too. Repro: `pt_vault_esc.gd` |
 | 3 | **Ser Aldric beats a man who has already lost.** The bout does not end when the hero goes down: he stands up at 40 health and is often struck down again where he stands | Spar, lose, stand still | 5 lost bouts, then 60 s of standing still: in 3 of them he was at 0 again at the end (both commits); in 2 he was left alone at 40. `spar_active` is cleared only when Aldric yields (`valley_combat_encounters.gd`) |
-| 4 | **E with nothing on the screen spends the night.** 4.4 m before the Flagon's door the HUD is empty; E sleeps to 07:00 and takes 12 copper, without a question | Walk up to the door, stop 4 m short, E | Every time, in 6 runs on both commits. The key works within 8 m of the door (`action_context_interact`), the words show only much nearer. On the first evening it skips Marta, the inn and the first two steps of the road |
+| 4 | **E with nothing on the screen spends the night.** 4.4 m before the Flagon's door the HUD is empty; E sleeps to 07:00 and takes 12 copper, without a question | Walk up to the door, stop 4 m short, E | Every time, in 6 runs on both commits. The key works within 8 m of the door (`action_context_interact`), the words show only much nearer. On the first evening it skips Marta and the inn, and **the card then stays on "A Cup at the Sunken Flagon"**: grain bought, board read and a bout won the next morning did not move it (b0ed02156) |
 | 5 | **"You let the iron falchion fall. Press E to take it up."** That is said when an *outlaw* drops *his* weapon | Kill anybody at the crag | All three outlaws, two runs. `_on_loot_dropped` |
 
 ## What is broken, after those
@@ -93,22 +93,25 @@ teaches a beginner that guarding is wrong. Wolves are easier than the yard.
 | --- | --- |
 | standing; just after V; swimming in the millpond; in the barrow; in a fight in the barrow; lying beaten | place within 0.5 m, purse, pack, quests: yes. Can walk: yes |
 | first person | comes back in third person |
+| in the saddle (b0ed02156) | in the saddle, same place: yes |
+| in mid-spar (b0ed02156) | the bout is over, he stands idle and can be asked again: fine |
 | from inside the barrow by the title and Continue | in the barrow, at the save: yes |
 
 ## Not proved
 
-- Saving in mid-spar and in the saddle: the driver was in a talk, or on foot, at the moment of the press.
-- Riding into the river. Mounting works (5 of 5 under its words), W rides at up to 8.5 m/s. Once Bramble stood fast at (3, 26),
-  0.9 m above the ground, for 100 s with W held three ways; getting down freed him. Seen once, not repeated.
-- Fighting from the saddle and thrown weapons (new in b0ed02156): not played.
+- Riding into the river: the driver rides straight at things, and Bramble stops dead at a trunk or a fence where a walker slides
+  along it. Turned another way she goes on (30 m in 6 s). A person steers; whether it feels sticky is for a hand on the mouse.
+- Thrown weapons (new in b0ed02156): not played. A blow from the saddle answers "You cannot fight from the saddle. Dismount first."
 - The orientation past "Bread, Nails and Notices": the driver went on without finishing that step.
 - Load times (26 to 36 s) and the 2.4 to 4.9 s frame at F5 are of a headless software machine with other runs beside it.
+
+*Corrected 20:25 UTC: the first version said Bramble stuck 0.9 m above the ground at (3, 26). That was the rider's height in the
+saddle, and a control ride without a load stops at the same kind of thing. It is not a fault of loading.*
 
 ## The PC must look at
 
 1. The Flagon's forecourt at 18:10: what tells a newcomer where the door is, from 9 m to 1 m.
 2. The vault's altar panel with a mouse: is the pointer shown, and can its Close be clicked?
 3. The millpond's bank at (-66, 32).
-4. (3, 26) south of the green: what would a horse stand on, 0.9 m up?
-5. The barrow's last room at (8179, 7): does anything there look like an end?
-6. F5 in the real build: is there a stutter?
+4. The barrow's last room at (8179, 7): does anything there look like an end?
+5. F5 in the real build: is there a stutter?
