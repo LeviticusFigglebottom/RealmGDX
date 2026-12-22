@@ -1666,6 +1666,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
 		df.combat_hit.connect(_on_combat_hit)
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+		df.stirring.connect(_on_foe_stirring)
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
@@ -1680,6 +1681,17 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		if player_ctrl != null and player_ctrl.lock != null:
 			player_ctrl.lock.clear()
 		_hud_last_sig = ""
+
+
+## A spider moves on its web above him: he hears it from where it hangs, and a caption says it.
+func _on_foe_stirring(id: String, at: Vector3) -> void:
+	var df := _dungeon_foes()
+	if df == null or ai_director == null or ai_director.voices == null:
+		return
+	for rec: Dictionary in df.occupants:
+		if String(rec.id) == id:
+			ai_director.voices.cry(String(rec.species), "stir", at)
+			return
 
 
 func _bind_lock_on_and_aim_hud() -> void:
