@@ -1,0 +1,74 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "What the walked valley says about learning and writing spells (data/magic/walked.json).",
+ "coin": "coppers",
+ "places": {
+  "table": {
+   "prompt": "Sit at the wise-woman's writing table",
+   "title": "The Writing Table",
+   "subtitle": "By the wise-woman's bench",
+   "body": "Ink, a goose quill and a stack of scraped vellum. She lets anyone with a staff and a clean pair of hands copy from her pages."
+  },
+  "shrine": {
+   "prompt": "Kneel at the wayside shrine",
+   "title": "The Wayside Shrine",
+   "subtitle": "Moss and old candle wax",
+   "body": "The stones are older than the road. People leave a coin here and keep quiet for a while, and some of them get up knowing something."
+  },
+  "alley": {
+   "prompt": "Look at the stained pages",
+   "title": "Stained Pages",
+   "subtitle": "Behind the Sunken Flagon",
+   "body": "A bundle of pages tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The town hangs charms against what is in them."
+  }
+ },
+ "learn": {
+  "schools": "Learn {name}",
+  "forms": "Copy the {name}"
+ },
+ "effects": {
+  "heat": "It burns on after it lands. A wet foe will not catch.",
+  "cold": "It slows. A wet foe freezes where he stands.",
+  "charge": "It leaps to whoever stands near, and further if they are wet.",
+  "water": "It soaks and shoves, and puts fires out.",
+  "earth": "It knocks a foe off balance. Raised as a wall it stops arrows and feet.",
+  "rot": "It eats armour and weakens the arm. It takes its share from you as well.",
+  "sanctity": "The dead fear it and stay down. It mends the living. Afterwards your will is slow to return."
+ },
+ "forms": {
+  "touch": "One foe, at arm's length.",
+  "bolt": "One foe, far off.",
+  "cone": "Everyone close in front of you.",
+  "wave": "A line along the ground.",
+  "rune": "A trap that waits for the next foot.",
+  "ward": "A wall that stands for a minute.",
+  "aura": "About you, for a few breaths."
+ },
+ "plain": "Leave it plain",
+ "write": "Write a new spell",
+ "strike_out": "Strike out {name}",
+ "strike_menu": "Strike out a spell",
+ "back": "Back",
+ "learned": "You know {name} now.",
+ "written": "{name} is written. Ready it with [@spell_radial].",
+ "struck": "{name} is struck out.",
+ "know": "What you know",
+ "book": "Your book",
+ "book_empty": "nothing written yet",
+ "purse": "Your purse",
+ "cost": "{price} {coin}, {time}",
+ "refuse": {
+  "level": "You need more practice first: {skill} {level}.",
+  "broke": "You need {price} {coin}.",
+  "known": "You know this already.",
+  "book_full": "Your book holds {max} spells. Strike one out first.",
+  "rot_today": "Your hands still smell of rot. Come back tomorrow.",
+  "not_here": "You cannot learn that here.",
+  "unknown_school": "You have not learned that school.",
+  "unknown_form": "You have not learned that shape.",
+  "flourish": "Flourishes come with practice: {level}.",
+  "needs_table": "Spells are written at a writing table. There is one by the wise-woman's bench."
+ }
+}

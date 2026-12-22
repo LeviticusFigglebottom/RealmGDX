@@ -123,7 +123,7 @@ var _in_tick := false
 var _frame_us := 0
 var _session_w: WeakRef = null      # the bound ValleySession: its notice board knows the spells a player has learned
 ## A learned spell's staff tracer and audio key, by its substance (the three SPELLS rows use these keys).
-const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge"}
+const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge", "cold": "frost"}
 
 
 func setup(opts: Dictionary = {}) -> ValleySpellCaster:
@@ -231,7 +231,19 @@ func import_m9_state(raw: Variant) -> Dictionary:
 ## The spells `player_slot` can select: the three SPELLS, then every catalogue spell (data/magic/spells.json, so a
 ## data pack's rows too) the player has learned from an errand on the notice board (ValleyErrands.learned_spells).
 ## A learned spell is the same catalogue id for the bolt and the touch; MagicSystem refuses what the slot cannot cast.
+## Then (cloud SK magic) the spells written in the slot's own book: {composed = index in the book, recipe}.
 func spells_of(player_slot: int) -> Array:
+	var out := _known_spells(player_slot)
+	if m9_bridge != null:
+		var book := m9_bridge.spellbook_of(player_slot)
+		for i in book.size():
+			var sub := String(book[i].get("substance", ""))
+			out.append({name = ValleyMagicLife.spell_name(book[i]), bolt = "", touch = "", composed = i, recipe = book[i],
+				element = String(ELEMENT_OF_SUBSTANCE.get(sub, sub)), school = sub})
+	return out
+
+
+func _known_spells(player_slot: int) -> Array:
 	var out: Array = SPELLS.duplicate()
 	var s: Object = _session_w.get_ref() if _session_w != null else null
 	var board: Object = s.get(&"quest_board") if s != null else null
@@ -257,6 +269,8 @@ func select_spell(player_slot: int, index: int) -> Dictionary:
 	var book := spells_of(player_slot)
 	var i := posmod(index, book.size())
 	selection[player_slot] = i
+	if book[i].has("composed"):
+		m9_bridge.select_composed(player_slot, int(book[i].composed))
 	spell_selected.emit(player_slot, i, String(book[i].name))
 	return book[i]
 
@@ -760,7 +774,8 @@ func will_short(player_slot: int) -> bool:
 	if p.is_empty():
 		return false
 	var w := will_of(int(p.actor))
-	var row := data.spell(String(spell_of(player_slot).bolt))
+	var readied := spell_of(player_slot)
+	var row: Dictionary = readied.recipe if readied.has("recipe") else data.spell(String(readied.bolt))
 	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
 	# cloud SK: the same price and debt floor charge_will uses.
 	var b := sk_book()

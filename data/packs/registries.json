@@ -1446,6 +1446,11 @@
    ]
   },
   {
+   "id": "magic.walked",
+   "match": "magic/walked.json",
+   "collections": []
+  },
+  {
    "id": "magic.budgets",
    "match": "magic/budgets.json",
    "collections": [
@@ -2527,6 +2532,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.magic.walked",
+   "match": "themes/*/magic/walked.json",
+   "collections": []
   },
   {
    "id": "themes.magic.tomes",

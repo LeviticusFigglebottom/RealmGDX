@@ -46,6 +46,9 @@ var _next_cast_seq: int = 1
 var cast_log: Array[Dictionary] = []
 var rune_triggers: Array[Dictionary] = []
 var surge_log: Array[Dictionary] = []
+## Cloud SK magic: Callable(slot, school, form, modifiers) -> error id ("" = may be written). SpellCraft sets it for a
+## session's bridge; without it (rigs, tests, the older panels) every recipe may enter the book.
+var book_gate: Callable
 
 
 static func register_ops() -> bool:
@@ -160,6 +163,10 @@ func compose_for_slot(
 	var recipe := composer.compose_spell(raw_substance, raw_form, modifiers, opts)
 	if not bool(recipe.get("ok", false)):
 		return recipe
+	if add_to_book and book_gate.is_valid():
+		var shut := String(book_gate.call(player_slot, String(recipe["substance"]), String(recipe["form"]), modifiers))
+		if shut != "":
+			return {"ok": false, "error": shut}
 	if add_to_book:
 		var book: Array = _spellbooks[player_slot]
 		var found := -1
@@ -196,6 +203,17 @@ func select_composed(player_slot: int, index: int) -> Dictionary:
 	var idx := posmod(index, book.size())
 	_selected_composed[player_slot] = idx
 	return (book[idx] as Dictionary).duplicate(true)
+
+
+## Cloud SK magic: strikes entry `index` out of the slot's book; returns it ({} when there is none).
+func forget_composed(player_slot: int, index: int) -> Dictionary:
+	var book: Array = _spellbooks.get(player_slot, [])
+	if index < 0 or index >= book.size():
+		return {}
+	var gone: Dictionary = book[index]
+	book.remove_at(index)
+	_selected_composed[player_slot] = clampi(int(_selected_composed.get(player_slot, 0)), 0, maxi(0, book.size() - 1))
+	return gone
 
 
 func selected_composed_of(player_slot: int) -> Dictionary:

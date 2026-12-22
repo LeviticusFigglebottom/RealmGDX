@@ -4189,6 +4189,10 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 			from = _ground_under(feet)
 		"aura": to = feet
 	var res := sp.cast_composed(local_slot, from, to, recipe)
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if bool(res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, recipe, from, to, res)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
@@ -4325,6 +4329,9 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 		if player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
 		return {"ok": false, "why": "no staff in hand"}
+	var readied := _valley_spells().spell_of(local_slot)
+	if readied.has("composed"):                # cloud SK magic: a spell out of his own book, in its own shape
+		return action_cast_composed(int(readied.composed))
 	if spell_touch_wanted():
 		return action_cast_spell_touch()
 	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
@@ -4363,6 +4370,7 @@ func action_cast_spell_touch() -> Dictionary:
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if bool(res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, ValleyMagicLife.plain_recipe(String(res.get("school", "heat")), "touch"), from, at, res)
 		# Seen and heard where it touches, also on bare stone that does not burn.
 		var el := String(res.get("element", "fire"))
 		spell_form_vfx().play(el, "touch", from, at, {quiet = true})
@@ -4419,6 +4427,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	if bool(spell_res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, ValleyMagicLife.plain_recipe(String(spell_res.get("school", element)), "bolt"),
+			shot["muzzle"], shot["aim_point"], spell_res)
 		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
