@@ -213,7 +213,8 @@ func _place_points() -> void:
 	if res != null and res.places != null:
 		var h: Dictionary = res.places.home(HEALER_HOME)
 		if h.has("door") and h.has("out"):
-			_points["healer_door"] = {"pos": res.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 0.6), "kind": "healer"}
+			# 2 m out: clear of the cottage's door step (test_z_belorgard_fit FIT2 keeps 1.5 m), within reach from it.
+			_points["healer_door"] = {"pos": res.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 2.0), "kind": "healer"}
 
 
 func point(id: String) -> Vector3:
