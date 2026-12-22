@@ -603,6 +603,10 @@ func apply_restored(d: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the places
 
+## Tests only (test_n_wading_e2e, the planted fault): the drink out of the water at one's feet wins the pick again.
+static var planted_wading_wins := false
+
+
 ## The needs' places as candidates of the valley's one pick (LivingValley.interact_candidates; kind "needs", ref the
 ## place's kind: well, river, hatch, healer). Lane N (QA audit 1 round 2): the needs used to read the interact key and
 ## write the HUD prompt themselves with their own chooser, so the HUD could say "Talk to Pip Marsh" while E opened the
@@ -639,7 +643,8 @@ func interact_candidates(pos: Vector3) -> Array:
 		return out
 	var s := _session()
 	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
-		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true})
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
+			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
 	return out
 
 
@@ -659,15 +664,15 @@ func interact_target(slot: int) -> Dictionary:
 static func prompt_of(kind: String) -> String:
 	match kind:
 		"well":
-			return "[E] %s" % L["prompt_well"]
+			return "[@interact] %s" % L["prompt_well"]
 		"river":
-			return "[E] %s" % L["prompt_river"]
+			return "[@interact] %s" % L["prompt_river"]
 		"hatch":
-			return "[E] %s" % L["prompt_hatch"]
+			return "[@interact] %s" % L["prompt_hatch"]
 		"healer":
-			return "[E] %s" % L["prompt_healer"]
+			return "[@interact] %s" % L["prompt_healer"]
 		"healer_hurt":
-			return "[E] %s" % L["prompt_healer_hurt"]
+			return "[@interact] %s" % L["prompt_healer_hurt"]
 	return ""
 
 

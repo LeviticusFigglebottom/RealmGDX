@@ -3,8 +3,8 @@ extends SceneTree
 ## from New Journey through the wizard (LifeJourney) with the player's own input: the interact action and the wait key
 ## through Input.parse_input_event, the cards' buttons pressed as a click sends them. The clock moves only by the
 ## wait card, the work itself, and the sky running while a card is open.
-##   CD01 PROMPTS    at each of the six land places by day the HUD says what E does there ("[E] Sell your produce",
-##                   "[E] Buy a rod at the mill race"), never the place's bare name ("[E] The produce buyer")
+##   CD01 PROMPTS    at each of the six land places by day the HUD says what E does there ("[@interact] Sell your produce",
+##                   "[@interact] Buy a rod at the mill race"), never the place's bare name ("[@interact] The produce buyer")
 ##   CD02 BOAT       aboard the hired skiff the rower's hands hold no sword and no shield (the rig's weapon_r and
 ##                   weapon_l sockets are empty); tied up at the jetty and ashore he has them again
 ##   CD03 HOURS      every land button that spends time says how long, and the clock moves exactly that much: the
@@ -162,7 +162,7 @@ static func _span(m: int) -> String:
 
 ## Any of the place's prompt words in the data (own, trade or shut), "" when it has none.
 func _words(id: String) -> String:
-	var said := v.interact_prompt().trim_prefix("[E] ")
+	var said := v.interact_prompt().trim_prefix("[@interact] ")
 	for row: Variant in (ValleyLand.data().get("places", []) as Array):
 		if String((row as Dictionary).get("id", "")) == id:
 			for w: Variant in ((row as Dictionary).get("prompt", {}) as Dictionary).values():
@@ -356,12 +356,12 @@ func _prompts() -> void:
 		var said := v.interact_prompt()
 		var label := String((land.places[id] as Dictionary)["label"])
 		var want := _words(id)
-		var good := said == "[E] " + want and said != "[E] " + label
+		var good := said == "[@interact] " + want and said != "[@interact] " + label
 		bare += 0 if good else 1
 		_ok("CD01", "at %s the prompt says what E does" % id, good, "'%s' (name: '%s')" % [said, label])
 	print("  name-only prompts: %d" % bare)
 	await go_land("buyer")
-	_ok("CD01", "the produce buyer's prompt by day is 'Sell your produce'", v.interact_prompt() == "[E] Sell your produce", v.interact_prompt())
+	_ok("CD01", "the produce buyer's prompt by day is 'Sell your produce'", v.interact_prompt() == "[@interact] Sell your produce", v.interact_prompt())
 
 
 # CD03 and CD04 by day.
@@ -479,7 +479,7 @@ func _night() -> void:
 	var g0 := pack()
 	await go_land("buyer")
 	var said := v.interact_prompt()
-	_ok("CD06", "at night the buyer's prompt says she has gone and when she is back", said.begins_with("[E] ") and said.contains("back at six") and not said.contains("Sell"), said)
+	_ok("CD06", "at night the buyer's prompt says she has gone and when she is back", said.begins_with("[@interact] ") and said.contains("back at six") and not said.contains("Sell"), said)
 	await press_interact()
 	var spec := land.card_spec(slot, "buyer")
 	var sells_on := 0
@@ -522,7 +522,7 @@ func _night() -> void:
 	var has_goods := false
 	for g: String in pack().keys():
 		has_goods = has_goods or int(pack()[g]) > 0
-	_ok("CD06", "after the night (%s) the buyer is back: 'Sell your produce' and a sale offered" % hm(tick()), day_words == "[E] Sell your produce" and (sells > 0 or not has_goods),
+	_ok("CD06", "after the night (%s) the buyer is back: 'Sell your produce' and a sale offered" % hm(tick()), day_words == "[@interact] Sell your produce" and (sells > 0 or not has_goods),
 		"%s | %s" % [day_words, offered()])
 	await close_all()
 
@@ -546,7 +546,7 @@ func _lockup() -> void:
 	LJ.face(v, cell)
 	await _frames(4)
 	var said := v.interact_prompt()
-	_ok("CD07", "the lock-up door's prompt says what E does", said == "[E] Call the guard at the lock-up door", said)
+	_ok("CD07", "the lock-up door's prompt says what E does", said == "[@interact] Call the guard at the lock-up door", said)
 	await press_interact()
 	await _frames(4)
 	var ids := LJ.card_ids(v)
@@ -562,7 +562,7 @@ func _lockup() -> void:
 func _plants() -> void:
 	var t := {"kind": "land", "ref": "buyer", "label": "The produce buyer"}
 	var old_words := ValleyLand.prompt_for(t)          # a candidate without words: the old name-only prompt
-	_ok("CD_PLANT", "the name-only prompt fails CD01's rule", old_words == "[E] The produce buyer" and old_words != "[E] Sell your produce", old_words)
+	_ok("CD_PLANT", "the name-only prompt fails CD01's rule", old_words == "[@interact] The produce buyer" and old_words != "[@interact] Sell your produce", old_words)
 	var unheld := 0
 	for g: StringName in ValleyLand.LAND_GOODS:          # the old facts: every land good, held or not
 		if v.session.surfaces.goods_of(v.local_slot, g) <= 0:

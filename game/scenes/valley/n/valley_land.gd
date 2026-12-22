@@ -603,7 +603,7 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## The HUD's words for a candidate of ours: what the key does there (play review item 30), not the place's name.
 static func prompt_for(t: Dictionary) -> String:
-	return "[E] %s" % String(t.get("words", t.get("label", "Look")))
+	return "[@interact] %s" % String(t.get("words", t.get("label", "Look")))
 
 
 ## What the interact key does at `place_id` for `slot` now (data places[].prompt): the player's own work once the
