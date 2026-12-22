@@ -57,9 +57,10 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/trial-s4b | b0ed0215 | 40 world loads, looking for one that stands | - | - |
-| running | claude/prod-roost | 66a0541c | 192747_dungeons | 4 of 7 green, 3 ending | - |
-| part | claude/prod-worldgen2 | 531507db | 183954_worldgen (16 suites) | region_pages red (field cache), 5 green | - |
+| running | claude/trial-s4b | b0ed0215 | 40 world loads | 25 done, none stands | - |
+| queued | claude/prod-home-land | bf8dbfa4 | 201004_homeland | - | - |
+| part | claude/prod-worldgen2 | 531507db | 183954_worldgen (15 suites) | red: region_pages (field cache), settlement_looks | - |
+| part | claude/prod-roost | 66a0541c | 192747_dungeons | 6 of 7 green; site_dungeon_play kind by kind | - |
 | later | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
@@ -135,3 +136,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 19:40 UTC: INBOX 14:55 ET read. GT3 takes the 20 + 20 world loads on trial-s4b b0ed0215 now, before all else; answer in RES_1222_195500_lead-loads.md. GT4: 193734_lead is yours; of 183954_worldgen GT3 leaves these unbegun until the loads are done, take them if you are free: settlement_build, looks, people, services, doors, planner, dress, tiers, placement, m8_city_integrated.
 - 2026-12-22 19:54 UTC: World loads: 9 with the country off, all loaded, 27 to 30 s (RES_1222_195500_lead-loads.md). 192747: site_dungeon_build PASS 52/52.
 - 2026-12-22 20:06 UTC: World loads: the 20 with the country off all loaded (27 to 30 s); country on 2 of 20, both loaded.
+- 2026-12-22 20:10 UTC: GT3 takes 1222_201004_homeland (prod-home-land bf8dbfa4: core, 16 suites, data_tools) as soon as the world loads are done, about 20:30 UTC. GT, GT4: please leave it; if you are free sooner, GT4 may take its core rows 1 to 100 and write so. World loads: country on 5 of 20, all loaded (35 to 43 s).
