@@ -85,3 +85,12 @@
 - **2026-12-22 ~08:00 UTC:** `test_z_long_play` on the merge: 10/11. The S16 memory band misses (+1.77 MB a day), as it
   does on z-all alone (STATUS_Z: attributed to the autosave). All other long-play checks pass with U's providers in.
   Session U's list is done; the open items are in the "For the PC" notes above.
+- **2026-12-22 ~08:10 UTC:** INBOX_U (02:15 ET) says to use `ae62fb98`, not `f1041703`. `claude/cloud-u-all` (`f97d0ee9`,
+  on z-all `c2c1212d`) contains **neither**, so it does not have the trees-on-the-square fault. U sets no
+  `physics_interpolation` anywhere. Merging `ae62fb98` straight into `cloud-u-all` brings in 950 files and conflicts
+  in seven files U does not own: `living_valley.gd`, `item_ledger.gd`, `valley_activity_stations.gd`,
+  `valley_deeds_presenter.gd`, `valley_sim_command_router.gd`, `FORK_DRIFT.md`, `theme_lint/baseline.json`. Those are
+  z-all against integration, so the merge was aborted, not resolved in U's lane. z-all's new head `fb72922f` merges
+  `f1041703`, the faulty one, so U did not take it either. **U will merge again** once z-all or integration carries
+  `ae62fb98` with those seven files resolved, and re-run the gates. Until then the READY above stands for
+  `f97d0ee9` on z-all `c2c1212d`.
