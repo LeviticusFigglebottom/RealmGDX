@@ -10,6 +10,8 @@ extends SceneTree
 ##   CO7  weight makes it slower and costs wind; an empty wind does not forbid it
 ##   CO8  from wading depth, and from a bank the water query calls dry though it lies under the water's level
 ##   CO10 from a shoal at the water's edge he reaches as high as a standing man, no higher
+##   CO11 three seconds after it he stands as one who never swam: both hands where theirs are, his weapon in the hand again
+##   CO12 what he puts away is drawn where it hangs, in every frame (planted: by the list of before, it is still in his hand)
 ##   CO9  planted: without the rule he stays in the water at the very same landing
 ##   godot --headless --path game --script res://surfaces/tests/test_climb_out.gd
 
@@ -103,6 +105,20 @@ func _go_on(a: RigActor, s: float) -> void:
 		a.face_yaw = PI * 0.5
 		a.tick(DT)
 		await physics_frame
+
+
+## How many of the things in a TickSmooth list hang on another bone than it says.
+func _astray(a: RigActor, list: Array) -> int:
+	var n := 0
+	for e: Array in list:
+		if not is_instance_valid(e[0]):
+			continue
+		var at := e[0] as Node
+		while at != null and at != a and a.rig._bone_list.find(at) < 0:
+			at = at.get_parent()
+		if (a.rig._bone_list.find(at) if at != null else -1) != int(e[1]):
+			n += 1
+	return n
 
 
 func _stands(a: RigActor, y: float) -> bool:
@@ -208,6 +224,58 @@ func _run() -> void:
 		var a := _man(x, 0.0, WATER - 1.07, 3.0)
 		await _go_on(a, 8.0)
 		_ok("CO10", _stands(a, WATER + 0.1 + high) == (high < 1.5), "from a shoal, a bank %.1f m over it: stands at %.2f over the water" % [high, a.global_position.y - WATER])
+
+	x += 20.0
+	_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x else -INF
+	_pond(x, 0.5)
+	await physics_frame
+	var wet := _man(x, 0.0)
+	var dry_man := _man(x, 0.0, WATER + 0.5, -4.0)
+	for m: RigActor in [wet, dry_man]:
+		m.weapon = WeaponMeshFactory.build_item("", "arming_sword", "steel")
+		m.rig.hold(&"weapon_r", m.weapon)
+	await _go(wet, 6.0)
+	var off: Array[float] = [0.0, 0.0]
+	for i in 480:
+		for m: RigActor in [wet, dry_man]:
+			m.move_dir = Vector3.ZERO
+			m.face_yaw = PI * 0.5
+			m.tick(DT)
+		await physics_frame
+		for k in 2:
+			var b: StringName = [&"hand_l", &"hand_r"][k]
+			var here: Array[Vector3] = []
+			for m: RigActor in [wet, dry_man]:
+				here.append(m.global_transform.affine_inverse() * (m.rig.bones[b] as Node3D).global_position)
+			if i > 180:
+				off[k] = maxf(off[k], here[0].distance_to(here[1]))
+	_ok("CO11", _stands(wet, WATER + 0.5) and off[0] < 0.08 and off[1] < 0.08 and not wet.rig.stowed and not dry_man.rig.stowed,
+		"three seconds after: the left hand %.3f m and the right %.3f m from where a dry man's is, the weapon %s" % [off[0], off[1], "put away" if wet.rig.stowed else "in his hand"])
+
+	x += 20.0
+	_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x else -INF
+	_pond(x, 0.5)
+	await physics_frame
+	TickSmooth.on = true
+	var bearer := _man(x, 0.0, WATER - 1.07, 3.0)
+	bearer.weapon = WeaponMeshFactory.build_item("", "arming_sword", "steel")
+	bearer.rig.hold(&"weapon_r", bearer.weapon)
+	TickSmooth.ask(bearer)
+	var seen: TickSmooth.Body = TickSmooth._me._bodies[bearer.get_instance_id()]
+	TickSmooth._me._put(seen)
+	var before := seen.list.duplicate()
+	var astray := 0
+	var hung := 0
+	for i in 120:
+		bearer.move_dir = Vector3.ZERO
+		bearer.tick(DT)
+		await physics_frame
+		TickSmooth._me._put(seen)
+		astray += _astray(bearer, seen.list)
+		hung += 1 if bearer.rig.stowed else 0
+	_ok("CO12", hung > 60 and astray == 0, "put away for %d of 120 frames, drawn on another bone than it hangs on in %d" % [hung, astray])
+	_ok("CO12", _astray(bearer, before) > 0, "planted, by the list of before he swam: %d things on the wrong bone" % _astray(bearer, before))
+	TickSmooth.on = false
 
 	x += 20.0
 	_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x else -INF

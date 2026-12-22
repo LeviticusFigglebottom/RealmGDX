@@ -1010,6 +1010,7 @@ func _stow_step() -> void:
 		var away := it.has_meta(&"in_hand")
 		if stowed == away:
 			continue
+		TickSmooth.carries_anew(get_parent())
 		if stowed:
 			var rest := ArmsWorn.rest(self, it)
 			if rest.is_empty():
@@ -1070,6 +1071,7 @@ func sling(stance: StringName) -> void:
 		return
 	sh.get_parent().remove_child(sh)
 	at.add_child(sh)
+	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
 
 

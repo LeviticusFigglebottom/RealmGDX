@@ -24,12 +24,17 @@ const PLACES: Array[Vector2] = [
 ]
 const PLATE_KG := 45.0
 const FEET_M := 1.07
+const VAIN_MOST: Array[int] = [0, 0]     # places whose nearest shore keeps him in the water for ten seconds (cloth, plate); each is printed
+const LOW_MOST: Array[int] = [0, 0]      # places where he stands dry on a low ledge or dyke and gets no further that way; printed too
+const DRY_M := 0.2                   # so far over the water his feet are dry for good
 const MOST_S := 60.0
 const WALL_M := Vector2(0.45, 0.95)     # an upright bank: more than a step and a hop, less than his reach
 const OVER_M := 0.55                 # so far over the water he must stand: a shoal at a bank's foot is no way out
 
 var _fails := 0
 var _lv: LivingValley
+var _vains: Array[String] = []
+var _lows: Array[String] = []
 var _a: RigActor
 
 
@@ -76,6 +81,9 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 	var dry := 0
 	var last := ""
 	var tried: Array[Vector2] = [to]
+	var vain := ""
+	var low := ""
+	var aloft := 0                       # ticks he is out of it, on whatever slope
 	var beyond := (to - Vector2(_a.global_position.x, _a.global_position.z)).normalized() * 3.0
 	Input.action_release(&"jump")
 	Input.action_press(&"move_forward")
@@ -84,7 +92,12 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 		var d := to + beyond - Vector2(_a.global_position.x, _a.global_position.z)
 		# ten seconds in vain (a jetty's deck over his head, a steep foot of the bank): he goes back out into the stream for five
 		# and then makes for another piece of the shore, as anybody would
+		if i % 900 == 600 and aloft > 60:                    # dry already, and no further that way: not back into the river for it
+			low = "at %s, %.2f over the water" % [_a.global_position.snappedf(0.01), _a.global_position.y - level]
+			break
 		if i % 900 == 600:
+			if i == 600:
+				vain = "at %s: %s" % [_a.global_position.snappedf(0.01), _why(tried[0], level)]
 			var mid := Vector2.INF
 			for c: Vector2 in _lv.world.landscape.river_spline:
 				if c.distance_to(Vector2(_a.global_position.x, _a.global_position.z)) < mid.distance_to(Vector2(_a.global_position.x, _a.global_position.z)):
@@ -111,14 +124,37 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 		was = _a.climbing()
 		if was:
 			last = "%.2f of it, at %s, held %.2f, to %s" % [float(_a.climb.t) / float(_a.climb.dur), _a.global_position.snappedf(0.01), _a.climb.held, (_a.climb.land as Vector3).snappedf(0.01)]
-		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.get_floor_normal().y > 0.9 and _a.global_position.y > level + over else 0
-		if dry > 6 or (most < MOST_S and d.length() < 0.3):
+		dry = dry + 1 if not _wet() and _a.is_on_floor() and _a.get_floor_normal().y > 0.72 and _a.global_position.y > level + over else 0
+		aloft = aloft + 1 if not _wet() and _a.global_position.y > level + DRY_M else 0
+		if aloft > 60 and _a.global_position.y > level + over:      # up a slope too steep to stand on, and he does not slide back
+			break
+		if dry > (6 if most < MOST_S else 15) or (most < MOST_S and d.length() < 0.3):
 			break
 	while _a.climbing():
 		await physics_frame
 	Input.action_release(&"move_forward")
-	await _wait(25)
-	return {out = not _wet() and _a.is_on_floor() and _a.global_position.y > level + over - 0.05, s = float(i) / 60.0, climbs = climbs, at = _a.global_position, past = Vector2(_a.global_position.x, _a.global_position.z).distance_to(to + beyond) < 0.6}
+	await _wait(25 if most < MOST_S else 90)      # let go of, he may slide back into it
+	return {vain = vain, low = low, out = not _wet() and (_a.global_position.y > level + DRY_M if most >= MOST_S else _a.is_on_floor() and _a.global_position.y > level + over - 0.05), s = float(i) / 60.0, climbs = climbs, at = _a.global_position, past = Vector2(_a.global_position.x, _a.global_position.z).distance_to(to + beyond) < 0.6}
+
+
+## Why the shore he makes for does not let him out: the first floor within his arms' way, as high as it lies over the water.
+func _why(to: Vector2, level: float) -> String:
+	var at := _a.global_position
+	var way := (to - Vector2(at.x, at.z)).normalized()
+	var space := root.get_world_3d().direct_space_state
+	if _a.test_move(_a.global_transform, Vector3.UP * 0.6):
+		return "a deck over his head"
+	for m in range(5, 34):
+		var x := at.x + way.x * 0.05 * float(m)
+		var z := at.z + way.y * 0.05 * float(m)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, level + 8.0, z), Vector3(x, at.y + SwimController.CLIMB_STEP, z), 1, [_a.get_rid()]))
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
+			continue
+		var over := (hit.position as Vector3).y - level
+		if over < 0.02:
+			continue
+		return "the edge lies %.2f over the water, %s" % [over, "too high" if over > SwimController.CLIMB_REACH else "within his reach and yet refused"]
+	return "no floor within 1.7 m"
 
 
 ## The river's upright banks, landings and jetties: WALL_M over the water within half a metre, no higher than he reaches, room to
@@ -206,6 +242,8 @@ func _round(kg: float, places: Array[Vector2]) -> Array:
 	var held := []
 	var longest := 0.0
 	var climbs := 0
+	var vain := 0
+	var low := 0
 	var level: float = _lv.world.water_level
 	for p in places:
 		var g := _lv.world.landscape.sample_grid_height(p.x, p.y)
@@ -218,6 +256,14 @@ func _round(kg: float, places: Array[Vector2]) -> Array:
 		longest = maxf(longest, r.s)
 		if not r.out:
 			held.append(p)
+		if r.vain != "":
+			vain += 1
+			print("     IN VAIN (%.1f, %.1f) to (%.1f, %.1f), %.0f kg, ten seconds, then another shore: %s" % [p.x, p.y, bank.x, bank.y, kg, r.vain])
+			_vains.append(r.vain)
+		if r.low != "":
+			low += 1
+			print("     LOW LEDGE (%.1f, %.1f) to (%.1f, %.1f), %.0f kg, dry after ten seconds but no further that way: %s" % [p.x, p.y, bank.x, bank.y, kg, r.low])
+			_lows.append(r.low)
 		if not r.out or "verbose=1" in OS.get_cmdline_user_args():
 			var way := (bank - p).normalized()
 			var prof := ""
@@ -226,7 +272,38 @@ func _round(kg: float, places: Array[Vector2]) -> Array:
 				prof += "%.2f " % (_lv.world.landscape.sample_grid_height(q.x, q.y) - level)
 			print("     %s (%.1f, %.1f) to (%.1f, %.1f), %.0f kg: %.1f s, %d climbs, ends at %s, wall %s %s; the bank over the water %s" % ["out  " if r.out else "HELD ", p.x, p.y, bank.x, bank.y, kg, r.s, r.climbs,
 				(r.at as Vector3).snappedf(0.01), _a.is_on_wall(), _a.get_wall_normal().snappedf(0.01) if _a.is_on_wall() else Vector3.ZERO, prof])
-	return [held, longest, climbs]
+	return [held, longest, climbs, vain, low]
+
+
+## Planted: a wall two and a half metres over the water across the way to a shore he otherwise walks up; `ledge`, a dry one before it.
+func _too_high(ledge := false) -> bool:
+	var p := Vector2(-131.6, 240.6)
+	var level: float = _lv.world.water_level
+	var b := StaticBody3D.new()
+	var s := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.0, 7.0, 40.0)
+	s.shape = box
+	b.add_child(s)
+	root.add_child(b)
+	var way := (_bank(p) - p).normalized()
+	b.global_position = Vector3(p.x, level - 1.0, p.y) + Vector3(way.x, 0.0, way.y) * (2.4 if ledge else 1.2)
+	b.rotation.y = atan2(-way.y, way.x)
+	if ledge:
+		var foot := CollisionShape3D.new()
+		var low := BoxShape3D.new()
+		low.size = Vector3(1.0, 7.0, 40.0)
+		foot.shape = low
+		b.add_child(foot)
+		foot.position = Vector3(-1.0, -2.15, 0.0)
+	_vains.clear()
+	_lows.clear()
+	var one: Array[Vector2] = [p]
+	await _round(0.0, one)
+	b.free()
+	if ledge:
+		return _vains.is_empty() and _lows.size() == 1 and "0.35 over" in _lows[0]
+	return _vains.size() == 1 and _vains[0].ends_with("too high")
 
 
 func _run() -> void:
@@ -255,7 +332,13 @@ func _run() -> void:
 		return
 	var cloth := await _round(0.0, PLACES)
 	_ok("OW1", (cloth[0] as Array).is_empty(), "%d places in cloth, %d hold him, the longest %.1f s, %d climbs" % [PLACES.size(), (cloth[0] as Array).size(), cloth[1], cloth[2]])
+	_ok("OW5", cloth[3] <= VAIN_MOST[0], "in cloth the shore before him refuses him for ten seconds at %d places, %d at most" % [cloth[3], VAIN_MOST[0]])
+	_ok("OW6", cloth[4] <= LOW_MOST[0], "in cloth he comes to stand dry on a low ledge and no further at %d places, %d at most" % [cloth[4], LOW_MOST[0]])
 	var plate := await _round(PLATE_KG, PLACES)
+	_ok("OW5", plate[3] <= VAIN_MOST[1], "in plate at %d, %d at most" % [plate[3], VAIN_MOST[1]])
+	_ok("OW6", plate[4] <= LOW_MOST[1], "in plate at %d, %d at most" % [plate[4], LOW_MOST[1]])
+	_ok("OW5", await _too_high(), "planted: a wall 2.5 m over the water is told as too high")
+	_ok("OW6", await _too_high(true), "planted: a ledge 0.35 m over the water before that wall is told as a low ledge")
 	_ok("OW2", (plate[0] as Array).is_empty(), "%d places in plate, %d hold him, the longest %.1f s, %d climbs" % [PLACES.size(), (plate[0] as Array).size(), plate[1], plate[2]])
 
 	for kg: float in [0.0, PLATE_KG]:
