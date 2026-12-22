@@ -103,6 +103,7 @@ func begin(p_slot: int) -> Dictionary:
 	engaged = true
 	finished = false
 	active = true
+	hz.set_plates_asleep(true)
 	swing_n = 0
 	strokes_shown = 0
 	_told.clear()
@@ -169,6 +170,7 @@ func _finish(rec: Dictionary) -> void:
 	super._finish(rec)
 	_kneel = 0.0
 	active = false
+	hz.set_plates_asleep(false)
 	hz.record_live_duel(_striker, "victory", strokes_shown)
 	rec.corpse_t = 1.0e6                    # the statue is his body: no fallen draugr
 	if vault.fight_ctrl(_striker) != null and vault.fight_ctrl(_striker).lock != null and vault.fight_ctrl(_striker).lock.target_id == BODY_ID:
@@ -178,6 +180,7 @@ func _finish(rec: Dictionary) -> void:
 func _home(line: String, status := "retreated") -> void:
 	active = false
 	finished = true
+	hz.set_plates_asleep(false)
 	_say(line)
 	_clear_body()
 	_kneel = -1.0
