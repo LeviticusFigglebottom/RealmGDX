@@ -4,7 +4,8 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| town life: 37 kinds, arena, bank, brew, own, rhythm, sizes, Belorgard's seven, the city walk | `claude/cloud-ct-work` (on the tip of `cloud-z-all` 7e1c3003, with u-all, overhaul-integration, s-interiors) | `ec5d7207` | WIP (city walk being re-run) | Godot: model 19, kinds1 367, kinds2 528, kinds3 202, sizes 50, bank 94, arena 56, own 50, own_card 17, brew_live 8, **journey 19/19 driven as a player** (buttons from Title, keys through `Input.parse_input_event`, QA's run, card clicks); data CI 78 gates pass, 4 fail: datalint (510 U201), dungeon_blueprints B01, mod_lint spec cover (19 files) all inherited from `cloud-s-interiors` (fail on its own tip), input_lint fixed here; theme_lint, save_audit, l10n, input_lint --strict-raw, fork_drift clean | `docs/cloud/ct/PHOTOS.md`: Belorgard's seven business spots, times and the look wanted |
+| **town life (all parts)**: 37 kinds of business with staff, hours, stock, 2-4 fun acts each, thief/lord/friend acts, culture, wealth and crisis rows; arena; bank and money changer; the alchemist's bench; owning a business; a town's rhythm; towns by size; Belorgard's seven | `claude/cloud-ct-ready` (u-all + z-all 7e1c3003 + overhaul-integration + this lane; **without** cloud-s-interiors) | `b0c99b69` | **READY** | data_tools_ci.sh exit 0 (all gates, incl. new town_life C01-C13 floor 30); datalint 0 errors; theme_lint, save_audit, l10n --strict, input_lint --strict-raw (0 raw), raw_rng_lint 0, fork_drift fresh; overhaul_checks_ci OK; Godot: model 19, kinds1 367, kinds2 528, kinds3 202, sizes 50, bank 94, arena 56, own 50, own_card 17, credit 5, brew_live 8, **town_life_journey 19/19 driven as a player**, test_z_belorgard_fit, test_valley_life_hook, test_qa_first_hour_and_save_fuzz_bot pass; 0 SCRIPT ERROR. City walk (full profile, ~30 min) 8/8 on the work branch (same lane code) | `docs/cloud/ct/PHOTOS.md` (seven spots, times, the look wanted); llvmpipe / NOT GPU-verified; `chronicle/` unchanged |
+| working branch | `claude/cloud-ct-work` (also has cloud-s-interiors merged) | `01bf1240` | WIP | as above, plus 3 data CI gates red that come from cloud-s-interiors itself (datalint 510 U201, dungeon_blueprints B01, mod_lint spec cover of 19 dungeon files) | - |
 
 ## Log
 
@@ -32,3 +33,11 @@
   7e1c3003 (it now tracks `.uid` files: ours committed too). No walked city exists (region on, seed 11: three
   hamlets): the 30-kind walk lays a planned city's records into the live valley through `town_life_extra_towns`
   (scaffolding, named in the test); a siege there through `town_life_crises`.
+- 14:40 UTC: `claude/cloud-ct-ready` built: this lane's diff (computed against a reproduction of the working
+  branch's bases) applied on u-all + z-all tip + overhaul-integration, without cloud-s-interiors, whose own tip fails
+  three data CI gates (not this lane's to fix; lane S). All gates green there (table). **READY.** Notes for Z when
+  merging into z-all: z-all does not contain u-all yet; town life reads `WildEncounters` (Y) for the clock and purse
+  and asks the `rumours` provider (U) softly (no rumour when it is absent). One line each in `valley_life.gd` and
+  `valley_session.gd`; RNG streams 0x1001-0x1003 added to `rng.gd` and SIM_CONTRACT; PLYR `town_life` row in SAVES.md.
+- Known limits, written: no walked town or city exists (towns lane); the city walk lays one in through
+  `town_life_extra_towns` and sets its siege through `town_life_crises` (scaffolding named in the test).
