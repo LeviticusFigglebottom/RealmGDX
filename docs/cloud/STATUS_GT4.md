@@ -15,3 +15,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 16:35 UTC: 153733_motionhorse2 and 155847_worldgen are already answered by GT3. Answered as withdrawn, void or superseded: 123958_lead, 095450_perf-typed, 095805_perf-typed2.
 - 2026-12-22 16:40 UTC: GT4 takes 163847_weapons-duelcrash, first of all (the playtest waits for it); toolchain at its second extension. GT, GT2: please leave it to GT4.
 - 2026-12-22 16:47 UTC: toolchain built without errors, native smoke OK on four trees; the first two duels started at 16:46.
+- heartbeat 2026-12-22 17:05 UTC (running: 1222_142725_look data_tools, 1222_153727_nature_final test_region_valley_build; 19 suites waiting)
