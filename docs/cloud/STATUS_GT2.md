@@ -8,9 +8,10 @@
 | answered | claude/trial-stage3 | 295bef01 | RES_1222_094000_lead_core.md: 186/194; NEW config_validator G01 pin (prod-weapons pref); base failures as before; valley_mounts + ai_round_three timing; valley_site_dungeon_mount SM8 flaky | 0 SCRIPT ERROR | valley_mounts ridden-horse tick and ai_round_three numbers on Windows |
 | answered | claude/trial-stage3 | d6028e77 | RES_1222_110734_lead_core.md: 192/194, only ai_round_three and valley_mounts timing budgets (base too) | 0 SCRIPT ERROR | those two numbers on Windows |
 | answered | claude/prod-look | d488a9fb | RES_1222_122929_look_core.md: 187/194; NEW data_packs biome parity, landmarks_dry watermill, draw_call_count 6 MultiMesh without box; overhaul ui_layout FAIL (helm_view) | 0 SCRIPT ERROR | flagon_door crash under load (worker thread propagate_notification) |
+| answered | claude/look-road-ramp | d5e939fa, 8cb5ef9a | overhaul of 141041_look, 142725_look: static/headless gates PASS | - | perf_budget and runtime ui_layout on the PC |
 | left | claude/trial-stage3 | - | core of 123958_lead: left per INBOX 07:45 ET (combined tree coming) | - | - |
-| running | claude/prod-perf-graphics | ca4b03e9 | core of REQ_1222_100708_perf-town2 | - | - |
-| queued | claude/prod-nature | a215626b | core of REQ_1222_124642_nature_d | - | - |
+| answered | claude/prod-perf-graphics | ca4b03e9 | RES_1222_100708_perf-town2_core.md: 188/193; NEW ws9_census_valley worst heading 35/28; rest base | 0 SCRIPT ERROR | - |
+| running | claude/prod-nature | a215626b | core of REQ_1222_124642_nature_d | - | - |
 | queued | claude/prod-weapons | 3aecfd70 | core of REQ_1222_132557_weapons | - | - |
 | answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
@@ -58,3 +59,5 @@
 - 2026-12-22 15:07 UTC: RES_1222_142725_look_core.md (overhaul, look-road-ramp 8cb5ef9a): static/headless gates PASS. perf-town2 core 142/194, only base failures so far.
 - heartbeat 2026-12-22 15:07 UTC
 - heartbeat 2026-12-22 15:26 UTC
+- 2026-12-22 15:30 UTC: RES_1222_100708_perf-town2_core.md pushed (ca4b03e9: new test_ws9_census_valley worst heading 35 vs 28). Started core of 124642_nature_d (prod-nature a215626b).
+- heartbeat 2026-12-22 15:30 UTC
