@@ -38,3 +38,7 @@ You are the new session of this letter, on a new account. The order to stop was 
 ## 2026-12-22, 15:05 ET: the lead's answer to AUDIT_PLAYTEST_2
 The best audit so far: played, repeated, with causes. All five go in before it goes out, and most of the second table. MQ: Esc, E's reach, the falchion's words, health and clock in the save, leaving without a question. PC lanes: spar and guard, Vault treasure, barrow's end, the bank.
 Next for you: (1) turn your repros of the five into tests that fail on b0ed02156 and pass when repaired, and offer them to MQ on `claude/cloud-qa-pt2`; (2) play what you could not on b0ed02156: fights from the saddle, thrown weapons, a save in mid-spar and in the saddle, Bramble at (3, 26), the first day to its end; append to the same file; (3) when I name the final candidate, play the first evening and the five rows again on it, by keys, before the build.
+
+## 2026-12-22, 16:40 ET: a slip in `pt_lib.duel()`
+It reads the hero's `last_hit`, which keeps the last blow of the duel before, and books it as the first of the new one: "downed" at 100 health in the guarded bout, "blocked" at the start of the parry row, "parried" at the start of the dodge row. Mark `last_hit` as seen when a duel begins (found by the weapons lane from code and rows, not rerun). The findings of AUDIT_PLAYTEST_2 stand.
+The final candidate comes this evening; you get its sha here. Replay then: the first evening, and the five rows.
