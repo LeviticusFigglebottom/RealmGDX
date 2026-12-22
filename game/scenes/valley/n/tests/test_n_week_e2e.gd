@@ -354,13 +354,13 @@ func _week(trade_id: String) -> void:
 	var earned: Array[float] = []
 	var worst := {"hunger": 0.0, "thirst": 0.0, "fatigue": 0.0}
 	print("== a week by '%s': purse %d, season %s, %s" % [trade_id, start, land.season(), ValleyRest.clock_text(ValleyOrientation.visible_minute(v))])
+	if OS.get_environment("N_WEEK_PLANT") == "nostock":
+		for k: String in ["fishing", "quarry", "hunt"]:
+			ValleyLand.cfg(k)["regen_per_day"] = 0
 	await sleep()                                   # the journey begins at dusk: the first night first
 	for d in DAYS:
 		var c0 := purse()
 		var h0 := hour()
-		if OS.get_environment("N_WEEK_PLANT") == "nostock" and d > 0:
-			for k: String in ["fishing", "quarry", "hunt"]:
-				(land.shared["stock"] as Dictionary)[k] = 0
 		await drink()
 		await call(&"day_" + trade_id, d)
 		var h1 := hour()

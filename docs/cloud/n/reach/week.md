@@ -34,7 +34,7 @@ draw from Belorgard once the first 2000 is spent. The buyer pays for as many as 
 refuse the whole lot. Outlying settlements' own purses (`open_market`) still never refill.
 
 Gates: WK01 pays, WK02 at most 110 a day (four of the forge's wages), WK03 does not dry up, WK04 no need at its worst, WK05 more than one thing to
-say, WK06 no script errors, WK07 an empty purse is said, costs nothing and fills again. Planted (`N_WEEK_PLANT=nostock`): WK03 goes red. Red before: WK02 for four trades of five.
+say, WK06 no script errors, WK07 an empty purse is said, costs nothing and fills again. Planted (`N_WEEK_PLANT=nostock`, nothing grows back): WK01, WK03 and WK05 go red. Red before: WK02 for four trades of five.
 
 Open: all trades worked together add up until the town's first 2000 copper is spent, then share its 160 a day.
 
