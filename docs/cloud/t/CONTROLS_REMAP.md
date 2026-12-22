@@ -82,6 +82,24 @@ Both tests set `root.content_scale_mode = DISABLED`: on a 0x0 headless root the 
 input event logs an `affine_invert` engine error and mouse positions are zeroed (the same quirk `valley_hud.gd` works
 around).
 
+## Keys that another action took (2026-12-22)
+
+In the valley Tab opened photo mode and never stepped the spell: photo mode was filed as a debug-only action, so the clash
+check, which compares keys within a context, did not see that both were read in the world. Now Tab is the next spell (the
+one wanted in a fight) in the valley and the Flagon, and photo mode is a player's action of its own, remappable, under
+Looking: `-` and RB + Menu, in the valley, the hamlet and the Flagon (the vault has none; its walk / fly camera is a
+developer's tool on the same action). The left-hand presets use neither `-` nor RB + Menu and keep their own next-spell
+keys, so they are unchanged.
+
+`test_world_key_receivers` (on foot), `..._below` (in the barrow) and `..._saddle` (mounted) are the same sweep: it fires every remappable world action (67; quick load is left to `test_pad_first_hour`) by itself, then presses its default
+key(s) and its pad route, and compares what changed. Nothing else was taken. Exceptions: `steal` and `companion_order`, which no scene
+of the valley answers (owner X). With no effect to see: the two lock switches (they need a locked foe); below ground the
+horse's call and the war band's four orders (both stay above, by design, and nothing tells the player so); in the saddle the
+horse's call. The Flagon, the hamlet and the vault are held by the lint (H05: a debug-only action read in a walked scene without the developer gate).
+
+Saved files: an action a file does not mention gives up a default that one of the file's own keys or buttons already
+uses (`InputBinder._defaults_give_way`), so a player who had put something on `-` keeps it and photo mode starts unbound.
+
 ## Left / not done
 
 - The pad part's `PadLayerRouter` still sees pad events during pad capture: letting a layer button go alone may also

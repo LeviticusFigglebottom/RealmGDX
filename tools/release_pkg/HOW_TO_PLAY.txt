@@ -256,10 +256,7 @@ whole game can also be played with a gamepad (section 5).
   MAGIC
     G                   Cast (staff in hand; a touch up close)
     5 6 7               Flame, Tide, Storm (in the Sunken Flagon)
-    Tab                 Next spell (in the Sunken Flagon). In the valley Tab
-                        is photo mode: to step through your spells there,
-                        give "Spell & Belt Radial / Cycle" a second key in
-                        Settings > Controls
+    Tab                 Next spell
 
   THE WORLD
     E                   Use, talk, open, take
@@ -285,7 +282,7 @@ whole game can also be played with a gamepad (section 5).
     F1                  Show or hide a reminder of the keys
     F5                  Quick save
     F9                  Load your quick save
-    Tab                 Photo mode in the valley; Esc to leave it
+    -                   Photo mode; Esc to leave it
     Esc                 Pause: Resume, Journal & Map, Settings,
                         Save Journey, Return to Title, Quit to Desktop
 
@@ -351,6 +348,7 @@ whole game can also be played with a gamepad (section 5).
                         Wait and let time pass
     RB + Right stick press
                         First or third person
+    RB + Menu           Photo mode
     RB + Right stick up or down
                         Camera closer or further
 
@@ -396,8 +394,8 @@ whole game can also be played with a gamepad (section 5).
       Swap, Replace or Cancel.
     - "Default" puts one action back as it was; "Reset All" puts back all of
       them.
-    - A few are fixed: Esc, Enter and Space in menus, the numbers and the
-      way out of a conversation, and photo mode.
+    - A few are fixed: Esc, Enter and Space in menus, and the numbers and
+      the way out of a conversation.
     - Playing with the mouse in your left hand? "Left Hand: Arrow Keys" and
       "Left Hand: Number Pad" set the whole keyboard for you at once.
 

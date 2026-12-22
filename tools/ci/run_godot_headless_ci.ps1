@@ -175,6 +175,11 @@ $godotSuites = @(
     # with only the new keys (old keys dead), sprint toggled from the pause menu obeyed in the world, saved per slot
     # (LivingValley, ~2-3 min).
     @{ Name = "test_controls_remap_journey"; Script = "res://tests/ui/test_controls_remap_journey.gd" },
+    # Controls (cloud T): every default key and pad route pressed in the valley does what its own action does; planted: photo mode back on the next-spell key; a saved file's keys outrank a new default (LivingValley, ~5 min).
+    @{ Name = "test_world_key_receivers"; Script = "res://tests/ui/test_world_key_receivers.gd" },
+    # The same sweep below ground (the barrow) and in the saddle (LivingValley, ~4 min each).
+    @{ Name = "test_world_key_receivers_below"; Script = "res://tests/ui/test_world_key_receivers_below.gd" },
+    @{ Name = "test_world_key_receivers_saddle"; Script = "res://tests/ui/test_world_key_receivers_saddle.gd" },
     # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
     # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
