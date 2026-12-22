@@ -3264,6 +3264,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.decree_words",
+   "match": "themes/*/realm/decree_words.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_life",
    "match": "surfacing/road_life.json",
    "collections": [

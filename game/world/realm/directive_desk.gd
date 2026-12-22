@@ -195,19 +195,19 @@ const LEVY_PER_THOUSAND := 25           # apply_directive: the men a realm can c
 ## chronicle/src/players.cpp apply_directive; a decree this cannot reckon keeps its words (`fallback`).
 func price_text(player_slot: int, directive_id: String, fallback: String) -> String:
 	var rs := realm_state(player_slot)
-	if int(rs.get("faction", 0)) == 0 or not rs.has("treasury"):
-		return fallback
-	var held := "the treasury holds %d" % int(rs["treasury"])
+	if int(rs.get("faction", 0)) == 0 or not rs.has("treasury") or _dw("held") == "":
+		return fallback                 # no realm to reckon with, or a theme without the words
+	var held := _dw("held") % int(rs["treasury"])
 	match directive_id:
 		"build_wall":
-			return "%d coin to the masons, now; %s" % [int(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_WALL_COST)), held]
+			return _dw("wall") % [int(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_WALL_COST)), held]
 		"muster":
 			if int(rs.get("army_troops", 0)) > 0:
-				return "no coin now: the %d men under arms are kept there" % int(rs["army_troops"])
+				return _dw("muster_kept") % int(rs["army_troops"])
 			var men := muster_men(player_slot, rs)
 			if men < HOST_MIN_MEN:
-				return "no coin now: the realm has too few men or too little coin to raise a host"
-			return "%d coin now (%d men at %d a man); %s" % [men * COIN_PER_MAN, men, COIN_PER_MAN, held]
+				return _dw("muster_none")
+			return _dw("muster") % [men * COIN_PER_MAN, men, COIN_PER_MAN, held]
 		"raise_taxes", "lower_taxes":
 			var up := directive_id == "raise_taxes"
 			var base := float(rs.get("tax_rate", 0.0))
@@ -218,11 +218,15 @@ func price_text(player_slot: int, directive_id: String, fallback: String) -> Str
 					"lower_taxes":
 						base /= maxf(0.01, float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_TAX_LOWER)))
 			var to := base * float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_TAX_RAISE if up else RealmKnobs.DIRECTIVE_TAX_LOWER))
-			var txt := "the tax goes from %.1f to %.1f in the hundred" % [float(rs.get("tax_rate", 0.0)) * 100.0, to * 100.0]
+			var txt := _dw("tax") % [float(rs.get("tax_rate", 0.0)) * 100.0, to * 100.0]
 			if up:
-				txt += ", and the towns' unrest rises by %d in the hundred" % int(round(float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_UNREST_RAISE)) * 100.0))
+				txt += _dw("tax_unrest") % int(round(float(RealmKnobs.value(session, RealmKnobs.DIRECTIVE_UNREST_RAISE)) * 100.0))
 			return txt
 	return fallback
+
+
+static func _dw(key: String) -> String:
+	return String((ThemeData.table("realm/decree_words.json").get("words", {}) as Dictionary).get(key, ""))
 
 
 ## The men a muster would call up now: the realm's people, its cohesion and the muster's levy, never more than half
