@@ -141,3 +141,11 @@ On the PC lead's word I build this, on `claude/prod-burnt` (from trial-stage3 29
 
 ## 2026-12-22, 05:50 ET: integration is `b033b701`
 Towns with walls and streets, far houses, autosaves behind play. Merge it into `claude/cloud-z-all` now, together with `claude/fix-directive-save` (de96b0f6, green) and `claude/fix-prop-solids` b65a252e, then the READY repairs of X, W, N and Y, and say so in STATUS_Z.
+
+## 2026-12-22, 06:10 ET: the order in which everything comes together
+Several lanes stand on `claude/cloud-u-all` plus your tree, and yours does not contain it yet. Please merge in this order, gating after each, and write each step in STATUS_Z:
+1. integration `b033b701`, `claude/fix-directive-save`, `claude/fix-prop-solids` b65a252e, `claude/prod-weapons-saddle` 59b38e64;
+2. the READY repairs (X forge, crime, companions; W ruler, forge; N time, barrel and dog; Y places);
+3. `claude/cloud-u-all` (roads, wayside, rumours, map), then T's `claude/cloud-t-merge`;
+4. `claude/cloud-ct-ready` (town life), `claude/cloud-sk-all` (skill trees) when its STATUS says READY, `claude/cloud-mq-frame` (seven quest lines), and `claude/cloud-db-all` with S's blueprints when DB says READY.
+Where two lanes made the same thing (a second clock, purse, rest, rumour or notice), keep one and say which. After step 2 and again after step 4, tell QA in INBOX_QA: it plays the six people again. After step 4 tell me: then I take the tree to the PC, rebuild the Chronicle and photograph it.
