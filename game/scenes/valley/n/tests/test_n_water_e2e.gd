@@ -436,8 +436,11 @@ func _saddle(lv: LivingValley) -> void:
 		await _seconds(0.5)
 		t += 0.5
 	_ok("SADDLE", "whistled, she comes", hb.global_position.distance_to(lv.player_actor.global_position) <= 3.5, "%.1f s" % t)
-	await _frames(10)
-	await _press_interact()
+	for i in 6:                        # she may still be stepping up to him: ask again, as a player would
+		await _seconds(0.6)
+		if vm.is_mounted(slot):
+			break
+		await _press_interact()
 	await _frames(20)
 	_ok("SADDLE", "interact puts the rider in the saddle", vm.is_mounted(slot))
 	# Walk her out west along the gate's line, then gallop east at the straw man through the gate: a couched lance.
@@ -459,6 +462,8 @@ func _saddle(lv: LivingValley) -> void:
 		t += 0.05
 		peak = maxf(peak, hb.speed)
 		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
+		if _film_name == "" and to.length() < 14.0:
+			_film_at(dpos, "lance")
 		if to.length() < MountGear.rule("lance_reach_m", 3.6) + 0.2 and to.x > 0.6:
 			Input.action_press(&"attack")
 			await _frames(2)
@@ -473,6 +478,7 @@ func _saddle(lv: LivingValley) -> void:
 	var lance_dmg := float(vs.last_strike.get("damage", 0.0))
 	# Turn her to the straw man at a walk and strike: a swing from the saddle, with the spear and with a sword.
 	await _seconds(1.5)
+	_film_at(dpos, "")
 	for arch: String in ["ash_spear", "arming_sword"]:
 		await _lend(lv, arch)
 		var hit_swing := await _cut_from_the_saddle(lv, vs, hb, dpos)
@@ -490,6 +496,36 @@ func _saddle(lv: LivingValley) -> void:
 		str(vs.capture_slot(slot)) if vs != null else "")
 
 
+## With a window and N_WATER_FILM=<dir>: a camera beside the straw man saves every third frame while he rides at it.
+var _film: SubViewport = null
+var _film_name := ""
+var _film_n := 0
+
+
+func _film_at(dpos: Vector3, name: String) -> void:
+	var dir := OS.get_environment("N_WATER_FILM")
+	if dir == "" or DisplayServer.get_name() == "headless":
+		return
+	if _film == null:
+		DirAccess.make_dir_recursive_absolute(dir)
+		_film = SubViewport.new()
+		_film.size = Vector2i(960, 540)
+		_film.own_world_3d = false
+		root.add_child(_film)
+		var cam := Camera3D.new()
+		cam.fov = 50.0
+		_film.add_child(cam)
+		cam.look_at_from_position(dpos + Vector3(-1.5, 2.2, 7.5), dpos + Vector3(-1.5, 1.3, 0.0))
+		cam.current = true
+		process_frame.connect(func() -> void:
+			if _film_name != "" and Engine.get_process_frames() % 3 == 0:
+				_film.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [dir, _film_name, _film_n], 0.9)
+				_film_n += 1)
+	_film_name = name
+	_film_n = 0
+	_film.render_target_update_mode = SubViewport.UPDATE_ALWAYS if name != "" else SubViewport.UPDATE_DISABLED
+
+
 func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpos: Vector3) -> bool:
 	var strikes0 := vs.strikes
 	var hit := false
@@ -500,6 +536,8 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 		_look(lv, Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z))
 		await _seconds(0.2)
 		t += 0.2
+		if _film_name == "" and hb.global_position.distance_to(dpos) < 4.5:
+			_film_at(dpos, String(lv.weapon_loadout.get_active_loadout().get("archetype", "cut")))
 		if Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z).length() < 2.3:
 			Input.action_press(&"attack")
 			await _frames(2)
@@ -508,6 +546,7 @@ func _cut_from_the_saddle(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, dpo
 			hit = bool(vs.last_strike.get("hit", false)) and vs.strikes > strikes0
 	_release_keys()
 	await _frames(4)
+	_film_at(dpos, "")
 	return hit
 
 
@@ -523,6 +562,9 @@ func _finish(base_orphans: int) -> void:
 	var lv := _valley()
 	if lv != null:
 		lv.prepare_for_teardown()
+	if _film != null:
+		_film_name = ""
+		_film.queue_free()
 	if _launcher != null:
 		_launcher.queue_free()
 		_launcher = null
