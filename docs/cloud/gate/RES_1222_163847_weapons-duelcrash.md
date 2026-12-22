@@ -1,15 +1,16 @@
-# Result 1222_163847_weapons-duelcrash (in parts)
-- branch: claude/prod-weapons; OLD = 0fe2778b, NEW = b8e3e3d3; Godot 4.8-beta5 Linux headless under gdb, two duels at a time beside two other test jobs (4 cores), own XDG_DATA_HOME each
+# Result 1222_163847_weapons-duelcrash (closed by the lead's order, INBOX_GT4 12:15 ET)
+**No death: OLD 0fe2778b 2 processes, 40 fights of 40; NEW b8e3e3d3 2 processes, 40 fights of 40.** Too few to tell the trees apart, and gdb changes the timing.
+- Godot 4.8-beta5 Linux headless under gdb, two duels at a time beside two other test jobs on 4 cores, own XDG_DATA_HOME each.
 
-## Part 1 (16:59 UTC): no death so far, 1 process of each tree
-| tree | n (seed) | exit | RESULT lines | seconds |
+| tree | seed | exit | RESULT lines | seconds |
 |---|---|---|---|---|
-| OLD | 1 (7) | 0 | 20 of 20 | 567 |
-| NEW | 1 (7) | 0 | 20 of 20 | 599 |
+| OLD | 7 | 0 | 20 of 20 | 567 |
+| NEW | 7 | 0 | 20 of 20 | 599 |
+| OLD | 8 | 0 | 20 of 20 | 744 |
+| NEW | 8 | 0 | 20 of 20 | 749 |
 
-- Runs 2 of both trees were stopped by GT4 after about two minutes and started again, so that every process from here on has the two commands added at 16:58 (core file, `x/600gx $rsp`).
-- The names are read at the moment of death by a gdb script (registers, first 4 KB of the stack, followed through the object, the StringName and its text). Tried on a duel killed on purpose (`kill -SEGV`): it printed the whole GDScript call chain with scripts (`wait_group ; res://core/load_trace.gd`, `_insert_bucket_segment ; res://scenes/valley/valley_landscape_builder.gd`, ...). It says whether `rip` was 0.
-- A slot is about 10 minutes, so all 20 processes need about 95 minutes; a death is pushed as soon as it happens.
+- SCRIPT ERROR 0. A third pair (seed 9) had just started and was stopped, no fight finished. The other processes were not run.
+- For the next hunt: GT4 has a gdb script that prints, at the moment of death, the GDScript functions and scripts on the dying thread's stack (tried on a duel killed on purpose). Ask for it by name: `names.py`.
 
 ## GT3 addendum: extra samples from a separate machine (GT3 started at 16:50 UTC before it saw GT/GT4 had the request; kept running as more chances at the race)
 - trees: OLD claude/prod-weapons @ 0fe2778b10d646e914995029d2676855eaac5cc1, NEW @ b8e3e3d3c57b5fa30237fdbdfdf9d96e8d908e96; Godot 4.8-beta5 official Linux headless (no GPU), isolated XDG_DATA_HOME

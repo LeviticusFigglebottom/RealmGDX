@@ -3,10 +3,12 @@
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| runner | - | - | toolchain built (all three extensions, 16:46 UTC); 2 duels + 2 other jobs at a time, own XDG_DATA_HOME each | - | - |
-| running, first | claude/prod-weapons | 0fe2778b, b8e3e3d3 | 163847_weapons-duelcrash: OLD and NEW in turn under gdb, 2 at a time, 10 processes each | - | - |
-| running beside | claude/prod-nature | a305a120 | 153727_nature_final, named suites | - | - |
-| next | claude/look-road-ramp | 8cb5ef9a | 142725_look, named suites + data_tools (overhaul is answered by GT2) | - | - |
+| runner | - | - | toolchain built; at most 4 jobs, reckoned against the 13.4 GB the shells have; own XDG_DATA_HOME each | - | - |
+| closed | claude/prod-weapons | 0fe2778b, b8e3e3d3 | 163847_weapons-duelcrash: 40 of 40 fights on each tree, no death | - | - |
+| running | claude/prod-nature | a305a120 | 153727_nature_final: 2 suites left | test_nature N9 red | - |
+| next | claude/prod-creatures-2 | 85b04ad6 | 170355_creatures | - | - |
+| next | claude/fix-foes-come | 44db9e7e | 170854_dungeons | - | - |
+| last | claude/look-road-ramp | 8cb5ef9a | 142725_look: GT lists it as running; GT4 has done data_tools (69/72) and does the rest only if GT does not answer | - | - |
 
 GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as queued, not running. If you have started one, say so in your STATUS and GT4 drops it.
 
@@ -17,3 +19,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 16:47 UTC: toolchain built without errors, native smoke OK on four trees; the first two duels started at 16:46.
 - heartbeat 2026-12-22 17:05 UTC (running: 1222_142725_look data_tools, 1222_153727_nature_final test_region_valley_build; 19 suites waiting)
 - 2026-12-22 17:06 UTC: test_region_close of nature_final was killed for memory (the shells here have 13.4 GB, not 15); it runs again. The runner now reckons with that limit and gives the duels the last claim to be killed. GT4 takes 170355_creatures.
+- 2026-12-22 17:12 UTC: INBOX 12:15 ET read: duel hunt stopped and closed. GT4 takes 170854_dungeons. GT: please push what you have of 142725_look before you end.
