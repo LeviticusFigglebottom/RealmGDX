@@ -131,7 +131,7 @@ func _go() -> void:
 			var b := String(e["base"])
 			want_ids.append(b if b.contains(".") else "kit." + b)
 			if bool((e["opts"] as Dictionary).get("arrows", false)):
-				want_ids.append("kit.arrow_quiver")
+				want_ids.append("kit." + ItemSources.shots_for(b))
 		want_ids.sort()
 		u.check(str(owned(led)) == str(want_ids), "SG2 the %s owns exactly the plan (%d things)" % [role, want_ids.size()], [owned(led), want_ids])
 		u.check(s.purse.coin(0) == StartGear.coin_of(role) * 10, "SG2 the %s has their own purse (%d cp)" % [role, s.purse.coin(0)])

@@ -88,6 +88,11 @@ static func foe_weapon(archetype: String, foe: int, seed_val: int) -> String:
 	return String(row[_draw(seed_val, foe, 1, 0, 0, row.size() - 1)])
 
 
+## What a shooter carries beside his weapon.
+static func shots_for(weapon_id: String) -> String:
+	return "bolt_case" if weapon_id == "wpn.ranged.crossbow" else "arrow_quiver"
+
+
 ## All that is on a fallen fighter: what he fought with, his shield, and what his pack and body hold.
 static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: int, seed_val: int, kind := "bandit") -> Array:
 	var out: Array = []
@@ -95,7 +100,7 @@ static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: 
 	if wid != "":
 		out.append({"base": wid, "opts": {"tier": tier, "worn": float(_draw(seed_val, foe, 2, 0, 5, 60)) / 100.0, "focus": archetype == "spell_staff"}, "salt": 0})
 	if archetype == "recurve_bow":
-		out.append({"base": "arrow_quiver", "opts": {}, "salt": 1})
+		out.append({"base": shots_for(wid), "opts": {}, "salt": 1})
 	if shield_kind != "":
 		out.append({"base": String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, "shd.round")), "opts": {"worn": float(_draw(seed_val, foe, 3, 0, 10, 60)) / 100.0}, "salt": 2})
 	var rows: Array = (doc()["on_a_body"] as Dictionary).get(kind, [])

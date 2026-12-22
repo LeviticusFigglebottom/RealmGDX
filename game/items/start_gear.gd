@@ -291,7 +291,7 @@ static func grant_into(led: ItemLedger, slot: int, p: Array, ctx: Dictionary) ->
 			if weapons == 1:
 				gear.equip(iid)
 		if bool(o.get("arrows", false)):
-			var q := GearMaker.make(led.data, "arrow_quiver", c)
+			var q := GearMaker.make(led.data, ItemSources.shots_for(String(e["base"])), c)
 			if q != null:
 				ids.append(int(led.add_item(slot, q)["item_id"]))
 	for sp: Variant in ctx.get("spells", []):

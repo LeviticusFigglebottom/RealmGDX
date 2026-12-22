@@ -38,6 +38,10 @@ Pages: `game/ui/screens/inventory_screen.gd`, `game/ui/items/` (socket, card, do
 - Dungeon reward chests held nothing; they now hold arms, armour, coin and things by depth.
 - Seven quick cells on the seven keys there were (1 to 7), no key taken from the stances (8, 9, 0). One new action,
   `use_quick_item` (=, pad D-Up), so a pad can eat and bind: 131 actions, `--check-boot` prints `input=131/131`.
+- Spells sit on the bar like things do; only a hero with a focus sees them. Composed spells are not on it yet.
+- A crossbow is wound for its `reload` (2.4 s) between shots; the card's shots a minute count the draw and the winding.
+- No fallback anywhere names a sword: an unknown or missing weapon is bare hands.
 
 ## Tests
-`game/items/tests/test_start_gear.gd`, `test_item_loop.gd`; `arms_for_tests.gd` gives tests and films a known rack.
+`game/items/tests/test_start_gear.gd`, `test_item_loop.gd`; `test_items_valley_live.gd` plays the loop in the real valley by
+key and pad events (fists, a search, the quick bar, the page, armour on the body, drop, shop, quick save and load); `arms_for_tests.gd` gives tests and films a known rack.

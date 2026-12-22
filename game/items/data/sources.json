@@ -15,7 +15,7 @@
       "weapons": {"wpn.short.knife": [5, 0], "wpn.blunt.club": [3, 0], "wpn.blunt.staff": [4, 0], "wpn.ranged.sling": [3, 0], "wpn.ranged.shortbow": [3, 0], "wpn.thrown.knife": [2, 0], "wpn.thrown.net": [2, 0], "wpn.ranged.longbow": [2, 1], "wpn.thrown.javelin": [2, 0], "wpn.ranged.crossbow": [2, 1], "wpn.thrown.flask": [2, 1], "wpn.unarmed.knuckles": [1, 1]},
       "clothes": {"clo.tunic": [4, 0], "clo.tunic_blue": [2, 0], "clo.tunic_green": [2, 0], "clo.tunic_red": [2, 0], "clo.hose": [3, 0], "clo.breeches": [3, 0], "clo.boots": [3, 0], "clo.shoes": [2, 0], "clo.cloak": [3, 0], "clo.hooded_mantle": [2, 0], "clo.coat": [2, 0], "clo.straw_hat": [2, 0], "clo.robe": [2, 0], "arm.gloves": [2, 0], "arm.hood": [2, 0], "arm.hat": [2, 0], "arm.gambeson": [2, 0], "arm.jerkin": [2, 0], "arm.bracers": [2, 0], "arm.boots": [2, 0], "clo.apron": [1, 0], "clo.tunic_fine": [2, 1], "clo.cloak_riding": [2, 1], "clo.robe_fine": [1, 1], "arm.fur_mantle": [1, 1], "clo.cloak_fine": [1, 2], "arm.tabard": [1, 2]},
       "food": {"bread": [5, 0], "cheese": [4, 0], "apple": [4, 0], "smoked_venison": [3, 0], "salted_provisions": [3, 0], "small_beer": [3, 0]},
-      "things": {"bandages": [4, 0], "arrow_quiver": [4, 0], "torch": [3, 0], "flint": [2, 0], "rope": [2, 0], "waterskin": [2, 0], "whetstone": [3, 0], "lantern": [1, 0], "healing_draught": [2, 0], "bedroll": [1, 0]}}
+      "things": {"bandages": [4, 0], "arrow_quiver": [4, 0], "bolt_case": [2, 1], "torch": [3, 0], "flint": [2, 0], "rope": [2, 0], "waterskin": [2, 0], "whetstone": [3, 0], "lantern": [1, 0], "healing_draught": [2, 0], "bedroll": [1, 0]}}
   },
   "foes": {
     "falchion": ["wpn.blade.curved", "wpn.blade.chopper", "wpn.blade.curved"],
