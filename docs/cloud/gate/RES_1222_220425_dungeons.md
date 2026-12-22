@@ -40,7 +40,9 @@ test_barrow_end    [PASS] BE8 BE5
 
 BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM4 in all three: no chance and no load.
 
-## The other suites (23:24 UTC, 22 of 28 runs)
+**Final, 23:52 UTC:** vault_hero, items_valley_live and esc_takes_the_top ran on the newer d934385a (RES_1222_231347_dungeons.md), all three green; the puzzles on 924cbb6b (RES_1222_222654_dungeons.md).
+
+## The other suites (23:49 UTC, 23 of 28 runs)
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_key_as_told | PASS | 151 | 2.5 |
@@ -65,6 +67,7 @@ BE1, BE6 and BE7 are red in all five runs with the same numbers, BM2, BM3 and BM
 | test_item_loop | PASS | 34 | 1.6 |
 | test_ws5c_one_purse | PASS | 131 | 2.4 |
 | test_flagon_door | PASS | 155 | 4.3 |
+| test_region_safety~2 | PASS | 376 | 3.5 |
 
 test_live_play_fixes_b:
 ```
