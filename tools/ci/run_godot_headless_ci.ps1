@@ -315,6 +315,8 @@ $godotSuites = @(
     @{ Name = "test_valley_life_hook"; Script = "res://tests/life/test_valley_life_hook.gd" },
     # B2 cloud X part 3: companions recruited in town, following, spoken approval, camp, gear, save (about 3 min).
     @{ Name = "test_life_companions"; Script = "res://tests/life/test_life_companions.gd" },
+    # Audit 1 item 7 (cloud X): companions earned by a deed, a price or a talk; one free follower; no remark before a deed (about 4 min).
+    @{ Name = "test_fix_companions"; Script = "res://tests/life/test_fix_companions.gd" },
     # B2 cloud X part 4 (property): buy a house in the walked town at its door, sleep, chest, furnish, lodger, upkeep.
     @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
     # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
@@ -327,6 +329,11 @@ $godotSuites = @(
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # AUDIT_1 item 4 (cloud X fix-forge): five E presses at the forge, grooming twice at the stables, a night, the forge again.
     @{ Name = "test_fix_forge"; Script = "res://tests/life/test_fix_forge.gd" },
+    # Cloud X fix (AUDIT_1 item 9): theft and arson charged, Resist costs, the verdict clears the warrant, one wanted record (about 4 min)
+    @{ Name = "test_fix_crime"; Script = "res://tests/life/test_fix_crime.gd" },
+    # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
+    # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
+    @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
     # Cloud Y part 1: the wild encounter director, pure and headless (world facts -> kinds, pacing mean and bounds).
     @{ Name = "test_wild_director"; Script = "res://tests/wild/test_wild_director.gd" },
     # Cloud Y part 1: an encounter on the road from New Journey by player commands (walk, prompt, card, trace, save).
@@ -468,7 +475,11 @@ $godotSuites = @(
     @{ Name = "test_n_fix_barrel_dog"; Script = "res://scenes/valley/n/tests/test_n_fix_barrel_dog.gd" },
     # lane N weave: the parts answering each other (family in the finished house, livelihood remarks, work as exertion, eat your own; e2e ~8 min).
     @{ Name = "test_n_weave_unit"; Script = "res://scenes/valley/n/tests/test_n_weave_unit.gd" },
-    @{ Name = "test_n_weave_e2e"; Script = "res://scenes/valley/n/tests/test_n_weave_e2e.gd" }
+    @{ Name = "test_n_weave_e2e"; Script = "res://scenes/valley/n/tests/test_n_weave_e2e.gd" },
+    # lane N healer (QA audit 1 round 2): Matron Edyth dresses wounds; the needs' places are in the valley's one pick (~2 min).
+    @{ Name = "test_n_healer_e2e"; Script = "res://scenes/valley/n/tests/test_n_healer_e2e.gd" }
+    # lane N time (QA audit 1 item 8): the wait key, the Flagon asks first, one sleep a night, no lost day; by keys from New Journey (~3 min).
+    @{ Name = "test_n_time_e2e"; Script = "res://scenes/valley/n/tests/test_n_time_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

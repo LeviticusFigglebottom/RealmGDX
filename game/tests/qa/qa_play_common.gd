@@ -668,7 +668,8 @@ func visit(words: Array, plan: Array = [], label := "") -> Dictionary:
 	return {"ok": true, "id": String(p.id), "card": c, "clicked": clicked, "before": before, "after": state()}
 
 
-## Sleeps: the Flagon's room by its door (the key a few steps out, as test_z_long_play does). Returns minutes slept.
+## Sleeps: the Flagon's room by its door, the key pressed where the HUD offers the rest (E does nothing where the HUD
+## shows no words: QA audit 1 item 3, test_z_e_rule). Returns minutes slept.
 func sleep_flagon() -> int:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
@@ -688,6 +689,11 @@ func sleep_flagon() -> int:
 	if not pr.containsn("Rest at the Tavern"):
 		notes.append("%s: no 'Rest at the Tavern' on the HUD 1-3 m out of the Flagon's door (HUD '%s')" % [clock(), pr])
 	await press(&"interact")
+	await frames(3)
+	var q := read_card()           # round 3: what the Flagon asks before a room (N fix-time), logged as the player reads it
+	if not q.is_empty():
+		log_row("Flagon (the question)", String(pr), "E", "card '%s'" % String(q.get("title", "")), {"card": q})
+	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep"); a choice clicked
 	await frames(6)
 	var ms := modal_state()
 	var c := read_card()

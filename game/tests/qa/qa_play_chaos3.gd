@@ -62,6 +62,13 @@ func _flagon(answer: Array, label: String) -> Dictionary:
 	await p.press(&"interact")
 	await p.frames(6)
 	var c := p.read_card()
+	var rq := ValleyRest.of(p.v)
+	if rq != null and rq.card_open():
+		# N fix-time: the Flagon asks first. Logged, then answered (wait until dusk by day, then sleep).
+		p.log_row(label, said, "E", "the inn asks: card '%s'" % String(c.get("title", "")), {"card": c})
+		await LJ.answer_inn(self, p.v)
+		await p.frames(6)
+		c = p.read_card()
 	var out := {"said": said, "card": String(c.get("title", "")), "slept": 0, "clicked": ""}
 	if not c.is_empty():
 		p.log_row(label, said, "E", "card '%s'" % String(c.title), {"card": c})

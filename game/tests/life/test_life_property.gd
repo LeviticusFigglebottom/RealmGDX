@@ -59,6 +59,23 @@ func _use(v: LivingValley) -> void:
 	await _frames(2)
 
 
+## Lane N time: until dusk, the wait key (rest_wait through Input.parse_input_event) and its card's "until dusk".
+func _wait_for_night(v: LivingValley) -> void:
+	var guard := 0
+	while not ValleyOrientation.may_sleep(v) and guard < 14:
+		guard += 1
+		for pressed: bool in [true, false]:
+			var ev := InputEventAction.new()
+			ev.action = &"rest_wait"
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+			await _frames(2)
+		var ids := LJ.card_ids(v)
+		if not (ids.has("wait_dusk") or ids.has("wait_hour")):
+			break
+		await _card(v, "wait_dusk" if ids.has("wait_dusk") else "wait_hour")
+
+
 func _card(v: LivingValley, id: String) -> bool:
 	var ok := LJ.press_card(v, id)
 	await _frames(2)
@@ -203,14 +220,15 @@ func _run() -> void:
 	await _card(v, "chest_back")
 	await _card(v, "home_leave")
 
-	# PR13: a week of nights at home. Cloud Z: a night at home now sleeps as the Flagon's room does (to first light
-	# from the evening, eight hours when taken in the day: ValleyOrientation.after_rest), so a week is counted in days
-	# and may take more than seven rests.
+	# PR13: a week of nights at home. Cloud Z: a night at home now sleeps as the Flagon's room does (to first light:
+	# ValleyOrientation.after_rest), so a week is counted in days. Lane N: beds are taken by night only, so each day is
+	# waited through to dusk first with the wait key.
 	var weeks0 := int(homes.to_dict(slot).get("weeks_done", 0))
 	var p13 := homes.purse_of(slot)
 	var nights := 0
 	var day0 := homes.today()
 	while int(homes.to_dict(slot).get("weeks_done", 0)) == weeks0 and nights < 24:
+		await _wait_for_night(v)     # lane N time (QA audit 1 item 8): beds are for the night; the wait key passes the day
 		await _use(v)
 		await _card(v, "home_rest")
 		nights += 1
