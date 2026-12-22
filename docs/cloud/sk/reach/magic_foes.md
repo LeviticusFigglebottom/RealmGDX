@@ -37,3 +37,36 @@ it and he reels 1.8 s; a ward turns it; stone stops it. Every other boss is unto
 No scrap of his knowledge as loot (no item exists for it; it would not be a small data change). No caster in the crag
 camp (the three there are the first fight). No NPC willingness formula: the knobs decide, and an outlaw in a fight he
 chose is always willing.
+
+## Test results (headless Linux, 2026-12-22)
+
+`test_sk_magic_foes_keys` 20/20; `test_sk_magic_foes` 8/8 (9/9 in a throw-away merge with `claude/cloud-sk-magic-bodies`:
+MF8, a real ward between them, 3.8 lost against 9.6); `test_sk_magic_core` 9/9; `test_wild_encounters_journey` 22/22;
+`test_toll_takers_strike` 5/5; `test_db_bosses_unit` 21/21; `test_db_bosses_e2e` 10/10. Run once before the last changes to
+the bolt and the lich: `test_wild_director` 37/37, `test_combat_brains` 17/17, `test_overhaul_p6b_live_combat` 10/10,
+`test_config_live_combat_valley` 8/8, `test_review_loot_rebuild` 6/6, `test_ws8b_ranged_spells` 8/8, `test_pack_rules` 9/9,
+`test_ws8_valley_dungeon_combat` 6/6, `test_overhaul_p1_ui_detox` 20/20. In a throw-away merge with
+`claude/cloud-db-play`: `test_db_boss_duels --only=bone_lich` 6/6 (won by parry 47 s, dodge 69 s, guard 48 s; the
+stranger falls in 6 s).
+
+## Not proved, and known faults
+
+- Light, sound and pose of a wind-up are checked as numbers (charge on the animator, sound beats counted), never seen or
+  heard. The lich's body has no casting clip: he raises himself as for a blow.
+- The lich was fought by hand-stepped tests and DB's bots, not walked to in the valley and beaten there.
+- The chance of a caster on a road was checked on the draw (165 of 400), not by walking to one: the live test moves the
+  encounter's number on to one whose draw has him.
+- The hedge-caster's fan, a charge bolt's jolt and his staff blow when cornered are not in the live test.
+- He says nothing before a spell (a lock-on row, light and sound only); the lich has a line.
+- Seen in passing, not touched: the marksman's arrow is stepped by the encounters' tick and, as its node is in the tree,
+  by the physics tick too, so by the code it flies at about twice its 34 m/s.
+
+## For the PC to photograph
+
+1. A road out of Belorgard, second road fight: the hedge-caster among the toll-takers, staff in hand.
+2. His wind-up at 8-10 m, half-way and full, locked on, third and first person: stance, light at the hand, telegraph ring.
+3. The bolt in the air beside a hero stepping aside; the same on a raised guard; its burst on a wall.
+4. Up close: the fan (cold and heat), and the slowed or singed hero.
+5. His spell broken by a sword blow (the light goes out, he reels). His pack and staff on the ground.
+6. Seed 1 with the region on, mouth slot 3 (a spire, third level): the bone lich gathering, at 2 m and at 8 m; the bolt
+   in flight in the dark; the line on screen.
