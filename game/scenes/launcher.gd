@@ -1226,6 +1226,11 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	if cfg.has("chronicle"):               # the world has it now; kept here and by the title it would outlive the first loaded save
+		var wm: Variant = menu_node.get(&"watch_mode") if menu_node != null and is_instance_valid(menu_node) else null
+		if wm is Object and (wm as Object).get(&"ch") == cfg["chronicle"]:
+			(wm as Object).set(&"ch", null)    # as start_new_game_flow does before the next journey
+		cfg.erase("chronicle")
 	var _sw_t6 := Time.get_ticks_usec()
 	_attach_world_return_hook(world_inst)
 	_mount_realm_travel_for_world(world_inst, target_scene, eff_slot, cfg)
