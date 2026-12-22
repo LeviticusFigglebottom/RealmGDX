@@ -835,7 +835,7 @@ func _strap(strap: int, buckle: int) -> void:
 			o.box(HIPS, strap, Vector3(k, y - 1.25 - k * 0.25, z + 0.3), Vector3(0.2, 1.0 + k * 0.25, 0.3), 0.06, {shade = 0.35 if k < 1.0 else 0.15})
 	elif s.buckle:
 		# a frame, the strap through it with its tongue, and the strap's end hanging straight
-		var tb := 0.5 if s.over in ["apron", "leather_apron"] else 0.75          # (higher, its top came through the bib)
+		var tb := 0.5 if ["apron", "leather_apron"].has(s.over) else 0.75          # (higher, its top came through the bib)
 		o.box(HIPS, buckle, Vector3(0, y, 3.5), Vector3(0.75, tb, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = -0.2})
 		o.box(HIPS, strap, Vector3(0, y, 3.5), Vector3(0.5, tb - 0.25, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 1.1})
 		o.box(HIPS, buckle, Vector3(0.25, y, 3.5), Vector3(0.375, 0.125, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 0.1})
