@@ -2994,11 +2994,11 @@
    "lights": [
     {
      "at": [
-      0.5,
-      0.5
+      0.4,
+      0.1
      ],
-     "kind": "none",
-     "h": 0.0
+     "kind": "light_through_roots",
+     "h": 3.0
     }
    ],
    "sight": [

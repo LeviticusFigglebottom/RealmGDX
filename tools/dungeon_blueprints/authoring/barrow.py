@@ -151,7 +151,7 @@ B.append(R("barrow_pyre_chamber", ["pyre_chamber"], ["room"], ([13, 16], [13, 16
   variants=[{"id": "plain", "weight": 2}, {"id": "cold", "weight": 1, "remove": ["pyre_bed"], "add": [F("rubble")]}]))
 B.append(R("barrow_collapsed_niche", ["collapsed_niche"], ["side"], ([7, 10], [7, 10], [3, 4]),
   [W("rubble_heap", "n", 0.4), W("root_mass", "w", 0.72), W("collapsed_beam", "e", 0.4, "w"), W("bones_named", "n", 0.85)],
-  [{"at": [0.5, 0.5], "kind": "none", "h": 0.0}], [[0.5, 0.8], [0.55, 0.5]], [{"at": [0.6, 0.45], "kind": "under_rubble"}],
+  [{"at": [0.4, 0.1], "kind": "light_through_roots", "h": 3.0}], [[0.5, 0.8], [0.55, 0.5]], [{"at": [0.6, 0.45], "kind": "under_rubble"}],
   "A niche the mound pressed in: roots through the roof, a fallen lintel, a hand of bone under the earth.",
   fight=False, ents=[MAIN(2.0)], ambush=[{"at": [0.85, 0.15], "kind": "under_earth"}], clues=[{"at": [0.85, 0.05], "kind": "bones"}],
   change=ch(age={"remove": ["bones_named"], "add": [F("rubble")]}, small=True), variants=[{"id": "plain", "weight": 2}, {"id": "crawl", "weight": 1, "remove": ["collapsed_beam"], "add": [F("rubble")]}]))

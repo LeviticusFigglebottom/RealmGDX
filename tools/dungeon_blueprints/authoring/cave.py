@@ -57,7 +57,7 @@ PROPS = {
     "flowstone": {"size": [2.4, 0.8, 2.4], "blocks": True, "cover": "high", "light": False, "climb": True},
 }
 
-DARK = [{"at": [0.5, 0.5], "kind": "none", "h": 0.0}]
+DARK = [{"at": [0.5, 0.3], "kind": "glowworms", "h": 3.0}]  # no fire: only the faint roof glow
 
 B = []
 B.append(R("cave_mouth", ["cave_mouth"], ["entrance"], ([16, 22], [14, 20], [6, 10]),
