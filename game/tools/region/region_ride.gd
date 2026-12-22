@@ -243,3 +243,4 @@ func _drive() -> void:
 	var d := (_path[_goal] - p).normalized()
 	_rider.move_dir = Vector3(d.x, 0.0, d.y)
 	_rider.sprint = true
+	_rider.set("ahead", true)                # the rider asks forward: she may go round a post by herself (HorseBody._way_on)

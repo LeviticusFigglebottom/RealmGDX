@@ -6,7 +6,9 @@ extends SceneTree
 ##
 ##   ROADS   seed by seed: metres ridden each way and the places she stood for more than 2 s though asked on: none
 ##   LIP     made-up ground: a sill of 0.4 m at a walk and of 0.6 m at a trot is stepped over, one of 0.9 m jumped at the
-##           canter; a wall is refused; from a corner she is backed out and goes on
+##           canter; a higher one refused
+##   WAY     a post in the way is gone round with a small turn; held at a long wall or the river she stands as she is held;
+##           in a corner she backs a length
 ## A stop is named with why she refused and the ground before her, so the road can be mended too.
 
 const DT := 1.0 / 60.0
@@ -18,6 +20,8 @@ var _bad_n := 0
 var _near := Vector3.INF
 var _loud := false
 var _launcher: Node = null
+var _asked := true                 # the rider holds forward
+var _steered: Array = []           # places where he had to steer round something himself
 
 
 func _initialize() -> void:
@@ -56,7 +60,13 @@ func _run() -> void:
 class Bank extends HorseTerrain:
 	var rise := 0.0
 	var stair := false
+	var flight := false
+	var river := false
+	func water_y(p: Vector3) -> float:
+		return 1.6 if river and p.x > 10.0 else -INF
 	func ground_y(x: float, _z: float) -> float:
+		if flight:                                      # three steps of half a metre, treads of three quarters
+			return 0.5 * clampf(floorf((x - 10.0) / 0.75) + 1.0, 0.0, 3.0)
 		if stair:                                       # a 30 degree hill of 25 cm cells
 			return floorf(maxf(0.0, (x - 10.0) * tan(deg_to_rad(30.0))) / 0.25) * 0.25
 		return rise if x >= 10.0 else 0.0
@@ -65,7 +75,7 @@ class Bank extends HorseTerrain:
 
 
 ## She is asked straight on (+x) for `secs`: [where she got to, highest she was above the ground, longest stand s].
-func _on(bank: Bank, from: Vector3, yaw: float, dir: Vector3, secs: float, sprint := false, collect := false) -> Array:
+func _on(bank: Bank, from: Vector3, yaw: float, dir: Vector3, secs: float, sprint := false, collect := false, then := Vector3.ZERO, then_s := 0.0) -> Array:
 	var hb := HorseBody.new()
 	root.add_child(hb)
 	hb.setup("bramble", bank, false)
@@ -76,9 +86,13 @@ func _on(bank: Bank, from: Vector3, yaw: float, dir: Vector3, secs: float, sprin
 	var still := 0.0
 	var worst := 0.0
 	var mark := from
-	for i in int(secs / DT):
+	var off := 0.0
+	for i in int((secs + then_s) / DT):
 		hb.mode = &"ridden"
-		hb.call(&"_step", dir, sprint, collect, DT, true, true)
+		var on := i < int(secs / DT)
+		hb.call(&"_step", dir if on else then, sprint, collect, DT, true, _asked)
+		if on:
+			off = maxf(off, absf(angle_difference(yaw, hb.heading)))
 		high = maxf(high, hb.global_position.y - bank.ground_y(hb.global_position.x, hb.global_position.z))
 		if hb.global_position.distance_to(mark) > MOVE_M:
 			mark = hb.global_position
@@ -88,7 +102,7 @@ func _on(bank: Bank, from: Vector3, yaw: float, dir: Vector3, secs: float, sprin
 			worst = maxf(worst, still)
 	var at := hb.global_position
 	hb.free()
-	return [at, high, worst]
+	return [at, high, worst, off]
 
 
 func _lips() -> void:
@@ -106,22 +120,47 @@ func _lips() -> void:
 	var up: Array = await _on(b, Vector3(0, 0, 0), PI * 0.5, x, 14.0)
 	_gate("LIP a 30 degree hill of cells", (up[0] as Vector3).x > 25.0 and float(up[2]) < 1.0, "%.1f m on, longest stand %.1f s" % [(up[0] as Vector3).x, up[2]])
 	b.stair = false
-	# A corner of two walls and one behind on one side: she is asked into it and must come out past its open end.
-	var walls := StaticBody3D.new()
-	walls.collision_layer = 1
-	for w: Array in [[Vector3(6, 1, 0), Vector3(0.4, 2, 8)], [Vector3(3, 1, 4), Vector3(6, 2, 0.4)]]:
+	b.flight = true
+	var fl: Array = await _on(b, Vector3(0, 0, 0), PI * 0.5, x, 12.0)
+	b.flight = false
+	_gate("LIP a flight of three half metre steps", (fl[0] as Vector3).x > 16.0 and float(fl[2]) < 1.0, "%.1f m on, longest stand %.1f s" % [(fl[0] as Vector3).x, fl[2]])
+	# What stands in the way. A post: round it, hardly turning. A long wall, and water: she stands as she is held, not
+	# turning off by herself. Without the rider asking forward: no way round at all.
+	var post: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.6, 2, 0.6)]], Vector3.ZERO, x, 8.0)
+	_gate("WAY a post", (post[0] as Vector3).x > 12.0 and float(post[2]) <= 0.7 and float(post[3]) <= 0.85, "%.1f m on, turned off by %.2f rad at most, longest stand %.1f s" % [(post[0] as Vector3).x, post[3], post[2]])
+	var wall: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.4, 2, 30)]], Vector3.ZERO, x, 8.0)
+	_gate("WAY held at a long wall", (wall[0] as Vector3).x < 8.0 and float(wall[3]) < 0.1 and absf((wall[0] as Vector3).z) < 0.3, "stands at (%.1f, %.1f), turned by %.2f rad" % [(wall[0] as Vector3).x, (wall[0] as Vector3).z, wall[3]])
+	b.river = true
+	var river: Array = await _against(b, [], Vector3.ZERO, x, 8.0)
+	b.river = false
+	_gate("WAY held at the river's edge", (river[0] as Vector3).x < 10.0 and float(river[3]) < 0.1, "stands at %.1f of 10, turned by %.2f rad" % [(river[0] as Vector3).x, river[3]])
+	_asked = false
+	var led: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.6, 2, 0.6)]], Vector3.ZERO, x, 6.0)
+	_asked = true
+	_gate("WAY not asked forward", float(led[3]) < 0.1, "turned by %.2f rad" % float(led[3]))
+	# A corner: asked into it she backs a length, so that turned aside she is out at once.
+	var c: Array = await _against(b, [[Vector3(6, 1, 0), Vector3(0.4, 2, 8)], [Vector3(3, 1, 4), Vector3(6, 2, 0.4)]], Vector3(4.6, 0, 2.6), x, 3.0, Vector3(0, 0, -1), 4.0)
+	_gate("WAY out of a corner", (c[0] as Vector3).z < -3.0, "asked in for 3 s, then aside for 4 s: at (%.1f, %.1f)" % [(c[0] as Vector3).x, (c[0] as Vector3).z])
+
+
+## `_on` with walls [[centre, size], ...]; the fourth value: the most she turned from `dir` while asked along it. `then`:
+## asked that way for `then_s` afterwards.
+func _against(b: Bank, walls: Array, from: Vector3, dir: Vector3, secs: float, then := Vector3.ZERO, then_s := 0.0) -> Array:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	for w: Array in walls:
 		var cs := CollisionShape3D.new()
 		var bx := BoxShape3D.new()
 		bx.size = w[1]
 		cs.shape = bx
 		cs.position = w[0]
-		walls.add_child(cs)
-	root.add_child(walls)
+		body.add_child(cs)
+	root.add_child(body)
 	await physics_frame
 	await physics_frame
-	var c: Array = await _on(b, Vector3(4.6, 0, 2.6), PI * 0.25, x, 25.0)
-	_gate("CORNER", (c[0] as Vector3).x > 8.0 and float(c[2]) <= STOP_S, "from the corner to (%.1f, %.1f), longest stand %.1f s" % [(c[0] as Vector3).x, (c[0] as Vector3).z, c[2]])
-	walls.free()
+	var r: Array = await _on(b, from, atan2(dir.x, dir.z), dir, secs, false, false, then, then_s)
+	body.free()
+	return r
 
 
 static func _first(p: PackedVector2Array, m: float) -> PackedVector2Array:
@@ -132,6 +171,24 @@ static func _first(p: PackedVector2Array, m: float) -> PackedVector2Array:
 		if m <= 0.0:
 			break
 	return out
+
+
+## Whether the gap where two ways come near each other is ground one can ride over, not a bank or a house between them.
+func _is_way(vw: ValleyWorld, rg: RegionPager, at: Array, a: Vector2, b: Vector2) -> bool:
+	at[0] = Vector3(a.x, 0.0, a.y)
+	if not await _come(vw, rg, a) or not await _come(vw, rg, b):
+		return false
+	var y := vw.ground_y_at(a.x, a.y)
+	var n := maxi(1, ceili(a.distance_to(b) / 1.0))
+	for k in range(1, n + 1):
+		var p := a.lerp(b, float(k) / n)
+		var y1 := vw.ground_y_at(p.x, p.y)
+		if absf(y1 - y) > 0.8:
+			return false
+		y = y1
+	var from := Vector3(a.x, vw.ground_y_at(a.x, a.y) + 1.0, a.y)
+	var to := Vector3(b.x, y + 1.0, b.y)
+	return from.distance_to(to) < 0.1 or root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1)).is_empty()
 
 
 ## The way without its ends that lie inside something (a well, a cave's mouth): she can stand at both.
@@ -243,6 +300,8 @@ func _seed(s: int) -> void:
 						near = k
 				if near < 0:
 					continue
+				if String(routes[i][0]).contains("street") and String(routes[j][0]).contains("street"):
+					continue                      # two streets side by side are not a way from one to the other
 				var tail := b.slice(near)
 				if tail.size() < 2:
 					tail = b.slice(0, near + 1)
@@ -250,11 +309,12 @@ func _seed(s: int) -> void:
 				a.reverse()
 				var head := _first(a, 25.0)
 				head.reverse()
-				joins.append(["%s to %s" % [routes[i][0], routes[j][0]], head + _first(tail, 25.0)])
+				joins.append(["%s to %s" % [routes[i][0], routes[j][0]], head + _first(tail, 25.0), head[-1], tail[0]])
 	routes.append_array(joins)
 	var metres := 0.0
 	var stops: Array = []
 	var short := 0
+	_steered.clear()
 	for r: Array in routes:
 		var poly := r[1] as PackedVector2Array
 		if poly.size() < 2 or (_near != Vector3.INF and not Array(poly).any(func(p: Vector2) -> bool: return p.distance_to(Vector2(_near.x, _near.y)) < _near.z)):
@@ -265,6 +325,8 @@ func _seed(s: int) -> void:
 				if p.distance_to(Vector2(_near.x, _near.y)) < _near.z:
 					cut.append(p)
 			poly = cut
+		if r.size() > 2 and not await _is_way(vw, rg, at, r[2], r[3]):
+			continue
 		poly = await _clear_ends(vw, rg, at, poly)
 		if poly.size() < 4:
 			continue
@@ -278,7 +340,7 @@ func _seed(s: int) -> void:
 				print("    STOP %s" % stops[-1])
 			short += 0 if got[2] else 1
 	_gate("ROADS seed %d" % s, stops.is_empty() and short == 0 and (metres > 1000.0 or _near != Vector3.INF),
-		"%d ways, %.0f m ridden, %d stops of more than %.0f s, %d ways not ended" % [routes.size() * 2, metres, stops.size(), STOP_S, short])
+		"%d ways, %.0f m ridden, %d stops of more than %.0f s, %d ways not ended; the rider steered round something at %d places: %s" % [routes.size() * 2, metres, stops.size(), STOP_S, short, _steered.size(), str(_steered.slice(0, 12))])
 	hb.free()
 	lv.prepare_for_teardown()
 	_launcher.queue_free()
@@ -300,6 +362,9 @@ func _ride(vw: ValleyWorld, rg: RegionPager, hb: HorseBody, at: Array, poly: Pac
 	var mark := p
 	var still := 0.0
 	var ticks := 0
+	var steer_t := 0.0
+	var side := 1.0
+	var tried := false
 	var length := 0.0
 	for i in poly.size() - 1:
 		length += poly[i].distance_to(poly[i + 1])
@@ -311,6 +376,19 @@ func _ride(vw: ValleyWorld, rg: RegionPager, hb: HorseBody, at: Array, poly: Pac
 		if goal == poly.size() - 1 and here.distance_to(poly[goal]) < 4.0:
 			return [metres, stops, true]
 		var dir := (poly[goal] - here).normalized()
+		# What a rider does when she stands before something wide: he steers, to the side that is open.
+		if still > 0.8 and steer_t <= 0.0:
+			steer_t = 1.6
+			side = -side if tried else side
+			tried = true
+			var f := here.snappedf(0.1)
+			if _steered.is_empty() or (_steered[-1] as Vector2).distance_to(f) > 8.0:
+				_steered.append(f)
+		if steer_t > 0.0:
+			steer_t -= DT * 6.0
+			dir = dir.rotated(side * (1.2 if still < 1.6 else 1.9))
+		else:
+			tried = tried and still > 0.3
 		var on := here + dir * minf(14.0, here.distance_to(poly[goal]))
 		if not _live(vw, rg, on) or not _live(vw, rg, here):
 			if not await _come(vw, rg, on):

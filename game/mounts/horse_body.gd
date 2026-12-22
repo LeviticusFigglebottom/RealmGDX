@@ -45,6 +45,7 @@ const BEATS := {&"walk": [0.0, 0.25, 0.5, 0.75], &"trot": [0.0, 0.5], &"canter":
 const SOLID_BODY := AABB(Vector3(-0.3, 0.25, -1.05), Vector3(0.6, 1.4, 2.0))
 const SOLID_HEAD := AABB(Vector3(-0.2, 1.2, 0.9), Vector3(0.4, 1.0, 0.55))
 const SOLID_RECHECK_S := 0.25
+const WAY_ROUND := 0.7                # rad: as far as she turns off by herself
 const HELD_S := 0.12                 # refusing this long while asked on, she looks for a way round
 ## A sill, a bridge's end, a terrace: a rise no higher than this is stepped over whatever its face; with way on, higher.
 const STEP_UP := 0.62
@@ -116,7 +117,8 @@ var _out_dir := Vector3.ZERO         # the way she takes round it, for _out_t s
 var _out_t := 0.0
 var _out_left := 0.0
 var _back_t := 0.0                   # backing out of a corner
-var _tries := 0
+var _wedged := false                 # she has backed for this asking already
+var refusal_was := &""               # why she refused last
 var _hop_t := -1.0                   # over a bank at speed
 var _hop_from := 0.0
 
@@ -285,8 +287,10 @@ static func call_gait(d: float) -> StringName:
 	return &"walk"
 
 
-## Ridden and asked on toward `dir`, but refusing: she looks for herself. First a heading a little to one side, then
-## further round, keeping to the side she chose; from a corner she backs a length and looks again. Vector3.ZERO: back.
+## Ridden, asked forward toward `dir`, and something stands in the way (a post, a gate's edge, a cart): she takes the
+## nearest heading beside it, no more than WAY_ROUND off, and holds it until she is past. Nothing wider: before a long wall,
+## and at water, a drop or a face, she stands as he holds her; where to go then is his to say. Wedged with no room to
+## turn she backs a length, once for each time she is asked. Vector3.ZERO: back.
 func _way_on(dir: Vector3, dt: float) -> Vector3:
 	if _back_t > 0.0:
 		_back_t -= dt
@@ -301,26 +305,77 @@ func _way_on(dir: Vector3, dt: float) -> Vector3:
 			if _out_t > 0.0:
 				return _out_dir
 			if _open_along(dir):
+				_wedged = false
 				return dir
-		_out_t = 0.0                                 # not round it yet, or something else in the way: look again from here
+		_out_t = 0.0                                 # not past it yet: look again from here
 	elif _held_t < HELD_S:
+		if speed > 1.0 and Engine.get_physics_frames() % 4 == 0 or speed > 1.0 and not is_physics_processing():
+			_look_ahead(dir)                         # with way on she sees it coming and does not stop first
+			if _out_t > 0.0:
+				return _out_dir
 		return dir
-	for off: float in [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.75, 2.1]:
+	if refusal_was != &"wall":
+		return dir
+	for off: float in [0.3, -0.3, 0.5, -0.5, WAY_ROUND, -WAY_ROUND]:
 		var cand := dir.rotated(Vector3.UP, off * _detour_side)
 		if _open_along(cand):
 			if off < 0.0:
 				_detour_side = -_detour_side
 			_out_dir = cand
-			_out_t = 0.5 + 0.3 * absf(off)
-			_out_left = 4.0
+			_out_t = 0.5
+			_out_left = 3.0
 			_held_t = 0.0
 			return cand
-	_held_t = 0.0
-	_tries += 1
-	if _tries % 2 == 0:
-		_detour_side = -_detour_side
-	_back_t = 1.2
+	if not _wedged and _held_t > 0.6 and _tight():
+		_wedged = true
+		_held_t = 0.0
+		_back_t = 1.2
 	return dir
+
+
+## A post before her while she moves: beside it in good time, if a small turn is enough.
+func _look_ahead(dir: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var reach := BODY_HALF + 0.8 + speed * 0.6
+	if _clear_for(dir, reach):
+		_wedged = false
+		return
+	for off: float in [0.2, -0.2, 0.35, -0.35, 0.5, -0.5]:
+		var cand := dir.rotated(Vector3.UP, off * _detour_side)
+		if _clear_for(cand, reach / cos(off) + 0.6) and _blocked_along(cand, 1.7) == &"":
+			if off < 0.0:
+				_detour_side = -_detour_side
+			_out_dir = cand
+			_out_t = 0.25
+			_out_left = 2.0
+			return
+
+
+## Nothing standing in a lane of her own width along `d`.
+func _clear_for(d: Vector3, reach: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	var side := Vector3(d.z, 0.0, -d.x)
+	for k: float in [0.0, -0.42, 0.42]:
+		var from := global_position + side * k + Vector3(0.0, WALL_RAY_Y, 0.0)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * reach, 1, exclude))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+			return false
+	return true
+
+
+## No room to turn where she stands: something close on one side as well as before her.
+func _tight() -> bool:
+	if not is_inside_tree():
+		return false
+	var space := get_world_3d().direct_space_state
+	var side := Vector3(forward().z, 0.0, -forward().x)
+	var from := global_position + Vector3(0.0, WALL_RAY_Y, 0.0)
+	for k: float in [-1.0, 1.0]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + side * k * 1.5, 1, exclude))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+			return true
+	return false
 
 
 func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
@@ -345,7 +400,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 			sprint_t = 0.0
 		else:
-			if ridden:
+			if ridden and ahead:
 				var on := _way_on(dir, dt)
 				if on == Vector3.ZERO:
 					backing = true
@@ -378,6 +433,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		_held_t = 0.0
 		_out_t = 0.0
 		_back_t = 0.0
+		_wedged = false
 	# The ground and water where she is.
 	var gy := terrain.ground_y(pos.x, pos.z)
 	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
@@ -393,6 +449,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		var why := _blocked_along(fwd * s, 1.0)
 		if why != &"":
 			refusal = why
+			refusal_was = why
 			_held_t += dt
 			refusals[why] = int(refusals.get(why, 0)) + 1
 			refused.emit(why)
@@ -462,6 +519,20 @@ func _grade(d: Vector3) -> float:
 	return (terrain.ground_y(b.x, b.z) - terrain.ground_y(a.x, a.z)) / (PROBE_FAR - PROBE_NEAR)
 
 
+## A flight of low steps (a terraced lane): no single one higher than a step of hers, and on the whole no steeper than a
+## slope she climbs.
+func _stair(p: Vector3, d: Vector3, run: float, rise: float, limit: float) -> bool:
+	if rise > limit * run:
+		return false
+	var was := terrain.ground_y(p.x, p.z)
+	for k in range(1, int(run / 0.35) + 1):
+		var y := terrain.ground_y(p.x + d.x * 0.35 * k, p.z + d.z * 0.35 * k)
+		if y - was > STEP_UP:
+			return false
+		was = y
+	return true
+
+
 ## Why she would not go along `d` (unit, flat) from here: &"slope", &"drop", &"water", &"edge", &"wall" or &"".
 func _blocked_along(d: Vector3, reach: float) -> StringName:
 	var p := global_position
@@ -482,7 +553,8 @@ func _blocked_along(d: Vector3, reach: float) -> StringName:
 		# Too steep for a slope: a step or a bank she takes if it is no higher than she can and there is ground to land on.
 		var step := JUMP_UP if speed > JUMP_FROM or _hop_t >= 0.0 else STEP_UP
 		var c := b + d * 1.1
-		if maxf(gb, ga) - g0 > step or terrain.ground_y(c.x, c.z) - gb > limit * 0.55:
+		var gc := terrain.ground_y(c.x, c.z)
+		if (maxf(gb, ga) - g0 > step or gc - gb > limit * 0.55) and not _stair(p, d, near + far + 1.1, gc - g0, limit):
 			return &"slope"
 	if ga - gb > MountData.rf("max_drop_m", 1.1) or g0 - ga > MountData.rf("max_drop_m", 1.1):
 		return &"drop"
