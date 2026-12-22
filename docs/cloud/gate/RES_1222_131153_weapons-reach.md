@@ -1,7 +1,8 @@
 # Result 1222_131153_weapons-reach
-- branch: claude/prod-weapons @ 5c15979b802ce01b199d66885e2b46d8f1d57d50; Godot 4.8-beta5 Linux headless, --fixed-fps 60, isolated XDG_DATA_HOME
-- exit 0, 50 s, SCRIPT ERROR 0. Whole printed output:
+- branch: claude/prod-weapons @ 5c15979b802ce01b199d66885e2b46d8f1d57d50; Godot 4.8-beta5 Linux headless (no GPU), isolated XDG_DATA_HOME; answered by GT3
+- command as asked (--fixed-fps 60): exit 0, 55 s wall (3 other test jobs ran beside it), SCRIPT ERROR 0; measurement only, no verdict
 
+Whole printed output:
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
@@ -146,5 +147,3 @@ wpn.blunt.flail    blade  len 0.81  reach 1.41  thrust 1.59  side 1.37  fwd 1.41
     heavy_overhead   { "frames": 10, "reach_m": 1.41, "side_reach_m": 1.37, "fwd_m": 1.41, "arc_deg": [-22.0, 5.0] }
     heavy_thrust     { "frames": 10, "reach_m": 1.59, "side_reach_m": 0.6, "fwd_m": 1.59, "arc_deg": [-12.0, -1.0] }
 ```
-
-Fight table: the aldric jobs still to run now leave out wpn.short.knife, wpn.short.sickle, wpn.blunt.maul and ash_spear, as asked (aldric group 1 was already running and has none of them).
