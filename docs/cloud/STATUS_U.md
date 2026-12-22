@@ -1,9 +1,59 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-**2026-12-22 16:55 UTC: new session started.** The Handoff's shas match the repository (`cloud-u-war` 4fa5378a, `cloud-u-all` f97d0ee9);
-`cloud-u-all` is now inside `cloud-z-step34` 3a99b273. First: `cloud-u-war` on that candidate (INBOX_U 11:50 ET order 1).
+**2026-12-22: session of 16:55 UTC finished its list.**
 
-## Handoff
+## Handoff (2026-12-22 ~20:30 UTC; replaces the older one below)
+
+INBOX_U 11:50 ET, orders 1-6, is done. **Merge one branch: `claude/cloud-u-warloss` `113a55fb1895ff3112f9651d152a1ef9be778823`, READY.**
+
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-u-warloss` | `113a55fb1895ff3112f9651d152a1ef9be778823` | **READY**. Base `cloud-z-step34` 42ccc890 (its tip at 20:23 UTC). Holds the three below |
+| `claude/cloud-u-war` | `5ff7fd9336645fec53f8d26ea89ebc539bd3d9f9` | READY, inside `cloud-u-warloss` |
+| `claude/cloud-u-crowns` | `1c317f7e5df05d35e8f20316e0c5048e1811914b` | inside `cloud-u-warloss` |
+| `claude/cloud-u-audit` | `1c698b3b9b263fc9c891aaa235af7f279ee06fd3` | inside `cloud-u-warloss` |
+
+**What a player gets**
+- **A war can be lost, by play alone** (`docs/cloud/u/WAR.md`). Threatened neighbours answer a declaration together; an envoys' card
+  names them and their men, and the heralds can be called back until 08:00. A lost battle costs a tribute or a town. "Fight on"
+  ends in a peace dictated under the walls. A realm with nothing left falls, and the life goes on without a crown.
+- **Three crowns** on "Rule a Realm" (`CROWNS.md`): great, middling, beset, from the living world, each in plain words.
+- Eight `politics.war_*` knobs, appended at the end. The peace line counts the levy. A campaign card open at the save comes back.
+- AUDIT_1's two items, the valley's map at market stalls, region roads end to end (`AUDIT_ITEMS.md`).
+
+**Proved** (Linux headless, Godot 4.8-beta5, llvmpipe / NOT GPU-verified)
+- Chronicle CI: ALL PORTABLE GATES PASS; goldens 6/6 and 18/18 unchanged, no bless (staged knobs at their defaults are not in the
+  KNOB chunk). `war_terms.sh` green; its new planted faults caught.
+- `test_war_campaign_journey`, each journey green: MARCH 22/22, STAY 16/16, RECALL 8/8, LOSE 9/9, WALLS+FALL 12/12. LOSE, WALLS and FALL
+  use no test setup.
+- Green: war band, sellsword-muster, walked siege, ruler_war, ruler_save, released saves, sink_chain, three_crowns, journey_experiences,
+  your_place, first hour 4/4, data_packs 569, config_chronicle_reach (91 knobs), road life model and journey, wayside, rumours, map_stall,
+  arrival_truth, groom_bound, region_ride 8/8, measured_ride 17/17 (29-36 things met per km).
+- data_tools 86/86, overhaul OK, lints 0. Shipped caches rebaked on Linux.
+
+**Not proved**
+- **The campaign journey as one process has not passed on this tree.** Its one full run crashed in the engine during WALLS (signal 11, after
+  "propagate_notification ... caller thread"), the same signature as the crash logged at 07:10 UTC. No check had failed before it, and
+  WALLS then passed alone. `U_WAR_ONLY=march|stay|recall|lose|walls` runs one journey.
+- The full core profile, `test_z_long_play`, and any picture.
+- Red here and on the base alike: `test_w_travel_live` (T4, T5), `test_pad_reach_all_screens` 1 of 76 (Codex filter pills),
+  `test_overhaul_p4_valley_world` P4-06 (not registered).
+
+**For the PC:** `chronicle/` changed, so rebuild the DLLs (new op-free rules in players.cpp, apply.cpp, sys_politics.cpp, chronicle.cpp;
+binding fields on `war_targets` and `war_terms`). Bake the caches again. Photo lists: WAR.md, CROWNS.md. Files of other lanes touched:
+`main_menu.gd`, `qa_play_common.gd` (boot takes a crown), `valley_deeds_presenter.gd` (5 lines), `valley_road_travel.gd`, `valley_world.gd`,
+`command_bus.gd` (`sink_has`), `realm_battle.gd` (1 line), `en_ui.json`.
+
+**For the lead to decide**
+1. The Old Empire has no true middle: nearly every realm but the empire calls out the floor of 40 men, so the middling crown is as
+   outweighed as the beset one. A levy floor that follows the realm's people would tell them apart, but it moves the goldens.
+2. Neighbours seldom attack by themselves (1 of 5 Old Empire seeds in two years), so the beset card says "If war comes". If a beset
+   crown should be attacked, that is a new rule or a higher `politics.live_war_boost` for that start.
+
+**Next, if nothing else is asked:** the campaign journey split into one CI row per journey (shorter, less exposed to the engine crash);
+`WildEncounters._ground` out in the country (lane Y: it probably reads Belorgard's height, untested).
+
+## Older handoff (16:30 UTC, done)
 
 (2026-12-22 ~16:30 UTC, written on INBOX_U 10:40 ET. Results of the final journey run are in the log at the bottom.)
 
@@ -118,7 +168,7 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
 | **war** (INBOX 11:50 ET, order 1) | `claude/cloud-u-war` | `5ff7fd9336645fec53f8d26ea89ebc539bd3d9f9` (on `cloud-z-step34` 42ccc890) | **READY** | on this commit: campaign journey 44/44, war band, sellsword-muster, ruler_war, ruler_save, sink_chain green; walked siege and released saves green on 82a0ae2f (files untouched since); data_tools 86/86 and overhaul OK before the last GDScript fixes | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md |
-| losing a war, three crowns, knobs, audit items (orders 2-6) | `claude/cloud-u-warloss` (holds `cloud-u-war`, `cloud-u-crowns`, `cloud-u-audit`) | see log | WIP | Chronicle CI green, goldens unchanged; lost by play from New Journey 9/9 | `chronicle/` changed again |
+| **everything of INBOX 11:50 ET** | `claude/cloud-u-warloss` | `113a55fb1895ff3112f9651d152a1ef9be778823` | **READY: merge this one** | see the Handoff | `chronicle/` changed: rebuild the DLLs. Photos in WAR.md and CROWNS.md |
 | all (merge of 1-6) | `claude/cloud-u-all` | `f97d0ee9` (on `cloud-z-all` `c2c1212d`) | **READY** (gates run on `a0ee959f` = z-all `7f185fd3`; the last z-all commits after it change docs and two W tests only) | Results on the fresh merge, below this table | Merge this one branch. See "For the PC" below the table |
 | 1 traffic | `claude/cloud-u-traffic` | `baa42fba` | done, in `all` | model 37/37, journey 23/23 | `docs/cloud/u/TRAFFIC.md` |
 | 2+3 wayside, animals | `claude/cloud-u-wayside` | `d5d3c475` | done, in `all` (its journey test was fixed on `all`) | model 30/30, journey 25/25 | `docs/cloud/u/WAYSIDE.md` |
@@ -261,3 +311,5 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
   command of the journey was lost (`CommandBus.sink_has`; `test_sink_chain` with a planted fault).
   - `claude/cloud-u-warloss` holds all of it plus orders 2-6; its full gate is running. If Z has not merged `cloud-u-war` yet, wait for
     `cloud-u-warloss`: one merge instead of two.
+- **2026-12-22 ~20:30 UTC: `claude/cloud-u-warloss` 113a55fb is READY.** The Handoff at the top says what is proved, what is not, and the two
+  balance questions for the lead.
