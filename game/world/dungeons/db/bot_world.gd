@@ -23,7 +23,7 @@ func setup(p_session: ValleySession) -> void:
 
 
 ## Puts the bots' sample sites in the session's roster as the region plan would: one dungeon slot each (1..n).
-## `sites`: [{site_id, plan}]. The planner's plans are used as they are (nothing about them is changed).
+## `sites`: [{site_id, plan, slot?}]. The planner's plans are used as they are (nothing about them is changed).
 func set_sites(sites: Array) -> void:
 	var plans := {}
 	var slots := {}
@@ -32,7 +32,7 @@ func set_sites(sites: Array) -> void:
 	for s: Dictionary in sites:
 		n += 1
 		plans[String(s.site_id)] = s.plan
-		slots[String(s.site_id)] = n
+		slots[String(s.site_id)] = int(s.get("slot", n))     # a run keeps its slot: the same place in the world
 		near[String(s.site_id)] = {}
 	session.site_dungeon_roster = {source = "region_plan", plans_by_site_id = plans, slots_by_site_id = slots,
 		near_by_site_id = near}

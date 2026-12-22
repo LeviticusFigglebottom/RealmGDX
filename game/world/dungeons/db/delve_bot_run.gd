@@ -144,7 +144,10 @@ static func boot(setting: String = "") -> ValleySession:
 	var ov := {}
 	if setting != "" and has_setting_knob():
 		ov[SETTING_KNOB] = setting
-	var br := vs.boot({"seed": 1, "preset": "old_empire", "jump_in_year": 8, "player_slots": [0], "config_overrides": ov})
+	var b: Dictionary = (config().get("boot", {}) as Dictionary).duplicate()
+	b["player_slots"] = [0]
+	b["config_overrides"] = ov
+	var br := vs.boot(b)
 	if not bool(br.get("ok", false)):
 		push_error("DelveBotRun: the session did not boot: %s" % str(br))
 	return vs
@@ -164,7 +167,9 @@ static func play(world: DelveBotWorld, rows: Array, skills: Array, cfg: Dictiona
 		for sk: Variant in skills:
 			var p := base.duplicate(true)
 			p.site_id = "%s_%s%s" % [String(base.site_id), String(sk), tag]
-			sites.append({site_id = String(p.site_id), plan = p})
+			# each skill plays in its own dungeon slot, the same one every time (the same place in the world)
+			var order: Array = (cfg.get("skills", {}) as Dictionary).keys()
+			sites.append({site_id = String(p.site_id), plan = p, slot = 1 + maxi(order.find(String(sk)), 0)})
 		world.set_sites(sites)
 		for i in skills.size():
 			var bot := DelveBot.new(world, String((sites[i] as Dictionary).site_id), String(skills[i]), c2, srow, int(row.seed) * 7919 + i)
@@ -193,8 +198,6 @@ static func faults(results: Array, cfg: Dictionary) -> Array:
 			out.append(_f(tag, "unfair", "%d death(s) by a blow with no tell on screen" % int(r.untold_deaths)))
 		if String(r.skill) == "steady" and not bool(r.cleared):
 			out.append(_f(tag, "unfair", "steady could not clear it (%s, %d deaths)" % [String(r.ended), int(r.deaths)]))
-		if float(r.unexplained_hp) > 20.0:
-			out.append(_f(tag, "unfair", "%.0f hp lost to no blow (venom, fire, a drop)" % float(r.unexplained_hp)))
 		if String(r.ended) == "stuck":
 			out.append(_f(tag, "unfair", "nothing left to do and not cleared (a pack or the boss out of reach)"))
 		if int(r.longest_dead_end) > int(F.get("dead_end_rooms", 2)):

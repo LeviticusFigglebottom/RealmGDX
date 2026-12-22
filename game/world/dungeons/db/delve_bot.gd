@@ -115,7 +115,7 @@ func _blank_result() -> Dictionary:
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
-		kills = 0, ended = "", notes = []}
+		kills = 0, swings = 0, swing_hits = 0, ended = "", notes = []}
 
 
 # ------------------------------------------------------------------ the run
@@ -198,13 +198,13 @@ func _spawn_hero() -> void:
 	hero.set_physics_process(false)
 	var wcfg: Dictionary = cfg.get("weapon", {})
 	loadout = WeaponLoadoutController.new(pslot)
-	loadout.equip_slot(1, String(wcfg.get("archetype", "arming_sword")), String(wcfg.get("tier", "steel")), "")
+	loadout.equip_slot(1, _arch(), String(wcfg.get("tier", "")), "")
 	loadout.select_slot(1)
 	var fam := SceneGear.family_of(loadout)
 	if fam != &"":
 		hero.family = fam
 		hero.fsm.family = fam
-	CombatProfiles.bind(hero.fsm, String(wcfg.get("archetype", "arming_sword")), StringName(String(wcfg.get("profile", "tp"))))
+	CombatProfiles.bind(hero.fsm, _arch(), StringName(String(wcfg.get("profile", "tp"))))
 	fight = DungeonFight.new(self)
 
 
@@ -228,7 +228,7 @@ func fight_foes(_s: int) -> Variant:
 func fight_profile(_s: int) -> String:
 	return String((cfg.get("weapon", {}) as Dictionary).get("profile", "tp"))
 func fight_archetype(_s: int) -> String:
-	return String((cfg.get("weapon", {}) as Dictionary).get("archetype", "arming_sword"))
+	return _arch()
 func fight_aim_ray(_s: int) -> Dictionary:
 	return {origin = hero.global_position + Vector3(0.0, 1.5, 0.0), forward = Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))}
 func fight_shot_exclude(_s: int) -> Array[RID]:
@@ -246,6 +246,11 @@ func fight_audio(_s: int) -> WorldAudioBridge:
 	return null
 func fight_hitstop(_s: int, _sec: float) -> void:
 	pass
+
+
+## The weapon he carries (bots.json `weapon`: an archetype of WeaponKit).
+func _arch() -> String:
+	return String((cfg.get("weapon", {}) as Dictionary).get("archetype", ""))
 
 
 func _best() -> DungeonBestiary:
@@ -1115,7 +1120,7 @@ func _fight() -> void:
 	var dt := float(pace.get("fight_dt", 0.05))
 	var cap := t + float(pace.get("fight_cap_s", 240.0))
 	var wcfg: Dictionary = cfg.get("weapon", {})
-	var reach := float(CombatProfiles.resolve(String(wcfg.get("archetype", "arming_sword")), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
+	var reach := float(CombatProfiles.resolve(_arch(), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
 	var pw := CombatRules.parry_window(hero.family, hero.stance)
 	_last_exchange = t
 	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
@@ -1233,7 +1238,9 @@ func _land_swing() -> void:
 	if hero.fsm.state == ActionFSM.State.ACTIVE and hero.fsm.swing_id != _last_swing:
 		_last_swing = hero.fsm.swing_id
 		var hr := fight.perform_swing(pslot, hero.fsm.heavy)
+		out.swings = int(out.swings) + 1
 		if bool(hr.get("hit", false)):
+			out.swing_hits = int(out.swing_hits) + 1
 			_last_exchange = t
 
 
@@ -1264,6 +1271,14 @@ func _close_in(f: Vector3, by: float) -> bool:
 		_chase.pop_front()
 		_enter_room(String(_room_of.get(k, "")))
 	return true
+
+
+## The most any one thing he knows of heals (the draught he keeps for a fight).
+func _strongest_heal() -> float:
+	var m := 0.0
+	for id: String in item_heal.keys():
+		m = maxf(m, float(item_heal[id]))
+	return m
 
 
 func _supplies_left() -> int:
@@ -1305,7 +1320,7 @@ func _after_fight() -> void:
 		for id: String in kit.keys():
 			if int(kit[id]) > 0 and item_heal.has(id) and (best == "" or float(item_heal[id]) < float(item_heal[best])):
 				best = id
-		if best == "" or (best == "healing_draught" and _frac() > float(skill.get("drink_at", 0.0)) + 0.15):
+		if best == "" or (float(item_heal[best]) >= _strongest_heal() and _frac() > float(skill.get("drink_at", 0.0)) + 0.15):
 			break
 		_use_item(best, float(pace.get("bind_s", 2.0)))
 	if bool(skill.get("breath", false)):
@@ -1380,4 +1395,5 @@ func _finish() -> void:
 	out.cleared = int(st.get("cleared", 0)) == 1
 	out.boss_slain = int(st.get("boss_slain", 0)) == 1
 	out.minutes = snappedf(t / 60.0, 0.1)
+	out.loot_found = (save.slot_state(pslot, site_id).get("rewards_taken", []) as Array).size()   # chests and what puzzles gave
 	out.unexplained_hp = snappedf(float(out.unexplained_hp), 0.1)
