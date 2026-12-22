@@ -254,8 +254,12 @@ func _dungeon_body(species: String, metres: float) -> Dictionary:
 	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp
 	(rec.ai as MonsterAI).state = &"idle"
 	SpellField._clear_fields(rec)
-	var c := Vector3i(roundi(rec.cell.x), roundi(rec.cell.y), roundi(rec.cell.z))
-	hero.global_position = best.cell_to_world(Vector3(Rig.stand_at_range(reach, c, metres * 0.6, metres * 1.5, metres)))
+	var best_err := INF                          # the hero as near `metres` off as there is floor with a clear line to it
+	for p: Vector3i in reach.keys():
+		var d := Vector2(p.x - rec.cell.x, p.z - rec.cell.z).length() * DungeonBestiary.S
+		if absf(d - metres) < best_err and absf(p.y - rec.cell.y) <= 4.0 and not best.wall_between(Vector3(p), rec.cell):
+			best_err = absf(d - metres)
+			hero.global_position = best.cell_to_world(Vector3(p))
 	return rec
 
 

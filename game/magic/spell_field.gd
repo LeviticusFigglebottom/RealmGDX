@@ -177,7 +177,8 @@ func _clear(a: Vector3, row: Dictionary) -> bool:
 		var b := row.host as DungeonBestiary
 		if b.wall_between(b.world_to_cell(Vector3(a.x, (row.pos as Vector3).y, a.z)), b.world_to_cell(row.pos)):
 			return false
-	return _wall(a, m).is_empty()
+	var hit := _wall(a, m)                       # (a training post is a piece of the world too: its own wood hides nobody)
+	return hit.is_empty() or _flat(hit.position, row.pos) <= float(row.r) + 0.15
 
 
 # ------------------------------------------------------------------ a spell leaves a hand
