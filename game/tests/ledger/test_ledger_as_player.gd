@@ -19,7 +19,7 @@ const Specs := preload("res://ui/ledger/ledger_specs.gd")
 
 const MAX_PAGES := 10
 ## Words a key name may spell in capitals (prompts name keys).
-const CAPS_OK := ["ESC", "TAB", "HUD", "RMB", "LMB", "XP"]
+const CAPS_OK := ["ESC", "TAB", "HUD", "RMB", "LMB", "WASD"]
 
 var D: RefCounted = null
 var checks := 0
@@ -86,6 +86,15 @@ static func loud_lines(lines: PackedStringArray, money_word: String) -> PackedSt
 	return out
 
 
+## The card a verb button sits on (its panel carries the id).
+static func _card_of(n: Node) -> String:
+	while n != null:
+		if n.has_meta(&"card_id"):
+			return String(n.get_meta(&"card_id"))
+		n = n.get_parent()
+	return ""
+
+
 func _focus() -> Control:
 	return root.get_viewport().gui_get_focus_owner()
 
@@ -93,7 +102,7 @@ func _focus() -> Control:
 ## Opens the plaque `b` by keys: walks focus with ui_down / ui_up (at most 40 steps each way), then ui_accept.
 ## Falls back to a click on the plaque when focus never reaches it.
 func _open_plaque(b: Button) -> void:
-	for dir: StringName in [&"ui_up", &"ui_down"]:
+	for dir: StringName in [&"ui_left", &"ui_up", &"ui_down"]:
 		for _i in 40:
 			if _focus() == b:
 				break
@@ -182,17 +191,25 @@ func _run() -> void:
 				dead.append("%s: no card and nothing said" % pid)
 			for l: String in loud_lines(words, money_word):
 				loud.append("%s: %s" % [pid, l])
-			for vb: Button in page.verb_buttons():
-				if vb.disabled or not vb.is_visible_in_tree():
-					continue
-				var card_id := String(vb.get_meta(&"card_id", ""))
+			var done_verbs := {}
+			for _k in 40:
+				var vb: Button = null
+				for cand: Button in page.verb_buttons():
+					var key := "%s/%s" % [_card_of(cand), String(cand.get_meta(&"verb_id", ""))]
+					if not cand.disabled and cand.is_visible_in_tree() and not done_verbs.has(key) and not done_verbs.has(_card_of(cand)):
+						vb = cand
+						done_verbs[key] = true
+						done_verbs[_card_of(cand)] = true   # one verb a card: it proves the card answers
+						break
+				if vb == null:
+					break
 				var verb_id := String(vb.get_meta(&"verb_id", ""))
 				vb.pressed.emit()          # a click on the card's verb
 				verbs_pressed += 1
 				await D.frames(2)
 				var res := page.last_result()
 				if String(res.get("message", "")).strip_edges() == "" and not res.has("ok"):
-					dead.append("%s: verb %s on %s answered nothing" % [pid, verb_id, card_id])
+					dead.append("%s: verb %s answered nothing" % [pid, verb_id])
 				for l: String in loud_lines(words_under(page, PackedStringArray()), money_word):
 					loud.append("%s after %s: %s" % [pid, verb_id, l])
 				if not host.is_open():
@@ -200,7 +217,6 @@ func _run() -> void:
 					await D.frames(3)
 				if host.active_page_id() != pid:
 					break
-				break   # one verb a card is enough to prove it answers; the rest are the model tests'
 		await D.press(&"menu_tab_next")
 		await D.frames(3)
 		if host.active_chapter() == start_ch:

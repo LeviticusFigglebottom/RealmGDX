@@ -142,12 +142,6 @@ $godotSuites = @(
     # Full production-slice headless UI panel skeleton (all 31 UiPanelModel classes + 66/66 M12 hubs + causal ripples + Format-3 extended save).
     @{ Name = "test_production_slice_models"; Script = "res://ui/models/tests/test_production_slice_models.gd" },
     @{ Name = "test_extended_panel_models"; Script = "res://ui/models/tests/test_extended_panel_models.gd" },
-    @{ Name = "test_institutional_realm_hub"; Script = "res://world/institutions/tests/test_institutional_realm_hub.gd" },
-    @{ Name = "test_realm_enterprise_hub"; Script = "res://world/enterprise/tests/test_realm_enterprise_hub.gd" },
-    @{ Name = "test_realm_civic_martial_hub"; Script = "res://world/civic_martial/tests/test_realm_civic_martial_hub.gd" },
-    @{ Name = "test_realm_artisans_hub"; Script = "res://world/artisans/tests/test_realm_artisans_hub.gd" },
-    @{ Name = "test_realm_agrarian_hub"; Script = "res://world/agrarian/tests/test_realm_agrarian_hub.gd" },
-    @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
     @{ Name = "test_full_production_slice_skeleton_e2e"; Script = "res://ui/models/tests/test_full_production_slice_skeleton_e2e.gd" },
     @{ Name = "test_all_31_models_multi_theme_and_l10n"; Script = "res://ui/models/tests/test_all_31_models_multi_theme_and_l10n.gd" },
     # Stage 3 C1: the Realm Ledger, 22 pages bound to the panel models (CVD badges, 4.5:1, safe frame, pad reach, slot isolation).
@@ -163,7 +157,6 @@ $godotSuites = @(
     @{ Name = "test_world_days_follow"; Script = "res://scenes/valley/tests/test_world_days_follow.gd" },
     @{ Name = "test_valley_router_purse_complete"; Script = "res://scenes/valley/tests/test_valley_router_purse_complete.gd" },
     @{ Name = "test_valley_causal_ripples"; Script = "res://scenes/valley/tests/test_valley_causal_ripples.gd" },
-    @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
     # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
     # P5 character creator's pages.
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
@@ -345,6 +338,7 @@ $godotSuites = @(
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
+    @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).
@@ -431,7 +425,6 @@ $godotSuites = @(
     # Phase B pure non-graphical backends (G-40 telemetry, G-44 hardship imprint, G-45 election campaigns) + 2-slot soak.
     @{ Name = "test_hardship_imprint"; Script = "res://people/tests/test_hardship_imprint.gd" },
     @{ Name = "test_balance_telemetry"; Script = "res://core/tests/test_balance_telemetry.gd" },
-    @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
     @{ Name = "test_two_slot_valley_soak"; Script = "res://tests/multiplayer/test_two_slot_valley_soak.gd" },
     @{ Name = "test_four_slot_lockstep_soak"; Script = "res://tests/multiplayer/test_four_slot_lockstep_soak.gd" },
     # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
@@ -472,6 +465,15 @@ $godotSuites = @(
 
 if ($Profile -eq "full") {
     $godotSuites += @(
+        # Out of play (data/ui/out_of_play.json, docs/cloud/ct/LEDGER.md): their systems stay and so do their tests, outside the core list.
+        @{ Name = "test_institutional_realm_hub"; Script = "res://world/institutions/tests/test_institutional_realm_hub.gd" },
+        @{ Name = "test_realm_enterprise_hub"; Script = "res://world/enterprise/tests/test_realm_enterprise_hub.gd" },
+        @{ Name = "test_realm_civic_martial_hub"; Script = "res://world/civic_martial/tests/test_realm_civic_martial_hub.gd" },
+        @{ Name = "test_realm_artisans_hub"; Script = "res://world/artisans/tests/test_realm_artisans_hub.gd" },
+        @{ Name = "test_realm_agrarian_hub"; Script = "res://world/agrarian/tests/test_realm_agrarian_hub.gd" },
+        @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
+        @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
+        @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
         @{ Name = "test_l10n_string_table"; Script = "res://tests/l10n/test_l10n_string_table.gd" },
         @{ Name = "test_ui_reskin"; Script = "res://scenes/inn/tests/test_ui_reskin.gd" },
         @{ Name = "test_m6_integrated"; Script = "res://scenes/menu/tests/test_m6_integrated.gd" },

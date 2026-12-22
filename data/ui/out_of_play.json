@@ -1,7 +1,7 @@
 {
  "format": "realm-out-of-play/1",
  "version": 1,
- "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json).",
+ "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
  "pages": {
   "site_dungeons": "Site dungeons have mouths only in the generated country, which is off; nothing in the valley leads to them.",
   "spells": "Spells composed here have no key that casts them in the world.",
@@ -17,7 +17,10 @@
   "civic_martial": "Twelve realm houses (militia, tournaments, canals...) as cards; none stands in the world.",
   "artisans": "Twelve workshops (armoury, goldsmiths, clocks...) as cards; none stands in the world.",
   "agrarian": "Nine estate works (mills, vineyards, apiaries...) as cards; none stands in the world.",
-  "court_spectacle": "Nine court spectacles (banquets, baths, menageries...) as cards; none stands in the world."
+  "court_spectacle": "Nine court spectacles (banquets, baths, menageries...) as cards; none stands in the world.",
+  "camp": "The camp on this page is pitched only by the page; the wayside camps on the roads are where a player camps.",
+  "character": "The same as the hub's Inventory (I) and Character (K) pages, which a player opens by their keys.",
+  "codex": "The same Codex the pause menu and the title open; the ledger keeps to the journey's own pages. (Its chapters on the old realm houses still quote their tables: for the codex's owner.)"
  },
  "house_sims": {
   "royal_mint": {
@@ -63,26 +66,11 @@
    "hub": "institutions",
    "joined_into": "academy"
   },
-  "manor_estate": {
-   "hub": "enterprise"
-  },
-  "mining_foundry": {
-   "hub": "enterprise"
-  },
   "culinary_brewing": {
    "hub": "enterprise",
    "joined_into": "brewery"
   },
-  "herbalism": {
-   "hub": "enterprise"
-  },
   "excavation": {
-   "hub": "enterprise"
-  },
-  "caravan_routes": {
-   "hub": "enterprise"
-  },
-  "cartography": {
    "hub": "enterprise"
   },
   "post_roads": {
@@ -98,12 +86,6 @@
   "library_press": {
    "hub": "enterprise",
    "joined_into": "library"
-  },
-  "mercenary_company": {
-   "hub": "enterprise"
-  },
-  "archery_militia": {
-   "hub": "civic_martial"
   },
   "chivalric_order": {
    "hub": "civic_martial"
@@ -247,17 +229,24 @@
   "glassworks": {},
   "textiles": {},
   "monasteries": {},
-  "medicine": {},
+  "medicine": {
+   "joined_into": "hospital"
+  },
   "mills": {},
-  "mint": {},
+  "mint": {
+   "joined_into": "money_changer"
+  },
   "saltworks": {},
-  "universities": {},
+  "universities": {
+   "joined_into": "academy"
+  },
   "cathedrals": {},
   "judiciary": {},
   "viticulture": {},
-  "archery": {},
   "chivalric": {},
-  "tournaments": {},
+  "tournaments": {
+   "joined_into": "arena"
+  },
   "cadastral": {},
   "siege": {},
   "banquets": {},
@@ -266,11 +255,15 @@
   "distilleries": {},
   "orangeries": {},
   "polders": {},
-  "bathhouses": {},
+  "bathhouses": {
+   "joined_into": "bathhouse"
+  },
   "amber": {},
   "shipyards": {},
   "salvage": {},
-  "troupes": {},
+  "troupes": {
+   "joined_into": "theatre"
+  },
   "postroads": {},
   "expeditions": {},
   "menageries": {},
@@ -281,5 +274,12 @@
   "bridges": {},
   "hospices": {}
  },
- "knobs": {}
+ "knobs": {
+  "settlement.seat_grandeur": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "economy.road_decay": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "systems.dynamic_roads": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "systems.naval": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "content.lock_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md)."
+ }
 }

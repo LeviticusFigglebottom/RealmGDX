@@ -387,6 +387,8 @@ func interact_waystone(
 	if orchestrator != null and orchestrator.dev_console != null:
 		for i in mini(2, pillars.size()):
 			var pid := String(pillars[i])
+			if OutOfPlay.pillar_hidden(pid):
+				continue   # no player meets it (data/ui/out_of_play.json): the stone says its motto instead
 			var insp := orchestrator.dev_console.inspect_subsystem(pid)
 			if bool(insp.get("ok", false)):
 				var pdata: Dictionary = insp.get("data", {}) as Dictionary
