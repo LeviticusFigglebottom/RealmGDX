@@ -47,6 +47,6 @@ static func about_lines(t: TownLife, lv: Node, town: Dictionary) -> Array:
 				trouble = true
 	var lines := TownIdentity.about(town, t.towns(lv), log.fame(slot, sid), trouble)
 	for hn: String in t.handlers.keys():   # what is going on there now (TownMatter)
-		if (t.handlers[hn] as Object).has_method(&"about_lines"):
-			lines.append_array((t.handlers[hn] as Object).call(&"about_lines", t, lv, sid) as Array)
+		if (t.handlers[hn] as Object).has_method(&"about_more"):
+			lines.append_array((t.handlers[hn] as Object).call(&"about_more", t, lv, sid) as Array)
 	return lines

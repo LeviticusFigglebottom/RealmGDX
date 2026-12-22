@@ -55,15 +55,20 @@ func _wait_open(b: Dictionary) -> bool:
 	return tl.is_open_now(v, b)
 
 
-## Walks to `b` and opens its card with the key.
+## Walks to `b` and opens its card with the key. When something else is up (a person who spoke to him on the way), the
+## player reads what it is, closes it with Esc and presses the key again.
 func _open(b: Dictionary) -> bool:
-	await D.go_to(b)
-	await D.press(&"interact")
-	await D.frames(2)
-	var ok := tl.card_open() and String(tl.last_card.get("title", "")).contains(String(b["name"]))
-	if not ok:
-		print("  [no card at %s, prompt '%s']" % [b["name"], v.interact_prompt()])
-	return ok
+	for _try in 3:
+		await D.go_to(b)
+		await D.press(&"interact")
+		await D.frames(2)
+		if tl.card_open() and String(tl.last_card.get("title", "")).contains(String(b["name"])):
+			return true
+		print("  [no card at %s: prompt '%s', up: %s, rows %s, hp %.0f, at %.1f h; Esc]" % [b["name"], v.interact_prompt(),
+			str(v.hud_orchestrator.get_active_suppression_reasons()), str(D.card_ids()).left(200), float(v.player_actor.get(&"hp")), TownLife.hour_of(v)])
+		await D.press(&"menu_back")
+		await D.frames(30)
+	return false
 
 
 func _leave() -> void:
@@ -273,7 +278,7 @@ func _run() -> void:
 	var mine: Dictionary = {}
 	for o: String in others:
 		mine[o.get_slice(": ", 1)] = true
-	_gate("TD8", others.size() >= 3 and mine.size() >= 2 and not mine.has("-"), "the towns of the country have matters of their own", str(others))
+	_gate("TD8", others.size() >= 3 and mine.size() == others.size() and not mine.has("-"), "each town of the country has another matter", str(others))
 	await _end_run()
 
 

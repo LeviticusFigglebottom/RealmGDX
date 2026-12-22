@@ -309,18 +309,38 @@ func state(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 			return rec
 	if not rec.is_empty() and day < int(rec["rest_until"]):
 		return {"stage": ""}
-	var near := _near(tl, lv, town)
-	var avoid: Array = []
+	return _offer(tl, lv, sid)
+
+
+## The matter a keeper of `sid` would tell of now. The country's towns are gone through in their order, each leaving out
+## what the slot has met elsewhere and what the towns before it have on, so neighbours do not tell the same tale.
+func _offer(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	var ts: Dictionary = _part(tl, lv)["towns"]
-	for o: String in ts.keys():
-		if o != sid:
-			avoid.append_array([String((ts[o] as Dictionary).get("id", "")), String((ts[o] as Dictionary).get("last", ""))])
-	var got := pick(tl._seed(lv.get(&"session")), town, _bs(tl, lv, sid), near, _bs(tl, lv, String(near.get("sid", ""))), tl.crises_at(lv, sid),
-		int(rec.get("n", 0)), String(rec.get("last", "")), avoid)
-	if got.is_empty():
-		return {"stage": ""}
-	got["stage"] = "offer"
-	return got
+	var day := tl.today(lv)
+	var on: Array = []
+	for e: Dictionary in tl.towns(lv):
+		var town: Dictionary = e["town"]
+		var o := String(town["sid"])
+		if not bool(town.get("own_people", false)):
+			continue
+		var rec: Dictionary = ts.get(o, {}) as Dictionary
+		var free := rec.is_empty() or (String(rec["stage"]) == "" and day >= int(rec["rest_until"]))
+		if not free and o != sid:
+			continue
+		var avoid := on.duplicate()
+		for k: String in ts.keys():
+			if k != o:
+				avoid.append_array([String((ts[k] as Dictionary).get("id", "")), String((ts[k] as Dictionary).get("last", ""))])
+		var near := _near(tl, lv, town)
+		var got := pick(tl._seed(lv.get(&"session")), town, e["businesses"], near, _bs(tl, lv, String(near.get("sid", ""))), tl.crises_at(lv, o),
+			int(rec.get("n", 0)), String(rec.get("last", "")), avoid)
+		if o == sid:
+			if not got.is_empty():
+				got["stage"] = "offer"
+				return got
+			break
+		on.append(String(got.get("id", "")))
+	return {"stage": ""}
 
 
 func _bs(tl: TownLife, lv: Node, sid: String) -> Array:
@@ -467,7 +487,7 @@ func price_bp(tl: Object, lv: Node, biz: Dictionary) -> int:
 
 
 ## What keepers add when asked about their town: where the matter stands, and the last one's mark.
-func about_lines(tl: Object, lv: Node, sid: String) -> Array:
+func about_more(tl: Object, lv: Node, sid: String) -> Array:
 	var t := tl as TownLife
 	var out: Array = []
 	var on := state(t, lv, sid)

@@ -7,7 +7,7 @@ extends RefCounted
 ##   extra_choices(tl, lv, biz, st) -> Array                 choices added to every business's main card
 ##   extra_body(tl, lv, biz, st) -> String                   words above the greeting on every business's main card
 ##   price_bp(tl, lv, biz) -> int                            basis points added to that business's prices
-##   about_lines(tl, lv, sid) -> Array                       lines added to what a town's keepers say of it (TownAbout)
+##   about_more(tl, lv, sid) -> Array                       lines added to what a town's keepers say of it (TownAbout)
 ##   rhythm_at(tl, lv, sid) -> Dictionary                    (the rhythm part only) the town's day
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
