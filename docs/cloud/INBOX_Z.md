@@ -29,3 +29,6 @@ Frames are on the PC (play_review/). Each item: what a player sees, the steps, t
 5. FIXED here (item 2): villains who were already about when the journey starts are not cried on screen, only on the board and in rumours.
 6. The drill-master and the training-yard muster share the ground west of the drill ring: from (39.8, 17.4) E opens "Hire swords", from the
    ring's side the lesson. Give one of them its own spot (the muster belongs at the rail by Ser Aldric).
+
+## 2026-12-21, 23:45 ET: integration at 180d6825
+`claude/overhaul-integration` now holds people, thirteen site dungeons, combat (heavy tell, both fists), the inn fix and `run_godot_headless_ci.ps1 -Jobs`. Items (one ItemLedger inventory, gear by who you are), the bestiary bodies and the illustrated codex are being gated next. Please merge integration into `claude/cloud-z-all` now: the inventory and purse belong to the items lane (`ItemLedger`), so route the lanes' goods, tools and stashes through it.
