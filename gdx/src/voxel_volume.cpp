@@ -762,10 +762,10 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 			for (int b = next++; b < nb; b = next++) job(b);
 			free_masks();
 		};
-		std::vector<std::thread> th;
-		realm::start_workers(th, nt - 1, loop);
+		realm::Crew crew;
+		crew.start(nt - 1, loop);
 		loop();                                  // this thread meshes too, alone if there are no others
-		for (std::thread &t : th) t.join();
+		crew.finish();
 	};
 	run([&](int b) {
 		mesh_region_merged(x0, x1, z0, z1, b * BAND, (b + 1) * BAND, scale, offset, &bands[(size_t)b * 3], corners ? &outs[(size_t)b] : nullptr);
@@ -942,10 +942,10 @@ Array VoxelVolume::build_chunks(int chunk, float scale, const Vector3 &offset, b
 		}
 	};
 	int nt = (int)MIN((unsigned)MAX(std::thread::hardware_concurrency(), 1u), (unsigned)n);
-	std::vector<std::thread> th;
-	realm::start_workers(th, nt - 1, work);
+	realm::Crew crew;
+	crew.start(nt - 1, work);
 	work();
-	for (auto &t : th) t.join();
+	crew.finish();
 	for (int i = 0; i < n; i++) {
 		Ref<ArrayMesh> m;
 		m.instantiate();

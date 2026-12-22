@@ -2229,6 +2229,52 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 
 
+## A metre of the dressed wall that holds the road up beside the mill, 3.9 m high from its foot under the water: courses of ashlar
+## of uneven length with dark joints, a batter toward the foot, a coping, moss low down and ivy hanging from the top. The run goes
+## along X, the face looks to +Z; three to choose from (`v`).
+func mill_quay(v: int) -> ArrayMesh:
+	const HIGH := 62
+	var p := Pen.new(pal, 16, HIGH + 4, 16, 91 + v)
+	p.gy = 0
+	var joint := p.one(&"dstone", 0) if pal.groups.has(&"dstone") else p.one(&"stone", 0)
+	var y := 0
+	var row := 0
+	while y < HIGH - 4:
+		var h := 5 + int(p.r(row * 7 + 1) * 3.0)
+		h = mini(h, HIGH - 4 - y)
+		var face := 5 - int(float(y) / float(HIGH) * 4.0)          # it leans back as it rises
+		p.fill(joint, -8, y, -7, 7, y + h - 1, face - 1)
+		var x := -8 - int(p.r(row * 7 + 2) * 6.0)
+		var k := 0
+		while x < 8:
+			var w := 7 + int(p.r(row * 31 + k) * 7.0)
+			var proud := 1 if p.r(row * 17 + k * 3) > 0.72 else 0
+			var g := &"ashlar" if p.r(row * 13 + k * 5) > 0.25 else &"stone"
+			p.fill(p.one(g, int(p.r(row * 11 + k * 7) * 4.0)), maxi(x, -8), y, face - 1, mini(x + w - 2, 7), y + h - 2, face + proud - 1)
+			x += w
+			k += 1
+		y += h
+		row += 1
+	p.slab(&"ashlar", -8, HIGH - 4, -7, 7, HIGH - 1, 3, 4)          # the coping
+	# Moss where the water splashes, ivy down from the top in tongues.
+	for x2 in range(-8, 8):
+		var f_low := 5
+		if p.r(500 + x2 * 3) > 0.35:
+			p.box(&"moss", x2, 8, f_low, x2, 9 + int(p.r(520 + x2) * 7.0), f_low)
+	if v != 1:
+		for t in 2 + v:
+			var cx0 := -7 + int(p.r(600 + t) * 13.0)
+			var long := 14 + int(p.r(610 + t) * 26.0)
+			for d in long:
+				var yy := HIGH - 2 - d
+				var half := 1 + int(2.6 * sin(float(d) * 0.35 + float(t)) * 0.5 + 1.6 * (1.0 - float(d) / float(long)))
+				var zf := 5 - int(float(yy) / float(HIGH) * 4.0) + 1
+				for x3 in range(cx0 - half, cx0 + half + 1):
+					if p.r(d * 41 + x3 * 13 + t) > 0.28:
+						p.box(&"leaf" if pal.groups.has(&"leaf") else &"moss", x3, yy, zf, x3, yy, zf + (1 if p.r(d * 7 + x3) > 0.6 else 0))
+	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, Vector3(-8.0, 0.0, -8.0))
+
+
 ## The millrace's sluice (ValleySitePlan.SLUICE): two oak posts in the walls, a head beam with its windlass, the board drawn
 ## half up on two iron-strapped stems so the race runs out under it, and a plank to cross by. The origin is the water's
 ## surface in the middle of the channel; the race runs along +Z.

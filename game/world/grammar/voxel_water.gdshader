@@ -91,6 +91,15 @@ float lace(vec2 p, float amount) {
 	return net * smoothstep(0.02, 0.12, k);
 }
 
+// Foam on a run of fast water: threads and patches drawn out down the stream, never a net (a net there is cracked ice).
+float threads(vec2 p, vec2 dir, float amount) {
+	vec2 d = dir * 0.20;
+	float n = (tnoise((p - d * 1.5) * 3.6) + tnoise((p - d * 0.5) * 3.6) + tnoise((p + d * 0.5) * 3.6) + tnoise((p + d * 1.5) * 3.6)) * 0.25;
+	n = mix(n, (vnoise((p - d * 0.6) * 9.0) + vnoise((p + d * 0.6) * 9.0)) * 0.5, 0.28);
+	float t = 0.74 - amount * 0.34;
+	return smoothstep(t, t + 0.09, n);
+}
+
 // Light gathered by ripples on a bed: a bright net that drifts and breathes.
 float caustic(vec2 p) {
 	vec2 w = p + (vec2(tnoise(p * 0.9 + TIME * 0.11), tnoise(p * 0.9 - TIME * 0.09 + 5.0)) - 0.5) * 0.9;
@@ -278,8 +287,15 @@ void fragment() {
 		want = max(want, (1.0 - smoothstep(0.05, 0.45, bank)) * step(0.35, metres) * run * 0.9);          // along a wall
 		float foam = 0.0;
 		if (want > 0.02) {
-			foam = mix(lace(a0, want), lace(a1, want), w1) * smoothstep(0.0, 0.12, want);
-			foam = max(foam, smoothstep(0.95, 1.25, want) * 0.9);
+			float fast = smoothstep(0.35, 0.95, run);
+			if (fast < 0.99) {
+				foam = mix(lace(a0, want), lace(a1, want), w1) * (1.0 - fast);
+			}
+			if (fast > 0.01) {
+				foam += mix(threads(a0, dir, want), threads(a1, dir, want), w1) * fast;
+			}
+			foam *= smoothstep(0.10, 0.42, want);                                                   // a little foam is a faint patch, not white scratches
+			foam = max(foam, smoothstep(1.0, 1.35, want) * 0.75);
 		}
 		foam *= mix(0.45, 1.0, near);
 		// The brim itself: the thin bright edge of a lap.
@@ -308,8 +324,8 @@ void fragment() {
 		col = mix(col, foam_color, foam * 0.92);
 		alpha = mix(alpha, 0.96, foam);
 		glow *= 1.0 - foam * 0.85;
-		rough = mix(mix(0.10, 0.22, run) + 0.25 * smoothstep(20.0, 90.0, dist), 0.7, foam);
-		spec = 0.5;
+		rough = mix(mix(0.26, 0.36, run) + 0.22 * smoothstep(20.0, 90.0, dist), 0.7, foam);
+		spec = 0.32;                         // the sun on it is a scatter of glints, not one hot plate
 		NORMAL = up_v;
 		ALBEDO = col * gain;
 	}

@@ -328,7 +328,7 @@ static func build_tile(field: F, t: int) -> Array:
 						cls = _class[mb >> 2]
 						if cls == 0 and not lp.is_empty():
 							dr = lip_drape(lp, x_org + (float(i) + 0.5) * cs, z_org + (float(j) + 0.5) * cs)
-				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or ((cls == 0 or (not lp.is_empty() and (cls == 1 or (cls == 2 and c - nh == 1)))) and (mb != run_mb or dr != run_dr))):
+				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or ((cls == 0 or (not lp.is_empty() and (cls == 1 or (cls == 2 and c - nh <= 4)))) and (mb != run_mb or dr != run_dr))):
 					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org, run_dr, not lp.is_empty())
 					run_start = -1
 				if has and run_start < 0:
@@ -365,7 +365,7 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 	var top_col := _top[mb]
 	# Region pages (`land`): a step of one or two cells in turf or soil (one in bare rock) is the ground itself bending (kind + 0.25, the
 	# shader rounds it), in the colour of its own top, not a dark lip over earth: every contour was a row of dark teeth.
-	var soft := land and (c - nh <= 2 if cls <= 1 else cls == 2 and c - nh == 1)
+	var soft := land and (c - nh <= 2 if cls <= 1 else cls == 2 and c - nh <= 4)
 	var y_hi := c
 	var first := true
 	while y_hi > nh:

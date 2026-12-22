@@ -584,6 +584,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	# own groups need.
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
+		next.ready = false
 		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
 
 
@@ -1617,8 +1618,8 @@ func _start_far_ground() -> void:
 		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
 	var mat := overworld.material()
 	for p: Vector2i in order:
-		var slot := {}
-		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+		_far_todo.append([p, mat])
+	_far_dispatch()
 	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
 
 
@@ -1639,6 +1640,17 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	slot["node"] = mi
+
+
+## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
+## run too, and with every page queued at once the staged inn's load waited 38 s for a slot, the main thread with it.
+var _far_todo: Array = []              # [page, material], nearest first
+
+func _far_dispatch() -> void:
+	while not _far_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
+		var next: Array = _far_todo.pop_front()
+		var slot := {}
+		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
 
 ## Belorgard's own far ground. Seen from another page its terrain tiles past 416 m are not drawn
@@ -1732,7 +1744,7 @@ static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
+	return _far_jobs.is_empty() and _far_todo.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
@@ -1779,6 +1791,27 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	var water := Color(FAR_WATER).srgb_to_linear()
 	var road := Color(FAR_ROAD).srgb_to_linear()
 	var haze := Color(0, 0, 0)
+	# The lowest pad that reaches each cell, laid pad by pad: a page asked every pad of the country for every cell (a town has
+	# hundreds), 13 s of a worker a page, and the game's own loads stood behind that in the pool.
+	var pad_lo := PackedFloat64Array()
+	pad_lo.resize(W * W)
+	pad_lo.fill(INF)
+	for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+		var reach := RegionSites.pad_reach(d.site_pads, pd)
+		var px := d.site_pads[pd]
+		var pz := d.site_pads[pd + 1]
+		var rx := reach.x + half_c
+		var rz := reach.y + half_c
+		var ia := maxi(int(floor((px - rx - x00) / FAR_CELL - 0.5)), 0)
+		var ib := mini(int(ceil((px + rx - x00) / FAR_CELL - 0.5)), W - 1)
+		var ja := maxi(int(floor((pz - rz - z00) / FAR_CELL - 0.5)), 0)
+		var jb := mini(int(ceil((pz + rz - z00) / FAR_CELL - 0.5)), W - 1)
+		for pj in range(ja, jb + 1):
+			if absf(z00 + (float(pj) + 0.5) * FAR_CELL - pz) >= rz:
+				continue
+			for pi in range(ia, ib + 1):
+				if absf(x00 + (float(pi) + 0.5) * FAR_CELL - px) < rx:
+					pad_lo[pj * W + pi] = minf(pad_lo[pj * W + pi], d.site_pads[pd + 3] - 0.5)
 	var nv := PackedFloat64Array()
 	nv.resize(RegionDesign.O_N)
 	for j in W:
@@ -1814,10 +1847,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
-			for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
-				var reach := RegionSites.pad_reach(d.site_pads, pd)
-				if absf(cx - d.site_pads[pd]) < reach.x + half_c and absf(cz - d.site_pads[pd + 1]) < reach.y + half_c:
-					lo = minf(lo, d.site_pads[pd + 3] - 0.5)
+			lo = minf(lo, pad_lo[j * W + i])
 			top[j * W + i] = int(floor((lo - FAR_SINK) / FAR_STEP))
 			if not inside:
 				continue
@@ -1903,6 +1933,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 			WorkerThreadPool.wait_for_task_completion(job[0])
 			_far_jobs.remove_at(k)
 			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
+			_far_dispatch()
 			break
 	# A page's site stand-ins and smoke: one page a frame, its live blocks' sites folded away from the start.
 	for k2 in _site_far_jobs.size():

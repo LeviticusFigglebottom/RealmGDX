@@ -142,6 +142,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	stats["dressing_ms"] = Time.get_ticks_msec() - t0 - int(between_ms[0])
 	t0 = Time.get_ticks_msec()
 	_build_flora()
+	_mill_plants()
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
 	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
 	_finish_pf_writes()
@@ -2222,31 +2223,34 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 	sl.position = Vector3(SitePlan.SLUICE.x, field.water_level, SitePlan.SLUICE.y)
 	sl.visibility_range_end = 160.0
 	add_child(sl)
-	# Stones that came down with the bank and lie along the race: one draw call, no collision (they stand in the turf and the shallows).
-	var rock: Mesh = craft.build_prop("falls_rock", 3)["mesh"]
-	for si2 in rock.get_surface_count():
-		rock.surface_set_material(si2, material())
-	var spots: Array[Vector3] = []             # x, z, size
-	for k in SitePlan.ROAD_BANK.size():
-		var bp: Vector2 = SitePlan.ROAD_BANK[k]
-		var down := (Vector2(-88.0, 22.0) - bp).normalized()
-		for q in 4 + (k % 3):
-			var u := 0.8 + 3.8 * _h2(k, q, 911)
-			var at := bp + down * u + Vector2(-down.y, down.x) * (_h2(k, q, 913) - 0.5) * 1.8
-			spots.append(Vector3(at.x, at.y, 0.09 + 0.17 * _h2(k, q, 917) * clampf(u * 0.4, 0.3, 1.0)))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = rock
-	mm.instance_count = spots.size()
-	for k in spots.size():
-		var sp := spots[k]
-		var basis := Basis(Vector3.UP, TAU * _h2(k, 5, 919)).scaled(Vector3(sp.z, sp.z * 0.8, sp.z))
-		mm.set_instance_transform(k, Transform3D(basis, Vector3(sp.x, field.height_at(sp.x, sp.y) - 0.12 * sp.z - 0.06, sp.y)))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "MillStones"
-	mmi.multimesh = mm
-	mmi.visibility_range_end = 160.0
-	add_child(mmi)
+	# The road's edge between the sluice and the mill has no room for a bank: a wall of dressed stone, ivy over it.
+	for v in 3:
+		var qm: ArrayMesh = craft.mill_quay(v)
+		for si3 in qm.get_surface_count():
+			qm.surface_set_material(si3, material())
+		var qw := MultiMesh.new()
+		qw.transform_format = MultiMesh.TRANSFORM_3D
+		qw.mesh = qm
+		var at_k: Array[Transform3D] = []
+		var n := 0
+		for k in SitePlan.MILL_QUAY.size() - 1:
+			var qa: Vector2 = SitePlan.MILL_QUAY[k]
+			var qb: Vector2 = SitePlan.MILL_QUAY[k + 1]
+			var steps := int(ceil(qa.distance_to(qb) / 1.0))
+			var ang := atan2(-(qb - qa).y, (qb - qa).x)
+			for q in steps:
+				if n % 3 == v:
+					var c := qa.lerp(qb, (float(q) + 0.5) / float(steps))
+					at_k.append(Transform3D(Basis(Vector3.UP, ang).scaled(Vector3(qa.distance_to(qb) / float(steps) * 1.02, 1.0, 1.0)), Vector3(c.x, field.water_level - 0.5, c.y)))
+				n += 1
+		qw.instance_count = at_k.size()
+		for k in at_k.size():
+			qw.set_instance_transform(k, at_k[k])
+		var qi := MultiMeshInstance3D.new()
+		qi.name = "MillQuay_%d" % v
+		qi.multimesh = qw
+		qi.visibility_range_end = 220.0
+		add_child(qi)
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * 0.045
 	box.material = _spray_material()
@@ -2273,6 +2277,46 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 	drip.scale_max = 0.8
 	drip.color_ramp = _fade_ramp(Color(0.90, 0.96, 1.0), 0.0, 0.8)      # theme-lint: ok (water is water)
 	_falls_particles("MillDrip", drip, box, 50, 0.65, Vector3(axle.x, axle.y - rad * 0.35, axle.z + rad * 0.80), 45.0)
+
+
+## The bank beside the mill, planted once the flora's meshes are there.
+func _mill_plants() -> void:
+	# The bank beside it is dressed by hand: stones in the turf and the shallows, ferns on the slope, reeds at the water. A draw
+	# call a kind, no collision.
+	var kinds := {"rocks": [], "ferns": [], "reeds": []}
+	for k in SitePlan.ROAD_BANK.size() - 1:
+		var pa: Vector2 = SitePlan.ROAD_BANK[k]
+		var pb: Vector2 = SitePlan.ROAD_BANK[k + 1]
+		var side := Vector2(-(pb - pa).y, (pb - pa).x).normalized()
+		if side.y < 0.0:
+			side = -side                                 # toward the pond
+		for q in 13:
+			var u := _h2(k, q, 911)
+			var down := 0.6 + 4.6 * _h2(k, q, 913)
+			var at := pa.lerp(pb, u) + side * down
+			if _by_mill_wall(at, 1.2):
+				continue
+			var over := field.height_at(at.x, at.y) - field.water_level
+			var kind := "rocks" if _h2(k, q, 915) < 0.42 else "ferns"
+			if over < 0.35:
+				kind = "reeds" if _h2(k, q, 915) < 0.7 else "rocks"
+			(kinds[kind] as Array).append(Vector4(at.x, at.y, (0.32 + 0.45 * _h2(k, q, 917)) if kind == "rocks" else 0.8 + 0.5 * _h2(k, q, 917), TAU * _h2(k, q, 919)))
+	for kd: String in kinds:
+		var list: Array = kinds[kd]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = bank.mesh_of(kd)
+		if mm.mesh == null or list.is_empty():
+			continue
+		mm.instance_count = list.size()
+		for k in list.size():
+			var sp: Vector4 = list[k]
+			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, sp.w).scaled(Vector3.ONE * sp.z), Vector3(sp.x, maxf(field.height_at(sp.x, sp.y), field.water_level - 0.35) + 0.04, sp.y)))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "MillBank_" + kd
+		mmi.multimesh = mm
+		mmi.visibility_range_end = 120.0
+		add_child(mmi)
 
 
 ## Where the falls land: drops thrown up (particles), a slow soft mist that drifts off the pool, and the rocks at the
@@ -2422,6 +2466,16 @@ func _water_top(li: int, lj: int) -> float:
 	return field.water_level if ground_lo < field.water_level - 0.1 else -1000.0
 
 
+## The bank under the road beside the mill (ValleySitePlan.ROAD_BANK): turf from the road's edge to the water.
+static func _mill_bank(x: float, z: float) -> bool:
+	if x < -92.5 or x > -74.0 or z < 9.0 or z > 20.5:
+		return false
+	for bp: Vector2 in SitePlan.ROAD_BANK:
+		if bp.distance_squared_to(Vector2(x, z)) < 5.2 * 5.2:
+			return true
+	return false
+
+
 ## The millrace is cut and walled: no beach grows in it (WaterSurface.mesh `bare`).
 static func _mill_channel(x: float, z: float) -> bool:
 	if x < -101.5 or x > -83.0 or z < 11.0 or z > 36.0:
@@ -2429,6 +2483,13 @@ static func _mill_channel(x: float, z: float) -> bool:
 	var p := Vector2(x, z)
 	for k in range(4, SitePlan.RACE.size() - 2):
 		if Geometry2D.get_closest_point_to_segment(p, SitePlan.RACE[k], SitePlan.RACE[k + 1]).distance_to(p) < maxf(SitePlan.RACE_HALF[k], SitePlan.RACE_HALF[k + 1]) + 1.3:
+			return true
+	return _by_mill_wall(p, 1.0)
+
+
+static func _by_mill_wall(p: Vector2, r: float) -> bool:
+	for k in SitePlan.MILL_WALL.size() - 1:
+		if Geometry2D.get_closest_point_to_segment(p, SitePlan.MILL_WALL[k][0], SitePlan.MILL_WALL[k + 1][0]).distance_to(p) < r:
 			return true
 	return false
 
@@ -2476,4 +2537,4 @@ func _water_task(t: int, out: Array) -> void:
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel)
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank)

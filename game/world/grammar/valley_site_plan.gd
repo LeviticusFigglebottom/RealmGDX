@@ -48,7 +48,10 @@ const MILL_WALL: Array = [[Vector2(-83.0, 21.0), 0.25], [Vector2(-86.2, 20.2), 0
 const MILL_WALL_R := 0.375          # half its thickness
 ## The road above the race stood on a sheer wall 3 m high. Its shoulder is a bank now, down to the water: points along the road's
 ## edge, the bank falling away from each.
-const ROAD_BANK: PackedVector2Array = [Vector2(-78.4, 11.3), Vector2(-81.2, 11.6), Vector2(-84.0, 12.4), Vector2(-86.6, 13.6), Vector2(-89.0, 15.5), Vector2(-91.0, 17.9)]
+const ROAD_BANK: PackedVector2Array = [Vector2(-78.4, 11.0), Vector2(-81.2, 11.0), Vector2(-84.0, 11.2), Vector2(-86.4, 8.4), Vector2(-86.8, 11.2), Vector2(-88.0, 10.0), Vector2(-89.0, 11.4), Vector2(-90.0, 12.6), Vector2(-91.0, 13.8), Vector2(-91.9, 15.0), Vector2(-92.7, 16.2)]
+## Where the road stands straight over the race and the mill's yard: a dressed wall (VoxelCraft.mill_quay), its face toward the
+## water on the left hand going along these points.
+const MILL_QUAY: PackedVector2Array = [Vector2(-96.6, 21.2), Vector2(-94.6, 19.4), Vector2(-92.6, 18.0), Vector2(-90.6, 17.4)]
 const SLUICE := Vector2(-93.875, 21.25)          # the gate at the head of the wheel's pit (VoxelCraft.mill_sluice)
 const JETTY_POS := Vector2(-63.25, 30.25)
 const SHRINE_POS := Vector2(88.0, -16.0)
@@ -188,7 +191,11 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	sites[-1]["y"] = mill_y
 	extra_pads.append([MILL_POS + Vector2(-1.15, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(4.6, 4.25), 2.0])
 	for bp: Vector2 in ROAD_BANK:
-		extra_pads.append([bp, 0.5, -1, wl + 2.75, Vector2.ZERO, 3.6])
+		var west := bp.x < -86.0
+		extra_pads.append([bp, 1.2, F.Mat.LUSH, wl + (3.35 if west else 2.75), Vector2.ZERO, 4.6])
+	for bp: Vector2 in ROAD_BANK:                         # halfway down, turf too
+		var down := Vector2(0.75, 0.75) if bp.x < -86.0 else Vector2(0.0, 1.0)
+		extra_pads.append([bp + down * 2.5, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
 	for k in RACE.size() - 1:
 		# Cut as overlapping scoops, a bank sloping up on each side; the wheel's own stone channel is laid after.
 		var len := RACE[k].distance_to(RACE[k + 1])
@@ -202,6 +209,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	for k in range(1, MILL_WALL.size() - 1):
 		var we: Vector2 = MILL_WALL[k][0]
 		extra_pads.append([we + (Vector2(-83.5, 25.0) - we).normalized() * 1.9, 1.3, -1, wl - 1.25, Vector2.ZERO, 1.6])
+		extra_pads.append([we, 0.9, F.Mat.GRAVEL, wl - 1.0, Vector2.ZERO, 0.6])      # no sand of the old bank left leaning on it
+		if k < 4:
+			extra_pads.append([we.lerp(MILL_WALL[k + 1][0], 0.5), 0.9, F.Mat.GRAVEL, wl - 1.0, Vector2.ZERO, 0.6])
 	# The outer wall: a course of square pads a quarter metre apart, sheer on both sides.
 	for k in MILL_WALL.size() - 1:
 		var wa: Vector2 = MILL_WALL[k][0]

@@ -18,6 +18,7 @@ const RUN := 4
 const G := 12                          # the ring of neighbour cells `tops` carries: the bank's distance and the shore's slope
 const RIM_UP := 1.35                   # the shore's skin ends by this far over the water
 const WALL_UP := 1.3                   # ground this far over the water beside it is a cliff: no skin on it
+const STEEP_UP := 3.7                  # ... but a bank the caller calls steep is skinned up to this far over the water
 const NEAR := 8.0                      # cells from the waterline that are looked at for the skin
 const NONE := -1.0e6
 const BUILT: Array[int] = [VoxelTerrainField.Mat.FLAG, VoxelTerrainField.Mat.KERB, VoxelTerrainField.Mat.COBBLE, VoxelTerrainField.Mat.COBBLE_Z]
@@ -69,7 +70,7 @@ static func _chamfer(d: PackedFloat32Array, side: int, rows: int, carry: PackedF
 ## [height or NONE, cover 0..1, the water's level there]. Every corner is at or over the ground of the 16 cells round it; from
 ## each it falls away at a slope of its own, so a lip of turf runs out into the water as a bank.
 static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, side: int, rows: int, wet_d: PackedFloat32Array, dry_d: PackedFloat32Array,
-		level: PackedFloat32Array, bare: Callable) -> Array:
+		level: PackedFloat32Array, bare: Callable, steep: Callable) -> Array:
 	var cw := side + 1
 	var n := cw * (rows + 1)
 	var h := PackedFloat32Array()
@@ -81,6 +82,8 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 	var low := PackedFloat32Array()        # the lowest ground that touches the corner
 	low.resize(n)
 	low.fill(-NONE)
+	var tall := PackedByteArray()          # corners of a bank that is skinned to its top
+	tall.resize(n)
 	var far := PackedFloat32Array()        # cells to the water
 	far.resize(n)
 	far.fill(99.0)
@@ -101,13 +104,16 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 				bot = mini(bot, ch)
 			var y := float(top) * 0.25
 			var lv := level[k]
-			var wall := y - lv > WALL_UP or (y > lv - 0.4 and f.cell_m(li * 2, lj * 2) >> 2 in BUILT)
+			var up := steep.is_valid() and bool(steep.call((float(li) + 0.5) * 0.5 + f.x0, (float(lj) + 0.5) * 0.5 + f.z0))
+			var wall := y - lv > (STEEP_UP if up else WALL_UP) or (y > lv - 0.4 and f.cell_m(li * 2, lj * 2) >> 2 in BUILT)
 			if not wall and bare.is_valid() and bool(bare.call((float(li) + 0.5) * 0.5 + f.x0, (float(lj) + 0.5) * 0.5 + f.z0)):
 				wall = true
 			for q in 4:
 				var c := (j + (q >> 1)) * cw + i + (q & 1)
 				if wall:
 					shut[c] = 1
+				if up:
+					tall[c] = 1
 				h[c] = maxf(h[c], y)
 				wl[c] = maxf(wl[c], lv)
 				low[c] = minf(low[c], float(bot) * 0.25)
@@ -126,6 +132,8 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 			var x := float(li0 - G + i) * 0.5 + f.x0
 			var z := float(lj0 - G + j) * 0.5 + f.z0
 			var fall := 0.15 + 0.22 * ValleyLandscapeBuilder._vnoise(x * 0.11 + 4.0, z * 0.11 - 7.0, 6151)      # a cell: 17 to 37 degrees
+			if tall[c] == 1:
+				fall = 0.46
 			var sg := -1 if back == 0 else 1
 			var v := s[c]
 			var i1 := i + sg
@@ -161,7 +169,7 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 		if s[c] < -999.0 or shut[c] == 1:
 			continue
 		var over := s[c] - wl[c]
-		if over > RIM_UP:
+		if over > (STEEP_UP if tall[c] == 1 else RIM_UP):
 			continue
 		var ci := (li0 - G + c % cw) * 2
 		var cj := (lj0 - G + c / cw) * 2
@@ -170,6 +178,9 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 		var x := float(li0 - G + c % cw) * 0.5 + f.x0
 		var z := float(lj0 - G + c / cw) * 0.5 + f.z0
 		var ragged := (ValleyLandscapeBuilder._vnoise(x * 0.45, z * 0.45, 6173) - 0.5) * 0.35
+		if tall[c] == 1:                   # whole up to its last half metre
+			cover[c] = (1.0 - smoothstep(STEEP_UP - 0.9, STEEP_UP - 0.4, over + ragged)) * smoothstep(-1.5, -0.7, over)
+			continue
 		# It ends where it lies flat on the turf; over a step by the water it is whole, or the step's dark face shows through.
 		var hides := smoothstep(0.05, 0.2, s[c] - low[c]) * (1.0 - smoothstep(3.0, 5.0, far[c]))
 		cover[c] = maxf(1.0 - smoothstep(0.28, 0.68, over + ragged), hides) * smoothstep(-1.5, -0.7, over)
@@ -179,8 +190,9 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 ## `tops`: water top (m) per lattice cell, -1000 dry, (lw + 2G) x (lh + 2G) from cell (li0 - G, lj0 - G). `churn_at`:
 ## Callable(x, z, top) -> float of the caller's own broken water (falls), or an empty Callable. `skip`: Callable(z, top) ->
 ## bool, cells another mesh draws. `bare`: Callable(x, z) -> bool, ground that keeps its own hard edge (a mill's channel).
+## `steep`: Callable(x, z) -> bool, a high bank the skin covers to its top.
 static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, lw: int, lh: int, flow: WaterFlow,
-		churn_at := Callable(), skip := Callable(), bare := Callable()) -> Array:
+		churn_at := Callable(), skip := Callable(), bare := Callable(), steep := Callable()) -> Array:
 	var side := lw + G * 2
 	var rows := lh + G * 2
 	var cw := side + 1
@@ -195,7 +207,7 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 	var idle := tops.duplicate()
 	_chamfer(shore, side, rows, idle)
 	_chamfer(wet_d, side, rows, level)
-	var skin := _skin(f, tops, li0, lj0, side, rows, wet_d, shore, level, bare)
+	var skin := _skin(f, tops, li0, lj0, side, rows, wet_d, shore, level, bare, steep)
 	var sy: PackedFloat32Array = skin[0]
 	var cover: PackedFloat32Array = skin[1]
 	var wlv: PackedFloat32Array = skin[2]
