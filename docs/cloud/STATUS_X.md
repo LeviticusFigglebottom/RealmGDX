@@ -2,6 +2,17 @@
 
 ## Now
 
+**Repairs after QA audit 1 (AUDIT1_ORDERS items 4, 7, 9): in progress.** Base `origin/claude/cloud-z-all` `7e1c3003`.
+Each repair is its own branch; none is READY yet.
+
+| Part | Branch | Commit | State | Gates | PC must look at |
+| --- | --- | --- | --- | --- | --- |
+| fix 4: forge shift, skills, horse bond | `claude/cloud-x-fix-forge` | - | IN PROGRESS | - | - |
+| fix 7: companions earned, one free at most | `claude/cloud-x-fix-companions` | - | IN PROGRESS | - | - |
+| fix 9: crime charged, resist costs, fine clears, one record | `claude/cloud-x-fix-crime` | - | IN PROGRESS | - | - |
+
+### Before the audit (kept for reference)
+
 **`claude/cloud-x-all` @ `97976db3` is READY for the PC** (all five parts merged; contains `origin/claude/trial-stage3`
 `c416fbbc` and `origin/claude/overhaul-integration` `29f4c86d`; gates green on this merge). `chronicle/` and
 `data/config/schema.json` untouched: no DLL rebuild needed, goldens unchanged. Headless Linux only: nothing is
@@ -48,3 +59,4 @@ calls `action_rest_tavern()` after walking to the Flagon's rest point instead of
 - **2026-12-21 ~23:45 UTC:** All four merged parts green together on `claude/cloud-x-all`; wider valley suites green against the `advance_world_days` fix (only the known TM04). Found pre-existing on the base: `test_all_31_models` 20/25 (C21 declare_war strings). Integration still `29f4c86d`.
 - **2026-12-22 ~00:10 UTC:** Part 5 law done on its branch (22/22) and merged (`16511ec9`). On the merge: data_tools 70/70, overhaul OK, all lints 0/baseline, save_audit OK; skills 12/12, factions 15/15, companions 11/11, property 15/15, homes 7/7, hook 5/5, watch_pursuit, valley_crime_chain, deeds_live, one_purse, unified audit 28/28 green; first_ten_minutes only TM04 (known). `test_life_law` 15/22 on the merge: the night rest after buying the disguise does not happen (the fence's card stays open). Moved Hilda and Alden off the Flagon's rest step (not the cause); probing.
 - **2026-12-22 ~00:50 UTC:** Law failing on the merge was a flaky test (one lifted ware left 2 coppers, too little for a room, and the rest failed silently). Fixed the test, and the game's misleading rest toast; law 22/22 twice. REACH.md after-table added. `claude/cloud-x-all` `97976db3` READY.
+- **2026-12-22 ~09:35 UTC:** New session. INBOX_X read (QA audit 1, AUDIT1_ORDERS: X owns items 4, 7, 9). Linux toolchain OK on `cloud-z-all` `7e1c3003` (Godot 4.8-beta5, 3 .so, native smoke OK). Three repairs started in parallel worktrees, one branch each, each reproduced first by player input as QA did.
