@@ -194,7 +194,7 @@ var _worldline_btn: Button
 var _ledger_btn: Button
 var _codex_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control (built pages only)
-var _pending: Dictionary = {}            # StringName -> Array[Callable(page)] for pages not built yet
+var _pending: Dictionary = {}            # StringName -> {key: Callable(page)} in order, for pages not built yet
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
 var _page_themes: Dictionary = {}        # StringName -> Theme
 var _shown_title: String = ""
@@ -357,7 +357,7 @@ func _scr(sid: StringName) -> Control:
 	scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scr.visible = false
 	scr.rotation = 0.0
-	var calls: Array = _pending.get(sid, [])
+	var calls: Array = (_pending.get(sid, {}) as Dictionary).values()
 	_pending.erase(sid)
 	if sid in BIND_BEFORE_TREE:
 		# The Crafting page's _ready loads a CraftingData of its own when it has none yet (about 0.1 s): bound
@@ -422,18 +422,29 @@ var _pb_frames := 0
 
 
 ## Runs `call` on the page now if it is built, else when it is.
-func _defer(sid: StringName, call: Callable) -> void:
+## A page not opened yet keeps one waiting call per `key`, the newest: a bind replaces the bind before it. (They all
+## waited, and each held the world it was made for: every loaded save left the whole old Chronicle behind.)
+func _defer(sid: StringName, call: Callable, key: String = "") -> void:
 	if _screens.has(sid):
 		call.call(_screens[sid])
 		return
 	if not _pending.has(sid):
-		_pending[sid] = []
-	(_pending[sid] as Array).append(call)
+		_pending[sid] = {}
+	var waiting: Dictionary = _pending[sid]
+	if key == "":
+		_unkeyed += 1
+		key = "#%d" % _unkeyed
+	waiting.erase(key)                      # and goes to the end: later calls run later
+	waiting[key] = call
 
 
-## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built.
-func with_screen(sid: StringName, call: Callable) -> void:
-	_defer(sid, call)
+var _unkeyed := 0
+
+
+## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built. Give a `key` to a call that
+## is made again and again: only its newest waits.
+func with_screen(sid: StringName, call: Callable, key: String = "") -> void:
+	_defer(sid, call, key)
 
 
 ## True when the page has been built (tests, the perf probe).
@@ -561,21 +572,21 @@ func bind_all(ctx: Dictionary) -> void:
 	var bus := _command_bus
 	var aid := _actor_id
 	var seqp := _seq_provider
-	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs))
+	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs), "bind")
 	var gear_host: Object = ctx.get("gear_host", null)
 	_defer(&"inventory", func(s: Control) -> void:
 		(s as InventoryScreen).gear_host = gear_host
-		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
-	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
-	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
+		(s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp), "bind")
+	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp), "bind")
+	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp), "bind")
 	_defer(&"crafting", func(s: Control) -> void:
 		if chronicle != null and chronicle.has_method(&"get_year"):
 			(s as CraftingScreen).bench_year = int(chronicle.call(&"get_year"))
 			for st_v: Variant in chronicle.call(&"get_settlements"):
 				if int((st_v as Dictionary).get("id", 0)) == setl_id:
 					(s as CraftingScreen).bench_place = String((st_v as Dictionary).get("name", ""))
-		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats))
-	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs))
+		(s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats), "bind")
+	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs), "bind")
 
 	var has_m7_keys := _ctx_has_m7_keys(ctx)
 	if has_m7_keys:
@@ -671,15 +682,15 @@ func bind_m7_m8(
 	var aid := _actor_id
 	var seqp := _seq_provider
 	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp))
+		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp))
+		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
 	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
 	_defer(&"council", func(s: Control) -> void:
 		(s as BankingCouncilScreen).realm_treasury_fn = realm_fn
-		(s as BankingCouncilScreen).bind(ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp))
+		(s as BankingCouncilScreen).bind(ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp), "bind")
 	_defer(&"crime", func(s: Control) -> void: (s as CrimeStatusScreen).bind(
-		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp))
+		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp), "bind")
 
 	_apply_all_skins()
 
@@ -689,11 +700,11 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 	player_slot = p_slot
 	if p_actor_id >= 0:
 		_actor_id = p_actor_id
-	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
-	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
-	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
+	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
+	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
+	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot), "slot")
 	for sid: StringName in [&"inventory", &"market", &"crafting", &"character", &"companions", &"council", &"crime"]:
-		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id))
+		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id), "slot")
 	_sync_tab_bar()
 
 

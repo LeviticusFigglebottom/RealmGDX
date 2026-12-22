@@ -2,14 +2,16 @@ extends SceneTree
 ## What ten saves leave in memory: New Journey by the title's buttons (home valley, country off), then ten saves of all
 ## kinds: by the clock, a journey, a night's rest, F5 (docs/SAVES.md "What a save leaves in memory").
 ##   M1  New Journey reaches the valley; what the title read last is let go
-##   M2  ten saves are written, all whole, and add no more than LIMIT_MB of static memory together
+##   M2  ten saves are written, all whole; the autosaves add no more than LIMIT_MB, all ten no more than LIMIT_QUICK_MB
 ##   M3  nothing decoded is held: the last result and the check of the ring know the header, not the contents
-##   M4  check_file says of a whole, a cut and a bent file just what validate_file says
+##   M4  check_file says of a whole, a cut, a bent and an empty file just what validate_file says
 ##   M5  planted: whoever keeps the last save decoded, as the last result and the read memo did, breaks M2's bar
+##   M6  F9: the world before the load is gone after it (its Chronicle, its sims); planted: one call that keeps it is caught
 ##   godot --headless --path game --script res://tests/saves/test_save_memory.gd   (exit = failures)
 const LIB := preload("res://tests/saves/save_memory_lib.gd")
-const LIMIT_MB := 32.0             # F5 keeps the roadside's state (about 13 MB, twice at most); the rest add some 2 MB
-const KINDS: Array[String] = ["interval", "travel", "rest", "interval", "quick", "travel", "interval", "rest", "quick", "interval"]
+const LIMIT_MB := 8.0              # seven autosaves (measured: 2 to 4 MB)
+const LIMIT_QUICK_MB := 40.0       # with three F5: the first ones add 13 to 36 MB, then it stays (measured over ten)
+const KINDS: Array[String] = ["interval", "travel", "rest", "interval", "travel", "interval", "rest", "quick", "quick", "quick"]
 
 var checks := 0
 var failures := 0
@@ -46,15 +48,18 @@ func _run() -> void:
 	var good := 0
 	var before := LIB.static_mb()
 	var steps: Array = []
+	var autos := 0.0
 	for k: String in KINDS:
 		var r := await p.save_once(k)
 		good += int(bool(r["ok"]))
 		steps.append("%s %+.1f" % [k, LIB.static_mb() - before])
+		if k != "quick":
+			autos = LIB.static_mb() - before
 	var added := LIB.static_mb() - before
 	var files := _saves(dir.path_join("saves"))
 	var whole := files.filter(func(f: String) -> bool: return bool(SaveGame.check_file(f)["ok"])).size()
-	_ok(good == KINDS.size() and whole == files.size() and files.size() == 4 and added <= LIMIT_MB,
-		"M2 ten saves (%d written, %d of %d files whole) add %.1f MB (at most %.0f): %s" % [good, whole, files.size(), added, LIMIT_MB, ", ".join(steps)])
+	_ok(good == KINDS.size() and whole == files.size() and files.size() == 4 and autos <= LIMIT_MB and added <= LIMIT_QUICK_MB,
+		"M2 ten saves (%d written, %d of %d files whole): the autosaves add %.1f MB (at most %.0f), all together %.1f (at most %.0f): %s" % [good, whole, files.size(), autos, LIMIT_MB, added, LIMIT_QUICK_MB, ", ".join(steps)])
 	var last: Dictionary = p.v.last_autosave_result.get("envelope", {})
 	var light := not (last.get("header", {}) as Dictionary).is_empty() and not (last.get("chunks", []) as Array).is_empty()
 	for c: Dictionary in last.get("chunks", []):
@@ -80,8 +85,21 @@ func _run() -> void:
 	before = LIB.static_mb()
 	_held.append(SaveGame.validate_file(files[0]))
 	var kept := LIB.static_mb() - before
-	_ok(kept > LIMIT_MB, "M5 planted: one save kept decoded by its reader and its memo is %.1f MB, which M2 would not pass" % kept)
+	_ok(kept > LIMIT_QUICK_MB, "M5 planted: one save kept decoded by its reader and its memo is %.1f MB, which M2 would not pass" % kept)
 	_held.clear()
 	SaveGame.forget_read()
+	# --- the old world after a load
+	var gone: Array = []
+	for planted: bool in [false, true]:
+		var old: Array = [weakref(p.v.session.chronicle), weakref(p.v.session.hub_cc), weakref(p.v.session.hub_m8.travel), weakref(p.v.session.hub_notables)]
+		var had := old.all(func(w: WeakRef) -> bool: return w.get_ref() != null)
+		if planted:
+			var chron: Object = p.v.session.chronicle
+			_held.append(func() -> Object: return chron)
+			chron = null
+		var r2 := await p.save_once("quickload")
+		await create_timer(1.0).timeout
+		gone.append([had and bool(r2["ok"]), old.filter(func(w: WeakRef) -> bool: return w.get_ref() != null).size()])
+	_ok(gone == [[true, 0], [true, 1]], "M6 after F9 nothing of the world before it is left; planted, a call that keeps its Chronicle is seen %s" % str(gone))
 	print("SAVE MEMORY: %s (%d/%d)" % ["PASS" if failures == 0 else "FAIL", checks - failures, checks])
 	quit(failures)
