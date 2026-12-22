@@ -68,21 +68,32 @@ Edits outside my own files (all small and function-scoped):
 Resolved at the merge (lead, `claude/cloud-x-all`): the property part sells `cottage_e` (Eastgate Cottage), so the hall moved to `cottage_ne` (one `hall.door` string in `data/progression/faction_hall.json`). Was: if the property part sells a house in town, it should pick another
 door, or the lead moves `hall.door` in `faction_hall.json` (one string).
 
-## Test: `game/tests/life/test_life_factions.gd` (15/15, about 5.5 min headless)
+## Test: `game/tests/life/test_life_factions.gd` (17/17, about 12 min headless)
 
-From New Journey, by walking, `interact`, the card's buttons, the Flagon rest (`action_rest_tavern`), the hall's bunk
-and the quick save/load actions:
+From New Journey, by walking (LifeJourney's step walk), keys through `Input.parse_input_event` (E, Esc, F5 quick save,
+F9 quick load), the cards' buttons, the Flagon's room by E at its door and the hall's bunk:
 
 F0 boot · F1 the hall is what the key would use, and the prompt names the realm · F2 a stranger asking to join is
 refused with the standing reason, and nothing is taken · **F3 planted fault: an outsider cannot propose; refused
-naming Elder, no motion made** · F4 the members' door is shut, with the rank reason · F5 standing 0 -> 660 from 14 of
-the player's own good deeds at the watch checkpoint · F6 joined, with the oath and 5 cp dues · F7 raised 1, 2, 3, 4
-(Elder) at the hall · F8 the door, shut to a stranger and to an Initiate, opens on day 3 (Sworn) · F9 two motions put,
-10 lobbies (5 councillors x 2), a lobbied councillor's button is spent · F10 slept until the council sat; it sat once,
-both motions were resolved, and the crier line and the notice-board proclamation were seen · F11 measured: grain 3 -> 2
-cp, 8/8 goods cheaper, relief 1500 bp (the cap); shift pay 27 cp against a base of 18 · F12 quick save, two nights
-slept (28 -> 24 days left), quick load: back to 28, rank 4 kept, the outcome kept, relief kept · F13 the effect fades
-1178 -> 750 -> 428 -> 0 bp and lapses: price back to the board, no enacted policy left · F14 0 orphan nodes.
+naming Elder, no motion made** · F4 the members' door is shut, with the rank reason · F5 standing 0 -> 423 from 14 days
+of the watch's routine deeds, and no further than the routine ceiling (450) · F5r past the ceiling, deeds on the road:
+10 met, 6 helped (a broken cart, pilgrims, hunters, a caravan, refugees...), standing 655, trust 472 · F5n the nights
+between were rooms at the Flagon: the HUD says "[E] Rest at the Tavern" at its door and E takes it · F6 joined, with
+the oath and 5 cp dues · F7 raised 1, 2, 3, 4 (Elder) at the hall · F8 the door, shut to a stranger and to an
+Initiate, opens on day 4 (Sworn) · F9 two motions put, 10 lobbies (5 councillors x 2), a lobbied councillor's button is
+spent · F10 slept until the council sat; it sat once, both motions were resolved, and the crier line and the
+notice-board proclamation were seen · F11 measured: grain 3 -> 2 cp, 8/8 goods cheaper, relief 1500 bp (the cap);
+shift pay 27 cp against a base of 18 · F12 quick save (F5), two nights slept (28 -> 26 days left), quick load (F9):
+back to 28, rank 4 kept, the outcome kept, relief kept · F13 the effect fades 1125 -> 750 -> 375 -> 0 bp and lapses:
+price back to the board, no enacted policy left · F14 0 orphan nodes.
+
+Repair after QA audit 1 (`claude/cloud-x-fix-factions`): on `cloud-z-all` the suite fell to 8/15 (F5 "0 -> 423", then
+F7 and F9-F13 after it). Not a regression: cloud P's soak (docs/WORLD_VITALITY.md P2, S14) made routine duty earn
+standing only up to Warden (`ValleyRankVerbs.ROUTINE_STANDING_CEILING`), on purpose, after a watch a day made a
+newcomer Elder in 30 days. The test's path (Elder by 14 watches) was stale. It now checks the ceiling holds (F5) and
+earns the rest on the road (F5r): the longest road out of Belorgard, walked back and forth, each encounter met by E and
+answered "help" when the card offers it (else "avoid", never a fight), with the journey setting
+`travel.encounter_rate` at 3 for that walk (as cloud Y's `test_wild_encounters_journey` does) and put back after.
 
 Note: the days the council "sits in" come from the Chronicle tick. In this build `ValleySession._on_p5_day` also
 advances world days, so a week on the living clock can move the tick by more than 7 days. The test reads the effect's
@@ -90,7 +101,7 @@ own days-left rather than assuming wall days.
 
 ## Gates run
 
-- `test_life_factions` 15/15, `test_valley_life_hook` 5/5, `test_m_rank_verbs_live` 34/34,
+- `test_life_factions` 15/15 (17/17 after the repair), `test_valley_life_hook` 5/5, `test_m_rank_verbs_live` 34/34,
   `test_m7_progression_integrated` 32/32, `test_m4_surfaces_and_dungeon` 61/61. 0 SCRIPT ERROR in each.
 - `theme_lint check` 13067 = baseline; `l10n_lint --strict` 0/0; `input_lint --strict-raw` 0; `raw_rng_lint` 0;
   `save_audit --check` OK.

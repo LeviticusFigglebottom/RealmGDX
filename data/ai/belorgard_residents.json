@@ -60,6 +60,14 @@
       "activity": "innkeeper_tending"
     },
     {
+      "role": "merchant",
+      "brain_zone": "market_square",
+      "state": "MARKET_BROWSE",
+      "zone": "market",
+      "activity": "stall_front",
+      "doc": "Audit 1 item 5 (cloud W): NpcBrain's midday market (11:00-16:00, 09:00-16:30 on a market day) is a merchant's own trading hours: they keep their stall, so a stall is manned from half past seven to six (spec 12:00: stall front, haggling)."
+    },
+    {
       "brain_zone": "market_square",
       "state": "MARKET_BROWSE",
       "zone": "market",

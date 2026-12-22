@@ -98,10 +98,8 @@ const fx kGoodBase[NUM_GOODS] = {FX_ONE, F(3, 2), F(6, 5), fx_from_int(2), fx_fr
 // A tax directive's push on the unrest target of every town of the realm (0 without one).
 fx directive_unrest(const World& w, const Faction& f) {
     if (w.directives.empty() || !(f.flags & FF_ALIVE)) return 0;
-    const Directive* d = w.directive_of(f.id);
-    if (!d) return 0;
-    if (d->kind == DIR_RAISE_TAXES) return w.P.dir_unrest_raise;
-    if (d->kind == DIR_LOWER_TAXES) return -w.P.dir_unrest_lower;
+    if (w.directive_of(f.id, DIR_RAISE_TAXES)) return w.P.dir_unrest_raise;
+    if (w.directive_of(f.id, DIR_LOWER_TAXES)) return -w.P.dir_unrest_lower;
     return 0;
 }
 

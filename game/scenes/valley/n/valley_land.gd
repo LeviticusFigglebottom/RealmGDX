@@ -32,6 +32,8 @@ const MAX_CATCH_UP_DAYS := 30
 const KINDS := ["field", "pen", "fishing", "quarry", "hunt", "buyer"]
 ## The goods the land yields, in the order the buyer offers them.
 const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury"]
+## The goods a sale at Belorgard's market gluts: every market good (audit 1 item 5, cloud W: the stalls buy them all).
+const GLUT_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone", &"iron", &"luxury", &"timber", &"tools_weapons"]
 ## RealmRng stream for this module's draws (the gather stream; keys keep the draws apart).
 const STREAM := RealmRng.STREAM_PLR_GATHER
 
@@ -367,33 +369,12 @@ func now_minutes() -> int:
 	return _tick_now() + owed
 
 
-## Moves the valley's time on by `minutes` the way sleeping does (ValleyOrientation.sleep_until_morning): through the
-## living clock, so the same refresh runs and the same signals fire; the sky follows, and what the Chronicle's whole
-## hours do not take stays owed on the clock (its carry), so short work adds up.
+## Moves the valley's time on by `minutes` the way sleeping does: the one way time is passed on purpose
+## (ValleyOrientation.pass_minutes: the living clock, the sky with it, the Chronicle's carry owed on the clock).
 func pass_time(minutes: int) -> void:
 	if minutes <= 0 or host == null:
 		return
-	var s := _session()
-	if s == null or s.chronicle == null:
-		return
-	var t0 := _tick_now()
-	var target := now_minutes() + minutes
-	var clock: Variant = host.get(&"living_clock")
-	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
-	if lc != null:
-		lc.advance_minutes(target - t0)
-		lc.flush_jobs()
-	else:
-		s.chronicle.call(&"run_to_tick", target)
-		s.sync_all()
-	var t1 := _tick_now()
-	var rig: Variant = host.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
-		r.acknowledge_tick(t1)
-	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+	ValleyOrientation.pass_minutes(host, minutes)
 	_catch_up()
 
 
@@ -421,6 +402,16 @@ func _one_day(d: int) -> void:
 		var c := cfg(k)
 		st[k] = mini(int(c.get("stock_max", 0)), int(st.get(k, 0)) + int(c.get("regen_per_day", 0)))
 	var m := cfg("market")
+	for town: Variant in (shared.get("glut_away", {}) as Dictionary).keys():
+		var tg: Dictionary = shared["glut_away"][town]
+		for tk: Variant in tg.keys():
+			var ta := glut_after_day(int(tg[tk]), float(m.get("decay_per_day", 0.5)))
+			if ta <= 0:
+				tg.erase(tk)
+			else:
+				tg[tk] = ta
+		if tg.is_empty():
+			(shared["glut_away"] as Dictionary).erase(town)
 	var glut: Dictionary = shared["glut"]
 	for g: Variant in glut.keys():
 		var before := int(glut[g])
@@ -517,12 +508,13 @@ func _apply_market() -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
+	_glut_follow_town(s)
 	var mk: Dictionary = s.surfaces.market
 	var mult: Dictionary = mk.get("price_mult_bp", {})
 	var base: Dictionary = shared.get("base_bp", {})
 	var glut: Dictionary = shared.get("glut", {})
 	var band := _band()
-	for g: StringName in LAND_GOODS:
+	for g: StringName in GLUT_GOODS:
 		if not mult.has(g) and int(glut.get(String(g), 0)) == 0:
 			continue
 		var cur := int(mult.get(g, BP))
@@ -536,6 +528,28 @@ func _apply_market() -> void:
 	mk["price_mult_bp"] = mult
 
 
+## Cloud W (audit 1 item 5): a glut is the town's own. When the market the player stands in is another town's (the
+## valley's board follows the settlement the player travelled to), the glut of the town left waits in `glut_away` and
+## the new town's own comes back, so a price learnt for that town is the price met there.
+func _glut_follow_town(s: ValleySession) -> void:
+	var sid := int(s.active_settlement_id)
+	if not shared.has("glut_sid"):
+		shared["glut_sid"] = sid
+		return
+	var was := int(shared.get("glut_sid", sid))
+	if was == sid:
+		return
+	var away: Dictionary = shared.get("glut_away", {})
+	if not (shared.get("glut", {}) as Dictionary).is_empty():
+		away[str(was)] = shared["glut"]
+	shared["glut"] = away.get(str(sid), {})
+	away.erase(str(sid))
+	shared["glut_away"] = away
+	shared["glut_sid"] = sid
+	shared["base_bp"] = {}
+	_written_bp.clear()
+
+
 ## Every applied sale at Belorgard's market (this buyer's or any other's through the bus): the good gluts.
 func _on_surface_command(rec: Dictionary) -> void:
 	if StringName(rec.get("op", &"")) != &"sell" or shared.is_empty():
@@ -543,10 +557,12 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var a: Dictionary = rec.get("args", {})
 	if String(a.get("market", "")) != "":
 		return
+	if _session() != null:
+		_glut_follow_town(_session())
 	var g := String(a.get("good", a.get("item", "")))
 	var qty := int(a.get("qty", 1))
 	var slot := int(rec.get("player_slot", 0))
-	if not (StringName(g) in LAND_GOODS) or qty <= 0:
+	if not (StringName(g) in GLUT_GOODS) or qty <= 0:
 		return
 	var m := cfg("market")
 	var glut: Dictionary = shared["glut"]
@@ -1221,7 +1237,7 @@ func apply_restored_shared(d: Dictionary) -> void:
 	var s := _session()
 	if s != null and s.surfaces != null:
 		var mult: Dictionary = s.surfaces.market.get("price_mult_bp", {})
-		for g: StringName in LAND_GOODS:
+		for g: StringName in GLUT_GOODS:
 			if mult.has(g):
 				_written_bp[g] = int(mult[g])      # what the save holds is our own (glutted) price, not a new mean
 
