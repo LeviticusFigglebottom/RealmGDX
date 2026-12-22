@@ -490,6 +490,7 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 		anchor = b.hold_point(slot)
 		yaw = b.hold_yaw(slot)
 	var fm := WarBandData.formation(key)
+	var side_m := ValleyBandView.place_f("side_m", 1.6) if order == "follow" else 0.0
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	for i in n:
@@ -507,7 +508,7 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 			var file := i % per
 			var lateral := (float(file) - float(in_rank - 1) * 0.5) * float(fm.get("file_m", 1.7))
 			if order == "follow":                  # lane N review: behind and to the side, never in the hero's line
-				lateral = (1.0 if file % 2 == 0 else -1.0) * (ValleyBandView.place_f("side_m", 1.6) + float(file / 2) * float(fm.get("file_m", 1.7)))
+				lateral = (1.0 if file % 2 == 0 else -1.0) * (side_m + float(file / 2) * float(fm.get("file_m", 1.7)))
 			var back := float(fm.get("first_rank_m", 2.6)) + float(rank) * float(fm.get("rank_m", 1.9))
 			if order == "hold":
 				back = float(rank) * float(fm.get("rank_m", 1.4))

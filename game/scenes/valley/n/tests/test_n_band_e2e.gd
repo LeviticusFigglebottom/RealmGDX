@@ -639,12 +639,21 @@ func _gate_fight() -> void:
 	var names := [cname("comp_maren"), cname("comp_vespera")]
 	var said: Array = []
 	var frames_n := [0]
+	var on_for := [0]
 	var listen := func(_n: int) -> void:
+		# The rule E acts by (LivingValley.interact_prompt) every frame of the fight; the HUD's words once the fight
+		# has been on 10 frames (its own refresh).
+		on_for[0] = on_for[0] + 1 if ValleyBandView.foes_engaged(v, slot) else 0
+		if on_for[0] == 0:
+			return
 		frames_n[0] += 1
-		var pr := hud_prompt()
-		for nm: String in names:
-			if pr.contains(nm) and not said.has(pr):
-				said.append(pr)
+		var prs: Array = [v.interact_prompt()]
+		if on_for[0] >= 10:
+			prs.append(hud_prompt())
+		for pr: String in prs:
+			for nm: String in names:
+				if pr.contains(nm) and not said.has(pr):
+					said.append(pr)
 	var maren := life._body_actor(v, slot, "comp_maren")
 	var fight_seen := false
 	var pressed := []           # [distance, card title] for each E pressed beside Maren while the fight was on
