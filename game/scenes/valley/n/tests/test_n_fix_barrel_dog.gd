@@ -277,23 +277,25 @@ func _gate_barrel() -> void:
 
 # ------------------------------------------------------------------ DOG
 
-## Gets to the hound that follows and presses E on him: he keeps a step ahead of a walker, so walk at him with the
-## move key and press E the moment the HUD says "See to Patch" (as a player does). True when his card opened.
+## Gets to the hound that follows and presses E on him. At heel he keeps follow_m ahead of the player, out of reach
+## (and faster than a sprint), so the player turns the camera round: Patch trots past to the new "ahead" and is in
+## reach on the way; the moment the HUD says "See to Patch", E. True when his card opened.
 func _press_on_hound() -> bool:
-	for _try in 12:
+	for _try in 8:
+		var me := v.player_actor.global_position
 		var hp := vf.pet_world_pos(slot, "hound")
-		Input.action_press(&"move_forward")
+		var away := Vector3(me.x - hp.x, 0, me.z - hp.z)
+		away = away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)
+		look_at(me + away * 4.0)
 		var seen := false
 		for _f in 90:
-			look_at(vf.pet_world_pos(slot, "hound"))
 			await process_frame
 			await physics_frame
 			if hud_prompt().contains(ValleyFamily.word("prompt_pet") % "Patch"):
 				seen = true
 				break
-		Input.action_release(&"move_forward")
 		if seen:
-			print("    Patch: HUD '%s' at %.1f m; E" % [hud_prompt(), hp.distance_to(v.player_actor.global_position)])
+			print("    Patch: HUD '%s' at %.1f m (try %d); E" % [hud_prompt(), vf.pet_world_pos(slot, "hound").distance_to(v.player_actor.global_position), _try + 1])
 			await key(KEY_E)
 			await frames(6)
 			if card_title() == "Patch":

@@ -52,7 +52,6 @@
     "run_mps": 5.5,
     "call_reach_m": 80.0,
     "reach_m": 1.8,
-    "pet_reach_m": 2.8,
     "sulk_hunger": 90.0
   },
   "table": {

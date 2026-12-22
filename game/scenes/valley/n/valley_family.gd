@@ -1054,8 +1054,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 		if not pets(slot).has(String(sid)):
 			cands.append(["stray", String(sid), stray_pos[sid], float(sec("pets").get("reach_m", 1.8))])
 	for pk: Variant in pets(slot).keys():
-		# A pet at heel waits `follow_m` ahead of the player: its reach covers that, or nobody could reach a following pet.
-		cands.append(["pet", String(pk), pet_world_pos(slot, String(pk)), float(sec("pets").get("pet_reach_m", 2.8))])
+		cands.append(["pet", String(pk), pet_world_pos(slot, String(pk)), float(sec("pets").get("reach_m", 1.8))])
 	if not betrothed(slot).is_empty():
 		cands.append(["wedding", "", green_pos, float(sec("court").get("green_reach_m", 4.0))])
 	for c: Array in cands:
