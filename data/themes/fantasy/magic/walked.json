@@ -4,6 +4,15 @@
  "theme": "fantasy",
  "doc": "What the walked valley says about learning and writing spells (data/magic/walked.json).",
  "coin": "coppers",
+ "foes": {
+  "tell": {
+   "heat": "{name} breathes on a coal that is not there, and it brightens.",
+   "cold": "{name} draws the warmth out of the air into one open hand: step out of its line!",
+   "charge": "The hair stands on your arms. {name} has raised a hand."
+  },
+  "broken": "The blow scatters what {name} was gathering.",
+  "turned": "Your ward takes it."
+ },
  "places": {
   "table": {
    "prompt": "Sit at the wise-woman's writing table",
