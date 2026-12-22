@@ -211,6 +211,11 @@ func seed_start(lv: Node) -> void:
 				var tp := b.perk_for_legacy(String(pid_v))
 				if tp != "":
 					b.choose(_slot, String(b.perks[tp]["skill"]), int(b.perks[tp]["tier"]), tp)
+	# A start comes with its trees grown: a tier its starting levels already opened is chosen (side a, the plain way
+	# of that background), so the first night asks nothing (audit 1 item 7: no new system in the first hour that the
+	# player did not seek). A teacher unlearns any of them later.
+	for p: Dictionary in b.pending(_slot):
+		b.choose(_slot, String(p["skill"]), int(p["tier"]), "a")
 	b.mark_seeded(_slot)
 
 
