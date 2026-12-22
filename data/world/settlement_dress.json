@@ -3,8 +3,8 @@
   "schema_version": 1,
   "doc": "Tunables of game/world/settlement/dress/settlement_dress.gd: what stands round the planner's buildings (yards, props, trees, outskirts, the board at the road) and which materials a trade builds in. Region on only. Sizes are half extents in metres (x across, z deep) of the craft props as measured by dress/tools/dress_lineup.gd.",
   "entity_base": 5100,
+  "cultures_doc": "Over the trade's keys for a town or a Chronicle place of this people: boundary (fence, hedge, wattle, wall weights), yard_props, trees.",
   "cultures": {
-    "doc": "Over the trade's keys for a town or a Chronicle place of this people: boundary (fence, hedge, wattle, wall weights), yard_props, trees.",
     "steppe_riders": {"boundary": {"fence": 0.2, "wattle": 0.2}, "yard_props": ["felt_rack", "handcart", "woodpile", "hay_wagon", "water_trough"], "trees": {"n": 2, "kinds": ["birch_a"], "green": 0, "shrubs": 3}},
     "fjordfolk": {"boundary": {"wattle": 0.6, "fence": 0.4}, "yard_props": ["woodpile", "drying_rack", "rune_stone", "barrels", "log_pile", "net_poles"], "trees": {"n": 12, "kinds": ["pine_a", "pine_b", "birch_a"], "green": 1, "shrubs": 5}},
     "wellfolk": {"boundary": {"wall": 1.0}, "yard_props": ["shade_sail", "flower_tubs", "barrels", "crates", "washing_line"], "trees": {"n": 5, "kinds": ["oak_b"], "green": 2, "shrubs": 4}},
