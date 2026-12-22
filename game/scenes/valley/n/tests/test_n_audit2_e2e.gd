@@ -151,6 +151,12 @@ func _gate_heal() -> void:
 	vit.hp = 30.0                    # code: the barrow's blows (QA's fighter met her at hp 30)
 	var at: Vector3 = ed.pos if ed != null else n.point("healer_door")
 	var left := await walk_keys(at, 1.6)
+	if left > 2.0:     # the keys stuck on the way (a fence): LifeJourney's stepping carries the body the rest at walking pace
+		print("    STEP: keys stuck %.1f m short of Edyth; stepping the rest" % left)
+		await LJ.walk_to(self, v, at, 1.6)
+		look_at(at)
+		var p := v.player_actor.global_position
+		left = Vector2(at.x - p.x, at.z - p.z).length()
 	await physics_frame
 	await frames(3)
 	var said := v.hud.prompt_text()
@@ -172,7 +178,11 @@ func _gate_heal() -> void:
 
 func _gate_set() -> void:
 	var sp := vf.stage_pos
-	await walk_keys(sp, 1.0)
+	var left := await walk_keys(sp, 1.0)
+	if left > 1.4:
+		print("    STEP: keys stuck %.1f m short of the barrel; stepping the rest" % left)
+		await LJ.walk_to(self, v, sp, 1.0)
+		look_at(sp)
 	await physics_frame
 	await frames(3)
 	await key(KEY_E)
