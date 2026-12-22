@@ -8,7 +8,7 @@ shader_type spatial;
 // by side are one body of joined voxels. They are solid (cut out, not blended): nothing adds up to white, nothing sorts.
 render_mode blend_mix, depth_draw_opaque, cull_disabled, unshaded, shadows_disabled;
 
-uniform float brightness = 1.25;
+uniform float brightness = 1.0;
 uniform float cube = 0.0625;       // m: the squares a flame is built of, the world's own voxel
 uniform float cell_m = 0.0625;     // m: MatterSim's cell (decodes UV2.x)
 uniform float tongue_h = 2.1;      // m: the tallest tongue; most are half that
@@ -87,11 +87,11 @@ void fragment() {
 		float w = 1.0 - pow(y, 1.25);
 		if (x > w + (n - 0.5) * (0.35 + 1.1 * y)) discard;
 		float heat = y * 1.12 + (0.5 - n) * 0.55 + x * 0.16 * y;       // 0 the foot .. 1 the tip
-		vec3 col = mix(base, hot, 0.78) * 1.45;
-		if (heat > 0.24) col = mix(base, hot, 0.42) * 1.3;
-		if (heat > 0.44) col = mix(base, hot, 0.12) * 1.15;
-		if (heat > 0.66) col = base * vec3(1.0, 0.72, 0.6);
-		if (heat > 0.88) col = base * vec3(0.72, 0.36, 0.3);
+		vec3 col = mix(base, hot, 0.62) * 1.12;
+		if (heat > 0.15) col = mix(base, hot, 0.30) * 1.10;
+		if (heat > 0.33) col = mix(base, hot, 0.08) * 1.05;
+		if (heat > 0.55) col = base * vec3(1.0, 0.72, 0.6);
+		if (heat > 0.80) col = base * vec3(0.72, 0.36, 0.3);
 		ALBEDO = col * brightness;
 	}
 }

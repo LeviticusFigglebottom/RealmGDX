@@ -58,7 +58,7 @@ static func look(r: MatterRegion) -> Dictionary:
 	if not r.has_meta(&"heap_ids"):
 		var ids := {}
 		for n: String in ["ash", "rubble", "char"]:
-			ids[int(r.registry.id_of(n))] = true
+			ids[int(r.ids.get(n, -1))] = true       # (the simulation's ids, not the registry's order)
 		r.set_meta(&"heap_ids", ids)
 	var ash: Dictionary = r.get_meta(&"heap_ids")
 	var at := int(r.get_meta(&"heap_at", 0))

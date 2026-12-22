@@ -106,6 +106,8 @@ func _run() -> void:
 	_cam.fov = 60.0
 	root.add_child(_cam)
 	_lv.set_live_weather("clear")
+	if _args.has("hour") and _lv.atmosphere_rig != null:
+		_lv.atmosphere_rig.set_hour(float(_args["hour"]), true)
 	_lv.action_equip_weapon_in_slot(4, "spell_staff")      # (he sets out with what he owns: a staff is no longer among it)
 	_lv.action_select_weapon_slot(4)
 	var sp := _lv._valley_spells()
