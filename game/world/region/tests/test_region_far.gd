@@ -294,14 +294,14 @@ func _fine_trees(rg: RegionPager, at: Vector3) -> void:
 		await process_frame
 	var drawn := 0
 	var bad := 0
-	for id: Array in ff._far_nodes:
-		if id[1] == Vector2i.ZERO:
-			continue                                 # Belorgard's own
+	for sp2: String in ff._far:                          # Belorgard's own trees are in the same sets, under the key (0, 0)
+		far_n += ((ff._far[sp2] as Dictionary).get(Vector2i.ZERO, PackedFloat32Array()) as PackedFloat32Array).size() / FloraField.STRIDE
+	for id: String in ff._far_nodes:
 		var mi: MultiMeshInstance3D = ff._far_nodes[id]
 		drawn += mi.multimesh.instance_count
 		if mi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
 			bad += 1
-	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (a species a page), each tree folding away inside %.0f m (%d do not)" % [
+	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one a kind), each tree folding away inside %.0f m (%d do not)" % [
 		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), FloraField.FAR_HIDE, bad])
 
 

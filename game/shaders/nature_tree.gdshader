@@ -2,7 +2,7 @@ shader_type spatial;
 // Trees, shrubs and stones as fine shaped meshes (world/nature/fine_flora.gd), with voxel.gdshader's vertex layout:
 // COLOR linear shade with openness in .a, UV.x sway, UV.y surface kind, UV2 the leaf's own middle.
 //  - every plant of a species differs a little: its own warmth and depth of green, from where it stands;
-//  - `season` leans the leaves of a year's turning (0 none, 1 full autumn), each tree at its own pace;
+//  - `year` turns the leaves: each kind to its own colour (`autumn`) at its own time, each tree at its own pace;
 //  - `lod_hide` (x from, y to; metres): an instance nearer than x (or, y > 0, beyond y) folds to nothing, because another
 //    level of the same plant draws there. The levels are whole-world MultiMeshes, so this is judged tree by tree;
 //  - boughs swing as a whole, leaves flutter on them, light comes through the leaves.
@@ -10,11 +10,14 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 
+global uniform float sky_night;
+
 uniform float albedo_gain = 0.5;
-uniform float season : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 year = vec2(0.0, 0.0);          // x: how far autumn has come (0 before it, 1 its end, 1.6 in winter), y: how fresh the spring is
 uniform vec4 pushers[16];                    // bodies that part the undergrowth (GroundCarpet)
 uniform int pusher_count = 0;
 instance uniform vec2 lod_hide = vec2(0.0, 0.0);
+instance uniform vec4 autumn = vec4(0.0, 0.0, 0.0, -1.0);   // the kind's autumn colour (linear) and when it comes; < 0: it keeps its leaves
 instance uniform float tree_like = 1.0;      // 0: undergrowth, which parts round a body; 2: a block of set pieces (no swing)
 
 varying vec3 world_pos;
@@ -87,12 +90,13 @@ void vertex() {
 		vec3 warm = cc * vec3(1.30, 1.10, 0.72);
 		vec3 cool = cc * vec3(0.78, 0.94, 1.02);
 		cc = mix(cool, warm, h0) * (0.84 + 0.32 * h1);
-		float turning = clamp(season * 1.7 - h1 * 0.7, 0.0, 1.0) * step(kind, 1.1);
-		if (turning > 0.0) {
+		if (kind < 1.1) {
+			// The year: fresh in spring, deep in summer, and in autumn each kind to its own colour at its own time, one tree
+			// a few days before the next.
+			cc *= mix(vec3(1.0), vec3(1.16, 1.20, 0.80), year.y);
+			float turning = autumn.a < 0.0 ? 0.0 : smoothstep(autumn.a, autumn.a + 0.30, year.x + (h1 - 0.5) * 0.22);
 			float l = dot(cc, vec3(0.3, 0.6, 0.1));
-			// From butter through amber to scarlet, a tree one colour, its leaves a little off it.
-			vec3 gold = h0 < 0.45 ? mix(vec3(2.05, 1.42, 0.20), vec3(2.25, 1.02, 0.14), h0 / 0.45) : mix(vec3(2.25, 1.02, 0.14), vec3(2.10, 0.36, 0.16), (h0 - 0.45) / 0.55);
-			cc = mix(cc, gold * l * 1.55, turning * step(cc.b, cc.g));
+			cc = mix(cc, autumn.rgb * (0.45 + 4.2 * l) * (0.90 + 0.20 * h0) * mix(1.0, 0.72, smoothstep(1.2, 1.6, year.x)), turning);
 		}
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;
@@ -109,6 +113,10 @@ void fragment() {
 	SPECULAR = 0.22;
 	AO = mix(0.32, 1.0, smoothstep(0.0, 0.85, openness));
 	AO_LIGHT_AFFECT = 0.0;
+	if (kind > 2.15 && kind < 2.45) {
+		// Gills: a breath of light by day in the shade of the cap, a soft lamp at night that comes and goes slowly.
+		EMISSION = COLOR.rgb * (0.05 + (0.85 + 0.20 * sin(TIME * 0.7 + world_pos.x + world_pos.z)) * sky_night);
+	}
 }
 
 void light() {

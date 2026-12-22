@@ -115,6 +115,17 @@ func gloom(x: float, z: float) -> float:
 	return smoothstep(0.52, 0.80, _vn(x * 0.011 - 40.0, z * 0.011 + 12.0, 8401) * 0.75 + _vn(x * 0.04, z * 0.04, 8403) * 0.25)
 
 
+## How close the wood stands round a point, 0 open grove .. 1 shut stand. About 60 m across, so an hour's walk goes from one
+## into the other and back; half and more of a wood is shut.
+func stand(x: float, z: float) -> float:
+	return smoothstep(0.36, 0.54, _vn(x * 0.0165 + 15.0, z * 0.0165 + 44.0, 8451) * 0.8 + _vn(x * 0.06, z * 0.06, 8453) * 0.2)
+
+
+## A window on the view along a road: 1 where trees keep back, for 30 to 60 m now and then.
+func vista(x: float, z: float) -> float:
+	return 1.0 - smoothstep(0.27, 0.35, _vn(x * 0.0125 + 21.0, z * 0.0125 - 14.0, 8701))
+
+
 ## The age of the wood round a point, 0 young .. 1 ancient. Slow, some 150 m across.
 func age(x: float, z: float) -> float:
 	return clampf((_vn(x * 0.0068 + 60.0, z * 0.0068 - 33.0, 8501) - 0.5) * 1.9 + 0.5, 0.0, 1.0)

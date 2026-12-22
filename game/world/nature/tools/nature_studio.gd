@@ -2,7 +2,7 @@ extends SceneTree
 ## The plants, trees and set pieces by themselves under the valley's kind of sun, for judging shapes and colours before
 ## walking to them. Needs a window.
 ##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces]
-##     [only=a,b] [season=0..1] [hour=low]
+##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low]
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const Pieces := preload("res://world/nature/nature_pieces.gd")
@@ -68,7 +68,7 @@ func _run() -> void:
 	pmat.shader = load("res://shaders/nature_plant.gdshader")
 	var tmat := ShaderMaterial.new()
 	tmat.shader = load("res://shaders/nature_tree.gdshader")
-	tmat.set_shader_parameter(&"season", _season)
+	tmat.set_shader_parameter(&"year", GroundCarpet.year_of(int(_season), fposmod(_season, 1.0)))
 	var gmat := ShaderMaterial.new()
 	gmat.shader = load("res://shaders/voxel_glow.gdshader")
 	for row: String in _rows:

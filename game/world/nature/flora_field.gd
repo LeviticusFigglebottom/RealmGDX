@@ -15,6 +15,10 @@ const UNDER_M := 96.0                 # shrubs and stones are drawn to here
 const FAR_HIDE := 128.0               # ... and the far mesh inside this
 const REFRESH_M := 6.0
 const CELL_M := 32.0
+const SHADE_M := 104.0                # trees throw shade this near a lens: a wood is dark inside as far as one sees into it
+## How far each level reaches at Low, Medium, High and Ultra (GraphicsQuality): the same trees at every preset, the finer meshes and
+## the shade nearer the eye on a weaker machine.
+const REACH := [0.55, 0.78, 1.0, 1.15]
 const SHADE := "~shade"                # a shadows-only node: one near mesh throws the shade of every look-alike (data `far_as`)
 const STRIDE := 12
 
@@ -24,12 +28,13 @@ var stats := {"near": 0, "mid": 0, "kinds": 0, "job_us": 0}
 var _cells := {}                       # variant -> {Vector2i: Array[PackedFloat32Array]}
 var _nodes := {}                       # variant -> [near row, mid row]; a row is {mi, mm: [a, b], cap: [n, n], on}
 var _at: Array[Vector3] = []
+var reach_k := 1.0                     # REACH of the preset in force
 var _dirty := false
 var _task := -1
 var _out := {}
-var _far := {}                         # [species, page] -> {quad: buffer}
+var _far := {}                         # species -> {quad: buffer}
 var _far_dirty := {}
-var _far_nodes := {}                   # [species, page] -> MultiMeshInstance3D
+var _far_nodes := {}                   # species -> MultiMeshInstance3D
 var _far_task := -1
 var _far_out := {}
 var _far_hold := {}
@@ -63,20 +68,20 @@ static func packs(list: Array) -> Dictionary:
 	return out
 
 
-## The far trees of one quad (or of Belorgard), by species: joined to those of the other quads of its page, so a species is
-## one draw call a page. `key` names the quad when it goes (remove_far).
-func add_far(page: Vector2i, key: Vector2i, by_species: Dictionary) -> void:
+## The far trees of one quad (or of Belorgard), by species: joined to every other quad's, so a species is one draw call however
+## wide the country (a far tree is 100 to 300 triangles). `key` names the quad when it goes (remove_far).
+func add_far(key: Vector2i, by_species: Dictionary) -> void:
 	for sp: String in by_species:
-		var id := [sp, page]
+		var id := sp
 		if not _far.has(id):
 			_far[id] = {}
 		_far[id][key] = by_species[sp]
 		_far_dirty[id] = true
 
 
-func remove_far(page: Vector2i, key: Vector2i, by_species: Dictionary) -> void:
+func remove_far(key: Vector2i, by_species: Dictionary) -> void:
 	for sp: String in by_species:
-		var id := [sp, page]
+		var id := sp
 		if _far.has(id):
 			(_far[id] as Dictionary).erase(key)
 			_far_dirty[id] = true
@@ -89,8 +94,8 @@ func _far_step() -> void:
 		WorkerThreadPool.wait_for_task_completion(_far_task)
 		_far_task = -1
 	if not _far_out.is_empty():
-		# One page's species a frame: a buffer of a few hundred trees.
-		var id: Array = _far_out.keys()[0]
+		# One species a frame: a buffer of a few thousand trees.
+		var id: String = _far_out.keys()[0]
 		var buf: PackedFloat32Array = _far_out[id]
 		_far_out.erase(id)
 		var old: Node = _far_nodes.get(id)
@@ -100,23 +105,23 @@ func _far_step() -> void:
 		if not buf.is_empty():
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = bank.call(&"far_mesh_of", String(id[0]))
+			mm.mesh = bank.call(&"far_mesh_of", id)
 			mm.instance_count = buf.size() / STRIDE
 			mm.buffer = buf
-			var pr := RegionGrid.page_rect(id[1])
-			mm.custom_aabb = AABB(Vector3(pr.position.x, -100.0, pr.position.y), Vector3(pr.size.x, 700.0, pr.size.y)).grow(8.0)
+			mm.custom_aabb = AABB(Vector3(-4000, -400, -4000), Vector3(8000, 1200, 8000))
 			var mi := MultiMeshInstance3D.new()
-			mi.name = "FarTrees_%s_%d_%d" % [id[0], (id[1] as Vector2i).x, (id[1] as Vector2i).y]
+			mi.name = "FarTrees_" + id
 			mi.multimesh = mm
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
-			mi.set_instance_shader_parameter(&"lod_hide", Vector2(FAR_HIDE, 0.0))
+			mi.set_instance_shader_parameter(&"lod_hide", Vector2(FAR_HIDE * reach_k, 0.0))
+			mi.set_instance_shader_parameter(&"autumn", _autumn(id))
 			_far_nodes[id] = mi
 		return
 	if _far_dirty.is_empty():
 		return
 	var jobs: Array = []
-	for id2: Array in _far_dirty:
+	for id2: String in _far_dirty:
 		jobs.append([id2, (_far[id2] as Dictionary).values()])
 	_far_dirty = {}
 	var out := {}
@@ -160,6 +165,14 @@ func settled() -> bool:
 	return not _dirty and _task < 0 and _far_task < 0 and _far_dirty.is_empty() and _far_out.is_empty()
 
 
+## True when the trees round `p` stand in their MultiMeshes, or no lens is near it (see GroundCarpet.stands_at).
+func stands_at(p: Vector3) -> bool:
+	var focus: Array = focus_fn.call() if focus_fn.is_valid() else []
+	if not focus.any(func(f: Vector3) -> bool: return Vector2(f.x - p.x, f.z - p.z).length() < 40.0):
+		return true
+	return _task < 0 and _at.any(func(f: Vector3) -> bool: return Vector2(f.x - p.x, f.z - p.z).length() < 40.0)
+
+
 func _exit_tree() -> void:
 	if _far_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_far_task)
@@ -181,6 +194,16 @@ func _process(_dt: float) -> void:
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty() or _cells.is_empty():
 		return
+	var rk: float = REACH[clampi(GraphicsQuality.current_preset, 0, 3)]
+	if rk != reach_k:
+		reach_k = rk
+		_dirty = true
+		for v1: String in _nodes:
+			for lev1 in (_nodes[v1] as Array).size():
+				if lev1 == 1:
+					(_nodes[v1][1]["mi"] as GeometryInstance3D).set_instance_shader_parameter(&"lod_hide", _hide_of(v1))
+		for id0: String in _far_nodes:
+			(_far_nodes[id0] as GeometryInstance3D).set_instance_shader_parameter(&"lod_hide", Vector2(FAR_HIDE * rk, 0.0))
 	var moved := _dirty or focus.size() != _at.size()
 	if not moved:
 		for i in focus.size():
@@ -197,7 +220,9 @@ func _process(_dt: float) -> void:
 		var mid: Array = []
 		var near: Array = []
 		var mine: Dictionary = _cells[v]
-		var reach := MID_M if bool(bank.call(&"is_tree", v)) else UNDER_M
+		var tree := bool(bank.call(&"is_tree", v))
+		var reach := (MID_M if tree else UNDER_M) * reach_k
+		var dusk: Array = []
 		for k: Vector2i in mine:
 			var c := Vector2((float(k.x) + 0.5) * CELL_M, (float(k.y) + 0.5) * CELL_M)
 			var d := INF
@@ -205,14 +230,16 @@ func _process(_dt: float) -> void:
 				d = minf(d, c.distance_to(Vector2(f.x, f.z)))
 			if d < reach + half:
 				mid.append_array(mine[k])
-				if d < NEAR_M + half:
+				if d < NEAR_M * reach_k + half:
 					near.append_array(mine[k])
-		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v)])
+				if d < (SHADE_M if tree else NEAR_M) * reach_k + half * 0.3:
+					dusk.append_array(mine[k])
+		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v), dusk])
 	_out = {}
-	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), _out), true, "flora field")
+	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), NEAR_M * reach_k, _out), true, "flora field")
 
 
-func _fill(jobs: Array, at: Array[Vector3], out: Dictionary) -> void:
+func _fill(jobs: Array, at: Array[Vector3], near_m: float, out: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	for j: Array in jobs:
 		var mid := PackedFloat32Array()
@@ -224,7 +251,7 @@ func _fill(jobs: Array, at: Array[Vector3], out: Dictionary) -> void:
 				for f in at:
 					var dx := b2[o + 3] - f.x
 					var dz := b2[o + 11] - f.z
-					if dx * dx + dz * dz < NEAR_M * NEAR_M:
+					if dx * dx + dz * dz < near_m * near_m:
 						near.append_array(b2.slice(o, o + STRIDE))
 						break
 		if not out.has(j[0]):
@@ -235,8 +262,11 @@ func _fill(jobs: Array, at: Array[Vector3], out: Dictionary) -> void:
 			out[ma[0]] = [PackedFloat32Array(), PackedFloat32Array()]
 		out[ma[0]][1].append_array(_sized(mid, float(ma[1])))
 		var sh: Array = j[3]                       # [caster, size]; [] casts none
-		if not sh.is_empty() and not near.is_empty():
-			var cast := _sized(near, float(sh[1]))
+		if not sh.is_empty() and not (j[5] as Array).is_empty():
+			var shade := PackedFloat32Array()
+			for b3: PackedFloat32Array in j[5]:
+				shade.append_array(b3)
+			var cast := _sized(shade, float(sh[1]))
 			var key: String = String(sh[0]) + SHADE
 			if not out.has(key):
 				out[key] = [PackedFloat32Array()]
@@ -281,7 +311,7 @@ func _show() -> void:
 			if int(row["cap"][side]) < n:
 				row["cap"][side] = (n + n / 3 + 31) / 32 * 32
 				mm.instance_count = row["cap"][side]
-			mm.custom_aabb = _box(NEAR_M + 12.0 if lev == 0 else MID_M + CELL_M + 12.0)
+			mm.custom_aabb = _box((SHADE_M + CELL_M if v.ends_with(SHADE) else NEAR_M) + 12.0 if lev == 0 else MID_M + CELL_M + 12.0)
 			buf.resize(mm.instance_count * STRIDE)
 			mm.visible_instance_count = n
 			mm.buffer = buf
@@ -294,11 +324,21 @@ func _show() -> void:
 	_out = {}
 
 
+func _hide_of(v: String) -> Vector2:
+	return Vector2(NEAR_HIDE * reach_k - (0.0 if reach_k >= 1.0 else REFRESH_M * (1.0 - reach_k)), 0.0 if bool(bank.call(&"is_tree", v)) else UNDER_M * reach_k)
+
+
+func _autumn(sp: String) -> Vector4:
+	var c: Color = bank.call(&"autumn_of", sp)
+	return Vector4(c.r, c.g, c.b, c.a)
+
+
 func _node(v: String, lev: int) -> Dictionary:
 	var shade := v.ends_with(SHADE)
 	var sp := v.trim_suffix(SHADE)
 	var tree := bool(bank.call(&"is_tree", sp))
-	var mesh: Mesh = bank.call(&"shadow_mesh_of", sp) if lev == 0 else bank.call(&"mesh_of", sp)
+	# The middle mesh throws the shade: the same boughs in fewer, larger leaves, a quarter of the near one's triangles.
+	var mesh: Mesh = bank.call(&"shadow_mesh_of", sp) if lev == 0 and not shade else bank.call(&"mesh_of", sp)
 	var mms: Array = []
 	for k in 2:
 		var mm := MultiMesh.new()
@@ -311,8 +351,9 @@ func _node(v: String, lev: int) -> Dictionary:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	mi.set_instance_shader_parameter(&"tree_like", 1.0 if tree else 0.0)
+	mi.set_instance_shader_parameter(&"autumn", _autumn(sp))
 	if lev == 1:
-		mi.set_instance_shader_parameter(&"lod_hide", Vector2(NEAR_HIDE, 0.0 if tree else UNDER_M))
+		mi.set_instance_shader_parameter(&"lod_hide", _hide_of(sp))
 	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
 
 

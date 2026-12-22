@@ -8,6 +8,7 @@ extends RefCounted
 const LEAF := 1.0
 const EVER := 1.25                    # a leaf that keeps its colour all year (LEAF turns with the season)
 const STONE := 2.0
+const GLOWS := 2.3                    # the gills of a great mushroom: they hold a light of their own at night
 const WOOD := 3.0
 const NEAR := 0
 const MID := 1
@@ -288,7 +289,7 @@ func mass(ce: Vector3, rad: Vector3, role: String, rough: float, tone := 1.0, sw
 	var base := [Vector3(-1, T, 0), Vector3(1, T, 0), Vector3(-1, -T, 0), Vector3(1, -T, 0), Vector3(0, -1, T), Vector3(0, 1, T), Vector3(0, -1, -T), Vector3(0, 1, -T),
 		Vector3(T, 0, -1), Vector3(T, 0, 1), Vector3(-T, 0, -1), Vector3(-T, 0, 1)]
 	var salt := sd * 3 + _stream * 17 + int(ce.x * 91.0) + int(ce.y * 57.0) + int(ce.z * 37.0)
-	var fine := lod != MID and (kind == STONE or rad.x > 0.6)
+	var fine := lod == NEAR and (kind == STONE or rad.x > 0.6)      # a far tree is 100 to 300 triangles
 	var known := {}
 	var put := func(d: Vector3) -> Vector3:
 		var u := d.normalized()

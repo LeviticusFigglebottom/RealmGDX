@@ -1042,7 +1042,7 @@ func _field_flora(buckets: Dictionary) -> void:
 		for ck: Vector2i in pk:
 			fb.append_array(pk[ck])
 		far[v] = fb
-	field_nodes.add_far(Vector2i.ZERO, Vector2i.ZERO, far)
+	field_nodes.add_far(Vector2i.ZERO, far)
 
 
 ## Far trees per species per 256 m (far_trees_256): the four 128 m regions' far MultiMeshes of a species are joined

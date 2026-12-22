@@ -44,8 +44,8 @@ const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
 const FINE_SPECS := {
-	"oak_a": {"form": "oak", "tree": true, "seed": 5, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 62, "crown": 25, "limbs": 5, "girth": 0.20, "kink": 0.5, "flat": 0.70}},  # theme-lint: ok (a tree's crown)
-	"oak_b": {"form": "oak", "tree": true, "seed": 23, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 72, "crown": 22, "limbs": 4, "girth": 0.17, "tall": 1.15}},  # theme-lint: ok (a tree's crown)
+	"oak_a": {"form": "oak", "tree": true, "seed": 5, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"habit": "oak", "dens": 10.0, "leaf_m": 0.36, "height": 122, "stout": 0.044}},  # theme-lint: ok (a tree's crown)
+	"oak_b": {"form": "oak", "tree": true, "seed": 23, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"habit": "oak", "dens": 10.0, "leaf_m": 0.36, "height": 134, "stout": 0.040, "spread": 0.88}},  # theme-lint: ok (a tree's crown)
 	"birch_a": {"form": "birch", "tree": true, "seed": 9, "groups": {"bark": "birch", "mark": "bark", "leaf": "birchleaf"}, "p": {"height": 92, "marks": 24}},
 	"pine_a": {"form": "pine", "tree": true, "seed": 3, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 122, "width": 21, "tiers": 10, "droop": 1.4}},
 	"pine_b": {"form": "pine", "tree": true, "seed": 17, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 98, "width": 24, "tiers": 8, "droop": 1.0}},
@@ -177,6 +177,28 @@ func far_scale(v: String) -> float:
 		return 1.0
 	var fa: Variant = ((region.get(&"data") as Dictionary).get("far_as", {}) as Dictionary).get(v, v)
 	return float((fa as Array)[1]) if fa is Array else 1.0
+
+
+## A kind's autumn (data `turns`): its colour, linear, and in .a when it comes; .a < 0 for one that keeps its leaves.
+func autumn_of(v: String) -> Color:
+	var e: Variant = ((_flora_data() as Dictionary).get("turns", {}) as Dictionary).get(v)
+	if not (e is Array):
+		return Color(0, 0, 0, -1)
+	var c := Color(String((e as Array)[0])).srgb_to_linear()
+	return Color(c.r, c.g, c.b, float((e as Array)[1]))
+
+
+var _own_data := {}
+
+
+## The flora data: the country's set's, or read once where there is no country.
+func _flora_data() -> Dictionary:
+	if region != null:
+		return region.get(&"data")
+	if _own_data.is_empty():
+		var raw: Variant = DataRoot.load_json("themes/fantasy/lands/biome_flora.json")
+		_own_data = raw if raw is Dictionary else {"turns": {}}
+	return _own_data
 
 
 ## Whose near mesh throws the shade of `v`, and at what size: its look-alike's (data `far_as`, `shade_as`), so twenty

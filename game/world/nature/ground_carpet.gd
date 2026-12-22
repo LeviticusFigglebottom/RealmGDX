@@ -20,7 +20,7 @@ const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
 const REL := "lands/ground_plants.json"
 const CELL := 8.0
 const RINGS := {"near": 40.0, "mid": 68.0, "far": 90.0}   # a cell is made when its middle is this near a lens
-const HEAVY := ["fern", "bracken", "bluebell", "bramble", "yarrow", "heather", "foxglove", "lupin", "orchid"]
+const HEAVY := ["fern", "bracken", "bluebell", "bramble", "heather"]
 const VILLAGE := ["daisy", "buttercup", "clover", "poppy", "dock", "nettle", "yarrow", "reed", "cattail", "sedge", "moss", "fern"]
 const LITE_FROM := Vector2(19.0, 27.0)       # these kinds are drawn by their light mesh beyond this, the full one within
 const KEEP_M := 14.0
@@ -35,7 +35,11 @@ const HALF_B := 256.0
 const FLIERS := ["fly_butterfly", "fly_bee", "fly_dragonfly", "fly_moth", "fly_firefly", "fly_down", "fly_petal", "fly_leaf", "fly_wisp", "fly_spark", "fly_frog", "fly_fish"]
 const NIGHT_FLIERS := [3, 4, 8]
 const DAY_FLIERS := [0, 1, 2]
-const AUTUMN := [0.0, 0.0, 0.52, 0.85]      # how far the broadleaves have turned, by season (spring, summer, autumn, winter)
+const ARRIVE_M := 36.0                       # what must stand about a body before it is let go after a long way (stands_at)
+## How far the plants reach at Low, Medium, High and Ultra: a weaker machine draws a smaller carpet of the same plants.
+const REACH := [0.62, 0.80, 1.0, 1.12]
+const LIP := 2                               # cells a step falls before turf hangs over it (lower ones the ground slopes itself)
+const SHAFT := "shaft"                        # light through the leaves (nature_shaft.gdshader)
 const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rain": 0.08, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "sandstorm": 0.0}
 
 var overworld: VoxelOverworld = null
@@ -45,7 +49,7 @@ var seed_val := 1
 var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
 var calm := 1.0
-var _turning := 0.0
+var _year := Vector2(-1.0, -1.0)
 var _dark := false
 var stats := {"cells": 0, "plants": 0, "kinds": 0, "cell_us": 0, "tris": 0}
 
@@ -56,6 +60,7 @@ var _fey: Array = []                         # biomes where a fey patch may lie,
 var _stark: Array = []
 var _mat: ShaderMaterial = null
 var _air_mat: ShaderMaterial = null
+var _shaft_mat: ShaderMaterial = null
 var _meshes := {}                             # kind -> ArrayMesh
 var _tris := {}
 var _nodes := {}                              # kind -> {mi, mm: [a, b], cap: [n, n], on}
@@ -65,12 +70,15 @@ var _busy := {}                               # (cell x, ring, cell z) in a job
 var _dirty := false
 var _pack_task := -1
 var _pack := {}
+var _packing := {}                            # ring -> cells of the pack under way
+var _shown := {}                              # ring -> cells on show
 var _todo: Array = []                         # kinds of the last pack still to be written
 var _sums := [0, 0, 0]
 var _bodies: Array = []                       # nodes near a lens that part the plants (looked for every quarter second)
 var _look := 0.0
 var _t := 0.0
 var _q := -1.0
+var _rk := 1.0                                # REACH of the preset in force
 var _nature: NatureDesign = null
 var _basin := "temperate_meadow"
 var _build_task := -1
@@ -130,6 +138,8 @@ func _ready() -> void:
 	_mat.set_shader_parameter(&"albedo_gain", VoxelOverworld.ALBEDO_GAIN)
 	_air_mat = ShaderMaterial.new()
 	_air_mat.shader = load("res://shaders/nature_flier.gdshader")
+	_shaft_mat = ShaderMaterial.new()
+	_shaft_mat.shader = load("res://shaders/nature_shaft.gdshader")
 	var ks := _kinds.keys()
 	_build_task = WorkerThreadPool.add_task(func() -> void:
 		var o := {}
@@ -139,6 +149,7 @@ func _ready() -> void:
 				o[k + Plants.LITE] = Plants.build(k + Plants.LITE)
 		for f: String in FLIERS:
 			o[f] = Plants.flier(FLIERS.find(f))
+		o[SHAFT] = Plants.shaft()
 		_built = o, false, "ground plants")
 
 
@@ -156,6 +167,29 @@ func _exit_tree() -> void:
 	_dirty = true                                   # a world parked for a dungeon comes back to this and packs again
 
 
+## True when the plants a body set down at `p` will see first are on show (ValleyWorld holds an arrival for them). Also
+## true where no lens looks: nobody sees that ground.
+func stands_at(p: Vector3) -> bool:
+	if not is_visible_in_tree() or not focus_fn.is_valid():
+		return true
+	var seen := false
+	for f: Vector3 in focus_fn.call():
+		seen = seen or Vector2(f.x - p.x, f.z - p.z).length() < 40.0
+	if not seen:
+		return true
+	if _shown.is_empty():
+		return false
+	for ring: String in ["near", "mid"]:
+		var on: Dictionary = _shown[ring]
+		var n := int(ARRIVE_M / CELL)
+		var c0 := Vector2i(int(floor(p.x / CELL)), int(floor(p.z / CELL)))
+		for j in range(-n, n + 1):
+			for i in range(-n, n + 1):
+				if Vector2(i, j).length() * CELL < minf(ARRIVE_M, float(RINGS[ring]) * _rk - CELL) and not on.has(c0 + Vector2i(i, j)):
+					return false
+	return true
+
+
 ## The world's plants are down for every lens (tools and tests wait on this).
 func settled() -> bool:
 	return not _meshes.is_empty() and _jobs.is_empty() and _pack_task < 0 and _todo.is_empty() and not _dirty and _t < REFRESH_S and int(stats["cells"]) > 0
@@ -171,7 +205,7 @@ func _process(dt: float) -> void:
 		for k: String in _built:
 			var am := ArrayMesh.new()
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _built[k])
-			am.surface_set_material(0, _air_mat if k.begins_with("fly_") else _mat)
+			am.surface_set_material(0, _shaft_mat if k == SHAFT else (_air_mat if k.begins_with("fly_") else _mat))
 			_meshes[k] = am
 			_tris[k] = (_built[k][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		_built = {}
@@ -184,13 +218,14 @@ func _process(dt: float) -> void:
 	if weather_fn.is_valid():
 		var wx: Dictionary = weather_fn.call()
 		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
-		var turning: float = AUTUMN[clampi(int(wx.get("season", 0)), 0, 3)]
-		if not is_equal_approx(turning, _turning) and overworld != null:
-			_turning = turning
-			overworld.tree_material().set_shader_parameter(&"season", turning)
+		var yr := year_of(int(wx.get("season", 1)), float(wx.get("season_t", 0.5)))
+		if not yr.is_equal_approx(_year) and overworld != null and VoxelOverworld.Bank.Fine.on():
+			_year = yr
+			overworld.tree_material().set_shader_parameter(&"year", yr)
 		if absf(want - calm) > 0.001:
 			calm = move_toward(calm, want, dt * 0.12)
 			_air_mat.set_shader_parameter(&"calm", calm)
+			_shaft_mat.set_shader_parameter(&"calm", calm)
 	_gather()
 	_t += dt
 	var dark := overworld != null and overworld.night_t > 0.12
@@ -201,6 +236,11 @@ func _process(dt: float) -> void:
 		return
 	_t = 0.0
 	var q := float(GraphicsQuality.PRESETS[GraphicsQuality.current_preset]["foliage_density_scale"]) * flora_k
+	var rk: float = REACH[clampi(GraphicsQuality.current_preset, 0, 3)]
+	if rk != _rk:
+		_rk = rk
+		for kind: String in _nodes:
+			(_nodes[kind]["mi"] as GeometryInstance3D).set_instance_shader_parameter(&"reach", _reach_of(kind))
 	if not is_equal_approx(q, _q):
 		_q = q
 		if _jobs.is_empty():
@@ -215,8 +255,19 @@ func _process(dt: float) -> void:
 		var sets: Array = []
 		for ring: String in RINGS:
 			sets.append((_cells[ring] as Dictionary).duplicate())
+			_packing[ring] = sets.back()
 		_pack = {}
 		_pack_task = WorkerThreadPool.add_task(_pack_job.bind(sets, _pack, focus.duplicate()), true, "ground plants pack")
+
+
+## What the trees know of the calendar (nature_tree.gdshader `year`): how far autumn has come and how fresh the spring is.
+## `season` 0 spring .. 3 winter, `t` how far through it.
+static func year_of(season: int, t: float) -> Vector2:
+	match season:
+		0: return Vector2(0.0, 1.0 - smoothstep(0.35, 1.0, t))
+		2: return Vector2(t, 0.0)
+		3: return Vector2(1.0 + 0.6 * smoothstep(0.0, 0.4, t), 0.0)
+	return Vector2(0.0, 0.0)
 
 
 func _want(focus: Array[Vector3]) -> void:
@@ -224,7 +275,7 @@ func _want(focus: Array[Vector3]) -> void:
 	var ri := -1
 	for ring: String in RINGS:
 		ri += 1
-		var reach: float = RINGS[ring]
+		var reach: float = float(RINGS[ring]) * _rk
 		var have: Dictionary = _cells[ring]
 		var drop: Array = []
 		for c: Vector2i in have:
@@ -311,6 +362,7 @@ func _gather() -> void:
 		_show(_todo.pop_back())
 		if _todo.is_empty():
 			_pack = {}
+			_shown = _packing.duplicate()
 			stats["plants"] = _sums[0]
 			stats["tris"] = _sums[1]
 			stats["kinds"] = _sums[2]
@@ -353,6 +405,8 @@ func _show(kind: String) -> void:
 	var fly := FLIERS.find(kind)
 	if fly >= 0 and overworld != null and (fly in NIGHT_FLIERS) != (overworld.night_t > 0.12) and fly in (NIGHT_FLIERS + DAY_FLIERS):
 		n = 0                                       # abroad at the other end of the day: nothing to draw
+	if kind == SHAFT and _dark:
+		n = 0
 	if n == 0:
 		if _nodes.has(kind):
 			(_nodes[kind]["mi"] as Node3D).visible = false
@@ -393,17 +447,30 @@ func _node(kind: String) -> Dictionary:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.ignore_occlusion_culling = true
 	add_child(mi)
+	if kind == SHAFT:
+		return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
 	if kind.begins_with("fly_"):
 		mi.set_instance_shader_parameter(&"style", FLIERS.find(kind))
 		return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
+	mi.set_instance_shader_parameter(&"reach", _reach_of(kind))
+	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
+
+
+func _reach_of(kind: String) -> Vector4:
+	if kind == SHAFT or kind.begins_with("fly_"):
+		return Vector4.ZERO
 	var e: Array = _kinds[kind.trim_suffix(Plants.LITE)]
 	var rc := Vector4(float(e[0]), float(e[1]), float(e[2]), float(e[3]))
 	if kind.ends_with(Plants.LITE):
 		rc = Vector4(LITE_FROM.x - 1.0, LITE_FROM.x + 3.0, rc.z, rc.w)
 	elif HEAVY.has(kind):
-		rc = Vector4(0.0, 0.0, LITE_FROM.x, LITE_FROM.y)
-	mi.set_instance_shader_parameter(&"reach", rc)
-	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
+		return Vector4(0.0, 0.0, LITE_FROM.x, LITE_FROM.y)      # the light mesh takes over here at every preset
+	rc.z *= _rk
+	rc.w *= _rk
+	if kind == "grass_far" or kind == "tall_far":
+		rc.x *= _rk
+		rc.y *= _rk
+	return rc
 
 
 ## The bodies the plants part round: every rig and horse near a lens, and where the nearest have just trodden.
@@ -504,6 +571,16 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 			for f in 4:
 				var fu := NatureDesign.h2(int(it2["key"]), f, seed_val + 9700)
 				_put(out, "fly_fish", pp.x, fld.height_at(pp.x, pp.y) + 0.062, pp.y, 0.0, lerpf(0.7, 1.3, fu), 1.0, Color(NatureDesign.h2(int(it2["key"]), f, 5), 0.0, lerpf(0.8, 1.9, NatureDesign.h2(int(it2["key"]), f, 9))), fu)
+	var mx := ox + 4.0
+	var mz := oz + 4.0
+	if under and _nature.stand(mx, mz) > 0.3:
+		var gap := _nature.glade_edge(mx, mz) < 5.0 or _nature.path_dist(mx, mz) < 5.0
+		for h in (3 if gap else 1):
+			var hu := NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9750)
+			if hu < (0.75 if gap else 0.30):
+				var hx := ox + NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9751) * CELL
+				var hz := oz + NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9752) * CELL
+				_put(out, SHAFT, hx, fld.height_at(hx, hz), hz, 0.0, 1.0, 1.0, Color(lerpf(0.5, 1.9, NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9753)), lerpf(8.0, 13.0, hu), lerpf(0.45, 1.0, NatureDesign.h2(c.x * 3 + h, c.y, seed_val + 9754))), hu)
 	for k in FLIERS.size():
 		var e: Array = air.get(FLIERS[k].substr(4), [])
 		var want := (float(e[1] if under else e[0]) * (1.0 + 1.6 * glade)) if e.size() > 1 else 0.0
@@ -520,6 +597,48 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 			var form: Array = AIR_FORM[k]
 			_put(out, FLIERS[k], x, fld.height_at(x, z), z, 0.0, lerpf(0.8, 1.25, u), lerpf(0.8, 1.25, u),
 				Color(NatureDesign.h2(c.x, c.y, s + 3), lerpf(float(form[0]), float(form[1]), NatureDesign.h2(c.x, c.y, s + 4)), float(form[2])), u)
+
+
+## Turf, moss and roots over every step the ground makes in earth: the lip of a terrace is grown over, not cut. One hanging at
+## a lip, turned to the drop and as long as it is high; a fern now and then at its foot.
+func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, bare: Array, look: RegionBiomeLook) -> void:
+	const Q := 0.25
+	var m := int(CELL / Q)
+	var ci0 := int(round((float(c.x) * CELL - fld.x0) * F.INV_CELL))
+	var cj0 := int(round((float(c.y) * CELL - fld.z0) * F.INV_CELL))
+	for j in m:
+		for i in m:
+			var ci := ci0 + i
+			var cj := cj0 + j
+			var h := fld.cell_h(ci, cj)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var drop := h - fld.cell_h(ci + d.x, cj + d.y)
+				if drop < LIP or drop > 24:
+					continue
+				if NatureDesign.h2(ci + c.x * 32 + d.x * 7, cj + c.y * 32 + d.y * 5, seed_val + 9601) > 0.62:
+					continue
+				var mb := fld.cell_m(ci, cj)
+				var x := fld.x0 + (float(ci) + 0.5 + 0.40 * float(d.x)) * Q          # a hand inside the edge: its foot is on its own cell
+				var z := fld.z0 + (float(cj) + 0.5 + 0.40 * float(d.y)) * Q
+				var hab := habitat(mb >> 2, 99.0)
+				if not hab in ["open", "lush", "dry", "verge", "forest"] or fld.road_edge_at(x, z) < 0.25:
+					continue
+				var ok := bare.is_empty() or not NaturePlaces.in_bare(bare, x, z)
+				for rc: Rect2 in rects:
+					ok = ok and not rc.grow(0.3).has_point(Vector2(x, z))
+				for kc: Vector3 in circles:
+					ok = ok and Vector2(x - kc.x, z - kc.y).length() > kc.z + 0.2
+				if not ok:
+					continue
+				var y := float(h) * Q
+				var u := NatureDesign.h2(ci + c.x * 32, cj + c.y * 32, seed_val + 9602)
+				var tint := look.ground_colour(x, y, z, mb, false) if look != null else M.top_color(mb)
+				var yaw := atan2(-float(d.y), float(d.x)) + (u - 0.5) * 0.5
+				_put(out, "hang_wood" if hab == "forest" or (drop > 3 and u > 0.5) else "hang", x, y, z, yaw, lerpf(0.85, 1.25, u), clampf(float(drop) * Q / 0.5, 0.55, 2.2), tint, u)
+				if drop >= 3 and u < 0.10:
+					var fx := x + float(d.x) * 0.3
+					var fz := z + float(d.y) * 0.3
+					_put(out, "fern", fx, fld.height_at(fx, fz), fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
 
 
 ## Per style: least and most height over the ground, how far it strays (m).
@@ -579,7 +698,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var wave := VLB._vnoise(sx * 0.085 + 4.0, sz * 0.085 - 2.0, s + 9001)
 			var path := _nature.path_dist(sx, sz) if not home else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if not home else 0.0
-			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade]
+			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if not home else 0.0]
 	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
@@ -599,6 +718,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	if not home and region != null and region.places != null and ring != "mid":
 		for it: Dictionary in region.places.items_in(rect.grow(9.0)):
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
+	if ring == "mid":
+		_lips(out, c, fld, rects, circles, bare, look)
 	var gx0 := c.x * n
 	var gz0 := c.y * n
 	for j in n:
@@ -662,7 +783,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				var fill := float(g["fill"])
 				var high := float(g["h"])
 				match hab:
-					"forest": fill *= 0.34 + 0.50 * float(sub[6])
+					"forest": fill *= (0.34 + 0.50 * float(sub[6])) * lerpf(1.0, 0.45, float(sub[7]))
 					"dry": fill *= 0.72; high *= 0.85
 					"lush": high *= 1.18
 					"rock": fill *= 0.12; high *= 0.7
@@ -706,9 +827,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 						tall *= 0.25
 					var is_tall := NatureDesign.h2(gi, gj, sal + 5) < tall
 					kind = ("tall" if is_tall else "grass") if ring == "near" else ("tall_far" if is_tall else "grass_far")
-					sc = lerpf(0.85, 1.25, NatureDesign.h2(gi, gj, sal + 4))
+					# Fewer tufts stand broader, so a thin preset is still a sward.
+					sc = lerpf(0.85, 1.25, NatureDesign.h2(gi, gj, sal + 4)) * clampf(pow(k, -0.38), 0.9, 1.45)
 					# Never over a walker's belt: what waits in a meadow can still be seen, and fought.
-					sy = minf(sc * high * lerpf(0.8, 1.2, NatureDesign.h2(gi, gj, sal + 6)), 1.12 if is_tall else 1.45)
+					sy = minf(sc / clampf(pow(k, -0.38), 0.9, 1.45) * high * lerpf(0.8, 1.2, NatureDesign.h2(gi, gj, sal + 6)), 1.12 if is_tall else 1.45)
 				else:
 					sc = lerpf(0.75, 1.2, rnd)
 					sy = sc
@@ -742,5 +864,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if kind.begins_with("grass") or kind.begins_with("tall"):
 				if hab == "forest" or hab == "bare" or hab == "shore" or hab == "rock":
 					tint = tint.lerp(Plants.pc("mould", 0), 0.55)       # green over brown leaf mould, not brown grass
+			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
+				var dim := lerpf(1.0, 0.62, float(sub[7]))
+				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
 			_put(out, kind, x, hr.x - 0.012, z, NatureDesign.h2(gi, gj, sal + 8) * TAU, sc, sy, tint, rnd)
 	return out

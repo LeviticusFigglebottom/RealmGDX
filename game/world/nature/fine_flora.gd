@@ -10,6 +10,19 @@ extends "res://world/nature/fine_mesh.gd"
 
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall"]
+## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
+## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
+## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
+const HABITS := {
+	"oak": {"wide": 0.44, "stem": 0.34, "up": 0.55, "lean": 0.05, "kink": 0.30, "rings": [[0.52, 0.66, 6, 0.40, 0.62], [0.70, 0.52, 5, 0.42, 0.66], [0.86, 0.18, 3, 0.42, 0.66]]},
+	"lime": {"wide": 0.27, "stem": 0.24, "up": 1.1, "lean": 0.02, "kink": 0.08, "rings": [[0.36, 0.40, 5, 0.50, 0.95], [0.54, 0.46, 5, 0.54, 1.0], [0.72, 0.36, 4, 0.52, 1.05], [0.88, 0.0, 1, 0.52, 1.15]]},
+	"ash": {"wide": 0.25, "stem": 0.46, "up": 1.9, "lean": 0.03, "kink": 0.10, "rings": [[0.56, 0.52, 4, 0.36, 0.80], [0.71, 0.60, 5, 0.36, 0.85], [0.85, 0.34, 4, 0.34, 0.95], [0.96, 0.0, 1, 0.28, 1.2]]},
+	"beech": {"wide": 0.42, "stem": 0.28, "up": 0.25, "lean": 0.03, "kink": 0.06, "rings": [[0.40, 0.80, 7, 0.34, 0.36], [0.55, 0.72, 6, 0.36, 0.40], [0.70, 0.54, 5, 0.36, 0.44], [0.85, 0.20, 3, 0.34, 0.60]]},
+	"maple": {"wide": 0.32, "stem": 0.30, "up": 0.8, "lean": 0.05, "kink": 0.14, "rings": [[0.46, 0.50, 5, 0.50, 0.80], [0.66, 0.46, 5, 0.52, 0.84], [0.84, 0.06, 2, 0.52, 0.84]]},
+	"rowan": {"wide": 0.24, "stem": 0.30, "up": 1.6, "lean": 0.10, "kink": 0.18, "rings": [[0.50, 0.40, 4, 0.48, 1.0], [0.72, 0.36, 3, 0.46, 1.0], [0.90, 0.0, 1, 0.42, 1.1]]},
+	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
+	"poplar": {"wide": 0.105, "stem": 0.12, "up": 3.0, "lean": 0.01, "kink": 0.05, "rings": [[0.27, 0.30, 3, 0.74, 1.7], [0.44, 0.34, 3, 0.78, 1.8], [0.61, 0.30, 3, 0.72, 1.8], [0.77, 0.14, 2, 0.66, 1.9], [0.92, 0.0, 1, 0.46, 2.2]]},
+}
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
 
@@ -107,6 +120,9 @@ func grow(form: String) -> void:
 
 ## Broadleaf trees of every build: height, crown width, how high the crown sits, how many limbs, how open it is.
 func _broad() -> void:
+	if HABITS.has(String(p.get("habit", ""))):
+		_habit(HABITS[p["habit"]])
+		return
 	var h := num("height", 58.0) / 16.0 * num("stretch", 1.18)
 	var cr := num("crown", 20.0) / 16.0  # theme-lint: ok (a tree's crown)
 	var tall := num("tall", 1.0)
@@ -179,6 +195,66 @@ func _broad() -> void:
 				limb(PackedVector3Array([s0, s1]), PackedFloat32Array([0.012, 0.012]), "strand", 3)
 			if has("bead") and lod != FAR:
 				gem(s1, 0.07, 0.12, "bead", glow.has("bead"))
+
+
+## A broadleaf by its habit: a bole that runs on up through the crown, limbs from it to every mass of leaf.
+func _habit(hb: Dictionary) -> void:
+	var h := num("height", 110.0) / 16.0
+	var w := h * float(hb["wide"]) * num("spread", 1.0)
+	var girth := h * num("stout", 0.034)
+	var moss := num("moss", 0.55)
+	stream(50)
+	var bole := h * 0.86
+	var pts := trunk(bole, girth, girth * 0.26, Vector3(r() - 0.5, 0, r() - 0.5) * h * float(hb["lean"]) * 2.0, float(hb["kink"]) * h * 0.13, "bark", 9, 7, moss)
+	roots(int(num("roots", 6.0)), girth * 2.4, girth, girth * 2.0, "bark", moss)
+	var rings: Array = hb["rings"]
+	var dens := num("dens", 14.0)
+	var size := num("leaf_m", 0.30)
+	var spots: Array = []                             # [centre, radius, tall, tone]
+	stream(200)
+	for k in rings.size():
+		var rg: Array = rings[k]
+		var turn := r() * TAU
+		var count := int(rg[2])
+		for i in count:
+			var a := turn + TAU * (float(i) + rr(-0.22, 0.22)) / float(count)
+			var y := h * (float(rg[0]) + rr(-0.035, 0.035))
+			var stem := along(pts, y / bole)
+			var out := w * float(rg[1]) * rr(0.82, 1.16)
+			var q := w * float(rg[3]) * rr(0.86, 1.14)
+			var ce := Vector3(stem.x + cos(a) * out, y, stem.z + sin(a) * out)
+			var tall := float(rg[4])
+			ce.y = maxf(ce.y, CLEAR_M + q * tall * 1.12)
+			spots.append([ce, q, tall, lerpf(0.86, 1.08, float(k) / maxf(float(rings.size() - 1), 1.0)) * rr(0.94, 1.06)])
+	stream(240)
+	var limbs := 0
+	for s: Array in spots:
+		var ce2: Vector3 = s[0]
+		var axis := along(pts, clampf(ce2.y / bole, 0.0, 1.0))
+		var off := Vector2(ce2.x - axis.x, ce2.z - axis.z).length()
+		if off < w * 0.12:
+			continue
+		limbs += 1
+		if lod != NEAR and limbs % 2 == 0:
+			continue
+		stream(240 + limbs)
+		var from_y := clampf(ce2.y - off * float(hb["up"]) - h * 0.03, h * float(hb["stem"]), bole * 0.98)
+		bough(along(pts, from_y / bole), ce2 - Vector3(0, float(s[1]) * 0.15, 0), girth * lerpf(0.52, 0.22, from_y / bole), girth * 0.07, "bark", 5, rr(-0.06, 0.05) if float(hb["up"]) < 1.0 else rr(-0.10, -0.03), 3, 0.3)
+	if num("bare", 0.0) >= 1.0 or not has("leaf"):
+		return
+	stream(300)
+	for s2: Array in spots:
+		var q2: float = s2[1]
+		crown(s2[0], Vector3(q2, q2 * float(s2[2]), q2), "leaf", dens, size, num("droop", 0.1), num("wide_leaf", 0.62), 0.5, float(s2[3]))
+	if has("berry") and lod == NEAR:
+		stream(400)
+		for i in int(900.0 * num("berries", 0.05)):
+			var s3: Array = spots[int(r() * 0.999 * float(spots.size()))]
+			var d := Vector3(rr(-1, 1), rr(-0.7, 0.5), rr(-1, 1)).normalized()
+			var at2: Vector3 = (s3[0] as Vector3) + Vector3(d.x, d.y * float(s3[2]), d.z) * float(s3[1])
+			at2.y = maxf(at2.y, CLEAR_M)
+			for j in 2:
+				leaf(at2 + Vector3(rr(-1, 1), rr(0, 1), rr(-1, 1)) * 0.07, Vector3(rr(-1, 1), -0.6, rr(-1, 1)), 0.09, 0.09, d, col("berry", r(), 1.0), col("berry", r(), 1.3), 0.6)
 
 
 ## Silver birch: slim pale poles with dark scars, twigs that hang, small light leaves.
@@ -568,43 +644,111 @@ func _cap() -> void:
 	var crad := num("cap", 24.0) / 16.0
 	var srad := num("stem", 5.0) / 16.0
 	var spread := num("spread", 22.0) / 16.0
-	var sides := 11 if lod == NEAR else (8 if lod == MID else 6)
-	const PROFILE := [Vector2(1.0, -0.16), Vector2(0.97, 0.06), Vector2(0.74, 0.36), Vector2(0.40, 0.56), Vector2(0.0, 0.64)]
-	for i in int(num("caps", 3.0)):
+	var many := int(num("caps", 3.0))
+	for i in many:
 		stream(200 + i * 20)
 		var k := 1.0 if i == 0 else rr(0.34, 0.62)
 		var a := r() * TAU
 		var foot := Vector3.ZERO if i == 0 else Vector3(cos(a), 0, sin(a)) * spread * rr(0.75, 1.15)
-		var h := hgt * k
-		var tip := foot + Vector3(rr(-0.12, 0.12) * h, h, rr(-0.12, 0.12) * h)
-		limb(PackedVector3Array([foot - Vector3(0, 0.08, 0), foot.lerp(tip, 0.45), tip]), PackedFloat32Array([srad * k * 1.25, srad * k * 0.72, srad * k * 0.8]), "stem", 8, 0.12)
-		var rad := crad * k
-		var pts: Array = []
-		for q in 5:
-			var ring := PackedVector3Array()
-			for s in sides:
-				var wb := 0.93 + 0.14 * VoxelVolume.hash3(s, i, sd + 77)
-				var an := TAU * float(s) / float(sides)
-				var pr: Vector2 = PROFILE[q]
-				ring.append(tip + Vector3(cos(an) * rad * pr.x * wb, rad * pr.y, sin(an) * rad * pr.x * wb))
-			pts.append(ring)
+		_mushroom(foot, hgt * k, crad * k, srad * k, Vector3(rr(-0.12, 0.12), 0, rr(-0.12, 0.12)), 0.64 if i % 3 != 2 else 0.95, i)
+	if hgt < 1.6 or lod == FAR:
+		return
+	# The young ones about its foot, from a finger high to a knee, crowded where the stem leaves the ground.
+	for i in int(num("young", 11.0)):
+		stream(600 + i * 9)
+		var a2 := TAU * (float(i) + rr(-0.4, 0.4)) / 5.0
+		var out := srad * 1.25 + rr(0.08, 0.95) * (0.5 if i % 2 == 0 else 1.0)
+		var h2 := rr(0.13, 0.52)
+		_mushroom(Vector3(cos(a2) * out, 0, sin(a2) * out), h2, h2 * rr(0.34, 0.60), h2 * 0.085, Vector3(cos(a2), 0, sin(a2)) * 0.22, rr(0.7, 1.3), 40 + i)
+
+
+## One mushroom: a stem with a skirt, a domed cap whose rim turns under, raised spots, gills that run in to the stem and hold
+## the light it gives at night (surface kind GLOWS, nature_tree.gdshader).
+func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, dome: float, salt: int) -> void:
+	var small := rad < 0.4
+	var sides := (14 if not small else 7) if lod == NEAR else ((9 if not small else 5) if lod == MID else 6)
+	var tip := foot + Vector3(lean.x * h, h, lean.z * h)
+	var neck := foot.lerp(tip, 0.45) - lean * h * 0.12
+	limb(PackedVector3Array([foot - Vector3(0, 0.08, 0), neck, tip]), PackedFloat32Array([srad * 1.35, srad * 0.74, srad * 0.86]), "stem", 8 if not small else 5, 0.12)
+	var prof: Array = [Vector2(0.90, -0.17), Vector2(1.0, -0.06), Vector2(0.93, 0.20 * dome), Vector2(0.72, 0.62 * dome), Vector2(0.40, 0.90 * dome), Vector2(0.0, dome)]
+	if small or lod != NEAR:
+		prof = [Vector2(1.0, -0.12), Vector2(0.86, 0.34 * dome), Vector2(0.46, 0.84 * dome), Vector2(0.0, dome)]
+	var rows := prof.size()
+	var pts: Array = []
+	for q in rows:
+		var ring := PackedVector3Array()
+		for s in sides:
+			var an := TAU * float(s) / float(sides)
+			var wb := 0.95 + 0.10 * VoxelVolume.hash3(s, salt, sd + 77)
+			var pr: Vector2 = prof[q]
+			ring.append(tip + Vector3(cos(an) * rad * pr.x * wb, rad * (pr.y - (0.05 * sin(an * 3.0 + float(salt)) if q < 2 else 0.0)), sin(an) * rad * pr.x * wb))
+		pts.append(ring)
+	for q in rows - 1:
+		var t := float(q) / float(rows - 1)
 		for s in sides:
 			var s2 := (s + 1) % sides
-			for q in 4:
-				var p0: Vector3 = pts[q][s]
-				var p1: Vector3 = pts[q][s2]
-				var p2: Vector3 = pts[q + 1][s]
-				var p3: Vector3 = pts[q + 1][s2]
-				var nm := (p1 - p0).cross(p2 - p0).normalized()
-				if nm.dot((p0 + p1) * 0.5 - tip + Vector3(0, rad * 0.2, 0)) < 0.0:
-					nm = -nm
-				var spot := has("spot") and q > 0 and r() < num("spots", 0.0) * 4.0
-				var cc := col("spot" if spot else "cap", r(), lerpf(0.85, 1.2, float(q) / 3.0))
-				tri(p0, p1, p2, nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2.ZERO)
-				if q < 3:
-					tri(p1, p3, p2, nm, cc, cc, cc, Vector3.ZERO, STONE, Vector2.ZERO)
-			var cg := col("gill", float(s % 2) * 0.99, 1.0 if s % 2 == 0 else 0.72)
-			tri(pts[0][s], pts[0][s2], tip + Vector3(0, 0.02, 0), Vector3.DOWN, cg, cg, Color(cg.r * 0.6, cg.g * 0.6, cg.b * 0.6, 1.0), Vector3.ZERO, STONE, Vector2.ZERO)
+			var p0: Vector3 = pts[q][s]
+			var p1: Vector3 = pts[q][s2]
+			var p2: Vector3 = pts[q + 1][s]
+			var p3: Vector3 = pts[q + 1][s2]
+			var mid := (p0 + p1 + p2 + p3) * 0.25
+			var nm := (p1 - p0).cross(p2 - p0).normalized()
+			if nm.dot(mid - tip + Vector3(0, rad * 0.1, 0)) < 0.0:
+				nm = -nm
+			var h2 := VoxelVolume.hash3(s, q + salt * 7, sd + 3)
+			var lo := col("cap", h2, lerpf(0.66, 1.10, t))
+			var hi := col("cap", h2, lerpf(0.80, 1.28, t))
+			tri(p0, p1, p2, nm, lo, lo, hi, Vector3.ZERO, STONE, Vector2.ZERO)
+			if q < rows - 2:
+				tri(p1, p3, p2, nm, lo, hi, hi, Vector3.ZERO, STONE, Vector2.ZERO)
+	# Raised spots, larger toward the crown, crowding to flecks at the rim.
+	if has("spot") and lod != FAR:
+		stream(1500 + salt * 40)
+		var ns := int(num("spots", 0.0) * (420.0 if not small else 150.0) * (1.0 if lod == NEAR else 0.5))
+		for i in ns:
+			var u := sqrt((float(i) + 0.35) / float(ns))
+			var an2 := 2.39996 * float(i) + rr(-0.25, 0.25)
+			var y0 := dome * (1.0 - pow(u, 2.4) * 0.94)
+			var nr := Vector3(cos(an2) * u * 1.15, 1.05 - u * 0.75, sin(an2) * u * 1.15).normalized()
+			var c0 := tip + Vector3(cos(an2) * rad * u * 0.93, rad * y0, sin(an2) * rad * u * 0.93)
+			var rr0 := rad * lerpf(0.125, 0.045, u) * rr(0.75, 1.25)
+			var ex := nr.cross(Vector3.BACK if absf(nr.z) < 0.9 else Vector3.RIGHT).normalized()
+			var ey := nr.cross(ex)
+			var cs := col("spot", r(), rr(0.86, 1.06))
+			for e in 5:
+				var e1 := TAU * float(e) / 5.0
+				var e2 := TAU * float(e + 1) / 5.0
+				tri(c0 + (ex * cos(e1) + ey * sin(e1)) * rr0 - nr * rad * 0.03, c0 + (ex * cos(e2) + ey * sin(e2)) * rr0 - nr * rad * 0.03, c0 + nr * rad * 0.045, (nr + (ex * cos((e1 + e2) * 0.5) + ey * sin((e1 + e2) * 0.5)) * 0.5).normalized(), cs, cs, cs, Vector3.ZERO, STONE, Vector2.ZERO)
+	# Gills: thin blades from the stem to the rim, light and dark between; far off a plain pale underside.
+	var rim: PackedVector3Array = pts[0]
+	var hub := tip - Vector3(0, rad * 0.02, 0)
+	for s in sides:
+		var g1 := col("gill", 0.2, 0.62)
+		var gi := Color(g1.r * 0.6, g1.g * 0.6, g1.b * 0.6, 0.7)
+		tri(rim[s], rim[(s + 1) % sides], hub + Vector3(0, rad * dome * 0.12, 0), Vector3.DOWN, g1, g1, gi, Vector3.ZERO, GLOWS, Vector2.ZERO)
+	if lod == NEAR:
+		var blades := 34 if not small else 0
+		for i in blades:
+			var an3 := TAU * float(i) / float(blades)
+			var d := Vector3(cos(an3), 0, sin(an3))
+			var side := Vector3(-d.z, 0, d.x)
+			var out := tip + d * rad * 0.90 - Vector3(0, rad * 0.13, 0)
+			var in_top := tip + d * srad * 0.8
+			var belly := tip + d * rad * (0.50 if i % 2 == 0 else 0.62) - Vector3(0, rad * (0.17 if i % 2 == 0 else 0.13), 0)
+			var cg := col("gill", 0.9 if i % 2 == 0 else 0.4, 1.12)
+			var ci := Color(cg.r * 0.7, cg.g * 0.7, cg.b * 0.7, 0.8)
+			tri(out, belly, in_top, side, cg, cg, ci, Vector3.ZERO, GLOWS, Vector2.ZERO, true)
+	if not small and lod != FAR and h > 1.6:
+		# The skirt left on the stem from when the cap was closed.
+		var ring_at := neck.lerp(tip, 0.55)
+		for s in 9:
+			var a1 := TAU * float(s) / 9.0
+			var a2 := TAU * float(s + 1) / 9.0
+			var u1 := Vector3(cos(a1), 0, sin(a1))
+			var u2 := Vector3(cos(a2), 0, sin(a2))
+			var ck := col("stem", 0.8, 1.25)
+			var drop := rad * (0.10 + 0.05 * VoxelVolume.hash3(s, salt, sd))
+			tri(ring_at + u1 * srad * 0.75, ring_at + u2 * srad * 0.75, ring_at + (u1 + u2) * 0.5 * srad * 2.1 - Vector3(0, drop, 0), (u1 + u2 + Vector3(0, 0.8, 0)).normalized(), ck, ck, ck, Vector3.ZERO, STONE, Vector2.ZERO, true)
 
 
 ## Shrubs: a few low masses of leaf with twigs under them, and their flowers.

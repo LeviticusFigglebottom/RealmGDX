@@ -114,7 +114,7 @@ static func _draw(list: Array, u: float) -> String:
 	return ks[ks.size() - 1]
 
 
-const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]
 
@@ -125,7 +125,7 @@ func _aged(v: String, old: float, u: float) -> String:
 	var a: Array = (data.get("ages", {}) as Dictionary).get(v, [])
 	if a.size() < 3:
 		return v
-	var young := lerpf(0.42, 0.06, old)
+	var young := lerpf(0.24, 0.04, old)
 	var giant := 0.02 + 0.30 * old * old
 	var dead := 0.015 + 0.055 * old
 	if u < young:
@@ -206,26 +206,35 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	if nature != null:
 		# The wood's own plan: open floors and deer paths a rider can take, windows on the view along a road, room
 		# round every grown tree, close dark places between.
-		var close := bool(e.get("close", false))               # a deep wood: its crowns shut
 		var open := nature.wood_open(x, z)
 		if open <= 0.0 and not waterside:
 			return [""]
-		thick = nature.gloom(x, z) * fw
+		var woody := String(e.get("cluster", "")) == "forest" or fw > 0.45
+		var shut := (nature.stand(x, z) if not bool(e.get("close", false)) else maxf(nature.stand(x, z), 0.8)) if woody else 0.0
+		thick = maxf(nature.gloom(x, z), 0.55 * shut) * fw
 		old = nature.age(x, z)
+		if shut > 0.5 and fw > 0.35:
+			p_tree = maxf(p_tree, minf(0.80 * flora_k, 0.90))                    # a stand is full to its edge: no thin fringe one sees through
 		p_tree *= open
-		if road < 46.0 and road > 2.0:
-			p_tree *= lerpf(0.50 if close else 0.10, 1.0, smoothstep(0.40, 0.56, ValleyLandscapeBuilder._vnoise(x * 0.0085 + 21.0, z * 0.0085 - 14.0, design.seed_val + 8701)))
+		if road < 40.0 and road > 2.0:
+			p_tree *= lerpf(1.0, 0.12, nature.vista(x, z))
 		var mine := _h2(gi, gj, s + 501)
-		for o: Vector2i in (CLOSE if close else (CROSS if thick > 0.35 or String(e.get("cluster", "")) == "forest" else AROUND)):
+		for o: Vector2i in (CLOSE if shut > 0.5 else (CROSS if woody else AROUND)):
 			if _h2(gi + o.x, gj + o.y, s + 501) > mine and _h2(gi + o.x, gj + o.y, s + 3) < p_tree:
 				crowded = true
 				break
-	if crowded and roll < p_tree:
-		# In a grown tree's shade: a sapling or a shrub now and then, else the open floor.
-		var u0 := _h2(gi, gj, s + 503)
-		if u0 < 0.10 + 0.26 * thick:
-			return [_draw(e["under"], _h2(gi, gj, s + 9)), false]
-		return [""]
+		if crowded and roll < p_tree:
+			# In a grown tree's shade: saplings and shrubs, thick in a stand, and else the open floor.
+			var u0 := _h2(gi, gj, s + 503)
+			var sap := 0.06 + 0.09 * shut
+			if u0 < sap:
+				var par := _draw(e["trees"], clampf(_h2(gi / 6, gj / 6, s + 19 + bi * 7), 0.0, 0.9999))
+				var yg: Array = (data.get("ages", {}) as Dictionary).get(par, [])
+				if yg.size() > 0 and String(yg[0]) != "":
+					return [String(yg[0]), true]
+			if u0 < sap + 0.12 + 0.30 * thick:
+				return [_draw(e["under"], _h2(gi, gj, s + 9)), false]
+			return [""]
 	if roll < p_tree:
 		# Stands: one species over a patch some `stand_m` across (wobbly cells, each with its own uniform draw), and a
 		# share of strays drawn one by one. Both draws are uniform, so the weights hold over a region.
@@ -242,8 +251,8 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 			var bid := String(design.biome_ids[bi])
 			if mu < md.x * 0.42 and (moods.get("fey_in", []) as Array).has(bid):
 				v = "blossom" if mu < md.x * 0.27 else "giant_cap_teal"
-			elif mu < md.y * 0.62 and (moods.get("stark_in", []) as Array).has(bid):
-				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
+			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
+				v = "oak_dead" if mu < md.y * 0.32 else "charred_snag"
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:

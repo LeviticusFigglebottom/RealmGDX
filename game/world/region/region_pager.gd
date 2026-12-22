@@ -1990,7 +1990,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 			_misc_steps.append(_step_unhang.bind(q2.root, 0))
 			q2.root = null
 			if overworld.field_nodes != null and not q2.far.is_empty():
-				overworld.field_nodes.remove_far(q2.page.id, Vector2i(q2.rect.position), q2.far)
+				overworld.field_nodes.remove_far(Vector2i(q2.rect.position), q2.far)
 			q2.far = {}
 			q2.state = IDLE
 	if best != null:
@@ -2029,7 +2029,7 @@ func _step_quad_kids(q: Quad, from: int) -> void:
 	q.root = root
 	q.far = q.out.get("far", {})
 	if overworld.field_nodes != null and not q.far.is_empty():
-		overworld.field_nodes.add_far(q.page.id, Vector2i(q.rect.position), q.far)
+		overworld.field_nodes.add_far(Vector2i(q.rect.position), q.far)
 	q.out = {}
 	q.state = LIVE
 
@@ -2181,7 +2181,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		# children enter, or they never find it), and out of it after them (_step_unhang takes the last child first).
 		if Bank.Fine.on():
 			# Fine far trees fold away tree by tree where the middle mesh stands (FloraField.FAR_HIDE); the field draws them
-			# with the other quads' of this page, one MultiMesh a species.
+			# with every other quad's, one MultiMesh a species.
 			var fb := PackedFloat32Array()
 			for bi5 in 4:
 				var pk5 := FloraField.packs(per[vname2][bi5])

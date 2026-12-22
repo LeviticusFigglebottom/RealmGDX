@@ -37,6 +37,8 @@ const KILL_BELOW := 4.0
 const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
+const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const PLANTS_WAIT_S := 6.0              # ... but no longer than this
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
 const SWIM_WATER_Y_VOX := 33.5
@@ -1143,7 +1145,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or ground_live_at(p.x, p.z):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1160,6 +1162,16 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	_arrival_note("%s held at %s until the ground there is live" % [body.name, _FallNetT.pos_str(h.at)])
 	arrival_held.emit(body, h.at)
 	return {"held": true, "corrected": corrected, "at": h.at}
+
+
+## True when the plants a body at `p` will see stand (nobody is let go onto bare ground: the card stays up for them).
+func plants_stand(p: Vector3) -> bool:
+	if in_dungeon(p):
+		return true
+	if ground_carpet != null and is_instance_valid(ground_carpet) and ground_carpet.is_inside_tree() and not ground_carpet.stands_at(p):
+		return false
+	var ff: FloraField = overworld.field_nodes if overworld != null else null
+	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1274,7 +1286,7 @@ func _tick_holds(dt: float) -> void:
 			continue
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
-		if _ground_live_round(h.at.x, h.at.z):
+		if _ground_live_round(h.at.x, h.at.z) and (h.net or h.t >= PLANTS_WAIT_S or (h.t > 0.1 and plants_stand(h.at))):
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)

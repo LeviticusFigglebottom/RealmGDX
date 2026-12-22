@@ -8,7 +8,7 @@ extends SceneTree
 ##   D on a page, the scatter picks each point's flora by RegionDesign.biome_pick: across a biome border the share of
 ##     biome A's variants falls off over 20 m or more, interfingered (the draws switch back and forth), never at a line;
 ##     the same page twice gives the same flora;
-##   E draw calls: the distinct tree species a block holds (near MultiMeshes, far MultiMeshes, shadow sets).
+##   E draw calls: the kinds of far tree in the whole country (one MultiMesh each); what one block holds is printed.
 ## godot --headless --path game --script res://world/region/tests/test_biome_flora.gd [-- digest_only=1]
 
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
@@ -454,4 +454,15 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 	var nb := (runs[0][0] as Array).size()
 	print("     page flora: %s" % str(runs[0][1]))
 	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
-	_ok(new_max <= 14, "E far tree meshes a block (at most 14 where three biomes meet; a MultiMesh each, where the voxel trees had 10 near and 10 far): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	print("     E kinds of far tree in one block: biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	# Each kind of far tree is one MultiMesh for the whole world (FloraField), so what a view can draw is the count of kinds, not
+	# blocks times kinds: this bounds it whatever the plan puts side by side.
+	var far_all := {}
+	var fd: Dictionary = vw.overworld.bank.region.get(&"data")
+	for bid: String in (fd["biomes"] as Dictionary):
+		for role: String in ["trees", "waterside"]:
+			for v2: String in (((fd["biomes"] as Dictionary)[bid] as Dictionary).get(role, {}) as Dictionary):
+				for v3: String in [v2] + ((fd.get("ages", {}) as Dictionary).get(v2, []) as Array):
+					if v3 != "":
+						far_all[vw.overworld.bank.far_key(v3)] = true
+	_ok(far_all.size() <= 40, "E kinds of far tree over all %d biomes: %d, a draw call each for the whole country (at most 40)" % [(fd["biomes"] as Dictionary).size(), far_all.size()])

@@ -213,7 +213,7 @@ func arrays() -> Array:
 
 
 ## Every kind the carpet knows. The number is its seed.
-const KINDS := {
+const KINDS := {"hang": 611, "hang_wood": 613, 
 	"grass": 11, "grass_far": 12, "tall": 13, "tall_far": 14, "sedge": 15, "clover": 16, "fern": 17, "bracken": 18,
 	"heather": 19, "reed": 20, "cattail": 21, "wheat": 22, "crop": 23, "ivy": 24, "litter": 25, "needles": 26, "moss": 27,
 	"caps_brown": 28, "caps_red": 29, "caps_glow": 30, "dock": 31, "nettle": 32, "bramble": 33,
@@ -229,6 +229,33 @@ static func flier(style: int) -> Array:
 	var m: RefCounted = (load("res://world/nature/plant_meshes.gd") as GDScript).new()
 	m.call(&"_flier", style)
 	return m.call(&"arrays")
+
+
+## The blade of light of nature_shaft.gdshader: a strip, all of its shape in the shader.
+static func shaft() -> Array:
+	var m: RefCounted = (load("res://world/nature/plant_meshes.gd") as GDScript).new()
+	var vv: PackedVector3Array = m.get(&"v")
+	var nn: PackedVector3Array = m.get(&"n")
+	var cc: PackedColorArray = m.get(&"c")
+	var uu: PackedVector2Array = m.get(&"uv")
+	var ii: PackedInt32Array = m.get(&"ix")
+	for k in 5:
+		for x in 2:
+			vv.append(Vector3(float(x) - 0.5, float(k) * 0.25, 0.0))
+			nn.append(Vector3.UP)
+			cc.append(pc("fly", 0))
+			uu.append(Vector2(float(x), float(k) * 0.25))
+		if k > 0:
+			var o := k * 2
+			ii.append_array([o - 2, o - 1, o, o - 1, o + 1, o])
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = vv
+	a[Mesh.ARRAY_NORMAL] = nn
+	a[Mesh.ARRAY_COLOR] = cc
+	a[Mesh.ARRAY_TEX_UV] = uu
+	a[Mesh.ARRAY_INDEX] = ii
+	return a
 
 
 func _wing(a: Vector3, b: Vector3, d: Vector3, col: Color, tip: Color, far: float) -> void:
@@ -330,6 +357,31 @@ func _make(kind: String) -> void:
 	var g0 := pc("grass", 0)              # a blade's foot and tip, over the turf's own colour
 	var g1 := pc("grass", 1)
 	match kind:
+		"hang", "hang_wood":
+			# What hangs over a step of the ground: its lip is at 0, the drop toward +x goes down to -0.5. Turf that has
+			# grown out over the edge, moss under it, roots that show in the bank.
+			var wood := kind == "hang_wood"
+			for i in 7:
+				var z0 := lerpf(-0.24, 0.24, float(i) / 6.0) + rr(-0.03, 0.03)
+				var fall := rr(0.22, 0.46) * (0.8 if wood else 1.0)
+				var a := Vector3(-0.10, 0.03, z0)
+				var b := Vector3(rr(0.05, 0.10), rr(0.0, 0.04), z0 + rr(-0.03, 0.03))
+				var e := Vector3(rr(0.06, 0.13), -fall, z0 + rr(-0.06, 0.06))
+				var w := rr(0.055, 0.085)
+				var ca := pc("moss", 0) if wood else g0
+				var cb := pc("moss", 1) if wood else g1
+				_tri(a - Vector3(0, 0, w), b, a + Vector3(0, 0, w), Vector3(0.3, 1, 0).normalized(), ca, cb, ca, LEAF, 0.0)
+				_tri(b - Vector3(0, 0, w), e, b + Vector3(0, 0, w), Vector3(0.8, 0.75, 0).normalized(), cb, ca, cb, LEAF, 0.0)
+			for i in (6 if wood else 8):
+				var yaw := rr(-0.9, 0.9)
+				blade(Vector3(rr(-0.08, 0.05), 0.0, rr(-0.24, 0.24)), yaw, rr(0.10, 0.22), 0.030, rr(0.16, 0.30), g0, g1)
+			for i in (4 if wood else 2):
+				var z1 := rr(-0.22, 0.22)
+				var p0 := Vector3(0.0, -rr(0.02, 0.10), z1)
+				var p1 := p0 + Vector3(rr(0.06, 0.12), -rr(0.10, 0.18), rr(-0.08, 0.08))
+				var p2 := p1 + Vector3(rr(-0.03, 0.05), -rr(0.10, 0.24), rr(-0.07, 0.07))
+				stem(p0, p1, 0.015, 0.010, pc("mould", 0), pc("mould", 0), 3, 0.0)
+				stem(p1, p2, 0.010, 0.004, pc("mould", 0), pc("mould", 0), 3, 0.0)
 		"grass":
 			_tuft(13, 0.27, 0.13, 0.34, 0.030, 0.55, g0, g1)
 		"grass_far":
