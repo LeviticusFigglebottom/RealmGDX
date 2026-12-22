@@ -2,6 +2,8 @@
 - branch: A = claude/fix-bare-foes @ 47e62627, B = claude/wip-bare-foes-planted @ 33917ec9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 5 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+**A is green with the foes held: test_bare_foes_aim 33 of 33, test_every_foe_hurts 6 of 6.**
+- **A3 (foes not held) is red in EF4 and EF5, but shows no foe who cannot be hurt.** goblin_tribe_8, bolt: in all five tries `left false`, "met nothing", and the hero is in HITSTUN before and after: the pack staggers him and no bolt ever leaves the staff. goblin_tribe_7, cut: five tries with 1.4 to 2.5 m between them at the end; the trace has no hero line for the cut, so a miss or a stagger, not told apart. goblin_tribe_6 is hurt by both. What it does show: a caster in the middle of the pack does not get a spell off.
 - B as it is does not load: line 194, `var past := lv._bare_body_on(...)`, "Cannot infer the type", because the function is not there without the repair. GT4 runs a scratch copy with `var past: Dictionary =`, nothing else changed.
 
 A1 (47e62627, with the repair): test_bare_foes_aim, every line
