@@ -182,7 +182,20 @@ func seed_start(lv: Node) -> void:
 	for i in mini(3, ranked.size()):
 		if int(opts["levels"][ranked[i]]) > 0:
 			opts["focus"][String(ranked[i])] = 1
+	# A taken-over person (journey.adopt_person) comes with a life already lived: their trade's tree (rule P8 archetype).
+	if s != null and s.get(&"journey") is Dictionary and int((s.journey as Dictionary).get("adopt_person", 0)) > 0:
+		var arch := takeover_archetype(b, str(s.journey).to_lower())
+		var tree := b.npc_tree(arch, int(b.rules.get("takeover_level", 60)), int(s.journey["adopt_person"]))
+		for k: Variant in (tree["levels"] as Dictionary):
+			opts["levels"][String(k)] = maxi(int(opts["levels"].get(String(k), 0)), int(tree["levels"][k]))
+		opts["takeover"] = arch
 	b.seed_slot(_slot, opts)
+	if opts.has("takeover"):
+		var tree2 := b.npc_tree(String(opts["takeover"]), int(b.rules.get("takeover_level", 60)), int(s.journey["adopt_person"]))
+		for pid_v: Variant in tree2["perks"]:
+			var pp: Dictionary = b.perks.get(String(pid_v), {})
+			if not pp.is_empty():
+				b.choose(_slot, String(pp["skill"]), int(pp["tier"]), String(pid_v))
 	# An older save's weapon perks were earned: keep them as the tree's choice at those tiers.
 	if ws != null and ws.has_slot(_slot):
 		for fam: String in WeaponSkills.CANONICAL_FAMILIES:
@@ -191,6 +204,15 @@ func seed_start(lv: Node) -> void:
 				if tp != "":
 					b.choose(_slot, String(b.perks[tp]["skill"]), int(b.perks[tp]["tier"]), tp)
 	b.mark_seeded(_slot)
+
+
+## A take-over's archetype: the first word of rules `takeover_roles` ([[word, archetype], ...]) found in their journey.
+static func takeover_archetype(b: SkillBook, text: String) -> String:
+	for row_v: Variant in b.rules.get("takeover_roles", []):
+		var row: Array = row_v
+		if text.contains(String(row[0])):
+			return String(row[1])
+	return String(b.rules.get("takeover_default", "warrior"))
 
 
 # ------------------------------------------------------------------ (b) learning by doing
@@ -335,13 +357,13 @@ func _watch_rest(lv: Node) -> void:
 		return
 	if rc > _rest_seen:
 		_rest_seen = rc
-		if not _book.pending(_slot).is_empty():
+		if _has_choices():
 			open_choice_card(lv)
 
 
 func open_choice_card(lv: Node) -> bool:
 	_lv = lv
-	if ensure(lv) == null or _book.pending(_slot).is_empty():
+	if ensure(lv) == null or not _has_choices():
 		return false
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -360,9 +382,69 @@ func card_open() -> bool:
 	return _card != null and is_instance_valid(_card) and not last_card.is_empty() and bool(last_card.get("open", false))
 
 
+func _has_choices() -> bool:
+	var pts := _book.free_points(_slot)
+	return not _book.pending(_slot).is_empty() or int(pts["focus"]) > 0 or int(pts["attr"]) > 0
+
+
+## The skills most practised (by XP earned in play), best first, at most `n`.
+func practised_skills(n: int) -> Array[String]:
+	var pr: Dictionary = {}
+	for s: String in _book.skill_order:
+		var x := _book.xp(_slot, s)
+		if x > 0.0:
+			pr[s] = x
+	var ks: Array = pr.keys()
+	ks.sort_custom(func(x: Variant, y: Variant) -> bool: return float(pr[x]) > float(pr[y]) or (float(pr[x]) == float(pr[y]) and String(x) < String(y)))
+	var out: Array[String] = []
+	for k: Variant in ks.slice(0, n):
+		out.append(String(k))
+	return out
+
+
+## Free points, by the fire: focus into the skills you practise most; strength into their attributes.
+func _present_points(notice: Dictionary) -> void:
+	var pts := _book.free_points(_slot)
+	var choices: Array = []
+	var fmax := int(_book.rules.get("focus_max", 5))
+	var amax := int(_book.rules.get("attr_max", 10))
+	var top := practised_skills(4)
+	if int(pts["focus"]) > 0:
+		for sk: String in top:
+			var f := _book.focus(_slot, sk)
+			choices.append({"id": "focus:" + sk, "text": "Focus on %s (%d of %d)" % [_book.word("skills", sk), f, fmax],
+				"hint": "Learn it faster and further: its limit rises to %d." % mini(_book.level_cap(), _book.limit(_slot, sk) + int(_book.rules.get("limit", {}).get("per_focus", 30))),
+				"enabled": f < fmax})
+	if int(pts["attr"]) > 0:
+		var seen := {}
+		for sk: String in top:
+			var a := _book.attribute_of(sk)
+			if seen.has(a):
+				continue
+			seen[a] = true
+			choices.append({"id": "attr:" + a, "text": "Grow in %s (%d)" % [_book.word("attributes", a), _book.attr(_slot, a)],
+				"hint": _book.word("attributes", a, "doc"), "enabled": _book.attr(_slot, a) < amax})
+	choices.append({"id": "later", "text": "Decide later", "hint": "", "enabled": true})
+	last_card = {"open": true, "points": true, "focus": int(pts["focus"]), "attr": int(pts["attr"])}
+	_card.present({
+		"title": _book.line("reflect_title"),
+		"subtitle": "Growing",
+		"body": _book.line("reflect_body"),
+		"facts": [{"k": "Focus to give", "v": str(int(pts["focus"]))}, {"k": "Attribute to give", "v": str(int(pts["attr"]))}],
+		"notice": notice,
+		"choices": choices,
+		"show_hints": true,
+		"realm_material": "parchment",
+	})
+
+
 func _present(_lv_arg: Node, notice: Dictionary) -> void:
 	var pend := _book.pending(_slot)
 	if pend.is_empty():
+		var pts := _book.free_points(_slot)
+		if (int(pts["focus"]) > 0 or int(pts["attr"]) > 0) and not practised_skills(1).is_empty():
+			_present_points(notice)
+			return
 		last_card = {"open": false}
 		_card.dismiss()
 		return
@@ -397,6 +479,12 @@ func choose_on_card(choice_id: String) -> void:
 func _on_card_choice(choice_id: String) -> void:
 	if _book == null or _card == null:
 		return
+	if choice_id.begins_with("focus:") or choice_id.begins_with("attr:"):
+		var what := choice_id.get_slice(":", 1)
+		var r := _book.add_focus(_slot, what) if choice_id.begins_with("focus:") else _book.raise_attribute(_slot, what)
+		var nm := _book.word("skills", what) if choice_id.begins_with("focus:") else _book.word("attributes", what)
+		_present(_lv, {"title": nm, "text": _book.line("chosen") % nm} if bool(r.get("ok", false)) else {})
+		return
 	if not choice_id.begins_with("perk:"):
 		last_card = {"open": false}
 		_card.dismiss()
@@ -416,3 +504,53 @@ func _on_card_dismissed() -> void:
 	last_card["open"] = false
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ the drill-master retrains (a teacher's unpicking)
+
+## Choices the drill-master's card adds: set aside the highest chosen tier of each weapon skill, for a price and a
+## day of practice. ids "sk:unpick:<skill>:<tier>".
+static func trainer_choices(lv: Node) -> Array:
+	var me := of(lv)
+	if me == null or me.ensure(lv) == null:
+		return []
+	var b := me.book()
+	var s := _session(lv)
+	var coin := int(s.surfaces.coin_of(me.slot())) if s != null and s.surfaces != null else 0
+	var out: Array = []
+	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+		if not b.skills.has(fam):
+			continue
+		for t in range(b.tier_count(), 0, -1):
+			var pid := b.chosen(me.slot(), fam, t)
+			if pid == "":
+				continue
+			var price := b.unpick_price(t)
+			out.append({"id": "sk:unpick:%s:%d" % [fam, t],
+				"text": "Unlearn %s: %d copper" % [b.word("perks", pid), price],
+				"hint": "He drills the habit out of you. It costs a day of practice; you choose again by the fire.",
+				"enabled": coin >= price})
+			break
+	return out
+
+
+## The drill-master's answer to an "sk:" choice: {title, text} for the card's notice.
+func trainer_choice(lv: Node, choice_id: String) -> Dictionary:
+	var parts := choice_id.split(":")
+	if parts.size() != 4 or parts[1] != "unpick" or ensure(lv) == null:
+		return {"title": "Not Now", "text": "He shakes his head."}
+	var skill := parts[2]
+	var tier := int(parts[3])
+	var s := _session(lv)
+	var price := _book.unpick_price(tier)
+	if s == null or s.surfaces == null or int(s.surfaces.coin_of(_slot)) < price:
+		return {"title": "No Pay, No Lesson", "text": "Unlearning is %d copper and your purse will not cover it." % price}
+	var was := _book.chosen(_slot, skill, tier)
+	var res := _book.retrain(_slot, skill, tier)
+	if not bool(res.get("ok", false)):
+		return {"title": "Not Now", "text": "There is nothing there to unlearn."}
+	s.surfaces.credit_coin(_slot, -price)
+	if s.purse != null:
+		s.purse.reconcile(_slot)
+	last_card["unpicked"] = was
+	return {"title": "Old Habits", "text": "A long day of drills. %s is gone from your hands; by the fire you can choose again." % _book.word("perks", was)}

@@ -17,6 +17,7 @@ const HOME_BONUS := 15
 
 var caster: ValleySpellCaster
 var residents: ValleyResidents
+var _was := {}                      # resident id -> where the crew's brain had them a step ago
 var by_id := {}                     # resident id (Agent.eid) -> Agent
 ## A bucket is emptied: from the hands, toward the fire (the scene draws the water and sounds it).
 signal thrown(from: Vector3, to: Vector3)
@@ -63,12 +64,14 @@ func sync(_c: ValleySpellCaster) -> void:
 		if busy:
 			residents.external_hold[eid] = true
 			var to: Vector3 = st.pos
-			var step := Vector2(to.x - a.pos.x, to.z - a.pos.z)
-			a.speed_now = step.length() / ValleySpellCaster.STEP_DT
-			a.pos = residents.places.ground(Vector2(to.x, to.z)) if residents.places != null else to
+			# The crew's brain steps with the matter; the drawn body walks there between its steps (lane prod-motion).
+			var was: Vector3 = _was.get(eid, a.pos)
+			_was[eid] = to
 			var look: Vector3 = st.target
+			var yaw := a.glide_yaw
 			if Vector2(look.x - a.pos.x, look.z - a.pos.z).length() > 0.05:
-				a.yaw = atan2(look.x - a.pos.x, look.z - a.pos.z)
+				yaw = atan2(look.x - a.pos.x, look.z - a.pos.z)
+			residents.glide(a, to, Vector2(to.x - was.x, to.z - was.z).length() / ValleySpellCaster.STEP_DT, yaw)
 			a.pose_kind = &""
 			_carry(eid, a, st)
 		else:
@@ -76,6 +79,7 @@ func sync(_c: ValleySpellCaster) -> void:
 			if residents.external_hold.has(eid):
 				residents.external_hold.erase(eid)
 				a.speed_now = 0.0
+				_was.erase(eid)
 			caster.set_resident_position(eid, a.pos)
 
 

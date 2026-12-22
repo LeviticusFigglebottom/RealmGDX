@@ -210,7 +210,7 @@ func line(id: String) -> String:
 
 func _blank() -> Dictionary:
 	var st := {"attrs": {}, "focus": {}, "xp": {}, "level": {}, "chosen": {}, "free_attr": 0, "free_focus": 0,
-		"total_xp": 0.0, "char_level": 1, "unpicks": 0, "practice": {}, "seeded": false}
+		"total_xp": 0.0, "char_level": 1, "unpicks": 0, "practice": {}, "seeded": false, "log": [], "read": []}
 	for a: String in attribute_ids():
 		st["attrs"][a] = int(_r("attr_start", 2))
 	for s: String in skill_order:
@@ -268,17 +268,39 @@ func seed_slot(slot: int, opts: Dictionary) -> void:
 				choose(slot, String(s), int(t), String((ch as Dictionary)[t]))
 
 
+# ------------------------------------------------------------------ what changed and why (bounded, saved)
+
+const LOG_MAX := 16
+
+
+## Appends {kind, skill, value, why} to the slot's recent changes (newest last, at most LOG_MAX).
+func note(slot: int, kind: String, skill_id: String, value: Variant, why: String) -> void:
+	if not _slots.has(slot):
+		return
+	var lg: Array = _slots[slot].get("log", [])
+	lg.append({"kind": kind, "skill": skill_id, "value": value, "why": why})
+	while lg.size() > LOG_MAX:
+		lg.remove_at(0)
+	_slots[slot]["log"] = lg
+
+
+func recent(slot: int) -> Array:
+	return (state(slot).get("log", []) as Array).duplicate(true)
+
+
 # ------------------------------------------------------------------ the curves
 
-## XP from level L to L+1.
+## XP from level L to L+1: base + per_level x L + per_level2 x L x L (rounded down).
 func xp_step(level: int) -> int:
-	return int(_r("xp_step.base", 30)) + int(_r("xp_step.per_level", 3)) * level
+	return int(float(_r("xp_step.base", 30)) + float(_r("xp_step.per_level", 3)) * level + float(_r("xp_step.per_level2", 0.0)) * level * level)
 
 
 func total_xp_for(level: int) -> int:
-	var base := int(_r("xp_step.base", 30))
-	var per := int(_r("xp_step.per_level", 3))
-	return base * level + per * (level * (level - 1)) / 2
+	var n := float(level)
+	var base := float(_r("xp_step.base", 30))
+	var per := float(_r("xp_step.per_level", 3))
+	var per2 := float(_r("xp_step.per_level2", 0.0))
+	return int(base * n + per * n * (n - 1.0) / 2.0 + per2 * (n - 1.0) * n * (2.0 * n - 1.0) / 6.0)
 
 
 func level_for_xp(xp: float) -> int:
@@ -366,6 +388,7 @@ func practise(slot: int, skill_id: String, raw_xp: float, source_id: String = ""
 		pr[source_id] = float(pr.get(source_id, 0.0)) + gained
 	_add_character_xp(slot, gained)
 	if now > before:
+		note(slot, "level", skill_id, now, source_id)
 		skill_rose.emit(slot, skill_id, now)
 		for t in range(before / tier_step() + 1, now / tier_step() + 1):
 			if t >= 1 and t <= tier_count():
@@ -385,6 +408,7 @@ func _add_character_xp(slot: int, gained: float) -> void:
 	var gained_levels := now - was
 	var focus_pts := gained_levels * int(_r("char_level.focus_per_level", 1))
 	st["free_focus"] = int(st["free_focus"]) + focus_pts
+	note(slot, "char_level", "", now, "")
 	points_gained.emit(slot, "focus", focus_pts)
 	var every := maxi(1, int(_r("char_level.attr_every", 3)))
 	var attr_pts := now / every - was / every
@@ -496,6 +520,7 @@ func choose(slot: int, skill_id: String, tier: int, side_or_id: String) -> Dicti
 	if chosen(slot, skill_id, tier) != "":
 		return {"ok": false, "reason": "already_chosen", "perk": chosen(slot, skill_id, tier)}
 	(_slots[slot]["chosen"][skill_id] as Dictionary)[str(tier)] = pid
+	note(slot, "chosen", skill_id, pid, "tier %d" % tier)
 	perk_chosen.emit(slot, skill_id, tier, pid)
 	return {"ok": true, "reason": "", "perk": pid}
 
@@ -507,6 +532,7 @@ func unchoose(slot: int, skill_id: String, tier: int) -> Dictionary:
 		return {"ok": false, "reason": "nothing_chosen"}
 	(_slots[slot]["chosen"][skill_id] as Dictionary).erase(str(tier))
 	_slots[slot]["unpicks"] = int(_slots[slot].get("unpicks", 0)) + 1
+	note(slot, "unpicked", skill_id, was, "tier %d" % tier)
 	return {"ok": true, "reason": "", "perk": was}
 
 
@@ -654,7 +680,22 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	st["char_level"] = maxi(1, int(dd.get("char_level", 1)))
 	st["unpicks"] = maxi(0, int(dd.get("unpicks", 0)))
 	st["seeded"] = bool(dd.get("seeded", true))
-	st["practice"] = (dd.get("practice", {}) as Dictionary).duplicate() if dd.get("practice") is Dictionary else {}
+	var lg: Array = []
+	for e_v: Variant in (dd.get("log", []) if dd.get("log") is Array else []):
+		if e_v is Dictionary:
+			var e: Dictionary = e_v
+			var k := String(e.get("kind", ""))
+			var val: Variant = int(e.get("value", 0)) if k in ["level", "char_level"] else String(e.get("value", ""))
+			lg.append({"kind": k, "skill": String(e.get("skill", "")), "value": val, "why": String(e.get("why", ""))})
+	st["log"] = lg.slice(maxi(0, lg.size() - LOG_MAX))
+	var rd: Array = []
+	for b_v: Variant in (dd.get("read", []) if dd.get("read") is Array else []):
+		rd.append(String(b_v))
+	st["read"] = rd
+	var pr := {}
+	for k: Variant in (dd.get("practice", {}) if dd.get("practice") is Dictionary else {}):
+		pr[String(k)] = float(dd["practice"][k])
+	st["practice"] = pr
 	_slots[s] = st
 	return {"ok": true, "error": ""}
 
@@ -701,3 +742,63 @@ func is_seeded(slot: int) -> bool:
 func mark_seeded(slot: int) -> void:
 	if _slots.has(slot):
 		_slots[slot]["seeded"] = true
+
+
+# ------------------------------------------------------------------ other ways to learn: teachers, books, rivals
+
+## Copper a teacher asks to unpick one tier's choice.
+func unpick_price(tier: int) -> int:
+	return int(_r("unpick.base_cp", 40)) + int(_r("unpick.per_tier_cp", 30)) * maxi(1, tier)
+
+
+## A teacher's retraining: unpicks the tier's choice and costs a day of practice (XP, never below the tier's level so
+## the choice stays open). The caller charges `price_cp`. {ok, reason, perk, price_cp, xp_lost}
+func retrain(slot: int, skill_id: String, tier: int) -> Dictionary:
+	var was := chosen(slot, skill_id, tier)
+	if was == "":
+		return {"ok": false, "reason": "nothing_chosen", "price_cp": unpick_price(tier)}
+	var floor_xp := float(total_xp_for(tier * tier_step()))
+	var have := xp(slot, skill_id)
+	var lost := minf(float(_r("unpick.day_xp", 120)), maxf(0.0, have - floor_xp))
+	_slots[slot]["xp"][skill_id] = have - lost
+	_slots[slot]["level"][skill_id] = level_for_xp(have - lost)
+	var res := unchoose(slot, skill_id, tier)
+	return {"ok": bool(res["ok"]), "reason": "", "perk": was, "price_cp": unpick_price(tier), "xp_lost": lost}
+
+
+## A lesson from a teacher who knows the skill to `teacher_level`: `raw_xp` of practice, never past the teacher's level
+## (nor the learner's limit). {ok, reason, gained, level} ; reason "outgrown" when the learner is at or past the teacher.
+func lesson(slot: int, skill_id: String, teacher_level: int, raw_xp: float) -> Dictionary:
+	if not _slots.has(slot) or not skills.has(skill_id):
+		return {"ok": false, "reason": "unknown"}
+	if level(slot, skill_id) >= teacher_level:
+		return {"ok": false, "reason": "outgrown", "level": level(slot, skill_id)}
+	var cap_xp := float(total_xp_for(teacher_level))
+	var r := rate(slot, skill_id)
+	var want := minf(raw_xp * r, cap_xp - xp(slot, skill_id))
+	var res := practise(slot, skill_id, want / maxf(r, 0.0001) if r > 0.0 else 0.0, "lesson")
+	res["reason"] = "" if float(res.get("gained", 0.0)) > 0.0 else "at_limit"
+	return res
+
+
+## Reads a book once (data `rules.books`: {id: {skill, xp, attr, min}}); needs the attribute at `min`.
+## {ok, reason, gained, level}; reason "unknown" | "read_before" | "too_hard".
+func read_book(slot: int, book_id: String) -> Dictionary:
+	var bk: Dictionary = (_r("books", {}) as Dictionary).get(book_id, {})
+	if bk.is_empty() or not _slots.has(slot):
+		return {"ok": false, "reason": "unknown"}
+	var read: Array = _slots[slot].get("read", [])
+	if read.has(book_id):
+		return {"ok": false, "reason": "read_before"}
+	var a := String(bk.get("attr", "lore"))
+	if attr(slot, a) < int(bk.get("min", 1)):
+		return {"ok": false, "reason": "too_hard", "attr": a, "min": int(bk.get("min", 1))}
+	read.append(book_id)
+	_slots[slot]["read"] = read
+	var res := practise(slot, String(bk["skill"]), float(bk.get("xp", 0)), "book")
+	return res
+
+
+## Learning from a rival: practice against someone better teaches more, against someone worse less (0.5..2).
+static func rival_mult(my_level: int, their_level: int) -> float:
+	return clampf(1.0 + float(their_level - my_level) / 50.0, 0.5, 2.0)
