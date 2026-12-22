@@ -31,8 +31,8 @@ static func build_pack() -> Dictionary:
 
 	# Pull currency from canonical lexicon.json
 	var lex_cur: Dictionary = lexicon.get("currency", {})
-	var major_pair: Array = lex_cur.get("major", ["crown", "crowns"])
-	var minor_pair: Array = lex_cur.get("minor", ["penny", "pennies"])
+	var major_pair: Array = lex_cur.get("major", ["copper", "coppers"])   # the one money word (docs/cloud/x/VOICE.md)
+	var minor_pair: Array = lex_cur.get("minor", major_pair)
 
 	# Pull real Fantasy magic schools from canonical magic/schools.json
 	var raw_schools: Dictionary = m_schools.get("schools", {})
@@ -98,7 +98,7 @@ static func build_pack() -> Dictionary:
 			"unit_plural": String(major_pair[1]),
 			"minor_singular": String(minor_pair[0]),
 			"minor_plural": String(minor_pair[1]),
-			"slang": lex_cur.get("slang", ["coin", "silver", "copper"]),
+			"slang": lex_cur.get("slang", ["coin", "brass"]),
 		},
 		"goods": {
 			"items": [

@@ -167,7 +167,7 @@
         ]
       },
       "notice": [
-        "NOTICE OF SEIZURE: By writ of the #official#, the goods and chattels of #subject# at #place# are forfeit for unpaid debt. All claims before the #due_day#.",
+        "Notice of seizure: by writ of the #official#, the goods and chattels of #subject# at #place# are forfeit for unpaid debt. All claims before the #due_day#.",
         "DEBTOR'S WRIT: #subject# of #place# stands in default. None shall buy, shelter or conceal their tools or stock upon pain of fine."
       ],
       "bark": [
@@ -261,8 +261,8 @@
         ]
       },
       "proclamation": [
-        "BY RIGHT OF BLOOD AND SEAL: All true folk of #place# are summoned to acknowledge the rightful heir before the #due_day#.",
-        "PROCLAMATION OF SUCCESSION: Let none swear oath to a usurper. The #official# holds the seal of #place# until the high seat is settled."
+        "By right of blood and seal: all true folk of #place# are summoned to acknowledge the rightful heir before the #due_day#.",
+        "Proclamation of succession: let none swear oath to a usurper. The #official# holds the seal of #place# until the high seat is settled."
       ],
       "notice": [
         "BROADSIDE: Ask who paid the guards' wages this month, and ask whether that is an heir or a buyer. — A friend of #place#."
@@ -294,11 +294,11 @@
         ]
       },
       "proclamation": [
-        "BY ORDER OF THE #official#: A curfew is set in #place# from the evening bell till dawn. Gatherings of more than three shall be dispersed and named.",
+        "By order of the #official#: a curfew is set in #place# from the evening bell till dawn. Gatherings of more than three shall be dispersed and named.",
         "PROCLAMATION: Certain persons have conspired against the peace of #place#. Silver for true names brought to the guardhouse before the #due_day#."
       ],
       "notice": [
-        "UNSIGNED PAMPHLET: The hearth taxes rise while the lord's cellar fills. Read this twice before the watch tears it down."
+        "Unsigned pamphlet: the hearth taxes rise while the lord's cellar fills. Read this twice before the watch tears it down."
       ],
       "bark": [
         "Didn't see anything. Don't know anything. Nice weather.",
@@ -325,8 +325,8 @@
         ]
       },
       "notice": [
-        "PUBLIC OFFER: #wanting# bids fair silver for the holding of #subject# at #place#, witnessed before the market, should #subject# see reason before the #due_day#.",
-        "NOTICE OF HEARING: The #official# will sit at the guildhall of #place# to hear the suit of #wanting# against #subject# over right and licence."
+        "Public offer: #wanting# bids a fair price for the holding of #subject# at #place#, witnessed before the market, should #subject# see reason before the #due_day#.",
+        "Notice of hearing: the #official# will sit at the guildhall of #place# to hear the suit of #wanting# against #subject# over right and licence."
       ],
       "bark": [
         "Some people want what they can't have. Mostly him.",
@@ -355,11 +355,11 @@
         ]
       },
       "proclamation": [
-        "BY ORDER OF THE TEMPLE AND THE #official#: False preaching at #place# is forbidden. Whosoever attends the standing stones shall answer before the court on the #due_day#.",
-        "DECREE OF FAITH: All unblessed pamphlets in #place# shall be surrendered to the parish hearth by sundown."
+        "By order of the temple and the #official#: false preaching at #place# is forbidden. Whosoever attends the standing stones shall answer before the court on the #due_day#.",
+        "Decree of faith: all unblessed pamphlets in #place# shall be surrendered to the parish hearth by sundown."
       ],
       "notice": [
-        "PINNED SERMON: The old stones asked no tithe and burned no neighbour. Read and weigh it yourself."
+        "Pinned sermon: the old stones asked no tithe and burned no neighbour. Read and weigh it yourself."
       ],
       "bark": [
         "Pray the proper way, friend. Quietly and the proper way.",
@@ -384,12 +384,12 @@
           "The gate at #place# won't hold another week.",
           "The captain's counting arrows and not liking the number.",
           "They say the lord will open the gates if the price is right. Or if it isn't.",
-          "Last loaf in the bakery went for a silver. The baker cried taking it."
+          "Last loaf in the bakery went for ten coppers. The baker cried taking it."
         ]
       },
       "proclamation": [
-        "BY ORDER OF THE #official#: #place# is under siege. All grain, salt and arrows are held for the defence; gates close at the first horn.",
-        "RATIONING NOTICE: One loaf per hearth at the #place# storehouse until the road opens. Hoarders shall answer to the wall-captain before the #due_day#."
+        "By order of the #official#: #place# is under siege. All grain, salt and arrows are held for the defence; gates close at the first horn.",
+        "Rationing notice: one loaf per hearth at the #place# storehouse until the road opens. Hoarders shall answer to the wall-captain before the #due_day#."
       ],
       "bark": [
         "Keep away from the walls when the bell goes!",
@@ -417,8 +417,8 @@
         ]
       },
       "notice": [
-        "REWARD: Mislaid or taken from the house of #giver# at #place#, one #item# of family mark. Generous silver for its safe return before the #due_day#, and no questions asked.",
-        "LOST HEIRLOOM: The reward for #giver#'s #item# is doubled. Bring word to the #tavern# or the #official#'s door in #place#."
+        "Reward: mislaid or taken from the house of #giver# at #place#, one #item# of family mark. A generous purse for its safe return before the #due_day#, and no questions asked.",
+        "Lost heirloom: the reward for #giver#'s #item# is doubled. Bring word to the #tavern# or the #official#'s door in #place#."
       ],
       "bark": [
         "Lost things want to be found. My nan said that. She lost a lot of things.",
@@ -467,7 +467,7 @@
           "There's a contest coming up at #place# - a prize ram for whoever lifts the smith's anvil.",
           "Word is the old ruin past #place# has a dry vault nobody's touched since the last war.",
           "#giver# is offering coin for someone with sturdy boots to carry a token to the far shrine before the #due_day#.",
-          "The #official# at #place# pinned up fresh silver for a named beast prowling the ridge."
+          "The #official# at #place# pinned up a fresh bounty for a named beast prowling the ridge."
         ],
         "mid": [
           "Strangers with shovels and chalk maps have taken every spare bed at the #tavern# in #place#.",
@@ -483,15 +483,15 @@
         ]
       },
       "notice": [
-        "PRIZE CONTEST: All comers welcome at #place# on the #due_day#. Fair silver and the prize ram to the winner; no biting.",
-        "BOUNTY POSTED: Good coin at the #official#'s door in #place# for proof that the named beast of the ridge is laid to rest.",
+        "Prize contest: all comers welcome at #place# on the #due_day#. A fair purse and the prize ram to the winner; no biting.",
+        "Bounty posted: good coin at the #official#'s door in #place# for proof that the named beast of the ridge is laid to rest.",
         "PILGRIMAGE & VENTURE: #giver# seeks a steady hand to bear an offering beyond #place# before the #due_day#. Honest wage on return."
       ],
       "giver": [
         "You've got a travelling look about you. There's a prize to be had out by #place#, if you reach it before #rival# does.",
-        "My knees won't carry me to the shrine past #place# anymore, not by the #due_day#. Take the token for me, and the silver's yours.",
+        "My knees won't carry me to the shrine past #place# anymore, not by the #due_day#. Take the token for me, and the coppers are yours.",
         "Nobody's been inside the old works near #place# in twenty years. Go look, bring me word of what's down there, and keep what you can carry.",
-        "The #official# put silver on the board at #place# and nobody's stepped up. Step up before #rival# pockets it."
+        "The #official# put a bounty on the board at #place# and nobody's stepped up. Step up before #rival# pockets it."
       ],
       "bark": [
         "Did you see the size of the prize ram they're leading into #place#?",
@@ -552,7 +552,7 @@
       "objective": "End the danger from #site#.",
       "offer": {
         "duty": [
-          "My men are too few. Whoever deals with #site# has the #official#'s thanks and silver.",
+          "My men are too few. Whoever deals with #site# has the #official#'s thanks and a purse.",
           "The #official# wants #site# quiet by harvest, and wants it cheap. You may have to pick one."
         ],
         "anger": [
@@ -671,8 +671,8 @@
       },
       "offer": {
         "collect": [
-          "He owes me eighty silver and he drinks it at the inn every night. Bring it, or bring me the loom.",
-          "Paid in eggs for a year, then in excuses, then in nothing at all. I'll take silver now. Or the cow.",
+          "He owes me eighty coppers and he drinks it at the inn every night. Bring it, or bring me the loom.",
+          "Paid in eggs for a year, then in excuses, then in nothing at all. I'll take coppers now. Or the cow.",
           "Every week #subject# swears the money's coming. Every week it's coming from further away."
         ],
         "plea": [

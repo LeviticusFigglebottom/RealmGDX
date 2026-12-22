@@ -728,8 +728,8 @@ func ignite_brazier(brazier_id: String, slot_id: int = 0) -> Dictionary:
 
 	var lit_now := get_lit_brazier_count()
 	var bonus_pct := get_sightline_bonus_milli() / 10
-	var cap_txt := "Ignited %s (%d/%d lit · +%d%% vault sightline)" % [
-		String(b["label"]), lit_now, BRAZIER_ORDER.size(), bonus_pct
+	var cap_txt := "You light the %s (%d of %d lit). You can see %d%% further in the vault." % [
+		String(b["label"]).to_lower(), lit_now, BRAZIER_ORDER.size(), bonus_pct
 	]
 	prof["last_receipt_text"] = cap_txt
 
@@ -839,10 +839,9 @@ func check_step_hazards(world_pos: Vector3, slot_id: int = 0) -> Dictionary:
 
 		var prof: Dictionary = _slot_profiles[sid]
 		prof["traps_triggered_count"] = int(prof["traps_triggered_count"]) + 1
-		prof["last_receipt_text"] = "TRAP STRIKE [%s]: %s (-%d HP)" % [
-			String(tr["label"]),
+		prof["last_receipt_text"] = "The %s springs: %s" % [
+			String(tr["label"]).to_lower(),
 			String(receipt["caption_text"]),
-			int(receipt["damage_milli"]) / 1000,
 		]
 
 		_record_audio_receipt(sid, String(receipt["trigger_cue"]), "trap_step_strike")
@@ -889,8 +888,9 @@ func action_trap_inspect(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var sp: Dictionary = LockpickTrapStealthSim.TRAP_SPECS[String(tr["trap_type"])]
 	var bonus_pct := get_sightline_bonus_milli() / 10
 	var prof: Dictionary = _slot_profiles[sid]
-	prof["last_receipt_text"] = "Inspected %s: %d spring catches (DC %d, +%d%% brazier sightline)." % [
-		String(tr["label"]), int(sim_t.get("steps_required", 2)), int(sp["disarm_dc_milli"]), bonus_pct
+	prof["last_receipt_text"] = "You look the %s over: %s to ease, one at a time.%s" % [
+		String(tr["label"]).to_lower(), VoiceWords.count(int(sim_t.get("steps_required", 2)), "spring catch", "spring catches"),
+		" The braziers' light helps." if bonus_pct > 0 else ""
 	]
 	_record_audio_receipt(sid, "ui_notice_chime", "trap_inspect")
 	_refresh_overlay_ui()
@@ -938,15 +938,15 @@ func action_trap_disarm_step(trap_id: String, slot_id: int = -1, opts: Dictionar
 		tr["disarmed_by_slot"] = sid
 		tr["cooldown_remaining_s"] = 0.0
 		prof["traps_disarmed_count"] = int(prof["traps_disarmed_count"]) + 1
-		prof["last_receipt_text"] = "DISARMED %s — salvaged %s (safe recessed plate)." % [
-			String(tr["label"]), String(res.get("salvaged_item", "spring"))
+		prof["last_receipt_text"] = "You disarm the %s and take its %s. The plate is safe now." % [
+			String(tr["label"]).to_lower(), String(res.get("salvaged_item", "spring")).replace("_", " ")
 		]
 		_record_audio_receipt(sid, "ui_panel_open", "trap_disarmed")
 		_sync_trap_visual(tid)
 		_refresh_overlay_ui()
 		trap_disarmed.emit(tid, sid, res)
 	elif outcome == "DISARM_STEP":
-		prof["last_receipt_text"] = "Careful tension on %s: catch %d/%d released." % [
+		prof["last_receipt_text"] = "You ease the %s: catch %d of %d released." % [
 			String(tr["label"]), int(res.get("steps_done", 1)), int(res.get("steps_required", 2))
 		]
 		_record_audio_receipt(sid, "ui_click", "trap_disarm_step")
@@ -957,7 +957,7 @@ func action_trap_disarm_step(trap_id: String, slot_id: int = -1, opts: Dictionar
 		tr["cooldown_remaining_s"] = TRAP_STEP_COOLDOWN_S
 		tr["flash_timer_s"] = 0.75
 		prof["traps_triggered_count"] = int(prof["traps_triggered_count"]) + 1
-		prof["last_receipt_text"] = "MISFIRE on %s! Spring snapped loose." % String(tr["label"])
+		prof["last_receipt_text"] = "The %s misfires: the spring snaps loose." % String(tr["label"]).to_lower()
 		_record_audio_receipt(sid, String(res.get("trigger_cue", "wpn_ranged_release")), "trap_misfire")
 		_sync_trap_visual(tid)
 		_refresh_overlay_ui()
@@ -988,7 +988,7 @@ func action_trap_salvage(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var prof: Dictionary = _slot_profiles[sid]
 	prof["bronze_dart_parts"] = int(prof["bronze_dart_parts"]) + 2
 	prof["salvage_pence"] = int(prof["salvage_pence"]) + BRONZE_SALVAGE_PENCE
-	var cap_txt := "Salvaged +2 Bronze Dart Parts (+%dp) from %s" % [BRONZE_SALVAGE_PENCE, String(tr["label"])]
+	var cap_txt := "You take two bronze dart parts from the %s, worth %s." % [String(tr["label"]).to_lower(), VoiceWords.money(BRONZE_SALVAGE_PENCE)]
 	prof["last_receipt_text"] = cap_txt
 	_play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Trap Salvage")
 	_refresh_overlay_ui()
@@ -1181,11 +1181,11 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "combat_parry"))
 			if outcome == "PERFECT_PARRY":
 				duel["perfect_parries"] = int(duel["perfect_parries"]) + 1
-				summary = "PERFECT PARRY on %s! Warden staggered & exposed for Riposte (hit-stop %dt)." % [w_arc, hitstop]
+				summary = "You turn his %s blow cleanly. He staggers, open to a riposte." % _arc_word(w_arc)
 			elif outcome == "GUARD_BREAK":
-				summary = "GUARD CRUSHED by %s! Dodge unblockable heavy strikes (hit-stop %dt)." % [w_arc, hitstop]
+				summary = "His %s blow smashes through your guard. That one has to be dodged." % _arc_word(w_arc)
 			else:
-				summary = "Deflected %s on guard (-%d HP chip, hit-stop %dt)." % [w_arc, int(primary_receipt.get("hp_damage_milli", 0)) / 1000, hitstop]
+				summary = "You catch his %s blow on your guard, and it still costs you %d health." % [_arc_word(w_arc), int(primary_receipt.get("hp_damage_milli", 0)) / 1000]
 
 		"sidestep_dodge":
 			var w_tel := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
@@ -1200,7 +1200,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 			outcome = "SIDESTEP_DODGE"
 			hitstop = 2
 			cue_name = "step_stone_2"
-			summary = "SIDESTEP DODGE evades %s cleanly — flank counter ready!" % w_arc
+			summary = "You step aside from his %s blow, and his flank is open." % _arc_word(w_arc)
 			_play_3d_cue(&"step_stone_2", _warden_position, sid, summary, "Delver Footwork")
 			primary_receipt = {
 				"ok": true,
@@ -1246,12 +1246,10 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs2[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "hit_plate"))
 
 			var w_after := combat_director.get_slot_state(w_slot)
-			summary = "%s lands (%s: -%d Warden HP, hit-stop %dt%s)." % [
-				"HEAVY OVERHEAD" if is_heavy else "QUICK SLASH",
-				outcome,
+			summary = "Your %s lands: the Warden loses %d of his health%s." % [
+				"heavy blow" if is_heavy else "quick cut",
 				dmg_hp,
-				hitstop,
-				", POISE SHATTERED!" if poise_broken else "",
+				", and his balance breaks" if poise_broken else "",
 			]
 
 			# If player just cashed in a riposte/stagger punish and Warden survived, let Warden recover into next beat
@@ -1298,11 +1296,11 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 			"perfect_parries": int(duel["perfect_parries"]),
 			"lit_braziers": get_lit_brazier_count(),
 		}
-		summary = "VICTORY! Vault Warden kneels in salute — Warden's Iron Seal awarded (+%dp valor)!" % IRON_SEAL_VALOR_PENCE
+		summary = "The Vault Warden kneels in salute and gives you his iron seal."
 		_play_ui_cue(&"ui_level_unlock", sid, summary, "Vault Warden")
 	elif int(p_end.get("hp_milli", 0)) <= 0:
 		duel["status"] = "defeat"
-		summary = "Delver knocked back onto the flagstones! Reset Sparring Challenge to duel again."
+		summary = "He knocks you down onto the flagstones. You can face him again when you are ready."
 	else:
 		# Prime next telegraphed Warden intent if Warden isn't currently staggered/exposed
 		var w_tel_end := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
@@ -2470,7 +2468,7 @@ func _build_overlay_ui() -> void:
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "BtnHazardsClose", true)
+	var close_btn := _make_action_button("Close", "BtnHazardsClose", true)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
@@ -2959,7 +2957,7 @@ func _present_card(prof: Dictionary) -> void:
 		spec["title"] = String(tr.get("label", "A trap")).replace(" Plate", "")
 		spec["body"] = "The plate lies still. Whatever it fed is spent." if safe else "One stone sits a finger lower than its neighbours, and there is a line of dark in the seam."
 		spec["facts"] = [{"k": "The trap", "v": "made safe" if safe else "%d of %d steps undone" % [int((tr.get("steps_done_by_slot", {}) as Dictionary).get(active_slot_id, 0)), int(tr.get("steps_required", 2))]},
-			{"k": "It has fired", "v": "%d times" % int(tr.get("times_triggered", 0))}]
+			{"k": "It has fired", "v": VoiceWords.count(int(tr.get("times_triggered", 0)), "time")}]
 		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
 			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
 	else:
@@ -3166,3 +3164,8 @@ func _make_action_button(text: String, btn_name: String, primary: bool) -> Butto
 	b.add_theme_color_override(&"font_hover_color", Color("#ffffff"))
 	b.add_theme_color_override(&"font_disabled_color", Color("#768280"))
 	return b
+
+
+## The Warden's swing in words: "HIGH" -> "high", "UNBLOCKABLE_HEAVY" -> "great sweeping".
+static func _arc_word(arc: String) -> String:
+	return {"UNBLOCKABLE_HEAVY": "great sweeping", "THRUST": "thrusting"}.get(arc, arc.to_lower().replace("_", " "))

@@ -15,7 +15,7 @@
         "The bond, in the reeve's hand, with #giver#'s mark at the bottom."
       ],
       "choice": [
-        "So. Do you still want your silver, #giver#?"
+        "So. Do you still want your coppers, #giver#?"
       ]
     },
     "sympathetic_target": {
@@ -112,7 +112,7 @@
     },
     "ticking_hostage": {
       "demand": [
-        "Fifty silver at the old mill by the #due_day#, or you'll get the rest of him in a sack."
+        "Fifty coppers at the old mill by the #due_day#, or you'll get the rest of him in a sack."
       ],
       "proof_of_life": [
         "A second token: #token#. They are serious."
@@ -439,7 +439,7 @@
       ],
       "event": [
         "Go on! Go on! ...Oh, that's got to hurt.",
-        "Two pennies on the stranger! No - three!"
+        "Two coppers on the stranger! No - three!"
       ],
       "result_win": [
         "Well. A stranger with my ram. Buy me a drink and I'll tell you its name.",
@@ -451,11 +451,11 @@
     },
     "contest": {
       "announce": [
-        "Hear ye! Games on the green at #due_day#! A penny to enter and #prize# to the winner!",
-        "Roll's on the post by the well. Make your mark and pay your penny, and no ringers this year."
+        "Hear ye! Games on the green at #due_day#! A copper to enter and #prize# to the winner!",
+        "Roll's on the post by the well. Make your mark and pay your copper, and no ringers this year."
       ],
       "entry": [
-        "Name? Can you write it? A cross will do. Penny in the pot, and may the saints help your legs.",
+        "Name? Can you write it? A cross will do. A copper in the pot, and may the saints help your legs.",
         "Sponsor, sir? No arms on your shield, no place in the lists. Find a knight who'll vouch for you."
       ],
       "the_fix": [
@@ -464,8 +464,8 @@
       ],
       "heats": [
         "Up the pole! Up! ...Oh, he's in the duck pond again.",
-        "Three pennies on the stranger! No, four! Somebody hold my ale.",
-        "Mind the horse! MIND THE HORSE!"
+        "Three coppers on the stranger! No, four! Somebody hold my ale.",
+        "Mind the horse! Mind the horse, I said!"
       ],
       "result_win": [
         "By the roll and by the rules, the prize goes to the stranger. Don't eat it all at once.",

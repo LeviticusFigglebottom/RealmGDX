@@ -46,7 +46,7 @@
   "sympathetic_target.hook": "Smoke rises above the trees near #place#, and the watch warns that raiders are watching the road.",
   "cursed_item.choice": "You weigh what to do with the blighted keepsake: hand it over as promised, seek a shrine to lift the hex, keep its strange power, or bury it deep.",
   "doesnt_want_found.choice": "Now that you have found #subject#, the choice is yours: bring them home against their will, carry back the plain truth, tell a kind lie, or mend the rift.",
-  "double_hire.hire_A": "#subject0# draws you aside in #place# and presses silver into your palm to tip the quarrel their way.",
+  "double_hire.hire_A": "#subject0# draws you aside in #place# and presses coppers into your palm to tip the quarrel their way.",
   "hidden_culprit.choice": "With the hoarded stores uncovered in #place#, you must decide whether to expose the culprit to the #official#, throw the barn open to the crowd, demand hush money, or put the storehouse to the torch.",
   "ticking_hostage.exchange": "At the appointed meeting ground outside #place#, you can pay the ransom, draw steel, or gamble on a clever ruse.",
   "rival_adventurer.outcome": "Either #rival# beats you to the prize and boasts of it in every tavern of #place#, or you finish first and settle the score between you.",
@@ -69,7 +69,7 @@
   "gibbet_debt.choice": "At the crossroads outside #place#, you can settle the balance, cut down the dead under cover of dark, shame the creditor publicly, or petition the lord for mercy."
  },
  "bindings": {
-  "prize": "silver",
+  "prize": "a purse",
   "official_fallback": [
    "reeve"
   ],

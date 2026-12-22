@@ -157,7 +157,7 @@ func refresh() -> void:
 	var purse := session.purse.coin(slot)
 	if shop != null:
 		var k: Dictionary = ItemSources.doc()["keepers"][shop.keeper]
-		win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), GearCatalog.word("have") % [session.settlement_name(shop.place), purse])
+		win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), GearCatalog.word("have") % [session.settlement_name(shop.place), VoiceWords.money(purse)])
 		_their_hdr.text = "For sale"
 		if _line.text == "":
 			_line.text = String(k["says"])
@@ -168,10 +168,10 @@ func refresh() -> void:
 		var c := _add(_theirs, "money", null)
 		c.icon_key = GearIcon.MONEY
 		c.count = body.coin_cp
-		c.tooltip_text = GearCatalog.word("money" if body.goods.is_empty() else "money_and_spoil") % body.coin_cp
+		c.tooltip_text = GearCatalog.word("money" if body.goods.is_empty() else "money_and_spoil") % VoiceWords.money(body.coin_cp)
 		c.pressed.connect(func() -> void:
 			var got := body.take_purse(slot)
-			_say(GearCatalog.word("take_money") % got))
+			_say(GearCatalog.word("take_money") % VoiceWords.money(got)))
 	var alike := {}                       # eight loaves are one loaf and an 8
 	for i in their_things().size():
 		var it: ItemModel = their_things()[i]
@@ -280,7 +280,7 @@ func act() -> Dictionary:
 	if shop != null:
 		r = shop.sell(it.item_id) if _pick_mine else shop.buy(it)
 		if bool(r.get("ok", false)):
-			_say(GearCatalog.word("sold") % int(r["got_cp"]) if _pick_mine else GearCatalog.word("bought") % int(r["paid_cp"]))
+			_say(GearCatalog.word("sold") % VoiceWords.money(int(r["got_cp"])) if _pick_mine else GearCatalog.word("bought") % VoiceWords.money(int(r["paid_cp"])))
 	elif _pick_mine:
 		r = body.put(it.item_id, slot)
 	else:
@@ -305,7 +305,7 @@ func take_all() -> void:
 		_say("You take everything.")
 		close()
 		return
-	_say("You take %d things." % int(r["count"]))
+	_say("You take %s." % VoiceWords.count(int(r["count"]), "thing"))
 	refresh()
 
 
@@ -328,9 +328,9 @@ func _draw_card() -> void:
 	if shop != null:
 		if _pick_mine:
 			note = shop.refuses(_pick)
-			price = GearCatalog.word("gives") % shop.pays(_pick) if note == "" else ""
+			price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if note == "" else ""
 		else:
-			price = GearCatalog.word("money") % shop.ask(_pick)
+			price = GearCatalog.word("money") % VoiceWords.money(shop.ask(_pick))
 			if session.purse.coin(slot) < shop.ask(_pick):
 				note = "More than you have."
 	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "note": note})
