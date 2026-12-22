@@ -1369,7 +1369,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 				_stall(hb)
 			_:
 				hb.mode = &"idle"
-				hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))
+				hb.place(world.laid_anew_clear(ValleyMountSave.horse_pos(h), 1.3), ValleyMountSave.horse_yaw(h))
 				if String(h["state"]) == "ridden":
 					ride_id = hid
 	restored_echo[slot] = capture_slot(slot)

@@ -12,6 +12,7 @@ const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
 
 var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String}
+var made_now: Dictionary = {}         # keys written down in this sitting: the save it came from (if any) had no record
 
 
 static func register(session: Object) -> RegionLay:
@@ -56,6 +57,7 @@ func _kept(key: String, part: String, make: Callable) -> Variant:
 	var rec: Dictionary = records.get_or_add(key, {})
 	if String(rec.get(part, "")) == "":
 		rec[part] = JSON.stringify(make.call(), "", true, true)
+		made_now[key] = true
 	return JSON.parse_string(String(rec[part]))
 
 
@@ -83,6 +85,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		return {"ok": false, "error": "TRVL[255].region_lay is not a Dictionary"}
 	var dd: Dictionary = d
 	records = {}
+	made_now = {}
 	if dd.is_empty():
 		return {"ok": true, "error": ""}                 # a save from before this record: the next build writes it
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("records") is Dictionary):

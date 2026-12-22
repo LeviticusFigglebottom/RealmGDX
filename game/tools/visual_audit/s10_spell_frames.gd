@@ -115,7 +115,7 @@ func _run() -> void:
 	print("s10 cottages ", cots.map(func(s: Dictionary) -> String: return "%s %s" % [s.id, s.pos]))
 	var first := int(_args.get("cottage", "0"))
 	await _burn(sp, cots[first])
-	if cots.size() > first + 1:
+	if cots.size() > first + 1 and not _args.has("burn_only"):
 		await _douse(sp, cots[first + 1])
 	if _args.has("composed"):
 		await _composed(sp)

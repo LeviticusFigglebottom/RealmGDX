@@ -1,111 +1,97 @@
 shader_type spatial;
-// Additive MatterSim gas (build_gas_mesh surface "add": fire, ember motes). See matter_gas.gdshader.
-// A burning house was a flat yellow glow: every cell's square added to the ones behind it until all were the same
-// yellow. A flame now covers part of what is behind it (premultiplied), so red tips stand before orange before the
-// bright foot; one cell in nine throws a tongue as tall as a man (a cell is 10 cm: in its own size it was a sliver) that sways and is torn off at its tip, and one in twelve an ember
-// that is carried up over the roof and falls out of the draught.
-render_mode blend_premul_alpha, depth_draw_never, cull_disabled, unshaded, shadows_disabled;
+// MatterSim gas that glows (build_gas_mesh surface "add": fire, ember motes). See matter_gas.gdshader.
+// One quad comes per 2x2x2 block of fire cells, wherever the gas has drifted. Drawn as such a burning house was a cloud of
+// loose flakes. Now only FRESH fire stands as flame: a block's alpha over its count of cells tells how much life its gas
+// has left, and what has much of it is still at the foot, at the wood it came from. There one block in four throws a tongue,
+// the rest fill the foot. What has drifted away is not drawn, but for one block in thirty: a spark.
+// Every quad cuts its shape out of ONE pattern on ONE grid of voxels (the view's right and the world's up), so tongues side
+// by side are one body of joined voxels. They are solid (cut out, not blended): nothing adds up to white, nothing sorts.
+render_mode blend_mix, depth_draw_opaque, cull_disabled, unshaded, shadows_disabled;
 
-uniform float brightness = 1.15;
-uniform float cube = 0.045;         // m: a flame is built of squares this wide, stepped in four heats, as VoxelFlame's are cubes
-varying vec2 v_q;
-varying float v_hash;
-varying float v_half;               // half the billboard, m
-uniform float cover = 0.78;        // how much of what is behind it a flame hides
-uniform float tongue_h = 1.15;     // m: how tall a tongue stands, give or take a third
-uniform float tongue_w = 0.17;     // m: half its width at the foot
-varying float v_tall;              // the billboard's height, m
-uniform float ember_m = 4.5;       // m an ember is carried
-varying flat float v_kind;         // 0 a lick, 1 a tongue, 2 an ember
-varying float v_loop;               // 0 let go .. 1 burnt out
+uniform float brightness = 1.25;
+uniform float cube = 0.0625;       // m: the squares a flame is built of, the world's own voxel
+uniform float cell_m = 0.0625;     // m: MatterSim's cell (decodes UV2.x)
+uniform float tongue_h = 2.1;      // m: the tallest tongue; most are half that
+uniform float tongue_w = 0.30;     // m: half its width at the foot
+uniform float ember_m = 4.5;       // m a spark is carried
+varying flat float v_kind;         // 0 fill at the foot, 1 a tongue, 2 a spark
+varying float v_loop;
+varying flat vec3 v_foot;          // x: along the view's right, y: height, z: phase
+varying flat vec2 v_size;          // half width, height
+varying vec2 v_at;                 // this point: along the view's right, height
 
-// One billboard sits at each burning cell's centre, so a sheet of fire drew as a regular lattice of discs.
-// Each billboard is now jittered off its cell (a stable per-cell hash), rises and loops like a tongue of
-// flame, and varies in size, so the cells read as one moving fire. Presentation only.
-uniform float jitter = 0.55;       // x cell size, sideways
-uniform float rise = 0.9;          // x cell size, upward travel over one loop
+float hash2(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 void vertex() {
-	v_q = UV;
-	v_hash = fract(UV2.y);
-	float size = UV2.x;
-	// a stable hash of the cell (the four corners share VERTEX)
+	// a stable hash of the block (the four corners share VERTEX)
 	float h1 = fract(sin(dot(VERTEX, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
 	float h2 = fract(sin(dot(VERTEX, vec3(39.346, 11.135, 83.155))) * 43758.5453);
 	float h3 = fract(sin(dot(VERTEX, vec3(73.156, 52.235, 9.151))) * 43758.5453);
-	float loop_t = fract(TIME * (0.9 + 0.8 * h3) + h1);
-	float grow = (0.75 + 0.6 * h2) * (1.0 - 0.45 * loop_t);       // shrinks as it rises
-	v_half = size * 0.5 * grow;
-	v_loop = loop_t;
 	float h4 = fract(h1 * 71.7 + h3 * 13.3);
-	v_kind = h4 < 0.083 ? 2.0 : (h4 < 0.195 ? 1.0 : 0.0);
-	vec3 right = INV_VIEW_MATRIX[0].xyz;
-	vec3 up = INV_VIEW_MATRIX[1].xyz;
+	float cells = clamp((UV2.x / (cell_m * 1.5) - 0.9) * 8.0, 1.0, 8.0);
+	float life = clamp(COLOR.a * 4.0 / cells, 0.0, 1.0);
+	bool fresh = life > 0.9 || COLOR.a > 0.95;
+	v_kind = !fresh ? (h4 < 0.033 ? 2.0 : -1.0) : (h4 < 0.26 ? 1.0 : 0.0);
+	vec3 right = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
 	vec4 world = MODEL_MATRIX * vec4(VERTEX, 1.0);
-	world.xyz += vec3((h1 - 0.5) * 2.0, 0.0, (h2 - 0.5) * 2.0) * jitter * size;
+	vec3 to_eye = INV_VIEW_MATRIX[3].xyz - world.xyz;
+	v_loop = 0.0;
 	if (v_kind > 1.5) {
-		// an ember: up fast in the draught, slower as it cools, swinging, then down
-		loop_t = fract(TIME * (0.16 + 0.12 * h3) + h1);
-		v_loop = loop_t;
-		v_half = 0.035 + 0.03 * h2;
-		float up_m = ember_m * (0.6 + 0.8 * h2) * (1.0 - (1.0 - loop_t) * (1.0 - loop_t)) - 1.8 * loop_t * loop_t * loop_t;
-		world.xyz += vec3(sin(TIME * 1.7 + h1 * 40.0) * 0.35 + loop_t * 1.1, 0.0, cos(TIME * 1.3 + h2 * 40.0) * 0.35) * loop_t;
-		world.y += up_m;
-		world.xyz += (right * UV.x + up * UV.y) * v_half;
-	} else if (v_kind > 0.5) {
-		// a tongue: it stands on its cell, stretches, leans more the higher it is, and is let go
-		float tall = tongue_h * clamp(size * 8.0, 0.5, 1.2) * (0.7 + 0.6 * h2) * (0.55 + 0.45 * sin(loop_t * 3.1416));
-		float y = UV.y * 0.5 + 0.5;
-		float sway = sin(TIME * 5.0 + h1 * 40.0 + y * 3.0) * 0.16 + sin(TIME * 2.1 + world.x * 0.9) * 0.14;
-		v_half = tongue_w * (0.7 + 0.6 * h1);
-		v_tall = tall;
-		world.y += y * tall - size * 0.3 + loop_t * loop_t * size * 0.5;
-		world.xyz += right * (UV.x * v_half + sway * y * y * tall) + up * 0.0;
-	} else {
-		world.y += (loop_t - 0.3) * rise * size;
-		world.xyz += (right * UV.x + up * UV.y) * size * 0.5 * grow;
+		// a spark: up fast in the draught, slower as it cools, swinging, then down
+		float t = fract(TIME * (0.16 + 0.12 * h3) + h1);
+		v_loop = t;
+		float half_m = 0.016 + 0.014 * h2;
+		world.y += ember_m * (0.6 + 0.8 * h2) * (1.0 - (1.0 - t) * (1.0 - t)) - 1.8 * t * t * t;
+		world.xyz += vec3(sin(TIME * 1.7 + h1 * 40.0) * 0.35 + t * 1.1, 0.0, cos(TIME * 1.3 + h2 * 40.0) * 0.35) * t;
+		world.xyz += (INV_VIEW_MATRIX[0].xyz * UV.x + INV_VIEW_MATRIX[1].xyz * UV.y) * half_m;
+	} else if (v_kind > -0.5) {
+		world.xyz += to_eye / max(length(to_eye), 0.01) * 0.12;       // before the wall it stands on, not half inside it
+		bool tongue = v_kind > 0.5;
+		float tall = tongue ? tongue_h * (0.30 + 0.70 * h2 * h2) * (0.85 + 0.15 * sin(TIME * 3.1 + h1 * 40.0)) : 0.34 + 0.2 * h2;
+		float half_w = tongue ? tongue_w * (0.55 + 0.6 * h1) : 0.20;
+		v_size = vec2(half_w, tall);
+		v_foot = vec3(dot(world.xyz, right), world.y - 0.12, h3 * 6.28);
+		float reach = half_w * 1.3 + (tongue ? tall * 0.22 : 0.0);
+		world.xyz += right * UV.x * reach;
+		world.y += -0.18 + (UV.y * 0.5 + 0.5) * (tall + 0.12);
+		v_at = vec2(dot(world.xyz, right), world.y);
 	}
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * world;
+	POSITION = v_kind < -0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : PROJECTION_MATRIX * VIEW_MATRIX * world;
 }
 
 void fragment() {
-	if (v_kind > 1.5) {
-		vec3 e = mix(vec3(1.6, 0.52, 0.06), vec3(0.45, 0.03, 0.003), v_loop) * (1.0 - smoothstep(0.8, 1.0, v_loop));
-		ALBEDO = e * brightness;
-		ALPHA = 0.6 * (1.0 - smoothstep(0.8, 1.0, v_loop));
-	} else {
-	// a tongue of squares, not a disc: wide at the foot, drawn to a point, its edge ragged and jumping
-	vec2 m = (floor(v_q * v_half / cube) + 0.5) * cube / max(v_half, 0.001);
-	float n = fract(sin(dot(floor(v_q * v_half / cube), vec2(12.9898, 78.233)) + v_hash * 91.0 + floor(TIME * 9.0) * 1.7) * 43758.5453);
-	vec2 q = vec2(m.x * (1.05 + 0.75 * max(m.y, 0.0)), m.y * 0.82 + 0.1);
-	float d = length(q) + (n - 0.5) * 0.28;
-	if (v_kind > 0.5) {
-		m.y = (floor((v_q.y * 0.5 + 0.5) * v_tall / cube) + 0.5) * cube / max(v_tall, 0.01) * 2.0 - 1.0;      // its squares are square too
-		// tall: broad at the foot, drawn to a torn point
-		float y = m.y * 0.5 + 0.5;
-		float w = mix(0.95, 0.06, pow(clamp(y, 0.0, 1.0), 0.8)) * (0.85 + 0.3 * sin(y * 9.0 - TIME * 9.0 + v_hash * 60.0) * y);
-		d = 0.82 * abs(m.x) / max(w, 0.02) + (n - 0.5) * 0.35 * y + (y > 0.72 && n < (y - 0.72) * 2.4 ? 1.0 : 0.0);
-	}
-	if (d > 0.82) discard;
-	float heat = clamp(d * 0.75 + v_loop * 0.6 + max(m.y, 0.0) * 0.25, 0.0, 1.0);     // 0 core .. 1 dying
-	if (v_kind > 0.5) {
-		// bright at the foot, red at the tip and all along its edge: the edge is what parts one tongue from the next
-		heat = clamp(max((m.y * 0.5 + 0.5) * 0.85 + d * 0.35 - 0.12, smoothstep(0.42, 0.74, d) * 1.05), 0.0, 1.0);
-	}
-	heat = floor(heat * 5.0) / 4.0;
 	// The gas's colour is written in sRGB and arrives as it is written; taken for linear light its orange was cream.
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
-	vec3 core = base * 1.35 + vec3(0.0, 0.24, 0.03);
-	vec3 col = heat < 0.5 ? mix(core, base, heat * 2.0) : mix(base, base * vec3(0.42, 0.10, 0.05), heat * 2.0 - 1.0);
-	float flick = 0.85 + 0.15 * sin(TIME * 17.0 + v_hash * 60.0);
-	float a = clamp(COLOR.a, 0.0, 1.0);
-	ALBEDO = col * brightness * flick * (1.0 - 0.55 * clamp(heat, 0.0, 1.0)) * a;
-	ALPHA = cover * a * (1.0 - 0.4 * clamp(heat, 0.0, 1.0));
-	if (v_kind > 0.5) {
-		// The edge covers what is behind it and gives little light of its own: a dark gap between tongues.
-		float edge = smoothstep(0.58, 0.78, d);
-		ALBEDO *= 1.0 - 0.6 * edge;
-		ALPHA = mix(ALPHA, 0.92 * a, edge);
-	}
+	float top = max(base.r, max(base.g, base.b));
+	vec3 hot = vec3(top, top * 0.86, top * 0.46);          // white gold (of a green fire: pale green)
+	if (v_kind > 1.5) {
+		ALBEDO = mix(mix(base, hot, 0.4) * 1.5, base * vec3(0.5, 0.12, 0.06), v_loop) * brightness;
+		if (v_loop > 0.94) discard;
+	} else {
+		vec2 g = floor(v_at / cube);
+		vec2 s = (g + 0.5) * cube;
+		float y = clamp((s.y - v_foot.y) / v_size.y, 0.0, 1.0);
+		// one pattern for all: it runs upward, drawn long, and its fine part tears the tips
+		float n = 0.68 * vnoise(vec2(s.x * 3.4, s.y * 1.3 - TIME * 2.7)) + 0.32 * vnoise(vec2(s.x * 8.0 + 9.0, s.y * 3.2 - TIME * 4.6));
+		float sway = (sin(TIME * 2.3 + s.x * 0.8 + s.y * 1.6) * 0.13 + sin(TIME * 4.9 + v_foot.z + y * 3.0) * 0.07) * y * y * v_size.y;
+		float x = abs(s.x - v_foot.x - sway) / v_size.x;
+		float w = 1.0 - pow(y, 1.25);
+		if (x > w + (n - 0.5) * (0.35 + 1.1 * y)) discard;
+		float heat = y * 1.12 + (0.5 - n) * 0.55 + x * 0.16 * y;       // 0 the foot .. 1 the tip
+		vec3 col = mix(base, hot, 0.78) * 1.45;
+		if (heat > 0.24) col = mix(base, hot, 0.42) * 1.3;
+		if (heat > 0.44) col = mix(base, hot, 0.12) * 1.15;
+		if (heat > 0.66) col = base * vec3(1.0, 0.72, 0.6);
+		if (heat > 0.88) col = base * vec3(0.72, 0.36, 0.3);
+		ALBEDO = col * brightness;
 	}
 }

@@ -15,6 +15,7 @@ var _queued_voxel := {}        # chunk -> ArrayMesh, built and not swapped in ye
 var _queued_fluid := {}        # chunk -> [liquid ArrayMesh or null, gas ArrayMesh or null]
 var _gas := {}                 # chunk -> MeshInstance3D of the gas surfaces (MatterView's _fluid holds the liquid)
 var _spots: Array = []
+var _heap: FireHeap = null
 var last_apply := {}           # {voxel, fluid, backlog} of the last apply (tests, perf report)
 var _aging: Array = []         # [node, age_s, life_s, fade (OmniLight3D energy at birth, or -1)]: bolt motes, flashes
 
@@ -31,7 +32,7 @@ static func build_all(r: MatterRegion) -> Dictionary:
 		flu[c] = _fluid_mesh(r, c, off)
 	r.sim.take_dirty_chunks()
 	r.sim.take_fluid_chunks()
-	return {voxel = vox, fluid = flu, spots = r.hot_spots(FIRE_LIGHTS)}
+	return {voxel = vox, fluid = flu, spots = r.hot_spots(FIRE_LIGHTS), heap_meshes = FireHeap.meshes()}
 
 
 ## Worker, right after a step: rebuilds dirty voxel chunks (nearest `eye` first) and changed fluid chunks until
@@ -55,7 +56,7 @@ static func build_after_step(r: MatterRegion, eye_local: Vector3, budget_ms: flo
 			break
 		pending_fluid.erase(c)
 		flu[c] = _fluid_mesh(r, c, off)
-	return {voxel = vox, fluid = flu, spots = r.hot_spots(FIRE_LIGHTS), backlog = r.sim.get_dirty_chunk_count(),
+	return {voxel = vox, fluid = flu, spots = r.hot_spots(FIRE_LIGHTS), heap = FireHeap.look(r), backlog = r.sim.get_dirty_chunk_count(),
 		ms = (Time.get_ticks_usec() - t0) / 1000.0}
 
 
@@ -85,6 +86,8 @@ func bind_prebuilt(r: MatterRegion, built: Dictionary) -> void:
 		add_child(o)
 		_lights.append(o)
 	_embers = _make_embers()
+	_heap = FireHeap.new().setup(mat_voxel, built.get("heap_meshes", []))
+	add_child(_heap)
 
 
 ## Main thread: takes a worker's build result (newer meshes replace queued older ones of the same chunk).
@@ -95,6 +98,8 @@ func queue_built(res: Dictionary) -> void:
 		_queued_fluid[c] = res.fluid[c]
 	if res.has("spots"):
 		_spots = res.spots
+	if _heap != null and res.has("heap"):
+		_heap.show_heap(res.heap)
 
 
 ## Main thread, each frame: swaps in up to swaps_per_frame finished meshes, moves the fire lights, ages the arcs.

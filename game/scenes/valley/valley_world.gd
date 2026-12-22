@@ -295,6 +295,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region = _RegionPagerT.new()
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
+		_lay_key = RegionLay.key_of(world_seed_val, settlement_id)
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in: Dictionary = SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
 		var tmarks := TownMarks.of(session)
@@ -1410,11 +1411,67 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 		var ok := (built_hamlet_idx == 0 and host_hamlet_idx == 0 and inside) if country else saved_idx == host_hamlet_idx
 		return {"ok": ok, "pos": pos, "in_dungeon": false, "why": "" if ok else "the record is of another place"}
 	if country or saved_idx == built_hamlet_idx:
-		return {"ok": true, "pos": pos, "in_dungeon": false, "why": ""}
+		var clear := laid_anew_clear(pos)
+		return {"ok": true, "pos": clear, "in_dungeon": false, "why": "" if clear == pos else "his country is laid anew and something stands there: on the nearest street"}
 	var at := hamlet_arrival(saved_idx)      # an old record from another hamlet's own valley: that hamlet's place here
 	if at == Vector3.INF:
 		return {"ok": false, "pos": pos, "in_dungeon": false, "why": "that hamlet is not in the open country"}
 	return {"ok": true, "pos": at, "in_dungeon": false, "why": "moved to the hamlet's place in the country"}
+
+
+var _lay_key := ""                    # RegionLay's key of this world
+
+
+## Whether this journey's country was laid just now though the save is older than its record (RegionLay): the towns are not
+## where they were when it was written.
+func laid_anew() -> bool:
+	if region == null or session == null:
+		return false
+	var lay := RegionLay.register(session)
+	return lay != null and lay.made_now.has(_lay_key)
+
+
+## Where someone saved at `p` stands (a player, a horse): there, unless the country was laid anew and a house, a wall or a
+## well has come to stand on that place; then on the nearest clear ground of a street or road. `room_m`: what he needs.
+func laid_anew_clear(p: Vector3, room_m := 0.6) -> Vector3:
+	if not p.is_finite() or in_dungeon(p) or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)) or not laid_anew():
+		return p
+	var p2 := Vector2(p.x, p.z)
+	var ctxs: Array = []
+	for rec: Dictionary in region.design.settlement_recs:
+		if (rec["pos"] as Vector2).distance_to(p2) < float(rec.get("radius", 80.0)) + 90.0:
+			var ctx := SettlementAnimals.clear_of(rec)
+			for w: Dictionary in rec.get("walls", []):          # (a gate is a way through)
+				if not bool(w.get("gate", false)):
+					(ctx["walls"] as Array).append(Rect2((w["pos"] as Vector2) - (w["half"] as Vector2), (w["half"] as Vector2) * 2.0))
+			ctxs.append(ctx)
+	if not _stands_in(ctxs, p2, room_m):
+		return p
+	var best := Vector2.INF
+	var ways: Array = region.design.plan.get("roads", []).map(func(r: Dictionary) -> PackedVector2Array: return r["points"])
+	for ctx2: Dictionary in ctxs:
+		for st: Array in ctx2["streets"]:
+			ways.append(st[0])
+	for way: PackedVector2Array in ways:
+		for i in range(1, way.size()):
+			var n := maxi(1, ceili(way[i - 1].distance_to(way[i])))
+			for k in n + 1:
+				var q := way[i - 1].lerp(way[i], float(k) / n)
+				if q.distance_squared_to(p2) < best.distance_squared_to(p2) and not _stands_in(ctxs, q, room_m) and ground_can_be_at(q.x, q.y):
+					best = q
+	if best == Vector2.INF:
+		return nearest_ground(p)
+	var to := Vector3(best.x, ground_y_at(best.x, best.y) + 0.3, best.y)
+	_arrival_note("the country is laid anew; what stood free at %s does not now: to the street at %s" % [_FallNetT.pos_str(p), _FallNetT.pos_str(to)])
+	return to
+
+
+static func _stands_in(ctxs: Array, p: Vector2, room_m: float) -> bool:
+	for ctx: Dictionary in ctxs:
+		for d: Vector2 in [Vector2.ZERO, Vector2(room_m, 0), Vector2(-room_m, 0), Vector2(0, room_m), Vector2(0, -room_m)]:
+			if SettlementAnimals.blocked(ctx, p + d, [], false):
+				return true
+	return false
 
 
 func _arrival_note(line: String) -> void:
