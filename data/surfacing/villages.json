@@ -3,7 +3,7 @@
  "schema_version": 1,
  "doc": "Cloud Y (docs/cloud/y/VILLAGES.md): the towns a journey reaches from the wayfarers' waystone while the wide country is off. One entry per place of the roster (ValleyMap.HAMLET_SLOTS key; the first place is the journey's home and has none). Read by game/world/wild/villages/valley_villages.gd. Braces are filled from the live Chronicle: {town} {home} {elder} {first} {lord} {realm} {good} {price} {home_price} {event}. States, worst first: siege, famine, unrest, poor, rich, plain. No two towns share a line (test_onward_villages checks every string under `towns`).",
  "rules": {
-  "doc": "hours: the elder stands at the post from/to (valley hour). rest_days: a town asks nothing new for this long after a trouble is answered. later_days: when the end of it is told. poor_below / rich_above: the settlement's prosperity. unrest_above: its unrest. grain_unit: Chronicle units in one measure given (ValleyDeeds.UNITS_PER_MEASURE).",
+  "doc": "hours: the elder stands at the post from/to (valley hour). rest_days: a town asks nothing new for this long after a trouble is answered. later_days: when the end of it is told. poor_below / rich_above: the settlement's prosperity. unrest_above: its unrest. folk_post: the post (belorgard_residents.json key) whose holder the elder names. grain_unit: Chronicle units in one measure given (ValleyDeeds.UNITS_PER_MEASURE).",
   "hours": [6, 22],
   "rest_days": 4,
   "later_days": 2,
@@ -13,7 +13,8 @@
   "unrest_above": 0.35,
   "gain_max_cp": 14,
   "news_max_days": 720,
-  "grain_unit": 400
+  "grain_unit": 400,
+  "folk_post": "maelis_coin"
  },
  "person_roles": {"guard": "role.guard", "baker": "role.artisan", "blacksmith": "role.artisan", "merchant": "role.merchant", "tavernkeep": "role.merchant", "priest": "role.priest", "noble": "role.noble", "farmer": "role.farmer"},
  "ui": {

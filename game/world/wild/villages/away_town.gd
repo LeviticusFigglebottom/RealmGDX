@@ -82,7 +82,8 @@ static func holder(seed: int, sid: int, culture: String, post: String, sex: Stri
 	var ent := AiData.key_id("%d:%s:%d" % [sid, post, attempt])
 	var first := SettlementPeople._name(culture, "given_f" if sex == "f" else "given_m", seed, ent)
 	var family := SettlementPeople._name(culture, "family_f" if sex == "f" and _has_rule(culture, "family_f") else "family", seed, ent)
-	return {"name": "%s %s" % [first, family], "first": first}
+	first = first.replace("~", "")                      # the name rules' mark for a word kept in small letters
+	return {"name": "%s %s" % [first, family.replace("~", "")], "first": first}
 
 
 static func _has_rule(culture: String, rule: String) -> bool:

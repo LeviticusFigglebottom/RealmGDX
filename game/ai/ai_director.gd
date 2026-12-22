@@ -499,7 +499,7 @@ func _sync_duelist() -> void:
 		return
 	if not combat.has_method(&"set_duelist_present"):
 		return
-	var on_post := residents.is_duelist_on_post()
+	var on_post := residents.is_duelist_on_post() and not AwayTown.is_away(valley)   # cloud Y: he drills the home town's yard only
 	residents.duelist_proxy = bool(combat.call(&"set_duelist_present", on_post))
 
 

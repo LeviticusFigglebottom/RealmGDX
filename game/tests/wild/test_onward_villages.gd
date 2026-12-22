@@ -164,13 +164,25 @@ func _of_home(s: Dictionary) -> Array[String]:
 		out.append("waiting " + cid)
 	for w: String in s["words"]:
 		for n: String in home_names + (["Belorgard", "Sunken Flagon", "Harrow's Stable", "Maud"] as Array[String]):
-			if w.contains(n):
+			if w.contains(n) and not w.contains("bound for"):      # a traveller on his way to Belorgard may say so
 				out.append(w)
 				break
 	return out
 
 
 # ------------------------------------------------------------------ the player's hands
+
+## Every word of the open card (title, body, facts, notice), "" when none is open.
+func _card() -> String:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card == null or not bool(card.call(&"is_open")):
+		return ""
+	var spec: Dictionary = card.get(&"_spec")
+	var out: Array[String] = [String(spec.get("title", "")), String(spec.get("subtitle", "")), String(spec.get("body", ""))]
+	for f: Dictionary in spec.get("facts", []):
+		out.append("%s: %s" % [f.get("k", ""), f.get("v", "")])
+	return "\n".join(out) + "\n" + String((spec.get("notice", {}) as Dictionary).get("text", ""))
+
 
 func _villages() -> ValleyVillages:
 	return ValleyLife.of(v).provider("villages") as ValleyVillages
@@ -202,18 +214,18 @@ func _take_road(idx: int) -> String:
 	var said := ""
 	for _i in 240:
 		await p.frames(5)
-		if v.session.active_settlement_id == int(v.session.valley_map.hamlets[idx]["settlement_id"]) and p.card_text() != "" and not p.card_ids().is_empty():
+		if v.session.active_settlement_id == int(v.session.valley_map.hamlets[idx]["settlement_id"]) and _card() != "" and not p.card_ids().is_empty():
 			break
 	for _i in 6:                                    # the arrival card, or a meeting on the road first
-		var txt: String = p.card_text()
+		var txt: String = _card()
 		if txt == "":
 			break
 		said += txt + "\n"
 		var ids: PackedStringArray = p.card_ids()
 		var pick := ""
-		for want: String in ["ok", "leave", "refuse", "pass", "ignore", "wave", "pay"]:
+		for want: String in ["ok", "ride", "listen", "leave", "help", "pay", "flee"]:
 			for id: String in ids:
-				if pick == "" and id.contains(want):
+				if pick == "" and id == want:
 					pick = id
 		if pick == "" or not await p.press_card(pick):
 			break
@@ -235,21 +247,21 @@ func _meet(tag: String, prefer: Array) -> Dictionary:
 		return {}
 	await p.key("E")
 	await p.frames(6)
-	var hello: String = p.card_text()
+	var hello: String = _card()
 	var pages := {}
 	for k: String in ["people", "trade", "news"]:
 		await p.press_card("ask:" + k)
 		await p.frames(4)
-		pages[k] = p.card_text()
+		pages[k] = _card()
 	var tr := ValleyVillages.trade_of(v.session)
 	_gate("VW3b." + tag, hello.contains(who) and String(pages["trade"]).contains(str(int(tr.get("price", -1)))) and pages["people"] != pages["trade"] and pages["news"] != pages["trade"],
-		"the card has the person, the people, the trade at the live board's price and the news", "%s %s cp | %s | %s" % [tr.get("good", ""), tr.get("price", ""), String(pages["people"]).left(150), String(pages["news"]).left(150)])
+		"the card has the person, the people, the trade at the live board's price and the news", "%s %s cp | %s | %s" % [tr.get("good", ""), tr.get("price", ""), String(pages["people"]).right(-20).left(240), String(pages["news"]).right(-20).left(200)])
 	await p.press_card("ask:trouble")
 	await p.frames(4)
-	var trouble: String = p.card_text()
+	var trouble: String = _card()
 	var tid := String(ValleyVillages.trouble_of(v, 0).get("id", ""))
 	var pick := ""
-	for want: String in prefer + p.card_ids():
+	for want: String in prefer + Array(p.card_ids()):
 		if pick == "" and p.card_ids().has("do:%s:%s" % [tid, want]):
 			pick = want
 		elif pick == "" and String(want).begins_with("do:"):
@@ -260,13 +272,13 @@ func _meet(tag: String, prefer: Array) -> Dictionary:
 	await p.frames(10)
 	var o := _villages().last_outcome.duplicate()
 	var rec: Dictionary = VillagesLog.of(v.session).town(0, v.session.active_settlement_id)
-	_gate("VW4." + tag, tid != "" and String(o.get("trouble", "")) == tid and p.card_text().contains(String(o.get("said", "~")).left(30)) \
+	_gate("VW4." + tag, tid != "" and String(o.get("trouble", "")) == tid and _card().contains(String(o.get("said", "~")).left(30)) \
 		and p.purse() - purse0 == int(o.get("money", 0)) and p.tick() - tick0 >= int(o.get("hours", 0)) * 60 - 15 and String(rec["choice"]) == pick and int(rec["regard"]) != 0,
 		"the trouble has a choice, and it costs and pays what the button said", "%s -> %s: purse %+d, clock +%d min, regard %d | %s" % [tid, pick, p.purse() - purse0, p.tick() - tick0, int(rec["regard"]), String(o.get("said", ""))])
 	await p.press_card("ask:back")
 	await p.press_card("ask:trouble")
 	await p.frames(4)
-	_gate("VW4b." + tag, not str(p.card_ids()).contains("do:"), "then the town asks nothing new for some days", p.card_text().left(160))
+	_gate("VW4b." + tag, not str(p.card_ids()).contains("do:"), "then the town asks nothing new for some days", _card().left(160))
 	await p.close_all()
 	return {"who": who, "hello": hello, "pages": pages, "trouble": trouble, "tid": tid, "pick": pick}
 
@@ -287,7 +299,7 @@ func _run() -> void:
 	await p.close_all()
 	await p.frames(120)
 	var home0 := await _survey()
-	_gate("VW0", not AwayTown.is_away(v) and (home0["waiting"] as Array).size() > 0 and not _of_home(home0).is_empty() and not str(home0["words"]).contains(ValleyVillages.ui("prompt").get_slice("{", 0)),
+	_gate("VW0", not AwayTown.is_away(v) and (home0["waiting"] as Array).size() > 0 and not _of_home(home0).is_empty() and ValleyVillages.entry(v).is_empty(),
 		"at home the home town's people are met and no elder", "%d names, waiting %s, %d prompts" % [home_names.size(), str(home0["waiting"]), (home0["words"] as Dictionary).size()])
 	var got := {}
 	for leg: Array in [["a", 1, ["measure", "keep"]], ["b", 3, ["days", "row"]]]:
@@ -359,12 +371,12 @@ func _run() -> void:
 	var e2 := ValleyVillages.entry(v)
 	var c2 := ValleyVillages.choice_by_id(ValleyVillages.trouble_by_id(e2, String(a.get("tid", ""))), String(a.get("pick", "")))
 	var later := ValleyVillages.fill(String(c2.get("later", "~")), ValleyVillages.vars_of(v))
-	var first: String = p.card_text()
+	var first: String = _card()
 	await p.close_all()
 	await p.frames(10)
 	await p.key("E")
 	await p.frames(6)
-	_gate("VW8", near2 and who2 == String(a.get("who", "")) and first.contains(later) and not p.card_text().contains(later),
+	_gate("VW8", near2 and who2 == String(a.get("who", "")) and first.contains(later) and not _card().contains(later),
 		"some days on the same person tells what came of it, once", first.left(300))
 	await p.close_all()
 	_gate("VW10", p.trap.count == 0, "no SCRIPT ERROR", str(p.trap.lines.slice(0, 6)))

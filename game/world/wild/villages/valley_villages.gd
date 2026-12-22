@@ -139,10 +139,10 @@ static func vars_of(x: Object) -> Dictionary:
 		"folk": keeper_name(s, sid)}
 
 
-## Somebody who keeps a stall there (the post of the second stall): the same name his stall carries.
+## Somebody who keeps a stall there (rules.folk_post): the same name his stall carries.
 static func keeper_name(s: ValleySession, sid: int) -> String:
 	var d: ValleyDeeds = s.deeds as ValleyDeeds
-	var id := d.person_by_key(AwayTown.key_in(sid, "maelis_coin")) if d != null else 0
+	var id := d.person_by_key(AwayTown.key_in(sid, String(rule("folk_post", "")))) if d != null else 0
 	return String(d.store.call(&"display_name", id)) if id != 0 else s.settlement_name(sid)
 
 
