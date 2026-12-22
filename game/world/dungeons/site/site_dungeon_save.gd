@@ -24,6 +24,9 @@ const STAGES := ["", "open", "done"]
 
 var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}
 var slots: Dictionary = {}           # player_slot (int) -> {site_id -> {SLOT_SETS, levels_visited: Array[int], stage}}
+## Cloud DB life after (SiteAfterLive): {day, sites: {site_id -> row}}; written as DUNG[255] `after` only when a site
+## has a row, so a save without it stays byte-equal.
+var after: Dictionary = {}
 
 
 ## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
@@ -266,7 +269,11 @@ func save_shared_dict() -> Dictionary:
 	for id: Variant in _sorted(shared.keys()):
 		sites[String(id)] = _canon_site(shared[id], SHARED_SETS, [], SHARED_FLAGS)
 		_canon_opt(shared[id], sites[String(id)], SHARED_OPT_SETS)
-	return {"schema_version": SCHEMA_VERSION, "sites": sites}
+	var out := {"schema_version": SCHEMA_VERSION, "sites": sites}
+	var aft := SiteAfter.canon(after)   # cloud DB life after: only when a site has a row
+	if not aft.is_empty():
+		out["after"] = aft
+	return out
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
@@ -275,10 +282,14 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	var dd: Dictionary = d
 	if dd.is_empty():
 		shared = {}
+		after = {}
 		return {"ok": true, "error": ""}
 	var ver := int(dd.get("schema_version", 0))
 	if ver < 1 or ver > SCHEMA_VERSION:
 		return {"ok": false, "error": "DUNG[255].site_dungeons schema_version %s" % str(dd.get("schema_version", "?"))}
+	var aft := SiteAfter.read(dd.get("after", {}))   # cloud DB life after
+	if not bool(aft.ok):
+		return {"ok": false, "error": "DUNG[255].site_dungeons.%s" % String(aft.error)}
 	if not (dd.get("sites") is Dictionary):
 		return {"ok": false, "error": "DUNG[255].site_dungeons.sites is not a Dictionary"}
 	var out := {}
@@ -289,6 +300,7 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		out[String(id)] = _read_site(row, _blank_site(), SHARED_SETS, [], SHARED_FLAGS)
 		_read_opt(row, out[String(id)], SHARED_OPT_SETS)
 	shared = out
+	after = aft.after
 	return {"ok": true, "error": ""}
 
 

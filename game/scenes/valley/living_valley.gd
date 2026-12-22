@@ -2550,6 +2550,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
+		if String(b.get("after_line", "")) != "":
+			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		hud.show_toast(line)
 	return rid
 
@@ -2962,7 +2964,7 @@ func interact_prompt() -> String:
 		"deeds_stall":
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return SiteAfterLive.mouth_prompt(session, String(world.site_dungeons.site_for_slot(int((t.get("rec", {}) as Dictionary).get("slot", 0))).get("site_id", "")) if world.site_dungeons != null else "", "[E] Go down into the %s" % String(t.get("name", "dark")))  # cloud DB life after
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":

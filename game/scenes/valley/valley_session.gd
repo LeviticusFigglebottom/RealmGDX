@@ -2041,6 +2041,9 @@ func advance_world_days(days: int = 1) -> Dictionary:
 		for sl: int in slot_list:
 			telemetry.record_session_tick(sl, n_days * 86400)
 	_CausalRipples.on_day_advanced(self, n_days, w_state)
+	var after_ch := SiteAfterLive.on_days(self)   # cloud DB life after: cleared places change hands over the days
+	if not after_ch.is_empty():
+		summary["site_after"] = after_ch
 	reconcile_purses()
 	return summary
 
@@ -3276,12 +3279,12 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 ## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
-		return site_dungeon_roster
+		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)   # cloud DB life after: plans as they stand now
 	var ov := _JourneyKnobs.overrides_of(self)
 	var knobs := DungeonRoster.resolve_knobs(ov)
 	if not region_plan.is_empty():
 		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
-		return site_dungeon_roster
+		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 	if chronicle != null and chronicle.has_method(&"get_sites"):
 		var world := {}
 		if chronicle.has_method(&"get_realms"):
@@ -3291,7 +3294,7 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 		if chronicle.has_method(&"get_year"):
 			world["year"] = int(chronicle.call(&"get_year"))
 		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
-	return site_dungeon_roster
+	return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 
 
 ## Returns SiteDungeonStory.hooks(plan, near) for `site_id`, or {} if not in the active roster.
@@ -3460,6 +3463,9 @@ func record_site_dungeon_progress(
 	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
 	if not (sd_rip.get("ripples", []) as Array).is_empty():
 		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()
+	var sd_after := SiteAfterLive.on_progress(self, site_id, action, out_sd)   # cloud DB life after
+	if not sd_after.is_empty():
+		out_sd["site_after"] = sd_after
 	return out_sd
 
 

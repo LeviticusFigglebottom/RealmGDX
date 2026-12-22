@@ -57,7 +57,7 @@ func roster() -> Dictionary:
 		return {}
 	var have: Variant = session.get(&"site_dungeon_roster")
 	if have is Dictionary and String((have as Dictionary).get("source", "")) == "region_plan" and (have as Dictionary).has("plans_by_site_id"):
-		return have as Dictionary
+		return SiteAfterLive.overlay_roster(session, have as Dictionary)   # cloud DB life after: plans as they stand now
 	var design: Variant = (world.get(&"region") as Object).get(&"design")
 	var rplan: Variant = (design as Object).get(&"plan") if design is Object else null
 	if not (rplan is Dictionary) or (rplan as Dictionary).is_empty():
@@ -227,6 +227,9 @@ func prefetch(slot: int, level := -1) -> bool:
 	var site := site_for_slot(slot)
 	if site.is_empty():
 		return false
+	if level < 0 and SiteAfterLive.stale(self, slot, site):   # cloud DB life after: the place changed since it was built
+		_drain(slot)
+		unmount(slot)
 	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
 	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
 	if slots.has(slot) and int(slots[slot].level) == lv:
@@ -586,6 +589,7 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 		var now := SiteFurnish.purpose_label(String(fr.use))
 		b["purpose_label"] = built_as if built_as == now else "%s (%s)" % [built_as, now]
 	b["story_line"] = String(SiteFurnish.furnish(st.plan).story_line) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
+	b["after_line"] = SiteAfterLive.banner_line(world.get(&"session"), String(st.site_id)) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""   # cloud DB life after
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
 	return b
