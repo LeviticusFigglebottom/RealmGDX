@@ -22,14 +22,14 @@ const TEXT_LARGEST := 1.75
 const SCALE_STEP := 0.05
 
 ## THE LIMIT, one row per text size, smallest text first: the smallest canvas the pages keep their words on at that
-## text size. A text size between two rows uses the larger one's row. Measured 2026-12-22 (UI_SCALE.md): the Title
-## side (Title, New Journey, Settings, creator, Realm Ledger) cuts nothing down to 1066x600 at text 1.0 and 1280x720 at
-## 1.75; the in-world pages start to lose words under 1280x720 at every text size, so today both rows are that.
-## To loosen the limit once those pages fit a smaller canvas: measure with tests/ui/ui_scale_grid.gd, change the
-## row, run test_text_fit_largest (it measures every row) and test_ui_scale_limit.
+## text size. A text size between two rows uses the larger one's row. Measured 2026-12-22 (UI_SCALE.md): no page of the
+## Title side or the world cuts a word on 1066x600 at text 1.0, 1.25, 1.5 or 1.75, so the interface goes to 150%.
+## To loosen the limit once the pages fit a smaller canvas: measure with tests/ui/ui_scale_grid.gd, change the row, run
+## test_text_fit_largest, test_text_fit_in_world and test_text_fit_world_cards (each walks every row) and
+## test_ui_scale_limit.
 const SMALLEST_CANVAS: Array[Dictionary] = [
-	{"text": 1.0, "canvas": Vector2(1280, 720)},
-	{"text": 1.75, "canvas": Vector2(1280, 720)},
+	{"text": 1.0, "canvas": Vector2(1066, 600)},
+	{"text": 1.75, "canvas": Vector2(1066, 600)},
 ]
 ## The table in force. Only a test puts another one here (to prove the limit follows the text size).
 static var table: Array[Dictionary] = SMALLEST_CANVAS

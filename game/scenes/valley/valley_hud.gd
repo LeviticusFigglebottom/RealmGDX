@@ -205,6 +205,7 @@ func _viewport_size() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	_layout()
+	_size_windows()
 
 
 func _hud_scale() -> float:
@@ -1696,6 +1697,9 @@ func _ensure_windows() -> void:
 func _size_windows() -> void:
 	if _book_modal == null:
 		return
+	# The sketch gives way on a small canvas; the words beside it scroll.
+	var canvas := _Metrics.canvas_size(get_viewport())
+	_map_canvas.custom_minimum_size = Vector2(minf(500.0, canvas.x * 0.42), clampf(canvas.y - 300.0, 160.0, 520.0) if canvas.y < 820.0 else 520.0)
 	for w: Control in [_book_modal, _ledger_modal, _wl_modal, _map_modal]:
 		w.call(&"configure", {text_scale = text_scale})
 	_book_ctrl.set_text_scale(text_scale)

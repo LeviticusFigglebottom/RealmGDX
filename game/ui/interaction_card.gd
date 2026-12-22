@@ -256,8 +256,10 @@ func _fit_body() -> void:
 	var cap := minf(_max_size().y, Metrics.safe_rect(canvas).size.y)
 	var left := maxf(0.0, cap - base)
 	var picks := choice_box.get_combined_minimum_size().y if choice_box.visible else 0.0
-	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(0.0, left - minf(need, BODY_KEEP_H)))
-	_scroll.custom_minimum_size.y = clampf(need, 0.0, left - _choice_scroll.custom_minimum_size.y)
+	# On a low canvas both keep something: the words at least two lines, the choices at least one whole.
+	var one := float(Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)) * 1.4 * 2.0
+	_choice_scroll.custom_minimum_size.y = minf(picks, maxf(minf(left - minf(need, one), one * 1.6), left - minf(need, BODY_KEEP_H)))
+	_scroll.custom_minimum_size.y = clampf(need, 0.0, maxf(0.0, left - _choice_scroll.custom_minimum_size.y))
 	_fitting = false
 
 

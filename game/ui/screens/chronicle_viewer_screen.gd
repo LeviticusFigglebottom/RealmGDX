@@ -851,6 +851,8 @@ func _ensure_ui() -> void:
 	_filter_btn.custom_minimum_size = Vector2(170, 0)
 	_filter_btn.pressed.connect(cycle_filter_mode)
 	search_row.add_child(_filter_btn)
+	_filter_btn.focus_neighbor_left = _filter_btn.get_path_to(_search_edit)       # also when the field has a line of its own
+	_search_edit.focus_neighbor_bottom = _search_edit.get_path_to(_filter_btn)
 
 	_clear_btn = Button.new()
 	_clear_btn.name = "ClearSearchBtn"

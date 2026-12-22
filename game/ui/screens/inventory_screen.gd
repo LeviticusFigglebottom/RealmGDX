@@ -1222,6 +1222,25 @@ func _render_item_card() -> void:
 		var db := _card_button("DropActionButton", tr_key("ui.inv.btn_drop"), false)
 		db.pressed.connect(func() -> void: drop_selected())
 		btn_row.add_child(db)
+	_link_pack_to_tag.call_deferred()
+
+
+## Right from the end of a row of the pack or the hands leads to the tag's first button, also when the tag's buttons are
+## scrolled out of sight (the engine's focus search passes over what is clipped).
+func _link_pack_to_tag() -> void:
+	var row := _card_box.get_node_or_null(^"CardActions") if _card_box != null else null
+	var first: Button = null
+	for b: Node in (row.get_children() if row != null else []):
+		if b is Button and not (b as Button).disabled and not b.is_queued_for_deletion():
+			first = b as Button
+			break
+	for box: Control in [_bag_list, _quick_row, _spell_row]:
+		var kids := box.get_children().filter(func(n: Node) -> bool: return n is Button and not n.is_queued_for_deletion())
+		for i in kids.size():
+			var k := kids[i] as Button
+			var ends := i == kids.size() - 1 or (box == _bag_list and _bag_list.columns > 0 and i % _bag_list.columns == _bag_list.columns - 1) \
+				or (box != _bag_list and (kids[i + 1] as Control).position.y > k.position.y + 1.0)
+			k.focus_neighbor_right = k.get_path_to(first) if ends and first != null and k.is_inside_tree() else NodePath()
 
 
 func _card_button(p_name: String, text: String, primary: bool) -> Button:

@@ -38,6 +38,10 @@ func _run() -> void:
 		await h.set_row(float(row["text"]), row["canvas"])
 		h.row_tag = "%.2f %dx%d " % [h.TEXT_MAX, h.CANVAS.x, h.CANVAS.y]
 		_cards = 0
+		# Mid-morning on every row: the stalls are kept and people are about (they shut at dusk, where a journey begins).
+		v.atmosphere_rig.set_hour(10.0, true)
+		v.ai_director.set_hour(10.0)
+		await h.settle(40)
 		await _road_choice()
 		await _talk()
 		await _stall()
@@ -174,6 +178,7 @@ func _stall() -> void:
 		if _card() != null:
 			opened = true
 			break
+		print("    stall %d: prompt '%s', target %s, hour %.1f" % [i, v.interact_prompt(), str(v.interact_target().get("id", "")), v.atmosphere_rig.get_hour()])
 	h.ok(opened, "TC1 pad X at a stall opens its card")
 	if opened:
 		await _fit_card("TC1 stall")
@@ -262,10 +267,10 @@ func _longest_card() -> void:
 		"TF1 planted fault: the card's words on one clipped line are caught (%d found)" % found.size())
 	body.clip_text = false
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	c.set(&"text_scale", 1.0)
+	c.set(&"text_scale", h.TEXT_MAX * 0.9)
 	c.call(&"configure_card", {"title": "The Smithy", "body": "The forge is hot.", "choices": []})
 	h.ok(not is_equal_approx(float((c.get(&"window") as Control).get(&"text_scale")), h.TEXT_MAX),
-		"TF2 planted fault: a card left at text 1.0 fails the text-size check")
+		"TF2 planted fault: a card left at another text size fails the text-size check")
 	c.set(&"text_scale", h.TEXT_MAX)
 	await _shut_card()
 
@@ -360,6 +365,6 @@ func _arrival() -> void:
 	var veil := card.get(&"veil") as Node
 	await h.settle(2)
 	await h.fit("TR2 arrival card", veil.get(&"_root") as Control)
-	h.ok((veil.get(&"_line") as Label).get_theme_font_size(&"font_size") > 26, "TR2 its words follow the player's text size")
+	h.ok((veil.get(&"_line") as Label).get_theme_font_size(&"font_size") > (26 if h.TEXT_MAX > 1.05 else 25), "TR2 its words follow the player's text size")
 	(card.get(&"clock") as Object).call(&"released", 1)
 	card.call(&"update", 0.0)

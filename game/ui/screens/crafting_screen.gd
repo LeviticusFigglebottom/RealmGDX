@@ -1022,6 +1022,11 @@ func _ensure_ui() -> void:
 	bench_panel.size_flags_stretch_ratio = 1.0
 	bench_panel.clip_contents = true
 	split.add_child(bench_panel)
+	# Little room for large words: the bench, whose option lists cannot wrap, takes more of the page.
+	var share := func() -> void: bench_panel.size_flags_stretch_ratio = 1.5 if size.x / maxf(text_scale, 0.1) < 600.0 else 1.0
+	resized.connect(share)
+	theme_changed.connect(share)
+	split.sort_children.connect(share)
 
 	var bench_scroll := ScrollContainer.new()
 	bench_scroll.name = "BenchScroll"
@@ -1097,7 +1102,7 @@ func _ensure_ui() -> void:
 	_folds_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_folds_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_folds_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_folds_lbl.clip_text = true
+	_folds_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fold_row.add_child(_folds_lbl)
 
 	_folds_inc_btn = Button.new()
