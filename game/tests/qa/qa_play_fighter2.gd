@@ -179,9 +179,19 @@ func _run() -> void:
 	p.log_row("SAMPLE 5h-ish", "played %d | %s" % [p.played_min(), full(p)])
 	# Nights at the Flagon, the yard and the drill-master by day, to 30 hours.
 	var guard := 0
-	while p.played_min() < 1800 and guard < 6:
+	while p.played_min() < 1800 and guard < 10:
 		guard += 1
-		await p.sleep_flagon()
+		var slept := await p.sleep_flagon()
+		if slept <= 0:
+			# Broke (the room is 12): a player who found the forge earns the room there, then tries again.
+			await p.go(Vector3(17.5, 0, 18), 0.4, false)
+			for i in 2:
+				var p0 := p.purse()
+				var hp_s := p.hud_prompt()
+				await p.key("E")
+				await p.frames(20)
+				p.log_row("broke: E at the smithy for the room (HUD '%s')" % hp_s, "purse %+d | %s" % [p.purse() - p0, full(p)], "key")
+			continue
 		var m := posmod(p.tick(), 1440)
 		if m >= 6 * 60 and m < 19 * 60:
 			await p.go(POST, 1.4)

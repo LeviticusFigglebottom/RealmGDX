@@ -331,3 +331,47 @@ at the hour they came); quick load (F9) after the quick save.
 0 SCRIPT ERRORs and 0 push_errors in the first-timer run 2, the explorer and the fighter run 1 (`errors` in each
 JSON). Warnings: 8,508 FALL-THROUGH warnings in the first-timer's run 1 (finding 3).
 
+
+## Round 2 (same tree, same seed 11; nothing merged)
+
+New drivers, all keys through the real scene as in round 1 (`how.tp = 0`, `how.code = 0` in every JSON; the
+stepping fallback is still counted as `step`):
+
+| Driver | What | Run |
+| --- | --- | --- |
+| `game/tests/qa/qa_play_repro.gd` | repros (b)-(e): F5 on the green, F9 after walking off; the barrow held-W test; sleep at 23:50; E wherever the HUD names the barrel | ~10 min |
+| `game/tests/qa/qa_play_repro2.gd` | repro (a) the forge from the spot where the HUD says *"[E] Work at the Smithy"*; (e) F5 inside a real barrow fight, fight on, F9 | ~5 min |
+| `game/tests/qa/qa_play_fighter2.gd` | the fighter past round 1: post, drill-master, the barrow, the wolf den, the roads, losing on purpose, the healer, nights to 30 h | ~15-25 min |
+| `game/tests/qa/qa_play_firsttimer60.gd` | the first-timer's first 60 game minutes; first 20 toasts and first 20 prompts in order (`QA_BLIND_E=1`: E at the quest's door even without a prompt) | ~2-5 min |
+
+`qa_play_lib.gd` gained `prompt_log` (each prompt the first time it shows, with the minute) and `seek()` (walk by
+keys round a wall: when W toward the goal stops gaining, try 45/90/135 degrees off for a second each). Neither
+changes what the round 1 drivers do.
+
+### Round 1's key bugs, re-verified
+
+| # | Round 1 finding | Round 2 | Evidence |
+| --- | --- | --- | --- |
+| a | Forge shift: no cap, no time (fighter F1) | **CONFIRMED, identical numbers** | `repro2`: at (17,18), HUD *"[E] Work at the Smithy"*, pick `''`, `legacy_key_action` = `forge`. E x5: purse **+26, +26, +26, +27, +27** (130 -> 262), sky clock +0/+1/+0/+0/+0, Chronicle +0 every press, craft skill 40.0 -> 41.5 -> 43.0 -> 44.5 -> 46.0 -> 47.5, journal +1 a press, toast *"You put in a shift at the forge. The smith pays you, and the work goes to market."* Path: `living_valley.gd:3053-3060` submits `day_labour` straight away. One step west, at (15,18), the HUD says *"[E] Descend into Hollowbone Barrow"* and E goes down (the HUD and the key agree there). |
+| b | E under the barrel's prompt sleeps the night (first-timer 1) | **CONFIRMED** (1 spot of 4) | `repro`, day 2: at (-19.7,-13.2) HUD *"[@interact] Step up on the performer's barrel"*, pick `''`, legacy `rest`: E -> **clock +480, purse -12**, no card, toast *"You take a room for the night and sleep..."* (07:02 -> 15:05, a sleep by day). At (-18.4,-14.1), (-18.9,-15.7), (-17.3,-14.9) the same prompt opened *"The performer's barrel / A crowd of 3 would hear you now."* At (-17.3,-14.9) the HUD said barrel while the pick said *"[E] Ask Ser Alden of Oakhaven to join you"* (E opened the barrel). Cause unchanged: `valley_family.gd:1066-1076 try_interact` yields to a nearer talker, then `legacy_key_action` rests (`living_valley.gd:3082`). |
+| c | Sleep at 23:54 skips a day (explorer 1) | **REFUTED as stated; CONFIRMED with its real cause** | `repro`: sleep at **23:50** with the Chronicle at 23:00 (day-min 1380) woke **07:00 day 2, sky +430, Chronicle +480**: correct. The day is lost only when the Chronicle runs *ahead* of the sky. What puts it ahead is a defeat: `valley_defeat.gd:138-140` advances the living clock `hours * 60` but never moves the sky (`AtmosphereRig.set_hour`), unlike `valley_orientation.gd:128-131`. `fighter2`: downed in the barrow at sky 18:54, Chronicle day-min 1080 -> **1380 by 19:02** (sky +8 min); at 19:36 the Chronicle read 03:00 next day, at 23:38 it read 07:00, after the lookout defeat 11:00, at 00:26 sky it read 12:00 (**12 h ahead**). `sleep_until_morning` (`valley_orientation.gd:118`) then lands a day late. Round 1's explorer had been downed at 23:40 just before his 23:54 sleep: same chain. |
+| - | "Hours have passed" after 4 minutes (explorer 3) | **CONFIRMED, same cause** | `fighter2`: toast *"Someone found you and tended your hurts. Hours have passed."* at 18:56; sky clock 18:54 -> 19:02; `last_defeat.hours` = 4 (Chronicle +5 h). The player sees an evening sky and a clock that did not move. |
+| d | Walking in the barrow by keys leaves the level (first-timer 3) | **REFUTED: a driver artifact** | `repro`: from the barrow entry (8201,-10) W held 10 s at four headings (0/90/180/270 degrees): moved 2.1/1.5/4.2/2.7 m, the walls stopped him every time, y stayed 2.5, **0 warnings** (no FALL-THROUGH). Round 1's 469 m walk came from the drivers' stepping fallback (`LifeJourney.walk_to`, `tests/life/life_journey.gd:50-62`, which sets the position through walls at y 0 toward a *town* spot) - not from keys. The fall net's 8,508 lines were it fighting the stepping each frame. No game bug found here. |
+| e1 | F9 never pressed in round 1 | **WORKS** (one nit) | `repro`: F5 on the green at 18:00 (*"Journey saved."*), walked off and went down the barrow, F9 at 18:08 -> back at (5,16) in town, out of the barrow, purse 130, 0 errors, toast *"Journey restored."*. Nit: the **sky clock does not go back** (18:08 stays 18:08; the Chronicle was in the same hour so it could not show). **A 28.8 s frame** on F9 (30.7 s in `repro2`). |
+| e2 | F5 in a fight, then F9 | **WORKS** | `repro2`: in the barrow 1.6 m from a foe, 3 swings, F5 (hp 100, 5 foes, 12 item kinds); fought on 8 min to **hp 19, 3 foes killed, +Shiny Hoard, +Stolen Tools**; F9 -> still below ground at the save spot, **hp 100, 5 foes back, the two loot items gone**, the fight resumes (hp 76 -> 65 within 5 s). Sky clock again not restored (18:29 saved, 18:37 after). |
+
+### Fighter, round 2 (`qa_play_fighter2.gd`, every rule on)
+
+| Time | Place | Action | Result |
+| --- | --- | --- | --- |
+| 18:09 | timber post | 8 left-mouse swings, arming sword | **no skill change** (round 1 confirmed) |
+| 18:14 | drill-master | E, `lesson_blade` | -120 (130 -> **10**), *"Your blade work improves: level 26."*; second click *"The lesson is 124 copper and your purse will not cover it."* |
+| 18:22 | barrow | E | *"You go down into the Hollowbone Barrow."*, 5 foes in sight |
+| 18:36-18:54 | barrow | `seek` by keys round the walls, left mouse | the foes sit behind walls: first round 0 swings; hp 100 -> 56 -> 6 (*"A goblin flings its torch at your feet."*), 4 swings, **down** |
+| 18:56 | barrow | (down 2.5 s) | `last_defeat` = `{outcome: rescued, victor: environment, hours: 4, hp: 0.5, coin_taken: 0}`, toast *"Someone found you and tended your hurts. Hours have passed."*; **he wakes where he fell, among the same five, with 1 s of grace** (`living_valley.gd:4268-4270`), hp 50 -> 16 -> 0: **down again** (`_defeat_seq` 2) |
+| 19:02 | barrow | E | up into Belorgard **at hp 0, still downed**; a second *"Someone found you..."* toast at 19:03 |
+| 19:36-19:41 | wolf den (116,136) | fight by keys | 9 foes; 26 swings, 3 killed, blade 28 -> 30 (*level 28*, *level 29* toasts), hp 50 -> 33; no prompt, no card at the den (19:36) |
+| 19:45-22:55 | hunting ground, mill road, east highroad | W, E on fresh prompts | met: boar, the hunting ground (`buy:bow` refused at 10 copper, no words why), the Hunter's Trailhead (`inspect_spoor`: *"Red Deer · Cloven Hoofprint [chevron_hoof ^V] · Fresh 96% · Conf 83%"*), the river (*"Your lungs burn. Swim up!"* on the mill road again), Odile Vane, **pilgrims** (`wild:2`, choices `talk, help, rob, avoid`; *"You walk with them a mile. Their leader says: They say Rosiaholt is starving."*), a fox. **No highwaymen in 3 h 10 of road** (and no card with a `fight` choice) |
+| 23:38 | bandit lookout | stand still among them (lose on purpose) | down in 16 s; **robbed twice** (two downs again: `_defeat_seq` 3 -> 4): `{outcome: robbed, victor: brawl, hours: 2, hp: 0.25, coin_taken: 2}`, *"You come to with a lighter purse."*; purse 7 -> 2, hp 25, needs *Hungry*; sky +21 min, Chronicle +4 h |
+| 00:26 d2 | Edyth's cottage (-23,13) | E on *"[@interact] Matron Edyth, the healer"* | card *"Matron Edyth Barrow / You look hale enough to me. Come back if a fever takes you."* **at hp 25 of 100**, no buttons |
+| 00:33 | Flagon forecourt | E (no prompt shown) | *"The innkeeper shakes their head: a room is 12 copper and your purse cannot pay it."* - the fighter is broke after one lesson and one defeat; run 1 of this driver stopped here at 393 played minutes |

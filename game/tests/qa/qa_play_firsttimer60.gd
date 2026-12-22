@@ -3,7 +3,7 @@ extends SceneTree
 ## (defaults, reads nothing, E on every prompt, the first button on every card, the panel keys at about 20 minutes),
 ## then the counts per ten minutes and the first 20 toasts and the first 20 prompts in the order the HUD showed them.
 ##
-## Run: godot --headless --path game --script res://tests/qa/qa_play_firsttimer60.gd   (about 5 min)
+## Run: [QA_BLIND_E=1] godot --headless --path game --script res://tests/qa/qa_play_firsttimer60.gd   (about 5 min)
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const FT := preload("res://tests/qa/qa_play_firsttimer.gd")
@@ -27,7 +27,12 @@ func _run() -> void:
 	p.doing = "to the Flagon's door (the first quest)"
 	var via := await p.go(Vector3(-22, 0, -14.4), 2.0)
 	p.log_row("at the Flagon forecourt", "HUD '%s', pick '%s'" % [p.hud_prompt(), p.v.interact_prompt()], via)
-	await p.use_prompt(QP.first_choice, "(the quest's door)", 2)
+	# Run A (QA_BLIND_E=1): E at the door even with no prompt on screen, as the journal's objective invites; the
+	# default run B presses E only under a prompt, so the hour is not slept through.
+	if p.hud_prompt() != "" or OS.get_environment("QA_BLIND_E") == "1":
+		await p.use_prompt(QP.first_choice, "(the quest's door)", 2)
+	else:
+		p.log_row("no prompt at the quest's door: E not pressed (run B)", "legacy fallback here: '%s'" % String(p.v.legacy_key_action(p.v.player_actor.global_position)))
 	await p.roam(FT.TOWN.slice(0, 4), 20, QP.first_choice, 40.0)
 	for k: String in ["I", "J", "M", "K", "F1", "L"]:
 		await p.peek_panel(k)
