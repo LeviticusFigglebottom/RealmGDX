@@ -1090,7 +1090,7 @@ func poll(dt: float) -> void:
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
 	var sprint := sprint_active and az > 0.0
 	var swimming := actor.is_swimming
-	_state(&"move", {"dir": move_dir.snapped(Vector3.ONE * 0.0001), "sprint": sprint})
+	_state(&"move", {"dir": move_dir.snapped(Vector3.ONE * 0.0001), "sprint": sprint, "ahead": az > 0.0})
 	_state(&"crouch", {"on": false if swimming else crouch_active})
 	if actor.swim_controller != null and (swimming or actor.in_water):
 		var swim_v := float(_pressed(&"jump")) - float(crouch_active)
