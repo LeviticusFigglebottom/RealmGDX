@@ -182,8 +182,12 @@ func _coin(lv: LivingValley) -> int:
 ## Shifts at the forge until the purse holds `want` (the interact key, standing 4 m from the anvil).
 func _earn(lv: LivingValley, want: int) -> int:
 	var sm := lv.world.smithy_pos
-	var spot := sm + Vector3(4.0, 0.0, 0.0)
-	await _stand(lv, spot, sm)
+	# Where the HUD offers the shift (one rule for E: QA audit 1 item 3; the craft forge and the farrier stand close by).
+	for k in 16:
+		var a := TAU * float(k) / 16.0
+		await _stand(lv, sm + Vector3(sin(a), 0.0, cos(a)) * 4.0, sm)
+		if lv.hud != null and lv.hud.prompt_text().contains("Work at the Smithy"):
+			break
 	var shifts := 0
 	while _coin(lv) < want and shifts < 80:
 		var c0 := _coin(lv)
