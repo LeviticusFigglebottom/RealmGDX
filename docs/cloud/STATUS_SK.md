@@ -2,18 +2,25 @@
 
 ## Now
 
-| Part | Branch | Commit | State | Gates | PC must look at |
-| --- | --- | --- | --- | --- | --- |
-| all (merge of every part) | `claude/cloud-sk-all` | see log | GATING | lints all green (skill_trees 0, theme = baseline 12949, l10n 0/0, key_usage 0, raw_rng 0, input 0, save_audit OK, config_reach 0 errors, fork_drift fresh); `test_sk_book` 10/10, `test_sk_bots` 6/6, keys tests running in sequence | `docs/cloud/sk/REACH.md` (index + photo list), `CURVES.md` |
-| 0 engine, rules, bridge, lint | `claude/cloud-sk-trees` | `053c952f` | merged into all | `test_sk_trees_live` 11/11 on all | `docs/cloud/sk/DESIGN.md` |
-| 1 might: blade, heavy, polearm | `claude/cloud-sk-might` | `e0a54924` | READY (part), merged | MIGHT 11/11, keys 12/12 | `docs/cloud/sk/reach/might.md` |
-| 2 finesse: short, ranged, riding | `claude/cloud-sk-finesse` | `f1ea581c` | READY (part), merged | FIN 12/12, keys 9/9 | `reach/finesse.md` |
-| 3 grit: unarmed, athletics, smithing | `claude/cloud-sk-grit` | `df7685ca` | READY (part), merged | GRIT 12/12, keys 9/9 | `reach/grit.md` |
-| 4 wits: roguery, scouting, tactics, engineering | `claude/cloud-sk-wits` | `c457bdc9` | READY (part), merged | WITS 13/13, keys 31/31 | `reach/wits.md` |
-| 5 presence: charm, leadership, trade | `claude/cloud-sk-presence` | `d3aaf045` | READY (part), merged | PRES 15/15, keys 7/7 | `reach/presence.md` |
-| 6 lore: medicine, stewardship, elements, mysteries | `claude/cloud-sk-lore` | `b60867d2` | READY (part), merged | LORE 13/13, keys 16/16 | `reach/lore.md` |
-| 7 screen model, teachers, books, paths | in all | - | merged | TR 11/11 | `SkillTreeModel` to draw |
-| 8 bots, curves | in all | - | merged | BOT 6/6 | `CURVES.md` |
+**`claude/cloud-sk-all` @ `d187dcf9f` is READY for the PC** (all eight parts merged; contains `origin/claude/cloud-z-all`
+`fbef13500` and `origin/claude/overhaul-integration`; gates green on this merge). SK itself changes no `chronicle/`,
+`gdx*` or schema (the base does: the PC's DLL rebuild is the base's). Headless Linux only: nothing is GPU-verified.
+
+| Part | Branch | State | Gates on `d187dcf9f` | PC must look at |
+| --- | --- | --- | --- | --- |
+| 0 engine, rules, bridge, lint | `claude/cloud-sk-trees` -> all | READY | `test_sk_book` 10/10; `skill_trees_lint` 0 (tests 15/15, planted faults) | `docs/cloud/sk/DESIGN.md` |
+| 1 might: blade, heavy, polearm | `claude/cloud-sk-might` -> all | READY | MIGHT 11/11, keys 12/12 | `docs/cloud/sk/reach/might.md` photo list |
+| 2 finesse: short, ranged, riding | `claude/cloud-sk-finesse` -> all | READY | FIN 12/12, keys 9/9 | `reach/finesse.md` |
+| 3 grit: unarmed, athletics, smithing | `claude/cloud-sk-grit` -> all | READY | GRIT 12/12, keys 9/9 | `reach/grit.md` |
+| 4 wits: roguery, scouting, tactics, engineering | `claude/cloud-sk-wits` -> all | READY | WITS 13/13 (one run crashed in the engine's threads, `propagate_notification` from a worker, signal 11: the base's threaded voxel code; the rerun passed), keys 31/31 | `reach/wits.md` |
+| 5 presence: charm, leadership, trade | `claude/cloud-sk-presence` -> all | READY | PRES 15/15, keys 7/7 | `reach/presence.md` |
+| 6 lore: medicine, stewardship, elements, mysteries | `claude/cloud-sk-lore` -> all | READY | LORE 13/13, keys 16/16 | `reach/lore.md` |
+| 7 screen model, teachers, books, paths, reach | all | READY | `test_sk_trees_live` 11/11; `test_sk_reach_player` 8/8 (clicks from Title, keys through `Input.parse_input_event`); `test_life_skills` 13/13 | `SkillTreeModel` to draw; `docs/cloud/sk/REACH.md` photos 1-4 |
+| 8 bots, 30 days, curves | all | READY | `test_sk_bots` 6/6 | `docs/cloud/sk/CURVES.md` |
+
+Other gates on `d187dcf9f`: `data_tools_ci` 80/80 (skill_trees gates included); theme_lint = baseline 12978, 0 T01/T02/T03;
+l10n `--strict` 0/0; key_usage 0; raw_rng 0; input_lint `--strict-raw` 0; save_audit `--check` OK; fork_drift fresh;
+config_reach 0 errors; public_lint 0. Not run: the full `-Profile core` sweep.
 
 Headless Linux only: nothing here is GPU-verified.
 
@@ -72,3 +79,11 @@ Headless Linux only: nothing here is GPU-verified.
   homestead's camp now only at night beside the engineering plan fee, the stall's till-share theft beside the
   roguery lift key). **The base changes `chronicle/`** (z-all's, not SK's): Linux toolchain rebuilding now, then
   the full SK sequence; the PC rebuilds DLLs for that base anyway. SK itself touches no `chronicle/`, `gdx*` or schema.
+- 20:40 UTC: READY. Final base merges brought N's inn card (E by the Flagon asks first: Sleep by night, wait for
+  dusk by day): the parts' tests now take the night that way (`game/tests/sk/sk_night.gd`); presence rests where the HUD
+  says Rest. Open, for the owner and other lanes: (1) the K sheet still shows WeaponSkills' cards: it should draw
+  `SkillTreeModel` (PC lane); (2) books and teachers for the fourteen non-weapon skills are API only (no place yet);
+  (3) presence asks whether `DialogueService.attitude_score`'s fixed speech 30 should read the charm level; (4) grit
+  proposes the tree become smithing's one level (StationCraft and TradeSkills read it); (5) `CompanionParty`'s hard cap
+  of 4 blocks a companion-cap perk; (6) some live tests still top up the purse once or seed a level near a tier, each
+  said in its header.
