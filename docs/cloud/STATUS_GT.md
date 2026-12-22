@@ -1,29 +1,39 @@
 # STATUS GT (cloud test runner)
 
+## Handoff
+GT read INBOX_GT only at 20:15 UTC (it should have read it at every look): the split of lanes (GT3/GT4), "no core with GT" and the 10:40 ET handoff were missed, so GT kept taking every request until 20:15 UTC, ran cores that were GT2's, and overwrote some GT3/GT4 answers (restored in 6a3036ae, appended under "Restored"). GT has now stopped: nothing of GT's is running, its private queue is emptied, all requests are left in docs/cloud/gate for the other sessions.
+
+**Toolchain and runs (exact commands, per request, one worktree each)**
+```
+git -C <repo> worktree add --detach <wt> <commit>
+cd <wt> && bash tools/ci/cloud_linux_toolchain.sh            # cold 11 min once; then ~30-120 s (.so cached by source hash, Godot in ~/.cache/realmgdx-cloud)
+export GODOT_EXE=$HOME/.cache/realmgdx-cloud/godot/godot GODOT=$GODOT_EXE   # GODOT is needed by shipped_cache_check.sh (else exit 127)
+bash tools/ci/run_godot_headless_ci.sh --profile full --only <suite> --skip-python -q --timeout 1500 --logs <dir>   # suites that are rows of the .ps1 (full profile also has m6 etc.)
+XDG_DATA_HOME=$(mktemp -d) timeout 1500 $GODOT_EXE --headless --path game --script res://<path>/tests/<suite>.gd  # suites that are NOT rows of the .ps1 (most lane suites): find game -name '<suite>.gd'; bare names -> test_<name>.gd
+bash tools/ci/data_tools_ci.sh ; bash tools/ci/overhaul_checks_ci.sh ; GODOT=$GODOT_EXE bash tools/ci/shipped_cache_check.sh
+fight_log: XDG_DATA_HOME=$(mktemp -d) nice -n 19 $GODOT_EXE --headless --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=.. policy=.. runs=30 arm=.. wall=14000 out=<ABSOLUTE log dir>   (SUMMARY lines are only in the out file, never on stdout)
+```
+**Guards and memory (15 GB box, 4 cores)**
+- 1500 s guard per suite (900 was too short under load for test_dungeon_space, test_house_room, test_site_dungeon_build).
+- Memory: at most ~4 Godot processes at once. fight_log ~2.2 GB each, test_ride_roads ~3.5 GB, test_region_valley_build ~5 GB (run it alone with >= 11 GB free: it passed alone on 21dca578, 2d5a44f4, 5c598099, c81b4851, a305a120, peak 4.5-5.5 GB). Over that the kernel kills (exit 137) whatever is largest.
+- Disk: ~1.2 GB per worktree; remove answered worktrees (50 of them filled the allowance once).
+**Suites that hang or need care**
+- test_weapon_fit: prints its checks then never exits on Linux after quit() (ae62fb98 .. 2e18254d era); exits on ff18795d and later.
+- test_site_dungeon_play: no result in 900 s under load (prod-dungeons a4f0dfa3).
+- fight_log aldric: Godot signal 11 after "caller thread can't call propagate_notification()" in 3 of 8 table runs on prod-weapons 3aecfd70; 0 deaths in 20 gdb + 3 plain runs (knife+arming_sword, runs=10) on 0fe2778b/b8e3e3d3.
+- timing checks (valley_mounts PERF, horse_ride PERF, hamlet_resident_lod ratio, granary 33 ms, ai_round_three PERF, settlement_people 50 ms) miss under load: numbers, not verdicts.
+**Known reds of bases (sha)**
+- trial-stage3 295bef01: quests M4-Q2 golden; save_audit 2 unmapped tool writes. c950405d: core 188/193 (R0-05 digest banner, crime_chain witnesses, talk_face_hamlet H1).
+- overhaul-integration ae62fb98: test_creatures BAKED shard_wraith stale on Linux (passes on Windows).
+- cloud-u-all 180d6825: test_valley_site_dungeon_mount SM8 (Block_* node survives unmount); again on look-voxel-crash-fix c73fa675.
+- cloud-ct-work 7e1c3003: test_life_law LW19/LW21; test_walk_smooth horse@144.
+- shared line around 17:00-19:00 UTC: op_lint 105 open operators, raw_rng R01 bench_crowd.gd, save_audit face_dump/region_tour/head_stage, world_grammar golden (green again on prod-weapons ff18795d).
+**Queue as GT leaves it**: every REQ up to 1222_201004 has a RES from some runner except those listed here as not begun by GT: 192747_dungeons (GT3 answered), 193734_lead (GT4), 183954_worldgen (GT3), 201004_homeland (GT3), 192948_weapons-back (part 1 by GT; jobs 2-3 not run), 095805_perf-typed2 (GT's core run stopped: GT2's), 153723_motionsheathe3, 144511_dungeons, 153727_nature_final (+ its valley_build), 180853_dungeons rest, 123958_lead, 122929_look, 100708_perf-town2, 174225_lead (core), 132557_weapons core, 184358_worldgen_laid valley_build.
+
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| queue runner | - | - | 1 core slot (oldest first) + 2 others + 2 niced fight runners; memory-heavy suites (test_region_valley_build ~5 GB) wait for a quiet box | - | - |
-| answered | - | - | 145 RES files (docs/cloud/gate/RES_*) | - | open findings below |
-| running | - | - | 193734_lead, 095805_perf-typed2, 183954_worldgen; fight runners: 192948_weapons-back job 1 | - | - |
- - | - | 095805_perf-typed2, 183954_worldgen, 185020_weapons-saddle-alone; fight runners: 192948_weapons-back job 1 | - | - |
- - | - | 190846_dungeons__suites, 095805_perf-typed2, 183954_worldgen; fight runners: none | - | - |
- - | - | 185839_lead, 095805_perf-typed2, 184849_dungeons; fight runners: none | - | - |
- - | - | 184358_worldgen_laid, 095805_perf-typed2, 183539_weapons; fight runners: none | - | - |
- - | - | 095805_perf-typed2, 183539_weapons; fight runners: none | - | - |
- - | - | 170854_dungeons, 094244_look; fight runners: 173003_weapons-halberd job H1 | - | - |
- - | - | 175103_creatures, 094244_look; fight runners: none | - | - |
- - | - | 094244_look, 173008_weapons; fight runners: 163847_weapons-duelcrash job 15, 163847_weapons-duelcrash job 16 | - | - |
- - | - | 094244_look, 142725_look, 130906_motionsheathe; fight runners: 163847_weapons-duelcrash job 10, 163847_weapons-duelcrash job 9 | - | - |
- - | - | 094244_look, 142725_look, 130906_motionsheathe; fight runners: 163847_weapons-duelcrash job 3, 163847_weapons-duelcrash job 4 | - | - |
- - | - | 130405_motionroads, 094244_look, 153733_motionhorse2, 144358_motiongrid; fight runners: none | - | - |
- - | - | 094244_look, 155847_worldgen, 153733_motionhorse2, 151417_worldgen; fight runners: none | - | - |
- - | - | 153710_motionclimb, 083432_perf, 151417_worldgen; fight runners: 132550_weapons-table2 job 2 | - | - |
- - | - | 150138_weapons-saddle, 083432_perf, 150045_weapons; fight runners: 132550_weapons-table2 job 5, 141521_weapons-point job P2 | - | - |
- - | - | 150138_weapons-saddle, 083432_perf, 150045_weapons; fight runners: 132550_weapons-table2 job 5, 141521_weapons-point job P2 | - | - |
-| queued, in order | - | - | 192747_dungeons, 180853_dungeons__rest, 153723_motionsheathe3, 144511_dungeons, 153727_nature_final, 123958_lead, 174225_lead, 100708_perf-town2, 153727_nature_final__core, 132557_weapons__core, 122929_look | - | core requests (~2 h each) take one slot, oldest first |
-
-Open findings: fight_log crashes (signal 11, propagate_notification from a worker thread) in 3 of 7 aldric jobs on prod-weapons 3aecfd70; test_site_dungeon_play no result in 900 s; SM14 2.9 s main-thread stall going down a stair (prod-dungeons a4f0dfa3); test_spell_burns_house fire never ends (prod-burnt); test_weapon_fit hangs after quit() on Linux (also at ae62fb98); test_ways_ridden hangs at the end; mod_lint expected.json stale on fix-prop-solids cc0a5df6 and motion-roads; trial-stage3 295bef01: quests M4-Q2 golden red, save_audit 2 unmapped tool writes; trial-stage3 c950405d core 188/193 (R0-05 digest banner, crime_chain witnesses, talk_face_hamlet H1); test_door_parking leaks 143 ObjectDB instances; fix-prop-solids 5fa4af11 breaks war band FOLLOW/HOLD, battle FIGHT, companions LC4 (base 7e1c3003 passes them); test_life_law LW19/LW21 red on cloud-ct-work (law lane); prod-weapons 9th stance vs P5-04B pin of 8; prod-perf 9ede25f6 codex 508 vs 507; worldgen2 c714ad28 theme_lint palette literals in region_bridge.gd; test_valley_site_dungeon_mount SM8 red at cloud-u-all 180d6825 (green on later lines); creatures BAKED shard_wraith stale at overhaul-integration ae62fb98.
+| GT | - | - | stopped 20:20 UTC after the handoff | - | the Handoff above |
 
 ## Log
 - 2026-12-22 07:40 UTC: GT session started (4 cores, 15 GB). No earlier STATUS_GT. Toolchain build started from 0a3c534d; picked REQ_1222_072325_lead.
@@ -70,3 +80,4 @@ Open findings: fight_log crashes (signal 11, propagate_notification from a worke
 - heartbeat 2026-12-22 19:28 UTC
 - heartbeat 2026-12-22 19:44 UTC
 - heartbeat 2026-12-22 19:56 UTC
+- 2026-12-22 20:20 UTC: inbox read late; stopped; answers of GT3/GT4 restored; handoff written.
