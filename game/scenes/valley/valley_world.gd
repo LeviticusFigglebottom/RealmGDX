@@ -605,9 +605,9 @@ func _populate_world_anchors_and_structures() -> void:
 
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
 func ground_y_at(x: float, z: float) -> float:
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
-	if landscape != null:
+	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
 

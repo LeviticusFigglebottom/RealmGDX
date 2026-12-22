@@ -248,7 +248,7 @@ static func wattle(craft: Craft, variant: int) -> Array:
 			if x == 1 or x == 5:
 				z = 2 if (front == (x == 1)) else 5
 			p.vol.fill_box(Vector3i(x, p.gy + y0, z), Vector3i(x, p.gy + y0 + 1, z if (x == 1 or x == 5) else 4), shade)
-	for xx in [0, 3, 6]:                                    # withy ends above the top course
+	for xx: int in [0, 3, 6]:                                    # withy ends above the top course
 		if VoxelVolume.hash3(xx + variant * 5, 41, 7) > 0.45:
 			p.vol.fill_box(Vector3i(xx, p.gy + TOP + 1, 3), Vector3i(xx, p.gy + TOP + 1, 3), planks[1])
 	p.footing()

@@ -62,7 +62,7 @@ var dress := {}
 
 
 func material() -> ShaderMaterial:
-	if _mat == null:
+	if not is_instance_valid(_mat):
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/voxel.gdshader")
 		_mat.set_shader_parameter(&"conditions", 0.0)
@@ -81,7 +81,7 @@ func tree_material() -> ShaderMaterial:
 
 ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
 func terrain_material() -> ShaderMaterial:
-	if _terrain_mat == null:
+	if not is_instance_valid(_terrain_mat):
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
 		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
@@ -89,7 +89,7 @@ func terrain_material() -> ShaderMaterial:
 
 
 func glow_material() -> ShaderMaterial:
-	if _glow == null:
+	if not is_instance_valid(_glow):
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
 	return _glow
@@ -316,7 +316,7 @@ static func _terrain_file_read(path: String, n: int) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-	if f == null or f.get_32() != TERRAIN_MAGIC or f.get_32() != TERRAIN_CACHE_VERSION or f.get_32() != n:
+	if not is_instance_valid(f) or f.get_32() != TERRAIN_MAGIC or f.get_32() != TERRAIN_CACHE_VERSION or f.get_32() != n:
 		return {}
 	var out: Array = []
 	out.resize(n)
@@ -331,11 +331,10 @@ static func _terrain_file_read(path: String, n: int) -> Dictionary:
 			var b := f.get_buffer(sz)
 			if b.size() != sz:
 				return {}
-			match slot:
-				Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL: a[slot] = b.to_vector3_array()
-				Mesh.ARRAY_COLOR: a[slot] = b.to_color_array()
-				Mesh.ARRAY_TEX_UV: a[slot] = b.to_vector2_array()
-				Mesh.ARRAY_INDEX: a[slot] = b.to_int32_array()
+			if slot == Mesh.ARRAY_VERTEX or slot == Mesh.ARRAY_NORMAL: a[slot] = b.to_vector3_array()
+			elif slot == Mesh.ARRAY_COLOR: a[slot] = b.to_color_array()
+			elif slot == Mesh.ARRAY_TEX_UV: a[slot] = b.to_vector2_array()
+			elif slot == Mesh.ARRAY_INDEX: a[slot] = b.to_int32_array()
 		out[t] = a
 	if f.get_32() != TERRAIN_MAGIC:
 		return {}
@@ -353,7 +352,7 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
 		var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
 		var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-		if f == null:
+		if not is_instance_valid(f):
 			return
 		f.store_32(TERRAIN_MAGIC)
 		f.store_32(TERRAIN_CACHE_VERSION)
@@ -362,13 +361,13 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 			f.store_float(relief[t])
 			var a: Array = out[t]
 			for slot: int in TERRAIN_SLOTS:
-				var b: PackedByteArray = a[slot].to_byte_array() if a[slot] != null else PackedByteArray()
+				var b: PackedByteArray = a[slot].to_byte_array() if typeof(a[slot]) != TYPE_NIL else PackedByteArray()
 				f.store_32(b.size())
 				f.store_buffer(b)
 		f.store_32(TERRAIN_MAGIC)
 		f.close()
 		var dir := DirAccess.open(F.CACHE_DIR)
-		if dir == null:
+		if not is_instance_valid(dir):
 			return
 		if dir.rename(tmp.get_file(), path.get_file()) != OK:
 			dir.remove(tmp.get_file())
@@ -1100,15 +1099,15 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 ## and tinted to the ground it stands on, so the sward reads as part of the turf.
 func _cover_task(t: int, out: Array) -> void:
 	var s := world_seed
-	var ti := t % F.TILES
-	var tj := t / F.TILES
+	var ti := posmod(t, F.TILES)
+	var tj := int(t / float(F.TILES))
 	var fam := {"ferns": [], "reeds": [], "wheat": [], "crop": []}
 	var tints := {}
 	for g in Bank.GRASS:
 		fam[g] = []
 		tints[g] = []
-	var tall_set: Array = [["grass_c", "grass_b", "grass_c"], ["grass_c", "grass_e", "grass_b"], ["grass_b", "grass_e", "grass_b"]][(ti + tj * 2) % 3]
-	var low_set: Array = [["grass_a", "grass_d", "grass_a"], ["grass_a", "grass_b", "grass_d"], ["grass_d", "grass_e", "grass_a"]][(ti + tj) % 3]
+	var tall_set: Array = [["grass_c", "grass_b", "grass_c"], ["grass_c", "grass_e", "grass_b"], ["grass_b", "grass_e", "grass_b"]][posmod(ti + tj * 2, 3)]
+	var low_set: Array = [["grass_a", "grass_d", "grass_a"], ["grass_a", "grass_b", "grass_d"], ["grass_d", "grass_e", "grass_a"]][posmod(ti + tj, 3)]
 	for pj in 32:
 		for pi in 32:
 			var gi := ti * 32 + pi
@@ -1123,32 +1122,31 @@ func _cover_task(t: int, out: Array) -> void:
 			var roll := _h2(gi, gj, s + 31)
 			var pick := _h2(gi, gj, s + 32)
 			var grassy := false
-			match mat:
-				F.Mat.MEADOW:
-					p = 0.30
-					grassy = true
-				F.Mat.LUSH:
-					p = 0.46
-					grassy = true
-				F.Mat.DRY:
-					p = 0.15
-					grassy = true
-				F.Mat.VERGE:
-					p = 0.5
-					grassy = true
-				F.Mat.FOREST, F.Mat.MOSS:
-					p = 0.42
-					vname = "ferns" if pick < 0.7 else ""
-					grassy = vname == ""
-				F.Mat.STUBBLE:
-					p = 0.93
-					vname = "wheat"
-				F.Mat.SOIL:
-					p = 0.6
-					vname = "crop"
-				F.Mat.SAND, F.Mat.GRAVEL:
-					p = 0.55 if field.river_edge_at(x, z) < 2.5 else 0.0
-					vname = "reeds"
+			if mat == F.Mat.MEADOW:
+				p = 0.30
+				grassy = true
+			elif mat == F.Mat.LUSH:
+				p = 0.46
+				grassy = true
+			elif mat == F.Mat.DRY:
+				p = 0.15
+				grassy = true
+			elif mat == F.Mat.VERGE:
+				p = 0.5
+				grassy = true
+			elif mat == F.Mat.FOREST or mat == F.Mat.MOSS:
+				p = 0.42
+				vname = "ferns" if pick < 0.7 else ""
+				grassy = vname == ""
+			elif mat == F.Mat.STUBBLE:
+				p = 0.93
+				vname = "wheat"
+			elif mat == F.Mat.SOIL:
+				p = 0.6
+				vname = "crop"
+			elif mat == F.Mat.SAND or mat == F.Mat.GRAVEL:
+				p = 0.55 if field.river_edge_at(x, z) < 2.5 else 0.0
+				vname = "reeds"
 			if p <= 0.0:
 				continue
 			var road := field.road_edge_at(x, z)
@@ -1187,13 +1185,13 @@ func _cover_task(t: int, out: Array) -> void:
 				# changes from tile to tile, so all five show across any view.
 				var pk := int(pick * 97.0)
 				if pick < flower_p:
-					vname = "flowers_a" if (t % 2) == 0 else "flowers_b"
+					vname = "flowers_a" if posmod(t, 2) == 0 else "flowers_b"
 				elif edge > 0.0 or mat == F.Mat.LUSH:
-					vname = String(tall_set[pk % 3])
+					vname = String(tall_set[posmod(pk, 3)])
 				elif mat == F.Mat.DRY:
-					vname = String(low_set[pk % 3])
+					vname = String(low_set[posmod(pk, 3)])
 				else:
-					vname = String([low_set[0], tall_set[0], low_set[1], low_set[0], tall_set[1], low_set[1]][pk % 6])
+					vname = String([low_set[0], tall_set[0], low_set[1], low_set[0], tall_set[1], low_set[1]][posmod(pk, 6)])
 				var gc := M.top_color(field.cell_m(int(floor((x - field.x0) * F.INV_CELL)), int(floor((z - field.z0) * F.INV_CELL))))
 				# Nine tenths of the way to the ground's own colour, a touch brighter so blades still catch light.
 				var k := 1.10 + 0.10 * _h2(gi, gj, s + 36)
@@ -2508,8 +2506,8 @@ static func _by_mill_wall(p: Vector2, r: float) -> bool:
 
 
 func _water_task(t: int, out: Array) -> void:
-	var ti := t % F.TILES
-	var tj := t / F.TILES
+	var ti := posmod(t, F.TILES)
+	var tj := int(t / float(F.TILES))
 	const L := 128
 	const W := WaterSurface.G
 	# Dry tiles (nothing near the water level, not on the falls) are skipped without looking at every cell.

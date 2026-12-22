@@ -97,8 +97,8 @@ func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 
 
 func build(plan: BuildingPlan, world: VoxelVolume, origin: Vector3i, opts := {}) -> Dictionary:
-	if plan == null or CottageGrammar.plan_refused(plan) != "":
-		return {refused = CottageGrammar.plan_refused(plan) if plan != null else "null plan"}
+	if not is_instance_valid(plan) or CottageGrammar.plan_refused(plan) != "":
+		return {refused = CottageGrammar.plan_refused(plan) if is_instance_valid(plan) else "null plan"}
 	if plan.kit != &"cottage" or plan.type != &"house":
 		return fallback.build(plan, world, origin, opts)
 

@@ -255,9 +255,9 @@ func _drip(c: Vector3i) -> void:
 ## Bat roosts: spots on the ceiling high over the chapel nave and the hall's north-west corner.
 func _roosts() -> void:
 	var n: Dictionary = DungeonChapel.NAVE
-	_roost(Vector3i(n.lo.x + 4, FY + 100, n.lo.z + 6), Vector3i(n.lo.x + 70, n.hi.y + 4, n.hi.z - 6), n.lo, n.hi, 9, 101)
+	_roost(Vector3i((n.lo as Vector3i).x + 4, FY + 100, (n.lo as Vector3i).z + 6), Vector3i((n.lo as Vector3i).x + 70, (n.hi as Vector3i).y + 4, (n.hi as Vector3i).z - 6), n.lo, n.hi, 9, 101)
 	var h: Dictionary = DungeonBuilder.HALL
-	_roost(Vector3i(h.lo.x + 6, FY + 130, h.lo.z + 6), Vector3i(h.lo.x + 60, h.hi.y + 4, h.lo.z + 50), h.lo, h.hi, 12, 102)
+	_roost(Vector3i((h.lo as Vector3i).x + 6, FY + 130, (h.lo as Vector3i).z + 6), Vector3i((h.lo as Vector3i).x + 60, (h.hi as Vector3i).y + 4, (h.lo as Vector3i).z + 50), h.lo, h.hi, 12, 102)
 
 
 func _roost(lo: Vector3i, hi: Vector3i, fly_lo: Vector3i, fly_hi: Vector3i, count: int, seed: int) -> void:

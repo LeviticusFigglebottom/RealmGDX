@@ -625,14 +625,14 @@ func prefab(part: Dictionary) -> Dictionary:
 		_key_locks[key] = Mutex.new()
 	var kl: Mutex = _key_locks[key]
 	_mutex.unlock()
-	if pf != null:
+	if typeof(pf) != TYPE_NIL:
 		return pf
 	kl.lock()
 	_mutex.lock()
 	pf = _prefabs.get(key)
 	var src := _src_hash
 	_mutex.unlock()
-	if pf != null:
+	if typeof(pf) != TYPE_NIL:
 		kl.unlock()
 		return pf
 	var t0 := Time.get_ticks_usec()
@@ -664,12 +664,12 @@ func prefab(part: Dictionary) -> Dictionary:
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
-	if out.has("surfaces") and out.get("mesh") == null:
+	if out.has("surfaces") and not is_instance_valid(out.get("mesh")):
 		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
 		_surfs[key] = out["surfaces"]
 	if out.get("coarse") is Array:
 		var cs: Array = out["coarse"]
-		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return sf[0] != null)
+		_surfs[key + "|coarse"] = [[cs[0], false], [cs[1], true]].filter(func(sf: Array) -> bool: return typeof(sf[0]) != TYPE_NIL)
 		_used[key + "|coarse"] = Time.get_ticks_msec()
 		out["coarse"] = true                 # with the other surfaces, so they are packed away alike
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -754,7 +754,7 @@ func prefab_drawable(part: Dictionary) -> Dictionary:
 
 ## A prefab's mesh: its own, or (once let go) one made again from its surfaces (the unmerged path only).
 func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
-	if pf.get("mesh") != null:
+	if is_instance_valid(pf.get("mesh")):
 		return pf["mesh"]
 	var m := ArrayMesh.new()
 	for sf: Array in _surface_arrays(key):
@@ -766,12 +766,12 @@ func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
 ## The surfaces of a mesh that sites merge by hand (SettlementDress's props) as [[arrays, glow]], read back once: from a
 ## worker each read waits for the main thread's next flush, a frame a surface, and a town's dressing is hundreds of props.
 func mesh_arrays(m: ArrayMesh) -> Array:
-	if m == null:
+	if not is_instance_valid(m):
 		return []
 	_mutex.lock()
 	var have: Variant = _read.get(m)
 	_mutex.unlock()
-	if have != null:
+	if typeof(have) != TYPE_NIL:
 		return have
 	var out: Array = []
 	for si in m.get_surface_count():
@@ -813,14 +813,14 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 		buf[o + 15] = 1.0                 # the vertex colour's alpha is the sky openness: never tinted
 		buf[o + 16] = float(g["wears"][i])
 	var solid: Variant = (g["solid"] as Array)[0]
-	if solid == null:
+	if typeof(solid) == TYPE_NIL:
 		return 0
 	var coarse: Variant = null
 	for cf: Array in g["coarse"]:
 		if not bool(cf[1]):
 			coarse = cf[0]
 	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
-	if coarse == null:
+	if typeof(coarse) == TYPE_NIL:
 		return 1
 	# Far off, the same houses in voxels twice the size: past COARSE_M the nearest of them is some 100 m from the eye,
 	# where such a voxel is about a pixel. Only one of the two is ever drawn.
@@ -833,8 +833,8 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 func _instances(node: Node3D, key: String, solid: Array, count: int, buf: PackedFloat32Array, mat: Material, ups: Variant) -> MultiMeshInstance3D:
 	_mutex.lock()
 	var wr: WeakRef = _inst_mesh.get(key)
-	var mesh: ArrayMesh = wr.get_ref() if wr != null else null
-	if mesh == null:
+	var mesh: ArrayMesh = wr.get_ref() if is_instance_valid(wr) else null
+	if not is_instance_valid(mesh):
 		mesh = ArrayMesh.new()
 		_inst_mesh[key] = weakref(mesh)
 	_mutex.unlock()
@@ -845,7 +845,7 @@ func _instances(node: Node3D, key: String, solid: Array, count: int, buf: Packed
 	# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
 	var up_mesh := [mesh, [solid], mat, RegionPager.arrays_bytes(solid as Array)]
 	var up_inst := [mm, count, buf, mesh, buf.size() * 4]
-	if ups == null:
+	if typeof(ups) == TYPE_NIL:
 		RegionPager.upload(up_mesh)
 		RegionPager.upload(up_inst)
 	else:
@@ -863,7 +863,7 @@ func _instances(node: Node3D, key: String, solid: Array, count: int, buf: Packed
 ## material, so they are joined once and kept in the prefab's surfaces' place (merging and the stand-ins read them too).
 func _variant_arrays(key: String, pf: Dictionary) -> Array:
 	var s := _surface_arrays(key)
-	var fresh := s.is_empty() and pf.get("mesh") != null
+	var fresh := s.is_empty() and is_instance_valid(pf.get("mesh"))
 	if fresh:                                  # tools and tests: not read back yet
 		var m: ArrayMesh = pf["mesh"]
 		for si in m.get_surface_count():
@@ -901,7 +901,7 @@ func _surfaces(key: String) -> Array:
 	var s: Array = _surfs.get(key, [])
 	var z: Variant = _zipped.get(key) if s.is_empty() else null
 	_mutex.unlock()
-	if z == null:
+	if typeof(z) == TYPE_NIL:
 		return s
 	s = _unzip(z as Array)                     # on the worker that asks: some 20 ms a house
 	_mutex.lock()
@@ -977,12 +977,12 @@ static func _unzip_buffer(v: Variant) -> Variant:
 	if not (v is Array) or (v as Array).size() != 3 or not (v[2] is PackedByteArray):
 		return v
 	var b: PackedByteArray = (v[2] as PackedByteArray).decompress(int(v[1]), FileAccess.COMPRESSION_ZSTD)
-	match int(v[0]):
-		TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
-		TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
-		TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
-		TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
-		TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
+	var which: int = int(v[0])
+	if which == TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
+	elif which == TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
+	elif which == TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
+	elif which == TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
+	elif which == TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
 	return b
 
 
@@ -1182,7 +1182,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			if not inst.has(ik):
 				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": _surfaces(ik + "|coarse") if pf.has("coarse") else [], "xfs": [], "tints": [], "wears": []}
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
-			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
+			if typeof(lit) != TYPE_NIL:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
 			for cf2: Array in inst[ik]["coarse"]:
 				if bool(cf2[1]):
@@ -1273,7 +1273,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		bmi.visibility_range_end_margin = 10.0
 		node.add_child(bmi)
 	for ch in node.get_children():
-		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
+		if ch is MeshInstance3D and is_instance_valid((ch as MeshInstance3D).mesh):
 			draws += ((ch as MeshInstance3D).mesh as ArrayMesh).get_surface_count()
 	# One body for the whole site, without its shapes: a concave shape's tree is built where the physics server runs
 	# (the main thread, whichever thread asks), so RegionPager adds the faces in steps of SHAPE_TRIS triangles.
@@ -1345,14 +1345,14 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 			continue
 		var wx := (float(c2.x) + 0.5) * 0.5
 		var wz := (float(c2.y) + 0.5) * 0.5
-		if batch != null:
+		if is_instance_valid(batch):
 			batch.add_arrays(pick[0], Transform3D(Basis(Vector3.UP, float(int(pick[1])) * PI * 0.5), Vector3(wx, y, wz)))
 		VoxelOverworld._box_faces(faces, Vector3(wx - 0.25, y - 0.25, wz - 0.25), Vector3(wx + 0.25, y + float(pick[2]), wz + 0.25))
 	for w2: Vector2 in st["posts"]:
 		var c3 := Vector2i(int(floor(w2.x * 2.0)), int(floor(w2.y * 2.0)))
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
-		if batch != null:
+		if is_instance_valid(batch):
 			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
@@ -1571,7 +1571,7 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 				continue
 			var rec: Array = tops[key]
 			var run := 1
-			while tops.has(Vector2i(i + run, j)) and float(tops[Vector2i(i + run, j)][0]) == float(rec[0]) and tops[Vector2i(i + run, j)][1] == rec[1]:
+			while tops.has(Vector2i(i + run, j)) and float(tops[Vector2i(i + run, j)][0]) == float(rec[0]) and (tops[Vector2i(i + run, j)][1] as Color) == (rec[1] as Color):
 				run += 1
 			var x0 := float(i) * g
 			var x1 := float(i + run) * g
@@ -1599,7 +1599,7 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 			var z0 := float(j) * g
 			var z1 := z0 + g
 			for s4 in 4:
-				var nk: Vector2i = key + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4]
+				var nk: Vector2i = key + ([Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4] as Vector2i)
 				var yb := float(tops[nk][0]) if tops.has(nk) else base
 				if yb >= y - 0.001:
 					continue

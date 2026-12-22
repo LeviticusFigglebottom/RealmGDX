@@ -904,7 +904,7 @@ func _build_graph(tw: Town) -> void:
 		var far_best := -1
 		var far_d := INF
 		for i in tw.nodes.size():
-			if not seen[i]:
+			if not bool(seen[i]):
 				var d := tw.nodes[i].distance_to(c)
 				if d < far_d:
 					far_d = d
@@ -932,7 +932,7 @@ func _reach(tw: Town, from: int) -> Array:
 		var i := stack[stack.size() - 1]
 		stack.remove_at(stack.size() - 1)
 		for j: int in tw.adj[i]:
-			if not seen[j]:
+			if not bool(seen[j]):
 				seen[j] = true
 				stack.append(j)
 	return seen

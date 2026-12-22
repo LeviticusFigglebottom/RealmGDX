@@ -122,11 +122,11 @@ static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
 	var desc := NpcAssembler.build_rig_desc(look)
 	desc["kit_def"] = r["kit"]
 	var m := FigureModel.make(desc)
-	if m != null:
+	if is_instance_valid(m):
 		desc["figure_model"] = m
 	else:
 		desc["no_figure"] = true
-	return {"desc": desc, "ok": m != null}
+	return {"desc": desc, "ok": is_instance_valid(m)}
 
 
 func _raise() -> void:

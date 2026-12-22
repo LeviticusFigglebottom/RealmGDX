@@ -256,7 +256,7 @@ func _brim(g: int, straw: bool) -> void:
 func face_items() -> void:
 	var my := h + float((s.face.num as Dictionary).mouth_y)      # what is held in the teeth starts behind the lips, wherever this face has them
 	for it: String in s.face_items:
-		if it in ["pipe", "straw"] and s.face.get("beard", "") in ["short", "full", "long", "forked"]:
+		if ["pipe", "straw"].has(it) and ["short", "full", "long", "forked"].has(s.face.get("beard", "")):
 			continue                   # lost in a beard it is only a brown scrap
 		match it:
 			"spectacles":
@@ -349,7 +349,7 @@ func _chest() -> void:
 		o.box(TORSO, mat, Vector3(x, yy, 3.5), Vector3(hx, hy, 3.0), 0.0, {mode = FigureOps.SHELL, thick = thick, shade = shade})
 	match s.chest as String:
 		"pendant", "beads":
-			var beads: bool = s.chest == "beads"
+			var beads: bool = str(s.chest) == "beads"
 			var cm := wood() if beads else m(&"metal")
 			for sd: int in [-1, 1]:
 				for k in 5:
@@ -377,7 +377,7 @@ func _back() -> void:
 	if kind == "":
 		return
 	var z := -2.6 - b.st * 0.2
-	if s.over in ["cloak", "fur_cloak"]:
+	if ["cloak", "fur_cloak"].has(s.over):
 		z = -3.5
 	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
 	var mid := (b.ty + b.tt) * 0.5 + 0.6
@@ -444,5 +444,5 @@ func _back() -> void:
 func extras() -> void:
 	if s.wounds.get("sling", false):
 		b.band(m(&"linen"), 0.7, 1, 0.3, {pat = 0})
-	if s.wounds.get("bandage", false) and s.hat == "":
+	if s.wounds.get("bandage", false) and str(s.hat) == "":
 		_ring(m(&"linen"), 5.0, 6.0, 2.8, {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.ROWS, pf = 1.4, ps = 0.5})

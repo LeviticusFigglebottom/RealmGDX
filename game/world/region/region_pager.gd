@@ -295,14 +295,14 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 
 func page_field(x: float, z: float) -> RegionPageField:
 	var pg: Page = pages.get(RegionGrid.page_at(x, z))
-	return pg.field if pg != null and pg.ready else null
+	return pg.field if is_instance_valid(pg) and pg.ready else null
 
 
 ## Ground height at a world point outside Belorgard; the design's height while the page is not built. A bridge's
 ## deck counts as ground.
 func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var y := f.height_at(x, z) if f != null else design.sample_height(x, z)
+	var y := f.height_at(x, z) if is_instance_valid(f) else design.sample_height(x, z)
 	return maxf(y, design.deck_y_at(x, z))
 
 
@@ -608,7 +608,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 ## cells.
 func _page_task(pg: Page) -> void:
 	var f := pg.field                 # set up already by a caller that builds a page itself (tests)
-	if f == null:
+	if not is_instance_valid(f):
 		f = RegionPageField.new()
 		f.setup_page(design, pg.id, seed_val, use_native)
 	for sz in range(-1, 2):
@@ -625,7 +625,7 @@ func _page_task(pg: Page) -> void:
 				nf.serial = true                      # a strip's few rows: not worth a group
 				f.border[side] = nf.border_strip(-side)
 	close_corners(f.border)
-	f.serial = f.native != null
+	f.serial = is_instance_valid(f.native)
 	f.build_page()
 	f.trim()
 	pg.field = f                      # only now: nobody sees it half built
@@ -1282,7 +1282,7 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 		var arrays: Array
 		var lo := INF
 		var hi := -INF
-		if f.native != null:
+		if is_instance_valid(f.native):
 			var res: Array = f.native.call(&"mesh_tiles", _field_dict(f), _tables, PackedInt32Array([t]))
 			arrays = res[0]
 			lo = res[1]
@@ -1297,7 +1297,7 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO, ups)
 			root.add_child(mi)
 			b.relief.append({"mi": mi, "half": F.TILE_M * 0.5, "centre": Vector3(f.x0 + (float(t % F.TILES) + 0.5) * F.TILE_M, 0.0, f.z0 + (float(t / F.TILES) + 0.5) * F.TILE_M)})
-		elif f.native != null:
+		elif is_instance_valid(f.native):
 			if hi - lo > RELIEF_M:
 				steep = true
 			flat.append(t)
@@ -1322,7 +1322,7 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 	# one_ground: the steep tiles are in the block's one mesh, drawn in one call wherever it is seen. Their shadows
 	# came from their own meshes within RELIEF_SHADOW_M of a player; now the block's ground casts as a whole there
 	# (its flat tiles too: their steps are a quarter metre, and a steep tile's own flats cast already).
-	if steep and gm != null:
+	if steep and is_instance_valid(gm):
 		b.relief.append({"mi": gm, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
 
 
@@ -1458,7 +1458,7 @@ var _bridge_mat_lock := Mutex.new()
 
 func _bridge_material() -> StandardMaterial3D:
 	_bridge_mat_lock.lock()
-	if _bridge_mat == null:
+	if not is_instance_valid(_bridge_mat):
 		_bridge_mat = StandardMaterial3D.new()
 		_bridge_mat.vertex_color_use_as_albedo = true
 		_bridge_mat.vertex_color_is_srgb = true
@@ -1496,7 +1496,7 @@ func _decks_of(b: Block) -> Array:
 const NODES := 257                    # collision nodes per block side (0.5 m)
 
 func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
-	if f.native != null:
+	if is_instance_valid(f.native):
 		return f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
 	var out := PackedFloat32Array()
 	out.resize(NODES * NODES)
@@ -1629,7 +1629,7 @@ static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, c
 			var c: Color = colours[i]
 			buf[o + 12] = c.r; buf[o + 13] = c.g; buf[o + 14] = c.b; buf[o + 15] = c.a
 	var up := [mm, xforms.size(), buf, buf.size() * 4]
-	if ups == null:
+	if typeof(ups) == TYPE_NIL:
 		upload(up)
 	else:
 		(ups as Array).append(up)
@@ -1805,7 +1805,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	var x00 := r.position.x - FAR_CELL
 	var z00 := r.position.y - FAR_CELL
 	var half_c := FAR_CELL * 0.5
-	if d.native != null:
+	if is_instance_valid(d.native):
 		var xs := PackedFloat64Array()
 		var zs := PackedFloat64Array()
 		xs.resize(S * S)
@@ -1875,7 +1875,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# Colour only for the page's own cells; a neighbour's cell is here for its height alone.
 			var road_d := 99.0
 			var bed := 0.0
-			if d.native != null:
+			if is_instance_valid(d.native):
 				var q: PackedFloat64Array = d.native.call(&"node_values", cx, cz)
 				for k in RegionDesign.O_N:
 					nv[k] = q[k + 1]
@@ -2381,8 +2381,8 @@ static func upload(up: Array) -> void:
 ## indices 4): what the upload budget counts.
 static func arrays_bytes(a: Array) -> int:
 	var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-	var per := 12 + 4 + (4 if a[Mesh.ARRAY_COLOR] != null else 0) + (8 if a[Mesh.ARRAY_TEX_UV] != null else 0) + (8 if a[Mesh.ARRAY_TEX_UV2] != null else 0)
-	var ni := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else 0
+	var per := 12 + 4 + (4 if typeof(a[Mesh.ARRAY_COLOR]) != TYPE_NIL else 0) + (8 if typeof(a[Mesh.ARRAY_TEX_UV]) != TYPE_NIL else 0) + (8 if typeof(a[Mesh.ARRAY_TEX_UV2]) != TYPE_NIL else 0)
+	var ni := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if typeof(a[Mesh.ARRAY_INDEX]) != TYPE_NIL else 0
 	return nv * per + ni * 4
 
 
@@ -2392,7 +2392,7 @@ static func pend_mesh(mi: MeshInstance3D, surfaces: Array, ups: Variant) -> void
 	for sf: Array in surfaces:
 		bytes += arrays_bytes(sf[0] as Array)
 	var up := [mi, surfaces, bytes]
-	if ups == null:
+	if typeof(ups) == TYPE_NIL:
 		upload(up)
 	else:
 		(ups as Array).append(up)

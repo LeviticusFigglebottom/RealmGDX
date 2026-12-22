@@ -546,8 +546,8 @@ func _find_bumps(only: Array = []) -> Array:
 	found.resize(ids.size())
 	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
 		var t := int(ids[k])
-		var ti := t % TILES
-		var tj := t / TILES
+		var ti := posmod(t, TILES)
+		var tj := int(t / float(TILES))
 		var arr: PackedInt32Array = tiles_h[t]
 		var out: Array = []
 		for j in TILE:
@@ -778,7 +778,7 @@ static func _sstep(e0: float, e1: float, x: float) -> float:
 
 
 func _tile_task(t: int) -> void:
-	var c := cells_of(t % TILES * TILE, t / TILES * TILE, TILE, TILE, _tile_pads[t] if not _tile_pads.is_empty() else [])
+	var c := cells_of(posmod(t, TILES) * TILE, int(t / float(TILES)) * TILE, TILE, TILE, _tile_pads[t] if not _tile_pads.is_empty() else [])
 	tiles_h[t] = c[0]
 	tiles_m[t] = c[1]
 	tiles_r[t] = c[2]
@@ -977,7 +977,7 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 		var az := absf(z - SQUARE_C.y)
 		var ring := int(maxf(ax, az) * 4.0)
 		var sw := square_weight(x, z)
-		if sw < 0.10 or (ring % 14) == 13:
+		if sw < 0.10 or posmod(ring, 14) == 13:
 			mat = Mat.FLAG
 			shade = 2 if (sw < 0.10 and blob > 0.52) else 0
 		else:

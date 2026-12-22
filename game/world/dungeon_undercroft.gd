@@ -76,7 +76,7 @@ func _hatch_stair() -> void:
 	for z in range(HATCH.lo.z - 1, HATCH.hi.z):
 		for x: int in [HATCH.lo.x - 1, HATCH.hi.x]:
 			b.put(x, rail_y + 14, z, &"dtimber", 3)
-			if posmod(z, 9) == 2 or z == HATCH.lo.z - 1:
+			if float(posmod(z, 9)) == 2 or z == HATCH.lo.z - 1:
 				for y in range(FY, rail_y + 14):
 					b.put(x, y, z, &"dtimber", 1)
 	for x in range(HATCH.lo.x - 1, HATCH.hi.x + 1):
