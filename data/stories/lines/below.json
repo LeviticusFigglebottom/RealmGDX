@@ -1,0 +1,287 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "below",
+  "title": "The Thing Below",
+  "summary": "Something under the barrow is waking. Four people of {home} tell it four ways; at the bottom of the stair you decide which of them was right, and what it costs.",
+  "lead": {"priority": 40},
+  "requires": [],
+  "orphan": "forgotten",
+  "args": {
+    "deepest": "The deepest room",
+    "stair": "the barrow stair"
+  },
+  "roles": {
+    "scholar": {"rule": "scholar", "fallback": "figure:scholar", "label": "the scholar", "look": {"wealth": "poor"}},
+    "gravedigger": {"rule": "gravedigger", "fallback": "figure:townsfolk", "label": "the gravedigger", "look": {"wealth": "poor"}},
+    "elder": {"rule": "elder", "fallback": "figure:elder", "label": "the elder"},
+    "miner": {"rule": "miner", "fallback": "figure:miner", "label": "the miner", "look": {"wealth": "poor"}},
+    "deep_site": {"rule": "deep_site", "label": "the deep place"},
+    "wearer": {"rule": "figure:townsfolk", "label": "the one who came back", "look": {"wealth": "poor"}}
+  },
+  "start": "s1",
+  "stages": {
+    "s1": {
+      "act": 1, "at": "fountain", "who": "scholar",
+      "title": "A King Who Would Not Lie Down",
+      "body": "{scholar} has ink to the wrists and a page held flat against the wind. 'Read that. No, there. A king of the old valley, put under the barrow with his household, and the stone says he went down \"not yet dead\". Not dying. Not dead. Not yet.' A breath. 'Three sheep gone from the south fold. The bottom step of {stair} is wet every morning. I am not a brave person, {you}. I need someone who is, or who can fake it.'",
+      "journal": "{scholar} thinks a buried king is stirring under {home}.",
+      "choices": [
+        {"id": "listen", "text": "Tell me about this king.", "hint": "The line begins. Others in {home} tell it differently.",
+         "result": "'Good. Good. Ask the gravedigger next. {gravedigger} will say I am mad, and is wrong about everything except graves.'",
+         "next": "s2", "set": {"fragments": 1, "king": 1}},
+        {"id": "later", "text": "Not now.", "hint": "{scholar} will still be here, still frightened.", "stay": true},
+        {"id": "no", "text": "Let the dead keep their own business.", "hint": "The story goes on without you.", "next": "end:refused"}
+      ]
+    },
+    "s2": {
+      "act": 1, "at": "cottage", "who": "gravedigger",
+      "title": "The Gravedigger's Opinion",
+      "body": "{gravedigger} leans on a spade with the patience of someone paid by the hole. 'A king? Lovely. Kings don't come up through the clay. Damp does. Rot does. The ground by the barrow is warm in winter, and everything I put in it comes out the wrong colour.' A spit. 'And {wearer}'s grave is empty. Dug it myself, filled it myself, and now it's a hole with opinions. Sickness, mark me. Something sick under there, and it's getting out.'",
+      "journal": "{gravedigger} says it is a sickness, and that a grave is empty.",
+      "choices": [
+        {"id": "drink", "text": "Buy a drink and hear the rest.", "cost": 8, "hint": "A few coppers. {gravedigger} talks better wet.",
+         "result": "Two cups in, you hear about the lime: quicklime and stone, the old way to shut a sick pit. 'Costs a fortune. Works, mostly.'",
+         "next": "s3", "set": {"fragments": 2, "sickness": 1}},
+        {"id": "dig", "text": "Help open the empty grave.", "hint": "Free, but you will see what is in it. Or isn't.",
+         "result": "No body. Claw marks on the inside of the lid, and they go down, not up. {gravedigger} makes the sign against evil with the spade. 'Well. That's new.'",
+         "next": "s3", "set": {"fragments": 2, "sickness": 1, "grave": 1}},
+        {"id": "soil", "text": "Taste the grave soil.", "hidden": true, "needs": {"var": {"past": "hedge_witch"}},
+         "hint": "Your old trade. It tells you what nobody else here knows.",
+         "result": "Iron, wet ash, and something sweet that has no business in soil. Not a sickness. Something that would like to be one.",
+         "next": "s3", "set": {"fragments": 2, "sickness": 1, "soil": 1}},
+        {"id": "skip", "text": "Enough talk. Where's the way down?", "hint": "You go to the barrow knowing less. Some ways at the bottom stay shut.",
+         "result": "'South. The arch in the hill. Don't come crying to me after.' A pause. 'Do, actually. I'll need the measurements.'",
+         "next": "s5"}
+      ]
+    },
+    "s3": {
+      "act": 1, "at": "green", "who": "elder",
+      "title": "What the Founders Promised",
+      "body": "{elder} does not look at you, only at the green, where the founders' stone stood before somebody used it for a wall. 'My grandmother said it plain. I never did. They came to this valley hungry. They found the barrow, and something in it, and they made it a promise. Good harvests. And once a lifetime, one of us goes down the stair and does not come back.' Old hands shake. 'Sixty years. Nobody went. Nobody wanted to be the one to say it was time.'",
+      "journal": "{elder} says the founders made a bargain, and it is overdue.",
+      "choices": [
+        {"id": "who", "text": "Who went down last time?", "hint": "{elder} will tell you. It costs something to say.",
+         "result": "'My aunt. Singing, when she went.' {elder} wipes both eyes. 'If you go down, take the words. I still have them.'",
+         "next": "s4", "set": {"fragments": 3, "bargain": 1}},
+        {"id": "prayer", "text": "Say the founders' prayer back.", "hidden": true, "needs": {"var": {"past": "pilgrim"}},
+         "hint": "Your road taught you prayers older than this town.",
+         "result": "You know its shape from a roadside chapel three realms away. {elder} finishes it with you, and the words weigh more said by two. 'Then they were true. Gods help us.'",
+         "next": "s4", "set": {"fragments": 3, "bargain": 1, "words": 1}},
+        {"id": "skip", "text": "Bargains are for merchants. The way down?", "hint": "You go down without the founders' words. That door stays shut.",
+         "result": "'South,' {elder} says, to the green. 'Under the arch. You'll know it by the cold.'",
+         "next": "s5"}
+      ]
+    },
+    "s4": {
+      "act": 2, "at": "quarry", "who": "miner",
+      "title": "The Seam",
+      "body": "{miner} has silver dust in every crease of both hands and none in the purse. 'Don't care what it is. Kings, plague, grandmothers' promises. There's a seam under this valley thick as your arm, and it runs right under that barrow. I broke through at the quarry face last week.' A long drink. 'Heard breathing. Slow. Big. I stopped digging. Didn't stop wanting to. Clear it, or tell me it can't be cleared. Either way I'll know where I stand.'",
+      "journal": "{miner} wants the seam under the barrow, whatever lies on it.",
+      "choices": [
+        {"id": "deal", "text": "Show me where you broke through.", "hint": "Free. You'll owe {miner} the seam if you reach it.",
+         "result": "A crack in the quarry face, warm air sighing in and out of it, slow as a sleeper. {miner} presses a bag of blasting powder on you. 'In case. Bring me back the seam.'",
+         "next": "s5", "set": {"fragments": 4, "seam": 1}},
+        {"id": "stop", "text": "Here. Stop digging till I've been down.", "cost": 30, "hint": "Buys patience, not agreement. The seam is closed to you.",
+         "result": "{miner} counts it twice and nails a board over the crack. 'Two weeks. Then I'm back at it, whatever you find.'",
+         "next": "s5", "set": {"fragments": 4, "stopped": 1}}
+      ]
+    },
+    "s5": {
+      "act": 2, "at": "barrow", "who": "scholar",
+      "title": "The Arch",
+      "body": "The sunken arch sits in the hill like a mouth somebody forgot to close. {scholar} has brought two lamps, a ball of string and a look of deep regret. 'I wrote everything down. If neither of us comes back, someone will at least know we were wrong in an orderly way.' Cold air sighs out of the dark. Not wind. 'Tonight, or not at all. Every night we wait, more of it is awake.'",
+      "journal": "Meet {scholar} at the sunken arch and go down.",
+      "choices": [
+        {"id": "down", "text": "Down. Now.", "hint": "You go as you are.",
+         "result": "{scholar} lights the lamps with steady hands and a very unsteady voice.",
+         "next": "s6"},
+        {"id": "hire", "text": "Pay two diggers to come down too.", "cost": 25, "hint": "More hands in the dark, better odds below.",
+         "result": "{gravedigger} sends two nephews. They are very large and say nothing at all. It is a comfort.",
+         "next": "s6", "set": {"men": 1}},
+        {"id": "wait", "text": "Not tonight.", "hint": "Every night you wait, it comes closer to the stair in town.", "stay": true}
+      ],
+      "clock": {"days": 4, "next": "s5b",
+        "text": "While you waited, something came up {stair} in the night.",
+        "effects": [
+          {"do": "mood", "by": -3},
+          {"do": "rumour", "text": "Something came up {stair} in {home} last night. Three doors were found open on the lane."}
+        ]}
+    },
+    "s5b": {
+      "act": 2, "at": "green", "who": "gravedigger",
+      "title": "Up the Stair",
+      "body": "{gravedigger} has a hat off, which is how you know it is bad. 'Came up the barrow stair by the waygate. Three doors open on the lane. The Hollis dog in two pieces. Nobody saw it. Everybody heard it.' A look at the spade. 'One hole for the dog, and one for a girl who isn't dead yet, the healer says. I'm not one to wait for paperwork.' A pause. 'Go down, or I go and get the lime.'",
+      "journal": "Something came up the stair. {gravedigger} waits on the green.",
+      "choices": [
+        {"id": "go", "text": "Then we go down tonight.", "hint": "Late. It knows you are coming now.",
+         "result": "'Good. Take the long spade. It's got a better reach.'",
+         "next": "s6", "set": {"late": 1}},
+        {"id": "board", "text": "Board up the stair. Let it be.", "hint": "The deep stays as it is. {home} learns to lock its doors.",
+         "result": "You nail the boards yourself. Something on the other side listens to every nail.",
+         "next": "end:forgotten"}
+      ]
+    },
+    "s6": {
+      "act": 3, "at": "barrow", "who": "scholar",
+      "title": "The Long Stair",
+      "body": "The steps go down further than the hill is tall. The walls are carved: a crowned figure, then a body covered in sores, then a kneeling crowd, then something nobody carved with a steady hand. {scholar} reads aloud to stop shaking. 'King. Plague. Bargain. Each of them wrote what they believed, one on top of the other.' The string runs out. The lamps hiss. Below, something breathes, slow, in and out, just as {miner} said.",
+      "journal": "Find the way down through the carved dark with {scholar}.",
+      "choices": [
+        {"id": "read", "text": "Read the old marks and find the way.",
+         "hint": "Everything you heard up top helps. Fail, and you are lost in the dark.",
+         "check": {"base": 0.25, "vars": {"fragments": 0.1, "words": 0.15, "men": 0.1, "soil": 0.1}, "win": "s7", "lose": "s6b"}},
+        {"id": "breath", "text": "Follow the breathing.", "hint": "Quick and sure, but it will hear you coming.",
+         "result": "You follow it down. It stops breathing when you get close, which is worse.",
+         "next": "s7", "set": {"hurt": 1}}
+      ]
+    },
+    "s6b": {
+      "act": 3, "at": "barrow", "who": "gravedigger",
+      "title": "Lamp Out",
+      "body": "The lamp dies. In the full dark {scholar}'s voice comes from the left and from the right at once, and only one of them is {scholar}. Then a hand finds your collar: dirt under the nails, a smell of beer. 'It's {gravedigger}. Followed you. Somebody has to bury you properly.' You are pulled along a wall by touch. 'Don't answer anything that calls you by name. The living don't need to.'",
+      "journal": "Lost in the dark below. {gravedigger} has you by the collar.",
+      "choices": [
+        {"id": "follow", "text": "Hold on and follow.", "hint": "You come out where it wants you, bruised.",
+         "result": "You come out into lamplight that nobody lit.",
+         "next": "s7", "set": {"hurt": 1}},
+        {"id": "answer", "text": "Answer the voice.", "hint": "It might be {scholar}. It costs you either way.",
+         "result": "'Here,' you say. Something laughs in {scholar}'s voice, very close, and goes on ahead to wait for you.",
+         "next": "s7", "set": {"hurt": 1, "answered": 1}}
+      ]
+    },
+    "s7": {
+      "act": 3, "at": "barrow", "who": "wearer",
+      "title": "The One Who Came Back",
+      "body": "It stands in the passage wearing {wearer}: the face, the burial shirt, the tilt of the head. It smiles with the wrong number of teeth. 'You're the one asking about me,' it says, in {wearer}'s voice, kindly. 'Everybody asks about the king. Nobody asks what he was king of.' It does not step aside. Behind it, a door of black stone, warm air, and the sound of something very large being patient.",
+      "journal": "Something wearing {wearer}'s name blocks the way.",
+      "choices": [
+        {"id": "fight", "text": "Put it back in the ground.", "hint": "A hard fight in a narrow place. Lose, and it walks up into {home}.",
+         "fight": {"role": "wearer", "hp": 70, "damage": 12, "win": "s8", "lose": "s7b"}},
+        {"id": "toll", "text": "Pay it the coins for its eyes.", "cost": 20,
+         "hint": "The old toll of the dead. It may let you by. It will remember you paid.",
+         "result": "It takes the coins and puts them in its mouth, one by one. 'Fair,' it says, and steps aside, and follows at a distance.",
+         "next": "s8", "set": {"paid": 1}},
+        {"id": "name", "text": "Call it by its own name.", "hidden": true, "needs": {"var": {"past": "hedge_witch"}},
+         "hint": "Your old trade: every borrowed face has a real one under it.",
+         "result": "You say a word you were taught never to say indoors. The face slides off like wet paper. What is underneath bows, and goes ahead to open the door.",
+         "next": "s8", "set": {"named": 1}}
+      ]
+    },
+    "s7b": {
+      "act": 3, "at": "green", "who": "gravedigger",
+      "title": "It Walked Up",
+      "body": "You wake at the arch with grit in your mouth and no memory of the climb. By the time you reach {home} it is already there: walking the lanes in {wearer}'s shirt, knocking on doors, asking for people by name. {gravedigger} found it by the well and put it down with a spade and a great deal of language. 'It's in the pit now, under lime. Something's still breathing down there, mind. Your business, or nobody's.'",
+      "journal": "It came up into {home}. Go back down, or leave it.",
+      "choices": [
+        {"id": "back", "text": "Back down. All the way, this time.", "hint": "You go down hurt, and the town saw you fail.",
+         "result": "{gravedigger} hands you the long spade without a word.",
+         "next": "s8", "set": {"hurt": 1}, "effects": [{"do": "mood", "by": -2}]},
+        {"id": "board", "text": "Board up the arch. Let it sleep.", "hint": "The deep stays as it is. {home} learns to lock its doors.",
+         "result": "'Sensible,' says {gravedigger}, who does not look as if it is.",
+         "next": "end:forgotten"}
+      ]
+    },
+    "s8": {
+      "act": 4, "at": "barrow", "who": "deep_site",
+      "title": "The Deepest Room",
+      "body": "{deepest}. Low and round, the walls sweating. A stone chair, and in it something that was a man once, crowned, or capped with grey mould, or both. Around its feet the founders' names are scratched in a ring. Behind the chair a seam of silver crosses the rock like a frozen river, and the whole room breathes: in, slowly, and out. It has waited a long time. Whatever it is, it is awake, and it is looking at you.",
+      "journal": "Decide what becomes of the deep under {home}.",
+      "choices": [
+        {"id": "seal", "text": "Seal it with lime and the old words.", "needs": {"var_min": {"fragments": 3}},
+         "hint": "The old price: {elder} goes down with the stones, and has known it all along.",
+         "result": "{elder} is waiting at the top of the stair, shawl on, ready.",
+         "next": "end:sealed"},
+        {"id": "bargain", "text": "Renew the founders' bargain.", "needs": {"var": {"bargain": 1}},
+         "hint": "Good years for {home}, and a debt that falls due in a lifetime.",
+         "result": "You say the words. The room says them back.",
+         "next": "end:bargained"},
+        {"id": "burn", "text": "Burn it, and the room with it.",
+         "hint": "{scholar} will not leave the last unread wall. Fire does not wait.",
+         "result": "The oil goes on the chair, the walls, the names. {scholar} goes on reading.",
+         "next": "end:destroyed"},
+        {"id": "seam", "text": "Break the seam open for {miner}.", "needs": {"var": {"seam": 1}},
+         "hint": "Silver for {home}. Whatever breathes here gets a road up.",
+         "result": "The powder takes the wall behind the chair. Silver, and warm air, and a long sigh.",
+         "next": "end:opened"},
+        {"id": "leave", "text": "Back away. Up the stair. Forget it.",
+         "hint": "Nothing changes down here. Up there, people learn not to ask.",
+         "result": "It watches you go. It does not seem to mind. It has time.",
+         "next": "end:forgotten"}
+      ]
+    }
+  },
+  "endings": {
+    "sealed": {
+      "title": "Sealed Again",
+      "text": "You come up with lime on your hands and {elder}'s shawl over your arm. {elder} went down past you singing, the old song, and the stones went in after. {gravedigger} filled the arch with earth and charged nobody for it.",
+      "later": "A year on, the barrow is a green mound with a bench beside it. Children are told not to sit there, so they do. The ground is cold in winter now, the way ground should be.",
+      "effects": [
+        {"do": "mark", "key": "below.deep", "value": "sealed"},
+        {"do": "deed", "kind": "CONSECRATE", "on": "elder"},
+        {"do": "kill", "on": "elder"},
+        {"do": "mood", "by": 2},
+        {"do": "renown", "by": 2},
+        {"do": "song", "text": "They sang {elder} down the barrow stair, and shut the dark in after."}
+      ]
+    },
+    "bargained": {
+      "title": "The Bargain Kept",
+      "text": "You say the founders' words in a room that answers. Something agrees. On the climb back the air is warm and smells of bread, and you do not look behind you.",
+      "later": "The harvest after was the best in memory, and the one after that. Nobody in {home} gives thanks aloud. Somebody leaves a plate at the stair each night, and each morning it is clean. In a lifetime, someone will have to go down. {home} has stopped asking who.",
+      "effects": [
+        {"do": "mark", "key": "below.deep", "value": "bargained"},
+        {"do": "mark", "key": "below.debt", "value": "due"},
+        {"do": "price", "by": -600},
+        {"do": "mood", "by": 3},
+        {"do": "nudge", "on": "elder", "trait": "pious", "by": 1},
+        {"do": "rumour", "text": "In {home} they leave a plate at the barrow stair every night. The harvests have never been better."},
+        {"do": "song", "text": "Bread on the table and a plate on the stair; {home} eats well and does not ask where."}
+      ]
+    },
+    "destroyed": {
+      "title": "Burned Out",
+      "text": "The fire takes the chair and the thing in it, the grey mould and the founders' names. It takes {scholar} too, who would not leave the last unread wall. 'Go, I've nearly got it,' is the last thing you hear. You never learn what it said.",
+      "later": "A year on, the barrow is a black hole that does not breathe. {gravedigger} dug a grave for {scholar} with nothing in it, and for once a grave stays empty the way it should. Some nights that still feels like losing.",
+      "effects": [
+        {"do": "mark", "key": "below.deep", "value": "burned"},
+        {"do": "kill", "on": "scholar"},
+        {"do": "mood", "by": 1},
+        {"do": "renown", "by": 2},
+        {"do": "nudge", "on": "gravedigger", "trait": "bold", "by": 1},
+        {"do": "rumour", "text": "The barrow at {home} burned for three days. They say the scholar is still down there, reading."},
+        {"do": "song", "text": "{scholar} read the last wall by the light of the burning."}
+      ]
+    },
+    "opened": {
+      "title": "The Seam",
+      "text": "{miner}'s crew break the seam open a week later, singing. Silver comes up the stair by the barrowload. So does the warm air, and the breathing, which nobody mentions. Your share is in your purse before you have washed.",
+      "later": "A year on, {home} has new roofs, dear bread, and a watch at the stair paid double. Twice something came up. Twice it was put back. The third time, the watch says, it asked for {miner} by name.",
+      "effects": [
+        {"do": "mark", "key": "below.deep", "value": "opened"},
+        {"do": "mark", "key": "below.seam", "value": "open"},
+        {"do": "purse", "by": 60},
+        {"do": "price", "by": 400},
+        {"do": "mood", "by": 2},
+        {"do": "nudge", "on": "miner", "trait": "greedy", "by": 1},
+        {"do": "rumour", "text": "Silver out of the barrow at {home}. They pay the stair-watch double, and nobody says why."}
+      ]
+    },
+    "forgotten": {
+      "title": "Left in the Dark",
+      "text": "You board it up and walk away. So does everybody else. By the next market day people speak of the barrow the way they speak of debts: not at table.",
+      "later": "A year on, every door in {home} has two bolts and nobody says why. Children dare each other to touch the arch. The bottom step of {stair} is wet every morning. Something down there counts the days. Nobody up here does.",
+      "effects": [
+        {"do": "mark", "key": "below.deep", "value": "left"},
+        {"do": "mood", "by": -2},
+        {"do": "rumour", "text": "Don't ask about the barrow in {home}. They'll only tell you to bolt your door."}
+      ]
+    }
+  },
+  "adapt": [
+    {"when": "dead:scholar", "recast": true},
+    {"when": "dead:gravedigger", "recast": true},
+    {"when": "dead:elder", "recast": true},
+    {"when": "dead:miner", "recast": true},
+    {"when": "town_fallen", "note": "{home} has new masters, and the new masters do not want to hear about the deep.", "end": "forgotten"}
+  ]
+}
