@@ -5,6 +5,7 @@ extends SceneTree
 ## A crash is a failure too: the name printed last (`ask ...`) is the cache that died,
 ## or whose first callers wait for the main thread while it waits for them.
 
+const PropBaker := preload("res://world/prop_baker.gd")
 const THREADS := 8
 
 var fails := 0
