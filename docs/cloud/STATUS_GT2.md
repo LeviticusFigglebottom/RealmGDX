@@ -32,3 +32,5 @@
 - heartbeat 2026-12-22 11:51 UTC
 - 2026-12-22 12:10 UTC: 110734_lead core 120/194, 1 fail so far (ai_round_three timing)
 - heartbeat 2026-12-22 12:10 UTC
+- 2026-12-22 12:30 UTC: 110734_lead core 156/194, 2 fail so far (ai_round_three, valley_mounts: timing)
+- heartbeat 2026-12-22 12:30 UTC
