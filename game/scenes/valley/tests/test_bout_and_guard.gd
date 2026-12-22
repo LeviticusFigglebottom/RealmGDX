@@ -1,6 +1,9 @@
 extends SceneTree
 ## The friendly bout ends when it is over, and a shield is worth holding (QA playtest 2). In the live valley, against Ser
 ## Aldric's own blows:
+##   BT1  the hero stands and loses: the bout ends the moment he is down, Aldric steps back, he gets up whole and is let be
+##   BT2  a cut at Aldric after it starts no new bout and hurts nobody; asking does
+##   BT3  a bout nobody wins ends by the clock; one the hero walks away from ends too
 ##   GD1  a whole bout's ten blows on a heater held to them cost at most 15 health, and stamina; the same on each shield
 ##   GD2  the sword alone lets more through than any shield; no guard takes them all
 ##   GD3  a guard with no stamina left breaks; a shield slung on the back stops nothing
@@ -53,6 +56,7 @@ func _run() -> void:
 		lv.ai_director.set_hour(12.0)
 	ce.set_duelist_present(true)
 	await _guards()
+	await _bouts()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -67,6 +71,53 @@ func _stand() -> void:
 	lv.world.teleport_player(a, at + Vector3(0.0, 0.2, 1.7))
 	a.face_yaw = PI
 	await _phys(5)
+
+
+func _bouts() -> void:
+	await _stand()
+	lv.action_context_interact()
+	_ok("BT1", bool(_aldric()["spar_active"]), "he asks for the bout with the interact key")
+	var n := 0
+	while not a.is_down() and n < 60 * 90:
+		await physics_frame
+		n += 1
+	_ok("BT1", a.is_down(), "standing still he loses it after %.0f s" % (n / 60.0))
+	var gap := ce._flat_dist(_aldric()["pos"], a.global_position)
+	await _phys(20)                       # (the beat of the last blow holds both of them first)
+	_ok("BT1", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the bout is over with him on the ground (Aldric: %s)" % _aldric()["state"])
+	ce.start_sparring_duel()
+	_ok("BT1", not bool(_aldric()["spar_active"]) and not (_aldric()["actor"] as RigActor).anim.ready, "no new bout can be asked for from the ground, and his blade hangs")
+	await _phys(80)
+	var gap2 := ce._flat_dist(_aldric()["pos"], a.global_position)
+	_ok("BT1", gap2 > gap + 0.8, "Aldric steps back from him, %.1f m to %.1f" % [gap, gap2])
+	await _phys(90)
+	_ok("BT1", not a.is_down() and a.vitals.hp >= a.vitals.max_hp - 0.5, "he is up again, health %.0f" % a.vitals.hp)
+	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 0.2, 1.7))
+	var least := a.vitals.hp
+	var swung := false
+	for i in 60 * 30:
+		await physics_frame
+		least = minf(least, a.vitals.hp)
+		swung = swung or String(_aldric()["state"]) in ["windup", "active"]
+	_ok("BT1", least >= a.vitals.max_hp - 0.5 and not swung, "half a minute beside him: not one blow, health never under %.0f" % least)
+	var hit := ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+	await _phys(60)
+	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and not bool(hit.get("hit", false)), "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
+	lv.action_context_interact()
+	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
+	_aldric()["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S - 0.05
+	await _phys(8)
+	_ok("BT3", not bool(_aldric()["spar_active"]) and String(_aldric()["state"]) == "parted", "the clock ends a bout nobody has won")
+	await _phys(int(60 * ValleyCombatEncounters.PARTED_S) + 10)
+	ce.start_sparring_duel()
+	lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 1.0, 60.0))
+	var t := 0
+	while bool(_aldric()["spar_active"]) and t < 60 * 20:
+		await physics_frame
+		t += 1
+		if ce._flat_dist(_aldric()["pos"], a.global_position) < 40.0:
+			lv.world.teleport_player(a, (_aldric()["pos"] as Vector3) + Vector3(0.0, 1.0, 60.0))
+	_ok("BT3", not bool(_aldric()["spar_active"]), "he walked away: over after %.0f s" % (t / 60.0))
 
 
 ## BLOWS of BLOW on the raised guard, one at a time with the wind back: {lost, stamina, results}.
