@@ -1,6 +1,6 @@
-# Result 1222_203833_weapons-guard2 (part, 21:05 UTC)
+# Result 1222_203833_weapons-guard2 (part, 21:11 UTC)
 - branch: claude/fix-playtest2-fights @ 996f4ee5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 10 pass, 0 red; SCRIPT ERROR 0; leaks at exit: fights_careless_wpn.blade.long: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_careless_wpn.heavy.great_axe: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_guard_wpn.blade.long: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; fights_guard_wpn.heavy.great_axe: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).; test_bout_and_guard: WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+- 16 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - The tool knows no `wpn.sword.long` or `wpn.axe.great`; the nearest ids are `wpn.blade.long` and `wpn.heavy.great_axe`.
 
@@ -22,6 +22,7 @@ SUMMARY {"arm":"wpn.heavy.great_axe","enc":"bandits","enemy_swings_per_fight":16
 
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
+| data_tools | PASS | 488 | 0.9 |  |
 | fights_careless_wpn.blade.long | PASS | 270 | 2.4 |  |
 | fights_careless_wpn.heavy.great_axe | PASS | 218 | 2.4 |  |
 | fights_guard_wpn.blade.long | PASS | 504 | 2.5 |  |
@@ -32,5 +33,17 @@ SUMMARY {"arm":"wpn.heavy.great_axe","enc":"bandits","enemy_swings_per_fight":16
 | test_combat_impact_feel | PASS | 2 | 0.3 |  |
 | test_combat_profiles | PASS | 4 | 0.2 |  |
 | test_combat_rules | PASS | 4 | 0.2 |  |
+| test_combat_sys | PASS | 2 | 0.2 |  |
+| test_crafting_integrated | **FAIL** (exit 1) | 2 | 0.2 |  |
+| test_foes_come | PASS | 348 | 2.7 |  |
+| test_item_loop | PASS | 26 | 1.2 |  |
+| test_items_valley_live | PASS | 84 | 2.8 |  |
+| test_orientation_live | PASS | 154 | 4.2 |  |
 
-To come: data_tools, test_combat_sys, test_crafting_integrated, test_foes_come, test_item_loop, test_items_valley_live, test_orientation_live, test_overhaul_p6b_live_combat, test_person_foe, test_rig, test_valley_life
+```
+test_crafting_integrated
+  [FAIL] [C1] examples.json derivation parity: 7/7 worked examples match across heat, precision, 15 axes, essences, stats & quirks (Example C: bog iron alone, peat hearth, water quench, no temper (what a poor fen village makes): stats.light_damage 11.3 != 9.3; Example F: obsidian knife (knapped; no fire, no quench): stats.light_damage 14.4 != 11.8; Example G: bronze spearhead from copper + tin (1/8), wood fire with bellows, water quench (barely matters): stats.light_damage 25.9 != 22.5)
+  INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 249 ms)
+```
+
+To come: test_overhaul_p6b_live_combat, test_person_foe, test_rig, test_valley_life

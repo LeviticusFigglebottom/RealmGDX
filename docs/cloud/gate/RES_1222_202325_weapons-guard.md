@@ -1,6 +1,6 @@
-# Result 1222_202325_weapons-guard (part, 21:08 UTC)
+# Result 1222_202325_weapons-guard (final)
 - branch: claude/fix-playtest2-fights @ b7e024ed (AFTER), 7913eaf7 (BEFORE); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 10 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 9 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 11 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 10 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - The suites of this request run on 996f4ee5: RES_1222_203833_weapons-guard2.md. data_tools ran on b7e024ed before that note came.
 
@@ -45,10 +45,17 @@ SUMMARY {"arm":"arming_sword+heater_shield","enc":"spider","enemy_swings_per_fig
 SUMMARY {"arm":"arming_sword+heater_shield","enc":"bandits","enemy_swings_per_fight":12.7,"guard_breaks_per_fight":0.0,"hits_per_fight":11.3,"hits_taken_per_fight":4.3,"mean_hp_left":0.29,"mean_time_s":29.8,"mean_win_s":33.2,"parries_per_fight":0.5,"policy":"skilled","ripostes_per_fight":2.3,"runs":10,"staggers_per_fight":3.5,"win_rate":0.7}
 ```
 
-pt_barrow_style_guard (no DUELS block; lines with 'down', last 25 lines):
+pt_barrow_style_guard (DUELS block to the end):
 ```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
+DUELS
+  guard 7 | 13 s | hp 64 -> 2 | swings 13, hits 6, foe hp -156, kills 1 | tells 6, hurt 13 | guards 6 dodges 0 | staggered 0 | met { "?": 6 }
+  guard 6 | 6 s | hp 2 -> 0 DOWN | swings 2, hits 2, foe hp -49, kills 0 | tells 2, hurt 1 | guards 2 dodges 0 | staggered 0 | met { "?": 2 }
+  guard 6 | 6 s | hp 6 -> 6 | swings 5, hits 2, foe hp -53, kills 2 | tells 4, hurt 1 | guards 4 dodges 0 | staggered 0 | met { "?": 2 }
+  guard 4 | 10 s | hp 6 -> 5 | swings 7, hits 2, foe hp -49, kills 2 | tells 4, hurt 1 | guards 2 dodges 0 | staggered 0 | met { "?": 2 }
+  guard 2 | 4 s | hp 5 -> 0 DOWN | swings 3, hits 2, foe hp -34, kills 0 | tells 2, hurt 1 | guards 2 dodges 0 | staggered 0 | met { "?": 2 }
+  guard 2 | 7 s | hp 40 -> 12 | swings 10, hits 4, foe hp -75, kills 2 | tells 5, hurt 4 | guards 4 dodges 0 | staggered 0 | met { "?": 5 }
+errors 0 warnings 0 []
+  [d1 19:37 +97m] (8179,7) DUNGEON:Hollowbone Barrow Hollowbone Barrow |  | THE BARROW'S END => alive 0 of 7, downs 3, prompts {  }, 120 s below | prompt '' | panel '' |  | slow 0 ms
 ```
 
 pt_fights_only_crag (DUELS block to the end):
@@ -85,8 +92,7 @@ errors 0 warnings 0 []
 | fights_guard_BEFORE | PASS | 632 | 2.4 |  |
 | fights_skilled_AFTER | PASS | 426 | 2.4 |  |
 | fights_skilled_BEFORE | PASS | 398 | 2.4 |  |
+| pt_barrow style=guard | PASS | 208 | 2.4 |  |
 | pt_fights only=crag | PASS | 152 | 2.5 |  |
 | pt_fights only=wolves | PASS | 182 | 2.5 |  |
 | pt_fights only=yard | PASS | 258 | 2.5 |  |
-
-To come: pt_barrow style=guard
