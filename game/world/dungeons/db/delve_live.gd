@@ -19,6 +19,11 @@ static func profile_for_world(world: Object) -> Dictionary:
 	var session: Variant = world.get(&"session") if world != null else null
 	var p := setting_of(session as Object if session is Object else null)
 	p["players"] = players_of(session as Object if session is Object else null)
+	if session is Object:
+		var q := SiteLoot.quiets(session as Object)
+		if not q.is_empty():
+			p = p.duplicate()
+			p["quiet"] = q
 	return p
 
 
@@ -227,6 +232,10 @@ static func seed_rumours(session: Object, slot: int, settlement_id: int) -> int:
 		var r := DelveDanger.reading(plans[sid], prof, players, skill, _town_name(session, roster as Dictionary, String(sid), plans[sid], near))
 		if String(r.rumour) == "":
 			continue
+		SitePreset.heard(session, slot, plans[sid])          # a place laid out by hand is on no list before it is spoken of
+		for line: Variant in SitePreset.words(plans[sid], "rumours"):
+			(log as Object).call(&"record_rumor", slot, {"rumor_id": "laid_%s_%d" % [String(sid), String(line).hash() & 0xffff], "settlement_id": settlement_id,
+				"tick": tick, "text": SiteDungeonStory._resolve(String(line), SiteDungeonStory.context(plans[sid], near))})
 		if bool((log as Object).call(&"record_rumor", slot, {"rumor_id": "delve_read_%s" % String(sid), "settlement_id": settlement_id,
 				"tick": tick, "text": String(r.rumour)})):
 			n += 1

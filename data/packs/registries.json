@@ -3036,6 +3036,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.handmade",
+   "match": "themes/*/dungeons/handmade/*.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.judge",
    "match": "themes/*/dungeons/judge.json",
    "collections": []

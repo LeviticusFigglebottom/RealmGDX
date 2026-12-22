@@ -1,0 +1,9 @@
+{
+ "format": "realm-site-preset-index",
+ "schema_version": 1,
+ "doc": "The dungeons of this theme laid out by hand (game/world/dungeons/site/site_preset.gd, docs/cloud/db/HANDMADE.md): `order`, the ids of the documents beside this file. Each stands at most once in a world.",
+ "order": [
+  "borrowed_supper",
+  "widows_light"
+ ]
+}

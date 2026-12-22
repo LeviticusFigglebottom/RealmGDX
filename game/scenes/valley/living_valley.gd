@@ -2632,6 +2632,7 @@ static func _site_use_line(res: Dictionary) -> String:
 	match String(res.get("why", "")):
 		"no_key": return "It is locked. The key must be somewhere below."
 		"barred_from_this_side": return "It is barred from the other side."
+		"the_mechanism_holds_it": return "It will not move. The mechanism in this room holds it."
 		"already_open": return "It already stands open."
 		"already_held": return "You already carry that key."
 		"": return "Done." if bool(res.get("ok", false)) else "Nothing happens."

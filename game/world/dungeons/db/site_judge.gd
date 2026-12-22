@@ -170,6 +170,8 @@ static func moment_line(st: Dictionary, room_id: String) -> String:
 	if bool(st.get("judge_moment_shown", false)):
 		return ""
 	st["judge_moment_shown"] = true
+	if SitePreset.word(plan, "moment") != "":
+		return SitePreset.word(plan, "moment")
 	return String((row(String(plan.get("kind", ""))).get("moment", {}) as Dictionary).get("line", ""))
 
 
@@ -225,6 +227,12 @@ static func _arc(adj: Dictionary, a: String, b: String) -> void:
 	if not adj.has(a):
 		adj[a] = []
 	(adj[a] as Array).append(b)
+
+
+## The interact line at the way out's foot: the author's own for a dungeon laid out by hand, else the kind's.
+static func way_out_prompt(plan: Dictionary) -> String:
+	var own := SitePreset.word(plan, "way_out_prompt")
+	return own if own != "" else String((row(String(plan.get("kind", ""))).get("way_out", {}) as Dictionary).get("prompt", ""))
 
 
 ## The judge's faults for `plan` (empty: it passes). `J` (tests): judge data.

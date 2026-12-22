@@ -135,6 +135,8 @@ static func plan_of(row: Dictionary, knobs: Dictionary) -> Dictionary:
 		seed = seed_v, kind = String(row.kind), tier = int(row.tier)})
 	if bool(row.get("size_own", false)):
 		rec["size"] = String(row.size)          # SiteSize.band_of: a record's size wins
+	if String(row.get("preset", "")) != "":
+		rec["preset"] = String(row.preset)      # a dungeon laid out by hand (tools/run_preset_bots.gd)
 	return SiteDungeonPlanner.plan(rec, knobs)
 
 

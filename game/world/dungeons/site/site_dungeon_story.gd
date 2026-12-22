@@ -202,6 +202,8 @@ static func text(rel := "") -> Dictionary:
 
 ## The dungeon's proper name as it reads inside a sentence ("the Silent Howe of Eskmere").
 static func name(plan: Dictionary, near: Dictionary = {}) -> String:
+	if SitePreset.word(plan, "name") != "":             # a dungeon laid out by hand has its own name (SitePreset)
+		return SitePreset.word(plan, "name")
 	var T := text()
 	var kind := String(plan.get("kind", ""))
 	var K: Dictionary = _d(_d(T, "kinds"), kind)
@@ -232,12 +234,16 @@ static func title_name(plan: Dictionary, near: Dictionary = {}) -> String:
 
 ## The kind's short description ("A grave-mound of an old chieftain, ...").
 static func kind_line(plan: Dictionary) -> String:
+	if SitePreset.word(plan, "short") != "":
+		return SitePreset.word(plan, "short")
 	var K: Dictionary = _d(_d(text(), "kinds"), String(plan.get("kind", "")))
 	return String(K.get("short", _d(text(), "generic").get("era", LAST_RESORT)))
 
 
 ## The entrance's look, for the surface marker or the first room.
 static func entrance_line(plan: Dictionary) -> String:
+	if SitePreset.word(plan, "entrance") != "":
+		return SitePreset.word(plan, "entrance")
 	var E: Dictionary = _d(_d(text(), "entrances"), String(plan.get("entrance_piece", "")))
 	return String(E.get("line", "")) if E.has("line") else _cap(String(_d(text(), "generic").get("entrance", LAST_RESORT)))
 
@@ -246,13 +252,16 @@ static func entrance_line(plan: Dictionary) -> String:
 static func notice(plan: Dictionary, near: Dictionary = {}) -> String:
 	var R: Dictionary = _reason(plan)
 	var ctx := context(plan, near)
+	if SitePreset.word(plan, "notice") != "":
+		return _resolve(SitePreset.word(plan, "notice"), ctx)
 	return _line(_a(R, "notice"), _a(_d(text(), "generic"), "notice"), ctx, plan, S_NOTICE, 0)
 
 
 ## RUMOURS distinct rumour lines heard in the near settlement (the reason's pool, shuffled by the plan's seed).
 static func rumours(plan: Dictionary, near: Dictionary = {}, count := RUMOURS) -> Array[String]:
 	var ctx := context(plan, near)
-	var pool: Array = _a(_reason(plan), "rumours").duplicate()
+	var own := SitePreset.words(plan, "rumours")
+	var pool: Array = (_a(_reason(plan), "rumours") if own.is_empty() else own).duplicate()
 	var gen: Array = _a(_d(text(), "generic"), "rumour")
 	for g: Variant in gen:
 		if pool.size() >= count:
@@ -277,7 +286,7 @@ static func rumours(plan: Dictionary, near: Dictionary = {}, count := RUMOURS) -
 
 ## The journal title for the dungeon's errand ("The Ancestor Blade").
 static func journal_title(plan: Dictionary, near: Dictionary = {}) -> String:
-	var t := String(_reason(plan).get("title", ""))
+	var t := String(_reason(plan).get("title", "")) if SitePreset.word(plan, "title") == "" else SitePreset.word(plan, "title")
 	var ctx := context(plan, near)
 	var s := _resolve(t, ctx) if t != "" else ""
 	return s if s != "" else _resolve(String(_d(text(), "generic").get("title", LAST_RESORT)), ctx)
@@ -287,6 +296,8 @@ static func journal_title(plan: Dictionary, near: Dictionary = {}) -> String:
 static func journal(plan: Dictionary, stage: String, near: Dictionary = {}) -> String:
 	var ctx := context(plan, near)
 	var G: Dictionary = _d(text(), "generic")
+	if SitePreset.word(plan, "journal_" + stage) != "":
+		return _resolve(SitePreset.word(plan, "journal_" + stage), ctx)
 	if stage == "open" or stage == "done":
 		var key := "journal_" + stage
 		return _line(_a(_reason(plan), key), _a(G, key), ctx, plan, S_JOURNAL, 0 if stage == "open" else 1)
@@ -358,6 +369,8 @@ static func era_lines(plan: Dictionary, near: Dictionary = {}, overrides: Dictio
 		out.append(occ)
 	if out.is_empty():
 		out.append(_resolve(String(_d(T, "generic").get("era", LAST_RESORT)), ctx))
+	for l: Variant in SitePreset.words(plan, "history"):    # what this one place remembers, level by level, before the kind's own lines
+		out.insert(SitePreset.words(plan, "history").find(l), _resolve(String(l), ctx))
 	return out
 
 
@@ -367,6 +380,9 @@ static func room_label(plan: Dictionary, room_id: String) -> String:
 	for L_v: Variant in plan.get("levels", []):
 		var rooms: Dictionary = (L_v as Dictionary).get("rooms", {}) if L_v is Dictionary else {}
 		if rooms.has(room_id):
+			var own := SitePreset.room_word(plan, String((rooms[room_id] as Dictionary).get("name", "")))
+			if own != "":
+				return own
 			var pid := String((rooms[room_id] as Dictionary).get("purpose", ""))
 			if P.has(pid):
 				return String(P[pid])

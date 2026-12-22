@@ -1068,7 +1068,7 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 		elif kind == "drink":
 			effect = liv.needs_disease.drink_water(slot, float(prof.get("hydration", 45.0)), fresh_state != "spoiled", _current_tick(), _slot_settlement(slot))
 		elif kind != "tool":
-			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it)))))
+			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it))))) * SiteLoot.meal_k(led, slot)
 			var spoiled := fresh_state == "spoiled"
 			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
 			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))

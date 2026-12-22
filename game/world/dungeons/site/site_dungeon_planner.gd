@@ -82,6 +82,10 @@ static func biome_family(biome: String) -> String:
 static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}, theme: Dictionary = {}) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
 	var TH: Dictionary = theme if not theme.is_empty() else theme_kinds()
+	if String(record.get("preset", "")) != "":          # a dungeon laid out by hand (SitePreset): the same plan, authored
+		var laid := SitePreset.plan(record, knobs, RU, TH)
+		if not laid.is_empty():
+			return laid
 	var seed := int(record.seed)
 	var R := SiteRng.new(seed, 0x51D3)
 	var family := String(record.get("family", ""))

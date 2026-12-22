@@ -837,9 +837,12 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		if bool(t.get("way_out", false)):   # cloud DB judge: the kind's own words for its way out
-			var wp := String((SiteJudge.row(String((slots[slot].plan as Dictionary).get("kind", ""))).get("way_out", {}) as Dictionary).get("prompt", ""))
+			var wp := SiteJudge.way_out_prompt(slots[slot].plan)
 			if wp != "":
 				return wp
+		var own := SitePreset.link_prompt(slots[slot].plan, String(u.id), int(slots[slot].level))
+		if own != "":
+			return own
 		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
 	match String(u.id).split(":", true, 1)[0]:
 		"key": return "[E] Take it"
@@ -865,6 +868,9 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 	match parts[0]:
 		"key":
 			var lock := SiteDungeonPlay._lock(plan, id)
+			var gp := SitePreset.guard_of(plan, id)          # laid out by hand: the mechanism gives it, and must be worked first
+			if gp != "" and not save.is_puzzle_solved(site_id, gp) and not save.is_lock_open(site_id, id):
+				return {ok = false, why = "the_mechanism_holds_it", steps = []}
 			if String(lock.get("kind", "key")) == "key":
 				return {ok = true, why = "already_held" if save.has_key(player_slot, site_id, id) else "", steps = [["take_key", id]]}
 			return {ok = true, why = "already_open" if save.is_lock_open(site_id, id) else "", steps = [["open_lock", id]]}

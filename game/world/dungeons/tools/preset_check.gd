@@ -1,0 +1,42 @@
+extends SceneTree
+## A dungeon laid out by hand, checked while it is being written (docs/cloud/db/HANDMADE.md "How one is written"): its
+## plan drawn in letters level by level, the plan lint, every level built and walked, the room to fight in, the view, the
+## puzzles and secrets, and one play of it from door to door behind shut doors (SitePresetProof).
+##   godot --headless --path game --script res://world/dungeons/tools/preset_check.gd -- [--ids=a,b] [--draw] [--lint]
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	var ids: Array = SitePreset.ids()
+	for x: String in a:
+		if x.begins_with("--ids="):
+			ids = Array(x.substr(6).split(","))
+	var bad := 0
+	for id: String in ids:
+		var p := SitePresetProof.plan_for(id)
+		if p.is_empty():
+			print("%s: NO PLAN" % id)
+			bad += 1
+			continue
+		print("== %s: %s, %d rooms, %d levels, digest %s" % [id, SiteDungeonStory.title_name(p), int(p.stats.rooms), int(p.stats.levels), String(p.digest).left(12)])
+		if a.has("--draw"):
+			for li in (p.levels as Array).size():
+				print(SitePresetProof.draw(p, li))
+		var pl := SitePresetProof.plan_faults(p)
+		print("  plan: %s" % ("ok" if pl.is_empty() else str(pl)))
+		bad += pl.size()
+		if a.has("--lint"):
+			continue
+		var t := Time.get_ticks_msec()
+		var built := SitePresetProof.build(p)
+		print("  built in %d ms, the end seen from %d places in the first room" % [Time.get_ticks_msec() - t, SitePresetProof.sight(p, built[0])])
+		for part: Array in [["walk", SitePresetProof.walk_faults(p, built)], ["space", SitePresetProof.space_faults(p, built)],
+				["view", SitePresetProof.view_faults(p, built)], ["play", SitePresetProof.play(p, built).why]]:
+			print("  %s: %s" % [part[0], "ok" if (part[1] as Array).is_empty() else str(part[1])])
+			bad += (part[1] as Array).size()
+	print("PRESET CHECK faults=%d" % bad)
+	quit(1 if bad > 0 else 0)

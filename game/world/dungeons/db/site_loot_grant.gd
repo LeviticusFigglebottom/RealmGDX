@@ -129,6 +129,10 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 	if cls == "unique":
 		it.promote("unique_find", led.current_tick, led.current_year, holder, holder_name, place)
 	var m := {"cls": cls, "id": id, "site": site_id}
+	if cls == "unique":                  # a relic made for one dungeon works as a tool, feeds, or quiets some dwellers
+		for k: String in ["tool", "feeds", "quiet"]:
+			if row.has(k):
+				m[k] = row[k]
 	match cls:
 		"set":
 			m["set"] = String(row.get("set", ""))

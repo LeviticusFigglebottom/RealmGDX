@@ -84,7 +84,7 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 		(out.room_order as Array).append(room)
 	_keepsake_floor(out, cat, kind, tier, occ, bld, eid, world_seed, used, things_left, room_things)
 	if String(out.boss_room) != "" or bool(plan.get("has_boss", false)):
-		out.boss = _boss_slice(cat, kind, tier, occ, eid, world_seed, used, nocap)
+		out.boss = _boss_slice(cat, kind, tier, occ, eid, world_seed, used, nocap, cat.relic_of(String(plan.get("preset", ""))))
 		(out.boss as Dictionary)["room"] = String(out.boss_room)
 	_totals(out)
 	return out
@@ -143,7 +143,7 @@ static func _room_slice(cat: SiteLootCatalog, rw: Dictionary, tier: int, kind: S
 		boss = false, cp = cp, goods = goods, finds = [], line = String(gr.get("line", "")), dwellers = gdw}
 
 
-static func _boss_slice(cat: SiteLootCatalog, kind: String, tier: int, occ: String, eid: int, seed_v: int, used: Dictionary, nocap: bool) -> Dictionary:
+static func _boss_slice(cat: SiteLootCatalog, kind: String, tier: int, occ: String, eid: int, seed_v: int, used: Dictionary, nocap: bool, relic := "") -> Dictionary:
 	var row := cat.boss_row(kind)
 	var grand := bool(row.get("grand", false))
 	var bm: Array = cat.rules.get("boss_tier_mult", [1.0])
@@ -177,6 +177,8 @@ static func _boss_slice(cat: SiteLootCatalog, kind: String, tier: int, occ: Stri
 	for id: Variant in ulist:
 		if not used.has(String(id)):
 			free.append(String(id))
+	if relic != "":                       # a dungeon laid out by hand: the one thing made for it, before any other
+		free.push_front(relic)
 	var nu := mini(un_cap, mini(want, free.size()))
 	for i in nu:
 		var alts: Array = free.slice(i + 1)

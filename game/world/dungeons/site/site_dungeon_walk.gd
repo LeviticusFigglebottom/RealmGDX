@@ -41,6 +41,13 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 		violations.append("NO_STAND_AT_ENTRANCE:%s" % ent)
 	else:
 		G.flood(start)
+	# a level come back to by a link (a preset's way round): with every blocker open, also from where the links set down
+	if closed.is_empty() and level >= 0:
+		for rid: Variant in ((plan.levels[level] as Dictionary).get("entries", []) as Array):
+			var er: Dictionary = built.rooms.get(rid, {})
+			var es := G.nearest((er.centre as Vector3i) - origin, 12) if not er.is_empty() else -1
+			if es >= 0 and G.st_r[es] == 0:
+				G.flood(es)
 	var t2 := Time.get_ticks_usec()
 	# rooms
 	var reached_rooms := {}
@@ -380,7 +387,7 @@ class Grid extends RefCounted:
 	func flood(start: int) -> void:
 		var q := PackedInt32Array([start])
 		st_r[start] = 1
-		reached = 1
+		reached += 1
 		var h := 0
 		var dirs := [1, -1, sx, -sx]
 		while h < q.size():
