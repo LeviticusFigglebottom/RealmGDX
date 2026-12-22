@@ -1,0 +1,65 @@
+# The Flagon and the companions again, then hire and fight on the road, then steal and be judged
+at -21 -9 -21 -18
+shot st_flagon
+at -19.5 -13.5 -17 -16.8
+shot st_alden
+at -27 -13.5 -29 -16.8
+shot st_hilda
+key interact
+shot st_hilda_card
+key ui_cancel
+at 47 12 43.5 17
+shot st_drillmaster
+walk 44.3 15.6 4
+key interact
+shot st_lessons
+key ui_cancel
+at 9.5 -20.2 6.5 -22.5
+key interact
+shot st_board_card
+key ui_cancel
+# Hire companions, walk out with them, an ambush on the road
+coin 300
+hour 10
+at 0.6 -17.6 2.5 -19.5
+shot co_vespera
+walk 1.6 -18.7 3
+key interact
+shot co_vespera_card
+pick join
+wait 1.5
+shot co_joined
+at 11.8 -20.4 13.5 -21
+key interact
+shot co_maren_card
+pick join
+wait 2
+at 14 -8 40 -6
+walk 34 -6 12
+shot co_following
+cam 38 1.8 -4 32 1.1 -7 55
+shot co_following_front
+cam off
+at 150 -9 190 -14
+wait 3
+stage highwaymen
+shot co_ambush
+walk 155 -10 4
+key interact
+shot co_ambush_card
+pick fight
+wait 1
+film co_fight 5 0.6
+hold attack 0.2
+film co_fightb 5 0.5
+hold attack 0.2
+film co_fightc 6 0.6
+hour 21
+at 140 -8 190 -14
+wait 3
+talk vespera
+key interact
+shot co_card
+pick camp
+wait 2.5
+shot co_camp

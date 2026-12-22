@@ -1,27 +1,53 @@
-# The villains of seed 11: the wanted post, the chief at the lookout, the challenge; the cult in the hollow
-hour 12
-at 9.5 -19 9.5 -22.5
-shot vi_post
+# A road ambush fought through with one companion, then every kind met on the road, then the chief's challenge
+coin 300
+hour 10
+at 0.6 -17.6 2.5 -19.5
+walk 1.6 -18.7 3
 key interact
-shot vi_post_card
-key ui_cancel
-at -58 150 -66 156 -0.1
-shot vi_lookout
-walk -64.5 154.8 6
+pick join
+wait 1
+at 150 -9 190 -14
+wait 3
+stage highwaymen
+walk 155 -10 4
 key interact
-shot vi_lookout_card
-pick challenge|fight|talk
-wait 1.5
-film vi_fight 6 0.7
-hold attack 0.2
-film vi_fightb 8 0.5
-at 12 -136 12 -148 -0.1
-hour 21
-shot vi_hollow
-walk 12 -145.5 5
-key interact
-shot vi_hollow_card
-# Every kind met on the road, on the caravan highroad, by day; the dead by night
+pick fight
+key attack
+wait 0.8
+shot fi_01
+key attack
+wait 0.8
+shot fi_02
+key attack
+wait 0.8
+shot fi_03
+key attack
+wait 0.8
+shot fi_04
+key attack
+wait 0.8
+shot fi_05
+key attack
+wait 0.8
+shot fi_06
+key attack
+wait 0.8
+shot fi_07
+key attack
+wait 0.8
+shot fi_08
+key attack
+wait 0.8
+shot fi_09
+key attack
+wait 0.8
+shot fi_10
+key attack
+wait 0.8
+shot fi_11
+key attack
+wait 0.8
+shot fi_12
 coin 200
 hour 10
 at 150 -9 190 -14 -0.12 0.5
@@ -129,3 +155,26 @@ key interact
 shot en_cultists_card
 pick avoid|leave
 unstage
+hour 12
+at -58 150 -66 156 -0.1
+walk -64.5 154.8 6
+key interact
+pick fight
+key attack
+wait 0.8
+shot vf_01
+key attack
+wait 0.8
+shot vf_02
+key attack
+wait 0.8
+shot vf_03
+key attack
+wait 0.8
+shot vf_04
+key attack
+wait 0.8
+shot vf_05
+key attack
+wait 0.8
+shot vf_06

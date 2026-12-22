@@ -158,7 +158,7 @@ func _do(ln: String) -> void:
 				ids.append(String(b.get_meta(&"choice_id")) + ("(off)" if b.disabled else ""))
 			for id: String in w[1].split("|"):
 				for b: Button in _choices():
-					if not ok and not b.disabled and String(b.get_meta(&"choice_id")).begins_with(id):
+					if not ok and not b.disabled and _fits(String(b.get_meta(&"choice_id")), id):
 						b.pressed.emit()
 						ok = true
 				if ok:
@@ -244,7 +244,23 @@ func _purse() -> int:
 	return h.purse_of(v.local_slot) if h != null else -1
 
 
+## "fight" fits "fight", "fight:x" and "lair:fight".
+static func _fits(id: String, want: String) -> bool:
+	return id.begins_with(want) or id.get_slice(":", 1).begins_with(want)
+
+
+## Leaves whatever card is open, by its own button.
+func _leave_card() -> void:
+	for want: String in ["close", "leave", "home_leave", "farewell", "back"]:
+		for b: Button in _choices():
+			if String(b.get_meta(&"choice_id")) == want and not b.disabled:
+				b.pressed.emit()
+				await _frames(4)
+				return
+
+
 func _stand(p: Vector3, look: Vector3, pitch := -0.14, settle := 0.8) -> void:
+	await _leave_card()
 	v.world.teleport_player(v.player_actor, _gp(p.x, p.z, 0.1))
 	v.player_actor.velocity = Vector3.ZERO
 	var d := look - p
