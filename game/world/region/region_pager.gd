@@ -476,6 +476,8 @@ func _process(_dt: float) -> void:
 		tw = Time.get_ticks_usec()
 		for tn2: RegionTown in towns.values():
 			tn2.refresh(focus)
+			if tn2.cover_changed:
+				_mask_town(tn2)
 		_note_step("_towns", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
 	_dispatch_uploads()
@@ -922,6 +924,8 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
 	sites_kit.mark_key_ready(key, not visuals)
+	for tn: RegionTown in towns.values():
+		tn.note_ready()
 
 
 ## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
@@ -1008,12 +1012,6 @@ func _step_site_commit(run: SiteRun) -> void:
 	run.state = LIVE
 	if not (run.out["town"] as Dictionary).is_empty():
 		var tid := String(run.st["settlement"])
-		if not towns.has(tid):
-			var tn := RegionTown.new()
-			tn.name = "Town_%s" % tid
-			tn.setup(sites_kit, overworld.material(), overworld.glow_material())
-			add_child(tn)
-			towns[tid] = tn
 		(towns[tid] as RegionTown).add_site(String(run.st["id"]), run.out["town"])
 		(towns[tid] as RegionTown).refresh(focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3]))      # in the frame its stand-in folds away
 	if far_shadows:
@@ -1131,13 +1129,24 @@ func _apply_site_mask(p: Vector2i) -> void:
 	for run in site_runs:
 		if run.block.page.id != p:
 			continue
-		if run.state == LIVE:
+		var tid := String(run.st.get("settlement", ""))
+		if run.state == LIVE or (towns.has(tid) and (towns[tid] as RegionTown).covers(String(run.st["id"]))):      # RegionTown draws its houses
 			mask[run.slot >> 5] |= 1 << (run.slot & 31)
 		else:
 			all_live = false
 	(mi.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"live_mask", mask)
 	mi.visible = not all_live
 	(stats.get_or_add("site_mask_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## A town drew or left some of its sites: the height fields of its pages follow.
+func _mask_town(tn: RegionTown) -> void:
+	var ps := {}
+	for run in site_runs:
+		if tn.sites.has(String(run.st["id"])):
+			ps[run.block.page.id] = true
+	for p: Vector2i in ps:
+		_apply_site_mask(p)
 
 
 ## A page's sites whose prefabs are all ready: its stand-ins and chimney smoke are built on a worker at low priority.
@@ -1213,6 +1222,16 @@ func _assign_sites() -> void:
 					run.keys.append(key)
 				if not _key_part.has(key) or (part.has("variant") and not (_key_part[key] as Dictionary).has("variant")):      # a town's grows its forms too
 					_key_part[key] = part.duplicate(true)
+			var items := RegionSites.town_items(st) if visuals and st.has("settlement") else []
+			if not items.is_empty():
+				var tid := String(st["settlement"])
+				if not towns.has(tid):
+					var tn := RegionTown.new()
+					tn.name = "Town_%s" % tid
+					tn.setup(sites_kit, overworld.material(), overworld.glow_material())
+					add_child(tn)
+					towns[tid] = tn
+				(towns[tid] as RegionTown).expect(String(st["id"]), items)
 			b.runs.append(run)
 			site_runs.append(run)
 
@@ -2278,9 +2297,6 @@ func _step_hide(b: Block) -> void:
 			if towns.has(tid2):
 				(towns[tid2] as RegionTown).drop_site(String(run.st["id"]))
 				(towns[tid2] as RegionTown).refresh((towns[tid2] as RegionTown)._at.duplicate())
-				if (towns[tid2] as RegionTown).is_empty():
-					(towns[tid2] as Node).queue_free()
-					towns.erase(tid2)
 	if not b.runs.is_empty():
 		_apply_site_mask(b.page.id)
 

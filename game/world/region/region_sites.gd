@@ -790,10 +790,13 @@ static func instance_buffer(items: Array) -> PackedFloat32Array:
 		buf[o + 14] = c.b
 		buf[o + 15] = 1.0
 		buf[o + 16] = float(items[i][3])
+		buf[o + 17] = c.r                  # the tint once more: town_far.gdshader takes it off the lit panes
+		buf[o + 18] = c.g
+		buf[o + 19] = c.b
 	return buf
 
 
-## A town prefab's outside ("<key>|shell", or a wall's "<key>|coarse") as one shared mesh. The sites that need it hand its buffers over in their uploads (the first
+## A town prefab's outside ("<key>|shell") as one shared mesh. The sites that need it hand its buffers over in their uploads (the first
 ## fills it, `_shell_up`); it goes when no site or RegionTown holds it.
 func shell_mesh(key: String) -> ArrayMesh:
 	_mutex.lock()
@@ -818,6 +821,57 @@ func whole_mesh(key: String, mat: Material, glow_mat: Material) -> ArrayMesh:
 			Kit.put_surface(m, forms[g] as Array)
 			m.surface_set_material(m.get_surface_count() - 1, glow_mat if g == 1 else mat)
 	return m
+
+
+## A town prefab from far off (worker): its outside in voxels twice the size, walls and lit panes in one surface drawn by one
+## material (town_far.gdshader; a pane's UV.y is PANE_KIND).
+const PANE_KIND := 100.0
+
+func town_far_mesh(key: String, mat: Material) -> ArrayMesh:
+	var bt := Kit.Batch.new()
+	var from := _surfaces(key + "|coarse")
+	for sf: Array in (from if not from.is_empty() else _surfaces(key + "|shell")):      # too small to halve: its outside as it is
+		var a: Array = (sf[0] as Array).duplicate()
+		if bool(sf[1]):
+			var uv := PackedVector2Array()
+			uv.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+			uv.fill(Vector2(0.0, PANE_KIND))
+			a[Mesh.ARRAY_TEX_UV] = uv
+		bt.add_arrays(a, Transform3D.IDENTITY)
+	var m := ArrayMesh.new()
+	if not bt.v.is_empty():
+		Kit.put_surface(m, RegionPager.batch_surfaces(bt, null, null)[0][0])
+		m.surface_set_material(0, _town_far_material(mat))
+	return m
+
+
+static var _far_mat: ShaderMaterial = null
+
+static func _town_far_material(like: Material) -> ShaderMaterial:
+	if _far_mat == null:
+		_far_mat = ShaderMaterial.new()
+		_far_mat.shader = load("res://world/region/town_far.gdshader")
+	var gain: Variant = (like as ShaderMaterial).get_shader_parameter(&"albedo_gain") if like is ShaderMaterial else null
+	_far_mat.set_shader_parameter(&"albedo_gain", float(gain) if gain != null else 1.0)
+	return _far_mat
+
+
+## A prefab grown, with its surfaces read: its forms can be drawn.
+func key_ready(key: String) -> bool:
+	_mutex.lock()
+	var r := _ready.has(key)
+	_mutex.unlock()
+	return r
+
+
+## The houses and wall pieces of a town's site as RegionTown draws them: [[prefab key, transform, tint, wear, is a wall]].
+static func town_items(st: Dictionary) -> Array:
+	var out: Array = []
+	if variants_on():
+		for p: Dictionary in st["parts"]:
+			if p.has("variant"):
+				out.append([part_key(p), part_xf(p), p.get("tint", Color.WHITE), float(p.get("wear", 0.0)), p.has("wall")])
+	return out
 
 
 static var _shade_mat: StandardMaterial3D = null
@@ -1143,7 +1197,6 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var town_items: Array = []           # [key, transform, tint, wear] of a town's houses and walls (RegionTown draws them)
 	var town_keys := {}
 	var pbatch := Kit.Batch.new()        # their lit panes, near ...
-	var fbatch := Kit.Batch.new()        # ... and all of them in coarse voxels, panes too, for the site seen from far
 	var shades: Array = []
 	var chimneys := PackedVector3Array()
 	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
@@ -1177,14 +1230,10 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			var ik := part_key(p)
 			var it := [ik, xf, p.get("tint", Color.WHITE), float(p.get("wear", 0.0)), p.has("wall")]
 			town_items.append(it)
-			town_keys[ik] = p.has("wall")
+			town_keys[ik] = true
 			for sf0: Array in _surfaces(ik + "|shell"):
 				if bool(sf0[1]):
-					pbatch.add_arrays(sf0[0] as Array, xf, true)
-			for sf1: Array in _surfaces(ik + "|coarse"):
-				if p.has("wall") and not bool(sf1[1]):
-					continue                        # a wall's few prefabs stand by the dozen: instances from far off too
-				fbatch.add_arrays(Kit.tinted(sf1[0] as Array, it[2] as Color) if not bool(sf1[1]) else sf1[0] as Array, xf, bool(sf1[1]))
+					(dbatch if dressed else pbatch).add_arrays(sf0[0] as Array, xf, true)      # with the lamps' glow: no draw of their own
 			for sf2: Array in _surfaces(ik + "|shade"):
 				shades.append([sf2[0], xf])
 		elif merged or dressed:
@@ -1223,32 +1272,22 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var draws := 0
 	var town := {}
 	if not town_items.is_empty():
-		town = {"items": town_items, "near": [] as Array[Node3D], "far": [] as Array[Node3D], "shells": []}
-		var box := Rect2((town_items[0][1] as Transform3D).origin.x, (town_items[0][1] as Transform3D).origin.z, 0.0, 0.0)
-		for it2: Array in town_items:
-			var tp := (it2[1] as Transform3D).origin
-			box = box.expand(Vector2(tp.x, tp.z))
-		town["rect"] = box.grow(5.0)
+		town = {"items": town_items, "shells": [], "smoke": PackedVector3Array()}
 		for tk: String in town_keys:
-			for form: String in (["|shell", "|coarse"] if bool(town_keys[tk]) else ["|shell"]):
-				var sm := shell_mesh(tk + form)
-				(town["shells"] as Array).append(sm)    # held here: the town may not have drawn it yet
-				for sf3: Array in _surfaces(tk + form):
-					if not bool(sf3[1]):
-						var up := [sm, [sf3[0]], mat, RegionPager.arrays_bytes(sf3[0] as Array)]
-						if ups == null:
-							RegionPager.upload(up)
-						else:
-							(ups as Array).append(up)
-		for tb: Array in [[pbatch, "Panes", "near"], [fbatch, "FarHouses", "far"]]:
-			if (tb[0] as Kit.Batch).is_empty():
-				continue
+			var sm := shell_mesh(tk + "|shell")
+			(town["shells"] as Array).append(sm)        # held here: the town may not have drawn it yet
+			for sf3: Array in _surfaces(tk + "|shell"):
+				if not bool(sf3[1]):
+					var up := [sm, [sf3[0]], mat, RegionPager.arrays_bytes(sf3[0] as Array)]
+					if ups == null:
+						RegionPager.upload(up)
+					else:
+						(ups as Array).append(up)
+		if not pbatch.is_empty():
 			var tmi := MeshInstance3D.new()
-			tmi.name = tb[1]
+			tmi.name = "Panes"
 			tmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			tmi.visible = tb[2] == "near"
-			RegionPager.pend_mesh(tmi, RegionPager.batch_surfaces(tb[0], mat, glow_mat), ups)
-			(town[tb[2]] as Array).append(tmi)
+			RegionPager.pend_mesh(tmi, RegionPager.batch_surfaces(pbatch, mat, glow_mat), ups)
 			node.add_child(tmi)
 		var shn := _shade_node(shades)
 		RegionPager.pend_mesh(shn, [[shn.get_meta(&"shade"), shade_material()]], ups)
@@ -1262,7 +1301,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		draws += ssurf.size()
 		node.add_child(stmi)
 	if dressed:
-		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys, ups)
+		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys, ups, town)
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
 	if merged and not batch.is_empty():

@@ -6,31 +6,43 @@ extends Node3D
 ##   whole   rooms and all, within WHOLE_M of a player; its mesh is loaded when a player comes near the first house that
 ##           needs it and let go when none has for a while;
 ##   shell   the same outside with the rooms closed off (HouseShell), 45 % fewer faces: every other house of the sites near;
-##   far     a site whose nearest edge is past FAR_M from every player: its houses as one mesh in voxels twice the size (its wall runs as instances of such).
-## Shadows are cast by neither: each site has a plain mesh of its outside faces for that (RegionSites, "ShadowShell").
+##   far     voxels twice the size, walls and lit panes in one surface (town_far.gdshader): the sites whose nearest edge is
+##           past FAR_M from every player, and, whatever its distance, a site that is not live yet.
+## The town knows all its houses from the start (`expect`), so from SEE_M in a house stands there in its far form as soon as
+## its prefab has grown, whether its block and its site are live or not. The page's stand-in of the site (a coloured height
+## field, RegionSites.far_arrays) is only for farther off: RegionPager folds it away where `covers` says so.
+## Shadows are cast by none: each live site has a plain mesh of its outside faces for that (RegionSites, "ShadowShell").
 ## Any number of players: a house takes the form its nearest player needs.
 
 const WHOLE_M := 26.0
 const WHOLE_KEEP_M := 32.0
 const FAR_M := 120.0
 const FAR_KEEP_M := 110.0
+const SEE_M := 400.0                 # the far forms of sites not live are fetched and drawn inside this
+const NO_FIELD_M := 320.0            # ... and inside this no height field stands for them, fetched or not
 const MOVE_M := 1.5                  # the forms are looked at again when a player has moved this far
 const LET_GO_MS := 8000
+const FAR_AT_ONCE := 4               # far forms fetched by one task
 
 var kit: RegionSites = null
 var mat: Material = null
 var glow_mat: Material = null
-var sites := {}                      # site id -> {items: [[key, Transform3D, tint, wear, is wall]], rect: Rect2, near: [Node3D], far: [Node3D], is_far}
-var _layers := {}                    # prefab key -> {shell: MultiMeshInstance3D, whole: the same or null}
+var sites := {}                      # site id -> {items: [[key, Transform3D, tint, wear, is wall]], rect: Rect2, live, is_far, d, shells, smoke}
+## The cover of some site changed in the last refresh (RegionPager writes its pages' masks).
+var cover_changed := false
+var _layers := {}                    # prefab key -> {shell, whole, far: MultiMeshInstance3D or null, mark}
 var _whole := {}                     # prefab key -> {mesh: ArrayMesh, used: ms} once it is on the card
-var _load_key := ""
+var _far := {}                       # the same for the far forms
+var _load_keys: Array = []
+var _load_far := false
 var _load_task := -1
 var _load_out: Array = []
 var _is_whole := {}                  # [site id, item index] of the houses drawn whole
 var _at: Array[Vector3] = []
 var _dirty := true
-var _drawn := 0                      # hash of the last layout written
-## Counts of the last look: {whole, shell, far_sites, layers} (tests, tools).
+var _smoke_due := false
+var _smoke: Node3D = null            # every live chimney's smoke, one draw
+## Counts of the last look: {whole, shell, far, wanted (houses waiting for their prefab or its far form), layers} (tests, tools).
 var counts := {}
 
 
@@ -40,19 +52,44 @@ func setup(p_kit: RegionSites, p_mat: Material, p_glow: Material) -> void:
 	glow_mat = p_glow
 
 
-func add_site(id: String, town: Dictionary) -> void:
-	town["is_far"] = false
-	sites[id] = town
+## A site of this town, before it is live.
+func expect(id: String, items: Array) -> void:
+	sites[id] = {"items": items, "rect": _rect(items), "live": false, "is_far": true, "d": INF, "shells": [], "smoke": PackedVector3Array()}
 	_dirty = true
 
 
+static func _rect(items: Array) -> Rect2:
+	if items.is_empty():
+		return Rect2()
+	var o0 := (items[0][1] as Transform3D).origin
+	var box := Rect2(o0.x, o0.z, 0.0, 0.0)
+	for it: Array in items:
+		var o := (it[1] as Transform3D).origin
+		box = box.expand(Vector2(o.x, o.z))
+	return box.grow(5.0)
+
+
+## The site is live: its shells' meshes are on the card (`town`: RegionSites.build).
+func add_site(id: String, town: Dictionary) -> void:
+	expect(id, town["items"])
+	sites[id]["live"] = true
+	sites[id]["is_far"] = false
+	sites[id]["shells"] = town["shells"]
+	sites[id]["smoke"] = town.get("smoke", PackedVector3Array())
+	_smoke_due = true
+
+
+## Its block was let go: from here on it is a site expected.
 func drop_site(id: String) -> void:
-	if sites.erase(id):
-		_dirty = true
+	if sites.has(id):
+		expect(id, sites[id]["items"])
+		_smoke_due = true
 
 
-func is_empty() -> bool:
-	return sites.is_empty()
+## True where this town draws the site, so its height field may not.
+func covers(id: String) -> bool:
+	var s: Dictionary = sites.get(id, {})
+	return not s.is_empty() and (bool(s["live"]) or bool(s.get("covered", false)))
 
 
 func _exit_tree() -> void:
@@ -61,12 +98,19 @@ func _exit_tree() -> void:
 		_load_task = -1
 
 
+## A prefab has grown: houses may be waiting for it.
+func note_ready() -> void:
+	_dirty = true
+
+
 ## Main thread, each frame: looks again only when somebody moved, a site came or went, or a mesh arrived.
 func refresh(focus: Array[Vector3]) -> void:
+	cover_changed = false
 	if _load_task >= 0 and WorkerThreadPool.is_task_completed(_load_task):
 		WorkerThreadPool.wait_for_task_completion(_load_task)
 		_load_task = -1
-		_whole[_load_key] = {"mesh": _load_out[0], "used": Time.get_ticks_msec()}
+		for i in _load_keys.size():
+			(_far if _load_far else _whole)[_load_keys[i]] = {"mesh": _load_out[i], "used": Time.get_ticks_msec()}
 		_load_out = []
 		_dirty = true
 	var moved := focus.size() != _at.size()
@@ -77,7 +121,23 @@ func refresh(focus: Array[Vector3]) -> void:
 		return
 	_dirty = false
 	_at = focus.duplicate()
+	if _smoke_due:
+		_smoke_due = false
+		_set_smoke()
 	_look()
+
+
+func _set_smoke() -> void:
+	if _smoke != null:
+		_smoke.queue_free()
+		_smoke = null
+	var all := PackedVector3Array()
+	for id: String in sites:
+		all.append_array(sites[id]["smoke"])
+	if not all.is_empty():
+		_smoke = SettlementDress.smoke_over(all)
+		_smoke.name = "TownSmoke"
+		add_child(_smoke)
 
 
 static func _near(p: Vector2, focus: Array[Vector3]) -> float:
@@ -88,37 +148,45 @@ static func _near(p: Vector2, focus: Array[Vector3]) -> float:
 
 
 func _look() -> void:
-	var want := {}                       # key -> [transforms and colours of the shells], [of the whole ones]
-	var wanted_mesh := ""
-	var wanted_d := INF
+	var want := {}                       # key -> [the shells' items, the whole ones', the far ones']
+	var whole_key := ""
+	var whole_d := INF
+	var far_d := {}                      # keys whose far form is wanted and not here -> how near the nearest that wants it
 	var now := Time.get_ticks_msec()
-	var n_whole := 0
-	var n_shell := 0
-	var n_far := 0
+	var n := [0, 0, 0, 0]
 	var still := {}
 	for id: String in sites:
 		var s: Dictionary = sites[id]
 		var d := INF
 		for f in _at:
 			d = minf(d, RegionGrid.rect_distance(s["rect"], f.x, f.z))
-		var far: bool = d > (FAR_KEEP_M if bool(s["is_far"]) else FAR_M)
-		if far != bool(s["is_far"]) or not s.has("shown"):
-			s["is_far"] = far
-			s["shown"] = true
-			for nn: Node3D in s["near"]:
-				nn.visible = not far
-			for fn: Node3D in s["far"]:
-				fn.visible = far
+		var live: bool = s["live"]
+		s["is_far"] = not live or d > (FAR_KEEP_M if bool(s["is_far"]) else FAR_M)
 		var items: Array = s["items"]
-		if far:
-			n_far += 1
-			for wi: Array in items:
-				if bool(wi[4]):                # the walls: a few prefabs by the dozen, instances in coarse voxels
-					(want.get_or_add(String(wi[0]) + "|coarse", [[], []])[0] as Array).append(wi)
+		if not live and d > SEE_M:
+			if bool(s.get("covered", false)):
+				s["covered"] = false
+				cover_changed = true
 			continue
+		var all_here := true
 		for i in items.size():
 			var it: Array = items[i]
 			var key: String = it[0]
+			if bool(s["is_far"]):
+				if _far.has(key):
+					(_far[key] as Dictionary)["used"] = now
+					(want.get_or_add(key, [[], [], []])[2] as Array).append(it)
+					n[2] += 1
+					continue
+				if live or kit.key_ready(key):
+					far_d[key] = minf(float(far_d.get(key, INF)), d)
+				if not live:
+					all_here = false
+					n[3] += 1
+					continue
+				(want.get_or_add(key, [[], [], []])[0] as Array).append(it)      # its shell until the far form is in
+				n[0] += 1
+				continue
 			var o := (it[1] as Transform3D).origin
 			var hd := _near(Vector2(o.x, o.z), _at)
 			var tag := [id, i]
@@ -128,52 +196,67 @@ func _look() -> void:
 					(_whole[key] as Dictionary)["used"] = now
 				else:
 					whole = false
-					if hd < wanted_d:
-						wanted_d = hd
-						wanted_mesh = key
-			if not want.has(key):
-				want[key] = [[], []]
-			(want[key][1 if whole else 0] as Array).append(it)
+					if hd < whole_d:
+						whole_d = hd
+						whole_key = key
+			(want.get_or_add(key, [[], [], []])[1 if whole else 0] as Array).append(it)
 			if whole:
 				still[tag] = true
-				n_whole += 1
+				n[1] += 1
 			else:
-				n_shell += 1
+				n[0] += 1
+		if not live:
+			var cov := all_here or d <= NO_FIELD_M
+			if cov != bool(s.get("covered", false)):
+				s["covered"] = cov
+				cover_changed = true
 	_is_whole = still
-	if wanted_mesh != "" and _load_task < 0:
-		_load_key = wanted_mesh
-		_load_out = [null]
-		_load_task = WorkerThreadPool.add_task(_load.bind(wanted_mesh, _load_out), true, "town house whole")
-	elif wanted_mesh != "":
-		_dirty = true                      # asked for again when the one on its way is in
-	for key2: String in _whole.keys():
-		if now - int(_whole[key2]["used"]) > LET_GO_MS and not (want.has(key2) and not (want[key2][1] as Array).is_empty()):
-			_whole.erase(key2)
+	if _load_task < 0 and whole_key != "":                       # a house he can walk into comes first
+		_fetch([whole_key], false)
+	elif _load_task < 0 and not far_d.is_empty():
+		var ks := far_d.keys()
+		ks.sort_custom(func(a: String, b: String) -> bool: return far_d[a] < far_d[b] if far_d[a] != far_d[b] else a < b)
+		_fetch(ks.slice(0, FAR_AT_ONCE), true)
+	# What is still wanted is asked for again when the one on its way is in (refresh).
+	for held: Array in [[_whole, 1], [_far, 2]]:
+		for key2: String in (held[0] as Dictionary).keys():
+			if now - int(held[0][key2]["used"]) > LET_GO_MS and not (want.has(key2) and not (want[key2][held[1]] as Array).is_empty()):
+				(held[0] as Dictionary).erase(key2)
 	_write(want)
-	counts = {"whole": n_whole, "shell": n_shell, "far_sites": n_far, "layers": want.size()}
+	counts = {"whole": n[1], "shell": n[0], "far": n[2], "wanted": n[3], "layers": want.size()}
 
 
-## Worker: a prefab's whole mesh on the card, its lit surface with it.
-func _load(key: String, out: Array) -> void:
-	out[0] = kit.whole_mesh(key, mat, glow_mat)
+func _fetch(keys: Array, far: bool) -> void:
+	_load_keys = keys
+	_load_far = far
+	_load_out = []
+	_load_out.resize(keys.size())
+	_load_task = WorkerThreadPool.add_task(_load.bind(keys, far, _load_out), true, "town houses")
+
+
+## Worker: the meshes on the card.
+func _load(keys: Array, far: bool, out: Array) -> void:
+	for i in keys.size():
+		out[i] = kit.town_far_mesh(keys[i], mat) if far else kit.whole_mesh(keys[i], mat, glow_mat)
 
 
 func _write(want: Dictionary) -> void:
 	for key: String in _layers.keys():
 		if not want.has(key):
-			for l: Variant in [_layers[key]["shell"], _layers[key]["whole"]]:
+			for l: Variant in [_layers[key]["shell"], _layers[key]["whole"], _layers[key]["far"]]:
 				if l != null:
 					(l as Node).queue_free()
 			_layers.erase(key)
 	for key2: String in want:
-		var lay: Dictionary = _layers.get_or_add(key2, {"shell": null, "whole": null, "mark": 0})
+		var lay: Dictionary = _layers.get_or_add(key2, {"shell": null, "whole": null, "far": null, "mark": 0})
 		var w: Array = want[key2]
-		var mark := hash([w[0].map(func(it: Array) -> Vector3: return (it[1] as Transform3D).origin), w[1].map(func(it: Array) -> Vector3: return (it[1] as Transform3D).origin)])
+		var mark := hash(w.map(func(its: Array) -> Array: return its.map(func(it: Array) -> Vector3: return (it[1] as Transform3D).origin)))
 		if mark == int(lay["mark"]):
 			continue
 		lay["mark"] = mark
-		lay["shell"] = _fill(lay["shell"], w[0], kit.shell_mesh(key2 if key2.ends_with("|coarse") else key2 + "|shell"), "TownShell_")
+		lay["shell"] = _fill(lay["shell"], w[0], kit.shell_mesh(key2 + "|shell"), "TownShell_")
 		lay["whole"] = _fill(lay["whole"], w[1], (_whole[key2]["mesh"] as ArrayMesh) if _whole.has(key2) else null, "TownWhole_")
+		lay["far"] = _fill(lay["far"], w[2], (_far[key2]["mesh"] as ArrayMesh) if _far.has(key2) else null, "TownFar_")
 
 
 func _fill(l: Variant, items: Array, mesh: ArrayMesh, prefix: String) -> Variant:

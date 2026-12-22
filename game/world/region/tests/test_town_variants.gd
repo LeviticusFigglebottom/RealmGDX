@@ -4,7 +4,8 @@ extends SceneTree
 ##   T2 a house's shell is its outside voxel for voxel: from far off on every side the same picture (rays), with its rooms
 ##      gone from the mesh; the far form fills the same box with a fifth of the triangles;
 ##   T3 a player near a house gets it whole, once its mesh is loaded, and only that house; farther off the shell again;
-##   T4 a site past FAR_M is one far mesh and none of its houses are drawn singly, never both, never neither;
+##   T4 a site past FAR_M is drawn in the far form, one draw a prefab, never both forms, never neither;
+##   T9 a site not live stands in its far form as soon as its prefab has grown, and no height field near it;
 ##   T5 the shadow mesh covers the same box as the houses and is seen by the shadow maps only;
 ##   T6 the houses' solid is that of the batched way (REALM_NO_VARIANTS), and houses of a prefab refer to the same shapes;
 ##   T7 with a budget nothing is uploaded in the build, and two sites upload a shared mesh once;
@@ -101,6 +102,14 @@ static func _seen(vol: VoxelVolume) -> Dictionary:
 	return out
 
 
+func _until_far(town: RegionTown, at: Vector3, n: int) -> void:
+	var t0 := Time.get_ticks_msec()
+	while int(town.counts.get("far", 0)) < n and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+		town.refresh([at] as Array[Vector3])
+	await process_frame
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -164,8 +173,8 @@ func _run() -> void:
 	var whole := kit.whole_mesh(key, mat, glow)
 	var full_t := _tris(whole)
 	var shell_t := _tris(mm.mesh as ArrayMesh)
-	var far_mi := (a["node"] as Node).get_node(^"FarHouses") as MeshInstance3D
-	var far_t := _tris(far_mi.mesh as ArrayMesh) / 2
+	var far_m := kit.town_far_mesh(key, mat)
+	var far_t := _tris(far_m)
 	_ok(shell_t * 10 < full_t * 7 and far_t * 5 < full_t, "T2 whole %d triangles, shell %d, far %d" % [full_t, shell_t, far_t])
 
 	# T3
@@ -187,22 +196,57 @@ func _run() -> void:
 	_ok(int(town.counts["whole"]) == 0 and _kids(town, "TownWhole").is_empty(), "T3 farther off it is a shell again")
 
 	# T4
-	var pan := (a["node"] as Node).get_node(^"Panes") as MeshInstance3D
-	_ok(pan.visible and not far_mi.visible, "T4 near: the panes, not the far form")
+	var pan := (a["node"] as Node).get_node_or_null(^"Dress") as MeshInstance3D      # with the lamps' glow
+	_ok(pan != null and range((pan.mesh as ArrayMesh).get_surface_count()).any(func(i: int) -> bool: return (pan.mesh as ArrayMesh).surface_get_material(i) == glow) and _kids(town, "TownFar").is_empty(), "T4 near: the panes are lit with the site's lamps, no far form held")
 	town.refresh([Vector3(-180, 0, 0)] as Array[Vector3])
-	await process_frame
-	_ok(int(town.counts["far_sites"]) == 2 and _kids(town, "TownShell").is_empty() and far_mi.visible and not pan.visible, "T4 past %.0f m: one mesh a site, no single house (%s)" % [RegionTown.FAR_M, str(town.counts)])
+	_ok(int(town.counts["shell"]) == 4, "T4 past %.0f m, until the far form is in, a live site is still its shells" % RegionTown.FAR_M)
+	await _until_far(town, Vector3(-180, 0, 0), 4)
+	var fars := _kids(town, "TownFar")
+	_ok(int(town.counts["far"]) == 4 and _kids(town, "TownShell").is_empty() and fars.size() == 1 and far_m.get_surface_count() == 1, "T4 then all in the far form, one draw, panes and all (%s)" % str(town.counts))
 	town.refresh([Vector3(-100, 0, 0)] as Array[Vector3])
 	await process_frame
-	_ok(int(town.counts["far_sites"]) == 1 and int(town.counts["shell"]) == 2, "T4 between them each site for itself (%s)" % str(town.counts))
+	_ok(int(town.counts["far"]) == 2 and int(town.counts["shell"]) == 2, "T4 between them each site for itself (%s)" % str(town.counts))
 	town.refresh([Vector3(-180, 0, 0), Vector3(30, 0, 70)] as Array[Vector3])
-	town.refresh([Vector3(-180, 0, 0), Vector3(30, 0, 70)] as Array[Vector3])
-	_ok(int(town.counts["far_sites"]) == 0, "T4 two players: the nearer one decides")
+	_ok(int(town.counts["far"]) == 0, "T4 two players: the nearer one decides")
+	town._far[key]["used"] = -RegionTown.LET_GO_MS
+	town.refresh([Vector3(30, 0, 40)] as Array[Vector3])
+	_ok(town._far.is_empty(), "T4 long near again: the far form is let go")
+
+	# T9 a town not live: its houses stand in their far form as soon as their prefab has grown, never a height field near
+	var kit2 := RegionSites.new()
+	var early := RegionTown.new()
+	root.add_child(early)
+	early.setup(kit2, mat, glow)
+	early.expect("t1", RegionSites.town_items(s1))
+	early.refresh([Vector3(-900, 0, 0)] as Array[Vector3])
+	_ok(not early.covers("t1") and int(early.counts["wanted"]) == 0, "T9 from 900 m the height field stands for it")
+	early.refresh([Vector3(-RegionTown.NO_FIELD_M - 20.0, 0, 0)] as Array[Vector3])
+	_ok(not early.covers("t1") and int(early.counts["wanted"]) == 2, "T9 from %.0f m its far forms are asked for, the height field stands until they are in" % (RegionTown.NO_FIELD_M + 20.0))
+	early.refresh([Vector3(-200, 0, 0)] as Array[Vector3])
+	_ok(early.covers("t1") and early.cover_changed and _kids(early, "Town").is_empty(), "T9 from 200 m, its prefab still growing: nothing at all, no height field")
+	kit2.build(s1, true, mat, glow)                         # grows it, as the pager's grower does
+	kit2.mark_key_ready(key)
+	early.note_ready()
+	await _until_far(early, Vector3(-200, 0, 0), 2)
+	_ok(int(early.counts["far"]) == 2 and _kids(early, "TownFar").size() == 1, "T9 grown: both its houses stand there, no block or site live (%s)" % str(early.counts))
+	early.refresh([Vector3(-20, 0, 0)] as Array[Vector3])
+	_ok(int(early.counts["far"]) == 2, "T9 and at 20 m too, until the site is live")
+	early.add_site("t1", kit2.build(s1, true, mat, glow)["town"])
+	early.refresh([Vector3(-60, 0, 0)] as Array[Vector3])
+	await process_frame
+	_ok(int(early.counts["shell"]) == 2 and _kids(early, "TownFar").is_empty() and early.covers("t1"), "T9 live: its shells in the same look, the far form gone")
+	early.drop_site("t1")
+	early.refresh([Vector3(-60, 0, 0)] as Array[Vector3])
+	_ok(early.covers("t1") and int(early.counts["shell"]) == 0 and int(early.counts["far"]) + int(early.counts["wanted"]) == 2, "T9 let go again: back to the far form")
+	early.free()
 
 	# T5
 	var shn := (a["node"] as Node).get_node(^"ShadowShell") as MeshInstance3D
 	var sb := shn.mesh.get_aabb()
-	var hb := far_mi.mesh.get_aabb()
+	var hb := AABB()
+	for it: Array in a["town"]["items"]:
+		var one := (it[1] as Transform3D) * far_m.get_aabb()
+		hb = hb.merge(one) if hb.has_volume() else one
 	_ok(shn.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and hb.grow(0.05).encloses(sb) and sb.grow(0.4).encloses(hb) and (sh.is_empty() or mm.instance_count >= 0),
 		"T5 the shadow mesh stands where the houses do, %d triangles for two" % _tris(shn.mesh as ArrayMesh))
 
@@ -214,7 +258,11 @@ func _run() -> void:
 	_solid(kit, b)
 	var ba: StaticBody3D = a["body"]
 	var bb: StaticBody3D = b["body"]
-	_ok(ba.shape_owner_get_shape(ba.get_shape_owners()[0], 0) == bb.shape_owner_get_shape(bb.get_shape_owners()[1], 0), "T6 houses of one prefab refer to the same shapes")
+	var in_b: Array = []
+	for ob: int in bb.get_shape_owners():
+		for kb in bb.shape_owner_get_shape_count(ob):
+			in_b.append(bb.shape_owner_get_shape(ob, kb))
+	_ok(in_b.has(ba.shape_owner_get_shape(ba.get_shape_owners()[0], 0)), "T6 houses of one prefab refer to the same shapes")
 
 	town.free()
 	mm = null

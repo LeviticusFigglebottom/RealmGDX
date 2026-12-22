@@ -1427,7 +1427,7 @@ static func _board_names(node: Node3D, xf: Transform3D, name: String, sd: int) -
 
 
 static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVector3Array, visuals: bool, mat: Material, glow_mat: Material,
-		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array, ups: Variant = null) -> PackedVector3Array:
+		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array, ups: Variant = null, town: Dictionary = {}) -> PackedVector3Array:
 	var d: Dictionary = st["dress"]
 	for p: Dictionary in d["props"]:
 		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]))
@@ -1497,13 +1497,15 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 	for q2 in chimneys.size():
 		if VoxelOverworld._h2(int(chimneys[q2].x * 4.0), int(chimneys[q2].z * 4.0), int(st["seed"]) + 5) < float(d.get("smoke_p", 0.75)):
 			smoking.append(chimneys[q2])
-	if not smoking.is_empty():
-		node.add_child(_smoke(smoking))
+	if not town.is_empty():
+		town["smoke"] = smoking                  # RegionTown: the whole place's smoke in one draw
+	elif not smoking.is_empty():
+		node.add_child(smoke_over(smoking))
 	return faces
 
 
 ## VoxelOverworld._build_smoke's set for these chimneys (one MultiMesh, one draw, no shadows).
-static func _smoke(chimneys: PackedVector3Array) -> MultiMeshInstance3D:
+static func smoke_over(chimneys: PackedVector3Array) -> MultiMeshInstance3D:
 	const PUFFS := 26
 	var quad := QuadMesh.new()
 	var sm := ShaderMaterial.new()
@@ -1529,7 +1531,10 @@ static func _smoke(chimneys: PackedVector3Array) -> MultiMeshInstance3D:
 	mmi.multimesh = mm
 	mmi.position = centre
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.custom_aabb = AABB(Vector3(-40, -4, -40), Vector3(80, 40, 80))
+	var box := AABB(Vector3(-40, -4, -40), Vector3(80, 40, 80))
+	for c2: Vector3 in chimneys:
+		box = box.merge(AABB(c2 - centre - Vector3(12, 4, 12), Vector3(24, 40, 24)))
+	mmi.custom_aabb = box
 	return mmi
 
 

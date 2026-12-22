@@ -182,7 +182,6 @@ func _run() -> void:
 			if not tw5.is_empty():
 				for it: Array in tw5["items"]:
 					it[1] = Transform3D((it[1] as Transform3D).basis, (it[1] as Transform3D).origin + copy.position)
-				tw5["rect"] = Rect2((tw5["rect"] as Rect2).position + off, (tw5["rect"] as Rect2).size)
 				tn.add_site(str(i5), tw5)
 		_towns.append(tn)
 		for res: Dictionary in out:
@@ -274,6 +273,13 @@ func _town_views(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D, c
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.viewport_get_render_info(vr, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)])
 		await _save("town_%s" % v[0])
+		if String(v[0]) == "hill_12":            # the same eye without multisampling: do the specks at far edges go?
+			var ms := root.msaa_3d
+			root.msaa_3d = Viewport.MSAA_DISABLED
+			await _seconds(0.5)
+			await _save("town_hill_12_no_msaa")
+			root.msaa_3d = ms
+			await _seconds(0.5)
 
 
 ## Rides the eye (and the player 3 m behind it, so the pager and the people wake as for a visitor) along `path`.
