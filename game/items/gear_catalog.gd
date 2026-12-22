@@ -232,7 +232,7 @@ static func price_cp(it: ItemModel) -> int:
 		&"clothing":
 			base = float(wear_row(it.base_id).get("price_cp", 10))
 		&"curio":
-			base = maxf(40.0, float(it.craft_profile.get("value", 0.0)) * VALUE_CP)
+			base = float(thing_row(it.base_id).get("price_cp", maxf(40.0, float(it.craft_profile.get("value", 0.0)) * VALUE_CP)))
 		_:
 			base = float(thing_row(it.base_id).get("price_cp", 4))
 	var st := String(it.condition.get("state", "sound"))

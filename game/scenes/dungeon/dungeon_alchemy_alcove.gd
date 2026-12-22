@@ -168,7 +168,7 @@ const TABLET_SPECS := {
 		"title": "Seal of the Sunken Reliquary",
 		"subtitle": "Counterweight Tolerance, Cistern Quench & Relics",
 		"inscription": "\"Load the counterweight arch to exactly 150 kg within five — beyond 175 kg the iron ratchet jams fast. Open the sluice valves to float the raft at 1400 mm and drown the 680°C oil grate at 500 mm, unsealing Saint Aldric's four sacred relics.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanisms 2 & 3): Hit 150 kg (±5 kg) on the Portcullis plates without crossing 175 kg. Transfer upper cistern water to float the raft (>= 1400 mm) and steam-quench the fire grate (>= 500 mm) for 10,650p in relics.",
+		"tactical_hint": "RELIQUARY HINT (Mechanisms 2 & 3): Hit 150 kg (±5 kg) on the Portcullis plates without crossing 175 kg. Transfer upper cistern water to float the raft (>= 1400 mm) and steam-quench the fire grate (>= 500 mm) for what the saint kept.",
 	},
 }
 
@@ -1216,6 +1216,11 @@ func _activate_slot_ui(sid: int) -> void:
 		var st: CaptionStrip = _slot_caption_strips[k_sid]
 		if is_instance_valid(st):
 			st.set_suppressed(k_sid != active_slot_id)
+
+
+## The slot's own record here (not a copy): VaultJourney keeps the real purse in it.
+func purse_of(slot_id: int) -> Dictionary:
+	return _slot_profiles.get(slot_id, {}) as Dictionary
 
 
 func _resolve_live_vitals(slot_id: int) -> Dictionary:

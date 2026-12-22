@@ -300,6 +300,8 @@ func after_world_ready() -> Dictionary:
 	_hang_lamp()
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
 	apply_purse_return(cfg)
+	if cfg.get("vault_road_home") is Dictionary:
+		VaultJourney.come_home(host, cfg["vault_road_home"] as Dictionary)
 	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
 		return {}
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
