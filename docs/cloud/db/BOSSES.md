@@ -18,6 +18,13 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   (`heavy` x1.7 tell, x1.8 blow; `sweep` x1.5 tell, breaks the guard; `gaze` x1.6 tell, hurts whoever faces it when it
   ends, never the one who turned away), bounded to 0.45-2.6 s. A blow on the boss moves its phase by its health; a new
   phase staggers it 1.4 s, says its line, emits its cue and starts its room actions.
+- **Named strokes** (optional): a boss with `strokes` shows them in the order its phase lists (`phases[].strokes`)
+  instead of a signature every third blow. Each has its own tell (`windup_k`), weight, and answer that the bestiary
+  enforces: `guard_break` (no guard holds it), `cone_deg` (it lands only that wide about the line he commits to
+  `commit_s` before it lands: step off it), `reach_add_m` (step back out of a short one), `big` (a longer tell for one
+  who knows the weakness). A stroke's tell is said once; `rec.stroke` names it for the body that draws it. Lint refuses
+  one that has no answer. `DbBossFight.tell_add_s` is what the place adds to every tell. A boss with `host` belongs to
+  a scene outside the site plans (`vault_warden`: the Sunken Vault).
 - **The room**: `adds` (the held escort steps out), `dark` (the boss room's lights drop to 12% for 12 s in 26, tells
   0.1 s quicker), `collapse` (dust warns 1.8 s, three stones in a ring 1.5-5.5 m round the middle; 16 hurt to whoever
   stands under one, 8% of the boss's health if it does: lure it), `flood` (3 hurt every 2 s except within 2.6 m of the
