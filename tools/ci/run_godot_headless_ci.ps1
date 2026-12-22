@@ -317,6 +317,8 @@ $godotSuites = @(
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
     # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
     @{ Name = "test_sk_book"; Script = "res://tests/sk/test_sk_book.gd" },
+    # cloud SK part 8: seven bots, one a path, thirty days on the real trees; pace, power and variety bands (seconds).
+    @{ Name = "test_sk_bots"; Script = "res://tests/sk/test_sk_bots.gd" },
     # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
     @{ Name = "test_sk_trees_live"; Script = "res://tests/sk/test_sk_trees_live.gd" },
     # Cloud SK part presence: charm, leadership and trade keys at their consumers, pure (seconds).
