@@ -1,0 +1,1327 @@
+{
+ "format": "realm-dungeon-props",
+ "schema_version": 1,
+ "doc": "Furniture and dressing a room blueprint may place (docs/cloud/s/BLUEPRINTS.md). size [w, d, h] metres in the prop's own frame (its front faces +z before facing); blocks: the player cannot walk through it; cover: low (crouch behind) or high (stand behind); light: it lights; climb: it can be climbed. A kind's blueprint file may add props of its own in its `props` block.",
+ "props": {
+  "pillar": {
+   "size": [
+    0.8,
+    0.8,
+    4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "column_pair": {
+   "size": [
+    2.4,
+    0.8,
+    4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "rubble": {
+   "size": [
+    1.6,
+    1.4,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "rubble_heap": {
+   "size": [
+    3,
+    2.5,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "sarcophagus": {
+   "size": [
+    1.0,
+    2.2,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "bone_shelf": {
+   "size": [
+    0.6,
+    3.0,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bone_pile": {
+   "size": [
+    1.2,
+    1.2,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "niche_wall": {
+   "size": [
+    0.4,
+    3.0,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "altar": {
+   "size": [
+    2.0,
+    1.2,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "lectern": {
+   "size": [
+    0.6,
+    0.6,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "pew": {
+   "size": [
+    3.0,
+    0.6,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "statue": {
+   "size": [
+    1.2,
+    1.2,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "plinth": {
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "brazier": {
+   "size": [
+    0.7,
+    0.7,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "candles": {
+   "size": [
+    0.5,
+    0.5,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "torch_sconce": {
+   "size": [
+    0.2,
+    0.2,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lantern_post": {
+   "size": [
+    0.4,
+    0.4,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "hearth": {
+   "size": [
+    2.4,
+    1.0,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "forge": {
+   "size": [
+    2.0,
+    1.6,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false
+  },
+  "anvil": {
+   "size": [
+    0.8,
+    0.5,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "bellows": {
+   "size": [
+    1.2,
+    0.8,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "quench_trough": {
+   "size": [
+    1.6,
+    0.6,
+    0.7
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "workbench": {
+   "size": [
+    2.0,
+    0.9,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "tool_rack": {
+   "size": [
+    1.6,
+    0.4,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "table": {
+   "size": [
+    2.0,
+    1.0,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "long_table": {
+   "size": [
+    4.0,
+    1.2,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "bench": {
+   "size": [
+    2.0,
+    0.5,
+    0.5
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "chair": {
+   "size": [
+    0.5,
+    0.5,
+    0.9
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "throne": {
+   "size": [
+    1.4,
+    1.2,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "dais": {
+   "size": [
+    5.0,
+    3.0,
+    0.5
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bed": {
+   "size": [
+    1.0,
+    2.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "bunk": {
+   "size": [
+    1.0,
+    2.0,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "cot": {
+   "size": [
+    0.8,
+    1.9,
+    0.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "chest": {
+   "size": [
+    1.0,
+    0.6,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "strongbox": {
+   "size": [
+    0.8,
+    0.6,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "crate": {
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "crate_stack": {
+   "size": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "barrel": {
+   "size": [
+    0.7,
+    0.7,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "barrel_rack": {
+   "size": [
+    2.4,
+    0.8,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "sack_pile": {
+   "size": [
+    1.4,
+    1.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "shelf": {
+   "size": [
+    2.0,
+    0.5,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bookcase": {
+   "size": [
+    2.0,
+    0.5,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "scroll_rack": {
+   "size": [
+    1.6,
+    0.5,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "desk": {
+   "size": [
+    1.4,
+    0.8,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "weapon_rack": {
+   "size": [
+    1.8,
+    0.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "armour_stand": {
+   "size": [
+    0.7,
+    0.7,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "training_dummy": {
+   "size": [
+    0.6,
+    0.6,
+    1.7
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "target_butt": {
+   "size": [
+    1.2,
+    0.6,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "cage": {
+   "size": [
+    2.0,
+    2.0,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "stocks": {
+   "size": [
+    1.6,
+    0.6,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "cell_bars": {
+   "size": [
+    3.0,
+    0.2,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "chains": {
+   "size": [
+    0.3,
+    0.3,
+    2.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "well": {
+   "size": [
+    1.6,
+    1.6,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "cistern_lip": {
+   "size": [
+    3.0,
+    0.6,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "basin": {
+   "size": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "pool": {
+   "size": [
+    4.0,
+    4.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "drain_grate": {
+   "size": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "sluice": {
+   "size": [
+    2.0,
+    0.6,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "valve_wheel": {
+   "size": [
+    0.6,
+    0.3,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "lever": {
+   "size": [
+    0.4,
+    0.3,
+    1.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "winch": {
+   "size": [
+    1.4,
+    1.0,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "cart": {
+   "size": [
+    1.2,
+    2.0,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "rails": {
+   "size": [
+    1.0,
+    4.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "ore_pile": {
+   "size": [
+    2.0,
+    1.6,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "timber_prop": {
+   "size": [
+    0.4,
+    0.4,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "timber_frame": {
+   "size": [
+    3.0,
+    0.4,
+    3.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "headframe": {
+   "size": [
+    3.0,
+    3.0,
+    5.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "ladder": {
+   "size": [
+    0.6,
+    0.2,
+    3.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": true
+  },
+  "stalagmite": {
+   "size": [
+    0.9,
+    0.9,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "boulder": {
+   "size": [
+    2.0,
+    2.0,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "fungus_cluster": {
+   "size": [
+    1.2,
+    1.2,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false
+  },
+  "crystal_cluster": {
+   "size": [
+    1.0,
+    1.0,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false
+  },
+  "nest": {
+   "size": [
+    3.0,
+    3.0,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "bone_midden": {
+   "size": [
+    2.6,
+    2.0,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "web_mass": {
+   "size": [
+    2.0,
+    0.4,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "egg_clutch": {
+   "size": [
+    1.4,
+    1.4,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "bedroll": {
+   "size": [
+    0.8,
+    1.9,
+    0.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "campfire": {
+   "size": [
+    1.2,
+    1.2,
+    0.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "loot_pile": {
+   "size": [
+    1.6,
+    1.2,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "palisade": {
+   "size": [
+    3.0,
+    0.4,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "tapestry": {
+   "size": [
+    2.0,
+    0.1,
+    2.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "banner": {
+   "size": [
+    1.0,
+    0.1,
+    2.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "map_table": {
+   "size": [
+    2.2,
+    1.4,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "cauldron": {
+   "size": [
+    1.0,
+    1.0,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false
+  },
+  "oven": {
+   "size": [
+    1.8,
+    1.4,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "meat_hooks": {
+   "size": [
+    2.0,
+    0.4,
+    2.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "butcher_block": {
+   "size": [
+    1.4,
+    0.9,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "latrine": {
+   "size": [
+    1.6,
+    0.8,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "ritual_circle": {
+   "size": [
+    4.0,
+    4.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "idol": {
+   "size": [
+    1.0,
+    1.0,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "offering_bowl": {
+   "size": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bell": {
+   "size": [
+    1.2,
+    1.2,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "mirror_stand": {
+   "size": [
+    1.0,
+    0.4,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "pressure_plate": {
+   "size": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "counterweight": {
+   "size": [
+    1.2,
+    1.2,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "seal_stone": {
+   "size": [
+    1.6,
+    0.4,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bridge_deck": {
+   "size": [
+    3.0,
+    6.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "chasm_rail": {
+   "size": [
+    3.0,
+    0.3,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "lava_vent": {
+   "size": [
+    1.6,
+    1.6,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "fire_bowl": {
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "stair_flight": {
+   "size": [
+    2.4,
+    4.0,
+    2.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "trapdoor": {
+   "size": [
+    1.2,
+    1.2,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "sewer_gate": {
+   "size": [
+    3.0,
+    0.3,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "walkway_rail": {
+   "size": [
+    3.0,
+    0.2,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "root_mass": {
+   "size": [
+    2.0,
+    1.6,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "collapsed_beam": {
+   "size": [
+    3.0,
+    0.6,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "ice_column": {
+   "size": [
+    1.0,
+    1.0,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": true,
+   "climb": false
+  },
+  "shrine_niche": {
+   "size": [
+    1.2,
+    0.4,
+    1.8
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "carved_relief": {
+   "size": [
+    2.4,
+    0.1,
+    2.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "plan_fragment": {
+   "size": [
+    0.4,
+    0.3,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bones_named": {
+   "size": [
+    1.0,
+    0.6,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "gong": {
+   "size": [
+    1.4,
+    0.6,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "spoil_heap": {
+   "size": [
+    2.6,
+    2.0,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "tally_board": {
+   "size": [
+    1.2,
+    0.1,
+    1.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "winding_drum": {
+   "size": [
+    2.4,
+    1.6,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "embalming_slab": {
+   "size": [
+    1.0,
+    2.2,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "jar_shelf": {
+   "size": [
+    2.0,
+    0.5,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "bath": {
+   "size": [
+    1.6,
+    1.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "loom": {
+   "size": [
+    1.6,
+    1.0,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "murder_hole": {
+   "size": [
+    0.6,
+    0.6,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ }
+}
