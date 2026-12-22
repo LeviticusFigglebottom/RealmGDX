@@ -18,7 +18,7 @@
   "doc": "Seconds of play. walk_mps: a careful walk; use_s: a key, lever, lock, chest; search_s: going over a wall; read_s: a clue or lore; puzzle_move_s: one move at a mechanism; drink_s / bind_s: the item's use (combat.vitals bandage time); breath_s: catching breath before a known fight; fight_dt: the sim step of a fight; walk_tick_m: the walk is ticked every this many metres (the dwellers live meanwhile).",
   "walk_mps": 2.6, "use_s": 2.0, "search_s": 8.0, "read_s": 6.0, "puzzle_move_s": 3.0, "drink_s": 1.5, "bind_s": 2.0,
   "breath_s": 4.0, "fight_dt": 0.05, "walk_tick_m": 0.6, "fight_cap_s": 240.0, "run_cap_min": 60.0, "come_back_hp": 0.4,
-  "return_down_s_per_level": 45.0, "max_returns": 3
+  "return_down_s_per_level": 45.0, "max_returns": 3, "returns_per_level": 2, "restock": true
  },
  "skills": {
   "novice": {

@@ -162,7 +162,7 @@ func run() -> Dictionary:
 		if t > cap_s:
 			out.ended = "time_cap"
 			break
-		if int(out.deaths) + int(out.retreats) > int(pace.get("max_returns", 3)):
+		if int(out.deaths) + int(out.retreats) > maxi(int(pace.get("max_returns", 3)), int(pace.get("returns_per_level", 0)) * (plan.levels as Array).size()):
 			out.ended = "gave_up"
 			break
 		if not _step():
@@ -1698,7 +1698,11 @@ func _go_back_up(why: String) -> void:
 			hours = float(wake.get("hours", 6))
 	else:
 		out.retreats = int(out.retreats) + 1
-		hp = 1.0                              # a night at the inn, then back
+		hp = 1.0                              # a night at the inn, then back, with what the town sells bought again
+		if bool(pace.get("restock", false)):
+			for id: String in (cfg.get("kit", {}) as Dictionary).keys():
+				kit[id] = maxi(int(kit.get(id, 0)), int(cfg.kit[id]))
+			out["restocked"] = int(out.get("restocked", 0)) + 1
 	out.downtime_h = float(out.downtime_h) + hours
 	t += float(pace.get("return_down_s_per_level", 45.0)) * float(level)
 	_blocking = false
