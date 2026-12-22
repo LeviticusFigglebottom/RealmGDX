@@ -47,3 +47,5 @@
 - heartbeat 2026-12-22 16:40 UTC
 - 2026-12-22 16:50 UTC: 163847_weapons-duelcrash: OLD 0fe2778b / NEW b8e3e3d3 imported; runs under gdb (registers, bt 25, thread apply all bt 6, then the SIGSEGV is passed on so Godot's own crash text prints), OLD and NEW side by side, seeds 6..15; ~7 min a pair. No death yet.
 - heartbeat 2026-12-22 16:50 UTC
+- 2026-12-22 17:04 UTC: duelcrash extra samples: 4 processes, no death (appended to GT4's RES). Handoff section at ~17:50 UTC.
+- heartbeat 2026-12-22 17:04 UTC
