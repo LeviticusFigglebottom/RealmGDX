@@ -235,6 +235,10 @@ func _poise() -> void:
 	check(not bool(s5.attack(0)["ok"]) and not bool(s5.dodge(0)["ok"]), "no attack or dodge while staggered")
 
 
+static func _profiles() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("combat/profiles.json"))) as Dictionary
+
+
 # ------------------------------------------------------------------ stamina
 
 func _stamina() -> void:
