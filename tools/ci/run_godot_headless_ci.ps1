@@ -357,6 +357,10 @@ $godotSuites = @(
     # Cloud SK magic, bodies: what each school does to a body at its consumer (no valley), and lived from New Journey.
     @{ Name = "test_sk_magic_bodies_keys"; Script = "res://tests/sk/test_sk_magic_bodies_keys.gd" },
     @{ Name = "test_sk_magic_bodies"; Script = "res://tests/sk/test_sk_magic_bodies.gd" },
+    # Cloud SK magic, law: the regime table, what counts as harm, one cast one deed (no valley).
+    @{ Name = "test_sk_magic_law_rules"; Script = "res://tests/sk/test_sk_magic_law_rules.gd" },
+    # Cloud SK magic, law: warned, charged, arrested, licensed, and rot, from New Journey by keys and cards (minutes).
+    @{ Name = "test_sk_magic_law"; Script = "res://tests/sk/test_sk_magic_law.gd" },
     @{ Name = "test_sk_magic_places"; Script = "res://tests/sk/test_sk_magic_places.gd" },
     # Cloud SK magic, foes: the rules, bodies and the bone lich without a valley; then a hedge-caster met on the road, live.
     @{ Name = "test_sk_magic_foes_keys"; Script = "res://tests/sk/test_sk_magic_foes_keys.gd" },

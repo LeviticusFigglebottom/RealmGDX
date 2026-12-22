@@ -254,13 +254,14 @@ func open_court(lv: Node) -> Dictionary:
 	else:
 		var wit := lw.court_witnesses(slot)
 		var saw := wit.filter(func(w: Dictionary) -> bool: return int(w.hops) == 0).size()
-		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [String(c.kind), int(c.bounty)])
+		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [ValleyLaw._crime_word(String(c.kind), String(c.get("subtype", ""))), int(c.bounty)])
 		facts.append({"k": "Charges", "v": ", ".join(kinds)})
 		facts.append({"k": "Witnesses", "v": "%d saw it, %d heard it said" % [saw, wit.size() - saw]})
 		choices += [
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
+	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "Belorgard's court", "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
@@ -323,6 +324,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_say(lv, "An hour passes. %s left." % _hours(lw.minutes_left(slot)))
 			_check_release(lv, id == "wait_out")      # sat out: the sentence is over (no stale "hours left")
 		"court":
+			if id == "buy_licence":        # cloud SK magic
+				_say(lv, String(MagicLaw.buy_licence(lv, slot)["line"]))
+				return
 			if id == "pay_posted":
 				_say(lv, String(lw.pay_posted(slot).get("line", "")))
 				return

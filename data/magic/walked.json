@@ -59,6 +59,18 @@
   "wave": {"at": "table", "level": 8, "price_cp": 40, "minutes": 60},
   "aura": {"at": "table", "level": 10, "price_cp": 50, "minutes": 60}
  },
+ "law": {
+  "doc": "What the town makes of a cast (game/magic/magic_law.gd). harmful_schools hurt in any shape but the mild ones; feared_schools count as harmful in every shape. magnitude is the deed's: the watch asks 10 + 20 x it (dialogue_service.gd arrest_fine), so 25 without a licence and 40, the law's highest petty fine, for a forbidden spell.",
+  "default_regime": "licensed",
+  "harmful_schools": ["heat", "cold", "charge"],
+  "feared_schools": ["rot"],
+  "mild_forms": ["touch", "ward", "aura"],
+  "town_radius_m": 62.0,
+  "yard_radius_m": 8.0,
+  "defence_m": 18.0,
+  "magnitude": {"unlicensed": 0.75, "forbidden": 1.5},
+  "licence": {"price_cp": 50, "days": 90}
+ },
  "places": {
   "table": {"near_prop": "wise_bench", "offset": [2.6, 0.0], "reach_m": 1.9},
   "shrine": {"wild_template": "shrine"},

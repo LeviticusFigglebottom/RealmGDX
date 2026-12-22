@@ -54,6 +54,9 @@ var _world_acc := 0.0                 # steps owed to the open-ground runes and 
 ## Cloud SK magic: Callable(slot, school, form, modifiers) -> error id ("" = may be written). SpellCraft sets it for a
 ## session's bridge; without it (rigs, tests, the older panels) every recipe may enter the book.
 var book_gate: Callable
+## Cloud SK magic: Callable(slot, recipe) -> {regime, crime}: the walked valley's own law (MagicLaw), school by school.
+## While it is set it is the judge of what is lawful here, and it alone makes the deed (on_cast, once a cast).
+var law_fn: Callable
 
 
 static func register_ops() -> bool:
@@ -468,7 +471,8 @@ func execute_on_site(
 
 	# Legality check: emit MatterDeeds.Kind.ILLEGAL_CASTING when forbidden under regional law
 	var illegal := _is_cast_illegal(slot, recipe)
-	if illegal and site.deeds != null:
+	var law_deed := illegal and site.deeds != null and not law_fn.is_valid()     # cloud SK magic: one cast, one deed
+	if law_deed:
 		site.deeds.emit(
 			MatterDeeds.Kind.ILLEGAL_CASTING,
 			act_tag,
@@ -500,6 +504,7 @@ func execute_on_site(
 		"wild_surged": wild_surged,
 		"wild_surge": wild_surge,
 		"illegal": illegal,
+		"law_deed": law_deed,
 		"tick": region.tick,
 		"exec": exec_info,
 	}
@@ -510,6 +515,8 @@ func execute_on_site(
 
 
 func _is_cast_illegal(player_slot: int, recipe: Dictionary) -> bool:
+	if law_fn.is_valid():                      # cloud SK magic
+		return String((law_fn.call(player_slot, recipe) as Dictionary).get("crime", "")) != ""
 	var lcls := String(recipe.get("legality_class", "utility"))
 	if bool(recipe.get("profane", false)) or lcls == "forbidden":
 		return law_regime != "free"

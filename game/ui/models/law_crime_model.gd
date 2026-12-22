@@ -74,11 +74,11 @@ func charge_cards() -> Array:
 			continue
 		var cid := int(cr.get("crime_id", 0))
 		var line := t("law.charge_line", {
-			"kind": String(cr.get("deed_kind", "")),
+			"kind": MagicLaw.sheet_kind(cr),       # cloud SK magic: a cast in words
 			"jurisdiction": String(cr.get("faction_id", "")),
 			"fine": int(cr.get("fine_cp", 0)),
 		})
-		var c := card("law.charge.%d" % cid, String(cr.get("deed_kind", "")), [line], status("warning", "law.wanted"), true)
+		var c := card("law.charge.%d" % cid, MagicLaw.sheet_kind(cr), [line], status("warning", "law.wanted"), true)
 		c["crime_id"] = cid
 		c["faction_id"] = String(cr.get("faction_id", ""))
 		c["fine_cp"] = int(cr.get("fine_cp", 0))

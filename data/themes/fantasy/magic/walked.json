@@ -80,6 +80,42 @@
  "book_empty": "nothing written yet",
  "purse": "Your purse",
  "cost": "{price} {coin}, {time}",
+ "law": {
+  "ask": "Read the town's rule on magic",
+  "title": "The Town's Rule on Magic",
+  "subtitle": "A sheet nailed over the table",
+  "body": "It holds inside the town, before anyone's eyes. The training yard is open ground for practice, though nothing banned may be cast even there. Nobody blames a spell thrown at a foe who is on you. The assize sells the licence.",
+  "held": {
+   "free": "free to all",
+   "licensed": "by licence, wherever it can hurt someone",
+   "feared": "feared, and a crime wherever it can hurt someone",
+   "banned": "banned, and a crime in any shape"
+  },
+  "short": {
+   "free": "Nothing here is forbidden.",
+   "licensed": "By licence: {names}.",
+   "feared": "Feared: {names}.",
+   "banned": "Banned: {names}."
+  },
+  "licence": "Casting licence",
+  "none": "you hold none",
+  "runs": "runs {days} more days",
+  "runs_last": "runs out within the day",
+  "buy": "Buy a casting licence ({price} {coin})",
+  "buy_hint": "The clerk writes your name in the roll for {days} days. The watch leaves a licensed hand alone.",
+  "bought": "The clerk stamps your licence. It runs {days} days.",
+  "refuse_charge": "Not while a charge stands against you.",
+  "refuse_broke": "It costs {price} {coin}.",
+  "warned": "{name}: \"You need a licence to cast that in town. The assize sells them. Next time I call the watch.\"",
+  "charged": "{name} saw you cast without a licence and calls for the watch.",
+  "cried": "{name}: \"{cry}\"",
+  "unknown_face": "{name} saw the spell, but not whose hand it left.",
+  "cries": ["{school}! In the open street! Watch!", "Keep off! That's forbidden work! Watch, here!", "Don't let it touch me! Somebody fetch the watch!"],
+  "crime": {
+   "unlicensed": "casting without a licence",
+   "forbidden": "forbidden magic"
+  }
+ },
  "refuse": {
   "level": "You need more practice first: {skill} {level}.",
   "no_room": "You cannot carry it.",
