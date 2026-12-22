@@ -505,7 +505,12 @@ func _gate_sell(lv: LivingValley) -> void:
 	for _i in StationCraft.SALES_PER_DAY + 1:
 		var piece := sc.best_piece(lv.session, slot, "forge")
 		if piece == null:
-			lv.session.submit_sim_command(slot, &"station_buy", {"station": "forge"})
+			var br := lv.session.submit_sim_command(slot, &"station_buy", {"station": "forge"})
+			var bres: Dictionary = br.get("result", br) if br.get("result") is Dictionary else br
+			if String(bres.get("error", "")) == "day cap":
+				# Audit 1 round 2: once the smith takes no more work today, he sells no more stock today either.
+				page_err = "day cap"
+				break
 			lv.session.submit_sim_command(slot, &"station_craft", {"station": "forge", "mode": "simple"})
 			piece = sc.best_piece(lv.session, slot, "forge")
 		if piece == null:

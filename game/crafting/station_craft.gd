@@ -25,7 +25,7 @@ extends RefCounted
 ##     them, scaled by its quality and material: 0.35x botched .. 1.6x masterwork), times the buyer's glut. Audit 1
 ##     round 2 (QA): the worth was measured at the realm's base prices while the inputs were bought at the town's,
 ##     so at Belorgard's dear iron every knife lost 100 copper and its card named a cost nobody paid. The town's
-##     price index for the trade (the Chronicle's living price, clamped to TOWN_BAND) sizes the buyer's purse;
+##     buyer's day purse grows with what the trade's materials cost in the town (price_index);
 ##   - each sale raises the buyer's glut by one; glut falls by GLUT_DECAY_PER_DAY each day (the loop back), and
 ##     the glut factor never drops under GLUT_FLOOR, so prices sag as you sell and recover when you stop;
 ##   - a slot sells at most SALES_PER_DAY pieces a day to each buyer, and each buyer has a day's purse
@@ -255,9 +255,19 @@ func town_cost(session: Object, need: Dictionary) -> int:
 	return maxi(1, c)
 
 
-## A buyer's purse for today at this town (its trade's price index scales it).
+## A buyer's purse for today at this town: the ordinary purse scaled by what the trade's materials cost here against
+## the realm's ordinary prices (price_index), so a buyer in a dear town can pay for work measured in its dear money.
 func buyer_purse(session: Object, station: String) -> int:
-	return int(round(float(BUYER_PURSE_CP[station]) * town_factor(session, station)))
+	return int(round(float(BUYER_PURSE_CP[station]) * price_index(session, station)))
+
+
+## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the
+## surfaces' own floor and ceiling); the trade's Chronicle index (town_factor) for a stock of flora only.
+func price_index(session: Object, station: String) -> float:
+	var g: Dictionary = (SUPPLY.get(station, {}) as Dictionary).get("goods", {})
+	if g.is_empty():
+		return town_factor(session, station)
+	return clampf(float(town_cost(session, {"goods": g, "flora": {}})) / float(base_cost({"goods": g, "flora": {}})), 0.25, 4.0)
 
 
 ## A buyer's state at the slot's settlement after the day's decay: {glut, spent_cp, day}.
