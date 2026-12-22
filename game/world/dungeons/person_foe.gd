@@ -124,6 +124,7 @@ static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
 	var m := FigureModel.make(desc)
 	if is_instance_valid(m):
 		desc["figure_model"] = m
+		desc["coarse"] = CrowdRig.coarse_of(desc)
 	else:
 		desc["no_figure"] = true
 	return {"desc": desc, "ok": is_instance_valid(m)}

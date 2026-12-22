@@ -191,7 +191,7 @@ static func part_mesh(part: Dictionary, cell := S) -> ArrayMesh:
 	var sz := v.get_size()
 	var m: ArrayMesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), cell, part.offset)
 	var sc: Vector3 = part.get("scale", Vector3.ONE)
-	if sc == Vector3.ONE or m == null:
+	if sc == Vector3.ONE or not is_instance_valid(m):
 		return m
 	var out := ArrayMesh.new()
 	for i in m.get_surface_count():

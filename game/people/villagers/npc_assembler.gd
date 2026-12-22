@@ -436,10 +436,11 @@ static func posture_pose(look_in: Variant) -> Dictionary:
 ## Combine an animated pose (from RigAnimator.evaluate) with the person's age/wound posture.
 ## When seated (sitting = true), hips_offset is calibrated to a SCALE.md bench of height `seat_h_vox`
 ## (default 7.0 voxels) so hips sit flush on the seat and boots stay cleanly at y >= 0 for all age bands.
-static func apply_posture(anim_pose: Dictionary, look_in: Variant, sitting := false, seat_h_vox := 7.0) -> Dictionary:
+## `bearing`: this person's posture_pose(), kept by whoever poses the same person all day (it never changes for one look).
+static func apply_posture(anim_pose: Dictionary, look_in: Variant, sitting := false, seat_h_vox := 7.0, bearing: Variant = null) -> Dictionary:
 	var out := anim_pose.duplicate()
 	var look := _resolve_look(look_in)
-	var base := posture_pose(look)
+	var base: Dictionary = posture_pose(look) if bearing == null else bearing
 	var has_sling := bool(look.feature(&"sling", false))
 	for k: StringName in base:
 		if sitting and k in [&"upper_leg_r", &"upper_leg_l", &"lower_leg_r", &"lower_leg_l", &"foot_r", &"foot_l", &"hips_offset", &"hips"]:

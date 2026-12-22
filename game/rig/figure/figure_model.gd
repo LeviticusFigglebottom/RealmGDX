@@ -355,6 +355,7 @@ static func abandon(j: Job) -> void:
 
 
 static var _eyes: Array[Vector3] = []
+static var _looks: Array[Vector3] = []      # which way each of them looks
 static var _eyes_frame := -1
 
 
@@ -365,13 +366,27 @@ static func eyes(tree: SceneTree) -> Array[Vector3]:
 		return _eyes
 	_eyes_frame = fr
 	_eyes.clear()
+	_looks.clear()
 	var c := tree.root.get_camera_3d()
 	if c != null:
 		_eyes.append(c.global_position)
+		_looks.append(-c.global_basis.z)
 	for n: Node in tree.get_nodes_in_group(&"figure_eyes"):
 		if n is Camera3D and n.is_inside_tree():
 			_eyes.append((n as Camera3D).global_position)
+			_looks.append(-(n as Camera3D).global_basis.z)
 	return _eyes
+
+
+## Whether nobody can see a person who stands at `at`: behind every camera, or far out to the side of what it takes in.
+static func out_of_sight(tree: SceneTree, at: Vector3) -> bool:
+	eyes(tree)
+	for i in _eyes.size():
+		var to := at - _eyes[i]
+		var d := to.length()
+		if d < 3.0 or to.dot(_looks[i]) > d * 0.3:
+			return false
+	return not _eyes.is_empty()
 
 
 static func _reap() -> void:

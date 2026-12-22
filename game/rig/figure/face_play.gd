@@ -26,6 +26,7 @@ const MOODS := {
 	&"hurt": {brow = -0.55, brow_in = -0.25, lid = -0.95, low = 1.0, open = 0.42, wide = 0.65, smile = -0.35},
 	&"pain": {brow = -0.4, brow_in = 0.5, lid = -0.6, low = 0.9, open = 0.22, wide = 0.6, smile = -0.4},
 	&"sly": {lid = -0.34, low = 0.35, brow_x = 0.7, skew = 0.95, smile = 0.15},
+	&"lying": {brow = 0.3, brow_in = 0.4, lid = 0.06, low = 0.2, smile = 0.3, wide = 0.25, press = 0.35},      # a smile the brow has no part in; the eyes go elsewhere (_look)
 	&"bored": {lid = -0.44, brow = 0.12, brow_x = 0.25, smile = -0.22, press = 0.1},
 	&"drunk": {lid = -0.42, brow = 0.45, brow_x = 0.35, smile = 0.45, skew = 0.35, open = 0.14, sway = 1.0},
 	&"disgust": {brow = -0.45, brow_x = 0.25, low = 0.6, lid = -0.25, skew = -0.4, smile = -0.5, press = 0.2},
@@ -108,7 +109,7 @@ func step(now: int, mood: StringName, talking: bool, loud: bool, head: Transform
 		if t > 230:
 			_blink_ms = -1
 			var r := posmod(now * 31 + id * 17, 1000)
-			_next_blink = now + (180 if r < 120 else 1700 + r * 4)
+			_next_blink = now + (180 if r < 120 else (1700 + r * 4) / (2 if mood == &"lying" or mood == &"afraid" else 1))
 	moved = maxf(moved, absf(b - blink))
 	blink = b
 	moved = maxf(moved, _look(now, dt, head, mood))
@@ -128,6 +129,8 @@ func _look(now: int, dt: float, head: Transform3D, mood: StringName) -> float:
 			_aim = Vector2(clampf(atan2(p.x, p.z), -0.42, 0.42), clampf(atan2(p.y, Vector2(p.x, p.z).length()), -0.3, 0.26))
 			if (now / 900 + id) % 5 == 0:
 				_aim += Vector2(0.09, -0.05)      # nobody stares
+			if mood == &"lying" and (now / 640 + id) % 5 < 3:
+				_aim = Vector2(0.36 if (now / 3200 + id) % 2 == 0 else -0.36, -0.14)      # away and down, and a look back to see whether it is believed
 		else:
 			look_until = 0
 	elif now >= _aim_ms:

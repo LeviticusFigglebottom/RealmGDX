@@ -557,18 +557,23 @@ func _plait(path: Array, r: float, beads: int) -> void:
 
 # ---------- beards ----------
 
+## Where a beard would grow, painted: the jaw, round the mouth, up the cheek to the ear. (One loft of it, as it was, ended in
+## a straight line across the face.)
+func _beard_ground(op: Dictionary) -> void:
+	var sp := op.merged({mode = FigureOps.PAINT, only = skin})
+	o.loft(HEAD, stub, 0, 3, [[h + 0.75, 0, 1.6, 2.7, 1.7], [h + 1.25, 0, 1.7, 2.8, 1.7], [h + 1.6, 0, 1.8, 2.0, 1.6]], sp)
+	o.ell(HEAD, stub, v(0, 1.85, 2.7), Vector3(1.25, 0.72, 1.1), sp)
+	for s: int in [-1, 1]:
+		o.box(HEAD, stub, v(s * 2.2, 1.6, 1.1), Vector3(1.1, 0.55, 1.5), 0.0, sp.merged({rot = Vector3(0, 0, s * 0.65)}))
+		o.box(HEAD, stub, v(s * 2.5, 2.9, 0.85), Vector3(0.5, 1.1, 0.4), 0.0, sp)
+
+
 func _beard() -> void:
 	var b: String = f.get("beard", "")
 	if b in ["", "none"]:
 		return
 	if b == "stubble":
-		# where a beard would grow: the jaw, round the mouth, up the cheek to the ear. (One loft of it was a band across the face.)
-		var sp := {mode = FigureOps.PAINT, only = skin, pat = FigureOps.STUBBLE, ps = 0.25}
-		o.loft(HEAD, stub, 0, 3, [[h + 0.75, 0, 1.6, 2.7, 1.7], [h + 1.25, 0, 1.7, 2.8, 1.7], [h + 1.6, 0, 1.8, 2.0, 1.6]], sp)
-		o.ell(HEAD, stub, v(0, 1.85, 2.7), Vector3(1.25, 0.72, 1.1), sp)
-		for s: int in [-1, 1]:
-			o.box(HEAD, stub, v(s * 2.2, 1.6, 1.1), Vector3(1.1, 0.55, 1.5), 0.0, sp.merged({rot = Vector3(0, 0, s * 0.65)}))
-			o.box(HEAD, stub, v(s * 2.5, 2.9, 0.85), Vector3(0.5, 1.1, 0.4), 0.0, sp)
+		_beard_ground({pat = FigureOps.STUBBLE, ps = 0.25})
 		return
 	if b == "moustache":
 		_moustache(1.0)
@@ -660,7 +665,7 @@ func _skin_marks() -> void:
 		var sp := o.mat(&"age_spot", [base.lerp(Color("#7a4a2a"), 0.3), base.lerp(Color("#7a4a2a"), 0.4)], SKIN)
 		o.ell(HEAD, skin, v(0, 6.2, 0.6), Vector3(2.6 * w, 1.2, 2.4), {mode = FigureOps.PAINT, only = skin, pat = FigureOps.SPECKS, mat2 = sp})
 	if f.get("shadow", false):
-		o.loft(HEAD, stub, 0, 3, [[h + 0.2, 0, 1.6, 2.6, 1.7], [h + 1.8, 0, 1.7, 2.7, 1.6], [h + 2.25, 0, 1.8, 2.3, 1.5]], {mode = FigureOps.PAINT, only = skin, shade = -0.7})
+		_beard_ground({shade = -0.7})
 	var sc: Color = f.get("scar_colour", Color("#d69a8c"))
 	var scar := o.mat(&"scar", [sc, sc.darkened(0.18)], SKIN)
 	var sk := {"s": FigureOps.code(scar, 0.0), "d": FigureOps.code(scar, 1.0)}
