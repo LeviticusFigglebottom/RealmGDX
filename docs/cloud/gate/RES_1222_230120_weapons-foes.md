@@ -1,4 +1,5 @@
 # Result 1222_230120_weapons-foes (part 2, 23:04 UTC: dbg_p6b; test_every_foe_hurts is running)
+**Answer to the lead's question: no foe was found whom blows do not hurt.** With the test's own faults repaired in a scratch copy (seed unset): the cut hurts all nine, the staff's bolt hurts all six who fight and one stag. Two stags (hart, buck) took no bolt in four tries each. In the copy a fleeing stag is held on his spot, so the shot may be led past him: that is a guess, not looked into. The sword hurts the same two (42 and 29 health).
 - branch: claude/wip-foe-hurts @ 3fcde7e3; Godot 4.8-beta5 Linux headless, own XDG_DATA_HOME
 - **The merge that turned P6B-08 red is claude/prod-home-land bf8dbfa4 (f40ab503).** 2d56f5a5 before it is green, that branch alone and everything after it is red (table in RES_1222_225055_weapons-p6b.md). It changed the ground: Belorgard now always stands on `HOME_LAND` seed 1, no longer on the journey's seed, so the wolves of the test stand on other land.
 - **P6B-08 is no foe who cannot be hurt.** The bolt never gets to the wolf: `DBG hit` is `Flora_2_3` (a plant's or rock's collider, `impact_material` stone) at (114.0, 9.38, 147.86), 0.14 m in front of the muzzle (114.0, 9.4, 148.0). The wolf stands 6 m away at z 142. The test teleports the hero to `wolf + (0, 0.2, 6)`, and on the new home land something solid stands right there. Repair in the test: pick a free place with a clear line; a player who stood behind a rock would see the same.
@@ -15,7 +16,7 @@ PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
 ## test_every_foe_hurts as it is: red, but by its own faults; it shows no foe who cannot be hurt
 - **EF1 (bolt) says nothing yet.** Line 119, `lv.last_projectile_fired.get("projectile") as RangedArrowProjectile`: the bolt is already freed when it is asked for, "Trying to cast a freed object" ends `_strike`, and that foe is written down with 0.0.
 - **EF2 (cut): all six who fight are hurt.** The three stags are not, because they run: they stand 9 to 35 m away when the blow falls.
-- GT4 is running a repaired scratch copy (the freed bolt is skipped, the hero stands by his foe again before every try, a stag is held on his spot).
+- GT4 ran a repaired scratch copy (the freed bolt is skipped, the hero stands by his foe again before every try, a stag is held on his spot).
 
 ### EF_TRACE=1, EF_SEED unset: from "foes:" on (exit 1)
 ```
@@ -171,6 +172,50 @@ SCRIPT ERROR: Trying to cast a freed object.
               [1] _both (res://scenes/valley/tests/test_every_foe_hurts.gd:39)
   [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
 SUMMARY: 1/3 PASS, 2 FAIL
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+### The repaired scratch copy, seed unset
+```
+foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
+    bandit_skirmisher bolt try 1: hp 85.0 -> 58.8, state chase, he (-41.73534, 20.5, 165.4919), me (-42.0, 20.5002, 169.0), met {  }
+    bandit_cleaver bolt try 1: hp 130.0 -> 105.9, state chase, he (-33.29419, 20.75, 173.8764), me (-34.0, 20.7502, 177.0), met {  }
+    bandit_marksman bolt try 1: hp 60.0 -> 60.0, state chase, he (-48.0, 20.5, 177.841), me (-47.99995, 20.75946, 183.1702), met {  }
+    bandit_marksman bolt try 2: hp 60.0 -> 31.3, state chase, he (-48.0, 20.5, 175.1761), me (-48.0, 20.7502, 182.841), met {  }
+    wolf_alpha bolt try 1: hp 58.0 -> 20.2, state staggered, he (98.0, 5.5, 129.5802), me (98.0, 5.500195, 135.0), met {  }
+    wolf_stalker bolt try 1: hp 46.0 -> 8.1, state staggered, he (114.5494, 8.0, 142.0747), me (113.9853, 8.114719, 147.0), met {  }
+    wolf_runner bolt try 1: hp 46.0 -> 8.1, state staggered, he (108.5248, 6.5, 151.6562), me (108.5248, 6.547363, 155.1482), met {  }
+    stag_hart bolt try 1: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68891), me (150.0, 7.500195, 103.0), met {  }
+    stag_hart bolt try 2: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68891), me (150.0, 7.500195, 102.6889), met {  }
+    stag_hart bolt try 3: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68891), me (150.0, 7.500195, 102.6889), met {  }
+    stag_hart bolt try 4: hp 42.0 -> 42.0, state fleeing, he (150.0, 7.5, 97.68891), me (150.0, 7.500195, 102.6889), met {  }
+    stag_buck bolt try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.6772), me (168.0, 9.500196, 119.0), met {  }
+    stag_buck bolt try 2: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.6772), me (168.0, 9.500196, 118.6772), met {  }
+    stag_buck bolt try 3: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.6772), me (168.0, 9.500196, 118.6772), met {  }
+    stag_buck bolt try 4: hp 36.0 -> 36.0, state fleeing, he (168.0, 9.5, 113.6772), me (168.0, 9.500196, 118.6772), met {  }
+    stag_yearling bolt try 1: hp 36.0 -> 7.0, state fleeing, he (147.8817, 8.5, 121.7144), me (149.9134, 9.000196, 126.6194), met {  }
+  [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.2, "bandit_cleaver": 24.1, "bandit_marksman": 28.7, "wolf_alpha": 37.8, "wolf_stalker": 37.9, "wolf_runner": 37.9, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.0 } UNHURT ["stag_hart", "stag_buck"]
+    bandit_skirmisher cut try 1: hp 85.0 -> 73.0, state chase, he (-42.58335, 20.5, 164.1614), me (-42.2635, 20.50946, 165.9625), met {  }
+    bandit_cleaver cut try 1: hp 130.0 -> 118.8, state chase, he (-35.70671, 20.5, 171.8259), me (-34.61176, 20.51588, 173.6243), met {  }
+    bandit_marksman cut try 1: hp 60.0 -> 40.5, state chase, he (-48.00001, 20.5, 176.6518), me (-47.99995, 20.50935, 178.1702), met {  }
+    wolf_alpha cut try 1: hp 58.0 -> 40.2, state circle, he (110.6597, 7.0, 138.3809), me (110.5222, 7.053037, 139.8892), met {  }
+    wolf_stalker cut try 1: hp 46.0 -> 46.0, state circle, he (105.2325, 6.25, 137.4739), me (105.6352, 6.25929, 141.1607), met {  }
+    wolf_stalker cut try 2: hp 46.0 -> 46.0, state circle, he (107.6297, 6.75, 136.1487), me (105.5934, 6.259395, 138.4657), met {  }
+    wolf_stalker cut try 3: hp 46.0 -> 28.2, state circle, he (110.2113, 7.0, 137.2659), me (107.6986, 6.728265, 137.2665), met {  }
+    wolf_runner cut try 1: hp 46.0 -> 27.2, state circle, he (103.2283, 6.0, 142.4953), me (104.5083, 6.011133, 141.4449), met {  }
+    stag_hart cut try 1: hp 42.0 -> 0.0, state defeated, he (150.0, 7.5, 63.54086), me (149.9753, 7.604834, 64.67259), met {  }
+    stag_buck cut try 1: hp 36.0 -> 36.0, state fleeing, he (168.0, 8.75, 74.91331), me (168.0, 8.759462, 76.03726), met {  }
+    stag_buck cut try 2: hp 36.0 -> 6.7, state fleeing, he (168.0, 8.75, 74.91331), me (168.0001, 8.759356, 76.04494), met {  }
+    stag_yearling cut try 1: hp 36.0 -> 0.0, state defeated, he (133.6692, 6.25, 87.09993), me (133.6692, 6.259164, 88.22434), met {  }
+  [PASS] EF2 the cut takes health from every foe: { "bandit_skirmisher": 12.0, "bandit_cleaver": 11.2, "bandit_marksman": 19.5, "wolf_alpha": 17.8, "wolf_stalker": 17.8, "wolf_runner": 18.8, "stag_hart": 42.0, "stag_buck": 29.3, "stag_yearling": 36.0 }
+  no open side: []
+    bandit_skirmisher bolt try 1: hp 85.0 -> 85.0, state chase, he (-40.98196, 20.5, 165.4323), me (-38.49895, 20.5002, 168.5252), met {  }
+    bandit_skirmisher bolt try 2: hp 85.0 -> 85.0, state staggered, he (-40.33475, 20.5, 166.5751), me (-39.06855, 20.5002, 170.0517), met {  }
+    bandit_skirmisher bolt try 3: hp 85.0 -> 85.0, state staggered, he (-40.33546, 20.5, 166.1742), me (-38.42133, 20.5002, 171.1945), met {  }
+    bandit_skirmisher bolt try 4: hp 85.0 -> 85.0, state chase, he (-40.28238, 20.5, 167.7548), me (-38.83821, 20.50931, 170.8656), met {  }
+  [PASS] EF3 planted: bandit_skirmisher, given his health back, is told apart
+SUMMARY: 2/3 PASS, 1 FAIL
 WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```

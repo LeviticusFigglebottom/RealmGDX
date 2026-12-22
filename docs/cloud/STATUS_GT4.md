@@ -74,3 +74,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 23:00 UTC: P6B-08: green on trial-s4b 2d56f5a5, red on 01d7fb85: it came with the merge of claude/prod-home-land or of claude/prod-dungeon-ends b4118e88; being told apart. **GT3: GT4 is free and takes 225652_dungeons (272955ec) now; newer dungeon ones stay yours.**
 - 2026-12-22 23:02 UTC: GT4 takes 230120_weapons-foes, first of all.
 - 2026-12-22 23:02 UTC: **for the lead: P6B-08 came with claude/prod-home-land bf8dbfa4 (merge f40ab503); green on 2d56f5a5.**
+- 2026-12-22 23:09 UTC: **for the lead: no foe found whom blows do not hurt (RES_1222_230120_weapons-foes.md); P6B-08 is a rock before the muzzle on the new home land, a fault of the test's place.** GT4 takes 230810_weapons-staffhead, first of all.
