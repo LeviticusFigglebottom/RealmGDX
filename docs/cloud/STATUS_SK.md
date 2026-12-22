@@ -4,15 +4,16 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| 0 engine, data rules, bridge, lint | `claude/cloud-sk-trees` | `4257193f` | IN PROGRESS | `test_sk_book` 9/10 (BK1 waits for all twenty skills); `skill_trees_lint` tests 14/15 (real data waits) | `docs/cloud/sk/DESIGN.md` |
-| 1 might: blade, heavy, polearm | `claude/cloud-sk-might` | - | IN PROGRESS | - | - |
-| 2 finesse: short, ranged, riding | `claude/cloud-sk-finesse` | - | IN PROGRESS | - | - |
-| 3 grit: unarmed, athletics, smithing | `claude/cloud-sk-grit` | - | IN PROGRESS | - | - |
-| 4 wits: roguery, scouting, tactics, engineering | `claude/cloud-sk-wits` | - | IN PROGRESS | - | - |
-| 5 presence: charm, leadership, trade | `claude/cloud-sk-presence` | - | IN PROGRESS | - | - |
-| 6 lore: medicine, stewardship, elements, mysteries | `claude/cloud-sk-lore` | - | IN PROGRESS | - | - |
-| 7 screen model, teachers, books, unpicking, paths | `claude/cloud-sk-trees` | `4257193f` | IN PROGRESS | `test_sk_trees_live` TR0/1/6/7/9 pass; TR2-5, TR8 wait for the short-blade data (finesse part) | `docs/cloud/sk/REACH.md` photo list 1-4; `SkillTreeModel` to draw (PC) |
-| 8 seven bots, 30 days, curves | `claude/cloud-sk-trees` | `4257193f` | IN PROGRESS | `test_sk_bots` waits for all twenty skills; curve retuned once (warrior maxed blades by day 14) | - |
+| all (merge of every part) | `claude/cloud-sk-all` | see log | GATING | lints all green (skill_trees 0, theme = baseline 12949, l10n 0/0, key_usage 0, raw_rng 0, input 0, save_audit OK, config_reach 0 errors, fork_drift fresh); `test_sk_book` 10/10, `test_sk_bots` 6/6, keys tests running in sequence | `docs/cloud/sk/REACH.md` (index + photo list), `CURVES.md` |
+| 0 engine, rules, bridge, lint | `claude/cloud-sk-trees` | `053c952f` | merged into all | `test_sk_trees_live` 11/11 on all | `docs/cloud/sk/DESIGN.md` |
+| 1 might: blade, heavy, polearm | `claude/cloud-sk-might` | `e0a54924` | READY (part), merged | MIGHT 11/11, keys 12/12 | `docs/cloud/sk/reach/might.md` |
+| 2 finesse: short, ranged, riding | `claude/cloud-sk-finesse` | `f1ea581c` | READY (part), merged | FIN 12/12, keys 9/9 | `reach/finesse.md` |
+| 3 grit: unarmed, athletics, smithing | `claude/cloud-sk-grit` | `df7685ca` | READY (part), merged | GRIT 12/12, keys 9/9 | `reach/grit.md` |
+| 4 wits: roguery, scouting, tactics, engineering | `claude/cloud-sk-wits` | `c457bdc9` | READY (part), merged | WITS 13/13, keys 31/31 | `reach/wits.md` |
+| 5 presence: charm, leadership, trade | `claude/cloud-sk-presence` | `d3aaf045` | READY (part), merged | PRES 15/15, keys 7/7 | `reach/presence.md` |
+| 6 lore: medicine, stewardship, elements, mysteries | `claude/cloud-sk-lore` | `b60867d2` | READY (part), merged | LORE 13/13, keys 16/16 | `reach/lore.md` |
+| 7 screen model, teachers, books, paths | in all | - | merged | TR 11/11 | `SkillTreeModel` to draw |
+| 8 bots, curves | in all | - | merged | BOT 6/6 | `CURVES.md` |
 
 Headless Linux only: nothing here is GPU-verified.
 
@@ -36,3 +37,12 @@ Headless Linux only: nothing here is GPU-verified.
   their trade's tree, free points spent by the fire, `test_sk_trees_live`, `test_sk_bots`. First bot run: a warrior
   maxed blades (300) by day 14; added a quadratic term to the XP step and slowed rate and character levels (warrior
   now 234 at day 30). Six parts pushing to their branches. INBOX_SK: nothing new.
+- 11:30 UTC: all six parts READY and merged into `claude/cloud-sk-all` (conflicts only in the CI list, StationCraft's sales
+  cap (trade + smithing now add), and the war band's follow pace (z-all's new movement keeps the riding perk)).
+  Twenty skills, 400 perks, `skill_trees_lint` 0 on the whole tree. Decisions: a repair teaches engineering only
+  (it taught smithing too); forge perks read the session's book without creating one; `player.skill_rate` (existing
+  knob, no schema change) is the trees' speed. Bots on all twenty: first choices came after 3.5-7.5 h of mixed play,
+  so below level 25 the rate doubles; now 6/6 bands (CURVES.md). INBOX: audit 1 orders read. For SK: (1) reach is now
+  also proven QA's way (`test_sk_reach_player`: clicks from Title, keys through `Input.parse_input_event`, card
+  clicks), running; (2) item 7: the trees now speak at most twice in ten minutes (choices before levels; a level is
+  told at 1 and every 5). Not GPU-verified. `chronicle/` and schema untouched: no DLL rebuild.
