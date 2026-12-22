@@ -79,6 +79,9 @@ func _setting(stage: Node3D) -> void:
 	pc.apply_client_prefs()
 	await process_frame
 	_check(pc.combat.style == &"directional" and a.input_style == &"directional", "the setting changed in play reaches his hands and his body (%s, %s)" % [pc.combat.style, a.input_style])
+	store.set_pref(0, "gameplay.directional_assist", 1.0)
+	pc.apply_client_prefs()
+	_check(is_equal_approx(a.guard_assist, 1.0), "so does how often his guard turns by itself (%.2f)" % a.guard_assist)
 	store.set_pref(0, "gameplay.combat_style", "simple")
 	pc.apply_client_prefs()
 	_check(a.input_style == &"simple", "and back")
@@ -115,6 +118,40 @@ func _guard_rule(stage: Node3D) -> void:
 	var bite := hero.receive_hit({attacker = null, attacker_id = 0, target = hero, target_id = hero.actor_id, zone = &"torso", push = push, dir = push, kind = &"swing",
 		swing = &"thrust", style = &"simple", family = &"fist", heavy = false, damage = 6.0, knock = 0.0, poise = 0.0, point = hero.global_position + Vector3.UP, dtype = "pierce"})
 	_check(bite == &"blocked", "a beast's leap has no side: any raised guard meets it (%s)" % bite)
+	# The barrow's bones have no actor of their own; their cuts have a side all the same (DungeonBestiary._blow).
+	for side: StringName in [&"left", &"right", &"overhead"]:
+		hero.fsm.state = ActionFSM.State.IDLE
+		hero._set_block(true, CombatRules.guard_side(side))
+		hero._block_t = 9.0
+		var bones := {attacker = null, attacker_id = 0, target = hero, target_id = hero.actor_id, zone = &"torso", push = push, dir = push, kind = &"swing",
+			foe_id = "bones", swing = side, sided = true, style = &"simple", family = &"fist", heavy = false, damage = 6.0, knock = 0.0, poise = 0.0, point = hero.global_position + Vector3.UP, dtype = "cut"}
+		hero._rival_clock = -INF
+		var met := hero.receive_hit(bones.duplicate())
+		hero.fsm.state = ActionFSM.State.IDLE
+		hero._set_block(true, &"thrust")
+		hero._block_t = 9.0
+		var past := hero.receive_hit(bones.duplicate())
+		_check(met == &"blocked" and past == &"hit", "the bones' %s cut is stopped on its side (%s) and nowhere else (%s)" % [side, met, past])
+	# Two at once: the side belongs to the one he is fighting; the other's blow meets any raised guard.
+	for locked: bool in [false, true]:
+		hero._rival_seen = ""
+		hero._rival_clock = -INF
+		hero.rival_at = Vector3(40, 0, 2) if locked else Vector3.INF
+		var by := func(id: String, x: float, side: StringName) -> StringName:
+			hero.vitals.hp = 500.0
+			hero.vitals.stamina = 500.0
+			hero.fsm.state = ActionFSM.State.IDLE
+			hero._set_block(true, side)
+			hero._block_t = 9.0
+			return hero.receive_hit({attacker = null, attacker_id = 0, foe_id = id, from = Vector3(x, 0, 2), target = hero, target_id = hero.actor_id, zone = &"torso", push = push, dir = push, kind = &"swing",
+				swing = &"left", sided = true, style = &"simple", family = &"fist", heavy = false, damage = 6.0, knock = 0.0, poise = 0.0, point = hero.global_position + Vector3.UP, dtype = "cut"})
+		var got := [by.call("a", 40.0, &"overhead"), by.call("b", 41.5, &"overhead"), by.call("a", 40.0, &"overhead"), by.call("a", 40.0, &"right")]
+		_check(got == [&"hit", &"blocked", &"hit", &"blocked"], "against two, %s: the side counts against his man alone (%s)" % ["locked" if locked else "unlocked", str(got)])
+	hero.rival_at = Vector3.INF
+	var sides := {}
+	for i in 60:
+		sides[OccupantBody.side_of({"species": "skeleton", "id": "sk_%d" % (i % 4)}, i)] = true
+	_check(sides.size() == 3 and OccupantBody.side_of({"species": "giant_spider", "id": "sp"}, 1) == &"", "bones cut from three sides, a spider from none (%s)" % str(sides.keys()))
 	hero.queue_free()
 	foe.queue_free()
 

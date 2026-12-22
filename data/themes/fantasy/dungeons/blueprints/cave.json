@@ -1,0 +1,4903 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "cave",
+ "programme": {
+  "built_for": "nobody: water cut it through the rock, and every creature since has used it for shelter",
+  "rooms": [
+   {
+    "purpose": "cave_mouth",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "rising_passage",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "bat_roost",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "grotto",
+    "count": [
+     1,
+     8
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "fungus_grotto",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "dripstone_hall",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "pool_cave",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "spring",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "crystal_pocket",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "crawlspace",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "bone_nook",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "fallen_explorer",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "boulder_choke",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "lost_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "sealed_grotto",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "sinkhole",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "chasm",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "underground_lake",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "great_cavern",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "bat_roost",
+    "cave_mouth"
+   ],
+   [
+    "spring",
+    "pool_cave"
+   ],
+   [
+    "pool_cave",
+    "underground_lake"
+   ],
+   [
+    "lost_cache",
+    "fallen_explorer"
+   ],
+   [
+    "fungus_grotto",
+    "spring"
+   ],
+   [
+    "bone_nook",
+    "great_cavern"
+   ],
+   [
+    "rising_passage",
+    "cave_mouth"
+   ]
+  ],
+  "far": [
+   [
+    "cave_mouth",
+    "great_cavern"
+   ],
+   [
+    "sealed_grotto",
+    "cave_mouth"
+   ],
+   [
+    "crystal_pocket",
+    "cave_mouth"
+   ]
+  ],
+  "reuse": {
+   "beasts": {
+    "grotto": "den",
+    "bone_nook": "kill_pile",
+    "great_cavern": "lair"
+   },
+   "goblins": {
+    "dripstone_hall": "warren_hall",
+    "cave_mouth": "lookout",
+    "crystal_pocket": "shiny_hoard"
+   },
+   "bandits": {
+    "grotto": "hideout",
+    "lost_cache": "stash",
+    "cave_mouth": "watch_fire"
+   },
+   "vermin": {
+    "bat_roost": "nest",
+    "crawlspace": "nest"
+   }
+  }
+ },
+ "props": {
+  "guano_heap": {
+   "size": [
+    2.4,
+    2.0,
+    0.5
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "sink_hole": {
+   "size": [
+    3.0,
+    3.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "chasm_edge": {
+   "size": [
+    10.0,
+    4.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flowstone": {
+   "size": [
+    2.4,
+    0.8,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  }
+ },
+ "blueprints": [
+  {
+   "id": "cave_mouth",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "cave_mouth"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.45,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "root_mass"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      0.15,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "bones_named"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "daylight",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.06,
+      0.75
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "behind_stalagmite"
+    },
+    {
+     "at": [
+      0.9,
+      0.8
+     ],
+     "kind": "behind_boulder"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.12,
+      0.3
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "kind": "roots"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "overhung",
+     "weight": 1,
+     "remove": [
+      "flowstone"
+     ],
+     "add": [
+      {
+       "at": [
+        0.82,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "root_mass"
+      }
+     ]
+    },
+    {
+     "id": "boulder_strewn",
+     "weight": 1,
+     "remove": [
+      "flowstone"
+     ],
+     "add": [
+      {
+       "at": [
+        0.82,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "boulder"
+      }
+     ]
+    }
+   ],
+   "doc": "The cave mouth: daylight falling in over stalagmites, flowstone and (in a wider mouth) roots and a fallen boulder, the floor running back into the dark."
+  },
+  {
+   "id": "cave_rising_passage",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "rising_passage"
+   ],
+   "roles": [
+    "stair_up"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     9
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.55,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "flowstone"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.55,
+      1.0
+     ],
+     [
+      0.55,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.55,
+     0.85
+    ],
+    [
+     0.55,
+     0.15
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.65
+     ],
+     "kind": "behind_flowstone"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "dropped_pack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "rooty",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.18,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "root_mass"
+      }
+     ]
+    }
+   ],
+   "doc": "A passage climbing toward the surface over its own fallen stone, flowstone down one wall."
+  },
+  {
+   "id": "cave_sinkhole",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "sinkhole"
+   ],
+   "roles": [
+    "stair_down"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.35,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "facing": "n",
+     "prop": "sink_hole"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "facing": "s",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.88,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "rubble"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.4
+    ],
+    [
+     0.8,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.35
+     ],
+     "kind": "lip"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "draught_from_below"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "funnel",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A sinkhole in the floor dropping to the next level; a rope (or a ladder someone left) at the lip."
+  },
+  {
+   "id": "cave_grotto",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "grotto",
+    "fungus_grotto"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bones_named"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "fungus_glow",
+     "h": 0.8
+    },
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "fungus_glow",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.25
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.35,
+     0.4
+    ],
+    [
+     0.65,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "crevice"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.07
+       ],
+       "facing": "s",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.07
+        ],
+        "facing": "s",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.07
+        ],
+        "facing": "s",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.07
+        ],
+        "facing": "s",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.07
+        ],
+        "facing": "s",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "fungus_garden",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "fungus_cluster"
+      },
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "fungus_cluster"
+      },
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "fungus_cluster"
+      }
+     ]
+    },
+    {
+     "id": "drip_pool",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "n",
+       "prop": "pool"
+      }
+     ]
+    }
+   ],
+   "doc": "A grotto off the way: stalagmites round its edge, pale fungus glowing on the wet stone, a boulder in one corner once the grotto is wide."
+  },
+  {
+   "id": "cave_dripstone_hall",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "dripstone_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.15,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.85,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.32,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.68,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.17
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "facing": "n",
+     "prop": "pool"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.85
+     ],
+     [
+      1.0,
+      0.15
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.18,
+      0.05
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.82,
+      0.05
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.05,
+      0.2
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.45
+    ],
+    [
+     0.3,
+     0.2
+    ],
+    [
+     0.7,
+     0.2
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "behind_stalagmite"
+    },
+    {
+     "at": [
+      0.75,
+      0.08
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "flowstone_crack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.8
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.8
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.8
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.8
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.8
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "curtained",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "flowstone"
+      }
+     ]
+    },
+    {
+     "id": "dry",
+     "weight": 1,
+     "remove": [
+      "pool"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A hall of dripstone: a row of stalagmites along the far wall (thicker as the hall widens), flowstone down the sides, a pool where the drips land."
+  },
+  {
+   "id": "cave_bat_roost",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "bat_roost"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.15,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "guano_heap"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "guano_heap"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "rubble"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.75
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "from_above"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "kind": "guano"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "bats_leave_this_way"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "deep_guano",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "guano_heap"
+      }
+     ],
+     "remove": [
+      "stalagmite"
+     ]
+    }
+   ],
+   "doc": "A high chamber where the bats hang: the reek, the rustle overhead, guano heaped under the roost once the chamber is wide."
+  },
+  {
+   "id": "cave_pool_cave",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "pool_cave",
+    "spring"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.85,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "boulder"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.96
+     ],
+     "kind": "fungus_glow",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.75
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "underwater"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "water_sound"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.8,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.0,
+     "remove": [
+      "fungus_cluster"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "two_pools",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.65
+       ],
+       "facing": "n",
+       "prop": "pool"
+      }
+     ]
+    }
+   ],
+   "doc": "A still pool under flowstone falls, cold enough to hurt; the spring that feeds it ticks somewhere in the rock."
+  },
+  {
+   "id": "cave_crystal_pocket",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "crystal_pocket"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "boulder"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.04,
+      0.8
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.2
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "glare"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.1
+     ],
+     "kind": "crystal"
+    },
+    {
+     "at": [
+      0.1,
+      0.8
+     ],
+     "kind": "crystal"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "chipped_crystal"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.35,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.35,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.35,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "crystal_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.35,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.35,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "geode",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "crystal_cluster"
+      },
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "crystal_cluster"
+      }
+     ]
+    }
+   ],
+   "doc": "A pocket lined with crystal that throws back any light; the kind of place things that like shiny stones come to."
+  },
+  {
+   "id": "cave_crawlspace",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "crawlspace",
+    "bone_nook"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     9
+    ],
+    "d": [
+     6,
+     9
+    ],
+    "h": [
+     3,
+     3.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "stalagmite"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "low_crevice"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.6,
+      0.25
+     ],
+     "kind": "bones"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "bone_nook",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "A low crawl ending in a nook where something drags its kills, or where a draught leads on."
+  },
+  {
+   "id": "cave_lost_cache",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "lost_cache",
+    "sealed_grotto"
+   ],
+   "roles": [
+    "reward",
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.72,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bedroll"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.95,
+      0.4
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.12
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.72,
+      0.15
+     ],
+     "kind": "sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "stacked_stones"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cache",
+     "weight": 2
+    },
+    {
+     "id": "sealed",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "Someone's cache in a dry pocket, or a grotto walled up behind loose stone: a chest, sacks, a bedroll never slept in again."
+  },
+  {
+   "id": "cave_fallen_explorer",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "fallen_explorer"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      0.78,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bedroll"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "campfire"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "plan_fragment"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "stalagmite"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.1
+     ],
+     "kind": "behind_rubble"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.12
+     ],
+     "kind": "body"
+    },
+    {
+     "at": [
+      0.9,
+      0.2
+     ],
+     "kind": "pack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.6
+     ],
+     "kind": "notes"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.35
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.35
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.35
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.35
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.35
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "dug_out",
+     "weight": 1,
+     "remove": [
+      "collapsed_beam"
+     ],
+     "add": [
+      {
+       "at": [
+        0.25,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "timber_prop"
+      }
+     ]
+    }
+   ],
+   "doc": "Where an explorer's luck ran out under a roof fall: the fallen beam, his pack, the key and his last notes still on him; his cold fire once the chamber is wide."
+  },
+  {
+   "id": "cave_boulder_choke",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "boulder_choke"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.15,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      0.55,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "boulder"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.75
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.55,
+      0.06
+     ],
+     "kind": "wedge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "kind": "wedge_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.25,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.25,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.25,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.25,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.25,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "roped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.45,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "chains"
+      }
+     ]
+    }
+   ],
+   "doc": "A choke where boulders hang wedged in a cleft; knock out the timber wedge and the way below opens (or closes)."
+  },
+  {
+   "id": "cave_great_cavern",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "great_cavern"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.45,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.27,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.73,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.5,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.5,
+      0.75
+     ],
+     "facing": "n",
+     "prop": "pool"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.04,
+      0.85
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.9,
+      0.04
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.27,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.73,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.85
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.06
+     ],
+     "kind": "behind_stalagmite"
+    },
+    {
+     "at": [
+      0.9,
+      0.06
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "hoard"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "claw_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.38,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 14.5,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.38,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.38,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.38,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.38,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "web_mass"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "dry",
+     "weight": 1,
+     "remove": [
+      "pool"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 14.5,
+       "prop": "flowstone"
+      }
+     ]
+    }
+   ],
+   "doc": "The great cavern at the bottom of the cave: a roof lost in the dark, stalagmites along the back like a ruined hall, the owner's bones heaped at the back."
+  },
+  {
+   "id": "cave_underground_lake",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "underground_lake"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.55,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.25
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.7,
+      0.25
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.4
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.3,
+      0.55
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.7,
+      0.55
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "fungus_cluster"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crystal_cluster"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.04
+     ],
+     "kind": "fungus_glow",
+     "h": 0.8
+    },
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.2
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.45
+    ],
+    [
+     0.8,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.4
+     ],
+     "kind": "lake_bed"
+    },
+    {
+     "at": [
+      0.15,
+      0.1
+     ],
+     "kind": "shore"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "water_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.29,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.6,
+     "remove": [
+      "fungus_cluster"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.29,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.29,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.29,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.29,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "lake",
+     "weight": 3
+    },
+    {
+     "id": "low_water",
+     "weight": 1,
+     "remove": [
+      "pool"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.3
+       ],
+       "facing": "n",
+       "prop": "pool"
+      }
+     ]
+    }
+   ],
+   "doc": "A black lake filling most of the chamber, shallow at the near shore; the far bank glints and the water hides the floor."
+  },
+  {
+   "id": "cave_chasm",
+   "kinds": [
+    "cave"
+   ],
+   "purposes": [
+    "chasm"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.4,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.35,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "flowstone"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "ladder"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "glowworms",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.4,
+      1.0
+     ],
+     [
+      0.4,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.4,
+     0.85
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     0.2,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.5
+     ],
+     "kind": "ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "updraught"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.45,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.5,
+     "remove": [
+      "fungus_cluster",
+      "bedroll"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "fungus_cluster",
+      "web_mass",
+      "root_mass"
+     ]
+    },
+    "occupant": {
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "fungus_cluster"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "bridged",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "bridge_deck"
+      }
+     ]
+    }
+   ],
+   "doc": "The brink of a chasm: the chamber's far side opens on a drop whose far wall is lost in the dark, a rail of old timbers along the edge, a ladder bolted at the brink going down."
+  }
+ ]
+}

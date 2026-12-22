@@ -1,0 +1,169 @@
+{
+ "id": "guildhall",
+ "doc": "The hall of the town's guilds: the masters' bench, the strongbox, the board of commissions and the feast-day ale. Join and pay your dues and you are someone; take a commission and you earn like a master. Work a task as an apprentice, submit a masterpiece to the wardens, or trade outside the charter and risk the fine (from the old Craft Guilds rules). Sells guild-marked goods; buys the raw stuff of the trades.",
+ "from": "The apprentice's tasks, the masterpiece before the wardens and the charter against outside trade, from the old Craft Guilds rules.",
+ "types": ["guildhall", "moot_hall", "exchange", "merchant_house"],
+ "frontage": true,
+ "districts": ["craft", "market", "works"],
+ "tier_min": "town",
+ "rarity": 0.25,
+ "needs": {"wealth_min": 1, "trades_any": ["cloth", "iron", "timber", "stone", "trade"]},
+ "why": "{town} lives by its trade, and its masters banded together to keep the prices up and the outsiders out.",
+ "words": {
+  "noun": "guildhall",
+  "verb": "Enter",
+  "names": ["The Guildhall of {town}", "The Hall of the Worshipful Company", "{owner} Hall", "The Masters' Hall", "The Hall of the Seven Trades", "The Cloth Hall"],
+  "greet": ["\"Member or petitioner? Members sit; petitioners stand.\"", "\"The board has work on it, if you've the hands and the papers.\"", "\"Dues are due at quarter day. Everyone's dues. Even the masters'.\"", "\"Wipe your boots. That floor was laid by the joiners and they will check.\""],
+  "crisis": {
+   "siege": "\"The guild has raised a company for the walls. Commissions now are arrows, pitch and more arrows.\"",
+   "fire": "\"Half the workshops on Tanner Row are ash. The guild pays relief, and the masters argue over who.\"",
+   "plague": "\"No feasts, no meetings. The masters vote by letter now.\"",
+   "famine": "\"The guild buys grain for members' families first. Outsiders, I am sorry.\"",
+   "war": "\"The crown has ordered swords and wagons. Every journeyman is working double.\"",
+   "unrest": "\"The journeymen are on the street wanting their own guild. The doors are barred to strangers.\""
+  }
+ },
+ "staff": [
+  {"role": "guildmaster", "shift": "day", "n": 1},
+  {"role": "warden", "shift": "day", "n": [1, 2]},
+  {"role": "clerk", "shift": "day", "n": 1},
+  {"role": "beadle", "shift": "always", "n": 1}
+ ],
+ "hours": {"open": 8, "close": 18},
+ "stock": [
+  {"id": "guild_cloth", "words": "a guild-marked bolt of good cloth", "price": 28, "qty": [2, 8], "use": {"good": ["cloth", 1]}},
+  {"id": "guild_tools", "words": "a set of guild-marked tools", "price": 55, "qty": [1, 4], "use": {"good": ["tools_weapons", 1]}},
+  {"id": "guild_ale", "words": "a mug of guild ale", "price": 2, "qty": [10, 40], "use": {"drink": 30.0}},
+  {"id": "trade_badge", "words": "a pewter trade badge", "price": 8, "qty": [3, 10], "use": {"keep": "trade_badge"}},
+  {"id": "task_book", "words": "an apprentice's task book, for the masters to sign", "price": 5, "qty": [2, 8], "use": {"keep": "task_book"}}
+ ],
+ "buys": ["cloth", "iron", "timber", "stone", "tools_weapons"],
+ "buy_bp": 9500,
+ "till": [200, 450, 900, 1600],
+ "acts": [
+  {
+   "id": "join",
+   "label": "Pay to join the guild (50 copper entry)",
+   "hint": "A year's membership: your name on the roll, a seat at the feast, and every member's goodwill. Members are cheaper to deal with.",
+   "cost": 50,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "guild_member", "label": "A member of the guild (one year)", "hours": 8760}}, {"friend": 15}, {"fame": 3}, {"standing": "civic_service"}],
+   "text": "The clerk writes your name on the roll, the guildmaster gives you the kiss of fellowship, and a warden pins a badge on your coat."
+  },
+  {
+   "id": "dues",
+   "label": "Pay your quarter's dues (12 copper)",
+   "hint": "Keep your membership good for another season and the masters on your side.",
+   "cost": 12,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "guild_member", "label": "A member of the guild, dues paid", "hours": 2190}}, {"friend": 4}],
+   "text": "\"Paid in full, and on time. Would that every member were like you.\""
+  },
+  {
+   "id": "commission",
+   "label": "Take a commission from the board",
+   "hint": "Deliver a wagon of finished goods to a buyer across town before the bell. Do it right and you are paid like a master; botch it and the guild remembers.",
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 30,
+    "win": [{"coin": 35}, {"fame": 2}, {"friend": 4}, {"tire": 180.0}],
+    "lose": [{"coin": 8}, {"friend": -3}, {"tire": 180.0}],
+    "win_text": "The goods arrive whole and on time. The buyer signs, the clerk pays, and a warden notes your name approvingly.",
+    "lose_text": "A wheel comes off on the hill and a bale goes in the gutter. The clerk docks you most of the fee."}
+  },
+  {
+   "id": "feast",
+   "label": "Crash the guild feast (4 copper for the cup)",
+   "hint": "Roast ox, guild ale and masters with loose tongues. Talk your way to the high table or get shown the door.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 40,
+    "win": [{"eat": {"nutrition": 70.0, "buff": {"id": "feasted", "label": "Fed at the guild feast", "hours": 8, "stamina": 0.1, "warmth": 0.1}}}, {"rumour": true}, {"friend": 2}],
+    "lose": [{"eat": {"nutrition": 20.0}}, {"friend": -1}],
+    "win_text": "A master dyer waves you to the bench. Ox, pudding, ale, and the whole scandal of the fullers' accounts.",
+    "lose_text": "The beadle spots you by the second course. You leave with a heel of bread and your dignity mostly intact."}
+  },
+  {
+   "id": "apprentice_task",
+   "label": "Work a day's task under a master (6 copper tuition)",
+   "hint": "An apprentice pays to learn and works for nothing. Three tasks done well make a journeyman, the masters say. Spoil the work and the master docks you a little goodwill.",
+   "cost": 6,
+   "once_per_day": true,
+   "chance": {"p": 0.7, "friend_bp": 20,
+    "win": [{"buff": {"id": "guild_journeyman", "label": "A journeyman's task signed off by a master", "hours": 336}}, {"friend": 3}, {"tire": 120.0}],
+    "lose": [{"friend": -2}, {"tire": 120.0}],
+    "win_text": "Joints cut true, the glue set square. The master turns the piece over twice and signs your task book.",
+    "lose_text": "You cut the mortise a finger too wide. The master sighs, takes the chisel from you and makes you sweep the shop."}
+  },
+  {
+   "id": "masterpiece",
+   "label": "Submit a masterpiece to the wardens (25 copper fee)",
+   "hint": "The wardens look at quality, soundness and good material, and most pieces fail. Pass, and you are a master: your mark on the hall's wall and the right to keep a shop. Fail, and the fee is gone and the hall knows.",
+   "cost": 25,
+   "once_per_day": true,
+   "chance": {"p": 0.3, "friend_bp": 30,
+    "win": [{"buff": {"id": "guild_master", "label": "A master of the guild, your mark on the hall's wall", "hours": 8760}}, {"keep": "masters_mark"}, {"fame": 5}, {"friend": 6}, {"standing": "civic_service"}],
+    "lose": [{"fame": -1}, {"buff": {"id": "masterpiece_refused", "label": "Masterpiece refused: try again next season", "hours": 72}}],
+    "win_text": "Three wardens, one piece, a long silence. Then the eldest strikes your mark into the hall's oak board beside the others.",
+    "lose_text": "\"Sound enough, but the finish is a journeyman's.\" The wardens hand the piece back and keep the fee."}
+  },
+  {
+   "id": "outside_trade",
+   "label": "Sell your own goods in town without the guild's leave",
+   "hint": "The guild holds the charter: only members trade here. Outsiders who sell anyway make a good day of it, until a warden sees them. Then it is a fine, the goods seized and the hall's long memory.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": 1500,
+    "win": [{"coin": 20}, {"tire": 60.0}],
+    "lose": [{"coin": -12}, {"friend": -10}, {"fame": -2}, {"tire": 60.0}],
+    "win_text": "A blanket on the cobbles, a good morning, twenty copper in your purse and no warden in sight.",
+    "lose_text": "A warden in the hall's livery reads you the charter, fines you twelve copper and has your blanket rolled up."}
+  }
+ ],
+ "thief": {
+  "id": "strongbox",
+  "label": "Try the guild strongbox",
+  "hint": "Three locks, three keys, three wardens. The beadle never sleeps, they say.",
+  "chance": {"p": 0.3, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"coin": 50}],
+   "lose": [{"friend": -70}, {"law": "Theft"}, {"fame": -6}],
+   "win_text": "The third lock gives. You take a handful of silver dues and close the lid gently.",
+   "lose_text": "The beadle's staff comes down on your hand. \"Every guild in the realm will hear your name now.\""}
+ },
+ "lord": {
+  "id": "charter_fee",
+  "label": "Demand the fee for renewing the guild's charter",
+  "hint": "Your right as lord: no charter, no guild. They pay, and they will remember it at the next election.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.2}, {"friend": -10}],
+  "text": "The guildmaster signs the receipt with a very steady hand."
+ },
+ "friend": {
+  "id": "master_rate",
+  "label": "Ask the guildmaster for a master's commission",
+  "hint": "For friends of the guild: the best job on the board, before it is posted.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"coin": 45}, {"fame": 2}, {"tire": 180.0}],
+  "text": "\"This one's not on the board. Do it well and nobody need know I gave it you.\""
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 6000, "drop": ["guild_tools"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11000, "stock_bp": 12000, "add": [{"id": "fine_wool", "words": "a bolt of fine dyed wool", "price": 45, "qty": [1, 4], "use": {"good": ["cloth", 2]}}]},
+  {"price_bp": 12500, "stock_bp": 14000, "add": [{"id": "fine_wool", "words": "a bolt of fine dyed wool", "price": 45, "qty": [2, 6], "use": {"good": ["cloth", 2]}}, {"id": "guild_silver", "words": "a guild silver cup", "price": 85, "qty": [0, 2], "use": {"good": ["luxury", 1], "keep": "guild_cup"}}]}
+ ],
+ "culture": {
+  "forgefolk": {"drop": ["guild_cloth"], "add": [{"id": "forge_steel", "words": "a bar of guild-stamped steel", "price": 30, "qty": [2, 8], "use": {"good": ["iron", 2]}}], "words": {"greet": ["\"The forge-guild's hall. Every member's hammer-mark is on that wall. Where is yours?\"", "\"Speak up. We're all a little deaf here.\""]}},
+  "norse": {"add": [{"id": "ship_rope", "words": "a coil of guild-laid ship's rope", "price": 14, "qty": [2, 6], "use": {"keep": "rope", "good": ["tools_weapons", 0]}}], "words": {"greet": ["\"The guild here is a brotherhood by oath. Oath first, coin after.\"", "\"Shipwrights, ropers and tar-boilers. If it floats, we made it.\""]}},
+  "latin": {"price_bp": 10500, "words": {"greet": ["\"The collegium meets on the ides. Members dine; others petition.\"", "\"Our charter is older than the city walls. Read it; it's on the wall.\""]}},
+  "anglo": {"words": {"greet": ["\"The Worshipful Company welcomes you. Mind the livery: the colours are not for wearing by just anyone.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 15000, "stock_bp": 6000},
+  "fire": {"stock_bp": 5000},
+  "plague": {"hours": {"open": 10, "close": 14}},
+  "famine": {"price_bp": 12000, "drop": ["guild_ale"]},
+  "war": {"price_bp": 13000, "stock_bp": 7000},
+  "unrest": {"hours": {"open": 9, "close": 13}}
+ }
+}

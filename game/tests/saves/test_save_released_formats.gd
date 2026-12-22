@@ -9,7 +9,7 @@ extends SceneTree
 ##   F2  proto-0.2 / m2-0.1 (format 2, contract 0.3) and m3-0.1 (format 2, contract 0.4, the knob table of its day):
 ##       ValleySession.load_valley reads it, the Chronicle's year, tick and people come back, a player joins, a day
 ##       passes, and it saves as today's format 3 and reloads byte-identically
-##   F3  playtest-2026-12-18 (the format-3 .rlmsav its ValleySession wrote): the Title's Load Journey shelf lists it,
+##   F3  every published playtest (the format-3 .rlmsav its ValleySession wrote): the Title's Load Journey shelf lists it,
 ##       Load hands its path on (load_world), load_valley reads it with the tick, people, accepted notices and
 ##       player of that day, a day passes, it saves again and reloads byte-identically
 ##   F4  preferences: the m2 layout (user://m2_prefs_<slot>.cfg) migrates key by key; the playtest prefs_<slot>.cfg
@@ -21,6 +21,8 @@ extends SceneTree
 const ValleySessionT := preload("res://scenes/valley/valley_session.gd")
 const MainMenuT := preload("res://scenes/menu/main_menu.gd")
 const FIX := "res://tests/saves/fixtures/released/"
+## Add the tag of every published build here, with the save gen_playtest_fixture.gd writes inside its checkout.
+const PLAYTESTS: Array[String] = ["playtest-2026-12-18", "playtest-2026-12-21"]
 
 var _passed := 0
 var _failed := 0
@@ -105,7 +107,9 @@ func _run() -> void:
 	var shelf := _tmp.path_join("shelf")
 	DirAccess.make_dir_recursive_absolute(shelf.path_join("old"))
 	_write(shelf.path_join("old/proto01.rlmsav"), FileAccess.get_file_as_bytes(f1))
-	var pt_path := _gunzip_to("playtest-2026-12-18_valley_f3.rlmsav.gz", "shelf/playtest/autosave_01.rlmsav")
+	var pt_paths := {}
+	for tag3: String in PLAYTESTS:
+		pt_paths[tag3] = _gunzip_to(tag3 + "_valley_f3.rlmsav.gz", "shelf/%s/%s.rlmsav" % [tag3, tag3])
 	var menu: MainMenu = MainMenuT.new()
 	menu.saves_root = shelf
 	menu.prefs_dir = _tmp.path_join("menu_prefs")
@@ -131,30 +135,32 @@ func _run() -> void:
 		await _play_on(s, tag)
 		s.release()
 
-	# ---- F3: playtest-2026-12-18 format 3 -----------------------------------------------------------------------
-	var expect: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX + "playtest-2026-12-18_expect.json"))
-	_ok(shelf_ok.get("autosave_01.rlmsav", false) == true, "F3 the Load Journey shelf lists the playtest save as readable")
-	var emitted := [""]
-	menu.load_world.connect(func(path: String, _h: Dictionary) -> void: emitted[0] = path)
-	var tl := menu.trigger_load_save(pt_path)
-	_ok(bool(tl.get("ok", false)) and String(emitted[0]) == pt_path, "F3 Load hands the playtest save on to the world (load_world)")
-	var s3 := _boot()
-	var ld3 := s3.load_valley(String(emitted[0]))
-	var c3 := _chron(s3)
-	_ok(bool(ld3.get("ok", false)), "F3 load_valley reads the playtest save (err '%s')" % String(ld3.get("error", "")))
-	_ok(int(c3.get("tick", -1)) == int(expect["chronicle_tick"]), "F3 the day and hour of the save (tick %d vs %d)" % [int(c3.get("tick", -1)), int(expect["chronicle_tick"])])
-	var ph := str(int(s3.deeds.store.state_hash())) if s3.deeds.store != null else "0"
-	_ok(ph == String(expect["people_hash"]), "F3 the town's people come back as they were (people hash %s vs %s)" % [ph, String(expect["people_hash"])])
-	var acc := 0
-	for n: Dictionary in s3.quest_board.notices(0):
-		if bool(n.accepted) and str(n.quest_id) in (expect["accepted_quests"] as Array):
-			acc += 1
-	_ok(acc == (expect["accepted_quests"] as Array).size(), "F3 the notices the player had taken are still taken (%d of %d)" % [acc, (expect["accepted_quests"] as Array).size()])
-	_ok(int(c3.get("players", 0)) >= 1, "F3 the player of that day is in the world (%d)" % int(c3.get("players", 0)))
-	await _play_on(s3, "playtest-2026-12-18")
-	s3.release()
+	# ---- F3: every playtest build a player could save in (format 3) ----------------------------------------------
+	for tag3: String in PLAYTESTS:
+		var expect: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX + tag3 + "_expect.json"))
+		_ok(shelf_ok.get(tag3 + ".rlmsav", false) == true, tag3 + ": F3 the Load Journey shelf lists the playtest save as readable")
+		var emitted := [""]
+		menu.load_world.connect(func(path: String, _h: Dictionary) -> void: emitted[0] = path, CONNECT_ONE_SHOT)
+		var tl := menu.trigger_load_save(String(pt_paths[tag3]))
+		_ok(bool(tl.get("ok", false)) and String(emitted[0]) == String(pt_paths[tag3]), tag3 + ": F3 Load hands the playtest save on to the world (load_world)")
+		var s3 := _boot()
+		var ld3 := s3.load_valley(String(emitted[0]))
+		var c3 := _chron(s3)
+		_ok(bool(ld3.get("ok", false)), tag3 + ": F3 load_valley reads the playtest save (err '%s')" % String(ld3.get("error", "")))
+		_ok(int(c3.get("tick", -1)) == int(expect["chronicle_tick"]), tag3 + ": F3 the day and hour of the save (tick %d vs %d)" % [int(c3.get("tick", -1)), int(expect["chronicle_tick"])])
+		var ph := str(int(s3.deeds.store.state_hash())) if s3.deeds.store != null else "0"
+		_ok(ph == String(expect["people_hash"]), tag3 + ": F3 the town's people come back as they were (people hash %s vs %s)" % [ph, String(expect["people_hash"])])
+		var acc := 0
+		for n: Dictionary in s3.quest_board.notices(0):
+			if bool(n.accepted) and str(n.quest_id) in (expect["accepted_quests"] as Array):
+				acc += 1
+		_ok(acc == (expect["accepted_quests"] as Array).size(), tag3 + ": F3 the notices the player had taken are still taken (%d of %d)" % [acc, (expect["accepted_quests"] as Array).size()])
+		_ok(int(c3.get("players", 0)) >= 1, tag3 + ": F3 the player of that day is in the world (%d)" % int(c3.get("players", 0)))
+		await _play_on(s3, tag3)
+		s3.release()
 
 	# ---- F4: preferences ----------------------------------------------------------------------------------------
+	var expect: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX + "playtest-2026-12-18_expect.json"))   # the preferences of that build
 	var pd := _tmp.path_join("prefs_m2")
 	_write(pd.path_join("m2_prefs_0.cfg"), FileAccess.get_file_as_bytes(FIX + "m2_prefs_0.cfg"))
 	var st := ClientPrefsStore.new(true, "", pd)

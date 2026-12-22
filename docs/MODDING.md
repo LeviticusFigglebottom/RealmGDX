@@ -164,7 +164,7 @@ The whole pack is refused when:
 - it holds a script, scene, resource, shader, archive or program (`.gd`, `.tscn`, `.tres`, `.res`,
   `.gdextension`, `.pck`, `.dll`, `.so`, `.exe`, `.py`, `.zip` and the like), anywhere;
 - it holds a symbolic link, or a file name with characters other than letters, digits, `_`, `-`, `.`;
-- it is too big: more than 512 data files, 16 MiB of data, or 4,096 files and folders in all;
+- it is too big: more than 1,024 data files, 16 MiB of data, or 4,096 files and folders in all;
 - another enabled folder uses the same id (both are refused).
 
 One file is rejected (the rest of the pack still loads) when:

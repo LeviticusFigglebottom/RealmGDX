@@ -1,0 +1,162 @@
+{
+ "id": "brewery",
+ "doc": "Copper and mash tun, malt floor and cooling troughs, and a smell of warm bread that carries three streets. Sells ale by the barrel and the jug to taverns and households, and runs a tasting room. Buys grain for the malt and timber for the fires and the barrels.",
+ "from": "The Culinary Brewing sim (game/livelihoods/culinary/culinary_brewing_sim.gd, the enterprise hub): a cask of your own that keeps if sealed and turns to vinegar if not (brew_cask); a cask laid down to age and sold dear, or soured (lay_down); a feast where the right brew raises your name and a sour one shames it (feast_pour); the seasoned ale stock row.",
+ "types": ["brewery", "granary"],
+ "frontage": true,
+ "districts": ["works", "craft", "docks"],
+ "tier_min": "town",
+ "rarity": 0.3,
+ "needs": {"trades_any": ["grain", "trade"]},
+ "why": "{town} grows more barley than it can eat, and drinks the rest.",
+ "words": {
+  "noun": "brewery",
+  "verb": "Visit",
+  "names": ["{owner}'s Brewhouse", "The Malt Shovel", "The Copper and Tun", "{owner} and Daughters, Brewers", "The Barley Mow", "The Sign of the Hop Pole"],
+  "greet": ["\"Mind the floor, it's malting. Come through to the tap.\"", "\"Ale by the jug, the firkin or the barrel. Tasting's a copper.\"", "\"Smell that? That's next week's ale. Smell this? That's this week's. Better.\"", "\"Every barrel marked with my sign. If it's sour, I'll know who did it.\""],
+  "crisis": {
+   "siege": "\"No barley in, no ale out. When the tuns are dry, the town gets ugly.\"",
+   "fire": "\"Malt dust and a spark. The kiln went up like a torch.\"",
+   "plague": "\"Ale's safer than the well water. Buy it — doctor's orders. Well, my orders.\"",
+   "famine": "\"The lord forbade brewing. Grain's for bread. I'm selling off the last of the stores.\"",
+   "war": "\"The quartermaster takes every third barrel. The other two cost double.\"",
+   "unrest": "\"They want free ale or they'll burn the place. Tempting to give it them.\""
+  }
+ },
+ "staff": [
+  {"role": "brewer", "shift": "day", "n": 1},
+  {"role": "maltster", "shift": "day", "n": [1, 2]},
+  {"role": "cooper", "shift": "day", "n": [0, 1]},
+  {"role": "drayman", "shift": "day", "n": [0, 1]},
+  {"role": "night fireman", "shift": "night", "n": 1}
+ ],
+ "hours": {"open": 7, "close": 19},
+ "stock": [
+  {"id": "ale_jug", "words": "a stone jug of best ale", "price": 4, "qty": [12, 30], "use": {"drink": 50.0}},
+  {"id": "stout_firkin", "words": "a firkin of black stout", "price": 18, "qty": [2, 6], "use": {"drink": 60.0, "keep": "firkin", "buff": {"id": "stout_heart", "label": "Black stout in your belly", "hours": 6}}},
+  {"id": "small_beer_cask", "words": "a small cask of small beer for the road", "price": 6, "qty": [4, 10], "use": {"drink": 70.0, "keep": "beer_cask"}},
+  {"id": "brewers_yeast", "words": "a crock of brewer's barm", "price": 3, "qty": [4, 10], "use": {"keep": "barm"}},
+  {"id": "spent_grain", "words": "a sack of spent grain for beasts", "price": 2, "qty": [6, 16], "use": {"eat": {"nutrition": 15.0}}},
+  {"id": "malt_sack", "words": "a sack of pale malt", "price": 16, "qty": [2, 6], "use": {"good": ["grain", 1]}},
+  {"id": "seasoned_ale", "words": "a jug of seasoned ale from the cellar", "price": 7, "qty": [3, 10], "use": {"drink": 50.0, "buff": {"id": "stout_heart", "label": "Seasoned cellar ale", "hours": 6}}}
+ ],
+ "buys": ["grain", "timber"],
+ "buy_bp": 9500,
+ "till": [200, 420, 850, 1600],
+ "acts": [
+  {
+   "id": "tasting_flight",
+   "label": "Sit for a tasting flight and name the brews (2 copper)",
+   "hint": "Five cups, five brews, unnamed. Name them all and the brewer pours you a sixth from the cellar and puts your name on the board.",
+   "cost": 2,
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 40,
+    "win": [{"drink": 40.0}, {"fame": 2}, {"buff": {"id": "stout_heart", "label": "Named every brew", "hours": 8}}],
+    "lose": [{"drink": 30.0}, {"buff": {"id": "tipsy", "label": "Five cups tipsy", "hours": 2}}],
+    "win_text": "Pale, mild, brown, the porter — and the wheat beer with a hint of clove. The brewer chalks your name on the board.",
+    "lose_text": "You call the mild a stout. The maltsters laugh till they cry."}
+  },
+  {
+   "id": "barrel_roll",
+   "label": "Race a barrel down the yard against the draymen (3 copper)",
+   "hint": "A full barrel, twenty yards of cobbles, one slope. First to the gate wins the pot. Lose control and it's your shins.",
+   "cost": 3,
+   "chance": {"p": 0.3, "friend_bp": 0, "busy_bp": 0,
+    "win": [{"coin": 9}, {"fame": 2}, {"tire": 20.0}],
+    "lose": [{"tire": 30.0}],
+    "win_text": "Your barrel thunders through the gate a length ahead. The draymen buy you a jug out of the pot.",
+    "lose_text": "The barrel goes left. You go right. The cobbles meet your knees."}
+  },
+  {
+   "id": "turn_the_mash",
+   "label": "Turn the mash with the long paddle for an hour",
+   "hint": "Hot, sweet steam and aching arms. A copper wage and a jug of the last batch.",
+   "once_per_day": true,
+   "effects": [{"coin": 5}, {"drink": 40.0}, {"friend": 3}, {"tire": 55.0}],
+   "text": "Round and round the tun. The brewer tastes, nods, and pays you five copper and a jug."
+  },
+  {
+   "id": "brew_cask",
+   "label": "Brew a cask of your own in the brewer's copper",
+   "hint": "Your malt, the brewer's copper and barm. Seal it tight and it keeps; drive the bung in crooked and in three days it is vinegar.",
+   "cost": 12,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 30,
+    "win": [{"keep": "own_cask"}, {"fame": 1}, {"tire": 120.0}],
+    "lose": [{"keep": "vinegar_cask"}, {"tire": 120.0}],
+    "win_text": "Mash, boil, cool, pitch the barm, and the bung goes in true. The brewer chalks your mark on the cask: it will keep, and it will be good.",
+    "lose_text": "You drive the bung in crooked. By the third morning the yard smells of pickle, and the cask you carry home is vinegar."}
+  },
+  {
+   "id": "lay_down",
+   "label": "Buy a share in a cask laid down to age",
+   "hint": "The brewer sells shares in last season's casks. Most come up seasoned and sell dear to the inns; now and then a seal fails and the share is worth a jug of vinegar.",
+   "cost": 20,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 10,
+    "win": [{"coin": 30}, {"friend": 2}],
+    "lose": [{"coin": 4}, {"drink": 10.0}],
+    "win_text": "The brewer draws a cup from your cask and holds it to the light: clear, strong, a season older. The inns buy it by noon, and your share comes back half as much again.",
+    "lose_text": "The tap gives a thin sour trickle. The seal failed months ago. The pickler pays four copper for the lot, and you taste it so you know."}
+  },
+  {
+   "id": "feast_pour",
+   "label": "Pour for a guild feast in the brewer's name",
+   "hint": "The guild wants ale to suit its guests. Choose the brew well and the hall drinks your health; pour a sour cask and the whole guild remembers your face.",
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 30,
+    "win": [{"coin": 8}, {"fame": 3}, {"friend": 3}, {"drink": 20.0}],
+    "lose": [{"fame": -2}, {"friend": -3}],
+    "win_text": "Brown ale for the masters, mild for the apprentices, and the brewer's best for the guest of honour. The hall stands to drink your health.",
+    "lose_text": "The second cask has turned. The guest of honour makes a face the whole hall sees, and the guildmaster asks who chose the ale."}
+  }
+ ],
+ "thief": {
+  "id": "roll_away_cask",
+  "label": "Roll a cask out of the yard while the drays are loading",
+  "hint": "A barrel's easy to roll and hard to hide. Busy loading times are your friend.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "Out the gate and round the corner before anyone counts the casks.",
+   "lose_text": "A drayman's whip cracks over your head. \"That's Thursday's order, that is.\""}
+ },
+ "lord": {
+  "id": "excise",
+  "label": "Gauge the tuns and collect the excise",
+  "hint": "Your right to tax every barrel brewed in the town. The brewer has a second set of books, no doubt.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.25}, {"friend": -12}, {"standing": "Threaten"}],
+  "text": "Your gauger dips the rods. The brewer pays the duty with a face like sour wort."
+ },
+ "friend": {
+  "id": "cellar_reserve",
+  "label": "Ask for a jug of the cellar reserve",
+  "hint": "The barrel the brewer keeps for weddings and wakes. Friends only.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"drink": 60.0}, {"buff": {"id": "stout_heart", "label": "The brewer's reserve", "hours": 12}}, {"rumour": true}],
+  "text": "\"Seven years in oak.\" It tastes of autumn, and the brewer tells you who's been ordering a lot of ale lately, and why."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 8000, "drop": ["stout_firkin"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 12000, "add": [{"id": "hopped_beer", "words": "a jug of hopped beer in the new style", "price": 6, "qty": [8, 16], "use": {"drink": 50.0, "buff": {"id": "stout_heart", "label": "Bitter hopped beer", "hours": 4}}}]},
+  {"price_bp": 13000, "stock_bp": 13000, "drop": ["spent_grain"], "add": [{"id": "barley_wine", "words": "a sealed bottle of barley wine", "price": 24, "qty": [1, 4], "use": {"drink": 30.0, "keep": "barley_wine", "buff": {"id": "warmed", "label": "Barley wine glow", "hours": 6}}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["ale_jug"], "add": [{"id": "mead_crock", "words": "a crock of heather mead", "price": 5, "qty": [10, 24], "use": {"drink": 45.0}}], "words": {"greet": ["\"Mead for the hall, ale for the boat, juniper beer for the sick.\""]}},
+  "latin": {"price_bp": 11000, "stock_bp": 8000, "words": {"greet": ["\"Beer? We're barbarians now, are we? Fine. It's good beer.\""]}},
+  "steppe_riders": {"drop": ["stout_firkin"], "add": [{"id": "kumis_skin", "words": "a skin of fermented mare's milk", "price": 4, "qty": [6, 16], "use": {"drink": 45.0, "buff": {"id": "warmed", "label": "Kumis warmth", "hours": 3}}}], "words": {"greet": ["\"Mare's milk, churned a thousand times. Drink. You'll ride better.\""]}},
+  "clanfolk": {"add": [{"id": "heather_ale", "words": "a jug of heather ale", "price": 5, "qty": [8, 18], "use": {"drink": 50.0}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 18000, "stock_bp": 4000, "drop": ["spent_grain", "malt_sack"]},
+  "fire": {"stock_bp": 4000, "hours": {"open": 9, "close": 15}},
+  "plague": {"price_bp": 13000},
+  "famine": {"price_bp": 20000, "stock_bp": 3000, "drop": ["spent_grain", "malt_sack", "small_beer_cask"]},
+  "war": {"price_bp": 15000, "stock_bp": 6000},
+  "unrest": {"hours": {"open": 9, "close": 15}}
+ }
+}

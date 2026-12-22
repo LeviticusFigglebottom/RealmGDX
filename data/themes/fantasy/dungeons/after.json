@@ -1,0 +1,70 @@
+{
+  "format": "realm-site-after",
+  "schema_version": 1,
+  "theme": "fantasy",
+  "doc": "Life after a site dungeon in this theme (game/world/dungeons/db/site_after.gd, docs/cloud/db/AFTER.md). `default` holds a table per state: [{to, w, who?, if?}] (to: a state of data/dungeons/db/after_rules.json; w: weight; who: who comes, a key of text.who; if: reward_left | unburied | near_town | big). `kinds.<id>` replaces the default table of the states it names; a kind not here uses the default. `kinds.<id>.newcomers` are the bands that may move in when the kind has no factions in kinds.json. `haunt_faction` rises where the dead were left lying. Text tokens: {site} the place's name, {near} the nearest settlement, {faction} who holds it now, {kind} what it is. One line each, plain, a little dry.",
+  "haunt_faction": "restless_dead",
+  "default": {
+    "entered":   [{"to": "reinforced", "w": 1}],
+    "cleared":   [{"to": "retaken", "w": 3}, {"to": "looted", "w": 3, "if": "reward_left"}, {"to": "resettled", "who": "squatters", "w": 2}, {"to": "guarded", "who": "watch", "w": 2, "if": "near_town"}, {"to": "quiet", "w": 2}],
+    "looted":    [{"to": "retaken", "w": 2}, {"to": "resettled", "who": "squatters", "w": 1}, {"to": "quiet", "w": 3}],
+    "resettled": [{"to": "retaken", "w": 1}, {"to": "guarded", "who": "watch", "w": 1, "if": "near_town"}],
+    "quiet":     [{"to": "retaken", "w": 2}, {"to": "resettled", "who": "squatters", "w": 1}]
+  },
+  "kinds": {
+    "barrow":        {"cleared": [{"to": "looted", "w": 5, "if": "reward_left"}, {"to": "haunted", "w": 4, "if": "unburied"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 1}, {"to": "quiet", "w": 2}]},
+    "catacomb":      {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "looted", "w": 3, "if": "reward_left"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 2}]},
+    "crypt":         {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "looted", "w": 4, "if": "reward_left"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 1}], "newcomers": {"restless_dead": 4, "grave_robbers": 3, "cult": 2}},
+    "cave":          {"cleared": [{"to": "resettled", "who": "hermit", "w": 3}, {"to": "resettled", "who": "herders", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 4}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "mine":          {"cleared": [{"to": "resettled", "who": "miners", "w": 5, "if": "near_town"}, {"to": "resettled", "who": "miners", "w": 1}, {"to": "retaken", "w": 3}, {"to": "looted", "w": 2, "if": "reward_left"}, {"to": "haunted", "w": 1, "if": "unburied"}]},
+    "ruin_hideout":  {"cleared": [{"to": "guarded", "who": "watch", "w": 3, "if": "near_town"}, {"to": "resettled", "who": "outpost", "w": 3, "if": "near_town"}, {"to": "retaken", "w": 4}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "sunken_temple": {"cleared": [{"to": "resettled", "who": "shrine_keepers", "w": 3}, {"to": "haunted", "w": 2, "if": "unburied"}, {"to": "retaken", "w": 3}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "delve_hold":    {"cleared": [{"to": "resettled", "who": "delvers", "w": 4}, {"to": "guarded", "who": "lord", "w": 2, "if": "big"}, {"to": "retaken", "w": 3}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "spire":         {"cleared": [{"to": "resettled", "who": "hermit", "w": 3}, {"to": "guarded", "who": "lord", "w": 2, "if": "big"}, {"to": "retaken", "w": 3}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "sewer":         {"cleared": [{"to": "guarded", "who": "watch", "w": 4, "if": "near_town"}, {"to": "retaken", "w": 4}, {"to": "looted", "w": 1, "if": "reward_left"}, {"to": "quiet", "w": 1}]},
+    "warren":        {"cleared": [{"to": "retaken", "w": 5}, {"to": "guarded", "who": "watch", "w": 2, "if": "near_town"}, {"to": "resettled", "who": "herders", "w": 1}]},
+    "flooded_depth": {"cleared": [{"to": "retaken", "w": 4}, {"to": "haunted", "w": 2, "if": "unburied"}, {"to": "quiet", "w": 3}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "lava_depth":    {"cleared": [{"to": "retaken", "w": 4}, {"to": "resettled", "who": "miners", "w": 2, "if": "near_town"}, {"to": "quiet", "w": 3}, {"to": "looted", "w": 2, "if": "reward_left"}]},
+    "lair":          {"cleared": [{"to": "retaken", "w": 4}, {"to": "resettled", "who": "trappers", "w": 2}, {"to": "looted", "w": 2, "if": "reward_left"}, {"to": "quiet", "w": 2}]},
+    "dragon_roost":  {"cleared": [{"to": "looted", "w": 5, "if": "reward_left"}, {"to": "guarded", "who": "lord", "w": 3, "if": "big"}, {"to": "retaken", "w": 2}, {"to": "quiet", "w": 1}], "newcomers": {"great_beast": 3, "beasts": 2, "bandits": 1}},
+    "beast_nest":    {"cleared": [{"to": "retaken", "w": 5}, {"to": "resettled", "who": "trappers", "w": 2}, {"to": "quiet", "w": 2}], "newcomers": {"beasts": 5, "vermin": 2}},
+    "insect_hive":   {"cleared": [{"to": "retaken", "w": 6}, {"to": "quiet", "w": 2}], "newcomers": {"vermin": 5, "beasts": 1}},
+    "oubliette":     {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "guarded", "who": "lord", "w": 3}, {"to": "retaken", "w": 2}], "newcomers": {"restless_dead": 3, "bandits": 2, "vermin": 1}},
+    "smugglers_cove":{"cleared": [{"to": "retaken", "w": 5}, {"to": "guarded", "who": "watch", "w": 3, "if": "near_town"}, {"to": "looted", "w": 2, "if": "reward_left"}], "newcomers": {"smugglers": 5, "bandits": 2, "drowned": 1}},
+    "haunted_manor": {"cleared": [{"to": "haunted", "w": 5}, {"to": "resettled", "who": "squatters", "w": 1}, {"to": "guarded", "who": "lord", "w": 2, "if": "big"}, {"to": "looted", "w": 2, "if": "reward_left"}], "newcomers": {"restless_dead": 4, "cult": 2, "bandits": 1}},
+    "ice_cavern":    {"cleared": [{"to": "resettled", "who": "trappers", "w": 2}, {"to": "retaken", "w": 3}, {"to": "quiet", "w": 3}, {"to": "looted", "w": 1, "if": "reward_left"}], "newcomers": {"beasts": 4, "elementals": 2, "drowned": 1}},
+    "fey_hollow":    {"cleared": [{"to": "retaken", "w": 3}, {"to": "resettled", "who": "hermit", "w": 2}, {"to": "quiet", "w": 3}], "newcomers": {"beasts": 3, "elementals": 2, "cult": 1}},
+    "cult_shrine":   {"cleared": [{"to": "retaken", "w": 4}, {"to": "guarded", "who": "wardens", "w": 3, "if": "near_town"}, {"to": "haunted", "w": 2, "if": "unburied"}], "newcomers": {"cult": 6, "restless_dead": 1}},
+    "siege_tunnel":  {"cleared": [{"to": "haunted", "w": 3, "if": "unburied"}, {"to": "guarded", "who": "watch", "w": 3, "if": "near_town"}, {"to": "retaken", "w": 2}, {"to": "quiet", "w": 2}], "newcomers": {"bandits": 3, "goblins": 2, "restless_dead": 2}},
+    "vault_library": {"cleared": [{"to": "resettled", "who": "scholars", "w": 4}, {"to": "looted", "w": 3, "if": "reward_left"}, {"to": "guarded", "who": "lord", "w": 2, "if": "big"}, {"to": "retaken", "w": 2}], "newcomers": {"constructs": 3, "cult": 2, "grave_robbers": 1}}
+  },
+  "default_newcomers": {"bandits": 3, "beasts": 3, "goblins": 2, "vermin": 1},
+  "text": {
+    "state": {
+      "cleared":    {"mouth": "empty since you cleared it", "banner": "", "talk": ["Word is {site} stands empty again. Somebody saw to that.", "Nobody's come up out of {site} in days. They say it's clean."]},
+      "entered":    {"mouth": "", "banner": "", "talk": []},
+      "looted":     {"mouth": "dug over by robbers since", "banner": "Spade marks, torn sacks, prised lids: others came for what you left here.", "talk": ["Diggers went down into {site} after it was emptied. Took everything that would carry.", "You left something in {site}? Too late. A cart went out of there loaded, two nights back."]},
+      "resettled":  {"mouth": "lived in again", "banner": "Someone lives here now: a swept floor, a fire's ash, a door that shuts.", "talk": ["Folk have moved into {site}. Better them than what was there."]},
+      "guarded":    {"mouth": "under guard now", "banner": "A post is kept at the way in. Nobody passes without a word.", "talk": ["They've put a guard on {site}. About time."]},
+      "quiet":      {"mouth": "quiet", "banner": "Dust has settled on everything. Nothing has passed this way in a while.", "talk": ["Nobody goes near {site} any more. Not even the brave ones."]},
+      "reinforced": {"mouth": "{faction} have filled it again", "banner": "The gaps you cut have been filled. {faction} were waiting for you to leave.", "talk": ["You left {site} half done, and {faction} called in their friends. It's as full as it was.", "Whatever you started in {site}, {faction} have patched it up. There's more of them now."]},
+      "haunted":    {"mouth": "the dead walk it", "banner": "The ones left lying here did not stay down. The air is cold and something shuffles below.", "talk": ["The dead in {site} got up again. Nobody buried them, see. Lights in there at night.", "Don't go near {site} after dark. The ones you left lying walk about now."]},
+      "retaken":    {"mouth": "{faction} hold it now", "banner": "New tracks, new filth, new voices below: {faction} have moved into the empty halls.", "talk": ["{faction} have moved into {site}. Took them no time to find it empty.", "Empty places don't stay empty. {faction} are in {site} now, near {near}."]}
+    },
+    "who": {
+      "squatters":      {"mouth": "squatters live in it", "banner": "Bedrolls, a cook-pot, washing on a line: squatters have made a home of it.", "talk": ["Some poor folk have moved into {site}. Roof's a roof."]},
+      "hermit":         {"mouth": "a hermit lives there now", "banner": "A hermit has swept a corner clean and lives in it. A bell hangs by the door, for visitors.", "talk": ["There's a hermit in {site} now. Talks to the walls, they say, and the walls are better company."]},
+      "miners":         {"mouth": "miners work it again", "banner": "Lamps hang in the drift again and you hear picks below: the miners are back.", "talk": ["The miners went back into {site}. Ore's coming out of it again, and that's your doing.", "Picks ringing in {site} again. Half of {near} has work there now."]},
+      "herders":        {"mouth": "herders pen beasts in it", "banner": "It smells of sheep. Herders keep their flock in here on cold nights.", "talk": ["Herders from {near} pen their flock in {site} now. Better use than it had."]},
+      "outpost":        {"mouth": "an outpost of {near} now", "banner": "A banner of {near} hangs over the way in. It is an outpost of the town now.", "talk": ["{near} has taken {site} for an outpost. A dozen spears and a cook."]},
+      "shrine_keepers": {"mouth": "keepers tend its shrine", "banner": "Fresh candles burn before the old altar. Keepers have come back to tend it.", "talk": ["Pilgrims are going to {site} again. Keepers have taken it on and sweep the steps."]},
+      "delvers":        {"mouth": "delvers have reopened it", "banner": "The great doors stand open and delvers' chalk marks are fresh on the stone.", "talk": ["Delvers have reopened {site}. Hammering day and night, they say."]},
+      "scholars":       {"mouth": "scholars read in it", "banner": "Lamps on reading desks, and someone has started a catalogue in a careful hand.", "talk": ["Scholars came all the way out to {site} to read what's on the shelves. Quiet sort."]},
+      "trappers":       {"mouth": "trappers camp in it", "banner": "Snares and stretched hides: trappers use the place as a camp now.", "talk": ["Trappers have a camp in {site}. Furs are cheap this week, if you're asking."]},
+      "watch":          {"mouth": "the watch of {near} guards it", "banner": "The watch of {near} keeps a post at the way in. A tired guard nods you through.", "talk": ["The watch put a post at {site}. Two men and a brazier, but it's something."]},
+      "lord":           {"mouth": "claimed by the lord", "banner": "The lord's mark is cut into the lintel. This place is claimed, and kept.", "talk": ["The lord has claimed {site}. Sent men and a clerk to count what's in it."]},
+      "wardens":        {"mouth": "wardens keep it sealed", "banner": "Wardens have sealed the deep doors with chalk and prayer and keep watch over the dead.", "talk": ["Wardens went to {site} and said the words over the dead. Sealed the deep doors, too."]}
+    },
+    "cleared_again": ["{site} is empty again. Somebody went back in and cleared out {faction}.", "They say {faction} are gone from {site}. Second time it's been emptied."]
+  }
+}

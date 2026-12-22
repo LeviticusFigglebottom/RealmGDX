@@ -171,7 +171,7 @@ const ARCHETYPE_SPECS := {
 			"THRUST": "Cinder-Jaw Lunge",
 		},
 		"relic_kind": "greatsword",
-		"relic_prefixes": ["Ashrend", "Frostquenched", "Wyrmbane", "Hoardforged"],
+		"relic_prefixes": ["Ashrend", "Frostquenched", "Wyrmsorrow", "Hoardforged"],  # cloud DB: was "Wyrmbane", the loot catalogue's dragon-hoard blade,
 		"relic_nouns": ["Obsidian Greatsword", "Dragonscale Crown", "Cinderfang Blade"],
 		"affix_id": "affix_cinder_aegis",
 		"affix_name": "Quenched Wyrmfire Edge",
@@ -824,6 +824,42 @@ func spawn_named_boss(archetype: String, anchor_index: int = 0, force: bool = fa
 	}
 	bosses[bid] = boss
 	return {"ok": true, "boss_id": bid, "boss": boss.duplicate(true)}
+
+
+## Cloud DB (docs/cloud/db/BOSSES.md): a named boss slain in the walked world (a site dungeon's boss, fought live
+## on its bestiary by DbBossLive) is entered here as a defeated named boss of `archetype`, under its own name, place and
+## epitaph, with `slayer_slot` as its slayer: the deed goes to the Chronicle (submit_deed), the triumph notice out,
+## and its relic may be claimed (claim_relic) as any boss's. One record a `live_key` (the site): a second is refused.
+## Returns {ok, boss_id}.
+func record_live_kill(live_key: String, archetype: String, boss_name: String, epitaph: String, place_name: String,
+		slayer_slot: int, chronicle: Object = null, tick: int = -1) -> Dictionary:
+	if not is_slot_active(slayer_slot):
+		return {"ok": false, "error": "inactive_player_slot"}
+	for bid0: int in _sorted_int_keys(bosses):
+		if String((bosses[bid0] as Dictionary).get("live_key", "")) == live_key and live_key != "":
+			return {"ok": false, "error": "already_recorded", "boss_id": bid0}
+	if tick >= 0:
+		current_tick = maxi(current_tick, tick)
+	var sp := spawn_named_boss(archetype, absi(live_key.hash()) % 97, true)
+	if not bool(sp.get("ok", false)):
+		return sp
+	var bid := int(sp["boss_id"])
+	var b: Dictionary = bosses[bid]
+	b["live_key"] = live_key
+	b["name"] = boss_name
+	b["epitaph"] = epitaph
+	b["relic_blueprint_name"] = String(b["relic_blueprint_name"]).replace(" of " + String(b["anchor_settlement_name"]), " of " + place_name)
+	b["anchor_settlement_name"] = place_name
+	var sl: Dictionary = slots[slayer_slot]
+	(b["engaged_slots"] as Dictionary)[str(slayer_slot)] = {
+		"slot": slayer_slot, "name": String(sl["name"]), "role": String(sl["role"]), "weapon_material": String(sl["weapon_material"]),
+		"hp": int(sl["hp"]), "max_hp": int(sl["max_hp"]), "alive": true, "threat": 120, "damage_dealt": int(b.get("max_hp", 1)),
+		"hits_taken": 0, "damage_taken": 0, "parries_landed": 0, "parries_failed": 0, "counters_landed": 0, "taunts_used": 0,
+		"participated": true,
+	}
+	b["hp"] = 0
+	_finalize_boss_defeat(b, slayer_slot, chronicle)
+	return {"ok": true, "boss_id": bid}
 
 
 func get_boss(boss_id: int) -> Dictionary:

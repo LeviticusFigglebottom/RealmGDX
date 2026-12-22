@@ -1,0 +1,119 @@
+# The story engine and the great lines (cloud MQ)
+
+Code: `game/world/stories/` (`story_engine.gd` the pure model, `story_cast.gd` casting, `valley_stories.gd` the
+`ValleyLife` provider "stories"). Data: `data/stories/stories.json` (shared words, anchors, figures) and one file per
+line in `data/stories/lines/<id>.json`. Save: `LAIR` mixed, subsystem `stories` (section 255 shared marks, endings,
+songs; each slot's section its runs). Tests: `game/tests/stories/`.
+
+## How a line reaches the player
+
+1. **A lead, not a list.** Each day the engine offers at most one new line to a slot (lowest `lead.priority` first,
+   `LEAD_GAP_DAYS` = 2 after the last was taken up or turned down, never more than `MAX_ACTIVE` = 3 open). The lead
+   is a person standing at the start stage's anchor; the HUD says "[E] Speak with <name>". Nothing is in the journal
+   until the player says yes.
+2. **Meetings.** Every stage is a meeting: a cast member (`who`) at an anchor (`at`) of the walked valley. The card
+   shows who, where, the purse, the clock if one runs, what happened since you last spoke (the world's notes), the
+   scene, the choices with their costs and odds, "Put this business aside" and "Not now".
+3. **The journal** (J screen, Active): the quest `story:<line>`, objective "Title: who, where. why", one note per
+   stage; settled with the ending's title and text; moot when put aside.
+4. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A `clock` moves the story on
+   without the player after so many days, to a worse stage, never to a dead end: failure goes on.
+5. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
+   (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
+   `no_recast`, in which case the line ends in its `orphan` ending. `town_fallen` (the valley's town ruined or taken),
+   `war` / `peace` (with the cast `enemy_realm`), `ruler_changed` (the realm's leader changed) fire the line's
+   `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`).
+6. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
+   term (TownPressure "story", within +-30), the market's price term (+-25%), songs sung at the Flagon's porch,
+   and the Chronicle (deeds, a death, trait nudges, R's plot desk).
+
+## Line file (`schema: "realm-story-line/1"`)
+
+```json
+{
+  "schema": "realm-story-line/1",
+  "id": "crown",
+  "title": "The Crown",
+  "summary": "one line for the doc",
+  "lead": {"priority": 20},
+  "requires": [],
+  "material": "forge_iron",
+  "orphan": "<an ending id used when a no_recast role dies>",
+  "args": {"extra_word": "text usable as {extra_word}"},
+  "roles": {
+    "king":     {"rule": "realm_ruler", "fallback": "figure:ruler", "label": "the king", "no_recast": false,
+                 "look": {"role": "noble", "gear_kit": "noble", "wealth": "rich"}, "pose": "idle_look", "holds": ""},
+    "enemy":    {"rule": "enemy_realm", "fallback": "figure:officer"}
+  },
+  "start": "s1",
+  "stages": {
+    "s1": {
+      "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "prompt": "optional custom HUD words",
+      "title": "...", "body": "... {king} ... {home} ...", "journal": "why you are going there",
+      "choices": [
+        {"id": "yes", "text": "...", "hint": "...", "result": "what happens, said once", "next": "s2",
+         "cost": 30, "needs": {"var": {"k": v}, "var_min": {"k": 1}, "not_var": {"k": v}, "renown": 2, "mark": {"crown.ending": "x"}},
+         "hidden": true, "set": {"k": v}, "effects": [ ... ]},
+        {"id": "dice", "text": "...", "check": {"base": 0.4, "vars": {"men": 0.1}, "win": "s3", "lose": "s3b"}},
+        {"id": "duel", "text": "...", "fight": {"role": "champion", "hp": 80, "damage": 12, "win": "s4", "lose": "s4b"}},
+        {"id": "wait", "text": "Not yet", "stay": true},
+        {"id": "no", "text": "...", "next": "end:refused"}
+      ],
+      "clock": {"days": 6, "next": "s2b", "text": "what the world did meanwhile", "effects": []}
+    }
+  },
+  "endings": {
+    "crowned": {"title": "...", "text": "...", "later": "what a year later looks like", "effects": [ ... ]}
+  },
+  "adapt": [
+    {"when": "dead:claimant", "goto": "s7"},
+    {"when": "ruler_changed", "note": "...", "effects": []},
+    {"when": "peace", "end": "truce"},
+    {"when": "dead:king", "recast": true}
+  ]
+}
+```
+
+Rules the validator (`StoryEngine.validate_line`, run by `tests/stories/test_story_lines.gd`) enforces: 8-12 stages;
+3 or more endings besides `refused`/`left`; the start stage offers `end:refused`; every choice has exactly one of
+`next`/`check`/`fight` (or `stay`); every target exists; every stage reachable from the start and able to reach an
+ending; every ending reachable; every `who` a role; every `at` an anchor in `stories.json`; every `{placeholder}` a
+role, an `args` key or one of `home realm you days cost`; effects of known kinds naming known roles.
+
+Every run's vars start with `past` (sellsword, pilgrim, hedge_witch, smuggler, nobody or ""), `tie` (kin, debt_owed,
+debt_due, rival, mentor, heirloom, liege, counsel) and `family` from the character creator: a `hidden` choice with
+`needs: {"var": {"past": "sellsword"}}` is an option only that life has.
+
+### Casting rules (`StoryCast`)
+
+People (real Chronicle notables of the valley's realm, residents of the town preferred, ties by id):
+`realm_ruler`, `realm_heir`, `claimant` (the public succession crisis claimant, else the most ambitious-disloyal
+noble), `enemy_ruler`, `enemy_captain` (the enemy army's leader), `army_captain` (our army's leader), `noble`,
+`loyal_noble`, `schemer`, `official`, `cleric`, `zealot`, `doubter`, `scholar`, `healer`, `merchant`,
+`honest_merchant`, `artisan`, `criminal`, `guard_captain`, `soldier`, `hard_soldier`, `farmer`, `woodfolk`, `miner`,
+`labourer`, `singer`, `gravedigger`, `elder` (the oldest adult). `past`: the creator's tie person (journey opening
+partner) when alive, else a figure from `figures.past_<family>`.
+
+Places: `home`, `realm`, `enemy_realm` (at war with us, else a claim either way, else the nearest realm),
+`enemy_town`, `near_town`, `deep_site` (dungeon, burial, ruin, lair), `faith_site`, `wild_site`, `battlefield`,
+`lair`, `grave_site`.
+
+Every role falls back (`fallback`, default `figure:townsfolk`) to a figure: a named person of the story's own
+(`stories.json` `figures.<key>`), never in the Chronicle, never dies there. So every line casts in every preset.
+
+### Effects (`{"do": kind, ...}`)
+
+Kept by the engine: `mark` `{key, value}` (lasting shared world state; use `"<line>.<key>"`), `mood` `{by}`,
+`price` `{by}` (basis points), `song` `{text}`, `renown` `{by}`, `var` `{set}` or `{add: {k: n}}` (a counter).
+Carried out by the provider: `purse` `{by}`, `deed` `{kind: ACCUSE|BRIBE|GIFT|BETRAY|DEFEAT|FREE|IMPRISON|RESCUE|HEAL|
+MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POISON|ARSON|THEFT|ASSAULT|..., on: role}`,
+`kill` `{on: role}` (the Chronicle person dies: DEED_KILL_BANDIT_CAPTAIN; a ruler's death brings a real succession),
+`nudge` `{on: role, trait: bold|kind|honest|greedy|pious|ambitious|loyal, by}`, `bounty` `{by, crime}`, `rumour`
+`{text}`, `notice` `{text}`, `proclaim` `{text, title}`, `pin` `{at: anchor, label}`, `plot` `{act: start|join|revolt}`.
+
+## Writing
+
+Short, spoken, each voice distinct. Humour where it fits, dark where it fits. Every big choice has an honest
+reason on both sides and a cost you can see coming if you look (put it in the `hint`). Results come back later:
+in faces (the cast's words), prices, ruins and songs. No good/evil meter; no lecture. A line can always be
+refused at the start and put aside later.

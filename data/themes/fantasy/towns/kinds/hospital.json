@@ -1,0 +1,179 @@
+{
+ "id": "hospital",
+ "doc": "A hospital of the healing order: a long ward of beds, a dispensary, a physician who sets bones and a matron who runs everything else. Heals wounds, cures fevers, takes in the dying. A plague fills it and drives the price of every draught up; while it lasts the hospital pays for a watch on the cordon. Theriac, the pedlar's nostrum, the smoking of the wards and the cordon come from the old Plague Medicine rules.",
+ "from": "True theriac against the pedlar's nostrum, smoking the wards clean and the watch on the plague cordon, from the old Plague Medicine rules.",
+ "types": ["pilgrim_hospice", "almshouse", "plague_house", "leper_house", "monastery"],
+ "frontage": true,
+ "districts": ["temple", "market", "slum"],
+ "tier_min": "town",
+ "rarity": 0.3,
+ "needs": {"wealth_min": 1},
+ "why": "{town} is big enough to need a place where the sick are kept from the well and the wounded put back together.",
+ "words": {
+  "noun": "hospital",
+  "verb": "Visit",
+  "names": ["The Hospital of {town}", "Saint {owner}'s Hospital", "The Long Ward", "The House of Mercy", "{owner}'s Infirmary", "The Hospice of the Open Hand"],
+  "greet": ["\"Wipe your feet. If you're bleeding, sit there; if you're dying, lie there.\"", "\"The physician is on her rounds. I'm the matron. I'm the one you want.\"", "\"Fever or wound? Don't touch the patients.\"", "\"We take everyone. We don't promise everyone back.\""],
+  "crisis": {
+   "siege": "\"Arrows and broken heads all week. Bandages are dear, and so is every bed.\"",
+   "fire": "\"Burns. So many burns. If you have no burn, help carry water or leave.\"",
+   "plague": "\"Every bed full and the floor too. The streets past the rope are shut, and we pay for a watch on the cordon. The draughts cost what they cost.\"",
+   "famine": "\"Half of them are not sick, only hungry. We feed who we can.\"",
+   "war": "\"Wagons from the field every night. We saw off legs by lamplight.\"",
+   "unrest": "\"Cracked heads from the square. Both sides. We sew them all.\""
+  }
+ },
+ "staff": [
+  {"role": "matron", "shift": "day", "n": 1},
+  {"role": "physician", "shift": "day", "n": [1, 2]},
+  {"role": "nurse", "shift": "always", "n": [2, 4]},
+  {"role": "night_orderly", "shift": "night", "n": 1}
+ ],
+ "hours": {"open": 0, "close": 24},
+ "stock": [
+  {"id": "willow_tonic", "words": "a willow-bark tonic", "price": 7, "qty": [4, 10], "use": {"cure": "willow_bark_tonic"}},
+  {"id": "yarrow_poultice", "words": "a yarrow poultice", "price": 6, "qty": [4, 10], "use": {"cure": "yarrow_poultice", "heal": 0.15}},
+  {"id": "silverleaf_draught", "words": "a silverleaf draught", "price": 12, "qty": [2, 6], "use": {"cure": "silverleaf_draught"}},
+  {"id": "linen_bandage", "words": "a roll of clean linen bandage", "price": 4, "qty": [6, 18], "use": {"heal": 0.2}},
+  {"id": "ward_bed", "words": "a bed in the ward for the night", "price": 14, "qty": [3, 10], "use": {"heal": 0.6, "sleep": true}},
+  {"id": "vinegar_sponge", "words": "a vinegar sponge in a pomander, against foul air", "price": 3, "qty": [4, 12], "use": {"keep": "vinegar_sponge"}}
+ ],
+ "buys": ["cloth", "grain", "meat_fish"],
+ "buy_bp": 9000,
+ "till": [100, 220, 450, 800],
+ "acts": [
+  {
+   "id": "dress_wounds",
+   "label": "Have your wounds dressed (8 copper)",
+   "hint": "The nurse cleans, stitches and binds. Most of your strength back in a quarter hour.",
+   "cost": 8,
+   "effects": [{"heal": 0.6}, {"friend": 1}],
+   "text": "Vinegar, a hooked needle, a clean bandage, and a nurse who does not look up from the work. It stings, then it holds."
+  },
+  {
+   "id": "physician",
+   "label": "Consult the physician (15 copper)",
+   "hint": "She feels your pulse, smells your breath and prescribes. Usually right. Not always.",
+   "cost": 15,
+   "once_per_day": true,
+   "chance": {"p": 0.7, "friend_bp": 30,
+    "win": [{"cure": "apothecary_purge"}, {"heal": 0.4}, {"buff": {"id": "physicked", "label": "Physicked and well", "hours": 24}}],
+    "lose": [{"heal": 0.1}, {"tire": 60.0}],
+    "win_text": "\"A purge, rest, and stop drinking from the river.\" You feel better almost at once.",
+    "lose_text": "She bleeds you, frowns, and bleeds you again. You leave pale and no wiser."}
+  },
+  {
+   "id": "ward_work",
+   "label": "Work a shift on the wards",
+   "hint": "Carry, wash, hold a hand. Hard and grim, a few coppers, and the matron's respect.",
+   "once_per_day": true,
+   "effects": [{"coin": 6}, {"tire": 180.0}, {"friend": 4}, {"fame": 1}, {"standing": "heal_wounded"}],
+   "text": "Basins, linen, a man who will not stop calling for his mother. By the end you know every bed by name."
+  },
+  {
+   "id": "assist_surgery",
+   "label": "Hold the lamp at a surgery",
+   "hint": "The surgeon needs steady hands and a strong stomach. Faint and they will not ask again.",
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 20,
+    "win": [{"coin": 12}, {"fame": 2}, {"friend": 3}, {"buff": {"id": "lesson_surgery", "label": "Lesson: how a wound is closed", "hours": 72}}],
+    "lose": [{"friend": -2}, {"tire": 40.0}],
+    "win_text": "Saw, cautery, silk. You do not look away once. \"You'll do,\" says the surgeon, and pays you.",
+    "lose_text": "The saw bites bone and the floor comes up to meet you. You wake on a bench with a cold cloth on your face."}
+  },
+  {
+   "id": "theriac",
+   "label": "Take a dose of true theriac from the dispensary (18 copper)",
+   "hint": "Compounded by the physician from many herbs, weighed and sealed. Dear, but it holds a fever off for days and eases the one you have.",
+   "cost": 18,
+   "once_per_day": true,
+   "effects": [{"cure": "apothecary_purge"}, {"heal": 0.3}, {"buff": {"id": "theriac", "label": "Theriac in the blood: fevers held off", "hours": 72}}, {"friend": 1}],
+   "text": "Bitter, thick and warm as it goes down. The matron writes your name and the day in the dispensary book."
+  },
+  {
+   "id": "nostrum",
+   "label": "Buy the pedlar's nostrum at the gate instead (4 copper)",
+   "hint": "A quarter of the price of theriac, and the pedlar swears it is the same. Sometimes it is honest herbs; more often it is coloured water and worse.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {"p": 0.25, "friend_bp": 0,
+    "win": [{"heal": 0.1}],
+    "lose": [{"tire": 60.0}, {"buff": {"id": "nostrum_gripes", "label": "Griped by a pedlar's nostrum", "hours": 6}}, {"friend": -1}],
+    "win_text": "Honest herbs, as it happens: feverfew and honey. You feel a little better.",
+    "lose_text": "Coloured water with something bitter in it. Your belly gripes all afternoon, and the matron says nothing, loudly."}
+  },
+  {
+   "id": "fumigate",
+   "label": "Burn juniper and sulphur in the ward braziers (5 copper for the fuel)",
+   "hint": "Smoke the bedding and the corners clean, as the old rules of the pest-house say. Hard on the eyes; the matron counts it as nursing.",
+   "cost": 5,
+   "once_per_day": true,
+   "chance": {"p": 0.75, "friend_bp": 20,
+    "win": [{"buff": {"id": "fumigated", "label": "Smoked clean in the ward", "hours": 24}}, {"friend": 3}, {"tire": 90.0}, {"standing": "heal_wounded"}],
+    "lose": [{"tire": 120.0}, {"friend": -1}],
+    "win_text": "Juniper crackles, the sulphur smokes yellow, and the ward smells of a forest fire for once instead of the sick.",
+    "lose_text": "The wind turns the smoke back through the door. The patients cough, you cough, and the matron opens every window."}
+  },
+  {
+   "id": "cordon_watch",
+   "label": "Keep the night watch at the plague cordon",
+   "hint": "Only while the plague is in town. Nobody in or out of the shut streets without the physician's leave. The pay is good because the risk is real.",
+   "crises": ["plague"],
+   "once_per_day": true,
+   "chance": {"p": 0.7, "friend_bp": 20,
+    "win": [{"coin": 15}, {"fame": 2}, {"friend": 4}, {"tire": 240.0}, {"standing": "defend_town"}],
+    "lose": [{"coin": 15}, {"tire": 240.0}, {"buff": {"id": "kept_apart", "label": "Kept apart a day after a fever scare", "hours": 24}}],
+    "win_text": "A long cold night by the rope and the brazier. Twice someone tries to slip through; twice you turn them back. The matron pays you at dawn.",
+    "lose_text": "Near dawn you shiver and the physician will not take the chance. You are paid and sent to sleep alone in the lodge for a day."}
+  }
+ ],
+ "thief": {
+  "id": "lift_draught",
+  "label": "Lift a draught from the dispensary shelf",
+  "hint": "The nurses are run off their feet. Stealing medicine from the sick, though.",
+  "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -50}, {"law": "Theft"}, {"fame": -5}],
+   "win_text": "A stoppered phial slides into your sleeve. A patient watches you do it and says nothing.",
+   "lose_text": "\"That's for the children's ward!\" The matron's grip is like a smith's."}
+ },
+ "lord": {
+  "id": "endow_bed",
+  "label": "Endow a bed in your name (50 copper)",
+  "hint": "A lord's mercy: a bed for the poor forever, a brass plate with your name on it.",
+  "rank_min": 3,
+  "cost": 50,
+  "once_per_day": true,
+  "effects": [{"standing": "heal_wounded"}, {"fame": 5}, {"friend": 10}],
+  "text": "The matron has the brass plate made that afternoon. A sick child is the first to sleep under your name."
+ },
+ "friend": {
+  "id": "matron_remedy",
+  "label": "Ask the matron for her own remedy",
+  "hint": "For friends of the ward: the matron's best draught and a bed, and nothing to pay.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"cure": "silverleaf_draught"}, {"heal": 0.8}],
+  "text": "\"Drink this. All of it. And don't tell the physician.\""
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 6000, "drop": ["silverleaf_draught"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11000, "stock_bp": 13000, "add": [{"id": "private_room", "words": "a private room with a fire", "price": 30, "qty": [1, 2], "use": {"heal": 1.0, "sleep": true}}]},
+  {"price_bp": 13000, "stock_bp": 15000, "add": [{"id": "private_room", "words": "a private room with a fire", "price": 30, "qty": [1, 3], "use": {"heal": 1.0, "sleep": true}}, {"id": "purge", "words": "the physician's purge", "price": 20, "qty": [2, 5], "use": {"cure": "apothecary_purge"}}]}
+ ],
+ "culture": {
+  "latin": {"price_bp": 11000, "add": [{"id": "theriac", "words": "a dose of theriac, the physician's cure-all", "price": 22, "qty": [1, 4], "use": {"cure": "apothecary_purge", "heal": 0.2}}], "words": {"greet": ["\"Humours first, then the knife. In that order, always.\"", "\"Wash your hands in the basin. Yes, all visitors. The physician insists.\""]}},
+  "norse": {"drop": ["silverleaf_draught"], "add": [{"id": "hearth_broth", "words": "a bowl of hearth-broth tincture", "price": 6, "qty": [6, 14], "use": {"cure": "hearth_broth_tincture", "eat": {"nutrition": 20.0}}}], "words": {"greet": ["\"Sit by the fire. Bone-setting first, ale after.\"", "\"We sweat fevers out here, the old way.\""]}},
+  "fenfolk": {"add": [{"id": "leech_cure", "words": "a jar of marsh leeches applied", "price": 5, "qty": [6, 20], "use": {"heal": 0.3}}], "words": {"greet": ["\"The leeches are hungry today. Lucky you.\""]}},
+  "hedgefolk": {"price_bp": 9000, "add": [{"id": "hedge_salve", "words": "a pot of hedge-witch salve", "price": 5, "qty": [4, 10], "use": {"cure": "yarrow_poultice", "heal": 0.25}}], "words": {"greet": ["\"Herbs from the hedge, prayers from the hearth. It mostly works.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 15000, "stock_bp": 6000},
+  "fire": {"price_bp": 12000, "stock_bp": 7000},
+  "plague": {"price_bp": 17000, "stock_bp": 6000, "drop": ["ward_bed"]},
+  "famine": {"price_bp": 11000},
+  "war": {"price_bp": 14000, "stock_bp": 7000, "drop": ["ward_bed"]},
+  "unrest": {"price_bp": 11000}
+ }
+}

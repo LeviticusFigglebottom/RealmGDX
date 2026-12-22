@@ -24,6 +24,7 @@ const UNREST_CALM := 0.2     # above this, (unrest - UNREST_CALM) x W_UNREST
 const W_UNREST := 50.0
 const W_PLENTY := 30.0       # (prosperity - 0.5) x W_PLENTY, either way
 const W_TYRANT := -20        # row.tyrant_fear (0..1, cloud Y VillainRoll.fear_of) x W_TYRANT: a tyrant's men in town
+const STORY_CAP := 30        # row.story_mood (cloud MQ StoryEngine.mood: what the great stories' endings left), within +-STORY_CAP
 
 
 static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
@@ -45,6 +46,9 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 	var fear := clampf(float(row.get("tyrant_fear", 0.0)), 0.0, 1.0)
 	if fear > 0.0:
 		parts.append([int(round(fear * W_TYRANT)), "tyrant"])
+	var story := clampi(int(row.get("story_mood", 0)), -STORY_CAP, STORY_CAP)
+	if story != 0:
+		parts.append([story, "story"])
 	var un := float(row.get("unrest", 0.0))
 	if un > UNREST_CALM:
 		parts.append([int(round((UNREST_CALM - un) * W_UNREST)), "unrest"])

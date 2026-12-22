@@ -426,7 +426,7 @@
 },
 
 "chopper": {
- "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.chopper", "hands": 1, "length_vox": 11, "family": "blade", "cell_m": 0.0104166667,
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.chopper", "hands": 1, "length_vox": 11, "family": "blade", "hand_shape": "haft", "cell_m": 0.0104166667,
  "doc": "A brush blade: short, heavy toward the end, clipped at the point, two wooden scales riveted through the tang.",
  "markers": {"pivot": [0, 15.625], "Base": [-2.4, 26], "Tip": [-3.6, 68.75]},
  "bounds": [[-4, -10, 5], [4, 7, 70]],

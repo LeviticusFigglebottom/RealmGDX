@@ -1,0 +1,127 @@
+# Town life: what happens inside a town's buildings (cloud CT)
+
+The owner's bar: at least thirty kinds of building that fully work, with staff, hours, stock and something fun to do,
+reached in the walked world by walking to the door and pressing interact. This file is the contract every part of
+the lane writes against.
+
+## 1. Files
+
+| file | what |
+|---|---|
+| `data/themes/fantasy/towns/town_life.json` | shared tunables and words: `kinds_order`, tiers (`kinds_max` per tier), friendship, the restock loop, the price band, crisis order, Belorgard's places, card words |
+| `data/themes/fantasy/towns/kinds/<id>.json` | one kind of business (section 3); one file each so parallel work never touches the same file |
+| `game/world/townlife/town_catalog.gd` | `TownCatalog`: loads the theme's files, `validate()` (C01..C10, the twin of `tools/town_life/town_lint.py`) |
+| `game/world/townlife/town_model.gd` | `TownModel`: pure rules. `plan_town` (which businesses a town has, and why), `hours_of` / `is_open`, `rows_of` / `stock_mean` / `restock` (the loop back), `price_of` (inside the band), `greeting`, `acts_for`, `resolve` (an act's outcome, seeded) |
+| `game/world/townlife/town_life_log.gd` | `TownLifeLog`: per-slot save, PLYR `town_life` (shelves as left, friendship, acts done today, buffs, fame per town, bag, and `parts` for each part's own record) |
+| `game/world/townlife/town_life.gd` | `TownLife`: the ValleyLife provider `townlife`. Places businesses in the world (Belorgard's landmarks; the region's settlement records by building type), the prompt, the card (main, buy, sell, acts), the effects through the one purse, the needs, the rest, the law |
+| `game/world/townlife/tests/test_town_model.gd` | model test (headless, no world) |
+| `game/tests/townlife/test_town_life_journey.gd` | end to end from New Journey with player commands only |
+| `game/tests/townlife/test_town_joins_a.gd` | the joined old sims (Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy and Universities) as acts at the changer, guildhall, market hall, hospital and academy, pressed from New Journey by player commands |
+| `game/tests/townlife/test_town_joins_b.gd` | the joined acts of the library, theatre, arena, bathhouse and brewery (from the Library Press, Travelling Troupes, Grand Tournament and Festival Tourneys, Thermal Bathhouse and Culinary Brewing sims), from New Journey with player commands only |
+
+Core code names no kind, no good and no place: every noun is in the theme's data (theme_lint).
+
+## 2. How it is reached
+
+Title -> New Journey -> Belorgard. Walk to a business's door (Belorgard: `valley.places`, at its landmarks), face it:
+the HUD says `[E] Shop at Hobb's Sundries` (or `(shut: opens at 08:00)`). Interact opens the card: the keeper's
+greeting (a crisis line while one is on), hours, keeper, what they think of you, your purse; Buy, Sell, the kind's
+acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's favour (friendship 50+), Leave.
+
+## 3. A kind file
+
+```
+{
+ "id": "<same as file name>",
+ "doc": "...",
+ "from": "...",                           optional: the realm-house sim whose rules a kind's acts were joined from (its file, and which act came from which rule); the sim's code stays as it is
+ "types": [structure type ids from data/structures that can host it],
+ "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
+ "tier_min": "hamlet|village|town|city|metropolis|capital",
+ "rarity": 0.0,                           optional: a seeded share of towns that could have it and do not
+ "needs": {"wealth_min": 0, "trades_any": [..], "facts": [..]},   the Chronicle's reasons
+ "why": "{town} ...",                      optional: why it is here, words
+ "words": {"noun", "verb" (the prompt's verb), "names" [forms with {owner} {town}], "greet" [..],
+           "crisis": {crisis id: line}},
+ "staff": [{"role", "shift": "day|night|evening|always", "n": int or [lo, hi]}],   the first is the keeper
+ "hours": {"open": 0..24, "close": 0..24},  open == close or 0..24 = always; close < open runs past midnight
+ "stock": [{"id", "words", "price", "qty": [lo, hi], "use": {effect key: value, ...}}],
+ "buys": [market good ids], "buy_bp": 9000,  what the keeper buys from you, at buy_bp of the market's price
+ "till": [poor, common, well_off, rich],   the keeper's coin
+ "from": "...",                           optional: which old realm-house simulation's rules an act or row came from (words, not read by code)
+ "acts": [act, act, ...],                 at least two, each fun by itself
+ "thief": act, "lord": act (rank_min), "friend": act (min_friend),
+ "wealth": [4 rows: {"price_bp", "stock_bp", "add": [stock rows], "drop": [row ids]}],
+ "culture": {culture id or style family (anglo, norse, latin, fey, mixed): {"add", "drop", "price_bp", "stock_bp", "words": {"greet": [..]}}},
+ "crisis": {siege|fire|plague|famine|war|unrest: {"price_bp", "stock_bp", "drop", "hours"}}
+}
+```
+
+An act: `{"id", "label", "hint", "cost" (copper, paid first), "once_per_day", "open_only" (default true except the
+thief's), "crises" (optional [crisis ids]: the act is offered only while one of them is on in the town, e.g. a watch on
+the plague cordon; lint C09 checks the ids), "effects": [..]}` or with `"chance": {"p", "friend_bp" (per friendship point), "busy_bp" (at busy hours),
+"win": [..], "lose": [..], "win_text", "lose_text"}`, or `"handler": "<part>"` (a part's code does it: arena, bank,
+own). Effects are one-key objects:
+
+| key | value | what |
+|---|---|---|
+| `coin` | int | copper into (+) or out of (-) the one purse |
+| `good` | [market good id, n] | market goods (grain, meat_fish, timber, stone, iron, tools_weapons, cloth, luxury) |
+| `keep` | id | a small thing in the slot's bag (rope, a charm) |
+| `eat` | {nutrition, buff?: {id, label, hours, stamina, warmth}} | a meal (needs_consume food, with a cooked buff) |
+| `drink` | amount | a drink (needs_consume drink) |
+| `tire` | minutes | an hour's work wears you (ValleyNeeds.note_work) |
+| `sleep` | true | sleep until morning (ValleyOrientation.sleep_until_morning) |
+| `cure` | remedy id | cure_disease |
+| `heal` | 0..1 | a share of the player's health back |
+| `buff` | {id, label, hours} | a timed state other kinds read (`haggled` cuts prices a tenth) |
+| `friend` | int | the keeper's friendship (clamped) |
+| `fame` | int | the slot's name in this town |
+| `debt` | int | owed to this business: the card offers "Settle what you owe"; no act that gives credit while any is owed (test_town_credit) |
+| `till_take` | 0..1 | a share of the till into the purse (the lord's levy) |
+| `steal` | n | the first row in stock goes to you, unpaid |
+| `standing` | deed kind | the realm's standing (ProgressionWorld.dispatch_deed) |
+| `law` | deed kind | a deed in the town's book (ValleyDeeds.record: theft, assault...) |
+| `rumour` | true | the rumours provider tells one |
+| `toast` | text | a line on the HUD |
+
+## 4. Parts (handlers)
+
+A part registers `TownLife.add_handler(name, obj)`; `obj.handle(tl, lv, biz, act, ctx) -> {ok, text, effects}` runs
+an act with `"handler": name`; `obj.choose(tl, lv, biz, id)` answers card choices whose id starts with `name:`
+(the part shows its own page with `tl.show_page`). A part keeps its per-slot record in
+`TownLifeLog.part(slot, name)`; world-shared state (a bank's vault, the arena's champion) is derived from the seed and
+the day, or kept in the same record. `rhythm` answers `rhythm_at(tl, lv, sid) -> {hours: {kind: {open, close}},
+market_day, feast, curfew, bells}`.
+
+## 5. The loop and the bounds (VISION 2.1)
+
+- Shelves and till: mean from the kind's rows, wealth, culture, crisis; each day `restock.toward_mean_per_day` of the
+  gap back. Selling to a keeper empties the till; it refills by the same loop.
+- Prices: row price x wealth x culture x crisis price_bp, less friendship and haggling, inside `price_band`.
+- Friendship: -100..100; custom raises it a little, theft and a lord's levy drop it; below `banned_below` the door is
+  shut to you (it rises back only through a friend's word or time: future).
+- A crisis is read from the walked town's reasons (TownPressure) and the fever; it lasts as long as its cause.
+
+## 6. Parts in the lane (registered in `town_parts.gd`)
+
+| part | file | data | what |
+|---|---|---|---|
+| `arena` | `parts/town_arena.gd` | `kinds/arena.json` (`arena` object) | the day's bill (classes, team fights, beasts, unarmed nights, title nights), odds with a margin, bets, a round-by-round duel, prizes, sponsor, the named champion |
+| `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
+| `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
+| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings, a buyer after a bad run |
+| `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
+| (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
+
+## 7. How a town gets its businesses (`TownModel.plan_town`)
+
+1. Fixed places first (Belorgard's `valley.places`).
+2. The kinds the town may have: tier, wealth, trades, facts (the world's reasons), then a seeded rarity draw scaled by
+   the tier (`tiers.rarity_scale`: a city lacks few kinds, a village many).
+3. Past the tier's cap (`tiers.kinds_max`), the always-kinds first, then the rest by order plus a seeded lot.
+4. Three passes over the buildings: a kind at a building of its first-named type, then any of its types, then a free
+   frontage (`frontage_types`, preferring its `districts`).
+
+Towns come from Belorgard, the region's settlement records (`REALM_REGION=1`), and a session meta
+`town_life_extra_towns` (records laid in by a tool or a test).

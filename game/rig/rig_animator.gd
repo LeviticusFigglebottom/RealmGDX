@@ -32,7 +32,7 @@ const FOOTSTEP_RIGHT := 2
 
 const WEAPON_STANCES: Array[StringName] = [
 	&"blade_1h", &"blade_2h", &"heavy_2h", &"polearm",
-	&"dagger", &"bow_draw", &"staff_channel", &"shield_guard",
+	&"dagger", &"bow_draw", &"staff_channel", &"shield_guard", &"fists",
 ]
 
 var style: RigStyle
@@ -73,6 +73,8 @@ var shield_raised := false    # true when an offhand shield is raised into shiel
 var buckler := false          # the off hand's shield is a buckler, held in the fist (RigStances buckler_guard)
 # ---- combat-anim inputs (docs/prod/combat-anim) ----
 var slide_l := 0.0            # 0..1: how far the forward hand has slid down the haft to the rear one (a swing key's `slide_l`)
+var shooter := &""           # &"crossbow" | &"sling" under bow_draw: held and loosed its own way (RigActor._pose sets it)
+var wind_w := 0.0             # 0..1: how far a crossbow is into being wound again (the host sets it; 0 = wound)
 var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
 var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills the glow)
 ## An AI fighter's wind-up reads from its body alone (combat-anim r2): the coil is reached early in the wind-up and
@@ -614,6 +616,8 @@ func _base(dt: float) -> Dictionary:
 func _stance_spec(ws: StringName) -> Dictionary:
 	if ws == &"shield_guard" and buckler:
 		ws = &"buckler_guard"
+	if ws == &"bow_draw" and shooter != &"":
+		ws = shooter
 	var rest := RigStances.stance_spec(ws, &"rest")
 	if low_w > 0.001:
 		var low := RigStances.stance_spec(ws, &"rest_low")
@@ -622,6 +626,8 @@ func _stance_spec(ws: StringName) -> Dictionary:
 	var sp := RigPoseKit.mix(rest, RigStances.stance_spec(ws, &"ready"), ready_w)
 	if ws == &"bow_draw":
 		sp = _bow_spec(sp)
+	elif ws == shooter and shooter != &"":
+		sp = _shooter_spec(sp)
 	if block_w > 0.0:
 		sp = RigPoseKit.mix(sp, _block_spec(ws), block_w)
 	return sp
@@ -701,6 +707,8 @@ func _stance(p: Dictionary, dt: float) -> void:
 		_stance_solved = RigPoseKit.pose(spec)
 	var wsp := _stance_solved
 	var free_w := 1.0 - sit_w
+	if ws == &"fists":
+		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
 	for b in wsp:
 		var v: Vector3 = wsp[b]
@@ -729,7 +737,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	if fsm != null and fsm.is_attack():
 		two = 1.0
 	p[&"gear_ik"] = Vector3(two if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
-		_bow_string() if ws == &"bow_draw" else 0.0, slide)
+		_bow_string() if ws == &"bow_draw" and shooter == &"" else 0.0, slide)
 	if ws == &"bow_draw":
 		_bow_tremble(p)
 	if _ws_xfade > 0.0 and dt > 0.0:
@@ -753,6 +761,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 
 func _clip_layer(p: Dictionary, dt: float) -> void:
+	_high_step(dt)
 	var name := fsm.clip if fsm else &""
 	var stepping := 0.0
 	thrust_grip = 0.0
@@ -1138,23 +1147,43 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 ## (RigStances.STANCE_SWINGS: the staff is swung one-handed, whatever its family says).
 func _key_spec(name: StringName) -> Dictionary:
 	var sp := _key_spec_flat(name)
-	if not (_last_weapon_stance in TWO_HAND_STANCES) or not String(name).ends_with("_overhead_wind"):
+	if not (_last_weapon_stance in TWO_HAND_STANCES):
 		return sp
-	# The heavy overhead is hoisted over the head; the light one is wound up at the shoulder. A blow that is held goes up as it
-	# is held (RigStances *_overhead_high).
+	# A two-handed heavy has a wind-up (and an end) of its own: over the head, or low behind a back turned to the foe
+	# (RigStances.HEAVY_KEYS). A blow that is held goes there as it is held.
+	var n := String(name)
+	var tail := n.substr(n.find("_") + 1)
+	var own := String(RigStances.HEAVY_KEYS.get(tail, ""))
+	if own == "":
+		return sp
 	var w := _high_w()
 	if w <= 0.0:
 		return sp
-	var high := RigStances.attack_spec(StringName(String(RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy")) + "_overhead_high"))
-	return RigPoseKit.mix(sp, high if not high.is_empty() else RigStances.attack_spec(&"heavy_overhead_high"), w)
+	var far := RigStances.attack_spec(StringName("%s_%s" % [RigStances.CLASS_SWINGS.get(_last_weapon_stance, "heavy"), own]))
+	return RigPoseKit.mix(sp, far if not far.is_empty() else RigStances.attack_spec(StringName("heavy_" + own)), w)
+
+
+## 0..1: how much of the heavy's own keys is in the blow. All of it from the start of a blow begun as a heavy (a foe's told one
+## too); a held one goes over in HIGH_S from the moment the hold makes it heavy, also when it is let go meanwhile.
+const HIGH_S := 0.2
+var _high := 0.0
+var _high_id := -1
 
 
 func _high_w() -> float:
-	if fsm == null:
-		return 0.0
-	if fsm.heavy or (telegraph and telegraph_heavy):
-		return 1.0
-	return smoothstep(0.0, ActionFSM.HOLD_T * 1.7, fsm.hold) if fsm.charging else 0.0
+	return _high
+
+
+func _high_step(dt: float) -> void:
+	if fsm == null or not fsm.is_attack():
+		_high = 0.0
+		return
+	var on := fsm.heavy or (telegraph and telegraph_heavy)
+	if fsm.swing_id != _high_id:
+		_high_id = fsm.swing_id
+		_high = 1.0 if on else 0.0
+	elif dt > 0.0:
+		_high = move_toward(_high, 1.0 if on or (fsm.charging and fsm.hold >= ActionFSM.HOLD_T) else 0.0, dt / HIGH_S)
 
 
 func _key_spec_flat(name: StringName) -> Dictionary:
@@ -1257,6 +1286,8 @@ func _bow_string() -> float:
 
 
 func _bow_key() -> String:
+	if shooter != &"":
+		return "%s|%.3f|%.3f|%.3f|%.3f" % [shooter, bow_draw_weight, _bow_rel_t, wind_w, t if shooter == &"sling" and bow_draw_weight > 0.0 else 0.0]
 	return "%.3f|%.3f|%.3f" % [_bow_string(), _bow_nock_w(), _bow_rel_t]
 
 
@@ -1279,6 +1310,43 @@ func _bow_spec(sp: Dictionary) -> Dictionary:
 	if snap > 0.0:
 		sp = RigPoseKit.mix(sp, RigStances.stance_spec(&"bow_draw", &"loosed"), snap)
 	return sp
+
+
+## A crossbow (shouldered while the trigger is held, kicked up by the loose, wound with the stirrup under the foot) and a sling
+## (whirled over the head, thrown out at the foe): the same clock as the bow's.
+func _shooter_spec(sp: Dictionary) -> Dictionary:
+	var rel := 1.0 - smoothstep(0.22, 0.62, _bow_rel_t) if _bow_rel_t >= 0.0 else 0.0
+	var up := maxf(smoothstep(0.0, 0.45, bow_draw_weight), rel)
+	if wind_w > 0.0 and shooter == &"crossbow":
+		var down := smoothstep(0.0, 0.18, wind_w) * (1.0 - smoothstep(0.86, 1.0, wind_w))
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(shooter, &"wind"), down)
+		# the string is hauled up in one long pull
+		var pull := smoothstep(0.3, 0.8, wind_w) * down
+		if pull > 0.0:
+			sp = RigPoseKit.mix(sp, RigStances.stance_spec(shooter, &"wound"), pull)
+		up *= 1.0 - down
+	if up > 0.0:
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(shooter, &"drawn"), up)
+	if rel > 0.0:
+		var snap := smoothstep(0.0, 0.05, _bow_rel_t) * (1.0 - smoothstep(0.12 if shooter == &"crossbow" else 0.3, 0.6, _bow_rel_t))
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(shooter, &"loosed"), snap)
+	elif shooter == &"sling" and up > 0.0 and sp.has("r"):
+		sp = sp.duplicate()
+		var r: Dictionary = (sp["r"] as Dictionary).duplicate()
+		var a := t * TAU * SLING_TURNS
+		r["fist"] = (r["fist"] as Vector3) + Vector3(sin(a), 0.0, cos(a)) * 1.1 * up
+		sp["r"] = r
+	return sp
+
+
+const SLING_TURNS := 2.2      # a second
+
+
+## 0 hanging .. 1 streaming level from the hand.
+func sling_out() -> float:
+	if shooter != &"sling":
+		return 0.0
+	return smoothstep(0.1, 0.6, bow_draw_weight) if _bow_rel_t < 0.0 else 1.0 - smoothstep(0.1, 0.5, _bow_rel_t)
 
 
 ## Held at full draw the arms strain: a small tremble that grows the longer the shot is held; the loose kicks

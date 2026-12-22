@@ -4,26 +4,17 @@
    "origin_story": "crypt",
    "style": "axial",
    "entrance": "barrow_mound",
-   "pitch": 116,
-   "room_half": [
-    28,
-    40
-   ],
-   "corridor_w": [
-    20,
-    24
-   ],
-   "corridor_h": 40,
+   "pitch": 232,
+   "room_half": [74, 82],
+   "corridor_w": [52, 58],
+   "corridor_h": 52,
    "loop_bias": 0.25,
    "occupancy": 0.85,
    "floors": [
     24,
     40
    ],
-   "ceil": [
-    44,
-    60
-   ],
+   "ceil": [56, 66],
    "builder_cultures": {
     "clanfolk": 3,
     "fjordfolk": 3,
@@ -140,25 +131,16 @@
    "origin_story": "crypt",
    "style": "lattice",
    "entrance": "crypt_stair",
-   "pitch": 84,
-   "room_half": [
-    22,
-    28
-   ],
-   "corridor_w": [
-    20,
-    20
-   ],
-   "corridor_h": 36,
+   "pitch": 224,
+   "room_half": [72, 78],
+   "corridor_w": [52, 54],
+   "corridor_h": 50,
    "loop_bias": 1.2,
    "occupancy": 0.95,
    "floors": [
     24
    ],
-   "ceil": [
-    40,
-    48
-   ],
+   "ceil": [56, 64],
    "builder_cultures": {
     "imperial": 4,
     "hearthfolk": 2,
@@ -270,16 +252,10 @@
    "origin_story": "cave",
    "style": "organic",
    "entrance": "cave_mouth",
-   "pitch": 122,
-   "room_half": [
-    28,
-    42
-   ],
-   "corridor_w": [
-    20,
-    30
-   ],
-   "corridor_h": 40,
+   "pitch": 256,
+   "room_half": [80, 94],
+   "corridor_w": [52, 64],
+   "corridor_h": 52,
    "loop_bias": 0.8,
    "occupancy": 0.7,
    "floors": [
@@ -390,32 +366,26 @@
    },
    "storeys_per_level": 1,
    "links": "drop",
-   "merge": 0.35
+   "merge": 0.35,
+   "sizes": {
+    "den": 0.2
+   }
   },
   "mine": {
    "origin_story": "mine",
    "style": "drift",
    "entrance": "mine_adit",
-   "pitch": 100,
-   "room_half": [
-    22,
-    32
-   ],
-   "corridor_w": [
-    22,
-    26
-   ],
-   "corridor_h": 40,
+   "pitch": 236,
+   "room_half": [74, 82],
+   "corridor_w": [54, 60],
+   "corridor_h": 52,
    "loop_bias": 0.6,
    "occupancy": 0.8,
    "floors": [
     24,
     40
    ],
-   "ceil": [
-    40,
-    52
-   ],
+   "ceil": [54, 64],
    "builder_cultures": {
     "forgefolk": 4,
     "hearthfolk": 2,
@@ -530,26 +500,17 @@
    "origin_story": "ruin_keep",
    "style": "compound",
    "entrance": "ruined_stair",
-   "pitch": 94,
-   "room_half": [
-    28,
-    40
-   ],
-   "corridor_w": [
-    20,
-    22
-   ],
-   "corridor_h": 40,
+   "pitch": 228,
+   "room_half": [74, 82],
+   "corridor_w": [52, 56],
+   "corridor_h": 50,
    "loop_bias": 0.9,
    "occupancy": 0.9,
    "floors": [
     24,
     40
    ],
-   "ceil": [
-    44,
-    56
-   ],
+   "ceil": [56, 66],
    "builder_cultures": {
     "imperial": 3,
     "hearthfolk": 3,
@@ -662,16 +623,10 @@
    "origin_story": "crypt",
    "style": "concentric",
    "entrance": "temple_steps",
-   "pitch": 112,
-   "room_half": [
-    28,
-    40
-   ],
-   "corridor_w": [
-    20,
-    24
-   ],
-   "corridor_h": 44,
+   "pitch": 236,
+   "room_half": [76, 84],
+   "corridor_w": [52, 60],
+   "corridor_h": 54,
    "loop_bias": 1.0,
    "occupancy": 0.9,
    "floors": [
@@ -793,16 +748,10 @@
    "origin_story": "mine",
    "style": "great_halls",
    "entrance": "hold_gate",
-   "pitch": 122,
-   "room_half": [
-    30,
-    43
-   ],
-   "corridor_w": [
-    24,
-    28
-   ],
-   "corridor_h": 48,
+   "pitch": 248,
+   "room_half": [80, 90],
+   "corridor_w": [56, 64],
+   "corridor_h": 56,
    "loop_bias": 0.7,
    "occupancy": 0.9,
    "floors": [
@@ -928,16 +877,10 @@
    "origin_story": "ruin_keep",
    "style": "stack",
    "entrance": "tower_door",
-   "pitch": 100,
-   "room_half": [
-    26,
-    36
-   ],
-   "corridor_w": [
-    20,
-    20
-   ],
-   "corridor_h": 40,
+   "pitch": 236,
+   "room_half": [74, 87],
+   "corridor_w": [52, 54],
+   "corridor_h": 50,
    "loop_bias": 0.3,
    "occupancy": 1.0,
    "floors": [
@@ -1056,25 +999,16 @@
    "origin_story": "sewer",
    "style": "channel_grid",
    "entrance": "sewer_grate",
-   "pitch": 112,
-   "room_half": [
-    22,
-    30
-   ],
-   "corridor_w": [
-    24,
-    28
-   ],
-   "corridor_h": 40,
+   "pitch": 236,
+   "room_half": [72, 82],
+   "corridor_w": [54, 60],
+   "corridor_h": 52,
    "loop_bias": 1.5,
    "occupancy": 1.0,
    "floors": [
     24
    ],
-   "ceil": [
-    44,
-    56
-   ],
+   "ceil": [54, 64],
    "builder_cultures": {
     "imperial": 5,
     "hearthfolk": 2,
@@ -1183,26 +1117,17 @@
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
-   "pitch": 84,
-   "room_half": [
-    22,
-    28
-   ],
-   "corridor_w": [
-    20,
-    20
-   ],
-   "corridor_h": 36,
+   "pitch": 236,
+   "room_half": [76, 86],
+   "corridor_w": [52, 56],
+   "corridor_h": 50,
    "loop_bias": 1.6,
    "occupancy": 0.75,
    "floors": [
     24,
     40
    ],
-   "ceil": [
-    36,
-    46
-   ],
+   "ceil": [52, 60],
    "builder_cultures": {
     "": 1
    },
@@ -1305,16 +1230,10 @@
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "drowned_shaft",
-   "pitch": 104,
-   "room_half": [
-    26,
-    36
-   ],
-   "corridor_w": [
-    20,
-    24
-   ],
-   "corridor_h": 40,
+   "pitch": 240,
+   "room_half": [76, 86],
+   "corridor_w": [52, 58],
+   "corridor_h": 52,
    "loop_bias": 0.6,
    "occupancy": 0.8,
    "floors": [
@@ -1322,10 +1241,7 @@
     40,
     56
    ],
-   "ceil": [
-    40,
-    56
-   ],
+   "ceil": [54, 66],
    "builder_cultures": {
     "wellfolk": 3,
     "fenfolk": 3,
@@ -1435,16 +1351,10 @@
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "smoking_vent",
-   "pitch": 104,
-   "room_half": [
-    26,
-    36
-   ],
-   "corridor_w": [
-    20,
-    24
-   ],
-   "corridor_h": 40,
+   "pitch": 240,
+   "room_half": [76, 86],
+   "corridor_w": [52, 58],
+   "corridor_h": 52,
    "loop_bias": 0.5,
    "occupancy": 0.8,
    "floors": [
@@ -1562,16 +1472,10 @@
    "origin_story": "cave",
    "style": "den",
    "entrance": "lair_mouth",
-   "pitch": 144,
-   "room_half": [
-    34,
-    50
-   ],
-   "corridor_w": [
-    28,
-    36
-   ],
-   "corridor_h": 48,
+   "pitch": 256,
+   "room_half": [82, 94],
+   "corridor_w": [56, 64],
+   "corridor_h": 54,
    "loop_bias": 0.4,
    "occupancy": 0.75,
    "floors": [
@@ -1672,7 +1576,1591 @@
    },
    "storeys_per_level": 1,
    "links": "drop",
-   "merge": 0.45
+   "merge": 0.45,
+   "sizes": {
+    "den": 0.35
+   }
+  },
+  "crypt": {
+   "origin_story": "crypt",
+   "style": "axial",
+   "entrance": "mausoleum_door",
+   "pitch": 232,
+   "room_half": [
+    74,
+    82
+   ],
+   "corridor_w": [
+    52,
+    56
+   ],
+   "corridor_h": 52,
+   "loop_bias": 0.3,
+   "occupancy": 0.9,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    56,
+    66
+   ],
+   "builder_cultures": {
+    "imperial": 4,
+    "hearthfolk": 2,
+    "clanfolk": 1,
+    "wellfolk": 1
+   },
+   "factions": {
+    "house_dead": 5,
+    "restless_dead": 2,
+    "grave_robbers": 2,
+    "cult": 1
+   },
+   "purposes": {
+    "entrance": [
+     "mausoleum_door"
+    ],
+    "hall": [
+     "processional_way"
+    ],
+    "room": [
+     "house_vault",
+     "loculi_gallery",
+     "mourning_chapel",
+     "embalmers_room",
+     "effigy_hall"
+    ],
+    "side": [
+     "child_vault"
+    ],
+    "reward": [
+     "grave_goods_vault"
+    ],
+    "key": [
+     "sextons_lodge"
+    ],
+    "lever": [
+     "bronze_gate_winch"
+    ],
+    "boss": [
+     "founders_tomb"
+    ],
+    "secret": [
+     "sealed_heir_vault"
+    ],
+    "stair_up": [
+     "upper_vault_stair"
+    ],
+    "stair_down": [
+     "lower_vault_stair"
+    ],
+    "set_piece": [
+     "ancestor_court"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 3,
+     "octagon": 1
+    },
+    "hall": {
+     "hall": 1
+    },
+    "boss": {
+     "octagon": 2,
+     "rect": 1
+    },
+    "side": {
+     "rect": 1
+    }
+   },
+   "features": {
+    "room": [
+     "sarcophagi",
+     "candles",
+     "niches"
+    ],
+    "hall": [
+     "statues",
+     "pillars"
+    ],
+    "boss": [
+     "throne_tomb",
+     "statues"
+    ]
+   },
+   "mechanics": {
+    "seal": 4,
+    "portcullis": 2,
+    "collapse_floor": 1
+   },
+   "traps": {
+    "spirit_ward": 3,
+    "dart_wall": 2,
+    "gas": 1,
+    "pit": 1
+   },
+   "rewards": {
+    "relic": 4,
+    "lore": 2,
+    "hoard": 2
+   },
+   "reasons": {
+    "family_curse": 4,
+    "lost_heir": 2,
+    "grave_robbers": 2,
+    "wight_rising": 1
+   },
+   "storeys_per_level": 1,
+   "links": "stair",
+   "variants": {
+    "one_flank": 2,
+    "court_cairn": 2.5,
+    "twin_passage": 1.5,
+    "dog_leg": 1,
+    "long_barrow": 0.5
+   },
+   "sizes": {
+    "den": 0.3
+   }
+  },
+  "dragon_roost": {
+   "origin_story": "cave",
+   "style": "den",
+   "entrance": "roost_ledge",
+   "pitch": 256,
+   "room_half": [
+    86,
+    94
+   ],
+   "corridor_w": [
+    58,
+    64
+   ],
+   "corridor_h": 54,
+   "loop_bias": 0.35,
+   "occupancy": 0.75,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    60,
+    80
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "dragon_brood": 6,
+    "goblins": 1,
+    "cult": 1
+   },
+   "purposes": {
+    "entrance": [
+     "scorched_ledge"
+    ],
+    "room": [
+     "slag_hall",
+     "bone_ledge",
+     "ember_vent_cave",
+     "servants_warren",
+     "tribute_hall"
+    ],
+    "side": [
+     "egg_hollow"
+    ],
+    "reward": [
+     "hoard_spill"
+    ],
+    "key": [
+     "tribute_keepers_niche"
+    ],
+    "lever": [
+     "chain_gate"
+    ],
+    "boss": [
+     "hoard_cavern"
+    ],
+    "secret": [
+     "dead_knights_cleft"
+    ],
+    "stair_up": [
+     "updraft_chimney"
+    ],
+    "stair_down": [
+     "lower_roost"
+    ],
+    "set_piece": [
+     "burnt_army"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "blob": 3,
+     "round": 1
+    },
+    "boss": {
+     "blob": 1
+    },
+    "side": {
+     "blob": 1
+    }
+   },
+   "features": {
+    "room": [
+     "bones",
+     "vents"
+    ],
+    "boss": [
+     "hoard_mound",
+     "bones"
+    ],
+    "side": [
+     "nest"
+    ]
+   },
+   "mechanics": {
+    "collapse_floor": 2,
+    "lever_bridge": 1
+   },
+   "traps": {
+    "fire_vent": 3,
+    "rockfall": 2,
+    "pit": 1
+   },
+   "rewards": {
+    "hoard": 6,
+    "relic": 2
+   },
+   "reasons": {
+    "dragon_tribute": 4,
+    "monster_bounty": 2,
+    "ancestor_blade": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "variants": {
+    "fork": 2,
+    "branching": 2,
+    "chain": 1.5,
+    "hub": 0
+   },
+   "room_scale": 0.6,
+   "merge": 0.35
+  },
+  "beast_nest": {
+   "origin_story": "cave",
+   "style": "den",
+   "entrance": "nest_hole",
+   "pitch": 236,
+   "room_half": [
+    74,
+    84
+   ],
+   "corridor_w": [
+    52,
+    56
+   ],
+   "corridor_h": 50,
+   "loop_bias": 0.5,
+   "occupancy": 0.7,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    52,
+    64
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "wild_pack": 6,
+    "beasts": 2
+   },
+   "purposes": {
+    "entrance": [
+     "scratched_hole"
+    ],
+    "room": [
+     "sleeping_hollow",
+     "gnawed_bone_cave",
+     "scent_post",
+     "drag_trail",
+     "puddle_cave"
+    ],
+    "side": [
+     "cub_den"
+    ],
+    "reward": [
+     "dead_travellers_kit"
+    ],
+    "key": [
+     "poachers_camp"
+    ],
+    "lever": [
+     "root_choke"
+    ],
+    "boss": [
+     "alpha_den"
+    ],
+    "secret": [
+     "old_sett"
+    ],
+    "stair_up": [
+     "bank_climb"
+    ],
+    "stair_down": [
+     "root_drop"
+    ],
+    "set_piece": [
+     "killing_ring"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "blob": 1
+    },
+    "boss": {
+     "blob": 1
+    },
+    "side": {
+     "blob": 1
+    }
+   },
+   "features": {
+    "room": [
+     "bones",
+     "bedding"
+    ],
+    "boss": [
+     "bones",
+     "bedding"
+    ],
+    "side": [
+     "bedding"
+    ]
+   },
+   "mechanics": {
+    "collapse_floor": 2
+   },
+   "traps": {
+    "snare": 2,
+    "pit": 2,
+    "rockfall": 1
+   },
+   "rewards": {
+    "cache": 3,
+    "hoard": 2
+   },
+   "reasons": {
+    "beast_raids": 3,
+    "stolen_livestock": 2,
+    "lost_child": 2,
+    "monster_bounty": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "variants": {
+    "branching": 2,
+    "fork": 2,
+    "chain": 1
+   },
+   "sizes": {
+    "den": 0.6
+   },
+   "room_scale": 0.45,
+   "merge": 0.4
+  },
+  "insect_hive": {
+   "origin_story": "cave",
+   "style": "burrow",
+   "entrance": "hive_mound",
+   "pitch": 228,
+   "room_half": [
+    72,
+    80
+   ],
+   "corridor_w": [
+    52,
+    54
+   ],
+   "corridor_h": 48,
+   "loop_bias": 1.8,
+   "occupancy": 0.85,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    48,
+    58
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "swarm": 6,
+    "beasts": 1,
+    "vermin": 1
+   },
+   "purposes": {
+    "entrance": [
+     "hive_mouth"
+    ],
+    "room": [
+     "brood_cells",
+     "fungus_garden",
+     "waxen_gallery",
+     "nectar_store",
+     "husk_heap"
+    ],
+    "side": [
+     "drone_cell"
+    ],
+    "reward": [
+     "cocooned_victims"
+    ],
+    "key": [
+     "dead_beekeepers_post"
+    ],
+    "lever": [
+     "wax_plug"
+    ],
+    "boss": [
+     "queens_chamber"
+    ],
+    "secret": [
+     "dry_old_comb"
+    ],
+    "stair_up": [
+     "vent_shaft_up"
+    ],
+    "stair_down": [
+     "deep_cells"
+    ],
+    "set_piece": [
+     "great_comb"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "blob": 3,
+     "round": 2
+    },
+    "boss": {
+     "round": 1,
+     "blob": 1
+    },
+    "side": {
+     "round": 1
+    }
+   },
+   "features": {
+    "room": [
+     "nest",
+     "fungus"
+    ],
+    "boss": [
+     "nest"
+    ],
+    "side": [
+     "nest"
+    ]
+   },
+   "mechanics": {
+    "collapse_floor": 3,
+    "water_level": 1
+   },
+   "traps": {
+    "gas": 3,
+    "pit": 2,
+    "snare": 1
+   },
+   "rewards": {
+    "cache": 3,
+    "hoard": 2,
+    "relic": 1
+   },
+   "reasons": {
+    "hive_swarm": 4,
+    "missing_party": 2,
+    "lost_child": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "sizes": {
+    "den": 0.35
+   }
+  },
+  "oubliette": {
+   "origin_story": "ruin_keep",
+   "style": "lattice",
+   "entrance": "gaol_hatch",
+   "pitch": 224,
+   "room_half": [
+    72,
+    78
+   ],
+   "corridor_w": [
+    52,
+    54
+   ],
+   "corridor_h": 50,
+   "loop_bias": 0.9,
+   "occupancy": 0.95,
+   "floors": [
+    24
+   ],
+   "ceil": [
+    54,
+    62
+   ],
+   "builder_cultures": {
+    "imperial": 3,
+    "clanfolk": 2,
+    "hearthfolk": 2
+   },
+   "factions": {
+    "gaolers": 4,
+    "forgotten": 4,
+    "vermin": 1,
+    "bandits": 1
+   },
+   "purposes": {
+    "entrance": [
+     "gatehouse_stair"
+    ],
+    "junction": [
+     "cell_crossing"
+    ],
+    "room": [
+     "cell_block",
+     "question_room",
+     "guard_room",
+     "debtors_hall",
+     "condemned_row"
+    ],
+    "side": [
+     "solitary_cell"
+    ],
+    "reward": [
+     "confiscated_goods"
+    ],
+    "key": [
+     "turnkeys_room"
+    ],
+    "lever": [
+     "cell_lever_bank"
+    ],
+    "boss": [
+     "the_oubliette"
+    ],
+    "secret": [
+     "escape_tunnel"
+    ],
+    "stair_up": [
+     "warders_stair"
+    ],
+    "stair_down": [
+     "lower_cells"
+    ],
+    "set_piece": [
+     "gallows_yard"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 4
+    },
+    "junction": {
+     "cross": 1
+    },
+    "boss": {
+     "round": 2,
+     "octagon": 1
+    }
+   },
+   "features": {
+    "room": [
+     "grates",
+     "candles"
+    ],
+    "junction": [
+     "grates"
+    ],
+    "boss": [
+     "bones",
+     "pillars"
+    ]
+   },
+   "mechanics": {
+    "portcullis": 4,
+    "seal": 1,
+    "collapse_floor": 1
+   },
+   "traps": {
+    "alarm_bell": 2,
+    "pit": 2,
+    "dart_wall": 1,
+    "tripwire": 1
+   },
+   "rewards": {
+    "cache": 3,
+    "lore": 2,
+    "hoard": 2,
+    "relic": 1
+   },
+   "reasons": {
+    "forgotten_prisoner": 4,
+    "ransom": 2,
+    "lost_heir": 2
+   },
+   "storeys_per_level": 1,
+   "links": "shaft",
+   "variants": {
+    "long": 3,
+    "block": 2,
+    "nave": 1
+   },
+   "sizes": {
+    "den": 0.4
+   }
+  },
+  "smugglers_cove": {
+   "origin_story": "cave",
+   "style": "terraced",
+   "entrance": "sea_cave_mouth",
+   "pitch": 240,
+   "room_half": [
+    76,
+    86
+   ],
+   "corridor_w": [
+    52,
+    58
+   ],
+   "corridor_h": 52,
+   "loop_bias": 0.7,
+   "occupancy": 0.8,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    54,
+    66
+   ],
+   "builder_cultures": {
+    "": 2,
+    "fjordfolk": 1,
+    "hearthfolk": 1
+   },
+   "factions": {
+    "smugglers": 5,
+    "sea_raiders": 2,
+    "drowned": 1
+   },
+   "purposes": {
+    "entrance": [
+     "cliff_stair"
+    ],
+    "hall": [
+     "tidal_quay"
+    ],
+    "room": [
+     "contraband_store",
+     "rum_cellar",
+     "lookout_gallery",
+     "net_loft",
+     "counting_room"
+    ],
+    "side": [
+     "hidey_hole"
+    ],
+    "reward": [
+     "excise_cache"
+    ],
+    "key": [
+     "captains_cabin"
+    ],
+    "lever": [
+     "boom_chain_winch"
+    ],
+    "boss": [
+     "captains_landing"
+    ],
+    "secret": [
+     "false_wall_store"
+    ],
+    "stair_up": [
+     "rope_stair"
+    ],
+    "stair_down": [
+     "sea_tunnel"
+    ],
+    "set_piece": [
+     "wreck_berth"
+    ]
+   },
+   "shapes": {
+    "hall": {
+     "chasm": 1
+    },
+    "room": {
+     "blob": 2,
+     "rect": 2
+    },
+    "boss": {
+     "chasm": 1,
+     "blob": 1
+    }
+   },
+   "features": {
+    "hall": [
+     "lake",
+     "causeways"
+    ],
+    "room": [
+     "crates",
+     "pool"
+    ],
+    "boss": [
+     "lake",
+     "crates"
+    ]
+   },
+   "mechanics": {
+    "water_level": 3,
+    "lever_bridge": 2,
+    "portcullis": 1
+   },
+   "traps": {
+    "tripwire": 2,
+    "alarm_bell": 2,
+    "flood": 2,
+    "pit": 1
+   },
+   "rewards": {
+    "hoard": 4,
+    "cache": 3
+   },
+   "reasons": {
+    "smugglers": 4,
+    "sunken_hoard": 2,
+    "ransom": 1,
+    "missing_party": 1
+   },
+   "storeys_per_level": 1,
+   "links": "stair",
+   "variants": {
+    "offset": 3,
+    "long": 2,
+    "lake": 0.5
+   },
+   "sizes": {
+    "den": 0.2
+   }
+  },
+  "haunted_manor": {
+   "origin_story": "ruin_keep",
+   "style": "great_halls",
+   "entrance": "manor_steps",
+   "pitch": 236,
+   "room_half": [
+    74,
+    84
+   ],
+   "corridor_w": [
+    52,
+    56
+   ],
+   "corridor_h": 52,
+   "loop_bias": 0.8,
+   "occupancy": 0.9,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    56,
+    68
+   ],
+   "builder_cultures": {
+    "hearthfolk": 3,
+    "imperial": 3,
+    "clanfolk": 1,
+    "fjordfolk": 1
+   },
+   "factions": {
+    "haunting": 5,
+    "restless_dead": 1,
+    "grave_robbers": 1,
+    "cult": 1
+   },
+   "purposes": {
+    "entrance": [
+     "entrance_hall"
+    ],
+    "hall": [
+     "long_gallery"
+    ],
+    "room": [
+     "drawing_room",
+     "dining_hall",
+     "nursery",
+     "servants_hall",
+     "manor_library",
+     "wine_cellar"
+    ],
+    "side": [
+     "maids_room"
+    ],
+    "reward": [
+     "family_strongroom"
+    ],
+    "key": [
+     "stewards_office"
+    ],
+    "lever": [
+     "dumbwaiter"
+    ],
+    "boss": [
+     "master_bedchamber"
+    ],
+    "secret": [
+     "priest_hole"
+    ],
+    "stair_up": [
+     "grand_stair"
+    ],
+    "stair_down": [
+     "cellar_stair"
+    ],
+    "set_piece": [
+     "ballroom"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 5
+    },
+    "hall": {
+     "hall": 1
+    },
+    "boss": {
+     "rect": 1
+    }
+   },
+   "features": {
+    "room": [
+     "candles",
+     "trophies"
+    ],
+    "hall": [
+     "pillars",
+     "candles"
+    ],
+    "boss": [
+     "candles",
+     "statues"
+    ]
+   },
+   "mechanics": {
+    "seal": 2,
+    "collapse_floor": 2,
+    "portcullis": 1
+   },
+   "traps": {
+    "spirit_ward": 4,
+    "falling_stone": 1,
+    "pit": 1,
+    "tripwire": 1
+   },
+   "rewards": {
+    "relic": 3,
+    "lore": 3,
+    "hoard": 2
+   },
+   "reasons": {
+    "haunting": 4,
+    "manor_inheritance": 3,
+    "missing_party": 1
+   },
+   "storeys_per_level": 1,
+   "links": "stair",
+   "variants": {
+    "quarter": 3,
+    "cross_hall": 2,
+    "stepped": 0.5
+   }
+  },
+  "ice_cavern": {
+   "origin_story": "cave",
+   "style": "terraced",
+   "entrance": "ice_mouth",
+   "pitch": 240,
+   "room_half": [
+    78,
+    88
+   ],
+   "corridor_w": [
+    52,
+    60
+   ],
+   "corridor_h": 54,
+   "loop_bias": 0.6,
+   "occupancy": 0.75,
+   "floors": [
+    24,
+    40,
+    56
+   ],
+   "ceil": [
+    56,
+    72
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "frost_folk": 5,
+    "beasts": 2,
+    "restless_dead": 1
+   },
+   "purposes": {
+    "entrance": [
+     "glacier_snout"
+    ],
+    "hall": [
+     "frozen_lake"
+    ],
+    "room": [
+     "blue_ice_hall",
+     "icicle_gallery",
+     "frozen_fall",
+     "crevasse_cave",
+     "meltwater_pool"
+    ],
+    "side": [
+     "frost_pocket"
+    ],
+    "reward": [
+     "frozen_cache"
+    ],
+    "key": [
+     "expedition_camp"
+    ],
+    "lever": [
+     "ice_dam"
+    ],
+    "boss": [
+     "glacier_heart"
+    ],
+    "secret": [
+     "ice_tomb"
+    ],
+    "stair_up": [
+     "ice_ramp"
+    ],
+    "stair_down": [
+     "crevasse_drop"
+    ],
+    "set_piece": [
+     "ice_bound_ship"
+    ]
+   },
+   "shapes": {
+    "hall": {
+     "chasm": 1
+    },
+    "room": {
+     "blob": 3,
+     "round": 1
+    },
+    "boss": {
+     "chasm": 1,
+     "blob": 1
+    },
+    "side": {
+     "blob": 1
+    }
+   },
+   "features": {
+    "hall": [
+     "lake",
+     "causeways",
+     "islands"
+    ],
+    "room": [
+     "stalagmites",
+     "pool"
+    ],
+    "boss": [
+     "lake",
+     "stalagmites"
+    ]
+   },
+   "mechanics": {
+    "collapse_floor": 3,
+    "water_level": 2,
+    "lever_bridge": 2
+   },
+   "traps": {
+    "falling_stone": 3,
+    "pit": 3,
+    "rockfall": 1
+   },
+   "rewards": {
+    "cache": 3,
+    "relic": 2,
+    "hoard": 2,
+    "lore": 1
+   },
+   "reasons": {
+    "frozen_expedition": 4,
+    "monster_bounty": 2,
+    "beast_raids": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "variants": {
+    "long": 3,
+    "lake": 2,
+    "offset": 1
+   },
+   "sizes": {
+    "den": 0.3
+   }
+  },
+  "fey_hollow": {
+   "origin_story": "cave",
+   "style": "organic",
+   "entrance": "root_door",
+   "pitch": 240,
+   "room_half": [
+    74,
+    86
+   ],
+   "corridor_w": [
+    52,
+    56
+   ],
+   "corridor_h": 50,
+   "loop_bias": 1.0,
+   "occupancy": 0.75,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    52,
+    68
+   ],
+   "builder_cultures": {
+    "": 1
+   },
+   "factions": {
+    "fey_court": 6,
+    "beasts": 1
+   },
+   "purposes": {
+    "entrance": [
+     "root_gate"
+    ],
+    "room": [
+     "toadstool_court",
+     "glowworm_grotto",
+     "dancing_ring",
+     "dew_pool",
+     "thorn_maze"
+    ],
+    "side": [
+     "changeling_crib"
+    ],
+    "reward": [
+     "trinket_trove"
+    ],
+    "key": [
+     "hob_pantry"
+    ],
+    "lever": [
+     "root_curtain"
+    ],
+    "boss": [
+     "throne_under_the_hill"
+    ],
+    "secret": [
+     "mortal_bower"
+    ],
+    "stair_up": [
+     "root_ladder"
+    ],
+    "stair_down": [
+     "deep_root_way"
+    ],
+    "set_piece": [
+     "midnight_banquet"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "round": 3,
+     "blob": 2
+    },
+    "boss": {
+     "round": 1
+    },
+    "side": {
+     "round": 1
+    }
+   },
+   "features": {
+    "room": [
+     "fungus",
+     "pool"
+    ],
+    "boss": [
+     "fungus",
+     "throne"
+    ],
+    "side": [
+     "fungus"
+    ]
+   },
+   "mechanics": {
+    "seal": 3,
+    "collapse_floor": 1,
+    "water_level": 1
+   },
+   "traps": {
+    "snare": 3,
+    "gas": 2,
+    "spirit_ward": 1,
+    "pit": 1
+   },
+   "rewards": {
+    "relic": 3,
+    "cache": 3,
+    "lore": 1
+   },
+   "reasons": {
+    "fey_bargain": 3,
+    "lost_child": 4,
+    "missing_party": 1
+   },
+   "storeys_per_level": 1,
+   "links": "drop",
+   "sizes": {
+    "den": 0.3
+   },
+   "merge": 0.55
+  },
+  "cult_shrine": {
+   "origin_story": "cult_den",
+   "style": "concentric",
+   "entrance": "shrine_porch",
+   "pitch": 232,
+   "room_half": [
+    74,
+    82
+   ],
+   "corridor_w": [
+    52,
+    58
+   ],
+   "corridor_h": 52,
+   "loop_bias": 0.9,
+   "occupancy": 0.9,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    52,
+    68
+   ],
+   "builder_cultures": {
+    "imperial": 2,
+    "hearthfolk": 2,
+    "wellfolk": 2,
+    "fenfolk": 1
+   },
+   "factions": {
+    "cult": 6,
+    "restless_dead": 1,
+    "bandits": 1
+   },
+   "purposes": {
+    "entrance": [
+     "shrine_door"
+    ],
+    "hall": [
+     "processional_cloister"
+    ],
+    "room": [
+     "initiates_dormitory",
+     "rite_scriptorium",
+     "votive_hall",
+     "penitents_cells",
+     "robing_room"
+    ],
+    "side": [
+     "votive_niche"
+    ],
+    "reward": [
+     "tithe_coffer"
+    ],
+    "key": [
+     "hierophants_cell"
+    ],
+    "lever": [
+     "veil_rope"
+    ],
+    "boss": [
+     "blood_altar"
+    ],
+    "secret": [
+     "true_shrine"
+    ],
+    "stair_up": [
+     "bell_stair"
+    ],
+    "stair_down": [
+     "undercroft_stair"
+    ],
+    "set_piece": [
+     "sacrifice_pit"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 3,
+     "octagon": 1
+    },
+    "hall": {
+     "round": 1
+    },
+    "boss": {
+     "octagon": 2,
+     "round": 1
+    }
+   },
+   "features": {
+    "room": [
+     "candles",
+     "idols"
+    ],
+    "hall": [
+     "pillars",
+     "candles"
+    ],
+    "boss": [
+     "altar",
+     "ritual_circle",
+     "idols"
+    ]
+   },
+   "mechanics": {
+    "seal": 3,
+    "portcullis": 2,
+    "water_level": 1
+   },
+   "traps": {
+    "rune_ward": 2,
+    "gas": 2,
+    "dart_wall": 1,
+    "spirit_ward": 1,
+    "alarm_bell": 1
+   },
+   "rewards": {
+    "relic": 3,
+    "lore": 3,
+    "hoard": 1
+   },
+   "reasons": {
+    "cult_rite": 3,
+    "taken_pilgrims": 3,
+    "plague_source": 1
+   },
+   "storeys_per_level": 1,
+   "links": "stair",
+   "variants": {
+    "court": 3,
+    "off_centre": 2,
+    "cloister": 1,
+    "cruciform": 1
+   },
+   "sizes": {
+    "den": 0.3
+   }
+  },
+  "siege_tunnel": {
+   "origin_story": "mine",
+   "style": "drift",
+   "entrance": "sap_head",
+   "pitch": 236,
+   "room_half": [
+    74,
+    82
+   ],
+   "corridor_w": [
+    52,
+    56
+   ],
+   "corridor_h": 50,
+   "loop_bias": 0.7,
+   "occupancy": 0.8,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    52,
+    62
+   ],
+   "builder_cultures": {
+    "imperial": 3,
+    "clanfolk": 2,
+    "forgefolk": 1,
+    "steppe_riders": 1
+   },
+   "factions": {
+    "siege_dead": 5,
+    "goblins": 2,
+    "bandits": 1
+   },
+   "purposes": {
+    "entrance": [
+     "sap_head"
+    ],
+    "junction": [
+     "gallery_crossing"
+    ],
+    "room": [
+     "mine_gallery",
+     "siege_powder_store",
+     "sappers_billet",
+     "listening_post",
+     "countermine_breach"
+    ],
+    "side": [
+     "spoil_pocket"
+    ],
+    "reward": [
+     "paymasters_chest"
+    ],
+    "key": [
+     "engineers_post"
+    ],
+    "lever": [
+     "prop_release"
+    ],
+    "boss": [
+     "chamber_under_the_wall"
+    ],
+    "secret": [
+     "sally_tunnel"
+    ],
+    "stair_up": [
+     "sap_ramp"
+    ],
+    "stair_down": [
+     "deep_countermine"
+    ],
+    "set_piece": [
+     "camouflet"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 4,
+     "blob": 1
+    },
+    "junction": {
+     "rect": 1
+    },
+    "boss": {
+     "rect": 1,
+     "blob": 1
+    }
+   },
+   "features": {
+    "room": [
+     "timber_frames",
+     "crates"
+    ],
+    "junction": [
+     "timber_frames"
+    ],
+    "boss": [
+     "timber_frames",
+     "war_table"
+    ]
+   },
+   "mechanics": {
+    "collapse_floor": 4,
+    "portcullis": 1,
+    "lever_bridge": 1
+   },
+   "traps": {
+    "rockfall": 3,
+    "tripwire": 2,
+    "pit": 1,
+    "gas": 1
+   },
+   "rewards": {
+    "hoard": 3,
+    "cache": 3,
+    "relic": 1,
+    "lore": 1
+   },
+   "reasons": {
+    "siege_gold": 4,
+    "miners_trapped": 1,
+    "ancestor_blade": 1
+   },
+   "storeys_per_level": 1,
+   "links": "shaft",
+   "variants": {
+    "twin": 3,
+    "bent": 2,
+    "straight": 1,
+    "incline": 1
+   }
+  },
+  "vault_library": {
+   "origin_story": "ruin_keep",
+   "style": "lattice",
+   "entrance": "library_door",
+   "pitch": 228,
+   "room_half": [
+    74,
+    80
+   ],
+   "corridor_w": [
+    52,
+    54
+   ],
+   "corridor_h": 52,
+   "loop_bias": 1.0,
+   "occupancy": 0.95,
+   "floors": [
+    24
+   ],
+   "ceil": [
+    56,
+    66
+   ],
+   "builder_cultures": {
+    "imperial": 3,
+    "wellfolk": 3,
+    "hedgefolk": 2
+   },
+   "factions": {
+    "wardens": 5,
+    "constructs": 2,
+    "cult": 1,
+    "grave_robbers": 1
+   },
+   "purposes": {
+    "entrance": [
+     "readers_gate"
+    ],
+    "junction": [
+     "stack_crossing"
+    ],
+    "room": [
+     "reading_room",
+     "map_room",
+     "bindery",
+     "chained_library",
+     "catalogue_hall"
+    ],
+    "side": [
+     "carrel"
+    ],
+    "reward": [
+     "rare_book_press"
+    ],
+    "key": [
+     "archivists_office"
+    ],
+    "lever": [
+     "index_wheel"
+    ],
+    "boss": [
+     "forbidden_stacks"
+    ],
+    "secret": [
+     "censored_shelf"
+    ],
+    "stair_up": [
+     "librarians_stair"
+    ],
+    "stair_down": [
+     "lower_stacks"
+    ],
+    "set_piece": [
+     "reading_dome"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 3,
+     "octagon": 1
+    },
+    "junction": {
+     "cross": 1
+    },
+    "boss": {
+     "octagon": 2,
+     "round": 1
+    }
+   },
+   "features": {
+    "room": [
+     "bookshelves",
+     "candles"
+    ],
+    "junction": [
+     "bookshelves"
+    ],
+    "boss": [
+     "bookshelves",
+     "orrery"
+    ]
+   },
+   "mechanics": {
+    "seal": 3,
+    "portcullis": 2,
+    "lift": 1
+   },
+   "traps": {
+    "rune_ward": 4,
+    "dart_wall": 1,
+    "gas": 1,
+    "alarm_bell": 1
+   },
+   "rewards": {
+    "lore": 5,
+    "relic": 2
+   },
+   "reasons": {
+    "forbidden_book": 4,
+    "lost_apprentice": 2,
+    "stolen_relic": 1
+   },
+   "storeys_per_level": 1,
+   "links": "stair",
+   "variants": {
+    "nave": 3,
+    "ring": 2,
+    "block": 1
+   }
   }
  },
  "factions": {
@@ -1942,6 +3430,338 @@
      ]
     }
    }
+  },
+  "house_dead": {
+   "guard": [
+    "revenant_soldier",
+    "skeleton",
+    "restless_ghost"
+   ],
+   "lair": [
+    "ghoul",
+    "restless_ghost"
+   ],
+   "boss": [
+    "lich",
+    "revenant_soldier",
+    "barrow_wight"
+   ],
+   "live": "skeleton",
+   "biome_swap": {
+    "cold": {
+     "guard": [
+      "draugr",
+      "ice_wight"
+     ]
+    },
+    "arid": {
+     "guard": [
+      "mummy",
+      "skeleton"
+     ]
+    },
+    "hot": {
+     "guard": [
+      "mummy"
+     ]
+    }
+   }
+  },
+  "dragon_brood": {
+   "guard": [
+    "hearth_drake",
+    "canyon_wyvern",
+    "salamander_drake"
+   ],
+   "lair": [
+    "hearth_drake",
+    "bat_swarm"
+   ],
+   "boss": [
+    "bone_dragon",
+    "prism_drake",
+    "hearth_drake"
+   ],
+   "live": "giant_spider",
+   "biome_swap": {
+    "cold": {
+     "boss": [
+      "frost_wyrm"
+     ]
+    },
+    "volcanic": {
+     "boss": [
+      "magma_wyrm"
+     ],
+     "guard": [
+      "salamander_drake",
+      "fire_elemental"
+     ]
+    },
+    "arid": {
+     "boss": [
+      "sand_wyrm"
+     ]
+    },
+    "wetland": {
+     "boss": [
+      "river_drake"
+     ]
+    }
+   }
+  },
+  "wild_pack": {
+   "guard": [
+    "wolf",
+    "dire_boar",
+    "moor_hound"
+   ],
+   "lair": [
+    "wolf",
+    "giant_rat"
+   ],
+   "boss": [
+    "werewolf",
+    "dire_boar",
+    "cave_bear"
+   ],
+   "live": "giant_spider",
+   "biome_swap": {
+    "cold": {
+     "guard": [
+      "wolf",
+      "yeti"
+     ],
+     "boss": [
+      "cave_bear",
+      "werewolf"
+     ]
+    },
+    "arid": {
+     "guard": [
+      "hyena_spirit",
+      "lion"
+     ],
+     "boss": [
+      "lion"
+     ]
+    },
+    "hot": {
+     "guard": [
+      "hyena_spirit",
+      "lion"
+     ],
+     "boss": [
+      "lion"
+     ]
+    },
+    "tropical": {
+     "guard": [
+      "were_jaguar",
+      "crocodile"
+     ],
+     "boss": [
+      "giant_serpent",
+      "crocodile"
+     ]
+    },
+    "dark": {
+     "guard": [
+      "black_dog",
+      "blight_hound"
+     ],
+     "boss": [
+      "werewolf"
+     ]
+    }
+   }
+  },
+  "swarm": {
+   "guard": [
+    "giant_termite",
+    "giant_spider"
+   ],
+   "lair": [
+    "giant_termite",
+    "gloom_moth",
+    "bat_swarm"
+   ],
+   "boss": [
+    "wasp_queen",
+    "ettercap"
+   ],
+   "live": "giant_spider",
+   "biome_swap": {
+    "subterranean": {
+     "guard": [
+      "giant_spider",
+      "ettercap"
+     ]
+    },
+    "tropical": {
+     "lair": [
+      "giant_termite",
+      "gloom_moth",
+      "giant_leech"
+     ]
+    }
+   }
+  },
+  "gaolers": {
+   "guard": [
+    "tyrant_guard",
+    "deserters",
+    "bandit"
+   ],
+   "lair": [
+    "moor_hound",
+    "giant_rat"
+   ],
+   "boss": [
+    "tyrant_guard",
+    "bandit"
+   ],
+   "live": "goblin_tribe"
+  },
+  "forgotten": {
+   "guard": [
+    "ghoul",
+    "restless_ghost",
+    "revenant_soldier"
+   ],
+   "lair": [
+    "giant_rat",
+    "ooze"
+   ],
+   "boss": [
+    "revenant_soldier",
+    "barrow_wight"
+   ],
+   "live": "skeleton"
+  },
+  "sea_raiders": {
+   "guard": [
+    "pirates",
+    "wreckers"
+   ],
+   "lair": [
+    "giant_rat",
+    "kraken_spawn"
+   ],
+   "boss": [
+    "pirates",
+    "wreckers"
+   ],
+   "live": "goblin_tribe"
+  },
+  "haunting": {
+   "guard": [
+    "restless_ghost",
+    "scarecrow_thing",
+    "echo_spirit"
+   ],
+   "lair": [
+    "restless_ghost",
+    "gloom_moth",
+    "giant_rat"
+   ],
+   "boss": [
+    "restless_ghost",
+    "echo_spirit",
+    "revenant_soldier"
+   ],
+   "live": "skeleton"
+  },
+  "frost_folk": {
+   "guard": [
+    "ice_wight",
+    "yeti",
+    "wendigo"
+   ],
+   "lair": [
+    "bat_swarm",
+    "wolf"
+   ],
+   "boss": [
+    "frost_wyrm",
+    "frost_giant"
+   ],
+   "live": "skeleton"
+  },
+  "fey_court": {
+   "guard": [
+    "redcap",
+    "pixie_swarm",
+    "hedge_goblin",
+    "will_o_wisp"
+   ],
+   "lair": [
+    "pixie_swarm",
+    "gloom_moth"
+   ],
+   "boss": [
+    "huldra",
+    "leshy",
+    "green_man"
+   ],
+   "live": "goblin_tribe",
+   "biome_swap": {
+    "wetland": {
+     "guard": [
+      "nixie",
+      "marsh_kelpie",
+      "will_o_wisp"
+     ],
+     "boss": [
+      "bog_hag"
+     ]
+    },
+    "dark": {
+     "boss": [
+      "bog_hag",
+      "huldra"
+     ]
+    },
+    "cold": {
+     "guard": [
+      "redcap",
+      "woodwose"
+     ]
+    }
+   }
+  },
+  "siege_dead": {
+   "guard": [
+    "revenant_soldier",
+    "skeleton_host",
+    "skeleton"
+   ],
+   "lair": [
+    "giant_rat",
+    "ghoul"
+   ],
+   "boss": [
+    "revenant_soldier",
+    "tyrant_guard"
+   ],
+   "live": "skeleton"
+  },
+  "wardens": {
+   "guard": [
+    "arcane_wisp",
+    "crystal_golem",
+    "shard_wraith"
+   ],
+   "lair": [
+    "mimic",
+    "gloom_moth"
+   ],
+   "boss": [
+    "lich",
+    "obsidian_golem",
+    "crystal_golem"
+   ],
+   "live": "skeleton"
   }
  },
  "poi_kind": {
@@ -1959,14 +3779,16 @@
    "lair": 1
   },
   "crypt": {
-   "catacomb": 1
+   "catacomb": 1,
+   "crypt": 3
   },
   "ossuary": {
    "catacomb": 1
   },
   "mausoleum_row": {
    "catacomb": 2,
-   "barrow": 1
+   "barrow": 1,
+   "crypt": 3
   },
   "plague_pit": {
    "catacomb": 1
@@ -1978,14 +3800,20 @@
   "cave_mouth": {
    "cave": 4,
    "warren": 2,
-   "lair": 1
+   "lair": 1,
+   "beast_nest": 1.5,
+   "fey_hollow": 1,
+   "insect_hive": 0.5,
+   "ice_cavern": 0.3,
+   "smugglers_cove": 0.3
   },
   "oracle_cave": {
    "cave": 2,
    "sunken_temple": 1
   },
   "ice_cave": {
-   "cave": 3,
+   "ice_cavern": 5,
+   "cave": 1,
    "lair": 1
   },
   "geode_grotto": {
@@ -1997,16 +3825,21 @@
   },
   "sinkhole": {
    "flooded_depth": 2,
-   "cave": 2
+   "cave": 2,
+   "insect_hive": 0.7,
+   "fey_hollow": 0.5,
+   "smugglers_cove": 0.3
   },
   "smugglers_cove": {
-   "sewer": 1,
-   "cave": 2,
-   "ruin_hideout": 1
+   "sewer": 0.5,
+   "cave": 1,
+   "ruin_hideout": 0.5,
+   "smugglers_cove": 5
   },
   "lava_tube": {
    "lava_depth": 3,
-   "cave": 1
+   "cave": 1,
+   "dragon_roost": 0.5
   },
   "sulfur_vent": {
    "lava_depth": 1
@@ -2017,25 +3850,35 @@
   },
   "abandoned_mine": {
    "mine": 4,
-   "delve_hold": 1
+   "delve_hold": 1,
+   "siege_tunnel": 1
   },
   "hillfort": {
    "ruin_hideout": 2,
-   "delve_hold": 1
+   "delve_hold": 1,
+   "siege_tunnel": 2
   },
   "ruined_tower": {
    "spire": 3,
-   "ruin_hideout": 2
+   "ruin_hideout": 2,
+   "oubliette": 1.5,
+   "vault_library": 1,
+   "cult_shrine": 0.5,
+   "crypt": 0.5
   },
   "necromancer_tower": {
-   "spire": 1
+   "spire": 1,
+   "vault_library": 1
   },
   "resonance_spire": {
    "spire": 1
   },
   "haunted_manor": {
-   "ruin_hideout": 2,
-   "catacomb": 1
+   "haunted_manor": 5,
+   "ruin_hideout": 1,
+   "catacomb": 0.5,
+   "crypt": 0.5,
+   "oubliette": 0.5
   },
   "bandit_camp": {
    "ruin_hideout": 1
@@ -2043,14 +3886,21 @@
   "buried_city": {
    "sewer": 2,
    "ruin_hideout": 1,
-   "catacomb": 1
+   "catacomb": 1,
+   "vault_library": 1.5,
+   "crypt": 1,
+   "siege_tunnel": 1,
+   "oubliette": 0.5
   },
   "sunken_temple": {
-   "sunken_temple": 1
+   "sunken_temple": 2,
+   "cult_shrine": 1
   },
   "overgrown_ziggurat": {
    "sunken_temple": 2,
-   "catacomb": 1
+   "catacomb": 1,
+   "cult_shrine": 1.5,
+   "crypt": 0.5
   },
   "drowned_village": {
    "flooded_depth": 1,
@@ -2059,17 +3909,23 @@
   "monster_lair": {
    "lair": 3,
    "warren": 2,
-   "cave": 1
+   "cave": 1,
+   "beast_nest": 3,
+   "insect_hive": 2,
+   "dragon_roost": 0.6
   },
   "wolf_den": {
-   "lair": 1
+   "lair": 1,
+   "beast_nest": 4
   },
   "dragon_skeleton": {
-   "lair": 1
+   "lair": 1,
+   "dragon_roost": 3
   },
   "mushroom_hollow": {
    "warren": 2,
-   "cave": 1
+   "cave": 1,
+   "fey_hollow": 2
   },
   "tor": {
    "delve_hold": 1,
@@ -2078,90 +3934,185 @@
   "cliff_dwellings": {
    "delve_hold": 1,
    "ruin_hideout": 1
+  },
+  "termite_cathedral": {
+   "insect_hive": 1
+  },
+  "fairy_ring": {
+   "fey_hollow": 1
+  },
+  "giant_tree": {
+   "fey_hollow": 1
+  },
+  "witch_hut": {
+   "fey_hollow": 1,
+   "cult_shrine": 1
+  },
+  "sacrificial_altar": {
+   "cult_shrine": 1
+  },
+  "spore_shrine": {
+   "cult_shrine": 1,
+   "fey_hollow": 1
+  },
+  "gallows_hill": {
+   "oubliette": 1
+  },
+  "battlefield": {
+   "siege_tunnel": 1,
+   "barrow": 0.5
+  },
+  "frozen_ship": {
+   "ice_cavern": 1
+  },
+  "ice_shrine": {
+   "ice_cavern": 1
+  },
+  "wreckers_light": {
+   "smugglers_cove": 1
+  },
+  "hunting_lodge": {
+   "haunted_manor": 1,
+   "beast_nest": 1
   }
  },
  "origin_kind": {
   "crypt": {
    "barrow": 2,
    "catacomb": 2,
-   "sunken_temple": 1
+   "sunken_temple": 1,
+   "crypt": 2
   },
   "cave": {
    "cave": 4,
    "warren": 2,
    "lair": 2,
    "flooded_depth": 1,
-   "lava_depth": 1
+   "lava_depth": 1,
+   "beast_nest": 2,
+   "insect_hive": 1,
+   "ice_cavern": 1,
+   "fey_hollow": 1,
+   "dragon_roost": 0.5,
+   "smugglers_cove": 0.3
   },
   "mine": {
    "mine": 3,
-   "delve_hold": 2
+   "delve_hold": 2,
+   "siege_tunnel": 1
   },
   "ruin_keep": {
    "ruin_hideout": 3,
-   "spire": 2
+   "spire": 2,
+   "haunted_manor": 2,
+   "oubliette": 2,
+   "vault_library": 1
   },
   "sewer": {
-   "sewer": 1
+   "sewer": 1,
+   "smugglers_cove": 0.5
   },
   "cult_den": {
    "catacomb": 1,
    "sunken_temple": 1,
-   "spire": 1
+   "spire": 1,
+   "cult_shrine": 3
   }
  },
  "family_kind_bias": {
   "volcanic": {
    "lava_depth": 4,
    "delve_hold": 2,
-   "flooded_depth": 0.1
+   "flooded_depth": 0.1,
+   "dragon_roost": 2.5,
+   "ice_cavern": 0.05,
+   "fey_hollow": 0.3,
+   "smugglers_cove": 0.1
   },
   "wetland": {
    "flooded_depth": 2,
    "sunken_temple": 2,
-   "lava_depth": 0.1
+   "lava_depth": 0.1,
+   "fey_hollow": 1.3,
+   "ice_cavern": 0.1,
+   "smugglers_cove": 1.5
   },
   "tropical": {
    "sunken_temple": 3,
-   "lava_depth": 0.3
+   "lava_depth": 0.3,
+   "insect_hive": 2,
+   "fey_hollow": 1.5,
+   "ice_cavern": 0.05
   },
   "cold": {
    "barrow": 2,
-   "lava_depth": 0.1
+   "lava_depth": 0.1,
+   "ice_cavern": 4,
+   "dragon_roost": 1.2,
+   "insect_hive": 0.1,
+   "fey_hollow": 0.5,
+   "smugglers_cove": 0.3
   },
   "highland": {
    "delve_hold": 2,
    "mine": 1.5,
-   "barrow": 1.5
+   "barrow": 1.5,
+   "dragon_roost": 1.5,
+   "siege_tunnel": 1.2,
+   "beast_nest": 1.2,
+   "smugglers_cove": 0.2
   },
   "dark": {
    "catacomb": 2,
    "barrow": 1.5,
-   "spire": 1.5
+   "spire": 1.5,
+   "haunted_manor": 2,
+   "oubliette": 1.5,
+   "cult_shrine": 1.5,
+   "ice_cavern": 0.3
   },
   "arcane": {
-   "spire": 3
+   "spire": 3,
+   "vault_library": 3,
+   "fey_hollow": 1.5
   },
   "arid": {
    "catacomb": 1.5,
-   "lava_depth": 0.3
+   "lava_depth": 0.3,
+   "insect_hive": 1.5,
+   "ice_cavern": 0.05,
+   "smugglers_cove": 0.1,
+   "fey_hollow": 0.3
   },
   "hot": {
    "sunken_temple": 1.5,
-   "catacomb": 1.5
+   "catacomb": 1.5,
+   "ice_cavern": 0.05,
+   "insect_hive": 1.5,
+   "smugglers_cove": 0.2
   },
   "subterranean": {
    "delve_hold": 2,
    "warren": 2,
-   "cave": 2
+   "cave": 2,
+   "insect_hive": 1.5,
+   "smugglers_cove": 0.1,
+   "ice_cavern": 0.3
   },
   "coastal": {
    "sewer": 1.5,
-   "flooded_depth": 1.5
+   "flooded_depth": 1.5,
+   "smugglers_cove": 8,
+   "ice_cavern": 0.3
   },
   "temperate": {
    "barrow": 1.2,
-   "ruin_hideout": 1.2
+   "ruin_hideout": 1.2,
+   "fey_hollow": 1.3,
+   "beast_nest": 1.2,
+   "haunted_manor": 1.2,
+   "ice_cavern": 0.2,
+   "smugglers_cove": 0.3
   }
  },
  "breach_kind": {

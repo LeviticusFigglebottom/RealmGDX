@@ -12,6 +12,7 @@
     "content.whimsy": 1.8,
     "monsters.pressure": "low",
     "combat.difficulty": "easy",
+    "dungeon.delve_setting": "lantern_lit",
     "biomes.climate_fidelity": 0.2,
     "biomes.enabled": [
       "temperate_meadow",
