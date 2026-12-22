@@ -337,6 +337,6 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	last["hit"] = bool(res.get("hit", false))
 	last["target_id"] = String(res.get("target_id", ""))
 	last["hit_stop_ms"] = hit_stop_ms
-	if actor.saddle != null and actor.fsm.is_attack():
+	if actor.saddle != null and actor.fsm.is_attack() and not sw.has("lance"):
 		actor.saddle.on_landed(res)
 	return res
