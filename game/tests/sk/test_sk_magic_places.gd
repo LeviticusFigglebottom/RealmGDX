@@ -4,6 +4,8 @@ extends SceneTree
 ##   MP0  New Journey with the default discipline (a blade and no staff)
 ##   MP1  the writing table sells him a staff with the coin he starts with, his quick bar holds it and the cast key casts;
 ##        planted fault: before that the cast key casts nothing
+##   MP1b after five casts he is told once where more is learned (SpellCraft.note_cast); planted fault: not once he
+##        has learned something
 ##   MP2  the wayside shrine teaches sanctity for an offering and a vigil
 ##   MP3  the alley's pages are not there by day; after dark they teach rot
 ##   MP4  a hand that used rot today is not heard at the shrine (the rule), and is tomorrow
@@ -31,7 +33,7 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 func _end(j: Dictionary) -> void:
 	await LJ.finish(self, j)
 	print("sk_magic_places: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 5 else 0)
+	quit(1 if fails > 0 or checks < 6 else 0)
 
 
 func _run() -> void:
@@ -56,6 +58,16 @@ func _run() -> void:
 	var after := await J.cast(self, v)
 	_gate("MP1", before.is_empty() and bought and held and c.coin(slot) == coin0 - c.staff_price() and bool(after.get("ok", false)),
 		"a staff is bought from the starting purse and casts", "coin %d -> %d, held %s, cast %s, said '%s'" % [coin0, c.coin(slot), held, after.get("spell", ""), ml.last_line])
+
+	var tells := 0
+	for _i in 8:
+		tells += 1 if c.note_cast(7) else 0
+	(c._st(8)["forms"] as Array).append("cone")
+	for _i in 8:
+		tells += 10 if c.note_cast(8) else 0
+	c.on_leave_slot(7)
+	c.on_leave_slot(8)
+	_gate("MP1b", tells == 1 and c.word("hint", "") != "", "told once where to learn, and only a beginner", str(tells))
 
 	SkillBook.of(v.session).seed_slot(slot, {"levels": {"mysteries": 12}})
 	v.session.surfaces.credit_coin(slot, 200 - c.coin(slot))

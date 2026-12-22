@@ -106,12 +106,18 @@ static func _place_word(c: SpellCraft, place: String, field: String) -> String:
 ## hit the projectile or touch path already deals.
 static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, _to: Vector3, res: Dictionary) -> void:
 	var c := craft(lv)
-	if c != null and String(recipe.get("substance", "")) == "rot":
+	if c == null:
+		return
+	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
 	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res)
 	var ml := of(lv)
 	if ml != null:
 		ml.last_law = judged
+	if String(judged["what"]) in ["warned", "charged"]:
+		return                              # the town has spoken over this one: the hint waits for the next cast
+	if c.note_cast(slot) and _magic_on(lv):
+		ValleyFirstHour.tell(lv, c.word("hint", ""), "magic_table")
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:
