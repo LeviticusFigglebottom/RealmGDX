@@ -46,3 +46,12 @@ Pages: `game/ui/screens/inventory_screen.gd`, `game/ui/items/` (socket, card, do
 ## Tests
 `game/items/tests/test_start_gear.gd`, `test_item_loop.gd`; `test_items_valley_live.gd` plays the loop in the real valley by
 key and pad events (fists, a search, the quick bar, the page, armour on the body, drop, shop, quick save and load); `arms_for_tests.gd` gives tests and films a known rack.
+
+## Pictures
+`docs/prod/items/frames/` (items_frames.gd, Vulkan, 2026-12-21); the new gear: `docs/gear-grids/armoury_*.jpg`.
+
+## Not done
+- The doll's shield touches the frame's right edge. The guests' chest is only seen in part, behind the quest card.
+- Bare hands: nothing is drawn in first person, the punch is an open hand, the guard hangs (weapons lane asked).
+- Crossbow, sling and thrown weapons borrow other stances; the flail's chain is rigid.
+- Spells put on the bar stay there when the staff is gone. Composed spells cannot be put on it.
