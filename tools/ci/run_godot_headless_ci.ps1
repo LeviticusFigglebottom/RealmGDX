@@ -66,6 +66,8 @@ function Resolve-GodotConsole {
 $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
+    @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
+    @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
     @{ Name = "test_data_packs"; Script = "res://core/tests/test_data_packs.gd" },
@@ -103,6 +105,8 @@ $godotSuites = @(
     @{ Name = "test_config_chronicle_reach"; Script = "res://tests/config_live/test_config_chronicle_reach.gd" },
     @{ Name = "test_config_seed_worlds"; Script = "res://tests/config_live/test_config_seed_worlds.gd" },
     @{ Name = "test_config_region_reach"; Script = "res://tests/config_live/test_config_region_reach.gd" },
+    @{ Name = "test_config_live_look_knobs"; Script = "res://tests/config_live/test_config_live_look_knobs.gd" },
+    @{ Name = "test_water"; Script = "res://world/water/tests/test_water.gd" },
     @{ Name = "test_config_live_phase_b_reach"; Script = "res://tests/config_live/test_config_live_phase_b_reach.gd" },
     @{ Name = "test_config_live_wave6_reach"; Script = "res://tests/config_live/test_config_live_wave6_reach.gd" },
     @{ Name = "test_config_live_wave7a_world_systems"; Script = "res://tests/config_live/test_config_live_wave7a_world_systems.gd" },
@@ -113,6 +117,7 @@ $godotSuites = @(
     @{ Name = "test_config_live_wave10_culture_biomes_world"; Script = "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd" },
     @{ Name = "test_config_live_wave12_rng_salts"; Script = "res://tests/config_live/test_config_live_wave12_rng_salts.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
+    @{ Name = "test_audio_buses"; Script = "res://audio/tests/test_audio_buses.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },

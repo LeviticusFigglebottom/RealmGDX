@@ -1217,6 +1217,10 @@ func _on_dialogue_response(pid: int, resp: Dictionary) -> void:
 		var sl := int(store.slot_of(pid))
 		if sl >= 0 and arrival_director.has_slot(sl):
 			enriched = arrival_director.enrich_dialogue_response(sl, pid, resp)
+	var who := int(enriched.get("npc", 0))
+	var speaker: RigActor = actors_by_id.get(who)
+	if speaker != null and is_instance_valid(speaker):
+		ResidentTalk.play_lines(speaker.rig, who, enriched.get("lines", []), int((store.person(who) as Dictionary).get("mood", 0)), actors_by_id.get(pid))
 	dialogue_response.emit(pid, enriched)
 
 

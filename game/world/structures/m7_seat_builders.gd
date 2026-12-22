@@ -224,7 +224,7 @@ static func build_motte_and_bailey(st: M7StructureBuilder.BuildState) -> void:
 	var tg: StringName = st.mats.timber
 	var bark_g: StringName = st.mats.bark
 	var pg: StringName = st.mats.plank
-	var roof_g: StringName = st.mats.roof if st.mats.roof != &"drock" else &"shingle"
+	var roof_g: StringName = st.mats.roof if str(st.mats.roof) != "drock" else &"shingle"
 
 	# 1. North earthen Motte Mound (lx = 30..122, lz = 6..68, terraced frustum rising to flat crest y = 19 -> stand motte_y = 20!)
 	var motte_y := 20
@@ -396,8 +396,8 @@ static func build_stone_keep(st: M7StructureBuilder.BuildState) -> void:
 		for dy in range(0, 14):
 			st.put_g(slit_x, g_y_rel + 14 + dy, z1, &"dark", 0)
 			st.put_g(slit_x, g_y_rel + 14 + dy, z1 - 1, &"dark", 0)
-			st.put_g(slit_x, u_y_rel + 14 + dy, z1, &"pane" if not st.prof.is_underground else &"dark", 0)
-			st.put_g(slit_x + 1, u_y_rel + 14 + dy, z1, &"pane" if not st.prof.is_underground else &"dark", 0)
+			st.put_g(slit_x, u_y_rel + 14 + dy, z1, &"pane" if not bool(st.prof.is_underground) else &"dark", 0)
+			st.put_g(slit_x + 1, u_y_rel + 14 + dy, z1, &"pane" if not bool(st.prof.is_underground) else &"dark", 0)
 
 	# Crenellated main battlement parapet (y = 97..106) + 4 dramatic square crenellated corner turrets (to y = 132)!
 	for lx in range(x0, x1 + 1):
@@ -474,7 +474,7 @@ static func build_hillfort(st: M7StructureBuilder.BuildState) -> void:
 	var cz := 70
 	var bark_g: StringName = st.mats.bark
 	var tg: StringName = st.mats.timber
-	var roof_g: StringName = st.mats.roof if st.mats.roof != &"drock" else &"straw"
+	var roof_g: StringName = st.mats.roof if str(st.mats.roof) != "drock" else &"straw"
 
 	# 1. Circular earthwork rampart bank (r = 53..66, height 13) + crowned pointed log palisade (r = 58..60, h = 28)!
 	for lz in range(4, 138):
@@ -671,7 +671,7 @@ static func build_council_hall(st: M7StructureBuilder.BuildState) -> void:
 	st.paint_path(ox - 6, oz + bz * 16 + 20, ox + bx * 16 + 4, st.lot.z - 1, st.mats.cobble)
 
 	# Soaring Attached West Civic Bell Tower with belfry arches, bronze bell & pitched spire!
-	var roof_g: StringName = st.mats.roof if st.mats.roof != &"drock" else &"slate"
+	var roof_g: StringName = st.mats.roof if str(st.mats.roof) != "drock" else &"slate"
 	M7StructureBuilder.build_square_tower(st, 14, 44, 34, 64, 0, 112, {
 		stone = st.mats.stone, roof = roof_g, belfry = true, spire = true, spire_h = 40, cross_finial = false, finial_group = &"gold",
 	})

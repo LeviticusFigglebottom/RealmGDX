@@ -125,15 +125,15 @@ func _attribution(from_cell: Vector3i, to_cell: Vector3i) -> Dictionary:
 		return {agent = 0, act = &"environment", instruments = []}
 	var ins := []
 	for e in ranked.slice(1):
-		if not ins.has(e[2]) and e[2] != ranked[0][2]:
+		if not ins.has(e[2]) and int(e[2]) != int(ranked[0][2]):
 			ins.append(e[2])
 	return {agent = ranked[0][2], act = ranked[0][3], slot = ranked[0][1], instruments = ins}
 
 
 func _check_footprint(f: Dictionary) -> void:
-	if f.base_solid <= 0:
+	if float(f.base_solid) <= 0:
 		return
-	var c: Dictionary = _ahead.count if (not _ahead.is_empty() and int(_ahead.tick) == region.tick and _ahead.name == f.name) \
+	var c: Dictionary = _ahead.count if (not _ahead.is_empty() and int(_ahead.tick) == region.tick and str(_ahead.name) == str(f.name)) \
 		else region.count_box(f.from, f.to, f.stride)
 	_ahead = {}
 	var lost := 1.0 - float(c.solid) / float(f.base_solid)
@@ -142,7 +142,7 @@ func _check_footprint(f: Dictionary) -> void:
 		f.bucket = bucket
 		f.lost = lost
 		var at := _attribution(f.from, f.to)
-		var centre := region.cell_to_world(Vector3(f.from + f.to) * 0.5)
+		var centre := region.cell_to_world(Vector3((f.from as Vector3i) + (f.to as Vector3i)) * 0.5)
 		deeds.emit(MatterDeeds.Kind.BUILDING_DAMAGED, at.act, at.agent, [f.owner], centre, lost, at.instruments,
 			"Blame", 25.0)
 		building_damaged.emit(f.name, f)
@@ -152,26 +152,26 @@ func _check_opening(o: Dictionary) -> void:
 	var c := region.count_box(o.from, o.to, 1)
 	var clear := 1.0 - float(c.solid) / maxf(1.0, float(c.total))
 	o.clear = clear
-	if clear >= OPEN_CLEAR * 0.75 and not o.open:
+	if clear >= OPEN_CLEAR * 0.75 and not bool(o.open):
 		# most of the leaf is gone: fittings it held (straps, nails, a latch) fall before we judge the gap
-		o.fallen = int(o.get("fallen", 0)) + region.settle_unsupported(o.from - Vector3i(0, 0, 1), o.to + Vector3i(0, 0, 1))
+		o.fallen = int(o.get("fallen", 0)) + region.settle_unsupported((o.from as Vector3i) - Vector3i(0, 0, 1), (o.to as Vector3i) + Vector3i(0, 0, 1))
 	elif o.open:
 		# after the gap opens the frame keeps burning: bits of leaf and frame left floating fall about once a second
 		# (a margin around the opening, so a frame still tied into the wall stays put)
 		o.settle_k = int(o.get("settle_k", 0)) + 1
 		if int(o.settle_k) % 6 == 0:
 			var m := Vector3i(3, 3, 1)
-			o.fallen = int(o.get("fallen", 0)) + region.settle_unsupported(o.from - m, o.to + m)
+			o.fallen = int(o.get("fallen", 0)) + region.settle_unsupported((o.from as Vector3i) - m, (o.to as Vector3i) + m)
 	var now_open := clear >= OPEN_CLEAR and has_window(o)
-	if now_open and not o.open:
+	if now_open and not bool(o.open):
 		o.open = true
 		var at := _attribution(o.from, o.to)
 		o.agent = at.agent
 		o.act = at.act
 		route_opened.emit(o.name, o)
-		if o.base_solid > 0 and at.agent != 0:
+		if float(o.base_solid) > 0 and float(at.agent) != 0:
 			deeds.emit(MatterDeeds.Kind.VANDALISM, at.act, at.agent, [o.owner],
-				region.cell_to_world(Vector3(o.from + o.to) * 0.5), clear, at.instruments, "Blame", 25.0)
+				region.cell_to_world(Vector3((o.from as Vector3i) + (o.to as Vector3i)) * 0.5), clear, at.instruments, "Blame", 25.0)
 	elif not now_open and o.open:
 		o.open = false
 		route_closed.emit(o.name, o)
@@ -219,7 +219,7 @@ func _scan_fires() -> void:
 	var spots := region.hot_spots(64)
 	var seen := {}
 	for s: Dictionary in spots:
-		if s.w < FIRE_MIN_W:
+		if float(s.w) < FIRE_MIN_W:
 			continue
 		var col: Color = s.color
 		if col.r < 0.8 or col.b > 0.6:    # hot glow / flame colours only (not ice-blue arcs or emissive motes)
@@ -243,7 +243,7 @@ func _scan_fires() -> void:
 			seen[fid] = s
 		elif float(s.w) > float((seen[fid] as Dictionary).w):
 			seen[fid] = s
-		f.w += s.w
+		f.w = float(f.w) + float(s.w)
 		f.out_ticks = 0
 	# A fire is where it burns now (its strongest spot this scan), not where it was first seen: it moves as it
 	# spreads, and the bucket crew (FireResponse) throws at `pos`.
@@ -251,8 +251,8 @@ func _scan_fires() -> void:
 		fires[id].pos = (seen[id] as Dictionary).pos
 	for id: int in fires.keys():
 		if not seen.has(id):
-			fires[id].out_ticks += 1
-			if fires[id].out_ticks >= 4:      # two seconds dark
+			fires[id].out_ticks = int(fires[id].out_ticks) + 1
+			if float(fires[id].out_ticks) >= 4:      # two seconds dark
 				var f: Dictionary = fires[id]
 				fires.erase(id)
 				deeds.emit_event(&"FireOut", f.pos, {fire = id, fought_by = f.fought_by.keys()})

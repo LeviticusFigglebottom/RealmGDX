@@ -642,11 +642,13 @@ func tick(dt: float, players: Array = []) -> void:
 				_pose_rate(a, eyes)
 				if a.anim != null:
 					a.anim.plant_on = a.pose_every == 1      # feet planted only where they are seen up close
-				if a.pose_accum + dt < a.pose_wait and a.anim != null and not a.anim.setting_off(a.speed_now):
+				if a.pose_accum + dt < a.pose_wait and a.anim != null and (a.rig.overlooked or not a.anim.setting_off(a.speed_now)):
 					a.pose_accum += dt              # this frame's time joins the next pose
 					a.rig.position = a.pos
 					a.rig.rotation.y = a.yaw
-					if a.speed_now > 0.0 and a.pose_wait < LEGS_BEYOND_S and a.anim != null:
+					if a.rig.overlooked:
+						continue
+					if a.speed_now > 0.0 and a.pose_wait < (GLIDE_LEGS_S if a.rig.glides else LEGS_BEYOND_S) and a.anim != null:
 						a.anim.legs_on(a.rig, dt)
 					continue
 				var tq := Time.get_ticks_usec()
@@ -693,8 +695,10 @@ func _pose_rate(a: Agent, eyes: Array) -> void:
 	for p_v: Variant in eyes:
 		var p := p_v as Vector3
 		d = minf(d, Vector2(a.pos.x - p.x, a.pos.z - p.z).length())
-	a.pose_wait = pose_step(d, a.speed_now > 0.0)
-	a.pose_every = 1 if a.pose_wait <= 0.0 else (2 if d <= POSE_THIRD_M else 3)
+	a.pose_wait = pose_step_gliding(d, a.speed_now > 0.0) if a.rig.glides else pose_step(d, a.speed_now > 0.0)
+	if a.rig.overlooked:
+		a.pose_wait = OVERLOOKED_S
+	a.pose_every = 1 if a.pose_wait <= 0.0 or d <= POSE_FULL_M else (2 if d <= POSE_THIRD_M else 3)
 
 
 const LEGS_BEYOND_S := 0.08         # a walker posed this seldom (past 60 m) has no legs of their own between poses
@@ -710,6 +714,20 @@ static func pose_step(dist: float, walking: bool) -> float:
 	if walking:
 		return 0.064 if dist <= 60.0 else LEGS_BEYOND_S
 	return 0.064 if dist <= 45.0 else 0.097
+
+
+## The same for a figure that glides from pose to pose (VoxelRig.glide): drawn on its way in every frame, so it need not
+## be posed in every one but where a hand's breadth is seen. A crowd's bodies are most of what a square costs.
+const GLIDE_FULL_M := 6.0
+const GLIDE_LEGS_S := 0.1            # gliding walkers this side of sixty metres have their feet set down in every frame
+const OVERLOOKED_S := 0.4            # nobody sees them (CrowdRig): the walk's clock goes on, no more
+
+static func pose_step_gliding(dist: float, walking: bool) -> float:
+	if dist <= GLIDE_FULL_M:
+		return 0.0
+	if dist <= POSE_THIRD_M:
+		return 0.047 if walking else 0.064
+	return 0.064 if walking and dist <= 60.0 else 0.13
 
 
 ## The players as StepAside's movers, with their pace.
@@ -1126,7 +1144,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	a.anim.sit = &"sit" if sitting else &""
 	var pose := a.anim.evaluate(pdt)
-	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0)
+	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
 	var kind := a.pose_kind
 	if a.phase == PH_WALK:
 		kind = &""
@@ -1150,6 +1168,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	if a.held_l == &"lantern":
 		ResidentPoses.apply(pose, &"lantern", a.t)
 	_head_look(a, pose, pdt, pts)
+	a.rig.glide(a.pose_wait + dt if a.pose_wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pose(pose)
 	a.draws += 1
 

@@ -28,7 +28,7 @@ static var _material: ShaderMaterial = null
 
 ## One shared material for every baked prop: all of them draw as one surface with one material.
 static func material() -> ShaderMaterial:
-	if _material == null:
+	if not is_instance_valid(_material):
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
 	return _material
@@ -42,7 +42,7 @@ static func material() -> ShaderMaterial:
 static func bake(root: Node3D, keep: Array = [], flatten := false, cast_shadow_min_radius := 0.0, visibility_end := 0.0) -> Dictionary:
 	var keep_set := {}
 	for k in keep:
-		if k != null:
+		if typeof(k) != TYPE_NIL:
 			keep_set[k] = true
 	return _bake(root, keep_set, {}, flatten, cast_shadow_min_radius, visibility_end)
 
@@ -318,7 +318,7 @@ static func _uses_material(mi: MeshInstance3D, mats: Dictionary) -> bool:
 static func _bake(root: Node3D, keep_set: Dictionary, pivot_set: Dictionary, flatten: bool, cast_shadow_min_radius: float,
 		visibility_end: float, held_mats: Dictionary = {}) -> Dictionary:
 	var stats := {"groups": 0, "merged": 0, "kept": 0}
-	if root == null:
+	if not is_instance_valid(root):
 		return stats
 	# pivot -> Array of [leaf, transform relative to the pivot]
 	var groups := {}
@@ -339,7 +339,7 @@ static func _bake(root: Node3D, keep_set: Dictionary, pivot_set: Dictionary, fla
 						order.append(pivot)
 					(groups[pivot] as Array).append([c, xf * (c as Node3D).transform])
 				continue
-			if c is VisualInstance3D or c.get_script() != null:
+			if c is VisualInstance3D or is_instance_valid(c.get_script()):
 				continue   # lights, labels, particles; a scripted node owns its children
 			if flatten and (c as Node3D).visible and not (c as Node3D).top_level and not pivot_set.has(c):
 				stack.append([c, pivot, xf * (c as Node3D).transform])
@@ -367,7 +367,7 @@ static func _bake(root: Node3D, keep_set: Dictionary, pivot_set: Dictionary, fla
 			var layers := first.layers
 			var gi := first.gi_mode
 			var mi := _merge(p, group)
-			if mi == null:
+			if not is_instance_valid(mi):
 				continue
 			mi.cast_shadow = shadow
 			mi.layers = layers
@@ -393,18 +393,18 @@ static func count_bakeable(root: Node) -> int:
 
 
 static func _mat_of(mi: MeshInstance3D, surface: int) -> Material:
-	if mi.material_override != null:
+	if is_instance_valid(mi.material_override):
 		return mi.material_override
 	var m := mi.get_surface_override_material(surface)
-	if m != null:
+	if is_instance_valid(m):
 		return m
-	return mi.mesh.surface_get_material(surface) if mi.mesh != null else null
+	return mi.mesh.surface_get_material(surface) if is_instance_valid(mi.mesh) else null
 
 
 static func _bakeable(mi: MeshInstance3D) -> bool:
-	if mi.get_child_count() > 0 or mi.get_script() != null or mi.mesh == null or not mi.visible or mi.top_level:
+	if float(mi.get_child_count()) > 0 or is_instance_valid(mi.get_script()) or not is_instance_valid(mi.mesh) or not mi.visible or mi.top_level:
 		return false
-	if mi.material_overlay != null or mi.transparency > 0.0 or mi.skin != null or not mi.skeleton.is_empty():
+	if is_instance_valid(mi.material_overlay) or mi.transparency > 0.0 or is_instance_valid(mi.skin) or not mi.skeleton.is_empty():
 		return false
 	if mi.visibility_range_begin > 0.0 or mi.visibility_range_end > 0.0:
 		return false
@@ -423,9 +423,9 @@ static func _bakeable(mi: MeshInstance3D) -> bool:
 
 
 static func _material_bakeable(m: Material) -> bool:
-	if m == null:
+	if not is_instance_valid(m):
 		return true   # the engine default: white, roughness 1
-	if not (m is StandardMaterial3D) or m.next_pass != null:
+	if not (m is StandardMaterial3D) or is_instance_valid(m.next_pass):
 		return false
 	var sm := m as StandardMaterial3D
 	if sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or sm.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL:
@@ -436,7 +436,7 @@ static func _material_bakeable(m: Material) -> bool:
 		return false
 	if sm.specular_mode != BaseMaterial3D.SPECULAR_SCHLICK_GGX or sm.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
 		return false
-	if sm.albedo_texture != null or sm.emission_texture != null or sm.grow or sm.proximity_fade_enabled:
+	if is_instance_valid(sm.albedo_texture) or is_instance_valid(sm.emission_texture) or sm.grow or sm.proximity_fade_enabled:
 		return false
 	if sm.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED:
 		return false
@@ -481,7 +481,7 @@ static func _merge(p: Node3D, group: Array) -> MeshInstance3D:
 			var emit := Color(0, 0, 0)
 			var use_vc := false
 			var vc_srgb := false
-			if m != null:
+			if is_instance_valid(m):
 				alb = m.albedo_color
 				rough = m.roughness
 				metal = m.metallic

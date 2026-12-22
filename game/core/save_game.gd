@@ -885,7 +885,7 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		if ver < cur_ver:
 			for step_v in range(ver, cur_ver):
 				var mname := "migrate_%s_v%d_to_v%d" % [tag, step_v, step_v + 1]
-				if not mig_map.has(mname):
+				if not bool(mig_map.has(mname)):
 					return _err("no_migration", "chunk '%s' v%d needs %s, which is not registered" % [tag, ver, mname])
 				var fn: Variant = mig_map[mname]
 				if fn is Callable:
@@ -977,7 +977,7 @@ static func _write_bytes_raw(path: String, data: PackedByteArray) -> String:
 		if mk != OK:
 			return "cannot create directory %s (err %d)" % [parent, mk]
 	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
+	if not is_instance_valid(f):
 		return "cannot open %s for write (err %d)" % [path, FileAccess.get_open_error()]
 	if at_step.is_valid():                 # a check that stops the program here: with half of the file written
 		f.store_buffer(data.slice(0, data.size() >> 1))
@@ -1089,7 +1089,7 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	var check := read_envelope(verify_bytes)
 	if not bool(check["ok"]):
 		DirAccess.remove_absolute(tmp_p)
-		return {"ok": false, "code": String(check["code"]), "error": "post-write validation failed: %s" % check["error"]}
+		return {"ok": false, "code": String(check["code"]), "error": "post-write validation failed: %s" % str(check["error"])}
 	if at_step.is_valid():
 		at_step.call("the new file is whole")
 
@@ -1503,7 +1503,7 @@ static func write_chronicle_v3(path: String, base_bytes: PackedByteArray, game_c
 	var abs_p := _abs_path(path)
 	var base_check := read_envelope(base_bytes)
 	if not bool(base_check["ok"]):
-		return {"ok": false, "code": String(base_check["code"]), "error": "Chronicle snapshot invalid: %s" % base_check["error"]}
+		return {"ok": false, "code": String(base_check["code"]), "error": "Chronicle snapshot invalid: %s" % str(base_check["error"])}
 	var base_env: Dictionary = base_check["envelope"]
 	var merged_chunks: Array = (base_env["chunks"] as Array).duplicate()
 	for c_v in game_chunks:

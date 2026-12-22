@@ -40,7 +40,7 @@ static func _dir_exists(p: String) -> bool:
 	if p == "":
 		return false
 	if p.begins_with("res://") or p.begins_with("user://"):
-		return DirAccess.open(p) != null
+		return is_instance_valid(DirAccess.open(p))
 	return DirAccess.dir_exists_absolute(p)
 
 
@@ -123,8 +123,54 @@ static func load_json(rel: String) -> Variant:
 	if DataPacks.is_active():
 		var layered := DataPacks.overlaid_rel(path(rel))
 		if layered != "":
-			return DataPacks.load_json(layered)
-	return load_core_json(rel)
+			return _with_country(rel, DataPacks.load_json(layered))
+	return _with_country(rel, load_core_json(rel))
+
+
+# ------------------------------------------------------------------ the country's own biomes
+
+## Whether journeys have the country round Belorgard (world/region): the one switch, ValleyWorld.region_on() reads it here.
+static func country_on() -> bool:
+	return OS.get_environment("REALM_REGION") == "1"
+
+
+## The country knows biomes the registry (data/biomes) does not list (data/world/region_registry.json, region_biomes/<id>.json). The
+## Chronicle reads the registry itself, so what it made of a seed, and every world saved, stays as it was. With the country on every
+## system that asks for the list gets them too; a single one is found by its id at any time.
+static func _with_country(rel: String, doc: Variant) -> Variant:
+	if not rel.contains("biomes/"):
+		return doc
+	var p := path(rel)
+	if p.get_base_dir().simplify_path() != biomes_dir().simplify_path():
+		return doc
+	if p.get_file() == "_index.json":
+		if country_on() and doc is Dictionary:
+			var out := (doc as Dictionary).duplicate()      # a layered document is the resolver's own
+			var list: Array = (out.get("biomes", []) as Array).duplicate()
+			var known := list.map(func(e: Variant) -> String: return String((e as Dictionary).get("id", "")) if e is Dictionary else "")
+			for e: Variant in country_registry().get("add", []):
+				if not String((e as Dictionary).get("id", "")) in known:      # a pack may list one of them itself
+					list.append(e)
+			out["biomes"] = list
+			return out
+		return doc
+	if doc == null and not p.get_file().begins_with("_"):
+		return load_json("world/region_biomes/" + p.get_file())      # layered like any other: a pack changes them there
+	return doc
+
+
+## For readers that open a biome's file by its path: the country's own copy when data/biomes has none.
+static func biome_file(p: String) -> String:
+	if FileAccess.file_exists(p) or p.get_base_dir().get_file() != "biomes":
+		return p
+	var own := p.get_base_dir().get_base_dir().path_join("world/region_biomes").path_join(p.get_file())
+	return own if FileAccess.file_exists(own) else p
+
+
+## data/world/region_registry.json: {add: registry entries, placement: {id: wider envelopes}}.
+static func country_registry() -> Dictionary:
+	var v: Variant = load_json("world/region_registry.json")
+	return v if v is Dictionary else {}
 
 
 ## The file exactly as shipped, never layered. For the pack resolver itself and for tools that compare.

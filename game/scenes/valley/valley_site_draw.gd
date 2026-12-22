@@ -199,7 +199,7 @@ static func _cut_surfaces(surfs: Array, boxes: Array) -> Dictionary:
 	for sf: Dictionary in surfs:
 		var a: Array = (sf.arrays as Array).duplicate()
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if typeof(a[Mesh.ARRAY_INDEX]) != TYPE_NIL else PackedInt32Array()
 		var tri_n := ix.size() / 3 if not ix.is_empty() else v.size() / 3
 		var keep := PackedInt32Array()
 		for t in tri_n:

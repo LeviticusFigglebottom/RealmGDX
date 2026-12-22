@@ -659,6 +659,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.tier_rules = tr
 	b.sid = sid
 	b.wealth = wealth
+	b.lk = knobs.get("look", {})
 	b.plots = plots
 	b.style = {"culture": culture, "biome": String(hm.get("biome", "")), "wealth": wealth}
 	# ---- what it holds: the plan's works, the trade's, a landmark, an inn; and its homes.
@@ -1630,7 +1631,12 @@ class Build:
 	func setup_looks(pf: Dictionary, tr: Dictionary, cplan: Dictionary, s: int, ent: int) -> void:
 		looks = (cr.get("looks", []) as Array).map(func(x: Array) -> Dictionary: return {"walls": String(x[0]), "roof": String(x[1])})
 		if looks.is_empty():
-			looks = SettlementPlanner.looks_for(r, String(style["biome"]), String(pf["trade"]), s, ent)
+			looks = SettlementPlanner.looks_for(r, String(style["biome"]), String(pf["trade"]), s, ent, lk, String(pf["culture"]))
+		elif LookKnobs.num(lk, "variety") < 1.0:
+			looks = looks.slice(0, maxi(1, int(roundf(float(looks.size()) * LookKnobs.num(lk, "variety")))))
+		var lk_b := LookKnobs.of_building(lk)
+		if not lk_b.is_empty():
+			style["k"] = lk_b
 		dwealth = tr.get("district_wealth", {})
 		rebuilt = cr.get("rebuilt_look", tr.get("district_rebuilt_look", {}))
 		for q0: Variant in cplan.get("quarters", []):
@@ -1644,7 +1650,21 @@ class Build:
 			# A recent sack still shows: shells among the rebuilt houses, fewer as the years go.
 			ash_p = clampf(0.3 - 0.012 * float(int(cplan.get("year", 0)) - burned_since), 0.0, 0.3)
 
+	var lk: Dictionary = {}               # LookKnobs: only the rules moved off their defaults
 	var few := false                      # a hamlet: its houses take the looks in turn, no street of a kind
+
+	## How rich a building stands: its people's wealth and its district's; content.contrast and content.variety pull it further.
+	func _wealth_at(d: String, role: String, p: Vector2, n: int) -> int:
+		var dw := int(dwealth.get(d, 0))
+		if lk.has("contrast"):
+			var contrast := LookKnobs.num(lk, "contrast")
+			dw = int(roundf(float(dw) * contrast))
+			if role == "home" and few and contrast > 1.0:
+				# A hamlet has no districts: the houses nearest its heart stand richer, the last ones poorer.
+				dw += int(roundf((0.5 - clampf(p.distance_to(g.c) / maxf(reach, 1.0), 0.0, 1.0)) * 2.0 * (contrast - 1.0) * 1.5))
+		if role == "home" and LookKnobs.num(lk, "variety") > 1.0:
+			dw += int(roundf((RealmRng.draw_f01(g.cx.s, g.cx.ent, C_LOOK, 12000 + n) * 2.0 - 1.0) * (LookKnobs.num(lk, "variety") - 1.0) * 1.2))
+		return clampi(wealth + dw, 0, 3)
 
 	## A house's look: the oldest looks at the heart, the newest at the rim; a share strays, as people rebuild.
 	func look_at(p: Vector2, n: int) -> Dictionary:
@@ -1791,7 +1811,7 @@ class Build:
 		var bid := "%s_b%d" % [sid, n]
 		var d := String(extra.get("district", district_at(pos)))
 		var bst := style.duplicate()
-		var w := clampi(wealth + int(dwealth.get(d, 0)), 0, 3)
+		var w := _wealth_at(d, role, pos, n)
 		bst["wealth"] = w
 		var look := {}
 		if (r["looks"]["models"] as Array).has(model):

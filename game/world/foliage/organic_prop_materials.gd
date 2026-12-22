@@ -51,10 +51,10 @@ static var _shader_cache: Dictionary = {}
 static func _load_shader(path: String) -> Shader:
 	if _shader_cache.has(path):
 		var cached: Shader = _shader_cache[path]
-		if cached != null:
+		if is_instance_valid(cached):
 			return cached
 	var sh := ResourceLoader.load(path) as Shader
-	if sh == null:
+	if not is_instance_valid(sh):
 		push_error("OrganicPropMaterials: failed to load shader at %s" % path)
 		return null
 	_shader_cache[path] = sh

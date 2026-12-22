@@ -56,7 +56,7 @@ static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 	var k := key_of(id, outfits)
 	_lock.lock()
 	var m: CreatureModel = _models.get(k)
-	if m == null:
+	if not is_instance_valid(m):
 		var spec := spec_of(id, outfits)
 		if spec.is_empty():
 			push_error("CreatureLibrary: no creature %s" % id)
@@ -65,9 +65,9 @@ static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 			var path := baked_path(k)
 			if use_baked and ResourceLoader.exists(path):
 				var b := ResourceLoader.load(path) as CreatureModel
-				if b != null and b.source == src:
+				if is_instance_valid(b) and b.source == src:
 					m = b
-			if m == null:
+			if not is_instance_valid(m):
 				m = build(k, spec)
 				m.source = src
 				built += 1

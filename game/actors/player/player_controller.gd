@@ -625,9 +625,24 @@ static func _layer_all(n: Node, layers: int) -> void:
 		_layer_all(c, layers)
 
 
+var _helm: HelmView = null
+
+
+## The sight slit of a closed helm (combat.helmet_vision), while this player's own eyes are the camera.
+func _update_helm() -> void:
+	var on := view == &"fp" and cam.is_current() and not actor.is_down() and bool(actor.config.get("combat.helmet_vision", true)) \
+		and actor.rig != null and HelmView.closed(actor.rig.desc)
+	if on and _helm == null:
+		_helm = HelmView.new()
+		add_child(_helm)
+	if _helm != null and _helm.visible != on:
+		_helm.visible = on
+
+
 func _update_vm(dt: float) -> void:
 	if vm == null or cam == null:
 		return
+	_update_helm()
 	if actor.weapon != _weapon_seen:
 		_weapon_seen = actor.weapon
 		if actor.weapon:

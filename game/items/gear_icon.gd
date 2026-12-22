@@ -25,7 +25,7 @@ static var _has := {}
 
 
 static func key_of(it: ItemModel) -> String:
-	if it == null:
+	if not is_instance_valid(it):
 		return ""
 	var own := GearCatalog.icon_key(it)
 	if own != "" and has(own):
