@@ -57,8 +57,8 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| runner | - | - | handed off (see Handoff above); nothing running | - | - |
-| answered | - | - | 19 RES and 3 addenda today, listed in the Handoff | - | war band tick and valley_mounts PERF are timing on this box; draw_call_count MillBank/MillQuay MultiMeshes without a box (prod-nature a215626b) |
+| runner | - | - | new session, toolchain building | - | - |
+| running | claude/prod-burnt | 101c415c | 174002_dungeons | - | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -105,3 +105,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - heartbeat 2026-12-22 17:09 UTC
 - 2026-12-22 17:32 UTC: HANDOFF written at the top (INBOX 10:40 and 10:45 ET). 173008_weapons left in the queue, unbegun. GT3 ends.
 - heartbeat 2026-12-22 17:32 UTC
+- 2026-12-22 17:42 UTC: new session started (GT3, INBOX 13:35 ET read). GT3 takes 1222_174002_dungeons (test_p5_rank_manor_scene on prod-burnt 101c415c), then the slow suites of claude/trial-stage3 4822f529. Skipped as older than 12:00 ET and unbegun: 094244_look, 100708_perf-town2, 122929_look.
