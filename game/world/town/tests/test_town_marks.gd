@@ -153,14 +153,17 @@ func _go() -> void:
 	m7.set_roll(t7, HOUSES)
 	s7.chronicle.call(&"debug_ignite", t7, 90, 0)
 	var at7 := ""
+	var unharmed := -1
 	for i in 72:
 		_run_hours(s7, 1)
 		m7.sync(t7, _tick(s7))
 		if at7 == "" and m7.burning_house(t7) != "":
 			at7 = m7.burning_house(t7)
 			m7.live_fire_out(t7, at7, 12)
+			m7.live_fire_out(t7, at7, 0)          # (its site is dropped and says so once more)
+			unharmed = int(m7.house(t7, at7).live)
 	var stand: Array = m7._ids(t7).filter(func(id: String) -> bool: return String(m7.house(t7, id).state) == "burnt")
-	_ok("TM7", at7 != "" and String(m7.house(t7, at7).get("state", "")) == "scorched" and stand.is_empty(),
+	_ok("TM7", at7 != "" and String(m7.house(t7, at7).get("state", "")) == "scorched" and unharmed == 12 and stand.is_empty(),
 		"a fire of the usual strength, fought before his eyes: %s is only scorched, though the Chronicle lost %d dwellings, and no other house fell (%s)" % [at7, _ruined(s7, t7), str(stand)])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	quit(1 if _f > 0 else 0)

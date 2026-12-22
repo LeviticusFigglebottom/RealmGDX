@@ -144,7 +144,7 @@ func set_burning(town: int, id: String, how: int, by: String, tick: int) -> void
 func live_fire_out(town: int, id: String, how: int) -> void:
 	var h := house(town, id)
 	if not h.is_empty() and String(h.state) == "burning":
-		h["live"] = clampi(how, 0, 100)
+		h["live"] = maxi(int(h.get("live", -1)), clampi(how, 0, 100))      # (told again as its site is dropped: it is no less lost)
 
 
 ## The fire in `id` is out. A ruin is told to the Chronicle as the deed of player `slot` (-1: nobody's, and then nobody pays), on a

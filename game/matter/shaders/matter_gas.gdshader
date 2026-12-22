@@ -66,3 +66,10 @@ void fragment() {
 	EMISSION = COLOR.rgb * v_emit;
 	ALPHA = a;
 }
+
+// Smoke over a fire hardly takes the fire's light: lit in full it stood as cream squares before the flames and hid them.
+// Daylight and moonlight fall on it whole; lamps and fires a sixth.
+void light() {
+	float k = LIGHT_IS_DIRECTIONAL ? 1.0 : 0.16;
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR * k / PI;
+}

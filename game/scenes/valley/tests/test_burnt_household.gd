@@ -4,6 +4,7 @@ extends SceneTree
 ##   BH2  its house a ruin: they all sleep at the tavern, no one else has moved
 ##   BH3  raised again: at noon two of them are at work on their own house, facing it; they still sleep at the tavern
 ##   BH7  with a ladder at the scaffold the first of them is up on the planks, and climbs down before he walks away
+##   BH8  the scaffold is gone while he is up: he is on the ground at once
 ##   BH4  whole: they are home again, nobody hammers
 ##   BH5  the town's reasons say ruins as long as the burnt house stands before their eyes, and not after (nor before)
 ##   BH6  planted: with the record unbound the ruin changes nobody's bed
@@ -91,7 +92,14 @@ func _go() -> void:
 			flew = maxf(flew, Vector2(w.pos.x - foot.x, w.pos.z - foot.z).length())
 	_ok("BH7", on_top < 0.05 and not_at_once > 1.5 and flew < 0.75 and w.climb <= 0.0 and w.pos.distance_to(foot) > 0.5 and absf(w.pos.y - r.places.ground(Vector2(w.pos.x, w.pos.z)).y) < 0.05,
 		"the first of them works on the planks (%.2f m from the spot), climbs down before he goes, and never walks on air (%.2f m)" % [on_top, flew])
-	r.house_ladder = Callable()
+	r._begin(w, r.plan_of(w, 12 * 60, false), true)
+	for i in 300:
+		r._tick_agent(w, 1.0 / 60.0)
+	var high: float = w.pos.y - foot.y
+	r.house_ladder = Callable()                  # the scaffold is taken down with him on it
+	r._begin(w, r.plan_of(w, 20 * 60, false), false)
+	r._tick_agent(w, 1.0 / 60.0)
+	_ok("BH8", high > 1.5 and absf(w.pos.y - foot.y) < 0.05, "the scaffold gone he stands below at once, not in the air (%.2f m up before, %.2f after)" % [high, w.pos.y - foot.y])
 	var keep: Callable = r.house_state
 	r.house_state = Callable()
 	_ok("BH6", folk.all(func(a: Variant) -> bool: return r.lodging_of(a) == HOUSE), "planted: without the record they would sleep in the ruin")

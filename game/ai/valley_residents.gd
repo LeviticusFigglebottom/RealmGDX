@@ -781,6 +781,8 @@ func _on_ladder(a: Agent, dt: float) -> bool:
 		if a.activity != RAISING:
 			a.perch = {}
 		return false
+	if not up and (not house_ladder.is_valid() or (house_ladder.call(String(a.person.get("home", ""))) as Dictionary).is_empty()):
+		a.climb = 0.0                         # the scaffold is gone from under him: he stands below, not in the air
 	a.climb = move_toward(a.climb, 1.0 if up else 0.0, dt / CLIMB_S)
 	var foot: Vector3 = places.ground(Vector2(a.perch.foot.x, a.perch.foot.z))
 	var top: Vector3 = a.perch.top
