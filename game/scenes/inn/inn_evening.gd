@@ -3255,8 +3255,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"pause"):
-		if (panel != null and panel.visible) or (world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())):
+		if (panel != null and panel.visible) or (world_hud != null and world_hud.is_any_modal_open()):
 			return
+		for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):   # windows outside the scene: the waypost's journal
+			if bool(n.call(&"back_is_taken")):
+				return
 		if menu != null:
 			menu.open()
 			get_viewport().set_input_as_handled()
