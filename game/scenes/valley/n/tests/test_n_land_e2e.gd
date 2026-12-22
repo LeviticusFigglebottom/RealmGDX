@@ -323,13 +323,17 @@ func _play(lv: LivingValley) -> void:
 	var meat0 := s.surfaces.goods_of(slot, &"meat_fish")
 	var t1 := land.now_minutes()
 	var kills := 0
-	for _i in 3:
+	var hunts := 0
+	# lane N clock: hunt on until there is meat enough for the glut check below (at least 3 hunts, at most 8). The
+	# draws are keyed by the tick, so a fixed 3 hunts only passed while one night moved the Chronicle two days.
+	while hunts < 3 or (s.surfaces.goods_of(slot, &"meat_fish") < meat0 + 4 and hunts < 8):
 		await _rest_breath(lv, 40.0)
 		r = await _press(land, "hunt")
 		kills += 1 if int(r.get("qty", 0)) > 0 else 0
+		hunts += 1
 	_ok("HUNT", "hunting takes the hours and brings meat (or the deer are a thicket ahead)",
-		land.now_minutes() - t1 >= 3 * int(ValleyLand.cfg("hunt")["hunt_min"]) and (kills == 0 or s.surfaces.goods_of(slot, &"meat_fish") > meat0),
-		"kills=%d meat %d -> %d wood=%d; last: %s" % [kills, meat0, s.surfaces.goods_of(slot, &"meat_fish"), land.stock("hunt"), String(r.get("line", ""))])
+		land.now_minutes() - t1 >= hunts * int(ValleyLand.cfg("hunt")["hunt_min"]) and (kills == 0 or s.surfaces.goods_of(slot, &"meat_fish") > meat0),
+		"hunts=%d kills=%d meat %d -> %d wood=%d; last: %s" % [hunts, kills, meat0, s.surfaces.goods_of(slot, &"meat_fish"), land.stock("hunt"), String(r.get("line", ""))])
 	await _leave(land)
 
 	# MARKET again: the meat on top of the fish gluts Meat & Fish past the mark; the buyer says so, the journal has it.
