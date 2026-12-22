@@ -52,6 +52,7 @@ func _run() -> void:
 
 ## What a near person costs the main thread each frame: the pose alone, and what lives on top of it (face, hair, skirts).
 func _living() -> void:
+	VoxelRig.by_hand = true
 	var rigs: Array[CrowdRig] = []
 	for i in 12:
 		var rd := NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 31 + i * 77, role = &"commoner", sex = &"m" if i % 2 == 0 else &"f"}))
@@ -89,7 +90,7 @@ func _levels(roles: Array) -> void:
 		var m := FigureModel.new()
 		if not m.sculpt.plan(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 7919 + i * 31, role = roles[i], sex = &"m" if i % 2 == 0 else &"f", age_band = &"adult"}))):
 			return
-		var all := PackedInt32Array(range(RigParts.BONES.size()))
+		var all := FigureModel._dressed(PackedInt32Array(range(RigParts.BONES.size())))
 		for l in 3:
 			var arr: Array = m._grids().call(&"bake", all, 1 << l, PackedInt32Array(), true)
 			tri[l] += (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3

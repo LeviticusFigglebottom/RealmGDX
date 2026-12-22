@@ -62,15 +62,20 @@ void FigureCloth::need(const PackedVector3Array &p, float *a, float *b) const {
 		Vector3 at;
 		float r;
 	};
-	Round high[6], deep[6];
+	Round high[6], deep[14];
 	for (int l = 0; l < 2; l++) {
 		const Vector3 hip = p[l * 3], knee = p[l * 3 + 1], ankle = p[l * 3 + 2];
 		high[l * 3] = { hip.lerp(knee, 0.6f), thigh * 1.08f };
 		high[l * 3 + 1] = { knee, thigh };
 		high[l * 3 + 2] = { knee.lerp(ankle, 0.35f), shin };
-		deep[l * 3] = { knee.lerp(ankle, 0.4f), shin };
-		deep[l * 3 + 1] = { knee.lerp(ankle, 0.75f), shin };
-		deep[l * 3 + 2] = { ankle, shin };
+		Round *q = deep + l * 7;
+		q[0] = { knee.lerp(ankle, 0.2f), shin };
+		q[1] = { knee.lerp(ankle, 0.45f), shin };
+		q[2] = { knee.lerp(ankle, 0.75f), shin };
+		q[3] = { ankle, shin * 0.7f };
+		q[4] = { hip.lerp(knee, 0.6f), thigh * 1.08f }; // under a short skirt's bend there is still thigh
+		q[5] = { hip.lerp(knee, 0.8f), thigh * 1.04f };
+		q[6] = { knee, thigh };
 	}
 	float rest_a[PANELS], rest_b[PANELS], want[PANELS];
 	Vector3 d[PANELS], w[PANELS], k[PANELS];
@@ -194,7 +199,24 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 		const float t = (float)i * 6.2831853f / (float)PANELS;
 		const Vector3 d(std::sin(t), 0.0f, std::cos(t)), axis(d.z, 0.0f, -d.x);
 		const Vector3 w = on(i, 0), k = on(i, 1);
-		const Basis ba(axis, -at_a[i]), bb(axis, -at_b[i]);
+		Basis ba(axis, -at_a[i]), bb(axis, -at_b[i]);
+		// A lap is no wider than the knees in it: the panels beside a lifted one are gathered in toward the leg.
+		const float lift = clampf((at_a[i] - 0.55f) / 0.6f, 0.0f, 1.0f);
+		if (lift > 0.0f && std::fabs(d.x) > 0.1f) {
+			const Vector3 arm = ba.xform(k - w);
+			const float reach = std::sqrt(arm.x * arm.x + arm.z * arm.z);
+			float knee = 0.0f;
+			for (int l = 0; l < 2; l++) {
+				knee = std::max(knee, legs[l * 3 + 1].x * (d.x > 0.0f ? 1.0f : -1.0f));
+			}
+			const float want = (knee + thigh) * (d.x > 0.0f ? 1.0f : -1.0f) - w.x;
+			if (reach > 0.05f && std::fabs(want) < std::fabs(arm.x) && std::fabs(want) < reach) {
+				const float now = std::atan2(arm.x, arm.z), front = arm.z >= 0.0f ? std::asin(want / reach) : (d.x > 0.0f ? (float)M_PI : -(float)M_PI) - std::asin(want / reach);
+				const Basis yaw(Vector3(0, 1, 0), (front - now) * lift);
+				ba = yaw * ba;
+				bb = yaw * bb;
+			}
+		}
 		const Transform3D ta(ba, w - ba.xform(w));
 		const Transform3D tb(bb, ta.xform(k) - bb.xform(k));
 		out[i] = ta;

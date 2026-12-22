@@ -45,6 +45,38 @@ static func skin(arr: Array, xf: Dictionary) -> PackedFloat32Array:
 	return out
 
 
+## The body as the animator has it: anim=walk:<m/s>:<moment> or sit, idle:<seconds of manners>; the skirts as the rig hangs them.
+func _played(rd: Dictionary, xf: Dictionary, what: String) -> void:
+	rd = rd.duplicate()
+	rd["figure_model"] = FigureModel.make(rd, false)
+	var rig := VoxelRig.new()
+	rig.build(rd, null, null)
+	root.add_child(rig)
+	await process_frame
+	var an := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
+	an.on_floor = true
+	var kind := what.get_slice(":", 0)
+	var speed := float(what.get_slice(":", 1)) if kind == "walk" else 0.0
+	an.speed = speed
+	an.local_vel = Vector3(0, 0, speed)
+	an.sit = &"sit" if kind == "sit" else &""
+	for i in 60 + int(what.get_slice(":", 2)):
+		var pose := NpcAssembler.apply_posture(an.evaluate(1.0 / 60.0), rd.look, kind == "sit", 7.0)
+		if kind == "idle":
+			IdleManners.apply(pose, rd.look, float(what.get_slice(":", 1)))
+		rig.set_pose(pose)
+		rig.sync_skin(1.0 / 60.0)
+	for i in rig._skin_last.size():
+		xf[i] = rig._skin_last[i]
+	for e in FigureOps.EXTRA.size():
+		xf[15 + e] = xf[FigureOps.bone_index(FigureSculpt.parent_of(FigureOps.EXTRA[e]))]
+	if rig._cloth != null:
+		var p: Array = rig._cloth.call(&"panels")
+		for i in 16:
+			xf[FigureOps.bone_index(&"panel_0a") + i] = (xf[0] as Transform3D) * (p[i] as Transform3D)
+	rig.queue_free()
+
+
 ## Legs in a stride (degrees the right thigh is forward, the left as far back; over 60 both forward: he sits), and the skirts.
 static func _stride(m: FigureModel, xf: Dictionary, deg: float) -> void:
 	var j := m.sculpt.joints
@@ -83,6 +115,7 @@ func _run() -> void:
 		if kv.size() == 2:
 			o[kv[0]] = kv[1]
 	FigureModel.enabled = true
+	VoxelRig.by_hand = true
 	var sd := int(o.seed)
 	var ds: Array = []
 	match String(o.set):
@@ -138,6 +171,8 @@ func _run() -> void:
 					xf[b] = Transform3D(Basis.IDENTITY, m.sculpt.joints[b] / 16.0)
 				for e in FigureOps.EXTRA.size():
 					xf[15 + e] = Transform3D(Basis.IDENTITY, m.sculpt.joints[15 + e] / 16.0)
+				if o.has("anim"):
+					await _played(d[1], xf, String(o.anim))
 				if o.has("stride"):
 					for e: String in String(o.stride).split(","):
 						_stride(m, xf, float(e))

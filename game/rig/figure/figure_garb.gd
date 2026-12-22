@@ -214,6 +214,7 @@ static func _ground(sp: FigureSpec, row: Dictionary, sd: int) -> void:
 	if out.legs == "bare":
 		out.bare_legs = true
 	if out.feet in ["bare", "sandals"]:
+		out.bare_legs = out.get("bare_legs", false) or out.garb in ["robe", "dress"]
 		out.clogs = false
 		out.mats.erase(&"boot")
 	elif not out.mats.has(&"boot") and out.feet != "":
@@ -462,6 +463,9 @@ func over() -> void:
 		o.loft(TORSO, iron, 0, 9, [[ty + 2.5, 0, 0.05, 3.5 * kw + b.st * 0.4, 2.55 + b.st * 0.4], [tt - 3.8, 0, 0.12, 4.25 * kw, 3.0], [tt - 2.2, 0, 0.0, 4.2 * kw, 2.75], [tt - 1.2, 0, -0.1, 3.0 * kw, 2.1]])
 		o.loft(TORSO, iron, 0, 9, [[ty + 2.4, 0, 0.05, 3.6 * kw + b.st * 0.4, 2.65 + b.st * 0.4], [ty + 2.8, 0, 0.05, 3.6 * kw + b.st * 0.4, 2.65 + b.st * 0.4]], {shade = -0.8})
 		_skirt_flaps(iron, iron)
+	if s.pieces.get("mail_shirt", false):
+		# the mail climbs to its own collar: no trough between the neck and the shoulder plates
+		o.loft(TORSO, b.m(&"mail"), 0, 3, [[tt - 1.3, 0, -0.1, b.half - 1.2, 2.3], [tt - 0.05, 0, -0.2, 2.35, 1.9]], {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 	if has("sun_disc"):
 		_disc(0.0, tt - 3.4, 1.05, au)
 	if has("bib"):

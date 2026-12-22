@@ -459,10 +459,13 @@ func _rims(f: FigureSculpt) -> Array:
 		for k in AZ:
 			var rim := -1.0
 			var band := -1.0
+			var cell: Array[float] = [-1.0, -1.0, -1.0]      # the cloth's last cell (three rows): where it ends inside a cell, the widest of it is the rim
 			for row in rows:
 				var c := row * AZ + k
 				if body[c] >= 0.0:
-					rim = body[c]
+					cell.push_front(body[c])
+					cell.resize(3)
+					rim = cell.max()
 				var hold := rim
 				if neck and worn[c] > 0.55:
 					hold = maxf(rim, worn[c])          # a band round the neck, or a beard over it; less than that is a root of beard inside it

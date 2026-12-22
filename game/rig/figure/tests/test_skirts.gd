@@ -28,6 +28,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	FigureModel.enabled = true
+	VoxelRig.by_hand = true
 	RigBake.material()
 	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	for w: Array in WHO:
@@ -98,7 +99,7 @@ func _judge(rig: VoxelRig, arr: Array, panels: Array, worst: Dictionary, at: Str
 	var w: PackedFloat32Array = arr[2]
 	var first := FigureOps.bone_index(&"panel_0a")
 	var out := PackedVector3Array()
-	for i in range(0, v.size(), 2):
+	for i in v.size():
 		var p := Vector3.ZERO
 		for j in 4:
 			var k := w[i * 4 + j]

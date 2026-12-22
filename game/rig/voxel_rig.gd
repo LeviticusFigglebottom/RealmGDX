@@ -545,10 +545,13 @@ func _process(dt: float) -> void:
 	sync_skin(minf(dt, 0.05))
 
 
+static var by_hand := false       # tests without a renderer: work out where the skin's bones go although nobody draws them
+
+
 ## Copies the bone nodes' transforms (relative to the rig) into the skin skeleton. Runs once a frame after
 ## everything that poses; call it yourself only when you pose and render in the same instant (captures).
 func sync_skin(dt := 0.0) -> void:
-	if not _skeleton.is_valid() or _body == null:
+	if _body == null or not (_skeleton.is_valid() or by_hand):
 		return
 	var g: Array[Transform3D] = []
 	g.resize(_bone_list.size())

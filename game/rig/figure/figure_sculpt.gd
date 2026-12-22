@@ -98,8 +98,8 @@ func cloth() -> Dictionary:
 		out.append((p.call(c[3 + i][0], 0, 0) as Vector3).x)
 		out.append((p.call(0, 0, c[3 + i][1]) as Vector3).z)
 	var g := float(ops.physique.get("gx", 1.0)) / 16.0
-	out.append(float(c[6]) * g + 0.034)      # the leg, the cloth and a finger of air
-	out.append(float(c[6]) * g + 0.026)
+	out.append(float(c[6]) * g + 0.044)      # the leg, the cloth and a finger of air
+	out.append(float(c[6]) * g + 0.032)
 	var legs := PackedVector3Array()
 	for sd: String in ["_r", "_l"]:
 		for b: String in ["upper_leg", "lower_leg", "foot"]:

@@ -159,7 +159,7 @@ func _skull() -> void:
 	# inside the collar and never swings a stump of neck out through the cloth.
 	var nr := neck_r(fem, child, stout) * 0.98 * float(o.physique.get("neck_k", 1.0))      # (a round neck in an eight-sided collar)
 	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.68, nr * 0.2, nr * 0.58), {shade = 0.35})
-	o.loft(HEAD, skin, 0, 2, [[h + 0.28, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
+	o.loft(HEAD, skin, 0, 2, [[h + 0.12, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	if f.hat == "bascinet" or f.get("sealed", false):
 		return                         # a closed helm holds no head: nothing of one can show
 	var cy := float(n.chin_y)
@@ -181,7 +181,7 @@ func _skull() -> void:
 		[h + 6.6, 0, 0.0, 1.3 * w, 1.1]], {k = 0.6})
 	# The profile: brow, the dip at the root of the nose, the nose, the mouth standing a little forward, the chin. Each of
 	# them stands off the plane of the cheeks.
-	var cz := (2.3 if not (fem or child) else (2.16 if fem else 2.02)) + jut
+	var cz := (2.3 if not (fem or child) else (2.11 if fem else 2.02)) + jut
 	var cr := 0.36 + cw * 0.3
 	o.ell(HEAD, skin, v(0, cy + 0.32, cz), Vector3(cr * 1.2, 0.5, 0.62), {k = 0.6})
 	o.ell(HEAD, skin, v(0, cy - 0.08, cz - 1.0), Vector3(cr * 1.5, 0.34, 0.9), {k = 0.4, shade = 0.2})        # under the chin the throat runs back into the neck

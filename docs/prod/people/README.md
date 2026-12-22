@@ -55,8 +55,13 @@ Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.p
   gaps in the teeth, age spots, weather, beard shadow. Nobody frowns at rest; each has one of eight resting tempers.
 - **Round heads.** The sculptor cuts the head bone as true curves with melted joins and light eased across a cell
   (`FigureSculptor.set_round`); metal keeps its planes. Hair is full tapering strands instead of slabs.
-- **What hangs moves** (`VoxelRig._sway_step`): long hair, tails, plaits, veils, beards and cloaks hang from a swaying bone; a
-  skirt is one cloth over two legs (`_skirt_step`), so a stride no longer tears it open. Near bodies only.
+- **What hangs moves** (`VoxelRig._sway_step`): long hair, tails, plaits, veils, beards and cloaks hang from a swaying bone, near
+  a camera only.
+- **A skirt is one cloth** (`gdx_figure/src/figure_cloth.cpp`, `FigureBody.skirt`). Gowns, robes, kilts, coats, aprons and tunic
+  hems are carved on a bone of their own (`skirt`, in the hips' space), no longer half on each thigh, and hung on eight panels
+  with a bend at the knee. The legs push the panels from inside, the cloth between two legs is stretched from one to the other,
+  and what is let go swings back; a lap is gathered in to the knees. It runs for everybody with a skirt at any distance, in C++.
+  Gate: `test_skirts.gd` (closed all round in walk, run and seat; no leg outside it; a skirt that does not move is caught).
 - **Bodies** (`RigPhysique.own`): height, shoulders, girth, weight and bearing by seed, people, calling and age.
 - **Idle manners** (`game/ai/idle_manners.gd`): 21 habits (folded arms, hands on hips, a purse weighed, a sore back, begging,
   prayer, a hand over the eyes), by calling and person.
