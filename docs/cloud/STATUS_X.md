@@ -1,8 +1,74 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
+## Handoff
+
+Written 2026-12-22 ~17:45 UTC at the lead's HANDOFF order (INBOX 10:40 ET). A stranger can go on from here.
+
+### Branches (full sha, base, state)
+
+| Branch | Sha | Base | State |
+| --- | --- | --- | --- |
+| `claude/cloud-x-voice` | `aa5df794e391ccf339ac60cb2d87f8791f11b253` | `cloud-z-all` `c43a2c12`, then merged `cloud-z-all` `1c1b1a158` | **WIP, all gates below green except two noted; not marked READY** (`cloud-z-all` has since moved to `fbef1350`: merge it first) |
+| `claude/cloud-x-voice-lint` | `161fe983bc7b12f287d94d134117758aa6ef375d` | `cloud-x-voice` `b7233447` | merged into `cloud-x-voice` |
+| `claude/cloud-x-voice-names` | `7dc6fbfbd43456a49fde7be8578425acfbdb836e` | same | merged |
+| `claude/cloud-x-voice-lines` | `973b02e22910135fffcba9f5a715010fd246a6a2` | same + lint | merged |
+| `claude/cloud-x-voice-text-valley` | `8d621f3fe57dfda4d16e7304adc1637625ac049f` | same + lint | merged |
+| `claude/cloud-x-voice-text-wide` | `3263aa6e122f0d8454cb3c49f1b4a7b357f14606` | same + lint | merged |
+| `claude/cloud-x-fix-forge` / `-fix-companions` / `-fix-crime` / `-fix-factions` / `-fix-defeat` | `20228c37` / `e1907613` / `95fb61f5` / `6d1da4cb` / `da7665e2` | `cloud-z-all` | READY, **all contained in `cloud-z-all`** (checked with `git merge-base --is-ancestor`) |
+| `claude/cloud-x-all` and parts 0-5 (`-reach`, `-skills`, `-factions`, `-companions`, `-property`, `-law`) | see the table below | trial-stage3 | merged earlier |
+
+### What the voice branch holds (INBOX 08:15 ET items 1-5)
+1. `docs/cloud/x/VOICE.md`: the style sheet (one rule, tone, never, one word per thing, kinds of text, names, the lint).
+2. `game/text/voice_words.gd` `VoiceWords.money/unit/count/fill`: money is one word per theme read from the lexicon (`data/themes/fantasy/dialogue/lexicon.json` `currency.major` now copper/coppers; a barter theme's `theme.json` unit). Text passes on the valley (`-text-valley`: `{price|money}` templates, every prompt `[@interact]`) and outside it (`-text-wide`: creator, items, hamlet, inn, dungeons, codex, quests). CT-hidden sims left alone.
+3. Names: `data/names/canon.json` (`realm-names-canon/1`), `game/people/valley_names.gd` filters every drawn pool; renames listed in `-voice-names`' commits (Orin Forge -> Orin Hartley, Torin Blackbow -> Torin Fairley, Hilda Hearthguard -> Hilda Brennick, Warden Aldric -> Warden Godwin, watchman Bram -> Ansel ...); ids unchanged; Belongard -> Belorgard (one stored id kept: `belongard_road_salt_escort`).
+4. Lines: `game/text/line_memory.gd` `LineMemory` (saved as PLYR `line_memory`, row in docs/SAVES.md): no line twice to the player in a game day, picked by weather, hour, mood, what just happened, speaker; companions have 8 pools x 6 in `data/progression/companion_life.json` `lines`; a companion says one `joined` line over their head when taken on, and talk stays shut until a deed (the audit 1 item 7 rule kept at the merge).
+5. `tools/voice_lint` (V01-V07, baseline only goes down, 13 planted-fault self tests) in data_tools_ci: 731 findings at the start, **350** now.
+
+### Proved (on `cloud-x-voice` `aa5df794`, headless Linux, llvmpipe / NOT GPU-verified)
+- `bash tools/ci/data_tools_ci.sh`: 80/80 on `e82ddd53` (the z-all merge plus the needs-prompt fix); the two later commits touch GDScript only, voice_lint re-checked 0 on `aa5df794`.
+- theme_lint 0 at 12968; save_audit --check OK; input_lint --strict-raw 0; fork_drift fresh; config_reach 0 errors; voice_lint 0.
+- Godot, each `XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --path game --script res://<test>`: test_voice_names 9/9, test_voice_lines 9/9, life_skills, life_factions, life_property, life_companions, valley_life_hook, **life_law 22/22**, fix_forge 9/9, **fix_crime 13/13**, fix_companions, fix_defeat, first_ten_minutes, valley_deeds_live, valley_crime_chain, ws5c_one_purse, ws5b_watch_pursuit, character_creator, all_31_models, z_belorgard_fit, flagon_door, inn_purse, n_fix_barrel_dog, n_needs_e2e, w_court_live: exit 0.
+
+### NOT proved / known faults
+- `test_unified_playable_audit` 27/28: MENU_UX "navigates cleanly" fails (`settings_widget_registry.size() == 43`). Our menu edits are text only; suspected not ours, **not checked on plain `cloud-z-all`**.
+- `tests/ui/test_player_words` PW3 (10/11: title pages' "Slot N" words): fails on the base too (seen by both text parts).
+- `test_w_fix_trade_live` result was still running at handoff (valley part saw T2-T5/T7 fail on its base because the Flagon night did not pass; the same cause as life_law, fixed in `aa5df794` by reading prompts without regard to case). Re-run.
+- `test_config_live_people` hangs: its fake chronicle has no `event_count` (unchanged line in `valley_deeds.gd`); not ours.
+- `test_wave10_codex_and_guide` (917 vs 916 entries) and `test_ui_strings` (one plural) fail on the base too (wide part).
+- QA AUDIT_2: "[@interact]" printed raw in five self-reading systems (muster, sellswords, stable, land, Maud). The valley HUD swaps the marker (`valley_hud._apply_prompt` via `UiKeycap.marker_cap`); `prompt_text()` returns the raw marker by design. Suspect: QA read `prompt_text()`, or those systems draw their own label/WorldHudOrchestrator path. Check before changing anything.
+- U's road_life ("bound for Uloholt" twice) is not in this tree; for U.
+
+### Next steps, in order
+1. Merge `origin/claude/cloud-z-all` (now `fbef1350`) into `claude/cloud-x-voice`; rebuild .so if `gdx/`, `chronicle/` or schema changed; re-run the gates above. **Done when** data_tools 80/80 and the listed suites green on the merge; then mark the voice READY here.
+2. **Crime (lead 10:15 ET item 1, QA AUDIT_2 items 1-4), not begun:** a burnt granary charged when it is seen, not at the night report (`valley_deeds` record -> `valley_law` warrant at the moment of the witness); the fine a hungry town would ask (arson cost 20 coppers); the confession names only what is on the sheet (`valley_law` `charge_words` vs the plea line); the watch comes to a moving wanted player (watch pursuit target follows the player); recheck a fresh Arson an hour after a cells sentence. **Done when** a player-driven test (New Journey, keys, cards; model `tests/life/test_fix_crime.gd`) shows each.
+3. **Defeat frame (lead 10:15 ET item 2), not begun:** `_wake_from_defeat` / `ValleyDefeat` runs four hours in one 7.3 s frame. Measure, then spread behind the fade as sleep does; same Chronicle hash before/after; no player-side frame over 0.1 s; a second defeat, save or quit during the fade safe. **Done when** a test pins the hash and the max frame time.
+4. **Drill-master lessons take their hour (QA AUDIT_2 #5), not begun:** two lessons in one game minute; bound like the forge shift (`ValleySkillLessons`). **Done when** a second lesson inside the hour is refused and the clock moves.
+5. **Voice sweep of AUDIT_2 #9, not begun:** Y's "stow the a sack", "SITUATION threat opens", "ARMY      the Empire..."; W's "No sign now of the ghost..." for parties never met; decree prices in words; the healer who is only a talk; the "[@interact]" question above. **Done when** voice_lint stays 0 and each line is fixed or handed to its lane in writing.
+
+### Decisions and why
+- One money word, **copper/coppers**, because the walked valley's one purse already counts coppers; crowns and pennies (creator, lexicon) were a second system. The word comes from the theme's lexicon, so a theme can rename it without code.
+- Prompts use the action marker `[@interact]`, not a literal key, so a rebind shows the right key.
+- The lint's baseline can only go down, and fewer findings only print a note (parallel parts reduce counts); drawn name pools are checked for twins, not against the canon (canon lists hand-written people only).
+- At the z-all merge the audit 1 item 7 rule (no talk before a deed) won over the voice part's "talk right after joining"; the joined line is said once over the companion's head instead, with no extra notice (notice budget).
+
+### Agreements with other sessions
+- Z merges READY X branches into `cloud-z-all`; X puts later fixes on its own branches in small commits.
+- CT's hide list `data/ui/out_of_play.json` (on `cloud-ct-ledger`) decides what the voice does not polish; `tools/voice_lint/scope.json` holds a snapshot and the lint reads the real file once it lands.
+
+### Toolchain traps
+- `bash tools/ci/cloud_linux_toolchain.sh` once per container; again after merging anything touching `gdx/`, `chronicle/`, `data/config/schema.json` or new `class_name` files (a stale class cache gives "Identifier X not declared": `$GODOT --headless --path game --import`).
+- Never commit the ~800 generated `.import`/`.uid` files the import leaves (commit a `.uid` only for a script you added).
+- Several Godot runs at once on this container get killed for memory: run two at a time.
+- Counting "SCRIPT ERROR" with grep also matches the tests' own "0 SCRIPT ERROR" PASS lines.
+- Tests that look for prompt words must not depend on case (`containsn`): the voice changes capitals.
+
+### Open INBOX items not begun (stay in force)
+- 10:15 ET item 1 (crime: QA AUDIT_2 items 1-4) and item 2 (the 7.3 s defeat frame).
+- QA 14:50 UTC items 5 (drill-master lessons) and 6 (AUDIT_2 #9 slips, raw "[@interact]").
+
 ## Now
 
-**Voice (INBOX 08:15 ET): all five parts merged on `claude/cloud-x-voice`, which now contains `cloud-z-all` `1c1b1a15`.** Godot suites are running on that merge; not READY until they are green.
+**Voice (INBOX 08:15 ET): all five parts merged on `claude/cloud-x-voice` `aa5df794` (contains `cloud-z-all` `1c1b1a15`). WIP, not READY: see the Handoff above for what is proved and the next merge.**
 
 | Part | Branch | Commit | State | Gates |
 | --- | --- | --- | --- | --- |
@@ -90,3 +156,5 @@ calls `action_rest_tavern()` after walking to the Flagon's rest point instead of
 - **2026-12-22 ~13:55 UTC:** Voice lint merged into `claude/cloud-x-voice`. It found twin first names Bram (companion vs a watchman) and Hilda (companion vs a road name); the names part takes them. `cloud-z-all` moved to `8ad22a4b`: re-merge before READY.
 - **2026-12-22 ~14:45 UTC:** lines, names and the wide text pass merged into `claude/cloud-x-voice` (`795a0c04`); voice_lint 474 findings (from 731). The lint now checks drawn name pools for twins only (canon lists hand-written people).
 - **2026-12-22 ~16:10 UTC:** valley text pass merged; `cloud-z-all` `1c1b1a15` merged in (10 conflicts: companions keep the repair's rule, no talk before a deed, then LineMemory's pools; crime/law/needs keep VoiceWords; the warden duel takes the other lane's new words). gdx changed in z-all: .so rebuilt. data_tools 80/80 after N's new needs prompts moved to `[@interact]`; theme_lint 12968 = baseline, save_audit OK, input 0, fork_drift fresh, config_reach 0 errors. voice_lint 731 -> 350.
+
+- **2026-12-22 ~17:45 UTC:** HANDOFF order read. Voice merged with `cloud-z-all` `1c1b1a15`; suites green on `aa5df794` except unified audit MENU_UX (suspected not ours) and PW3 (base). Handoff written at the top.
