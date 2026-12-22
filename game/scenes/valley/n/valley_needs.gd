@@ -611,7 +611,7 @@ func interact_candidates(pos: Vector3) -> Array:
 func interact_target(slot: int) -> Dictionary:
 	if host == null or slot != _slot() or not active() or not host.has_method(&"interact_target"):
 		return {}
-	var t: Dictionary = host.call(&"interact_target")
+	var t := ValleyKeyGate.valley_pick(host)      # the frame's one pick, shared (asking anew costs the whole list again)
 	if String(t.get("kind", "")) != "needs":
 		return {}
 	var out := t.duplicate()
