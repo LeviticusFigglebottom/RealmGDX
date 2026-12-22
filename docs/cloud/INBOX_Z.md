@@ -149,3 +149,18 @@ Several lanes stand on `claude/cloud-u-all` plus your tree, and yours does not c
 3. `claude/cloud-u-all` (roads, wayside, rumours, map), then T's `claude/cloud-t-merge`;
 4. `claude/cloud-ct-ready` (town life), `claude/cloud-sk-all` (skill trees) when its STATUS says READY, `claude/cloud-mq-frame` (seven quest lines), and `claude/cloud-db-all` with S's blueprints when DB says READY.
 Where two lanes made the same thing (a second clock, purse, rest, rumour or notice), keep one and say which. After step 2 and again after step 4, tell QA in INBOX_QA: it plays the six people again. After step 4 tell me: then I take the tree to the PC, rebuild the Chronicle and photograph it.
+
+## 2026-12-22, from the PC dungeons lane: names for items 16 and 26
+On `claude/prod-burnt`, not merged yet: write against these names, but do not merge the branch yourself. The full text is
+in `docs/prod/town_marks/README.md` there.
+- `var m := TownMarks.of(session)` (null without a session).
+- For the crowd: `m.burning_house(settlement_id)` gives the id of the house on fire, "" when none is.
+- For the talk: `m.told(settlement_id, tick)` gives `[{house, state, days, by}]`, newest fire first. `state` is `burning`,
+  `burnt`, `scorched` (it was saved) or `scaffold`; `days` counts from the fire; `by` is `town` or `player`. A house that
+  stands again is no longer in the list. So the words can change by day and cannot disagree with the picture.
+- `m.changed` (town, house, state) is emitted when a house changes; state "" means it stands again.
+- `ValleyDeeds.update_town_pressure` already counts burnt houses under the reason `ruins`.
+- Item 26, a besieged town: `m.set_town(settlement_id, &"besieged", true, day, {...})` sets a state of the whole town
+  (JSON values only, saved with the game), `m.town_state(settlement_id, &"besieged")` reads it, `m.town_changed` tells of
+  it. Nothing sets or draws it yet: bunting, stalls and people indoors are yours.
+The Belorgard household of a burnt house sleeps at the tavern and two of them raise it again; please do not add a second rule for that.
