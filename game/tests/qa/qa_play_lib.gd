@@ -264,6 +264,14 @@ func items() -> Dictionary:
 	for it: ItemModel in led.list_items(v.local_slot):
 		var nm := String(it.get(&"display_name")) if it.get(&"display_name") != null else String(it.get(&"def_id"))
 		out[nm] = int(out.get(nm, 0)) + maxi(1, int(it.get(&"qty")) if it.get(&"qty") != null else 1)
+	# Round 3: the pack's goods (meat, hides, fowl, a ring...) live in the slot's commodities, not in list_items.
+	var comms: Variant = led.slot_state(v.local_slot).get("commodities", {})
+	if comms is Dictionary:
+		for k: Variant in (comms as Dictionary):
+			var c: Variant = (comms as Dictionary)[k]
+			if c is Dictionary:
+				var nm2 := "goods:" + String((c as Dictionary).get("id", k))
+				out[nm2] = int(out.get(nm2, 0)) + int((c as Dictionary).get("count", 1))
 	return out
 
 
@@ -404,6 +412,8 @@ func observe() -> void:
 				"real_ms": now_ms})
 			print("    DEFEAT seq %d at %s: sky %d chron %d (frame before: sky %d chron %d)" % [int(dseq), clock_str(), sky_now, ch_now, _prev_sky, _prev_chron])
 		_last_dseq = int(dseq)
+	if _prev_sky >= 0 and sky_now >= 0:
+		sky_played += posmod(sky_now - _prev_sky, 1440)
 	_prev_sky = sky_now
 	_prev_chron = ch_now
 	if played_min() >= _next_mark:
@@ -465,6 +475,9 @@ func _toast(line: String, ch: String) -> void:
 		_bin()["followers"] = int(_bin().get("followers", 0)) + 1
 
 
+## Game minutes as the sky has shown them since arrival (each frame's forward step of the sky clock, sleeps included).
+## A defeat moves the Chronicle without the sky (AUDIT_1 #8), so played_min() (Chronicle-based) runs ahead of it.
+var sky_played := 0
 var defeat_events: Array = []     # {seq, at, sky_before, chron_before, sky_at, chron_at}: each _defeat_seq step, both clocks
 var _last_dseq := -1
 var _prev_sky := -1

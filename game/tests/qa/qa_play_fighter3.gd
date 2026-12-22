@@ -181,7 +181,8 @@ func _run() -> void:
 	p.stop_on_prompt = true
 	var leg := 0
 	var road_start := Time.get_ticks_msec()
-	while leg < ROADS.size() and Time.get_ticks_msec() - road_start < 300000:
+	var road_cap := 0 if OS.get_environment("QA_SKIP_ROADS") == "1" else 300000
+	while leg < ROADS.size() and Time.get_ticks_msec() - road_start < road_cap:
 		var to: Vector3 = ROADS[leg]
 		p.doing = "the roads -> (%d,%d)" % [roundi(to.x), roundi(to.z)]
 		await p.go(to, 3.0)
@@ -239,7 +240,7 @@ func _run() -> void:
 	var guard := 0
 	var tried_wait := false
 	var wall_cap := 3300000
-	while p.played_min() < 1800 and guard < 30 and Time.get_ticks_msec() - wall < wall_cap:
+	while p.sky_played < 1800 and guard < 30 and Time.get_ticks_msec() - wall < wall_cap:
 		guard += 1
 		var m := posmod(p.tick(), 1440)
 		if m >= 21 * 60 or m < 6 * 60:
@@ -297,7 +298,7 @@ func _run() -> void:
 				await p.idle(5.0)
 			p.log_row("stood about until %s" % p.clock_str(), full(p))
 	p.log_row("DEFEATS", JSON.stringify(defeats))
-	p.log_row("SAMPLE 30h", "played %d | %s | skills %s | markers %s" % [p.played_min(), full(p), str(p.skills()), str(p.markers())])
+	p.log_row("SAMPLE 30h", "sky-played %d (Chronicle-played %d) | %s | skills %s | markers %s" % [p.sky_played, p.played_min(), full(p), str(p.skills()), str(p.markers())])
 	p.print_bins()
 	print("  toast repeats: " + str(p.summary().toast_repeats))
 	print("  prompts seen: " + str(p.prompts_seen))
