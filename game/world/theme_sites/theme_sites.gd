@@ -297,7 +297,7 @@ func prompt_for(t: Dictionary) -> String:
 	if s.is_empty():
 		return ""
 	var p := String(s.get("prompt", "")).replace("{keeper}", String(s.get("keeper", "")))
-	return "[E] %s" % (p if p != "" else String(s.get("name", "")))
+	return "[@interact] %s" % (p if p != "" else String(s.get("name", "")))
 
 
 ## The interact key at site `site_id`: opens its card. True when it did.

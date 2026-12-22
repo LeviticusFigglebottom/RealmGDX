@@ -172,13 +172,11 @@ func _ensure_input_actions() -> void:
 func _refresh_key_hint() -> void:
 	if _hint_label == null:
 		return
-	var close_lbl := "ESC"
-	if input_binder != null and input_binder.has_action("dialogue_close"):
-		var eff := input_binder.get_effective_binding(player_slot, "dialogue_close")
-		var keys: Array = eff.get("keys", [])
-		if not keys.is_empty():
-			close_lbl = InputBinder.human_label(keys[0]).to_upper()
-	_hint_label.text = "1–9 choose · %s leave" % close_lbl.capitalize()
+	# Actions, not keys: the slot's present keys or pad buttons (InputPrompt), redrawn on a remap or device switch.
+	var slot := player_slot
+	InputPrompt.live(_hint_label, func() -> String:
+		var choose := "[@ui_accept] choose" if InputDeviceMode.is_pad(slot) else "[@dialogue_choice_1]–[@dialogue_choice_9] choose"
+		return choose + " · [@dialogue_close] leave", slot)
 
 
 func _build() -> void:
@@ -232,7 +230,7 @@ func _build() -> void:
 	_hint_label = Label.new()
 	_hint_label.name = "KeyHint"
 	_hint_label.theme_type_variation = "SectionLabel"
-	_hint_label.text = "1–9 choose · Esc leave"
+	_hint_label.text = InputPrompt.fill("[@dialogue_choice_1]–[@dialogue_choice_9] choose · [@dialogue_close] leave", player_slot)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_head.add_child(_hint_label)

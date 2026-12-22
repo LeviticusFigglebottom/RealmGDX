@@ -150,13 +150,15 @@ static func page(entry: Dictionary, known: bool) -> Dictionary:
 		out["notes"] = String(own["notes"])
 	if not known:
 		out["notes"] = ""
+	# Action markers ("[@interact]") read as the key or pad button the player has now (InputPrompt).
+	var slot := int(entry.get("slot", 0))
 	for k: String in ["title", "kind", "under", "line", "notes"]:
-		out[k] = our_names(String(out[k]))
+		out[k] = InputPrompt.fill(our_names(String(out[k])), slot)
 	for f: Variant in out["facts"]:
 		var fa: Array = f
 		for i in fa.size():
 			if fa[i] is String:
-				fa[i] = our_names(fa[i])
+				fa[i] = InputPrompt.fill(our_names(fa[i]), slot)
 	return out
 
 

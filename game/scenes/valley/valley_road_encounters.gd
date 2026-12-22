@@ -711,7 +711,7 @@ func _build_encounter_mesh(rec: Dictionary) -> Node3D:
 			prompt_txt = "Hail Watchmen"
 		elif enc_id == "wandering_minstrel":
 			prompt_txt = "Hear Ballads"
-		lbl.text = "%s\n%s" % [String(rec["title"]), _KeyCapKit.prompt_line(&"interact", prompt_txt)]
+		InputPrompt.live(lbl, "%s\n[@interact] %s" % [String(rec["title"]), prompt_txt])
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

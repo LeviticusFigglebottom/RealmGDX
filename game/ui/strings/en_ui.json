@@ -853,7 +853,7 @@
     "dialogue.btn_trade": "Trade",
     "dialogue.choice_item": "{num}. {label}",
     "dialogue.culture_eyebrow": "{culture} · {role}",
-    "dialogue.key_hint": "1–9 PICK · ESC LEAVE",
+    "dialogue.key_hint": "[@dialogue_choice_1]–[@dialogue_choice_9] PICK · [@dialogue_close] LEAVE",
     "dialogue.topic_count": {
       "one": "{count} topic",
       "other": "{count} topics"
@@ -2987,7 +2987,7 @@
     "settings.host_readonly": "Host policy — only the session host can change this setting.",
     "settings.input_deadzone": "Gamepad Deadzone",
     "settings.input_invert_y": "Invert Look Y",
-    "settings.input_rebind_prompt": "Press a key or button for {action} (Esc to cancel)...",
+    "settings.input_rebind_prompt": "Press a key or button for {action} ([@menu_back] to cancel)...",
     "settings.input_sensitivity": "Mouse Sensitivity",
     "settings.input_toggle_fmt": "{action} (Toggle)",
     "settings.percent_value": "{pct}%",

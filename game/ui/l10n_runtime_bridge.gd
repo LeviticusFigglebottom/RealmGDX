@@ -1046,7 +1046,7 @@ func build_locale_switcher_panel(
 
 	var l_hud := _make_preview_label("PreviewHudLabel", compact_body)
 	pv.add_child(l_hud)
-	bind_control(safe_slot, l_hud, "hud.prompt.interact", {"key": "E", "verb": "Speak with", "target": "Marta"})
+	bind_control(safe_slot, l_hud, "hud.prompt.interact", {"key": InputPrompt.key_for(&"interact", safe_slot), "verb": "Speak with", "target": "Marta"})
 
 	var l_prefs := _make_preview_label("PreviewPrefsLabel", compact_body)
 	pv.add_child(l_prefs)

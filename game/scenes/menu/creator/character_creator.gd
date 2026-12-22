@@ -206,13 +206,16 @@ func _build() -> void:
 	preview.framing = &"face"           # the first view a new player gets is the face
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview.custom_minimum_size = Vector2(360, 420)
+	preview.custom_minimum_size = Vector2(280, 180)   # it fills the column; the minimum gives way on a short canvas (CONTROLS_WORDS.md)
 	preview.tooltip_text = "Drag to turn. Scroll to look closer."
 	frame.add_child(preview)
-	var turn_row := HBoxContainer.new()
+	# A flow, not a box: at the largest text size the four buttons wrap under the figure instead of pushing the
+	# window past the screen (CONTROLS_WORDS.md).
+	var turn_row := HFlowContainer.new()
 	turn_row.name = "TurnRow"
-	turn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	turn_row.add_theme_constant_override(&"separation", 10)
+	turn_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	turn_row.add_theme_constant_override(&"h_separation", 10)
+	turn_row.add_theme_constant_override(&"v_separation", 6)
 	right.add_child(turn_row)
 	turn_row.add_child(_button("TurnLeftButton", "‹ Turn", "Turn the figure to its right.", func() -> void: preview.turn(HeroPreview.TURN_STEP)))
 	turn_row.add_child(_button("FaceButton", "Face", "Look at the face.", func() -> void: preview.set_framing(&"face")))
@@ -227,8 +230,9 @@ func _build() -> void:
 	_status.name = "CreatorStatusLabel"
 	_status.theme_type_variation = &"SubtitleLabel"
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status.clip_text = true
-	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # wraps at large text, never cut short with "..."
+	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_status.custom_minimum_size = Vector2(240, 0)   # a few lines at most, not one word a line
 	foot.add_child(_status)
 	_random_btn = _button("CreatorRandomiseButton", "Randomise", "A new face and figure (keeps your path).", func() -> void:
 		_rand_counter += 1

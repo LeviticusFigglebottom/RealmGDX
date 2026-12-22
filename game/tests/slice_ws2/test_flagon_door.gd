@@ -187,7 +187,7 @@ func _run() -> void:
 	await _physics(2)
 	var prompt := FlagonDoor.prompt_for(v, a.global_position)
 	_gate("FD02", not e.is_empty() and Vector2(door_p.x - tavern_site.x, door_p.z - tavern_site.z).length() < 6.0
-		and door.at_door(a.global_position) and prompt == "[E] Enter the Sunken Flagon",
+		and door.at_door(a.global_position) and prompt == "[@interact] Enter the Sunken Flagon",
 		"the tavern's door anchor and its prompt", "source=%s door=%s outside=%s prompt=\"%s\"" % [
 			String(e.get("source", "")), str(door_p), str(outside), prompt])
 
@@ -311,8 +311,8 @@ func _run() -> void:
 	var rest_prompt := String(v2.hud.call(&"_resolve_parent_proximity_prompt", v2, rest_spot))
 	var door_prompt := String(v2.hud.call(&"_resolve_parent_proximity_prompt", v2, out2))
 	var legacy_prompt := String(v2.hud.call(&"_resolve_parent_proximity_prompt", v2, legacy))
-	_gate("FD11", rp.is_equal_approx(e2["door"] as Vector3) and rest_prompt == "[E] Rest at the Tavern"
-		and door_prompt == "[E] Enter the Sunken Flagon" and legacy_prompt != "[E] Rest at the Tavern",
+	_gate("FD11", rp.is_equal_approx(e2["door"] as Vector3) and rest_prompt == "[@interact] Rest at the Tavern"
+		and door_prompt == "[@interact] Enter the Sunken Flagon" and legacy_prompt != "[@interact] Rest at the Tavern",
 		"the rest is offered by the Flagon's door (the doorway itself enters); the old anchor no longer offers it",
 		"rest point %s (legacy %s); 2.4 m out \"%s\", at the door \"%s\", legacy anchor \"%s\"" % [str(rp), str(legacy), rest_prompt, door_prompt, legacy_prompt])
 

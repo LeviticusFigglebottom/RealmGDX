@@ -238,14 +238,14 @@ func interact_candidates(pos: Vector3) -> Array:
 			var key := "bank_prompt" if String(near["mech"]) == "counting_house" else "ferry_prompt"
 			out.append({"id": "travel:" + String(near["id"]), "kind": "w_travel", "ref": String(near["mech"]),
 				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": ValleyTravelPlaces.INTERACT_RADIUS_M,
-				"fixed": true, "prompt": "[E] " + word(key)})
+				"fixed": true, "prompt": "[@interact] " + word(key)})
 	var p: Dictionary = pending.get(local_slot(), {})
 	if not p.is_empty() and String(p.get("stage", "")) == "open":
 		var at: Vector3 = p["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(cfg("trip").get("party_reach_m", 5.0)):
 			out.append({"id": "travel:road", "kind": "w_travel", "ref": "road", "pos": Vector3(at.x, pos.y, at.z),
 				"reach": float(cfg("trip").get("party_reach_m", 5.0)), "fixed": false,
-				"prompt": "[E] " + word("party_prompt_" + String(p["kind"]))})
+				"prompt": "[@interact] " + word("party_prompt_" + String(p["kind"]))})
 	return out
 
 

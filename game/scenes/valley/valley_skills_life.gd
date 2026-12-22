@@ -122,7 +122,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 func interact_prompt(_lv: Node, t: Dictionary) -> String:
 	if String(t.get("id", "")) == TRAINER_ID:
-		return "[E] Ask the drill-master for a lesson"
+		return "[@interact] Ask the drill-master for a lesson"
 	return ""
 
 
