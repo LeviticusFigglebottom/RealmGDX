@@ -6,7 +6,8 @@ extends RefCounted
 ## signal) and `apply` when the down ends. Pure data in, a plan out, so the rules are testable without a scene:
 ##   outcome  drawn from DefeatRules.weights(victor, traits, enabled, overrides) on the journey's seed and the down's
 ##            sequence number. combat.npc_mercy below 1 leaves part of the weight unspared: `left` (no one spares or
-##            tends you: you wake where you fell, 6 hours later, at 10% health; defeat.json `fallback`, second
+##            tends you: you wake where you fell (clear of the foes, LivingValley._wake_clear_of_foes), 6 hours later,
+##            at 10% health; defeat.json `fallback`, second
 ##            clause). Above 1 victors are gentler: the wound chance is divided by it.
 ##   effects  per outcome (WAKE): hours that pass, health on waking, the share of the purse taken (robbed; captured:
 ##            the ransom), a debt paid from the purse (debt: the one who patched you up).
@@ -26,13 +27,15 @@ const WAKE := {
 	&"left": {"hours": 6, "hp": 0.1, "coin_share": 0.0, "debt_cp": 0},
 }
 const WOUND_MAX_HP := {&"minor": 0.9, &"moderate": 0.8, &"major": 0.7, &"maimed": 0.6}
+## Cloud X (QA audit 1 round 2 #2): the words say where he wakes (LivingValley._wake_clear_of_foes): never among the
+## foes that downed him. Rescued or patched up: brought to safety; otherwise left clear of the fight.
 const WAKE_TEXT := {
-	&"rescued": "Someone found you and tended your hurts. Hours have passed.",
-	&"robbed": "You come to with a lighter purse.",
-	&"debt": "You were patched up on credit; the debt is paid from your purse.",
-	&"captured": "You were held until a ransom was paid. Half a day is gone.",
-	&"none": "You get back on your feet.",
-	&"left": "No one spared you a glance. You wake where you fell, hours later.",
+	&"rescued": "Someone found you, carried you to safety and tended your hurts. Hours have passed.",
+	&"robbed": "You come to with a lighter purse, dumped well clear of the fight.",
+	&"debt": "A stranger patched you up on credit and brought you to safety; the debt is paid from your purse.",
+	&"captured": "You were held until a ransom was paid, then turned loose. Half a day is gone.",
+	&"none": "You get back on your feet, clear of the fight.",
+	&"left": "No one spared you a glance. You crawled clear of the fight and woke hours later.",
 }
 const WOUND_TEXT := {
 	&"minor": "A wound from the fight still aches.",
