@@ -11,6 +11,7 @@ extends PanelContainer
 ## - Parchment page in the ChronicleBook's inks (contrast >= 4.5:1), upright text, no raw keys, no player singletons.
 
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
+const HubPage := preload("res://ui/screens/hub_page.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const DEFAULT_SCAN_LIMIT := 3000
@@ -28,7 +29,6 @@ const DEED_LINES := {
 const INK := Color("#2a190d")
 const INK_SOFT := Color("#4e3822")
 const INK_RED := Color("#7c2418")
-const PAPER := Color("#f3e6c8")
 
 var report: Dictionary = {}
 var _ui_built := false
@@ -152,12 +152,8 @@ func _ensure_ui() -> void:
 		return
 	_ui_built = true
 	# The page is this PanelContainer itself, so its height follows the text and the window's scroll can reach it all.
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = PAPER
-	sb.border_color = Color("#bfa475")
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
-	sb.set_content_margin_all(26)
+	var sb := StyleBoxEmpty.new()          # the window's vellum is the page; a second flat sheet on it read as a web card
+	sb.set_content_margin_all(12)
 	add_theme_stylebox_override(&"panel", sb)
 	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -174,7 +170,9 @@ func _render() -> void:
 		c.queue_free()
 	var deeds: Array = report.get("deeds", [])
 	if deeds.is_empty():
-		_body.add_child(_ChronicleBook._ink_label(empty_line(), 17, INK_SOFT, true))
+		var said := Label.new()
+		said.text = empty_line()
+		_body.add_child(HubPage.empty_state(said))
 		return
 	_body.add_child(_ChronicleBook._ink_label("Your deeds", 19, INK))
 	for d: Dictionary in deeds:

@@ -151,7 +151,7 @@ func _c1(j: Dictionary, sum: Dictionary) -> void:
 	_ok("C1", rc.anchor_day == now / 1440 + 1, "the first collector is due the next morning (day %d)" % rc.anchor_day, "anchor")
 	for slot in [0, 1]:
 		var t := _notices(s, slot, "event.Toll")
-		var jr := _rumours(s, slot, "Toll at")
+		var jr := _rumours(s, slot, "The toll at")
 		_ok("C1", t.size() >= 1 and jr.size() >= 1, "slot %d is told the toll on arrival and it is in the journal: %s" % [slot, String(t[0].text) if not t.is_empty() else "-"], "told%d" % slot)
 
 
