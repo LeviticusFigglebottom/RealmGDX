@@ -89,27 +89,52 @@ func esc() -> void:
 		await J.press(self, &"ui_cancel")
 
 
-## Walks into the street where most people stand and look; true when somebody would see a cast there.
+func _clear(from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [v.player_actor.get_rid()]
+	return v.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Open ground: nothing overhead, and nothing within three metres on the level.
+func _open(p: Vector3) -> bool:
+	var c := LJ.ground(v, p) + Vector3(0.0, 1.3, 0.0)
+	if MagicLaw.in_yard(v, p) or Vector2(p.x, p.z).length() > 55.0 or not _clear(c, c + Vector3(0.0, 12.0, 0.0)):
+		return false
+	for a in 8:
+		if not _clear(c, c + Vector3(sin(TAU * a / 8.0), 0.35, cos(TAU * a / 8.0)) * 3.0):
+			return false
+	return true
+
+
+## The sky with nothing at arm's length: a bolt, not a touch.
+func aim_sky() -> bool:
+	for a in 8:
+		await J.look(self, v, here() + Vector3(sin(TAU * a / 8.0) * 14.0, 12.0, cos(TAU * a / 8.0) * 14.0))
+		if not v.spell_touch_wanted():
+			return true
+	return false
+
+
+## Walks onto open ground before people who look that way; true when somebody would see a cast there.
 func find_street(timeout_s := 150.0) -> bool:
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < int(timeout_s * 1000.0):
-		var obs: Array = dp().observers().filter(func(o: Dictionary) -> bool:
-			var p: Vector3 = o["pos"]
-			return Vector2(p.x, p.z).length() < 50.0 and not MagicLaw.in_yard(v, p + Vector3(6.0, 0.0, 0.0)) and not MagicLaw.in_yard(v, p))
-		var best := {}
-		var n := -1
+		var obs: Array = dp().observers()
+		var best := Vector3.INF
+		var n := 0
 		for o: Dictionary in obs:
-			var k := obs.filter(func(q: Dictionary) -> bool: return (q["pos"] as Vector3).distance_to(o["pos"]) < 9.0).size()
-			if k > n:
+			var p: Vector3 = (o["pos"] as Vector3) + (o["facing"] as Vector3) * 5.0
+			var k := obs.filter(func(q: Dictionary) -> bool: return (q["pos"] as Vector3).distance_to(p) < 12.0).size()
+			if k > n and _open(p):
 				n = k
-				best = o
-		if not best.is_empty():
-			var f: Vector3 = best["facing"]
-			await LJ.walk_to(self, v, (best["pos"] as Vector3) + f * 4.0, 0.0)
+				best = p
+		if n > 0:
+			await LJ.walk_to(self, v, best, 0.0)
 			await esc()
-			if not MagicLaw.in_yard(v, here()) and eyes_now() > 0:
+			if eyes_now() > 0 and await aim_sky():
 				return true
 		await J.frames(self, 30)
+	print("  no street found, at %s" % here())
 	return false
 
 
@@ -126,12 +151,16 @@ func cast_up(want := "") -> Dictionary:
 			await J.frames(self, 10)
 		if not await J.staff(self, v):
 			continue
-		await J.look(self, v, here() + Vector3(0.0, 14.0, -12.0))
+		if not await aim_sky():
+			await find_street()
 		ml().last_law = {}
 		toasts.clear()
 		var r := await J.cast(self, v)
 		if not bool(r.get("ok", false)):
 			print("  cast refused: %s" % [r.get("why", "")])
+			continue
+		if String(ml().last_law.get("form", "")) == "touch":
+			print("  something stepped before the staff at %s: a touch, cast again" % here())
 			continue
 		if want == "" or String(ml().last_law.get("what", "")) != "unseen":
 			return ml().last_law

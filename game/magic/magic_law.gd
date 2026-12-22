@@ -139,10 +139,10 @@ static func eyes(rows: Array, pos: Vector3, radius: float) -> Array:
 
 
 ## Called once for every spell that leaves a player's hand (ValleyMagicLife.left_hand). `pos`: where it left it.
-## Returns {what, crime, regime, witnesses, rec}; what: "lawful" | "outside" | "practice" | "defence" | "unseen" |
+## Returns {what, form, crime, regime, witnesses, rec}; what: "lawful" | "outside" | "practice" | "defence" | "unseen" |
 ## "warned" | "charged" | "on_site" (the bridge already made it a deed).
 static func on_cast(lv: Node, slot: int, recipe: Dictionary, pos: Vector3, res: Dictionary) -> Dictionary:
-	var out := {"what": "lawful", "crime": "", "regime": "free", "witnesses": [], "rec": {}}
+	var out := {"what": "lawful", "form": String(recipe.get("form", "")), "crime": "", "regime": "free", "witnesses": [], "rec": {}}
 	var c := ValleyMagicLife.craft(lv)
 	if c == null:
 		return out
