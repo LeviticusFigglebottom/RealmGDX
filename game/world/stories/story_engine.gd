@@ -806,6 +806,8 @@ func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
 				_slot(s)["renown"] = int(_slot(s)["renown"]) + int(ef.get("by", 0))
 			"var":
 				(run["vars"] as Dictionary).merge(ef.get("set", {}), true)
+				for k: String in (ef.get("add", {}) as Dictionary).keys():   # a counter: fragments found, men raised
+					(run["vars"] as Dictionary)[k] = int((run["vars"] as Dictionary).get(k, 0)) + int(ef["add"][k])
 			_:
 				for k: String in ["on", "role"]:
 					if ef.has(k):

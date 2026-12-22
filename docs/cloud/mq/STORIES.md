@@ -104,7 +104,7 @@ Every role falls back (`fallback`, default `figure:townsfolk`) to a figure: a na
 ### Effects (`{"do": kind, ...}`)
 
 Kept by the engine: `mark` `{key, value}` (lasting shared world state; use `"<line>.<key>"`), `mood` `{by}`,
-`price` `{by}` (basis points), `song` `{text}`, `renown` `{by}`, `var` `{set}`.
+`price` `{by}` (basis points), `song` `{text}`, `renown` `{by}`, `var` `{set}` or `{add: {k: n}}` (a counter).
 Carried out by the provider: `purse` `{by}`, `deed` `{kind: ACCUSE|BRIBE|GIFT|BETRAY|DEFEAT|FREE|IMPRISON|RESCUE|HEAL|
 MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POISON|ARSON|THEFT|ASSAULT|..., on: role}`,
 `kill` `{on: role}` (the Chronicle person dies: DEED_KILL_BANDIT_CAPTAIN; a ruler's death brings a real succession),
