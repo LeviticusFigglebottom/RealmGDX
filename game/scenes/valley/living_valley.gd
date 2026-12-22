@@ -1145,6 +1145,7 @@ func _build_orchestrator_sites() -> Array:
 	var out: Array = []
 	if session == null or session.valley_map == null:
 		return out
+	var shut := ValleyRoadTravel.of(self).roads_shut()     # no trip to a town that is not there (the country off)
 	var all_hids: Array[int] = []
 	for h: Dictionary in session.valley_map.hamlets:
 		all_hids.append(int(h["settlement_id"]))
@@ -1170,6 +1171,7 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
+			"no_road": shut,
 			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
 			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
 		})
@@ -1191,6 +1193,7 @@ func _build_orchestrator_sites() -> Array:
 			"population": 0,
 			"is_current": is_dung and _in_dungeon,
 			"reachable": true,
+			"no_road": ValleyRoadTravel.word("map_near"),
 			"status": "Flooded Reliquary" if is_dung else "Wild",
 		})
 	return out
@@ -1337,7 +1340,7 @@ func _bind_hud_orchestrator() -> void:
 		"is_rot_site": false,
 		"sites": _build_orchestrator_sites(),
 		"market_state": _build_orchestrator_market_state(),
-		"travel_callback": Callable(self, &"_on_map_travel_requested"),
+		"travel_callback": Callable(self, &"_on_map_travel"),
 		"opening_hook": "Every deed in %s ripples across prices, rumours, the Chronicle, and the square." % sname,
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
@@ -1468,6 +1471,12 @@ func _map_world_pins() -> Array:
 	return out
 
 
+## The map page's "Travel here": the wayfarers' waystone's trip (its hours, its road, the town at its end), or why not.
+func _on_map_travel(slot: int, site_id: int, _site: Dictionary) -> Dictionary:
+	return ValleyRoadTravel.of(self).trip_to(slot, site_id)
+
+
+## Sets the player down at a hamlet of the roster at once, no hours spent (tests and tools).
 func _on_map_travel_requested(target_site_id: int) -> void:
 	if session == null:
 		return
@@ -1476,11 +1485,6 @@ func _on_map_travel_requested(target_site_id: int) -> void:
 		if hud_orchestrator != null:
 			hud_orchestrator.close_screens()
 		_travel_to_hamlet(idx)
-	elif target_site_id >= 9900:
-		if hud_orchestrator != null:
-			hud_orchestrator.close_screens()
-		if not _in_dungeon:
-			action_toggle_dungeon()
 
 
 func _run_boot_check() -> void:
