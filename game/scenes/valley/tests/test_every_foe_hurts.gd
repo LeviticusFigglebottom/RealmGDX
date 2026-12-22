@@ -3,6 +3,8 @@ extends SceneTree
 ## encounters hold, where he stands in the game: the spell by its key and the quick cut, the crosshair kept on him, from
 ## the first open side.
 ##   EF1  the bolt takes health from each of them      EF2  the cut too
+##   EF4  the barrow's foes too (they have no collider: the crosshair must know them), near by, before a wall where there
+##        is one, with the aim assist off; EF5 and by the cut
 ##   EF3  planted: one whose health is given back is told apart
 ## A foe without an open side is named, not counted as good. EF_TRACE=1: what every shot met.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_every_foe_hurts.gd
@@ -133,6 +135,89 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 	return hp0 - float(t["hp"])
 
 
+## Where he stands `d` metres from a foe of the barrow with a clear way to it, the side with the wall nearest behind it:
+## {at, wall (m behind it)}, or {}.
+func _barrow_side(lv: LivingValley, b: DungeonBestiary, rec: Dictionary, d: float) -> Dictionary:
+	var dsp := lv.world.get_world_3d().direct_space_state
+	var him := b.cell_to_world(Vector3(rec.cell))
+	var best := {}
+	for k in 24:
+		var way := Vector3(sin(k * TAU / 24.0), 0.0, cos(k * TAU / 24.0))
+		var c := b._stand_at(b.world_to_cell(him + way * d))
+		if c.x < 0:
+			continue
+		var at := b.cell_to_world(Vector3(c))
+		if absf(at.y - him.y) > 0.3 or b.wall_between(Vector3(rec.cell), Vector3(c)) \
+				or HitSweeper.world_blocks(dsp, at + Vector3(0, 1.1, 0), him + Vector3(0, 0.7, 0), lv._player_shot_exclude()):
+			continue
+		var q := PhysicsRayQueryParameters3D.create(him + Vector3(0, 0.7, 0), him + Vector3(0, 0.7, 0) - way * 6.0, 1, lv._player_shot_exclude())
+		var hit := dsp.intersect_ray(q)
+		var wall := him.distance_to((hit["position"] as Vector3) - Vector3(0, 0.7, 0)) if not hit.is_empty() else 6.0
+		if best.is_empty() or wall < float(best.wall):
+			best = {"at": at, "wall": wall}
+	return best
+
+
+func _barrow(lv: LivingValley) -> void:
+	lv.action_toggle_dungeon()
+	await _both(30)
+	var b := lv._dungeon_foes()
+	_ok(b != null and b.alive_count() >= 5, "EF4 down in the barrow, %d foes" % (b.alive_count() if b != null else 0))
+	if b == null:
+		return
+	lv.player_ctrl.aim_assist = 0.0
+	for spell: bool in [true, false]:
+		await _take_up(lv, spell)
+		var took := {}
+		var whole: Array[String] = []
+		var shut := []
+		var walled := 0
+		for rec: Dictionary in b.occupants:
+			if not bool(rec.alive):
+				continue
+			var ai: MonsterAI = rec.ai
+			ai.hp = ai.max_hp
+			var hp0 := ai.hp
+			var seen := {}
+			for tries in 5:
+				if ai.hp < hp0 or not bool(rec.alive):
+					break
+				seen = _barrow_side(lv, b, rec, 1.7 if spell else 1.1)
+				if seen.is_empty():
+					break
+				lv.world.teleport_player(lv.player_actor, seen.at)
+				lv.player_actor.velocity = Vector3.ZERO
+				lv.player_actor.vitals.reset()
+				lv.last_projectile_fired = {}
+				var body := func() -> Vector3: return b._body_pos(rec) + Vector3(0.0, b._height_of(rec) * 0.45, 0.0)
+				for _i in 5:
+					_lay_on(lv, body.call())
+					await _both(1)
+				if spell:
+					root.push_input(_key(&"cast_bolt"))
+				else:
+					lv.player_actor.command(&"attack_press", {"dir": &"auto"})
+					await _both(2)
+					lv.player_actor.command(&"attack_release", {})
+				for _i in 70:
+					lv.player_actor.vitals.reset()
+					if lv.last_projectile_fired.is_empty():
+						_lay_on(lv, body.call())
+					await _both(1)
+				if OS.get_environment("EF_TRACE") != "":
+					print("    %s %s try %d: hp %.1f -> %.1f, he %s lurk %s, me %s, wall %.1f m behind" % [rec.id, "bolt" if spell else "cut", tries + 1, hp0, ai.hp, b._body_pos(rec), rec.get("lurk", false), lv.player_actor.global_position, seen.wall])
+			if seen.is_empty() and ai.hp >= hp0:
+				shut.append(rec.id)
+				continue
+			walled += int(not seen.is_empty() and float(seen.wall) < 1.6)
+			took[String(rec.id)] = snappedf(hp0 - ai.hp, 0.1)
+			if ai.hp >= hp0:
+				whole.append(String(rec.id))
+		print("  no open side: ", shut)
+		_ok(whole.is_empty() and took.size() >= 4 and (walled >= 1 or not spell), "%s takes health from the barrow's foes: %s, %d of them before a wall%s" % ["EF4 the bolt" if spell else "EF5 the cut",
+			took, walled, "" if whole.is_empty() else " UNHURT " + str(whole)])
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var lv := (load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
@@ -176,6 +261,7 @@ func _run() -> void:
 			await _take_up(lv, true)
 			_ok(await _strike(lv, id, true, true) <= 0.0, "EF3 planted: %s, given his health back, is told apart" % id)
 			break
+	await _barrow(lv)
 	root.remove_child(lv)
 	lv.free()
 	await process_frame
