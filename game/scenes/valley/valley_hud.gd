@@ -445,6 +445,7 @@ func _apply_prompt(raw: String) -> void:
 				key = _KeyCapKit.marker_cap(mk, _KeyCapKit.pad_connected())
 				if key == mk and mk.begins_with("@"):      # unbound: a readable "(unbound: Interact)", never the id
 					key = InputPrompt.key_for(StringName(mk.substr(1)))
+				InputPrompt.watch(StringName(mk.substr(1)) if mk.begins_with("@") else _KeyCapKit.LEGACY_MARKERS.get(mk, &"interact"))
 				words = words.substr(close + 1).strip_edges()
 		_prompt_lbl.text = InputPrompt.fill(words)   # a marker later in the words ("press [@jump] to...") too
 		_prompt_epoch = InputPrompt.epoch()

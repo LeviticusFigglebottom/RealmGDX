@@ -45,6 +45,11 @@ static func fill(text: String, slot: int = 0) -> String:
 	return out + text.substr(at)
 
 
+## Make `epoch()` follow an action that is drawn some other way (the HUD's key cap).
+static func watch(action: StringName) -> void:
+	_used[action] = true
+
+
 ## The words for one action's present key: "E" (bracketed: "[E]"), "A" on a pad, "Left Click", or
 ## "(unbound: <label>)" when the device has nothing on it.
 static func cap_text(action: StringName, pad: bool, bracketed: bool = false) -> String:
@@ -52,6 +57,8 @@ static func cap_text(action: StringName, pad: bool, bracketed: bool = false) -> 
 	var k := ""
 	if InputMap.has_action(action):
 		var caps := _KeyCap.action_caps(action, pad)
+		if caps.is_empty() and pad:
+			caps = _KeyCap.action_caps(action, false)   # nothing on the pad: the key still works (as UiKeyCap.action_text)
 		if not caps.is_empty():
 			k = String(_KeyCap.MOUSE_WORDS.get(caps[0], caps[0]))
 	if k == "":

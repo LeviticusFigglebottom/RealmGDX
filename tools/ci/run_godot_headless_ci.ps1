@@ -173,6 +173,8 @@ $godotSuites = @(
     @{ Name = "test_accessibility_live_reach"; Script = "res://tests/ui/test_accessibility_live_reach.gd" },
     # B9 (cloud T): the in-world screens (pause menu, every hub tab, Chronicle Book, Worldline) fully pad reachable (LivingValley, ~2 min).
     @{ Name = "test_pad_reach_in_world"; Script = "res://tests/ui/test_pad_reach_in_world.gd" },
+    # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
+    @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
