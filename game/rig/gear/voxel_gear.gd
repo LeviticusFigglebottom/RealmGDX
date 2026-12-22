@@ -141,6 +141,30 @@ class StaffRig extends Node3D:
 			mesh_inst.set_instance_shader_parameter(&"glow_boost", lerpf(1.0, 3.2, charge_amount))
 
 
+## A net or a sling: cord, so it hangs plumb from the fist however the hand is turned, and trails a little as it moves.
+class HangRig extends Node3D:
+	const FOLLOW := 9.0             # 1/s: how fast it falls back to plumb
+	var mesh_inst: MeshInstance3D
+	var _up := Vector3.UP           # world: from what hangs to the fist
+	var _was := Vector3.INF
+
+	func _process(dt: float) -> void:
+		if mesh_inst == null or not is_visible_in_tree() or dt <= 0.0:
+			return
+		var here := global_position
+		var pull := Vector3.UP
+		if _was != Vector3.INF:
+			pull = (Vector3.UP + ((here - _was) / dt * 0.12).limit_length(1.2)).normalized()
+		_was = here
+		_up = _up.lerp(pull, 1.0 - exp(-FOLLOW * dt)).normalized()
+		var own := global_transform.basis.orthonormalized()
+		var side := own.x - _up * own.x.dot(_up)
+		if side.length_squared() < 0.01:
+			side = own.z - _up * own.z.dot(_up)
+		side = side.normalized()
+		mesh_inst.basis = own.inverse() * Basis(side, _up, side.cross(_up)) * FORM_TO_ITEM
+
+
 static func data() -> Dictionary:
 	if _data.is_empty():
 		var path := data_path if data_path != "" else CombatData.data_dir().path_join(DATA_FILE)
@@ -183,6 +207,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		root = BowRig.new()
 	elif arch == "spell_staff":
 		root = StaffRig.new()
+	elif bool(it.get("hang", false)):
+		root = HangRig.new()
 	else:
 		root = Node3D.new()
 	root.name = "Weapon_" + arch
@@ -220,6 +246,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		bow.set_draw_amount(0.0)
 	elif root is StaffRig:
 		(root as StaffRig).mesh_inst = mi
+	elif root is HangRig:
+		(root as HangRig).mesh_inst = mi
 	root.set_meta(&"gear_voxel", true)
 	if arch in ["spell_staff", "ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer"] or bool(it.get("butt", false)):
 		# A walking staff (and a polearm carried at rest, combat-anim 12-17) is held as far above its grip as puts its butt on the ground (VoxelRig gear_ik.z).
