@@ -102,7 +102,7 @@ func prefetch(steps := 1) -> void:
 	var due := false
 	for k in range(1, steps + 1):
 		var ft := _fire_t + k
-		due = due or (ft % 30 == 7 and not footprints.is_empty())       # (7 is no multiple of 5: nothing else is due then)
+		due = due or (posmod(ft, 30) == 7 and not footprints.is_empty())       # (7 is no multiple of 5: nothing else is due then)
 	if not due:
 		return
 	var keys := footprints.keys()

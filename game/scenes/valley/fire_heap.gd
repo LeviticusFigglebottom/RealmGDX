@@ -38,7 +38,7 @@ static func meshes() -> Array:
 						var r := _h(x * 31 + y * 7 + z, i + 50)
 						if (edge == 2 and r < 0.28) or (x > n - 5 and r < 0.2 * (x - n + 6)):
 							continue
-						v.set_voxel(x, y + 4, z + 4, 1 + int(_h(x / 2 + z * 5, i + 90) * 2.99))
+						v.set_voxel(x, y + 4, z + 4, 1 + int(_h((x >> 1) + z * 5, i + 90) * 2.99))
 		else:
 			var c := Vector3(7, 5, 7)
 			var half := Vector3(2.5 + _h(i, 1) * 3.0, 1.6 + _h(i, 2) * 1.8, 2.5 + _h(i, 3) * 2.5)
@@ -63,7 +63,7 @@ static func look(r: MatterRegion) -> Dictionary:
 	var ash: Dictionary = r.get_meta(&"heap_ids")
 	var at := int(r.get_meta(&"heap_at", 0))
 	for k in PER_STEP:
-		var i := (at + k) % PLACES
+		var i: int = posmod(at + k, PLACES)
 		var x := int((0.12 + 0.76 * _h(i, 11)) * r.size.x)
 		var z := int((0.10 + 0.72 * _h(i, 12)) * r.size.z)
 		var top := int(r.volume.get_column_top(x, z))
@@ -71,7 +71,7 @@ static func look(r: MatterRegion) -> Dictionary:
 		while deep < 24 and top - deep > 0 and ash.has(int(r.sim.get_cell(Vector3i(x, top - deep, z)))):
 			deep += 1
 		out[i] = [r.cell_to_world(Vector3(x, top, z)), deep]
-	r.set_meta(&"heap_at", (at + PER_STEP) % PLACES)
+	r.set_meta(&"heap_at", posmod(at + PER_STEP, PLACES))
 	return out
 
 

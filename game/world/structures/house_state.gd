@@ -13,16 +13,15 @@ const POLE_EVERY := 22
 
 
 static func apply(vol: VoxelVolume, pal: VoxelPalette, materials: Dictionary, state: StringName, seed: int, y_ground := -1) -> Dictionary:
-	if not STATES.has(state) or vol == null:
+	if not STATES.has(state) or not is_instance_valid(vol):
 		return {}
-	if pal == null:
+	if not is_instance_valid(pal):
 		pal = VoxelPalette.new(&"cottage")     # a cottage's volume is bound to this one and carries none (VoxelCraftJob)
 	var groups := groups_of(materials, pal)
-	match state:
-		&"scorched":
-			return _scorched(vol, pal, groups, seed)
-		&"burnt":
-			return _burnt(vol, pal, groups, seed, y_ground)
+	if state == &"scorched":
+		return _scorched(vol, pal, groups, seed)
+	if state == &"burnt":
+		return _burnt(vol, pal, groups, seed, y_ground)
 	return _scaffold(vol, pal, groups, seed, y_ground)
 
 
@@ -30,17 +29,18 @@ static func apply(vol: VoxelVolume, pal: VoxelPalette, materials: Dictionary, st
 ## timber (floorboards, stairs, furniture), cloth, leaf, glass and whatever glows (a candle, the hearth) are gone.
 static func groups_of(materials: Dictionary, pal: VoxelPalette) -> Dictionary:
 	var g := FireDamagePass.groups_for(materials, pal)
-	var known := {}
+	var known: Dictionary[int, bool] = {}
 	for cls: int in g:
 		for id: Variant in g[cls]:
 			known[int(id)] = true
-	for id in range(1, mini(256, pal._entries.size())):
-		if known.has(id) or pal._entries[id] == null:
+	var gone: Array[int] = [VoxelPalette.Surface.CLOTH, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.HANG]
+	for id: int in range(1, mini(256, pal._entries.size())):
+		if known.has(id) or typeof(pal._entries[id]) != TYPE_ARRAY:
 			continue
-		var s := pal.surface_of(id)
-		if bool(pal._entries[id][2]) or s in [VoxelPalette.Surface.CLOTH, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.HANG]:
+		var s: int = pal.surface_of(id)
+		if bool(pal._entries[id][2]) or gone.has(s):
 			(g[FireDamagePass.C_GLASS] as Array).append(id)
-		elif s == VoxelPalette.Surface.WOOD:
+		elif s == int(VoxelPalette.Surface.WOOD):
 			(g[FireDamagePass.C_TIMBER] as Array).append(id)
 	return g
 
@@ -61,7 +61,7 @@ static func _settle(vol: VoxelVolume, y_ground: int, bits: Array, seed: int) -> 
 			continue
 		for y in range(int(r[1]) - 1, 0, -1):
 			if data[int(r[0]) + sz.x * sz.z * (y - 1)] != 0:
-				data[int(r[0]) + sz.x * sz.z * y] = int(bits[FireDamagePass._h(int(r[0]), seed) % bits.size()])
+				data[int(r[0]) + sz.x * sz.z * y] = int(bits[posmod(FireDamagePass._h(int(r[0]), seed), bits.size())])
 				break
 	vol.set_data(data)
 	return n
@@ -78,7 +78,7 @@ static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: 
 	for z in sz.z:
 		for x in sz.x:
 			var c := x + sz.x * z
-			var heap := VoxelVolume.value_noise(x / 9.0 + seed % 31, z / 9.0, 71)
+			var heap := VoxelVolume.value_noise(x / 9.0 + posmod(seed, 31), z / 9.0, 71)
 			var y := -1
 			if data[c + layer * wall_lo] == 0 and wall_lo > 0 and data[c + layer * (wall_lo - 1)] != 0:
 				y = wall_lo                                       # a room's floor
@@ -96,7 +96,7 @@ static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: 
 				if y + k >= sz.y or data[c + layer * (y + k)] != 0:
 					break
 				# (by place, in lumps of two: a hash of the running index striped the heaps like tread plate)
-				var h := VoxelVolume.hash3(x / 2, y + k, z / 2 + seed % 1000)
+				var h := VoxelVolume.hash3(x >> 1, y + k, (z >> 1) + posmod(seed, 1000))
 				var h2 := VoxelVolume.hash3(z, x, y + k + 31)
 				data[c + layer * (y + k)] = int(chr[int(h2 * 0.999 * chr.size())]) if h < 0.38 else int(ash[int(h2 * 0.999 * ash.size())])
 				n += 1
@@ -104,13 +104,13 @@ static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: 
 	var hi: Vector3i = sp.hi
 	for b in 9:                                                  # beams lying where they rolled
 		var h := FireDamagePass._h(b * 17 + 3, seed)
-		var a := (h % 628) / 100.0
-		var at := Vector2(lerpf(lo.x, hi.x, ((h >> 5) % 100) / 100.0), lerpf(lo.z, hi.z, ((h >> 12) % 100) / 100.0))
-		if b % 3 == 0:
-			at.y = float(lo.z + 2 if b % 2 == 0 else hi.z - 2)       # some of them outside, along the wall
-			a = 0.15 * ((h >> 3) % 5 - 2)
+		var a := posmod(h, 628) / 100.0
+		var at := Vector2(lerpf(lo.x, hi.x, posmod(h >> 5, 100) / 100.0), lerpf(lo.z, hi.z, posmod(h >> 12, 100) / 100.0))
+		if posmod(b, 3) == 0:
+			at.y = float(lo.z + 2 if (b & 1) == 0 else hi.z - 2)       # some of them outside, along the wall
+			a = 0.15 * (posmod(h >> 3, 5) - 2)
 		var dir := Vector2(cos(a), sin(a))
-		for k in 18 + (h >> 18) % 22:
+		for k in 18 + posmod(h >> 18, 22):
 			for w in 2:
 				var p := at + dir * k + Vector2(-dir.y, dir.x) * w
 				var x := int(p.x)
@@ -120,7 +120,7 @@ static func _litter(vol: VoxelVolume, sp: Dictionary, y0: int, chr: Array, ash: 
 				for y in range(mini(wall_lo + 14, sz.y - 2), 0, -1):     # it lies on whatever is under it
 					var i := x + sz.x * z + layer * y
 					if data[i] == 0 and (data[i - layer] != 0 or y == y0):
-						data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
+						data[i] = int(chr[posmod(FireDamagePass._h(i, seed), chr.size())])
 						n += 1
 						break
 	vol.set_data(data)
@@ -136,22 +136,22 @@ static func _yard(vol: VoxelVolume, sp: Dictionary, y0: int, pole: int, fresh: A
 		if x >= 0 and z >= 0 and y >= 0 and x < sz.x and z < sz.z and y < sz.y and vol.get_voxel(x, y, z) == 0:
 			vol.set_voxel(x, y, z, id)
 	var deck := mini(wall_lo + DECK_EVERY, sz.y - 2)
-	var lx := x0 + (x1 - x0) * (30 + FireDamagePass._h(3, seed) % 40) / 100
+	var lx := x0 + int(float((x1 - x0) * (30 + posmod(FireDamagePass._h(3, seed), 40))) / 100.0)
 	for y in range(y0, deck + 6):
-		var lean := 7 - 7 * (y - y0) / maxi(1, deck - y0)              # its foot stands out from the wall
+		var lean := 7 - int(float(7 * (y - y0)) / float(maxi(1, deck - y0)))              # its foot stands out from the wall
 		var z := clampi(z1 - 1 + lean - 4, 0, sz.z - 1)
 		for e: int in [0, 9]:
 			put.call(lx + e, y, z, pole)
 			put.call(lx + e + 1, y, z, pole)
-		if (y - y0) % 5 == 3:
+		if posmod(y - y0, 5) == 3:
 			for r in range(2, 9):
 				put.call(lx + r, y, z, int(fresh[0]))
-	var sx := x0 + 4 if lx > (x0 + x1) / 2 else x1 - 40      # beside the ladder, not under it
+	var sx := x0 + 4 if lx > (x0 + x1) >> 1 else x1 - 40      # beside the ladder, not under it
 	for row in 4:
 		for k in 5 - row:
 			for a in 34:
 				for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-					put.call(sx + a, y0 + row * 3 + q.y, z1 + 3 - row - k * 3 - q.x, int(fresh[(row + k) % fresh.size()]))
+					put.call(sx + a, y0 + row * 3 + q.y, z1 + 3 - row - k * 3 - q.x, int(fresh[posmod(row + k, fresh.size())]))
 	return [lx + 5, y0, mini(z1 + 6, sz.z - 1), lx + 16, deck + 1, z1 - 4]
 
 
@@ -172,31 +172,41 @@ static func _scorched(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 	var eave := int(sp.wall_hi)
 	var layer := sz.x * sz.z
 	var res := {"state": "scorched", "sooted": 0, "charred": 0, "thatch_lost": 0}
-	var hole := Vector2(lerpf(lo.x, hi.x, 0.3 + 0.4 * (seed % 7) / 6.0), lerpf(lo.z, hi.z, 0.3 + 0.4 * (seed % 5) / 4.0))
+	var hole := Vector2(lerpf(lo.x, hi.x, 0.3 + 0.4 * posmod(seed, 7) / 6.0), lerpf(lo.z, hi.z, 0.3 + 0.4 * posmod(seed, 5) / 4.0))
+	var lost := 0
+	var charred := 0
+	var sooted := 0
 	var wide := minf(hi.x - lo.x, hi.z - lo.z) * 0.32
 	for i in data.size():
 		var c := lut[data[i]]
 		if c == FireDamagePass.C_NONE or c == FireDamagePass.C_GLASS:
 			continue
-		var y := i / layer
+		var y := int(float(i) / float(layer))
 		var r := i - y * layer
-		var x := r % sz.x
-		var z := r / sz.x
+		var z := int(float(r) / float(sz.x))
+		var x := r - z * sz.x
 		if c == FireDamagePass.C_THATCH:
 			var d := Vector2(x, z).distance_to(hole) + (VoxelVolume.value_noise(x / 5.0, z / 5.0, 23) - 0.5) * 14.0
 			if d < wide:
 				data[i] = 0
-				res.thatch_lost += 1
+				lost += 1
 			elif d < wide + 7.0:
-				data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
-				res.charred += 1
+				data[i] = int(chr[posmod(FireDamagePass._h(i, seed), chr.size())])
+				charred += 1
 			continue
 		var up := clampf(float(y - int(sp.wall_lo)) / maxf(1.0, eave - int(sp.wall_lo)), 0.0, 1.3)
-		var lick := VoxelVolume.value_noise((x + z) / 9.0 + seed % 53, y / 34.0, 41)          # tall and narrow: smoke goes up
+		var lick := VoxelVolume.value_noise((x + z) / 9.0 + posmod(seed, 53), y / 34.0, 41)          # tall and narrow: smoke goes up
 		if lick < 0.86 - 0.34 * up:
 			continue
-		data[i] = int((soot if c == FireDamagePass.C_PLASTER else chr)[FireDamagePass._h(i, seed) % (soot.size() if c == FireDamagePass.C_PLASTER else chr.size())])
-		res["sooted" if c == FireDamagePass.C_PLASTER else "charred"] += 1
+		var by: Array = soot if c == FireDamagePass.C_PLASTER else chr
+		data[i] = int(by[posmod(FireDamagePass._h(i, seed), by.size())])
+		if c == FireDamagePass.C_PLASTER:
+			sooted += 1
+		else:
+			charred += 1
+	res["thatch_lost"] = lost
+	res["charred"] = charred
+	res["sooted"] = sooted
 	vol.set_data(data)
 	res["loose"] = _settle(vol, int(sp.wall_lo), [], seed)      # no flake of the roof hangs in the air over the hole
 	return res
@@ -224,9 +234,10 @@ static func _span(data: PackedByteArray, sz: Vector3i, lut: PackedByteArray) -> 
 		var c := lut[data[i]]
 		if c == FireDamagePass.C_NONE:
 			continue
-		var y := i / layer
+		var y := int(float(i) / float(layer))
 		var r := i - y * layer
-		var p := Vector3i(r % sz.x, y, r / sz.x)
+		var pz := int(float(r) / float(sz.x))
+		var p := Vector3i(r - pz * sz.x, y, pz)
 		lo = Vector3i(mini(lo.x, p.x), mini(lo.y, p.y), mini(lo.z, p.z))
 		hi = Vector3i(maxi(hi.x, p.x), maxi(hi.y, p.y), maxi(hi.z, p.z))
 		if c == FireDamagePass.C_PLASTER:
@@ -238,7 +249,7 @@ static func _span(data: PackedByteArray, sz: Vector3i, lut: PackedByteArray) -> 
 		return {}
 	if wh < 0:
 		wl = lo.y
-		wh = lo.y + (hi.y - lo.y) / 2
+		wh = lo.y + ((hi.y - lo.y) >> 1)
 	# the eave: where the roof begins (a gable's plaster goes on up to the ridge)
 	return {lo = lo, hi = hi, wall_lo = wl, wall_hi = maxi(wl + 8, mini(wh, roof + 5))}
 
@@ -267,15 +278,15 @@ static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed
 				var i := x + sz.x * (z + sz.z * y)
 				if lut[was[i]] != FireDamagePass.C_PLASTER:
 					continue
-				var top := WALL_KEEP.x + int(VoxelVolume.value_noise(x / 11.0 + seed % 97, z / 11.0, 61) * (WALL_KEEP.y - WALL_KEEP.x)) - int(FireDamagePass._h(x + z * 512, seed) & 1)
+				var top := WALL_KEEP.x + int(VoxelVolume.value_noise(x / 11.0 + posmod(seed, 97), z / 11.0, 61) * (WALL_KEEP.y - WALL_KEEP.x)) - int(FireDamagePass._h(x + z * 512, seed) & 1)
 				if y - wall_lo <= top:
-					data[i] = int(soot[FireDamagePass._h(i, seed) % soot.size()])
+					data[i] = int(soot[posmod(FireDamagePass._h(i, seed), soot.size())])
 					kept += 1
 	# the roof is down at one end: its rafters are gone from there ...
 	var along_x := hi.x - lo.x >= hi.z - lo.z
 	var len := (hi.x - lo.x) if along_x else (hi.z - lo.z)
 	var far_end := (seed & 1) == 1
-	var cut := len * (50 + FireDamagePass._h(7, seed) % 20) / 100
+	var cut := int(float(len * (50 + posmod(FireDamagePass._h(7, seed), 20))) / 100.0)
 	var fell := 0
 	for y in range(eave + 1, hi.y + 1):
 		for z in range(lo.z, hi.z + 1):
@@ -283,7 +294,7 @@ static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed
 				var a := (x - lo.x) if along_x else (z - lo.z)
 				if far_end:
 					a = len - a
-				if a > cut - (y - eave) / 3 + (FireDamagePass._h((x if along_x else z) / 5, seed + 3) % 9):
+				if a > cut - int(float(y - eave) / 3.0) + posmod(FireDamagePass._h(int(float(x if along_x else z) / 5.0), seed + 3), 9):
 					continue
 				var i := x + sz.x * (z + sz.z * y)
 				if lut[was[i]] == FireDamagePass.C_TIMBER and data[i] != 0:
@@ -293,14 +304,14 @@ static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed
 	var wide := (hi.z - lo.z) if along_x else (hi.x - lo.x)
 	for b in 7:
 		var h := FireDamagePass._h(b * 31 + 5, seed)
-		var a0 := cut * (10 + h % 80) / 100
-		var a1 := clampi(a0 + (h >> 7) % 25 - 12, 4, len - 4)
+		var a0 := int(float(cut * (10 + posmod(h, 80))) / 100.0)
+		var a1 := clampi(a0 + posmod(h >> 7, 25) - 12, 4, len - 4)
 		if far_end:
 			a0 = len - a0
 			a1 = len - a1
 		var c0 := 8 if (h >> 12) & 1 else wide - 8
-		var c1 := wide / 2 + (h >> 14) % maxi(2, wide / 4) * (1 if c0 < wide / 2 else -1)
-		var y0 := wall_lo + (eave - wall_lo) * (45 + (h >> 17) % 50) / 100
+		var c1 := (wide >> 1) + posmod(h >> 14, maxi(2, wide >> 2)) * (1 if c0 < (wide >> 1) else -1)
+		var y0 := wall_lo + int(float((eave - wall_lo) * (45 + posmod(h >> 17, 50))) / 100.0)
 		var p0 := Vector3(a0, y0, c0)
 		var p1 := Vector3(a1, wall_lo, c1)
 		var n := int(p0.distance_to(p1)) * 2
@@ -314,7 +325,7 @@ static func _burnt(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, seed
 					continue
 				var i := x + sz.x * (z + sz.z * v.y)
 				if data[i] == 0:
-					data[i] = int(chr[FireDamagePass._h(i, seed) % chr.size()])
+					data[i] = int(chr[posmod(FireDamagePass._h(i, seed), chr.size())])
 	vol.set_data(data)
 	res["loose"] = _settle(vol, wall_lo, chr, seed)
 	res["rubble"] = _litter(vol, sp, y_ground if y_ground >= 0 else maxi(0, wall_lo - 8), chr, pal.groups.get(&"ash", soot), seed)
@@ -338,19 +349,23 @@ static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 	var eave := int(sp.wall_hi)
 	var layer := sz.x * sz.z
 	var res := {"state": "scaffold", "removed": 0, "poles": 0}
+	var removed := 0
+	var poles := 0
 	# no roof and no glass yet; the infill is up to a line that wanders along the walls; every timber is new and in place
 	for i in data.size():
 		var c := lut[data[i]]
 		if c == FireDamagePass.C_TIMBER:
-			data[i] = int(fresh[FireDamagePass._h(i, seed) % fresh.size()])
+			data[i] = int(fresh[posmod(FireDamagePass._h(i, seed), fresh.size())])
 		if c == FireDamagePass.C_NONE or c == FireDamagePass.C_TIMBER:
 			continue
-		var y := i / layer
+		var y := int(float(i) / float(layer))
 		var r := i - y * layer
-		var line := wall_lo + (eave - wall_lo) * (35 + int(VoxelVolume.value_noise((r % sz.x) / 26.0, (r / sz.x) / 26.0 + seed % 89, 17) * 50.0)) / 100
+		var rz := int(float(r) / float(sz.x))
+		var line := wall_lo + int(float((eave - wall_lo) * (35 + int(VoxelVolume.value_noise((r - rz * sz.x) / 26.0, rz / 26.0 + posmod(seed, 89), 17) * 50.0))) / 100.0)
 		if c != FireDamagePass.C_PLASTER or y > line:
 			data[i] = 0
-			res.removed += 1
+			removed += 1
+	res["removed"] = removed
 	# poles round the house, planks to stand on
 	var x0 := maxi(0, lo.x)
 	var x1 := mini(sz.x - 2, hi.x - 1)
@@ -373,21 +388,22 @@ static func _scaffold(vol: VoxelVolume, pal: VoxelPalette, groups: Dictionary, s
 		var a0 := x0 if ax else z0
 		var a1 := x1 if ax else z1
 		var w: int = [z0, z1, x0, x1][side]
-		var n := maxi(2, (a1 - a0) / POLE_EVERY)
+		var n := maxi(2, int(float(a1 - a0) / float(POLE_EVERY)))
 		for k in n + 1:
-			var a := a0 + (a1 - a0) * k / n
+			var a := a0 + int(float((a1 - a0) * k) / float(n))
 			var px := a if ax else w
 			var pz := w if ax else a
-			for y in range(ground.call(px, pz), top):
+			for y in range(int(ground.call(px, pz)), top):
 				for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 					put.call(px + d.x, y, pz + d.y, pole)
-			res.poles += 1
+			poles += 1
 		for y in range(wall_lo + DECK_EVERY, top - 2, DECK_EVERY):
 			for a in range(a0, a1 + 1):
 				for d in 8:
-					var inw := d if side in [0, 2] else -d
+					var inw := d if (side & 1) == 0 else -d
 					put.call(a if ax else w + inw, y, w + inw if ax else a, plank)
 	vol.set_data(data)
 	res["loose"] = _settle(vol, wall_lo, [], seed)
+	res["poles"] = poles
 	res["ladder"] = _yard(vol, sp, y_ground if y_ground >= 0 else maxi(0, wall_lo - 8), pole, fresh, x0, x1, z0, z1, seed)
 	return res
