@@ -3052,6 +3052,16 @@
    ]
   },
   {
+   "id": "dungeons.db.after_rules",
+   "match": "dungeons/db/after_rules.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.after",
+   "match": "themes/*/dungeons/after.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.delve_text",
    "match": "themes/*/dungeons/delve_text.json",
    "collections": []
