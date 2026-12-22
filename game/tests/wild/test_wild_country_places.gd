@@ -25,7 +25,7 @@ extends SceneTree
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const STEP_M := 22.0             # route waypoints along the roads
-const DETOUR_M := 55.0           # a country place this near the road is walked to
+const DETOUR_M := 90.0           # a country place this near the road is walked to
 const MAX_ACTS := 4
 
 var checks := 0
@@ -157,6 +157,10 @@ static func route_out(d: RegionDesign, lane: Vector2) -> Dictionary:
 			continue
 		if best == "" or float(from_j["dist"][k]) < float(from_j["dist"][best]):
 			best = String(k)
+	if best == "":                           # every hamlet lies on past the farmstead: the nearest, then
+		for k: Variant in (from_j["dist"] as Dictionary).keys():
+			if String(k).begins_with("hamlet_") and (best == "" or float(from_j["dist"][k]) < float(from_j["dist"][best])):
+				best = String(k)
 	for e: Dictionary in legs_to(from_j, j, best):
 		pts.append_array(leg_points(d, e))
 		names.append(String(e["id"]))
@@ -268,12 +272,15 @@ func ground_ready(p: Variant, from: Vector3, to: Vector3) -> bool:
 
 
 ## A spot 12-28 m from `at` from which the ground hides the place's post (all its heights), on walkable ground.
-func hidden_spot(v: LivingValley, pl: ValleyPlaces, at: Vector3) -> Vector3:
+func hidden_spot(v: LivingValley, pl: ValleyPlaces, at: Vector3, sight_m: float) -> Vector3:
 	var w := v.world
 	var rules: Dictionary = (pl.wp.valley.get("sight", {}) as Dictionary).duplicate()
-	rules["sight_m"] = float((pl.wp.data.get("country", {}) as Dictionary).get("sight_m", 32.0))
+	rules["sight_m"] = sight_m
 	var post := Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)
-	for r: float in [16.0, 20.0, 24.0, 28.0, 31.0, 13.0]:
+	for f: float in [0.5, 0.62, 0.75, 0.87, 0.95, 0.4]:
+		var r := f * sight_m
+		if r <= float(rules.get("near_m", 3.0)) + 1.0:
+			continue
 		for k in 24:
 			var a := TAU * float(k) / 24.0
 			var q := Vector3(at.x + cos(a) * r, 0.0, at.z + sin(a) * r)
@@ -356,13 +363,13 @@ func _run() -> void:
 	var toasts0: int = p.toasts.size()
 	var seen_found: Array = []
 	var hidden_plan := {}                     # place -> a spot near it where a rise hides it (from the design's ground)
-	for r: Dictionary in cl:
+	for r: Dictionary in pl.plan_list:            # the country's places, and the valley's on the way out
 		var rp: Vector3 = r["pos"]
 		if String(r["poi"]).begins_with("site:"):
 			continue
 		for q: Vector2 in pts:
-			if q.distance_to(Vector2(rp.x, rp.z)) < 250.0:
-				var sp := hidden_spot(v, pl, rp)
+			if q.distance_to(Vector2(rp.x, rp.z)) < 450.0:
+				var sp := hidden_spot(v, pl, rp, pl.sight_m_of(String(r["id"])))
 				if sp.is_finite():
 					hidden_plan[String(r["id"])] = sp
 				break
@@ -388,10 +395,10 @@ func _run() -> void:
 				seen_found.append(rid)
 		# WC3: a place ahead not yet found, with a spot where a rise hides it
 		if hidden_res.is_empty() or not bool(hidden_res.get("done", false)):
-			for r: Dictionary in cl:
+			for r: Dictionary in pl.plan_list:
 				var rp: Vector3 = r["pos"]
 				var rid := String(r["id"])
-				if found.has(rid) or hidden_res.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > 140.0 or String(r["poi"]).begins_with("site:"):
+				if found.has(rid) or hidden_res.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > 450.0 or String(r["poi"]).begins_with("site:"):
 					continue
 				if not hidden_plan.has(rid):
 					continue
@@ -448,10 +455,13 @@ func _run() -> void:
 				var q: Vector2 = it["pos"]
 				var nid0 := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
 				pl.nature_near(v, Vector3(q.x, 0.0, q.y))
-				await approach(p, Vector3(q.x, w.ground_y_at(q.x, q.y), q.y), pl.reach_of(nid0))
+				var ndist := await approach(p, Vector3(q.x, w.ground_y_at(q.x, q.y), q.y), pl.reach_of(nid0) + 1.5)
 				var nid := "nat:%s:%s" % [String(it["kind"]), str(it.get("key", ""))]
 				nature_res = await act_at(p, pl, nid)
 				nature_res["kind"] = String(it["kind"])
+				nature_res["dist"] = snappedf(ndist, 0.1)
+				nature_res["reach"] = pl.reach_of(nid0)
+				nature_res["radius"] = float(it.get("radius", 0.0))
 				print("  NATURE %s" % str(nature_res))
 				break
 	var found_walk := 0

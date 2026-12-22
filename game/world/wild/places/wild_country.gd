@@ -239,7 +239,7 @@ func plan(world_seed: int, t: CountryTerrain) -> Array:
 			var p := g if g.distance_to(c) > 0.5 else c
 			out.append(_row(FARM_POI, Vector3(p.x, t.height(p.x, p.y), p.y), "site", {"site_id": String(k["id"])}))
 	# along the roads
-	var step := float(_r("road_step_m", 400.0))
+	var step := float(_r("road_step_m", 320.0))
 	var key := 0
 	for rd: Dictionary in t.roads():
 		var pts: PackedVector2Array = rd["points"]

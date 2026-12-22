@@ -202,7 +202,7 @@ func _run() -> void:
 			on_road += 1
 		if String(r["poi"]) == "site:farmstead":
 			farm = true
-	var step := float(wc.rules.get("road_step_m", 400.0))
+	var step := float(wc.rules.get("road_step_m", 320.0))
 	var want_road := int(floor(float(stats_a["roads_m"]) / step)) - 1
 	var faulty := WildCountry.new(merged)
 	faulty.rules = faulty.rules.duplicate()
