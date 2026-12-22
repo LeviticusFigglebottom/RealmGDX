@@ -344,6 +344,8 @@ $godotSuites = @(
     @{ Name = "test_road_life_model"; Script = "res://tests/roadlife/test_road_life_model.gd" },
     # Cloud U part 1: traffic from New Journey by player commands (meet kinds, prompt, card, news, trade, help, save, flight).
     @{ Name = "test_road_life_journey"; Script = "res://tests/roadlife/test_road_life_journey.gd" },
+    # Cloud U war (AUDIT_2 #1): a declared war from New Journey: price, march, battle, terms; win, stay, lose; F5/F9 (about 8 min).
+    @{ Name = "test_war_campaign_journey"; Script = "res://tests/war/test_war_campaign_journey.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).
     @{ Name = "test_wild_places_data"; Script = "res://tests/wild/test_wild_places_data.gd" },
     # Cloud Y part 4: nests and hunting grounds move with season, world and hunting, and recover (headless, seconds).

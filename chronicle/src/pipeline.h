@@ -175,7 +175,7 @@ i64 war_feed_need(const World& w, EntityId faction);           // treasury a sec
 i32 war_score(const World& w, EntityId a, EntityId b, i32* won = nullptr, i32* lost = nullptr, i32* took = nullptr, i32* gave = nullptr);
 bool directive_war(const World& w, EntityId a, EntityId b);    // a and b are at war and a decree of either began it
 WarTerms terms_check(const World& w, EntityId faction, u8 kind, EntityId enemy_town);
-bool war_host_holds(const World& w, const Party& army);        // a decree war's host waits at home for its first dawn
+bool war_host_holds(const World& w, const Party& army);        // a decree war's host waits at home until 08:00 next morning
 EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
 void war_upkeep(World& w, Tick t);                              // daily, serial: the hosts of decree wars are paid
 void drop_war_directives(World& w, EntityId a, EntityId b);   // at the peace: the decree war between a and b ends

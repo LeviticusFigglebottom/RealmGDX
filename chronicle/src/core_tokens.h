@@ -134,6 +134,9 @@ enum Op : u16 {
     // League against the strongest realm (politics.model=living, sys_politics.cpp "Roads up"): issuer = the realm,
     // target = the threat, a0 = 0 form or join with the partner a1 / 1 leave, a2 = the threat's share (fx).
     OP_LEAGUE,
+    // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
+    // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
+    OP_DEBUG_HOST,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };

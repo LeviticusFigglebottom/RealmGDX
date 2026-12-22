@@ -889,6 +889,18 @@ bool Chronicle::debug_ignite(int64_t settlement_id, int64_t intensity, int64_t d
     return true;
 }
 
+// Cloud U, test setup only: a host's troops set through the journal (host/system slot), so a save replays it.
+bool Chronicle::debug_set_host_troops(int64_t army_id, int64_t troops) {
+    const chr::EntityId aid = (chr::EntityId)army_id;
+    if (!ok() || chr::id_type(aid) != chr::T_PARTY || chr::id_serial(aid) == 0 || chr::id_index(aid) >= ch_->world().parties.size())
+        return false;
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_DEBUG_HOST; e.payload[1] = army_id; e.payload[2] = troops;
+    ch_->submit(e);
+    return true;
+}
+
 // ---- M3 SiteDescriptor (chronicle/src/sites.h) ----
 namespace {
 PackedInt32Array ints(const chr::i32* v, int n) { PackedInt32Array a; for (int i = 0; i < n; ++i) a.push_back(v[i]); return a; }
@@ -1535,6 +1547,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("cell_at", "x_vox", "z_vox"), &Chronicle::cell_at);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
+    ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);
     ClassDB::bind_method(D_METHOD("get_site_plan_json", "settlement_id"), &Chronicle::get_site_plan_json);

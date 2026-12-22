@@ -1,5 +1,5 @@
 // A ruler's war (cloud U, AUDIT_2 #1; players.cpp "a ruler's war", sys_politics.cpp intent_army):
-//   [1] the decree raises both hosts at once ("their realm answers in arms"); both wait at home for the first dawn;
+//   [1] the decree raises both hosts at once ("their realm answers in arms"); both wait at home until 08:00 the next morning;
 //   [2] the realm the decree named marches out to meet the host: the two meet and fight within days, not months;
 //   [3] each day the decree war's hosts are paid from the treasuries (1 coin a man);
 //   [4] a second war is refused while the treasury cannot keep the hosts for a season (cant_feed);
@@ -111,7 +111,7 @@ int main() {
     if (!army_alive(w, fid) || !army_alive(w, enemy)) { std::printf("war_terms: %d failures\n", g_fails + 1); return 1; }
     const EntityId ha = w.faction(fid).army, hb = w.faction(enemy).army;
     const i32 ax = w.party(ha).x, bx = w.party(hb).x;
-    const Tick dawn = t_decl - minute_of_day(t_decl) + TICKS_PER_DAY + 6 * TICKS_PER_HOUR;
+    const Tick dawn = t_decl - minute_of_day(t_decl) + TICKS_PER_DAY + 8 * TICKS_PER_HOUR;   // the march hour
     // ---------------------------------------------------------------- [3] upkeep (the night crosses midnight)
     const fxl tr0 = w.faction(fid).treasury, te0 = w.faction(enemy).treasury;
     const i64 up = war_upkeep_day(w, fid), upe = war_upkeep_day(w, enemy);
@@ -187,6 +187,32 @@ int main() {
             check(w2.settlement(etown).owner == fid && !w2.at_war(fid, enemy), "town.taken_and_peace",
                   "owner ok " + n(w2.settlement(etown).owner == fid) + ", diag " + n(w2.diagnostics.empty() ? -1 : w2.diagnostics.back()));
         }
+    }
+    // ---------------------------------------------------------------- [5d] losing: a stronger enemy host (test setup,
+    // the journaled OP_DEBUG_HOST), the battle lost, the loser pays; a town is ceded at -2
+    {
+        Chronicle c3(nullptr, 64); std::string err;
+        check(c3.load_bytes(mid, kSchema, err), "lose.load", err);
+        const World& w3 = c3.world();
+        JournalEntry e; e.arrival = w3.tick + 1; e.kind = JK_COMMAND;
+        e.payload[0] = OP_DEBUG_HOST; e.payload[1] = (i64)w3.faction(enemy).army; e.payload[2] = 4000;
+        c3.submit(e);
+        c3.run_until(w3.tick + 60, nullptr);
+        check(army_alive(w3, enemy) && w3.party(w3.faction(enemy).army).troops == 4000, "lose.setup_stronger_enemy");
+        const Event* lb = nullptr;
+        for (Tick t3 = w3.tick; t3 < dawn + 6 * TICKS_PER_DAY && !lb; t3 += TICKS_PER_HOUR) { c3.run_until(t3, nullptr); lb = battle_between(w3, fid, enemy, t_decl); }
+        check(lb != nullptr && lb->actors[0].id == enemy, "lose.battle_lost");
+        check(war_score(w3, fid, enemy) == -1, "lose.score_minus_one");
+        const WarTerms pt = terms_check(w3, fid, DIR_TERMS_PAY_TRIBUTE, town);
+        check(pt.why == DR_OK && pt.amount > 0 && terms_check(w3, fid, DIR_TERMS_WHITE, town).why == DR_TERMS &&
+              terms_check(w3, fid, DIR_TERMS_CEDE_TOWN, town).why == DR_TERMS, "lose.they_demand_tribute", "amount " + n(pt.amount));
+        c3.world_mut().emit(EK_BATTLE, 0, {{enemy, AR_AGENT}, {fid, AR_VICTIM}}, 0, 0, FX_ONE, FXR(3, 10), 10);
+        const WarTerms ct = terms_check(w3, fid, DIR_TERMS_CEDE_TOWN, town);
+        check(ct.why == DR_OK && ct.town && w3.settlement(ct.town).owner == fid && ct.town != w3.faction(fid).capital, "lose.cede_a_town_at_minus_two");
+        const fx leg0 = w3.faction(fid).legitimacy;
+        directive(c3, pid, fid, DIR_TERMS_CEDE_TOWN, town);
+        check(!w3.at_war(fid, enemy) && ct.town && w3.settlement(ct.town).owner == enemy, "lose.town_ceded_and_peace");
+        check(w3.faction(fid).legitimacy < leg0, "lose.the_crown_suffers");
     }
     // ---------------------------------------------------------------- [6] save/load bit-identical
     {

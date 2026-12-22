@@ -816,7 +816,7 @@ void apply_directive(World& w, const Command& c) {
     // Their realm answers in arms (cloud U, AUDIT_2 #1): a decree war's enemy calls up its host at once, as the
     // decree card says, at its plain levy (at least 40 of its townsfolk), paid or not: its treasury may go into debt, and an
     // unpaid host melts away by a twentieth a day (war_upkeep).
-    // Both hosts wait at home for the first dawn (war_host_holds), so the town has a night's warning.
+    // Both hosts wait at home until the next morning at 08:00 (war_host_holds), so the town has a night's warning.
     if (kind == DIR_DECLARE_WAR && enemy && faction_alive_u(w, enemy) && !party_alive_u(w, w.faction(enemy).army)) {
         const i64 troops = war_levy_estimate(w, enemy, true);
         if (troops >= 40) raise_realm_army(w, enemy, (u32)troops, ev);
@@ -1474,6 +1474,7 @@ namespace {
 constexpr i64 kWarUpkeepPerManDay = 1;     // coin a day for each man of a decree war's host
 constexpr i64 kWarFeedDays = 90;           // a second war needs a season of upkeep for every war, in the treasury
 constexpr i64 kWarWhiteDays = 7;           // an even war (score 0) may end in a plain peace after a week
+constexpr i64 kWarMarchHour = 8;           // a decree war's hosts march at 08:00 the next morning (after the inn's 07:00)
 constexpr i64 kTributePctPerScore = 10;    // tribute: 10% of the payer's treasury per point of score, up to 3
 constexpr i64 kTributeMin = 50;
 constexpr fx kTermsLiftTribute = FXR(5, 100), kTermsLiftTown = FXR(8, 100), kTermsLossTown = FXR(10, 100);
@@ -1647,7 +1648,7 @@ bool war_host_holds(const World& w, const Party& a) {
     bool decree = false;
     for (const War& x : w.faction(a.owner).wars) if (directive_war(w, a.owner, x.other)) { decree = true; break; }
     if (!decree) return false;
-    Tick dawn = a.created - minute_of_day(a.created) + 6 * TICKS_PER_HOUR;
+    Tick dawn = a.created - minute_of_day(a.created) + kWarMarchHour * TICKS_PER_HOUR;
     if (a.created >= dawn) dawn += TICKS_PER_DAY;
     return w.tick < dawn;
 }

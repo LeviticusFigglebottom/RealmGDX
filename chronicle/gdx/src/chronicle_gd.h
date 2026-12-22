@@ -128,6 +128,7 @@ public:
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
     // Debug fire (host journal entry, OP_FIRE_IGNITE at the next tick), as chronicle_cli --ignite.
     bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
+    bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 
 protected:
     static void _bind_methods();

@@ -68,6 +68,13 @@ func local_slot() -> int:
 	return int(v) if v != null else 0
 
 
+## True while `slot` is on the road with the host (ValleyBattle's march rule asks this). A host without the campaign
+## node (a bare test host) answers true, as before.
+static func on_march(p_host: Node, slot: int) -> bool:
+	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWarCampaign
+	return n == null or not (n.slot_state(slot)["march"] as Dictionary).is_empty()
+
+
 func slot_state(slot: int) -> Dictionary:
 	var lg := WarCampaignLog.of(_session())
 	return lg.slot(slot) if lg != null else {"told": {}, "cost0": {}, "march": {}}
@@ -193,14 +200,18 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	# 1. the declaration
 	if not _told(slot, "decl|" + key):
 		_mark(slot, "decl|" + key)
-		var hh := posmod(_now(), 1440)
-		var when := "at dawn" if hh >= 360 else "at first light"
 		if bool(war.decree):
-			_tell(slot, "declared", "War with %s. The host of %s musters at %s: %d men, and %s calls out %d. It marches %s (06:00); the war costs %d coin a day while it lasts." % [
-				vars.enemy, vars.realm, vars.capital, vars.men, vars.enemy, vars.their_men, when, vars.a_day])
+			_tell(slot, "declared", "War with %s. The host of %s musters at %s: %d men, and %s calls out %d. It marches in the morning (08:00); the war costs %d coin a day while it lasts." % [
+				vars.enemy, vars.realm, vars.capital, vars.men, vars.enemy, vars.their_men, vars.a_day])
 		else:
 			_tell(slot, "declared", "War with %s. The host of %s is %s." % [vars.enemy, vars.realm,
 				("in the field: %d men" % vars.men) if not ours.is_empty() else "not yet called out"])
+	# 1b. the slot said it would march (the muster card): when, and where to be
+	var vbp := _vb()
+	if not ours.is_empty() and vbp != null and int(vbp.marching.get(slot, 0)) == int(ours.id) and not _told(slot, "pledge|%d" % int(ours.id)) \
+			and not cap.is_empty() and _dist_m(ours, cap) <= 60.0:
+		_mark(slot, "pledge|%d" % int(ours.id))
+		_tell(slot, "pledge", "You will march with the levy. The host leaves %s in the morning at 08:00; be up and about the town then, and you will be asked to fall in." % vars.capital)
 	# 2. the host marches (it has left its capital)
 	if not ours.is_empty() and not cap.is_empty() and _dist_m(ours, cap) > 60.0 and not _told(slot, "march|%d" % int(ours.id)):
 		_mark(slot, "march|%d" % int(ours.id))
@@ -435,7 +446,7 @@ func _show_next() -> void:
 	if _queue.is_empty() or _busy():
 		return
 	var q: Dictionary = _queue.pop_front()
-	if int(q.slot) != local_slot():
+	if int(q.slot) != local_slot() or _stale(q):
 		return
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -450,6 +461,25 @@ func _show_next() -> void:
 	_card.present(q.spec)
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
+
+
+## A card whose moment has passed is dropped, not shown: a march once the hosts have met or the slot no longer marches;
+## terms once the war is over or the ruler can no longer offer them.
+func _stale(q: Dictionary) -> bool:
+	var w := read_world()
+	var war: Dictionary = {}
+	for x: Dictionary in w.get("wars", []):
+		if String(x.key) == String(q.key):
+			war = x
+	if war.is_empty():
+		return true
+	if String(q.kind) == "march":
+		var vb := _vb()
+		return int(war.won) + int(war.lost) > 0 or vb == null or int(vb.marching.get(int(q.slot), 0)) != int(q.get("army", 0)) or int(w.army) != int(q.get("army", 0))
+	if String(q.kind) == "terms":
+		var desk := _desk()
+		return desk == null or not desk.terms_options(int(q.slot)).any(func(o: Dictionary) -> bool: return bool(o.get("enabled", false)) and int(String(o.id).get_slice(":", 1)) == int(war.town))
+	return false
 
 
 func is_card_open() -> bool:

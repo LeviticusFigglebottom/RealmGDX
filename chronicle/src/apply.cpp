@@ -207,6 +207,15 @@ void apply_league(World& w, const Command& c) {
 
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
+    if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
+        if (c.target && id_type(c.target) == T_PARTY && id_index(c.target) < w.parties.size()) {
+            Party& p = w.party(c.target);
+            if ((p.flags & PTF_ALIVE) && p.kind == PK_ARMY && c.a[0] >= 40 && c.a[0] <= 100000) {
+                p.troops = (u32)c.a[0]; p.strength = fx_mul(fx_from_int((i32)p.troops), p.morale); ++w.faction_gen;
+            }
+        }
+        return;
+    }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
