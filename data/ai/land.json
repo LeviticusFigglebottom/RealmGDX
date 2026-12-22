@@ -58,6 +58,13 @@
   },
   "market": {
     "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200,
+    "glut_step_bp": 300, "glut_step_bp_by_good": {"luxury": 1200},
+    "glut_step_bp": 300, "glut_max_bp_by_good": {"luxury": 6000},
+    "glut_step_bp": 300, "dearth_step_bp": 300,
+    "glut_step_bp": 300, "dearth_max_bp": 3000,
+    "glut_step_bp": 300, "dearth_step_bp_by_good": {"luxury": 1500},
+    "glut_step_bp": 300, "dearth_max_bp_by_good": {"luxury": 6000},
+    "glut_step_bp": 300, "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
     "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). The glut halves each day, so the price comes back to the board's mean."
   },
   "lines": {

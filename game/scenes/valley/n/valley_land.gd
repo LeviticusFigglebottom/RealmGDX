@@ -455,7 +455,7 @@ func _one_day(d: int) -> void:
 		var tg: Dictionary = shared["glut_away"][town]
 		for tk: Variant in tg.keys():
 			var ta := glut_after_day(int(tg[tk]), float(m.get("decay_per_day", 0.5)))
-			if ta <= 0:
+			if ta == 0:
 				tg.erase(tk)
 			else:
 				tg[tk] = ta
@@ -465,7 +465,7 @@ func _one_day(d: int) -> void:
 	for g: Variant in glut.keys():
 		var before := int(glut[g])
 		var after := glut_after_day(before, float(m.get("decay_per_day", 0.5)))
-		if after <= 0:
+		if after == 0:
 			glut.erase(g)
 		else:
 			glut[g] = after
@@ -696,7 +696,8 @@ func _band() -> float:
 static func glutted_bp(base: int, glut: int, band: float) -> int:
 	var lo := maxi(ValleySurfaces.MIN_PRICE_MULT_BP, int(ceil(float(BP) / band)))
 	var hi := mini(ValleySurfaces.MAX_PRICE_MULT_BP, int(floor(float(BP) * band)))
-	return clampi(int(round(float(base) * float(BP - clampi(glut, 0, BP)) / float(BP))), lo, hi)
+	# Cloud W (AUDIT_2 #3): a negative glut is a dearth (the player bought the stalls bare): the price rises.
+	return clampi(int(round(float(base) * float(BP - clampi(glut, -BP, BP)) / float(BP))), lo, hi)
 
 
 ## The glut after selling `qty` more units: step a unit, never past `max_bp`.
@@ -706,9 +707,25 @@ static func glut_after_sale(before: int, qty: int, step_bp: int, max_bp: int) ->
 
 ## The glut a day later: it eases by `decay` (a share kept), and always falls while there is any.
 static func glut_after_day(before: int, decay: float) -> int:
-	if before <= 0:
+	if before < 0:   # a dearth eases the same way, towards the board's mean
+		return -glut_after_day(-before, decay)
+	if before == 0:
 		return 0
 	return mini(before - 1, int(floor(float(before) * clampf(decay, 0.0, 1.0))))
+
+
+## Cloud W (AUDIT_2 #3, the luxury run): the glut after the player buys `qty` units: the good grows dearer by
+## `step_bp` a unit (a dearth, stored as a negative glut), never more than `max_bp` above the board's mean.
+static func glut_after_buy(before: int, qty: int, step_bp: int, max_bp: int) -> int:
+	return clampi(before - maxi(qty, 0) * step_bp, -max_bp, BP)
+
+
+## The market's step for `g` (data/ai/land.json market): a thin market (luxury) moves more a unit than a staple.
+static func step_of(m: Dictionary, key: String, g: String, fallback: int) -> int:
+	var by: Variant = m.get(key + "_by_good", {})
+	if by is Dictionary and (by as Dictionary).has(g):
+		return int((by as Dictionary)[g])
+	return int(m.get(key, fallback))
 
 
 ## The market's multiplier for `good` with the glut taken off the board's own price, within the band.
@@ -723,7 +740,7 @@ func _apply_market() -> void:
 	var glut: Dictionary = shared.get("glut", {})
 	var band := _band()
 	for g: StringName in GLUT_GOODS:
-		if not mult.has(g) and int(glut.get(String(g), 0)) == 0:
+		if not mult.has(g) and int(glut.get(String(g), 0)) == 0 and not _written_bp.has(g):
 			continue
 		var cur := int(mult.get(g, BP))
 		if not _written_bp.has(g) or cur != int(_written_bp[g]):
@@ -760,7 +777,8 @@ func _glut_follow_town(s: ValleySession) -> void:
 
 ## Every applied sale at Belorgard's market (this buyer's or any other's through the bus): the good gluts.
 func _on_surface_command(rec: Dictionary) -> void:
-	if StringName(rec.get("op", &"")) != &"sell" or shared.is_empty():
+	var op := StringName(rec.get("op", &""))
+	if op not in [&"sell", &"buy"] or shared.is_empty():
 		return
 	var a: Dictionary = rec.get("args", {})
 	if String(a.get("market", "")) != "":
@@ -775,7 +793,13 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var m := cfg("market")
 	var glut: Dictionary = shared["glut"]
 	var before := int(glut.get(g, 0))
-	glut[g] = glut_after_sale(before, qty, int(m.get("glut_step_bp", 300)), int(m.get("glut_max_bp", 3000)))
+	if op == &"buy":
+		glut[g] = glut_after_buy(before, qty, step_of(m, "dearth_step_bp", g, 300), step_of(m, "dearth_max_bp", g, 3000))
+		if int(glut[g]) == 0:
+			glut.erase(g)
+		_apply_market()
+		return
+	glut[g] = glut_after_sale(before, qty, step_of(m, "glut_step_bp", g, 300), step_of(m, "glut_max_bp", g, 3000))
 	var sold: Dictionary = _ensure_slot(slot)["sold"]
 	sold[g] = int(sold.get(g, 0)) + qty
 	_apply_market()     # a sold fish leaves the ledger through the purse (ValleyPurse.reconcile: the oldest first)
@@ -786,6 +810,20 @@ func _on_surface_command(rec: Dictionary) -> void:
 
 func glut_bp(good: StringName) -> int:
 	return int((shared.get("glut", {}) as Dictionary).get(String(good), 0))
+
+
+## Cloud W (AUDIT_2 #3): the glut (negative: dearth) the player left on `good` in town `sid`: the market he stands in
+## for the town he is in, else what waits in glut_away for that town.
+func glut_bp_of_town(sid: int, good: StringName) -> int:
+	if sid == int(shared.get("glut_sid", sid)):
+		return glut_bp(good)
+	var tg: Variant = (shared.get("glut_away", {}) as Dictionary).get(str(sid), {})
+	return int((tg as Dictionary).get(String(good), 0)) if tg is Dictionary else 0
+
+
+## A board multiplier (bp) for town `sid` with the player's own glut or dearth there, within the band.
+func town_mult_bp(sid: int, good: StringName, board_bp: int) -> int:
+	return glutted_bp(board_bp, glut_bp_of_town(sid, good), _band())
 
 
 func base_bp(good: StringName) -> int:

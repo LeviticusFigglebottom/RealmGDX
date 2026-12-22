@@ -355,20 +355,76 @@ func waystone_card(slot: int) -> Dictionary:
 		choices.append({"id": TRIP_PREFIX + str(int(d["idx"])),
 			"text": word("trip_offer", {"to": String(d["name"]), "km": snappedf(float(plan.get("distance_km", 0.0)), 0.1), "hours": snappedf(hrs, 0.5)}),
 			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))})
+				+ (word("trip_cargo_risk", {"cargo": int(plan.get("cargo_cp", 0))}) if float(plan.get("cargo_danger", 0.0)) >= 0.01 else "")
 				+ price_word(slot, int(d["settlement_id"])),
 			"enabled": not busy})
 	return {"facts": facts, "choices": choices}
 
 
+## Cloud W (AUDIT_2 #3): what the goods carried for sale are worth at the stalls here (market goods only: tools,
+## gear and coin are not cargo). Read by ValleySession.plan_settlement_travel for the road's danger.
+static func cargo_worth(s: Object, slot: int) -> int:
+	var sf: ValleySurfaces = s.get(&"surfaces") as ValleySurfaces if s != null else null
+	if sf == null or not sf.has_player(slot):
+		return 0
+	var total := 0
+	for g: Variant in (cfg("cargo_risk").get("goods", []) as Array):
+		var gsn := StringName(String(g))
+		var n := sf.goods_of(slot, gsn)
+		if n > 0:
+			total += n * sf.sell_price(gsn)
+	return total
+
+
+## Cloud W (AUDIT_2 #3): the share of the carried cargo that men on the road take with their toll: good -> units
+## (bandits.cargo_share_bp of each cargo good, rounded up).
+func cargo_take(slot: int) -> Dictionary:
+	var out := {}
+	var s := _session()
+	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
+		return out
+	var share := int(cfg("bandits").get("cargo_share_bp", 0))
+	if share <= 0:
+		return out
+	for g: Variant in (cfg("cargo_risk").get("goods", []) as Array):
+		var n := s.surfaces.goods_of(slot, StringName(String(g)))
+		if n > 0:
+			out[String(g)] = mini(n, int(ceil(float(n) * float(share) / 10000.0)))
+	return out
+
+
+static func cargo_take_words(take: Dictionary) -> String:
+	var parts: Array[String] = []
+	var ks := take.keys()
+	ks.sort()
+	for g: Variant in ks:
+		parts.append("%d %s" % [int(take[g]), ValleySurfaces.display_name(StringName(String(g))).to_lower()])
+	return ", ".join(parts)
+
+
+## Takes the goods out of the pack (the one purse's goods; the ledger follows on reconcile). Returns the words.
+func _give_cargo(slot: int, take: Dictionary) -> String:
+	var s := _session()
+	if s == null or take.is_empty():
+		return ""
+	for g: Variant in take:
+		s.surfaces.credit_goods(slot, StringName(String(g)), -int(take[g]))
+	if s.purse != null:
+		s.purse.reconcile(slot)
+	return cargo_take_words(take)
+
+
 ## Audit 1 item 5: a price the trader can learn before the trip. For the good in the pack that sells best there
-## (else the good dearest there), what a unit fetches at that town's stalls and here: ValleySession.price_board, the
-## same board the arrival card and the stalls read. "" when neither board is known.
+## (else the good dearest there), what a unit fetches at that town's stalls and here. AUDIT_2 #3 (cloud W): "here" is
+## the stall's price now (the market the player stands in, with what he sold or bought today), "there" the board of
+## that town with the glut or dearth he left there (ValleyLand.town_mult_bp). "" when neither board is known.
 func price_word(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return ""
 	var there := s.price_board(sid)
 	var here := s.price_board(_here(slot))
+	var land: ValleyLand = ValleyLand.of(host) if host != null else null
 	var home := {}
 	for r: Dictionary in (here.get("goods", []) as Array):
 		home[String(r["theme_id"])] = r
@@ -379,13 +435,19 @@ func price_word(slot: int, sid: int) -> String:
 		var g := String(r["theme_id"])
 		if not home.has(g):
 			continue
-		var has := s.surfaces.goods_of(slot, StringName(g)) > 0
+		var gsn := StringName(g)
+		var has := s.surfaces.goods_of(slot, gsn) > 0
 		if carried and not has:
 			continue
-		var d := int(r["shop_sell_cp"]) - int((home[g] as Dictionary)["shop_sell_cp"])
+		var here_cp := s.surfaces.sell_price(gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
+		var there_cp := int(r["shop_sell_cp"])
+		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
+			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
+			there_cp = maxi(1, (int(ValleySurfaces.BASE_PRICES[gsn]) * bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+		var d := there_cp - here_cp
 		if (has and not carried) or d > best_d:
 			best_d = d
-			best = {"good": String(r["label"]).to_lower(), "there": int(r["shop_sell_cp"]), "here": int((home[g] as Dictionary)["shop_sell_cp"])}
+			best = {"good": String(r["label"]).to_lower(), "there": there_cp, "here": here_cp}
 			carried = carried or has
 	if best.is_empty():
 		return ""
@@ -718,6 +780,9 @@ func open_road(slot: int) -> Dictionary:
 		"road_bandits":
 			title = word("bandits_title")
 			body = word("bandits_body", {"n": (p["fighters"] as Array).size(), "to": to, "toll": int(p["toll"])})
+			var take_w := cargo_take_words(cargo_take(slot))
+			if take_w != "":
+				body += word("bandits_cargo", {"goods": take_w})
 			choices = [
 				{"id": "pay", "text": word("bandits_pay", {"toll": int(p["toll"])}), "hint": "", "enabled": purse_of(slot) >= int(p["toll"])},
 				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true},
@@ -805,6 +870,10 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						out["ok"] = false
 					else:
 						line = word("bandits_paid", {"toll": toll})
+						var took := _give_cargo(slot, cargo_take(slot))
+						if took != "":
+							line += word("bandits_took_cargo", {"goods": took})
+							out["cargo_lost"] = took
 						out["outcome"] = "paid_toll"
 						out["paid_cp"] = toll
 						_clear_party(slot)
@@ -826,6 +895,10 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						_purse_move(slot, -lost)
 					_wound(slot, int(cfg("bandits").get("flee_wound_hp", 10)))
 					line = word("bandits_fled", {"lost": lost})
+					var dropped := _give_cargo(slot, cargo_take(slot))
+					if dropped != "":
+						line += word("bandits_dropped_cargo", {"goods": dropped})
+						out["cargo_lost"] = dropped
 					out["outcome"] = "fled"
 					out["lost_cp"] = lost
 					_clear_party(slot)

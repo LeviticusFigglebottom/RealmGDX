@@ -1297,8 +1297,18 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 		danger += 0.12
 	if float(to_rec.get("unrest", 0.0)) > 0.5:
 		danger += 0.10
+	# Cloud W (AUDIT_2 #3): goods carried for sale draw eyes on the road. Their worth at the stalls here adds to the
+	# danger (data/travel/road_travel_live.json cargo_risk), and the waystone's line says so.
+	var cargo_cp := ValleyRoadTravel.cargo_worth(self, player_slot)
+	var cr := ValleyRoadTravel.cfg("cargo_risk")
+	var cargo_add := 0.0
+	if cargo_cp > 0 and int(cr.get("per_cp", 0)) > 0:
+		cargo_add = minf(float(cr.get("max", 0.25)), float(cargo_cp) / float(cr["per_cp"]) * float(cr.get("add", 0.05)))
+	danger += cargo_add
 	var enc_chance := clampf(danger * rate * clampf(float(days) * 0.5, 0.5, 2.0), 0.0, 0.90)
 	return {
+		"cargo_cp": cargo_cp,
+		"cargo_danger": snappedf(cargo_add, 0.01),
 		"ok": true,
 		"from_id": from_id,
 		"to_id": to_settlement_id,
