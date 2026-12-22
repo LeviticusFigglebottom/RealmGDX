@@ -205,6 +205,11 @@ func _steal_at(st: Dictionary, quiet := false) -> Dictionary:
 		print("  stall card: %s, prompt '%s'" % [str(LJ.card_ids(v)), LJ.prompt(v)])
 		await _esc()
 		return {}
+	if quiet:                               # a last look over the shoulder: the square moves while the card opens
+		var dl2: ValleyDeeds = v.session.deeds
+		if not CrimeWitness.witnesses(dl2.store, dl2.person_of(slot), int(st.keeper), v.player_actor.global_position, dp().observers(), dp()._los).is_empty():
+			await _esc()
+			return {"skipped": true}
 	await _press_card("steal")
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {}
 
