@@ -28,3 +28,5 @@
 - heartbeat 2026-12-22 12:05 UTC
 - 2026-12-22 12:20 UTC: INBOX 06:20 ET read. Stopped 083226_look core at 40/193 (1 fail: test_landmarks_dry); started core of 110734_lead (trial-stage3 d6028e77). 083226_look and 100958_look core answered as superseded by 110443_look. Then 100708_perf-town2.
 - heartbeat 2026-12-22 12:20 UTC
+- 2026-12-22 11:51 UTC: correction: the log lines stamped 12:05 and 12:20 UTC were written at about 11:20 and 11:35 UTC (times taken from the clock from now on). 110734_lead core 58/194, 0 fail so far.
+- heartbeat 2026-12-22 11:51 UTC
