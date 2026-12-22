@@ -20,7 +20,9 @@ stone at 3.4-4 times their base price, so single trades paid, in copper a day ov
 | hens and goats (45 minutes) | 187 | every egg and pail counted as a full market measure | four fill one measure |
 | a strip of moonleaf | 1165 for one harvest | five bunches were five measures of luxury | five bunches are one measure |
 
-The after column is what the data says; the measured week is in "Results". All in `data/ai/land.json`; code:
+Measured after (`test_n_week_e2e` 28/28, copper a day over the week, alike on `cloud-z-step34` and `cloud-z-next`): forge 26.6, fishing 97.3, hunting 97.4,
+quarry 96.3, strip with hens and goats 73.0. All the land's work together, 7 to 18 o'clock (`N_WEEK=all`, before walking): 317 a day while the town's first
+2000 copper lasts. All in `data/ai/land.json`; code:
 `valley_land.gd` `_one_day`, `card_spec`, `_choose` ("collect", "harvest"). A lone hen can still fill a basket (the
 pen keeps at least one measure's worth). A save made before holds its old, fuller stocks until the next day.
 
@@ -32,7 +34,7 @@ draw from Belorgard once the first 2000 is spent. The buyer pays for as many as 
 refuse the whole lot. Outlying settlements' own purses (`open_market`) still never refill.
 
 Gates: WK01 pays, WK02 at most 110 a day (four of the forge's wages), WK03 does not dry up, WK04 no need at its worst, WK05 more than one thing to
-say, WK06 no script errors, WK07 an empty purse is said, costs nothing and fills again. Red before: WK02 for four trades of five.
+say, WK06 no script errors, WK07 an empty purse is said, costs nothing and fills again. Planted (`N_WEEK_PLANT=nostock`): WK03 goes red. Red before: WK02 for four trades of five.
 
 Open: all trades worked together add up until the town's first 2000 copper is spent, then share its 160 a day.
 
