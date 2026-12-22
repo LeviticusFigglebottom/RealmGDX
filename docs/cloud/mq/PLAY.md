@@ -46,6 +46,8 @@ compass goal, no lead told, as before this pass). PLANTED_RESULT
 | G9 | a "no" to a lead | a card with an empty body and one "Go" | any word (lines whose refusal has no `result`) | `refused_done`: "You say no, and mean it. They go to look for somebody else." |
 | G10 | between leads (after a "no": 2 days; and the first hour's quiet) | goal line "Find work in town: the notice board by the market cross, or ask at the Flagon." and nothing else | a pin: nothing is offered yet by design | not changed: Z's line already points at the Flagon, and MQ night's "Anyone need a hand?" at the innkeeper offers the next lead at once. The war test passes these days by sleeping at the Flagon (see Open) |
 
+| G11 | war, waiting nights (d13 23:00) | at the Flagon's forecourt the HUD said "[E] Talk to Dain Copper": a townsman stood on the spot where the rest is offered; E opened his talk, not a room, and the night did not pass (the feedback line still showed the last night's "You take a room...") | the rest, where the journal and the road taught it | not changed (the Flagon's forecourt is X's / N's): the test player steps aside until the HUD offers the rest, and closes a talk by its Farewell |
+
 ## What changed, by file (lines)
 
 | File | Lane | Change | Lines |
