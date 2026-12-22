@@ -186,7 +186,7 @@ func _earn(lv: LivingValley, want: int) -> int:
 	for k in 16:
 		var a := TAU * float(k) / 16.0
 		await _stand(lv, sm + Vector3(sin(a), 0.0, cos(a)) * 4.0, sm)
-		if lv.hud != null and lv.hud.prompt_text().contains("Work at the Smithy"):
+		if lv.hud != null and lv.hud.prompt_text().containsn("Work at the smithy"):
 			break
 	var shifts := 0
 	while _coin(lv) < want and shifts < 80:
