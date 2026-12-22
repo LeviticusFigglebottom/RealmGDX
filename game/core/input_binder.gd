@@ -1063,9 +1063,36 @@ func load_slot(slot: int) -> Dictionary:
 	var sb: Dictionary = _slot_bindings[slot]
 	for aid: String in staged.keys():
 		sb[aid] = staged[aid]
+	_defaults_give_way(slot, staged)
 	if slot == active_input_map_slot:
 		apply_slot_to_input_map(slot)
 	return {"ok": true, "loaded": true, "count": loaded, "path": p, "error": ""}
+
+
+## A saved file may hold a key that has since become the default of another action (photo mode's, say). The player's
+## choice stands: an action the file does not mention gives up the default it would clash with. (The Controls page
+## never saves a clash, so a clash here can only come from a default that is newer than the file.)
+func _defaults_give_way(slot: int, staged: Dictionary) -> void:
+	var sb: Dictionary = _slot_bindings[slot]
+	for rec: Dictionary in actions_ordered:
+		var aid := String(rec["id"])
+		if staged.has(aid) or sb.has(aid) or not bool(rec["remappable"]):
+			continue
+		var keys: Array[String] = []
+		for k_v in (rec["default_keys"] as Array):
+			keys.append(String(k_v))
+		var kept := keys.duplicate()
+		var gp: Variant = rec["gamepad"]
+		for other: String in staged.keys():
+			if not _contexts_overlap(rec["contexts"], (actions_by_id[other] as Dictionary)["contexts"]):
+				continue
+			for k_v in ((staged[other] as Dictionary)["keys"] as Array):
+				kept.erase(String(k_v))
+			var og: Variant = (staged[other] as Dictionary)["gamepad"]
+			if gp != null and og != null and String(og) == String(gp):
+				gp = null
+		if kept != keys or (gp == null) != (rec["gamepad"] == null):
+			sb[aid] = {"keys": kept, "gamepad": gp}
 
 
 func slot_snapshot(slot: int) -> Dictionary:
