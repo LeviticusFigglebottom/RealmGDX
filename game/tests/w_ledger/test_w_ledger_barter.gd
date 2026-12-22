@@ -161,7 +161,7 @@ func _go() -> void:
 		b0.pressed.emit()
 	await _frames(2)
 	var t1 := tsl.carried(slot, take)
-	var fr1 := float((tsl.slot_state(slot)["fraction"] as Dictionary).get(str(tsl.good_index(take)), 0.0))
+	var fr1 := float((tsl.slot_state(slot).get("fraction", {}) as Dictionary).get(str(tsl.good_index(take)), 0.0))
 	u.check(bool(ts.last_result.get("ok", false)) and led.goods_count(slot, give) == g0 - 1 and t1 > t0
 		and absf(t1 - (float(led.goods_count(slot, take)) + fr1)) < 0.0001 and (tsl.slot_state(slot)["trade_history"] as Array).size() == hist0 + 1,
 		"B2: the trade moved ledger goods: %s %d -> %d, %s %.2f -> %.2f (%d whole in the ledger + %.2f)" % [give, g0, led.goods_count(slot, give), take, t0, t1, led.goods_count(slot, take), fr1], ts.last_result)
