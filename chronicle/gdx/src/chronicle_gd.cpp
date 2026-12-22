@@ -786,6 +786,12 @@ Dictionary Chronicle::map_layers() const {
     d["height_m"] = hm; d["water"] = wa; d["biome"] = bi; d["biome_ids"] = ids; d["biome_class"] = cls;
     d["province"] = pr; d["realm"] = re;
     if (v2) { d["temperature_c"] = tc; d["rainfall"] = rf; d["river_flow"] = fl; }
+    if (v2 && m.road.size() == N) {                     // roads by caravan use: 0 none, 1 track, 2 road, 3 highway
+        PackedByteArray rd;
+        rd.resize((int64_t)N);
+        for (size_t i = 0; i < N; ++i) rd.set((int64_t)i, m.road[i]);
+        d["road"] = rd;
+    }
     return d;
 }
 Dictionary Chronicle::cell_at(int64_t x_vox, int64_t z_vox) const {
@@ -805,6 +811,7 @@ Dictionary Chronicle::cell_at(int64_t x_vox, int64_t z_vox) const {
         d["water"] = (int64_t)m.water[i];
         d["river_flow"] = m.water[i] == 3 ? (int64_t)m.flow[i] : (int64_t)0;
         d["biome"] = m.rbiome[i] < w.wd.biomes.size() ? String(w.wd.biomes[m.rbiome[i]].id.c_str()) : String();
+        d["road"] = (int64_t)(m.road.size() > i ? m.road[i] : 0);
     } else {
         d["height_m"] = ((double)m.height[i] / 255.0 - (double)w.P.sea_level / 65536.0) * 1000.0;
         d["water"] = (int64_t)(m.biome[i] == chr::BC_WATER ? 1 : 0);

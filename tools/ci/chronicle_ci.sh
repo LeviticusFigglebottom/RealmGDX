@@ -9,6 +9,7 @@
 #   (4)  divergence with its +0 control
 #   (4b) two players and the big-world delta round trip
 #   (4c) M3 sites and buildings invariants / history / tokens
+#   (4d)-(4h) M4 valley, directives, tax, caravan delay, world sites (POI/dungeon view)
 #   (5a) tools/config_fuzz pytest suite
 #   (5b) tools/config_fuzz seed-1 fast pass (50 samples, 6 sims x 10 y -> /tmp/chronicle_fuzz.json)
 # Skipped: the MinGW cross-build (Windows half), fire outcome stats (informational, no gate) and perf (timing

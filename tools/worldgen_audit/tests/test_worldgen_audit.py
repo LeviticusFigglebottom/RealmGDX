@@ -148,3 +148,23 @@ def test_climate_matrix_aggregation_and_markdown():
     md = wa.render_markdown(static_rep, None, rep)
     assert "Multi-Climate & Exotic Biome Coverage Matrix" in md
     assert "Hot Arid / Desert" in md
+
+
+def _dump(W, H, rb_fn):
+    N = W * H
+    rb = [rb_fn(i % W, i // W) for i in range(N)]
+    temp = [int((i // W) * 65536) for i in range(N)]
+    return {"w": W, "h": H, "cell_vox": 256, "water": [0] * N, "rbiome": rb, "temp": temp,
+            "biome_ids": ["a", "b", "c", "d"], "settlements": [], "realms": []}
+
+
+def test_map_metrics_band_index_separates_stripes_from_blobs():
+    W = H = 48
+    stripes = wa.map_metrics(_dump(W, H, lambda x, z: (z * 4) // H))
+    assert stripes["biomes"] == 4
+    assert stripes["band"] > 0.95
+    assert stripes["temp_r2"] > 0.99
+    assert abs(stripes["evenness"] - 1.0) < 1e-6
+    blobs = wa.map_metrics(_dump(W, H, lambda x, z: (((x // 6) * 73856093) ^ ((z // 6) * 19349663)) % 7 % 4))
+    assert blobs["band"] < 0.5
+    assert blobs["top_patch"] < 0.1

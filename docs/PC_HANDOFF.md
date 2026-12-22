@@ -64,7 +64,8 @@ Ignore `origin/claude/cloud-b-ws6b` (stale). Older `claude/duet-*` branches (`-i
 
 Known failures that are not Stage 3's: `people/tests/test_crime_chain.gd` 4 checks (sight line, a rumour to Rusk),
 `slice_ws2 test_first_ten_minutes` TM04 (gallows line of sight), `test_grand_full_game_e2e` G34 (inn camera 2.25 m,
-Linux only), `chronicle world_sites_test` 10 v2 failures (worldgen lane).
+Linux only). (`chronicle world_sites_test`'s "10 v2 failures" were the binary run from the repository root; fixed by cloud V,
+`claude/cloud-v-work`: run `bash chronicle/tests/world_sites.sh`.)
 
 ## 3. What Stage 3 built (cloud, Linux, 2026-12-20/21)
 
@@ -147,8 +148,9 @@ What Stage 3 changes in that plan:
     way to standing 3 (fame, office, wealth, friends) is reachable in play is for the owner to judge on the PC.
   - The walked town now feels a crisis (`PersonStore.town_reasons`), but barks and dialogue do not yet name it
     ("the granary burned", "the siege"); faces show mood already.
-  - The v2 map: cold presets (dark_age, frontier_colonies) lose people; shattered provinces' fire reach too large;
-    10 `world_sites_test` v2 failures. Needed before `world.generator=v2` becomes the default.
+  - The v2 map: done on `claude/cloud-v-work` (cloud V): 6 of 6 presets within every band with living politics and
+    economy (`WORLD_VITALITY.md` run F), world_sites_test fixed, organic map sheets to judge in
+    `docs/prod/worldgen/pics/`. The default flips after the PC judges the frames.
   - A long-play soak of the walked valley's own layer (P9, P10).
 - **PC-only in Phase B:** every visual, rig, animation, VFX, shader, lighting, camera and audio-balance item; the
   region/streaming default; Windows DLLs; release builds; perf on the RX 9070 XT.

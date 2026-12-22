@@ -116,6 +116,7 @@ A preset passes a band when at most one of its ten seeds misses it.
 |---|---:|
 | Before Stage 3, what New Journey made (`world.generator = classic`, classic politics) | 0 of 6 |
 | The v2 map (`world.generator = v2`), with the living stores | 3 of 6 (was 1 of 6) |
+| The v2 map with `politics.model = living` and `economy.model = living` (cloud V: cold lands feed fewer people, the organic map) | **6 of 6** (was 3 of 6) |
 | Classic map, `politics.model = living`, the economy as it was (with the markets band) | see `docs/WORLD_VITALITY.md` |
 | **Now, what New Journey makes (classic map, `politics.model = living`, `economy.model = living`)** | **6 of 6** |
 
@@ -167,12 +168,13 @@ A preset passes a band when at most one of its ten seeds misses it.
   daggerfall_classic under). An Old Empire without the strong court now breaks within its first decade.
 - **Small causes**: everywhere they change who rules and which realm holds which town, and no cause shifts what
   kind of world grows (two standard errors, ten seeds).
-- **Still open: the v2 map loses its people** over centuries and its event rate falls with them (P9 below). The v2
-  map becomes the default only after its pictures are approved on the PC, so this is not yet in a shipped world.
-  Part of the cause was v2's surplus sink, which wore timber and fuel down to a 40-day store so burnt towns could
-  not rebuild; v2 now holds the living stores (`kHoldDaysLiving`) and passes 3 of 6 presets (was 1). Still open:
-  the cold presets (dark_age, frontier_colonies) lose people on the v2 map's colder climates, and shattered
-  provinces' realm shares move too far after a burnt hamlet.
+- **The v2 map keeps its people** (cloud V, run F of `docs/WORLD_VITALITY.md`). On v2 a low staple yield lowered every
+  farmer's output, so a cold town had no size at which it fed itself, and its new households drifted out of farming
+  while it went hungry. Poor land now feeds fewer people rather than hungrier ones (three quarters of a field's
+  shortfall under 0.9 becomes land it cannot hold hands on, a quarter stays in the yield), poor land draws households to
+  food trades, and a hungry town's new households take to the fields. With living politics and economy all 6 presets
+  stay within every band on v2; cold towns are smaller (540 against 650 people in dark_age at year 100) and live closer
+  to the land. The default generator flips only after the PC judges the map sheets (`docs/prod/worldgen/pics/`).
 - **The walked town over 60 days** (`tests/world/test_valley_vitality.gd`, Belorgard's own PersonStore): moods stay
   in a living band every noon (the town's mean 13-29 on the -100..100 scale, spread 24 or more, nobody stuck at an
   extreme), the town's mood moves on most days, memory stays within its caps while rumours travel, and a petty
