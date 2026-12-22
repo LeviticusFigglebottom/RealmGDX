@@ -1,5 +1,7 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
+**2026-12-22 16:45 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-z-all` fbef1350, `cloud-z-step34` 3a99b273 (contains cloud-z-all), `prod-motion-roads` f6bc2139, `fix-prop-solids` 1418de3a, `cloud-y-country` b4895b9e all match. First: toolchain, then the core profile on the candidate in shards.
+
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
 Read this first. Everything below "## Now" is history.
