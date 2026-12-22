@@ -30,7 +30,7 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return []
 	func towns() -> Array:                       # [{pos: Vector2, radius: float, hub: bool}]
 		return []
-	func keep_outs() -> Array:                   # [{pos: Vector2, kind: String, id: String}]
+	func keep_outs() -> Array:                   # [{pos: Vector2, kind: String, id: String, gate: Vector2 (a farmstead's)}]
 		return []
 	func playable() -> Rect2:
 		return Rect2(-1000, -1000, 2000, 2000)
@@ -75,7 +75,7 @@ class RegionTerrain extends CountryTerrain:
 		for s: Dictionary in d.get(&"sites"):
 			var k := String(s.get("kind", ""))
 			if k == "entrance" or k == "farmstead":
-				out.append({"pos": s["pos"] as Vector2, "kind": k, "id": String(s.get("id", ""))})
+				out.append({"pos": s["pos"] as Vector2, "kind": k, "id": String(s.get("id", "")), "gate": s.get("gate", s["pos"])})
 		for e: Dictionary in d.get(&"entrances"):
 			if e.get("mouth") is Vector2:
 				out.append({"pos": e["mouth"] as Vector2, "kind": "entrance", "id": String(e.get("id", ""))})
@@ -232,7 +232,9 @@ func plan(world_seed: int, t: CountryTerrain) -> Array:
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
 	for k: Dictionary in t.keep_outs():
 		if String(k["kind"]) == "farmstead" and wp.places.has(FARM_POI):
-			var p: Vector2 = k["pos"]
+			var c: Vector2 = k["pos"]                 # called from its gateway, on the track out to the lane
+			var g: Vector2 = k.get("gate", c) if k.get("gate", c) is Vector2 else c
+			var p := g + (g - c).normalized() * 3.0 if g.distance_to(c) > 0.5 else c
 			out.append(_row(FARM_POI, Vector3(p.x, t.height(p.x, p.y), p.y), "site", {"site_id": String(k["id"])}))
 	# along the roads
 	var step := float(_r("road_step_m", 400.0))

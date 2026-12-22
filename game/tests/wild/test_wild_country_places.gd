@@ -253,6 +253,7 @@ func _run() -> void:
 	var toasts0: int = p.toasts.size()
 	var seen_found: Array = []
 	var lost := false
+	var falls0 := w.respawns
 	for i in range(pts.size()):
 		var wp2 := pts[i]
 		var t_leg := Time.get_ticks_msec()
@@ -261,8 +262,8 @@ func _run() -> void:
 			await p.close_all()
 		var at: Vector3 = v.player_actor.global_position
 		print("  leg %d to (%d,%d): %s, at (%d,%d) %s, %d ms" % [i, roundi(wp2.x), roundi(wp2.y), via, roundi(at.x), roundi(at.z), p.clock_str(), Time.get_ticks_msec() - t_leg])
-		if Vector2(at.x - wp2.x, at.z - wp2.y).length() > 120.0:
-			print("  the walk lost the road (a fall?) at leg %d; stopping the route" % i)
+		if Vector2(at.x - wp2.x, at.z - wp2.y).length() > 120.0 or w.respawns > falls0:
+			print("  the walk lost the road at leg %d (FallNet respawns %d); stopping the route" % [i, w.respawns - falls0])
 			lost = true
 			break
 		for r: Dictionary in cl:
@@ -314,6 +315,7 @@ func _run() -> void:
 			var dist := await approach(p, rp, pl.reach_of(rid))
 			var res := await act_at(p, pl, rid)
 			res["dist"] = snappedf(dist, 0.1)
+			res["at"] = str(v.player_actor.global_position.round())
 			res["id"] = rid
 			print("  ACT %s" % str(res))
 			if String(r["poi"]).begins_with("site:"):
@@ -368,8 +370,8 @@ func _run() -> void:
 	else:
 		_gate("WC6", String(nature_res.get("prompt", "")).begins_with("[E]") and String(nature_res.get("card", "")).contains("card:") and not (nature_res.get("changed", []) as Array).is_empty(),
 			"a nature set piece (%s): prompt, E, card, a button changes something" % String(nature_res.get("kind", "")), str(nature_res))
-	_gate("WC7", p.trap.count == 0 and int(p.how["tp"]) == 0 and not lost, "no SCRIPT ERROR on the walk; walked by keys (no teleport)",
-		"errors %d %s | how %s" % [p.trap.count, str(p.trap.lines.slice(0, 4)), str(p.how)])
+	_gate("WC7", p.trap.count == 0 and int(p.how["tp"]) == 0 and not lost, "no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world",
+		"errors %d %s | how %s | FallNet respawns %d" % [p.trap.count, str(p.trap.lines.slice(0, 4)), str(p.how), w.respawns - falls0])
 	print("  wall %.0f s, clock %s" % [(Time.get_ticks_msec() - wall) / 1000.0, p.clock_str()])
 	_end(p)
 
