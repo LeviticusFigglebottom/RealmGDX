@@ -132,3 +132,8 @@ None beyond the INBOX. Z owns the goal line and the first hour's pacing; N owns 
   decoded save. In "A Land at War" that is 490 MB each (the file is 57 MB, 47 MB of it 8,243 quests of the quest
   director): static 1291 -> 1779 -> 2766 MB after two rests and the process 2.6 -> 7.3 GB. After the cure: +5 MB in six
   rests, process 2604 -> 2815 MB. In the home valley +110 MB once became +3.4 MB.
+- **2026-12-22 ~19:00 UTC:** INBOX 13:45 ET read. `claude/trial-s4b` `12539b2e` merged into `claude/cloud-mq-save-memory`
+  (`774f193c`; one conflict, `core/rng.gd`: theirs, with my branch for a held value put in again). op_lint 0 open, public_lint 0. The save and load
+  suites and the six rests + three loads run on the merge now; READY follows with the numbers. The launcher commit is
+  proved (test_launcher 32/32, flagon door 13/13, journey tests), so all go together.
+
