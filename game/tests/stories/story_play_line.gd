@@ -9,7 +9,7 @@ extends SceneTree
 ##   P2  the line ends in the ending wanted (or one of those the dice may give); the journal settles it
 ##   P3  every meeting was found from the screen: no moment without a pin and a person's word
 ##   P4  the save and load in the middle kept the line
-##   P5  what the ending did to the world is there (world_check)
+##   P5  a week later what the ending did to the world is there (world_check)
 ##   P6  a week later one of the cast is found by the pin and has a word about it
 ##   P7  0 SCRIPT ERROR
 
@@ -68,9 +68,13 @@ func _play() -> void:
 	var lost_due: Array = p.lost.filter(func(x: Dictionary) -> bool: return bool(x["due"]) and not String(x["missing"]).contains("goal line does not name"))
 	_gate("P3", lost_due.is_empty(), "every meeting found from the screen", str(lost_due))
 	_gate("P4", bool(r.get("saved", false)), "a quick save and load (F5, F9) in the middle, and the line went on", str(r))
-	var w := world_check(p, run)
-	_gate("P5", bool(w[0]), "the ending is in the world", w[1])
+	var vs: ValleyStories = ValleyLife.of(p.v).provider(ValleyStories.NAME)
+	print("  effects: %s; seat %s" % [str(vs.applied.slice(-14).map(func(x: Dictionary) -> String: return "%s%s" % [x["do"], "" if bool(x["ok"]) else "(refused)"])), str(vs.last_seat)])
 	var said := await p.hear_after(title)
+	e = StoryEngine.of(p.v.session)
+	run = e.run_of(p.v.local_slot, line_id)
+	var w := world_check(p, run)
+	_gate("P5", bool(w[0]), "a week later the ending is in the world", w[1])
 	_gate("P6", said != "", "a week later somebody has a word about it", said)
 	_gate("P7", p.trap.count == 0, "0 SCRIPT ERROR", str(p.trap.lines))
 	print("  PLAYED %s: ending %s; %s; steps %d; in-game days %d; keys %s; wall %.0f s; static %.0f MB" % [line_id, String(run.get("ending", "")), str(r), p.steps, p.day() - 1,

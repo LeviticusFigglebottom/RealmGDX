@@ -386,6 +386,21 @@ const ROAD_N := Vector3(3, 0, -50)
 const ROAD_S := Vector3(5, 0, 45)
 
 
+## The streets as anybody in town knows them: TownNav, the route the residents take between the houses, corner by corner
+## by held W. He still has to get through on his feet: a corner he cannot reach in time ends it.
+func _by_the_streets(to: Vector3, stop: float) -> float:
+	var res: Object = v.ai_director.residents if v.ai_director != null else null
+	var nav: TownNav = res.get(&"nav") as TownNav if res != null else null
+	if nav != null:
+		var me := pos()
+		for c: Vector2 in nav.find_path(Vector2(me.x, me.z), Vector2(to.x, to.z)):
+			var at := Vector3(c.x, 0.0, c.y)
+			var last := _flat(at, to) < 0.05
+			if await walk_keys(at, stop if last else 0.7, 12.0 + _flat(pos(), at) * 0.5) > (stop if last else 2.0) or v._is_any_modal_open():
+				break
+	return _flat(pos(), to)
+
+
 ## The way he came, a step every CRUMB_M: he knows it, and goes back along it when the straight line is a wall.
 const CRUMB_M := 3.0
 var _trail: Array[Vector3] = []
@@ -436,7 +451,9 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 ## green and out by the road that faces the target, as a player finds his way round town. Bounded.
 func go(to: Vector3, stop := 2.2) -> float:
 	var from := pos()
-	var left := await walk_keys(to, stop, 60.0)        # straight on; at the first wall, his own way back if it leads there
+	var left := await _by_the_streets(to, stop)        # round the houses, the way the townsfolk walk (their own routes)
+	if left > stop + 0.6 and not v._is_any_modal_open():
+		left = await walk_keys(to, stop, 60.0)         # straight on; at the first wall, his own way back if it leads there
 	if left > stop + 0.6 and not v._is_any_modal_open() and await _retrace(to):
 		left = _flat(pos(), to)
 	if left > stop:
@@ -591,7 +608,7 @@ func quick_save_load() -> bool:
 func step(action: String, result := "") -> void:
 	steps += 1
 	var p := pos() if v != null and v.player_actor != null else Vector3.ZERO
-	print("  STEP %d [%s] (%d,%d) %s => %s | goal '%s' | prompt '%s'" % [steps, clock_str() if v != null and v.session != null else "-", roundi(p.x), roundi(p.z),
+	print("  STEP %d [%s %d MB] (%d,%d) %s => %s | goal '%s' | prompt '%s'" % [steps, clock_str() if v != null and v.session != null else "-", OS.get_static_memory_usage() / 1048576, roundi(p.x), roundi(p.z),
 		action, result, goal() if v != null else "", prompt() if v != null else ""])
 
 
@@ -872,7 +889,7 @@ func ask_innkeeper() -> String:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	await go(door + od * 4.0, 1.0)
+	await go(door + od * 3.0, 0.8)
 	await _hold_w(func() -> bool: return String(launcher.get(&"active_scene_id")) == "inn", func() -> void: look_at(door - od * 3.0), 12.0)
 	var t0 := Time.get_ticks_msec()
 	while String(launcher.get(&"active_scene_id")) != "inn" and Time.get_ticks_msec() - t0 < 60000:

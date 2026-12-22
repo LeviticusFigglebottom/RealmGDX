@@ -4,11 +4,9 @@ extends SceneTree
 ## by a key; every target chosen from what is on screen (the goal line, the map's pins); walking by held keys with
 ## the camera turned (no teleport, no stepping); E through Input.parse_input_event; a card's buttons pressed; time
 ## passed by sleeping at the Flagon (E on its forecourt); one quick save and load (F5, F9) in the middle.
-## Before New Journey he switches "Autosave After Resting" off in Settings (by clicks): the line takes dozens of
-## nights, and each autosave after a rest holds about a gigabyte more in this build (PLAY.md Open).
-## The player wants the war: other stories' leads are turned down on their cards; with nothing on screen to follow he
-## sleeps at the Flagon until a new lead is told (the first hour's quiet passes by the game's own sleep; asking the
-## innkeeper is in the lib, ask_innkeeper, but walking to her takes him through the Flagon's door into the inn); at the yard he signs the roll,
+## Autosaves stay on, as they are by default (each held a gigabyte until 2026-12-22; docs/SAVES.md).
+## The player wants the war: he walks into the Flagon and asks Marta "Anyone need a hand?", turns the other stories'
+## leads down on their cards, and asks again until the war's is told; at the yard he signs the roll,
 ## drills, marches, holds the line, and at a siege (outside their wall, or behind our granary) he sells the hour
 ## or the gate: he changes sides.
 ##   PW0  New Journey by its buttons reaches the valley
@@ -46,20 +44,20 @@ func _run() -> void:
 	ValleyStories.planted_no_way = planted
 	var wall := Time.get_ticks_msec()
 	var p := SP.new(self, "war")
-	var ok := await p.boot(11, "war", KEY_1, false)   # Settings first: "Autosave After Resting" Off (PLAY.md Open)
+	var ok := await p.boot(11, "war")
 	_gate("PW0", ok, "New Journey by its buttons ('A Land at War') reaches the valley")
 	if not ok:
 		_end(p)
 		return
 	var e := StoryEngine.of(p.v.session)
 	# The war first: other leads come first (lowest priority); he says no to each on its card.
-	var r := await p.play_line("war", "The War", WANT, AVOID, 90, 3, 0)
+	var r := await p.play_line("war", "The War", WANT, AVOID, 90, 3, 8)
 	e = StoryEngine.of(p.v.session)
 	var run: Dictionary = e.run_of(p.v.local_slot, "war")
 	var hist: Array = run.get("history", [])
 	var stages: Array = hist.map(func(h: Array) -> String: return "%s:%s" % [String(h[1]), String(h[2])])
 	print("  war history: " + str(stages))
-	_gate("PW1", stages.has("muster:sign"), "the war's lead found from the screen; he signs the roll", str(stages))
+	_gate("PW1", stages.has("muster:sign") and int(r.get("asks", 0)) >= 1, "asked for at the Flagon, the war's lead found from the screen; he signs the roll", "asks %d %s" % [int(r.get("asks", 0)), str(stages)])
 	var siege := stages.any(func(x: String) -> bool: return x.begins_with("wall:") or x.begins_with("siege:"))
 	_gate("PW2", siege, "a siege stage is met (outside their wall, or behind our granary)", str(stages))
 	_gate("PW3", String(run.get("ending", "")) == "turncoat" and p.journal_state("war") == "completed",

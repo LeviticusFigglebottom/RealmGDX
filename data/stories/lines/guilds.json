@@ -79,7 +79,7 @@
       ]
     },
     "g4": {
-      "act": 1, "at": "flagon", "hours": "night", "who": "boss",
+      "act": 1, "at": "flagon", "wait_days": 1, "hours": "night", "who": "boss",
       "title": "Behind the Flagon",
       "body": "Night. Behind the Flagon the fence keeps a lamp low and {boss} keeps a stool by the barrels. \"Sit. No, the other stool, that one's for people I like.\" A grin with a gap in it. \"My mother says I should be nicer to new faces. So: nice. You've been asking about rents. I have a job for a curious face. {box}, behind the granary. Bring me the ledger inside. Keep the silver. I'm not greedy. I'm thorough.\"",
       "journal": "{boss} wants the ledger from {box} behind the granary. Keep the silver, bring back the book.",
@@ -128,7 +128,7 @@
       ]
     },
     "g7": {
-      "act": 2, "at": "cottage", "who": "smith",
+      "act": 2, "at": "cottage", "wait_days": 1, "who": "smith",
       "title": "Two Columns, One Hand",
       "body": "{smith} reads by a stub of tallow, mouth moving. Then the ledger goes down flat. \"Guild dues, this column. Knife's rent, that one. Same hand. Same box.\" A thick finger slides down. \"And here. 'The reeve, for patience.' Paid by the guild on the first. Paid by the Knife on the second.\" One laugh, without any fun in it. \"One purse. They just charge us twice for the pleasure of being robbed.\"",
       "journal": "The ledger shows the guild and the Knife are one purse, and the reeve is paid by both. Decide who sees it.",
@@ -165,7 +165,7 @@
       "clock": {"days": 3, "next": "g10", "text": "Nobody you know paid. Somebody you don't did. You were let out at dawn, and told the Knife would like to see the new property."}
     },
     "g9": {
-      "act": 3, "at": "hall", "who": "master",
+      "act": 3, "at": "hall", "wait_days": 1, "who": "master",
       "title": "The Guild's Offer",
       "body": "{master} reads two pages and closes the book gently, like a coffin. \"Of course it's one purse. Who else could keep order down there? Violence is a service. We bought the best.\" The gloves come off, finger by finger. \"But a partner who gets this sloppy is a partner who swings. Give me the book. I hand {boss} to the reeve, the guild cleans the lanes, and you are paid. Prices will rise. Order is not cheap.\"",
       "journal": "{master} will break the Knife in return for the ledger.",
@@ -181,7 +181,7 @@
       ]
     },
     "g10": {
-      "act": 3, "at": "flagon", "who": "boss",
+      "act": 3, "at": "flagon", "wait_days": 1, "who": "boss",
       "title": "The Knife's Offer",
       "body": "Behind the Flagon {boss} has two stools out, and both are for friends. \"So you know. The guild's my mother's other child, you could say. The guild does the talking. I do the rest.\" A coin goes to the teeth, picking. \"I'm tired of splitting. Give me that book, or what's in your head, and I'll eat the guild whole. Bread for half. Rent for everybody. Safe as houses, if you pay for the house.\"",
       "journal": "{boss} will swallow the guild with your help. Or you could try your own luck.",
@@ -198,7 +198,7 @@
       ]
     },
     "g11": {
-      "act": 3, "at": "hall", "who": "lord",
+      "act": 3, "at": "hall", "wait_days": 1, "who": "lord",
       "title": "The Lord's Justice",
       "body": "{lord} hears you at the hall door, cup in hand. \"In my {home}? Impossible. I rule {home}. I should know if someone else did.\" Reading. That face works through surprise, insult, and appetite. \"The reeve sits on the assize. If the reeve judges this, the paymasters walk. If I sit, I want witnesses, not stories.\" Behind, {reeve} is pretending to read a wall.",
       "journal": "Bring the guild and the Knife before {lord}. The reeve will try to bend the trial.",
@@ -214,7 +214,7 @@
       ]
     },
     "g12": {
-      "act": 3, "at": "green", "hours": "noon", "who": "smith",
+      "act": 3, "at": "green", "wait_days": 1, "hours": "noon", "who": "smith",
       "title": "Noon on the Green",
       "body": "The green is full. {smith} stands on a cart with the ledger open, reading names and sums in a flat voice until people stop talking. Weavers. Bakers. {pip}, on a wall, mouthing the numbers. At the back, {boss}'s lads, very still. \"One purse,\" says {smith}. \"So one answer. We stop paying. All of us, same day. They can't break every door.\" A look at you. \"Can they?\"",
       "journal": "{smith} reads the ledger to {home} on the green. The lanes could stand together.",

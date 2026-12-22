@@ -108,7 +108,7 @@
       ]
     },
     "w6": {
-      "act": 2, "at": "mill", "hours": "day", "who": "buyer",
+      "act": 2, "at": "mill", "wait_days": 2, "hours": "day", "who": "buyer",
       "title": "Water at the Mill",
       "body": "The first logs from the low slope were floated down. Now they're jammed in the mill race like teeth in a bad mouth, and last night's rain is piling up behind them. The wheel groans. {buyer} stands on the bank in good boots, frowning at the water as if it owed money. \"Bad luck. Rivers are like that.\" The miller is shouting. Nobody is listening to the miller.",
       "journal": "Logs from the cut slope have jammed the mill race. The water is rising.",
@@ -124,7 +124,7 @@
       "clock": {"days": 4, "next": "w11", "text": "The rain kept on. In the night the race burst its banks and the mill wheel went over."}
     },
     "w7": {
-      "act": 2, "at": "terraces", "who": "farmer",
+      "act": 2, "at": "terraces", "wait_days": 3, "who": "farmer",
       "title": "Black in the Barley",
       "body": "{farmer}'s new strip at the wood's edge has come up black. Rot from the root. A stalk held out like evidence. \"First good soil in years, and it goes like this. My wife says it's the wood's curse. I say it's damp.\" A jaw working. \"I don't care which. Tell me what to do. Burn the whole slope and plough it, or go crawling to the woodfolk. I'll do either. I won't do nothing.\"",
       "journal": "Blight on {farmer}'s new strip. An answer is wanted: plough the whole slope, or make terms with the wood.",
@@ -140,7 +140,7 @@
       ]
     },
     "w8": {
-      "act": 3, "at": "deepwood", "who": "speaker",
+      "act": 3, "at": "deepwood", "wait_days": 1, "who": "speaker",
       "title": "Terms",
       "body": "{speaker} hears the offer out, chewing a grass stem. \"Rules. Not prayers. Rules I can hold a man to.\" Fingers count it off. \"One tree down, two trees in. Nothing cut above the springs. Nothing cut in the nesting months. And one day a year {home} comes up here and sees what it's eating.\" The stem gets spat out. \"Or buy the slope outright from the crown's man, and nobody cuts at all. Dearer. Simpler.\"",
       "journal": "{speaker} offers terms for cutting, or a price to keep the slope whole.",
@@ -158,7 +158,7 @@
       "clock": {"days": 6, "next": "w9", "text": "{buyer} stopped waiting. The crews are mustering on the green with axes."}
     },
     "w9": {
-      "act": 3, "at": "green", "hours": "morning", "who": "buyer",
+      "act": 3, "at": "green", "wait_days": 2, "hours": "morning", "who": "buyer",
       "title": "The Axe Day",
       "body": "Two carts of axes and saws on the green, and men eating breakfast on them. {buyer} has a list. {farmer} has a hoe and a face like a closed door. Woodfolk stand at the edge of the green in a line, saying nothing, which is louder than saying something. \"Lovely morning for it,\" says {buyer}, to nobody. Then, to you: \"Well? Are we cutting, or are we having a meeting?\"",
       "journal": "The crews are on the green. Cut, make terms, or stand in the road.",

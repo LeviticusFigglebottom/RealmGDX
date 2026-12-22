@@ -157,6 +157,7 @@
       }
     },
     "s8": {
+      "prompt": "Go down to the deepest chamber",
       "title": "The Deepest Chamber",
       "body": "{deepest}. Low and round, the walls sweating. A seat of stone, and in it something that was a man once, antlered, or capped with grey mould, or both. Around its feet the first mothers' hands are printed in a red ring. Behind the seat a seam of black flint crosses the rock like a frozen river, and the whole chamber breathes: in, slowly, and out. It has waited a long time. Whatever it is, it is awake, and it is looking at you.",
       "journal": "Decide what becomes of the deep under {home}.",

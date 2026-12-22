@@ -103,6 +103,7 @@ func sync(lv: Node) -> int:
 		return 0
 	var slot := int(lv.get(&"local_slot"))
 	e.join(slot)
+	_door = FlagonDoor.of(lv).entry() if lv is LivingValley and (lv as LivingValley).world != null else {}
 	var snap := snapshot(lv.get(&"session"))
 	if snap.is_empty():
 		return 0
@@ -262,8 +263,18 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 
 # ------------------------------------------------------------------ where they are met
 
+## An anchor with "door" [aside, out] stands that many metres from the Flagon's own door, wherever this town has it
+## (_door, read off FlagonDoor at every sync); "at" is for a world without one.
+static var _door: Dictionary = {}
+
+
 static func anchor_pos(anchor_id: String) -> Vector3:
 	var a: Dictionary = StoryEngine.anchors().get(anchor_id, {})
+	if a.has("door") and _door.has("door"):
+		var od: Vector3 = _door["out_dir"]
+		var by: Array = a["door"]
+		var at: Vector3 = (_door["door"] as Vector3) + od.cross(Vector3.UP).normalized() * float(by[0]) + od * float(by[1])
+		return Vector3(at.x, 0.0, at.z)
 	var p: Array = a.get("at", [0, 0])
 	return Vector3(float(p[0]), 0.0, float(p[1]))
 
@@ -841,7 +852,7 @@ func _sync_bodies(lv: Node) -> void:
 		var at := StandIns.low_ground(world, s["pos"])
 		var a: Dictionary = StoryEngine.anchors().get(String(s["at"]), {})
 		var face_v: Array = a.get("face", [0, 0])
-		var yaw := StandIns.yaw_to(at, Vector3(float(face_v[0]), 0.0, float(face_v[1])))
+		var yaw := StandIns.yaw_to(at, _door["door"] if a.has("door") and _door.has("door") else Vector3(float(face_v[0]), 0.0, float(face_v[1])))
 		var who: Dictionary = s.get("who", {})
 		var look := {"role": &"commoner", "person_seed": maxi(1, int(who.get("ref", 0)) % 1000003)}
 		if String(s["line"]) != "":

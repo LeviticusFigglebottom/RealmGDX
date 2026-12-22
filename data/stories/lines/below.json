@@ -55,7 +55,7 @@
       ]
     },
     "s3": {
-      "act": 1, "at": "green", "who": "elder",
+      "act": 1, "at": "green", "wait_days": 1, "who": "elder",
       "title": "What the Founders Promised",
       "body": "{elder} does not look at you, only at the green, where the founders' stone stood before somebody used it for a wall. 'My grandmother said it plain. I never did. They came to this valley hungry. They found the barrow, and something in it, and they made it a promise. Good harvests. And once a lifetime, one of us goes down the stair and does not come back.' Old hands shake. 'Sixty years. Nobody went. Nobody wanted to be the one to say it was time.'",
       "journal": "{elder} says the founders made a bargain, and it is overdue.",
@@ -87,7 +87,7 @@
       ]
     },
     "s5": {
-      "act": 2, "at": "barrow", "hours": "night", "who": "scholar",
+      "act": 2, "at": "barrow", "wait_days": 1, "hours": "night", "who": "scholar",
       "title": "The Arch",
       "body": "The sunken arch sits in the hill like a mouth somebody forgot to close. {scholar} has brought two lamps, a ball of string and a look of deep regret. 'I wrote everything down. If neither of us comes back, someone will at least know we were wrong in an orderly way.' Cold air sighs out of the dark. Not wind. 'Tonight, or not at all. Every night we wait, more of it is awake.'",
       "journal": "Meet {scholar} at the sunken arch and go down.",
@@ -182,7 +182,7 @@
       ]
     },
     "s8": {
-      "act": 4, "at": "barrow", "who": "deep_site",
+      "act": 4, "at": "barrow", "who": "deep_site", "prompt": "Go down to the deepest room",
       "title": "The Deepest Room",
       "body": "{deepest}. Low and round, the walls sweating. A stone chair, and in it something that was a man once, crowned, or capped with grey mould, or both. Around its feet the founders' names are scratched in a ring. Behind the chair a seam of silver crosses the rock like a frozen river, and the whole room breathes: in, slowly, and out. It has waited a long time. Whatever it is, it is awake, and it is looking at you.",
       "journal": "Decide what becomes of the deep under {home}.",

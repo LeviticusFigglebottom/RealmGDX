@@ -56,7 +56,7 @@
       ]
     },
     "f3": {
-      "act": 1, "at": "fountain", "who": "cleric",
+      "act": 1, "at": "fountain", "wait_days": 1, "who": "cleric",
       "title": "The Old Faith",
       "body": "{cleric} kept the shrine forty years and is losing it in a week. 'They come to me for comfort and go to {zealot} for bread. I don't blame them. I blame the bread.' A hard look. 'Miracles are real. I've seen one. It didn't come in a basket with a crowd watching.' Then, quieter: 'And I can't feed them either. The tithe went to the granary like it always does, and {merchant} says it's all spoken for.'",
       "journal": "{cleric} wants the shrine back and cannot feed the town.",
@@ -121,7 +121,7 @@
       ]
     },
     "f6": {
-      "act": 2, "at": "granary", "who": "merchant",
+      "act": 2, "at": "granary", "wait_days": 1, "who": "merchant",
       "title": "The Granary Keeper",
       "body": "{merchant} sits on a grain sack behind a locked door, eating an apple very slowly. 'Spoken for. All of it. Contracts with the quartermaster of {realm}, at the spring price.' A bite. 'Hungry? Everyone's hungry. Hunger is a season. Contracts are forever.' Then, sharper: 'And I'm missing sacks. Some holy beggar at the shrine hands out my grain and calls it heaven. You want to help {home}? Help me hang a thief.'",
       "journal": "{merchant} hoards the grain and wants the saint accused.",
@@ -189,7 +189,7 @@
       ]
     },
     "f8": {
-      "act": 4, "at": "granary", "who": "zealot",
+      "act": 4, "at": "granary", "wait_days": 1, "who": "zealot",
       "title": "Before the Granary Door",
       "body": "Everyone is here. The faithful with baskets, and some with axes. {cleric} in the old robes. {doubter} with the slate. {merchant} behind the door, shouting about contracts. {zealot} stands between the crowd and the door, barefoot, and looks at you as if you were the one who decides. Perhaps you are. The town is hungry, and somebody has to be right about heaven by suppertime.",
       "journal": "Decide what {home} believes, and who eats.",

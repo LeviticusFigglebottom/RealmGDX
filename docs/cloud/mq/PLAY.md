@@ -54,6 +54,18 @@ days, the war's lead never found; exit 5).
 
 | G11 | war, waiting nights (d13 23:00) | at the Flagon's forecourt the HUD said "[E] Talk to Dain Copper": a townsman stood on the spot where the rest is offered; E opened his talk, not a room, and the night did not pass (the feedback line still showed the last night's "You take a room...") | the rest, where the journal and the road taught it | not changed (the Flagon's forecourt is X's / N's): the test player steps aside until the HUD offers the rest, and closes a talk by its Farewell |
 
+### Third pass (the other five lines, autosaves on, asked for at the Flagon)
+
+| # | Where | What the player met | Changed |
+| --- | --- | --- | --- |
+| G12 | any line taken up while the guided road is on | the road holds the goal line ("Rest the night at the Sunken Flagon."), so nothing on screen said the meeting was days off: 200 m to the standing stones for nobody, twice | the map's pin says when: "Brana of Torunholt, in 2 days (The Crown)", "..., after dark (...)" (`ValleyStories.pin_when`) |
+| G13 | the first hour | the goal line says "or ask at the Flagon"; he walks in, and Marta at her bar has no such row: "Anyone need a hand?" was only on the valley's own talk, and in the evening she is indoors, where that talk never opens | the row is on her talk inside the Flagon (`ValleyStories.inn_decorate` / `inn_answer`, 5 lines in `inn_evening.gd`): the parked valley's stories answer |
+| G14 | past, seed 11 | the old acquaintance who catches your sleeve outside a tavern is the reigning king (the opening's partner), who an hour later receives you in his hall for the crown line and does not know you | who rules a realm is never cast as the tie; the life's own figure is |
+| G15 | after every ending | nothing. The world changed in numbers; the written "a year later" was shown nowhere | a week later one of the cast has a word for you, a year later it is talk (STORIES.md) |
+
+The rest at the Flagon is offered 2.4 m out of the door since N's part (the old spot at 5 m offers nothing): the
+question of the last two "Open" items below is answered, and the nights of the plays are nights in a bed again.
+
 ## What changed, by file (lines)
 
 | File | Lane | Change | Lines |
