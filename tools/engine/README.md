@@ -11,9 +11,26 @@ release build whole-number `/` and `%` stay open however they are typed, and no 
 - `gdscript_operator_race.patch`: the whole change, one file, two places.
 - `build_template.sh`: source at that commit, the patch, the options of the official build. The result is not committed; its SHA-256 goes into
   `template.json`.
+- `build_as_official.sh`: the same build in the official build's own system, Fedora 44 with MinGW GCC 16.1.1, unpacked into a folder of its own
+  inside a Linux; nothing is installed in that Linux itself. `PREPARE=1` does everything but the long compile.
+- `starts.sh`: starts a packed game many times without a window and counts how each start ended.
 - `test_template_guard.py`: the release script with a pretend engine: right file, wrong file, no file.
 
 **To switch a release to it** (one commit): `release_template` to `patched` and the hash in `template.json`; in CREDITS.md, in the Godot row,
 "(stock binary)" becomes "(built by us from a661dfdbc with one small patch of ours, tools/engine)", the licence text stays as it is; and in the
 release notes: "The game runs on Godot 4.8 beta 5 with one small fix of ours for a crash while loading." The test above fails when the
 credits and the plan disagree.
+
+**The compiler's files and what vouches for them.** The Fedora 44 image is checked against the checksum Fedora publishes for it. The compiler is
+another matter. The official template names GCC 16.1.1 (`16.1.1-1.fc44`), which Fedora's repositories no longer carry, so its six files come from
+Fedora's build archive, https://kojipkgs.fedoraproject.org/packages/mingw-gcc/16.1.1/1.fc44/x86_64/ . We found no published checksum for them. The
+SHA-256 below are of what that address served over HTTPS on 2026-12-22: they show that a later download is the same file, not that Fedora vouches for it.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `mingw64-cpp-16.1.1-1.fc44.x86_64.rpm` | 14507254 | `df2cc8bbd682abc4319629715eb5fc96b45a4bee2d40ba24691837f4bb65e63e` |
+| `mingw64-gcc-16.1.1-1.fc44.x86_64.rpm` | 34622878 | `401aea2a4168105d979e408c978ab3334b17a7584a3e332755f6f1e43a215a61` |
+| `mingw64-gcc-c++-16.1.1-1.fc44.x86_64.rpm` | 26267960 | `4097527e9fea4c4da90ec426324c6ea9c2bc2e0ba06195db9d1cc2b1dfc463e8` |
+| `mingw64-libgcc-16.1.1-1.fc44.x86_64.rpm` | 348764 | `f621c72d648d58f64c193a2d6d7709303957a84f4be34387fca736c16d99f25b` |
+| `mingw64-libgomp-16.1.1-1.fc44.x86_64.rpm` | 880033 | `921c46939a1831d7a5655581a7cbaca227692b2c72b13671d518ff782bb1b914` |
+| `mingw64-libstdc++-16.1.1-1.fc44.x86_64.rpm` | 6928096 | `b073d5d1b966e016a13fc989e6a3066d2c177b18866425226d2992d193c1aa93` |
